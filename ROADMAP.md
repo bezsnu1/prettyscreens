@@ -28,21 +28,21 @@ The site is an Astro static site deployed to **Cloudflare Workers** (`wrangler.j
 - [x] Add a "Recently added" / "Sort by" control (Newest, Highest resolution) on listing pages.
 
 ## Phase 3: Technical SEO & AdSense Readiness
-- [ ] Add `BreadcrumbList` JSON-LD structured data to wallpaper, category, and tag pages, and `WebSite` + `SearchAction` JSON-LD to the homepage.
+- [x] Add `BreadcrumbList` JSON-LD structured data to wallpaper, category, and tag pages, and `WebSite` + `SearchAction` JSON-LD to the homepage.
 - [x] Create dedicated, helpful SEO intro copy (2–3 natural English sentences) for each category page (`src/pages/category/[category].astro`) to avoid thin category pages.
-- [ ] Improve `src/pages/category/index.astro` and `src/pages/tag/index.astro` with wallpaper counts, representative thumbnail previews, and cleaner layout.
-- [ ] Audit and strengthen `about.astro`, `privacy.astro`, `terms.astro`, and `contact.astro` for clarity, trust signals, and AdSense policy readiness (clear licensing, AI/original content disclosure, cookie/ad notice).
-- [ ] Add dynamic Open Graph / Twitter default fallback image for non-wallpaper pages (`index`, `category`, `tag`, `about`).
+- [x] Improve `src/pages/category/index.astro` and `src/pages/tag/index.astro` with wallpaper counts, representative thumbnail previews, and cleaner layout.
+- [x] Audit and strengthen `about.astro`, `privacy.astro`, `terms.astro`, and `contact.astro` for clarity, trust signals, and AdSense policy readiness (clear licensing, AI/original content disclosure, cookie/ad notice).
+- [x] Add dynamic Open Graph / Twitter default fallback image for non-wallpaper pages (`index`, `category`, `tag`, `about`).
 
 ## Phase 4: Performance, Accessibility & Quality Assurance
-- [ ] Audit Core Web Vitals and HTML/CSS efficiency: verify `loading="lazy"` on below-the-fold images, `decoding="async"`, explicit `width`/`height` on all `<img>` tags to prevent CLS, and minimal client JS.
-- [ ] Run an accessibility pass: semantic landmarks, skip-to-content link, ARIA labels on interactive controls, color contrast checks, and keyboard navigation.
-- [ ] Polish `404.astro` with a helpful search/category shortcut and a grid of featured wallpapers so lost visitors stay on the site.
-- [ ] Extend `scripts/check-content.mjs` to catch common SEO issues (duplicate titles, missing/too-short descriptions, broken relative asset paths, invalid hex colors).
+- [x] Audit Core Web Vitals and HTML/CSS efficiency: verify `loading="lazy"` on below-the-fold images, `decoding="async"`, explicit `width`/`height` on all `<img>` tags to prevent CLS, and minimal client JS.
+- [x] Run an accessibility pass: semantic landmarks, skip-to-content link, ARIA labels on interactive controls, color contrast checks, and keyboard navigation.
+- [x] Polish `404.astro` with a helpful search/category shortcut and a grid of featured wallpapers so lost visitors stay on the site.
+- [x] Extend `scripts/check-content.mjs` to catch common SEO issues (duplicate titles, missing/too-short descriptions, broken relative asset paths, invalid hex colors).
 
 ## Phase 5: Content & Wallpaper Catalog Growth
-- [ ] Audit existing wallpaper metadata (`src/content/wallpapers/*.json`) for title/description length, long-tail SEO phrasing, and tag consistency (without changing slugs or generated fields).
-- [ ] Establish a repeatable workflow/guidelines for adding new high-resolution original/AI wallpapers targeting high-intent long-tail queries (e.g., dark minimal, OLED mobile, ultrawide nature, abstract gradients) processed via `scripts/lib.mjs`.
+- [x] Audit existing wallpaper metadata (`src/content/wallpapers/*.json`) for title/description length, long-tail SEO phrasing, and tag consistency (without changing slugs or generated fields).
+- [x] Establish a repeatable workflow/guidelines for adding new high-resolution original/AI wallpapers targeting high-intent long-tail queries (e.g., dark minimal, OLED mobile, ultrawide nature, abstract gradients) processed via `scripts/lib.mjs`.
 
 ---
 
@@ -50,3 +50,4 @@ The site is an Astro static site deployed to **Cloudflare Workers** (`wrangler.j
 - **2026-11-30**: Upgraded the visual design system (`src/styles/global.css`), rebuilt the homepage hero (`src/pages/index.astro`) with catalog stats and quick category/tag navigation, and enhanced `WallpaperCard.astro` with `4K`/`2K`/`HD` resolution badges, orientation icons, metadata overlay, and accessible keyboard focus states (`src/lib/utils.ts`).
 - **2026-11-30**: Completed Phase 1 — added responsive mobile navigation drawer, active link highlights, and skip-to-content link in `src/layouts/Base.astro`; added Desktop/Phone device preview frames, fullscreen lightbox, copy-hex color button, and `BreadcrumbList` JSON-LD on `src/pages/wallpaper/[slug].astro`.
 - **2026-11-30**: Completed Phase 2 — added static `/search-index.json` endpoint, `/search/` page, header Search trigger with `/` keyboard shortcut, interactive orientation/resolution filters, Newest/Resolution sort, progressive Load More in `src/components/Grid.astro`, `WebSite` + `SearchAction` JSON-LD on homepage, and category SEO intros + `BreadcrumbList` JSON-LD on `src/pages/category/[category].astro`.
+- **2026-11-30**: Completed Phases 3, 4, and 5 — generated default social card (`public/og-default.png`) wired into `Base.astro`; added `BreadcrumbList` JSON-LD and filters on tag pages; upgraded `category/index.astro` with cover cards and `tag/index.astro` with live tag filtering; strengthened `about`, `privacy`, `terms`, and `contact` pages for AdSense readiness; polished `404.astro` with search/category shortcuts and featured grid; audited all `<img>` tags for CLS/lazy loading; extended `scripts/check-content.mjs` with SEO, hex color, and asset path checks; audited all wallpaper JSONs; and added `docs/CONTENT_GUIDELINES.md`.

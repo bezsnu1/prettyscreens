@@ -1,12 +1,65 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getWallpapers, slugify } from '../../lib/utils';
+
 const all = await getWallpapers();
 const counts = new Map<string, number>();
 all.flatMap((w) => w.data.tags).forEach((t) => counts.set(t, (counts.get(t) ?? 0) + 1));
-const tags = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Tags', item: new URL('/tag/', Astro.site).href },
+  ],
+};
 ---
-<Base title="All Tags" description="All wallpaper tags – find wallpapers by style, color, mood and theme.">
-  <h1>Tags</h1>
-  <ul class="chips">{tags.map(([t, n]) => <li><a href={`/tag/${slugify(t)}/`}>#{t} <span class="muted">{n}</span></a></li>)}</ul>
+<Base
+  title="All Wallpaper Tags"
+  description="Browse all wallpaper tags to find high-resolution backgrounds by style, color, mood, and theme."
+  jsonLd={breadcrumbJsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Tags</span>
+  </nav>
+
+  <h1>All Tags</h1>
+  <p class="muted prose">
+    Browse {tags.length} descriptive tags to discover wallpapers by mood, color palette, subject, or style.
+  </p>
+
+  <div class="tag-filter-wrap">
+    <label class="sr-only" for="tag-filter-input">Filter tags</label>
+    <input id="tag-filter-input" class="tag-filter-input" type="search" placeholder="Filter tags..." autocomplete="off" />
+  </div>
+
+  <ul class="chips tag-cloud" id="tag-cloud">
+    {tags.map(([t, n]) => (
+      <li data-tag={t.toLowerCase()}>
+        <a href={`/tag/${slugify(t)}/`}>
+          <span>#{t}</span>
+          <span class="chip-count">{n}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <script is:inline>
+    (() => {
+      const input = document.getElementById('tag-filter-input');
+      const items = document.querySelectorAll('#tag-cloud li');
+      if (!input) return;
+      input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        items.forEach((li) => {
+          const tag = li.getAttribute('data-tag') || '';
+          li.hidden = Boolean(q) && !tag.includes(q);
+        });
+      });
+    })();
+  </script>
 </Base>

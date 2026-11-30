@@ -13,21 +13,56 @@ const usesR2 = Boolean(process.env.PUBLIC_IMAGE_BASE);
 for (const f of files) {
   const d = JSON.parse(await fs.readFile(path.join(CONTENT_DIR, f), 'utf8'));
   const e = (m) => errors.push(`${f}: ${m}`);
+  const w = (m) => warnings.push(`${f}: ${m}`);
+
   if (JSON.stringify(d).includes('TODO')) e('contains TODO – fill in title/description/category/tags');
   if (!/^[a-z0-9-]+$/.test(f.replace('.json', ''))) e('file name must be a lowercase slug');
-  if (d.title?.length > 60) warnings.push(`${f}: title longer than 60 chars`);
-  if (d.description && (d.description.length < 100 || d.description.length > 170)) warnings.push(`${f}: description should be 100-170 chars (is ${d.description.length})`);
-  if (!Array.isArray(d.tags) || d.tags.length < 3) e('needs at least 3 tags');
-  if (d.category && d.category !== d.category.toLowerCase()) e('category must be lowercase');
-  if (titles.has(d.title)) e(`duplicate title with ${titles.get(d.title)}`);
-  titles.set(d.title, f);
-  if (!usesR2) {
-    for (const p of [d.thumb, d.preview, ...(d.downloads ?? []).map((x) => x.file)]) {
-      if (p && !(await exists(path.join(ROOT, 'public', p)))) e(`missing file public${p}`);
+
+  if (!d.title || typeof d.title !== 'string') {
+    e('missing title');
+  } else {
+    if (d.title.length < 20) w(`title shorter than 20 chars (${d.title.length})`);
+    if (d.title.length > 60) w(`title longer than 60 chars (${d.title.length})`);
+    if (/\bwallpapers?\b/i.test(d.title)) w('title should not include the word "wallpaper"');
+    if (titles.has(d.title)) e(`duplicate title with ${titles.get(d.title)}`);
+    titles.set(d.title, f);
+  }
+
+  if (!d.description || typeof d.description !== 'string') {
+    e('missing description');
+  } else if (d.description.length < 100 || d.description.length > 170) {
+    w(`description should be 100-170 chars (is ${d.description.length})`);
+  }
+
+  if (!Array.isArray(d.tags) || d.tags.length < 3) {
+    e('needs at least 3 tags');
+  } else {
+    if (d.tags.length < 5 || d.tags.length > 8) w(`recommended 5-8 tags (has ${d.tags.length})`);
+    for (const tag of d.tags) {
+      if (tag !== tag.toLowerCase()) e(`tag "${tag}" must be lowercase`);
+    }
+  }
+
+  if (!d.category || typeof d.category !== 'string') {
+    e('missing category');
+  } else if (d.category !== d.category.toLowerCase()) {
+    e('category must be lowercase');
+  }
+
+  if (d.color && !/^#[0-9a-fA-F]{6}$/.test(d.color)) {
+    e(`invalid hex color "${d.color}"`);
+  }
+
+  const assetPaths = [d.thumb, d.preview, ...(d.downloads ?? []).map((x) => x.file)].filter(Boolean);
+  for (const p of assetPaths) {
+    if (!p.startsWith('/')) e(`asset path must start with "/" (got "${p}")`);
+    if (!usesR2 && !(await exists(path.join(ROOT, 'public', p)))) {
+      e(`missing file public${p}`);
     }
   }
 }
-warnings.forEach((w) => console.warn('⚠', w));
+
+warnings.forEach((msg) => console.warn('⚠', msg));
 if (errors.length) {
   errors.forEach((x) => console.error('✗', x));
   process.exit(1);

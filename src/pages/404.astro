@@ -1,7 +1,40 @@
 ---
 import Base from '../layouts/Base.astro';
+import Grid from '../components/Grid.astro';
+import { getWallpapers, slugify, titleCase } from '../lib/utils';
+
+const all = await getWallpapers();
+const featured = all.slice(0, 8);
+const categories = [...new Set(all.map((w) => w.data.category))].sort();
 ---
-<Base title="Page not found">
-  <h1>Page not found</h1>
-  <p>This wallpaper may have moved. <a href="/">Browse the latest wallpapers</a>.</p>
+<Base title="Page Not Found" description="The page or wallpaper you requested could not be found. Search or browse our latest free wallpapers.">
+  <section class="hero" aria-labelledby="not-found-heading">
+    <div class="hero-copy">
+      <p class="hero-eyebrow">Error 404</p>
+      <h1 id="not-found-heading">Page not found</h1>
+      <p class="hero-lead">
+        The wallpaper or page you were looking for may have moved or no longer exists. Try searching or pick a category below.
+      </p>
+    </div>
+
+    <div class="hero-browse">
+      <ul class="chips">
+        <li><a href="/">← Back to homepage</a></li>
+        <li><a href="/search/">Search wallpapers</a></li>
+        {categories.map((c) => (
+          <li><a href={`/category/${slugify(c)}/`}>{titleCase(c)}</a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {featured.length > 0 && (
+    <section aria-labelledby="featured-404-heading">
+      <div class="section-head">
+        <h2 id="featured-404-heading">Latest wallpapers</h2>
+        <a class="section-count" href="/">View all →</a>
+      </div>
+      <Grid items={featured} />
+    </section>
+  )}
 </Base>

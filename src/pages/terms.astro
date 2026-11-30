@@ -2,12 +2,40 @@
 import Base from '../layouts/Base.astro';
 import { SITE } from '../site.config.mjs';
 ---
-<Base title="Terms of Use" description={`Terms of use and wallpaper license of ${SITE.name}.`}>
-  <div class="prose">
+<Base title="Terms of Use" description={`Terms of use, personal wallpaper license, and copyright policy for ${SITE.name}.`}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Terms of Use</span>
+  </nav>
+
+  <article class="prose">
     <h1>Terms of Use</h1>
-    <h2>Wallpaper license</h2>
-    <p>All wallpapers on {SITE.name} are free for personal use as backgrounds on your own devices. Redistribution, resale or re-uploading the images to other websites or apps is not permitted without written permission.</p>
-    <h2>Copyright concerns</h2>
-    <p>If you believe any content on this site infringes your rights, contact us at <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> and we will review and remove it promptly.</p>
-  </div>
+    <p class="muted">Last updated: {new Date().toISOString().slice(0, 10)}</p>
+
+    <h2>Personal Use License</h2>
+    <p>
+      All wallpapers available on {SITE.name} are free to download and use as personal backgrounds on your own devices
+      (desktops, laptops, tablets, and phones). No attribution is required for personal screen use.
+    </p>
+
+    <h2>Restrictions</h2>
+    <p>
+      Unless explicitly stated otherwise or agreed in writing, you may not redistribute, resell, sublicense, hotlink in
+      bulk, or re-upload wallpapers from {SITE.name} to other wallpaper websites, stock galleries, or mobile apps.
+    </p>
+
+    <h2>Content Provenance</h2>
+    <p>
+      Wallpapers hosted on this site are original creations, AI-generated artwork, or works verified under commercial-safe
+      public domain / CC0 licenses. All downloads are provided "as is" without warranties of any kind.
+    </p>
+
+    <h2>Copyright &amp; DMCA Removal</h2>
+    <p>
+      We respect intellectual property rights. If you believe any image published on {SITE.name} infringes your
+      copyright, please email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> with the exact page URL
+      and proof of ownership. Valid takedown requests are reviewed and removed promptly.
+    </p>
+  </article>
 </Base>

@@ -1,17 +1,74 @@
 ---
 import Base from '../../layouts/Base.astro';
 import WallpaperCard from '../../components/WallpaperCard.astro';
-import { getWallpapers, slugify, titleCase } from '../../lib/utils';
+import { getWallpapers, img, slugify, titleCase } from '../../lib/utils';
+
 const all = await getWallpapers();
 const cats = [...new Set(all.map((w) => w.data.category))].sort();
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Categories', item: new URL('/category/', Astro.site).href },
+  ],
+};
 ---
-<Base title="Wallpaper Categories" description="Browse all wallpaper categories – nature, minimal, abstract, dark, space and more. Free HD and 4K downloads.">
-  <h1>Categories</h1>
+<Base
+  title="Wallpaper Categories"
+  description="Browse all wallpaper categories – minimal, nature, abstract, dark, space and more. Free HD, 2K and 4K downloads."
+  jsonLd={breadcrumbJsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Categories</span>
+  </nav>
+
+  <h1>Wallpaper Categories</h1>
+  <p class="muted prose">
+    Explore {cats.length} curated {cats.length === 1 ? 'category' : 'categories'} across {all.length}{' '}
+    {all.length === 1 ? 'wallpaper' : 'wallpapers'}. Pick a collection below to filter by device or resolution.
+  </p>
+
+  <div class="cat-cards">
+    {cats.map((c) => {
+      const items = all.filter((w) => w.data.category === c);
+      const cover = items[0];
+      return (
+        <a class="cat-card" href={`/category/${slugify(c)}/`}>
+          {cover && (
+            <img
+              src={img(cover.data.thumb)}
+              alt={`${titleCase(c)} category preview`}
+              width="600"
+              height={Math.round((600 * cover.data.height) / cover.data.width)}
+              loading="lazy"
+              decoding="async"
+            />
+          )}
+          <div class="cat-card-info">
+            <span class="cat-card-title">{titleCase(c)}</span>
+            <span class="cat-card-count">{items.length} {items.length === 1 ? 'wallpaper' : 'wallpapers'}</span>
+          </div>
+        </a>
+      );
+    })}
+  </div>
+
   {cats.map((c) => {
     const items = all.filter((w) => w.data.category === c);
     return (
-      <section>
-        <h2><a href={`/category/${slugify(c)}/`}>{titleCase(c)}</a> <span class="muted">({items.length})</span></h2>
+      <section aria-labelledby={`cat-${slugify(c)}`}>
+        <div class="section-head">
+          <h2 id={`cat-${slugify(c)}`}>
+            <a href={`/category/${slugify(c)}/`}>{titleCase(c)}</a>
+          </h2>
+          <a class="section-count" href={`/category/${slugify(c)}/`}>
+            View all {items.length} →
+          </a>
+        </div>
         <div class="grid">{items.slice(0, 4).map((wp) => <WallpaperCard wp={wp} />)}</div>
       </section>
     );

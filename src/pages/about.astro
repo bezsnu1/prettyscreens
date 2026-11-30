@@ -1,12 +1,44 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE } from '../site.config.mjs';
+import { getWallpapers } from '../lib/utils';
+
+const all = await getWallpapers();
 ---
-<Base title="About" description={`About ${SITE.name} – free high-quality wallpapers for desktop and mobile.`}>
-  <div class="prose">
+<Base title="About" description={`Learn about ${SITE.name} – curated, high-resolution wallpapers free for personal desktop and mobile use.`}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">About</span>
+  </nav>
+
+  <article class="prose">
     <h1>About {SITE.name}</h1>
-    <p>{SITE.name} is a growing collection of free, high-quality wallpapers for desktop computers, laptops, tablets and phones. Every wallpaper is available in multiple resolutions – from Full HD up to 4K – so it looks sharp on any screen.</p>
-    <p>New wallpapers are added regularly. Browse by <a href="/category/">category</a> or <a href="/tag/">tag</a> to find your next background.</p>
-    <p>Questions or suggestions? <a href="/contact/">Get in touch</a>.</p>
-  </div>
+    <p>
+      {SITE.name} is an independent wallpaper library built for people who want clean, sharp backgrounds without
+      watermarks, sign-up walls, or cluttered download timers. Every image in our catalog ({all.length} and growing)
+      is prepared in multiple high-resolution sizes—from Full HD up to 2K and 4K—so it fits desktop monitors, laptops,
+      tablets, and smartphones cleanly.
+    </p>
+
+    <h2>Original &amp; Curated Artwork</h2>
+    <p>
+      Wallpapers published on {SITE.name} are either original digital creations, curated AI-assisted artwork, or
+      verified public-domain / CC0-licensed imagery. We review every upload for visual clarity, framing, and accurate
+      descriptive metadata before it goes live.
+    </p>
+
+    <h2>Fast, Lightweight Browsing</h2>
+    <p>
+      Every preview is served in modern WebP format while direct downloads preserve crisp resolution for your screen.
+      You can explore by <a href="/category/">category</a>, browse <a href="/tag/">tags</a>, or use our instant{' '}
+      <a href="/search/">search page</a> to find the exact mood or palette you want.
+    </p>
+
+    <h2>Questions or Feedback</h2>
+    <p>
+      Have a theme request, found a broken file, or want to reach out about licensing? Visit our{' '}
+      <a href="/contact/">Contact page</a> or read our <a href="/terms/">Terms of Use</a>.
+    </p>
+  </article>
 </Base>

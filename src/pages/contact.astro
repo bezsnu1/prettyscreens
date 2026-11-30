@@ -2,9 +2,34 @@
 import Base from '../layouts/Base.astro';
 import { SITE } from '../site.config.mjs';
 ---
-<Base title="Contact" description={`Contact ${SITE.name}.`}>
-  <div class="prose">
-    <h1>Contact</h1>
-    <p>Wallpaper requests, feedback or copyright questions: <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></p>
-  </div>
+<Base title="Contact" description={`Contact ${SITE.name} for wallpaper requests, feedback, or copyright inquiries.`}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Contact</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Contact {SITE.name}</h1>
+    <p>
+      Have a wallpaper idea, spotted a technical issue, or need to reach us regarding licensing or copyright? Send us an
+      email directly—we read every message.
+    </p>
+
+    <div class="contact-card">
+      <p class="contact-label">Email</p>
+      <p class="contact-value"><a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></p>
+      <p class="muted">
+        For copyright or DMCA notices, please include the exact wallpaper URL and ownership details so we can resolve
+        your request promptly.
+      </p>
+    </div>
+
+    <h2>Helpful Links</h2>
+    <ul>
+      <li><a href="/about/">About {SITE.name}</a></li>
+      <li><a href="/terms/">Terms of Use &amp; Wallpaper License</a></li>
+      <li><a href="/privacy/">Privacy Policy &amp; AdSense Cookies</a></li>
+    </ul>
+  </article>
 </Base>
