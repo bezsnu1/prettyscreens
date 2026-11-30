@@ -1,4 +1,5 @@
 # Autonomous AI developer working through ROADMAP.md in GitHub's cloud (computer can be off).
+# Schedule DISABLED: site development now runs as a Claude Code scheduled task. Manual runs still possible.
 #
 # Mode (repo Settings → Secrets and variables → Actions → Variables → AGENT_MODE):
 #   "pr"   (default) – all work collects in ONE pull request (branch agent/work). You merge it when you want.
@@ -7,8 +8,6 @@
 name: AI agent worker
 
 on:
-  schedule:
-    - cron: '41 */3 * * *'   # every 3 hours
   workflow_dispatch:
     inputs:
       task:
