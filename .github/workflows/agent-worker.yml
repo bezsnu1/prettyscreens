@@ -1,0 +1,127 @@
+# Autonomous AI developer working through ROADMAP.md in GitHub's cloud (computer can be off).
+#
+# Mode (repo Settings → Secrets and variables → Actions → Variables → AGENT_MODE):
+#   "pr"   (default) – all work collects in ONE pull request (branch agent/work). You merge it when you want.
+#   "main" – publishes directly to main after a passing build.
+# Manual run with a custom task: Actions → AI agent worker → Run workflow → "task".
+name: AI agent worker
+
+on:
+  schedule:
+    - cron: '41 */3 * * *'   # every 3 hours
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'Optional custom task (instead of the next ROADMAP tasks)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: agent-worker
+  cancel-in-progress: false
+
+jobs:
+  work:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MODE: ${{ vars.AGENT_MODE || 'pr' }}
+      BRANCH: agent/work
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies and agent CLI
+        run: |
+          npm ci
+          npm install -g @google/gemini-cli
+
+      - name: Prepare branch
+        id: prep
+        run: |
+          git config user.name "ai-agent-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "$MODE" = "main" ]; then
+            echo "Working directly on main"; exit 0
+          fi
+          PR=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=${GITHUB_REPOSITORY_OWNER}:$BRANCH" --jq '.[0].number // empty')
+          echo "pr=$PR" >> "$GITHUB_OUTPUT"
+          if [ -n "$PR" ]; then
+            echo "Continuing open PR #$PR"
+            git checkout -B "$BRANCH" "origin/$BRANCH"
+            if ! git merge --no-edit origin/main; then
+              echo "::warning::Merge conflict between $BRANCH and main – resolve PR #$PR manually. Skipping run."
+              git merge --abort; echo "skip=true" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "Starting fresh work branch from main"
+            git checkout -B "$BRANCH" origin/main
+          fi
+
+      - name: Run AI agent (Gemini → Claude → Codex fallback)
+        if: steps.prep.outputs.skip != 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_MODELS: ${{ vars.GEMINI_MODELS }}
+          AGENT_TASK: ${{ github.event.inputs.task }}
+        run: ./scripts/agent-run.sh
+
+      - name: Verify build (never publish a broken site)
+        if: steps.prep.outputs.skip != 'true'
+        run: |
+          # the agent must not change workflows/secrets – revert anything there
+          git checkout HEAD -- .github 2>/dev/null || true
+          git clean -fdq .github || true
+          if git diff --quiet HEAD && [ -z "$(git ls-files --others --exclude-standard)" ]; then
+            echo "No changes made."; echo "NO_CHANGES=1" >> "$GITHUB_ENV"; exit 0
+          fi
+          npm run build
+
+      - name: Commit and publish
+        if: steps.prep.outputs.skip != 'true' && env.NO_CHANGES != '1'
+        run: |
+          MSG="$(head -n1 .agent-commit-msg 2>/dev/null || echo 'AI agent: site improvements')"
+          SUMMARY="$(cat .agent-summary.md 2>/dev/null || echo '- (brak podsumowania)')"
+          USED="$(cat /tmp/agent-used 2>/dev/null || echo unknown)"
+          git add -A
+          git commit -q -m "$MSG" -m "Agent: $USED"
+          {
+            echo "### $MSG"; echo; echo "Model: $USED"; echo; echo "$SUMMARY"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$MODE" = "main" ]; then
+            git pull --rebase -q origin main && git push origin HEAD:main
+            exit 0
+          fi
+
+          git push -f origin "$BRANCH"
+          PR="${{ steps.prep.outputs.pr }}"
+          if [ -n "$PR" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="**$MSG** ($USED)
+
+          $SUMMARY" > /dev/null
+            echo "Updated PR #$PR"
+          else
+            BODY="Automatyczne zmiany agenta AI. Kolejne przebiegi dopisują commity do tego PR.
+          Sprawdź podgląd (Cloudflare preview) i kliknij **Merge**, aby opublikować.
+
+          **$MSG** ($USED)
+
+          $SUMMARY"
+            gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="AI agent: site improvements" \
+              -f head="$BRANCH" -f base=main -f body="$BODY" --jq '.html_url'
+          fi
