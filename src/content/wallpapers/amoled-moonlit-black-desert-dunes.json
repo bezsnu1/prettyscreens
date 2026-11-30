@@ -1,0 +1,29 @@
+{
+  "title": "AMOLED Moonlit Black Desert Dunes",
+  "description": "Sweeping pitch-black desert sand dunes sculpted by soft silver moonlight beneath a quiet starry sky. Designed with clean upper space for OLED phone lock screens.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "dark",
+    "black dunes",
+    "minimal phone",
+    "monochrome",
+    "starry night",
+    "oled"
+  ],
+  "color": "#080808",
+  "orientation": "portrait",
+  "width": 768,
+  "height": 1376,
+  "thumb": "/wallpapers/amoled-moonlit-black-desert-dunes/thumb.webp",
+  "preview": "/wallpapers/amoled-moonlit-black-desert-dunes/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 768,
+      "height": 1376,
+      "file": "/wallpapers/amoled-moonlit-black-desert-dunes/amoled-moonlit-black-desert-dunes-original.jpg"
+    }
+  ],
+  "added": "2026-11-30"
+}

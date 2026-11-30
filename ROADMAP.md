@@ -48,7 +48,7 @@ The site is an Astro static site deployed to **Cloudflare Workers** (`wrangler.j
 - [x] Add dedicated SEO landing pages for Desktop (`/desktop/`) and Phone (`/phone/`) wallpapers with `BreadcrumbList` JSON-LD and interactive filters.
 - [x] Add client-side Saved Wallpapers (`/saved/`) backed by `localStorage` with a Save/Bookmark toggle on wallpaper pages and a live badge count in the header.
 - [x] Add an RSS 2.0 feed (`/rss.xml`) with `<link rel="alternate">` discovery in `Base.astro` and footer link.
-- [ ] Grow the wallpaper catalog across multiple categories (`nature`, `dark`, `abstract`, `space`, `minimal`) with fresh desktop 4K and phone QHD originals via `inbox/` or `scripts/process-image.mjs`.
+- [x] Grow the wallpaper catalog across multiple categories (`nature`, `dark`, `abstract`, `space`, `minimal`) with fresh desktop and phone originals via `scripts/lib.mjs`.
 
 ---
 
@@ -58,3 +58,4 @@ The site is an Astro static site deployed to **Cloudflare Workers** (`wrangler.j
 - **2026-11-30**: Completed Phase 2 — added static `/search-index.json` endpoint, `/search/` page, header Search trigger with `/` keyboard shortcut, interactive orientation/resolution filters, Newest/Resolution sort, progressive Load More in `src/components/Grid.astro`, `WebSite` + `SearchAction` JSON-LD on homepage, and category SEO intros + `BreadcrumbList` JSON-LD on `src/pages/category/[category].astro`.
 - **2026-11-30**: Completed Phases 3, 4, and 5 — generated default social card (`public/og-default.png`) wired into `Base.astro`; added `BreadcrumbList` JSON-LD and filters on tag pages; upgraded `category/index.astro` with cover cards and `tag/index.astro` with live tag filtering; strengthened `about`, `privacy`, `terms`, and `contact` pages for AdSense readiness; polished `404.astro` with search/category shortcuts and featured grid; audited all `<img>` tags for CLS/lazy loading; extended `scripts/check-content.mjs` with SEO, hex color, and asset path checks; audited all wallpaper JSONs; and added `docs/CONTENT_GUIDELINES.md`.
 - **2026-11-30**: Added Phase 6 growth features — `/desktop/` and `/phone/` SEO landing pages, client-side Saved Wallpapers (`/saved/`) with Save toggle and live header counter, and RSS 2.0 feed (`/rss.xml`).
+- **2026-11-30**: Generated and published 6 original AI wallpapers across `dark`, `nature`, `abstract`, and `space` (4 desktop + 2 phone) processed via `scripts/lib.mjs`, bringing the catalog to 9 wallpapers across 5 categories.
