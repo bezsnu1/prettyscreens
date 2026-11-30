@@ -3,10 +3,16 @@ import type { CollectionEntry } from 'astro:content';
 import { img } from '../lib/utils';
 interface Props { wp: CollectionEntry<'wallpapers'>; eager?: boolean }
 const { wp, eager = false } = Astro.props;
-const { title, thumb, color, width, height } = wp.data;
+const { title, thumb, color, width, height, resolution } = wp.data;
 const thumbH = Math.round((600 * height) / width);
+const isPortrait = height > width;
 ---
 <a class="card" href={`/wallpaper/${wp.id}/`} style={`background:${color}`}>
+  <div class="card-badges">
+    {resolution && <span class="badge">{resolution}</span>}
+    <span class="badge">{isPortrait ? 'Mobile' : 'Desktop'}</span>
+  </div>
   <img src={img(thumb)} alt={title} width="600" height={thumbH} loading={eager ? 'eager' : 'lazy'} decoding="async" />
   <span class="card-title">{title}</span>
 </a>
+
