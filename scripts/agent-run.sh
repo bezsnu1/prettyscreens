@@ -33,6 +33,11 @@ attempt() { # attempt <name> <command...>
   return 1
 }
 
+if [ -z "${GEMINI_API_KEY:-}${CLAUDE_CODE_OAUTH_TOKEN:-}${ANTHROPIC_API_KEY:-}${OPENAI_API_KEY:-}" ]; then
+  echo "::warning::No API keys configured. Add GEMINI_API_KEY in Settings → Secrets and variables → Actions."
+  exit 0
+fi
+
 # 1) Gemini (free key from AI Studio). Pro models often have 0 free quota → fall back fast.
 if [ -n "${GEMINI_API_KEY:-}" ]; then
   for m in ${GEMINI_MODELS:-gemini-pro-latest gemini-flash-latest gemini-flash-lite-latest}; do
