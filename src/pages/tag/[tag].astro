@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import { getWallpapers, slugify } from '../../lib/utils';
+
+export async function getStaticPaths() {
+  const all = await getWallpapers();
+  const tags = [...new Set(all.flatMap((w) => w.data.tags))];
+  return tags.map((t) => ({ params: { tag: slugify(t) }, props: { name: t, items: all.filter((w) => w.data.tags.includes(t)) } }));
+}
+const { name, items } = Astro.props;
+---
+<Base title={`${name[0].toUpperCase() + name.slice(1)} Wallpapers`} description={`Free ${name} wallpapers in HD and 4K. ${items.length} wallpapers for desktop and phone.`}>
+  <nav class="breadcrumbs"><a href="/">Home</a> › <a href="/tag/">Tags</a> › #{name}</nav>
+  <h1>#{name} wallpapers</h1>
+  <Grid items={items} />
+</Base>

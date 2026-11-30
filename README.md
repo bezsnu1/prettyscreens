@@ -1,0 +1,83 @@
+# Strona z tapetami – projekt startowy
+
+Strona po angielsku (Astro) → GitHub → Cloudflare Pages. Nowe tapety dodaje automat w chmurze (GitHub Actions + Gemini), więc **komputer może być wyłączony**.
+
+## Jak to działa
+
+```
+Ty (telefon / przeglądarka)          GitHub (chmura, 24/7)                  Cloudflare
+wrzucasz obrazki do inbox/  ──►  Action: Gemini pisze tytuł, opis,   ──►  automatycznie
+                                  kategorię, tagi; skrypt robi        push  publikuje stronę
+                                  rozmiary 4K/2K/FHD + WebP, commit
+```
+
+Antigravity służy do **rozwijania strony** (nowe funkcje, wygląd, SEO). Do codziennego dodawania tapet nie jest potrzebny.
+
+---
+
+## Pierwsze uruchomienie (raz, ok. 20 minut)
+
+### 1. GitHub
+1. Załóż na GitHubie **puste** repo, np. `tapety` (bez README).
+2. W Antigravity otwórz ten folder i napisz do agenta:
+   > Podłącz ten projekt do https://github.com/MOJ_LOGIN/tapety i wypchnij na branch main.
+
+### 2. Klucz Gemini (darmowy)
+1. Wejdź na https://aistudio.google.com/apikey → **Create API key**.
+2. Na GitHubie w repo: **Settings → Secrets and variables → Actions → New repository secret**
+   - Name: `GEMINI_API_KEY`
+   - Secret: wklej klucz
+3. (Opcjonalnie, do pracy lokalnej) skopiuj `.env.example` do `.env` i wpisz tam klucz. Pliku `.env` nigdy nie commituj.
+
+### 3. Cloudflare Pages
+1. Panel Cloudflare → **Workers & Pages → Create → Pages → Connect to Git** → wybierz repo `tapety`.
+2. Framework preset: **Astro**, Build command: `npm run build`, Build output: `dist`.
+3. Po pierwszym deployu wpisz swój adres w `src/site.config.mjs` (`url`), a własną domenę dodaj w *Custom domains*.
+
+### 4. Ustawienia strony
+W `src/site.config.mjs` zmień nazwę strony, opis i e-mail kontaktowy.
+
+---
+
+## Codzienna praca
+
+### A) Automatycznie, bez komputera
+- Wrzuć obrazki do folderu `inbox/` w repo przez stronę GitHub (**Add file → Upload files**) albo z aplikacji GitHub na telefonie.
+- Automat ruszy od razu po wrzuceniu, a do tego codziennie o 6:17 (czasu polskiego zimą). W jednym przebiegu przetwarza do 20 obrazków.
+- Ręczne uruchomienie: zakładka **Actions → Auto wallpapers → Run workflow**.
+- Wynik zobaczysz w zakładce Actions. Po kilku minutach Cloudflare publikuje nowe tapety.
+
+### B) W Antigravity
+Wrzuć obrazki do `inbox/` i wpisz w czacie agenta **`/add-wallpapers`**.
+
+Inne komendy:
+| Komenda | Co robi |
+|---|---|
+| `/add-wallpapers` | przetwarza `inbox/`, build, commit, push |
+| `/seo-audit` | proponuje poprawki tytułów, opisów i kategorii (czeka na Twoją zgodę) |
+| `/check-site` | agent ogląda stronę w przeglądarce (desktop + telefon) |
+| `/new-category-intro` | dopisuje teksty SEO do stron kategorii |
+
+Zasady, których agent zawsze przestrzega, są w `.agent/rules/project.md`.
+
+---
+
+## AdSense
+Gdy dostaniesz akceptację, wpisz `adsenseClient: 'ca-pub-…'` w `src/site.config.mjs`. Reklamy pojawią się same. Dodaj też plik `public/ads.txt` z linią podaną przez Google.
+Strony Privacy Policy, Terms, About i Contact, wymagane przez AdSense, już są.
+
+## Gdy tapet będzie dużo (> ~300 MB)
+Przenieś obrazki do Cloudflare R2 (10 GB za darmo, transfer bez opłat). Poproś agenta:
+> Przenieś przechowywanie obrazków z public/wallpapers do Cloudflare R2. Upload w GitHub Action, URL-e przez PUBLIC_IMAGE_BASE.
+
+## Ważne
+- Publikuj tylko obrazki własne, wygenerowane przez AI albo z licencją komercyjną (np. CC0). Kopiowanie z innych stron grozi blokadą AdSense i zgłoszeniami DMCA.
+- Nie zmieniaj slugów (nazw plików JSON) już opublikowanych tapet, bo zepsujesz linki z Google.
+
+## Komendy lokalne
+```bash
+npm install         # raz
+npm run dev         # podgląd na http://localhost:4321
+npm run auto        # przetwórz inbox/ z Gemini (wymaga .env)
+npm run build       # sprawdzenie + build
+```

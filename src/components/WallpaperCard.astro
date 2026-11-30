@@ -1,0 +1,12 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { img } from '../lib/utils';
+interface Props { wp: CollectionEntry<'wallpapers'>; eager?: boolean }
+const { wp, eager = false } = Astro.props;
+const { title, thumb, color, width, height } = wp.data;
+const thumbH = Math.round((600 * height) / width);
+---
+<a class="card" href={`/wallpaper/${wp.id}/`} style={`background:${color}`}>
+  <img src={img(thumb)} alt={title} width="600" height={thumbH} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  <span class="card-title">{title}</span>
+</a>

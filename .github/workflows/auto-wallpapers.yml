@@ -1,0 +1,50 @@
+# Runs in GitHub's cloud – your computer can be off.
+# Triggers: every day at 05:17 UTC, whenever images are pushed to inbox/,
+# or manually (Actions tab → Auto wallpapers → Run workflow).
+name: Auto wallpapers
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  push:
+    branches: [main]
+    paths: ['inbox/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-wallpapers
+  cancel-in-progress: false
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Describe and process new images with Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/auto-inbox.mjs
+
+      - name: Check that the site builds
+        run: npm run build
+
+      - name: Commit and push (Cloudflare deploys automatically)
+        run: |
+          git config user.name "wallpaper-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A src/content public/wallpapers inbox
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+          else
+            git commit -m "$(head -n1 inbox/.last-run.txt)" -m "$(tail -n +2 inbox/.last-run.txt)"
+            git push
+          fi

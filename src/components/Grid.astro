@@ -1,0 +1,10 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import WallpaperCard from './WallpaperCard.astro';
+interface Props { items: CollectionEntry<'wallpapers'>[] }
+const { items } = Astro.props;
+---
+<div class="grid">
+  {items.map((wp, i) => <WallpaperCard wp={wp} eager={i < 4} />)}
+</div>
+{items.length === 0 && <p class="muted">No wallpapers here yet.</p>}

@@ -1,0 +1,13 @@
+// Main site settings – change these first.
+export const SITE = {
+  name: 'Wallpaper Haven',
+  url: 'https://tapety.stenoblockt4.workers.dev', // your final domain, e.g. https://yourdomain.com
+  tagline: 'Free high-quality wallpapers for desktop and phone',
+  description:
+    'Download free HD, 2K and 4K wallpapers for desktop and mobile. Minimal, nature, dark, abstract and more – new wallpapers added every day.',
+  // Base URL of images. Empty = served from /public. Later for R2: 'https://img.yourdomain.com'
+  imageBase: '', // can also be set via env PUBLIC_IMAGE_BASE
+  // Google AdSense publisher id, e.g. 'ca-pub-1234567890123456'. Empty = no ads.
+  adsenseClient: '', // can also be set via env PUBLIC_ADSENSE_CLIENT
+  contactEmail: 'contact@example.com',
+};

@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Grid from '../components/Grid.astro';
+import Ad from '../components/Ad.astro';
+import { SITE } from '../site.config.mjs';
+import { getWallpapers, titleCase, slugify } from '../lib/utils';
+const all = await getWallpapers();
+const categories = [...new Set(all.map((w) => w.data.category))].sort();
+---
+<Base>
+  <h1>{SITE.tagline}</h1>
+  <p class="muted">{SITE.description}</p>
+  <ul class="chips">
+    {categories.map((c) => <li><a href={`/category/${slugify(c)}/`}>{titleCase(c)}</a></li>)}
+  </ul>
+  <Ad />
+  <h2>Latest wallpapers</h2>
+  <Grid items={all} />
+</Base>

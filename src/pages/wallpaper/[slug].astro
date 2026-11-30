@@ -1,0 +1,69 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import Ad from '../../components/Ad.astro';
+import { getWallpapers, img, slugify, titleCase } from '../../lib/utils';
+import { SITE } from '../../site.config.mjs';
+
+export async function getStaticPaths() {
+  const all = await getWallpapers();
+  return all.map((wp) => {
+    const related = all
+      .filter((o) => o.id !== wp.id)
+      .map((o) => ({ o, score: (o.data.category === wp.data.category ? 3 : 0) + o.data.tags.filter((t) => wp.data.tags.includes(t)).length }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 8)
+      .map((x) => x.o);
+    return { params: { slug: wp.id }, props: { wp, related } };
+  });
+}
+const { wp, related } = Astro.props;
+const d = wp.data;
+const previewH = Math.round((1600 * d.height) / d.width);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ImageObject',
+  name: d.title,
+  description: d.description,
+  contentUrl: new URL(img(d.downloads[0].file), Astro.site).href,
+  thumbnailUrl: new URL(img(d.thumb), Astro.site).href,
+  width: d.width,
+  height: d.height,
+  uploadDate: d.added.toISOString().slice(0, 10),
+  keywords: d.tags.join(', '),
+  creditText: SITE.name,
+  copyrightNotice: SITE.name,
+  acquireLicensePage: new URL('/terms/', Astro.site).href,
+};
+---
+<Base title={`${d.title} – Free ${d.width >= 3840 || d.height >= 3840 ? '4K ' : ''}Wallpaper`} description={d.description} image={img(d.preview)} type="article" jsonLd={jsonLd}>
+  <nav class="breadcrumbs"><a href="/">Home</a> › <a href={`/category/${slugify(d.category)}/`}>{titleCase(d.category)}</a> › {d.title}</nav>
+  <div class="wp">
+    <div class={`wp-image ${d.orientation}`} style={`background:${d.color}`}>
+      <img src={img(d.preview)} alt={d.title} width="1600" height={previewH} fetchpriority="high" />
+    </div>
+    <aside>
+      <h1>{d.title}</h1>
+      <p>{d.description}</p>
+      <div class="downloads">
+        {d.downloads.map((dl, i) => (
+          <a class={`btn ${i === 0 ? '' : 'secondary'}`} href={img(dl.file)} download>
+            <span>Download {dl.label}</span><span>{dl.width}×{dl.height}</span>
+          </a>
+        ))}
+      </div>
+      <dl class="meta">
+        <dt>Category</dt><dd><a href={`/category/${slugify(d.category)}/`}>{titleCase(d.category)}</a></dd>
+        <dt>Resolution</dt><dd>{d.width}×{d.height}</dd>
+        <dt>Orientation</dt><dd>{titleCase(d.orientation)}</dd>
+        <dt>Main color</dt><dd><span class="swatch" style={`background:${d.color}`}></span>{d.color}</dd>
+      </dl>
+      <ul class="chips">
+        {d.tags.map((t) => <li><a href={`/tag/${slugify(t)}/`}>#{t}</a></li>)}
+      </ul>
+      <Ad />
+    </aside>
+  </div>
+  {related.length > 0 && (<><h2>Similar wallpapers</h2><Grid items={related} /></>)}
+</Base>

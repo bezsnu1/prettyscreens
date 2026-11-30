@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import WallpaperCard from '../../components/WallpaperCard.astro';
+import { getWallpapers, slugify, titleCase } from '../../lib/utils';
+const all = await getWallpapers();
+const cats = [...new Set(all.map((w) => w.data.category))].sort();
+---
+<Base title="Wallpaper Categories" description="Browse all wallpaper categories – nature, minimal, abstract, dark, space and more. Free HD and 4K downloads.">
+  <h1>Categories</h1>
+  {cats.map((c) => {
+    const items = all.filter((w) => w.data.category === c);
+    return (
+      <section>
+        <h2><a href={`/category/${slugify(c)}/`}>{titleCase(c)}</a> <span class="muted">({items.length})</span></h2>
+        <div class="grid">{items.slice(0, 4).map((wp) => <WallpaperCard wp={wp} />)}</div>
+      </section>
+    );
+  })}
+</Base>

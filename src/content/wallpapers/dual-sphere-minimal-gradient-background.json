@@ -1,0 +1,35 @@
+{
+  "title": "Dual Sphere Minimal Gradient Background",
+  "description": "Smooth purple and blue gradient featuring two glowing geometric spheres. A serene, modern aesthetic that suits desktop or phone backgrounds beautifully.",
+  "category": "minimal",
+  "tags": [
+    "minimal",
+    "gradient",
+    "purple and blue",
+    "spheres",
+    "abstract",
+    "modern",
+    "ambient"
+  ],
+  "color": "#6858c8",
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2560,
+  "thumb": "/wallpapers/dual-sphere-minimal-gradient-background/thumb.webp",
+  "preview": "/wallpapers/dual-sphere-minimal-gradient-background/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/dual-sphere-minimal-gradient-background/dual-sphere-minimal-gradient-background-1440x2560.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/dual-sphere-minimal-gradient-background/dual-sphere-minimal-gradient-background-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-11-30"
+}

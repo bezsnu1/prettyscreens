@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config.mjs';
+---
+<Base title="Contact" description={`Contact ${SITE.name}.`}>
+  <div class="prose">
+    <h1>Contact</h1>
+    <p>Wallpaper requests, feedback or copyright questions: <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></p>
+  </div>
+</Base>

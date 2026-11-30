@@ -1,0 +1,111 @@
+// Shared helpers for wallpaper scripts.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import sharp from 'sharp';
+
+export const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+export const CONTENT_DIR = path.join(ROOT, 'src/content/wallpapers');
+export const PUBLIC_DIR = path.join(ROOT, 'public/wallpapers');
+export const INBOX_DIR = path.join(ROOT, 'inbox');
+export const IMAGE_EXT = /\.(jpe?g|png|webp|avif|tiff?)$/i;
+
+const SIZES = {
+  landscape: [
+    { label: '4K', width: 3840, height: 2160 },
+    { label: '2K QHD', width: 2560, height: 1440 },
+    { label: 'Full HD', width: 1920, height: 1080 },
+  ],
+  portrait: [
+    { label: 'Phone QHD', width: 1440, height: 2560 },
+    { label: 'iPhone', width: 1290, height: 2796 },
+    { label: 'Phone FHD', width: 1080, height: 1920 },
+  ],
+  square: [{ label: '2048', width: 2048, height: 2048 }],
+};
+
+export const slugify = (s) =>
+  s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 80);
+
+export async function exists(p) {
+  try { await fs.access(p); return true; } catch { return false; }
+}
+
+export async function uniqueSlug(base) {
+  let slug = slugify(base) || 'wallpaper';
+  let i = 2;
+  const original = slug;
+  while (await exists(path.join(CONTENT_DIR, `${slug}.json`))) slug = `${original}-${i++}`;
+  return slug;
+}
+
+export async function existingCategories() {
+  const files = (await fs.readdir(CONTENT_DIR)).filter((f) => f.endsWith('.json'));
+  const cats = new Set();
+  for (const f of files) cats.add(JSON.parse(await fs.readFile(path.join(CONTENT_DIR, f), 'utf8')).category);
+  return [...cats].filter(Boolean).sort();
+}
+
+const toHex = ({ r, g, b }) => '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
+
+/**
+ * Creates all image sizes in public/wallpapers/<slug>/ and writes/updates
+ * src/content/wallpapers/<slug>.json. Text fields (title, description, ...) are
+ * taken from `meta`, or kept from an existing JSON, or set to "TODO".
+ */
+export async function processImage(input, slug, meta = {}) {
+  const src = sharp(input, { limitInputPixels: 300_000_000 }).rotate();
+  const { width, height } = await src.metadata().then(async (m) => {
+    // .rotate() applies EXIF orientation; swap dims if needed
+    const swap = m.orientation && m.orientation >= 5;
+    return swap ? { width: m.height, height: m.width } : { width: m.width, height: m.height };
+  });
+  if (!width || !height) throw new Error(`Cannot read image size: ${input}`);
+  if (Math.min(width, height) < 1000) console.warn(`⚠ ${input} is small (${width}x${height}) – quality may be poor.`);
+
+  const ratio = width / height;
+  const orientation = ratio > 1.15 ? 'landscape' : ratio < 0.87 ? 'portrait' : 'square';
+  const outDir = path.join(PUBLIC_DIR, slug);
+  await fs.mkdir(outDir, { recursive: true });
+  const base = `/wallpapers/${slug}`;
+
+  const { dominant } = await sharp(input).rotate().resize(64).stats();
+
+  await sharp(input).rotate().resize({ width: 600 }).webp({ quality: 72 }).toFile(path.join(outDir, 'thumb.webp'));
+  await sharp(input).rotate().resize({ width: Math.min(1600, width) }).webp({ quality: 80 }).toFile(path.join(outDir, 'preview.webp'));
+
+  const downloads = [];
+  const fitting = SIZES[orientation].filter((s) => s.width <= width && s.height <= height);
+  const biggest = fitting[0];
+  if (!biggest || width > biggest.width * 1.1) {
+    const file = `${slug}-original.jpg`;
+    await sharp(input).rotate().jpeg({ quality: 92, mozjpeg: true }).toFile(path.join(outDir, file));
+    downloads.push({ label: 'Original', width, height, file: `${base}/${file}` });
+  }
+  for (const s of fitting) {
+    const file = `${slug}-${s.width}x${s.height}.jpg`;
+    await sharp(input).rotate()
+      .resize({ width: s.width, height: s.height, fit: 'cover', position: sharp.strategy.attention })
+      .jpeg({ quality: 90, mozjpeg: true })
+      .toFile(path.join(outDir, file));
+    downloads.push({ label: s.label, width: s.width, height: s.height, file: `${base}/${file}` });
+  }
+
+  const jsonPath = path.join(CONTENT_DIR, `${slug}.json`);
+  const prev = (await exists(jsonPath)) ? JSON.parse(await fs.readFile(jsonPath, 'utf8')) : {};
+  const data = {
+    title: meta.title ?? prev.title ?? 'TODO',
+    description: meta.description ?? prev.description ?? 'TODO',
+    category: meta.category ?? prev.category ?? 'TODO',
+    tags: meta.tags ?? prev.tags ?? ['TODO'],
+    color: toHex(dominant),
+    orientation,
+    width,
+    height,
+    thumb: `${base}/thumb.webp`,
+    preview: `${base}/preview.webp`,
+    downloads,
+    added: prev.added ?? new Date().toISOString().slice(0, 10),
+  };
+  await fs.writeFile(jsonPath, JSON.stringify(data, null, 2) + '\n');
+  return { slug, jsonPath, data };
+}

@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getWallpapers, slugify } from '../../lib/utils';
+const all = await getWallpapers();
+const counts = new Map<string, number>();
+all.flatMap((w) => w.data.tags).forEach((t) => counts.set(t, (counts.get(t) ?? 0) + 1));
+const tags = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+---
+<Base title="All Tags" description="All wallpaper tags – find wallpapers by style, color, mood and theme.">
+  <h1>Tags</h1>
+  <ul class="chips">{tags.map(([t, n]) => <li><a href={`/tag/${slugify(t)}/`}>#{t} <span class="muted">{n}</span></a></li>)}</ul>
+</Base>

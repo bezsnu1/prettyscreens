@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config.mjs';
+---
+<Base title="Terms of Use" description={`Terms of use and wallpaper license of ${SITE.name}.`}>
+  <div class="prose">
+    <h1>Terms of Use</h1>
+    <h2>Wallpaper license</h2>
+    <p>All wallpapers on {SITE.name} are free for personal use as backgrounds on your own devices. Redistribution, resale or re-uploading the images to other websites or apps is not permitted without written permission.</p>
+    <h2>Copyright concerns</h2>
+    <p>If you believe any content on this site infringes your rights, contact us at <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> and we will review and remove it promptly.</p>
+  </div>
+</Base>

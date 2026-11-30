@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import Ad from '../../components/Ad.astro';
+import { getWallpapers, slugify, titleCase } from '../../lib/utils';
+
+export async function getStaticPaths() {
+  const all = await getWallpapers();
+  const cats = [...new Set(all.map((w) => w.data.category))];
+  return cats.map((c) => ({ params: { category: slugify(c) }, props: { name: c, items: all.filter((w) => w.data.category === c) } }));
+}
+const { name, items } = Astro.props;
+const label = titleCase(name);
+---
+<Base title={`${label} Wallpapers – Free HD & 4K Downloads`} description={`Browse ${items.length} free ${label.toLowerCase()} wallpapers in HD, 2K and 4K for desktop and phone. Download in one click.`}>
+  <nav class="breadcrumbs"><a href="/">Home</a> › <a href="/category/">Categories</a> › {label}</nav>
+  <h1>{label} Wallpapers</h1>
+  <p class="muted">{items.length} free {label.toLowerCase()} wallpapers for desktop and mobile.</p>
+  <Ad />
+  <Grid items={items} />
+</Base>

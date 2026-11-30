@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config.mjs';
+---
+<Base title="About" description={`About ${SITE.name} – free high-quality wallpapers for desktop and mobile.`}>
+  <div class="prose">
+    <h1>About {SITE.name}</h1>
+    <p>{SITE.name} is a growing collection of free, high-quality wallpapers for desktop computers, laptops, tablets and phones. Every wallpaper is available in multiple resolutions – from Full HD up to 4K – so it looks sharp on any screen.</p>
+    <p>New wallpapers are added regularly. Browse by <a href="/category/">category</a> or <a href="/tag/">tag</a> to find your next background.</p>
+    <p>Questions or suggestions? <a href="/contact/">Get in touch</a>.</p>
+  </div>
+</Base>
