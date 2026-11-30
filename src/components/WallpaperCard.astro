@@ -1,12 +1,57 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { img } from '../lib/utils';
-interface Props { wp: CollectionEntry<'wallpapers'>; eager?: boolean }
+import { getResolutionTier, img, titleCase } from '../lib/utils';
+
+interface Props {
+  wp: CollectionEntry<'wallpapers'>;
+  eager?: boolean;
+}
+
 const { wp, eager = false } = Astro.props;
-const { title, thumb, color, width, height } = wp.data;
+const { title, thumb, color, width, height, orientation, category } = wp.data;
 const thumbH = Math.round((600 * height) / width);
+const tier = getResolutionTier(width, height);
+const orientationLabel =
+  orientation === 'portrait' ? 'Phone' : orientation === 'square' ? 'Square' : 'Desktop';
+const ariaLabel = `${title}${tier ? ` (${tier} ${orientationLabel})` : ` (${orientationLabel})`}`;
 ---
-<a class="card" href={`/wallpaper/${wp.id}/`} style={`background:${color}`}>
-  <img src={img(thumb)} alt={title} width="600" height={thumbH} loading={eager ? 'eager' : 'lazy'} decoding="async" />
-  <span class="card-title">{title}</span>
+<a
+  class="card"
+  href={`/wallpaper/${wp.id}/`}
+  style={`background:${color}`}
+  aria-label={ariaLabel}
+  data-orientation={orientation}
+  data-resolution={tier ?? ''}
+  data-category={category}
+>
+  <img
+    src={img(thumb)}
+    alt={title}
+    width="600"
+    height={thumbH}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+  />
+  <span class="card-badges" aria-hidden="true">
+    {tier && <span class="badge badge-res">{tier}</span>}
+    <span class="badge badge-orient" title={`${titleCase(orientation)} (${width}×${height})`}>
+      {orientation === 'portrait' ? (
+        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="4" y="1.5" width="8" height="13" rx="1.6" />
+        </svg>
+      ) : orientation === 'square' ? (
+        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="2.5" y="2.5" width="11" height="11" rx="1.6" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="1.5" y="3.5" width="13" height="9" rx="1.6" />
+        </svg>
+      )}
+    </span>
+  </span>
+  <span class="card-overlay">
+    <span class="card-title">{title}</span>
+    <span class="card-sub">{titleCase(category)} · {width}×{height}</span>
+  </span>
 </a>

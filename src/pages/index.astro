@@ -4,16 +4,45 @@ import Grid from '../components/Grid.astro';
 import Ad from '../components/Ad.astro';
 import { SITE } from '../site.config.mjs';
 import { getWallpapers, titleCase, slugify } from '../lib/utils';
+
 const all = await getWallpapers();
 const categories = [...new Set(all.map((w) => w.data.category))].sort();
+const has4K = all.some((w) => Math.max(w.data.width, w.data.height) >= 3840);
 ---
 <Base>
-  <h1>{SITE.tagline}</h1>
-  <p class="muted">{SITE.description}</p>
-  <ul class="chips">
-    {categories.map((c) => <li><a href={`/category/${slugify(c)}/`}>{titleCase(c)}</a></li>)}
-  </ul>
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="hero-copy">
+      <p class="hero-eyebrow">{has4K ? 'Free 4K, 2K & HD Downloads' : 'Free High-Resolution Downloads'} · No Watermarks</p>
+      <h1 id="hero-heading">{SITE.tagline}</h1>
+      <p class="hero-lead">{SITE.description}</p>
+      <div class="hero-stats" aria-label="Catalog highlights">
+        <span class="stat"><strong>{all.length}</strong> {all.length === 1 ? 'wallpaper' : 'wallpapers'}</span>
+        <span class="stat-dot" aria-hidden="true">·</span>
+        <span class="stat"><strong>{categories.length}</strong> {categories.length === 1 ? 'category' : 'categories'}</span>
+        <span class="stat-dot" aria-hidden="true">·</span>
+        <span class="stat">Desktop &amp; mobile ready</span>
+      </div>
+    </div>
+
+    <div class="hero-browse">
+      <span class="hero-browse-label">Browse by category</span>
+      <ul class="chips">
+        {categories.map((c) => (
+          <li><a href={`/category/${slugify(c)}/`}>{titleCase(c)}</a></li>
+        ))}
+        <li><a class="chip-ghost" href="/category/">All categories →</a></li>
+        <li><a class="chip-ghost" href="/tag/">Popular tags →</a></li>
+      </ul>
+    </div>
+  </section>
+
   <Ad />
-  <h2>Latest wallpapers</h2>
-  <Grid items={all} />
+
+  <section aria-labelledby="latest-heading">
+    <div class="section-head">
+      <h2 id="latest-heading">Latest wallpapers</h2>
+      <span class="section-count">{all.length} {all.length === 1 ? 'item' : 'items'}</span>
+    </div>
+    <Grid items={all} />
+  </section>
 </Base>

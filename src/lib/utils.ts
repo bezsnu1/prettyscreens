@@ -14,3 +14,11 @@ export async function getWallpapers() {
   const all = await getCollection('wallpapers');
   return all.sort((a, b) => b.data.added.getTime() - a.data.added.getTime());
 }
+
+export function getResolutionTier(width: number, height: number): '4K' | '2K' | 'HD' | null {
+  const longEdge = Math.max(width, height);
+  if (longEdge >= 3840) return '4K';
+  if (longEdge >= 2560) return '2K';
+  if (longEdge >= 1920) return 'HD';
+  return null;
+}

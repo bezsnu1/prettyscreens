@@ -14,9 +14,9 @@ The site is an Astro static site deployed to **Cloudflare Workers** (`wrangler.j
 ---
 
 ## Phase 1: UI, Visual Design & Mobile UX
-- [ ] Upgrade visual design system in `src/styles/global.css` (refined typography hierarchy, subtle surface elevation, polished focus states, smooth hover transitions, consistent spacing scale).
-- [ ] Improve homepage hero section (`src/pages/index.astro`) with a clear value proposition, quick orientation/category entry points, and better visual balance above the fold.
-- [ ] Enhance `WallpaperCard.astro` with subtle resolution badge (e.g. `4K` / `2K` / `HD`), orientation indicator, and accessible keyboard focus styling.
+- [x] Upgrade visual design system in `src/styles/global.css` (refined typography hierarchy, subtle surface elevation, polished focus states, smooth hover transitions, consistent spacing scale).
+- [x] Improve homepage hero section (`src/pages/index.astro`) with a clear value proposition, quick orientation/category entry points, and better visual balance above the fold.
+- [x] Enhance `WallpaperCard.astro` with subtle resolution badge (e.g. `4K` / `2K` / `HD`), orientation indicator, and accessible keyboard focus styling.
 - [ ] Improve mobile navigation and header layout (`src/layouts/Base.astro`) so nav links, search trigger, and logo stay clean on small screens.
 - [ ] Add a fullscreen lightbox preview and interactive device preview toggle (Desktop / Phone frame preview) on `src/pages/wallpaper/[slug].astro`.
 
@@ -47,4 +47,4 @@ The site is an Astro static site deployed to **Cloudflare Workers** (`wrangler.j
 ---
 
 ## Completed Log
-- *(Entries will be added here as tasks are completed.)*
+- **2026-11-30**: Upgraded the visual design system (`src/styles/global.css`), rebuilt the homepage hero (`src/pages/index.astro`) with catalog stats and quick category/tag navigation, and enhanced `WallpaperCard.astro` with `4K`/`2K`/`HD` resolution badges, orientation icons, metadata overlay, and accessible keyboard focus states (`src/lib/utils.ts`).
