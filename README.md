@@ -43,7 +43,7 @@ W `src/site.config.mjs` zmień nazwę strony, opis i e-mail kontaktowy.
 
 ### A) Automatycznie, bez komputera
 - Wrzuć obrazki do folderu `inbox/` w repo przez stronę GitHub (**Add file → Upload files**) albo z aplikacji GitHub na telefonie.
-- Automat ruszy od razu po wrzuceniu, a do tego codziennie o 6:17 (czasu polskiego zimą). W jednym przebiegu przetwarza do 20 obrazków.
+- Automat ruszy od razu po wrzuceniu, a do tego codziennie o 10:17 (czasu polskiego zimą), już po resecie dziennego limitu Gemini. W jednym przebiegu przetwarza do 20 obrazków.
 - Ręczne uruchomienie: zakładka **Actions → Auto wallpapers → Run workflow**.
 - Wynik zobaczysz w zakładce Actions. Po kilku minutach Cloudflare publikuje nowe tapety.
 

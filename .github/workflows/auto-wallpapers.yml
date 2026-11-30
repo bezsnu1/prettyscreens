@@ -1,11 +1,11 @@
 # Runs in GitHub's cloud – your computer can be off.
-# Triggers: every day at 05:17 UTC, whenever images are pushed to inbox/,
+# Triggers: every day at 09:17 UTC, whenever images are pushed to inbox/,
 # or manually (Actions tab → Auto wallpapers → Run workflow).
 name: Auto wallpapers
 
 on:
   schedule:
-    - cron: '17 5 * * *'
+    - cron: '17 9 * * *'   # 10:17 Polish time (winter) – after Gemini's daily quota reset
   push:
     branches: [main]
     paths: ['inbox/**']
