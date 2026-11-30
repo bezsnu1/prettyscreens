@@ -1,0 +1,50 @@
+# Site Improvement Roadmap
+
+This file guides ongoing improvements to the wallpaper site (`bezsnu1/tapety`).
+The site is an Astro static site deployed to **Cloudflare Workers** (`wrangler.jsonc`) on every push to `main`.
+
+## Working Rules for Automated Runs
+- Follow every rule in `.agent/rules/project.md`.
+- Pick **1–2 unchecked tasks** from the earliest incomplete phase.
+- Keep all public site copy in natural **English**.
+- Never delete existing wallpapers, change existing slugs, or hand-edit generated image metadata (`width`, `height`, `downloads`, `color`).
+- Run `npm run build` (which also runs `scripts/check-content.mjs`) before committing.
+- Check off completed tasks and log a brief summary under **Completed Log** below.
+
+---
+
+## Phase 1: UI, Visual Design & Mobile UX
+- [ ] Upgrade visual design system in `src/styles/global.css` (refined typography hierarchy, subtle surface elevation, polished focus states, smooth hover transitions, consistent spacing scale).
+- [ ] Improve homepage hero section (`src/pages/index.astro`) with a clear value proposition, quick orientation/category entry points, and better visual balance above the fold.
+- [ ] Enhance `WallpaperCard.astro` with subtle resolution badge (e.g. `4K` / `2K` / `HD`), orientation indicator, and accessible keyboard focus styling.
+- [ ] Improve mobile navigation and header layout (`src/layouts/Base.astro`) so nav links, search trigger, and logo stay clean on small screens.
+- [ ] Add a fullscreen lightbox preview and interactive device preview toggle (Desktop / Phone frame preview) on `src/pages/wallpaper/[slug].astro`.
+
+## Phase 2: Discovery, Search & Interactive Features
+- [ ] Add fast client-side search (by title, description, category, and tags) powered by a static JSON index generated at build time.
+- [ ] Add interactive client-side filters on the homepage and category pages: filter by orientation (`landscape`, `portrait`, `square`) and resolution tier (`4K`, `2K`, `HD`).
+- [ ] Add a "Copy color hex" button next to the dominant color swatch on wallpaper detail pages, plus a "More in this color family" or tag-based browse enhancement.
+- [ ] Add pagination or progressive "Load more" support to `Grid.astro` so the site stays fast as the catalog grows beyond 50+ wallpapers.
+- [ ] Add a "Recently added" / "Sort by" control (Newest, Highest resolution) on listing pages.
+
+## Phase 3: Technical SEO & AdSense Readiness
+- [ ] Add `BreadcrumbList` JSON-LD structured data to wallpaper, category, and tag pages, and `WebSite` + `SearchAction` JSON-LD to the homepage.
+- [ ] Create dedicated, helpful SEO intro copy (2–3 natural English sentences) for each category page (`src/pages/category/[category].astro`) to avoid thin category pages.
+- [ ] Improve `src/pages/category/index.astro` and `src/pages/tag/index.astro` with wallpaper counts, representative thumbnail previews, and cleaner layout.
+- [ ] Audit and strengthen `about.astro`, `privacy.astro`, `terms.astro`, and `contact.astro` for clarity, trust signals, and AdSense policy readiness (clear licensing, AI/original content disclosure, cookie/ad notice).
+- [ ] Add dynamic Open Graph / Twitter default fallback image for non-wallpaper pages (`index`, `category`, `tag`, `about`).
+
+## Phase 4: Performance, Accessibility & Quality Assurance
+- [ ] Audit Core Web Vitals and HTML/CSS efficiency: verify `loading="lazy"` on below-the-fold images, `decoding="async"`, explicit `width`/`height` on all `<img>` tags to prevent CLS, and minimal client JS.
+- [ ] Run an accessibility pass: semantic landmarks, skip-to-content link, ARIA labels on interactive controls, color contrast checks, and keyboard navigation.
+- [ ] Polish `404.astro` with a helpful search/category shortcut and a grid of featured wallpapers so lost visitors stay on the site.
+- [ ] Extend `scripts/check-content.mjs` to catch common SEO issues (duplicate titles, missing/too-short descriptions, broken relative asset paths, invalid hex colors).
+
+## Phase 5: Content & Wallpaper Catalog Growth
+- [ ] Audit existing wallpaper metadata (`src/content/wallpapers/*.json`) for title/description length, long-tail SEO phrasing, and tag consistency (without changing slugs or generated fields).
+- [ ] Establish a repeatable workflow/guidelines for adding new high-resolution original/AI wallpapers targeting high-intent long-tail queries (e.g., dark minimal, OLED mobile, ultrawide nature, abstract gradients) processed via `scripts/lib.mjs`.
+
+---
+
+## Completed Log
+- *(Entries will be added here as tasks are completed.)*

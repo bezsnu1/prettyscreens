@@ -4,7 +4,7 @@ trigger: always_on
 # Wallpaper site – project rules
 
 ## Stack
-- Astro static site, deployed by Cloudflare Pages on every push to `main`.
+- Astro static site, deployed by Cloudflare Workers (`wrangler.jsonc`) on every push to `main`.
 - Each wallpaper = `src/content/wallpapers/<slug>.json` + images in `public/wallpapers/<slug>/`.
 - Images are generated ONLY by `scripts/lib.mjs` (`npm run process`, `npm run auto`). Never hand-edit width/height/downloads/color fields.
 - Site settings: `src/site.config.mjs`. Styles: `src/styles/global.css`.
