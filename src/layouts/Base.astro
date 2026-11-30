@@ -8,12 +8,22 @@ interface Props {
   description?: string;
   image?: string;
   type?: 'website' | 'article';
-  jsonLd?: object;
+  jsonLd?: object | object[];
 }
+
 const { title, description = SITE.description, image, type = 'website', jsonLd } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} – ${SITE.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
+const pathname = Astro.url.pathname;
+
+const navLinks = [
+  { href: '/category/', label: 'Categories', match: '/category/' },
+  { href: '/tag/', label: 'Tags', match: '/tag/' },
+  { href: '/about/', label: 'About', match: '/about/' },
+];
+
+const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 <!doctype html>
 <html lang="en">
@@ -32,30 +42,97 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
     <meta property="og:url" content={canonical} />
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
-    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {jsonLdList.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
     {ADSENSE_CLIENT && (
-      <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`} crossorigin="anonymous" />
+      <script
+        async
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
+        crossorigin="anonymous"
+      />
     )}
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header">
       <div class="wrap header-inner">
-        <a href="/" class="logo">{SITE.name}</a>
-        <nav>
-          <a href="/category/">Categories</a>
-          <a href="/tag/">Tags</a>
-          <a href="/about/">About</a>
-        </nav>
+        <a href="/" class="logo">
+          <span class="logo-mark" aria-hidden="true"></span>
+          <span>{SITE.name}</span>
+        </a>
+
+        <div class="header-actions">
+          <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
+            {navLinks.map((link) => {
+              const active = pathname.startsWith(link.match);
+              return (
+                <a href={link.href} aria-current={active ? 'page' : undefined} class={active ? 'active' : undefined}>
+                  {link.label}
+                </a>
+              );
+            })}
+          </nav>
+
+          <button
+            type="button"
+            class="nav-toggle"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="site-nav"
+          >
+            <svg class="icon-menu" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+            <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="6" y1="6" x2="18" y2="18" />
+              <line x1="18" y1="6" x2="6" y2="18" />
+            </svg>
+          </button>
+        </div>
       </div>
     </header>
-    <main class="wrap">
+
+    <main id="main-content" class="wrap">
       <slot />
     </main>
+
     <footer class="site-footer">
-      <div class="wrap">
+      <div class="wrap footer-inner">
         <p>© {new Date().getFullYear()} {SITE.name}. All wallpapers are free for personal use.</p>
-        <p><a href="/about/">About</a> · <a href="/privacy/">Privacy Policy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a></p>
+        <p class="footer-links">
+          <a href="/about/">About</a> · <a href="/privacy/">Privacy Policy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a>
+        </p>
       </div>
     </footer>
+
+    <script is:inline>
+      (() => {
+        const toggle = document.querySelector('.nav-toggle');
+        const nav = document.getElementById('site-nav');
+        if (!toggle || !nav) return;
+
+        const close = () => {
+          toggle.setAttribute('aria-expanded', 'false');
+          nav.classList.remove('is-open');
+        };
+
+        toggle.addEventListener('click', () => {
+          const open = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', String(!open));
+          nav.classList.toggle('is-open', !open);
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') close();
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!nav.contains(e.target) && !toggle.contains(e.target)) close();
+        });
+      })();
+    </script>
   </body>
 </html>

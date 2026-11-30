@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
-import { getWallpapers, img, slugify, titleCase } from '../../lib/utils';
+import { getResolutionTier, getWallpapers, img, slugify, titleCase } from '../../lib/utils';
 import { SITE } from '../../site.config.mjs';
 
 export async function getStaticPaths() {
@@ -10,7 +10,12 @@ export async function getStaticPaths() {
   return all.map((wp) => {
     const related = all
       .filter((o) => o.id !== wp.id)
-      .map((o) => ({ o, score: (o.data.category === wp.data.category ? 3 : 0) + o.data.tags.filter((t) => wp.data.tags.includes(t)).length }))
+      .map((o) => ({
+        o,
+        score:
+          (o.data.category === wp.data.category ? 3 : 0) +
+          o.data.tags.filter((t) => wp.data.tags.includes(t)).length,
+      }))
       .filter((x) => x.score > 0)
       .sort((a, b) => b.score - a.score)
       .slice(0, 8)
@@ -18,15 +23,20 @@ export async function getStaticPaths() {
     return { params: { slug: wp.id }, props: { wp, related } };
   });
 }
+
 const { wp, related } = Astro.props;
 const d = wp.data;
 const previewH = Math.round((1600 * d.height) / d.width);
-const jsonLd = {
+const tier = getResolutionTier(d.width, d.height);
+const previewUrl = img(d.preview);
+const fullUrl = img(d.downloads[0].file);
+
+const imageJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ImageObject',
   name: d.title,
   description: d.description,
-  contentUrl: new URL(img(d.downloads[0].file), Astro.site).href,
+  contentUrl: new URL(fullUrl, Astro.site).href,
   thumbnailUrl: new URL(img(d.thumb), Astro.site).href,
   width: d.width,
   height: d.height,
@@ -36,28 +46,112 @@ const jsonLd = {
   copyrightNotice: SITE.name,
   acquireLicensePage: new URL('/terms/', Astro.site).href,
 };
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: titleCase(d.category),
+      item: new URL(`/category/${slugify(d.category)}/`, Astro.site).href,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: d.title,
+      item: new URL(`/wallpaper/${wp.id}/`, Astro.site).href,
+    },
+  ],
+};
 ---
-<Base title={`${d.title} – Free ${d.width >= 3840 || d.height >= 3840 ? '4K ' : ''}Wallpaper`} description={d.description} image={img(d.preview)} type="article" jsonLd={jsonLd}>
-  <nav class="breadcrumbs"><a href="/">Home</a> › <a href={`/category/${slugify(d.category)}/`}>{titleCase(d.category)}</a> › {d.title}</nav>
+<Base
+  title={`${d.title} – Free ${tier === '4K' ? '4K ' : ''}Wallpaper`}
+  description={d.description}
+  image={previewUrl}
+  type="article"
+  jsonLd={[imageJsonLd, breadcrumbJsonLd]}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href={`/category/${slugify(d.category)}/`}>{titleCase(d.category)}</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">{d.title}</span>
+  </nav>
+
   <div class="wp">
-    <div class={`wp-image ${d.orientation}`} style={`background:${d.color}`}>
-      <img src={img(d.preview)} alt={d.title} width="1600" height={previewH} fetchpriority="high" />
+    <div class="wp-stage">
+      <div class="preview-bar" role="toolbar" aria-label="Wallpaper preview options">
+        <div class="preview-tabs" role="tablist" aria-label="Preview mode">
+          <button type="button" class="preview-tab is-active" role="tab" aria-selected="true" data-mode="original">
+            Original
+          </button>
+          <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="desktop">
+            Desktop
+          </button>
+          <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="phone">
+            Phone
+          </button>
+        </div>
+
+        <button type="button" class="preview-fullscreen-btn" id="open-lightbox" aria-label="Open fullscreen preview">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="13 3 17 3 17 7" />
+            <polyline points="7 17 3 17 3 13" />
+            <line x1="17" y1="3" x2="12" y2="8" />
+            <line x1="3" y1="17" x2="8" y2="12" />
+          </svg>
+          <span>Fullscreen</span>
+        </button>
+      </div>
+
+      <div class={`wp-image ${d.orientation}`} id="wp-preview-frame" data-mode="original" style={`background:${d.color}`}>
+        <div class="device-chrome device-desktop-bar" aria-hidden="true">
+          <span class="device-dots"><i></i><i></i><i></i></span>
+          <span class="device-clock">09:41</span>
+        </div>
+        <div class="device-chrome device-phone-notch" aria-hidden="true">
+          <span class="phone-time">09:41</span>
+          <span class="phone-date">Monday, June 12</span>
+        </div>
+        <button type="button" class="wp-image-trigger" id="wp-image-trigger" aria-label={`Inspect ${d.title} in fullscreen`}>
+          <img src={previewUrl} alt={d.title} width="1600" height={previewH} fetchpriority="high" />
+        </button>
+        <div class="device-chrome device-desktop-dock" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
     </div>
-    <aside>
+
+    <aside class="wp-sidebar">
       <h1>{d.title}</h1>
-      <p>{d.description}</p>
+      <p class="muted">{d.description}</p>
       <div class="downloads">
         {d.downloads.map((dl, i) => (
           <a class={`btn ${i === 0 ? '' : 'secondary'}`} href={img(dl.file)} download>
-            <span>Download {dl.label}</span><span>{dl.width}×{dl.height}</span>
+            <span>Download {dl.label}</span>
+            <span class="btn-dim">{dl.width}×{dl.height}</span>
           </a>
         ))}
       </div>
       <dl class="meta">
-        <dt>Category</dt><dd><a href={`/category/${slugify(d.category)}/`}>{titleCase(d.category)}</a></dd>
-        <dt>Resolution</dt><dd>{d.width}×{d.height}</dd>
-        <dt>Orientation</dt><dd>{titleCase(d.orientation)}</dd>
-        <dt>Main color</dt><dd><span class="swatch" style={`background:${d.color}`}></span>{d.color}</dd>
+        <dt>Category</dt>
+        <dd><a href={`/category/${slugify(d.category)}/`}>{titleCase(d.category)}</a></dd>
+        <dt>Resolution</dt>
+        <dd>{d.width}×{d.height}{tier ? ` (${tier})` : ''}</dd>
+        <dt>Orientation</dt>
+        <dd>{titleCase(d.orientation)}</dd>
+        <dt>Main color</dt>
+        <dd class="color-dd">
+          <span class="swatch" style={`background:${d.color}`}></span>
+          <code>{d.color}</code>
+          <button type="button" class="copy-hex-btn" data-hex={d.color} aria-label={`Copy color ${d.color}`}>
+            Copy
+          </button>
+        </dd>
       </dl>
       <ul class="chips">
         {d.tags.map((t) => <li><a href={`/tag/${slugify(t)}/`}>#{t}</a></li>)}
@@ -65,5 +159,90 @@ const jsonLd = {
       <Ad />
     </aside>
   </div>
-  {related.length > 0 && (<><h2>Similar wallpapers</h2><Grid items={related} /></>)}
+
+  {related.length > 0 && (
+    <section aria-labelledby="similar-heading">
+      <div class="section-head">
+        <h2 id="similar-heading">Similar wallpapers</h2>
+        <span class="section-count">{related.length} {related.length === 1 ? 'match' : 'matches'}</span>
+      </div>
+      <Grid items={related} />
+    </section>
+  )}
+
+  <div class="lightbox" id="wp-lightbox" role="dialog" aria-modal="true" aria-label={`Fullscreen preview of ${d.title}`} hidden>
+    <button type="button" class="lightbox-close" id="close-lightbox" aria-label="Close fullscreen preview">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="6" y1="6" x2="18" y2="18" />
+        <line x1="18" y1="6" x2="6" y2="18" />
+      </svg>
+    </button>
+    <img src={previewUrl} alt={d.title} width="1600" height={previewH} />
+    <div class="lightbox-bar">
+      <span>{d.title} · {d.width}×{d.height}</span>
+      <a class="btn" href={fullUrl} download>Download {d.downloads[0].label}</a>
+    </div>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const frame = document.getElementById('wp-preview-frame');
+      const tabs = document.querySelectorAll('.preview-tab');
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const mode = tab.getAttribute('data-mode') || 'original';
+          if (frame) frame.setAttribute('data-mode', mode);
+          tabs.forEach((t) => {
+            const active = t === tab;
+            t.classList.toggle('is-active', active);
+            t.setAttribute('aria-selected', String(active));
+          });
+        });
+      });
+
+      const lightbox = document.getElementById('wp-lightbox');
+      const openBtn = document.getElementById('open-lightbox');
+      const imgTrigger = document.getElementById('wp-image-trigger');
+      const closeBtn = document.getElementById('close-lightbox');
+
+      const openLightbox = () => {
+        if (!lightbox) return;
+        lightbox.hidden = false;
+        document.body.style.overflow = 'hidden';
+        closeBtn?.focus();
+      };
+
+      const closeLightbox = () => {
+        if (!lightbox || lightbox.hidden) return;
+        lightbox.hidden = true;
+        document.body.style.overflow = '';
+        openBtn?.focus();
+      };
+
+      openBtn?.addEventListener('click', openLightbox);
+      imgTrigger?.addEventListener('click', openLightbox);
+      closeBtn?.addEventListener('click', closeLightbox);
+      lightbox?.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeLightbox();
+      });
+
+      const copyBtn = document.querySelector('.copy-hex-btn');
+      copyBtn?.addEventListener('click', async () => {
+        const hex = copyBtn.getAttribute('data-hex');
+        if (!hex) return;
+        try {
+          await navigator.clipboard.writeText(hex);
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => {
+            copyBtn.textContent = 'Copy';
+          }, 1600);
+        } catch {
+          copyBtn.textContent = hex;
+        }
+      });
+    })();
+  </script>
 </Base>

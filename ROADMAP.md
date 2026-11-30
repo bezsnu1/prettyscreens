@@ -17,13 +17,13 @@ The site is an Astro static site deployed to **Cloudflare Workers** (`wrangler.j
 - [x] Upgrade visual design system in `src/styles/global.css` (refined typography hierarchy, subtle surface elevation, polished focus states, smooth hover transitions, consistent spacing scale).
 - [x] Improve homepage hero section (`src/pages/index.astro`) with a clear value proposition, quick orientation/category entry points, and better visual balance above the fold.
 - [x] Enhance `WallpaperCard.astro` with subtle resolution badge (e.g. `4K` / `2K` / `HD`), orientation indicator, and accessible keyboard focus styling.
-- [ ] Improve mobile navigation and header layout (`src/layouts/Base.astro`) so nav links, search trigger, and logo stay clean on small screens.
-- [ ] Add a fullscreen lightbox preview and interactive device preview toggle (Desktop / Phone frame preview) on `src/pages/wallpaper/[slug].astro`.
+- [x] Improve mobile navigation and header layout (`src/layouts/Base.astro`) so nav links, search trigger, and logo stay clean on small screens.
+- [x] Add a fullscreen lightbox preview and interactive device preview toggle (Desktop / Phone frame preview) on `src/pages/wallpaper/[slug].astro`.
 
 ## Phase 2: Discovery, Search & Interactive Features
 - [ ] Add fast client-side search (by title, description, category, and tags) powered by a static JSON index generated at build time.
 - [ ] Add interactive client-side filters on the homepage and category pages: filter by orientation (`landscape`, `portrait`, `square`) and resolution tier (`4K`, `2K`, `HD`).
-- [ ] Add a "Copy color hex" button next to the dominant color swatch on wallpaper detail pages, plus a "More in this color family" or tag-based browse enhancement.
+- [x] Add a "Copy color hex" button next to the dominant color swatch on wallpaper detail pages, plus a "More in this color family" or tag-based browse enhancement.
 - [ ] Add pagination or progressive "Load more" support to `Grid.astro` so the site stays fast as the catalog grows beyond 50+ wallpapers.
 - [ ] Add a "Recently added" / "Sort by" control (Newest, Highest resolution) on listing pages.
 
@@ -48,3 +48,4 @@ The site is an Astro static site deployed to **Cloudflare Workers** (`wrangler.j
 
 ## Completed Log
 - **2026-11-30**: Upgraded the visual design system (`src/styles/global.css`), rebuilt the homepage hero (`src/pages/index.astro`) with catalog stats and quick category/tag navigation, and enhanced `WallpaperCard.astro` with `4K`/`2K`/`HD` resolution badges, orientation icons, metadata overlay, and accessible keyboard focus states (`src/lib/utils.ts`).
+- **2026-11-30**: Completed Phase 1 — added responsive mobile navigation drawer, active link highlights, and skip-to-content link in `src/layouts/Base.astro`; added Desktop/Phone device preview frames, fullscreen lightbox, copy-hex color button, and `BreadcrumbList` JSON-LD on `src/pages/wallpaper/[slug].astro`.
