@@ -1231,6 +1231,47 @@ h2 {
   font-weight: 650;
 }
 
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #0b0d12;
+  font-size: 0.72rem;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.nav-badge[hidden] {
+  display: none;
+}
+
+.preview-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.save-btn.is-saved {
+  background: var(--accent-soft);
+  border-color: rgba(124, 156, 255, 0.45);
+  color: var(--accent-strong);
+}
+
+.save-btn.is-saved svg {
+  fill: currentColor;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition-duration: 0.01ms !important;

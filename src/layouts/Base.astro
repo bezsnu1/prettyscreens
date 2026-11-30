@@ -18,9 +18,11 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
 const pathname = Astro.url.pathname;
 
 const navLinks = [
+  { href: '/desktop/', label: 'Desktop', match: '/desktop/' },
+  { href: '/phone/', label: 'Phone', match: '/phone/' },
   { href: '/category/', label: 'Categories', match: '/category/' },
   { href: '/tag/', label: 'Tags', match: '/tag/' },
-  { href: '/about/', label: 'About', match: '/about/' },
+  { href: '/saved/', label: 'Saved', match: '/saved/', isSaved: true },
 ];
 
 const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
@@ -35,6 +37,7 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS Feed`} href="/rss.xml" />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -77,7 +80,8 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
               const active = pathname.startsWith(link.match);
               return (
                 <a href={link.href} aria-current={active ? 'page' : undefined} class={active ? 'active' : undefined}>
-                  {link.label}
+                  <span>{link.label}</span>
+                  {link.isSaved && <span class="nav-badge" id="nav-saved-count" hidden>0</span>}
                 </a>
               );
             })}
@@ -112,7 +116,7 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       <div class="wrap footer-inner">
         <p>© {new Date().getFullYear()} {SITE.name}. All wallpapers are free for personal use.</p>
         <p class="footer-links">
-          <a href="/about/">About</a> · <a href="/privacy/">Privacy Policy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a>
+          <a href="/about/">About</a> · <a href="/privacy/">Privacy Policy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a> · <a href="/rss.xml">RSS</a>
         </p>
       </div>
     </footer>
@@ -151,6 +155,21 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
           if (searchInput) searchInput.focus();
           else window.location.href = '/search/';
         });
+        const updateSavedBadge = () => {
+          const badge = document.getElementById('nav-saved-count');
+          if (!badge) return;
+          try {
+            const list = JSON.parse(localStorage.getItem('wh_saved_wallpapers_v1') || '[]');
+            const count = Array.isArray(list) ? list.length : 0;
+            badge.textContent = String(count);
+            badge.hidden = count === 0;
+          } catch {
+            badge.hidden = true;
+          }
+        };
+        updateSavedBadge();
+        window.addEventListener('wh-saved-updated', updateSavedBadge);
+        window.addEventListener('storage', updateSavedBadge);
       })();
     </script>
   </body>

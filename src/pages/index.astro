@@ -40,8 +40,10 @@ const websiteJsonLd = {
     </div>
 
     <div class="hero-browse">
-      <span class="hero-browse-label">Browse by category</span>
+      <span class="hero-browse-label">Browse collections</span>
       <ul class="chips">
+        <li><a href="/desktop/">Desktop 4K</a></li>
+        <li><a href="/phone/">Phone</a></li>
         {categories.map((c) => (
           <li><a href={`/category/${slugify(c)}/`}>{titleCase(c)}</a></li>
         ))}

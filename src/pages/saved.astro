@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config.mjs';
+---
+<Base
+  title="Saved Wallpapers"
+  description={`View your bookmarked desktop and phone wallpapers saved on ${SITE.name}.`}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Saved</span>
+  </nav>
+
+  <div class="section-head">
+    <h1>Saved wallpapers</h1>
+    <button type="button" class="btn secondary" id="clear-saved-btn" hidden>Clear all</button>
+  </div>
+  <p class="muted" id="saved-status" aria-live="polite">Loading your saved wallpapers...</p>
+
+  <div class="grid" id="saved-grid"></div>
+
+  <div class="filter-empty" id="saved-empty" hidden>
+    <p class="muted">You haven't saved any wallpapers yet. Open any wallpaper and click "Save" to bookmark it here.</p>
+    <a class="btn" href="/">Browse wallpapers</a>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const STORAGE_KEY = 'wh_saved_wallpapers_v1';
+      const grid = document.getElementById('saved-grid');
+      const status = document.getElementById('saved-status');
+      const emptyEl = document.getElementById('saved-empty');
+      const clearBtn = document.getElementById('clear-saved-btn');
+      if (!grid || !status || !emptyEl) return;
+
+      const getSaved = () => {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      };
+
+      const esc = (s) =>
+        String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+
+      const render = async () => {
+        const slugs = getSaved();
+        if (slugs.length === 0) {
+          grid.innerHTML = '';
+          status.textContent = '0 saved wallpapers (stored privately in your browser).';
+          emptyEl.hidden = false;
+          if (clearBtn) clearBtn.hidden = true;
+          return;
+        }
+
+        const all = await fetch('/search-index.json').then((r) => r.json());
+        const bySlug = new Map(all.map((item) => [item.slug, item]));
+        const items = slugs.map((s) => bySlug.get(s)).filter(Boolean);
+
+        if (items.length === 0) {
+          grid.innerHTML = '';
+          status.textContent = '0 saved wallpapers.';
+          emptyEl.hidden = false;
+          if (clearBtn) clearBtn.hidden = true;
+          return;
+        }
+
+        emptyEl.hidden = true;
+        if (clearBtn) clearBtn.hidden = false;
+        status.textContent = `${items.length} saved ${items.length === 1 ? 'wallpaper' : 'wallpapers'} (stored privately in your browser).`;
+
+        grid.innerHTML = items
+          .map((item) => {
+            const thumbH = Math.round((600 * item.height) / item.width);
+            const badge = item.tier ? `<span class="badge badge-res">${esc(item.tier)}</span>` : '';
+            return `
+              <a class="card" href="/wallpaper/${encodeURIComponent(item.slug)}/" style="background:${esc(item.color)}">
+                <img src="${esc(item.thumb)}" alt="${esc(item.title)}" width="600" height="${thumbH}" loading="lazy" decoding="async" />
+                <span class="card-badges" aria-hidden="true">${badge}</span>
+                <span class="card-overlay">
+                  <span class="card-title">${esc(item.title)}</span>
+                  <span class="card-sub">${esc(item.category)} · ${item.width}×${item.height}</span>
+                </span>
+              </a>
+            `;
+          })
+          .join('');
+      };
+
+      clearBtn?.addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        window.dispatchEvent(new Event('wh-saved-updated'));
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</Base>
