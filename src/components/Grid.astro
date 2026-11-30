@@ -1,10 +1,168 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import WallpaperCard from './WallpaperCard.astro';
-interface Props { items: CollectionEntry<'wallpapers'>[] }
-const { items } = Astro.props;
+
+interface Props {
+  items: CollectionEntry<'wallpapers'>[];
+  filterable?: boolean;
+  pageSize?: number;
+}
+
+const { items, filterable = false, pageSize = 24 } = Astro.props;
+const gridId = `grid-${Math.random().toString(36).slice(2, 8)}`;
 ---
-<div class="grid">
-  {items.map((wp, i) => <WallpaperCard wp={wp} eager={i < 4} />)}
+<div class="grid-wrapper" data-grid-wrapper={gridId} data-page-size={pageSize}>
+  {filterable && items.length > 0 && (
+    <div class="filter-bar" role="region" aria-label="Filter and sort wallpapers">
+      <div class="filter-group" role="group" aria-label="Filter by orientation">
+        <span class="filter-label">Device</span>
+        <button type="button" class="filter-pill is-active" data-filter-orientation="all" aria-pressed="true">All</button>
+        <button type="button" class="filter-pill" data-filter-orientation="landscape" aria-pressed="false">Desktop</button>
+        <button type="button" class="filter-pill" data-filter-orientation="portrait" aria-pressed="false">Phone</button>
+        <button type="button" class="filter-pill" data-filter-orientation="square" aria-pressed="false">Square</button>
+      </div>
+
+      <div class="filter-group" role="group" aria-label="Filter by resolution">
+        <span class="filter-label">Quality</span>
+        <button type="button" class="filter-pill is-active" data-filter-resolution="all" aria-pressed="true">All</button>
+        <button type="button" class="filter-pill" data-filter-resolution="4K" aria-pressed="false">4K</button>
+        <button type="button" class="filter-pill" data-filter-resolution="2K" aria-pressed="false">2K</button>
+        <button type="button" class="filter-pill" data-filter-resolution="HD" aria-pressed="false">HD</button>
+      </div>
+
+      <div class="filter-sort">
+        <label class="filter-label" for={`${gridId}-sort`}>Sort</label>
+        <select id={`${gridId}-sort`} class="filter-select" data-filter-sort>
+          <option value="newest">Newest first</option>
+          <option value="resolution">Highest resolution</option>
+        </select>
+      </div>
+    </div>
+  )}
+
+  <div class="grid" data-grid-container>
+    {items.map((wp, i) => <WallpaperCard wp={wp} eager={i < 4} />)}
+  </div>
+
+  {items.length === 0 && <p class="muted">No wallpapers here yet.</p>}
+
+  <div class="filter-empty" data-filter-empty hidden>
+    <p class="muted">No wallpapers match the selected filters.</p>
+    <button type="button" class="btn secondary" data-filter-reset>Reset filters</button>
+  </div>
+
+  {items.length > pageSize && (
+    <div class="load-more-wrap" data-load-more-wrap>
+      <button type="button" class="btn secondary" data-load-more>Load more wallpapers</button>
+    </div>
+  )}
 </div>
-{items.length === 0 && <p class="muted">No wallpapers here yet.</p>}
+
+{(filterable || items.length > pageSize) && (
+  <script is:inline define:vars={{ gridId }}>
+    (() => {
+      const root = document.querySelector(`[data-grid-wrapper="${gridId}"]`);
+      if (!root) return;
+      const container = root.querySelector('[data-grid-container]');
+      if (!container) return;
+
+      const pageSize = Number(root.getAttribute('data-page-size')) || 24;
+      let visibleLimit = pageSize;
+      let orientation = 'all';
+      let resolution = 'all';
+      let sortBy = 'newest';
+
+      const cards = Array.from(container.querySelectorAll('.card'));
+      const emptyEl = root.querySelector('[data-filter-empty]');
+      const loadMoreWrap = root.querySelector('[data-load-more-wrap]');
+      const loadMoreBtn = root.querySelector('[data-load-more]');
+      const orientBtns = root.querySelectorAll('[data-filter-orientation]');
+      const resBtns = root.querySelectorAll('[data-filter-resolution]');
+      const sortSelect = root.querySelector('[data-filter-sort]');
+      const resetBtn = root.querySelector('[data-filter-reset]');
+
+      const apply = () => {
+        const sorted = [...cards].sort((a, b) => {
+          if (sortBy === 'resolution') {
+            return Number(b.getAttribute('data-pixels') || 0) - Number(a.getAttribute('data-pixels') || 0);
+          }
+          return Number(b.getAttribute('data-added') || 0) - Number(a.getAttribute('data-added') || 0);
+        });
+
+        sorted.forEach((card) => container.appendChild(card));
+
+        let matchedCount = 0;
+        sorted.forEach((card) => {
+          const cOrient = card.getAttribute('data-orientation') || '';
+          const cRes = card.getAttribute('data-resolution') || '';
+          const matchesOrient = orientation === 'all' || cOrient === orientation;
+          const matchesRes = resolution === 'all' || cRes === resolution;
+          if (matchesOrient && matchesRes) {
+            matchedCount += 1;
+            card.hidden = matchedCount > visibleLimit;
+          } else {
+            card.hidden = true;
+          }
+        });
+
+        if (emptyEl) emptyEl.hidden = matchedCount > 0;
+        if (loadMoreWrap) loadMoreWrap.hidden = matchedCount <= visibleLimit;
+      };
+
+      orientBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          orientation = btn.getAttribute('data-filter-orientation') || 'all';
+          visibleLimit = pageSize;
+          orientBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', String(active));
+          });
+          apply();
+        });
+      });
+
+      resBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          resolution = btn.getAttribute('data-filter-resolution') || 'all';
+          visibleLimit = pageSize;
+          resBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', String(active));
+          });
+          apply();
+        });
+      });
+
+      sortSelect?.addEventListener('change', () => {
+        sortBy = sortSelect.value;
+        apply();
+      });
+
+      loadMoreBtn?.addEventListener('click', () => {
+        visibleLimit += pageSize;
+        apply();
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        orientation = 'all';
+        resolution = 'all';
+        visibleLimit = pageSize;
+        orientBtns.forEach((b) => {
+          const active = b.getAttribute('data-filter-orientation') === 'all';
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        resBtns.forEach((b) => {
+          const active = b.getAttribute('data-filter-resolution') === 'all';
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        apply();
+      });
+
+      apply();
+    })();
+  </script>
+)}

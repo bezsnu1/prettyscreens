@@ -8,8 +8,23 @@ import { getWallpapers, titleCase, slugify } from '../lib/utils';
 const all = await getWallpapers();
 const categories = [...new Set(all.map((w) => w.data.category))].sort();
 const has4K = all.some((w) => Math.max(w.data.width, w.data.height) >= 3840);
+const websiteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.name,
+  url: new URL('/', Astro.site).href,
+  description: SITE.description,
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: `${new URL('/search/', Astro.site).href}?q={search_term_string}`,
+    },
+    'query-input': 'required name=search_term_string',
+  },
+};
 ---
-<Base>
+<Base jsonLd={websiteJsonLd}>
   <section class="hero" aria-labelledby="hero-heading">
     <div class="hero-copy">
       <p class="hero-eyebrow">{has4K ? 'Free 4K, 2K & HD Downloads' : 'Free High-Resolution Downloads'} · No Watermarks</p>
@@ -43,6 +58,6 @@ const has4K = all.some((w) => Math.max(w.data.width, w.data.height) >= 3840);
       <h2 id="latest-heading">Latest wallpapers</h2>
       <span class="section-count">{all.length} {all.length === 1 ? 'item' : 'items'}</span>
     </div>
-    <Grid items={all} />
+    <Grid items={all} filterable={true} />
   </section>
 </Base>

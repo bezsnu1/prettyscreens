@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config.mjs';
+---
+<Base
+  title="Search Wallpapers"
+  description={`Search free HD, 2K and 4K wallpapers on ${SITE.name} by title, category, mood, or tag.`}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Search</span>
+  </nav>
+
+  <h1>Search wallpapers</h1>
+  <p class="muted">Find wallpapers by subject, mood, color, category, or tag.</p>
+
+  <form class="search-page-form" id="search-page-form" role="search">
+    <label class="sr-only" for="search-page-input">Search wallpapers</label>
+    <input
+      id="search-page-input"
+      type="search"
+      name="q"
+      placeholder="Try &quot;forest&quot;, &quot;minimal&quot;, &quot;mountain&quot;, &quot;dark&quot;..."
+      autocomplete="off"
+      autofocus
+    />
+    <button type="submit" class="btn">Search</button>
+  </form>
+
+  <p class="muted" id="search-status" aria-live="polite"></p>
+  <div class="grid" id="search-results"></div>
+
+  <script is:inline>
+    (() => {
+      const form = document.getElementById('search-page-form');
+      const input = document.getElementById('search-page-input');
+      const status = document.getElementById('search-status');
+      const results = document.getElementById('search-results');
+      if (!form || !input || !status || !results) return;
+
+      let indexPromise = null;
+      const loadIndex = () => {
+        if (!indexPromise) {
+          indexPromise = fetch('/search-index.json').then((r) => r.json());
+        }
+        return indexPromise;
+      };
+
+      const esc = (s) =>
+        String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+
+      const render = (items, query) => {
+        if (!query) {
+          status.textContent = `Showing all ${items.length} wallpapers. Type to filter instantly.`;
+        } else {
+          status.textContent =
+            items.length === 0
+              ? `No wallpapers matched "${query}". Try a broader keyword or browse categories.`
+              : `Found ${items.length} ${items.length === 1 ? 'wallpaper' : 'wallpapers'} for "${query}".`;
+        }
+
+        results.innerHTML = items
+          .map((item) => {
+            const thumbH = Math.round((600 * item.height) / item.width);
+            const badge = item.tier ? `<span class="badge badge-res">${esc(item.tier)}</span>` : '';
+            return `
+              <a class="card" href="/wallpaper/${encodeURIComponent(item.slug)}/" style="background:${esc(item.color)}">
+                <img src="${esc(item.thumb)}" alt="${esc(item.title)}" width="600" height="${thumbH}" loading="lazy" decoding="async" />
+                <span class="card-badges" aria-hidden="true">${badge}</span>
+                <span class="card-overlay">
+                  <span class="card-title">${esc(item.title)}</span>
+                  <span class="card-sub">${esc(item.category)} · ${item.width}×${item.height}</span>
+                </span>
+              </a>
+            `;
+          })
+          .join('');
+      };
+
+      const runSearch = async (raw) => {
+        const query = raw.trim();
+        const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+        const all = await loadIndex();
+        const matched =
+          terms.length === 0
+            ? all
+            : all.filter((item) => {
+                const haystack = `${item.title} ${item.description} ${item.category} ${(item.tags || []).join(' ')} ${item.orientation} ${item.tier || ''}`.toLowerCase();
+                return terms.every((t) => haystack.includes(t));
+              });
+        render(matched, query);
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const initialQ = params.get('q') || '';
+      input.value = initialQ;
+      runSearch(initialQ);
+
+      input.addEventListener('input', () => {
+        const val = input.value;
+        const url = new URL(window.location.href);
+        if (val.trim()) url.searchParams.set('q', val.trim());
+        else url.searchParams.delete('q');
+        window.history.replaceState({}, '', url);
+        runSearch(val);
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        runSearch(input.value);
+      });
+    })();
+  </script>
+</Base>

@@ -63,6 +63,15 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
         </a>
 
         <div class="header-actions">
+          <a href="/search/" class="header-search-link" aria-label="Search wallpapers">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.5" />
+              <line x1="13.5" y1="13.5" x2="17" y2="17" />
+            </svg>
+            <span class="header-search-text">Search</span>
+            <kbd class="header-search-kbd" aria-hidden="true">/</kbd>
+          </a>
+
           <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
             {navLinks.map((link) => {
               const active = pathname.startsWith(link.match);
@@ -112,25 +121,35 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       (() => {
         const toggle = document.querySelector('.nav-toggle');
         const nav = document.getElementById('site-nav');
-        if (!toggle || !nav) return;
+        if (toggle && nav) {
+          const close = () => {
+            toggle.setAttribute('aria-expanded', 'false');
+            nav.classList.remove('is-open');
+          };
 
-        const close = () => {
-          toggle.setAttribute('aria-expanded', 'false');
-          nav.classList.remove('is-open');
-        };
+          toggle.addEventListener('click', () => {
+            const open = toggle.getAttribute('aria-expanded') === 'true';
+            toggle.setAttribute('aria-expanded', String(!open));
+            nav.classList.toggle('is-open', !open);
+          });
 
-        toggle.addEventListener('click', () => {
-          const open = toggle.getAttribute('aria-expanded') === 'true';
-          toggle.setAttribute('aria-expanded', String(!open));
-          nav.classList.toggle('is-open', !open);
-        });
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') close();
+          });
+
+          document.addEventListener('click', (e) => {
+            if (!nav.contains(e.target) && !toggle.contains(e.target)) close();
+          });
+        }
 
         document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape') close();
-        });
-
-        document.addEventListener('click', (e) => {
-          if (!nav.contains(e.target) && !toggle.contains(e.target)) close();
+          if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+          const tag = document.activeElement?.tagName;
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+          e.preventDefault();
+          const searchInput = document.getElementById('search-page-input');
+          if (searchInput) searchInput.focus();
+          else window.location.href = '/search/';
         });
       })();
     </script>

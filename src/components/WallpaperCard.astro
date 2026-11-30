@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { wp, eager = false } = Astro.props;
-const { title, thumb, color, width, height, orientation, category } = wp.data;
+const { title, thumb, color, width, height, orientation, category, added } = wp.data;
 const thumbH = Math.round((600 * height) / width);
 const tier = getResolutionTier(width, height);
 const orientationLabel =
@@ -23,6 +23,8 @@ const ariaLabel = `${title}${tier ? ` (${tier} ${orientationLabel})` : ` (${orie
   data-orientation={orientation}
   data-resolution={tier ?? ''}
   data-category={category}
+  data-added={added.getTime()}
+  data-pixels={width * height}
 >
   <img
     src={img(thumb)}
