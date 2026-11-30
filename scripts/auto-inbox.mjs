@@ -13,7 +13,6 @@ const KEY = process.env.GEMINI_API_KEY;
 const MODEL = process.env.GEMINI_MODEL || 'gemini-flash-latest';
 const FALLBACK = 'gemini-flash-lite-latest';
 const MAX = Number(process.env.MAX_PER_RUN || 20);
-if (!KEY) { console.error('Missing GEMINI_API_KEY'); process.exit(1); }
 
 async function askGemini(model, imageB64, categories) {
   const prompt = `You are an SEO copywriter for an English wallpaper website.
@@ -69,6 +68,7 @@ async function describe(file, categories) {
 
 const files = (await fs.readdir(INBOX_DIR)).filter((f) => IMAGE_EXT.test(f)).slice(0, MAX);
 if (!files.length) { console.log('Inbox empty – nothing to do.'); process.exit(0); }
+if (!KEY) { console.error('Missing GEMINI_API_KEY – add it in GitHub: Settings → Secrets and variables → Actions.'); process.exit(1); }
 
 const added = [];
 const failed = [];
