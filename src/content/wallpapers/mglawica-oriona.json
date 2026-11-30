@@ -1,0 +1,47 @@
+{
+  "slug": "mglawica-oriona",
+  "title": "Mgławica głębokiego kosmosu",
+  "description": "Turkusowe obłoki gazu i złote włókna kosmicznego pyłu rozświetlające bezkresne pole gwiazd.",
+  "tags": ["mgławica", "gwiazdy", "kosmos", "astrofotografia", "ciemna", "turkus"],
+  "category": "kosmos",
+  "dominantColor": "#1f6e78",
+  "files": {
+    "thumbnail": "/wallpapers/mglawica-oriona/thumb.webp",
+    "preview": "/wallpapers/mglawica-oriona/preview.webp",
+    "og": "/wallpapers/mglawica-oriona/og.jpg",
+    "resolutions": [
+      {
+        "id": "4k",
+        "label": "4K UHD",
+        "width": 3840,
+        "height": 2160,
+        "path": "/wallpapers/mglawica-oriona/3840x2160.jpg",
+        "size": "934 KB"
+      },
+      {
+        "id": "qhd",
+        "label": "2K QHD",
+        "width": 2560,
+        "height": 1440,
+        "path": "/wallpapers/mglawica-oriona/2560x1440.jpg",
+        "size": "544 KB"
+      },
+      {
+        "id": "fhd",
+        "label": "Full HD",
+        "width": 1920,
+        "height": 1080,
+        "path": "/wallpapers/mglawica-oriona/1920x1080.jpg",
+        "size": "329 KB"
+      },
+      {
+        "id": "mobile",
+        "label": "Telefon (9:16)",
+        "width": 1080,
+        "height": 1920,
+        "path": "/wallpapers/mglawica-oriona/1080x1920.jpg",
+        "size": "267 KB"
+      }
+    ]
+  }
+}

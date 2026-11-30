@@ -1,0 +1,47 @@
+{
+  "slug": "pierscienie-saturna",
+  "title": "Pierścienie Saturna",
+  "description": "Saturn wyłaniający się z głębokiego cienia orbity w dramatycznym bocznym świetle na tle czarnego nieba.",
+  "tags": ["saturn", "planeta", "pierścienie", "ciemna", "oled", "kosmos"],
+  "category": "kosmos",
+  "dominantColor": "#c7b07b",
+  "files": {
+    "thumbnail": "/wallpapers/pierscienie-saturna/thumb.webp",
+    "preview": "/wallpapers/pierscienie-saturna/preview.webp",
+    "og": "/wallpapers/pierscienie-saturna/og.jpg",
+    "resolutions": [
+      {
+        "id": "4k",
+        "label": "4K UHD",
+        "width": 3840,
+        "height": 2160,
+        "path": "/wallpapers/pierscienie-saturna/3840x2160.jpg",
+        "size": "634 KB"
+      },
+      {
+        "id": "qhd",
+        "label": "2K QHD",
+        "width": 2560,
+        "height": 1440,
+        "path": "/wallpapers/pierscienie-saturna/2560x1440.jpg",
+        "size": "365 KB"
+      },
+      {
+        "id": "fhd",
+        "label": "Full HD",
+        "width": 1920,
+        "height": 1080,
+        "path": "/wallpapers/pierscienie-saturna/1920x1080.jpg",
+        "size": "215 KB"
+      },
+      {
+        "id": "mobile",
+        "label": "Telefon (9:16)",
+        "width": 1080,
+        "height": 1920,
+        "path": "/wallpapers/pierscienie-saturna/1080x1920.jpg",
+        "size": "183 KB"
+      }
+    ]
+  }
+}

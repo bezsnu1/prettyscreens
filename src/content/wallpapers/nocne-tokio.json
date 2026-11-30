@@ -1,0 +1,47 @@
+{
+  "slug": "nocne-tokio",
+  "title": "Deszczowa uliczka w Tokio",
+  "description": "Kameralna tokijska alejka po zmroku — ciepłe światło papierowych lampionów odbijające się w mokrym asfalcie.",
+  "tags": ["tokio", "noc", "deszcz", "miasto", "japonia", "neon"],
+  "category": "architektura",
+  "dominantColor": "#1c313a",
+  "files": {
+    "thumbnail": "/wallpapers/nocne-tokio/thumb.webp",
+    "preview": "/wallpapers/nocne-tokio/preview.webp",
+    "og": "/wallpapers/nocne-tokio/og.jpg",
+    "resolutions": [
+      {
+        "id": "4k",
+        "label": "4K UHD",
+        "width": 3840,
+        "height": 2160,
+        "path": "/wallpapers/nocne-tokio/3840x2160.jpg",
+        "size": "1.0 MB"
+      },
+      {
+        "id": "qhd",
+        "label": "2K QHD",
+        "width": 2560,
+        "height": 1440,
+        "path": "/wallpapers/nocne-tokio/2560x1440.jpg",
+        "size": "606 KB"
+      },
+      {
+        "id": "fhd",
+        "label": "Full HD",
+        "width": 1920,
+        "height": 1080,
+        "path": "/wallpapers/nocne-tokio/1920x1080.jpg",
+        "size": "361 KB"
+      },
+      {
+        "id": "mobile",
+        "label": "Telefon (9:16)",
+        "width": 1080,
+        "height": 1920,
+        "path": "/wallpapers/nocne-tokio/1080x1920.jpg",
+        "size": "292 KB"
+      }
+    ]
+  }
+}

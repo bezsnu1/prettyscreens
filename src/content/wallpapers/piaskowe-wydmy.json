@@ -1,0 +1,47 @@
+{
+  "slug": "piaskowe-wydmy",
+  "title": "Piaskowe wydmy o zachodzie",
+  "description": "Ostra linia grzbietu wydmy dzieląca kadr na rozgrzaną ochrę i głęboki, chłodny cień późnego popołudnia.",
+  "tags": ["pustynia", "wydmy", "kontrast", "ciepłe tony", "minimalizm", "linie"],
+  "category": "minimalizm",
+  "dominantColor": "#c87a3b",
+  "files": {
+    "thumbnail": "/wallpapers/piaskowe-wydmy/thumb.webp",
+    "preview": "/wallpapers/piaskowe-wydmy/preview.webp",
+    "og": "/wallpapers/piaskowe-wydmy/og.jpg",
+    "resolutions": [
+      {
+        "id": "4k",
+        "label": "4K UHD",
+        "width": 3840,
+        "height": 2160,
+        "path": "/wallpapers/piaskowe-wydmy/3840x2160.jpg",
+        "size": "536 KB"
+      },
+      {
+        "id": "qhd",
+        "label": "2K QHD",
+        "width": 2560,
+        "height": 1440,
+        "path": "/wallpapers/piaskowe-wydmy/2560x1440.jpg",
+        "size": "274 KB"
+      },
+      {
+        "id": "fhd",
+        "label": "Full HD",
+        "width": 1920,
+        "height": 1080,
+        "path": "/wallpapers/piaskowe-wydmy/1920x1080.jpg",
+        "size": "138 KB"
+      },
+      {
+        "id": "mobile",
+        "label": "Telefon (9:16)",
+        "width": 1080,
+        "height": 1920,
+        "path": "/wallpapers/piaskowe-wydmy/1080x1920.jpg",
+        "size": "131 KB"
+      }
+    ]
+  }
+}

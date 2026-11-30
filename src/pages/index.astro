@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CategoryFilter from '../components/CategoryFilter.astro';
+import WallpaperCard from '../components/WallpaperCard.astro';
+
+const wallpapers = await getCollection('wallpapers');
+const counts = wallpapers.reduce<Record<string, number>>((acc, item) => {
+  acc[item.data.category] = (acc[item.data.category] ?? 0) + 1;
+  return acc;
+}, {});
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Kadr — Tapety 4K',
+  description: 'Darmowe tapety w wysokiej rozdzielczości 4K, 2K, Full HD i na telefon. Natura, architektura, minimalizm i kosmos.',
+  inLanguage: 'pl-PL',
+};
+---
+
+<BaseLayout
+  title="Kadr — Tapety 4K"
+  description="Wyselekcjonowana galeria tapet w rozdzielczości 4K, 2K QHD, Full HD oraz pionowych na telefon. Szybkie pobieranie bez rejestracji."
+  ogImage={wallpapers[0]?.data.files.og}
+  jsonLd={jsonLd}
+>
+  <section class="page-intro">
+    <div class="page-intro-top">
+      <div>
+        <h1 class="page-title">Tapety na pulpit i telefon</h1>
+        <p class="page-subtitle">
+          Starannie dobrane kadry w rozdzielczościach od 4K UHD po format mobilny 9:16. Wybierz kategorię i pobierz jednym kliknięciem.
+        </p>
+      </div>
+      <span class="count-meta">{wallpapers.length} tapet w kolekcji</span>
+    </div>
+  </section>
+
+  <CategoryFilter counts={counts} totalCount={wallpapers.length} />
+
+  <section class="wallpaper-grid" aria-label="Galeria tapet">
+    {wallpapers.map((wallpaper) => (
+      <WallpaperCard wallpaper={wallpaper} />
+    ))}
+  </section>
+
+  <div id="empty-search-state" class="empty-state" hidden>
+    <p>Nie znaleziono tapet pasujących do wpisanego hasła.</p>
+  </div>
+</BaseLayout>

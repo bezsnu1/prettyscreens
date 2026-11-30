@@ -1,0 +1,47 @@
+{
+  "slug": "jesienny-las-we-mgle",
+  "title": "Jesienny las we mgle",
+  "description": "Cicha leśna ścieżka otoczona złotymi liśćmi i wysokimi sosnami, przez które przebijają się miękkie promienie porannego słońca.",
+  "tags": ["las", "jesień", "mgła", "drzewa", "ciepłe tony", "przyroda"],
+  "category": "natura",
+  "dominantColor": "#b87b32",
+  "files": {
+    "thumbnail": "/wallpapers/jesienny-las-we-mgle/thumb.webp",
+    "preview": "/wallpapers/jesienny-las-we-mgle/preview.webp",
+    "og": "/wallpapers/jesienny-las-we-mgle/og.jpg",
+    "resolutions": [
+      {
+        "id": "4k",
+        "label": "4K UHD",
+        "width": 3840,
+        "height": 2160,
+        "path": "/wallpapers/jesienny-las-we-mgle/3840x2160.jpg",
+        "size": "1.4 MB"
+      },
+      {
+        "id": "qhd",
+        "label": "2K QHD",
+        "width": 2560,
+        "height": 1440,
+        "path": "/wallpapers/jesienny-las-we-mgle/2560x1440.jpg",
+        "size": "817 KB"
+      },
+      {
+        "id": "fhd",
+        "label": "Full HD",
+        "width": 1920,
+        "height": 1080,
+        "path": "/wallpapers/jesienny-las-we-mgle/1920x1080.jpg",
+        "size": "496 KB"
+      },
+      {
+        "id": "mobile",
+        "label": "Telefon (9:16)",
+        "width": 1080,
+        "height": 1920,
+        "path": "/wallpapers/jesienny-las-we-mgle/1080x1920.jpg",
+        "size": "361 KB"
+      }
+    ]
+  }
+}
