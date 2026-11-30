@@ -62,6 +62,16 @@ Zasady, których agent zawsze przestrzega, są w `.agent/rules/project.md`.
 
 ---
 
+## Agent AI w chmurze (praca przy wyłączonym komputerze)
+
+`.github/workflows/agent-worker.yml` co 3 godziny uruchamia agenta, który realizuje kolejne zadania z `ROADMAP.md`.
+- **Modele:** najpierw Gemini (pro → flash → flash-lite). Gdy limit się wyczerpie, przechodzi do Claude, potem do GPT (Codex), o ile dodasz ich klucze. Gdy wszystkie limity są wyczerpane, kończy przebieg, a następny, po resecie limitów, rusza sam.
+- **Gdzie trafiają zmiany:** domyślnie wszystkie zbierają się w **jednym Pull Requeście** („AI agent: site improvements”). Przeglądasz go i klikasz **Merge**, także z telefonu. Żeby publikować od razu na stronę, dodaj zmienną `AGENT_MODE` = `main` (Settings → Secrets and variables → Actions → Variables).
+- **Własne zadanie:** Actions → AI agent worker → Run workflow → wpisz zadanie (można po polsku).
+- **Klucze (Settings → Secrets → Actions):** `GEMINI_API_KEY` (wymagany, darmowy); opcjonalnie `CLAUDE_CODE_OAUTH_TOKEN` (plan Claude Pro/Max, token z komendy `claude setup-token`) albo `ANTHROPIC_API_KEY`, oraz `OPENAI_API_KEY`.
+- Strona nigdy nie zostanie opublikowana, jeśli build nie przejdzie.
+- Instrukcje dla agenta: `.github/agent/prompt.md`.
+
 ## AdSense
 Gdy dostaniesz akceptację, wpisz `adsenseClient: 'ca-pub-…'` w `src/site.config.mjs`. Reklamy pojawią się same. Dodaj też plik `public/ads.txt` z linią podaną przez Google.
 Strony Privacy Policy, Terms, About i Contact, wymagane przez AdSense, już są.
