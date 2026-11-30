@@ -38,16 +38,18 @@ if [ -z "${GEMINI_API_KEY:-}${CLAUDE_CODE_OAUTH_TOKEN:-}${ANTHROPIC_API_KEY:-}${
   exit 0
 fi
 
-# 1) Gemini (free key from AI Studio). Pro models often have 0 free quota → fall back fast.
-if [ -n "${GEMINI_API_KEY:-}" ]; then
-  for m in ${GEMINI_MODELS:-gemini-pro-latest gemini-flash-latest gemini-flash-lite-latest}; do
-    attempt "Gemini $m" gemini -m "$m" --approval-mode yolo -p "$PROMPT" && exit 0
-  done
+# 1) Claude Code (optional, preferred when available): secret CLAUDE_CODE_OAUTH_TOKEN
+#    (Claude Pro/Max plan, `claude setup-token`) or ANTHROPIC_API_KEY. Model via repo variable CLAUDE_MODEL (default sonnet).
+if [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}${ANTHROPIC_API_KEY:-}" ]; then
+  attempt "Claude ${CLAUDE_MODEL:-sonnet}" npx -y @anthropic-ai/claude-code -p "$PROMPT" --model "${CLAUDE_MODEL:-sonnet}" --dangerously-skip-permissions --max-turns 100 && exit 0
 fi
 
-# 2) Claude Code (optional): secret CLAUDE_CODE_OAUTH_TOKEN (Pro/Max plan, `claude setup-token`) or ANTHROPIC_API_KEY.
-if [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}${ANTHROPIC_API_KEY:-}" ]; then
-  attempt "Claude" npx -y @anthropic-ai/claude-code -p "$PROMPT" --dangerously-skip-permissions --max-turns 100 && exit 0
+# 2) Gemini. NOTE: the free tier allows only ~20 requests/day per model – enough for wallpaper
+#    descriptions, but usually not for coding work. Enable billing in AI Studio for real use.
+if [ -n "${GEMINI_API_KEY:-}" ]; then
+  for m in ${GEMINI_MODELS:-gemini-pro-latest gemini-flash-latest}; do
+    attempt "Gemini $m" gemini -m "$m" --approval-mode yolo -p "$PROMPT" && exit 0
+  done
 fi
 
 # 3) OpenAI Codex (optional): secret OPENAI_API_KEY.
@@ -58,4 +60,6 @@ fi
 
 echo "All providers exhausted or unavailable – will retry on the next scheduled run."
 echo "none" > /tmp/agent-used
+# discard half-finished work from interrupted attempts
+git reset -q --hard HEAD && git clean -fdq
 exit 0

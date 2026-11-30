@@ -69,7 +69,7 @@ jobs:
             git checkout -B "$BRANCH" origin/main
           fi
 
-      - name: Run AI agent (Gemini → Claude → Codex fallback)
+      - name: Run AI agent (Claude → Gemini → Codex fallback)
         if: steps.prep.outputs.skip != 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -77,6 +77,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GEMINI_MODELS: ${{ vars.GEMINI_MODELS }}
+          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
           AGENT_TASK: ${{ github.event.inputs.task }}
         run: ./scripts/agent-run.sh
 
