@@ -50,6 +50,8 @@ import { SITE } from '../site.config.mjs';
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
 
+      const safeHex = (c) => (/^#[0-9a-f]{6}$/i.test(String(c || '')) ? c : '#181818');
+
       const render = async () => {
         const slugs = getSaved();
         if (slugs.length === 0) {
@@ -60,7 +62,15 @@ import { SITE } from '../site.config.mjs';
           return;
         }
 
-        const all = await fetch('/search-index.json').then((r) => r.json());
+        let all = [];
+        try {
+          const res = await fetch('/search-index.json');
+          if (!res.ok) throw new Error('Failed to load index');
+          all = await res.json();
+        } catch {
+          status.textContent = 'Could not load your saved wallpapers right now. Please refresh and try again.';
+          return;
+        }
         const bySlug = new Map(all.map((item) => [item.slug, item]));
         const items = slugs.map((s) => bySlug.get(s)).filter(Boolean);
 
@@ -81,7 +91,7 @@ import { SITE } from '../site.config.mjs';
             const thumbH = Math.round((600 * item.height) / item.width);
             const badge = item.tier ? `<span class="badge badge-res">${esc(item.tier)}</span>` : '';
             return `
-              <article class="card" style="background:${esc(item.color)}">
+              <article class="card" style="background:${safeHex(item.color)}">
                 <a class="card-link" href="/wallpaper/${encodeURIComponent(item.slug)}/">
                   <img src="${esc(item.thumb)}" alt="${esc(item.title)}" width="600" height="${thumbH}" loading="lazy" decoding="async" />
                   <span class="card-badges" aria-hidden="true">${badge}</span>

@@ -8,24 +8,33 @@ const featured = all.slice(0, 8);
 const categories = [...new Set(all.map((w) => w.data.category))].sort();
 ---
 <Base title="Page Not Found" description="The page or wallpaper you requested could not be found. Search or browse our latest free wallpapers.">
-  <section class="hero" aria-labelledby="not-found-heading">
-    <div class="hero-copy">
-      <p class="hero-eyebrow">Error 404</p>
-      <h1 id="not-found-heading">Page not found</h1>
-      <p class="hero-lead">
-        The wallpaper or page you were looking for may have moved or no longer exists. Try searching or pick a category below.
-      </p>
-    </div>
+  <section class="not-found-box" aria-labelledby="not-found-heading">
+    <p class="not-found-code">404</p>
+    <h1 id="not-found-heading">Page not found</h1>
+    <p class="muted prose">
+      The wallpaper or page you were looking for may have moved or no longer exists. Search the catalog or jump into a collection below.
+    </p>
 
-    <div class="hero-browse">
-      <ul class="chips">
-        <li><a href="/">← Back to homepage</a></li>
-        <li><a href="/search/">Search wallpapers</a></li>
-        {categories.map((c) => (
-          <li><a href={`/category/${slugify(c)}/`}>{titleCase(c)}</a></li>
-        ))}
-      </ul>
-    </div>
+    <form class="search-page-form" action="/search/" method="get" role="search">
+      <label class="sr-only" for="not-found-search">Search wallpapers</label>
+      <input
+        id="not-found-search"
+        type="search"
+        name="q"
+        placeholder="Search wallpapers…"
+        autocomplete="off"
+      />
+      <button type="submit" class="btn">Search</button>
+    </form>
+
+    <ul class="chips">
+      <li><a href="/">← Back to homepage</a></li>
+      <li><a href="/desktop/">Desktop 4K</a></li>
+      <li><a href="/phone/">Phone</a></li>
+      {categories.map((c) => (
+        <li><a href={`/category/${slugify(c)}/`}>{titleCase(c)}</a></li>
+      ))}
+    </ul>
   </section>
 
   {featured.length > 0 && (

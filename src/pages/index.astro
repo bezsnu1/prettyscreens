@@ -37,7 +37,7 @@ const websiteJsonLd = {
   },
 };
 ---
-<Base jsonLd={websiteJsonLd}>
+<Base jsonLd={websiteJsonLd} preloadImage={featured ? img(featured.data.preview) : undefined}>
   <section class="spotlight" aria-labelledby="hero-heading">
     {featured && (
       <img

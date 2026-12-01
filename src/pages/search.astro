@@ -75,8 +75,19 @@ import { SITE } from '../site.config.mjs';
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
 
+      const safeHex = (c) => (/^#[0-9a-f]{6}$/i.test(String(c || '')) ? c : '#181818');
+
       const orientAlias = (o) =>
         o === 'portrait' ? 'portrait phone mobile vertical' : o === 'landscape' ? 'landscape desktop widescreen horizontal' : 'square';
+
+      const readSavedSet = () => {
+        try {
+          const parsed = JSON.parse(localStorage.getItem('wh_saved_wallpapers_v1') || '[]');
+          return new Set(Array.isArray(parsed) ? parsed : []);
+        } catch {
+          return new Set();
+        }
+      };
 
       const render = (items, query) => {
         const deviceNote =
@@ -94,19 +105,35 @@ import { SITE } from '../site.config.mjs';
               : `Found ${items.length} ${items.length === 1 ? 'wallpaper' : 'wallpapers'} for "${query}"${deviceNote}.`;
         }
 
+        const savedSet = readSavedSet();
         results.innerHTML = items
           .map((item) => {
             const thumbH = Math.round((600 * item.height) / item.width);
             const badge = item.tier ? `<span class="badge badge-res">${esc(item.tier)}</span>` : '';
+            const isSaved = savedSet.has(item.slug);
             return `
-              <a class="card" href="/wallpaper/${encodeURIComponent(item.slug)}/" style="background:${esc(item.color)}">
-                <img src="${esc(item.thumb)}" alt="${esc(item.title)}" width="600" height="${thumbH}" loading="lazy" decoding="async" />
-                <span class="card-badges" aria-hidden="true">${badge}</span>
-                <span class="card-overlay">
-                  <span class="card-title">${esc(item.title)}</span>
-                  <span class="card-sub">${esc(item.category)} · ${item.width}×${item.height}</span>
-                </span>
-              </a>
+              <article class="card" style="background:${safeHex(item.color)}">
+                <a class="card-link" href="/wallpaper/${encodeURIComponent(item.slug)}/">
+                  <img src="${esc(item.thumb)}" alt="${esc(item.title)}" width="600" height="${thumbH}" loading="lazy" decoding="async" />
+                  <span class="card-badges" aria-hidden="true">${badge}</span>
+                  <span class="card-overlay">
+                    <span class="card-title">${esc(item.title)}</span>
+                    <span class="card-sub">${esc(item.category)} · ${item.width}×${item.height}</span>
+                  </span>
+                </a>
+                <button
+                  type="button"
+                  class="card-save-btn${isSaved ? ' is-saved' : ''}"
+                  data-quick-save="${esc(item.slug)}"
+                  aria-pressed="${isSaved ? 'true' : 'false'}"
+                  aria-label="${isSaved ? 'Remove from saved' : 'Save wallpaper'}"
+                  title="Save to bookmarks"
+                >
+                  <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 3.5h10a1 1 0 0 1 1 1v12.5l-6-3.8-6 3.8V4.5a1 1 0 0 1 1-1z" />
+                  </svg>
+                </button>
+              </article>
             `;
           })
           .join('');
@@ -115,14 +142,19 @@ import { SITE } from '../site.config.mjs';
       const runSearch = async (raw) => {
         const query = raw.trim();
         const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
-        const all = await loadIndex();
-        const matched = all.filter((item) => {
-          if (activeOrientation !== 'all' && item.orientation !== activeOrientation) return false;
-          if (terms.length === 0) return true;
-          const haystack = `${item.title} ${item.description} ${item.category} ${(item.tags || []).join(' ')} ${orientAlias(item.orientation)} ${item.tier || ''}`.toLowerCase();
-          return terms.every((t) => haystack.includes(t));
-        });
-        render(matched, query);
+        try {
+          const all = await loadIndex();
+          const matched = all.filter((item) => {
+            if (activeOrientation !== 'all' && item.orientation !== activeOrientation) return false;
+            if (terms.length === 0) return true;
+            const haystack = `${item.title} ${item.description} ${item.category} ${(item.tags || []).join(' ')} ${orientAlias(item.orientation)} ${item.tier || ''}`.toLowerCase();
+            return terms.every((t) => haystack.includes(t));
+          });
+          render(matched, query);
+        } catch {
+          status.textContent = 'Could not load the wallpaper index right now. Please refresh and try again.';
+          results.innerHTML = '';
+        }
       };
 
       const syncUrl = (val) => {

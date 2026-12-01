@@ -7,11 +7,19 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  preloadImage?: string;
   type?: 'website' | 'article';
   jsonLd?: object | object[];
 }
 
-const { title, description = SITE.description, image = '/og-default.png', type = 'website', jsonLd } = Astro.props;
+const {
+  title,
+  description = SITE.description,
+  image = '/og-default.png',
+  preloadImage,
+  type = 'website',
+  jsonLd,
+} = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} – ${SITE.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
@@ -26,24 +34,27 @@ const navLinks = [
 ];
 
 const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const safeJsonLd = (schema: object) => JSON.stringify(schema).replace(/</g, '\\u003c');
+const fontsHref =
+  'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap';
 ---
 <!doctype html>
 <html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0a0a" id="meta-theme-color" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS Feed`} href="/rss.xml" />
+    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="stylesheet" href={fontsHref} media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href={fontsHref} /></noscript>
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -57,11 +68,13 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
           const saved = localStorage.getItem('wh_theme_v1');
           const theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
           document.documentElement.setAttribute('data-theme', theme);
+          const meta = document.getElementById('meta-theme-color');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#f6f5f0' : '#0a0a0a');
         } catch {}
       })();
     </script>
     {jsonLdList.map((schema) => (
-      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+      <script type="application/ld+json" set:html={safeJsonLd(schema)} />
     ))}
     {ADSENSE_CLIENT && (
       <script
@@ -264,6 +277,8 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
           const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
           const next = current === 'light' ? 'dark' : 'light';
           document.documentElement.setAttribute('data-theme', next);
+          const meta = document.getElementById('meta-theme-color');
+          if (meta) meta.setAttribute('content', next === 'light' ? '#f6f5f0' : '#0a0a0a');
           try {
             localStorage.setItem('wh_theme_v1', next);
           } catch {}
