@@ -58,6 +58,13 @@ The site is an Astro static site deployed to **Cloudflare Workers** (`wrangler.j
 - [x] Add Share button (Web Share API + clipboard fallback), smart "Best fit" screen-resolution badge on download buttons, and Previous/Next wallpaper navigation (with ArrowLeft/ArrowRight keyboard shortcuts) on `src/pages/wallpaper/[slug].astro`.
 - [x] Upgrade global footer with structured Explore links and add an accessible Back-to-top button in `src/layouts/Base.astro`.
 
+## Phase 8: Editorial Gallery Redesign ("Unslop") & Pro Desktop/Mobile GUI
+- [x] Replace generic AI-slop dark-purple palette and SaaS hero box with a museum-grade monochrome Gallery Dark + Editorial Light theme switcher (`Plus Jakarta Sans` + `JetBrains Mono`) and minimal SVG brand mark.
+- [x] Build a photo-first Spotlight Hero on `src/pages/index.astro` with live featured wallpaper backdrop, integrated search, "Surprise me" random jump, and horizontal scrollable Collection Rail.
+- [x] Add a native-style Mobile Bottom Tab Bar (`<= 820px`) with safe-area padding and 2-column mobile masonry grid.
+- [x] Add one-tap Quick-Save bookmark buttons directly on every `WallpaperCard` and a Desktop Grid Density switcher (`Compact` / `Balanced` / `Large`) in `Grid.astro`.
+- [x] Upgrade wallpaper detail pages into a Wallpaper Studio: live client-side exact-screen resolution cropper (`Crop for my screen`), auto-extracted 5-color copyable palette, Dynamic Island + live clock mockups, and `F`/`S` keyboard shortcuts.
+
 ---
 
 ## Completed Log
@@ -69,3 +76,4 @@ The site is an Astro static site deployed to **Cloudflare Workers** (`wrangler.j
 - **2026-11-30**: Generated and published 6 original AI wallpapers across `dark`, `nature`, `abstract`, and `space` (4 desktop + 2 phone) processed via `scripts/lib.mjs`, bringing the catalog to 9 wallpapers across 5 categories.
 - **2026-11-30**: Generated and published 14 more original AI wallpapers across `nature`, `dark`, `abstract`, `space`, `minimal`, and `architecture` (10 desktop + 4 phone), bringing the catalog to 23 wallpapers across 6 categories (hit `gemini-3.1-flash-image` 5h quota after 20 total generations).
 - **2026-11-30**: Completed Phase 7 UX & discovery polish — context-aware `Grid.astro` filters with live counts and A–Z sort, homepage hero inline search bar, `/search/` suggestion chips and device filter, wallpaper Share button, smart "Best fit" download badge, Prev/Next wallpaper navigation with arrow keys, structured Explore footer links, and Back-to-top button.
+- **2026-11-30**: Completed Phase 8 full editorial gallery redesign ("unslop") — Gallery Dark & Editorial Light themes with zero-flash toggle, `Plus Jakarta Sans` + `JetBrains Mono` typography, photo-first Spotlight Hero with "Surprise me" and scrollable Collection Rail, native-style Mobile Bottom Tab Bar + 2-column mobile masonry, Desktop grid density switcher, one-tap card quick-save, client-side exact-screen cropper, and live 5-color palette extractor.

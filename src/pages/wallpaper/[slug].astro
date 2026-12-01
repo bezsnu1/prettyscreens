@@ -154,18 +154,33 @@ const breadcrumbJsonLd = {
       <div class={`wp-image ${d.orientation}`} id="wp-preview-frame" data-mode="original" style={`background:${d.color}`}>
         <div class="device-chrome device-desktop-bar" aria-hidden="true">
           <span class="device-dots"><i></i><i></i><i></i></span>
-          <span class="device-clock">09:41</span>
+          <span class="device-clock" data-live-time>09:41</span>
         </div>
         <div class="device-chrome device-phone-notch" aria-hidden="true">
-          <span class="phone-time">09:41</span>
-          <span class="phone-date">Monday, June 12</span>
+          <span class="phone-island"></span>
+          <span class="phone-time" data-live-time>09:41</span>
+          <span class="phone-date" data-live-date>Monday, June 12</span>
         </div>
         <button type="button" class="wp-image-trigger" id="wp-image-trigger" aria-label={`Inspect ${d.title} in fullscreen`}>
-          <img src={previewUrl} alt={d.title} width="1600" height={previewH} fetchpriority="high" />
+          <img
+            id="wp-main-img"
+            src={previewUrl}
+            alt={d.title}
+            width="1600"
+            height={previewH}
+            fetchpriority="high"
+            crossorigin="anonymous"
+          />
         </button>
         <div class="device-chrome device-desktop-dock" aria-hidden="true">
           <span></span><span></span><span></span><span></span><span></span>
         </div>
+      </div>
+
+      <div class="palette-bar" id="wp-palette" aria-label="Extracted color palette" hidden>
+        <span class="palette-label">Palette</span>
+        <div class="palette-swatches" id="wp-palette-swatches"></div>
+        <span class="palette-hint" id="wp-palette-hint">Click any swatch to copy hex</span>
       </div>
     </div>
 
@@ -185,6 +200,16 @@ const breadcrumbJsonLd = {
             <span class="btn-dim">{dl.width}×{dl.height}</span>
           </a>
         ))}
+        <button
+          type="button"
+          class="btn secondary custom-crop-btn"
+          id="custom-crop-btn"
+          data-src={fullUrl}
+          data-slug={wp.id}
+        >
+          <span class="btn-label">Crop for my screen</span>
+          <span class="btn-dim" id="custom-crop-dim">Auto</span>
+        </button>
       </div>
       <dl class="meta">
         <dt>Category</dt>
@@ -205,6 +230,9 @@ const breadcrumbJsonLd = {
       <ul class="chips">
         {d.tags.map((t) => <li><a href={`/tag/${slugify(t)}/`}>#{t}</a></li>)}
       </ul>
+      <p class="kbd-hints muted" aria-hidden="true">
+        Shortcuts: <kbd>F</kbd> Fullscreen · <kbd>S</kbd> Save · <kbd>←</kbd> <kbd>→</kbd> Browse
+      </p>
       <Ad />
     </aside>
   </div>
@@ -252,6 +280,21 @@ const breadcrumbJsonLd = {
 
   <script is:inline>
     (() => {
+      // Live clock for Desktop & Phone device preview frames
+      const updateClock = () => {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const dateStr = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+        document.querySelectorAll('[data-live-time]').forEach((el) => {
+          el.textContent = `${hh}:${mm}`;
+        });
+        document.querySelectorAll('[data-live-date]').forEach((el) => {
+          el.textContent = dateStr;
+        });
+      };
+      updateClock();
+
       const frame = document.getElementById('wp-preview-frame');
       const tabs = document.querySelectorAll('.preview-tab');
       tabs.forEach((tab) => {
@@ -291,12 +334,26 @@ const breadcrumbJsonLd = {
       lightbox?.addEventListener('click', (e) => {
         if (e.target === lightbox) closeLightbox();
       });
+
+      const saveBtn = document.getElementById('save-wallpaper-btn');
+
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeLightbox();
         const tag = document.activeElement?.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-        if (lightbox && !lightbox.hidden) return;
         if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          if (lightbox?.hidden) openLightbox();
+          else closeLightbox();
+          return;
+        }
+        if (e.key === 's' || e.key === 'S') {
+          e.preventDefault();
+          saveBtn?.click();
+          return;
+        }
+        if (lightbox && !lightbox.hidden) return;
         if (e.key === 'ArrowLeft') {
           const prev = document.getElementById('wp-prev-link');
           if (prev) window.location.href = prev.getAttribute('href');
@@ -331,9 +388,7 @@ const breadcrumbJsonLd = {
             try {
               await navigator.share({ title, url });
               return;
-            } catch {
-              // User canceled or share unsupported; fall back to clipboard.
-            }
+            } catch {}
           }
           try {
             await navigator.clipboard.writeText(url);
@@ -341,19 +396,19 @@ const breadcrumbJsonLd = {
             setTimeout(() => {
               if (shareLabel) shareLabel.textContent = 'Share';
             }, 1800);
-          } catch {
-            // Ignore clipboard errors on restricted contexts.
-          }
+          } catch {}
         });
       }
+
+      // Smart screen resolution detection + Best fit badge + Exact Screen Cropper
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const screenW = Math.max(320, Math.round(window.screen.width * dpr));
+      const screenH = Math.max(320, Math.round(window.screen.height * dpr));
 
       const dlContainer = document.getElementById('wp-downloads');
       if (dlContainer) {
         const links = Array.from(dlContainer.querySelectorAll('a[data-dl-width]'));
         if (links.length > 1) {
-          const dpr = Math.min(window.devicePixelRatio || 1, 3);
-          const screenW = Math.round(window.screen.width * dpr);
-          const screenH = Math.round(window.screen.height * dpr);
           let best = null;
           let bestScore = Infinity;
           for (const link of links) {
@@ -376,7 +431,150 @@ const breadcrumbJsonLd = {
         }
       }
 
-      const saveBtn = document.getElementById('save-wallpaper-btn');
+      const cropBtn = document.getElementById('custom-crop-btn');
+      const cropDim = document.getElementById('custom-crop-dim');
+      if (cropBtn && cropDim) {
+        cropDim.textContent = `${screenW}×${screenH}`;
+        cropBtn.addEventListener('click', () => {
+          const src = cropBtn.getAttribute('data-src');
+          const slug = cropBtn.getAttribute('data-slug') || 'wallpaper';
+          if (!src) return;
+          const label = cropBtn.querySelector('.btn-label');
+          if (label) label.textContent = 'Preparing crop…';
+          cropBtn.disabled = true;
+
+          const image = new Image();
+          image.crossOrigin = 'anonymous';
+          image.onload = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = screenW;
+              canvas.height = screenH;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) throw new Error('No 2d context');
+
+              const srcRatio = image.naturalWidth / image.naturalHeight;
+              const dstRatio = screenW / screenH;
+              let sx = 0, sy = 0, sw = image.naturalWidth, sh = image.naturalHeight;
+              if (srcRatio > dstRatio) {
+                sw = Math.round(image.naturalHeight * dstRatio);
+                sx = Math.round((image.naturalWidth - sw) / 2);
+              } else {
+                sh = Math.round(image.naturalWidth / dstRatio);
+                sy = Math.round((image.naturalHeight - sh) / 2);
+              }
+
+              ctx.drawImage(image, sx, sy, sw, sh, 0, 0, screenW, screenH);
+              canvas.toBlob(
+                (blob) => {
+                  if (blob) {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${slug}-${screenW}x${screenH}.jpg`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 4000);
+                  }
+                  if (label) label.textContent = 'Crop for my screen';
+                  cropBtn.disabled = false;
+                },
+                'image/jpeg',
+                0.92
+              );
+            } catch {
+              if (label) label.textContent = 'Crop for my screen';
+              cropBtn.disabled = false;
+            }
+          };
+          image.onerror = () => {
+            if (label) label.textContent = 'Crop for my screen';
+            cropBtn.disabled = false;
+          };
+          image.src = src;
+        });
+      }
+
+      // Extract 5 harmonious colors from preview image
+      const mainImg = document.getElementById('wp-main-img');
+      const paletteEl = document.getElementById('wp-palette');
+      const paletteSwatches = document.getElementById('wp-palette-swatches');
+      const paletteHint = document.getElementById('wp-palette-hint');
+
+      const extractPalette = () => {
+        if (!mainImg || !paletteEl || !paletteSwatches || !mainImg.naturalWidth) return;
+        try {
+          const c = document.createElement('canvas');
+          const size = 40;
+          c.width = size;
+          c.height = size;
+          const ctx = c.getContext('2d');
+          if (!ctx) return;
+          ctx.drawImage(mainImg, 0, 0, size, size);
+          const data = ctx.getImageData(0, 0, size, size).data;
+
+          const buckets = new Map();
+          for (let i = 0; i < data.length; i += 4) {
+            const r = Math.round(data[i] / 24) * 24;
+            const g = Math.round(data[i + 1] / 24) * 24;
+            const b = Math.round(data[i + 2] / 24) * 24;
+            const key = `${Math.min(255, r)},${Math.min(255, g)},${Math.min(255, b)}`;
+            buckets.set(key, (buckets.get(key) || 0) + 1);
+          }
+
+          const sorted = [...buckets.entries()]
+            .map(([key, count]) => ({ rgb: key.split(',').map(Number), count }))
+            .sort((a, b) => b.count - a.count);
+
+          const picked = [];
+          for (const entry of sorted) {
+            const tooClose = picked.some((p) => {
+              const dr = p[0] - entry.rgb[0];
+              const dg = p[1] - entry.rgb[1];
+              const db = p[2] - entry.rgb[2];
+              return Math.sqrt(dr * dr + dg * dg + db * db) < 42;
+            });
+            if (!tooClose) picked.push(entry.rgb);
+            if (picked.length === 5) break;
+          }
+
+          if (picked.length < 2) return;
+          const toHex = ([r, g, b]) =>
+            '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
+
+          paletteSwatches.innerHTML = picked
+            .map((rgb) => {
+              const hex = toHex(rgb);
+              return `<button type="button" class="palette-chip" data-hex="${hex}" aria-label="Copy color ${hex}" title="Copy ${hex}"><span class="palette-dot" style="background:${hex}"></span><code>${hex}</code></button>`;
+            })
+            .join('');
+
+          paletteSwatches.querySelectorAll('.palette-chip').forEach((chip) => {
+            chip.addEventListener('click', async () => {
+              const hex = chip.getAttribute('data-hex');
+              if (!hex) return;
+              try {
+                await navigator.clipboard.writeText(hex);
+                if (paletteHint) {
+                  paletteHint.textContent = `Copied ${hex}!`;
+                  setTimeout(() => {
+                    paletteHint.textContent = 'Click any swatch to copy hex';
+                  }, 1600);
+                }
+              } catch {}
+            });
+          });
+
+          paletteEl.hidden = false;
+        } catch {}
+      };
+
+      if (mainImg) {
+        if (mainImg.complete) extractPalette();
+        else mainImg.addEventListener('load', extractPalette, { once: true });
+      }
+
       if (saveBtn) {
         const STORAGE_KEY = 'wh_saved_wallpapers_v1';
         const slug = saveBtn.getAttribute('data-slug');

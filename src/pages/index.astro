@@ -3,13 +3,24 @@ import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
 import Ad from '../components/Ad.astro';
 import { SITE } from '../site.config.mjs';
-import { getWallpapers, titleCase, slugify } from '../lib/utils';
+import { getWallpapers, img, titleCase, slugify } from '../lib/utils';
 
 const all = await getWallpapers();
 const categories = [...new Set(all.map((w) => w.data.category))].sort();
-const has4K = all.some((w) => Math.max(w.data.width, w.data.height) >= 3840);
-const desktopCount = all.filter((w) => w.data.orientation === 'landscape').length;
-const phoneCount = all.filter((w) => w.data.orientation === 'portrait').length;
+const desktopItems = all.filter((w) => w.data.orientation === 'landscape');
+const phoneItems = all.filter((w) => w.data.orientation === 'portrait');
+const featured =
+  desktopItems.find((w) => w.id === 'misty-nordic-alpine-lake-twilight') ||
+  desktopItems[0] ||
+  all[0];
+
+const categoryCounts = new Map<string, number>();
+for (const w of all) {
+  categoryCounts.set(w.data.category, (categoryCounts.get(w.data.category) || 0) + 1);
+}
+
+const allSlugs = all.map((w) => w.id);
+
 const websiteJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -27,54 +38,102 @@ const websiteJsonLd = {
 };
 ---
 <Base jsonLd={websiteJsonLd}>
-  <section class="hero" aria-labelledby="hero-heading">
-    <div class="hero-copy">
-      <p class="hero-eyebrow">{has4K ? 'Free 4K, 2K & HD Downloads' : 'Free High-Resolution Downloads'} · No Watermarks</p>
-      <h1 id="hero-heading">{SITE.tagline}</h1>
-      <p class="hero-lead">{SITE.description}</p>
+  <section class="spotlight" aria-labelledby="hero-heading">
+    {featured && (
+      <img
+        class="spotlight-bg"
+        src={img(featured.data.preview)}
+        alt=""
+        width="1600"
+        height={Math.round((1600 * featured.data.height) / featured.data.width)}
+        fetchpriority="high"
+        decoding="async"
+      />
+    )}
+    <div class="spotlight-scrim" aria-hidden="true"></div>
 
-      <form class="hero-search" action="/search/" method="get" role="search">
-        <label class="sr-only" for="hero-search-input">Search wallpapers</label>
-        <input
-          id="hero-search-input"
-          type="search"
-          name="q"
-          placeholder="Search dark, mountain, space, minimal, phone..."
-          autocomplete="off"
-        />
-        <button type="submit" class="btn">Search</button>
-      </form>
+    <div class="spotlight-inner">
+      <div class="spotlight-copy">
+        <h1 id="hero-heading">Curated wallpapers for desktop &amp; phone.</h1>
+        <p class="spotlight-lead">
+          {all.length} crisp high-resolution backgrounds across {categories.length} collections — free to download, zero watermarks.
+        </p>
 
-      <div class="hero-stats" aria-label="Catalog highlights">
-        <span class="stat"><strong>{all.length}</strong> {all.length === 1 ? 'wallpaper' : 'wallpapers'}</span>
-        <span class="stat-dot" aria-hidden="true">·</span>
-        <span class="stat"><strong>{desktopCount}</strong> desktop &amp; <strong>{phoneCount}</strong> phone</span>
-        <span class="stat-dot" aria-hidden="true">·</span>
-        <span class="stat"><strong>{categories.length}</strong> {categories.length === 1 ? 'category' : 'categories'}</span>
+        <form class="spotlight-search" action="/search/" method="get" role="search">
+          <svg class="spotlight-search-icon" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.5" />
+            <line x1="13.5" y1="13.5" x2="17" y2="17" />
+          </svg>
+          <label class="sr-only" for="hero-search-input">Search wallpapers</label>
+          <input
+            id="hero-search-input"
+            type="search"
+            name="q"
+            placeholder="Search dark, mountains, amoled, space, minimal…"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn spotlight-submit">Search</button>
+        </form>
+
+        <div class="spotlight-actions">
+          <a href="/desktop/" class="spotlight-link">Desktop ({desktopItems.length})</a>
+          <a href="/phone/" class="spotlight-link">Phone ({phoneItems.length})</a>
+          <button type="button" class="spotlight-link" id="random-wp-btn" data-slugs={JSON.stringify(allSlugs)}>
+            <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="14 3 18 3 18 7" />
+              <polyline points="14 17 18 17 18 13" />
+              <path d="M2 6h4l8 8h4" />
+              <path d="M2 14h4l2.2-2.2" />
+              <path d="M11.8 8.2L14 6h4" />
+            </svg>
+            <span>Surprise me</span>
+          </button>
+        </div>
       </div>
-    </div>
 
-    <div class="hero-browse">
-      <span class="hero-browse-label">Browse collections</span>
-      <ul class="chips">
-        <li><a href="/desktop/">Desktop 4K</a></li>
-        <li><a href="/phone/">Phone</a></li>
-        {categories.map((c) => (
-          <li><a href={`/category/${slugify(c)}/`}>{titleCase(c)}</a></li>
-        ))}
-        <li><a class="chip-ghost" href="/category/">All categories →</a></li>
-        <li><a class="chip-ghost" href="/tag/">Popular tags →</a></li>
-      </ul>
+      {featured && (
+        <a class="spotlight-credit" href={`/wallpaper/${featured.id}/`}>
+          <span class="spotlight-credit-label">Featured</span>
+          <span class="spotlight-credit-title">{featured.data.title}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      )}
     </div>
   </section>
+
+  <nav class="collection-rail" aria-label="Browse by collection">
+    <a class="rail-pill is-featured" href="/desktop/">Desktop 4K <span>{desktopItems.length}</span></a>
+    <a class="rail-pill is-featured" href="/phone/">Phone <span>{phoneItems.length}</span></a>
+    {categories.map((c) => (
+      <a class="rail-pill" href={`/category/${slugify(c)}/`}>
+        {titleCase(c)} <span>{categoryCounts.get(c) || 0}</span>
+      </a>
+    ))}
+    <a class="rail-pill rail-pill-ghost" href="/category/">All categories →</a>
+    <a class="rail-pill rail-pill-ghost" href="/tag/">Tags →</a>
+  </nav>
 
   <Ad />
 
   <section aria-labelledby="latest-heading">
     <div class="section-head">
-      <h2 id="latest-heading">Latest wallpapers</h2>
-      <span class="section-count">{all.length} {all.length === 1 ? 'item' : 'items'}</span>
+      <h2 id="latest-heading">Latest additions</h2>
+      <span class="section-count">{all.length} {all.length === 1 ? 'wallpaper' : 'wallpapers'}</span>
     </div>
     <Grid items={all} filterable={true} />
   </section>
+
+  <script is:inline>
+    (() => {
+      const btn = document.getElementById('random-wp-btn');
+      btn?.addEventListener('click', () => {
+        try {
+          const slugs = JSON.parse(btn.getAttribute('data-slugs') || '[]');
+          if (!Array.isArray(slugs) || slugs.length === 0) return;
+          const pick = slugs[Math.floor(Math.random() * slugs.length)];
+          window.location.href = `/wallpaper/${encodeURIComponent(pick)}/`;
+        } catch {}
+      });
+    })();
+  </script>
 </Base>

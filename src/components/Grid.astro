@@ -67,6 +67,37 @@ const showResFilter = availableResolutions.length > 1;
         <span class="filter-count" data-filter-count aria-live="polite">
           Showing {Math.min(items.length, pageSize)} of {items.length}
         </span>
+
+        <div class="density-toggle" role="group" aria-label="Grid density">
+          <button type="button" class="density-btn" data-density="compact" aria-pressed="false" title="Compact grid">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+              <rect x="1" y="1" width="3.5" height="3.5" rx="0.8" />
+              <rect x="6.25" y="1" width="3.5" height="3.5" rx="0.8" />
+              <rect x="11.5" y="1" width="3.5" height="3.5" rx="0.8" />
+              <rect x="1" y="6.25" width="3.5" height="3.5" rx="0.8" />
+              <rect x="6.25" y="6.25" width="3.5" height="3.5" rx="0.8" />
+              <rect x="11.5" y="6.25" width="3.5" height="3.5" rx="0.8" />
+              <rect x="1" y="11.5" width="3.5" height="3.5" rx="0.8" />
+              <rect x="6.25" y="11.5" width="3.5" height="3.5" rx="0.8" />
+              <rect x="11.5" y="11.5" width="3.5" height="3.5" rx="0.8" />
+            </svg>
+          </button>
+          <button type="button" class="density-btn is-active" data-density="balanced" aria-pressed="true" title="Balanced grid">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+              <rect x="1" y="1" width="6" height="6" rx="1" />
+              <rect x="9" y="1" width="6" height="6" rx="1" />
+              <rect x="1" y="9" width="6" height="6" rx="1" />
+              <rect x="9" y="9" width="6" height="6" rx="1" />
+            </svg>
+          </button>
+          <button type="button" class="density-btn" data-density="large" aria-pressed="false" title="Large gallery view">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+              <rect x="1" y="2" width="14" height="5" rx="1.2" />
+              <rect x="1" y="9" width="14" height="5" rx="1.2" />
+            </svg>
+          </button>
+        </div>
+
         <div class="filter-sort">
           <label class="filter-label" for={`${gridId}-sort`}>Sort</label>
           <select id={`${gridId}-sort`} class="filter-select" data-filter-sort>
@@ -79,7 +110,7 @@ const showResFilter = availableResolutions.length > 1;
     </div>
   )}
 
-  <div class="grid" data-grid-container>
+  <div class="grid" data-grid-container data-density="balanced">
     {items.map((wp, i) => <WallpaperCard wp={wp} eager={i < 4} />)}
   </div>
 
@@ -118,6 +149,7 @@ const showResFilter = availableResolutions.length > 1;
       const loadMoreBtn = root.querySelector('[data-load-more]');
       const orientBtns = root.querySelectorAll('[data-filter-orientation]');
       const resBtns = root.querySelectorAll('[data-filter-resolution]');
+      const densityBtns = root.querySelectorAll('[data-density]');
       const sortSelect = root.querySelector('[data-filter-sort]');
       const resetBtn = root.querySelector('[data-filter-reset]');
 
@@ -186,6 +218,18 @@ const showResFilter = availableResolutions.length > 1;
             b.setAttribute('aria-pressed', String(active));
           });
           apply();
+        });
+      });
+
+      densityBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-density') || 'balanced';
+          container.setAttribute('data-density', mode);
+          densityBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', String(active));
+          });
         });
       });
 
