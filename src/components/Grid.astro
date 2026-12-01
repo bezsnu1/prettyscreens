@@ -46,94 +46,118 @@ const showColorFilter = availableColors.length > 1;
 ---
 <div class="grid-wrapper" data-grid-wrapper={gridId} data-page-size={pageSize}>
   {filterable && items.length > 0 && (
-    <div class="filter-bar" role="region" aria-label="Filter and sort wallpapers">
-      {showOrientFilter && (
-        <div class="filter-group" role="group" aria-label="Filter by orientation">
-          <span class="filter-label">Device</span>
-          <button type="button" class="filter-pill is-active" data-filter-orientation="all" aria-pressed="true">All</button>
-          {availableOrientations.map((o) => (
-            <button type="button" class="filter-pill" data-filter-orientation={o.value} aria-pressed="false">
-              {o.label}
+    <div class="filter-bar filter-bar-minimal" role="region" aria-label="Filter and sort wallpapers">
+      <div class="filter-meta" style="width:100%;">
+        <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+          {(showOrientFilter || showResFilter || showColorFilter) && (
+            <button
+              type="button"
+              class="filter-pill filter-drawer-toggle"
+              data-filter-drawer-toggle
+              aria-expanded="false"
+            >
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <line x1="4" y1="7" x2="20" y2="7" />
+                <circle cx="9" cy="7" r="2" fill="currentColor" />
+                <line x1="4" y1="17" x2="20" y2="17" />
+                <circle cx="15" cy="17" r="2" fill="currentColor" />
+              </svg>
+              <span>Filters</span>
             </button>
-          ))}
+          )}
+          <span class="filter-count" data-filter-count aria-live="polite">
+            Showing {Math.min(items.length, pageSize)} of {items.length}
+          </span>
         </div>
-      )}
 
-      {showResFilter && (
-        <div class="filter-group" role="group" aria-label="Filter by resolution">
-          <span class="filter-label">Quality</span>
-          <button type="button" class="filter-pill is-active" data-filter-resolution="all" aria-pressed="true">All</button>
-          {availableResolutions.map((tier) => (
-            <button type="button" class="filter-pill" data-filter-resolution={tier} aria-pressed="false">
-              {tier}
+        <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+          <div class="density-toggle" role="group" aria-label="Grid density">
+            <button type="button" class="density-btn" data-density="compact" aria-pressed="false" title="Compact grid" aria-label="Compact grid">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+                <rect x="1" y="1" width="3.5" height="3.5" rx="0.8" />
+                <rect x="6.25" y="1" width="3.5" height="3.5" rx="0.8" />
+                <rect x="11.5" y="1" width="3.5" height="3.5" rx="0.8" />
+                <rect x="1" y="6.25" width="3.5" height="3.5" rx="0.8" />
+                <rect x="6.25" y="6.25" width="3.5" height="3.5" rx="0.8" />
+                <rect x="11.5" y="6.25" width="3.5" height="3.5" rx="0.8" />
+                <rect x="1" y="11.5" width="3.5" height="3.5" rx="0.8" />
+                <rect x="6.25" y="11.5" width="3.5" height="3.5" rx="0.8" />
+                <rect x="11.5" y="11.5" width="3.5" height="3.5" rx="0.8" />
+              </svg>
             </button>
-          ))}
-        </div>
-      )}
-
-      {showColorFilter && (
-        <div class="filter-group" role="group" aria-label="Filter by color">
-          <span class="filter-label">Color</span>
-          <button type="button" class="filter-pill is-active" data-filter-color="all" aria-pressed="true">All</button>
-          {availableColors.map((fam) => (
-            <button type="button" class="filter-pill filter-pill-color" data-filter-color={fam} aria-pressed="false">
-              <span class="color-pill-dot" style={`background:${COLOR_META[fam].swatch}`} aria-hidden="true"></span>
-              <span>{COLOR_META[fam].label}</span>
+            <button type="button" class="density-btn is-active" data-density="balanced" aria-pressed="true" title="Balanced grid" aria-label="Balanced grid">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+                <rect x="1" y="1" width="6" height="6" rx="1" />
+                <rect x="9" y="1" width="6" height="6" rx="1" />
+                <rect x="1" y="9" width="6" height="6" rx="1" />
+                <rect x="9" y="9" width="6" height="6" rx="1" />
+              </svg>
             </button>
-          ))}
-        </div>
-      )}
+            <button type="button" class="density-btn" data-density="large" aria-pressed="false" title="Large gallery view" aria-label="Large gallery view">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+                <rect x="1" y="2" width="14" height="5" rx="1.2" />
+                <rect x="1" y="9" width="14" height="5" rx="1.2" />
+              </svg>
+            </button>
+          </div>
 
-      <div class="filter-meta">
-        <span class="filter-count" data-filter-count aria-live="polite">
-          Showing {Math.min(items.length, pageSize)} of {items.length}
-        </span>
-
-        <div class="density-toggle" role="group" aria-label="Grid density">
-          <button type="button" class="density-btn" data-density="compact" aria-pressed="false" title="Compact grid">
-            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
-              <rect x="1" y="1" width="3.5" height="3.5" rx="0.8" />
-              <rect x="6.25" y="1" width="3.5" height="3.5" rx="0.8" />
-              <rect x="11.5" y="1" width="3.5" height="3.5" rx="0.8" />
-              <rect x="1" y="6.25" width="3.5" height="3.5" rx="0.8" />
-              <rect x="6.25" y="6.25" width="3.5" height="3.5" rx="0.8" />
-              <rect x="11.5" y="6.25" width="3.5" height="3.5" rx="0.8" />
-              <rect x="1" y="11.5" width="3.5" height="3.5" rx="0.8" />
-              <rect x="6.25" y="11.5" width="3.5" height="3.5" rx="0.8" />
-              <rect x="11.5" y="11.5" width="3.5" height="3.5" rx="0.8" />
-            </svg>
+          <button type="button" class="filter-pill" data-grid-random title="Open a random wallpaper from current filter" aria-label="Open a random wallpaper from current filter">
+            Random ↻
           </button>
-          <button type="button" class="density-btn is-active" data-density="balanced" aria-pressed="true" title="Balanced grid">
-            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
-              <rect x="1" y="1" width="6" height="6" rx="1" />
-              <rect x="9" y="1" width="6" height="6" rx="1" />
-              <rect x="1" y="9" width="6" height="6" rx="1" />
-              <rect x="9" y="9" width="6" height="6" rx="1" />
-            </svg>
-          </button>
-          <button type="button" class="density-btn" data-density="large" aria-pressed="false" title="Large gallery view">
-            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
-              <rect x="1" y="2" width="14" height="5" rx="1.2" />
-              <rect x="1" y="9" width="14" height="5" rx="1.2" />
-            </svg>
-          </button>
-        </div>
 
-        <button type="button" class="filter-pill" data-grid-random title="Open a random wallpaper from current filter" aria-label="Open a random wallpaper from current filter">
-          Random ↻
-        </button>
-
-        <div class="filter-sort">
-          <label class="filter-label" for={`${gridId}-sort`}>Sort</label>
-          <select id={`${gridId}-sort`} class="filter-select" data-filter-sort>
-            <option value="newest">Newest first</option>
-            <option value="resolution">Highest resolution</option>
-            <option value="darkest">Darkest (OLED)</option>
-            <option value="random">Random order</option>
-            <option value="title">Title (A–Z)</option>
-          </select>
+          <div class="filter-sort">
+            <label class="sr-only" for={`${gridId}-sort`}>Sort wallpapers</label>
+            <select id={`${gridId}-sort`} class="filter-select" data-filter-sort>
+              <option value="newest">Newest</option>
+              <option value="resolution">Highest res</option>
+              <option value="darkest">Darkest (OLED)</option>
+              <option value="random">Random</option>
+              <option value="title">A–Z</option>
+            </select>
+          </div>
         </div>
       </div>
+
+      {(showOrientFilter || showResFilter || showColorFilter) && (
+        <div class="filter-drawer" data-filter-drawer hidden>
+          {showOrientFilter && (
+            <div class="filter-group" role="group" aria-label="Filter by orientation">
+              <span class="filter-label">Device</span>
+              <button type="button" class="filter-pill is-active" data-filter-orientation="all" aria-pressed="true">All</button>
+              {availableOrientations.map((o) => (
+                <button type="button" class="filter-pill" data-filter-orientation={o.value} aria-pressed="false">
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {showResFilter && (
+            <div class="filter-group" role="group" aria-label="Filter by resolution">
+              <span class="filter-label">Quality</span>
+              <button type="button" class="filter-pill is-active" data-filter-resolution="all" aria-pressed="true">All</button>
+              {availableResolutions.map((tier) => (
+                <button type="button" class="filter-pill" data-filter-resolution={tier} aria-pressed="false">
+                  {tier}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {showColorFilter && (
+            <div class="filter-group" role="group" aria-label="Filter by color">
+              <span class="filter-label">Color</span>
+              <button type="button" class="filter-pill is-active" data-filter-color="all" aria-pressed="true">All</button>
+              {availableColors.map((fam) => (
+                <button type="button" class="filter-pill filter-pill-color" data-filter-color={fam} aria-pressed="false">
+                  <span class="color-pill-dot" style={`background:${COLOR_META[fam].swatch}`} aria-hidden="true"></span>
+                  <span>{COLOR_META[fam].label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )}
 
@@ -184,6 +208,23 @@ const showColorFilter = availableColors.length > 1;
       const sortSelect = root.querySelector('[data-filter-sort]');
       const randomBtn = root.querySelector('[data-grid-random]');
       const resetBtn = root.querySelector('[data-filter-reset]');
+      const drawerToggle = root.querySelector('[data-filter-drawer-toggle]');
+      const drawerEl = root.querySelector('[data-filter-drawer]');
+
+      if (drawerToggle && drawerEl) {
+        const hasUrlFilter = orientation !== 'all' || resolution !== 'all' || colorFamily !== 'all';
+        if (hasUrlFilter) {
+          drawerEl.hidden = false;
+          drawerToggle.setAttribute('aria-expanded', 'true');
+          drawerToggle.classList.add('is-active');
+        }
+        drawerToggle.addEventListener('click', () => {
+          const open = drawerEl.hidden;
+          drawerEl.hidden = !open;
+          drawerToggle.setAttribute('aria-expanded', String(open));
+          drawerToggle.classList.toggle('is-active', open);
+        });
+      }
 
       const syncUrl = () => {
         const next = new URLSearchParams(window.location.search);

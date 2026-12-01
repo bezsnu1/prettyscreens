@@ -143,6 +143,23 @@ const websiteJsonLd = {
     </div>
   </section>
 
+  <!-- Personal "Picked for you" + Taste DNA (appears automatically once user views/saves/swipes!) -->
+  <section class="personal-strip" id="home-personal" hidden aria-labelledby="personal-heading">
+    <div class="personal-head">
+      <div>
+        <span class="daily-pick-eyebrow">Picked for you</span>
+        <h2 id="personal-heading" style="margin:0.1rem 0 0;font-size:1.05rem;">Matched to your recent taste</h2>
+      </div>
+      <div class="personal-dna">
+        <span class="personal-swatches" id="personal-swatches" aria-label="Your color taste palette"></span>
+        <a id="personal-studio-cta" class="btn secondary" href="/create/" style="padding:0.42rem 0.85rem;font-size:0.8rem;">
+          Build my 4K →
+        </a>
+      </div>
+    </div>
+    <div class="grid personal-grid" id="personal-grid"></div>
+  </section>
+
   {featured && (
     <section class="daily-pick" id="daily-pick" data-pool={JSON.stringify(dailyPool)} aria-label="Wallpaper of the day">
       <a class="daily-pick-thumb" id="daily-pick-link" href={`/wallpaper/${featured.id}/`} style={`background:${featured.data.color}`}>
@@ -173,36 +190,29 @@ const websiteJsonLd = {
     </section>
   )}
 
-  <section class="collections-band" aria-labelledby="collections-heading">
+  <!-- Minimalist Gallery Front & Center -->
+  <section aria-labelledby="latest-heading" style="margin-top:1.35rem;">
     <div class="section-head">
-      <h2 id="collections-heading">Explore collections</h2>
-      <a class="section-count" href="/category/">View all →</a>
+      <h2 id="latest-heading">Curated gallery</h2>
+      <span class="section-count">{all.length} {all.length === 1 ? 'wallpaper' : 'wallpapers'}</span>
     </div>
-    <div class="collection-strip">
-      {categoryMeta.map(({ cat, count, cover }) => (
-        <a class="mini-cat-card" href={`/category/${slugify(cat)}/`} style={cover ? `background:${cover.data.color}` : undefined}>
-          {cover && (
-            <img
-              src={img(cover.data.thumb)}
-              alt={`${titleCase(cat)} wallpapers`}
-              width="320"
-              height="200"
-              loading="lazy"
-              decoding="async"
-            />
-          )}
-          <span class="mini-cat-info">
-            <span class="mini-cat-title">{titleCase(cat)}</span>
-            <span class="mini-cat-count">{count}</span>
-          </span>
-        </a>
-      ))}
+    <div class="quick-filter-bar" id="home-quick-bar" role="group" aria-label="Quick category filter">
+      <button type="button" class="filter-pill is-active" data-quick="all" aria-pressed="true">All</button>
+      <button type="button" class="filter-pill" data-quick="4k" aria-pressed="false">4K</button>
+      <button type="button" class="filter-pill" data-quick="amoled" aria-pressed="false">AMOLED</button>
+      <button type="button" class="filter-pill" data-quick="phone" aria-pressed="false">Phone</button>
+      <button type="button" class="filter-pill" data-quick="minimal" aria-pressed="false">Minimal</button>
+      <button type="button" class="filter-pill" data-quick="space" aria-pressed="false">Space</button>
     </div>
+    <Grid items={all} filterable={true} />
   </section>
 
-  <section class="collections-band" aria-labelledby="vibe-heading" style="margin-top:1.5rem;">
+  <Ad placement="top-banner" />
+
+  <!-- Quiet Discovery Below Gallery (keeps visitors exploring after the grid) -->
+  <section class="collections-band" aria-labelledby="vibe-heading" style="margin-top:2.25rem;">
     <div class="section-head">
-      <h2 id="vibe-heading">Browse by vibe</h2>
+      <h2 id="vibe-heading">Keep exploring by vibe &amp; color</h2>
       <a class="section-count" href="/collections/">Collections →</a>
     </div>
     <div class="vibe-grid">
@@ -245,22 +255,31 @@ const websiteJsonLd = {
     </div>
   </section>
 
-  <Ad placement="top-banner" />
-
-  <section aria-labelledby="latest-heading">
+  <section class="collections-band" aria-labelledby="collections-heading" style="margin-top:2rem;">
     <div class="section-head">
-      <h2 id="latest-heading">Latest additions</h2>
-      <span class="section-count">{all.length} {all.length === 1 ? 'wallpaper' : 'wallpapers'}</span>
+      <h2 id="collections-heading">Categories</h2>
+      <a class="section-count" href="/category/">View all →</a>
     </div>
-    <div class="quick-filter-bar" id="home-quick-bar" role="group" aria-label="Quick category filter">
-      <button type="button" class="filter-pill is-active" data-quick="all" aria-pressed="true">All</button>
-      <button type="button" class="filter-pill" data-quick="4k" aria-pressed="false">4K</button>
-      <button type="button" class="filter-pill" data-quick="amoled" aria-pressed="false">AMOLED</button>
-      <button type="button" class="filter-pill" data-quick="phone" aria-pressed="false">Phone</button>
-      <button type="button" class="filter-pill" data-quick="minimal" aria-pressed="false">Minimal</button>
-      <button type="button" class="filter-pill" data-quick="space" aria-pressed="false">Space</button>
+    <div class="collection-strip">
+      {categoryMeta.map(({ cat, count, cover }) => (
+        <a class="mini-cat-card" href={`/category/${slugify(cat)}/`} style={cover ? `background:${cover.data.color}` : undefined}>
+          {cover && (
+            <img
+              src={img(cover.data.thumb)}
+              alt={`${titleCase(cat)} wallpapers`}
+              width="320"
+              height="200"
+              loading="lazy"
+              decoding="async"
+            />
+          )}
+          <span class="mini-cat-info">
+            <span class="mini-cat-title">{titleCase(cat)}</span>
+            <span class="mini-cat-count">{count}</span>
+          </span>
+        </a>
+      ))}
     </div>
-    <Grid items={all} filterable={true} />
   </section>
 
   <script is:inline>
@@ -274,6 +293,78 @@ const websiteJsonLd = {
           window.location.href = `/wallpaper/${encodeURIComponent(pick)}/`;
         } catch {}
       });
+
+      // Personal "Picked for you" + Taste DNA (local, private retention loop)
+      (() => {
+        const readArr = (k) => {
+          try {
+            const p = JSON.parse(localStorage.getItem(k) || '[]');
+            return Array.isArray(p) ? p : [];
+          } catch { return []; }
+        };
+        const saved = readArr('wh_saved_wallpapers_v1');
+        const recent = readArr('wh_recent_wallpapers_v1');
+        const seeds = [...new Set([...saved, ...recent])];
+        if (seeds.length === 0) return;
+
+        const sec = document.getElementById('home-personal');
+        const pGrid = document.getElementById('personal-grid');
+        const pSwatches = document.getElementById('personal-swatches');
+        const pCta = document.getElementById('personal-studio-cta');
+        if (!sec || !pGrid) return;
+
+        fetch('/search-index.json')
+          .then((r) => (r.ok ? r.json() : []))
+          .then((all) => {
+            if (!Array.isArray(all) || all.length === 0) return;
+            const bySlug = new Map(all.map((w) => [w.slug, w]));
+            const seedItems = seeds.map((s) => bySlug.get(s)).filter(Boolean);
+            if (seedItems.length === 0) return;
+
+            const favCats = new Set(seedItems.map((w) => w.category));
+            const favTags = new Set(seedItems.flatMap((w) => w.tags || []));
+            const seedSet = new Set(seeds);
+            const ranked = all
+              .filter((w) => !seedSet.has(w.slug))
+              .map((w) => {
+                let score = favCats.has(w.category) ? 2.5 : 0;
+                for (const t of w.tags || []) if (favTags.has(t)) score += 1.2;
+                return { w, score };
+              })
+              .sort((a, b) => b.score - a.score)
+              .slice(0, 4)
+              .map((x) => x.w);
+
+            if (ranked.length === 0) return;
+            const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const safeHex = (c) => (/^#[0-9a-f]{6}$/i.test(String(c || '')) ? c : '#181818');
+
+            const dnaColors = [...new Set(seedItems.map((w) => safeHex(w.color)))].slice(0, 4);
+            if (pSwatches) {
+              pSwatches.innerHTML = dnaColors.map((c) => `<i style="background:${c}" title="${c}"></i>`).join('');
+            }
+            if (pCta && dnaColors[0]) {
+              pCta.setAttribute('href', `/create/?remix=${dnaColors[0].slice(1)}`);
+            }
+
+            pGrid.innerHTML = ranked
+              .map((item) => {
+                const thumbH = Math.round((600 * item.height) / item.width);
+                return `<article class="card" style="background:${safeHex(item.color)}">
+                  <a class="card-link" href="/wallpaper/${encodeURIComponent(item.slug)}/">
+                    <img src="${esc(item.thumb)}" alt="${esc(item.title)}" width="600" height="${thumbH}" loading="lazy" decoding="async" />
+                    <span class="card-overlay">
+                      <span class="card-title">${esc(item.title)}</span>
+                      <span class="card-sub">${esc(item.category)} · ${item.width}×${item.height}</span>
+                    </span>
+                  </a>
+                </article>`;
+              })
+              .join('');
+            sec.hidden = false;
+          })
+          .catch(() => {});
+      })();
 
       // Home instant quick-filter bar (Item 31)
       const quickBar = document.getElementById('home-quick-bar');

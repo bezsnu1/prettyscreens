@@ -2368,3 +2368,37 @@ h2 {
 .wh-cmd-item:hover, .wh-cmd-item:focus-visible { background: var(--bg-elevated); }
 .wh-cmd-item strong { display: block; font-size: 0.88rem; }
 .wh-cmd-item small { display: block; font-size: 0.74rem; color: var(--muted); }
+
+/* Minimalist Filter Drawer & Personal Taste DNA Retention Strip */
+.filter-bar-minimal { padding: 0.5rem 0.75rem; gap: 0.65rem; }
+.filter-drawer-toggle { display: inline-flex; align-items: center; gap: 0.35rem; }
+.filter-drawer {
+  width: 100%; display: flex; flex-direction: column; gap: 0.55rem;
+  padding-top: 0.6rem; border-top: 1px solid var(--border);
+}
+.filter-drawer[hidden] { display: none; }
+
+.personal-strip {
+  margin-top: 1.25rem; padding: 1rem 1.1rem; border-radius: var(--radius);
+  background: var(--bg-elevated); border: 1px solid var(--border);
+}
+.personal-strip[hidden] { display: none; }
+.personal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.85rem;
+}
+.personal-dna { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.personal-swatches { display: inline-flex; align-items: center; }
+.personal-swatches i {
+  width: 18px; height: 18px; border-radius: 999px;
+  border: 2px solid var(--bg-elevated); margin-left: -5px; display: block;
+}
+.personal-swatches i:first-child { margin-left: 0; }
+.personal-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 720px) { .personal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Quieter, gallery-first card badges on desktop */
+@media (hover: hover) {
+  .card-badges { opacity: 0.72; transition: opacity 0.2s ease; }
+  .card:hover .card-badges { opacity: 1; }
+}
