@@ -2715,6 +2715,20 @@ h2 {
   min-height: 120px;
 }
 
+.filter-pill-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.color-pill-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  flex-shrink: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   @view-transition {
     navigation: none;

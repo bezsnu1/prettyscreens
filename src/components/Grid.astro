@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import WallpaperCard from './WallpaperCard.astro';
+import { COLOR_META, getColorFamily, type ColorFamily } from '../lib/utils';
 
 interface Props {
   items: CollectionEntry<'wallpapers'>[];
@@ -34,8 +35,14 @@ const availableResolutions = resolutionDefs.filter((tier) =>
   items.some((wp) => getTier(wp.data.width, wp.data.height) === tier)
 );
 
+const colorOrder: ColorFamily[] = ['black', 'blue', 'purple', 'green', 'orange', 'red', 'pink', 'gray', 'white'];
+const availableColors = colorOrder.filter((fam) =>
+  items.some((wp) => getColorFamily(wp.data.color) === fam)
+);
+
 const showOrientFilter = availableOrientations.length > 1;
 const showResFilter = availableResolutions.length > 1;
+const showColorFilter = availableColors.length > 1;
 ---
 <div class="grid-wrapper" data-grid-wrapper={gridId} data-page-size={pageSize}>
   {filterable && items.length > 0 && (
@@ -59,6 +66,19 @@ const showResFilter = availableResolutions.length > 1;
           {availableResolutions.map((tier) => (
             <button type="button" class="filter-pill" data-filter-resolution={tier} aria-pressed="false">
               {tier}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {showColorFilter && (
+        <div class="filter-group" role="group" aria-label="Filter by color">
+          <span class="filter-label">Color</span>
+          <button type="button" class="filter-pill is-active" data-filter-color="all" aria-pressed="true">All</button>
+          {availableColors.map((fam) => (
+            <button type="button" class="filter-pill filter-pill-color" data-filter-color={fam} aria-pressed="false">
+              <span class="color-pill-dot" style={`background:${COLOR_META[fam].swatch}`} aria-hidden="true"></span>
+              <span>{COLOR_META[fam].label}</span>
             </button>
           ))}
         </div>
@@ -141,6 +161,7 @@ const showResFilter = availableResolutions.length > 1;
       let visibleLimit = pageSize;
       let orientation = 'all';
       let resolution = 'all';
+      let colorFamily = 'all';
       let sortBy = 'newest';
 
       const cards = Array.from(container.querySelectorAll('.card'));
@@ -150,6 +171,7 @@ const showResFilter = availableResolutions.length > 1;
       const loadMoreBtn = root.querySelector('[data-load-more]');
       const orientBtns = root.querySelectorAll('[data-filter-orientation]');
       const resBtns = root.querySelectorAll('[data-filter-resolution]');
+      const colorBtns = root.querySelectorAll('[data-filter-color]');
       const densityBtns = root.querySelectorAll('[data-density]');
       const sortSelect = root.querySelector('[data-filter-sort]');
       const resetBtn = root.querySelector('[data-filter-reset]');
@@ -174,9 +196,11 @@ const showResFilter = availableResolutions.length > 1;
         sorted.forEach((card) => {
           const cOrient = card.getAttribute('data-orientation') || '';
           const cRes = card.getAttribute('data-resolution') || '';
+          const cCol = card.getAttribute('data-color-family') || '';
           const matchesOrient = orientation === 'all' || cOrient === orientation;
           const matchesRes = resolution === 'all' || cRes === resolution;
-          if (matchesOrient && matchesRes) {
+          const matchesCol = colorFamily === 'all' || cCol === colorFamily;
+          if (matchesOrient && matchesRes && matchesCol) {
             matchedCount += 1;
             const visible = matchedCount <= visibleLimit;
             card.hidden = !visible;
@@ -222,6 +246,19 @@ const showResFilter = availableResolutions.length > 1;
         });
       });
 
+      colorBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          colorFamily = btn.getAttribute('data-filter-color') || 'all';
+          visibleLimit = pageSize;
+          colorBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', String(active));
+          });
+          apply();
+        });
+      });
+
       densityBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
           const mode = btn.getAttribute('data-density') || 'balanced';
@@ -247,6 +284,7 @@ const showResFilter = availableResolutions.length > 1;
       resetBtn?.addEventListener('click', () => {
         orientation = 'all';
         resolution = 'all';
+        colorFamily = 'all';
         visibleLimit = pageSize;
         orientBtns.forEach((b) => {
           const active = b.getAttribute('data-filter-orientation') === 'all';
@@ -255,6 +293,11 @@ const showResFilter = availableResolutions.length > 1;
         });
         resBtns.forEach((b) => {
           const active = b.getAttribute('data-filter-resolution') === 'all';
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        colorBtns.forEach((b) => {
+          const active = b.getAttribute('data-filter-color') === 'all';
           b.classList.toggle('is-active', active);
           b.setAttribute('aria-pressed', String(active));
         });

@@ -2,11 +2,16 @@
 import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
-import { getResolutionTier, getWallpapers, img, slugify, titleCase } from '../../lib/utils';
+import { COLOR_META, getColorFamily, getResolutionTier, getWallpapers, img, slugify, titleCase, type ColorFamily } from '../../lib/utils';
 import { SITE } from '../../site.config.mjs';
 
 export async function getStaticPaths() {
   const all = await getWallpapers();
+  const colorCounts = new Map<ColorFamily, number>();
+  for (const w of all) {
+    const f = getColorFamily(w.data.color);
+    colorCounts.set(f, (colorCounts.get(f) || 0) + 1);
+  }
   const hexToRgb = (hex: string): [number, number, number] => {
     const clean = hex.replace('#', '');
     if (clean.length !== 6) return [0, 0, 0];
@@ -39,11 +44,14 @@ export async function getStaticPaths() {
       .map((x) => x.o);
     const prevWp = all[(idx - 1 + all.length) % all.length];
     const nextWp = all[(idx + 1) % all.length];
+    const fam = getColorFamily(wp.data.color);
+    const colorHub = (colorCounts.get(fam) || 0) >= 4 ? fam : null;
     return {
       params: { slug: wp.id },
       props: {
         wp,
         related,
+        colorHub,
         prevWp: all.length > 1 ? prevWp : null,
         nextWp: all.length > 1 ? nextWp : null,
       },
@@ -51,7 +59,7 @@ export async function getStaticPaths() {
   });
 }
 
-const { wp, related, prevWp, nextWp } = Astro.props;
+const { wp, related, colorHub, prevWp, nextWp } = Astro.props;
 const d = wp.data;
 const previewH = Math.round((1600 * d.height) / d.width);
 const tier = getResolutionTier(d.width, d.height);
@@ -325,9 +333,13 @@ const breadcrumbJsonLd = {
         <dt>Main color</dt>
         <dd class="color-dd">
           <span class="swatch" style={`background:${d.color}`}></span>
-          <code>{d.color}</code>
+          {colorHub ? (
+            <a href={`/color/${colorHub}/`}>{COLOR_META[colorHub].label}</a>
+          ) : (
+            <code>{d.color}</code>
+          )}
           <button type="button" class="copy-hex-btn" data-hex={d.color} aria-label={`Copy color ${d.color}`}>
-            Copy
+            Copy {d.color}
           </button>
         </dd>
       </dl>

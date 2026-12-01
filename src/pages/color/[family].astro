@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import Ad from '../../components/Ad.astro';
+import { COLOR_META, getColorFamily, getWallpapers, type ColorFamily } from '../../lib/utils';
+
+export async function getStaticPaths() {
+  const all = await getWallpapers();
+  const grouped = new Map<ColorFamily, typeof all>();
+  for (const wp of all) {
+    const fam = getColorFamily(wp.data.color);
+    grouped.set(fam, [...(grouped.get(fam) || []), wp]);
+  }
+  return [...grouped.entries()]
+    .filter(([, items]) => items.length >= 4)
+    .map(([family, items]) => ({
+      params: { family },
+      props: { family, items },
+    }));
+}
+
+const { family, items } = Astro.props;
+const meta = COLOR_META[family];
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: `${meta.label} Wallpapers`, item: new URL(`/color/${family}/`, Astro.site).href },
+  ],
+};
+---
+<Base
+  title={`${meta.label} Wallpapers (HD & 4K)`}
+  description={`Download ${items.length} free ${meta.label.toLowerCase()} wallpapers for desktop and phone. ${meta.intro}`}
+  jsonLd={breadcrumbJsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">{meta.label} Wallpapers</span>
+  </nav>
+
+  <h1>{meta.label} wallpapers</h1>
+  <p class="muted prose">{meta.intro}</p>
+
+  <Ad placement="top-banner" />
+  <Grid items={items} filterable={true} />
+</Base>
