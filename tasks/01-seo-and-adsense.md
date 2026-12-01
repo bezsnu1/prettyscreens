@@ -12,7 +12,7 @@
 - [x] **Prevent indexing of thin tag pages (`src/pages/tag/[tag].astro` & `src/layouts/Base.astro`)**
   - Add an optional `noindex?: boolean` prop to `Base.astro` that emits `<meta name="robots" content="noindex, follow" />`.
   - Pass `noindex={items.length < 3}` on `/tag/[tag]/` pages and exclude thin tags from sitemap (`astro.config.mjs` sitemap `filter`) until they reach at least 3 wallpapers.
-- [ ] **Consolidate tag vocabulary across `src/content/wallpapers/*.json`**
+- [x] **Consolidate tag vocabulary across `src/content/wallpapers/*.json`**
   - Standardize recurring long-tail tags (`amoled`, `dark`, `minimal`, `nature`, `space`, `architecture`, `4k`, `phone`, `desktop`, `forest`, `mountains`, `ocean`, `neon`, `abstract`, `oled`) so every primary tag hub has 4–10+ wallpapers instead of one-off synonyms.
 - [ ] **Update `src/site.config.mjs` with real brand contact & domain**
   - Replace `contact@example.com` with a real monitored email address.
