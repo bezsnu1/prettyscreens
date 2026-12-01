@@ -80,4 +80,22 @@ export const COLLECTIONS: CuratedCollection[] = [
     match: (wp) =>
       hasAny(wp, ['nordic', 'misty', 'alpine', 'foggy', 'calm', 'minimal', 'pine', 'twilight']),
   },
+  {
+    slug: 'clean-workspace-light',
+    title: 'Clean Workspace Light',
+    tagline: 'Bright, airy porcelain, stone, and daylight palettes for calm focus.',
+    description:
+      'Daylight-ready minimalist wallpapers in warm linen, alabaster, ivory, and soft pastel tones built for clean Light Mode desktops and distraction-free work.',
+    match: (wp) =>
+      hasAny(wp, ['light', 'ivory', 'linen', 'porcelain', 'alabaster', 'pearl', 'white', 'pastel']),
+  },
+  {
+    slug: 'cyberpunk-neon-nights',
+    title: 'Cyberpunk & Neon Nights',
+    tagline: 'Rain-slicked Tokyo alleys, laser prisms, and glowing midnight horizons.',
+    description:
+      'Futuristic neon and synthwave wallpapers with electric cyan, magenta, crimson, and nocturnal city reflections built to pop on high-contrast OLED screens.',
+    match: (wp) =>
+      hasAny(wp, ['cyberpunk', 'neon', 'tokyo', 'synth', 'laser', 'portal', 'magenta', 'violet']),
+  },
 ];

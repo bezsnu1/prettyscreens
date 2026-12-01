@@ -1,0 +1,48 @@
+{
+  "title": "AMOLED Electric Cyan Pulse Horizon",
+  "description": "Pure #000000 AMOLED phone background accented with crisp electric cyan rings and glowing wave lines for maximum OLED contrast.",
+  "story": "True pitch-black pixels surround luminous cyan geometry to save OLED battery while keeping lock-screen text razor-sharp.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "oled",
+    "neon",
+    "dark",
+    "cyberpunk",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#001830",
+    "#004848",
+    "#000000",
+    "#001818"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/amoled-cyan-pulse-horizon-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-cyan-pulse-horizon-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-cyan-pulse-horizon-phone/amoled-cyan-pulse-horizon-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/amoled-cyan-pulse-horizon-phone/amoled-cyan-pulse-horizon-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-cyan-pulse-horizon-phone/amoled-cyan-pulse-horizon-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

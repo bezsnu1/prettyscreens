@@ -1,0 +1,48 @@
+{
+  "title": "Warm Travertine Minimal Stone Portal",
+  "description": "Sun-warmed travertine stone portals layered in soft beige gradients, offering a serene minimalist 4K background for daytime focus.",
+  "story": "Balanced travertine tones bring tactile warmth to crisp Retina and 4K displays without visual clutter.",
+  "category": "minimal",
+  "tags": [
+    "minimal",
+    "light",
+    "arches",
+    "warm",
+    "calm",
+    "desktop"
+  ],
+  "color": "#c8b8a8",
+  "palette": [
+    "#c8b8a8",
+    "#d8d8c0",
+    "#c0c0a8",
+    "#d8c0a8",
+    "#f0d8d8"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/warm-travertine-minimal-portal-4k/thumb.webp",
+  "preview": "/wallpapers/warm-travertine-minimal-portal-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/warm-travertine-minimal-portal-4k/warm-travertine-minimal-portal-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/warm-travertine-minimal-portal-4k/warm-travertine-minimal-portal-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/warm-travertine-minimal-portal-4k/warm-travertine-minimal-portal-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

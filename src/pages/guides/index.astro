@@ -45,21 +45,51 @@ const guides = [
     title: 'Dual-Monitor 4K Wallpaper Setup Guide',
     summary: 'Span panoramic 5120×1440 scenes or match dual 4K wallpapers cleanly across two displays on Windows 11 and macOS.',
   },
+  {
+    href: '/guides/iphone-depth-effect/',
+    badge: 'iOS · 3 min',
+    title: 'How to Pick Wallpapers for iPhone Depth Effect',
+    summary: 'Learn how iOS Lock Screen Depth Effect layers subjects behind the clock and how to pick crisp vertical wallpapers that trigger it cleanly.',
+  },
+  {
+    href: '/guides/best-4k-monitor-settings/',
+    badge: '4K · 4 min',
+    title: 'Best 4K & 5K Monitor Wallpaper Settings',
+    summary: 'Stop Windows 11 and macOS from compressing or blurring 4K desktop backgrounds, with exact Fill/Fit and HiDPI tips.',
+  },
 ];
 
-const breadcrumbJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
-    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
-  ],
-};
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Wallpaper Setup & Resolution Guides',
+    url: new URL('/guides/', Astro.site).href,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: guides.length,
+      itemListElement: guides.map((g, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: new URL(g.href, Astro.site).href,
+        name: g.title,
+      })),
+    },
+  },
+];
 ---
 <Base
   title="Wallpaper Setup & Resolution Guides"
   description={`Step-by-step guides to setting crisp desktop and phone wallpapers on iPhone, Android, Windows 11, and macOS, plus a screen resolution reference on ${SITE.name}.`}
-  jsonLd={breadcrumbJsonLd}
+  jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>

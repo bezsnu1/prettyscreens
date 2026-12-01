@@ -297,7 +297,7 @@ import { SITE } from '../site.config.mjs';
           results.innerHTML = '';
           emptyBox.hidden = false;
           if (emptyMsg) {
-            emptyMsg.textContent = `No wallpapers matched "${query}"${noteStr}. Try a broader keyword or pick one of these suggestions:`;
+            emptyMsg.innerHTML = `No wallpapers matched "${esc(query)}"${esc(noteStr)}. Try a broader tag (amoled, minimal, space, nature) or <a href="/create/">create it in 4K Studio →</a>`;
           }
           suggestedGrid.innerHTML = renderCards(all.slice(0, 6));
         } else {
@@ -306,9 +306,29 @@ import { SITE } from '../site.config.mjs';
         }
       };
 
+      const SYNONYMS = {
+        iphone: 'portrait',
+        ios: 'portrait',
+        android: 'portrait',
+        samsung: 'portrait',
+        pixel: 'portrait',
+        pc: 'landscape',
+        monitor: 'landscape',
+        mac: 'landscape',
+        macbook: 'landscape',
+        windows: 'landscape',
+        oled: 'amoled',
+        black: 'dark',
+        bright: 'light',
+      };
+
       const runSearch = async (raw) => {
         const query = raw.trim();
-        const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+        const terms = query
+          .toLowerCase()
+          .split(/\s+/)
+          .filter(Boolean)
+          .map((t) => SYNONYMS[t] || t);
         try {
           const all = await loadIndex();
           renderAutocomplete(query);

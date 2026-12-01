@@ -1,0 +1,48 @@
+{
+  "title": "Ultrawide Crimson Dusk Alpine Ridge",
+  "description": "Dramatic 21:9 ultrawide alpine ridge silhouetted against a glowing crimson dusk sky, built for widescreen 4K and 3440×1440 monitors.",
+  "story": "Deep burgundy twilight layered over dark mountain contours gives ultrawide desks a moody evening glow.",
+  "category": "nature",
+  "tags": [
+    "ultrawide",
+    "mountains",
+    "sunset",
+    "dark",
+    "red",
+    "desktop"
+  ],
+  "color": "#180818",
+  "palette": [
+    "#180818",
+    "#481818",
+    "#c06060",
+    "#783048",
+    "#180018"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 1600,
+  "thumb": "/wallpapers/ultrawide-crimson-dusk-ridge-21-9/thumb.webp",
+  "preview": "/wallpapers/ultrawide-crimson-dusk-ridge-21-9/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 3840,
+      "height": 1600,
+      "file": "/wallpapers/ultrawide-crimson-dusk-ridge-21-9/ultrawide-crimson-dusk-ridge-21-9-original.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/ultrawide-crimson-dusk-ridge-21-9/ultrawide-crimson-dusk-ridge-21-9-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/ultrawide-crimson-dusk-ridge-21-9/ultrawide-crimson-dusk-ridge-21-9-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

@@ -144,3 +144,41 @@ test('parseSharedSlugs sanitizes untrusted hash payloads against XSS and oversiz
   const huge = '#s=' + Array.from({ length: 200 }, (_, i) => `wp-${i}`).join(',');
   assert.equal(parseSharedSlugs(huge).length, 100);
 });
+
+test('AMOLED luminance helper identifies pitch-black vs bright colors accurately', () => {
+  const getLuma = (hex) => {
+    const c = String(hex || '').replace('#', '');
+    if (c.length !== 6) return 128;
+    return Math.round(
+      0.299 * parseInt(c.slice(0, 2), 16) +
+        0.587 * parseInt(c.slice(2, 4), 16) +
+        0.114 * parseInt(c.slice(4, 6), 16),
+    );
+  };
+  assert.ok(getLuma('#000000') === 0);
+  assert.ok(getLuma('#0b0c10') < 25, 'AMOLED dark should have luma < 25');
+  assert.ok(getLuma('#f5f3ee') > 230, 'Light porcelain should have luma > 230');
+});
+
+test('storage helpers toggle saved slugs and track daily streak cleanly', async () => {
+  const mem = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: (k) => mem.delete(k),
+    clear: () => mem.clear(),
+  };
+  const { toggleSaved, readSaved, touchDailyStreak } = await import('../src/lib/storage.ts');
+  assert.deepEqual(readSaved(), []);
+  assert.equal(toggleSaved('alpha-4k').saved, true);
+  assert.deepEqual(readSaved(), ['alpha-4k']);
+  assert.equal(toggleSaved('alpha-4k').saved, false);
+  assert.deepEqual(readSaved(), []);
+
+  const day1 = touchDailyStreak(new Date('2026-12-01T10:00:00Z'));
+  assert.equal(day1.count, 1);
+  const day2 = touchDailyStreak(new Date('2026-12-02T10:00:00Z'));
+  assert.equal(day2.count, 2);
+  const day5 = touchDailyStreak(new Date('2026-12-05T10:00:00Z'));
+  assert.equal(day5.count, 1);
+});

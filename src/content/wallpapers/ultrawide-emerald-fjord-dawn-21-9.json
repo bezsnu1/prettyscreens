@@ -1,0 +1,48 @@
+{
+  "title": "Ultrawide Emerald Fjord Misty Dawn",
+  "description": "Serene 21:9 ultrawide Nordic fjord horizon layered in emerald mist and soft dawn light for calm panoramic desktop workspaces.",
+  "story": "Cool emerald tones and wide layered hills create an expansive, restful backdrop for ultrawide monitors.",
+  "category": "nature",
+  "tags": [
+    "ultrawide",
+    "nature",
+    "nordic",
+    "green",
+    "misty",
+    "desktop"
+  ],
+  "color": "#081818",
+  "palette": [
+    "#081818",
+    "#183030",
+    "#60c090",
+    "#307860",
+    "#48a878"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 1600,
+  "thumb": "/wallpapers/ultrawide-emerald-fjord-dawn-21-9/thumb.webp",
+  "preview": "/wallpapers/ultrawide-emerald-fjord-dawn-21-9/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 3840,
+      "height": 1600,
+      "file": "/wallpapers/ultrawide-emerald-fjord-dawn-21-9/ultrawide-emerald-fjord-dawn-21-9-original.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/ultrawide-emerald-fjord-dawn-21-9/ultrawide-emerald-fjord-dawn-21-9-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/ultrawide-emerald-fjord-dawn-21-9/ultrawide-emerald-fjord-dawn-21-9-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

@@ -87,7 +87,15 @@ const downloadsWithSize = d.downloads.map((dl) => ({ ...dl, sizeText: formatByte
 const previewH = Math.round((1600 * d.height) / d.width);
 const tier = getResolutionTier(d.width, d.height);
 const previewUrl = img(d.preview);
+const previewAvifUrl = img(d.preview.replace(/\.webp$/, '.avif'));
 const fullUrl = img(d.downloads[0].file);
+const worksGreatOn = [
+  ...(d.orientation === 'portrait' ? ['iPhone 16 Pro / Super Retina', 'Galaxy & Pixel OLED'] : []),
+  ...(d.orientation === 'landscape' ? ['MacBook 4K Retina', 'Windows 11 Desktop'] : []),
+  ...(d.width / d.height >= 2.0 ? ['Ultrawide 21:9 Monitor'] : []),
+  ...(d.tags.some((t) => ['amoled', 'oled', 'dark'].includes(t.toLowerCase())) ? ['OLED / AMOLED Displays'] : []),
+  ...(Math.max(d.width, d.height) >= 2560 ? ['iPad Pro Tablet'] : []),
+].slice(0, 4);
 const pageAbsUrl = new URL(`/wallpaper/${wp.id}/`, Astro.site).href;
 const fullAbsUrl = new URL(fullUrl, Astro.site).href;
 const termsUrl = new URL('/terms/', Astro.site).href;
@@ -168,6 +176,12 @@ const breadcrumbJsonLd = {
           <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="phone">
             Phone
           </button>
+          <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="ipad">
+            iPad
+          </button>
+          <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="ultrawide">
+            21:9
+          </button>
         </div>
 
         <div class="phone-subtoggle" id="phone-subtoggle" role="group" aria-label="Phone screen view" hidden>
@@ -229,8 +243,16 @@ const breadcrumbJsonLd = {
             <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12.5 3.5l4 4L7 17H3v-4l9.5-9.5z" />
             </svg>
-            <span>Remix in Studio</span>
+            <span>Remix</span>
           </a>
+
+          <button type="button" class="preview-fullscreen-btn" id="wp-zoom-btn" aria-pressed="false" aria-label="Toggle 100% detail zoom" title="Toggle 100% zoom">
+            <span>Zoom</span>
+          </button>
+
+          <button type="button" class="preview-fullscreen-btn" id="wp-pin-backdrop" data-thumb={img(d.thumb)} aria-pressed="false" aria-label="Pin as site header backdrop" title="Pin blurred backdrop">
+            <span>Backdrop</span>
+          </button>
 
           <button type="button" class="preview-fullscreen-btn" id="open-lightbox" aria-label="Open fullscreen preview">
             <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -266,14 +288,17 @@ const breadcrumbJsonLd = {
           </div>
         </div>
         <button type="button" class="wp-image-trigger" id="wp-image-trigger" aria-label={`Inspect ${d.title} in fullscreen`}>
-          <img
-            id="wp-main-img"
-            src={previewUrl}
-            alt={d.title}
-            width="1600"
-            height={previewH}
-            fetchpriority="high"
-          />
+          <picture>
+            <source srcset={previewAvifUrl} type="image/avif" />
+            <img
+              id="wp-main-img"
+              src={previewUrl}
+              alt={d.title}
+              width="1600"
+              height={previewH}
+              fetchpriority="high"
+            />
+          </picture>
           <span id="wp-dim-veil" aria-hidden="true" style="position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 0.12s ease;"></span>
         </button>
         <div class="device-chrome device-desktop-dock" aria-hidden="true">
@@ -292,27 +317,46 @@ const breadcrumbJsonLd = {
           ))}
         </div>
         {d.palette && d.palette.length > 1 && (
-          <button
-            type="button"
-            class="copy-hex-btn"
-            id="wp-copy-all-hex"
-            data-hex={d.palette.join(', ')}
-            aria-label="Copy all palette hex codes"
-          >
-            Copy all HEX
-          </button>
+          <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+            <button type="button" class="copy-hex-btn" id="wp-copy-all-hex" data-hex={d.palette.join(', ')} aria-label="Copy all palette hex codes">
+              Copy HEX
+            </button>
+            <button
+              type="button"
+              class="copy-hex-btn"
+              id="wp-copy-css"
+              data-hex={`background: linear-gradient(135deg, ${d.palette.join(', ')});`}
+              aria-label="Copy CSS gradient"
+            >
+              CSS Gradient
+            </button>
+            <button
+              type="button"
+              class="copy-hex-btn"
+              id="wp-copy-tw"
+              data-hex={JSON.stringify(Object.fromEntries(d.palette.map((c, i) => [`wp-${i + 1}`, c])), null, 2)}
+              aria-label="Copy Tailwind color tokens"
+            >
+              Tailwind
+            </button>
+          </div>
         )}
         <span class="palette-hint" id="wp-palette-hint">Click any swatch to copy hex</span>
       </div>
 
-      <div class="palette-bar" id="wp-dim-bar" style="justify-content:space-between;flex-wrap:wrap;gap:0.55rem;">
-        <label for="wp-dim-range" style="display:inline-flex;align-items:center;gap:0.5rem;font-size:0.8rem;color:var(--muted);flex:1;min-width:190px;">
-          <span>Dim for icons</span>
+      <div class="palette-bar" id="wp-dim-bar" style="justify-content:space-between;flex-wrap:wrap;gap:0.65rem;">
+        <label for="wp-dim-range" style="display:inline-flex;align-items:center;gap:0.45rem;font-size:0.8rem;color:var(--muted);flex:1;min-width:160px;">
+          <span>Dim</span>
           <input type="range" id="wp-dim-range" min="0" max="50" step="5" value="0" style="flex:1;accent-color:var(--brand);" />
           <output id="wp-dim-out" style="min-width:2.2rem;text-align:right;color:var(--fg);font-weight:600;">0%</output>
         </label>
+        <label for="wp-blur-range" style="display:inline-flex;align-items:center;gap:0.45rem;font-size:0.8rem;color:var(--muted);flex:1;min-width:160px;">
+          <span>Frost blur</span>
+          <input type="range" id="wp-blur-range" min="0" max="24" step="2" value="0" style="flex:1;accent-color:var(--brand);" />
+          <output id="wp-blur-out" style="min-width:2.2rem;text-align:right;color:var(--fg);font-weight:600;">0px</output>
+        </label>
         <button type="button" class="copy-hex-btn" id="wp-dim-dl-btn" data-src={fullUrl} data-slug={wp.id} hidden>
-          Download Dimmed JPG
+          Download Styled JPG
         </button>
       </div>
 
@@ -396,6 +440,8 @@ const breadcrumbJsonLd = {
         <dd>{d.width}×{d.height}{tier ? ` (${tier})` : ''}</dd>
         <dt>Orientation</dt>
         <dd>{titleCase(d.orientation)}</dd>
+        <dt>OLED Black</dt>
+        <dd id="wp-amoled-pct">Measuring…</dd>
         <dt>Main color</dt>
         <dd class="color-dd">
           <span class="swatch" style={`background:${d.color}`}></span>
@@ -409,6 +455,16 @@ const breadcrumbJsonLd = {
           </button>
         </dd>
       </dl>
+      {worksGreatOn.length > 0 && (
+        <div style="margin:0.65rem 0;">
+          <span class="muted" style="font-size:0.75rem;display:block;margin-bottom:0.35rem;">Works great on</span>
+          <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
+            {worksGreatOn.map((dev) => (
+              <span class="filter-pill" style="font-size:0.74rem;padding:0.2rem 0.55rem;cursor:default;">{dev}</span>
+            ))}
+          </div>
+        </div>
+      )}
       <ul class="chips">
         {d.tags.map((t) => <li><a href={`/tag/${slugify(t)}/`}>#{t}</a></li>)}
       </ul>
@@ -419,7 +475,7 @@ const breadcrumbJsonLd = {
         </p>
       </details>
       <p class="kbd-hints muted" aria-hidden="true">
-        Shortcuts: <kbd>F</kbd> Fullscreen · <kbd>S</kbd> Save · <kbd>←</kbd> <kbd>→</kbd> Browse · <kbd>?</kbd> Help
+        Shortcuts: <kbd>D</kbd> Download · <kbd>F</kbd> Fullscreen · <kbd>S</kbd> Save · <kbd>←</kbd> <kbd>→</kbd> Browse
       </p>
       <Ad placement="sidebar" />
     </aside>
@@ -488,6 +544,14 @@ const breadcrumbJsonLd = {
       <Grid items={colorMatches} />
     </section>
   )}
+
+  <section id="wp-recent-section" aria-labelledby="wp-recent-heading" style="margin-top:2rem;" hidden>
+    <div class="section-head">
+      <h2 id="wp-recent-heading">Recently viewed</h2>
+      <a class="section-count" href="/saved/">Saved →</a>
+    </div>
+    <div class="grid" id="wp-recent-grid" data-current-slug={wp.id}></div>
+  </section>
 
   <div class="lightbox" id="wp-lightbox" role="dialog" aria-modal="true" aria-label={`Fullscreen preview of ${d.title}`} hidden>
     <button type="button" class="lightbox-close" id="close-lightbox" aria-label="Close fullscreen preview">
@@ -936,24 +1000,30 @@ const breadcrumbJsonLd = {
         }
       }
 
-      // Item 29: Dim overlay slider (0-50%) + dimmed JPG export
+      // Dim + Frost Blur sliders & styled JPG export
       const dimRange = document.getElementById('wp-dim-range');
       const dimOut = document.getElementById('wp-dim-out');
+      const blurRange = document.getElementById('wp-blur-range');
+      const blurOut = document.getElementById('wp-blur-out');
       const dimVeil = document.getElementById('wp-dim-veil');
       const dimDlBtn = document.getElementById('wp-dim-dl-btn');
-      if (dimRange && dimVeil) {
-        dimRange.addEventListener('input', () => {
-          const pct = Math.max(0, Math.min(50, Number(dimRange.value) || 0));
-          dimVeil.style.opacity = String(pct / 100);
-          if (dimOut) dimOut.textContent = `${pct}%`;
-          if (dimDlBtn) dimDlBtn.hidden = pct === 0;
-        });
-      }
+      const syncStyledUi = () => {
+        const pct = Math.max(0, Math.min(50, Number(dimRange?.value) || 0));
+        const blurPx = Math.max(0, Math.min(24, Number(blurRange?.value) || 0));
+        if (dimVeil) dimVeil.style.opacity = String(pct / 100);
+        if (dimOut) dimOut.textContent = `${pct}%`;
+        if (mainImg) mainImg.style.filter = blurPx > 0 ? `blur(${blurPx}px)` : '';
+        if (blurOut) blurOut.textContent = `${blurPx}px`;
+        if (dimDlBtn) dimDlBtn.hidden = pct === 0 && blurPx === 0;
+      };
+      dimRange?.addEventListener('input', syncStyledUi);
+      blurRange?.addEventListener('input', syncStyledUi);
       dimDlBtn?.addEventListener('click', async () => {
         const src = dimDlBtn.getAttribute('data-src');
         const slug = dimDlBtn.getAttribute('data-slug') || 'wallpaper';
         const pct = Math.max(0, Math.min(50, Number(dimRange?.value) || 0));
-        if (!src || pct <= 0) return;
+        const blurPx = Math.max(0, Math.min(24, Number(blurRange?.value) || 0));
+        if (!src || (pct <= 0 && blurPx <= 0)) return;
         dimDlBtn.disabled = true;
         const canvas = document.createElement('canvas');
         try {
@@ -968,28 +1038,133 @@ const breadcrumbJsonLd = {
           canvas.height = im.naturalHeight;
           const ctx = canvas.getContext('2d');
           if (!ctx) throw new Error('no ctx');
+          if (blurPx > 0) ctx.filter = `blur(${Math.round(blurPx * (canvas.width / 1200))}px)`;
           ctx.drawImage(im, 0, 0);
-          ctx.fillStyle = `rgba(0,0,0,${(pct / 100).toFixed(2)})`;
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.filter = 'none';
+          if (pct > 0) {
+            ctx.fillStyle = `rgba(0,0,0,${(pct / 100).toFixed(2)})`;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
           const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.92));
           if (!blob) throw new Error('no blob');
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `${slug}-dim-${pct}.jpg`;
+          a.download = `${slug}${pct ? `-dim${pct}` : ''}${blurPx ? `-blur${blurPx}` : ''}.jpg`;
           document.body.appendChild(a);
           a.click();
           a.remove();
           setTimeout(() => URL.revokeObjectURL(url), 4000);
-          window.whToast?.(`Downloaded ${pct}% dimmed wallpaper`);
+          window.whToast?.('Downloaded styled wallpaper');
         } catch {
-          window.whToast?.('Could not export dimmed version');
+          window.whToast?.('Could not export styled version');
         } finally {
           canvas.width = 0;
           canvas.height = 0;
           dimDlBtn.disabled = false;
         }
       });
+
+      // Zoom 100% toggle
+      const zoomBtn = document.getElementById('wp-zoom-btn');
+      const previewFrame = document.getElementById('wp-preview-frame');
+      zoomBtn?.addEventListener('click', () => {
+        const active = previewFrame?.classList.toggle('is-zoomed') || false;
+        zoomBtn.classList.toggle('is-saved', active);
+        zoomBtn.setAttribute('aria-pressed', String(active));
+      });
+
+      // Pin as site header backdrop
+      const pinBgBtn = document.getElementById('wp-pin-backdrop');
+      pinBgBtn?.addEventListener('click', () => {
+        const thumb = pinBgBtn.getAttribute('data-thumb');
+        const header = document.querySelector('.site-header');
+        if (!header || !thumb) return;
+        const active = pinBgBtn.getAttribute('aria-pressed') !== 'true';
+        pinBgBtn.setAttribute('aria-pressed', String(active));
+        pinBgBtn.classList.toggle('is-saved', active);
+        header.style.backgroundImage = active
+          ? `linear-gradient(180deg, rgba(11,11,12,0.72), rgba(11,11,12,0.88)), url("${thumb}")`
+          : '';
+        header.style.backgroundSize = active ? 'cover' : '';
+        header.style.backgroundPosition = active ? 'center' : '';
+        window.whToast?.(active ? 'Pinned as header backdrop' : 'Header backdrop cleared');
+      });
+
+      // AMOLED Black % calculation on 32x32 sample canvas
+      const amoledEl = document.getElementById('wp-amoled-pct');
+      if (amoledEl && mainImg) {
+        const measureBlack = () => {
+          try {
+            const c = document.createElement('canvas');
+            c.width = 32;
+            c.height = 32;
+            const ctx = c.getContext('2d');
+            if (!ctx) return;
+            ctx.drawImage(mainImg, 0, 0, 32, 32);
+            const data = ctx.getImageData(0, 0, 32, 32).data;
+            let darkPx = 0;
+            const total = data.length / 4;
+            for (let i = 0; i < data.length; i += 4) {
+              const luma = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+              if (luma <= 18) darkPx++;
+            }
+            const pct = Math.round((darkPx / total) * 100);
+            amoledEl.textContent = pct >= 40 ? `${pct}% (OLED friendly)` : `${pct}%`;
+          } catch {
+            amoledEl.textContent = '—';
+          }
+        };
+        if (mainImg.complete && mainImg.naturalWidth) measureBlack();
+        else mainImg.addEventListener('load', measureBlack, { once: true });
+      }
+
+      // Keyboard shortcut D = Download recommended size
+      document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key.toLowerCase() === 'd') {
+          const primaryDl = document.querySelector('#wp-downloads a.btn:not(.secondary)') || document.querySelector('#wp-downloads a.btn');
+          if (primaryDl) {
+            e.preventDefault();
+            primaryDl.click();
+          }
+        }
+      });
+
+      // Recently viewed section (last 4 viewed wallpapers)
+      const recSec = document.getElementById('wp-recent-section');
+      const recGrid = document.getElementById('wp-recent-grid');
+      if (recSec && recGrid) {
+        const curSlug = recGrid.getAttribute('data-current-slug') || '';
+        try {
+          const raw = JSON.parse(localStorage.getItem('wh_recent_wallpapers_v1') || '[]');
+          const others = (Array.isArray(raw) ? raw : []).filter((s) => s && s !== curSlug).slice(0, 4);
+          if (others.length > 0) {
+            fetch('/search-index.json')
+              .then((r) => (r.ok ? r.json() : []))
+              .then((all) => {
+                const bySlug = new Map(all.map((w) => [w.slug, w]));
+                const items = others.map((s) => bySlug.get(s)).filter(Boolean);
+                if (!items.length) return;
+                const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+                recGrid.innerHTML = items
+                  .map((w) => {
+                    const th = Math.round((600 * w.height) / w.width);
+                    return `<article class="card" style="background:${/^#[0-9a-f]{6}$/i.test(w.color) ? w.color : '#181818'}">
+                      <a class="card-link" href="/wallpaper/${encodeURIComponent(w.slug)}/">
+                        <img class="card-img is-loaded" src="${esc(w.thumb)}" alt="${esc(w.title)}" width="600" height="${th}" loading="lazy" decoding="async" />
+                        <span class="card-overlay"><span class="card-title">${esc(w.title)}</span><span class="card-sub">${esc(w.category)} · ${w.width}×${w.height}</span></span>
+                      </a>
+                    </article>`;
+                  })
+                  .join('');
+                recSec.hidden = false;
+              })
+              .catch(() => {});
+          }
+        } catch {}
+      }
     })();
   </script>
 </Base>

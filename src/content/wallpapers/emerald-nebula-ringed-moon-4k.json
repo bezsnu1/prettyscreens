@@ -1,0 +1,48 @@
+{
+  "title": "Emerald Nebula & Ringed Moon Cosmos",
+  "description": "Radiant emerald nebula clouds cradling a tilted ringed moon in 4K resolution, bringing tranquil sci-fi depth to desktop displays.",
+  "story": "Cool emerald starlight and crisp orbital rings give space-themed desktops a fresh, calm palette.",
+  "category": "space",
+  "tags": [
+    "space",
+    "astronomy",
+    "green",
+    "dark",
+    "night",
+    "desktop"
+  ],
+  "color": "#082818",
+  "palette": [
+    "#082818",
+    "#004830",
+    "#48d8a8",
+    "#18c090",
+    "#78d8c0"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/emerald-nebula-ringed-moon-4k/thumb.webp",
+  "preview": "/wallpapers/emerald-nebula-ringed-moon-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/emerald-nebula-ringed-moon-4k/emerald-nebula-ringed-moon-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/emerald-nebula-ringed-moon-4k/emerald-nebula-ringed-moon-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/emerald-nebula-ringed-moon-4k/emerald-nebula-ringed-moon-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

@@ -116,6 +116,7 @@ export async function processImage(input, slug, meta = {}) {
   await sharp(input).rotate().resize({ width: 600 }).webp({ quality: 72 }).toFile(path.join(outDir, 'thumb.webp'));
   await sharp(input).rotate().resize({ width: 600 }).avif({ quality: 52, effort: 3 }).toFile(path.join(outDir, 'thumb.avif'));
   await sharp(input).rotate().resize({ width: Math.min(1600, width) }).webp({ quality: 80 }).toFile(path.join(outDir, 'preview.webp'));
+  await sharp(input).rotate().resize({ width: Math.min(1600, width) }).avif({ quality: 54, effort: 3 }).toFile(path.join(outDir, 'preview.avif'));
 
   const downloads = [];
   const fitting = SIZES[orientation].filter((s) => s.width <= width && s.height <= height);

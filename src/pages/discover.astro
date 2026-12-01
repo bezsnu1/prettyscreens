@@ -32,6 +32,7 @@ const feedItems = all.map((w) => {
     tags: w.data.tags,
     collections: COLLECTIONS.filter((c) => c.match(w)).map((c) => c.slug),
     color: w.data.color,
+    palette: (w.data.palette || [w.data.color]).slice(0, 4),
     colorFamily: getColorFamily(w.data.color),
     orientation: w.data.orientation,
     width: w.data.width,
@@ -157,6 +158,10 @@ const discoverJsonLd = [
             </button>
           </div>
 
+          <button type="button" class="disc-glass-pill" id="disc-zen-btn" title="Zen Slideshow (clean fullscreen every 8s)" aria-label="Start Zen Slideshow">
+            <span>Zen</span>
+          </button>
+
           <button type="button" class="disc-glass-pill" id="disc-filter-toggle" aria-expanded="false" aria-controls="disc-filter-sheet" title="Filters & options">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="4" y1="6" x2="20" y2="6" />
@@ -258,6 +263,8 @@ const discoverJsonLd = [
             <span class="disc-reason-pill" id="disc-reason">For You</span>
             <span class="disc-tier-pill" id="disc-tier">{first?.tier}</span>
             <span class="disc-dim-text" id="disc-counter">1/{feedItems.length}</span>
+            <span id="disc-palette-dots" style="display:inline-flex;align-items:center;gap:4px;margin-left:4px;"></span>
+            <a href={`/create/?remix=${(first?.color || '#181818').replace('#', '')}`} id="disc-remix-link" class="disc-tier-pill" style="text-decoration:none;margin-left:4px;" title="Remix palette in 4K Studio">Remix →</a>
           </div>
           <a href={first?.url || '/'} class="disc-title" id="disc-title">{first?.title}</a>
         </div>
@@ -399,6 +406,7 @@ const discoverJsonLd = [
       tags: string[];
       collections: string[];
       color: string;
+      palette?: string[];
       colorFamily: string;
       orientation: 'landscape' | 'portrait';
       width: number;
@@ -756,6 +764,29 @@ const discoverJsonLd = [
       if (reasonEl) reasonEl.textContent = reason;
       if (tierEl) tierEl.textContent = item.tier;
       if (counterEl) counterEl.textContent = `${currentIdx + 1}/${queue.length}`;
+
+      const remixLink = document.getElementById('disc-remix-link') as HTMLAnchorElement | null;
+      if (remixLink) remixLink.href = `/create/?remix=${item.color.replace('#', '')}`;
+
+      const palEl = document.getElementById('disc-palette-dots');
+      if (palEl) {
+        const cols = (item.palette && item.palette.length ? item.palette : [item.color]).slice(0, 4);
+        palEl.innerHTML = cols
+          .map(
+            (hex) =>
+              `<button type="button" data-copy-hex="${hex}" aria-label="Copy ${hex}" title="Copy ${hex}" style="width:13px;height:13px;border-radius:50%;border:1px solid rgba(255,255,255,0.5);background:${hex};cursor:pointer;padding:0;"></button>`,
+          )
+          .join('');
+      }
+
+      if (seenIds.size > 0 && seenIds.size % 15 === 0) {
+        const topCats = Object.entries(taste.cats)
+          .filter(([, v]) => v > 0)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 2)
+          .map(([k]) => k);
+        if (topCats.length) toast(`Taste milestone (${seenIds.size} seen): ${topCats.join(' + ')}`);
+      }
 
       const isSaved = getSavedSet().has(item.id);
       likeBtn?.classList.toggle('is-saved', isSaved);
@@ -1200,6 +1231,39 @@ const discoverJsonLd = [
       } else if (e.key === 'Enter' && detailsBtn?.href) {
         window.location.href = detailsBtn.href;
       }
+    });
+
+    // Clickable mini palette HEX copy
+    document.getElementById('disc-palette-dots')?.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy-hex]');
+      const hex = btn?.dataset.copyHex;
+      if (!hex) return;
+      e.stopPropagation();
+      navigator.clipboard?.writeText(hex).then(() => toast(`Copied ${hex}`)).catch(() => {});
+    });
+
+    // Zen Slideshow (fullscreen + Hide UI + 8s calm transition)
+    let zenTimer: number | null = null;
+    const stopZen = () => {
+      if (zenTimer !== null) {
+        clearInterval(zenTimer);
+        zenTimer = null;
+      }
+    };
+    document.getElementById('disc-zen-btn')?.addEventListener('click', () => {
+      stopAutoplay();
+      stopZen();
+      setHudClean(true);
+      try { stage?.requestFullscreen?.().catch(() => {}); } catch {}
+      zenTimer = window.setInterval(() => {
+        if (!document.hidden && hudClean) go(1, 'left');
+        else stopZen();
+      }, 8000);
+      toast('Zen Slideshow started (8s) · Tap Show UI or Esc to exit');
+    });
+    document.getElementById('disc-show-ui-btn')?.addEventListener('click', () => {
+      stopZen();
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     });
 
     syncFilterPills();

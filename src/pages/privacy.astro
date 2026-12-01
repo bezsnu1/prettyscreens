@@ -61,7 +61,8 @@ const jsonLd = {
     <p>
       Bookmarks, folders, viewing history, Swipe Feed taste preferences, and saved Studio designs are stored exclusively in your browser's local storage and never leave your device. You can wipe all local data and offline caches at any time:
     </p>
-    <p>
+    <p style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+      <button type="button" class="btn secondary" id="export-all-local-data">Export my local data (JSON)</button>
       <button type="button" class="btn secondary" id="clear-all-local-data">Delete all my local data</button>
     </p>
 
@@ -72,25 +73,40 @@ const jsonLd = {
     </p>
   </article>
 
-  <script is:inline>
-    (() => {
-      const btn = document.getElementById('clear-all-local-data');
-      btn?.addEventListener('click', async () => {
-        try { localStorage.clear(); } catch {}
-        try { sessionStorage.clear(); } catch {}
-        try {
-          if ('caches' in window) {
-            const keys = await caches.keys();
-            await Promise.all(keys.map((k) => caches.delete(k)));
-          }
-          if ('serviceWorker' in navigator) {
-            const regs = await navigator.serviceWorker.getRegistrations();
-            await Promise.all(regs.map((r) => r.unregister()));
-          }
-        } catch {}
-        window.dispatchEvent(new Event('wh-saved-updated'));
-        window.whToast?.('All local data and offline caches cleared');
-      });
-    })();
+  <script>
+    import { exportAllLocalData } from '../lib/storage';
+
+    const exportBtn = document.getElementById('export-all-local-data');
+    exportBtn?.addEventListener('click', () => {
+      const payload = JSON.stringify(exportAllLocalData(), null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `wallpaper-haven-data-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      (window as unknown as { whToast?: (m: string) => void }).whToast?.('Local data exported as JSON');
+    });
+
+    const btn = document.getElementById('clear-all-local-data');
+    btn?.addEventListener('click', async () => {
+      try { localStorage.clear(); } catch {}
+      try { sessionStorage.clear(); } catch {}
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.unregister()));
+        }
+      } catch {}
+      window.dispatchEvent(new Event('wh-saved-updated'));
+      (window as unknown as { whToast?: (m: string) => void }).whToast?.('All local data and offline caches cleared');
+    });
   </script>
 </Base>

@@ -27,7 +27,9 @@ export type LayerKind =
   | 'prism'
   | 'orb'
   | 'text'
-  | 'frame';
+  | 'frame'
+  | 'glass'
+  | 'dots';
 
 export type BlendMode = 'normal' | 'screen' | 'overlay' | 'soft-light' | 'multiply' | 'color-dodge';
 export type SkyStyle = 'linear' | 'radial' | 'mesh' | 'solid';
@@ -116,6 +118,8 @@ export const LAYER_CATALOG: {
   { kind: 'shards', label: 'Crystal Shards', group: 'Geometry' },
   { kind: 'topo', label: 'Topographic', group: 'Geometry' },
   { kind: 'spiral', label: 'Golden Spiral', group: 'Geometry' },
+  { kind: 'glass', label: 'Glass Panel', group: 'Geometry' },
+  { kind: 'dots', label: 'Dot Matrix', group: 'Geometry' },
   { kind: 'stars', label: 'Starfield', group: 'Sky & Space' },
   { kind: 'meteors', label: 'Shooting Stars', group: 'Sky & Space' },
   { kind: 'clouds', label: 'Soft Clouds', group: 'Sky & Space' },
@@ -179,6 +183,8 @@ export function createLayer(kind: LayerKind, overrides: Partial<StudioLayer> = {
     orb: { x: 30, y: 36, scale: 140, opacity: 55, blend: 'screen', blur: 14 },
     text: { x: 50, y: 46, scale: 100, text: 'FOCUS', font: 'sans', letterSpacing: 14, opacity: 92 },
     frame: { x: 50, y: 50, scale: 90, opacity: 45 },
+    glass: { x: 50, y: 50, scale: 100, opacity: 85, blur: 4 },
+    dots: { x: 50, y: 50, scale: 100, count: 6, opacity: 70 },
   };
   return {
     id,
@@ -1039,6 +1045,39 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
         const col = mixHex(p.glow, accent, t);
         const op = (0.6 - t * 0.44).toFixed(2);
         out += `<ellipse cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" rx="${rx.toFixed(0)}" ry="${ry.toFixed(0)}" transform="rotate(${rot} ${cx.toFixed(0)} ${cy.toFixed(0)})" fill="none" stroke="${col}" stroke-width="${unitSw.toFixed(1)}" opacity="${op}"/>`;
+      }
+      return out;
+    }
+
+    case 'glass': {
+      const pw = Math.min(w, h) * 0.62 * scaleFactor;
+      const ph = Math.min(w, h) * 0.38 * scaleFactor;
+      const rx = Math.round(Math.min(pw, ph) * 0.12);
+      const x0 = cx - pw / 2;
+      const y0 = cy - ph / 2;
+      const borderCol = sanitizeHex(layer.color, p.glow);
+      const fillCol = sanitizeHex(layer.color2, accent);
+      return `<rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" rx="${rx}" fill="${fillCol}" fill-opacity="0.16" stroke="${borderCol}" stroke-opacity="0.52" stroke-width="${(unitSw * 1.1).toFixed(1)}"/>
+        <line x1="${(x0 + rx).toFixed(1)}" y1="${(y0 + unitSw).toFixed(1)}" x2="${(x0 + pw - rx).toFixed(1)}" y2="${(y0 + unitSw).toFixed(1)}" stroke="#ffffff" stroke-opacity="0.38" stroke-width="${(unitSw * 0.8).toFixed(1)}"/>`;
+    }
+
+    case 'dots': {
+      const cols = Math.max(5, Math.min(18, count * 2 + 2));
+      const rows = Math.max(4, Math.min(14, Math.round(cols * (h / w))));
+      const spanW = w * 0.72 * scaleFactor;
+      const spanH = h * 0.72 * scaleFactor;
+      const xStart = cx - spanW / 2;
+      const yStart = cy - spanH / 2;
+      const col = sanitizeHex(layer.color, p.glow);
+      let out = '';
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const px = xStart + (cols > 1 ? (c / (cols - 1)) * spanW : 0);
+          const py = yStart + (rows > 1 ? (r / (rows - 1)) * spanH : 0);
+          const dist = Math.hypot((px - cx) / (spanW * 0.6 || 1), (py - cy) / (spanH * 0.6 || 1));
+          const rad = Math.max(1.5, Math.min(w, h) * 0.011 * (1.25 - Math.min(1, dist * 0.75)) * scaleFactor);
+          out += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${rad.toFixed(1)}" fill="${col}" opacity="${Math.max(0.18, 0.85 - dist * 0.5).toFixed(2)}"/>`;
+        }
       }
       return out;
     }

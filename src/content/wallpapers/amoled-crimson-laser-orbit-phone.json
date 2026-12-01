@@ -1,0 +1,48 @@
+{
+  "title": "AMOLED Crimson Laser Orbit Rings",
+  "description": "True black OLED mobile background with razor-sharp crimson laser rings and subtle amber lines designed for high-contrast phone screens.",
+  "story": "Deep void black paired with vivid scarlet neon rings creates a bold nocturnal look tailored for iPhone and Galaxy OLED displays.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "oled",
+    "neon",
+    "dark",
+    "red",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#301800",
+    "#000000",
+    "#180000",
+    "#481818"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/amoled-crimson-laser-orbit-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-crimson-laser-orbit-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-crimson-laser-orbit-phone/amoled-crimson-laser-orbit-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/amoled-crimson-laser-orbit-phone/amoled-crimson-laser-orbit-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-crimson-laser-orbit-phone/amoled-crimson-laser-orbit-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

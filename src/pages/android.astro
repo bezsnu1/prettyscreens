@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import Grid from '../components/Grid.astro';
+import Ad from '../components/Ad.astro';
+import { getWallpapers, img } from '../lib/utils';
+
+const all = await getWallpapers();
+const items = all.filter((w) => w.data.orientation === 'portrait');
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Android Wallpapers', item: new URL('/android/', Astro.site).href },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Android AMOLED & QHD Wallpapers',
+    url: new URL('/android/', Astro.site).href,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items.slice(0, 20).map((w, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
+        name: w.data.title,
+        image: new URL(img(w.data.thumb), Astro.site).href,
+      })),
+    },
+  },
+];
+---
+<Base
+  title="Android AMOLED Wallpapers – QHD+ & Material You"
+  description={`Download ${items.length} crisp Android wallpapers built for Pixel, Samsung Galaxy, and AMOLED 120Hz displays. Rich palettes for Material You theming.`}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Android</span>
+  </nav>
+
+  <h1>Android AMOLED wallpapers</h1>
+  <p class="muted prose">
+    {items.length} vertical QHD+ backgrounds curated for Samsung Galaxy S-series, Google Pixel, and OnePlus OLED panels. Clean color palettes trigger crisp Material You accent themes while keeping home screen icons easy to read. Read our <a href="/guides/android/">Android setup guide</a>.
+  </p>
+
+  <Ad placement="top-banner" />
+  <Grid items={items} filterable={true} />
+</Base>

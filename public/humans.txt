@@ -1,0 +1,8 @@
+/* TEAM */
+Site: Wallpaper Haven
+URL: https://tapety.bezsnu1.workers.dev/
+Contact: hello@wallpaperhaven.example
+
+/* THANKS */
+Built with Astro, Sharp, and Cloudflare Workers.
+All wallpapers are original procedural creations, curated AI artwork, or verified CC0 imagery.

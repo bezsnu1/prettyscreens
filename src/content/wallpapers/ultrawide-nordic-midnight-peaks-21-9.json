@@ -1,0 +1,48 @@
+{
+  "title": "Ultrawide Nordic Midnight Mountain Peaks",
+  "description": "Panoramic 21:9 ultrawide landscape of layered Nordic midnight mountain ridges under a teal moonlit sky, crafted for 3440×1440 displays.",
+  "story": "Wide panoramic silhouettes stretch cleanly across 21:9 curved monitors with zero vertical cropping.",
+  "category": "nature",
+  "tags": [
+    "ultrawide",
+    "mountains",
+    "nordic",
+    "dark",
+    "night",
+    "desktop"
+  ],
+  "color": "#081828",
+  "palette": [
+    "#081828",
+    "#183048",
+    "#489090",
+    "#306078",
+    "#181830"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 1600,
+  "thumb": "/wallpapers/ultrawide-nordic-midnight-peaks-21-9/thumb.webp",
+  "preview": "/wallpapers/ultrawide-nordic-midnight-peaks-21-9/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 3840,
+      "height": 1600,
+      "file": "/wallpapers/ultrawide-nordic-midnight-peaks-21-9/ultrawide-nordic-midnight-peaks-21-9-original.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/ultrawide-nordic-midnight-peaks-21-9/ultrawide-nordic-midnight-peaks-21-9-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/ultrawide-nordic-midnight-peaks-21-9/ultrawide-nordic-midnight-peaks-21-9-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

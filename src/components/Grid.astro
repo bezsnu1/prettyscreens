@@ -359,15 +359,27 @@ const showColorFilter = availableColors.length > 1;
         });
       });
 
+      const DENSITY_KEY = 'wh_grid_density_v1';
+      const applyDensity = (mode) => {
+        container.setAttribute('data-density', mode);
+        densityBtns.forEach((b) => {
+          const active = (b.getAttribute('data-density') || 'balanced') === mode;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+      };
+      try {
+        const savedDensity = localStorage.getItem(DENSITY_KEY);
+        if (savedDensity === 'compact' || savedDensity === 'balanced' || savedDensity === 'large') {
+          applyDensity(savedDensity);
+        }
+      } catch {}
+
       densityBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
           const mode = btn.getAttribute('data-density') || 'balanced';
-          container.setAttribute('data-density', mode);
-          densityBtns.forEach((b) => {
-            const active = b === btn;
-            b.classList.toggle('is-active', active);
-            b.setAttribute('aria-pressed', String(active));
-          });
+          applyDensity(mode);
+          try { localStorage.setItem(DENSITY_KEY, mode); } catch {}
         });
       });
 
@@ -387,6 +399,36 @@ const showColorFilter = availableColors.length > 1;
         visibleLimit += pageSize;
         apply(false);
       });
+
+      // Optional Infinite Scroll auto-load via IntersectionObserver
+      if (loadMoreWrap && loadMoreBtn && 'IntersectionObserver' in window) {
+        let autoLoad = false;
+        const autoBtn = document.createElement('button');
+        autoBtn.type = 'button';
+        autoBtn.className = 'filter-pill';
+        autoBtn.textContent = 'Auto-load: Off';
+        autoBtn.setAttribute('aria-pressed', 'false');
+        autoBtn.style.marginLeft = '0.5rem';
+        loadMoreWrap.appendChild(autoBtn);
+
+        const io = new IntersectionObserver(
+          (entries) => {
+            if (autoLoad && entries[0]?.isIntersecting && !loadMoreWrap.hidden) {
+              visibleLimit += pageSize;
+              apply(false);
+            }
+          },
+          { rootMargin: '220px' },
+        );
+        io.observe(loadMoreWrap);
+
+        autoBtn.addEventListener('click', () => {
+          autoLoad = !autoLoad;
+          autoBtn.textContent = autoLoad ? 'Auto-load: On' : 'Auto-load: Off';
+          autoBtn.classList.toggle('is-active', autoLoad);
+          autoBtn.setAttribute('aria-pressed', String(autoLoad));
+        });
+      }
 
       resetBtn?.addEventListener('click', () => {
         orientation = 'all';

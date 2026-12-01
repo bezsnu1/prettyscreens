@@ -1,0 +1,48 @@
+{
+  "title": "Nordic Pine Canopy in Emerald Mist",
+  "description": "Atmospheric emerald forest ridges veiled in pale morning mist, rendered in crisp 4K for peaceful nature-inspired desktop screens.",
+  "story": "Layered evergreens and soft dawn fog capture the quiet stillness of northern pine valleys.",
+  "category": "nature",
+  "tags": [
+    "green",
+    "forest",
+    "nature",
+    "nordic",
+    "misty",
+    "desktop"
+  ],
+  "color": "#082818",
+  "palette": [
+    "#082818",
+    "#184830",
+    "#78c0a8",
+    "#489078",
+    "#60a890"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/nordic-pine-canopy-emerald-mist-4k/thumb.webp",
+  "preview": "/wallpapers/nordic-pine-canopy-emerald-mist-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/nordic-pine-canopy-emerald-mist-4k/nordic-pine-canopy-emerald-mist-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/nordic-pine-canopy-emerald-mist-4k/nordic-pine-canopy-emerald-mist-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/nordic-pine-canopy-emerald-mist-4k/nordic-pine-canopy-emerald-mist-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

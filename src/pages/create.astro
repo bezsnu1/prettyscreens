@@ -101,6 +101,8 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
                   <i></i><i></i><i></i><i></i><i></i><i></i>
                 </div>
               </div>
+
+              <div class="studio-overlay" id="st-ov-grid" hidden aria-hidden="true" style="pointer-events:none;background-image:linear-gradient(to right, rgba(255,255,255,0.22) 1px, transparent 1px),linear-gradient(to bottom, rgba(255,255,255,0.22) 1px, transparent 1px);background-size:33.333% 33.333%;border:1px solid rgba(255,255,255,0.2);"></div>
             </div>
           </div>
 
@@ -110,6 +112,8 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
               <button type="button" class="st-ov-btn is-active" data-overlay="clean">Clean</button>
               <button type="button" class="st-ov-btn" data-overlay="phone">Lock</button>
               <button type="button" class="st-ov-btn" data-overlay="desktop">Desk</button>
+              <button type="button" class="st-ov-btn" id="st-toggle-grid" aria-pressed="false" title="Toggle Rule of Thirds guide grid">Grid</button>
+              <button type="button" class="st-ov-btn" id="st-amoled-boost" title="True #000000 AMOLED boost">OLED</button>
             </div>
           </div>
         </div>
@@ -177,6 +181,8 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
               <button type="button" class="st-mini-pill" data-harm="analogous">Analogous</button>
               <button type="button" class="st-mini-pill" data-harm="complementary">Complement</button>
               <button type="button" class="st-mini-pill" data-harm="monochromatic">Mono</button>
+              <button type="button" class="st-mini-pill" id="st-extract-img-btn" title="Extract 4 colors from any photo locally">From Photo</button>
+              <input type="file" id="st-extract-img-file" accept="image/*" hidden />
             </div>
           </section>
 
@@ -250,6 +256,11 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
             <div id="st-insp-body">
               <div class="st-text-box" id="st-insp-text-wrap" hidden>
                 <input type="text" id="st-ly-text" maxlength="40" placeholder="Custom text or quote…" aria-label="Text content" />
+                <div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.35rem;">
+                  {['FOCUS', 'LESS BUT BETTER', '09:41 · FLOW', '59.91°N 10.75°E', '静寂 · CALM'].map((preset) => (
+                    <button type="button" class="st-mini-pill" data-text-preset={preset}>{preset}</button>
+                  ))}
+                </div>
                 <div class="st-row-2">
                   <select id="st-ly-font" aria-label="Font family">
                     <option value="sans">Modern Sans</option>
@@ -412,11 +423,21 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
               <button type="button" class="btn" id="st-dl-jpg">JPG (92%)</button>
               <button type="button" class="btn" id="st-dl-webp">WebP (92%)</button>
               <button type="button" class="btn" id="st-dl-svg">Vector SVG</button>
+              <button type="button" class="btn" id="st-dl-pair" style="grid-column:1 / -1">Export Dual-Device Pair (4K Desktop + Phone)</button>
               <button type="button" class="btn" id="st-export-json">Export Project (.json)</button>
               <button type="button" class="btn" id="st-import-json">Import Project (.json)</button>
               <input type="file" id="st-import-file" accept=".json,application/json" hidden />
               <button type="button" class="btn" id="st-share" style="grid-column:1 / -1">Copy Shareable Design Link</button>
             </div>
+          </section>
+
+          <section class="st-card">
+            <div class="st-card-head">
+              <h2>Recent Exports</h2>
+              <span class="st-sub">Last 5</span>
+            </div>
+            <div class="studio-saved-grid" id="st-history-grid"></div>
+            <p class="st-empty" id="st-history-empty">Your last 5 exported designs will appear here automatically.</p>
           </section>
 
           <section class="st-card">
@@ -891,8 +912,12 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
       const ly = getSelectedLayer();
       if (!ly || ly.locked) return;
       const rect = canvasBox.getBoundingClientRect();
-      ly.x = Math.max(5, Math.min(95, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
-      ly.y = Math.max(8, Math.min(92, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
+      let nx = Math.max(5, Math.min(95, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
+      let ny = Math.max(8, Math.min(92, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
+      if (Math.abs(nx - 50) <= 2) nx = 50;
+      if (Math.abs(ny - 50) <= 2) ny = 50;
+      ly.x = nx;
+      ly.y = ny;
       syncInspector();
       renderCanvas();
     }
@@ -1241,6 +1266,7 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
         a.remove();
         setTimeout(() => URL.revokeObjectURL(dlUrl), 4000);
         toast(`Downloaded ${project.width}×${project.height} ${ext.toUpperCase()}`);
+        recordExportHistory();
       } catch {
         toast('Export error — try SVG');
       } finally {
@@ -1251,10 +1277,67 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
       }
     }
 
+    const HISTORY_KEY = 'wh_studio_export_history_v1';
+    function readExportHistory(): { id: string; label: string; project: StudioProject }[] {
+      try {
+        const p = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+        return Array.isArray(p) ? p : [];
+      } catch { return []; }
+    }
+    function renderExportHistory() {
+      const grid = document.getElementById('st-history-grid');
+      const empty = document.getElementById('st-history-empty');
+      if (!grid) return;
+      const list = readExportHistory();
+      if (empty) empty.hidden = list.length > 0;
+      grid.innerHTML = '';
+      for (const entry of list) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'studio-saved-card';
+        btn.style.background = `linear-gradient(135deg, ${entry.project.bg}, ${entry.project.accent})`;
+        btn.innerHTML = `<span class="studio-saved-meta">${entry.label}</span>`;
+        btn.addEventListener('click', () => {
+          pushHistory();
+          project = cloneProject(entry.project);
+          selectedId = project.layers[project.layers.length - 1]?.id ?? '';
+          syncAll();
+          toast(`Reopened ${entry.label}`);
+        });
+        grid.appendChild(btn);
+      }
+    }
+    function recordExportHistory() {
+      const list = readExportHistory();
+      const entry = {
+        id: String(Date.now()),
+        label: `${project.width}×${project.height} · ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
+        project: cloneProject(project),
+      };
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify([entry, ...list].slice(0, 5)));
+      } catch {}
+      renderExportHistory();
+    }
+
     quickDlBtn.addEventListener('click', () => exportRaster('image/png', 'png'));
     dlPngBtn.addEventListener('click', () => exportRaster('image/png', 'png'));
     dlJpgBtn.addEventListener('click', () => exportRaster('image/jpeg', 'jpg'));
     dlWebpBtn.addEventListener('click', () => exportRaster('image/webp', 'webp'));
+    document.getElementById('st-dl-pair')?.addEventListener('click', async () => {
+      const origW = project.width;
+      const origH = project.height;
+      project.width = 3840;
+      project.height = 2160;
+      await exportRaster('image/png', 'png');
+      project.width = 1440;
+      project.height = 2796;
+      await exportRaster('image/png', 'png');
+      project.width = origW;
+      project.height = origH;
+      syncAll();
+      toast('Exported Dual-Device Pair (4K Desktop + Phone)');
+    });
     dlSvgBtn.addEventListener('click', () => {
       const blob = new Blob([renderStudioSvg(project)], { type: 'image/svg+xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
@@ -1265,7 +1348,90 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
+      recordExportHistory();
       toast('Downloaded vector SVG');
+    });
+
+    // Rule of Thirds guide grid toggle
+    const gridOv = document.getElementById('st-ov-grid');
+    const gridToggleBtn = document.getElementById('st-toggle-grid');
+    gridToggleBtn?.addEventListener('click', () => {
+      if (!gridOv) return;
+      gridOv.hidden = !gridOv.hidden;
+      const on = !gridOv.hidden;
+      gridToggleBtn.classList.toggle('is-active', on);
+      gridToggleBtn.setAttribute('aria-pressed', String(on));
+    });
+
+    // True AMOLED Boost (#000000 background + contrast boost)
+    document.getElementById('st-amoled-boost')?.addEventListener('click', () => {
+      pushHistory();
+      project.bg = '#000000';
+      project.deep = '#000000';
+      project.skyStyle = 'solid';
+      project.contrast = Math.max(115, project.contrast);
+      project.saturate = Math.max(118, project.saturate);
+      syncAll();
+      toast('True #000000 AMOLED Boost applied');
+    });
+
+    // Typography presets
+    document.querySelectorAll<HTMLButtonElement>('[data-text-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ly = getSelectedLayer();
+        if (!ly) return;
+        pushHistory();
+        ly.text = btn.dataset.textPreset || 'FOCUS';
+        syncInspector();
+        renderCanvas();
+      });
+    });
+
+    // Extract 4-color palette locally from user-selected image
+    const extractBtn = document.getElementById('st-extract-img-btn');
+    const extractFile = document.getElementById('st-extract-img-file') as HTMLInputElement | null;
+    extractBtn?.addEventListener('click', () => extractFile?.click());
+    extractFile?.addEventListener('change', async () => {
+      const file = extractFile.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      try {
+        const im = new Image();
+        await new Promise<void>((res, rej) => {
+          im.onload = () => res();
+          im.onerror = () => rej(new Error('Image load failed'));
+          im.src = url;
+        });
+        const c = document.createElement('canvas');
+        c.width = 16;
+        c.height = 16;
+        const ctx = c.getContext('2d');
+        if (!ctx) throw new Error('no ctx');
+        ctx.drawImage(im, 0, 0, 16, 16);
+        const data = ctx.getImageData(0, 0, 16, 16).data;
+        const samples: { hex: string; luma: number }[] = [];
+        const toHex = (r: number, g: number, b: number) =>
+          '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
+        for (let i = 0; i < data.length; i += 16) {
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          samples.push({ hex: toHex(r, g, b), luma: 0.299 * r + 0.587 * g + 0.114 * b });
+        }
+        samples.sort((a, b) => a.luma - b.luma);
+        if (samples.length >= 4) {
+          pushHistory();
+          project.deep = samples[0].hex;
+          project.bg = samples[Math.floor(samples.length * 0.25)].hex;
+          project.accent = samples[Math.floor(samples.length * 0.65)].hex;
+          project.glow = samples[samples.length - 1].hex;
+          syncAll();
+          toast(`Extracted palette from ${file.name}`);
+        }
+      } catch {
+        toast('Could not extract palette from image');
+      } finally {
+        URL.revokeObjectURL(url);
+        extractFile.value = '';
+      }
     });
 
     // Export / Import project .json
@@ -1319,5 +1485,6 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
     tryLoadFromHash();
     syncAll();
     renderSavedDesigns();
+    renderExportHistory();
   </script>
 </Base>

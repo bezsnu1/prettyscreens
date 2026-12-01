@@ -1,0 +1,48 @@
+{
+  "title": "AMOLED Solar Gold Neon Horizon",
+  "description": "Deep pitch-black AMOLED mobile background lit by warm solar gold rings and fine horizon lines for luxury OLED phone setups.",
+  "story": "Warm amber gold against pure black delivers striking OLED depth without harsh blue-light glare at night.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "oled",
+    "neon",
+    "amber",
+    "dark",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#303000",
+    "#000000",
+    "#181800",
+    "#301800"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/amoled-solar-gold-neon-lines-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-solar-gold-neon-lines-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-solar-gold-neon-lines-phone/amoled-solar-gold-neon-lines-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/amoled-solar-gold-neon-lines-phone/amoled-solar-gold-neon-lines-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-solar-gold-neon-lines-phone/amoled-solar-gold-neon-lines-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

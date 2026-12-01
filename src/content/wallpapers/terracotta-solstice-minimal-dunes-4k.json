@@ -1,0 +1,48 @@
+{
+  "title": "Terracotta Solstice Minimal Dunes",
+  "description": "Minimalist terracotta and warm apricot dune silhouettes under a soft solstice sun, delivering clean 4K warmth for desktop monitors.",
+  "story": "Stripped-back desert geometry and glowing ochre tones bring quiet warmth without clutter.",
+  "category": "minimal",
+  "tags": [
+    "orange",
+    "minimal",
+    "desert",
+    "warm",
+    "calm",
+    "desktop"
+  ],
+  "color": "#481808",
+  "palette": [
+    "#481808",
+    "#a84800",
+    "#783000",
+    "#c06018",
+    "#f0c0a8"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/terracotta-solstice-minimal-dunes-4k/thumb.webp",
+  "preview": "/wallpapers/terracotta-solstice-minimal-dunes-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/terracotta-solstice-minimal-dunes-4k/terracotta-solstice-minimal-dunes-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/terracotta-solstice-minimal-dunes-4k/terracotta-solstice-minimal-dunes-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/terracotta-solstice-minimal-dunes-4k/terracotta-solstice-minimal-dunes-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

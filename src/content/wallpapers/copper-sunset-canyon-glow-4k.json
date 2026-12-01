@@ -1,0 +1,48 @@
+{
+  "title": "Copper Sunset Canyon Horizon Glow",
+  "description": "Deep copper canyon silhouettes set against a radiant tangerine sunset sky, crafted in native 4K for dramatic desktop displays.",
+  "story": "Rich terracotta canyons and glowing amber skies evoke late afternoon light across desert plateaus.",
+  "category": "nature",
+  "tags": [
+    "orange",
+    "sunset",
+    "desert",
+    "warm",
+    "mountains",
+    "desktop"
+  ],
+  "color": "#381808",
+  "palette": [
+    "#381808",
+    "#783018",
+    "#d8a878",
+    "#601800",
+    "#904830"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/copper-sunset-canyon-glow-4k/thumb.webp",
+  "preview": "/wallpapers/copper-sunset-canyon-glow-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/copper-sunset-canyon-glow-4k/copper-sunset-canyon-glow-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/copper-sunset-canyon-glow-4k/copper-sunset-canyon-glow-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/copper-sunset-canyon-glow-4k/copper-sunset-canyon-glow-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

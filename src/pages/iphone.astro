@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import Grid from '../components/Grid.astro';
+import Ad from '../components/Ad.astro';
+import { getWallpapers, img } from '../lib/utils';
+
+const all = await getWallpapers();
+const items = all.filter((w) => w.data.orientation === 'portrait');
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'iPhone Wallpapers', item: new URL('/iphone/', Astro.site).href },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'iPhone 4K & OLED Wallpapers',
+    url: new URL('/iphone/', Astro.site).href,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items.slice(0, 20).map((w, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
+        name: w.data.title,
+        image: new URL(img(w.data.thumb), Astro.site).href,
+      })),
+    },
+  },
+];
+---
+<Base
+  title="iPhone 4K Wallpapers – Lock Screen & OLED"
+  description={`Download ${items.length} free vertical iPhone wallpapers in Super Retina & OLED 4K quality. Clean framing for iOS Lock Screen clock and Depth Effect.`}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">iPhone</span>
+  </nav>
+
+  <h1>iPhone 4K wallpapers</h1>
+  <p class="muted prose">
+    {items.length} vertical wallpapers tailored for iPhone 16 Pro, iPhone 15, and Super Retina XDR displays. Every image leaves clean headroom for the iOS Lock Screen clock and widgets. See our <a href="/guides/iphone-depth-effect/">iPhone Depth Effect guide</a> or explore <a href="/amoled/">Pure AMOLED</a>.
+  </p>
+
+  <Ad placement="top-banner" />
+  <Grid items={items} filterable={true} />
+</Base>

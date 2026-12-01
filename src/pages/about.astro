@@ -5,6 +5,8 @@ import { getWallpapers } from '../lib/utils';
 
 const all = await getWallpapers();
 const count4k = all.filter((w) => Math.max(w.data.width, w.data.height) >= 3840).length;
+const countAmoled = all.filter((w) => w.data.tags.some((t) => ['amoled', 'oled'].includes(t.toLowerCase()))).length;
+const latestDate = all[0]?.data.added ? all[0].data.added.toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -28,9 +30,16 @@ const jsonLd = {
       watermarks, sign-up walls, or cluttered download timers. Our growing catalog currently offers <strong>{all.length} curated wallpapers</strong> — including <strong>{count4k} true 4K downloads</strong> — prepared in multiple high-resolution sizes for desktop monitors, ultrawide displays, tablets, and smartphones.
     </p>
 
+    <h2>What's New</h2>
+    <ul>
+      <li><strong>Latest catalog update:</strong> {latestDate} (<a href="/new/">browse newest releases</a>)</li>
+      <li><strong>Library size:</strong> {all.length} wallpapers · {count4k} True 4K · {countAmoled} AMOLED / OLED</li>
+      <li><strong>Edge-cached &amp; offline-ready:</strong> AVIF + WebP previews, local 4K Studio, and zero tracking accounts.</li>
+    </ul>
+
     <h2>Built-In 4K Wallpaper Studio</h2>
     <p>
-      Can't find the exact palette or framing you want? Open our browser-based <a href="/create/">4K Wallpaper Studio</a> to compose custom multi-layer scenes with 29 procedural generators, symmetry modes, color harmonies, and native 4K PNG, JPG, WebP, or vector SVG export — completely offline-ready and private.
+      Can't find the exact palette or framing you want? Open our browser-based <a href="/create/">4K Wallpaper Studio</a> to compose custom multi-layer scenes with procedural generators, symmetry modes, color harmonies, and native 4K PNG, JPG, WebP, or vector SVG export — completely offline-ready and private.
     </p>
 
     <h2>Original &amp; Curated Artwork</h2>

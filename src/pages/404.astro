@@ -4,7 +4,8 @@ import Grid from '../components/Grid.astro';
 import { getWallpapers, slugify, titleCase } from '../lib/utils';
 
 const all = await getWallpapers();
-const featured = all.slice(0, 8);
+const featured = all.slice(0, 4);
+const allSlugs = all.map((w) => w.id);
 const categories = [...new Set(all.map((w) => w.data.category))].sort();
 ---
 <Base title="Page Not Found" description="The page or wallpaper you requested could not be found. Search or browse our latest free wallpapers.">
@@ -25,15 +26,16 @@ const categories = [...new Set(all.map((w) => w.data.category))].sort();
         autocomplete="off"
       />
       <button type="submit" class="btn">Search</button>
+      <button type="button" class="btn secondary" id="nf-random" data-slugs={JSON.stringify(allSlugs)}>Random wallpaper</button>
     </form>
 
     <ul class="chips">
       <li><a href="/">← Back to homepage</a></li>
       <li><a href="/discover/">Try Swipe Feed</a></li>
-      <li><a href="/create/">Build your own in 4K Studio</a></li>
+      <li><a href="/create/">4K Studio</a></li>
+      <li><a href="/new/">Newest</a></li>
       <li><a href="/4k/">True 4K</a></li>
-      <li><a href="/desktop/">Desktop 4K</a></li>
-      <li><a href="/phone/">Phone</a></li>
+      <li><a href="/amoled/">AMOLED</a></li>
       {categories.map((c) => (
         <li><a href={`/category/${slugify(c)}/`}>{titleCase(c)}</a></li>
       ))}
@@ -43,10 +45,24 @@ const categories = [...new Set(all.map((w) => w.data.category))].sort();
   {featured.length > 0 && (
     <section aria-labelledby="featured-404-heading">
       <div class="section-head">
-        <h2 id="featured-404-heading">Latest wallpapers</h2>
+        <h2 id="featured-404-heading">Suggested wallpapers</h2>
         <a class="section-count" href="/">View all →</a>
       </div>
       <Grid items={featured} />
     </section>
   )}
+
+  <script is:inline>
+    (() => {
+      const btn = document.getElementById('nf-random');
+      btn?.addEventListener('click', () => {
+        try {
+          const slugs = JSON.parse(btn.getAttribute('data-slugs') || '[]');
+          if (Array.isArray(slugs) && slugs.length) {
+            window.location.href = `/wallpaper/${encodeURIComponent(slugs[Math.floor(Math.random() * slugs.length)])}/`;
+          }
+        } catch {}
+      });
+    })();
+  </script>
 </Base>

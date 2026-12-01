@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import Grid from '../components/Grid.astro';
+import Ad from '../components/Ad.astro';
+import { getWallpapers, img } from '../lib/utils';
+
+const all = await getWallpapers();
+const getLuma = (hex: string) => {
+  const c = hex.replace('#', '');
+  if (c.length !== 6) return 0;
+  return 0.299 * parseInt(c.slice(0, 2), 16) + 0.587 * parseInt(c.slice(2, 4), 16) + 0.114 * parseInt(c.slice(4, 6), 16);
+};
+const items = all.filter(
+  (w) =>
+    getLuma(w.data.color) >= 135 ||
+    w.data.tags.some((t) => ['light', 'white', 'pastel', 'ivory', 'linen', 'porcelain', 'alabaster', 'pearl'].includes(t.toLowerCase())),
+);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Light Wallpapers', item: new URL('/light/', Astro.site).href },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Light & Bright Minimal Wallpapers',
+    url: new URL('/light/', Astro.site).href,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items.slice(0, 20).map((w, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
+        name: w.data.title,
+        image: new URL(img(w.data.thumb), Astro.site).href,
+      })),
+    },
+  },
+];
+---
+<Base
+  title="Light & Bright Minimal Wallpapers – Clean 4K"
+  description={`Download ${items.length} bright, airy, and pastel light-mode wallpapers in 4K. Clean porcelain, sand, stone, and daylight palettes for calm workspaces.`}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Light</span>
+  </nav>
+
+  <h1>Light &amp; bright wallpapers</h1>
+  <p class="muted prose">
+    {items.length} airy, daylight-friendly backgrounds crafted for Light Mode setups — soft porcelain, warm linen, alabaster stone, and calm pastel horizons. Prefer low-glare night setups? Switch to <a href="/dark/">Dark</a> or <a href="/amoled/">AMOLED</a>.
+  </p>
+
+  <Ad placement="top-banner" />
+  <Grid items={items} filterable={true} />
+</Base>

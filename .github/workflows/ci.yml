@@ -17,3 +17,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify
+      - name: Publish budget summary
+        if: always()
+        run: |
+          {
+            echo "### Build & Audit Summary"
+            echo '```'
+            npm run stats
+            npm run audit || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,48 @@
+{
+  "title": "Ringed Sapphire Exoplanet in Deep Orbit",
+  "description": "Luminous sapphire ringed exoplanet suspended in a deep starfield, rendered in native 4K for crisp widescreen and OLED desktop displays.",
+  "story": "Glowing ice rings sweep across a cobalt gas giant in quiet orbital stillness.",
+  "category": "space",
+  "tags": [
+    "space",
+    "astronomy",
+    "dark",
+    "night",
+    "modern",
+    "desktop"
+  ],
+  "color": "#080828",
+  "palette": [
+    "#080828",
+    "#181848",
+    "#3078f0",
+    "#6090f0",
+    "#183078"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/ringed-sapphire-exoplanet-orbit-4k/thumb.webp",
+  "preview": "/wallpapers/ringed-sapphire-exoplanet-orbit-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/ringed-sapphire-exoplanet-orbit-4k/ringed-sapphire-exoplanet-orbit-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/ringed-sapphire-exoplanet-orbit-4k/ringed-sapphire-exoplanet-orbit-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/ringed-sapphire-exoplanet-orbit-4k/ringed-sapphire-exoplanet-orbit-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

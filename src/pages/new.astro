@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import Grid from '../components/Grid.astro';
+import Ad from '../components/Ad.astro';
+import { getWallpapers, img } from '../lib/utils';
+
+const all = await getWallpapers();
+const items = all.slice(0, 24);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Newest Wallpapers', item: new URL('/new/', Astro.site).href },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Newest 4K & Phone Wallpapers',
+    url: new URL('/new/', Astro.site).href,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items.map((w, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
+        name: w.data.title,
+        image: new URL(img(w.data.thumb), Astro.site).href,
+      })),
+    },
+  },
+];
+---
+<Base
+  title="Newest Wallpapers – Fresh 4K & Phone Releases"
+  description={`Explore the ${items.length} latest HD, 2K, and 4K wallpapers added to Wallpaper Haven. Fresh AMOLED, minimal, space, and nature drops.`}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">New</span>
+  </nav>
+
+  <h1>Newest wallpapers</h1>
+  <p class="muted prose">
+    The {items.length} most recent additions to our catalog, sorted by release date. Subscribe via <a href="/rss.xml">RSS</a> or swipe through fresh drops in the <a href="/discover/">Discover Feed</a>.
+  </p>
+
+  <Ad placement="top-banner" />
+  <Grid items={items} filterable={true} />
+</Base>

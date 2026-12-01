@@ -1,0 +1,48 @@
+{
+  "title": "Forest Sage Minimal Layered Hills",
+  "description": "Calm sage and deep forest green layered hills with soft daylight contrast, ideal for clean minimalist 4K desktop workstations.",
+  "story": "Muted sage gradients soften screen glare during long daytime work sessions.",
+  "category": "minimal",
+  "tags": [
+    "green",
+    "minimal",
+    "nature",
+    "calm",
+    "mountains",
+    "desktop"
+  ],
+  "color": "#182818",
+  "palette": [
+    "#182818",
+    "#184830",
+    "#78a890",
+    "#607860",
+    "#306048"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/forest-sage-minimal-layers-4k/thumb.webp",
+  "preview": "/wallpapers/forest-sage-minimal-layers-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/forest-sage-minimal-layers-4k/forest-sage-minimal-layers-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/forest-sage-minimal-layers-4k/forest-sage-minimal-layers-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/forest-sage-minimal-layers-4k/forest-sage-minimal-layers-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

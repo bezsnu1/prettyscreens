@@ -1,0 +1,48 @@
+{
+  "title": "Crimson Solar Eclipse & Deep Nebula",
+  "description": "Dramatic crimson eclipse orb framed by distant starlight and velvet nebula dust, crafted in sharp 4K for dark desktop setups.",
+  "story": "Deep cosmic obsidian meets a glowing rose-crimson planetary corona.",
+  "category": "space",
+  "tags": [
+    "space",
+    "astronomy",
+    "dark",
+    "red",
+    "night",
+    "desktop"
+  ],
+  "color": "#180818",
+  "palette": [
+    "#180818",
+    "#480018",
+    "#601830",
+    "#d81848",
+    "#f06078"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/crimson-solar-eclipse-nebula-4k/thumb.webp",
+  "preview": "/wallpapers/crimson-solar-eclipse-nebula-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/crimson-solar-eclipse-nebula-4k/crimson-solar-eclipse-nebula-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/crimson-solar-eclipse-nebula-4k/crimson-solar-eclipse-nebula-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/crimson-solar-eclipse-nebula-4k/crimson-solar-eclipse-nebula-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

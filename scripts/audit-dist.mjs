@@ -56,6 +56,12 @@ let heaviestHtml = { file: '', size: 0 };
 
 const SECRET_RE = /\b(sk-[A-Za-z0-9]{24,}|AIza[0-9A-Za-z\-_]{35}|ghp_[A-Za-z0-9]{36})\b/;
 
+let missingCanonical = 0;
+const seenTitles = new Map();
+const seenDescs = new Map();
+let dupTitles = 0;
+let dupDescs = 0;
+
 for (const file of htmlFiles) {
   const rel = path.relative(ROOT, file);
   const size = fs.statSync(file).size;
@@ -80,16 +86,27 @@ for (const file of htmlFiles) {
   const h1Count = (noScripts.match(/<h1\b/gi) || []).length;
   if (h1Count !== 1) badH1Pages++;
 
-  // Title & meta description length checks (Item 69)
+  // Canonical link check
+  if (!/<link\s+rel="canonical"\s+href="https:\/\/[^"]+"/i.test(noScripts)) {
+    missingCanonical++;
+  }
+
+  // Title & meta description length + uniqueness checks
   const titleMatch = noScripts.match(/<title>([^<]*)<\/title>/i);
   if (titleMatch) {
-    const tLen = titleMatch[1].trim().length;
+    const tText = titleMatch[1].trim();
+    const tLen = tText.length;
     if (tLen < 15 || tLen > 80) titleOutOfRange++;
+    if (seenTitles.has(tText)) dupTitles++;
+    else seenTitles.set(tText, rel);
   }
   const descMatch = noScripts.match(/<meta\s+name="description"\s+content="([^"]*)"/i);
   if (descMatch) {
-    const dLen = descMatch[1].trim().length;
+    const dText = descMatch[1].trim();
+    const dLen = dText.length;
     if (dLen < 80 || dLen > 200) descOutOfRange++;
+    if (seenDescs.has(dText)) dupDescs++;
+    else seenDescs.set(dText, rel);
   }
 
   // Internal link & empty href check (Items 82)
@@ -149,12 +166,29 @@ for (const file of htmlFiles) {
   }
 }
 
+// Orphan folder check in public/wallpapers/
+const publicWpDir = path.join(ROOT, 'public', 'wallpapers');
+const contentWpDir = path.join(ROOT, 'src', 'content', 'wallpapers');
+if (fs.existsSync(publicWpDir) && fs.existsSync(contentWpDir)) {
+  const validSlugs = new Set(fs.readdirSync(contentWpDir).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, '')));
+  for (const dirName of fs.readdirSync(publicWpDir)) {
+    const full = path.join(publicWpDir, dirName);
+    if (fs.statSync(full).isDirectory() && !validSlugs.has(dirName)) {
+      warnings.push(`Orphan wallpaper folder in public/wallpapers/${dirName} (no matching JSON)`);
+    }
+  }
+}
+
 if (missingAlt > 0) errors.push(`${missingAlt} <img> tag(s) missing alt attribute`);
 if (missingDims > 0) errors.push(`${missingDims} <img> tag(s) missing explicit width/height`);
+if (missingCanonical > 0) errors.push(`${missingCanonical} HTML page(s) missing <link rel="canonical">`);
+if (dupTitles > 0) warnings.push(`${dupTitles} duplicate <title> tag(s) across pages`);
+if (dupDescs > 0) warnings.push(`${dupDescs} duplicate <meta name="description"> across pages`);
 if (badH1Pages > 0) warnings.push(`${badH1Pages} page(s) do not have exactly one <h1>`);
 if (iconBtnsMissingLabel > 0) warnings.push(`${iconBtnsMissingLabel} icon-only button(s) missing aria-label/title`);
 if (titleOutOfRange > 0) warnings.push(`${titleOutOfRange} page(s) have <title> outside 15-80 chars`);
 if (descOutOfRange > 0) warnings.push(`${descOutOfRange} page(s) have meta description outside 80-200 chars`);
+if (heaviestHtml.size > 320 * 1024) errors.push(`Heaviest HTML (${heaviestHtml.file}: ${(heaviestHtml.size / 1024).toFixed(1)} KB) exceeds 320 KB hard budget`);
 
 // CSS & JS budgets (Items 77, 100)
 const astroDir = path.join(DIST, '_astro');

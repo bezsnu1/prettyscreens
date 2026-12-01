@@ -1,0 +1,48 @@
+{
+  "title": "Brutalist Monolith Concrete Shadow Pillars",
+  "description": "Dramatic brutalist concrete pillars sliced by crisp diagonal daylight beams, composed in 4K for minimalist architectural desktop setups.",
+  "story": "Stark vertical rhythms and sharp architectural light create an understated studio backdrop.",
+  "category": "architecture",
+  "tags": [
+    "architecture",
+    "minimal",
+    "dark",
+    "modern",
+    "calm",
+    "desktop"
+  ],
+  "color": "#282828",
+  "palette": [
+    "#282828",
+    "#484848",
+    "#606078",
+    "#909090",
+    "#303030"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/brutalist-monolith-shadow-pillars-4k/thumb.webp",
+  "preview": "/wallpapers/brutalist-monolith-shadow-pillars-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/brutalist-monolith-shadow-pillars-4k/brutalist-monolith-shadow-pillars-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/brutalist-monolith-shadow-pillars-4k/brutalist-monolith-shadow-pillars-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/brutalist-monolith-shadow-pillars-4k/brutalist-monolith-shadow-pillars-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

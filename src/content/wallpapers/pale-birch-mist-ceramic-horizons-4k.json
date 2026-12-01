@@ -1,0 +1,48 @@
+{
+  "title": "Pale Birch Mist Ceramic Horizons",
+  "description": "Pale sage and birch ceramic horizons in soft diffused light, tailored for calm Scandinavian 4K desktop setups and clean icon contrast.",
+  "story": "A whisper of Nordic sage blended with pale stoneware creates an airy daylight palette for focused work.",
+  "category": "minimal",
+  "tags": [
+    "minimal",
+    "light",
+    "nordic",
+    "misty",
+    "calm",
+    "desktop"
+  ],
+  "color": "#e8e8e8",
+  "palette": [
+    "#e8e8e8",
+    "#c0d8d8",
+    "#d8d8d8",
+    "#f0f0f0",
+    "#d8f0d8"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/pale-birch-mist-ceramic-horizons-4k/thumb.webp",
+  "preview": "/wallpapers/pale-birch-mist-ceramic-horizons-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/pale-birch-mist-ceramic-horizons-4k/pale-birch-mist-ceramic-horizons-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/pale-birch-mist-ceramic-horizons-4k/pale-birch-mist-ceramic-horizons-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/pale-birch-mist-ceramic-horizons-4k/pale-birch-mist-ceramic-horizons-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

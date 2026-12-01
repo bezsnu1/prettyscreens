@@ -1,0 +1,48 @@
+{
+  "title": "Ultrawide Amber Cosmic Nebula Horizon",
+  "description": "Expansive 21:9 ultrawide space panorama blending deep violet cosmos with glowing amber horizons for immersive widescreen monitors.",
+  "story": "Designed specifically for 21:9 gaming and creative workstations where wide cosmic horizons shine.",
+  "category": "space",
+  "tags": [
+    "ultrawide",
+    "space",
+    "nebula",
+    "amber",
+    "dark",
+    "desktop"
+  ],
+  "color": "#180828",
+  "palette": [
+    "#180828",
+    "#301848",
+    "#c09030",
+    "#604848",
+    "#483060"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 1600,
+  "thumb": "/wallpapers/ultrawide-amber-nebula-horizon-21-9/thumb.webp",
+  "preview": "/wallpapers/ultrawide-amber-nebula-horizon-21-9/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 3840,
+      "height": 1600,
+      "file": "/wallpapers/ultrawide-amber-nebula-horizon-21-9/ultrawide-amber-nebula-horizon-21-9-original.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/ultrawide-amber-nebula-horizon-21-9/ultrawide-amber-nebula-horizon-21-9-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/ultrawide-amber-nebula-horizon-21-9/ultrawide-amber-nebula-horizon-21-9-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

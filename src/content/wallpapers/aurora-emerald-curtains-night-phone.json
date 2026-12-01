@@ -1,0 +1,42 @@
+{
+  "title": "Aurora Emerald Curtains Over Night Sky",
+  "description": "Glowing emerald northern lights drifting over a deep nocturnal sky, tailored in QHD portrait resolution for crisp OLED phone lock screens.",
+  "story": "Sweeping aurora ribbons illuminate a quiet dark sky with clean space above for mobile widgets.",
+  "category": "nature",
+  "tags": [
+    "green",
+    "aurora",
+    "nordic",
+    "night",
+    "nature",
+    "phone"
+  ],
+  "color": "#083828",
+  "palette": [
+    "#083828",
+    "#001818",
+    "#18a878",
+    "#186048",
+    "#003018"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2560,
+  "thumb": "/wallpapers/aurora-emerald-curtains-night-phone/thumb.webp",
+  "preview": "/wallpapers/aurora-emerald-curtains-night-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/aurora-emerald-curtains-night-phone/aurora-emerald-curtains-night-phone-1440x2560.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/aurora-emerald-curtains-night-phone/aurora-emerald-curtains-night-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

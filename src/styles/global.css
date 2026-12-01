@@ -2399,3 +2399,19 @@ h2 {
   .card-badges { opacity: 0.72; transition: opacity 0.2s ease; }
   .card:hover .card-badges { opacity: 1; }
 }
+
+/* Top 2px scroll progress bar, card shimmer skeleton & crisp focus-visible */
+#wh-scroll-bar {
+  position: fixed; top: 0; left: 0; height: 2px; width: 0;
+  background: var(--brand); z-index: 90; pointer-events: none; transition: width 0.08s linear;
+}
+.card:has(.card-img:not(.is-loaded))::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.06) 50%, transparent 75%);
+  background-size: 200% 100%; animation: whShimmer 1.4s infinite linear; pointer-events: none;
+}
+@keyframes whShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.filter-drawer:not([hidden]) { animation: whFadeIn 0.16s ease; }
+@keyframes whFadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.wh-cmd-item.is-selected { background: var(--surface-hover); }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }

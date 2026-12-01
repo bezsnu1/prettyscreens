@@ -1,0 +1,48 @@
+{
+  "title": "Amethyst Ringed Planet Over Starfield",
+  "description": "Velvety amethyst ringed planet drifting across a starry midnight void, designed in native 4K for immersive desktop and OLED monitors.",
+  "story": "Soft violet nebula light wraps around tilted planetary rings for a serene cosmic backdrop.",
+  "category": "space",
+  "tags": [
+    "space",
+    "astronomy",
+    "purple",
+    "dark",
+    "night",
+    "desktop"
+  ],
+  "color": "#180838",
+  "palette": [
+    "#180838",
+    "#301860",
+    "#9060f0",
+    "#483078",
+    "#a890f0"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/amethyst-saturn-rings-starfield-4k/thumb.webp",
+  "preview": "/wallpapers/amethyst-saturn-rings-starfield-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/amethyst-saturn-rings-starfield-4k/amethyst-saturn-rings-starfield-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/amethyst-saturn-rings-starfield-4k/amethyst-saturn-rings-starfield-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/amethyst-saturn-rings-starfield-4k/amethyst-saturn-rings-starfield-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

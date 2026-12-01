@@ -1,0 +1,48 @@
+{
+  "title": "AMOLED Emerald Neon Matrix Rings",
+  "description": "Pure black OLED phone background with glowing emerald and teal concentric rings built for crisp night visibility and battery savings.",
+  "story": "Inspired by minimal sci-fi optics, emerald laser arcs glow cleanly against an unlit #000000 OLED canvas.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "oled",
+    "neon",
+    "green",
+    "dark",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#003030",
+    "#000000",
+    "#001818",
+    "#003018"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/amoled-emerald-matrix-rings-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-emerald-matrix-rings-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-emerald-matrix-rings-phone/amoled-emerald-matrix-rings-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/amoled-emerald-matrix-rings-phone/amoled-emerald-matrix-rings-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-emerald-matrix-rings-phone/amoled-emerald-matrix-rings-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

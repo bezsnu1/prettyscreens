@@ -1,0 +1,48 @@
+{
+  "title": "Ivory Plaster Gallery Minimal Curves",
+  "description": "Sculpted ivory plaster curves with delicate daylight tonal shifts, delivering an uncluttered minimalist 4K backdrop for modern desktops.",
+  "story": "Modeled after minimalist European gallery alcoves where pure form and gentle light replace ornament.",
+  "category": "minimal",
+  "tags": [
+    "minimal",
+    "light",
+    "white",
+    "calm",
+    "modern",
+    "desktop"
+  ],
+  "color": "#e8e8d8",
+  "palette": [
+    "#e8e8d8",
+    "#d8c0c0",
+    "#d8d8c0",
+    "#f0f0d8",
+    "#f0d8d8"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/ivory-plaster-gallery-curves-4k/thumb.webp",
+  "preview": "/wallpapers/ivory-plaster-gallery-curves-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/ivory-plaster-gallery-curves-4k/ivory-plaster-gallery-curves-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/ivory-plaster-gallery-curves-4k/ivory-plaster-gallery-curves-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/ivory-plaster-gallery-curves-4k/ivory-plaster-gallery-curves-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

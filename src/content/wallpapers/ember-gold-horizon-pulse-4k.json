@@ -1,0 +1,48 @@
+{
+  "title": "Ember Gold Abstract Horizon Pulse",
+  "description": "Radiant ember orange and brushed gold abstract horizon waves in native 4K resolution, tailored for bold high-contrast desktop setups.",
+  "story": "Glowing ember highlights sweep across deep sienna shadows for a cinematic warm aesthetic.",
+  "category": "abstract",
+  "tags": [
+    "orange",
+    "amber",
+    "abstract",
+    "modern",
+    "warm",
+    "desktop"
+  ],
+  "color": "#482808",
+  "palette": [
+    "#482808",
+    "#907830",
+    "#d8a848",
+    "#783018",
+    "#c09030"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/ember-gold-horizon-pulse-4k/thumb.webp",
+  "preview": "/wallpapers/ember-gold-horizon-pulse-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/ember-gold-horizon-pulse-4k/ember-gold-horizon-pulse-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/ember-gold-horizon-pulse-4k/ember-gold-horizon-pulse-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/ember-gold-horizon-pulse-4k/ember-gold-horizon-pulse-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

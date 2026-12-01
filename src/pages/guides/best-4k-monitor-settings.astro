@@ -1,0 +1,69 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import { getWallpapers } from '../../lib/utils';
+
+const all = await getWallpapers();
+const picks = all.filter((w) => w.data.orientation === 'landscape' && w.data.width >= 3840).slice(0, 8);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'Best 4K Monitor Settings', item: new URL('/guides/best-4k-monitor-settings/', Astro.site).href },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'Best 4K & 5K Monitor Wallpaper Settings (Windows 11 & macOS)',
+    description: 'Prevent blurry scaling, JPEG compression artifacts, and color banding when applying 4K and 5K wallpapers on Windows 11 and macOS.',
+    url: new URL('/guides/best-4k-monitor-settings/', Astro.site).href,
+  },
+];
+---
+<Base
+  title="Best 4K Monitor Wallpaper Settings – Windows 11 & macOS"
+  description="Stop Windows 11 and macOS from compressing or blurring your 4K desktop wallpapers. Exact scaling, Fill vs Fit, and HiDPI tips for crisp 4K/5K monitors."
+  type="article"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Best 4K Monitor Settings</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Best 4K &amp; 5K monitor wallpaper settings</h1>
+    <p class="muted">4 min read · Windows 11 &amp; macOS</p>
+    <p>
+      Even a native 3840×2160 wallpaper can look soft if your operating system re-compresses it or stretches the wrong aspect ratio. Follow these three quick checks to keep every pixel razor-sharp.
+    </p>
+    <h2>1. Match your display aspect ratio first</h2>
+    <p>
+      Use <strong>Fill</strong> (Windows 11) or <strong>Fill Screen</strong> (macOS) for standard 16:9 monitors with 3840×2160 downloads. If you run an ultrawide 21:9 display (3440×1440 or 3840×1600), download from our <a href="/ultrawide/">Ultrawide hub</a> so nothing gets cropped vertically.
+    </p>
+    <h2>2. Avoid Windows JPEG wallpaper re-compression</h2>
+    <p>
+      Windows 11 re-encodes JPEG desktop backgrounds at 85% quality by default, which can add subtle banding to smooth dark gradients. Download the lossless <strong>PNG</strong> version from our <a href="/create/">4K Studio</a> or use high-bitrate 4K files to keep gradients silky.
+    </p>
+    <h2>3. HiDPI &amp; Retina scaling on macOS</h2>
+    <p>
+      macOS renders UI elements at 2× Retina scale, meaning a 2560×1440 "looks like" resolution actually drives a 5120×2880 backing buffer. Always choose <strong>4K (3840×2160)</strong> or higher from our <a href="/mac/">MacBook 4K hub</a>.
+    </p>
+  </article>
+
+  <section aria-labelledby="monitor-picks" style="margin-top:2rem;">
+    <div class="section-head">
+      <h2 id="monitor-picks">True 4K desktop picks</h2>
+      <a class="section-count" href="/4k/">All 4K wallpapers →</a>
+    </div>
+    <Grid items={picks} />
+  </section>
+</Base>

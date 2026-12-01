@@ -1,0 +1,48 @@
+{
+  "title": "Nordic Frosted Glass Facade Symmetry",
+  "description": "Crisp Nordic frosted glass facade lines in cool ice-blue and silver daylight, built as a refined 4K background for clean workspaces.",
+  "story": "Cool Scandinavian glass geometry balances crisp symmetry with gentle daylight tones.",
+  "category": "architecture",
+  "tags": [
+    "architecture",
+    "light",
+    "nordic",
+    "minimal",
+    "modern",
+    "desktop"
+  ],
+  "color": "#d8e8e8",
+  "palette": [
+    "#d8e8e8",
+    "#90a8c0",
+    "#a8c0d8",
+    "#d8f0f0",
+    "#d8d8f0"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/nordic-frosted-glass-facade-4k/thumb.webp",
+  "preview": "/wallpapers/nordic-frosted-glass-facade-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/nordic-frosted-glass-facade-4k/nordic-frosted-glass-facade-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/nordic-frosted-glass-facade-4k/nordic-frosted-glass-facade-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/nordic-frosted-glass-facade-4k/nordic-frosted-glass-facade-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

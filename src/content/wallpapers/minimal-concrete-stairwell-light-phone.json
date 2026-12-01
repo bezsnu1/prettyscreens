@@ -1,0 +1,42 @@
+{
+  "title": "Minimal Concrete Stairwell Light Beam",
+  "description": "Vertical minimalist concrete columns bisected by a crisp silver beam of light, sized in QHD portrait for architectural phone setups.",
+  "story": "Clean architectural verticals naturally frame app icons and clock typography on vertical screens.",
+  "category": "architecture",
+  "tags": [
+    "architecture",
+    "minimal",
+    "dark",
+    "modern",
+    "calm",
+    "phone"
+  ],
+  "color": "#484848",
+  "palette": [
+    "#484848",
+    "#303030",
+    "#787878",
+    "#181818",
+    "#a8a8a8"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2560,
+  "thumb": "/wallpapers/minimal-concrete-stairwell-light-phone/thumb.webp",
+  "preview": "/wallpapers/minimal-concrete-stairwell-light-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/minimal-concrete-stairwell-light-phone/minimal-concrete-stairwell-light-phone-1440x2560.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/minimal-concrete-stairwell-light-phone/minimal-concrete-stairwell-light-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

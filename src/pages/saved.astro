@@ -16,6 +16,7 @@ import { SITE } from '../site.config.mjs';
   <div class="section-head">
     <h1>Saved wallpapers</h1>
     <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+      <button type="button" class="btn secondary" id="taste-card-btn" hidden>Taste Card PNG</button>
       <button type="button" class="btn secondary" id="share-saved-btn" hidden>Share Saved List</button>
       <button type="button" class="btn secondary" id="export-saved-json" hidden>Export JSON</button>
       <button type="button" class="btn secondary" id="import-saved-json">Import JSON</button>
@@ -476,9 +477,79 @@ import { SITE } from '../site.config.mjs';
         render();
       });
 
+      const tasteCardBtn = document.getElementById('taste-card-btn');
+      const syncTasteBtn = () => {
+        if (tasteCardBtn) tasteCardBtn.hidden = readList(STORAGE_KEY).length === 0;
+      };
+      tasteCardBtn?.addEventListener('click', async () => {
+        const slugs = readList(STORAGE_KEY).slice(0, 4);
+        if (!slugs.length) return;
+        tasteCardBtn.disabled = true;
+        try {
+          const all = await loadIndex();
+          const bySlug = new Map(all.map((w) => [w.slug, w]));
+          const picks = slugs.map((s) => bySlug.get(s)).filter(Boolean);
+          if (!picks.length) return;
+          const canvas = document.createElement('canvas');
+          canvas.width = 1200;
+          canvas.height = 630;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+          ctx.fillStyle = '#0b0b0c';
+          ctx.fillRect(0, 0, 1200, 630);
+          const loadIm = (src) =>
+            new Promise((res) => {
+              const im = new Image();
+              im.crossOrigin = 'anonymous';
+              im.onload = () => res(im);
+              im.onerror = () => res(null);
+              im.src = src;
+            });
+          const imgs = await Promise.all(picks.map((p) => loadIm(p.thumb)));
+          const cols = Math.min(4, picks.length);
+          const tileW = Math.floor((1120 - (cols - 1) * 16) / cols);
+          imgs.forEach((im, i) => {
+            const x = 40 + i * (tileW + 16);
+            ctx.fillStyle = picks[i].color || '#181818';
+            ctx.fillRect(x, 100, tileW, 380);
+            if (im) ctx.drawImage(im, x, 100, tileW, 380);
+            ctx.fillStyle = picks[i].color || '#181818';
+            ctx.fillRect(x, 496, 28, 28);
+            ctx.fillStyle = '#d4d4d8';
+            ctx.font = '600 18px ui-monospace, monospace';
+            ctx.fillText((picks[i].color || '#181818').toUpperCase(), x + 38, 517);
+          });
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 32px system-ui, sans-serif';
+          ctx.fillText('My Wallpaper Haven Taste Card', 40, 62);
+          ctx.fillStyle = '#a1a1aa';
+          ctx.font = '500 18px system-ui, sans-serif';
+          ctx.fillText(`${readList(STORAGE_KEY).length} saved wallpapers · wallpaperhaven`, 40, 585);
+          const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+          if (blob) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'wallpaper-haven-taste-card.png';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            window.whToast?.('Downloaded your Taste Card PNG');
+          }
+          canvas.width = 0;
+          canvas.height = 0;
+        } catch {
+          window.whToast?.('Could not generate Taste Card');
+        } finally {
+          tasteCardBtn.disabled = false;
+        }
+      });
+
       window.addEventListener('hashchange', render);
-      window.addEventListener('wh-saved-updated', render);
+      window.addEventListener('wh-saved-updated', () => { render(); syncTasteBtn(); });
       render();
+      syncTasteBtn();
     })();
   </script>
 </Base>

@@ -174,7 +174,7 @@ const websiteJsonLd = {
         />
       </a>
       <div class="daily-pick-copy">
-        <span class="daily-pick-eyebrow">Today's pick</span>
+        <span class="daily-pick-eyebrow">Today's pick · <span id="daily-pick-countdown">refreshes daily</span></span>
         <a class="daily-pick-title" id="daily-pick-title" href={`/wallpaper/${featured.id}/`}>
           {featured.data.title}
         </a>
@@ -203,8 +203,14 @@ const websiteJsonLd = {
       <button type="button" class="filter-pill" data-quick="phone" aria-pressed="false">Phone</button>
       <button type="button" class="filter-pill" data-quick="minimal" aria-pressed="false">Minimal</button>
       <button type="button" class="filter-pill" data-quick="space" aria-pressed="false">Space</button>
+      <button type="button" class="filter-pill" id="home-mood-roulette" title="Roll a random mood filter">Mood Roulette 🎲</button>
     </div>
-    <Grid items={all} filterable={true} />
+    <Grid items={all.slice(0, 48)} filterable={true} />
+    {all.length > 48 && (
+      <div style="text-align:center;margin-top:1.1rem;">
+        <a class="btn secondary" href="/search/">Browse all {all.length} wallpapers →</a>
+      </div>
+    )}
   </section>
 
   <Ad placement="top-banner" />
@@ -387,6 +393,27 @@ const websiteJsonLd = {
           });
         });
         window.addEventListener('wh-grid-reset', () => setActiveQuick('all'));
+
+        document.getElementById('home-mood-roulette')?.addEventListener('click', () => {
+          const moods = ['4k', 'amoled', 'phone', 'minimal', 'space'];
+          const pick = moods[Math.floor(Math.random() * moods.length)];
+          setActiveQuick(pick);
+          window.dispatchEvent(new CustomEvent('wh-grid-quick-filter', { detail: { quick: pick } }));
+          const tBtns = Array.from(document.querySelectorAll('[data-spotlight-preview]'));
+          if (tBtns.length) tBtns[Math.floor(Math.random() * tBtns.length)].click();
+          window.whToast?.(`Mood Roulette: ${pick.toUpperCase()}`);
+        });
+      }
+
+      // Daily Pick countdown until midnight UTC
+      const cdEl = document.getElementById('daily-pick-countdown');
+      if (cdEl) {
+        const now = Date.now();
+        const nextDay = (Math.floor(now / 86400000) + 1) * 86400000;
+        const mins = Math.max(1, Math.floor((nextDay - now) / 60000));
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        cdEl.textContent = `next in ${h}h ${m}m`;
       }
 
       // C1: Deterministic Wallpaper of the Day

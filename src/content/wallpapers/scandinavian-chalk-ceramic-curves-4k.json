@@ -1,0 +1,48 @@
+{
+  "title": "Scandinavian Chalk Ceramic Curves",
+  "description": "Minimalist matte chalk ceramic curves with gentle ivory highlights, designed for distraction-free Light Mode desktop monitors in crisp 4K.",
+  "story": "Hand-thrown stoneware curves distilled into clean architectural silhouettes that keep desktop icons readable all day.",
+  "category": "minimal",
+  "tags": [
+    "minimal",
+    "light",
+    "white",
+    "nordic",
+    "calm",
+    "desktop"
+  ],
+  "color": "#e8e8e8",
+  "palette": [
+    "#e8e8e8",
+    "#d8d8c0",
+    "#d8d8d8",
+    "#f0f0f0",
+    "#f0f0d8"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/scandinavian-chalk-ceramic-curves-4k/thumb.webp",
+  "preview": "/wallpapers/scandinavian-chalk-ceramic-curves-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/scandinavian-chalk-ceramic-curves-4k/scandinavian-chalk-ceramic-curves-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/scandinavian-chalk-ceramic-curves-4k/scandinavian-chalk-ceramic-curves-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/scandinavian-chalk-ceramic-curves-4k/scandinavian-chalk-ceramic-curves-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

@@ -32,8 +32,8 @@ const breadcrumbJsonLd = {
 };
 ---
 <Base
-  title={`${meta.label} Wallpapers (HD & 4K)`}
-  description={`Download ${items.length} free ${meta.label.toLowerCase()} wallpapers for desktop and phone. ${meta.intro}`}
+  title={`${meta.label} Color Wallpapers – 4K & Phone`}
+  description={`Download ${items.length} free ${meta.label.toLowerCase()} color wallpapers for desktop and phone. ${meta.intro}`}
   jsonLd={breadcrumbJsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -47,4 +47,14 @@ const breadcrumbJsonLd = {
 
   <Ad placement="top-banner" />
   <Grid items={items} filterable={true} />
+  <section style="margin-top:2rem;" aria-label="Related colors">
+    <h2 style="font-size:1rem;margin-bottom:0.65rem;">Explore other colors</h2>
+    <ul class="chips">
+      <li><a href="/color/">All Colors</a></li>
+      <li><a href="/amoled/">Pure AMOLED</a></li>
+      <li><a href="/light/">Light Minimal</a></li>
+      <li><a href="/4k/">True 4K</a></li>
+      <li><a href="/collections/">Collections</a></li>
+    </ul>
+  </section>
 </Base>

@@ -1,0 +1,69 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import { getWallpapers } from '../../lib/utils';
+
+const all = await getWallpapers();
+const picks = all.filter((w) => w.data.orientation === 'portrait').slice(0, 8);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'iPhone Depth Effect', item: new URL('/guides/iphone-depth-effect/', Astro.site).href },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'How to Pick Wallpapers for iPhone Depth Effect',
+    description: 'Learn how iOS Lock Screen Depth Effect detects subjects and how to pick high-contrast vertical wallpapers that layer cleanly behind the clock.',
+    url: new URL('/guides/iphone-depth-effect/', Astro.site).href,
+  },
+];
+---
+<Base
+  title="iPhone Depth Effect Wallpaper Guide – iOS Lock Screen"
+  description="How to pick and frame vertical iPhone wallpapers that trigger iOS Lock Screen Depth Effect cleanly behind the clock without disabling widgets."
+  type="article"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">iPhone Depth Effect</span>
+  </nav>
+
+  <article class="prose">
+    <h1>How to pick wallpapers for iPhone Depth Effect</h1>
+    <p class="muted">3 min read · Updated for iOS 18</p>
+    <p>
+      Apple's <strong>Depth Effect</strong> separates a clear foreground subject (like a mountain peak, planet, neon tower, or geometric arch) from the sky behind it so the subject overlaps the bottom edge of the Lock Screen clock.
+    </p>
+    <h2>1. Look for clean upper-third headroom</h2>
+    <p>
+      Depth Effect works best when the top 30% of the wallpaper has calm negative space (dark sky, fog, or smooth gradient) and the subject rises slightly into the lower half of the clock digits.
+    </p>
+    <h2>2. Keep the widget row clear</h2>
+    <p>
+      On iOS, placing Lock Screen widgets directly below the time automatically disables Depth Effect. Remove the under-clock widgets (or keep only the inline top date widget) to enable the 3D layering toggle in the bottom-right <code>•••</code> menu.
+    </p>
+    <h2>3. Download native portrait resolution</h2>
+    <p>
+      Always use a tall portrait file (around 1290×2796 or 1440×2796) so iOS doesn't upscale or blur the top edge with Extended Wallpaper fill. Browse our <a href="/iphone/">iPhone 4K hub</a> or test any wallpaper's Lock Screen framing right on its detail page.
+    </p>
+  </article>
+
+  <section aria-labelledby="depth-picks" style="margin-top:2rem;">
+    <div class="section-head">
+      <h2 id="depth-picks">Vertical picks for iPhone Lock Screen</h2>
+      <a class="section-count" href="/iphone/">All iPhone wallpapers →</a>
+    </div>
+    <Grid items={picks} />
+  </section>
+</Base>

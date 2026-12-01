@@ -752,3 +752,34 @@
     flex-shrink: 0;
   }
 }
+
+/* iPad, Ultrawide 21:9, and 100% Zoom preview modes */
+.wp-image[data-mode="ipad"] {
+  max-width: 540px;
+  margin-inline: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 26px;
+  border: 10px solid #141418;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+.wp-image[data-mode="ipad"] img { width: 100%; height: 100%; object-fit: cover; }
+
+.wp-image[data-mode="ultrawide"] {
+  aspect-ratio: 21 / 9;
+  border-radius: 14px;
+  border: 6px solid #141418;
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.5);
+}
+.wp-image[data-mode="ultrawide"] img { width: 100%; height: 100%; object-fit: cover; }
+
+.wp-image.is-zoomed {
+  overflow: auto;
+  max-height: 70vh;
+}
+.wp-image.is-zoomed img {
+  width: auto !important;
+  max-width: none !important;
+  height: auto !important;
+  transform: scale(1.6);
+  transform-origin: center center;
+}

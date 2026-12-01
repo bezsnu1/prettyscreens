@@ -1,0 +1,42 @@
+{
+  "title": "Golden Horizon Eclipse in Deep Cosmos",
+  "description": "Glowing golden ringed world floating in a starry midnight void, formatted in crisp QHD portrait resolution for OLED phone screens.",
+  "story": "Warm amber planetary rings pop effortlessly against deep cosmic black on mobile displays.",
+  "category": "space",
+  "tags": [
+    "space",
+    "astronomy",
+    "amber",
+    "dark",
+    "night",
+    "phone"
+  ],
+  "color": "#180808",
+  "palette": [
+    "#180808",
+    "#483000",
+    "#f0a848",
+    "#d89018",
+    "#a86000"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2560,
+  "thumb": "/wallpapers/golden-horizon-eclipse-cosmos-phone/thumb.webp",
+  "preview": "/wallpapers/golden-horizon-eclipse-cosmos-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/golden-horizon-eclipse-cosmos-phone/golden-horizon-eclipse-cosmos-phone-1440x2560.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/golden-horizon-eclipse-cosmos-phone/golden-horizon-eclipse-cosmos-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

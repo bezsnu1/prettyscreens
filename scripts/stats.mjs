@@ -36,3 +36,15 @@ console.log(`Quality / Style  : True 4K ${count4k} | AMOLED/OLED ${countAmoled}`
 console.log(`Metadata         : Story ${withStory}/${items.length} | Palette ${withPalette}/${items.length}`);
 console.log(`Categories (${byCat.size})  : ${[...byCat.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}(${v})`).join(', ')}`);
 console.log(`Unique tags      : ${byTag.size} (${thinTags.length} thin <3${thinTags.length ? `: ${thinTags.join(', ')}` : ''})`);
+
+// Coverage gaps report
+const gaps = [];
+for (const [cat, count] of byCat.entries()) {
+  if (count < 8) gaps.push(`category "${cat}" has only ${count} wallpapers (target >= 8)`);
+}
+if (byOrient.portrait < Math.round(items.length * 0.3)) {
+  gaps.push(`portrait/phone share is ${Math.round((byOrient.portrait / items.length) * 100)}% (target >= 30%)`);
+}
+const ultrawideCount = items.filter((w) => w.width / w.height >= 2.0).length;
+if (ultrawideCount < 5) gaps.push(`ultrawide 21:9 has only ${ultrawideCount} wallpapers (target >= 5)`);
+console.log(`Coverage gaps    : ${gaps.length ? gaps.join(' | ') : 'Balanced catalog!'}`);

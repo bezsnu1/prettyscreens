@@ -1,0 +1,48 @@
+{
+  "title": "Jade Frosted Glass Light Horizon",
+  "description": "Translucent jade and sea-glass waves illuminated by soft teal highlights, crafted as a sleek 4K background for modern desktops.",
+  "story": "Inspired by frosted architectural jade glass catching gentle coastal light.",
+  "category": "abstract",
+  "tags": [
+    "green",
+    "abstract",
+    "modern",
+    "calm",
+    "gradient",
+    "desktop"
+  ],
+  "color": "#084838",
+  "palette": [
+    "#084838",
+    "#487878",
+    "#48a8a8",
+    "#186060",
+    "#189078"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/jade-frosted-glass-horizon-4k/thumb.webp",
+  "preview": "/wallpapers/jade-frosted-glass-horizon-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/jade-frosted-glass-horizon-4k/jade-frosted-glass-horizon-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/jade-frosted-glass-horizon-4k/jade-frosted-glass-horizon-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/jade-frosted-glass-horizon-4k/jade-frosted-glass-horizon-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

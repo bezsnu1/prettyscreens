@@ -1,0 +1,48 @@
+{
+  "title": "AMOLED Ultraviolet Neon Wave Arcs",
+  "description": "Pitch-black AMOLED mobile background featuring glowing ultraviolet and magenta wave arcs crafted for modern OLED lock screens.",
+  "story": "Luminous violet waves float cleanly over pure black space, leaving open headroom at the top for the lock-screen clock.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "oled",
+    "neon",
+    "purple",
+    "dark",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#301830",
+    "#000000",
+    "#180018",
+    "#301818"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/amoled-ultraviolet-neon-waves-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-ultraviolet-neon-waves-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-ultraviolet-neon-waves-phone/amoled-ultraviolet-neon-waves-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/amoled-ultraviolet-neon-waves-phone/amoled-ultraviolet-neon-waves-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-ultraviolet-neon-waves-phone/amoled-ultraviolet-neon-waves-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}
