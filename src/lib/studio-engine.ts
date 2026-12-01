@@ -4,12 +4,21 @@ export type LayerKind =
   | 'waves'
   | 'dunes'
   | 'skyline'
+  | 'canyon'
+  | 'islands'
   | 'ribbons'
+  | 'grid'
   | 'bauhaus'
   | 'spheres'
   | 'topo'
-  | 'grid'
+  | 'blobs'
+  | 'rings'
+  | 'shards'
+  | 'spiral'
   | 'stars'
+  | 'meteors'
+  | 'clouds'
+  | 'nebula'
   | 'aurora'
   | 'sun'
   | 'crescent'
@@ -17,10 +26,12 @@ export type LayerKind =
   | 'planet'
   | 'prism'
   | 'orb'
-  | 'text';
+  | 'text'
+  | 'frame';
 
 export type BlendMode = 'normal' | 'screen' | 'overlay' | 'soft-light' | 'multiply' | 'color-dodge';
-export type SkyStyle = 'linear' | 'radial' | 'mesh';
+export type SkyStyle = 'linear' | 'radial' | 'mesh' | 'solid';
+export type TextureKind = 'none' | 'grain' | 'scanlines' | 'dots' | 'grid';
 
 export interface StudioLayer {
   id: string;
@@ -29,18 +40,21 @@ export interface StudioLayer {
   visible: boolean;
   opacity: number; // 0..100
   blend: BlendMode;
-  color: string; // '' = inherit palette accent/glow
+  color: string; // '' = inherit palette
   color2: string; // '' = inherit palette deep
   x: number; // 0..100 (%)
   y: number; // 0..100 (%)
   scale: number; // 30..200 (%)
-  count: number; // 1..12 (or stars 20..300 via *25)
+  rotation: number; // -180..180 deg
+  flipX: boolean;
+  wireframe: boolean;
+  count: number; // 1..12
   seed: number;
   blur: number; // 0..40
-  mist: number; // 0..100 (for landscapes)
+  mist: number; // 0..100
   text?: string;
   font?: 'sans' | 'mono' | 'serif';
-  letterSpacing?: number; // 0..30
+  letterSpacing?: number; // 0..36
 }
 
 export interface StudioProject {
@@ -53,7 +67,9 @@ export interface StudioProject {
   deep: string;
   glow: string;
   vignette: number; // 0..100
-  grain: number; // 0..25
+  texture: TextureKind;
+  textureStrength: number; // 0..25
+  hue: number; // -180..180
   brightness: number; // 60..140
   contrast: number; // 60..150
   saturate: number; // 0..180
@@ -76,37 +92,55 @@ export interface StudioTemplate {
   project: Omit<StudioProject, 'width' | 'height'>;
 }
 
-export const LAYER_CATALOG: { kind: LayerKind; label: string; group: 'Landscapes' | 'Geometry' | 'Sky & Focal' | 'Typography'; movable?: boolean }[] = [
+export const LAYER_CATALOG: {
+  kind: LayerKind;
+  label: string;
+  group: 'Landscapes' | 'Geometry' | 'Sky & Space' | 'Typography & Frame';
+}[] = [
   { kind: 'mountains', label: 'Mountains', group: 'Landscapes' },
   { kind: 'forest', label: 'Pine Forest', group: 'Landscapes' },
   { kind: 'waves', label: 'Ocean Waves', group: 'Landscapes' },
   { kind: 'dunes', label: 'Desert Dunes', group: 'Landscapes' },
+  { kind: 'canyon', label: 'Canyon Mesas', group: 'Landscapes' },
+  { kind: 'islands', label: 'Reflective Sea', group: 'Landscapes' },
   { kind: 'skyline', label: 'City Skyline', group: 'Landscapes' },
   { kind: 'ribbons', label: 'Neon Ribbons', group: 'Geometry' },
   { kind: 'grid', label: 'Synth Grid', group: 'Geometry' },
   { kind: 'bauhaus', label: 'Bauhaus', group: 'Geometry' },
   { kind: 'spheres', label: '3D Spheres', group: 'Geometry' },
-  { kind: 'topo', label: 'Topographic', group: 'Geometry', movable: true },
-  { kind: 'stars', label: 'Starfield', group: 'Sky & Focal' },
-  { kind: 'aurora', label: 'Aurora', group: 'Sky & Focal' },
-  { kind: 'sun', label: 'Glowing Sun', group: 'Sky & Focal', movable: true },
-  { kind: 'crescent', label: 'Crescent Moon', group: 'Sky & Focal', movable: true },
-  { kind: 'eclipse', label: 'Solar Eclipse', group: 'Sky & Focal', movable: true },
-  { kind: 'planet', label: 'Ringed Planet', group: 'Sky & Focal', movable: true },
-  { kind: 'prism', label: 'Iso Prism', group: 'Sky & Focal', movable: true },
-  { kind: 'orb', label: 'Light Orb', group: 'Sky & Focal', movable: true },
-  { kind: 'text', label: 'Custom Text', group: 'Typography', movable: true },
+  { kind: 'blobs', label: 'Fluid Blobs', group: 'Geometry' },
+  { kind: 'rings', label: 'Portal Rings', group: 'Geometry' },
+  { kind: 'shards', label: 'Crystal Shards', group: 'Geometry' },
+  { kind: 'topo', label: 'Topographic', group: 'Geometry' },
+  { kind: 'spiral', label: 'Golden Spiral', group: 'Geometry' },
+  { kind: 'stars', label: 'Starfield', group: 'Sky & Space' },
+  { kind: 'meteors', label: 'Shooting Stars', group: 'Sky & Space' },
+  { kind: 'clouds', label: 'Soft Clouds', group: 'Sky & Space' },
+  { kind: 'nebula', label: 'Nebula Glow', group: 'Sky & Space' },
+  { kind: 'aurora', label: 'Aurora', group: 'Sky & Space' },
+  { kind: 'sun', label: 'Glowing Sun', group: 'Sky & Space' },
+  { kind: 'crescent', label: 'Crescent Moon', group: 'Sky & Space' },
+  { kind: 'eclipse', label: 'Solar Eclipse', group: 'Sky & Space' },
+  { kind: 'planet', label: 'Ringed Planet', group: 'Sky & Space' },
+  { kind: 'prism', label: 'Iso Prism', group: 'Sky & Space' },
+  { kind: 'orb', label: 'Light Orb', group: 'Sky & Space' },
+  { kind: 'text', label: 'Custom Text', group: 'Typography & Frame' },
+  { kind: 'frame', label: 'Minimal Frame', group: 'Typography & Frame' },
 ];
 
 export const STUDIO_PALETTES: StudioPalette[] = [
-  { id: 'nordic', name: 'Nordic Midnight', bg: '#0c1c38', accent: '#3a6ea5', deep: '#060c18', glow: '#e6f2ff' },
-  { id: 'amoled-crimson', name: 'AMOLED Crimson', bg: '#050508', accent: '#e84855', deep: '#020203', glow: '#ff9b54' },
-  { id: 'terracotta', name: 'Sunset Terracotta', bg: '#c8623b', accent: '#e89b5a', deep: '#4a1c14', glow: '#fff1cc' },
+  { id: 'nordic', name: 'Nordic Night', bg: '#0c1c38', accent: '#3a6ea5', deep: '#060c18', glow: '#e6f2ff' },
+  { id: 'amoled-crimson', name: 'AMOLED Red', bg: '#050508', accent: '#e84855', deep: '#020203', glow: '#ff9b54' },
+  { id: 'cyberpunk', name: 'Cyber Neon', bg: '#0a061c', accent: '#00d9ff', deep: '#04020a', glow: '#ff3ea5' },
+  { id: 'terracotta', name: 'Terracotta', bg: '#c8623b', accent: '#e89b5a', deep: '#4a1c14', glow: '#fff1cc' },
   { id: 'emerald', name: 'Emerald Taiga', bg: '#265949', accent: '#62a38a', deep: '#091c16', glow: '#ecf8f0' },
-  { id: 'aegean', name: 'Aegean Cobalt', bg: '#153f80', accent: '#3d8be0', deep: '#071b3d', glow: '#e8f4ff' },
+  { id: 'aegean', name: 'Aegean Blue', bg: '#153f80', accent: '#3d8be0', deep: '#071b3d', glow: '#e8f4ff' },
   { id: 'cosmic', name: 'Cosmic Violet', bg: '#1e1040', accent: '#9854d8', deep: '#0b051c', glow: '#f2c8ff' },
-  { id: 'alabaster', name: 'Alabaster Light', bg: '#f2eee7', accent: '#c96b45', deep: '#242220', glow: '#ffffff' },
+  { id: 'sakura', name: 'Sakura Dawn', bg: '#2d1e36', accent: '#e88aa8', deep: '#140c1a', glow: '#ffe8ef' },
+  { id: 'matcha', name: 'Matcha Calm', bg: '#dce3d5', accent: '#5a7d5c', deep: '#1e2b20', glow: '#f7faf4' },
+  { id: 'alabaster', name: 'Alabaster', bg: '#f2eee7', accent: '#c96b45', deep: '#242220', glow: '#ffffff' },
   { id: 'obsidian-gold', name: 'Obsidian Gold', bg: '#0a0a0c', accent: '#d49a42', deep: '#030304', glow: '#ffe4a8' },
+  { id: 'deep-sea', name: 'Abyss Teal', bg: '#051e29', accent: '#1294a8', deep: '#020d14', glow: '#9ef5ff' },
 ];
 
 export function createLayer(kind: LayerKind, overrides: Partial<StudioLayer> = {}): StudioLayer {
@@ -117,21 +151,31 @@ export function createLayer(kind: LayerKind, overrides: Partial<StudioLayer> = {
     forest: { count: 5, mist: 40, y: 56, seed: 108 },
     waves: { count: 6, mist: 0, y: 46, seed: 23 },
     dunes: { count: 5, mist: 15, y: 54, seed: 61 },
+    canyon: { count: 4, mist: 20, y: 55, seed: 84 },
+    islands: { count: 3, mist: 15, y: 58, seed: 47 },
     skyline: { count: 3, mist: 25, y: 66, seed: 77 },
     ribbons: { count: 5, mist: 0, y: 50, seed: 19, blend: 'screen' },
-    grid: { count: 6, mist: 0, y: 58, seed: 12, opacity: 72 },
+    grid: { count: 6, mist: 0, y: 58, seed: 12, opacity: 75 },
     bauhaus: { count: 4, mist: 0, y: 86, seed: 33 },
     spheres: { count: 4, mist: 0, y: 50, seed: 88 },
+    blobs: { count: 4, mist: 0, x: 50, y: 50, seed: 51, opacity: 78, blur: 6 },
+    rings: { count: 6, mist: 0, x: 50, y: 46, seed: 15, opacity: 72 },
+    shards: { count: 6, mist: 0, x: 50, y: 50, seed: 73, opacity: 82 },
     topo: { count: 5, mist: 0, x: 50, y: 50, seed: 55, opacity: 70 },
+    spiral: { count: 6, mist: 0, x: 50, y: 48, seed: 21, opacity: 75 },
     stars: { count: 5, mist: 0, seed: 17, opacity: 90 },
+    meteors: { count: 4, mist: 0, y: 35, seed: 63, opacity: 85, blend: 'screen' },
+    clouds: { count: 4, mist: 0, y: 34, seed: 38, opacity: 52, blur: 4 },
+    nebula: { count: 4, mist: 0, x: 52, y: 42, seed: 94, opacity: 62, blend: 'screen', blur: 18 },
     aurora: { count: 6, mist: 0, y: 24, seed: 91, opacity: 78, blend: 'screen' },
     sun: { x: 68, y: 28, scale: 105 },
     crescent: { x: 72, y: 25, scale: 100 },
     eclipse: { x: 50, y: 42, scale: 125 },
     planet: { x: 62, y: 40, scale: 115 },
     prism: { x: 50, y: 44, scale: 110 },
-    orb: { x: 30, y: 36, scale: 140, opacity: 55, blend: 'screen', blur: 12 },
+    orb: { x: 30, y: 36, scale: 140, opacity: 55, blend: 'screen', blur: 14 },
     text: { x: 50, y: 46, scale: 100, text: 'FOCUS', font: 'sans', letterSpacing: 14, opacity: 92 },
+    frame: { x: 50, y: 50, scale: 90, opacity: 45 },
   };
   return {
     id,
@@ -145,6 +189,9 @@ export function createLayer(kind: LayerKind, overrides: Partial<StudioLayer> = {
     x: 50,
     y: 50,
     scale: 100,
+    rotation: 0,
+    flipX: false,
+    wireframe: false,
     count: 5,
     seed: Math.floor(1 + Math.random() * 999),
     blur: 0,
@@ -157,7 +204,7 @@ export function createLayer(kind: LayerKind, overrides: Partial<StudioLayer> = {
 export const STUDIO_TEMPLATES: StudioTemplate[] = [
   {
     id: 'alpine-moon',
-    name: 'Alpine Moonrise',
+    name: 'Alpine Moon',
     tag: 'Nature',
     project: {
       skyStyle: 'linear',
@@ -167,113 +214,174 @@ export const STUDIO_TEMPLATES: StudioTemplate[] = [
       deep: '#060c18',
       glow: '#e6f2ff',
       vignette: 25,
-      grain: 6,
+      texture: 'grain',
+      textureStrength: 6,
+      hue: 0,
       brightness: 100,
       contrast: 104,
       saturate: 105,
       layers: [
         createLayer('stars', { id: 't1-stars', count: 6, seed: 17 }),
-        createLayer('crescent', { id: 't1-moon', x: 74, y: 25, scale: 105 }),
+        createLayer('crescent', { id: 't1-moon', x: 72, y: 25, scale: 105 }),
         createLayer('mountains', { id: 't1-mtn', count: 5, mist: 45, seed: 42 }),
       ],
     },
   },
   {
     id: 'cyber-grid',
-    name: 'Synthwave Horizon',
+    name: 'Synthwave',
     tag: 'AMOLED',
     project: {
       skyStyle: 'linear',
       skyAngle: 180,
-      bg: '#06040e',
+      bg: '#070412',
       accent: '#e84855',
       deep: '#020205',
       glow: '#ff9b54',
-      vignette: 35,
-      grain: 5,
+      vignette: 32,
+      texture: 'scanlines',
+      textureStrength: 8,
+      hue: 0,
       brightness: 100,
       contrast: 112,
-      saturate: 115,
+      saturate: 118,
       layers: [
         createLayer('stars', { id: 't2-stars', count: 4, seed: 91 }),
-        createLayer('sun', { id: 't2-sun', x: 50, y: 44, scale: 135 }),
+        createLayer('sun', { id: 't2-sun', x: 50, y: 44, scale: 130 }),
         createLayer('ribbons', { id: 't2-rib', count: 4, y: 46, seed: 29, opacity: 65, blend: 'screen' }),
-        createLayer('grid', { id: 't2-grid', count: 7, y: 58, opacity: 82 }),
+        createLayer('grid', { id: 't2-grid', count: 7, y: 58, opacity: 85 }),
+      ],
+    },
+  },
+  {
+    id: 'cosmic-nebula',
+    name: 'Deep Space',
+    tag: 'Space',
+    project: {
+      skyStyle: 'radial',
+      skyAngle: 135,
+      bg: '#140a2e',
+      accent: '#9854d8',
+      deep: '#070312',
+      glow: '#f2c8ff',
+      vignette: 38,
+      texture: 'grain',
+      textureStrength: 5,
+      hue: 0,
+      brightness: 100,
+      contrast: 108,
+      saturate: 112,
+      layers: [
+        createLayer('stars', { id: 't3-stars', count: 8, seed: 77 }),
+        createLayer('nebula', { id: 't3-neb', x: 52, y: 42, count: 5, opacity: 65, blur: 20 }),
+        createLayer('meteors', { id: 't3-met', count: 4, y: 28, opacity: 80 }),
+        createLayer('planet', { id: 't3-pl', x: 56, y: 48, scale: 120 }),
       ],
     },
   },
   {
     id: 'nordic-aurora',
-    name: 'Nordic Aurora',
+    name: 'Fjord Aurora',
     tag: 'Dark',
     project: {
       skyStyle: 'linear',
       skyAngle: 180,
-      bg: '#081d26',
+      bg: '#061c24',
       accent: '#28a88d',
-      deep: '#040e12',
+      deep: '#030d12',
       glow: '#a8ffea',
-      vignette: 30,
-      grain: 6,
+      vignette: 28,
+      texture: 'grain',
+      textureStrength: 6,
+      hue: 0,
       brightness: 100,
       contrast: 105,
-      saturate: 108,
-      layers: [
-        createLayer('stars', { id: 't3-stars', count: 7, seed: 64 }),
-        createLayer('aurora', { id: 't3-aur', count: 7, y: 22, seed: 91, opacity: 82 }),
-        createLayer('forest', { id: 't3-for', count: 5, mist: 38, seed: 108 }),
-      ],
-    },
-  },
-  {
-    id: 'cosmic-odyssey',
-    name: 'Cosmic Odyssey',
-    tag: 'Space',
-    project: {
-      skyStyle: 'radial',
-      skyAngle: 135,
-      bg: '#1b0f3b',
-      accent: '#9854d8',
-      deep: '#0a041a',
-      glow: '#f2c8ff',
-      vignette: 40,
-      grain: 5,
-      brightness: 100,
-      contrast: 108,
       saturate: 110,
       layers: [
-        createLayer('stars', { id: 't4-stars', count: 8, seed: 77 }),
-        createLayer('orb', { id: 't4-orb', x: 64, y: 38, scale: 180, opacity: 45, blur: 20 }),
-        createLayer('planet', { id: 't4-pl', x: 62, y: 42, scale: 125 }),
-        createLayer('waves', { id: 't4-wv', count: 4, y: 74, seed: 14, opacity: 85 }),
+        createLayer('stars', { id: 't4-stars', count: 7, seed: 64 }),
+        createLayer('aurora', { id: 't4-aur', count: 7, y: 22, seed: 91, opacity: 82 }),
+        createLayer('forest', { id: 't4-for', count: 5, mist: 38, seed: 108 }),
       ],
     },
   },
   {
-    id: 'sunset-skyline',
-    name: 'Golden Skyline',
-    tag: 'Urban',
+    id: 'liquid-prism',
+    name: 'Liquid Glass',
+    tag: 'Abstract',
+    project: {
+      skyStyle: 'mesh',
+      skyAngle: 135,
+      bg: '#0b1838',
+      accent: '#00d9ff',
+      deep: '#050814',
+      glow: '#ff4da6',
+      vignette: 24,
+      texture: 'grain',
+      textureStrength: 7,
+      hue: 0,
+      brightness: 102,
+      contrast: 108,
+      saturate: 115,
+      layers: [
+        createLayer('blobs', { id: 't5-bl', count: 5, opacity: 72, blur: 14, blend: 'screen' }),
+        createLayer('rings', { id: 't5-rg', count: 7, x: 50, y: 48, opacity: 45 }),
+        createLayer('prism', { id: 't5-pr', x: 50, y: 48, scale: 125 }),
+      ],
+    },
+  },
+  {
+    id: 'desert-canyon',
+    name: 'Canyon Dusk',
+    tag: 'Warm',
     project: {
       skyStyle: 'linear',
       skyAngle: 180,
       bg: '#c8623b',
       accent: '#e89b5a',
-      deep: '#241016',
+      deep: '#331210',
       glow: '#fff1cc',
-      vignette: 20,
-      grain: 7,
+      vignette: 22,
+      texture: 'grain',
+      textureStrength: 7,
+      hue: 0,
       brightness: 100,
       contrast: 104,
       saturate: 106,
       layers: [
-        createLayer('sun', { id: 't5-sun', x: 58, y: 38, scale: 140 }),
-        createLayer('skyline', { id: 't5-city', count: 3, y: 66, mist: 22, seed: 52 }),
+        createLayer('clouds', { id: 't6-cl', count: 4, y: 26, opacity: 42 }),
+        createLayer('sun', { id: 't6-sun', x: 50, y: 36, scale: 125 }),
+        createLayer('canyon', { id: 't6-can', count: 4, y: 54, mist: 22, seed: 84 }),
+      ],
+    },
+  },
+  {
+    id: 'sunset-skyline',
+    name: 'Night City',
+    tag: 'Urban',
+    project: {
+      skyStyle: 'linear',
+      skyAngle: 180,
+      bg: '#1c1130',
+      accent: '#e85d75',
+      deep: '#0b0814',
+      glow: '#ffd166',
+      vignette: 26,
+      texture: 'grain',
+      textureStrength: 6,
+      hue: 0,
+      brightness: 100,
+      contrast: 108,
+      saturate: 110,
+      layers: [
+        createLayer('stars', { id: 't7-st', count: 4, seed: 12 }),
+        createLayer('sun', { id: 't7-sun', x: 58, y: 36, scale: 130 }),
+        createLayer('skyline', { id: 't7-city', count: 3, y: 66, mist: 24, seed: 52 }),
       ],
     },
   },
   {
     id: 'focus-minimal',
-    name: 'Alabaster Focus',
+    name: 'Alabaster',
     tag: 'Light',
     project: {
       skyStyle: 'mesh',
@@ -283,22 +391,25 @@ export const STUDIO_TEMPLATES: StudioTemplate[] = [
       deep: '#242220',
       glow: '#ffffff',
       vignette: 8,
-      grain: 6,
+      texture: 'dots',
+      textureStrength: 8,
+      hue: 0,
       brightness: 100,
       contrast: 102,
       saturate: 100,
       layers: [
-        createLayer('topo', { id: 't6-topo', count: 4, x: 50, y: 50, opacity: 32, seed: 31 }),
-        createLayer('bauhaus', { id: 't6-bh', count: 3, y: 88, opacity: 85, seed: 14 }),
-        createLayer('text', { id: 't6-txt', x: 50, y: 24, scale: 95, text: 'DEEP WORK', font: 'sans', letterSpacing: 18, color: '#242220' }),
+        createLayer('topo', { id: 't8-topo', count: 4, x: 50, y: 50, opacity: 28, seed: 31 }),
+        createLayer('bauhaus', { id: 't8-bh', count: 3, y: 88, opacity: 88, seed: 14 }),
+        createLayer('frame', { id: 't8-fr', opacity: 35, color: '#242220' }),
+        createLayer('text', { id: 't8-txt', x: 50, y: 24, scale: 95, text: 'DEEP WORK', font: 'sans', letterSpacing: 18, color: '#242220' }),
       ],
     },
   },
 ];
 
 export const DEFAULT_PROJECT: StudioProject = {
-  width: 3840,
-  height: 2160,
+  width: 1440,
+  height: 2796,
   ...STUDIO_TEMPLATES[0].project,
   layers: STUDIO_TEMPLATES[0].project.layers.map((l) => ({ ...l })),
 };
@@ -344,6 +455,12 @@ function escapeXml(str: string): string {
     .replace(/'/g, '&#39;');
 }
 
+function paintAttrs(fill: string, wireframe: boolean, strokeW: number, strokeCol?: string): string {
+  return wireframe
+    ? `fill="none" stroke="${strokeCol || fill}" stroke-width="${strokeW.toFixed(1)}"`
+    : `fill="${fill}"`;
+}
+
 function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): string {
   const w = p.width;
   const h = p.height;
@@ -356,12 +473,13 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
   const cx = (w * layer.x) / 100;
   const cy = (h * layer.y) / 100;
   const scaleFactor = Math.max(0.3, Math.min(2.2, layer.scale / 100));
+  const unitSw = Math.max(2, Math.min(w, h) * 0.003);
 
   switch (layer.kind) {
     case 'stars': {
       const rand = seededRand(layer.seed * 31 + 7);
       const starCount = count * 30;
-      const maxY = h * 0.78;
+      const maxY = h * 0.82;
       const unit = (Math.min(w, h) / 1000) * scaleFactor;
       let out = '';
       for (let i = 0; i < starCount; i++) {
@@ -370,6 +488,62 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
         const r = ((0.55 + rand() * 1.6) * unit).toFixed(2);
         const op = (0.2 + rand() * 0.75).toFixed(2);
         out += `<circle cx="${x}" cy="${y}" r="${r}" fill="${glow}" opacity="${op}"/>`;
+      }
+      return out;
+    }
+
+    case 'meteors': {
+      const rand = seededRand(layer.seed * 43 + 9);
+      let out = `<defs><linearGradient id="${uid}-met" x1="0" y1="0" x2="1" y2="0.45">
+        <stop offset="0%" stop-color="${glow}" stop-opacity="0"/>
+        <stop offset="85%" stop-color="${glow}" stop-opacity="0.9"/>
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="1"/>
+      </linearGradient></defs>`;
+      for (let i = 0; i < count + 1; i++) {
+        const x1 = w * (0.08 + rand() * 0.62);
+        const y1 = h * (0.06 + rand() * (layer.y / 100));
+        const len = Math.min(w, h) * (0.14 + rand() * 0.16) * scaleFactor;
+        const x2 = x1 + len;
+        const y2 = y1 + len * 0.45;
+        out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="url(#${uid}-met)" stroke-width="${(unitSw * 1.2).toFixed(1)}" stroke-linecap="round"/>`;
+        out += `<circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="${(unitSw * 1.5).toFixed(1)}" fill="#ffffff" opacity="0.95"/>`;
+      }
+      return out;
+    }
+
+    case 'clouds': {
+      const rand = seededRand(layer.seed * 29 + 5);
+      let out = '';
+      const baseY = h * (layer.y / 100);
+      for (let i = 0; i < count; i++) {
+        const cx0 = w * (0.12 + rand() * 0.76);
+        const cy0 = baseY + (rand() - 0.5) * h * 0.18;
+        const cw = w * (0.18 + rand() * 0.24) * scaleFactor;
+        const ch = Math.min(w, h) * (0.032 + rand() * 0.035) * scaleFactor;
+        const fill = mixHex(glow, accent, 0.25);
+        out += `<rect x="${(cx0 - cw / 2).toFixed(0)}" y="${(cy0 - ch / 2).toFixed(0)}" width="${cw.toFixed(0)}" height="${ch.toFixed(0)}" rx="${(ch / 2).toFixed(0)}" ${paintAttrs(fill, layer.wireframe, unitSw, glow)} opacity="${(0.35 + rand() * 0.45).toFixed(2)}"/>`;
+        out += `<rect x="${(cx0 - cw * 0.3).toFixed(0)}" y="${(cy0 - ch * 1.1).toFixed(0)}" width="${(cw * 0.6).toFixed(0)}" height="${(ch * 0.9).toFixed(0)}" rx="${(ch * 0.45).toFixed(0)}" ${paintAttrs(fill, layer.wireframe, unitSw, glow)} opacity="${(0.28 + rand() * 0.4).toFixed(2)}"/>`;
+      }
+      return out;
+    }
+
+    case 'nebula': {
+      const rand = seededRand(layer.seed * 97 + 11);
+      let out = '';
+      for (let i = 0; i < count; i++) {
+        const nx = cx + (rand() - 0.5) * w * 0.55;
+        const ny = cy + (rand() - 0.5) * h * 0.45;
+        const rx = Math.min(w, h) * (0.22 + rand() * 0.26) * scaleFactor;
+        const ry = rx * (0.5 + rand() * 0.45);
+        const rot = Math.round(rand() * 180);
+        const col = i % 2 === 0 ? accent : glow;
+        const gid = `${uid}-nb-${i}`;
+        out += `<defs><radialGradient id="${gid}" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="${col}" stop-opacity="0.72"/>
+          <stop offset="55%" stop-color="${mixHex(col, p.bg, 0.5)}" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="${p.bg}" stop-opacity="0"/>
+        </radialGradient></defs>`;
+        out += `<ellipse cx="${nx.toFixed(0)}" cy="${ny.toFixed(0)}" rx="${rx.toFixed(0)}" ry="${ry.toFixed(0)}" transform="rotate(${rot} ${nx.toFixed(0)} ${ny.toFixed(0)})" fill="url(#${gid})"/>`;
       }
       return out;
     }
@@ -406,7 +580,7 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
         <stop offset="100%" stop-color="${p.bg}" stop-opacity="0"/>
       </radialGradient></defs>
       <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r * 2.7).toFixed(1)}" fill="url(#${uid}-glow)" opacity="0.85"/>
-      <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${glow}" opacity="0.96"/>`;
+      <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" ${paintAttrs(glow, layer.wireframe, unitSw * 1.6, glow)} opacity="0.96"/>`;
     }
 
     case 'crescent': {
@@ -457,7 +631,7 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
       <g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(-18)">
         <ellipse cx="0" cy="0" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="none" stroke="${glow}" stroke-width="${sw.toFixed(1)}" opacity="0.48"/>
       </g>
-      <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="url(#${uid}-body)"/>
+      <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" ${layer.wireframe ? `fill="none" stroke="${glow}" stroke-width="${unitSw.toFixed(1)}"` : `fill="url(#${uid}-body)"`}/>
       <g clip-path="url(#${uid}-front)">
         <g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(-18)">
           <ellipse cx="0" cy="0" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="none" stroke="${glow}" stroke-width="${sw.toFixed(1)}" opacity="0.82"/>
@@ -476,10 +650,17 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
         [cx - r * 0.88, cy - r * 0.35],
       ];
       const sw = Math.max(3, r * 0.025);
+      const outline = `<polygon points="${pts.map((pt) => `${pt[0].toFixed(1)},${pt[1].toFixed(1)}`).join(' ')}" fill="none" stroke="${glow}" stroke-width="${sw.toFixed(1)}" opacity="0.9"/>`;
+      if (layer.wireframe) {
+        return `${outline}
+          <line x1="${pts[5][0].toFixed(1)}" y1="${pts[5][1].toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(cy + r * 0.15).toFixed(1)}" stroke="${glow}" stroke-width="${sw.toFixed(1)}" opacity="0.65"/>
+          <line x1="${pts[1][0].toFixed(1)}" y1="${pts[1][1].toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(cy + r * 0.15).toFixed(1)}" stroke="${glow}" stroke-width="${sw.toFixed(1)}" opacity="0.65"/>
+          <line x1="${pts[3][0].toFixed(1)}" y1="${pts[3][1].toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(cy + r * 0.15).toFixed(1)}" stroke="${glow}" stroke-width="${sw.toFixed(1)}" opacity="0.65"/>`;
+      }
       return `<polygon points="${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)} ${pts[1][0].toFixed(1)},${pts[1][1].toFixed(1)} ${cx.toFixed(1)},${(cy + r * 0.15).toFixed(1)} ${pts[5][0].toFixed(1)},${pts[5][1].toFixed(1)}" fill="${mixHex(accent, glow, 0.35)}" opacity="0.85"/>
         <polygon points="${pts[5][0].toFixed(1)},${pts[5][1].toFixed(1)} ${cx.toFixed(1)},${(cy + r * 0.15).toFixed(1)} ${pts[3][0].toFixed(1)},${pts[3][1].toFixed(1)} ${pts[4][0].toFixed(1)},${pts[4][1].toFixed(1)}" fill="${accent}" opacity="0.75"/>
         <polygon points="${pts[1][0].toFixed(1)},${pts[1][1].toFixed(1)} ${pts[2][0].toFixed(1)},${pts[2][1].toFixed(1)} ${pts[3][0].toFixed(1)},${pts[3][1].toFixed(1)} ${cx.toFixed(1)},${(cy + r * 0.15).toFixed(1)}" fill="${mixHex(p.bg, deep, 0.45)}" opacity="0.88"/>
-        <polygon points="${pts.map((pt) => `${pt[0].toFixed(1)},${pt[1].toFixed(1)}`).join(' ')}" fill="none" stroke="${glow}" stroke-width="${sw.toFixed(1)}" opacity="0.88"/>`;
+        ${outline}`;
     }
 
     case 'orb': {
@@ -503,7 +684,7 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
         const rand = seededRand(layer.seed * 101 + i * 37);
         const steps = 42;
         const fill = mixHex(mixHex(accent, p.bg, 0.35), deep, Math.pow(t, 0.9));
-        let d = `M 0 ${h} L 0 ${baseY.toFixed(1)}`;
+        let topD = `M 0 ${baseY.toFixed(1)}`;
         for (let s = 1; s <= steps; s++) {
           const u = s / steps;
           const x = u * w;
@@ -511,13 +692,58 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
             Math.sin(u * Math.PI * (2.2 + i * 0.55) + layer.seed * 0.4 + i) * amp * 0.55 +
             Math.cos(u * Math.PI * (5.1 + i * 0.7) + i * 2.1) * amp * 0.28 +
             (rand() - 0.5) * amp * 0.38;
-          d += ` L ${x.toFixed(1)} ${(baseY - Math.abs(ridge) * 0.75 - ridge * 0.35).toFixed(1)}`;
+          topD += ` L ${x.toFixed(1)} ${(baseY - Math.abs(ridge) * 0.75 - ridge * 0.35).toFixed(1)}`;
         }
-        d += ` L ${w} ${h} Z`;
-        out += `<path d="${d}" fill="${fill}"/>`;
-        if (mistOp > 0.02 && i < bands - 1) {
+        out += layer.wireframe
+          ? `<path d="${topD}" fill="none" stroke="${mixHex(glow, accent, t)}" stroke-width="${unitSw.toFixed(1)}"/>`
+          : `<path d="M 0 ${h} ${topD.replace('M ', 'L ')} L ${w} ${h} Z" fill="${fill}"/>`;
+        if (!layer.wireframe && mistOp > 0.02 && i < bands - 1) {
           out += `<rect x="0" y="${(baseY - h * 0.08).toFixed(0)}" width="${w}" height="${(h * 0.16).toFixed(0)}" fill="url(#st-mist)" opacity="${(mistOp * (1 - t * 0.4)).toFixed(2)}"/>`;
         }
+      }
+      return out;
+    }
+
+    case 'canyon': {
+      const bands = Math.max(2, Math.min(7, count));
+      let out = '';
+      const startFrac = Math.max(0.32, Math.min(0.8, layer.y / 100));
+      for (let i = 0; i < bands; i++) {
+        const t = bands === 1 ? 0.5 : i / (bands - 1);
+        const baseY = h * (startFrac + t * (0.92 - startFrac));
+        const rand = seededRand(layer.seed * 83 + i * 29);
+        const fill = mixHex(mixHex(accent, p.glow, 0.15), deep, Math.pow(t, 0.88));
+        const segs = 10;
+        let topD = `M 0 ${baseY.toFixed(1)}`;
+        for (let s = 0; s < segs; s++) {
+          const x1 = (s / segs) * w;
+          const x2 = ((s + 0.22) / segs) * w;
+          const x3 = ((s + 0.78) / segs) * w;
+          const x4 = ((s + 1) / segs) * w;
+          const plateau = baseY - (rand() * h * 0.14 * scaleFactor);
+          topD += ` L ${x1.toFixed(0)} ${baseY.toFixed(0)} L ${x2.toFixed(0)} ${plateau.toFixed(0)} L ${x3.toFixed(0)} ${plateau.toFixed(0)} L ${x4.toFixed(0)} ${baseY.toFixed(0)}`;
+        }
+        out += layer.wireframe
+          ? `<path d="${topD}" fill="none" stroke="${mixHex(glow, accent, t)}" stroke-width="${unitSw.toFixed(1)}"/>`
+          : `<path d="M 0 ${h} ${topD.replace('M ', 'L ')} L ${w} ${h} Z" fill="${fill}"/>`;
+      }
+      return out;
+    }
+
+    case 'islands': {
+      const horizonY = h * Math.max(0.42, Math.min(0.75, layer.y / 100));
+      const rand = seededRand(layer.seed * 61 + 3);
+      let out = `<rect x="0" y="${horizonY.toFixed(0)}" width="${w}" height="${(h - horizonY).toFixed(0)}" fill="${mixHex(p.bg, deep, 0.55)}" opacity="0.92"/>`;
+      out += `<line x1="0" y1="${horizonY.toFixed(0)}" x2="${w}" y2="${horizonY.toFixed(0)}" stroke="${glow}" stroke-width="${(unitSw * 0.9).toFixed(1)}" opacity="0.45"/>`;
+      for (let i = 0; i < count; i++) {
+        const ix = w * (0.16 + (i / Math.max(1, count - 1)) * 0.68 + (rand() - 0.5) * 0.12);
+        const iw = w * (0.16 + rand() * 0.18) * scaleFactor;
+        const ih = h * (0.08 + rand() * 0.12) * scaleFactor;
+        const fill = mixHex(accent, deep, 0.55 + (i / count) * 0.35);
+        const pathTop = `M ${(ix - iw / 2).toFixed(0)} ${horizonY.toFixed(0)} Q ${ix.toFixed(0)} ${(horizonY - ih * 1.4).toFixed(0)} ${(ix + iw / 2).toFixed(0)} ${horizonY.toFixed(0)} Z`;
+        const pathRef = `M ${(ix - iw / 2).toFixed(0)} ${horizonY.toFixed(0)} Q ${ix.toFixed(0)} ${(horizonY + ih * 1.2).toFixed(0)} ${(ix + iw / 2).toFixed(0)} ${horizonY.toFixed(0)} Z`;
+        out += `<path d="${pathTop}" ${paintAttrs(fill, layer.wireframe, unitSw, glow)}/>`;
+        out += `<path d="${pathRef}" fill="${deep}" opacity="0.42"/>`;
       }
       return out;
     }
@@ -535,20 +761,17 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
         const rand = seededRand(layer.seed * 73 + i * 53);
         const fill = mixHex(mixHex(accent, p.bg, 0.25), deep, Math.pow(t, 0.85));
         const step = w / treeCount;
-        let d = `M 0 ${h} L 0 ${baseY.toFixed(1)}`;
+        let topD = `M 0 ${baseY.toFixed(1)}`;
         for (let k = 0; k <= treeCount; k++) {
           const tx = k * step + (rand() - 0.5) * step * 0.4;
           const th = minH + rand() * (maxH - minH);
           const tw = step * (0.45 + rand() * 0.35);
-          d += ` L ${(tx - tw * 0.5).toFixed(1)} ${(baseY - th * 0.1).toFixed(1)}`;
-          d += ` L ${(tx - tw * 0.25).toFixed(1)} ${(baseY - th * 0.52).toFixed(1)}`;
-          d += ` L ${tx.toFixed(1)} ${(baseY - th).toFixed(1)}`;
-          d += ` L ${(tx + tw * 0.25).toFixed(1)} ${(baseY - th * 0.52).toFixed(1)}`;
-          d += ` L ${(tx + tw * 0.5).toFixed(1)} ${(baseY - th * 0.1).toFixed(1)}`;
+          topD += ` L ${(tx - tw * 0.5).toFixed(1)} ${(baseY - th * 0.1).toFixed(1)} L ${(tx - tw * 0.25).toFixed(1)} ${(baseY - th * 0.52).toFixed(1)} L ${tx.toFixed(1)} ${(baseY - th).toFixed(1)} L ${(tx + tw * 0.25).toFixed(1)} ${(baseY - th * 0.52).toFixed(1)} L ${(tx + tw * 0.5).toFixed(1)} ${(baseY - th * 0.1).toFixed(1)}`;
         }
-        d += ` L ${w} ${baseY.toFixed(1)} L ${w} ${h} Z`;
-        out += `<path d="${d}" fill="${fill}"/>`;
-        if (mistOp > 0.02 && i < bands - 1) {
+        out += layer.wireframe
+          ? `<path d="${topD}" fill="none" stroke="${mixHex(glow, accent, t)}" stroke-width="${unitSw.toFixed(1)}"/>`
+          : `<path d="M 0 ${h} ${topD.replace('M ', 'L ')} L ${w} ${baseY.toFixed(1)} L ${w} ${h} Z" fill="${fill}"/>`;
+        if (!layer.wireframe && mistOp > 0.02 && i < bands - 1) {
           out += `<rect x="0" y="${(baseY - h * 0.07).toFixed(0)}" width="${w}" height="${(h * 0.13).toFixed(0)}" fill="url(#st-mist)" opacity="${(mistOp * (1 - t * 0.35)).toFixed(2)}"/>`;
         }
       }
@@ -558,7 +781,6 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
     case 'waves': {
       const bands = Math.max(2, Math.min(8, count));
       let out = '';
-      const sw = Math.max(2, Math.min(w, h) * 0.0022);
       const startFrac = Math.max(0.28, Math.min(0.82, layer.y / 100));
       for (let i = 0; i < bands; i++) {
         const t = bands === 1 ? 0.5 : i / (bands - 1);
@@ -576,8 +798,8 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
           const y = baseY + Math.sin(u * Math.PI * 2 * freq + phase) * amp + Math.cos(u * Math.PI * 4 * freq * 0.5 + phase) * amp * 0.28;
           topPath += s === 0 ? `M ${x.toFixed(1)} ${y.toFixed(1)}` : ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
         }
-        out += `<path d="${topPath} L ${w} ${h} L 0 ${h} Z" fill="${fill}"/>`;
-        out += `<path d="${topPath}" fill="none" stroke="${stroke}" stroke-width="${sw.toFixed(1)}" opacity="${(0.55 - t * 0.2).toFixed(2)}"/>`;
+        if (!layer.wireframe) out += `<path d="${topPath} L ${w} ${h} L 0 ${h} Z" fill="${fill}"/>`;
+        out += `<path d="${topPath}" fill="none" stroke="${stroke}" stroke-width="${unitSw.toFixed(1)}" opacity="${layer.wireframe ? '0.88' : (0.55 - t * 0.2).toFixed(2)}"/>`;
       }
       return out;
     }
@@ -594,7 +816,10 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
         const yMid2 = yStart + (rand() - 0.5) * h * 0.14 * scaleFactor;
         const yEnd = yStart + (rand() - 0.5) * h * 0.1 * scaleFactor;
         const fill = mixHex(mixHex(accent, p.glow, 0.18), deep, Math.pow(t, 0.92));
-        out += `<path d="M 0 ${yStart.toFixed(1)} C ${(w * 0.3).toFixed(1)} ${yMid1.toFixed(1)}, ${(w * 0.68).toFixed(1)} ${yMid2.toFixed(1)}, ${w} ${yEnd.toFixed(1)} L ${w} ${h} L 0 ${h} Z" fill="${fill}"/>`;
+        const curve = `M 0 ${yStart.toFixed(1)} C ${(w * 0.3).toFixed(1)} ${yMid1.toFixed(1)}, ${(w * 0.68).toFixed(1)} ${yMid2.toFixed(1)}, ${w} ${yEnd.toFixed(1)}`;
+        out += layer.wireframe
+          ? `<path d="${curve}" fill="none" stroke="${mixHex(glow, accent, t)}" stroke-width="${unitSw.toFixed(1)}"/>`
+          : `<path d="${curve} L ${w} ${h} L 0 ${h} Z" fill="${fill}"/>`;
       }
       return out;
     }
@@ -614,10 +839,8 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
           const bw = slot * (0.65 + rand() * 0.65);
           const bh = h * (0.08 + rand() * (0.28 - t * 0.05)) * scaleFactor;
           const by = baseLine + t * h * 0.1 - bh;
-          out += `<rect x="${x.toFixed(0)}" y="${by.toFixed(0)}" width="${bw.toFixed(0)}" height="${(h - by).toFixed(0)}" fill="${fill}"/>`;
-          // Subtle glowing windows on front layer
-          if (b === bands - 1 && rand() > 0.35) {
-            const winCol = p.glow;
+          out += `<rect x="${x.toFixed(0)}" y="${by.toFixed(0)}" width="${bw.toFixed(0)}" height="${(h - by).toFixed(0)}" ${paintAttrs(fill, layer.wireframe, unitSw, glow)}/>`;
+          if (!layer.wireframe && b === bands - 1 && rand() > 0.35) {
             const cols = Math.max(2, Math.floor(bw / (w * 0.012)));
             const rows = Math.min(10, Math.floor(bh / (h * 0.028)));
             const padX = bw / (cols + 1);
@@ -625,15 +848,12 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
             for (let r = 1; r <= rows; r++) {
               for (let c = 1; c <= cols; c++) {
                 if (rand() > 0.52) {
-                  out += `<rect x="${(x + c * padX - padX * 0.25).toFixed(1)}" y="${(by + r * padY).toFixed(1)}" width="${(padX * 0.42).toFixed(1)}" height="${(padY * 0.42).toFixed(1)}" fill="${winCol}" opacity="${(0.25 + rand() * 0.45).toFixed(2)}"/>`;
+                  out += `<rect x="${(x + c * padX - padX * 0.25).toFixed(1)}" y="${(by + r * padY).toFixed(1)}" width="${(padX * 0.42).toFixed(1)}" height="${(padY * 0.42).toFixed(1)}" fill="${p.glow}" opacity="${(0.25 + rand() * 0.45).toFixed(2)}"/>`;
                 }
               }
             }
           }
           x += bw * (0.82 + rand() * 0.25);
-        }
-        if (mistOp > 0.02 && b < bands - 1) {
-          out += `<rect x="0" y="${(baseLine - h * 0.08).toFixed(0)}" width="${w}" height="${(h * 0.18).toFixed(0)}" fill="url(#st-mist)" opacity="${(mistOp * 0.6).toFixed(2)}"/>`;
         }
       }
       return out;
@@ -641,30 +861,26 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
 
     case 'grid': {
       const horizonY = h * Math.max(0.35, Math.min(0.85, layer.y / 100));
-      const sw = Math.max(2, Math.min(w, h) * 0.0022);
       const col = sanitizeHex(layer.color, p.accent);
       const lines = Math.max(4, count * 2);
-      let out = `<rect x="0" y="${horizonY.toFixed(0)}" width="${w}" height="${(h - horizonY).toFixed(0)}" fill="${deep}" opacity="0.82"/>`;
-      out += `<line x1="0" y1="${horizonY.toFixed(0)}" x2="${w}" y2="${horizonY.toFixed(0)}" stroke="${p.glow}" stroke-width="${(sw * 1.6).toFixed(1)}" opacity="0.9"/>`;
-      // Horizontal perspective lines
+      let out = layer.wireframe ? '' : `<rect x="0" y="${horizonY.toFixed(0)}" width="${w}" height="${(h - horizonY).toFixed(0)}" fill="${deep}" opacity="0.82"/>`;
+      out += `<line x1="0" y1="${horizonY.toFixed(0)}" x2="${w}" y2="${horizonY.toFixed(0)}" stroke="${p.glow}" stroke-width="${(unitSw * 1.4).toFixed(1)}" opacity="0.9"/>`;
       for (let i = 1; i <= lines; i++) {
         const t = Math.pow(i / lines, 1.85);
         const y = horizonY + t * (h - horizonY);
-        out += `<line x1="0" y1="${y.toFixed(1)}" x2="${w}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="${sw.toFixed(1)}" opacity="${(0.25 + t * 0.65).toFixed(2)}"/>`;
+        out += `<line x1="0" y1="${y.toFixed(1)}" x2="${w}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="${unitSw.toFixed(1)}" opacity="${(0.25 + t * 0.65).toFixed(2)}"/>`;
       }
-      // Vertical vanishing lines
       const vLines = Math.max(8, count * 3);
       for (let i = -vLines; i <= vLines; i++) {
         const bx = w * 0.5 + i * (w / vLines) * 1.45 * scaleFactor;
         const tx = w * 0.5 + i * (w / vLines) * 0.14;
-        out += `<line x1="${tx.toFixed(1)}" y1="${horizonY.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${h}" stroke="${col}" stroke-width="${sw.toFixed(1)}" opacity="0.58"/>`;
+        out += `<line x1="${tx.toFixed(1)}" y1="${horizonY.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${h}" stroke="${col}" stroke-width="${unitSw.toFixed(1)}" opacity="0.58"/>`;
       }
       return out;
     }
 
     case 'ribbons': {
       const strands = Math.max(6, count * 3);
-      const sw = Math.max(2.5, Math.min(w, h) * 0.0028);
       const yCenter = h * (layer.y / 100);
       let out = '';
       for (let i = 0; i < strands; i++) {
@@ -682,7 +898,7 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
           const y = yBase + Math.sin(u * Math.PI * 2.2 + phase) * amp + Math.cos(u * Math.PI * 1.4 - phase * 0.6) * amp * 0.45;
           d += s === 0 ? `M ${x.toFixed(1)} ${y.toFixed(1)}` : ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
         }
-        out += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw.toFixed(1)}" opacity="${op}"/>`;
+        out += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${unitSw.toFixed(1)}" opacity="${op}"/>`;
       }
       return out;
     }
@@ -690,7 +906,7 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
     case 'bauhaus': {
       const rand = seededRand(layer.seed * 59 + 5);
       const floorY = h * Math.max(0.55, Math.min(0.95, layer.y / 100));
-      let out = `<rect x="0" y="${floorY.toFixed(0)}" width="${w}" height="${(h - floorY).toFixed(0)}" fill="${mixHex(p.bg, deep, 0.22)}"/>`;
+      let out = layer.wireframe ? '' : `<rect x="0" y="${floorY.toFixed(0)}" width="${w}" height="${(h - floorY).toFixed(0)}" fill="${mixHex(p.bg, deep, 0.22)}"/>`;
       const cols = Math.min(6, Math.max(2, count));
       const slotW = (w * 0.78) / cols;
       const startX = w * 0.11;
@@ -703,13 +919,13 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
         const fill = i % 2 === 0 ? accent : mixHex(deep, p.bg, 0.15);
         const inner = i % 2 === 0 ? mixHex(p.glow, p.bg, 0.2) : accent;
         if (kind === 0) {
-          out += `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${bw.toFixed(0)}" height="${bh.toFixed(0)}" rx="${(bw / 2).toFixed(0)}" fill="${fill}"/>`;
-          out += `<rect x="${(x + bw * 0.18).toFixed(0)}" y="${(y + bw * 0.18).toFixed(0)}" width="${(bw * 0.64).toFixed(0)}" height="${Math.max(20, bh - bw * 0.24).toFixed(0)}" rx="${(bw * 0.32).toFixed(0)}" fill="${inner}" opacity="0.88"/>`;
+          out += `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${bw.toFixed(0)}" height="${bh.toFixed(0)}" rx="${(bw / 2).toFixed(0)}" ${paintAttrs(fill, layer.wireframe, unitSw * 1.4, glow)}/>`;
+          out += `<rect x="${(x + bw * 0.18).toFixed(0)}" y="${(y + bw * 0.18).toFixed(0)}" width="${(bw * 0.64).toFixed(0)}" height="${Math.max(20, bh - bw * 0.24).toFixed(0)}" rx="${(bw * 0.32).toFixed(0)}" ${paintAttrs(inner, layer.wireframe, unitSw, accent)} opacity="0.88"/>`;
         } else if (kind === 1) {
-          out += `<rect x="${x.toFixed(0)}" y="${(y + bw * 0.55).toFixed(0)}" width="${bw.toFixed(0)}" height="${Math.max(20, bh - bw * 0.55).toFixed(0)}" fill="${fill}"/>`;
-          out += `<circle cx="${(x + bw / 2).toFixed(0)}" cy="${(y + bw * 0.15).toFixed(0)}" r="${(bw * 0.38).toFixed(0)}" fill="${inner}"/>`;
+          out += `<rect x="${x.toFixed(0)}" y="${(y + bw * 0.55).toFixed(0)}" width="${bw.toFixed(0)}" height="${Math.max(20, bh - bw * 0.55).toFixed(0)}" ${paintAttrs(fill, layer.wireframe, unitSw * 1.4, glow)}/>`;
+          out += `<circle cx="${(x + bw / 2).toFixed(0)}" cy="${(y + bw * 0.15).toFixed(0)}" r="${(bw * 0.38).toFixed(0)}" ${paintAttrs(inner, layer.wireframe, unitSw * 1.4, accent)}/>`;
         } else {
-          out += `<path d="M ${x.toFixed(0)} ${floorY.toFixed(0)} L ${x.toFixed(0)} ${(y + bw / 2).toFixed(0)} A ${(bw / 2).toFixed(0)} ${(bw / 2).toFixed(0)} 0 0 1 ${(x + bw).toFixed(0)} ${(y + bw / 2).toFixed(0)} L ${(x + bw).toFixed(0)} ${floorY.toFixed(0)} Z" fill="${fill}"/>`;
+          out += `<path d="M ${x.toFixed(0)} ${floorY.toFixed(0)} L ${x.toFixed(0)} ${(y + bw / 2).toFixed(0)} A ${(bw / 2).toFixed(0)} ${(bw / 2).toFixed(0)} 0 0 1 ${(x + bw).toFixed(0)} ${(y + bw / 2).toFixed(0)} L ${(x + bw).toFixed(0)} ${floorY.toFixed(0)} Z" ${paintAttrs(fill, layer.wireframe, unitSw * 1.4, glow)}/>`;
         }
       }
       return out;
@@ -731,14 +947,86 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
           <stop offset="48%" stop-color="${cMid}"/>
           <stop offset="100%" stop-color="${deep}"/>
         </radialGradient></defs>`;
-        out += `<circle cx="${sx.toFixed(0)}" cy="${sy.toFixed(0)}" r="${r.toFixed(0)}" fill="url(#${gid})" opacity="0.92"/>`;
+        out += `<circle cx="${sx.toFixed(0)}" cy="${sy.toFixed(0)}" r="${r.toFixed(0)}" ${layer.wireframe ? `fill="none" stroke="${cTop}" stroke-width="${unitSw.toFixed(1)}"` : `fill="url(#${gid})"`} opacity="0.92"/>`;
+      }
+      return out;
+    }
+
+    case 'blobs': {
+      const rand = seededRand(layer.seed * 53 + 17);
+      let out = '';
+      for (let i = 0; i < count; i++) {
+        const bx = cx + (rand() - 0.5) * w * 0.6;
+        const by = cy + (rand() - 0.5) * h * 0.55;
+        const r = Math.min(w, h) * (0.14 + rand() * 0.2) * scaleFactor;
+        const pts: [number, number][] = [];
+        const n = 7;
+        for (let k = 0; k < n; k++) {
+          const ang = (k / n) * Math.PI * 2;
+          const rr = r * (0.72 + rand() * 0.52);
+          pts.push([bx + Math.cos(ang) * rr, by + Math.sin(ang) * rr]);
+        }
+        let d = `M ${((pts[n - 1][0] + pts[0][0]) / 2).toFixed(1)} ${((pts[n - 1][1] + pts[0][1]) / 2).toFixed(1)}`;
+        for (let k = 0; k < n; k++) {
+          const next = pts[(k + 1) % n];
+          d += ` Q ${pts[k][0].toFixed(1)} ${pts[k][1].toFixed(1)}, ${((pts[k][0] + next[0]) / 2).toFixed(1)} ${((pts[k][1] + next[1]) / 2).toFixed(1)}`;
+        }
+        const col = i % 2 === 0 ? accent : mixHex(glow, accent, 0.45);
+        out += `<path d="${d} Z" ${paintAttrs(col, layer.wireframe, unitSw * 1.4, glow)} opacity="${(0.45 + rand() * 0.4).toFixed(2)}"/>`;
+      }
+      return out;
+    }
+
+    case 'rings': {
+      let out = '';
+      const rings = Math.max(3, count * 2);
+      for (let i = 1; i <= rings; i++) {
+        const t = i / rings;
+        const r = Math.min(w, h) * (0.06 + t * 0.52) * scaleFactor;
+        const col = mixHex(glow, accent, t);
+        const dash = i % 3 === 0 ? ` stroke-dasharray="${(r * 0.14).toFixed(0)} ${(r * 0.08).toFixed(0)}"` : '';
+        out += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${(unitSw * (1.4 - t * 0.7)).toFixed(1)}"${dash} opacity="${(0.85 - t * 0.55).toFixed(2)}"/>`;
+      }
+      return out;
+    }
+
+    case 'shards': {
+      const rand = seededRand(layer.seed * 79 + 23);
+      let out = '';
+      for (let i = 0; i < count * 2; i++) {
+        const sx = cx + (rand() - 0.5) * w * 0.78;
+        const sy = cy + (rand() - 0.5) * h * 0.68;
+        const r = Math.min(w, h) * (0.07 + rand() * 0.16) * scaleFactor;
+        const a1 = rand() * Math.PI * 2;
+        const a2 = a1 + 1.4 + rand() * 1.2;
+        const a3 = a2 + 1.4 + rand() * 1.2;
+        const pts = [a1, a2, a3].map((a) => `${(sx + Math.cos(a) * r).toFixed(1)},${(sy + Math.sin(a) * r).toFixed(1)}`).join(' ');
+        const col = i % 3 === 0 ? glow : i % 3 === 1 ? accent : mixHex(accent, deep, 0.5);
+        out += `<polygon points="${pts}" ${paintAttrs(col, layer.wireframe, unitSw, glow)} opacity="${(0.32 + rand() * 0.55).toFixed(2)}"/>`;
+      }
+      return out;
+    }
+
+    case 'spiral': {
+      let out = '';
+      const dots = count * 28;
+      const golden = Math.PI * (3 - Math.sqrt(5));
+      const maxR = Math.min(w, h) * 0.48 * scaleFactor;
+      for (let i = 1; i <= dots; i++) {
+        const t = i / dots;
+        const r = Math.sqrt(t) * maxR;
+        const ang = i * golden + layer.seed * 0.1;
+        const px = cx + Math.cos(ang) * r;
+        const py = cy + Math.sin(ang) * r;
+        const dr = Math.min(w, h) * (0.004 + (1 - t) * 0.01) * scaleFactor;
+        const col = mixHex(glow, accent, t);
+        out += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${dr.toFixed(1)}" ${paintAttrs(col, layer.wireframe, unitSw * 0.7, col)} opacity="${(0.88 - t * 0.55).toFixed(2)}"/>`;
       }
       return out;
     }
 
     case 'topo': {
       const rings = Math.max(4, count * 3);
-      const sw = Math.max(2, Math.min(w, h) * 0.0022);
       const rot = (layer.seed * 11) % 60 - 30;
       let out = '';
       for (let i = 1; i <= rings; i++) {
@@ -747,7 +1035,7 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
         const ry = rx * (0.62 + (layer.seed % 3) * 0.08);
         const col = mixHex(p.glow, accent, t);
         const op = (0.6 - t * 0.44).toFixed(2);
-        out += `<ellipse cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" rx="${rx.toFixed(0)}" ry="${ry.toFixed(0)}" transform="rotate(${rot} ${cx.toFixed(0)} ${cy.toFixed(0)})" fill="none" stroke="${col}" stroke-width="${sw.toFixed(1)}" opacity="${op}"/>`;
+        out += `<ellipse cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" rx="${rx.toFixed(0)}" ry="${ry.toFixed(0)}" transform="rotate(${rot} ${cx.toFixed(0)} ${cy.toFixed(0)})" fill="none" stroke="${col}" stroke-width="${unitSw.toFixed(1)}" opacity="${op}"/>`;
       }
       return out;
     }
@@ -763,9 +1051,32 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
             ? "Georgia, 'Times New Roman', serif"
             : "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif";
       const fill = sanitizeHex(layer.color, p.glow);
-      return `<text x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${fill}" font-family="${fontStack}" font-size="${fontSize.toFixed(1)}" font-weight="700" letter-spacing="${tracking.toFixed(1)}">${content}</text>`;
+      return `<text x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" text-anchor="middle" dominant-baseline="central" ${paintAttrs(fill, layer.wireframe, Math.max(2, fontSize * 0.03), fill)} font-family="${fontStack}" font-size="${fontSize.toFixed(1)}" font-weight="800" letter-spacing="${tracking.toFixed(1)}">${content}</text>`;
+    }
+
+    case 'frame': {
+      const inset = Math.min(w, h) * (0.04 + (1.2 - scaleFactor * 0.5) * 0.05);
+      const col = sanitizeHex(layer.color, p.glow);
+      return `<rect x="${inset.toFixed(0)}" y="${inset.toFixed(0)}" width="${(w - inset * 2).toFixed(0)}" height="${(h - inset * 2).toFixed(0)}" rx="${(inset * 0.35).toFixed(0)}" fill="none" stroke="${col}" stroke-width="${unitSw.toFixed(1)}"/>`;
     }
   }
+}
+
+function renderTextureOverlay(p: StudioProject): string {
+  const { width: w, height: h, texture, textureStrength } = p;
+  if (texture === 'none' || textureStrength <= 0) return '';
+  const op = Math.max(0, Math.min(0.45, (textureStrength / 25) * 0.32)).toFixed(2);
+
+  if (texture === 'grain') {
+    return `<rect width="${w}" height="${h}" filter="url(#st-grain)" opacity="${op}" style="mix-blend-mode:overlay"/>`;
+  }
+  if (texture === 'scanlines') {
+    return `<rect width="${w}" height="${h}" fill="url(#st-pat-scan)" opacity="${op}"/>`;
+  }
+  if (texture === 'dots') {
+    return `<rect width="${w}" height="${h}" fill="url(#st-pat-dots)" opacity="${op}"/>`;
+  }
+  return `<rect width="${w}" height="${h}" fill="url(#st-pat-grid)" opacity="${op}"/>`;
 }
 
 export function renderStudioSvg(raw: Partial<StudioProject>): string {
@@ -783,17 +1094,15 @@ export function renderStudioSvg(raw: Partial<StudioProject>): string {
   const skyMid = mixHex(bg, accent, 0.42);
   const skyBot = mixHex(bg, accent, 0.72);
 
-  // Linear sky gradient coordinates from angle (degrees)
   const rad = ((p.skyAngle - 90) * Math.PI) / 180;
   const x1 = (50 - Math.cos(rad) * 50).toFixed(1);
   const y1 = (50 - Math.sin(rad) * 50).toFixed(1);
   const x2 = (50 + Math.cos(rad) * 50).toFixed(1);
   const y2 = (50 + Math.sin(rad) * 50).toFixed(1);
 
-  const grainOp = Math.max(0, Math.min(0.3, (p.grain / 100) * 0.95));
   const vigOp = Math.max(0, Math.min(0.88, (p.vignette / 100) * 0.85));
+  const patStep = Math.max(12, Math.round(Math.min(w, h) * 0.018));
 
-  // Per-layer blur filters
   let blurDefs = '';
   const renderedLayers = p.layers
     .filter((l) => l.visible)
@@ -806,23 +1115,35 @@ export function renderStudioSvg(raw: Partial<StudioProject>): string {
         blurDefs += `<filter id="st-bl-${idx}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${std}"/></filter>`;
         filterAttr = ` filter="url(#st-bl-${idx})"`;
       }
-      return `<g id="layer-${idx}" opacity="${op}"${filterAttr}${blendStyle ? ` style="${blendStyle}"` : ''}>${renderLayerInner(layer, p, idx)}</g>`;
+      const transforms: string[] = [];
+      if (layer.rotation) {
+        transforms.push(`rotate(${layer.rotation} ${(w * 0.5).toFixed(0)} ${(h * 0.5).toFixed(0)})`);
+      }
+      if (layer.flipX) {
+        transforms.push(`translate(${w} 0) scale(-1 1)`);
+      }
+      const tfAttr = transforms.length ? ` transform="${transforms.join(' ')}"` : '';
+      return `<g id="layer-${idx}" opacity="${op}"${filterAttr}${tfAttr}${blendStyle ? ` style="${blendStyle}"` : ''}>${renderLayerInner(layer, p, idx)}</g>`;
     })
     .join('\n  ');
 
-  const needsGrade = p.brightness !== 100 || p.contrast !== 100 || p.saturate !== 100;
-  const gradeStyle = needsGrade
-    ? ` style="filter:brightness(${p.brightness}%) contrast(${p.contrast}%) saturate(${p.saturate}%)"`
-    : '';
+  const filters: string[] = [];
+  if (p.hue !== 0) filters.push(`hue-rotate(${p.hue}deg)`);
+  if (p.brightness !== 100) filters.push(`brightness(${p.brightness}%)`);
+  if (p.contrast !== 100) filters.push(`contrast(${p.contrast}%)`);
+  if (p.saturate !== 100) filters.push(`saturate(${p.saturate}%)`);
+  const gradeStyle = filters.length ? ` style="filter:${filters.join(' ')}"` : '';
 
   const skyRect =
-    p.skyStyle === 'radial'
-      ? `<rect width="${w}" height="${h}" fill="url(#st-sky-rad)"/>`
-      : p.skyStyle === 'mesh'
-        ? `<rect width="${w}" height="${h}" fill="url(#st-sky-lin)"/>
-           <circle cx="${(w * 0.22).toFixed(0)}" cy="${(h * 0.24).toFixed(0)}" r="${(Math.max(w, h) * 0.55).toFixed(0)}" fill="url(#st-mesh-a)" opacity="0.65"/>
-           <circle cx="${(w * 0.82).toFixed(0)}" cy="${(h * 0.78).toFixed(0)}" r="${(Math.max(w, h) * 0.52).toFixed(0)}" fill="url(#st-mesh-b)" opacity="0.55"/>`
-        : `<rect width="${w}" height="${h}" fill="url(#st-sky-lin)"/>`;
+    p.skyStyle === 'solid'
+      ? `<rect width="${w}" height="${h}" fill="${bg}"/>`
+      : p.skyStyle === 'radial'
+        ? `<rect width="${w}" height="${h}" fill="url(#st-sky-rad)"/>`
+        : p.skyStyle === 'mesh'
+          ? `<rect width="${w}" height="${h}" fill="url(#st-sky-lin)"/>
+             <circle cx="${(w * 0.22).toFixed(0)}" cy="${(h * 0.24).toFixed(0)}" r="${(Math.max(w, h) * 0.55).toFixed(0)}" fill="url(#st-mesh-a)" opacity="0.65"/>
+             <circle cx="${(w * 0.82).toFixed(0)}" cy="${(h * 0.78).toFixed(0)}" r="${(Math.max(w, h) * 0.52).toFixed(0)}" fill="url(#st-mesh-b)" opacity="0.55"/>`
+          : `<rect width="${w}" height="${h}" fill="url(#st-sky-lin)"/>`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice">
   <defs>
@@ -852,22 +1173,27 @@ export function renderStudioSvg(raw: Partial<StudioProject>): string {
     <radialGradient id="st-vig" cx="50%" cy="50%" r="68%">
       <stop offset="48%" stop-color="#000000" stop-opacity="0"/>
       <stop offset="100%" stop-color="${deep}" stop-opacity="${vigOp.toFixed(2)}"/>
-    </radialGradient>${
-      grainOp > 0.005
-        ? `
+    </radialGradient>
     <filter id="st-grain" x="0" y="0" width="100%" height="100%">
       <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="2" stitchTiles="stitch"/>
       <feColorMatrix type="saturate" values="0"/>
-    </filter>`
-        : ''
-    }
+    </filter>
+    <pattern id="st-pat-scan" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="3" fill="#000000"/>
+    </pattern>
+    <pattern id="st-pat-dots" width="${patStep}" height="${patStep}" patternUnits="userSpaceOnUse">
+      <circle cx="${(patStep / 2).toFixed(0)}" cy="${(patStep / 2).toFixed(0)}" r="${Math.max(1.5, patStep * 0.08).toFixed(1)}" fill="${glow}"/>
+    </pattern>
+    <pattern id="st-pat-grid" width="${patStep * 2}" height="${patStep * 2}" patternUnits="userSpaceOnUse">
+      <path d="M ${patStep * 2} 0 L 0 0 0 ${patStep * 2}" fill="none" stroke="${glow}" stroke-width="1.5"/>
+    </pattern>
     ${blurDefs}
   </defs>
   <g${gradeStyle}>
     ${skyRect}
     ${renderedLayers}
     ${vigOp > 0.01 ? `<rect width="${w}" height="${h}" fill="url(#st-vig)"/>` : ''}
-    ${grainOp > 0.005 ? `<rect width="${w}" height="${h}" filter="url(#st-grain)" opacity="${grainOp.toFixed(2)}" style="mix-blend-mode:overlay"/>` : ''}
+    ${renderTextureOverlay(p)}
   </g>
 </svg>`;
 }

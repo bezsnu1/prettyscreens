@@ -14,399 +14,380 @@ const initialSvg = renderStudioSvg(DEFAULT_PROJECT);
 const webAppSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
-  name: `${SITE.name} 4K Wallpaper Studio Pro`,
+  name: `${SITE.name} 4K Wallpaper Studio`,
   url: new URL('/create/', Astro.site).href,
   applicationCategory: 'DesignApplication',
   operatingSystem: 'Any',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   description:
-    'Advanced multi-layer 4K wallpaper creator. Stack landscapes, city skylines, synth grids, Bauhaus shapes, celestial objects, custom typography, blend modes, and color grading — export free 4K PNG, JPG, WebP, or SVG.',
+    'Interactive multi-layer 4K wallpaper creator with 29 elements, wireframe mode, rotation, blend modes, hue shift, textures, and native 4K PNG, JPG, WebP, or SVG export.',
 };
 
 const SIZES = [
+  { id: 'phone-qhd', label: 'Phone QHD', w: 1440, h: 2796 },
+  { id: 'iphone', label: 'iPhone Pro', w: 1290, h: 2796 },
   { id: '4k', label: '4K Desktop', w: 3840, h: 2160 },
   { id: 'uw', label: 'Ultrawide', w: 3440, h: 1440 },
   { id: '2k', label: '2K QHD', w: 2560, h: 1440 },
-  { id: 'phone-qhd', label: 'Phone QHD', w: 1440, h: 2796 },
-  { id: 'iphone', label: 'iPhone Pro', w: 1290, h: 2796 },
   { id: 'auto', label: 'My Screen', w: 0, h: 0 },
 ];
 
-const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as const;
+const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Frame'] as const;
 ---
 <Base
-  title="4K Wallpaper Studio Pro – Layer Builder"
-  description="Advanced multi-layer 4K wallpaper creator. Stack landscapes, skylines, synth grids, celestial objects, custom typography, blend modes & grading — free PNG, JPG, WebP & SVG."
+  title="4K Wallpaper Studio – Custom Wallpaper Maker"
+  description="Build custom 4K desktop or QHD phone wallpapers with 29 procedural layers, wireframe mode, rotation, blend modes, hue shift & textures — free PNG, JPG, WebP & SVG."
   jsonLd={webAppSchema}
 >
-  <section class="studio-head">
-    <div class="studio-head-copy">
-      <p class="eyebrow">Multi-Layer 4K Creator · 100% In-Browser</p>
-      <h1>Wallpaper Studio Pro</h1>
-      <p class="studio-lead">
-        Stack unlimited procedural layers, customize blend modes, colors, blur, typography, and cinematic grading. Export native 4K PNG, JPG, WebP, or vector SVG.
-      </p>
-    </div>
-    <div class="studio-head-actions">
-      <button type="button" class="btn studio-icon-btn" id="st-undo" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
-      <button type="button" class="btn studio-icon-btn" id="st-redo" title="Redo (Ctrl+Shift+Z)" disabled>↷ Redo</button>
-      <button type="button" class="btn" id="st-random">Surprise Me</button>
-      <button type="button" class="btn" id="st-save-local">Save Design</button>
-      <button type="button" class="btn" id="st-share">Share Link</button>
-    </div>
-  </section>
-
-  <!-- Pro Starter Templates Strip -->
-  <div class="studio-templates-bar" role="region" aria-label="Starter templates">
-    <span class="studio-templates-label">Templates:</span>
-    <div class="studio-templates-scroll" id="st-template-group">
-      {STUDIO_TEMPLATES.map((tpl, idx) => (
-        <button type="button" class={`studio-tpl-pill${idx === 0 ? ' is-active' : ''}`} data-tpl-id={tpl.id}>
-          <span class="studio-tpl-swatch" style={`background:linear-gradient(135deg,${tpl.project.bg},${tpl.project.accent})`} aria-hidden="true"></span>
-          <span>{tpl.name}</span>
-          <small>{tpl.tag}</small>
-        </button>
-      ))}
-    </div>
-  </div>
-
-  <div class="studio-layout">
-    <!-- Left / Sticky Live Canvas Stage -->
-    <div class="studio-stage-col">
-      <div class="studio-stage-card">
-        <div class="studio-stage-bar">
-          <span class="studio-dim-pill" id="st-dim-readout">3840 × 2160 · 16:9</span>
-          <div class="studio-overlay-group" role="group" aria-label="Preview overlay mode">
-            <button type="button" class="studio-mini-btn is-active" data-overlay="clean">Clean</button>
-            <button type="button" class="studio-mini-btn" data-overlay="phone">Phone Lock</button>
-            <button type="button" class="studio-mini-btn" data-overlay="desktop">Desktop UI</button>
-          </div>
-        </div>
-
-        <div class="studio-viewport" id="st-viewport">
-          <div class="studio-canvas-box" id="st-canvas-box" title="Click or drag to reposition the selected layer">
-            <div class="studio-svg-mount" id="st-svg-mount" set:html={initialSvg} />
-
-            <div class="studio-overlay studio-overlay-phone" id="st-ov-phone" hidden aria-hidden="true">
-              <div class="st-lock-top">
-                <div class="st-lock-date">Tuesday, June 18</div>
-                <div class="st-lock-time">09:41</div>
-              </div>
-              <div class="st-lock-bottom">
-                <span class="st-lock-pill"></span>
-                <span class="st-lock-home"></span>
-                <span class="st-lock-pill"></span>
-              </div>
-            </div>
-
-            <div class="studio-overlay studio-overlay-desktop" id="st-ov-desktop" hidden aria-hidden="true">
-              <div class="st-desk-bar">
-                <span></span>
-                <span>09:41</span>
-              </div>
-              <div class="st-desk-dock">
-                <i></i><i></i><i></i><i></i><i></i><i></i>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <p class="studio-stage-hint" id="st-stage-hint">
-          Tip: Click or drag on the canvas to move the selected layer (<strong id="st-active-layer-hint">Crescent Moon</strong>).
-        </p>
-
-        <div class="studio-export-row">
-          <button type="button" class="btn btn-primary studio-dl-main" id="st-dl-png">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            <span id="st-dl-png-label">Download 4K PNG</span>
-          </button>
-          <button type="button" class="btn" id="st-dl-jpg">JPG</button>
-          <button type="button" class="btn" id="st-dl-webp">WebP</button>
-          <button type="button" class="btn" id="st-dl-svg">SVG</button>
-        </div>
+  <div class="st-app" id="st-app">
+    <!-- Compact Single-Row Top Toolbar -->
+    <div class="st-topbar">
+      <div class="st-top-title">
+        <h1>Studio</h1>
+        <span class="st-dim-badge" id="st-dim-readout">1440×2796</span>
+      </div>
+      <div class="st-top-btns">
+        <button type="button" class="st-tbtn" id="st-undo" title="Undo (Ctrl+Z)" disabled>↶</button>
+        <button type="button" class="st-tbtn" id="st-redo" title="Redo (Ctrl+Shift+Z)" disabled>↷</button>
+        <button type="button" class="st-tbtn" id="st-random" title="Surprise Me">🎲</button>
+        <button type="button" class="st-tbtn" id="st-save-local" title="Save Design">💾</button>
+        <button type="button" class="st-tbtn st-tbtn-brand" id="st-quick-dl" title="Download PNG">↓ PNG</button>
       </div>
     </div>
 
-    <!-- Right / Tabbed Pro Inspector -->
-    <div class="studio-controls">
-      <div class="studio-tabs" role="tablist" aria-label="Studio inspector tabs">
-        <button type="button" class="studio-tab is-active" role="tab" aria-selected="true" data-tab="layers">
-          Layers <span class="studio-tab-badge" id="st-layer-count">3</span>
-        </button>
-        <button type="button" class="studio-tab" role="tab" aria-selected="false" data-tab="backdrop">
-          Backdrop &amp; Colors
-        </button>
-        <button type="button" class="studio-tab" role="tab" aria-selected="false" data-tab="finish">
-          Finish &amp; Saved
-        </button>
-      </div>
+    <div class="st-workspace">
+      <!-- Sticky Live Preview Canvas (stays visible on mobile while scrolling controls!) -->
+      <div class="st-stage-col">
+        <div class="st-stage-box">
+          <div class="st-stage-viewport" id="st-viewport">
+            <div class="st-canvas-frame" id="st-canvas-box" title="Drag on canvas to move selected layer">
+              <div class="st-svg-mount" id="st-svg-mount" set:html={initialSvg} />
 
-      <!-- TAB 1: LAYERS -->
-      <div class="studio-tab-pane" data-pane="layers">
-        <section class="studio-panel">
-          <div class="studio-panel-head">
-            <h2 class="studio-panel-title">Layer Stack (Top → Front)</h2>
-            <button type="button" class="studio-link-btn" id="st-toggle-add">+ Add Layer</button>
-          </div>
-
-          <!-- Add Layer Drawer -->
-          <div class="studio-add-drawer" id="st-add-drawer" hidden>
-            {LAYER_GROUPS.map((grp) => (
-              <div class="studio-add-group">
-                <span class="studio-add-group-title">{grp}</span>
-                <div class="studio-add-grid">
-                  {LAYER_CATALOG.filter((c) => c.group === grp).map((item) => (
-                    <button type="button" class="studio-add-chip" data-add-kind={item.kind}>
-                      + {item.label}
-                    </button>
-                  ))}
+              <div class="studio-overlay studio-overlay-phone" id="st-ov-phone" hidden aria-hidden="true">
+                <div class="st-lock-top">
+                  <div class="st-lock-date">Tuesday, June 18</div>
+                  <div class="st-lock-time">09:41</div>
+                </div>
+                <div class="st-lock-bottom">
+                  <span class="st-lock-pill"></span>
+                  <span class="st-lock-home"></span>
+                  <span class="st-lock-pill"></span>
                 </div>
               </div>
-            ))}
+
+              <div class="studio-overlay studio-overlay-desktop" id="st-ov-desktop" hidden aria-hidden="true">
+                <div class="st-desk-bar">
+                  <span></span>
+                  <span>09:41</span>
+                </div>
+                <div class="st-desk-dock">
+                  <i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div class="studio-layer-list" id="st-layer-list" role="listbox" aria-label="Wallpaper layers"></div>
-        </section>
-
-        <!-- Selected Layer Inspector -->
-        <section class="studio-panel" id="st-layer-inspector">
-          <div class="studio-panel-head">
-            <h2 class="studio-panel-title" id="st-insp-title">Layer Settings</h2>
-            <button type="button" class="studio-link-btn" id="st-insp-seed">New Seed ↻</button>
+          <div class="st-stage-foot">
+            <span class="st-active-hint">Active: <strong id="st-active-layer-hint">Mountains</strong></span>
+            <div class="st-ov-pills" role="group" aria-label="Preview overlay">
+              <button type="button" class="st-ov-btn is-active" data-overlay="clean">Clean</button>
+              <button type="button" class="st-ov-btn" data-overlay="phone">Lock</button>
+              <button type="button" class="st-ov-btn" data-overlay="desktop">Desk</button>
+            </div>
           </div>
+        </div>
+      </div>
 
-          <div id="st-insp-empty" class="studio-empty-note" hidden>
-            Select a layer above or click <strong>+ Add Layer</strong> to customize it.
-          </div>
+      <!-- Right / Bottom Compact 5-Tab Control Deck -->
+      <div class="st-deck">
+        <nav class="st-tabs" role="tablist" aria-label="Studio tools">
+          <button type="button" class="st-tab is-active" role="tab" aria-selected="true" data-tab="presets">Presets</button>
+          <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="layers">
+            Layers <em id="st-layer-count">3</em>
+          </button>
+          <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="edit">Edit</button>
+          <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="sky">Sky &amp; FX</button>
+          <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="export">Export</button>
+        </nav>
 
-          <div id="st-insp-body">
-            <!-- Typography specific controls -->
-            <div class="studio-text-controls" id="st-insp-text-wrap" hidden>
-              <label class="studio-field">
-                <span>Text Content</span>
-                <input type="text" id="st-ly-text" maxlength="40" placeholder="Enter your quote or word…" />
-              </label>
-              <div class="studio-two-col">
-                <label class="studio-field">
-                  <span>Font</span>
-                  <select id="st-ly-font">
+        <!-- TAB 1: PRESETS (Templates + Format + Palettes) -->
+        <div class="st-pane" data-pane="presets">
+          <section class="st-card">
+            <div class="st-card-head">
+              <h2>Starter Templates</h2>
+              <span class="st-sub">1-tap scenes</span>
+            </div>
+            <div class="st-tpl-grid" id="st-template-group">
+              {STUDIO_TEMPLATES.map((tpl, idx) => (
+                <button type="button" class={`st-tpl-btn${idx === 0 ? ' is-active' : ''}`} data-tpl-id={tpl.id}>
+                  <i style={`background:linear-gradient(135deg,${tpl.project.bg},${tpl.project.accent})`} aria-hidden="true"></i>
+                  <span>{tpl.name}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section class="st-card">
+            <div class="st-card-head">
+              <h2>Color Palettes</h2>
+              <button type="button" class="st-link" id="st-swap-colors">Swap Sky/Deep</button>
+            </div>
+            <div class="st-pal-grid" id="st-palette-group">
+              {STUDIO_PALETTES.map((p, idx) => (
+                <button
+                  type="button"
+                  class={`st-pal-chip${idx === 0 ? ' is-active' : ''}`}
+                  data-pal-id={p.id}
+                  data-bg={p.bg}
+                  data-accent={p.accent}
+                  data-deep={p.deep}
+                  data-glow={p.glow}
+                >
+                  <span class="st-dots" aria-hidden="true">
+                    <i style={`background:${p.bg}`}></i>
+                    <i style={`background:${p.accent}`}></i>
+                    <i style={`background:${p.glow}`}></i>
+                  </span>
+                  <span>{p.name}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section class="st-card">
+            <div class="st-card-head">
+              <h2>Format &amp; Resolution</h2>
+            </div>
+            <div class="st-size-grid" id="st-size-group">
+              {SIZES.map((s) => (
+                <button type="button" class="st-chip" data-size-id={s.id} data-w={s.w} data-h={s.h}>
+                  <span>{s.label}</span>
+                  <small>{s.w ? `${s.w}×${s.h}` : 'Auto'}</small>
+                </button>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 2: LAYERS (Stack + Add 29 Elements) -->
+        <div class="st-pane" data-pane="layers" hidden>
+          <section class="st-card">
+            <div class="st-card-head">
+              <h2>Active Layers (Top → Front)</h2>
+              <button type="button" class="st-link" id="st-goto-edit">Edit Selected →</button>
+            </div>
+            <div class="st-layer-list" id="st-layer-list" role="listbox" aria-label="Active layers"></div>
+          </section>
+
+          <section class="st-card">
+            <div class="st-card-head">
+              <h2>Add Element (29 types)</h2>
+            </div>
+            <div class="st-add-groups" id="st-add-drawer">
+              {LAYER_GROUPS.map((grp) => (
+                <div class="st-add-grp">
+                  <span class="st-add-lbl">{grp}</span>
+                  <div class="st-add-wrap">
+                    {LAYER_CATALOG.filter((c) => c.group === grp).map((item) => (
+                      <button type="button" class="st-add-btn" data-add-kind={item.kind}>
+                        + {item.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 3: EDIT SELECTED LAYER -->
+        <div class="st-pane" data-pane="edit" hidden>
+          <section class="st-card">
+            <div class="st-card-head">
+              <h2 id="st-insp-title">Edit Layer</h2>
+              <div class="st-head-mini">
+                <button type="button" class="st-mini-pill" id="st-ly-wire">Outline</button>
+                <button type="button" class="st-mini-pill" id="st-ly-flip">Flip X</button>
+                <button type="button" class="st-mini-pill" id="st-insp-seed">Seed ↻</button>
+              </div>
+            </div>
+
+            <!-- Quick layer switcher chips -->
+            <div class="st-quick-layers" id="st-quick-layers" aria-label="Switch layer"></div>
+
+            <div id="st-insp-empty" class="st-empty" hidden>
+              No layer selected. Open <strong>Layers</strong> to add one.
+            </div>
+
+            <div id="st-insp-body">
+              <div class="st-text-box" id="st-insp-text-wrap" hidden>
+                <input type="text" id="st-ly-text" maxlength="40" placeholder="Custom text or quote…" aria-label="Text content" />
+                <div class="st-row-2">
+                  <select id="st-ly-font" aria-label="Font family">
                     <option value="sans">Modern Sans</option>
-                    <option value="mono">Technical Mono</option>
+                    <option value="mono">Tech Mono</option>
                     <option value="serif">Editorial Serif</option>
                   </select>
-                </label>
-                <label class="studio-slider">
-                  <span>Spacing <output id="st-out-ly-ls">14</output></span>
-                  <input type="range" id="st-ly-ls" min="0" max="36" value="14" />
-                </label>
-              </div>
-            </div>
-
-            <!-- Blend + Color overrides -->
-            <div class="studio-two-col">
-              <label class="studio-field">
-                <span>Blend Mode</span>
-                <select id="st-ly-blend">
-                  <option value="normal">Normal</option>
-                  <option value="screen">Screen (Glow)</option>
-                  <option value="overlay">Overlay</option>
-                  <option value="soft-light">Soft Light</option>
-                  <option value="multiply">Multiply</option>
-                  <option value="color-dodge">Color Dodge</option>
-                </select>
-              </label>
-              <div class="studio-field">
-                <span>Layer Colors <button type="button" class="studio-inline-reset" id="st-ly-col-reset">Reset</button></span>
-                <div class="studio-inline-colors">
-                  <input type="color" id="st-ly-col1" title="Primary layer color" />
-                  <input type="color" id="st-ly-col2" title="Secondary / shadow color" />
+                  <label class="st-sl">
+                    <span>Spacing <output id="st-out-ly-ls">14</output></span>
+                    <input type="range" id="st-ly-ls" min="0" max="36" value="14" />
+                  </label>
                 </div>
               </div>
+
+              <div class="st-row-2">
+                <label class="st-fld">
+                  <span>Blend Mode</span>
+                  <select id="st-ly-blend">
+                    <option value="normal">Normal</option>
+                    <option value="screen">Screen (Glow)</option>
+                    <option value="overlay">Overlay</option>
+                    <option value="soft-light">Soft Light</option>
+                    <option value="multiply">Multiply</option>
+                    <option value="color-dodge">Color Dodge</option>
+                  </select>
+                </label>
+                <div class="st-fld">
+                  <span>Colors <button type="button" class="st-link-xs" id="st-ly-col-reset">Reset</button></span>
+                  <div class="st-col-pair">
+                    <input type="color" id="st-ly-col1" title="Primary color" />
+                    <input type="color" id="st-ly-col2" title="Secondary / shadow color" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="st-sl-grid">
+                <label class="st-sl">
+                  <span>Opacity <output id="st-out-ly-op">100%</output></span>
+                  <input type="range" id="st-ly-op" min="5" max="100" value="100" />
+                </label>
+                <label class="st-sl">
+                  <span>Scale <output id="st-out-ly-sc">100%</output></span>
+                  <input type="range" id="st-ly-sc" min="35" max="200" value="100" />
+                </label>
+                <label class="st-sl">
+                  <span>Rotate <output id="st-out-ly-rot">0°</output></span>
+                  <input type="range" id="st-ly-rot" min="-180" max="180" step="5" value="0" />
+                </label>
+                <label class="st-sl">
+                  <span>Blur <output id="st-out-ly-blur">0</output></span>
+                  <input type="range" id="st-ly-blur" min="0" max="36" value="0" />
+                </label>
+                <label class="st-sl">
+                  <span>Pos X <output id="st-out-ly-x">50%</output></span>
+                  <input type="range" id="st-ly-x" min="5" max="95" value="50" />
+                </label>
+                <label class="st-sl">
+                  <span>Pos Y <output id="st-out-ly-y">50%</output></span>
+                  <input type="range" id="st-ly-y" min="8" max="92" value="50" />
+                </label>
+                <label class="st-sl" id="st-wrap-ly-count">
+                  <span>Density <output id="st-out-ly-cnt">5</output></span>
+                  <input type="range" id="st-ly-cnt" min="1" max="10" value="5" />
+                </label>
+                <label class="st-sl" id="st-wrap-ly-mist">
+                  <span>Mist <output id="st-out-ly-mist">45%</output></span>
+                  <input type="range" id="st-ly-mist" min="0" max="100" step="5" value="45" />
+                </label>
+              </div>
             </div>
+          </section>
+        </div>
 
-            <!-- Universal Sliders -->
-            <div class="studio-sliders-grid">
-              <label class="studio-slider">
-                <span>Opacity <output id="st-out-ly-op">100%</output></span>
-                <input type="range" id="st-ly-op" min="5" max="100" value="100" />
-              </label>
-              <label class="studio-slider">
-                <span>Scale <output id="st-out-ly-sc">100%</output></span>
-                <input type="range" id="st-ly-sc" min="35" max="200" value="100" />
-              </label>
-              <label class="studio-slider" id="st-wrap-ly-x">
-                <span>Position X <output id="st-out-ly-x">50%</output></span>
-                <input type="range" id="st-ly-x" min="5" max="95" value="50" />
-              </label>
-              <label class="studio-slider" id="st-wrap-ly-y">
-                <span>Position Y / Height <output id="st-out-ly-y">50%</output></span>
-                <input type="range" id="st-ly-y" min="10" max="92" value="50" />
-              </label>
-              <label class="studio-slider" id="st-wrap-ly-count">
-                <span>Density / Bands <output id="st-out-ly-cnt">5</output></span>
-                <input type="range" id="st-ly-cnt" min="1" max="10" value="5" />
-              </label>
-              <label class="studio-slider" id="st-wrap-ly-mist">
-                <span>Atmosphere Mist <output id="st-out-ly-mist">45%</output></span>
-                <input type="range" id="st-ly-mist" min="0" max="100" step="5" value="45" />
-              </label>
-              <label class="studio-slider">
-                <span>Gaussian Blur <output id="st-out-ly-blur">0</output></span>
-                <input type="range" id="st-ly-blur" min="0" max="36" value="0" />
-              </label>
+        <!-- TAB 4: SKY & FX (Backdrop, Colors, Textures, Color Grading) -->
+        <div class="st-pane" data-pane="sky" hidden>
+          <section class="st-card">
+            <div class="st-card-head">
+              <h2>Sky &amp; Global Colors</h2>
             </div>
-          </div>
-        </section>
-      </div>
-
-      <!-- TAB 2: BACKDROP & COLORS -->
-      <div class="studio-tab-pane" data-pane="backdrop" hidden>
-        <section class="studio-panel">
-          <h2 class="studio-panel-title">Format &amp; Resolution</h2>
-          <div class="studio-pill-grid" id="st-size-group">
-            {SIZES.map((s, idx) => (
-              <button
-                type="button"
-                class={`studio-chip${idx === 0 ? ' is-active' : ''}`}
-                data-size-id={s.id}
-                data-w={s.w}
-                data-h={s.h}
-              >
-                <span>{s.label}</span>
-                <small>{s.w ? `${s.w}×${s.h}` : 'Auto'}</small>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <section class="studio-panel">
-          <h2 class="studio-panel-title">Sky Gradient</h2>
-          <div class="studio-pill-grid studio-pill-grid-3" id="st-sky-style-group">
-            <button type="button" class="studio-chip is-active" data-sky="linear">Linear</button>
-            <button type="button" class="studio-chip" data-sky="radial">Radial</button>
-            <button type="button" class="studio-chip" data-sky="mesh">3-Point Mesh</button>
-          </div>
-          <div class="studio-sliders-grid" style="margin-top:0.85rem">
-            <label class="studio-slider" style="grid-column:1 / -1">
-              <span>Gradient Angle <output id="st-out-angle">180°</output></span>
+            <div class="st-seg-4" id="st-sky-style-group">
+              <button type="button" class="st-chip is-active" data-sky="linear">Linear</button>
+              <button type="button" class="st-chip" data-sky="radial">Radial</button>
+              <button type="button" class="st-chip" data-sky="mesh">Mesh</button>
+              <button type="button" class="st-chip" data-sky="solid">Solid</button>
+            </div>
+            <div class="st-col-4">
+              <label><input type="color" id="st-col-bg" value={DEFAULT_PROJECT.bg} /><span>Sky</span></label>
+              <label><input type="color" id="st-col-accent" value={DEFAULT_PROJECT.accent} /><span>Accent</span></label>
+              <label><input type="color" id="st-col-deep" value={DEFAULT_PROJECT.deep} /><span>Deep</span></label>
+              <label><input type="color" id="st-col-glow" value={DEFAULT_PROJECT.glow} /><span>Glow</span></label>
+            </div>
+            <label class="st-sl" style="margin-top:0.55rem">
+              <span>Sky Angle <output id="st-out-angle">180°</output></span>
               <input type="range" id="st-sky-angle" min="0" max="360" step="5" value="180" />
             </label>
-          </div>
-        </section>
+          </section>
 
-        <section class="studio-panel">
-          <div class="studio-panel-head">
-            <h2 class="studio-panel-title">Global Color Palette</h2>
-            <button type="button" class="studio-link-btn" id="st-swap-colors">Swap Sky / Deep</button>
-          </div>
-          <div class="studio-palettes" id="st-palette-group">
-            {STUDIO_PALETTES.map((p, idx) => (
-              <button
-                type="button"
-                class={`studio-pal-btn${idx === 0 ? ' is-active' : ''}`}
-                data-pal-id={p.id}
-                data-bg={p.bg}
-                data-accent={p.accent}
-                data-deep={p.deep}
-                data-glow={p.glow}
-                title={p.name}
-              >
-                <span class="studio-pal-dots" aria-hidden="true">
-                  <i style={`background:${p.bg}`}></i>
-                  <i style={`background:${p.accent}`}></i>
-                  <i style={`background:${p.deep}`}></i>
-                </span>
-                <span class="studio-pal-name">{p.name}</span>
-              </button>
-            ))}
-          </div>
-          <div class="studio-color-pickers">
-            <label class="studio-color-field">
-              <input type="color" id="st-col-bg" value={DEFAULT_PROJECT.bg} />
-              <span>Sky / Base</span>
-            </label>
-            <label class="studio-color-field">
-              <input type="color" id="st-col-accent" value={DEFAULT_PROJECT.accent} />
-              <span>Mid / Accent</span>
-            </label>
-            <label class="studio-color-field">
-              <input type="color" id="st-col-deep" value={DEFAULT_PROJECT.deep} />
-              <span>Foreground</span>
-            </label>
-            <label class="studio-color-field">
-              <input type="color" id="st-col-glow" value={DEFAULT_PROJECT.glow} />
-              <span>Light / Glow</span>
-            </label>
-          </div>
-        </section>
-      </div>
+          <section class="st-card">
+            <div class="st-card-head">
+              <h2>Texture &amp; Color Grading</h2>
+              <button type="button" class="st-link" id="st-reset-grade">Reset</button>
+            </div>
+            <div class="st-seg-5" id="st-tex-group">
+              <button type="button" class="st-chip" data-tex="none">None</button>
+              <button type="button" class="st-chip is-active" data-tex="grain">Grain</button>
+              <button type="button" class="st-chip" data-tex="scanlines">Lines</button>
+              <button type="button" class="st-chip" data-tex="dots">Dots</button>
+              <button type="button" class="st-chip" data-tex="grid">Grid</button>
+            </div>
+            <div class="st-sl-grid" style="margin-top:0.65rem">
+              <label class="st-sl">
+                <span>Texture <output id="st-out-tex">6%</output></span>
+                <input type="range" id="st-tex-str" min="0" max="24" value="6" />
+              </label>
+              <label class="st-sl">
+                <span>Vignette <output id="st-out-vig">25%</output></span>
+                <input type="range" id="st-vig" min="0" max="100" value="25" />
+              </label>
+              <label class="st-sl">
+                <span>Hue Shift <output id="st-out-hue">0°</output></span>
+                <input type="range" id="st-hue" min="-180" max="180" step="5" value="0" />
+              </label>
+              <label class="st-sl">
+                <span>Saturation <output id="st-out-sat">105%</output></span>
+                <input type="range" id="st-sat" min="0" max="175" value="105" />
+              </label>
+              <label class="st-sl">
+                <span>Brightness <output id="st-out-bri">100%</output></span>
+                <input type="range" id="st-bri" min="65" max="135" value="100" />
+              </label>
+              <label class="st-sl">
+                <span>Contrast <output id="st-out-con">104%</output></span>
+                <input type="range" id="st-con" min="65" max="145" value="104" />
+              </label>
+            </div>
+          </section>
+        </div>
 
-      <!-- TAB 3: FINISH & SAVED -->
-      <div class="studio-tab-pane" data-pane="finish" hidden>
-        <section class="studio-panel">
-          <div class="studio-panel-head">
-            <h2 class="studio-panel-title">Post-Processing &amp; Grading</h2>
-            <button type="button" class="studio-link-btn" id="st-reset-grade">Reset Grade</button>
-          </div>
-          <div class="studio-sliders-grid">
-            <label class="studio-slider">
-              <span>Vignette <output id="st-out-vig">25%</output></span>
-              <input type="range" id="st-vig" min="0" max="100" value="25" />
-            </label>
-            <label class="studio-slider">
-              <span>Film Grain <output id="st-out-grain">6%</output></span>
-              <input type="range" id="st-grain" min="0" max="24" value="6" />
-            </label>
-            <label class="studio-slider">
-              <span>Brightness <output id="st-out-bri">100%</output></span>
-              <input type="range" id="st-bri" min="65" max="135" value="100" />
-            </label>
-            <label class="studio-slider">
-              <span>Contrast <output id="st-out-con">104%</output></span>
-              <input type="range" id="st-con" min="65" max="145" value="104" />
-            </label>
-            <label class="studio-slider" style="grid-column:1 / -1">
-              <span>Saturation <output id="st-out-sat">105%</output></span>
-              <input type="range" id="st-sat" min="0" max="170" value="105" />
-            </label>
-          </div>
-        </section>
+        <!-- TAB 5: EXPORT & SAVED -->
+        <div class="st-pane" data-pane="export" hidden>
+          <section class="st-card">
+            <div class="st-card-head">
+              <h2>Export Full Resolution</h2>
+            </div>
+            <div class="st-export-grid">
+              <button type="button" class="btn btn-primary" id="st-dl-png">Download PNG (Lossless)</button>
+              <button type="button" class="btn" id="st-dl-jpg">JPG (92%)</button>
+              <button type="button" class="btn" id="st-dl-webp">WebP (90%)</button>
+              <button type="button" class="btn" id="st-dl-svg">Vector SVG</button>
+              <button type="button" class="btn" id="st-share" style="grid-column:1 / -1">Copy Shareable Design Link</button>
+            </div>
+          </section>
 
-        <section class="studio-panel">
-          <div class="studio-panel-head">
-            <h2 class="studio-panel-title">My Saved Designs (Browser)</h2>
-            <span class="studio-muted-small" id="st-saved-count">0 / 12</span>
-          </div>
-          <div class="studio-saved-grid" id="st-saved-grid"></div>
-          <p class="studio-empty-note" id="st-saved-empty">
-            Click <strong>Save Design</strong> at the top to store your custom multi-layer projects locally in this browser.
-          </p>
-        </section>
+          <section class="st-card">
+            <div class="st-card-head">
+              <h2>My Saved Designs</h2>
+              <span class="st-sub" id="st-saved-count">0 / 12</span>
+            </div>
+            <div class="studio-saved-grid" id="st-saved-grid"></div>
+            <p class="st-empty" id="st-saved-empty">
+              Tap <strong>💾</strong> at the top to save your multi-layer project locally in this browser.
+            </p>
+          </section>
+        </div>
       </div>
     </div>
   </div>
-
-  <section class="studio-seo-notes">
-    <h2>Pro-Grade 4K Wallpaper Builder in Your Browser</h2>
-    <div class="studio-notes-grid">
-      <div>
-        <h3>Composable Layer Stack</h3>
-        <p>Mix mountains, pine forests, skylines, synthwave perspective grids, ringed planets, soft light orbs, and minimalist typography — each with independent opacity, blend modes, and blur.</p>
-      </div>
-      <div>
-        <h3>Native 4K, Ultrawide &amp; Phone QHD</h3>
-        <p>Render clean, razor-sharp 3840×2160 PNG, 92% JPG, WebP, or infinite-resolution SVG files directly on your device with zero uploads and zero watermarks.</p>
-      </div>
-      <div>
-        <h3>Undo History &amp; Shareable Links</h3>
-        <p>Experiment freely with Ctrl+Z undo/redo, save favorite builds locally, or copy a single share link encoding your entire multi-layer composition.</p>
-      </div>
-    </div>
-  </section>
 
   <script>
     import {
@@ -420,6 +401,7 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
       type SkyStyle,
       type StudioLayer,
       type StudioProject,
+      type TextureKind,
     } from '../lib/studio-engine';
 
     const SAVED_KEY = 'wh_studio_designs_v1';
@@ -428,8 +410,13 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
       return { ...p, layers: p.layers.map((l) => ({ ...l })) };
     }
 
-    let project: StudioProject = cloneProject(DEFAULT_PROJECT);
-    let selectedId: string = project.layers[1]?.id ?? project.layers[0]?.id ?? '';
+    const isMobile = window.innerHeight > window.innerWidth;
+    let project: StudioProject = {
+      ...cloneProject(DEFAULT_PROJECT),
+      width: isMobile ? 1440 : 3840,
+      height: isMobile ? 2796 : 2160,
+    };
+    let selectedId: string = project.layers[project.layers.length - 1]?.id ?? '';
     const undoStack: StudioProject[] = [];
     const redoStack: StudioProject[] = [];
 
@@ -439,11 +426,11 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
     const activeLayerHint = document.getElementById('st-active-layer-hint');
     const layerCountBadge = document.getElementById('st-layer-count');
     const layerListEl = document.getElementById('st-layer-list');
-    const addDrawer = document.getElementById('st-add-drawer');
+    const quickLayersEl = document.getElementById('st-quick-layers');
     const undoBtn = document.getElementById('st-undo') as HTMLButtonElement;
     const redoBtn = document.getElementById('st-redo') as HTMLButtonElement;
+    const quickDlBtn = document.getElementById('st-quick-dl') as HTMLButtonElement;
     const dlPngBtn = document.getElementById('st-dl-png') as HTMLButtonElement;
-    const dlPngLabel = document.getElementById('st-dl-png-label');
     const dlJpgBtn = document.getElementById('st-dl-jpg') as HTMLButtonElement;
     const dlWebpBtn = document.getElementById('st-dl-webp') as HTMLButtonElement;
     const dlSvgBtn = document.getElementById('st-dl-svg') as HTMLButtonElement;
@@ -463,22 +450,26 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
     const lyCol2 = document.getElementById('st-ly-col2') as HTMLInputElement;
     const lyOp = document.getElementById('st-ly-op') as HTMLInputElement;
     const lySc = document.getElementById('st-ly-sc') as HTMLInputElement;
+    const lyRot = document.getElementById('st-ly-rot') as HTMLInputElement;
     const lyX = document.getElementById('st-ly-x') as HTMLInputElement;
     const lyY = document.getElementById('st-ly-y') as HTMLInputElement;
     const lyCnt = document.getElementById('st-ly-cnt') as HTMLInputElement;
     const lyMist = document.getElementById('st-ly-mist') as HTMLInputElement;
     const lyBlur = document.getElementById('st-ly-blur') as HTMLInputElement;
+    const lyWireBtn = document.getElementById('st-ly-wire');
+    const lyFlipBtn = document.getElementById('st-ly-flip');
     const wrapMist = document.getElementById('st-wrap-ly-mist');
     const wrapCnt = document.getElementById('st-wrap-ly-count');
 
-    // Backdrop & Finish refs
+    // Sky & FX refs
     const colBg = document.getElementById('st-col-bg') as HTMLInputElement;
     const colAccent = document.getElementById('st-col-accent') as HTMLInputElement;
     const colDeep = document.getElementById('st-col-deep') as HTMLInputElement;
     const colGlow = document.getElementById('st-col-glow') as HTMLInputElement;
     const skyAngle = document.getElementById('st-sky-angle') as HTMLInputElement;
+    const inTexStr = document.getElementById('st-tex-str') as HTMLInputElement;
     const inVig = document.getElementById('st-vig') as HTMLInputElement;
-    const inGrain = document.getElementById('st-grain') as HTMLInputElement;
+    const inHue = document.getElementById('st-hue') as HTMLInputElement;
     const inBri = document.getElementById('st-bri') as HTMLInputElement;
     const inCon = document.getElementById('st-con') as HTMLInputElement;
     const inSat = document.getElementById('st-sat') as HTMLInputElement;
@@ -493,30 +484,26 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
       undoStack.push(cloneProject(project));
       if (undoStack.length > 40) undoStack.shift();
       redoStack.length = 0;
-      updateHistoryBtns();
-    }
-
-    function updateHistoryBtns() {
       undoBtn.disabled = undoStack.length === 0;
       redoBtn.disabled = redoStack.length === 0;
     }
 
-    function gcd(a: number, b: number): number {
-      return b === 0 ? a : gcd(b, a % b);
-    }
-
-    function ratioLabel(w: number, h: number): string {
-      const g = gcd(w, h);
-      const rw = Math.round(w / g);
-      const rh = Math.round(h / g);
-      return rw <= 25 && rh <= 25 ? `${rw}:${rh}` : w >= h ? `${(w / h).toFixed(2)}:1` : `1:${(h / w).toFixed(2)}`;
+    function switchTab(tab: string) {
+      document.querySelectorAll('.st-tab').forEach((t) => {
+        const active = (t as HTMLElement).dataset.tab === tab;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      document.querySelectorAll<HTMLElement>('.st-pane').forEach((p) => {
+        p.hidden = p.dataset.pane !== tab;
+      });
     }
 
     let rafId = 0;
     function renderCanvas() {
       cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
-        const scale = Math.min(1, 1440 / Math.max(project.width, project.height));
+        const scale = Math.min(1, 1280 / Math.max(project.width, project.height));
         const pw = Math.max(360, Math.round(project.width * scale));
         const ph = Math.max(360, Math.round(project.height * scale));
         if (mount) mount.innerHTML = renderStudioSvg({ ...project, width: pw, height: ph });
@@ -524,53 +511,57 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
           canvasBox.style.aspectRatio = `${project.width} / ${project.height}`;
           canvasBox.classList.toggle('is-portrait', project.height > project.width);
         }
-        if (dimReadout) dimReadout.textContent = `${project.width} × ${project.height} · ${ratioLabel(project.width, project.height)}`;
-        if (dlPngLabel) {
-          const tag = project.width >= 3400 ? '4K' : project.height >= 2500 ? 'QHD' : 'HD';
-          dlPngLabel.textContent = `Download ${tag} PNG`;
-        }
+        if (dimReadout) dimReadout.textContent = `${project.width}×${project.height}`;
       });
     }
 
     function renderLayerList() {
-      if (!layerListEl) return;
       if (layerCountBadge) layerCountBadge.textContent = String(project.layers.length);
-      // Display top-most layer first (reverse visual order like Photoshop)
       const reversed = [...project.layers].reverse();
-      layerListEl.innerHTML = reversed
-        .map((ly) => {
-          const isSel = ly.id === selectedId;
-          const swatch = ly.color || project.accent;
-          return `<div class="studio-layer-row${isSel ? ' is-selected' : ''}${ly.visible ? '' : ' is-hidden'}" data-ly-id="${ly.id}">
-            <button type="button" class="studio-ly-vis" data-act="vis" title="${ly.visible ? 'Hide layer' : 'Show layer'}" aria-label="Toggle visibility">${ly.visible ? '●' : '○'}</button>
-            <button type="button" class="studio-ly-main" data-act="select">
-              <span class="studio-ly-dot" style="background:${swatch}"></span>
-              <span class="studio-ly-name">${ly.name}</span>
-              <small class="studio-ly-meta">${ly.opacity}%${ly.blend !== 'normal' ? ` · ${ly.blend}` : ''}</small>
-            </button>
-            <div class="studio-ly-acts">
-              <button type="button" data-act="up" title="Bring forward">↑</button>
-              <button type="button" data-act="down" title="Send backward">↓</button>
-              <button type="button" data-act="dup" title="Duplicate">⧉</button>
-              <button type="button" data-act="del" title="Delete">×</button>
-            </div>
-          </div>`;
-        })
-        .join('');
+      if (layerListEl) {
+        layerListEl.innerHTML = reversed
+          .map((ly) => {
+            const isSel = ly.id === selectedId;
+            const swatch = ly.color || project.accent;
+            return `<div class="studio-layer-row${isSel ? ' is-selected' : ''}${ly.visible ? '' : ' is-hidden'}" data-ly-id="${ly.id}">
+              <button type="button" class="studio-ly-vis" data-act="vis" title="Toggle visibility">${ly.visible ? '●' : '○'}</button>
+              <button type="button" class="studio-ly-main" data-act="select">
+                <span class="studio-ly-dot" style="background:${swatch}"></span>
+                <span class="studio-ly-name">${ly.name}</span>
+                <small class="studio-ly-meta">${ly.opacity}%</small>
+              </button>
+              <div class="studio-ly-acts">
+                <button type="button" data-act="up" title="Up">↑</button>
+                <button type="button" data-act="down" title="Down">↓</button>
+                <button type="button" data-act="dup" title="Duplicate">⧉</button>
+                <button type="button" data-act="del" title="Delete">×</button>
+              </div>
+            </div>`;
+          })
+          .join('');
+      }
+      if (quickLayersEl) {
+        quickLayersEl.innerHTML = reversed
+          .map(
+            (ly) =>
+              `<button type="button" class="st-qly${ly.id === selectedId ? ' is-active' : ''}" data-qly="${ly.id}">${ly.name}</button>`,
+          )
+          .join('');
+      }
     }
 
     function syncInspector() {
       const ly = getSelectedLayer();
-      if (activeLayerHint) activeLayerHint.textContent = ly ? ly.name : 'none';
+      if (activeLayerHint) activeLayerHint.textContent = ly ? ly.name : 'None';
       if (!ly) {
         if (inspEmpty) inspEmpty.hidden = false;
         if (inspBody) inspBody.hidden = true;
-        if (inspTitle) inspTitle.textContent = 'Layer Settings';
+        if (inspTitle) inspTitle.textContent = 'Edit Layer';
         return;
       }
       if (inspEmpty) inspEmpty.hidden = true;
       if (inspBody) inspBody.hidden = false;
-      if (inspTitle) inspTitle.textContent = `Edit: ${ly.name}`;
+      if (inspTitle) inspTitle.textContent = ly.name;
 
       const isText = ly.kind === 'text';
       if (inspTextWrap) inspTextWrap.hidden = !isText;
@@ -582,16 +573,20 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
         if (outLs) outLs.textContent = String(ly.letterSpacing ?? 14);
       }
 
-      const hasMist = ['mountains', 'forest', 'skyline'].includes(ly.kind);
-      const hasCount = !['sun', 'crescent', 'eclipse', 'planet', 'prism', 'orb', 'text'].includes(ly.kind);
+      const hasMist = ['mountains', 'forest', 'skyline', 'canyon'].includes(ly.kind);
+      const hasCount = !['sun', 'crescent', 'eclipse', 'planet', 'prism', 'orb', 'text', 'frame'].includes(ly.kind);
       if (wrapMist) wrapMist.hidden = !hasMist;
       if (wrapCnt) wrapCnt.hidden = !hasCount;
 
+      lyWireBtn?.classList.toggle('is-active', Boolean(ly.wireframe));
+      lyFlipBtn?.classList.toggle('is-active', Boolean(ly.flipX));
+
       lyBlend.value = ly.blend;
-      lyCol1.value = ly.color || (['sun', 'crescent', 'eclipse', 'stars', 'text'].includes(ly.kind) ? project.glow : project.accent);
+      lyCol1.value = ly.color || (['sun', 'crescent', 'eclipse', 'stars', 'text', 'frame'].includes(ly.kind) ? project.glow : project.accent);
       lyCol2.value = ly.color2 || project.deep;
       lyOp.value = String(ly.opacity);
       lySc.value = String(ly.scale);
+      lyRot.value = String(ly.rotation || 0);
       lyX.value = String(ly.x);
       lyY.value = String(ly.y);
       lyCnt.value = String(ly.count);
@@ -601,6 +596,7 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
       const setTxt = (id: string, val: string) => { const el = document.getElementById(id); if (el) el.textContent = val; };
       setTxt('st-out-ly-op', `${ly.opacity}%`);
       setTxt('st-out-ly-sc', `${ly.scale}%`);
+      setTxt('st-out-ly-rot', `${ly.rotation || 0}°`);
       setTxt('st-out-ly-x', `${ly.x}%`);
       setTxt('st-out-ly-y', `${ly.y}%`);
       setTxt('st-out-ly-cnt', String(ly.count));
@@ -614,22 +610,32 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
       colDeep.value = project.deep;
       colGlow.value = project.glow;
       skyAngle.value = String(project.skyAngle);
+      inTexStr.value = String(project.textureStrength);
       inVig.value = String(project.vignette);
-      inGrain.value = String(project.grain);
+      inHue.value = String(project.hue || 0);
       inBri.value = String(project.brightness);
       inCon.value = String(project.contrast);
       inSat.value = String(project.saturate);
 
       const setTxt = (id: string, val: string) => { const el = document.getElementById(id); if (el) el.textContent = val; };
       setTxt('st-out-angle', `${project.skyAngle}°`);
+      setTxt('st-out-tex', `${project.textureStrength}%`);
       setTxt('st-out-vig', `${project.vignette}%`);
-      setTxt('st-out-grain', `${project.grain}%`);
+      setTxt('st-out-hue', `${project.hue || 0}°`);
       setTxt('st-out-bri', `${project.brightness}%`);
       setTxt('st-out-con', `${project.contrast}%`);
       setTxt('st-out-sat', `${project.saturate}%`);
 
-      document.querySelectorAll('#st-sky-style-group .studio-chip').forEach((el) => {
+      document.querySelectorAll('#st-sky-style-group .st-chip').forEach((el) => {
         el.classList.toggle('is-active', (el as HTMLElement).dataset.sky === project.skyStyle);
+      });
+      document.querySelectorAll('#st-tex-group .st-chip').forEach((el) => {
+        el.classList.toggle('is-active', (el as HTMLElement).dataset.tex === project.texture);
+      });
+      document.querySelectorAll('#st-size-group .st-chip').forEach((el) => {
+        const w = Number((el as HTMLElement).dataset.w);
+        const h = Number((el as HTMLElement).dataset.h);
+        el.classList.toggle('is-active', w === project.width && h === project.height);
       });
     }
 
@@ -641,19 +647,11 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
     }
 
     // Tabs
-    document.querySelector('.studio-tabs')?.addEventListener('click', (e) => {
+    document.querySelector('.st-tabs')?.addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-tab]');
-      if (!btn) return;
-      const tab = btn.dataset.tab;
-      document.querySelectorAll('.studio-tab').forEach((t) => {
-        const active = (t as HTMLElement).dataset.tab === tab;
-        t.classList.toggle('is-active', active);
-        t.setAttribute('aria-selected', active ? 'true' : 'false');
-      });
-      document.querySelectorAll<HTMLElement>('.studio-tab-pane').forEach((p) => {
-        p.hidden = p.dataset.pane !== tab;
-      });
+      if (btn?.dataset.tab) switchTab(btn.dataset.tab);
     });
+    document.getElementById('st-goto-edit')?.addEventListener('click', () => switchTab('edit'));
 
     // Templates
     document.getElementById('st-template-group')?.addEventListener('click', (e) => {
@@ -669,26 +667,21 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
         layers: tpl.project.layers.map((l) => ({ ...l })),
       };
       selectedId = project.layers[project.layers.length - 1]?.id ?? '';
-      document.querySelectorAll('#st-template-group .studio-tpl-pill').forEach((el) => el.classList.remove('is-active'));
+      document.querySelectorAll('#st-template-group .st-tpl-btn').forEach((el) => el.classList.remove('is-active'));
       btn.classList.add('is-active');
       syncAll();
     });
 
-    // Add Layer drawer & adding
-    document.getElementById('st-toggle-add')?.addEventListener('click', () => {
-      if (addDrawer) addDrawer.hidden = !addDrawer.hidden;
-    });
-
-    addDrawer?.addEventListener('click', (e) => {
+    // Add Element
+    document.getElementById('st-add-drawer')?.addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-add-kind]');
       if (!btn) return;
       pushHistory();
       const layer = createLayer(btn.dataset.addKind as LayerKind);
       project.layers.push(layer);
       selectedId = layer.id;
-      addDrawer.hidden = true;
       syncAll();
-      toast(`Added ${layer.name} layer`);
+      toast(`Added ${layer.name}`);
     });
 
     // Layer list actions
@@ -709,13 +702,10 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
       }
 
       pushHistory();
-      if (act === 'vis') {
-        project.layers[idx].visible = !project.layers[idx].visible;
-      } else if (act === 'up' && idx < project.layers.length - 1) {
-        [project.layers[idx], project.layers[idx + 1]] = [project.layers[idx + 1], project.layers[idx]];
-      } else if (act === 'down' && idx > 0) {
-        [project.layers[idx], project.layers[idx - 1]] = [project.layers[idx - 1], project.layers[idx]];
-      } else if (act === 'dup') {
+      if (act === 'vis') project.layers[idx].visible = !project.layers[idx].visible;
+      else if (act === 'up' && idx < project.layers.length - 1) [project.layers[idx], project.layers[idx + 1]] = [project.layers[idx + 1], project.layers[idx]];
+      else if (act === 'down' && idx > 0) [project.layers[idx], project.layers[idx - 1]] = [project.layers[idx - 1], project.layers[idx]];
+      else if (act === 'dup') {
         const copy = { ...project.layers[idx], id: `ly-${Date.now().toString(36)}`, seed: project.layers[idx].seed + 7 };
         project.layers.splice(idx + 1, 0, copy);
         selectedId = copy.id;
@@ -726,7 +716,15 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
       syncAll();
     });
 
-    // Layer inspector bindings
+    quickLayersEl?.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-qly]');
+      if (!btn?.dataset.qly) return;
+      selectedId = btn.dataset.qly;
+      renderLayerList();
+      syncInspector();
+    });
+
+    // Inspector bindings
     const updateSel = (fn: (ly: StudioLayer) => void, record = false) => {
       const ly = getSelectedLayer();
       if (!ly) return;
@@ -746,26 +744,27 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
     document.getElementById('st-ly-col-reset')?.addEventListener('click', () => updateSel((l) => { l.color = ''; l.color2 = ''; }, true));
     lyOp.addEventListener('input', () => updateSel((l) => { l.opacity = Number(lyOp.value); }));
     lySc.addEventListener('input', () => updateSel((l) => { l.scale = Number(lySc.value); }));
+    lyRot.addEventListener('input', () => updateSel((l) => { l.rotation = Number(lyRot.value); }));
     lyX.addEventListener('input', () => updateSel((l) => { l.x = Number(lyX.value); }));
     lyY.addEventListener('input', () => updateSel((l) => { l.y = Number(lyY.value); }));
     lyCnt.addEventListener('input', () => updateSel((l) => { l.count = Number(lyCnt.value); }));
     lyMist.addEventListener('input', () => updateSel((l) => { l.mist = Number(lyMist.value); }));
     lyBlur.addEventListener('input', () => updateSel((l) => { l.blur = Number(lyBlur.value); }));
+    lyWireBtn?.addEventListener('click', () => updateSel((l) => { l.wireframe = !l.wireframe; }, true));
+    lyFlipBtn?.addEventListener('click', () => updateSel((l) => { l.flipX = !l.flipX; }, true));
     document.getElementById('st-insp-seed')?.addEventListener('click', () =>
       updateSel((l) => { l.seed = Math.floor(1 + Math.random() * 9999); }, true),
     );
 
-    // Direct canvas click & drag to position selected layer
+    // Direct canvas drag
     let dragging = false;
     function moveFromPointer(e: PointerEvent) {
       if (!canvasBox) return;
       const ly = getSelectedLayer();
       if (!ly) return;
       const rect = canvasBox.getBoundingClientRect();
-      const x = Math.max(5, Math.min(95, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
-      const y = Math.max(10, Math.min(92, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
-      ly.x = x;
-      ly.y = y;
+      ly.x = Math.max(5, Math.min(95, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
+      ly.y = Math.max(8, Math.min(92, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
       syncInspector();
       renderCanvas();
     }
@@ -773,20 +772,16 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
       if (!getSelectedLayer()) return;
       pushHistory();
       dragging = true;
-      canvasBox.setPointerCapture(e.pointerId);
+      try { canvasBox.setPointerCapture(e.pointerId); } catch {}
       moveFromPointer(e);
     });
-    canvasBox?.addEventListener('pointermove', (e) => {
-      if (dragging) moveFromPointer(e);
-    });
+    canvasBox?.addEventListener('pointermove', (e) => { if (dragging) moveFromPointer(e); });
     canvasBox?.addEventListener('pointerup', () => { dragging = false; });
 
-    // Size, Sky, Palette, Finish bindings
+    // Size, Sky, Palette, Texture, Grading
     document.getElementById('st-size-group')?.addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-size-id]');
       if (!btn) return;
-      document.querySelectorAll('#st-size-group .studio-chip').forEach((el) => el.classList.remove('is-active'));
-      btn.classList.add('is-active');
       if (btn.dataset.sizeId === 'auto') {
         const dpr = Math.min(3, window.devicePixelRatio || 1);
         project.width = Math.max(1080, Math.round(window.screen.width * dpr));
@@ -795,6 +790,7 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
         project.width = Number(btn.dataset.w) || 3840;
         project.height = Number(btn.dataset.h) || 2160;
       }
+      syncGlobalControls();
       renderCanvas();
     });
 
@@ -807,13 +803,21 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
       renderCanvas();
     });
 
-    skyAngle.addEventListener('input', () => { project.skyAngle = Number(skyAngle.value); syncGlobalControls(); renderCanvas(); });
+    document.getElementById('st-tex-group')?.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-tex]');
+      if (!btn) return;
+      pushHistory();
+      project.texture = btn.dataset.tex as TextureKind;
+      if (project.texture !== 'none' && project.textureStrength === 0) project.textureStrength = 8;
+      syncGlobalControls();
+      renderCanvas();
+    });
 
     document.getElementById('st-palette-group')?.addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-pal-id]');
       if (!btn) return;
       pushHistory();
-      document.querySelectorAll('#st-palette-group .studio-pal-btn').forEach((el) => el.classList.remove('is-active'));
+      document.querySelectorAll('#st-palette-group .st-pal-chip').forEach((el) => el.classList.remove('is-active'));
       btn.classList.add('is-active');
       project.bg = btn.dataset.bg ?? project.bg;
       project.accent = btn.dataset.accent ?? project.accent;
@@ -822,28 +826,29 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
       syncAll();
     });
 
-    const clearPal = () => document.querySelectorAll('#st-palette-group .studio-pal-btn').forEach((el) => el.classList.remove('is-active'));
-    colBg.addEventListener('input', () => { project.bg = colBg.value; clearPal(); renderCanvas(); });
-    colAccent.addEventListener('input', () => { project.accent = colAccent.value; clearPal(); renderLayerList(); renderCanvas(); });
-    colDeep.addEventListener('input', () => { project.deep = colDeep.value; clearPal(); renderCanvas(); });
-    colGlow.addEventListener('input', () => { project.glow = colGlow.value; clearPal(); renderCanvas(); });
-
+    colBg.addEventListener('input', () => { project.bg = colBg.value; renderCanvas(); });
+    colAccent.addEventListener('input', () => { project.accent = colAccent.value; renderLayerList(); renderCanvas(); });
+    colDeep.addEventListener('input', () => { project.deep = colDeep.value; renderCanvas(); });
+    colGlow.addEventListener('input', () => { project.glow = colGlow.value; renderCanvas(); });
     document.getElementById('st-swap-colors')?.addEventListener('click', () => {
       pushHistory();
       [project.bg, project.deep] = [project.deep, project.bg];
-      clearPal();
       syncAll();
     });
 
+    skyAngle.addEventListener('input', () => { project.skyAngle = Number(skyAngle.value); syncGlobalControls(); renderCanvas(); });
+    inTexStr.addEventListener('input', () => { project.textureStrength = Number(inTexStr.value); syncGlobalControls(); renderCanvas(); });
     inVig.addEventListener('input', () => { project.vignette = Number(inVig.value); syncGlobalControls(); renderCanvas(); });
-    inGrain.addEventListener('input', () => { project.grain = Number(inGrain.value); syncGlobalControls(); renderCanvas(); });
+    inHue.addEventListener('input', () => { project.hue = Number(inHue.value); syncGlobalControls(); renderCanvas(); });
     inBri.addEventListener('input', () => { project.brightness = Number(inBri.value); syncGlobalControls(); renderCanvas(); });
     inCon.addEventListener('input', () => { project.contrast = Number(inCon.value); syncGlobalControls(); renderCanvas(); });
     inSat.addEventListener('input', () => { project.saturate = Number(inSat.value); syncGlobalControls(); renderCanvas(); });
     document.getElementById('st-reset-grade')?.addEventListener('click', () => {
       pushHistory();
       project.vignette = 20;
-      project.grain = 6;
+      project.texture = 'grain';
+      project.textureStrength = 6;
+      project.hue = 0;
       project.brightness = 100;
       project.contrast = 100;
       project.saturate = 100;
@@ -851,14 +856,15 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
       renderCanvas();
     });
 
-    // Undo / Redo + keyboard shortcuts
+    // Undo / Redo
     function doUndo() {
       const prev = undoStack.pop();
       if (!prev) return;
       redoStack.push(cloneProject(project));
       project = prev;
       if (!project.layers.some((l) => l.id === selectedId)) selectedId = project.layers[0]?.id ?? '';
-      updateHistoryBtns();
+      undoBtn.disabled = undoStack.length === 0;
+      redoBtn.disabled = redoStack.length === 0;
       syncAll();
     }
     function doRedo() {
@@ -867,7 +873,8 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
       undoStack.push(cloneProject(project));
       project = next;
       if (!project.layers.some((l) => l.id === selectedId)) selectedId = project.layers[0]?.id ?? '';
-      updateHistoryBtns();
+      undoBtn.disabled = undoStack.length === 0;
+      redoBtn.disabled = redoStack.length === 0;
       syncAll();
     }
     undoBtn.addEventListener('click', doUndo);
@@ -883,43 +890,42 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
     });
 
     // Overlays
-    document.querySelector('.studio-overlay-group')?.addEventListener('click', (e) => {
+    document.querySelector('.st-ov-pills')?.addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-overlay]');
       if (!btn) return;
       const mode = btn.dataset.overlay;
-      document.querySelectorAll('.studio-overlay-group .studio-mini-btn').forEach((el) => el.classList.remove('is-active'));
+      document.querySelectorAll('.st-ov-btn').forEach((el) => el.classList.remove('is-active'));
       btn.classList.add('is-active');
       if (ovPhone) ovPhone.hidden = mode !== 'phone';
       if (ovDesktop) ovDesktop.hidden = mode !== 'desktop';
     });
 
-    // Surprise Me (generates a rich random 3-4 layer composition)
+    // Surprise Me
     document.getElementById('st-random')?.addEventListener('click', () => {
       pushHistory();
       const pal = STUDIO_PALETTES[Math.floor(Math.random() * STUDIO_PALETTES.length)];
-      const bases: LayerKind[] = ['mountains', 'forest', 'waves', 'dunes', 'skyline', 'ribbons', 'bauhaus', 'spheres', 'grid'];
-      const focals: LayerKind[] = ['sun', 'crescent', 'eclipse', 'planet', 'prism', 'orb'];
-      const baseKind = bases[Math.floor(Math.random() * bases.length)];
-      const focalKind = focals[Math.floor(Math.random() * focals.length)];
+      const bases: LayerKind[] = ['mountains', 'forest', 'waves', 'dunes', 'canyon', 'islands', 'skyline', 'ribbons', 'bauhaus', 'spheres', 'blobs', 'shards', 'grid'];
+      const focals: LayerKind[] = ['sun', 'crescent', 'eclipse', 'planet', 'prism', 'rings', 'spiral'];
       const layers: StudioLayer[] = [];
-      if (pal.id !== 'alabaster' && Math.random() < 0.75) {
+      if (pal.id !== 'alabaster' && pal.id !== 'matcha' && Math.random() < 0.7) {
         layers.push(createLayer('stars', { count: 3 + Math.floor(Math.random() * 5), seed: Math.floor(Math.random() * 999) }));
       }
-      if (pal.id !== 'alabaster' && Math.random() < 0.35) {
-        layers.push(createLayer('aurora', { seed: Math.floor(Math.random() * 999) }));
+      if (Math.random() < 0.35) {
+        layers.push(createLayer(Math.random() < 0.5 ? 'aurora' : 'nebula', { seed: Math.floor(Math.random() * 999) }));
       }
-      layers.push(createLayer(focalKind, { x: 24 + Math.floor(Math.random() * 52), y: 20 + Math.floor(Math.random() * 24), scale: 85 + Math.floor(Math.random() * 45) }));
-      layers.push(createLayer(baseKind, { count: 4 + Math.floor(Math.random() * 3), seed: Math.floor(Math.random() * 999) }));
+      layers.push(createLayer(focals[Math.floor(Math.random() * focals.length)], { x: 26 + Math.floor(Math.random() * 48), y: 22 + Math.floor(Math.random() * 26), scale: 85 + Math.floor(Math.random() * 45) }));
+      layers.push(createLayer(bases[Math.floor(Math.random() * bases.length)], { count: 4 + Math.floor(Math.random() * 3), seed: Math.floor(Math.random() * 999), wireframe: Math.random() < 0.2 }));
 
       project = {
         ...project,
         skyStyle: (['linear', 'radial', 'mesh'] as SkyStyle[])[Math.floor(Math.random() * 3)],
-        skyAngle: [135, 160, 180, 200][Math.floor(Math.random() * 4)],
+        skyAngle: [135, 160, 180, 210][Math.floor(Math.random() * 4)],
         bg: pal.bg,
         accent: pal.accent,
         deep: pal.deep,
         glow: pal.glow,
-        vignette: 15 + Math.floor(Math.random() * 28),
+        hue: 0,
+        vignette: 15 + Math.floor(Math.random() * 26),
         layers,
       };
       selectedId = layers[layers.length - 1].id;
@@ -946,11 +952,11 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
       if (!grid) return;
       grid.innerHTML = list
         .map((d) => {
-          const thumb = renderStudioSvg({ ...d.project, width: 320, height: 180, grain: 0 });
+          const thumb = renderStudioSvg({ ...d.project, width: 320, height: 180, texture: 'none' });
           return `<div class="studio-saved-card" data-saved-id="${d.id}">
             <button type="button" class="studio-saved-thumb" data-saved-act="load" title="Load design">${thumb}</button>
             <div class="studio-saved-meta">
-              <span>${d.name} (${d.project.layers.length} layers)</span>
+              <span>${d.name}</span>
               <button type="button" data-saved-act="del" title="Delete">×</button>
             </div>
           </div>`;
@@ -966,13 +972,12 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
         savedAt: new Date().toISOString(),
         project: cloneProject(project),
       };
-      const next = [entry, ...list].slice(0, 12);
       try {
-        localStorage.setItem(SAVED_KEY, JSON.stringify(next));
+        localStorage.setItem(SAVED_KEY, JSON.stringify([entry, ...list].slice(0, 12)));
         renderSavedDesigns();
-        toast('Saved design to browser (Finish & Saved tab)');
+        toast('Saved to Export → My Saved Designs');
       } catch {
-        toast('Browser storage full — delete an older design');
+        toast('Browser storage full');
       }
     });
     document.getElementById('st-saved-grid')?.addEventListener('click', (e) => {
@@ -984,7 +989,6 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
       if (btn.dataset.savedAct === 'del') {
         localStorage.setItem(SAVED_KEY, JSON.stringify(list.filter((x) => x.id !== id)));
         renderSavedDesigns();
-        toast('Deleted saved design');
       } else if (btn.dataset.savedAct === 'load') {
         const found = list.find((x) => x.id === id);
         if (!found) return;
@@ -996,10 +1000,9 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
       }
     });
 
-    // Shareable URL hash encoding (#p=base64)
+    // Shareable URL hash
     function encodeProjectHash(p: StudioProject): string {
-      const json = JSON.stringify(p);
-      const bytes = new TextEncoder().encode(json);
+      const bytes = new TextEncoder().encode(JSON.stringify(p));
       let bin = '';
       bytes.forEach((b) => { bin += String.fromCharCode(b); });
       return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -1016,28 +1019,25 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
           project = parsed;
           selectedId = project.layers[project.layers.length - 1]?.id ?? '';
         }
-      } catch {
-        // Ignore malformed share hash
-      }
+      } catch {}
     }
     document.getElementById('st-share')?.addEventListener('click', async () => {
       const url = `${window.location.origin}${window.location.pathname}#p=${encodeProjectHash(project)}`;
       window.history.replaceState({}, '', url);
       try {
         await navigator.clipboard.writeText(url);
-        toast('Multi-layer design link copied to clipboard');
+        toast('Design link copied');
       } catch {
-        toast('URL updated — copy from address bar');
+        toast('URL updated');
       }
     });
 
-    // Export raster (PNG / JPG / WebP) & SVG
+    // Export
     async function exportRaster(mime: 'image/png' | 'image/jpeg' | 'image/webp', ext: 'png' | 'jpg' | 'webp') {
-      const btns = [dlPngBtn, dlJpgBtn, dlWebpBtn];
+      const btns = [quickDlBtn, dlPngBtn, dlJpgBtn, dlWebpBtn];
       btns.forEach((b) => { if (b) b.disabled = true; });
       try {
-        const svgStr = renderStudioSvg(project);
-        const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const svgBlob = new Blob([renderStudioSvg(project)], { type: 'image/svg+xml;charset=utf-8' });
         const url = URL.createObjectURL(svgBlob);
         const img = new Image();
         img.decoding = 'async';
@@ -1056,25 +1056,26 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         URL.revokeObjectURL(url);
 
-        const quality = mime === 'image/png' ? undefined : mime === 'image/jpeg' ? 0.92 : 0.9;
-        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob((b) => resolve(b), mime, quality));
+        const q = mime === 'image/png' ? undefined : mime === 'image/jpeg' ? 0.92 : 0.9;
+        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob((b) => resolve(b), mime, q));
         if (!blob) throw new Error('Export failed');
         const dlUrl = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = dlUrl;
-        a.download = `custom-wallpaper-${project.width}x${project.height}.${ext}`;
+        a.download = `wallpaper-${project.width}x${project.height}.${ext}`;
         document.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(dlUrl), 4000);
         toast(`Downloaded ${project.width}×${project.height} ${ext.toUpperCase()}`);
       } catch {
-        toast('Export error — try Vector SVG');
+        toast('Export error — try SVG');
       } finally {
         btns.forEach((b) => { if (b) b.disabled = false; });
       }
     }
 
+    quickDlBtn.addEventListener('click', () => exportRaster('image/png', 'png'));
     dlPngBtn.addEventListener('click', () => exportRaster('image/png', 'png'));
     dlJpgBtn.addEventListener('click', () => exportRaster('image/jpeg', 'jpg'));
     dlWebpBtn.addEventListener('click', () => exportRaster('image/webp', 'webp'));
@@ -1083,7 +1084,7 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `custom-wallpaper-${project.width}x${project.height}.svg`;
+      a.download = `wallpaper-${project.width}x${project.height}.svg`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -1094,6 +1095,5 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Focal', 'Typography'] as 
     tryLoadFromHash();
     syncAll();
     renderSavedDesigns();
-    updateHistoryBtns();
   </script>
 </Base>
