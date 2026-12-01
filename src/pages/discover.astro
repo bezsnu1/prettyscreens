@@ -3,12 +3,14 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import '../styles/discover.css';
 import { img, getColorFamily, getResolutionTier, titleCase } from '../lib/utils';
+import { COLLECTIONS } from '../lib/collections';
 
 const all = (await getCollection('wallpapers')).sort(
   (a, b) => b.data.added.valueOf() - a.data.added.valueOf(),
 );
 
 const categories = [...new Set(all.map((w) => w.data.category))].sort();
+const collectionTitles = Object.fromEntries(COLLECTIONS.map((c) => [c.slug, c.title]));
 
 const feedItems = all.map((w) => {
   const downloads = w.data.downloads.map((d) => ({
@@ -28,6 +30,7 @@ const feedItems = all.map((w) => {
     category: w.data.category,
     categoryLabel: titleCase(w.data.category),
     tags: w.data.tags,
+    collections: COLLECTIONS.filter((c) => c.match(w)).map((c) => c.slug),
     color: w.data.color,
     colorFamily: getColorFamily(w.data.color),
     orientation: w.data.orientation,
@@ -72,13 +75,23 @@ const discoverJsonLd = [
   preloadImage={first?.preview}
   jsonLd={discoverJsonLd}
 >
-  <section class="disc-shell" id="disc-shell" data-feed={JSON.stringify(feedItems)}>
+  <section
+    class="disc-shell"
+    id="disc-shell"
+    data-feed={JSON.stringify(feedItems)}
+    data-collections={JSON.stringify(collectionTitles)}
+  >
     <h1 class="disc-sr-title">Discover Wallpapers Swipe Feed</h1>
+    <div id="disc-live" class="sr-only" aria-live="polite"></div>
 
     <!-- Main Full-Viewport Immersive Swipe Stage -->
     <div class="disc-stage" id="disc-stage">
-      <!-- Top hairline progress bar -->
+      <!-- Top hairline queue progress bar -->
       <div class="disc-progress" aria-hidden="true"><span id="disc-progress-fill"></span></div>
+      <!-- Autoplay countdown bar -->
+      <div class="disc-auto-bar" id="disc-auto-bar" hidden aria-hidden="true">
+        <span class="disc-auto-bar-fill" id="disc-auto-bar-fill"></span>
+      </div>
 
       <!-- Ambient blurred backdrop for Fit mode -->
       <div class="disc-ambient" id="disc-ambient" aria-hidden="true"></div>
@@ -99,6 +112,17 @@ const discoverJsonLd = [
         )}
       </div>
 
+      <!-- Restore UI button (visible only in Hide UI mode) -->
+      <button type="button" class="disc-show-ui-btn" id="disc-show-ui-btn" aria-label="Show controls">
+        Show UI
+      </button>
+
+      <!-- Active Collection Pill (when opened via ?collection=...) -->
+      <div class="disc-col-pill" id="disc-col-pill" hidden>
+        <span id="disc-col-label"></span>
+        <button type="button" id="disc-col-clear" aria-label="Clear collection filter" title="Clear collection filter">×</button>
+      </div>
+
       <!-- Floating Top Glass HUD -->
       <div class="disc-hud-top" id="disc-hud-top">
         <div class="disc-seg" role="group" aria-label="Feed algorithm mode" id="disc-mode-group">
@@ -107,18 +131,30 @@ const discoverJsonLd = [
           <button type="button" class="disc-seg-btn" data-mode="shuffle">Shuffle</button>
         </div>
 
+        <!-- Quick Orientation Filter right on top bar -->
+        <div class="disc-top-orient" role="group" aria-label="Aspect ratio filter" id="disc-top-orient">
+          <button type="button" class="disc-seg-btn" data-orient="all">All</button>
+          <button type="button" class="disc-seg-btn" data-orient="portrait">Phone</button>
+          <button type="button" class="disc-seg-btn" data-orient="landscape">Desktop</button>
+        </div>
+
         <div class="disc-hud-top-right">
-          <!-- Visible Fast Autoplay Toggle -->
-          <button type="button" class="disc-glass-pill" id="disc-auto-btn" aria-pressed="false" title="Fast Autoplay (2s)">
-            <svg class="disc-ico-play" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
-              <path d="M6.5 4.8a1 1 0 0 1 1.5-.86l11.2 6.7a1 1 0 0 1 0 1.72L8 19.06a1 1 0 0 1-1.5-.86V4.8z" />
-            </svg>
-            <svg class="disc-ico-pause" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" style="display:none" aria-hidden="true">
-              <rect x="6" y="4" width="4.5" height="16" rx="1.5" />
-              <rect x="13.5" y="4" width="4.5" height="16" rx="1.5" />
-            </svg>
-            <span id="disc-auto-label">Auto</span>
-          </button>
+          <!-- Fast Autoplay + Speed Selector (1.5s / 2s / 4s) -->
+          <div class="disc-auto-group">
+            <button type="button" class="disc-glass-pill" id="disc-auto-btn" aria-pressed="false" title="Toggle Autoplay">
+              <svg class="disc-ico-play" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+                <path d="M6.5 4.8a1 1 0 0 1 1.5-.86l11.2 6.7a1 1 0 0 1 0 1.72L8 19.06a1 1 0 0 1-1.5-.86V4.8z" />
+              </svg>
+              <svg class="disc-ico-pause" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" style="display:none" aria-hidden="true">
+                <rect x="6" y="4" width="4.5" height="16" rx="1.5" />
+                <rect x="13.5" y="4" width="4.5" height="16" rx="1.5" />
+              </svg>
+              <span id="disc-auto-label">Auto</span>
+            </button>
+            <button type="button" class="disc-speed-pill" id="disc-speed-btn" aria-label="Change autoplay speed" title="Cycle autoplay speed (1.5s / 2s / 4s)">
+              2s
+            </button>
+          </div>
 
           <button type="button" class="disc-glass-pill" id="disc-filter-toggle" aria-expanded="false" aria-controls="disc-filter-sheet" title="Filters & options">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -154,19 +190,18 @@ const discoverJsonLd = [
           </select>
         </div>
         <div class="disc-sheet-actions">
-          <button type="button" class="disc-sheet-btn" id="disc-undo-btn" hidden>Rewind last</button>
-          <button type="button" class="disc-sheet-btn" id="disc-reset-taste" hidden>Reset taste</button>
+          <button type="button" class="disc-sheet-btn" id="disc-reset-taste">Reset taste profile</button>
         </div>
         <p class="disc-sheet-vibe" id="disc-taste-summary">Double-tap or swipe right to train For You</p>
       </div>
 
       <!-- Desktop Left/Right Nav Arrows -->
-      <button type="button" class="disc-nav-arrow disc-nav-prev" id="disc-prev" aria-label="Previous wallpaper (Left Arrow)">
+      <button type="button" class="disc-nav-arrow disc-nav-prev" id="disc-prev" aria-label="Previous wallpaper (Left Arrow or K)" title="Previous wallpaper">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M15 18l-6-6 6-6" />
         </svg>
       </button>
-      <button type="button" class="disc-nav-arrow disc-nav-next" id="disc-next" aria-label="Next wallpaper (Right Arrow)">
+      <button type="button" class="disc-nav-arrow disc-nav-next" id="disc-next" aria-label="Next wallpaper (Right Arrow or J)" title="Next wallpaper">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9 18l6-6-6-6" />
         </svg>
@@ -252,6 +287,26 @@ const discoverJsonLd = [
           <span id="disc-dl-label">Get</span>
         </a>
 
+        <button type="button" class="disc-rail-btn" id="disc-similar-btn" aria-label="Show more wallpapers like this (M)" title="More like this (M)">
+          <span class="disc-rail-circle">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+              <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" />
+            </svg>
+          </span>
+          <span>Similar</span>
+        </button>
+
+        <button type="button" class="disc-rail-btn" id="disc-undo-btn" hidden aria-label="Undo last swipe (Z)" title="Undo last swipe (Z)">
+          <span class="disc-rail-circle">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 14 4 9l5-5" />
+              <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+            </svg>
+          </span>
+          <span>Undo</span>
+        </button>
+
         <button type="button" class="disc-rail-btn" id="disc-preview-btn" aria-label="Toggle Lock Screen or Desktop UI preview (P)" title="Preview UI overlay (P)">
           <span class="disc-rail-circle">
             <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -273,6 +328,16 @@ const discoverJsonLd = [
             </svg>
           </span>
           <span id="disc-fit-label">Fill</span>
+        </button>
+
+        <button type="button" class="disc-rail-btn" id="disc-hide-ui-btn" aria-label="Hide UI for clean preview (H)" title="Hide UI (H or swipe down)">
+          <span class="disc-rail-circle">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" />
+              <circle cx="12" cy="12" r="2.8" />
+            </svg>
+          </span>
+          <span>Clean</span>
         </button>
 
         <a href={first?.url || '/'} class="disc-rail-btn" id="disc-details-btn" aria-label="Open wallpaper details and cropper" title="All sizes & cropper (Enter)">
@@ -298,12 +363,27 @@ const discoverJsonLd = [
           <span>Share</span>
         </button>
       </div>
+
+      <!-- One-time Gesture Onboarding Overlay -->
+      <div class="disc-onboard" id="disc-onboard" hidden role="dialog" aria-modal="true" aria-labelledby="disc-onboard-title">
+        <div class="disc-onboard-card">
+          <h2 id="disc-onboard-title">Swipe Feed Controls</h2>
+          <ul class="disc-onboard-list">
+            <li><span>Swipe left / right</span><strong>Next / Save</strong></li>
+            <li><span>Double-tap anywhere</span><strong>Like ♥</strong></li>
+            <li><span>Swipe down / Clean</span><strong>Hide UI</strong></li>
+            <li><span>Auto + Speed pill</span><strong>1.5s / 2s / 4s</strong></li>
+            <li><span>Keyboard</span><strong>J / K / S / Z / H</strong></li>
+          </ul>
+          <button type="button" class="disc-onboard-btn" id="disc-onboard-close">Got it, start swiping</button>
+        </div>
+      </div>
     </div>
 
     <!-- Desktop-only compact shortcut bar -->
     <div class="disc-footer-bar">
-      <span>Swipe <strong>→ Save</strong> · <strong>← Next</strong> · <strong>Double-tap ♥</strong> · Single-tap hides UI</span>
-      <span>Keys: <kbd>←</kbd> <kbd>→</kbd> <kbd>S</kbd> <kbd>P</kbd> <kbd>F</kbd> <kbd>Enter</kbd></span>
+      <span>Swipe <strong>→ Save</strong> · <strong>← Next</strong> · <strong>↓ Hide UI</strong> · <strong>Double-tap ♥</strong></span>
+      <span>Keys: <kbd>J</kbd> <kbd>K</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>S</kbd> <kbd>Z</kbd> <kbd>M</kbd> <kbd>H</kbd> <kbd>P</kbd> <kbd>F</kbd></span>
     </div>
   </section>
 
@@ -316,6 +396,7 @@ const discoverJsonLd = [
       category: string;
       categoryLabel: string;
       tags: string[];
+      collections: string[];
       color: string;
       colorFamily: string;
       orientation: 'landscape' | 'portrait';
@@ -338,9 +419,12 @@ const discoverJsonLd = [
 
     const SAVED_KEY = 'wh_saved_wallpapers_v1';
     const TASTE_KEY = 'wh_taste_profile_v1';
+    const ONBOARD_KEY = 'wh_discover_onboard_v1';
+    const SPEEDS = [1500, 2000, 4000] as const;
 
     const shell = document.getElementById('disc-shell');
     const allItems: FeedItem[] = JSON.parse(shell?.dataset.feed || '[]');
+    const collectionTitles: Record<string, string> = JSON.parse(shell?.dataset.collections || '{}');
 
     const stage = document.getElementById('disc-stage');
     const card = document.getElementById('disc-card');
@@ -348,6 +432,8 @@ const discoverJsonLd = [
     const peekWrap = document.getElementById('disc-peek');
     const peekImg = document.getElementById('disc-peek-img') as HTMLImageElement | null;
     const progressFill = document.getElementById('disc-progress-fill');
+    const autoBar = document.getElementById('disc-auto-bar');
+    const autoBarFill = document.getElementById('disc-auto-bar-fill');
     const ambient = document.getElementById('disc-ambient');
     const heartLayer = document.getElementById('disc-heart-layer');
     const stampLike = document.getElementById('disc-stamp-like');
@@ -356,6 +442,7 @@ const discoverJsonLd = [
     const reasonEl = document.getElementById('disc-reason');
     const tierEl = document.getElementById('disc-tier');
     const counterEl = document.getElementById('disc-counter');
+    const liveEl = document.getElementById('disc-live');
     const likeBtn = document.getElementById('disc-like-btn');
     const likeLabel = document.getElementById('disc-like-label');
     const dlBtn = document.getElementById('disc-dl-btn') as HTMLAnchorElement;
@@ -365,6 +452,9 @@ const discoverJsonLd = [
     const previewLabel = document.getElementById('disc-preview-label');
     const fitBtn = document.getElementById('disc-fit-btn');
     const fitLabel = document.getElementById('disc-fit-label');
+    const hideUiBtn = document.getElementById('disc-hide-ui-btn');
+    const showUiBtn = document.getElementById('disc-show-ui-btn');
+    const similarBtn = document.getElementById('disc-similar-btn');
     const ovPhone = document.getElementById('disc-ov-phone');
     const ovDesktop = document.getElementById('disc-ov-desktop');
     const filterToggle = document.getElementById('disc-filter-toggle');
@@ -375,11 +465,23 @@ const discoverJsonLd = [
     const resetTasteBtn = document.getElementById('disc-reset-taste');
     const autoBtn = document.getElementById('disc-auto-btn');
     const autoLabel = document.getElementById('disc-auto-label');
+    const speedBtn = document.getElementById('disc-speed-btn');
     const icoPlay = autoBtn?.querySelector('.disc-ico-play') as SVGElement | null;
     const icoPause = autoBtn?.querySelector('.disc-ico-pause') as SVGElement | null;
     const undoBtn = document.getElementById('disc-undo-btn');
+    const colPill = document.getElementById('disc-col-pill');
+    const colLabel = document.getElementById('disc-col-label');
+    const colClear = document.getElementById('disc-col-clear');
+    const onboardEl = document.getElementById('disc-onboard');
+    const onboardClose = document.getElementById('disc-onboard-close');
 
-    const toast = (m: string) => (window as unknown as { whToast?: (s: string) => void }).whToast?.(m);
+    const toast = (m: string) => {
+      (window as unknown as { whToast?: (s: string) => void }).whToast?.(m);
+      if (liveEl) liveEl.textContent = m;
+    };
+    const haptic = (ms = 15) => {
+      try { navigator.vibrate?.(ms); } catch {}
+    };
 
     function updateClock() {
       const now = new Date();
@@ -446,7 +548,6 @@ const discoverJsonLd = [
           ? `Your vibe: ${topTags.join(' · ')}`
           : 'Double-tap or swipe right to train For You';
       }
-      if (resetTasteBtn) resetTasteBtn.hidden = taste.interactions === 0;
     }
 
     function scoreItem(item: FeedItem): { score: number; reason: string } {
@@ -489,37 +590,65 @@ const discoverJsonLd = [
 
     // State
     let mode: 'foryou' | 'latest' | 'shuffle' = 'foryou';
+    const urlParams = new URLSearchParams(window.location.search);
+    let collectionFilter = urlParams.get('collection') || '';
     const isPortraitViewport = window.innerHeight > window.innerWidth;
-    let orientFilter: 'all' | 'portrait' | 'landscape' = isPortraitViewport ? 'portrait' : 'landscape';
+    let orientFilter: 'all' | 'portrait' | 'landscape' = collectionFilter
+      ? 'all'
+      : isPortraitViewport
+        ? 'portrait'
+        : 'landscape';
     let catFilter = 'all';
     let previewMode: 'off' | 'on' = 'off';
     let fitMode: 'cover' | 'contain' = 'cover';
     let hudClean = false;
     let queue: { item: FeedItem; reason: string }[] = [];
     let currentIdx = 0;
-    let lastIdx: number | null = null;
+    const historyStack: number[] = [];
     let shownAt = Date.now();
     let autoplayTimer: number | null = null;
+    let speedIdx = 1; // 0: 1.5s, 1: 2s, 2: 4s
     const seenIds = new Set<string>();
+
+    function currentSpeedMs() {
+      return SPEEDS[speedIdx];
+    }
+    function formatSpeed(ms: number) {
+      return ms % 1000 === 0 ? `${ms / 1000}s` : `${(ms / 1000).toFixed(1)}s`;
+    }
+
+    function setHudClean(clean: boolean) {
+      hudClean = clean;
+      stage?.classList.toggle('is-hud-clean', hudClean);
+      if (hideUiBtn) hideUiBtn.setAttribute('aria-pressed', hudClean ? 'true' : 'false');
+    }
 
     function syncFilterPills() {
       document.querySelectorAll('#disc-mode-group .disc-seg-btn').forEach((el) => {
         el.classList.toggle('is-active', (el as HTMLElement).dataset.mode === mode);
       });
-      document.querySelectorAll('#disc-orient-group .disc-seg-btn').forEach((el) => {
+      document.querySelectorAll('#disc-orient-group .disc-seg-btn, #disc-top-orient .disc-seg-btn').forEach((el) => {
         el.classList.toggle('is-active', (el as HTMLElement).dataset.orient === orientFilter);
       });
       if (filterBadge) {
         const parts: string[] = [];
-        if (orientFilter === 'portrait') parts.push('Phone');
-        else if (orientFilter === 'landscape') parts.push('Desktop');
         if (catFilter !== 'all') parts.push(catFilter);
-        filterBadge.textContent = parts.length ? parts.join(' · ') : 'All';
+        filterBadge.textContent = parts.length ? parts.join(' · ') : 'Filter';
       }
+      if (colPill && colLabel) {
+        if (collectionFilter && collectionTitles[collectionFilter]) {
+          colLabel.textContent = `Collection: ${collectionTitles[collectionFilter]}`;
+          colPill.hidden = false;
+        } else {
+          colPill.hidden = true;
+        }
+      }
+      if (speedBtn) speedBtn.textContent = formatSpeed(currentSpeedMs());
     }
 
     function buildQueue() {
       let pool = allItems.filter((item) => {
+        if (collectionFilter && !item.collections.includes(collectionFilter)) return false;
         if (orientFilter !== 'all' && item.orientation !== orientFilter) return false;
         if (catFilter !== 'all' && item.category !== catFilter) return false;
         return true;
@@ -547,6 +676,8 @@ const discoverJsonLd = [
         queue = scored.map(({ item, reason }) => ({ item, reason }));
       }
       currentIdx = 0;
+      historyStack.length = 0;
+      if (undoBtn) undoBtn.hidden = true;
       renderCurrent();
     }
 
@@ -567,6 +698,22 @@ const discoverJsonLd = [
           pre.src = next.item.preview;
         }
       }
+    }
+
+    function restartAutoBar() {
+      if (!autoBar || !autoBarFill) return;
+      if (autoplayTimer === null) {
+        autoBar.hidden = true;
+        autoBarFill.style.transition = 'none';
+        autoBarFill.style.width = '0%';
+        return;
+      }
+      autoBar.hidden = false;
+      autoBarFill.style.transition = 'none';
+      autoBarFill.style.width = '0%';
+      void autoBarFill.offsetWidth;
+      autoBarFill.style.transition = `width ${currentSpeedMs()}ms linear`;
+      autoBarFill.style.width = '100%';
     }
 
     function renderCurrent() {
@@ -621,6 +768,7 @@ const discoverJsonLd = [
 
       updateOverlayVisibility(item);
       preloadUpcoming();
+      restartAutoBar();
     }
 
     function updateOverlayVisibility(item: FeedItem) {
@@ -638,6 +786,13 @@ const discoverJsonLd = [
       if (autoLabel) autoLabel.textContent = active ? 'Live' : 'Auto';
       if (icoPlay) icoPlay.style.display = active ? 'none' : 'block';
       if (icoPause) icoPause.style.display = active ? 'block' : 'none';
+      restartAutoBar();
+    }
+
+    function startAutoplay() {
+      if (autoplayTimer !== null) clearInterval(autoplayTimer);
+      autoplayTimer = window.setInterval(() => go(1, 'left'), currentSpeedMs());
+      syncAutoplayUI(true);
     }
 
     function stopAutoplay() {
@@ -648,6 +803,13 @@ const discoverJsonLd = [
       }
     }
 
+    function cycleSpeed() {
+      speedIdx = (speedIdx + 1) % SPEEDS.length;
+      if (speedBtn) speedBtn.textContent = formatSpeed(currentSpeedMs());
+      if (autoplayTimer !== null) startAutoplay();
+      toast(`Autoplay speed: ${formatSpeed(currentSpeedMs())}`);
+    }
+
     function recordDwellBeforeLeave() {
       const entry = queue[currentIdx];
       if (!entry) return;
@@ -656,11 +818,14 @@ const discoverJsonLd = [
       else if (elapsed < 1200) trainTaste(entry.item, -0.5);
     }
 
-    function go(delta: number, animatedDir?: 'left' | 'right') {
+    function go(delta: number, animatedDir?: 'left' | 'right', recordHistory = true) {
       if (!queue.length) return;
       recordDwellBeforeLeave();
-      lastIdx = currentIdx;
-      if (undoBtn) undoBtn.hidden = false;
+      if (recordHistory) {
+        historyStack.push(currentIdx);
+        if (historyStack.length > 20) historyStack.shift();
+        if (undoBtn) undoBtn.hidden = historyStack.length === 0;
+      }
 
       if (animatedDir && card) {
         if (peekWrap) {
@@ -683,12 +848,52 @@ const discoverJsonLd = [
       }
     }
 
+    function undoLast() {
+      if (historyStack.length === 0) return;
+      stopAutoplay();
+      const prev = historyStack.pop()!;
+      currentIdx = prev;
+      if (undoBtn) undoBtn.hidden = historyStack.length === 0;
+      haptic(12);
+      renderCurrent();
+      toast('Undid last swipe');
+    }
+
+    function showMoreLikeThis() {
+      const current = queue[currentIdx]?.item;
+      if (!current || queue.length < 2) return;
+      stopAutoplay();
+      trainTaste(current, 2.0);
+      const currentTags = new Set(current.tags);
+      const rest = queue
+        .filter((e) => e.item.id !== current.id)
+        .map((e) => {
+          let sim = 0;
+          if (e.item.colorFamily === current.colorFamily) sim += 3.2;
+          if (e.item.category === current.category) sim += 2.6;
+          for (const t of e.item.tags) {
+            if (currentTags.has(t)) sim += 1.6;
+          }
+          return { item: e.item, reason: `Similar · ${current.colorFamily}`, sim };
+        })
+        .sort((a, b) => b.sim - a.sim);
+
+      queue = [queue[currentIdx], ...rest.map(({ item, reason }) => ({ item, reason }))];
+      historyStack.push(0);
+      if (undoBtn) undoBtn.hidden = false;
+      currentIdx = 1;
+      haptic(15);
+      renderCurrent();
+      toast(`Showing wallpapers similar to "${current.title}"`);
+    }
+
     function likeCurrent(opts: { forceSave?: boolean; advance?: boolean; x?: number; y?: number } = {}) {
       const entry = queue[currentIdx];
       if (!entry) return;
       const already = getSavedSet().has(entry.item.id);
       const nowSaved = opts.forceSave || opts.advance ? setSaved(entry.item.id, true) : setSaved(entry.item.id, !already);
       if (nowSaved) {
+        haptic(15);
         if (!already) trainTaste(entry.item, 2.5);
         spawnHeart(opts.x, opts.y);
         toast(already ? 'Already in Saved' : 'Saved — tuning For You');
@@ -700,7 +905,7 @@ const discoverJsonLd = [
       if (opts.advance) go(1, 'right');
     }
 
-    // Touch / Pointer Swipe + Reliable Double-Tap Like + Single-Tap Clean HUD
+    // Touch / Pointer Swipe + Reliable Double-Tap Like + Swipe Down Hide UI
     let startX = 0;
     let startY = 0;
     let dx = 0;
@@ -769,8 +974,7 @@ const discoverJsonLd = [
           lastCleanTapTime = now;
           singleTapTimer = window.setTimeout(() => {
             singleTapTimer = null;
-            hudClean = !hudClean;
-            stage?.classList.toggle('is-hud-clean', hudClean);
+            setHudClean(!hudClean);
           }, 390);
         }
         return;
@@ -784,7 +988,12 @@ const discoverJsonLd = [
       if (Math.abs(dy) > 80 && Math.abs(dy) > Math.abs(dx)) {
         card.style.transition = 'transform 0.2s ease';
         card.style.transform = '';
-        go(dy < 0 ? 1 : -1);
+        if (dy > 0) {
+          setHudClean(!hudClean);
+          toast(hudClean ? 'Clean preview — tap to show UI' : 'Controls visible');
+        } else {
+          go(1);
+        }
         return;
       }
       card.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
@@ -823,22 +1032,47 @@ const discoverJsonLd = [
       filterToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
 
-    // Fast Autoplay (2.0s) right on top bar
+    // Autoplay toggle + long-press speed cycle
+    let autoHoldTimer: number | null = null;
+    let autoHeld = false;
+    autoBtn?.addEventListener('pointerdown', () => {
+      autoHeld = false;
+      autoHoldTimer = window.setTimeout(() => {
+        autoHeld = true;
+        cycleSpeed();
+      }, 450);
+    });
+    const clearAutoHold = () => {
+      if (autoHoldTimer !== null) {
+        clearTimeout(autoHoldTimer);
+        autoHoldTimer = null;
+      }
+    };
+    autoBtn?.addEventListener('pointerup', clearAutoHold);
+    autoBtn?.addEventListener('pointercancel', clearAutoHold);
     autoBtn?.addEventListener('click', () => {
+      if (autoHeld) {
+        autoHeld = false;
+        return;
+      }
       if (autoplayTimer !== null) {
         stopAutoplay();
         toast('Autoplay paused');
       } else {
-        autoplayTimer = window.setInterval(() => go(1, 'left'), 2000);
-        syncAutoplayUI(true);
-        toast('Fast Autoplay on (2s)');
+        startAutoplay();
+        toast(`Autoplay on (${formatSpeed(currentSpeedMs())})`);
       }
     });
+    speedBtn?.addEventListener('click', cycleSpeed);
 
     // Action buttons
     document.getElementById('disc-prev')?.addEventListener('click', () => { stopAutoplay(); go(-1); });
     document.getElementById('disc-next')?.addEventListener('click', () => { stopAutoplay(); go(1, 'left'); });
     likeBtn?.addEventListener('click', () => likeCurrent());
+    similarBtn?.addEventListener('click', showMoreLikeThis);
+    undoBtn?.addEventListener('click', undoLast);
+    hideUiBtn?.addEventListener('click', () => setHudClean(!hudClean));
+    showUiBtn?.addEventListener('click', () => setHudClean(false));
     dlBtn?.addEventListener('click', () => {
       const entry = queue[currentIdx];
       if (entry) trainTaste(entry.item, 3.5);
@@ -868,18 +1102,15 @@ const discoverJsonLd = [
       } catch {}
     });
 
-    undoBtn?.addEventListener('click', () => {
-      if (lastIdx === null) return;
-      stopAutoplay();
-      currentIdx = lastIdx;
-      lastIdx = null;
-      if (undoBtn) undoBtn.hidden = true;
-      if (filterSheet) filterSheet.hidden = true;
-      renderCurrent();
-      toast('Rewound to previous wallpaper');
+    colClear?.addEventListener('click', () => {
+      collectionFilter = '';
+      history.replaceState(null, '', '/discover/');
+      syncFilterPills();
+      buildQueue();
+      toast('Showing all wallpapers');
     });
 
-    // Mode, Device, Category, Reset
+    // Mode, Device (top bar + popover), Category, Reset
     document.getElementById('disc-mode-group')?.addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-mode]');
       if (!btn) return;
@@ -887,13 +1118,16 @@ const discoverJsonLd = [
       syncFilterPills();
       buildQueue();
     });
-    document.getElementById('disc-orient-group')?.addEventListener('click', (e) => {
+    const onOrientClick = (e: Event) => {
       const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-orient]');
       if (!btn) return;
       orientFilter = btn.dataset.orient as typeof orientFilter;
       syncFilterPills();
       buildQueue();
-    });
+    };
+    document.getElementById('disc-orient-group')?.addEventListener('click', onOrientClick);
+    document.getElementById('disc-top-orient')?.addEventListener('click', onOrientClick);
+
     catSelect?.addEventListener('change', () => {
       catFilter = catSelect.value;
       syncFilterPills();
@@ -908,25 +1142,50 @@ const discoverJsonLd = [
       toast('Taste profile reset');
     });
 
-    // Keyboard shortcuts
+    // One-time gesture onboarding overlay
+    try {
+      if (onboardEl && !localStorage.getItem(ONBOARD_KEY)) {
+        onboardEl.hidden = false;
+      }
+    } catch {}
+    const dismissOnboard = () => {
+      if (onboardEl) onboardEl.hidden = true;
+      try { localStorage.setItem(ONBOARD_KEY, '1'); } catch {}
+    };
+    onboardClose?.addEventListener('click', dismissOnboard);
+    onboardEl?.addEventListener('click', (e) => {
+      if (e.target === onboardEl) dismissOnboard();
+    });
+
+    // Keyboard shortcuts: J/K, Arrows, S/L, Z (Undo), M (More like this), H (Hide UI), P, F, Enter
     document.addEventListener('keydown', (e) => {
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+      const k = e.key.toLowerCase();
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || k === 'j') {
         e.preventDefault();
         stopAutoplay();
         go(1, 'left');
-      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || k === 'k') {
         e.preventDefault();
         stopAutoplay();
         go(-1);
-      } else if (e.key.toLowerCase() === 's' || e.key.toLowerCase() === 'l') {
+      } else if (k === 's' || k === 'l') {
         e.preventDefault();
         likeCurrent();
-      } else if (e.key.toLowerCase() === 'p') {
+      } else if (k === 'z') {
+        e.preventDefault();
+        undoLast();
+      } else if (k === 'm') {
+        e.preventDefault();
+        showMoreLikeThis();
+      } else if (k === 'h') {
+        e.preventDefault();
+        setHudClean(!hudClean);
+      } else if (k === 'p') {
         e.preventDefault();
         previewBtn?.click();
-      } else if (e.key.toLowerCase() === 'f') {
+      } else if (k === 'f') {
         e.preventDefault();
         fitBtn?.click();
       } else if (e.key === 'Enter' && detailsBtn?.href) {

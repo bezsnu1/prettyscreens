@@ -677,3 +677,189 @@
 @media (max-width: 768px) {
   .disc-stage { height: calc(100dvh - 118px - env(safe-area-inset-bottom, 0px)); }
 }
+
+/* Autoplay countdown progress bar */
+.disc-auto-bar {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 16;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.14);
+}
+.disc-auto-bar[hidden] { display: none; }
+.disc-auto-bar-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--brand), #ffb380);
+  box-shadow: 0 0 10px rgba(232, 132, 76, 0.75);
+}
+
+/* Top bar orientation filter + autoplay speed group */
+.disc-hud-top {
+  flex-wrap: wrap;
+  row-gap: 0.4rem;
+}
+.disc-top-orient {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(14, 14, 20, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+}
+.disc-top-orient .disc-seg-btn {
+  padding: 0.24rem 0.58rem;
+  font-size: 0.72rem;
+}
+.disc-auto-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(14, 14, 20, 0.56);
+  backdrop-filter: blur(18px) saturate(1.5);
+}
+.disc-auto-group .disc-glass-pill {
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+  border-radius: 0;
+}
+.disc-speed-pill {
+  border: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.92);
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.34rem 0.5rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.disc-speed-pill:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* Restore UI button when HUD is hidden */
+.disc-show-ui-btn {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 20;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(14, 14, 20, 0.62);
+  backdrop-filter: blur(14px);
+  color: #fff;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.38rem 0.75rem;
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.disc-stage.is-hud-clean .disc-show-ui-btn {
+  opacity: 0.9;
+  pointer-events: auto;
+}
+
+/* Collection filter indicator pill */
+.disc-col-pill {
+  position: absolute;
+  top: 3.6rem;
+  left: 0.8rem;
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(232, 132, 76, 0.9);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+.disc-col-pill[hidden] { display: none; }
+.disc-col-pill button {
+  border: 0;
+  background: rgba(0, 0, 0, 0.25);
+  color: #fff;
+  border-radius: 999px;
+  width: 18px;
+  height: 18px;
+  line-height: 1;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+
+/* One-time gesture onboarding overlay */
+.disc-onboard {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(8, 8, 12, 0.78);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+.disc-onboard[hidden] { display: none; }
+.disc-onboard-card {
+  max-width: 340px;
+  width: 100%;
+  background: rgba(22, 22, 28, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 20px;
+  padding: 1.25rem 1.35rem;
+  color: #fff;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+.disc-onboard-card h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+}
+.disc-onboard-list {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  text-align: left;
+  display: grid;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.86);
+}
+.disc-onboard-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.disc-onboard-list strong { color: #ffb380; }
+.disc-onboard-btn {
+  width: 100%;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.6rem 1rem;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  background: var(--brand);
+  color: #fff;
+  cursor: pointer;
+}
+

@@ -32,12 +32,15 @@ export type LayerKind =
 export type BlendMode = 'normal' | 'screen' | 'overlay' | 'soft-light' | 'multiply' | 'color-dodge';
 export type SkyStyle = 'linear' | 'radial' | 'mesh' | 'solid';
 export type TextureKind = 'none' | 'grain' | 'scanlines' | 'dots' | 'grid';
+export type SymmetryMode = 'none' | 'mirrorX' | 'mirrorY' | 'kaleidoscope';
 
 export interface StudioLayer {
   id: string;
   kind: LayerKind;
   name: string;
   visible: boolean;
+  locked?: boolean;
+  symmetry?: SymmetryMode;
   opacity: number; // 0..100
   blend: BlendMode;
   color: string; // '' = inherit palette
@@ -1143,7 +1146,20 @@ export function renderStudioSvg(raw: Partial<StudioProject>): string {
         transforms.push(`translate(${w} 0) scale(-1 1)`);
       }
       const tfAttr = transforms.length ? ` transform="${transforms.join(' ')}"` : '';
-      return `<g id="layer-${idx}" opacity="${op}"${filterAttr}${tfAttr}${blendStyle ? ` style="${blendStyle}"` : ''}>${renderLayerInner(layer, p, idx)}</g>`;
+      const rawInner = renderLayerInner(layer, p, idx);
+      let symInner = rawInner;
+      if (layer.symmetry === 'mirrorX') {
+        symInner = `<g>${rawInner}</g><g transform="translate(${w} 0) scale(-1 1)">${rawInner}</g>`;
+      } else if (layer.symmetry === 'mirrorY') {
+        symInner = `<g>${rawInner}</g><g transform="translate(0 ${h}) scale(1 -1)">${rawInner}</g>`;
+      } else if (layer.symmetry === 'kaleidoscope') {
+        symInner =
+          `<g>${rawInner}</g>` +
+          `<g transform="translate(${w} 0) scale(-1 1)">${rawInner}</g>` +
+          `<g transform="translate(0 ${h}) scale(1 -1)">${rawInner}</g>` +
+          `<g transform="translate(${w} ${h}) scale(-1 -1)">${rawInner}</g>`;
+      }
+      return `<g id="layer-${idx}" opacity="${op}"${filterAttr}${tfAttr}${blendStyle ? ` style="${blendStyle}"` : ''}>${symInner}</g>`;
     })
     .join('\n  ');
 
@@ -1216,4 +1232,127 @@ export function renderStudioSvg(raw: Partial<StudioProject>): string {
     ${renderTextureOverlay(p)}
   </g>
 </svg>`;
+}
+
+export type HarmonyMode = 'analogous' | 'complementary' | 'monochromatic';
+
+function hexToHsl(hex: string): [number, number, number] {
+  const clean = sanitizeHex(hex, '#3a6ea5').slice(1);
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  let h = 0;
+  let s = 0;
+  const l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+    else if (max === g) h = ((b - r) / d + 2) / 6;
+    else h = ((r - g) / d + 4) / 6;
+  }
+  return [h * 360, s * 100, l * 100];
+}
+
+function hslToHex(h: number, s: number, l: number): string {
+  const hh = ((h % 360) + 360) % 360;
+  const ss = Math.max(0, Math.min(100, s)) / 100;
+  const ll = Math.max(0, Math.min(100, l)) / 100;
+  const c = (1 - Math.abs(2 * ll - 1)) * ss;
+  const x = c * (1 - Math.abs(((hh / 60) % 2) - 1));
+  const m = ll - c / 2;
+  let r = 0, g = 0, b = 0;
+  if (hh < 60) [r, g, b] = [c, x, 0];
+  else if (hh < 120) [r, g, b] = [x, c, 0];
+  else if (hh < 180) [r, g, b] = [0, c, x];
+  else if (hh < 240) [r, g, b] = [0, x, c];
+  else if (hh < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+  const toHex = (v: number) => Math.round((v + m) * 255).toString(16).padStart(2, '0');
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+}
+
+export function generateHarmonyPalette(
+  baseHex: string,
+  mode: HarmonyMode,
+): { bg: string; accent: string; deep: string; glow: string } {
+  const [h, s, l] = hexToHsl(baseHex);
+  const sat = Math.max(24, Math.min(82, s));
+  if (mode === 'complementary') {
+    return {
+      bg: hslToHex(h, sat * 0.75, Math.max(10, Math.min(24, l * 0.45))),
+      accent: hslToHex(h + 180, Math.min(88, sat + 10), 54),
+      deep: hslToHex(h, sat * 0.6, 6),
+      glow: hslToHex(h + 180, Math.min(92, sat + 12), 84),
+    };
+  }
+  if (mode === 'monochromatic') {
+    return {
+      bg: hslToHex(h, sat * 0.72, 16),
+      accent: hslToHex(h, sat * 0.85, 48),
+      deep: hslToHex(h, sat * 0.65, 6),
+      glow: hslToHex(h, sat * 0.55, 86),
+    };
+  }
+  // analogous
+  return {
+    bg: hslToHex(h - 24, sat * 0.78, 16),
+    accent: hslToHex(h + 28, Math.min(86, sat + 8), 52),
+    deep: hslToHex(h - 32, sat * 0.68, 6),
+    glow: hslToHex(h + 40, Math.min(90, sat + 6), 84),
+  };
+}
+
+export function buildSurpriseProject(width: number, height: number): StudioProject {
+  const pal = STUDIO_PALETTES[Math.floor(Math.random() * STUDIO_PALETTES.length)];
+  const skyStyles: SkyStyle[] = ['linear', 'radial', 'mesh'];
+  const textures: TextureKind[] = ['none', 'grain', 'dots'];
+  const skyPool: LayerKind[] = ['stars', 'nebula', 'aurora', 'clouds', 'meteors'];
+  const heroPool: LayerKind[] = ['sun', 'crescent', 'eclipse', 'planet', 'orb', 'rings', 'prism', 'spheres'];
+  const fgPool: LayerKind[] = ['mountains', 'forest', 'dunes', 'waves', 'canyon', 'ribbons', 'topo', 'blobs', 'shards'];
+
+  const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
+  const rSeed = () => Math.floor(Math.random() * 900) + 10;
+
+  const layers: StudioLayer[] = [
+    createLayer(pick(skyPool), { seed: rSeed(), opacity: 75 + Math.floor(Math.random() * 20) }),
+    createLayer(pick(heroPool), {
+      seed: rSeed(),
+      x: 30 + Math.floor(Math.random() * 40),
+      y: 22 + Math.floor(Math.random() * 26),
+      scale: 85 + Math.floor(Math.random() * 35),
+    }),
+    createLayer(pick(fgPool), { seed: rSeed(), count: 4 + Math.floor(Math.random() * 4) }),
+  ];
+
+  if (Math.random() > 0.35) {
+    layers.push(
+      createLayer(pick(['ribbons', 'rings', 'topo', 'meteors', 'frame']), {
+        seed: rSeed(),
+        opacity: 45 + Math.floor(Math.random() * 35),
+        blend: 'screen',
+      }),
+    );
+  }
+
+  return {
+    width,
+    height,
+    skyStyle: pick(skyStyles),
+    skyAngle: Math.floor(Math.random() * 6) * 30,
+    bg: pal.bg,
+    accent: pal.accent,
+    deep: pal.deep,
+    glow: pal.glow,
+    vignette: 25 + Math.floor(Math.random() * 35),
+    texture: pick(textures),
+    textureStrength: 6 + Math.floor(Math.random() * 8),
+    hue: 0,
+    brightness: 100,
+    contrast: 100 + Math.floor(Math.random() * 14),
+    saturate: 100 + Math.floor(Math.random() * 18),
+    layers,
+  };
 }
