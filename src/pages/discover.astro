@@ -75,8 +75,27 @@ const first = feedItems[0];
 
     <!-- Main Interactive Swipe Stage -->
     <div class="disc-stage" id="disc-stage">
+      <!-- Top hairline progress bar -->
+      <div class="disc-progress" aria-hidden="true"><span id="disc-progress-fill"></span></div>
+
       <!-- Ambient blurred backdrop for Fit mode -->
       <div class="disc-ambient" id="disc-ambient" aria-hidden="true"></div>
+
+      <!-- Next Card Peek (revealed smoothly while dragging) -->
+      <div class="disc-peek" id="disc-peek" aria-hidden="true">
+        {feedItems[1] && (
+          <img
+            id="disc-peek-img"
+            class="disc-img"
+            src={feedItems[1].preview}
+            alt=""
+            width={feedItems[1].width}
+            height={feedItems[1].height}
+            decoding="async"
+            draggable="false"
+          />
+        )}
+      </div>
 
       <!-- Desktop Left/Right Nav Arrows -->
       <button type="button" class="disc-nav-arrow disc-nav-prev" id="disc-prev" aria-label="Previous wallpaper (Left Arrow)">
@@ -104,6 +123,9 @@ const first = feedItems[0];
             draggable="false"
           />
         )}
+
+        <!-- Double-tap heart burst -->
+        <div class="disc-heart-burst" id="disc-heart-burst" aria-hidden="true">♥</div>
 
         <!-- Live Swipe Direction Stamp -->
         <div class="disc-stamp disc-stamp-like" id="disc-stamp-like" aria-hidden="true">SAVED ♥</div>
@@ -146,7 +168,7 @@ const first = feedItems[0];
 
         <!-- Right Side Glass Action Rail (TikTok style) -->
         <div class="disc-rail" role="toolbar" aria-label="Wallpaper actions">
-          <button type="button" class="disc-rail-btn" id="disc-like-btn" aria-label="Save wallpaper (S)" title="Like & Save (S)">
+          <button type="button" class="disc-rail-btn" id="disc-like-btn" aria-label="Save wallpaper (S)" title="Like & Save (S or double-tap)">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
             </svg>
@@ -204,12 +226,14 @@ const first = feedItems[0];
       </div>
     </div>
 
-    <!-- Bottom Helper Strip: Gesture Legend + Taste Reset -->
+    <!-- Bottom Helper Strip: Gesture Legend + Autoplay + Undo + Taste Reset -->
     <div class="disc-footer-bar">
       <span class="disc-hint-text">
-        Swipe <strong>→ Save</strong> · <strong>← Next</strong> · Keys: <kbd>←</kbd> <kbd>→</kbd> <kbd>S</kbd> <kbd>P</kbd> <kbd>F</kbd>
+        Swipe <strong>→ Save</strong> · <strong>← Next</strong> · Double-tap ♥ · Keys: <kbd>←</kbd> <kbd>→</kbd> <kbd>S</kbd> <kbd>P</kbd> <kbd>F</kbd>
       </span>
       <div class="disc-footer-right">
+        <button type="button" class="disc-reset-btn" id="disc-auto-btn">▶ Autoplay</button>
+        <button type="button" class="disc-reset-btn" id="disc-undo-btn" hidden>↶ Rewind</button>
         <span class="disc-taste-summary" id="disc-taste-summary">Learning your taste…</span>
         <button type="button" class="disc-reset-btn" id="disc-reset-taste" hidden>Reset taste</button>
       </div>
@@ -454,6 +478,51 @@ const first = feedItems[0];
       }
     }
 
+    const peekWrap = document.getElementById('disc-peek');
+    const peekImg = document.getElementById('disc-peek-img') as HTMLImageElement | null;
+    const progressFill = document.getElementById('disc-progress-fill');
+    const heartBurst = document.getElementById('disc-heart-burst');
+    const autoBtn = document.getElementById('disc-auto-btn');
+    const undoBtn = document.getElementById('disc-undo-btn');
+    let lastIdx: number | null = null;
+    let autoplayTimer: number | null = null;
+
+    function triggerHeartBurst() {
+      if (!heartBurst) return;
+      heartBurst.classList.remove('is-pop');
+      void heartBurst.offsetWidth;
+      heartBurst.classList.add('is-pop');
+    }
+
+    function stopAutoplay() {
+      if (autoplayTimer !== null) {
+        clearInterval(autoplayTimer);
+        autoplayTimer = null;
+        if (autoBtn) autoBtn.textContent = '▶ Autoplay';
+      }
+    }
+
+    autoBtn?.addEventListener('click', () => {
+      if (autoplayTimer !== null) {
+        stopAutoplay();
+        toast('Autoplay paused');
+      } else {
+        autoplayTimer = window.setInterval(() => go(1, 'left'), 4800);
+        if (autoBtn) autoBtn.textContent = '⏸ Pause';
+        toast('Autoplay started (5s)');
+      }
+    });
+
+    undoBtn?.addEventListener('click', () => {
+      if (lastIdx === null) return;
+      stopAutoplay();
+      currentIdx = lastIdx;
+      lastIdx = null;
+      if (undoBtn) undoBtn.hidden = true;
+      renderCurrent();
+      toast('Rewound to previous wallpaper');
+    });
+
     function renderCurrent() {
       const entry = queue[currentIdx];
       if (!entry) return;
@@ -466,6 +535,20 @@ const first = feedItems[0];
       imgEl.width = item.width;
       imgEl.height = item.height;
       imgEl.style.objectFit = fitMode;
+
+      // Update next-card peek behind active card
+      const nextEntry = queue[(currentIdx + 1) % queue.length];
+      if (peekImg && nextEntry) {
+        peekImg.src = nextEntry.item.preview;
+        peekImg.style.objectFit = fitMode;
+      }
+      if (peekWrap) {
+        peekWrap.style.transform = 'scale(0.94)';
+        peekWrap.style.opacity = '0.72';
+      }
+      if (progressFill && queue.length) {
+        progressFill.style.width = `${(((currentIdx + 1) / queue.length) * 100).toFixed(1)}%`;
+      }
 
       if (ambient) {
         ambient.style.backgroundImage = `url("${item.thumb}")`;
@@ -523,22 +606,24 @@ const first = feedItems[0];
     function go(delta: number, animatedDir?: 'left' | 'right') {
       if (!queue.length) return;
       recordDwellBeforeLeave();
+      lastIdx = currentIdx;
+      if (undoBtn) undoBtn.hidden = false;
 
       if (animatedDir && card) {
+        if (peekWrap) {
+          peekWrap.style.transform = 'scale(1)';
+          peekWrap.style.opacity = '1';
+        }
         card.style.transition = 'transform 0.24s ease, opacity 0.22s ease';
         card.style.transform = `translateX(${animatedDir === 'right' ? '110%' : '-110%'}) rotate(${animatedDir === 'right' ? 9 : -9}deg)`;
         card.style.opacity = '0';
         setTimeout(() => {
           currentIdx = (currentIdx + delta + queue.length) % queue.length;
           card.style.transition = 'none';
-          card.style.transform = 'translateX(0) rotate(0deg) scale(0.96)';
+          card.style.transform = 'translateX(0) rotate(0deg) scale(1)';
+          card.style.opacity = '1';
           renderCurrent();
-          requestAnimationFrame(() => {
-            card.style.transition = 'transform 0.22s ease, opacity 0.22s ease';
-            card.style.transform = 'translateX(0) rotate(0deg) scale(1)';
-            card.style.opacity = '1';
-          });
-        }, 200);
+        }, 210);
       } else {
         currentIdx = (currentIdx + delta + queue.length) % queue.length;
         renderCurrent();
@@ -552,6 +637,7 @@ const first = feedItems[0];
       const nowSaved = andAdvance ? setSaved(entry.item.id, true) : setSaved(entry.item.id, !already);
       if (nowSaved) {
         trainTaste(entry.item, 2.5);
+        triggerHeartBurst();
         toast('Saved — tuning For You feed');
       } else {
         toast('Removed from Saved');
@@ -561,15 +647,29 @@ const first = feedItems[0];
       if (andAdvance) go(1, 'right');
     }
 
-    // Touch / Pointer Swipe Physics (Horizontal left/right + Vertical up/down)
+    // Touch / Pointer Swipe Physics (Horizontal left/right + Vertical up/down + Double-tap like)
     let startX = 0;
     let startY = 0;
     let dx = 0;
     let dy = 0;
     let swiping = false;
+    let lastTapTime = 0;
 
     card?.addEventListener('pointerdown', (e) => {
       if ((e.target as HTMLElement).closest('a, button, select')) return;
+      stopAutoplay();
+      const now = Date.now();
+      if (now - lastTapTime < 280) {
+        lastTapTime = 0;
+        const entry = queue[currentIdx];
+        if (entry && !getSavedSet().has(entry.item.id)) {
+          likeCurrent(false);
+        } else {
+          triggerHeartBurst();
+        }
+        return;
+      }
+      lastTapTime = now;
       swiping = true;
       startX = e.clientX;
       startY = e.clientY;

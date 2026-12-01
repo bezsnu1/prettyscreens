@@ -3774,6 +3774,58 @@ h2 {
   transition: background-color 0.3s ease;
 }
 
+.disc-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.14);
+  z-index: 12;
+  pointer-events: none;
+}
+
+.disc-progress span {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+
+.disc-peek {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform: scale(0.94);
+  opacity: 0.72;
+  pointer-events: none;
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+
+.disc-heart-burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.3);
+  font-size: 5.5rem;
+  color: #ff4d6d;
+  text-shadow: 0 8px 32px rgba(255, 77, 109, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 11;
+}
+
+.disc-heart-burst.is-pop {
+  animation: discHeartPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes discHeartPop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+  35% { opacity: 1; transform: translate(-50%, -50%) scale(1.18); }
+  100% { opacity: 0; transform: translate(-50%, -58%) scale(1.45); }
+}
+
 .disc-card {
   position: relative;
   width: 100%;
