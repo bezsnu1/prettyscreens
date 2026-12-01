@@ -42,38 +42,9 @@ const first = feedItems[0];
   preloadImage={first?.preview}
 >
   <section class="disc-shell" id="disc-shell" data-feed={JSON.stringify(feedItems)}>
-    <!-- Top Floating Bar: Mode, Device Filter, Category -->
-    <div class="disc-topbar">
-      <div class="disc-top-left">
-        <h1 class="disc-sr-title">Discover Wallpapers Swipe Feed</h1>
-        <div class="disc-seg" role="group" aria-label="Feed algorithm mode" id="disc-mode-group">
-          <button type="button" class="disc-seg-btn is-active" data-mode="foryou">For You</button>
-          <button type="button" class="disc-seg-btn" data-mode="latest">Latest</button>
-          <button type="button" class="disc-seg-btn" data-mode="shuffle">Shuffle</button>
-        </div>
+    <h1 class="disc-sr-title">Discover Wallpapers Swipe Feed</h1>
 
-        <div class="disc-seg" role="group" aria-label="Device orientation filter" id="disc-orient-group">
-          <button type="button" class="disc-seg-btn" data-orient="all">All</button>
-          <button type="button" class="disc-seg-btn" data-orient="portrait">Phone</button>
-          <button type="button" class="disc-seg-btn" data-orient="landscape">Desktop</button>
-        </div>
-      </div>
-
-      <div class="disc-top-right">
-        <label class="disc-cat-wrap">
-          <span class="sr-only">Filter by category</span>
-          <select id="disc-cat-select" class="disc-cat-select" aria-label="Filter by category">
-            <option value="all">All Categories</option>
-            {categories.map((c) => (
-              <option value={c}>{titleCase(c)}</option>
-            ))}
-          </select>
-        </label>
-        <span class="disc-counter" id="disc-counter">1 / {feedItems.length}</span>
-      </div>
-    </div>
-
-    <!-- Main Interactive Swipe Stage -->
+    <!-- Main Full-Viewport Immersive Swipe Stage -->
     <div class="disc-stage" id="disc-stage">
       <!-- Top hairline progress bar -->
       <div class="disc-progress" aria-hidden="true"><span id="disc-progress-fill"></span></div>
@@ -97,19 +68,67 @@ const first = feedItems[0];
         )}
       </div>
 
+      <!-- Floating Top Glass HUD (stays inside stage, never pushes wallpaper off-screen) -->
+      <div class="disc-hud-top" id="disc-hud-top">
+        <div class="disc-seg" role="group" aria-label="Feed algorithm mode" id="disc-mode-group">
+          <button type="button" class="disc-seg-btn is-active" data-mode="foryou">For You</button>
+          <button type="button" class="disc-seg-btn" data-mode="latest">Latest</button>
+          <button type="button" class="disc-seg-btn" data-mode="shuffle">Shuffle</button>
+        </div>
+
+        <div class="disc-hud-top-right">
+          <span class="disc-counter" id="disc-counter">1/{feedItems.length}</span>
+          <button type="button" class="disc-filter-toggle" id="disc-filter-toggle" aria-expanded="false" aria-controls="disc-filter-sheet" title="Filters & options">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="6" x2="20" y2="6" />
+              <line x1="7" y1="12" x2="17" y2="12" />
+              <line x1="10" y1="18" x2="14" y2="18" />
+            </svg>
+            <span id="disc-filter-badge">Filter</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Floating Filters Popover -->
+      <div class="disc-filter-sheet" id="disc-filter-sheet" hidden>
+        <div class="disc-sheet-row">
+          <span class="disc-sheet-label">Device</span>
+          <div class="disc-seg disc-seg-solid" role="group" aria-label="Device orientation filter" id="disc-orient-group">
+            <button type="button" class="disc-seg-btn" data-orient="all">All</button>
+            <button type="button" class="disc-seg-btn" data-orient="portrait">Phone</button>
+            <button type="button" class="disc-seg-btn" data-orient="landscape">Desktop</button>
+          </div>
+        </div>
+        <div class="disc-sheet-row">
+          <label class="disc-sheet-label" for="disc-cat-select">Category</label>
+          <select id="disc-cat-select" class="disc-cat-select">
+            <option value="all">All Categories</option>
+            {categories.map((c) => (
+              <option value={c}>{titleCase(c)}</option>
+            ))}
+          </select>
+        </div>
+        <div class="disc-sheet-actions">
+          <button type="button" class="disc-sheet-btn" id="disc-auto-btn">▶ Autoplay</button>
+          <button type="button" class="disc-sheet-btn" id="disc-undo-btn" hidden>↶ Rewind</button>
+          <button type="button" class="disc-sheet-btn" id="disc-reset-taste" hidden>Reset taste</button>
+        </div>
+        <p class="disc-sheet-vibe" id="disc-taste-summary">Double-tap or swipe right to train For You</p>
+      </div>
+
       <!-- Desktop Left/Right Nav Arrows -->
       <button type="button" class="disc-nav-arrow disc-nav-prev" id="disc-prev" aria-label="Previous wallpaper (Left Arrow)">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="15 18 9 12 15 6" />
         </svg>
       </button>
       <button type="button" class="disc-nav-arrow disc-nav-next" id="disc-next" aria-label="Next wallpaper (Right Arrow)">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="9 18 15 12 9 6" />
         </svg>
       </button>
 
-      <!-- Swipeable Card -->
+      <!-- Swipeable Wallpaper Card -->
       <div class="disc-card" id="disc-card">
         {first && (
           <img
@@ -123,9 +142,6 @@ const first = feedItems[0];
             draggable="false"
           />
         )}
-
-        <!-- Double-tap heart burst -->
-        <div class="disc-heart-burst" id="disc-heart-burst" aria-hidden="true">♥</div>
 
         <!-- Live Swipe Direction Stamp -->
         <div class="disc-stamp disc-stamp-like" id="disc-stamp-like" aria-hidden="true">SAVED ♥</div>
@@ -155,7 +171,7 @@ const first = feedItems[0];
           </div>
         </div>
 
-        <!-- Bottom Info Scrim -->
+        <!-- Compact Bottom Info Scrim -->
         <div class="disc-info-scrim" id="disc-info-scrim">
           <div class="disc-info-meta">
             <span class="disc-reason-pill" id="disc-reason">For You</span>
@@ -163,80 +179,87 @@ const first = feedItems[0];
             <span class="disc-dim-text" id="disc-dim">{first ? `${first.width}×${first.height}` : ''}</span>
           </div>
           <a href={first?.url || '/'} class="disc-title" id="disc-title">{first?.title}</a>
-          <div class="disc-tags" id="disc-tags"></div>
         </div>
+      </div>
 
-        <!-- Right Side Glass Action Rail (TikTok style) -->
-        <div class="disc-rail" role="toolbar" aria-label="Wallpaper actions">
-          <button type="button" class="disc-rail-btn" id="disc-like-btn" aria-label="Save wallpaper (S)" title="Like & Save (S or double-tap)">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <!-- Floating Heart Burst Container (spawns at exact tap X/Y) -->
+      <div class="disc-heart-layer" id="disc-heart-layer" aria-hidden="true"></div>
+
+      <!-- Sleek Frosted Glass Action Rail (fixed inside stage, outside swipe transform) -->
+      <div class="disc-rail" id="disc-rail" role="toolbar" aria-label="Wallpaper actions">
+        <button type="button" class="disc-rail-btn" id="disc-like-btn" aria-label="Save wallpaper (S)" title="Like & Save (Double-tap or S)">
+          <span class="disc-rail-circle">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
             </svg>
-            <span id="disc-like-label">Save</span>
-          </button>
+          </span>
+          <span id="disc-like-label">Save</span>
+        </button>
 
-          <a href={first?.downloads[0]?.file || '#'} download class="disc-rail-btn disc-rail-primary" id="disc-dl-btn" aria-label="Quick download best fit" title="Download best fit (D)">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <a href={first?.downloads[0]?.file || '#'} download class="disc-rail-btn disc-rail-primary" id="disc-dl-btn" aria-label="Quick download best fit" title="Download best fit">
+          <span class="disc-rail-circle">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            <span id="disc-dl-label">Get</span>
-          </a>
+          </span>
+          <span id="disc-dl-label">Get</span>
+        </a>
 
-          <button type="button" class="disc-rail-btn" id="disc-preview-btn" aria-label="Toggle Phone Lock or Desktop UI preview (P)" title="Preview UI overlay (P)">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button type="button" class="disc-rail-btn" id="disc-preview-btn" aria-label="Toggle Lock Screen or Desktop UI preview (P)" title="Preview UI overlay (P)">
+          <span class="disc-rail-circle">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="5" y="2" width="14" height="20" rx="2.5" />
               <line x1="9" y1="7" x2="15" y2="7" />
               <line x1="11" y1="18" x2="13" y2="18" />
             </svg>
-            <span id="disc-preview-label">Preview</span>
-          </button>
+          </span>
+          <span id="disc-preview-label">UI</span>
+        </button>
 
-          <button type="button" class="disc-rail-btn" id="disc-fit-btn" aria-label="Toggle Fill or Fit display mode (F)" title="Toggle Fill / Fit (F)">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button type="button" class="disc-rail-btn" id="disc-fit-btn" aria-label="Toggle Fill or Fit display mode (F)" title="Toggle Fill / Fit (F)">
+          <span class="disc-rail-circle">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="15 3 21 3 21 9" />
               <polyline points="9 21 3 21 3 15" />
               <line x1="21" y1="3" x2="14" y2="10" />
               <line x1="3" y1="21" x2="10" y2="14" />
             </svg>
-            <span id="disc-fit-label">Fill</span>
-          </button>
+          </span>
+          <span id="disc-fit-label">Fill</span>
+        </button>
 
-          <a href={first?.url || '/'} class="disc-rail-btn" id="disc-details-btn" aria-label="Open wallpaper details and cropper" title="All sizes & cropper (Enter)">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <a href={first?.url || '/'} class="disc-rail-btn" id="disc-details-btn" aria-label="Open wallpaper details and cropper" title="All sizes & cropper (Enter)">
+          <span class="disc-rail-circle">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="16" x2="12" y2="12" />
               <line x1="12" y1="8" x2="12.01" y2="8" />
             </svg>
-            <span>Sizes</span>
-          </a>
+          </span>
+          <span>Sizes</span>
+        </a>
 
-          <button type="button" class="disc-rail-btn" id="disc-share-btn" aria-label="Share wallpaper" title="Share">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button type="button" class="disc-rail-btn" id="disc-share-btn" aria-label="Share wallpaper" title="Share">
+          <span class="disc-rail-circle">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="18" cy="5" r="3" />
               <circle cx="6" cy="12" r="3" />
               <circle cx="18" cy="19" r="3" />
               <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
               <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
             </svg>
-            <span>Share</span>
-          </button>
-        </div>
+          </span>
+          <span>Share</span>
+        </button>
       </div>
     </div>
 
-    <!-- Bottom Helper Strip: Gesture Legend + Autoplay + Undo + Taste Reset -->
+    <!-- Desktop-only compact shortcut bar -->
     <div class="disc-footer-bar">
-      <span class="disc-hint-text">
-        Swipe <strong>→ Save</strong> · <strong>← Next</strong> · Double-tap ♥ · Keys: <kbd>←</kbd> <kbd>→</kbd> <kbd>S</kbd> <kbd>P</kbd> <kbd>F</kbd>
-      </span>
-      <div class="disc-footer-right">
-        <button type="button" class="disc-reset-btn" id="disc-auto-btn">▶ Autoplay</button>
-        <button type="button" class="disc-reset-btn" id="disc-undo-btn" hidden>↶ Rewind</button>
-        <span class="disc-taste-summary" id="disc-taste-summary">Learning your taste…</span>
-        <button type="button" class="disc-reset-btn" id="disc-reset-taste" hidden>Reset taste</button>
-      </div>
+      <span>Swipe <strong>→ Save</strong> · <strong>← Next</strong> · <strong>Double-tap ♥</strong> · Single-tap hides UI</span>
+      <span>Keys: <kbd>←</kbd> <kbd>→</kbd> <kbd>S</kbd> <kbd>P</kbd> <kbd>F</kbd> <kbd>Enter</kbd></span>
     </div>
   </section>
 
@@ -278,14 +301,17 @@ const first = feedItems[0];
     const stage = document.getElementById('disc-stage');
     const card = document.getElementById('disc-card');
     const imgEl = document.getElementById('disc-img') as HTMLImageElement;
+    const peekWrap = document.getElementById('disc-peek');
+    const peekImg = document.getElementById('disc-peek-img') as HTMLImageElement | null;
+    const progressFill = document.getElementById('disc-progress-fill');
     const ambient = document.getElementById('disc-ambient');
+    const heartLayer = document.getElementById('disc-heart-layer');
     const stampLike = document.getElementById('disc-stamp-like');
     const stampSkip = document.getElementById('disc-stamp-skip');
     const titleEl = document.getElementById('disc-title') as HTMLAnchorElement;
     const reasonEl = document.getElementById('disc-reason');
     const tierEl = document.getElementById('disc-tier');
     const dimEl = document.getElementById('disc-dim');
-    const tagsEl = document.getElementById('disc-tags');
     const counterEl = document.getElementById('disc-counter');
     const likeBtn = document.getElementById('disc-like-btn');
     const likeLabel = document.getElementById('disc-like-label');
@@ -298,13 +324,17 @@ const first = feedItems[0];
     const fitLabel = document.getElementById('disc-fit-label');
     const ovPhone = document.getElementById('disc-ov-phone');
     const ovDesktop = document.getElementById('disc-ov-desktop');
+    const filterToggle = document.getElementById('disc-filter-toggle');
+    const filterSheet = document.getElementById('disc-filter-sheet');
+    const filterBadge = document.getElementById('disc-filter-badge');
     const catSelect = document.getElementById('disc-cat-select') as HTMLSelectElement;
     const tasteSummary = document.getElementById('disc-taste-summary');
     const resetTasteBtn = document.getElementById('disc-reset-taste');
+    const autoBtn = document.getElementById('disc-auto-btn');
+    const undoBtn = document.getElementById('disc-undo-btn');
 
     const toast = (m: string) => (window as unknown as { whToast?: (s: string) => void }).whToast?.(m);
 
-    // Live clock for lock-screen / desktop preview
     function updateClock() {
       const now = new Date();
       const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -318,21 +348,15 @@ const first = feedItems[0];
     }
     updateClock();
 
-    // Saved wallpapers helper (shared with site-wide /saved/)
     function getSavedSet(): Set<string> {
-      try {
-        return new Set(JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'));
-      } catch {
-        return new Set();
-      }
+      try { return new Set(JSON.parse(localStorage.getItem(SAVED_KEY) || '[]')); }
+      catch { return new Set(); }
     }
     function setSaved(id: string, save: boolean): boolean {
       const set = getSavedSet();
       if (save) set.add(id);
       else set.delete(id);
-      try {
-        localStorage.setItem(SAVED_KEY, JSON.stringify([...set]));
-      } catch {}
+      try { localStorage.setItem(SAVED_KEY, JSON.stringify([...set])); } catch {}
       document.querySelectorAll<HTMLElement>('[data-saved-badge]').forEach((el) => {
         el.textContent = String(set.size);
         el.hidden = set.size === 0;
@@ -340,7 +364,6 @@ const first = feedItems[0];
       return set.has(id);
     }
 
-    // Local Taste Algorithm
     function loadTaste(): TasteProfile {
       try {
         const raw = localStorage.getItem(TASTE_KEY);
@@ -375,7 +398,7 @@ const first = feedItems[0];
       if (tasteSummary) {
         tasteSummary.textContent = topTags.length
           ? `Your vibe: ${topTags.join(' · ')}`
-          : 'Like or download to personalize For You';
+          : 'Double-tap or swipe right to train For You';
       }
       if (resetTasteBtn) resetTasteBtn.hidden = taste.interactions === 0;
     }
@@ -392,17 +415,30 @@ const first = feedItems[0];
         if (ts > 1.8 && matched.length < 2) matched.push(tag);
       }
       score += (taste.colors[item.colorFamily] || 0) * 0.5;
-      // Exploration jitter so feed stays fresh
       const jitter = Math.random() * 2.8;
       const reason =
         mode === 'latest'
-          ? 'Latest Drop'
+          ? 'Latest'
           : mode === 'shuffle'
-            ? 'Random Pick'
+            ? 'Shuffle'
             : matched.length
-              ? `Matches ${matched.join(' · ')}`
+              ? matched.join(' · ')
               : 'For You';
       return { score: score + jitter, reason };
+    }
+
+    function spawnHeart(clientX?: number, clientY?: number) {
+      if (!heartLayer || !stage) return;
+      const rect = stage.getBoundingClientRect();
+      const x = clientX !== undefined ? clientX - rect.left : rect.width / 2;
+      const y = clientY !== undefined ? clientY - rect.top : rect.height / 2;
+      const el = document.createElement('span');
+      el.className = 'disc-heart-pop';
+      el.textContent = '♥';
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      heartLayer.appendChild(el);
+      setTimeout(() => el.remove(), 650);
     }
 
     // State
@@ -412,9 +448,12 @@ const first = feedItems[0];
     let catFilter = 'all';
     let previewMode: 'off' | 'on' = 'off';
     let fitMode: 'cover' | 'contain' = 'cover';
+    let hudClean = false;
     let queue: { item: FeedItem; reason: string }[] = [];
     let currentIdx = 0;
+    let lastIdx: number | null = null;
     let shownAt = Date.now();
+    let autoplayTimer: number | null = null;
     const seenIds = new Set<string>();
 
     function syncFilterPills() {
@@ -424,6 +463,13 @@ const first = feedItems[0];
       document.querySelectorAll('#disc-orient-group .disc-seg-btn').forEach((el) => {
         el.classList.toggle('is-active', (el as HTMLElement).dataset.orient === orientFilter);
       });
+      if (filterBadge) {
+        const parts: string[] = [];
+        if (orientFilter === 'portrait') parts.push('Phone');
+        else if (orientFilter === 'landscape') parts.push('Desktop');
+        if (catFilter !== 'all') parts.push(catFilter);
+        filterBadge.textContent = parts.length ? parts.join(' · ') : 'All';
+      }
     }
 
     function buildQueue() {
@@ -435,19 +481,18 @@ const first = feedItems[0];
       if (pool.length === 0) pool = [...allItems];
 
       if (mode === 'latest') {
-        queue = pool.map((item) => ({ item, reason: 'Latest Drop' }));
+        queue = pool.map((item) => ({ item, reason: 'Latest' }));
       } else if (mode === 'shuffle') {
         const copy = [...pool];
         for (let i = copy.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [copy[i], copy[j]] = [copy[j], copy[i]];
         }
-        queue = copy.map((item) => ({ item, reason: 'Random Pick' }));
+        queue = copy.map((item) => ({ item, reason: 'Shuffle' }));
       } else {
         const saved = getSavedSet();
         const scored = pool.map((item) => {
           const { score, reason } = scoreItem(item);
-          // Slightly deprioritize already-seen items in this session
           const unseenBonus = seenIds.has(item.id) ? -4 : 0;
           const savedPenalty = saved.has(item.id) ? -1.2 : 0;
           return { item, reason, total: score + unseenBonus + savedPenalty };
@@ -478,51 +523,6 @@ const first = feedItems[0];
       }
     }
 
-    const peekWrap = document.getElementById('disc-peek');
-    const peekImg = document.getElementById('disc-peek-img') as HTMLImageElement | null;
-    const progressFill = document.getElementById('disc-progress-fill');
-    const heartBurst = document.getElementById('disc-heart-burst');
-    const autoBtn = document.getElementById('disc-auto-btn');
-    const undoBtn = document.getElementById('disc-undo-btn');
-    let lastIdx: number | null = null;
-    let autoplayTimer: number | null = null;
-
-    function triggerHeartBurst() {
-      if (!heartBurst) return;
-      heartBurst.classList.remove('is-pop');
-      void heartBurst.offsetWidth;
-      heartBurst.classList.add('is-pop');
-    }
-
-    function stopAutoplay() {
-      if (autoplayTimer !== null) {
-        clearInterval(autoplayTimer);
-        autoplayTimer = null;
-        if (autoBtn) autoBtn.textContent = '▶ Autoplay';
-      }
-    }
-
-    autoBtn?.addEventListener('click', () => {
-      if (autoplayTimer !== null) {
-        stopAutoplay();
-        toast('Autoplay paused');
-      } else {
-        autoplayTimer = window.setInterval(() => go(1, 'left'), 4800);
-        if (autoBtn) autoBtn.textContent = '⏸ Pause';
-        toast('Autoplay started (5s)');
-      }
-    });
-
-    undoBtn?.addEventListener('click', () => {
-      if (lastIdx === null) return;
-      stopAutoplay();
-      currentIdx = lastIdx;
-      lastIdx = null;
-      if (undoBtn) undoBtn.hidden = true;
-      renderCurrent();
-      toast('Rewound to previous wallpaper');
-    });
-
     function renderCurrent() {
       const entry = queue[currentIdx];
       if (!entry) return;
@@ -536,15 +536,14 @@ const first = feedItems[0];
       imgEl.height = item.height;
       imgEl.style.objectFit = fitMode;
 
-      // Update next-card peek behind active card
       const nextEntry = queue[(currentIdx + 1) % queue.length];
       if (peekImg && nextEntry) {
         peekImg.src = nextEntry.item.preview;
         peekImg.style.objectFit = fitMode;
       }
       if (peekWrap) {
-        peekWrap.style.transform = 'scale(0.94)';
-        peekWrap.style.opacity = '0.72';
+        peekWrap.style.transform = 'scale(0.95)';
+        peekWrap.style.opacity = '0.82';
       }
       if (progressFill && queue.length) {
         progressFill.style.width = `${(((currentIdx + 1) / queue.length) * 100).toFixed(1)}%`;
@@ -563,14 +562,7 @@ const first = feedItems[0];
       if (reasonEl) reasonEl.textContent = reason;
       if (tierEl) tierEl.textContent = item.tier;
       if (dimEl) dimEl.textContent = `${item.width}×${item.height}`;
-      if (counterEl) counterEl.textContent = `${currentIdx + 1} / ${queue.length}`;
-
-      if (tagsEl) {
-        tagsEl.innerHTML = item.tags
-          .slice(0, 4)
-          .map((t) => `<a href="/tag/${t.toLowerCase().replace(/\s+/g, '-')}/" class="disc-tag">#${t}</a>`)
-          .join('');
-      }
+      if (counterEl) counterEl.textContent = `${currentIdx + 1}/${queue.length}`;
 
       const isSaved = getSavedSet().has(item.id);
       likeBtn?.classList.toggle('is-saved', isSaved);
@@ -592,7 +584,15 @@ const first = feedItems[0];
       if (ovPhone) ovPhone.hidden = !showPhone;
       if (ovDesktop) ovDesktop.hidden = !showDesktop;
       previewBtn?.classList.toggle('is-active', previewMode === 'on');
-      if (previewLabel) previewLabel.textContent = previewMode === 'on' ? 'Hide UI' : 'Preview';
+      if (previewLabel) previewLabel.textContent = previewMode === 'on' ? 'Hide' : 'UI';
+    }
+
+    function stopAutoplay() {
+      if (autoplayTimer !== null) {
+        clearInterval(autoplayTimer);
+        autoplayTimer = null;
+        if (autoBtn) autoBtn.textContent = '▶ Autoplay';
+      }
     }
 
     function recordDwellBeforeLeave() {
@@ -615,7 +615,7 @@ const first = feedItems[0];
           peekWrap.style.opacity = '1';
         }
         card.style.transition = 'transform 0.24s ease, opacity 0.22s ease';
-        card.style.transform = `translateX(${animatedDir === 'right' ? '110%' : '-110%'}) rotate(${animatedDir === 'right' ? 9 : -9}deg)`;
+        card.style.transform = `translateX(${animatedDir === 'right' ? '110%' : '-110%'}) rotate(${animatedDir === 'right' ? 8 : -8}deg)`;
         card.style.opacity = '0';
         setTimeout(() => {
           currentIdx = (currentIdx + delta + queue.length) % queue.length;
@@ -630,85 +630,106 @@ const first = feedItems[0];
       }
     }
 
-    function likeCurrent(andAdvance = false) {
+    function likeCurrent(opts: { forceSave?: boolean; advance?: boolean; x?: number; y?: number } = {}) {
       const entry = queue[currentIdx];
       if (!entry) return;
       const already = getSavedSet().has(entry.item.id);
-      const nowSaved = andAdvance ? setSaved(entry.item.id, true) : setSaved(entry.item.id, !already);
+      const nowSaved = opts.forceSave || opts.advance ? setSaved(entry.item.id, true) : setSaved(entry.item.id, !already);
       if (nowSaved) {
-        trainTaste(entry.item, 2.5);
-        triggerHeartBurst();
-        toast('Saved — tuning For You feed');
+        if (!already) trainTaste(entry.item, 2.5);
+        spawnHeart(opts.x, opts.y);
+        toast(already ? 'Already in Saved ♥' : 'Saved ♥ — tuning For You');
       } else {
         toast('Removed from Saved');
       }
       likeBtn?.classList.toggle('is-saved', nowSaved);
       if (likeLabel) likeLabel.textContent = nowSaved ? 'Saved' : 'Save';
-      if (andAdvance) go(1, 'right');
+      if (opts.advance) go(1, 'right');
     }
 
-    // Touch / Pointer Swipe Physics (Horizontal left/right + Vertical up/down + Double-tap like)
+    // Touch / Pointer Swipe + Reliable Double-Tap Like + Single-Tap Clean HUD
     let startX = 0;
     let startY = 0;
     let dx = 0;
     let dy = 0;
     let swiping = false;
-    let lastTapTime = 0;
+    let lastCleanTapTime = 0;
+    let singleTapTimer: number | null = null;
 
     card?.addEventListener('pointerdown', (e) => {
       if ((e.target as HTMLElement).closest('a, button, select')) return;
-      stopAutoplay();
-      const now = Date.now();
-      if (now - lastTapTime < 280) {
-        lastTapTime = 0;
-        const entry = queue[currentIdx];
-        if (entry && !getSavedSet().has(entry.item.id)) {
-          likeCurrent(false);
-        } else {
-          triggerHeartBurst();
-        }
+      if (filterSheet && !filterSheet.hidden) {
+        filterSheet.hidden = true;
+        filterToggle?.setAttribute('aria-expanded', 'false');
         return;
       }
-      lastTapTime = now;
+      stopAutoplay();
       swiping = true;
       startX = e.clientX;
       startY = e.clientY;
       dx = 0;
       dy = 0;
       card.style.transition = 'none';
-      card.setPointerCapture(e.pointerId);
+      try { card.setPointerCapture(e.pointerId); } catch {}
     });
 
     card?.addEventListener('pointermove', (e) => {
       if (!swiping || !card) return;
       dx = e.clientX - startX;
       dy = e.clientY - startY;
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
       if (Math.abs(dx) >= Math.abs(dy)) {
-        const rot = Math.max(-12, Math.min(12, dx * 0.035));
+        const rot = Math.max(-11, Math.min(11, dx * 0.03));
         card.style.transform = `translateX(${dx}px) rotate(${rot}deg)`;
         const ratio = Math.min(1, Math.abs(dx) / 110);
         if (stampLike) stampLike.style.opacity = dx > 20 ? String(ratio) : '0';
         if (stampSkip) stampSkip.style.opacity = dx < -20 ? String(ratio) : '0';
+        if (peekWrap) {
+          const s = 0.95 + ratio * 0.05;
+          peekWrap.style.transform = `scale(${s.toFixed(3)})`;
+          peekWrap.style.opacity = (0.82 + ratio * 0.18).toFixed(2);
+        }
       } else {
-        card.style.transform = `translateY(${dy * 0.45}px)`;
+        card.style.transform = `translateY(${dy * 0.42}px)`;
       }
     });
 
-    function endSwipe() {
+    function endSwipe(e?: PointerEvent) {
       if (!swiping || !card) return;
       swiping = false;
       if (stampLike) stampLike.style.opacity = '0';
       if (stampSkip) stampSkip.style.opacity = '0';
 
-      if (Math.abs(dx) > 90 && Math.abs(dx) >= Math.abs(dy)) {
-        if (dx > 0) {
-          likeCurrent(true);
+      const moved = Math.hypot(dx, dy);
+
+      // Clean tap (no drag): handle Double-Tap Like (380ms window) vs Single-Tap Clean View
+      if (moved < 18 && e) {
+        card.style.transform = '';
+        const now = Date.now();
+        if (now - lastCleanTapTime < 380) {
+          lastCleanTapTime = 0;
+          if (singleTapTimer !== null) {
+            clearTimeout(singleTapTimer);
+            singleTapTimer = null;
+          }
+          likeCurrent({ forceSave: true, x: e.clientX, y: e.clientY });
         } else {
-          go(1, 'left');
+          lastCleanTapTime = now;
+          singleTapTimer = window.setTimeout(() => {
+            singleTapTimer = null;
+            hudClean = !hudClean;
+            stage?.classList.toggle('is-hud-clean', hudClean);
+          }, 390);
         }
         return;
       }
-      if (Math.abs(dy) > 85 && Math.abs(dy) > Math.abs(dx)) {
+
+      if (Math.abs(dx) > 80 && Math.abs(dx) >= Math.abs(dy)) {
+        if (dx > 0) likeCurrent({ forceSave: true, advance: true });
+        else go(1, 'left');
+        return;
+      }
+      if (Math.abs(dy) > 80 && Math.abs(dy) > Math.abs(dx)) {
         card.style.transition = 'transform 0.2s ease';
         card.style.transform = '';
         go(dy < 0 ? 1 : -1);
@@ -716,10 +737,14 @@ const first = feedItems[0];
       }
       card.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
       card.style.transform = '';
+      if (peekWrap) {
+        peekWrap.style.transform = 'scale(0.95)';
+        peekWrap.style.opacity = '0.82';
+      }
     }
 
     card?.addEventListener('pointerup', endSwipe);
-    card?.addEventListener('pointercancel', endSwipe);
+    card?.addEventListener('pointercancel', () => endSwipe());
 
     // Debounced Mouse Wheel navigation on desktop
     let wheelLock = false;
@@ -730,6 +755,7 @@ const first = feedItems[0];
         e.preventDefault();
         if (wheelLock) return;
         wheelLock = true;
+        stopAutoplay();
         const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
         go(delta > 0 ? 1 : -1);
         setTimeout(() => { wheelLock = false; }, 340);
@@ -737,10 +763,18 @@ const first = feedItems[0];
       { passive: false },
     );
 
-    // Button listeners
-    document.getElementById('disc-prev')?.addEventListener('click', () => go(-1));
-    document.getElementById('disc-next')?.addEventListener('click', () => go(1, 'left'));
-    likeBtn?.addEventListener('click', () => likeCurrent(false));
+    // Filter sheet toggle
+    filterToggle?.addEventListener('click', () => {
+      if (!filterSheet) return;
+      const open = filterSheet.hidden;
+      filterSheet.hidden = !open;
+      filterToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    // Action buttons
+    document.getElementById('disc-prev')?.addEventListener('click', () => { stopAutoplay(); go(-1); });
+    document.getElementById('disc-next')?.addEventListener('click', () => { stopAutoplay(); go(1, 'left'); });
+    likeBtn?.addEventListener('click', () => likeCurrent());
     dlBtn?.addEventListener('click', () => {
       const entry = queue[currentIdx];
       if (entry) trainTaste(entry.item, 3.5);
@@ -753,6 +787,7 @@ const first = feedItems[0];
     fitBtn?.addEventListener('click', () => {
       fitMode = fitMode === 'cover' ? 'contain' : 'cover';
       imgEl.style.objectFit = fitMode;
+      if (peekImg) peekImg.style.objectFit = fitMode;
       fitBtn.classList.toggle('is-active', fitMode === 'contain');
       if (fitLabel) fitLabel.textContent = fitMode === 'contain' ? 'Fit' : 'Fill';
     });
@@ -761,16 +796,38 @@ const first = feedItems[0];
       if (!entry) return;
       const fullUrl = new URL(entry.item.url, window.location.origin).href;
       try {
-        if (navigator.share) {
-          await navigator.share({ title: entry.item.title, url: fullUrl });
-        } else {
+        if (navigator.share) await navigator.share({ title: entry.item.title, url: fullUrl });
+        else {
           await navigator.clipboard.writeText(fullUrl);
           toast('Wallpaper link copied');
         }
       } catch {}
     });
 
-    // Filters
+    autoBtn?.addEventListener('click', () => {
+      if (autoplayTimer !== null) {
+        stopAutoplay();
+        toast('Autoplay paused');
+      } else {
+        autoplayTimer = window.setInterval(() => go(1, 'left'), 4800);
+        if (autoBtn) autoBtn.textContent = '⏸ Pause';
+        if (filterSheet) filterSheet.hidden = true;
+        toast('Autoplay started (5s)');
+      }
+    });
+
+    undoBtn?.addEventListener('click', () => {
+      if (lastIdx === null) return;
+      stopAutoplay();
+      currentIdx = lastIdx;
+      lastIdx = null;
+      if (undoBtn) undoBtn.hidden = true;
+      if (filterSheet) filterSheet.hidden = true;
+      renderCurrent();
+      toast('Rewound to previous wallpaper');
+    });
+
+    // Mode, Device, Category, Reset
     document.getElementById('disc-mode-group')?.addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-mode]');
       if (!btn) return;
@@ -787,6 +844,7 @@ const first = feedItems[0];
     });
     catSelect?.addEventListener('change', () => {
       catFilter = catSelect.value;
+      syncFilterPills();
       buildQueue();
     });
     resetTasteBtn?.addEventListener('click', () => {
@@ -804,13 +862,15 @@ const first = feedItems[0];
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
         e.preventDefault();
+        stopAutoplay();
         go(1, 'left');
       } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
         e.preventDefault();
+        stopAutoplay();
         go(-1);
       } else if (e.key.toLowerCase() === 's' || e.key.toLowerCase() === 'l') {
         e.preventDefault();
-        likeCurrent(false);
+        likeCurrent();
       } else if (e.key.toLowerCase() === 'p') {
         e.preventDefault();
         previewBtn?.click();
