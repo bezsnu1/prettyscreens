@@ -1,0 +1,86 @@
+---
+import Base from '../../layouts/Base.astro';
+import { COLOR_META, getColorFamily, getWallpapers, img, type ColorFamily } from '../../lib/utils';
+
+const all = await getWallpapers();
+const grouped = new Map<ColorFamily, typeof all>();
+for (const w of all) {
+  const fam = getColorFamily(w.data.color);
+  if (!grouped.has(fam)) grouped.set(fam, []);
+  grouped.get(fam)!.push(w);
+}
+
+const families = [...grouped.entries()]
+  .filter(([, list]) => list.length >= 4)
+  .sort((a, b) => b[1].length - a[1].length);
+
+const pageUrl = new URL('/color/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Browse by Color', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Browse Wallpapers by Dominant Color',
+    url: pageUrl,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: families.length,
+      itemListElement: families.map(([fam], i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: `${COLOR_META[fam].label} Wallpapers`,
+        url: new URL(`/color/${fam}/`, Astro.site).href,
+      })),
+    },
+  },
+];
+---
+<Base
+  title="Browse Wallpapers by Dominant Color"
+  description="Explore free 4K desktop and QHD phone wallpapers organized by dominant color palette — deep black, cobalt blue, emerald green, warm orange, and more."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Colors</span>
+  </nav>
+
+  <h1>Browse by Color</h1>
+  <p class="muted prose">
+    Match your desk setup, phone case, or OS accent theme. Every wallpaper is automatically indexed by its dominant color tone.
+  </p>
+
+  <div class="cat-grid">
+    {families.map(([fam, list]) => {
+      const meta = COLOR_META[fam];
+      const cover = list[0];
+      return (
+        <a href={`/color/${fam}/`} class="cat-card" style={`background:${meta.swatch}`}>
+          <img
+            src={img(cover.data.thumb)}
+            alt={`${meta.label} wallpapers`}
+            width="600"
+            height={Math.round((600 * cover.data.height) / cover.data.width)}
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="cat-card-info">
+            <span class="cat-card-title" style="display:inline-flex;align-items:center;gap:0.45rem;">
+              <span class="color-pill-dot" style={`background:${meta.swatch}`} aria-hidden="true"></span>
+              {meta.label}
+            </span>
+            <span class="cat-card-count">{list.length} {list.length === 1 ? 'item' : 'items'}</span>
+          </span>
+        </a>
+      );
+    })}
+  </div>
+</Base>

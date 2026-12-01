@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import Grid from '../components/Grid.astro';
+import { getWallpapers, getColorFamily } from '../lib/utils';
+
+const all = await getWallpapers();
+const items = all.filter(
+  (w) =>
+    w.data.tags.some((t) => t === 'amoled' || t === 'oled') ||
+    (w.data.category === 'dark' && getColorFamily(w.data.color) === 'black'),
+);
+
+const pageUrl = new URL('/amoled/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'AMOLED & OLED Dark', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'True Black AMOLED & OLED Wallpapers',
+    url: pageUrl,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items.slice(0, 12).map((w, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: w.data.title,
+        url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
+      })),
+    },
+  },
+];
+---
+<Base
+  title="True Black AMOLED & OLED Wallpapers"
+  description={`Download ${items.length} true black AMOLED and OLED wallpapers in 4K and QHD for iPhone, Samsung Galaxy, Pixel, and OLED monitors — crisp contrast & battery friendly.`}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">AMOLED &amp; OLED</span>
+  </nav>
+
+  <h1>AMOLED &amp; OLED Dark Wallpapers</h1>
+  <p class="muted prose">
+    Deep obsidian and true-black artwork engineered for OLED smartphones and monitors. Pure dark pixels switch off completely for infinite contrast, reduced night glare, and longer battery life.
+  </p>
+
+  <Grid items={items} filterable />
+
+  <section class="device-guide-box prose" aria-labelledby="amoled-tip-heading">
+    <h2 id="amoled-tip-heading">Why true-black wallpapers shine on OLED screens</h2>
+    <p>
+      Unlike LCD panels with an always-on backlight, OLED and AMOLED displays illuminate each pixel individually. Choosing a deep black backdrop with crisp neon, gold, or cobalt accents lowers power draw and keeps your Lock Screen clock razor sharp. Want a custom OLED backdrop? Try the <em>AMOLED Red</em> or <em>Obsidian Gold</em> palettes in our <a href="/create/">4K Wallpaper Studio</a>.
+    </p>
+  </section>
+</Base>

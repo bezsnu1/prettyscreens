@@ -14,8 +14,21 @@ import { SITE } from '../site.config.mjs';
 
   <div class="section-head">
     <h1>Saved wallpapers</h1>
-    <button type="button" class="btn secondary" id="clear-saved-btn" hidden>Clear all</button>
+    <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+      <button type="button" class="btn secondary" id="share-saved-btn" hidden>Share Saved List</button>
+      <button type="button" class="btn secondary" id="clear-saved-btn" hidden>Clear all</button>
+    </div>
   </div>
+
+  <div class="device-tip-box" id="shared-list-banner" hidden style="display:none;margin:0.75rem 0 1.25rem;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
+    <p style="margin:0;" id="shared-list-text">Shared collection received.</p>
+    <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+      <button type="button" class="btn btn-primary" id="import-shared-btn">Import all to my Saved</button>
+      <button type="button" class="btn secondary" id="dismiss-shared-btn">Dismiss</button>
+    </div>
+  </div>
+  <div class="grid" id="shared-grid" style="margin-bottom:1.5rem;" hidden></div>
+
   <p class="muted" id="saved-status" aria-live="polite">Loading your saved wallpapers…</p>
 
   <div class="grid" id="saved-grid"></div>
@@ -43,7 +56,13 @@ import { SITE } from '../site.config.mjs';
       const status = document.getElementById('saved-status');
       const emptyEl = document.getElementById('saved-empty');
       const suggestedGrid = document.getElementById('saved-suggested');
+      const shareBtn = document.getElementById('share-saved-btn');
       const clearBtn = document.getElementById('clear-saved-btn');
+      const sharedBanner = document.getElementById('shared-list-banner');
+      const sharedText = document.getElementById('shared-list-text');
+      const sharedGrid = document.getElementById('shared-grid');
+      const importSharedBtn = document.getElementById('import-shared-btn');
+      const dismissSharedBtn = document.getElementById('dismiss-shared-btn');
       const recentSection = document.getElementById('recent-section');
       const recentGrid = document.getElementById('recent-grid');
       const clearRecentBtn = document.getElementById('clear-recent-btn');
@@ -66,6 +85,35 @@ import { SITE } from '../site.config.mjs';
           .replace(/"/g, '&quot;');
 
       const safeHex = (c) => (/^#[0-9a-f]{6}$/i.test(String(c || '')) ? c : '#181818');
+
+      const parseSharedSlugs = () => {
+        const hash = window.location.hash || '';
+        if (!hash.startsWith('#s=')) return [];
+        const raw = hash.slice(3);
+        const out = [];
+        const seen = new Set();
+        for (const part of raw.split(',')) {
+          let slug = '';
+          try {
+            slug = decodeURIComponent(part).trim();
+          } catch {
+            continue;
+          }
+          if (!slug || seen.has(slug) || !/^[a-z0-9-]+$/i.test(slug)) continue;
+          seen.add(slug);
+          out.push(slug);
+          if (out.length >= 100) break;
+        }
+        return out;
+      };
+
+      const clearSharedHash = () => {
+        if (window.location.hash.startsWith('#s=')) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      };
+
+      let activeSharedSlugs = [];
 
       let indexPromise = null;
       const loadIndex = () => {
@@ -123,15 +171,36 @@ import { SITE } from '../site.config.mjs';
         const savedSet = new Set(savedSlugs);
         const savedItems = savedSlugs.map((s) => bySlug.get(s)).filter(Boolean);
 
+        // Shared list preview & one-click import from #s=slug1,slug2
+        const sharedItems = parseSharedSlugs().map((s) => bySlug.get(s)).filter(Boolean);
+        activeSharedSlugs = sharedItems.map((item) => item.slug);
+        if (sharedBanner && sharedGrid && sharedText) {
+          if (sharedItems.length > 0) {
+            const newCount = sharedItems.filter((item) => !savedSet.has(item.slug)).length;
+            sharedText.textContent = `Shared collection with ${sharedItems.length} ${sharedItems.length === 1 ? 'wallpaper' : 'wallpapers'}${newCount > 0 ? ` (${newCount} new)` : ' (all already saved)'}.`;
+            sharedBanner.hidden = false;
+            sharedBanner.style.display = 'flex';
+            sharedGrid.hidden = false;
+            sharedGrid.innerHTML = sharedItems.map((item) => cardHtml(item, savedSet.has(item.slug))).join('');
+          } else {
+            sharedBanner.hidden = true;
+            sharedBanner.style.display = 'none';
+            sharedGrid.hidden = true;
+            sharedGrid.innerHTML = '';
+          }
+        }
+
         if (savedItems.length === 0) {
           grid.innerHTML = '';
           status.textContent = '0 saved wallpapers (stored privately in your browser).';
           emptyEl.hidden = false;
           if (clearBtn) clearBtn.hidden = true;
+          if (shareBtn) shareBtn.hidden = true;
           if (suggestedGrid) suggestedGrid.innerHTML = all.slice(0, 6).map((item) => cardHtml(item, false)).join('');
         } else {
           emptyEl.hidden = true;
           if (clearBtn) clearBtn.hidden = false;
+          if (shareBtn) shareBtn.hidden = false;
           status.textContent = `${savedItems.length} saved ${savedItems.length === 1 ? 'wallpaper' : 'wallpapers'} (stored privately in your browser).`;
           grid.innerHTML = savedItems.map((item) => cardHtml(item, true)).join('');
         }
@@ -148,6 +217,53 @@ import { SITE } from '../site.config.mjs';
         }
       };
 
+      shareBtn?.addEventListener('click', async () => {
+        const savedSlugs = readList(STORAGE_KEY);
+        if (savedSlugs.length === 0) return;
+        const url = `${window.location.origin}/saved/#s=${savedSlugs.map(encodeURIComponent).join(',')}`;
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(url);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = url;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          window.whToast?.('Saved list link copied — open it on any device');
+        } catch {
+          window.whToast?.('Could not copy link');
+        }
+      });
+
+      importSharedBtn?.addEventListener('click', () => {
+        if (activeSharedSlugs.length === 0) return;
+        const current = readList(STORAGE_KEY);
+        const merged = Array.from(new Set([...activeSharedSlugs, ...current]));
+        const addedCount = merged.length - current.length;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+        } catch {}
+        clearSharedHash();
+        window.dispatchEvent(new Event('wh-saved-updated'));
+        window.whToast?.(
+          addedCount > 0
+            ? `Imported ${addedCount} ${addedCount === 1 ? 'wallpaper' : 'wallpapers'} to Saved`
+            : 'All shared wallpapers were already in Saved'
+        );
+        render();
+      });
+
+      dismissSharedBtn?.addEventListener('click', () => {
+        clearSharedHash();
+        render();
+      });
+
       clearBtn?.addEventListener('click', () => {
         localStorage.removeItem(STORAGE_KEY);
         window.dispatchEvent(new Event('wh-saved-updated'));
@@ -161,6 +277,7 @@ import { SITE } from '../site.config.mjs';
         render();
       });
 
+      window.addEventListener('hashchange', render);
       window.addEventListener('wh-saved-updated', render);
       render();
     })();

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'wh-shell-v1';
-const SHELL_ASSETS = ['/', '/discover/', '/create/', '/saved/', '/manifest.webmanifest', '/favicon.svg'];
+const CACHE_NAME = 'wh-shell-v2';
+const SHELL_ASSETS = ['/', '/offline/', '/discover/', '/create/', '/saved/', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -40,7 +40,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // HTML navigations: network-first with offline cache fallback
+  // HTML navigations: network-first with /offline/ fallback
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
@@ -51,7 +51,7 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(request).then((m) => m || caches.match('/'))),
+        .catch(() => caches.match(request).then((m) => m || caches.match('/offline/'))),
     );
   }
 });

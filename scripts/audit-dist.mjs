@@ -85,11 +85,47 @@ if (baseCssBytes > MAX_GLOBAL_CSS_BYTES) {
   errors.push(`Global Base CSS (${(baseCssBytes / 1024).toFixed(1)} KB) exceeds 45.0 KB budget`);
 }
 
+const wpDir = path.join(DIST, 'wallpapers');
+let thumbCount = 0;
+let thumbSum = 0;
+let maxThumb = 0;
+let maxThumbSlug = '';
+let prevCount = 0;
+let prevSum = 0;
+let maxPrev = 0;
+if (fs.existsSync(wpDir)) {
+  for (const slug of fs.readdirSync(wpDir)) {
+    const t = path.join(wpDir, slug, 'thumb.webp');
+    const p = path.join(wpDir, slug, 'preview.webp');
+    if (fs.existsSync(t)) {
+      const s = fs.statSync(t).size;
+      thumbCount++;
+      thumbSum += s;
+      if (s > maxThumb) { maxThumb = s; maxThumbSlug = slug; }
+    }
+    if (fs.existsSync(p)) {
+      const s = fs.statSync(p).size;
+      prevCount++;
+      prevSum += s;
+      if (s > maxPrev) maxPrev = s;
+    }
+  }
+}
+
+if (maxThumb > 120 * 1024) {
+  console.warn(`⚠ Largest thumb.webp (${maxThumbSlug}: ${(maxThumb / 1024).toFixed(1)} KB) exceeds 120 KB`);
+}
+
 if (errors.length > 0) {
   errors.forEach((e) => console.error('✗', e));
   process.exit(1);
 }
 
+const avgThumbKB = thumbCount ? (thumbSum / thumbCount / 1024).toFixed(1) : '0.0';
+const maxThumbKB = (maxThumb / 1024).toFixed(1);
+const avgPrevKB = prevCount ? (prevSum / prevCount / 1024).toFixed(1) : '0.0';
+const maxPrevKB = (maxPrev / 1024).toFixed(1);
+
 console.log(
-  `✓ Audit passed: ${htmlFiles.length} HTML pages, 0 broken links, 0 img issues, 0 unsafe external links, Global CSS ${(baseCssBytes / 1024).toFixed(1)} KB (Total CSS ${(totalCssBytes / 1024).toFixed(1)} KB)`
+  `✓ Audit passed: ${htmlFiles.length} HTML pages, 0 broken links, 0 img issues, 0 unsafe external links, Global CSS ${(baseCssBytes / 1024).toFixed(1)} KB (Total ${(totalCssBytes / 1024).toFixed(1)} KB), thumb avg ${avgThumbKB} KB / max ${maxThumbKB} KB, preview avg ${avgPrevKB} KB / max ${maxPrevKB} KB`
 );

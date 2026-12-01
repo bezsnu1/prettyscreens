@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base
+  title="You're Offline"
+  description="No internet connection detected. Open the 100% offline 4K Wallpaper Studio or view your locally saved bookmarks."
+  noindex
+>
+  <section class="not-found-box" aria-labelledby="offline-heading">
+    <p class="not-found-code">OFFLINE</p>
+    <h1 id="offline-heading">No internet connection</h1>
+    <p class="muted prose">
+      You can still design and export native 4K wallpapers completely offline in our procedural Studio, or check your locally saved favorites.
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-top:1.1rem;">
+      <a href="/create/" class="btn btn-primary">Open 4K Studio Offline</a>
+      <a href="/saved/" class="btn secondary">View Saved Wallpapers</a>
+      <a href="/" class="btn secondary">Retry Homepage</a>
+    </div>
+  </section>
+</Base>

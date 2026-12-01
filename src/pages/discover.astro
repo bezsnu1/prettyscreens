@@ -43,11 +43,34 @@ const feedItems = all.map((w) => {
 });
 
 const first = feedItems[0];
+const discoverUrl = new URL('/discover/', Astro.site).href;
+const discoverJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Discover Swipe Feed', item: discoverUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Wallpaper Haven Swipe Feed',
+    url: discoverUrl,
+    applicationCategory: 'MultimediaApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description:
+      'Full-screen swipeable 4K wallpaper feed with local For You personalization, fast autoplay, and live Lock Screen / Desktop UI previews.',
+  },
+];
 ---
 <Base
   title="Discover – Swipe 4K Wallpapers Feed"
   description="Swipe through crystal-clear 4K desktop and QHD phone wallpapers in full screen. Smart For You feed adapts to your taste, with fast autoplay and live UI previews."
   preloadImage={first?.preview}
+  jsonLd={discoverJsonLd}
 >
   <section class="disc-shell" id="disc-shell" data-feed={JSON.stringify(feedItems)}>
     <h1 class="disc-sr-title">Discover Wallpapers Swipe Feed</h1>
