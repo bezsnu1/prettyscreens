@@ -8,6 +8,7 @@ interface Props {
   description?: string;
   image?: string;
   preloadImage?: string;
+  noindex?: boolean;
   type?: 'website' | 'article';
   jsonLd?: object | object[];
 }
@@ -17,6 +18,7 @@ const {
   description = SITE.description,
   image = '/og-default.png',
   preloadImage,
+  noindex = false,
   type = 'website',
   jsonLd,
 } = Astro.props;
@@ -28,8 +30,8 @@ const pathname = Astro.url.pathname;
 const navLinks = [
   { href: '/desktop/', label: 'Desktop', match: '/desktop/' },
   { href: '/phone/', label: 'Phone', match: '/phone/' },
+  { href: '/collections/', label: 'Collections', match: '/collections/' },
   { href: '/category/', label: 'Categories', match: '/category/' },
-  { href: '/tag/', label: 'Tags', match: '/tag/' },
   { href: '/saved/', label: 'Saved', match: '/saved/', isSaved: true },
 ];
 
@@ -43,11 +45,13 @@ const fontsHref =
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0a0a0a" id="meta-theme-color" />
+    <meta name="theme-color" content="#0b0b0c" id="meta-theme-color" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS Feed`} href="/rss.xml" />
     {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
@@ -162,6 +166,7 @@ const fontsHref =
           <p class="footer-links" aria-label="Explore">
             <a href="/desktop/">Desktop 4K</a>
             <a href="/phone/">Phone</a>
+            <a href="/collections/">Collections</a>
             <a href="/category/">Categories</a>
             <a href="/tag/">Tags</a>
             <a href="/search/">Search</a>
@@ -201,7 +206,7 @@ const fontsHref =
         </svg>
         <span>Phone</span>
       </a>
-      <a href="/category/" class={pathname.startsWith('/category/') || pathname.startsWith('/tag/') ? 'is-active' : undefined}>
+      <a href="/collections/" class={pathname.startsWith('/collections/') || pathname.startsWith('/category/') || pathname.startsWith('/tag/') ? 'is-active' : undefined}>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="3" width="7" height="7" rx="1.5" />
           <rect x="14" y="3" width="7" height="7" rx="1.5" />
@@ -227,9 +232,27 @@ const fontsHref =
       </svg>
     </button>
 
+    <div class="wh-toast" id="wh-toast" role="status" aria-live="polite" hidden></div>
+
     <script is:inline>
       (() => {
         const STORAGE_KEY = 'wh_saved_wallpapers_v1';
+        const toastEl = document.getElementById('wh-toast');
+        let toastTimer = null;
+
+        window.whToast = (msg) => {
+          if (!toastEl || !msg) return;
+          toastEl.textContent = msg;
+          toastEl.hidden = false;
+          toastEl.classList.add('is-visible');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            toastEl.classList.remove('is-visible');
+            toastTimer = setTimeout(() => {
+              toastEl.hidden = true;
+            }, 200);
+          }, 2100);
+        };
 
         const readSaved = () => {
           try {
@@ -264,10 +287,12 @@ const fontsHref =
           const slug = btn.getAttribute('data-quick-save');
           if (!slug) return;
           const list = readSaved();
-          const next = list.includes(slug) ? list.filter((s) => s !== slug) : [slug, ...list];
+          const wasSaved = list.includes(slug);
+          const next = wasSaved ? list.filter((s) => s !== slug) : [slug, ...list];
           localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
           syncAllSavedUi();
           window.dispatchEvent(new Event('wh-saved-updated'));
+          window.whToast?.(wasSaved ? 'Removed from saved' : 'Saved to bookmarks');
         });
 
         syncAllSavedUi();

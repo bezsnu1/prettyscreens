@@ -108,6 +108,11 @@ const breadcrumbJsonLd = {
           </button>
         </div>
 
+        <div class="phone-subtoggle" id="phone-subtoggle" role="group" aria-label="Phone screen view" hidden>
+          <button type="button" class="filter-pill is-active" data-phone-view="lock" aria-pressed="true">Lock</button>
+          <button type="button" class="filter-pill" data-phone-view="home" aria-pressed="false">Icons</button>
+        </div>
+
         <div class="preview-actions">
           <button
             type="button"
@@ -152,7 +157,7 @@ const breadcrumbJsonLd = {
         </div>
       </div>
 
-      <div class={`wp-image ${d.orientation}`} id="wp-preview-frame" data-mode="original" style={`background:${d.color}`}>
+      <div class={`wp-image ${d.orientation}`} id="wp-preview-frame" data-mode="original" data-phone-view="lock" style={`background:${d.color}`}>
         <div class="device-chrome device-desktop-bar" aria-hidden="true">
           <span class="device-dots"><i></i><i></i><i></i></span>
           <span class="device-clock" data-live-time>09:41</span>
@@ -161,6 +166,17 @@ const breadcrumbJsonLd = {
           <span class="phone-island"></span>
           <span class="phone-time" data-live-time>09:41</span>
           <span class="phone-date" data-live-date>Monday, June 12</span>
+        </div>
+        <div class="device-chrome device-phone-home" aria-hidden="true">
+          <span class="phone-island"></span>
+          <div class="phone-home-grid">
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="phone-home-dock">
+            <span></span><span></span><span></span><span></span>
+          </div>
         </div>
         <button type="button" class="wp-image-trigger" id="wp-image-trigger" aria-label={`Inspect ${d.title} in fullscreen`}>
           <img
@@ -200,16 +216,28 @@ const breadcrumbJsonLd = {
             <span class="btn-dim">{dl.width}×{dl.height}</span>
           </a>
         ))}
-        <button
-          type="button"
-          class="btn secondary custom-crop-btn"
-          id="custom-crop-btn"
-          data-src={fullUrl}
-          data-slug={wp.id}
-        >
-          <span class="btn-label">Crop for my screen</span>
-          <span class="btn-dim" id="custom-crop-dim">Auto</span>
-        </button>
+        <div class="crop-studio">
+          <label class="sr-only" for="custom-crop-preset">Choose crop resolution</label>
+          <select id="custom-crop-preset" class="filter-select crop-preset-select" aria-label="Target device size">
+            <option value="auto">My Screen (Auto)</option>
+            <option value="3840x2160">Desktop 4K (3840×2160)</option>
+            <option value="2560x1440">Desktop 2K (2560×1440)</option>
+            <option value="3440x1440">Ultrawide 21:9 (3440×1440)</option>
+            <option value="1290x2796">iPhone (1290×2796)</option>
+            <option value="1440x2560">Phone QHD (1440×2560)</option>
+            <option value="2048x2732">Tablet / iPad (2048×2732)</option>
+          </select>
+          <button
+            type="button"
+            class="btn secondary custom-crop-btn"
+            id="custom-crop-btn"
+            data-src={fullUrl}
+            data-slug={wp.id}
+          >
+            <span class="btn-label">Crop &amp; Download</span>
+            <span class="btn-dim" id="custom-crop-dim">Auto</span>
+          </button>
+        </div>
       </div>
       <dl class="meta">
         <dt>Category</dt>
@@ -318,15 +346,31 @@ const breadcrumbJsonLd = {
       updateClock();
 
       const frame = document.getElementById('wp-preview-frame');
+      const phoneSubtoggle = document.getElementById('phone-subtoggle');
+      const phoneViewBtns = document.querySelectorAll('[data-phone-view]');
       const tabs = document.querySelectorAll('.preview-tab');
+
       tabs.forEach((tab) => {
         tab.addEventListener('click', () => {
           const mode = tab.getAttribute('data-mode') || 'original';
           if (frame) frame.setAttribute('data-mode', mode);
+          if (phoneSubtoggle) phoneSubtoggle.hidden = mode !== 'phone';
           tabs.forEach((t) => {
             const active = t === tab;
             t.classList.toggle('is-active', active);
             t.setAttribute('aria-selected', String(active));
+          });
+        });
+      });
+
+      phoneViewBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const view = btn.getAttribute('data-phone-view') || 'lock';
+          if (frame) frame.setAttribute('data-phone-view', view);
+          phoneViewBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', String(active));
           });
         });
       });
@@ -358,6 +402,18 @@ const breadcrumbJsonLd = {
       });
 
       const saveBtn = document.getElementById('save-wallpaper-btn');
+
+      // Record in Recently Viewed (private localStorage)
+      const currentSlug = saveBtn?.getAttribute('data-slug');
+      if (currentSlug) {
+        try {
+          const RECENT_KEY = 'wh_recent_wallpapers_v1';
+          const prev = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+          const list = Array.isArray(prev) ? prev.filter((s) => s !== currentSlug) : [];
+          list.unshift(currentSlug);
+          localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 8)));
+        } catch {}
+      }
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeLightbox();
@@ -392,6 +448,7 @@ const breadcrumbJsonLd = {
         try {
           await navigator.clipboard.writeText(hex);
           copyBtn.textContent = 'Copied!';
+          window.whToast?.(`Copied ${hex}`);
           setTimeout(() => {
             copyBtn.textContent = 'Copy';
           }, 1600);
@@ -415,6 +472,7 @@ const breadcrumbJsonLd = {
           try {
             await navigator.clipboard.writeText(url);
             if (shareLabel) shareLabel.textContent = 'Link copied!';
+            window.whToast?.('Wallpaper link copied');
             setTimeout(() => {
               if (shareLabel) shareLabel.textContent = 'Share';
             }, 1800);
@@ -422,7 +480,7 @@ const breadcrumbJsonLd = {
         });
       }
 
-      // Smart screen resolution detection + Best fit badge + Exact Screen Cropper
+      // Smart screen resolution detection + Best fit badge + Multi-Device Screen Cropper
       const dpr = Math.min(window.devicePixelRatio || 1, 3);
       const screenW = Math.max(320, Math.round(window.screen.width * dpr));
       const screenH = Math.max(320, Math.round(window.screen.height * dpr));
@@ -455,28 +513,44 @@ const breadcrumbJsonLd = {
 
       const cropBtn = document.getElementById('custom-crop-btn');
       const cropDim = document.getElementById('custom-crop-dim');
+      const cropPreset = document.getElementById('custom-crop-preset');
+
+      const getTargetDims = () => {
+        const val = cropPreset?.value || 'auto';
+        if (val === 'auto') return { w: screenW, h: screenH };
+        const [w, h] = val.split('x').map(Number);
+        return { w: w || screenW, h: h || screenH };
+      };
+
+      const syncCropDim = () => {
+        const { w, h } = getTargetDims();
+        if (cropDim) cropDim.textContent = `${w}×${h}`;
+      };
+
       if (cropBtn && cropDim) {
-        cropDim.textContent = `${screenW}×${screenH}`;
+        syncCropDim();
+        cropPreset?.addEventListener('change', syncCropDim);
+
         cropBtn.addEventListener('click', () => {
           const src = cropBtn.getAttribute('data-src');
           const slug = cropBtn.getAttribute('data-slug') || 'wallpaper';
           if (!src) return;
+          const { w: targetW, h: targetH } = getTargetDims();
           const label = cropBtn.querySelector('.btn-label');
           if (label) label.textContent = 'Preparing crop…';
           cropBtn.disabled = true;
 
           const image = new Image();
-          image.crossOrigin = 'anonymous';
           image.onload = () => {
             try {
               const canvas = document.createElement('canvas');
-              canvas.width = screenW;
-              canvas.height = screenH;
+              canvas.width = targetW;
+              canvas.height = targetH;
               const ctx = canvas.getContext('2d');
               if (!ctx) throw new Error('No 2d context');
 
               const srcRatio = image.naturalWidth / image.naturalHeight;
-              const dstRatio = screenW / screenH;
+              const dstRatio = targetW / targetH;
               let sx = 0, sy = 0, sw = image.naturalWidth, sh = image.naturalHeight;
               if (srcRatio > dstRatio) {
                 sw = Math.round(image.naturalHeight * dstRatio);
@@ -486,32 +560,33 @@ const breadcrumbJsonLd = {
                 sy = Math.round((image.naturalHeight - sh) / 2);
               }
 
-              ctx.drawImage(image, sx, sy, sw, sh, 0, 0, screenW, screenH);
+              ctx.drawImage(image, sx, sy, sw, sh, 0, 0, targetW, targetH);
               canvas.toBlob(
                 (blob) => {
                   if (blob) {
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
                     a.href = url;
-                    a.download = `${slug}-${screenW}x${screenH}.jpg`;
+                    a.download = `${slug}-${targetW}x${targetH}.jpg`;
                     document.body.appendChild(a);
                     a.click();
                     a.remove();
                     setTimeout(() => URL.revokeObjectURL(url), 4000);
+                    window.whToast?.(`Downloaded ${targetW}×${targetH} crop`);
                   }
-                  if (label) label.textContent = 'Crop for my screen';
+                  if (label) label.textContent = 'Crop & Download';
                   cropBtn.disabled = false;
                 },
                 'image/jpeg',
                 0.92
               );
             } catch {
-              if (label) label.textContent = 'Crop for my screen';
+              if (label) label.textContent = 'Crop & Download';
               cropBtn.disabled = false;
             }
           };
           image.onerror = () => {
-            if (label) label.textContent = 'Crop for my screen';
+            if (label) label.textContent = 'Crop & Download';
             cropBtn.disabled = false;
           };
           image.src = src;
@@ -578,6 +653,7 @@ const breadcrumbJsonLd = {
               if (!hex) return;
               try {
                 await navigator.clipboard.writeText(hex);
+                window.whToast?.(`Copied ${hex}`);
                 if (paletteHint) {
                   paletteHint.textContent = `Copied ${hex}!`;
                   setTimeout(() => {
@@ -621,10 +697,12 @@ const breadcrumbJsonLd = {
         saveBtn.addEventListener('click', () => {
           if (!slug) return;
           const list = readSaved();
-          const next = list.includes(slug) ? list.filter((s) => s !== slug) : [slug, ...list];
+          const wasSaved = list.includes(slug);
+          const next = wasSaved ? list.filter((s) => s !== slug) : [slug, ...list];
           localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
           syncSaveUi();
           window.dispatchEvent(new Event('wh-saved-updated'));
+          window.whToast?.(wasSaved ? 'Removed from saved' : 'Saved to bookmarks');
         });
 
         syncSaveUi();

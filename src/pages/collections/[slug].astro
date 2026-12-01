@@ -1,0 +1,60 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import Ad from '../../components/Ad.astro';
+import { COLLECTIONS } from '../../lib/collections';
+import { getWallpapers } from '../../lib/utils';
+
+export async function getStaticPaths() {
+  const all = await getWallpapers();
+  return COLLECTIONS.map((col) => ({
+    params: { slug: col.slug },
+    props: { col, items: all.filter(col.match) },
+  })).filter((entry) => entry.props.items.length > 0);
+}
+
+const { col, items } = Astro.props;
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Collections', item: new URL('/collections/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: col.title, item: new URL(`/collections/${col.slug}/`, Astro.site).href },
+  ],
+};
+---
+<Base
+  title={`${col.title} Wallpapers – Free HD & 4K Collection`}
+  description={col.description}
+  jsonLd={breadcrumbJsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/collections/">Collections</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">{col.title}</span>
+  </nav>
+
+  <h1>{col.title}</h1>
+  <p class="muted prose">{col.description}</p>
+
+  <ul class="chips" style="margin-top:1rem;">
+    {COLLECTIONS.map((other) => (
+      <li>
+        <a
+          href={`/collections/${other.slug}/`}
+          aria-current={other.slug === col.slug ? 'page' : undefined}
+          class={other.slug === col.slug ? 'is-current-chip' : undefined}
+        >
+          {other.title}
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <Ad />
+  <Grid items={items} filterable={true} />
+</Base>

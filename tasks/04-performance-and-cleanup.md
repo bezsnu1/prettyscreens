@@ -9,9 +9,9 @@
 
 ## Actionable Tasks
 
-- [ ] **Prune unused CSS rules in `src/styles/global.css`**
+- [x] **Prune unused CSS rules in `src/styles/global.css`**
   - Remove legacy `.collection-rail`, `.rail-pill`, `.rail-pill-ghost` rules and verify no other orphaned selectors remain.
-- [ ] **Add automated post-build audit script (`scripts/audit-dist.mjs`)**
+- [x] **Add automated post-build audit script (`scripts/audit-dist.mjs`)**
   - Add `npm run audit` to `package.json` to automatically verify on `dist/`:
     - Zero broken internal links
     - Zero `<img>` missing `alt`, `width`, or `height`

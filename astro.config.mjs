@@ -1,7 +1,30 @@
 // @ts-check
+import fs from 'node:fs';
+import path from 'node:path';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { SITE } from './src/site.config.mjs';
+
+const slugify = (s) =>
+  s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+// Exclude thin tag pages (<3 wallpapers) from sitemap to protect crawl budget & SEO
+const thinTagUrls = new Set();
+try {
+  const dir = path.resolve('src/content/wallpapers');
+  const counts = new Map();
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
+    const data = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    for (const t of data.tags || []) {
+      const slug = slugify(t);
+      counts.set(slug, (counts.get(slug) || 0) + 1);
+    }
+  }
+  const base = SITE.url.replace(/\/$/, '');
+  for (const [slug, count] of counts.entries()) {
+    if (count < 3) thinTagUrls.add(`${base}/tag/${slug}/`);
+  }
+} catch {}
 
 export default defineConfig({
   site: SITE.url,
@@ -10,5 +33,9 @@ export default defineConfig({
     defaultLocale: 'en',
     locales: ['en'],
   },
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      filter: (page) => !thinTagUrls.has(page),
+    }),
+  ],
 });

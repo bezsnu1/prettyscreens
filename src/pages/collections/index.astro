@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import { COLLECTIONS } from '../../lib/collections';
+import { getWallpapers, img } from '../../lib/utils';
+import { SITE } from '../../site.config.mjs';
+
+const all = await getWallpapers();
+const cards = COLLECTIONS.map((col) => {
+  const items = all.filter(col.match);
+  const cover = items.find((w) => w.data.orientation === 'landscape') || items[0];
+  return { ...col, count: items.length, cover };
+}).filter((c) => c.count > 0);
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Collections', item: new URL('/collections/', Astro.site).href },
+  ],
+};
+---
+<Base
+  title="Curated Wallpaper Collections"
+  description={`Explore hand-picked mood and aesthetic wallpaper collections on ${SITE.name}: AMOLED pitch black, calm minimal, Nordic nature, warm golden hour, and deep space.`}
+  jsonLd={breadcrumbJsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Collections</span>
+  </nav>
+
+  <h1>Curated collections</h1>
+  <p class="muted prose">
+    Browse hand-picked sets grouped by mood, lighting, and screen style—from OLED pitch-black backgrounds to serene minimalist architecture and Nordic twilight landscapes.
+  </p>
+
+  <div class="cat-cards">
+    {cards.map((col) => (
+      <a class="cat-card" href={`/collections/${col.slug}/`} style={col.cover ? `background:${col.cover.data.color}` : undefined}>
+        {col.cover && (
+          <img
+            src={img(col.cover.data.thumb)}
+            alt={col.title}
+            width="600"
+            height={Math.round((600 * col.cover.data.height) / col.cover.data.width)}
+            loading="lazy"
+            decoding="async"
+          />
+        )}
+        <span class="cat-card-info">
+          <span class="cat-card-title">{col.title}</span>
+          <span class="cat-card-count">{col.count} {col.count === 1 ? 'wallpaper' : 'wallpapers'}</span>
+        </span>
+      </a>
+    ))}
+  </div>
+</Base>

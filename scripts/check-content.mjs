@@ -4,11 +4,18 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { CONTENT_DIR, ROOT, exists } from './lib.mjs';
 
+import { SITE } from '../src/site.config.mjs';
+
 const errors = [];
 const warnings = [];
 const titles = new Map();
+const tagCounts = new Map();
 const files = (await fs.readdir(CONTENT_DIR)).filter((f) => f.endsWith('.json'));
 const usesR2 = Boolean(process.env.PUBLIC_IMAGE_BASE);
+
+if (SITE.contactEmail?.includes('example.com')) {
+  warnings.push('site.config.mjs: replace placeholder contactEmail before applying for AdSense');
+}
 
 for (const f of files) {
   const d = JSON.parse(await fs.readFile(path.join(CONTENT_DIR, f), 'utf8'));
@@ -40,6 +47,7 @@ for (const f of files) {
     if (d.tags.length < 5 || d.tags.length > 8) w(`recommended 5-8 tags (has ${d.tags.length})`);
     for (const tag of d.tags) {
       if (tag !== tag.toLowerCase()) e(`tag "${tag}" must be lowercase`);
+      tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
     }
   }
 
@@ -67,4 +75,5 @@ if (errors.length) {
   errors.forEach((x) => console.error('✗', x));
   process.exit(1);
 }
-console.log(`✓ ${files.length} wallpapers OK`);
+const singletons = [...tagCounts.values()].filter((c) => c === 1).length;
+console.log(`✓ ${files.length} wallpapers OK (${tagCounts.size} unique tags, ${singletons} single-item tags marked noindex)`);
