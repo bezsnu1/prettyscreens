@@ -117,6 +117,13 @@ const fontsHref =
     <slot name="head" />
   </head>
   <body>
+    <svg aria-hidden="true" width="0" height="0" style="display:none">
+      <symbol id="ic-orient-portrait" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="1.5" width="8" height="13" rx="1.6" /></symbol>
+      <symbol id="ic-orient-square" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="2.5" width="11" height="11" rx="1.6" /></symbol>
+      <symbol id="ic-orient-landscape" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="3.5" width="13" height="9" rx="1.6" /></symbol>
+      <symbol id="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" /><circle cx="12" cy="12" r="2.6" /></symbol>
+      <symbol id="ic-bookmark" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h10a1 1 0 0 1 1 1v12.5l-6-3.8-6 3.8V4.5a1 1 0 0 1 1-1z" /></symbol>
+    </svg>
     <a class="skip-link" href="#main-content">Skip to content</a>
 
     <header class="site-header">
@@ -385,6 +392,7 @@ const fontsHref =
 
         const syncAllSavedUi = () => {
           const list = readSaved();
+          const savedSet = new Set(list);
           const count = list.length;
           document.querySelectorAll('[data-saved-badge]').forEach((badge) => {
             badge.textContent = String(count);
@@ -392,7 +400,7 @@ const fontsHref =
           });
           document.querySelectorAll('[data-quick-save]').forEach((btn) => {
             const slug = btn.getAttribute('data-quick-save');
-            const active = Boolean(slug && list.includes(slug));
+            const active = Boolean(slug && savedSet.has(slug));
             btn.classList.toggle('is-saved', active);
             btn.setAttribute('aria-pressed', String(active));
             btn.setAttribute('aria-label', active ? 'Remove from saved' : 'Save wallpaper');
@@ -532,7 +540,11 @@ const fontsHref =
         cmdModal?.addEventListener('click', (e) => {
           if (e.target === cmdModal) closeCmd();
         });
-        cmdInput?.addEventListener('input', () => renderCmd(cmdInput.value));
+        let cmdDebounce = null;
+        cmdInput?.addEventListener('input', () => {
+          clearTimeout(cmdDebounce);
+          cmdDebounce = setTimeout(() => renderCmd(cmdInput.value), 80);
+        });
         cmdInput?.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             const firstLink = cmdResults?.querySelector('a.wh-cmd-item');
@@ -618,10 +630,18 @@ const fontsHref =
 
         const backToTop = document.getElementById('back-to-top');
         if (backToTop) {
+          let scrollTick = false;
           const syncTopBtn = () => {
+            scrollTick = false;
             backToTop.hidden = window.scrollY < Math.max(480, window.innerHeight * 1.5);
           };
-          window.addEventListener('scroll', syncTopBtn, { passive: true });
+          const onScroll = () => {
+            if (!scrollTick) {
+              scrollTick = true;
+              requestAnimationFrame(syncTopBtn);
+            }
+          };
+          window.addEventListener('scroll', onScroll, { passive: true });
           backToTop.addEventListener('click', () => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           });

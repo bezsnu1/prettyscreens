@@ -1,6 +1,8 @@
-const SHELL_CACHE = 'wh-shell-v3';
+const SHELL_CACHE = 'wh-shell-v4';
 const IMG_CACHE = 'wh-img-v1';
 const MAX_IMG_ENTRIES = 60;
+const MAX_SHELL_ENTRIES = 40;
+const NAV_TIMEOUT_MS = 2500;
 const SHELL_ASSETS = [
   '/',
   '/offline/',
@@ -94,18 +96,34 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // HTML navigations: network-first with /offline/ fallback
+  // HTML navigations: network-first with 2.5s timeout fallback to cache / /offline/
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
-        .then((res) => {
+      (async () => {
+        const cache = await caches.open(SHELL_CACHE);
+        const cached = await cache.match(request);
+        const netPromise = fetch(request).then((res) => {
           if (res.ok) {
-            const copy = res.clone();
-            caches.open(SHELL_CACHE).then((c) => c.put(request, copy));
+            cache.put(request, res.clone()).then(() => trimCache(SHELL_CACHE, MAX_SHELL_ENTRIES));
           }
           return res;
-        })
-        .catch(() => caches.match(request).then((m) => m || caches.match('/offline/'))),
+        });
+
+        if (cached) {
+          const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve(cached), NAV_TIMEOUT_MS));
+          try {
+            return await Promise.race([netPromise, timeoutPromise]);
+          } catch {
+            return cached;
+          }
+        }
+
+        try {
+          return await netPromise;
+        } catch {
+          return (await caches.match('/offline/')) || new Response('Offline', { status: 503 });
+        }
+      })(),
     );
   }
 });

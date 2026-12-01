@@ -162,7 +162,7 @@ const showColorFilter = availableColors.length > 1;
   )}
 
   <div class="grid" data-grid-container data-density="balanced">
-    {items.map((wp, i) => <WallpaperCard wp={wp} eager={i < 4} />)}
+    {items.map((wp, i) => <WallpaperCard wp={wp} eager={i < 4} hidden={i >= pageSize} />)}
   </div>
 
   {items.length === 0 && <p class="muted">No wallpapers here yet.</p>}
