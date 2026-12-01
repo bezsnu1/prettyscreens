@@ -51,6 +51,13 @@ The site is an Astro static site deployed to **Cloudflare Workers** (`wrangler.j
 - [x] Grow the wallpaper catalog across multiple categories (`nature`, `dark`, `abstract`, `space`, `minimal`, `architecture`) with fresh desktop and phone originals via `scripts/lib.mjs`.
 - [ ] Generate the remaining 16 requested AI wallpapers once the image-generation quota resets (~5h window).
 
+## Phase 7: UX Polish, Smart Filtering & Session Depth
+- [x] Make `Grid.astro` filter bar context-aware (hide empty orientation/resolution options, add live result counter and A–Z sort).
+- [x] Add inline hero search bar and desktop/phone catalog breakdown on the homepage (`src/pages/index.astro`).
+- [x] Upgrade `/search/` with quick suggestion chips, device orientation filters, and desktop/phone keyword aliases.
+- [x] Add Share button (Web Share API + clipboard fallback), smart "Best fit" screen-resolution badge on download buttons, and Previous/Next wallpaper navigation (with ArrowLeft/ArrowRight keyboard shortcuts) on `src/pages/wallpaper/[slug].astro`.
+- [x] Upgrade global footer with structured Explore links and add an accessible Back-to-top button in `src/layouts/Base.astro`.
+
 ---
 
 ## Completed Log
@@ -61,3 +68,4 @@ The site is an Astro static site deployed to **Cloudflare Workers** (`wrangler.j
 - **2026-11-30**: Added Phase 6 growth features — `/desktop/` and `/phone/` SEO landing pages, client-side Saved Wallpapers (`/saved/`) with Save toggle and live header counter, and RSS 2.0 feed (`/rss.xml`).
 - **2026-11-30**: Generated and published 6 original AI wallpapers across `dark`, `nature`, `abstract`, and `space` (4 desktop + 2 phone) processed via `scripts/lib.mjs`, bringing the catalog to 9 wallpapers across 5 categories.
 - **2026-11-30**: Generated and published 14 more original AI wallpapers across `nature`, `dark`, `abstract`, `space`, `minimal`, and `architecture` (10 desktop + 4 phone), bringing the catalog to 23 wallpapers across 6 categories (hit `gemini-3.1-flash-image` 5h quota after 20 total generations).
+- **2026-11-30**: Completed Phase 7 UX & discovery polish — context-aware `Grid.astro` filters with live counts and A–Z sort, homepage hero inline search bar, `/search/` suggestion chips and device filter, wallpaper Share button, smart "Best fit" download badge, Prev/Next wallpaper navigation with arrow keys, structured Explore footer links, and Back-to-top button.

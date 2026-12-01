@@ -8,6 +8,8 @@ import { getWallpapers, titleCase, slugify } from '../lib/utils';
 const all = await getWallpapers();
 const categories = [...new Set(all.map((w) => w.data.category))].sort();
 const has4K = all.some((w) => Math.max(w.data.width, w.data.height) >= 3840);
+const desktopCount = all.filter((w) => w.data.orientation === 'landscape').length;
+const phoneCount = all.filter((w) => w.data.orientation === 'portrait').length;
 const websiteJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -30,12 +32,25 @@ const websiteJsonLd = {
       <p class="hero-eyebrow">{has4K ? 'Free 4K, 2K & HD Downloads' : 'Free High-Resolution Downloads'} · No Watermarks</p>
       <h1 id="hero-heading">{SITE.tagline}</h1>
       <p class="hero-lead">{SITE.description}</p>
+
+      <form class="hero-search" action="/search/" method="get" role="search">
+        <label class="sr-only" for="hero-search-input">Search wallpapers</label>
+        <input
+          id="hero-search-input"
+          type="search"
+          name="q"
+          placeholder="Search dark, mountain, space, minimal, phone..."
+          autocomplete="off"
+        />
+        <button type="submit" class="btn">Search</button>
+      </form>
+
       <div class="hero-stats" aria-label="Catalog highlights">
         <span class="stat"><strong>{all.length}</strong> {all.length === 1 ? 'wallpaper' : 'wallpapers'}</span>
         <span class="stat-dot" aria-hidden="true">·</span>
-        <span class="stat"><strong>{categories.length}</strong> {categories.length === 1 ? 'category' : 'categories'}</span>
+        <span class="stat"><strong>{desktopCount}</strong> desktop &amp; <strong>{phoneCount}</strong> phone</span>
         <span class="stat-dot" aria-hidden="true">·</span>
-        <span class="stat">Desktop &amp; mobile ready</span>
+        <span class="stat"><strong>{categories.length}</strong> {categories.length === 1 ? 'category' : 'categories'}</span>
       </div>
     </div>
 

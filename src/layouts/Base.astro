@@ -114,12 +114,26 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 
     <footer class="site-footer">
       <div class="wrap footer-inner">
-        <p>© {new Date().getFullYear()} {SITE.name}. All wallpapers are free for personal use.</p>
-        <p class="footer-links">
-          <a href="/about/">About</a> · <a href="/privacy/">Privacy Policy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a> · <a href="/rss.xml">RSS</a>
-        </p>
+        <div class="footer-col">
+          <p class="footer-brand">{SITE.name}</p>
+          <p>© {new Date().getFullYear()} {SITE.name}. All wallpapers are free for personal use.</p>
+        </div>
+        <div class="footer-navs">
+          <p class="footer-links" aria-label="Explore">
+            <a href="/desktop/">Desktop 4K</a> · <a href="/phone/">Phone</a> · <a href="/category/">Categories</a> · <a href="/tag/">Tags</a> · <a href="/search/">Search</a> · <a href="/saved/">Saved</a>
+          </p>
+          <p class="footer-links" aria-label="Information">
+            <a href="/about/">About</a> · <a href="/privacy/">Privacy Policy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a> · <a href="/rss.xml">RSS</a>
+          </p>
+        </div>
       </div>
     </footer>
+
+    <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top" hidden>
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="5 12 10 7 15 12" />
+      </svg>
+    </button>
 
     <script is:inline>
       (() => {
@@ -151,10 +165,25 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
           const tag = document.activeElement?.tagName;
           if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
           e.preventDefault();
-          const searchInput = document.getElementById('search-page-input');
+          const searchInput =
+            document.getElementById('search-page-input') ||
+            document.getElementById('hero-search-input');
           if (searchInput) searchInput.focus();
           else window.location.href = '/search/';
         });
+
+        const backToTop = document.getElementById('back-to-top');
+        if (backToTop) {
+          const syncTopBtn = () => {
+            backToTop.hidden = window.scrollY < 480;
+          };
+          window.addEventListener('scroll', syncTopBtn, { passive: true });
+          backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+          syncTopBtn();
+        }
+
         const updateSavedBadge = () => {
           const badge = document.getElementById('nav-saved-count');
           if (!badge) return;

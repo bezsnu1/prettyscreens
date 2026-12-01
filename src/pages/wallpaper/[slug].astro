@@ -7,7 +7,7 @@ import { SITE } from '../../site.config.mjs';
 
 export async function getStaticPaths() {
   const all = await getWallpapers();
-  return all.map((wp) => {
+  return all.map((wp, idx) => {
     const related = all
       .filter((o) => o.id !== wp.id)
       .map((o) => ({
@@ -20,11 +20,21 @@ export async function getStaticPaths() {
       .sort((a, b) => b.score - a.score)
       .slice(0, 8)
       .map((x) => x.o);
-    return { params: { slug: wp.id }, props: { wp, related } };
+    const prevWp = all[(idx - 1 + all.length) % all.length];
+    const nextWp = all[(idx + 1) % all.length];
+    return {
+      params: { slug: wp.id },
+      props: {
+        wp,
+        related,
+        prevWp: all.length > 1 ? prevWp : null,
+        nextWp: all.length > 1 ? nextWp : null,
+      },
+    };
   });
 }
 
-const { wp, related } = Astro.props;
+const { wp, related, prevWp, nextWp } = Astro.props;
 const d = wp.data;
 const previewH = Math.round((1600 * d.height) / d.width);
 const tier = getResolutionTier(d.width, d.height);
@@ -112,6 +122,23 @@ const breadcrumbJsonLd = {
             <span class="save-btn-label">Save</span>
           </button>
 
+          <button
+            type="button"
+            class="preview-fullscreen-btn"
+            id="share-wallpaper-btn"
+            data-title={d.title}
+            aria-label={`Share ${d.title}`}
+          >
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="14.5" cy="4.5" r="2.2" />
+              <circle cx="5.5" cy="10" r="2.2" />
+              <circle cx="14.5" cy="15.5" r="2.2" />
+              <line x1="7.5" y1="8.9" x2="12.5" y2="5.6" />
+              <line x1="7.5" y1="11.1" x2="12.5" y2="14.4" />
+            </svg>
+            <span class="share-btn-label">Share</span>
+          </button>
+
           <button type="button" class="preview-fullscreen-btn" id="open-lightbox" aria-label="Open fullscreen preview">
             <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="13 3 17 3 17 7" />
@@ -145,10 +172,16 @@ const breadcrumbJsonLd = {
     <aside class="wp-sidebar">
       <h1>{d.title}</h1>
       <p class="muted">{d.description}</p>
-      <div class="downloads">
+      <div class="downloads" id="wp-downloads">
         {d.downloads.map((dl, i) => (
-          <a class={`btn ${i === 0 ? '' : 'secondary'}`} href={img(dl.file)} download>
-            <span>Download {dl.label}</span>
+          <a
+            class={`btn ${i === 0 ? '' : 'secondary'}`}
+            href={img(dl.file)}
+            download
+            data-dl-width={dl.width}
+            data-dl-height={dl.height}
+          >
+            <span class="btn-label">Download {dl.label}</span>
             <span class="btn-dim">{dl.width}×{dl.height}</span>
           </a>
         ))}
@@ -175,6 +208,23 @@ const breadcrumbJsonLd = {
       <Ad />
     </aside>
   </div>
+
+  {(prevWp || nextWp) && (
+    <nav class="wp-pager" aria-label="Adjacent wallpapers">
+      {prevWp && (
+        <a class="wp-pager-link wp-pager-prev" id="wp-prev-link" href={`/wallpaper/${prevWp.id}/`}>
+          <span class="wp-pager-dir">← Previous</span>
+          <span class="wp-pager-title">{prevWp.data.title}</span>
+        </a>
+      )}
+      {nextWp && (
+        <a class="wp-pager-link wp-pager-next" id="wp-next-link" href={`/wallpaper/${nextWp.id}/`}>
+          <span class="wp-pager-dir">Next →</span>
+          <span class="wp-pager-title">{nextWp.data.title}</span>
+        </a>
+      )}
+    </nav>
+  )}
 
   {related.length > 0 && (
     <section aria-labelledby="similar-heading">
@@ -243,6 +293,17 @@ const breadcrumbJsonLd = {
       });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeLightbox();
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (lightbox && !lightbox.hidden) return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === 'ArrowLeft') {
+          const prev = document.getElementById('wp-prev-link');
+          if (prev) window.location.href = prev.getAttribute('href');
+        } else if (e.key === 'ArrowRight') {
+          const next = document.getElementById('wp-next-link');
+          if (next) window.location.href = next.getAttribute('href');
+        }
       });
 
       const copyBtn = document.querySelector('.copy-hex-btn');
@@ -259,6 +320,62 @@ const breadcrumbJsonLd = {
           copyBtn.textContent = hex;
         }
       });
+
+      const shareBtn = document.getElementById('share-wallpaper-btn');
+      if (shareBtn) {
+        const shareLabel = shareBtn.querySelector('.share-btn-label');
+        shareBtn.addEventListener('click', async () => {
+          const title = shareBtn.getAttribute('data-title') || document.title;
+          const url = window.location.href;
+          if (navigator.share) {
+            try {
+              await navigator.share({ title, url });
+              return;
+            } catch {
+              // User canceled or share unsupported; fall back to clipboard.
+            }
+          }
+          try {
+            await navigator.clipboard.writeText(url);
+            if (shareLabel) shareLabel.textContent = 'Link copied!';
+            setTimeout(() => {
+              if (shareLabel) shareLabel.textContent = 'Share';
+            }, 1800);
+          } catch {
+            // Ignore clipboard errors on restricted contexts.
+          }
+        });
+      }
+
+      const dlContainer = document.getElementById('wp-downloads');
+      if (dlContainer) {
+        const links = Array.from(dlContainer.querySelectorAll('a[data-dl-width]'));
+        if (links.length > 1) {
+          const dpr = Math.min(window.devicePixelRatio || 1, 3);
+          const screenW = Math.round(window.screen.width * dpr);
+          const screenH = Math.round(window.screen.height * dpr);
+          let best = null;
+          let bestScore = Infinity;
+          for (const link of links) {
+            const w = Number(link.getAttribute('data-dl-width') || 0);
+            const h = Number(link.getAttribute('data-dl-height') || 0);
+            const fits = w >= screenW && h >= screenH;
+            const diff = Math.abs(w - screenW) + Math.abs(h - screenH);
+            const score = (fits ? 0 : 100000) + diff;
+            if (score < bestScore) {
+              bestScore = score;
+              best = link;
+            }
+          }
+          if (best) {
+            const badge = document.createElement('span');
+            badge.className = 'btn-fit-badge';
+            badge.textContent = 'Best fit';
+            best.querySelector('.btn-label')?.appendChild(badge);
+          }
+        }
+      }
+
       const saveBtn = document.getElementById('save-wallpaper-btn');
       if (saveBtn) {
         const STORAGE_KEY = 'wh_saved_wallpapers_v1';

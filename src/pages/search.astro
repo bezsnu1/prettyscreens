@@ -21,12 +21,30 @@ import { SITE } from '../site.config.mjs';
       id="search-page-input"
       type="search"
       name="q"
-      placeholder="Try &quot;forest&quot;, &quot;minimal&quot;, &quot;mountain&quot;, &quot;dark&quot;..."
+      placeholder="Try &quot;forest&quot;, &quot;minimal&quot;, &quot;amoled&quot;, &quot;space&quot;..."
       autocomplete="off"
       autofocus
     />
     <button type="submit" class="btn">Search</button>
   </form>
+
+  <div class="search-suggestions" aria-label="Suggested searches">
+    <span class="filter-label">Popular</span>
+    <div class="search-suggestion-chips">
+      {['4k', 'dark', 'amoled', 'nature', 'minimal', 'space', 'architecture', 'phone', 'desktop'].map((term) => (
+        <button type="button" class="filter-pill" data-suggest={term}>{term}</button>
+      ))}
+    </div>
+  </div>
+
+  <div class="filter-bar search-filter-bar" role="region" aria-label="Filter search results by device">
+    <div class="filter-group" role="group" aria-label="Filter by orientation">
+      <span class="filter-label">Device</span>
+      <button type="button" class="filter-pill is-active" data-search-orientation="all" aria-pressed="true">All</button>
+      <button type="button" class="filter-pill" data-search-orientation="landscape" aria-pressed="false">Desktop</button>
+      <button type="button" class="filter-pill" data-search-orientation="portrait" aria-pressed="false">Phone</button>
+    </div>
+  </div>
 
   <p class="muted" id="search-status" aria-live="polite"></p>
   <div class="grid" id="search-results"></div>
@@ -37,8 +55,11 @@ import { SITE } from '../site.config.mjs';
       const input = document.getElementById('search-page-input');
       const status = document.getElementById('search-status');
       const results = document.getElementById('search-results');
+      const orientBtns = document.querySelectorAll('[data-search-orientation]');
+      const suggestBtns = document.querySelectorAll('[data-suggest]');
       if (!form || !input || !status || !results) return;
 
+      let activeOrientation = 'all';
       let indexPromise = null;
       const loadIndex = () => {
         if (!indexPromise) {
@@ -54,14 +75,23 @@ import { SITE } from '../site.config.mjs';
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
 
+      const orientAlias = (o) =>
+        o === 'portrait' ? 'portrait phone mobile vertical' : o === 'landscape' ? 'landscape desktop widescreen horizontal' : 'square';
+
       const render = (items, query) => {
+        const deviceNote =
+          activeOrientation === 'landscape'
+            ? ' (Desktop)'
+            : activeOrientation === 'portrait'
+              ? ' (Phone)'
+              : '';
         if (!query) {
-          status.textContent = `Showing all ${items.length} wallpapers. Type to filter instantly.`;
+          status.textContent = `Showing ${items.length} ${items.length === 1 ? 'wallpaper' : 'wallpapers'}${deviceNote}. Type to filter instantly.`;
         } else {
           status.textContent =
             items.length === 0
-              ? `No wallpapers matched "${query}". Try a broader keyword or browse categories.`
-              : `Found ${items.length} ${items.length === 1 ? 'wallpaper' : 'wallpapers'} for "${query}".`;
+              ? `No wallpapers matched "${query}"${deviceNote}. Try a broader keyword or browse categories.`
+              : `Found ${items.length} ${items.length === 1 ? 'wallpaper' : 'wallpapers'} for "${query}"${deviceNote}.`;
         }
 
         results.innerHTML = items
@@ -86,14 +116,20 @@ import { SITE } from '../site.config.mjs';
         const query = raw.trim();
         const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
         const all = await loadIndex();
-        const matched =
-          terms.length === 0
-            ? all
-            : all.filter((item) => {
-                const haystack = `${item.title} ${item.description} ${item.category} ${(item.tags || []).join(' ')} ${item.orientation} ${item.tier || ''}`.toLowerCase();
-                return terms.every((t) => haystack.includes(t));
-              });
+        const matched = all.filter((item) => {
+          if (activeOrientation !== 'all' && item.orientation !== activeOrientation) return false;
+          if (terms.length === 0) return true;
+          const haystack = `${item.title} ${item.description} ${item.category} ${(item.tags || []).join(' ')} ${orientAlias(item.orientation)} ${item.tier || ''}`.toLowerCase();
+          return terms.every((t) => haystack.includes(t));
+        });
         render(matched, query);
+      };
+
+      const syncUrl = (val) => {
+        const url = new URL(window.location.href);
+        if (val.trim()) url.searchParams.set('q', val.trim());
+        else url.searchParams.delete('q');
+        window.history.replaceState({}, '', url);
       };
 
       const params = new URLSearchParams(window.location.search);
@@ -102,17 +138,35 @@ import { SITE } from '../site.config.mjs';
       runSearch(initialQ);
 
       input.addEventListener('input', () => {
-        const val = input.value;
-        const url = new URL(window.location.href);
-        if (val.trim()) url.searchParams.set('q', val.trim());
-        else url.searchParams.delete('q');
-        window.history.replaceState({}, '', url);
-        runSearch(val);
+        syncUrl(input.value);
+        runSearch(input.value);
       });
 
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         runSearch(input.value);
+      });
+
+      orientBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeOrientation = btn.getAttribute('data-search-orientation') || 'all';
+          orientBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', String(active));
+          });
+          runSearch(input.value);
+        });
+      });
+
+      suggestBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const term = btn.getAttribute('data-suggest') || '';
+          input.value = term;
+          syncUrl(term);
+          runSearch(term);
+          input.focus();
+        });
       });
     })();
   </script>

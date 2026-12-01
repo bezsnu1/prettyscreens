@@ -10,32 +10,71 @@ interface Props {
 
 const { items, filterable = false, pageSize = 24 } = Astro.props;
 const gridId = `grid-${Math.random().toString(36).slice(2, 8)}`;
+
+const orientationDefs = [
+  { value: 'landscape', label: 'Desktop' },
+  { value: 'portrait', label: 'Phone' },
+  { value: 'square', label: 'Square' },
+] as const;
+
+const availableOrientations = orientationDefs.filter((o) =>
+  items.some((wp) => wp.data.orientation === o.value)
+);
+
+const resolutionDefs = ['4K', '2K', 'HD'] as const;
+const getTier = (w: number, h: number) => {
+  const longEdge = Math.max(w, h);
+  if (longEdge >= 3840) return '4K';
+  if (longEdge >= 2560) return '2K';
+  if (longEdge >= 1920) return 'HD';
+  return '';
+};
+const availableResolutions = resolutionDefs.filter((tier) =>
+  items.some((wp) => getTier(wp.data.width, wp.data.height) === tier)
+);
+
+const showOrientFilter = availableOrientations.length > 1;
+const showResFilter = availableResolutions.length > 1;
 ---
 <div class="grid-wrapper" data-grid-wrapper={gridId} data-page-size={pageSize}>
   {filterable && items.length > 0 && (
     <div class="filter-bar" role="region" aria-label="Filter and sort wallpapers">
-      <div class="filter-group" role="group" aria-label="Filter by orientation">
-        <span class="filter-label">Device</span>
-        <button type="button" class="filter-pill is-active" data-filter-orientation="all" aria-pressed="true">All</button>
-        <button type="button" class="filter-pill" data-filter-orientation="landscape" aria-pressed="false">Desktop</button>
-        <button type="button" class="filter-pill" data-filter-orientation="portrait" aria-pressed="false">Phone</button>
-        <button type="button" class="filter-pill" data-filter-orientation="square" aria-pressed="false">Square</button>
-      </div>
+      {showOrientFilter && (
+        <div class="filter-group" role="group" aria-label="Filter by orientation">
+          <span class="filter-label">Device</span>
+          <button type="button" class="filter-pill is-active" data-filter-orientation="all" aria-pressed="true">All</button>
+          {availableOrientations.map((o) => (
+            <button type="button" class="filter-pill" data-filter-orientation={o.value} aria-pressed="false">
+              {o.label}
+            </button>
+          ))}
+        </div>
+      )}
 
-      <div class="filter-group" role="group" aria-label="Filter by resolution">
-        <span class="filter-label">Quality</span>
-        <button type="button" class="filter-pill is-active" data-filter-resolution="all" aria-pressed="true">All</button>
-        <button type="button" class="filter-pill" data-filter-resolution="4K" aria-pressed="false">4K</button>
-        <button type="button" class="filter-pill" data-filter-resolution="2K" aria-pressed="false">2K</button>
-        <button type="button" class="filter-pill" data-filter-resolution="HD" aria-pressed="false">HD</button>
-      </div>
+      {showResFilter && (
+        <div class="filter-group" role="group" aria-label="Filter by resolution">
+          <span class="filter-label">Quality</span>
+          <button type="button" class="filter-pill is-active" data-filter-resolution="all" aria-pressed="true">All</button>
+          {availableResolutions.map((tier) => (
+            <button type="button" class="filter-pill" data-filter-resolution={tier} aria-pressed="false">
+              {tier}
+            </button>
+          ))}
+        </div>
+      )}
 
-      <div class="filter-sort">
-        <label class="filter-label" for={`${gridId}-sort`}>Sort</label>
-        <select id={`${gridId}-sort`} class="filter-select" data-filter-sort>
-          <option value="newest">Newest first</option>
-          <option value="resolution">Highest resolution</option>
-        </select>
+      <div class="filter-meta">
+        <span class="filter-count" data-filter-count aria-live="polite">
+          Showing {Math.min(items.length, pageSize)} of {items.length}
+        </span>
+        <div class="filter-sort">
+          <label class="filter-label" for={`${gridId}-sort`}>Sort</label>
+          <select id={`${gridId}-sort`} class="filter-select" data-filter-sort>
+            <option value="newest">Newest first</option>
+            <option value="resolution">Highest resolution</option>
+            <option value="title">Title (A–Z)</option>
+          </select>
+        </div>
       </div>
     </div>
   )}
@@ -74,6 +113,7 @@ const gridId = `grid-${Math.random().toString(36).slice(2, 8)}`;
 
       const cards = Array.from(container.querySelectorAll('.card'));
       const emptyEl = root.querySelector('[data-filter-empty]');
+      const countEl = root.querySelector('[data-filter-count]');
       const loadMoreWrap = root.querySelector('[data-load-more-wrap]');
       const loadMoreBtn = root.querySelector('[data-load-more]');
       const orientBtns = root.querySelectorAll('[data-filter-orientation]');
@@ -86,12 +126,18 @@ const gridId = `grid-${Math.random().toString(36).slice(2, 8)}`;
           if (sortBy === 'resolution') {
             return Number(b.getAttribute('data-pixels') || 0) - Number(a.getAttribute('data-pixels') || 0);
           }
+          if (sortBy === 'title') {
+            const ta = a.querySelector('.card-title')?.textContent || '';
+            const tb = b.querySelector('.card-title')?.textContent || '';
+            return ta.localeCompare(tb);
+          }
           return Number(b.getAttribute('data-added') || 0) - Number(a.getAttribute('data-added') || 0);
         });
 
         sorted.forEach((card) => container.appendChild(card));
 
         let matchedCount = 0;
+        let shownCount = 0;
         sorted.forEach((card) => {
           const cOrient = card.getAttribute('data-orientation') || '';
           const cRes = card.getAttribute('data-resolution') || '';
@@ -99,12 +145,20 @@ const gridId = `grid-${Math.random().toString(36).slice(2, 8)}`;
           const matchesRes = resolution === 'all' || cRes === resolution;
           if (matchesOrient && matchesRes) {
             matchedCount += 1;
-            card.hidden = matchedCount > visibleLimit;
+            const visible = matchedCount <= visibleLimit;
+            card.hidden = !visible;
+            if (visible) shownCount += 1;
           } else {
             card.hidden = true;
           }
         });
 
+        if (countEl) {
+          countEl.textContent =
+            matchedCount === shownCount
+              ? `${matchedCount} ${matchedCount === 1 ? 'wallpaper' : 'wallpapers'}`
+              : `Showing ${shownCount} of ${matchedCount}`;
+        }
         if (emptyEl) emptyEl.hidden = matchedCount > 0;
         if (loadMoreWrap) loadMoreWrap.hidden = matchedCount <= visibleLimit;
       };
