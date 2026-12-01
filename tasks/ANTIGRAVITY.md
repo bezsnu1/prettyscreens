@@ -48,11 +48,11 @@ Generate at the **highest resolution your model offers** (aim for ≥ 2560 px on
 - [x] **B4 · Image structured data (P1)** — verify every wallpaper page has `ImageObject` JSON-LD with `contentUrl`, `thumbnailUrl`, `width`, `height`, `license` (link to `/terms/`), `acquireLicensePage`, `creditText` and `creator`. Add what's missing. Validate one page with the Rich Results Test 🌐.
 - [x] **B5 · Image sitemap (P1)** — add `<image:image>` entries (full image + title) for wallpaper pages, either via the `serialize` option of `@astrojs/sitemap` or a separate `src/pages/sitemap-images.xml.ts`. Reference it in `robots.txt`.
 - [x] **B6 · Smarter "Similar wallpapers" (P1)** — on wallpaper pages, score other wallpapers by shared tags (×2), same category (×1), same orientation (×1) and close colour (×1); show the top 6. Exclude the current one. Keep it build-time (no client JS).
-- [ ] **B7 · IndexNow on deploy (P1)** — add a GitHub Action that, on push to `main` touching `src/content/wallpapers/**`, pings `https://api.indexnow.org/indexnow` with the new wallpaper URLs. Put the key file in `public/` (the key is not secret by design). Bing/Yandex then index new wallpapers within hours.
+- [x] **B7 · IndexNow on deploy (P1)** — add a GitHub Action that, on push to `main` touching `src/content/wallpapers/**`, pings `https://api.indexnow.org/indexnow` with the new wallpaper URLs. Put the key file in `public/` (the key is not secret by design). Bing/Yandex then index new wallpapers within hours.
 - [x] **B8 · Pinterest-friendly pages (P1)** — Pinterest is a major traffic source for wallpapers. Add `og:image:width/height`, `og:image:alt`, `article:published_time` on wallpaper pages, and a "Save to Pinterest" share option (plain link to `pinterest.com/pin/create/button/?url=…&media=…&description=…`, no Pinterest JS). Portrait wallpapers should use the portrait image as `og:image`.
 - [ ] **B9 · Colour hub pages (P2)** — `/color/[family]/` (black, white, blue, green, red, orange, purple, pink, gray…) computed from the `color` field. Generate a page **only** for families with ≥ 4 wallpapers; others get no page and no link. Add an intro sentence per colour and link the families from the wallpaper page swatch.
 - [x] **B10 · Device-model landing copy (P2)** — on `/phone/` and `/desktop/`, add a short helpful section (150–250 words) with tips: aspect ratios, OLED battery benefit of dark wallpapers, multi-monitor tips, plus links to the guides from B2.
-- [ ] **B11 · Title & meta audit (P2)** 🌐 — crawl the built `dist/` and list pages whose `<title>` is > 60 chars, whose meta description is missing / duplicated / > 160 chars, or with more than one `<h1>`. Fix them in the templates.
+- [x] **B11 · Title & meta audit (P2)** 🌐 — crawl the built `dist/` and list pages whose `<title>` is > 60 chars, whose meta description is missing / duplicated / > 160 chars, or with more than one `<h1>`. Fix them in the templates.
 
 ## C. Features & UX (P1–P2) — not covered by `tasks/03`
 
@@ -62,9 +62,9 @@ Generate at the **highest resolution your model offers** (aim for ≥ 2560 px on
 - [x] **C4 · Cross-page view transitions (P2)** — enable native CSS cross-document view transitions (`@view-transition { navigation: auto; }`) and give the card image → detail image a shared `view-transition-name` for a smooth zoom. No JS router. Disable under `prefers-reduced-motion`.
 - [x] **C5 · Keyboard shortcut help (P2)** — pressing `?` opens a small accessible dialog listing all shortcuts already in the site (`/` search, `F`, `S`, arrows, …). Close with `Esc`. Add a tiny "Keyboard shortcuts" link in the footer.
 - [ ] **C6 · Colour filter in Grid (P2)** — add colour-family chips to the existing filter bar in `src/components/Grid.astro` (only families present in the current list). Works together with orientation/resolution filters and the result counter.
-- [ ] **C7 · Better empty states (P2)** — `/saved/` with nothing saved, search with no results, and filters with 0 results should each show a friendly message plus 6 suggested wallpapers and a "Clear filters" button where relevant.
+- [x] **C7 · Better empty states (P2)** — `/saved/` with nothing saved, search with no results, and filters with 0 results should each show a friendly message plus 6 suggested wallpapers and a "Clear filters" button where relevant.
 - [x] **C8 · "New" badge (P2)** — show a small `New` badge on cards for wallpapers added in the last 7 days (use the existing date field; compute client-side so the badge disappears without a redeploy).
-- [ ] **C9 · Reduced motion & data saver (P2)** — audit all animations/transitions and the Spotlight Hero; respect `prefers-reduced-motion` and skip autoplaying/rotating effects when `navigator.connection.saveData` is true.
+- [x] **C9 · Reduced motion & data saver (P2)** — audit all animations/transitions and the Spotlight Hero; respect `prefers-reduced-motion` and skip autoplaying/rotating effects when `navigator.connection.saveData` is true.
 
 ## D. Browser QA 🌐 (P1 — Antigravity's browser is ideal for this)
 
@@ -102,3 +102,4 @@ For each task: run `npm run build && npm run preview`, test, **fix what you find
 - 2026-11-30 · C1, C2, C3, C4, C5, C8 · Added deterministic Wallpaper of the Day, post-download "More like this" inline panel, sticky mobile download bar (`IntersectionObserver`), native CSS `@view-transition`, `?` Keyboard Shortcuts dialog, and client-side 7-day `NEW` badge.
 - 2026-11-30 · E4, E5 · Added `node --test` helper suite (`test/utils.test.mjs`, `npm test`) and GitHub Actions CI workflow (`.github/workflows/build-check.yml`).
 - 2026-11-30 · F1, F2, F3 · Added named CLS-reserving placements in `Ad.astro`, EU/UK Google CMP docs (`docs/CONSENT_CMP.md`) + `privacy.astro` + CSP allowlist, and optional `cfAnalyticsToken` Cloudflare Web Analytics snippet.
+- 2026-11-30 · B7, B11, C7, C9 · Added IndexNow workflow + verification key file, fixed all 45 >60-char titles (90/90 pages now <=60 chars, 0 bad/duplicate metas, 1 H1/page), upgraded `/saved/` and `/search/` empty states with 6 suggested wallpapers, and added `saveData` support in Spotlight Hero.

@@ -1,0 +1,53 @@
+name: IndexNow Ping
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/content/wallpapers/**'
+
+jobs:
+  ping-indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Ping IndexNow with changed wallpaper URLs
+        run: |
+          node -e "
+            const { execSync } = require('node:child_process');
+            const fs = require('node:fs');
+            const key = '7f3c9a4e1b8d2f60a5c3e9b1d4f7a2c8';
+            const cfg = fs.readFileSync('src/site.config.mjs', 'utf8');
+            const m = cfg.match(/url:\s*'([^']+)'/);
+            if (!m) process.exit(0);
+            const siteUrl = m[1].replace(/\/$/, '');
+            const host = new URL(siteUrl).host;
+            const changed = execSync('git diff --name-only HEAD~1 HEAD -- src/content/wallpapers/', { encoding: 'utf8' })
+              .split('\n')
+              .map((s) => s.trim())
+              .filter((s) => s.endsWith('.json') && fs.existsSync(s));
+            if (changed.length === 0) {
+              console.log('No new/updated wallpaper JSONs to submit.');
+              process.exit(0);
+            }
+            const urlList = [
+              siteUrl + '/',
+              ...changed.map((f) => siteUrl + '/wallpaper/' + f.split('/').pop().replace('.json', '') + '/'),
+            ];
+            fetch('https://api.indexnow.org/indexnow', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json; charset=utf-8' },
+              body: JSON.stringify({
+                host,
+                key,
+                keyLocation: siteUrl + '/' + key + '.txt',
+                urlList,
+              }),
+            })
+              .then((r) => console.log('IndexNow status:', r.status, 'URLs:', urlList.length))
+              .catch((err) => console.warn('IndexNow ping warning:', err.message));
+          "

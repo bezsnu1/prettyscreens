@@ -47,6 +47,12 @@ import { SITE } from '../site.config.mjs';
   </div>
 
   <p class="muted" id="search-status" aria-live="polite"></p>
+  <div class="filter-empty" id="search-empty" hidden>
+    <p class="muted" id="search-empty-msg">No wallpapers matched your search.</p>
+    <button type="button" class="btn secondary" id="search-clear-btn">Clear search</button>
+    <h2 style="margin-top:1.5rem;width:100%;text-align:left;">Suggested wallpapers</h2>
+    <div class="grid" id="search-suggested" style="width:100%;text-align:left;"></div>
+  </div>
   <div class="grid" id="search-results"></div>
 
   <script is:inline>
@@ -55,6 +61,10 @@ import { SITE } from '../site.config.mjs';
       const input = document.getElementById('search-page-input');
       const status = document.getElementById('search-status');
       const results = document.getElementById('search-results');
+      const emptyBox = document.getElementById('search-empty');
+      const emptyMsg = document.getElementById('search-empty-msg');
+      const clearBtn = document.getElementById('search-clear-btn');
+      const suggestedGrid = document.getElementById('search-suggested');
       const orientBtns = document.querySelectorAll('[data-search-orientation]');
       const suggestBtns = document.querySelectorAll('[data-suggest]');
       if (!form || !input || !status || !results) return;
@@ -63,7 +73,10 @@ import { SITE } from '../site.config.mjs';
       let indexPromise = null;
       const loadIndex = () => {
         if (!indexPromise) {
-          indexPromise = fetch('/search-index.json').then((r) => r.json());
+          indexPromise = fetch('/search-index.json').then((r) => {
+            if (!r.ok) throw new Error('Failed to load index');
+            return r.json();
+          });
         }
         return indexPromise;
       };
@@ -89,24 +102,9 @@ import { SITE } from '../site.config.mjs';
         }
       };
 
-      const render = (items, query) => {
-        const deviceNote =
-          activeOrientation === 'landscape'
-            ? ' (Desktop)'
-            : activeOrientation === 'portrait'
-              ? ' (Phone)'
-              : '';
-        if (!query) {
-          status.textContent = `Showing ${items.length} ${items.length === 1 ? 'wallpaper' : 'wallpapers'}${deviceNote}. Type to filter instantly.`;
-        } else {
-          status.textContent =
-            items.length === 0
-              ? `No wallpapers matched "${query}"${deviceNote}. Try a broader keyword or browse categories.`
-              : `Found ${items.length} ${items.length === 1 ? 'wallpaper' : 'wallpapers'} for "${query}"${deviceNote}.`;
-        }
-
+      const renderCards = (items) => {
         const savedSet = readSavedSet();
-        results.innerHTML = items
+        return items
           .map((item) => {
             const thumbH = Math.round((600 * item.height) / item.width);
             const badge = item.tier ? `<span class="badge badge-res">${esc(item.tier)}</span>` : '';
@@ -139,6 +137,35 @@ import { SITE } from '../site.config.mjs';
           .join('');
       };
 
+      const render = (items, query, all) => {
+        const deviceNote =
+          activeOrientation === 'landscape'
+            ? ' (Desktop)'
+            : activeOrientation === 'portrait'
+              ? ' (Phone)'
+              : '';
+        if (!query) {
+          status.textContent = `Showing ${items.length} ${items.length === 1 ? 'wallpaper' : 'wallpapers'}${deviceNote}. Type to filter instantly.`;
+        } else {
+          status.textContent =
+            items.length === 0
+              ? `No wallpapers matched "${query}"${deviceNote}.`
+              : `Found ${items.length} ${items.length === 1 ? 'wallpaper' : 'wallpapers'} for "${query}"${deviceNote}.`;
+        }
+
+        if (items.length === 0 && emptyBox && suggestedGrid) {
+          results.innerHTML = '';
+          emptyBox.hidden = false;
+          if (emptyMsg) {
+            emptyMsg.textContent = `No wallpapers matched "${query}"${deviceNote}. Try a broader keyword or pick one of these suggestions:`;
+          }
+          suggestedGrid.innerHTML = renderCards(all.slice(0, 6));
+        } else {
+          if (emptyBox) emptyBox.hidden = true;
+          results.innerHTML = renderCards(items);
+        }
+      };
+
       const runSearch = async (raw) => {
         const query = raw.trim();
         const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -150,12 +177,25 @@ import { SITE } from '../site.config.mjs';
             const haystack = `${item.title} ${item.description} ${item.category} ${(item.tags || []).join(' ')} ${orientAlias(item.orientation)} ${item.tier || ''}`.toLowerCase();
             return terms.every((t) => haystack.includes(t));
           });
-          render(matched, query);
+          render(matched, query, all);
         } catch {
           status.textContent = 'Could not load the wallpaper index right now. Please refresh and try again.';
           results.innerHTML = '';
         }
       };
+
+      clearBtn?.addEventListener('click', () => {
+        input.value = '';
+        activeOrientation = 'all';
+        orientBtns.forEach((b) => {
+          const active = b.getAttribute('data-search-orientation') === 'all';
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        syncUrl('');
+        runSearch('');
+        input.focus();
+      });
 
       const syncUrl = (val) => {
         const url = new URL(window.location.href);

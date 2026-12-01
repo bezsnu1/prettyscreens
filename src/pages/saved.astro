@@ -21,8 +21,10 @@ import { SITE } from '../site.config.mjs';
   <div class="grid" id="saved-grid"></div>
 
   <div class="filter-empty" id="saved-empty" hidden>
-    <p class="muted">You haven't saved any wallpapers yet. Tap the bookmark icon on any wallpaper to save it here.</p>
-    <a class="btn" href="/">Browse wallpapers</a>
+    <p class="muted">You haven't saved any wallpapers yet. Tap the bookmark icon on any wallpaper below to save it here.</p>
+    <a class="btn" href="/">Browse all wallpapers</a>
+    <h2 style="margin-top:1.5rem;width:100%;text-align:left;">Suggested wallpapers</h2>
+    <div class="grid" id="saved-suggested" style="width:100%;text-align:left;"></div>
   </div>
 
   <section class="recent-section" id="recent-section" aria-labelledby="recent-heading" hidden>
@@ -40,6 +42,7 @@ import { SITE } from '../site.config.mjs';
       const grid = document.getElementById('saved-grid');
       const status = document.getElementById('saved-status');
       const emptyEl = document.getElementById('saved-empty');
+      const suggestedGrid = document.getElementById('saved-suggested');
       const clearBtn = document.getElementById('clear-saved-btn');
       const recentSection = document.getElementById('recent-section');
       const recentGrid = document.getElementById('recent-grid');
@@ -108,15 +111,6 @@ import { SITE } from '../site.config.mjs';
         const savedSlugs = readList(STORAGE_KEY);
         const recentSlugs = readList(RECENT_KEY);
 
-        if (savedSlugs.length === 0 && recentSlugs.length === 0) {
-          grid.innerHTML = '';
-          status.textContent = '0 saved wallpapers (stored privately in your browser).';
-          emptyEl.hidden = false;
-          if (clearBtn) clearBtn.hidden = true;
-          if (recentSection) recentSection.hidden = true;
-          return;
-        }
-
         let all = [];
         try {
           all = await loadIndex();
@@ -134,6 +128,7 @@ import { SITE } from '../site.config.mjs';
           status.textContent = '0 saved wallpapers (stored privately in your browser).';
           emptyEl.hidden = false;
           if (clearBtn) clearBtn.hidden = true;
+          if (suggestedGrid) suggestedGrid.innerHTML = all.slice(0, 6).map((item) => cardHtml(item, false)).join('');
         } else {
           emptyEl.hidden = true;
           if (clearBtn) clearBtn.hidden = false;

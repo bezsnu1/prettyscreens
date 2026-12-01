@@ -30,7 +30,11 @@ const {
   type = 'website',
   jsonLd,
 } = Astro.props;
-const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} – ${SITE.tagline}`;
+const fullTitle = title
+  ? title.length + SITE.name.length + 3 <= 60
+    ? `${title} | ${SITE.name}`
+    : title.slice(0, 60)
+  : `${SITE.name} – Free HD & 4K Wallpapers`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
 const pathname = Astro.url.pathname;

@@ -255,13 +255,16 @@ const websiteJsonLd = {
         } catch {}
       }
 
+      const saveData = Boolean(navigator.connection && navigator.connection.saveData);
       const bgImg = document.getElementById('spotlight-bg-img');
       const creditLink = document.getElementById('spotlight-credit');
       const creditTitle = document.getElementById('spotlight-credit-title');
       const thumbBtns = document.querySelectorAll('[data-spotlight-preview]');
       thumbBtns.forEach((tb) => {
         tb.addEventListener('click', () => {
-          const preview = tb.getAttribute('data-spotlight-preview');
+          const preview = saveData
+            ? tb.querySelector('img')?.getAttribute('src')
+            : tb.getAttribute('data-spotlight-preview');
           const title = tb.getAttribute('data-spotlight-title');
           const href = tb.getAttribute('data-spotlight-href');
           if (bgImg && preview) bgImg.setAttribute('src', preview);
