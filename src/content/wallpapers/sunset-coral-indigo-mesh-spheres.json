@@ -1,0 +1,42 @@
+{
+  "title": "Sunset Coral and Indigo Mesh Spheres",
+  "description": "Soft glowing spheres drifting through a warm coral, amber, and deep indigo twilight mesh, tailored for modern phone screens.",
+  "story": "Luminous translucent spheres float across a smooth twilight gradient blending warm sunset coral, soft amber, and deep indigo blue. Designed specifically for vertical smartphone displays, the gentle transitions keep app icons, folders, and lock-screen typography cleanly legible without harsh edges. Pairs nicely with frosted iOS widgets and warm coral or white system accents.",
+  "category": "abstract",
+  "tags": [
+    "abstract",
+    "gradient",
+    "minimal",
+    "warm",
+    "calm",
+    "modern",
+    "phone"
+  ],
+  "color": "#281848",
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/sunset-coral-indigo-mesh-spheres/thumb.webp",
+  "preview": "/wallpapers/sunset-coral-indigo-mesh-spheres/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/sunset-coral-indigo-mesh-spheres/sunset-coral-indigo-mesh-spheres-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/sunset-coral-indigo-mesh-spheres/sunset-coral-indigo-mesh-spheres-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/sunset-coral-indigo-mesh-spheres/sunset-coral-indigo-mesh-spheres-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

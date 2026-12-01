@@ -92,9 +92,11 @@ export async function processImage(input, slug, meta = {}) {
 
   const jsonPath = path.join(CONTENT_DIR, `${slug}.json`);
   const prev = (await exists(jsonPath)) ? JSON.parse(await fs.readFile(jsonPath, 'utf8')) : {};
+  const story = meta.story ?? prev.story;
   const data = {
     title: meta.title ?? prev.title ?? 'TODO',
     description: meta.description ?? prev.description ?? 'TODO',
+    ...(story ? { story } : {}),
     category: meta.category ?? prev.category ?? 'TODO',
     tags: meta.tags ?? prev.tags ?? ['TODO'],
     color: toHex(dominant),

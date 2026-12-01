@@ -1,0 +1,42 @@
+{
+  "title": "AMOLED Crimson Neon Horizon Lines",
+  "description": "Pure pitch-black AMOLED canvas with glowing crimson and amber geometric wave lines, crafted for sharp OLED phone lock screens.",
+  "story": "Fine glowing crimson and warm amber wave lines sweep across a true pitch-black AMOLED background, creating high-contrast depth while keeping over eighty percent of pixels completely dark. Built for modern OLED iPhones and Android screens, the uncluttered upper half frames the lock-screen clock cleanly and helps save battery life. Pair with dark icon packs and warm red or amber widgets.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "oled",
+    "dark",
+    "minimal",
+    "neon",
+    "phone",
+    "abstract"
+  ],
+  "color": "#080808",
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/amoled-crimson-neon-horizon-lines/thumb.webp",
+  "preview": "/wallpapers/amoled-crimson-neon-horizon-lines/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-crimson-neon-horizon-lines/amoled-crimson-neon-horizon-lines-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/amoled-crimson-neon-horizon-lines/amoled-crimson-neon-horizon-lines-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-crimson-neon-horizon-lines/amoled-crimson-neon-horizon-lines-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

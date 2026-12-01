@@ -1,0 +1,42 @@
+{
+  "title": "Obsidian Topographic Amber Contours",
+  "description": "Matte obsidian black canvas laced with fine amber-gold topographic elevation rings, engineered for ultra-crisp 4K dark desktops.",
+  "story": "Concentric topographic contour lines in warm brushed amber ripple across a deep matte obsidian surface, echoing fine cartography and minimalist hardware design. Because the dark backdrop keeps glare near zero across the entire 4K canvas, desktop icons, code editors, and translucent docks stay razor sharp. Pair with warm amber, bronze, or clean neutral gray UI accents.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "oled",
+    "dark",
+    "minimal",
+    "geometric",
+    "warm",
+    "desktop"
+  ],
+  "color": "#080808",
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/obsidian-topographic-amber-contours-4k/thumb.webp",
+  "preview": "/wallpapers/obsidian-topographic-amber-contours-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/obsidian-topographic-amber-contours-4k/obsidian-topographic-amber-contours-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/obsidian-topographic-amber-contours-4k/obsidian-topographic-amber-contours-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/obsidian-topographic-amber-contours-4k/obsidian-topographic-amber-contours-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

@@ -1,0 +1,42 @@
+{
+  "title": "AMOLED Cobalt Geometric Prism Minimal",
+  "description": "Razor-sharp glowing cobalt and ice-blue geometric prism suspended in pure pitch black, built for crisp OLED smartphone screens.",
+  "story": "Nested geometric prism outlines glow in electric cobalt and crisp ice blue at the center of a true pitch-black AMOLED canvas. Minimalist symmetry and ultra-dark surroundings keep lock-screen typography and app icons crystal clear while maximizing OLED contrast and battery efficiency. Pair with monochrome white or cool blue icon themes.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "oled",
+    "dark",
+    "geometric",
+    "minimal",
+    "dark blue",
+    "phone"
+  ],
+  "color": "#080808",
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/amoled-cobalt-geometric-prism-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-cobalt-geometric-prism-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-cobalt-geometric-prism-phone/amoled-cobalt-geometric-prism-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/amoled-cobalt-geometric-prism-phone/amoled-cobalt-geometric-prism-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-cobalt-geometric-prism-phone/amoled-cobalt-geometric-prism-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

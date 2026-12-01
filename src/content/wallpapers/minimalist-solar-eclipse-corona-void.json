@@ -1,0 +1,42 @@
+{
+  "title": "Minimalist Solar Eclipse Corona in Deep Space",
+  "description": "Total solar eclipse blazing with a white-gold corona flare in pitch-black deep space, designed for dramatic 4K widescreen displays.",
+  "story": "A razor-sharp black lunar disc eclipses a radiant sun in deep space, leaving a luminous white-gold corona flare and delicate celestial light rings across the dark void. The expansive pitch-black framing around the edges keeps desktop icons and menu bars uncluttered while centering dramatic astronomical contrast. Ideal for OLED monitors and minimalist sci-fi setups.",
+  "category": "space",
+  "tags": [
+    "space",
+    "astronomy",
+    "dark",
+    "minimal",
+    "night",
+    "warm",
+    "desktop"
+  ],
+  "color": "#080808",
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/minimalist-solar-eclipse-corona-void/thumb.webp",
+  "preview": "/wallpapers/minimalist-solar-eclipse-corona-void/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/minimalist-solar-eclipse-corona-void/minimalist-solar-eclipse-corona-void-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/minimalist-solar-eclipse-corona-void/minimalist-solar-eclipse-corona-void-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/minimalist-solar-eclipse-corona-void/minimalist-solar-eclipse-corona-void-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

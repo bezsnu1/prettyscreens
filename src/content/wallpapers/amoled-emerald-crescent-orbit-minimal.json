@@ -1,0 +1,42 @@
+{
+  "title": "AMOLED Emerald Crescent Orbit Minimal",
+  "description": "Luminous emerald-teal crescent halo and fine orbital ring floating in pure pitch black, built for crisp OLED smartphone screens.",
+  "story": "A glowing emerald-teal crescent and whisper-thin orbital ring float in true pitch-black space, surrounded by delicate pinpoint stars. Designed specifically for vertical OLED smartphones, the composition places the luminous focal point right below the lock-screen clock while preserving deep battery-saving black across the rest of the frame. Crisp white or mint-teal widgets match the serene nocturnal palette.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "oled",
+    "dark",
+    "space",
+    "minimal",
+    "night",
+    "phone"
+  ],
+  "color": "#080808",
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/amoled-emerald-crescent-orbit-minimal/thumb.webp",
+  "preview": "/wallpapers/amoled-emerald-crescent-orbit-minimal/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-emerald-crescent-orbit-minimal/amoled-emerald-crescent-orbit-minimal-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/amoled-emerald-crescent-orbit-minimal/amoled-emerald-crescent-orbit-minimal-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-emerald-crescent-orbit-minimal/amoled-emerald-crescent-orbit-minimal-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}
