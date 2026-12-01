@@ -1,0 +1,42 @@
+{
+  "title": "Crimson Coral Fluid Spheres Glow",
+  "description": "Rich crimson-red abstract spheres and glowing ribbon lines in sharp QHD portrait resolution. Vivid red background for iPhone and Android screens.",
+  "story": "Bold crimson and coral tones create a crisp, modern mobile aesthetic with generous breathing room for lock-screen clocks.",
+  "category": "abstract",
+  "tags": [
+    "abstract",
+    "warm",
+    "gradient",
+    "modern",
+    "minimal",
+    "phone"
+  ],
+  "color": "#b81818",
+  "palette": [
+    "#b81818",
+    "#d87878",
+    "#f04860",
+    "#d83030",
+    "#a83030"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2560,
+  "thumb": "/wallpapers/crimson-coral-fluid-spheres-phone/thumb.webp",
+  "preview": "/wallpapers/crimson-coral-fluid-spheres-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/crimson-coral-fluid-spheres-phone/crimson-coral-fluid-spheres-phone-1440x2560.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/crimson-coral-fluid-spheres-phone/crimson-coral-fluid-spheres-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

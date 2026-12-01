@@ -5,8 +5,16 @@ import { getWallpapers } from '../lib/utils';
 
 const all = await getWallpapers();
 const count4k = all.filter((w) => Math.max(w.data.width, w.data.height) >= 3840).length;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'About', item: new URL('/about/', Astro.site).href },
+  ],
+};
 ---
-<Base title="About Wallpaper Haven – 4K Wallpapers & Studio" description={`Learn about ${SITE.name} – ${all.length} curated HD, 2K, and ${count4k} true 4K wallpapers plus an offline-ready 4K Wallpaper Studio, free for personal use.`}>
+<Base title="About Wallpaper Haven – 4K Wallpapers & Studio" description={`Learn about ${SITE.name} – ${all.length} curated HD, 2K, and ${count4k} true 4K wallpapers plus an offline-ready 4K Wallpaper Studio, free for personal use.`} jsonLd={jsonLd}>
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
     <span aria-hidden="true">›</span>

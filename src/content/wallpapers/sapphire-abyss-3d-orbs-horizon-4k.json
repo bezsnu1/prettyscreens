@@ -1,0 +1,48 @@
+{
+  "title": "Sapphire Abyss 3D Orbs Horizon",
+  "description": "Luminous sapphire 3D orbs suspended over a serene dark-blue midnight gradient. Clean futuristic 4K desktop background for crisp widescreen displays.",
+  "story": "Balanced sapphire spheres and subtle cyan highlights evoke deep-sea bioluminescence in a minimal 3D-rendered composition.",
+  "category": "space",
+  "tags": [
+    "space",
+    "dark-blue",
+    "3d-render",
+    "abstract",
+    "night",
+    "desktop"
+  ],
+  "color": "#081838",
+  "palette": [
+    "#081838",
+    "#183078",
+    "#1848a8",
+    "#4890f0",
+    "#3060d8"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/sapphire-abyss-3d-orbs-horizon-4k/thumb.webp",
+  "preview": "/wallpapers/sapphire-abyss-3d-orbs-horizon-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/sapphire-abyss-3d-orbs-horizon-4k/sapphire-abyss-3d-orbs-horizon-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/sapphire-abyss-3d-orbs-horizon-4k/sapphire-abyss-3d-orbs-horizon-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/sapphire-abyss-3d-orbs-horizon-4k/sapphire-abyss-3d-orbs-horizon-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

@@ -1,0 +1,47 @@
+{
+  "title": "Minimal Porcelain Cloud Silk Light",
+  "description": "Airy porcelain-white silk contours layered over a bright pale mist backdrop. Crisp daylight minimalist 4K background for clean light-mode desktops.",
+  "story": "Ultra-clean porcelain gradients bring soft architectural brightness to daytime workspaces while keeping dark desktop icons effortlessly legible.",
+  "category": "minimal",
+  "tags": [
+    "minimal",
+    "light",
+    "calm",
+    "gradient",
+    "modern",
+    "desktop"
+  ],
+  "color": "#f8f8f8",
+  "palette": [
+    "#f8f8f8",
+    "#f0f0f0",
+    "#d8f0f0",
+    "#f0f0ff"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/minimal-porcelain-cloud-silk-light-4k/thumb.webp",
+  "preview": "/wallpapers/minimal-porcelain-cloud-silk-light-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/minimal-porcelain-cloud-silk-light-4k/minimal-porcelain-cloud-silk-light-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/minimal-porcelain-cloud-silk-light-4k/minimal-porcelain-cloud-silk-light-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/minimal-porcelain-cloud-silk-light-4k/minimal-porcelain-cloud-silk-light-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Base from '../../layouts/Base.astro';
+import '../../styles/wallpaper.css';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
 import { COLOR_META, getColorFamily, getResolutionTier, getWallpapers, img, slugify, titleCase, type ColorFamily } from '../../lib/utils';
@@ -280,9 +281,27 @@ const breadcrumbJsonLd = {
         </div>
       </div>
 
-      <div class="palette-bar" id="wp-palette" aria-label="Extracted color palette" hidden>
+      <div class="palette-bar" id="wp-palette" aria-label="Extracted color palette" hidden={!d.palette || d.palette.length === 0}>
         <span class="palette-label">Palette</span>
-        <div class="palette-swatches" id="wp-palette-swatches"></div>
+        <div class="palette-swatches" id="wp-palette-swatches">
+          {(d.palette ?? []).map((hex) => (
+            <button type="button" class="palette-chip" data-hex={hex} aria-label={`Copy color ${hex}`}>
+              <span class="palette-dot" style={`background:${hex}`}></span>
+              <code>{hex}</code>
+            </button>
+          ))}
+        </div>
+        {d.palette && d.palette.length > 1 && (
+          <button
+            type="button"
+            class="copy-hex-btn"
+            id="wp-copy-all-hex"
+            data-hex={d.palette.join(', ')}
+            aria-label="Copy all palette hex codes"
+          >
+            Copy all HEX
+          </button>
+        )}
         <span class="palette-hint" id="wp-palette-hint">Click any swatch to copy hex</span>
       </div>
 

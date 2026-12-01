@@ -1,8 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE } from '../site.config.mjs';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Terms of Use', item: new URL('/terms/', Astro.site).href },
+  ],
+};
 ---
-<Base title="Terms of Use" description={`Terms of use, personal wallpaper license, and copyright policy for ${SITE.name}.`}>
+<Base title="Terms of Use" description={`Terms of use, personal wallpaper license, and copyright policy for ${SITE.name}.`} jsonLd={jsonLd}>
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
     <span aria-hidden="true">›</span>

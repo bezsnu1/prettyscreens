@@ -6,6 +6,7 @@ import { SITE } from '../site.config.mjs';
   title="Search Wallpapers"
   description={`Search free HD, 2K and 4K wallpapers on ${SITE.name} by title, category, mood, or tag.`}
 >
+  <link slot="head" rel="preload" href="/search-index.json" as="fetch" crossorigin="anonymous" />
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
     <span aria-hidden="true">›</span>
@@ -241,6 +242,23 @@ import { SITE } from '../site.config.mjs';
                     <span class="card-sub">${esc(item.category)} · ${item.width}×${item.height}</span>
                   </span>
                 </a>
+                <button
+                  type="button"
+                  class="card-preview-btn"
+                  data-quick-preview
+                  data-qp-src="${esc(item.thumb.replace(/thumb\.webp$/, 'preview.webp'))}"
+                  data-qp-title="${esc(item.title)}"
+                  data-qp-url="/wallpaper/${encodeURIComponent(item.slug)}/"
+                  data-qp-dl="${esc(item.thumb.replace(/thumb\.webp$/, 'preview.webp'))}"
+                  data-qp-dim="${item.width}×${item.height}"
+                  aria-label="Quick preview ${esc(item.title)}"
+                  title="Quick preview"
+                >
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" />
+                    <circle cx="12" cy="12" r="2.6" />
+                  </svg>
+                </button>
                 <button
                   type="button"
                   class="card-save-btn${isSaved ? ' is-saved' : ''}"

@@ -30,7 +30,7 @@ const categoryMeta = categories.map((cat) => {
 });
 
 const allSlugs = all.map((w) => w.id);
-const dailyPool = all.map((w) => ({
+const dailyPool = all.slice(0, 14).map((w) => ({
   slug: w.id,
   title: w.data.title,
   category: titleCase(w.data.category),

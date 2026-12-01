@@ -165,10 +165,12 @@ const jsFiles = astroFiles.filter((f) => f.endsWith('.js'));
 const baseCssFile = cssFiles.find((f) => f.startsWith('Base.'));
 const studioCssFile = cssFiles.find((f) => f.startsWith('create.'));
 const discoverCssFile = cssFiles.find((f) => f.startsWith('discover.'));
+const wpCssFile = cssFiles.find((f) => f.startsWith('_slug_'));
 
 const baseCssBytes = baseCssFile ? fs.statSync(path.join(astroDir, baseCssFile)).size : 0;
 const studioCssBytes = studioCssFile ? fs.statSync(path.join(astroDir, studioCssFile)).size : 0;
 const discoverCssBytes = discoverCssFile ? fs.statSync(path.join(astroDir, discoverCssFile)).size : 0;
+const wpCssBytes = wpCssFile ? fs.statSync(path.join(astroDir, wpCssFile)).size : 0;
 const totalCssBytes = cssFiles.reduce((sum, f) => sum + fs.statSync(path.join(astroDir, f)).size, 0);
 
 const heaviestJs = jsFiles.reduce(
@@ -179,9 +181,10 @@ const heaviestJs = jsFiles.reduce(
   { file: '', size: 0 },
 );
 
-if (baseCssBytes > 45 * 1024) errors.push(`Global Base CSS (${(baseCssBytes / 1024).toFixed(1)} KB) exceeds 45.0 KB budget`);
+if (baseCssBytes > 38 * 1024) errors.push(`Global Base CSS (${(baseCssBytes / 1024).toFixed(1)} KB) exceeds 38.0 KB budget`);
 if (studioCssBytes > 25 * 1024) errors.push(`Studio CSS (${(studioCssBytes / 1024).toFixed(1)} KB) exceeds 25.0 KB budget`);
 if (discoverCssBytes > 25 * 1024) errors.push(`Discover CSS (${(discoverCssBytes / 1024).toFixed(1)} KB) exceeds 25.0 KB budget`);
+if (wpCssBytes > 25 * 1024) errors.push(`Wallpaper CSS (${(wpCssBytes / 1024).toFixed(1)} KB) exceeds 25.0 KB budget`);
 
 const searchIdxPath = path.join(DIST, 'search-index.json');
 const searchIdxKB = fs.existsSync(searchIdxPath) ? (fs.statSync(searchIdxPath).size / 1024).toFixed(1) : '0.0';
@@ -190,6 +193,7 @@ const searchIdxKB = fs.existsSync(searchIdxPath) ? (fs.statSync(searchIdxPath).s
 const wpDir = path.join(DIST, 'wallpapers');
 let thumbCount = 0;
 let thumbSum = 0;
+let avifSum = 0;
 let maxThumb = 0;
 let maxThumbSlug = '';
 let prevCount = 0;
@@ -198,6 +202,7 @@ let maxPrev = 0;
 if (fs.existsSync(wpDir)) {
   for (const slug of fs.readdirSync(wpDir)) {
     const t = path.join(wpDir, slug, 'thumb.webp');
+    const a = path.join(wpDir, slug, 'thumb.avif');
     const p = path.join(wpDir, slug, 'preview.webp');
     if (fs.existsSync(t)) {
       const s = fs.statSync(t).size;
@@ -205,6 +210,7 @@ if (fs.existsSync(wpDir)) {
       thumbSum += s;
       if (s > maxThumb) { maxThumb = s; maxThumbSlug = slug; }
     }
+    if (fs.existsSync(a)) avifSum += fs.statSync(a).size;
     if (fs.existsSync(p)) {
       const s = fs.statSync(p).size;
       prevCount++;
@@ -229,13 +235,14 @@ const avgThumbKB = thumbCount ? (thumbSum / thumbCount / 1024).toFixed(1) : '0.0
 const maxThumbKB = (maxThumb / 1024).toFixed(1);
 const avgPrevKB = prevCount ? (prevSum / prevCount / 1024).toFixed(1) : '0.0';
 const maxPrevKB = (maxPrev / 1024).toFixed(1);
+const avifSavePct = thumbSum > 0 && avifSum > 0 ? (((thumbSum - avifSum) / thumbSum) * 100).toFixed(1) : '0.0';
 
 console.log(
   `✓ Audit passed: ${htmlFiles.length} HTML pages, 0 broken links, 0 img issues, 0 unsafe external links, 0 JSON-LD/security issues`
 );
 console.log(
-  `  Budgets: Global CSS ${(baseCssBytes / 1024).toFixed(1)} KB | Studio CSS ${(studioCssBytes / 1024).toFixed(1)} KB | Discover CSS ${(discoverCssBytes / 1024).toFixed(1)} KB | Total CSS ${(totalCssBytes / 1024).toFixed(1)} KB | search-index ${searchIdxKB} KB`
+  `  Budgets: Global CSS ${(baseCssBytes / 1024).toFixed(1)} KB | Wallpaper CSS ${(wpCssBytes / 1024).toFixed(1)} KB | Studio CSS ${(studioCssBytes / 1024).toFixed(1)} KB | Discover CSS ${(discoverCssBytes / 1024).toFixed(1)} KB | search-index ${searchIdxKB} KB`
 );
 console.log(
-  `  Weights: dist/ ${(totalDistBytes / (1024 * 1024)).toFixed(1)} MB | heaviest HTML ${(heaviestHtml.size / 1024).toFixed(1)} KB (${heaviestHtml.file}) | heaviest JS ${(heaviestJs.size / 1024).toFixed(1)} KB | thumb avg ${avgThumbKB} KB / max ${maxThumbKB} KB | preview avg ${avgPrevKB} KB / max ${maxPrevKB} KB`
+  `  Weights: dist/ ${(totalDistBytes / (1024 * 1024)).toFixed(1)} MB | heaviest HTML ${(heaviestHtml.size / 1024).toFixed(1)} KB (${heaviestHtml.file}) | heaviest JS ${(heaviestJs.size / 1024).toFixed(1)} KB | thumb avg ${avgThumbKB} KB (AVIF -${avifSavePct}%) / max ${maxThumbKB} KB | preview avg ${avgPrevKB} KB / max ${maxPrevKB} KB`
 );

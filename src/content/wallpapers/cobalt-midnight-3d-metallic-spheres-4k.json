@@ -1,0 +1,48 @@
+{
+  "title": "Cobalt Midnight 3D Metallic Spheres",
+  "description": "Sculptural cobalt-blue 3D spheres floating in a deep midnight-navy space. Sharp modern 4K desktop background with smooth specular lighting.",
+  "story": "Three floating cobalt spheres catch cool rim light against a deep dark-blue void, delivering crisp depth for modern dark-mode monitors.",
+  "category": "abstract",
+  "tags": [
+    "abstract",
+    "dark-blue",
+    "3d-render",
+    "metallic",
+    "modern",
+    "desktop"
+  ],
+  "color": "#081828",
+  "palette": [
+    "#081828",
+    "#183060",
+    "#1848a8",
+    "#3060d8",
+    "#4878c0"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/cobalt-midnight-3d-metallic-spheres-4k/thumb.webp",
+  "preview": "/wallpapers/cobalt-midnight-3d-metallic-spheres-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/cobalt-midnight-3d-metallic-spheres-4k/cobalt-midnight-3d-metallic-spheres-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/cobalt-midnight-3d-metallic-spheres-4k/cobalt-midnight-3d-metallic-spheres-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/cobalt-midnight-3d-metallic-spheres-4k/cobalt-midnight-3d-metallic-spheres-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

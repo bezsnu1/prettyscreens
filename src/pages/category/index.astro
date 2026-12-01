@@ -32,6 +32,16 @@ const breadcrumbJsonLd = {
     {all.length === 1 ? 'wallpaper' : 'wallpapers'}. Pick a collection below to filter by device or resolution.
   </p>
 
+  <ul class="chips" aria-label="Specialty hubs" style="margin-bottom:1.25rem;">
+    <li><a href="/4k/">True 4K</a></li>
+    <li><a href="/amoled/">AMOLED OLED</a></li>
+    <li><a href="/ultrawide/">Ultrawide 21:9</a></li>
+    <li><a href="/minimal/">Minimalist</a></li>
+    <li><a href="/dark/">Dark Mode</a></li>
+    <li><a href="/color/">Browse by Color</a></li>
+    <li><a href="/collections/">Curated Collections</a></li>
+  </ul>
+
   <div class="cat-cards">
     {cats.map((c) => {
       const items = all.filter((w) => w.data.category === c);

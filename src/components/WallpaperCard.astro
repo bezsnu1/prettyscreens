@@ -49,7 +49,6 @@ const ariaLabel = `${title}${tier ? ` (${tier} ${orientationLabel})` : ` (${orie
         loading={eager ? 'eager' : 'lazy'}
         fetchpriority={eager ? 'high' : undefined}
         decoding="async"
-        onload="this.classList.add('is-loaded')"
       />
     </picture>
     <span class="card-badges" aria-hidden="true">

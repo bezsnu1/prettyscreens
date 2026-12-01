@@ -59,11 +59,16 @@ const jsonLd = [
     <span aria-current="page">Phone Wallpapers</span>
   </nav>
 
-  <h1>Phone Wallpapers</h1>
-  <p class="muted prose">
-    Explore {items.length} vertical {items.length === 1 ? 'wallpaper' : 'wallpapers'} sized for iPhone and Android
-    screens. Clean framing for crisp lock screens and uncluttered app icons.
-  </p>
+  <div class="section-head" style="align-items:flex-end;">
+    <div>
+      <h1>Phone Wallpapers</h1>
+      <p class="muted prose">
+        Explore {items.length} vertical {items.length === 1 ? 'wallpaper' : 'wallpapers'} sized for iPhone and Android
+        screens. Clean framing for crisp lock screens and uncluttered app icons.
+      </p>
+    </div>
+    <a class="btn secondary" href="/discover/" style="flex-shrink:0;">Open in Swipe Feed →</a>
+  </div>
 
   <Ad placement="top-banner" />
   <Grid items={items} filterable={true} />

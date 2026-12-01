@@ -1,0 +1,48 @@
+{
+  "title": "Ruby Flame Minimal Waves Abstract",
+  "description": "Smooth ruby-red light waves gliding across a rich crimson 4K widescreen backdrop. Striking red minimalist desktop background with clean contrast.",
+  "story": "Fluid ruby curves bring dynamic color to dark or red-accented desks while keeping desktop icons crisp and readable.",
+  "category": "minimal",
+  "tags": [
+    "minimal",
+    "warm",
+    "gradient",
+    "abstract",
+    "modern",
+    "desktop"
+  ],
+  "color": "#a81828",
+  "palette": [
+    "#a81828",
+    "#d83030",
+    "#c06078",
+    "#c04848",
+    "#a81830"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/ruby-flame-minimal-waves-4k/thumb.webp",
+  "preview": "/wallpapers/ruby-flame-minimal-waves-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/ruby-flame-minimal-waves-4k/ruby-flame-minimal-waves-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/ruby-flame-minimal-waves-4k/ruby-flame-minimal-waves-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/ruby-flame-minimal-waves-4k/ruby-flame-minimal-waves-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

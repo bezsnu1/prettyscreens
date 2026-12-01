@@ -1,8 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE } from '../site.config.mjs';
+
+const pageUrl = new URL('/contact/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Contact', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    name: `Contact ${SITE.name}`,
+    url: pageUrl,
+  },
+];
 ---
-<Base title="Contact" description={`Contact ${SITE.name} for wallpaper requests, feedback, or copyright inquiries.`}>
+<Base title="Contact" description={`Contact ${SITE.name} for wallpaper requests, feedback, or copyright inquiries.`} jsonLd={jsonLd}>
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
     <span aria-hidden="true">›</span>

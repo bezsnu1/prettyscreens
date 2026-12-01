@@ -1160,6 +1160,14 @@ const discoverJsonLd = [
 
     // Keyboard shortcuts: J/K, Arrows, S/L, Z (Undo), M (More like this), H (Hide UI), P, F, Enter
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (filterSheet && !filterSheet.hidden) {
+          filterSheet.hidden = true;
+          filterToggle?.setAttribute('aria-expanded', 'false');
+        }
+        if (onboardEl && !onboardEl.hidden) dismissOnboard();
+        return;
+      }
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       const k = e.key.toLowerCase();

@@ -1,0 +1,42 @@
+{
+  "title": "Cherry Crimson Silk Curves Night",
+  "description": "Silky cherry-red orbs and luminous rose ribbons sized for crisp QHD phone displays. Energetic red aesthetic with smooth tonal transitions.",
+  "story": "Deep cherry red meets soft rose highlights in a vertical composition framed cleanly for modern OLED and LCD smartphones.",
+  "category": "abstract",
+  "tags": [
+    "abstract",
+    "warm",
+    "gradient",
+    "modern",
+    "neon",
+    "phone"
+  ],
+  "color": "#a81838",
+  "palette": [
+    "#a81838",
+    "#d83048",
+    "#d87890",
+    "#c04860",
+    "#f090a8"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2560,
+  "thumb": "/wallpapers/cherry-crimson-silk-curves-phone/thumb.webp",
+  "preview": "/wallpapers/cherry-crimson-silk-curves-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/cherry-crimson-silk-curves-phone/cherry-crimson-silk-curves-phone-1440x2560.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/cherry-crimson-silk-curves-phone/cherry-crimson-silk-curves-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}
