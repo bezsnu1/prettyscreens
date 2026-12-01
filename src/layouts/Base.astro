@@ -53,7 +53,7 @@ const fontsHref =
     {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href={fontsHref} media="print" onload="this.media='all'" />
+    <link id="google-fonts-css" rel="stylesheet" href={fontsHref} media="print" />
     <noscript><link rel="stylesheet" href={fontsHref} /></noscript>
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={fullTitle} />
@@ -64,12 +64,14 @@ const fontsHref =
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
     <script is:inline>
       (() => {
+        const fontLink = document.getElementById('google-fonts-css');
+        if (fontLink) fontLink.media = 'all';
         try {
           const saved = localStorage.getItem('wh_theme_v1');
           const theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
           document.documentElement.setAttribute('data-theme', theme);
           const meta = document.getElementById('meta-theme-color');
-          if (meta) meta.setAttribute('content', theme === 'light' ? '#f6f5f0' : '#0a0a0a');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#f6f5f0' : '#0b0b0c');
         } catch {}
       })();
     </script>

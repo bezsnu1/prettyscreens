@@ -170,7 +170,6 @@ const breadcrumbJsonLd = {
             width="1600"
             height={previewH}
             fetchpriority="high"
-            crossorigin="anonymous"
           />
         </button>
         <div class="device-chrome device-desktop-dock" aria-hidden="true">
@@ -242,14 +241,36 @@ const breadcrumbJsonLd = {
     <nav class="wp-pager" aria-label="Adjacent wallpapers">
       {prevWp && (
         <a class="wp-pager-link wp-pager-prev" id="wp-prev-link" href={`/wallpaper/${prevWp.id}/`}>
-          <span class="wp-pager-dir">← Previous</span>
-          <span class="wp-pager-title">{prevWp.data.title}</span>
+          <img
+            class="wp-pager-thumb"
+            src={img(prevWp.data.thumb)}
+            alt=""
+            width="72"
+            height="48"
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="wp-pager-text">
+            <span class="wp-pager-dir">← Previous</span>
+            <span class="wp-pager-title">{prevWp.data.title}</span>
+          </span>
         </a>
       )}
       {nextWp && (
         <a class="wp-pager-link wp-pager-next" id="wp-next-link" href={`/wallpaper/${nextWp.id}/`}>
-          <span class="wp-pager-dir">Next →</span>
-          <span class="wp-pager-title">{nextWp.data.title}</span>
+          <span class="wp-pager-text">
+            <span class="wp-pager-dir">Next →</span>
+            <span class="wp-pager-title">{nextWp.data.title}</span>
+          </span>
+          <img
+            class="wp-pager-thumb"
+            src={img(nextWp.data.thumb)}
+            alt=""
+            width="72"
+            height="48"
+            loading="lazy"
+            decoding="async"
+          />
         </a>
       )}
     </nav>
