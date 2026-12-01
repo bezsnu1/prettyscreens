@@ -1,4 +1,6 @@
 ---
+import fs from 'node:fs';
+import path from 'node:path';
 import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
@@ -21,11 +23,12 @@ export async function getStaticPaths() {
       parseInt(clean.slice(4, 6), 16) || 0,
     ];
   };
-  const closeColor = (a: string, b: string) => {
+  const colorDist = (a: string, b: string) => {
     const [r1, g1, b1] = hexToRgb(a);
     const [r2, g2, b2] = hexToRgb(b);
-    return Math.hypot(r1 - r2, g1 - g2, b1 - b2) < 85;
+    return Math.hypot(r1 - r2, g1 - g2, b1 - b2);
   };
+  const closeColor = (a: string, b: string) => colorDist(a, b) < 85;
 
   return all.map((wp, idx) => {
     const related = all
@@ -42,6 +45,12 @@ export async function getStaticPaths() {
       .sort((a, b) => b.score - a.score)
       .slice(0, 6)
       .map((x) => x.o);
+    const colorMatches = all
+      .filter((o) => o.id !== wp.id)
+      .map((o) => ({ o, dist: colorDist(o.data.color, wp.data.color) }))
+      .sort((a, b) => a.dist - b.dist)
+      .slice(0, 4)
+      .map((x) => x.o);
     const prevWp = all[(idx - 1 + all.length) % all.length];
     const nextWp = all[(idx + 1) % all.length];
     const fam = getColorFamily(wp.data.color);
@@ -51,6 +60,7 @@ export async function getStaticPaths() {
       props: {
         wp,
         related,
+        colorMatches,
         colorHub,
         prevWp: all.length > 1 ? prevWp : null,
         nextWp: all.length > 1 ? nextWp : null,
@@ -59,8 +69,20 @@ export async function getStaticPaths() {
   });
 }
 
-const { wp, related, colorHub, prevWp, nextWp } = Astro.props;
+const formatBytes = (filePath: string): string => {
+  try {
+    const abs = path.join(process.cwd(), 'public', filePath.replace(/^\/+/, ''));
+    const bytes = fs.statSync(abs).size;
+    if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  } catch {
+    return '';
+  }
+};
+
+const { wp, related, colorMatches, colorHub, prevWp, nextWp } = Astro.props;
 const d = wp.data;
+const downloadsWithSize = d.downloads.map((dl) => ({ ...dl, sizeText: formatBytes(dl.file) }));
 const previewH = Math.round((1600 * d.height) / d.width);
 const tier = getResolutionTier(d.width, d.height);
 const previewUrl = img(d.preview);
@@ -251,6 +273,7 @@ const breadcrumbJsonLd = {
             height={previewH}
             fetchpriority="high"
           />
+          <span id="wp-dim-veil" aria-hidden="true" style="position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 0.12s ease;"></span>
         </button>
         <div class="device-chrome device-desktop-dock" aria-hidden="true">
           <span></span><span></span><span></span><span></span><span></span>
@@ -261,6 +284,17 @@ const breadcrumbJsonLd = {
         <span class="palette-label">Palette</span>
         <div class="palette-swatches" id="wp-palette-swatches"></div>
         <span class="palette-hint" id="wp-palette-hint">Click any swatch to copy hex</span>
+      </div>
+
+      <div class="palette-bar" id="wp-dim-bar" style="justify-content:space-between;flex-wrap:wrap;gap:0.55rem;">
+        <label for="wp-dim-range" style="display:inline-flex;align-items:center;gap:0.5rem;font-size:0.8rem;color:var(--muted);flex:1;min-width:190px;">
+          <span>Dim for icons</span>
+          <input type="range" id="wp-dim-range" min="0" max="50" step="5" value="0" style="flex:1;accent-color:var(--brand);" />
+          <output id="wp-dim-out" style="min-width:2.2rem;text-align:right;color:var(--fg);font-weight:600;">0%</output>
+        </label>
+        <button type="button" class="copy-hex-btn" id="wp-dim-dl-btn" data-src={fullUrl} data-slug={wp.id} hidden>
+          Download Dimmed JPG
+        </button>
       </div>
 
       {d.story && (
@@ -280,7 +314,8 @@ const breadcrumbJsonLd = {
       <h1>{d.title}</h1>
       <p class="muted">{d.description}</p>
       <div class="downloads" id="wp-downloads">
-        {d.downloads.map((dl, i) => (
+        <p class="muted" id="best-screen-hint" style="font-size:0.78rem;margin:0 0 0.2rem;" hidden></p>
+        {downloadsWithSize.map((dl, i) => (
           <a
             class={`btn ${i === 0 ? '' : 'secondary'}`}
             href={img(dl.file)}
@@ -290,7 +325,7 @@ const breadcrumbJsonLd = {
             data-dl-height={dl.height}
           >
             <span class="btn-label">Download {dl.label}</span>
-            <span class="btn-dim">{dl.width}×{dl.height}</span>
+            <span class="btn-dim">{dl.width}×{dl.height}{dl.sizeText ? ` · ${dl.sizeText}` : ''}</span>
           </a>
         ))}
         <div class="crop-studio">
@@ -358,6 +393,12 @@ const breadcrumbJsonLd = {
       <ul class="chips">
         {d.tags.map((t) => <li><a href={`/tag/${slugify(t)}/`}>#{t}</a></li>)}
       </ul>
+      <details style="margin:0.75rem 0;padding:0.6rem 0.75rem;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:0.8rem;">
+        <summary style="cursor:pointer;font-weight:600;color:var(--fg);">Report / License info</summary>
+        <p class="muted" style="margin:0.45rem 0 0;line-height:1.5;">
+          Free for personal desktop, phone, and tablet backgrounds with no attribution required. Redistribution as a competing wallpaper pack is not permitted. See <a href="/terms/">Terms &amp; License</a> or <a href="/contact/">report an issue</a>.
+        </p>
+      </details>
       <p class="kbd-hints muted" aria-hidden="true">
         Shortcuts: <kbd>F</kbd> Fullscreen · <kbd>S</kbd> Save · <kbd>←</kbd> <kbd>→</kbd> Browse · <kbd>?</kbd> Help
       </p>
@@ -416,6 +457,16 @@ const breadcrumbJsonLd = {
         <span class="section-count">{related.length} {related.length === 1 ? 'match' : 'matches'}</span>
       </div>
       <Grid items={related} />
+    </section>
+  )}
+
+  {colorMatches.length > 0 && (
+    <section aria-labelledby="color-match-heading" style="margin-top:2rem;">
+      <div class="section-head">
+        <h2 id="color-match-heading">Match with similar color</h2>
+        <span class="section-count">{colorMatches.length} closest tones</span>
+      </div>
+      <Grid items={colorMatches} />
     </section>
   )}
 
@@ -837,6 +888,89 @@ const breadcrumbJsonLd = {
         );
         io.observe(dlContainer);
       }
+
+      // Item 24: Detect device resolution & highlight best matching download
+      const bestHint = document.getElementById('best-screen-hint');
+      const dlLinks = Array.from(document.querySelectorAll('#wp-downloads a[data-dl-width]'));
+      if (dlLinks.length > 0) {
+        const dpr = Math.min(3, window.devicePixelRatio || 1);
+        const sw = Math.round(window.screen.width * dpr);
+        const sh = Math.round(window.screen.height * dpr);
+        let bestLink = dlLinks[0];
+        let bestScore = Infinity;
+        for (const a of dlLinks) {
+          const w = Number(a.getAttribute('data-dl-width')) || 0;
+          const h = Number(a.getAttribute('data-dl-height')) || 0;
+          const underPenalty = w < sw * 0.85 || h < sh * 0.85 ? 5000000 : 0;
+          const diff = Math.abs(w - sw) + Math.abs(h - sh) + underPenalty;
+          if (diff < bestScore) {
+            bestScore = diff;
+            bestLink = a;
+          }
+        }
+        dlLinks.forEach((a) => {
+          a.classList.toggle('secondary', a !== bestLink);
+        });
+        if (bestHint) {
+          bestHint.textContent = `Recommended for your ${sw}×${sh} screen highlighted below`;
+          bestHint.hidden = false;
+        }
+      }
+
+      // Item 29: Dim overlay slider (0-50%) + dimmed JPG export
+      const dimRange = document.getElementById('wp-dim-range');
+      const dimOut = document.getElementById('wp-dim-out');
+      const dimVeil = document.getElementById('wp-dim-veil');
+      const dimDlBtn = document.getElementById('wp-dim-dl-btn');
+      if (dimRange && dimVeil) {
+        dimRange.addEventListener('input', () => {
+          const pct = Math.max(0, Math.min(50, Number(dimRange.value) || 0));
+          dimVeil.style.opacity = String(pct / 100);
+          if (dimOut) dimOut.textContent = `${pct}%`;
+          if (dimDlBtn) dimDlBtn.hidden = pct === 0;
+        });
+      }
+      dimDlBtn?.addEventListener('click', async () => {
+        const src = dimDlBtn.getAttribute('data-src');
+        const slug = dimDlBtn.getAttribute('data-slug') || 'wallpaper';
+        const pct = Math.max(0, Math.min(50, Number(dimRange?.value) || 0));
+        if (!src || pct <= 0) return;
+        dimDlBtn.disabled = true;
+        const canvas = document.createElement('canvas');
+        try {
+          const im = new Image();
+          im.crossOrigin = 'anonymous';
+          await new Promise((res, rej) => {
+            im.onload = res;
+            im.onerror = rej;
+            im.src = src;
+          });
+          canvas.width = im.naturalWidth;
+          canvas.height = im.naturalHeight;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('no ctx');
+          ctx.drawImage(im, 0, 0);
+          ctx.fillStyle = `rgba(0,0,0,${(pct / 100).toFixed(2)})`;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.92));
+          if (!blob) throw new Error('no blob');
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${slug}-dim-${pct}.jpg`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          window.whToast?.(`Downloaded ${pct}% dimmed wallpaper`);
+        } catch {
+          window.whToast?.('Could not export dimmed version');
+        } finally {
+          canvas.width = 0;
+          canvas.height = 0;
+          dimDlBtn.disabled = false;
+        }
+      });
     })();
   </script>
 </Base>

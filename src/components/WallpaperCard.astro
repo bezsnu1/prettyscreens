@@ -8,10 +8,19 @@ interface Props {
 }
 
 const { wp, eager = false } = Astro.props;
-const { title, thumb, color, width, height, orientation, category, added } = wp.data;
+const { title, thumb, preview, downloads, color, width, height, orientation, category, tags, added } = wp.data;
 const thumbH = Math.round((600 * height) / width);
 const tier = getResolutionTier(width, height);
 const colorFamily = getColorFamily(color);
+const hex = color.replace('#', '');
+const luma =
+  hex.length === 6
+    ? Math.round(
+        0.299 * parseInt(hex.slice(0, 2), 16) +
+          0.587 * parseInt(hex.slice(2, 4), 16) +
+          0.114 * parseInt(hex.slice(4, 6), 16),
+      )
+    : 128;
 const orientationLabel =
   orientation === 'portrait' ? 'Phone' : orientation === 'square' ? 'Square' : 'Desktop';
 const ariaLabel = `${title}${tier ? ` (${tier} ${orientationLabel})` : ` (${orientationLabel})`}`;
@@ -23,17 +32,22 @@ const ariaLabel = `${title}${tier ? ` (${tier} ${orientationLabel})` : ` (${orie
   data-resolution={tier ?? ''}
   data-color-family={colorFamily}
   data-category={category}
+  data-tags={tags.join(',')}
+  data-luma={luma}
   data-added={added.getTime()}
   data-pixels={width * height}
 >
   <a class="card-link" href={`/wallpaper/${wp.id}/`} aria-label={ariaLabel}>
     <img
+      class="card-img"
       src={img(thumb)}
       alt={title}
       width="600"
       height={thumbH}
       loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
       decoding="async"
+      onload="this.classList.add('is-loaded')"
     />
     <span class="card-badges" aria-hidden="true">
       <span class="badge badge-new" data-new-badge hidden>NEW</span>
@@ -59,6 +73,24 @@ const ariaLabel = `${title}${tier ? ` (${tier} ${orientationLabel})` : ` (${orie
       <span class="card-sub">{titleCase(category)} · {width}×{height}</span>
     </span>
   </a>
+
+  <button
+    type="button"
+    class="card-preview-btn"
+    data-quick-preview
+    data-qp-src={img(preview)}
+    data-qp-title={title}
+    data-qp-url={`/wallpaper/${wp.id}/`}
+    data-qp-dl={img(downloads[0].file)}
+    data-qp-dim={`${width}×${height}`}
+    aria-label={`Quick preview ${title}`}
+    title="Quick preview"
+  >
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" />
+      <circle cx="12" cy="12" r="2.6" />
+    </svg>
+  </button>
 
   <button
     type="button"

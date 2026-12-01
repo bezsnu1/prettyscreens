@@ -276,11 +276,43 @@ const fontsHref =
       </a>
     </nav>
 
-    <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top" hidden>
+    <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top" title="Back to top" hidden>
       <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polyline points="5 12 10 7 15 12" />
       </svg>
     </button>
+
+    <!-- Quick Preview Modal (Item 35) -->
+    <div class="shortcuts-backdrop" id="wh-qp-modal" role="dialog" aria-modal="true" aria-labelledby="wh-qp-title" hidden>
+      <div class="shortcuts-modal" style="max-width:720px;width:min(94vw,720px);padding:0.9rem;">
+        <div class="shortcuts-head" style="margin-bottom:0.65rem;">
+          <h2 id="wh-qp-title" style="font-size:1rem;margin:0;">Quick preview</h2>
+          <button type="button" class="icon-btn" id="wh-qp-close" aria-label="Close quick preview" title="Close">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="6" y1="6" x2="18" y2="18" />
+              <line x1="18" y1="6" x2="6" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <img id="wh-qp-img" src="" alt="" width="1200" height="750" style="width:100%;max-height:66vh;object-fit:contain;border-radius:10px;background:#0a0a0c;display:block;" />
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-top:0.75rem;">
+          <span class="muted" id="wh-qp-dim" style="font-size:0.82rem;"></span>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <a id="wh-qp-open" class="btn secondary" href="/">Open page</a>
+            <a id="wh-qp-dl" class="btn" href="/" download>Download</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Discreet PWA Install Banner (Item 74) -->
+    <div class="wh-pwa-banner" id="wh-pwa-banner" role="region" aria-label="Install app" hidden>
+      <span>Install <strong>{SITE.name}</strong> for offline 4K Studio &amp; instant access</span>
+      <div style="display:flex;gap:0.4rem;">
+        <button type="button" class="btn" id="wh-pwa-install" style="padding:0.32rem 0.7rem;font-size:0.78rem;">Install</button>
+        <button type="button" class="btn secondary" id="wh-pwa-dismiss" aria-label="Dismiss install prompt" title="Dismiss" style="padding:0.32rem 0.55rem;font-size:0.78rem;">×</button>
+      </div>
+    </div>
 
     <div class="wh-toast" id="wh-toast" role="status" aria-live="polite" hidden></div>
 
@@ -290,19 +322,36 @@ const fontsHref =
         const toastEl = document.getElementById('wh-toast');
         let toastTimer = null;
 
+        const hideToast = () => {
+          if (!toastEl) return;
+          clearTimeout(toastTimer);
+          toastEl.classList.remove('is-visible');
+          toastTimer = setTimeout(() => {
+            toastEl.hidden = true;
+          }, 180);
+        };
+
         window.whToast = (msg) => {
           if (!toastEl || !msg) return;
           toastEl.textContent = msg;
           toastEl.hidden = false;
           toastEl.classList.add('is-visible');
           clearTimeout(toastTimer);
-          toastTimer = setTimeout(() => {
-            toastEl.classList.remove('is-visible');
-            toastTimer = setTimeout(() => {
-              toastEl.hidden = true;
-            }, 200);
-          }, 2100);
+          toastTimer = setTimeout(hideToast, 2100);
         };
+
+        // Swipe-to-dismiss toast (Item 57)
+        if (toastEl) {
+          let tx = 0;
+          let ty = 0;
+          toastEl.addEventListener('pointerdown', (e) => {
+            tx = e.clientX;
+            ty = e.clientY;
+          });
+          toastEl.addEventListener('pointerup', (e) => {
+            if (Math.abs(e.clientX - tx) > 35 || e.clientY - ty > 20) hideToast();
+          });
+        }
 
         const readSaved = () => {
           try {
@@ -345,6 +394,36 @@ const fontsHref =
           window.whToast?.(wasSaved ? 'Removed from saved' : 'Saved to bookmarks');
         });
 
+        // Quick Preview Modal (Item 35)
+        const qpModal = document.getElementById('wh-qp-modal');
+        const qpImg = document.getElementById('wh-qp-img');
+        const qpTitle = document.getElementById('wh-qp-title');
+        const qpDim = document.getElementById('wh-qp-dim');
+        const qpOpen = document.getElementById('wh-qp-open');
+        const qpDl = document.getElementById('wh-qp-dl');
+        const closeQp = () => {
+          if (qpModal) qpModal.hidden = true;
+        };
+        document.getElementById('wh-qp-close')?.addEventListener('click', closeQp);
+        qpModal?.addEventListener('click', (e) => {
+          if (e.target === qpModal) closeQp();
+        });
+        document.addEventListener('click', (e) => {
+          const btn = e.target?.closest?.('[data-quick-preview]');
+          if (!btn || !qpModal) return;
+          e.preventDefault();
+          e.stopPropagation();
+          if (qpImg) {
+            qpImg.setAttribute('src', btn.getAttribute('data-qp-src') || '');
+            qpImg.setAttribute('alt', btn.getAttribute('data-qp-title') || '');
+          }
+          if (qpTitle) qpTitle.textContent = btn.getAttribute('data-qp-title') || 'Preview';
+          if (qpDim) qpDim.textContent = btn.getAttribute('data-qp-dim') || '';
+          if (qpOpen) qpOpen.setAttribute('href', btn.getAttribute('data-qp-url') || '/');
+          if (qpDl) qpDl.setAttribute('href', btn.getAttribute('data-qp-dl') || '/');
+          qpModal.hidden = false;
+        });
+
         syncAllSavedUi();
         window.addEventListener('wh-saved-updated', syncAllSavedUi);
         window.addEventListener('storage', syncAllSavedUi);
@@ -361,7 +440,7 @@ const fontsHref =
           } catch {}
         });
 
-        // Keyboard shortcuts help dialog (?)
+        // Keyboard shortcuts help dialog (?) + / and Ctrl+K search
         const shortcutsDialog = document.getElementById('shortcuts-dialog');
         const openShortcutsBtn = document.getElementById('open-shortcuts-btn');
         const closeShortcutsBtn = document.getElementById('close-shortcuts-btn');
@@ -386,9 +465,23 @@ const fontsHref =
           if (e.target === shortcutsDialog) closeShortcuts();
         });
 
+        const openQuickSearch = () => {
+          const searchInput =
+            document.getElementById('search-page-input') ||
+            document.getElementById('hero-search-input');
+          if (searchInput) searchInput.focus();
+          else window.location.href = '/search/';
+        };
+
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
             closeShortcuts();
+            closeQp();
+            return;
+          }
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            openQuickSearch();
             return;
           }
           const tag = document.activeElement?.tagName;
@@ -402,17 +495,13 @@ const fontsHref =
           }
           if (e.key !== '/') return;
           e.preventDefault();
-          const searchInput =
-            document.getElementById('search-page-input') ||
-            document.getElementById('hero-search-input');
-          if (searchInput) searchInput.focus();
-          else window.location.href = '/search/';
+          openQuickSearch();
         });
 
         const backToTop = document.getElementById('back-to-top');
         if (backToTop) {
           const syncTopBtn = () => {
-            backToTop.hidden = window.scrollY < 480;
+            backToTop.hidden = window.scrollY < Math.max(480, window.innerHeight * 1.5);
           };
           window.addEventListener('scroll', syncTopBtn, { passive: true });
           backToTop.addEventListener('click', () => {
@@ -431,6 +520,32 @@ const fontsHref =
             if (badge) badge.hidden = false;
           }
         });
+
+        // PWA Install Banner (Item 74)
+        const pwaBanner = document.getElementById('wh-pwa-banner');
+        const pwaInstallBtn = document.getElementById('wh-pwa-install');
+        const pwaDismissBtn = document.getElementById('wh-pwa-dismiss');
+        let deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          try {
+            if (localStorage.getItem('wh_pwa_dismissed_v1') === '1') return;
+          } catch {}
+          if (pwaBanner) pwaBanner.hidden = false;
+        });
+        pwaInstallBtn?.addEventListener('click', async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          try { await deferredPrompt.userChoice; } catch {}
+          deferredPrompt = null;
+          if (pwaBanner) pwaBanner.hidden = true;
+        });
+        pwaDismissBtn?.addEventListener('click', () => {
+          if (pwaBanner) pwaBanner.hidden = true;
+          try { localStorage.setItem('wh_pwa_dismissed_v1', '1'); } catch {}
+        });
+
         if ('serviceWorker' in navigator) {
           window.addEventListener('load', () => {
             navigator.serviceWorker.register('/sw.js').catch(() => {});

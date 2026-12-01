@@ -16,6 +16,9 @@ import { SITE } from '../site.config.mjs';
     <h1>Saved wallpapers</h1>
     <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
       <button type="button" class="btn secondary" id="share-saved-btn" hidden>Share Saved List</button>
+      <button type="button" class="btn secondary" id="export-saved-json" hidden>Export JSON</button>
+      <button type="button" class="btn secondary" id="import-saved-json">Import JSON</button>
+      <input type="file" id="import-saved-file" accept=".json,application/json" hidden />
       <button type="button" class="btn secondary" id="clear-saved-btn" hidden>Clear all</button>
     </div>
   </div>
@@ -29,9 +32,33 @@ import { SITE } from '../site.config.mjs';
   </div>
   <div class="grid" id="shared-grid" style="margin-bottom:1.5rem;" hidden></div>
 
+  <!-- Saved Filters, Search & Local Folders (Items 45, 46) -->
+  <div class="filter-bar" id="saved-controls" hidden style="margin-bottom:1rem;">
+    <div class="filter-group" role="group" aria-label="Filter saved by device">
+      <span class="filter-label">Device</span>
+      <button type="button" class="filter-pill is-active" data-saved-orient="all" aria-pressed="true">All</button>
+      <button type="button" class="filter-pill" data-saved-orient="landscape" aria-pressed="false">Desktop</button>
+      <button type="button" class="filter-pill" data-saved-orient="portrait" aria-pressed="false">Phone</button>
+    </div>
+    <div class="filter-group" style="flex:1;min-width:170px;">
+      <label class="sr-only" for="saved-search-input">Search saved wallpapers</label>
+      <input id="saved-search-input" type="search" placeholder="Filter saved…" style="width:100%;max-width:240px;padding:0.35rem 0.65rem;border-radius:999px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;font-size:0.82rem;" />
+    </div>
+    <div class="filter-group" id="saved-folder-bar" role="group" aria-label="Saved folders">
+      <span class="filter-label">Folders</span>
+      <div id="saved-folder-pills" style="display:inline-flex;gap:0.35rem;flex-wrap:wrap;"></div>
+      <button type="button" class="filter-pill" id="new-folder-btn">+ Folder</button>
+    </div>
+  </div>
+
   <p class="muted" id="saved-status" aria-live="polite">Loading your saved wallpapers…</p>
 
-  <div class="grid" id="saved-grid"></div>
+  <div class="grid" id="saved-grid">
+    <div class="wh-skel" aria-hidden="true"></div>
+    <div class="wh-skel" aria-hidden="true"></div>
+    <div class="wh-skel" aria-hidden="true"></div>
+    <div class="wh-skel" aria-hidden="true"></div>
+  </div>
 
   <div class="filter-empty" id="saved-empty" hidden>
     <p class="muted">You haven't saved any wallpapers yet. Tap the bookmark icon on any wallpaper below to save it here.</p>
@@ -51,12 +78,20 @@ import { SITE } from '../site.config.mjs';
   <script is:inline>
     (() => {
       const STORAGE_KEY = 'wh_saved_wallpapers_v1';
+      const FOLDERS_KEY = 'wh_saved_folders_v1';
       const RECENT_KEY = 'wh_recent_wallpapers_v1';
       const grid = document.getElementById('saved-grid');
       const status = document.getElementById('saved-status');
       const emptyEl = document.getElementById('saved-empty');
       const suggestedGrid = document.getElementById('saved-suggested');
+      const controlsBar = document.getElementById('saved-controls');
+      const searchInput = document.getElementById('saved-search-input');
+      const folderPills = document.getElementById('saved-folder-pills');
+      const newFolderBtn = document.getElementById('new-folder-btn');
       const shareBtn = document.getElementById('share-saved-btn');
+      const exportJsonBtn = document.getElementById('export-saved-json');
+      const importJsonBtn = document.getElementById('import-saved-json');
+      const importFileInput = document.getElementById('import-saved-file');
       const clearBtn = document.getElementById('clear-saved-btn');
       const sharedBanner = document.getElementById('shared-list-banner');
       const sharedText = document.getElementById('shared-list-text');
@@ -68,6 +103,10 @@ import { SITE } from '../site.config.mjs';
       const clearRecentBtn = document.getElementById('clear-recent-btn');
       if (!grid || !status || !emptyEl) return;
 
+      let activeOrient = 'all';
+      let activeFolder = 'all';
+      let searchQuery = '';
+
       const readList = (key) => {
         try {
           const parsed = JSON.parse(localStorage.getItem(key) || '[]');
@@ -75,6 +114,19 @@ import { SITE } from '../site.config.mjs';
         } catch {
           return [];
         }
+      };
+
+      const readFolders = () => {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(FOLDERS_KEY) || '{}');
+          return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+        } catch {
+          return {};
+        }
+      };
+
+      const saveFolders = (obj) => {
+        try { localStorage.setItem(FOLDERS_KEY, JSON.stringify(obj)); } catch {}
       };
 
       const esc = (s) =>
@@ -126,9 +178,12 @@ import { SITE } from '../site.config.mjs';
         return indexPromise;
       };
 
-      const cardHtml = (item, isSaved) => {
+      const cardHtml = (item, isSaved, allowFolderAssign = false) => {
         const thumbH = Math.round((600 * item.height) / item.width);
         const badge = item.tier ? `<span class="badge badge-res">${esc(item.tier)}</span>` : '';
+        const folderBtn = allowFolderAssign
+          ? `<button type="button" class="card-preview-btn" data-assign-folder="${esc(item.slug)}" aria-label="Add ${esc(item.title)} to folder" title="Add to folder">+</button>`
+          : '';
         return `
           <article class="card" style="background:${safeHex(item.color)}">
             <a class="card-link" href="/wallpaper/${encodeURIComponent(item.slug)}/">
@@ -139,6 +194,7 @@ import { SITE } from '../site.config.mjs';
                 <span class="card-sub">${esc(item.category)} · ${item.width}×${item.height}</span>
               </span>
             </a>
+            ${folderBtn}
             <button
               type="button"
               class="card-save-btn${isSaved ? ' is-saved' : ''}"
@@ -155,9 +211,24 @@ import { SITE } from '../site.config.mjs';
         `;
       };
 
+      const renderFoldersBar = () => {
+        if (!folderPills) return;
+        const folders = readFolders();
+        const names = Object.keys(folders);
+        if (activeFolder !== 'all' && !folders[activeFolder]) activeFolder = 'all';
+        folderPills.innerHTML = [
+          `<button type="button" class="filter-pill${activeFolder === 'all' ? ' is-active' : ''}" data-folder="all">All</button>`,
+          ...names.map(
+            (n) =>
+              `<button type="button" class="filter-pill${activeFolder === n ? ' is-active' : ''}" data-folder="${esc(n)}">${esc(n)} (${(folders[n] || []).length})</button>`
+          ),
+        ].join('');
+      };
+
       const render = async () => {
         const savedSlugs = readList(STORAGE_KEY);
         const recentSlugs = readList(RECENT_KEY);
+        const folders = readFolders();
 
         let all = [];
         try {
@@ -190,19 +261,38 @@ import { SITE } from '../site.config.mjs';
           }
         }
 
+        renderFoldersBar();
+
         if (savedItems.length === 0) {
           grid.innerHTML = '';
           status.textContent = '0 saved wallpapers (stored privately in your browser).';
           emptyEl.hidden = false;
+          if (controlsBar) controlsBar.hidden = true;
           if (clearBtn) clearBtn.hidden = true;
           if (shareBtn) shareBtn.hidden = true;
+          if (exportJsonBtn) exportJsonBtn.hidden = true;
           if (suggestedGrid) suggestedGrid.innerHTML = all.slice(0, 6).map((item) => cardHtml(item, false)).join('');
         } else {
           emptyEl.hidden = true;
+          if (controlsBar) controlsBar.hidden = false;
           if (clearBtn) clearBtn.hidden = false;
           if (shareBtn) shareBtn.hidden = false;
-          status.textContent = `${savedItems.length} saved ${savedItems.length === 1 ? 'wallpaper' : 'wallpapers'} (stored privately in your browser).`;
-          grid.innerHTML = savedItems.map((item) => cardHtml(item, true)).join('');
+          if (exportJsonBtn) exportJsonBtn.hidden = false;
+
+          const folderSet = activeFolder === 'all' ? null : new Set(folders[activeFolder] || []);
+          const q = searchQuery.trim().toLowerCase();
+          const filtered = savedItems.filter((item) => {
+            if (activeOrient !== 'all' && item.orientation !== activeOrient) return false;
+            if (folderSet && !folderSet.has(item.slug)) return false;
+            if (q && !`${item.title} ${item.category} ${(item.tags || []).join(' ')}`.toLowerCase().includes(q)) return false;
+            return true;
+          });
+
+          status.textContent =
+            filtered.length === savedItems.length
+              ? `${savedItems.length} saved ${savedItems.length === 1 ? 'wallpaper' : 'wallpapers'} (stored privately in your browser).`
+              : `Showing ${filtered.length} of ${savedItems.length} saved wallpapers.`;
+          grid.innerHTML = filtered.map((item) => cardHtml(item, true, true)).join('');
         }
 
         const recentItems = recentSlugs.map((s) => bySlug.get(s)).filter(Boolean);
@@ -217,6 +307,113 @@ import { SITE } from '../site.config.mjs';
         }
       };
 
+      // Saved device filter, search & folders
+      document.querySelectorAll('[data-saved-orient]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeOrient = btn.getAttribute('data-saved-orient') || 'all';
+          document.querySelectorAll('[data-saved-orient]').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', String(active));
+          });
+          render();
+        });
+      });
+
+      searchInput?.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        render();
+      });
+
+      folderPills?.addEventListener('click', (e) => {
+        const btn = e.target?.closest?.('[data-folder]');
+        if (!btn) return;
+        activeFolder = btn.getAttribute('data-folder') || 'all';
+        render();
+      });
+
+      newFolderBtn?.addEventListener('click', () => {
+        const name = (window.prompt('New folder name (e.g. Work Desktop, Phone Lock):') || '').trim().slice(0, 28);
+        if (!name) return;
+        const folders = readFolders();
+        if (!folders[name]) folders[name] = [];
+        saveFolders(folders);
+        activeFolder = name;
+        window.whToast?.(`Created folder "${name}"`);
+        render();
+      });
+
+      grid.addEventListener('click', (e) => {
+        const btn = e.target?.closest?.('[data-assign-folder]');
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const slug = btn.getAttribute('data-assign-folder');
+        if (!slug) return;
+        const folders = readFolders();
+        const names = Object.keys(folders);
+        const promptHint = names.length ? `Existing: ${names.join(', ')}` : 'e.g. Work Desktop';
+        const target = (window.prompt(`Add wallpaper to folder (${promptHint}):`, names[0] || 'Favorites') || '').trim().slice(0, 28);
+        if (!target) return;
+        const list = Array.isArray(folders[target]) ? folders[target] : [];
+        if (!list.includes(slug)) list.unshift(slug);
+        folders[target] = list;
+        saveFolders(folders);
+        window.whToast?.(`Added to "${target}"`);
+        render();
+      });
+
+      // Export & Import JSON (Item 47)
+      exportJsonBtn?.addEventListener('click', () => {
+        const payload = {
+          version: 1,
+          saved: readList(STORAGE_KEY),
+          folders: readFolders(),
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'wallpaper-haven-saved.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        window.whToast?.('Exported saved list (.json)');
+      });
+
+      importJsonBtn?.addEventListener('click', () => importFileInput?.click());
+      importFileInput?.addEventListener('change', async () => {
+        const file = importFileInput.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          if (text.length > 100000) throw new Error('Too large');
+          const parsed = JSON.parse(text);
+          const incoming = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.saved) ? parsed.saved : [];
+          const clean = incoming.filter((s) => typeof s === 'string' && /^[a-z0-9-]+$/i.test(s)).slice(0, 200);
+          if (clean.length === 0) throw new Error('Empty');
+          const merged = Array.from(new Set([...clean, ...readList(STORAGE_KEY)]));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+          if (parsed?.folders && typeof parsed.folders === 'object' && !Array.isArray(parsed.folders)) {
+            const curFolders = readFolders();
+            for (const [k, v] of Object.entries(parsed.folders)) {
+              if (Array.isArray(v)) {
+                curFolders[String(k).slice(0, 28)] = v.filter((s) => typeof s === 'string' && /^[a-z0-9-]+$/i.test(s)).slice(0, 100);
+              }
+            }
+            saveFolders(curFolders);
+          }
+          window.dispatchEvent(new Event('wh-saved-updated'));
+          window.whToast?.(`Imported ${clean.length} saved wallpapers`);
+          render();
+        } catch {
+          window.whToast?.('Invalid Saved JSON file');
+        } finally {
+          importFileInput.value = '';
+        }
+      });
+
       shareBtn?.addEventListener('click', async () => {
         const savedSlugs = readList(STORAGE_KEY);
         if (savedSlugs.length === 0) return;
@@ -224,16 +421,6 @@ import { SITE } from '../site.config.mjs';
         try {
           if (navigator.clipboard?.writeText) {
             await navigator.clipboard.writeText(url);
-          } else {
-            const ta = document.createElement('textarea');
-            ta.value = url;
-            ta.setAttribute('readonly', '');
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            ta.remove();
           }
           window.whToast?.('Saved list link copied — open it on any device');
         } catch {

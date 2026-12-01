@@ -62,4 +62,22 @@ export const COLLECTIONS: CuratedCollection[] = [
     match: (wp) =>
       wp.data.category === 'space' || hasAny(wp, ['space', 'nebula', 'saturn', 'orbit', 'cosmos', 'starfield', 'moon']),
   },
+  {
+    slug: 'pure-black-amoled-essentials',
+    title: 'Pure Black AMOLED Essentials',
+    tagline: 'True deep-black backgrounds crafted for maximum OLED contrast and battery efficiency.',
+    description:
+      'Essential pure-black and true-dark AMOLED wallpapers engineered to let OLED pixels turn off completely while highlighting subtle neon, metallic, and lunar accents.',
+    match: (wp) =>
+      hasAny(wp, ['amoled', 'oled', 'void', 'obsidian', 'eclipse', 'matte-black']),
+  },
+  {
+    slug: 'nordic-minimalist-calm',
+    title: 'Nordic Minimalist Calm',
+    tagline: 'Misty fjords, pale dawn horizons, and serene Scandinavian simplicity.',
+    description:
+      'Calm Nordic-inspired minimalist wallpapers blending misty alpine lakes, soft twilight gradients, pine silhouettes, and uncluttered architectural forms.',
+    match: (wp) =>
+      hasAny(wp, ['nordic', 'misty', 'alpine', 'foggy', 'calm', 'minimal', 'pine', 'twilight']),
+  },
 ];

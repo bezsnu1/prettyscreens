@@ -7,8 +7,9 @@ import { SITE } from '../../site.config.mjs';
 const all = await getWallpapers();
 const cards = COLLECTIONS.map((col) => {
   const items = all.filter(col.match);
+  const thumbs = items.slice(0, 3);
   const cover = items.find((w) => w.data.orientation === 'landscape') || items[0];
-  return { ...col, count: items.length, cover };
+  return { ...col, count: items.length, cover, thumbs };
 }).filter((c) => c.count > 0);
 
 const breadcrumbJsonLd = {
@@ -39,16 +40,41 @@ const breadcrumbJsonLd = {
   <div class="cat-cards">
     {cards.map((col) => (
       <a class="cat-card" href={`/collections/${col.slug}/`} style={col.cover ? `background:${col.cover.data.color}` : undefined}>
-        {col.cover && (
-          <img
-            src={img(col.cover.data.thumb)}
-            alt={col.title}
-            width="600"
-            height={Math.round((600 * col.cover.data.height) / col.cover.data.width)}
-            loading="lazy"
-            decoding="async"
-          />
-        )}
+        <span style="display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:2px;position:absolute;inset:0;">
+          {col.thumbs[0] && (
+            <img
+              src={img(col.thumbs[0].data.thumb)}
+              alt={col.title}
+              width="400"
+              height="260"
+              loading="lazy"
+              decoding="async"
+              style="grid-row:1 / span 2;width:100%;height:100%;object-fit:cover;"
+            />
+          )}
+          {col.thumbs[1] && (
+            <img
+              src={img(col.thumbs[1].data.thumb)}
+              alt=""
+              width="200"
+              height="130"
+              loading="lazy"
+              decoding="async"
+              style="width:100%;height:100%;object-fit:cover;"
+            />
+          )}
+          {col.thumbs[2] && (
+            <img
+              src={img(col.thumbs[2].data.thumb)}
+              alt=""
+              width="200"
+              height="130"
+              loading="lazy"
+              decoding="async"
+              style="width:100%;height:100%;object-fit:cover;"
+            />
+          )}
+        </span>
         <span class="cat-card-info">
           <span class="cat-card-title">{col.title}</span>
           <span class="cat-card-count">{col.count} {col.count === 1 ? 'wallpaper' : 'wallpapers'}</span>

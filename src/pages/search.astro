@@ -28,6 +28,19 @@ import { SITE } from '../site.config.mjs';
     <button type="submit" class="btn">Search</button>
   </form>
 
+  <!-- Live Autocomplete suggestions (Item 41) -->
+  <div class="search-suggestions" id="search-ac-wrap" hidden aria-label="Autocomplete suggestions">
+    <span class="filter-label">Matches</span>
+    <div class="search-suggestion-chips" id="search-ac-chips"></div>
+  </div>
+
+  <!-- Recent 5 searches (Item 43) -->
+  <div class="search-suggestions" id="search-recent-wrap" hidden aria-label="Recent searches">
+    <span class="filter-label">Recent</span>
+    <div class="search-suggestion-chips" id="search-recent-chips"></div>
+    <button type="button" class="copy-hex-btn" id="search-recent-clear" style="margin-left:auto;">Clear</button>
+  </div>
+
   <div class="search-suggestions" aria-label="Suggested searches">
     <span class="filter-label">Popular</span>
     <div class="search-suggestion-chips">
@@ -37,16 +50,36 @@ import { SITE } from '../site.config.mjs';
     </div>
   </div>
 
-  <div class="filter-bar search-filter-bar" role="region" aria-label="Filter search results by device">
+  <div class="filter-bar search-filter-bar" role="region" aria-label="Filter search results">
     <div class="filter-group" role="group" aria-label="Filter by orientation">
       <span class="filter-label">Device</span>
       <button type="button" class="filter-pill is-active" data-search-orientation="all" aria-pressed="true">All</button>
       <button type="button" class="filter-pill" data-search-orientation="landscape" aria-pressed="false">Desktop</button>
       <button type="button" class="filter-pill" data-search-orientation="portrait" aria-pressed="false">Phone</button>
     </div>
+
+    <!-- Clickable Color Dots Filter (Item 44) -->
+    <div class="filter-group" role="group" aria-label="Filter by color">
+      <span class="filter-label">Color</span>
+      <button type="button" class="filter-pill is-active" data-search-color="all" aria-pressed="true">All</button>
+      {[
+        { id: 'black', label: 'Black', hex: '#141418' },
+        { id: 'blue', label: 'Blue', hex: '#2f6fd6' },
+        { id: 'purple', label: 'Purple', hex: '#7e4cc9' },
+        { id: 'green', label: 'Green', hex: '#2e8b64' },
+        { id: 'orange', label: 'Orange', hex: '#e07a3b' },
+        { id: 'red', label: 'Red', hex: '#cf3c46' },
+        { id: 'gray', label: 'Gray', hex: '#7b808a' },
+      ].map((c) => (
+        <button type="button" class="filter-pill filter-pill-color" data-search-color={c.id} aria-pressed="false" title={c.label}>
+          <span class="color-pill-dot" style={`background:${c.hex}`} aria-hidden="true"></span>
+          <span>{c.label}</span>
+        </button>
+      ))}
+    </div>
   </div>
 
-  <p class="muted" id="search-status" aria-live="polite"></p>
+  <p class="muted" id="search-status" aria-live="polite">Loading wallpapers…</p>
   <div class="filter-empty" id="search-empty" hidden>
     <p class="muted" id="search-empty-msg">No wallpapers matched your search.</p>
     <div style="display:flex;flex-wrap:wrap;gap:0.5rem;justify-content:center;">
@@ -57,10 +90,18 @@ import { SITE } from '../site.config.mjs';
     <h2 style="margin-top:1.5rem;width:100%;text-align:left;">Suggested wallpapers</h2>
     <div class="grid" id="search-suggested" style="width:100%;text-align:left;"></div>
   </div>
-  <div class="grid" id="search-results"></div>
+  <div class="grid" id="search-results">
+    <div class="wh-skel" aria-hidden="true"></div>
+    <div class="wh-skel" aria-hidden="true"></div>
+    <div class="wh-skel" aria-hidden="true"></div>
+    <div class="wh-skel" aria-hidden="true"></div>
+    <div class="wh-skel" aria-hidden="true"></div>
+    <div class="wh-skel" aria-hidden="true"></div>
+  </div>
 
   <script is:inline>
     (() => {
+      const RECENT_SEARCH_KEY = 'wh_recent_searches_v1';
       const form = document.getElementById('search-page-form');
       const input = document.getElementById('search-page-input');
       const status = document.getElementById('search-status');
@@ -70,16 +111,33 @@ import { SITE } from '../site.config.mjs';
       const clearBtn = document.getElementById('search-clear-btn');
       const suggestedGrid = document.getElementById('search-suggested');
       const orientBtns = document.querySelectorAll('[data-search-orientation]');
+      const colorBtns = document.querySelectorAll('[data-search-color]');
       const suggestBtns = document.querySelectorAll('[data-suggest]');
+      const acWrap = document.getElementById('search-ac-wrap');
+      const acChips = document.getElementById('search-ac-chips');
+      const recentWrap = document.getElementById('search-recent-wrap');
+      const recentChips = document.getElementById('search-recent-chips');
+      const recentClearBtn = document.getElementById('search-recent-clear');
       if (!form || !input || !status || !results) return;
 
       let activeOrientation = 'all';
+      let activeColor = 'all';
+      let vocab = [];
       let indexPromise = null;
+
       const loadIndex = () => {
         if (!indexPromise) {
           indexPromise = fetch('/search-index.json').then((r) => {
             if (!r.ok) throw new Error('Failed to load index');
             return r.json();
+          }).then((data) => {
+            const set = new Set();
+            data.forEach((item) => {
+              if (item.category) set.add(String(item.category).toLowerCase());
+              (item.tags || []).forEach((t) => set.add(String(t).toLowerCase()));
+            });
+            vocab = [...set].sort();
+            return data;
           });
         }
         return indexPromise;
@@ -93,6 +151,66 @@ import { SITE } from '../site.config.mjs';
           .replace(/"/g, '&quot;');
 
       const safeHex = (c) => (/^#[0-9a-f]{6}$/i.test(String(c || '')) ? c : '#181818');
+
+      const hexToFamily = (hex) => {
+        const clean = safeHex(hex).slice(1);
+        const r = parseInt(clean.slice(0, 2), 16) / 255;
+        const g = parseInt(clean.slice(2, 4), 16) / 255;
+        const b = parseInt(clean.slice(4, 6), 16) / 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+        if (l < 0.14) return 'black';
+        if (max - min < 0.1) return l > 0.85 ? 'white' : 'gray';
+        const d = max - min;
+        let h = 0;
+        if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+        else if (max === g) h = ((b - r) / d + 2) * 60;
+        else h = ((r - g) / d + 4) * 60;
+        if (h < 18 || h >= 340) return 'red';
+        if (h < 52) return 'orange';
+        if (h < 168) return 'green';
+        if (h < 252) return 'blue';
+        return 'purple';
+      };
+
+      const readRecent = () => {
+        try {
+          const arr = JSON.parse(localStorage.getItem(RECENT_SEARCH_KEY) || '[]');
+          return Array.isArray(arr) ? arr.slice(0, 5) : [];
+        } catch {
+          return [];
+        }
+      };
+
+      const saveRecent = (q) => {
+        const clean = q.trim();
+        if (clean.length < 2) return;
+        const next = [clean, ...readRecent().filter((x) => x.toLowerCase() !== clean.toLowerCase())].slice(0, 5);
+        try { localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(next)); } catch {}
+        renderRecent();
+      };
+
+      const renderRecent = () => {
+        if (!recentWrap || !recentChips) return;
+        const list = readRecent();
+        recentWrap.hidden = list.length === 0;
+        recentChips.innerHTML = list
+          .map((term) => `<button type="button" class="filter-pill" data-recent-q="${esc(term)}">${esc(term)}</button>`)
+          .join('');
+      };
+
+      const renderAutocomplete = (raw) => {
+        if (!acWrap || !acChips) return;
+        const q = raw.trim().toLowerCase();
+        if (!q || vocab.length === 0) {
+          acWrap.hidden = true;
+          return;
+        }
+        const matches = vocab.filter((v) => v.includes(q) && v !== q).slice(0, 8);
+        acWrap.hidden = matches.length === 0;
+        acChips.innerHTML = matches
+          .map((m) => `<button type="button" class="filter-pill" data-ac-term="${esc(m)}">#${esc(m)}</button>`)
+          .join('');
+      };
 
       const orientAlias = (o) =>
         o === 'portrait' ? 'portrait phone mobile vertical' : o === 'landscape' ? 'landscape desktop widescreen horizontal' : 'square';
@@ -142,26 +260,26 @@ import { SITE } from '../site.config.mjs';
       };
 
       const render = (items, query, all) => {
-        const deviceNote =
-          activeOrientation === 'landscape'
-            ? ' (Desktop)'
-            : activeOrientation === 'portrait'
-              ? ' (Phone)'
-              : '';
+        const notes = [];
+        if (activeOrientation === 'landscape') notes.push('Desktop');
+        else if (activeOrientation === 'portrait') notes.push('Phone');
+        if (activeColor !== 'all') notes.push(activeColor);
+        const noteStr = notes.length ? ` (${notes.join(', ')})` : '';
+
         if (!query) {
-          status.textContent = `Showing ${items.length} ${items.length === 1 ? 'wallpaper' : 'wallpapers'}${deviceNote}. Type to filter instantly.`;
+          status.textContent = `Showing ${items.length} ${items.length === 1 ? 'wallpaper' : 'wallpapers'}${noteStr}. Type to filter instantly.`;
         } else {
           status.textContent =
             items.length === 0
-              ? `No wallpapers matched "${query}"${deviceNote}.`
-              : `Found ${items.length} ${items.length === 1 ? 'wallpaper' : 'wallpapers'} for "${query}"${deviceNote}.`;
+              ? `No wallpapers matched "${query}"${noteStr}.`
+              : `Found ${items.length} ${items.length === 1 ? 'wallpaper' : 'wallpapers'} for "${query}"${noteStr}.`;
         }
 
         if (items.length === 0 && emptyBox && suggestedGrid) {
           results.innerHTML = '';
           emptyBox.hidden = false;
           if (emptyMsg) {
-            emptyMsg.textContent = `No wallpapers matched "${query}"${deviceNote}. Try a broader keyword or pick one of these suggestions:`;
+            emptyMsg.textContent = `No wallpapers matched "${query}"${noteStr}. Try a broader keyword or pick one of these suggestions:`;
           }
           suggestedGrid.innerHTML = renderCards(all.slice(0, 6));
         } else {
@@ -175,8 +293,10 @@ import { SITE } from '../site.config.mjs';
         const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
         try {
           const all = await loadIndex();
+          renderAutocomplete(query);
           const matched = all.filter((item) => {
             if (activeOrientation !== 'all' && item.orientation !== activeOrientation) return false;
+            if (activeColor !== 'all' && hexToFamily(item.color) !== activeColor) return false;
             if (terms.length === 0) return true;
             const haystack = `${item.title} ${item.description} ${item.category} ${(item.tags || []).join(' ')} ${orientAlias(item.orientation)} ${item.tier || ''}`.toLowerCase();
             return terms.every((t) => haystack.includes(t));
@@ -191,8 +311,14 @@ import { SITE } from '../site.config.mjs';
       clearBtn?.addEventListener('click', () => {
         input.value = '';
         activeOrientation = 'all';
+        activeColor = 'all';
         orientBtns.forEach((b) => {
           const active = b.getAttribute('data-search-orientation') === 'all';
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        colorBtns.forEach((b) => {
+          const active = b.getAttribute('data-search-color') === 'all';
           b.classList.toggle('is-active', active);
           b.setAttribute('aria-pressed', String(active));
         });
@@ -211,6 +337,7 @@ import { SITE } from '../site.config.mjs';
       const params = new URLSearchParams(window.location.search);
       const initialQ = params.get('q') || '';
       input.value = initialQ;
+      renderRecent();
       runSearch(initialQ);
 
       input.addEventListener('input', () => {
@@ -220,7 +347,32 @@ import { SITE } from '../site.config.mjs';
 
       form.addEventListener('submit', (e) => {
         e.preventDefault();
+        saveRecent(input.value);
         runSearch(input.value);
+      });
+
+      acChips?.addEventListener('click', (e) => {
+        const btn = e.target?.closest?.('[data-ac-term]');
+        if (!btn) return;
+        const term = btn.getAttribute('data-ac-term') || '';
+        input.value = term;
+        saveRecent(term);
+        syncUrl(term);
+        runSearch(term);
+      });
+
+      recentChips?.addEventListener('click', (e) => {
+        const btn = e.target?.closest?.('[data-recent-q]');
+        if (!btn) return;
+        const term = btn.getAttribute('data-recent-q') || '';
+        input.value = term;
+        syncUrl(term);
+        runSearch(term);
+      });
+
+      recentClearBtn?.addEventListener('click', () => {
+        try { localStorage.removeItem(RECENT_SEARCH_KEY); } catch {}
+        renderRecent();
       });
 
       orientBtns.forEach((btn) => {
@@ -235,10 +387,23 @@ import { SITE } from '../site.config.mjs';
         });
       });
 
+      colorBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeColor = btn.getAttribute('data-search-color') || 'all';
+          colorBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', String(active));
+          });
+          runSearch(input.value);
+        });
+      });
+
       suggestBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
           const term = btn.getAttribute('data-suggest') || '';
           input.value = term;
+          saveRecent(term);
           syncUrl(term);
           runSearch(term);
           input.focus();

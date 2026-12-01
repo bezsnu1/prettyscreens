@@ -200,12 +200,47 @@ const websiteJsonLd = {
     </div>
   </section>
 
+  <section class="collections-band" aria-labelledby="vibe-heading" style="margin-top:1.5rem;">
+    <div class="section-head">
+      <h2 id="vibe-heading">Browse by vibe</h2>
+      <a class="section-count" href="/collections/">Collections →</a>
+    </div>
+    <div class="vibe-grid">
+      <a class="vibe-tile" href="/collections/amoled-dark/" style="background:linear-gradient(135deg,#090a0f,#1e2230)">
+        <strong>Dark &amp; Moody</strong><span>Low-glare night scenes</span>
+      </a>
+      <a class="vibe-tile" href="/collections/calm-minimal/" style="background:linear-gradient(135deg,#2a3a45,#4b6574)">
+        <strong>Calm Minimal</strong><span>Clean, quiet focus</span>
+      </a>
+      <a class="vibe-tile" href="/tag/neon/" style="background:linear-gradient(135deg,#14082b,#b8297d)">
+        <strong>Neon Night</strong><span>Cyberpunk &amp; Tokyo glow</span>
+      </a>
+      <a class="vibe-tile" href="/collections/warm-golden-hour/" style="background:linear-gradient(135deg,#5a2415,#d97b3e)">
+        <strong>Warm Sunset</strong><span>Dunes &amp; golden light</span>
+      </a>
+      <a class="vibe-tile" href="/collections/deep-space-cosmos/" style="background:linear-gradient(135deg,#0b0f2a,#3c2b7a)">
+        <strong>Deep Space</strong><span>Nebulae &amp; orbital views</span>
+      </a>
+      <a class="vibe-tile" href="/amoled/" style="background:linear-gradient(135deg,#000000,#18181f)">
+        <strong>Pure AMOLED</strong><span>True #000000 OLED</span>
+      </a>
+    </div>
+  </section>
+
   <Ad placement="top-banner" />
 
   <section aria-labelledby="latest-heading">
     <div class="section-head">
       <h2 id="latest-heading">Latest additions</h2>
       <span class="section-count">{all.length} {all.length === 1 ? 'wallpaper' : 'wallpapers'}</span>
+    </div>
+    <div class="quick-filter-bar" id="home-quick-bar" role="group" aria-label="Quick category filter">
+      <button type="button" class="filter-pill is-active" data-quick="all" aria-pressed="true">All</button>
+      <button type="button" class="filter-pill" data-quick="4k" aria-pressed="false">4K</button>
+      <button type="button" class="filter-pill" data-quick="amoled" aria-pressed="false">AMOLED</button>
+      <button type="button" class="filter-pill" data-quick="phone" aria-pressed="false">Phone</button>
+      <button type="button" class="filter-pill" data-quick="minimal" aria-pressed="false">Minimal</button>
+      <button type="button" class="filter-pill" data-quick="space" aria-pressed="false">Space</button>
     </div>
     <Grid items={all} filterable={true} />
   </section>
@@ -221,6 +256,29 @@ const websiteJsonLd = {
           window.location.href = `/wallpaper/${encodeURIComponent(pick)}/`;
         } catch {}
       });
+
+      // Home instant quick-filter bar (Item 31)
+      const quickBar = document.getElementById('home-quick-bar');
+      if (quickBar) {
+        const qBtns = quickBar.querySelectorAll('[data-quick]');
+        const setActiveQuick = (val) => {
+          qBtns.forEach((b) => {
+            const active = b.getAttribute('data-quick') === val;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', String(active));
+          });
+        };
+        const initialQuick = new URLSearchParams(window.location.search).get('quick') || 'all';
+        setActiveQuick(initialQuick);
+        qBtns.forEach((b) => {
+          b.addEventListener('click', () => {
+            const q = b.getAttribute('data-quick') || 'all';
+            setActiveQuick(q);
+            window.dispatchEvent(new CustomEvent('wh-grid-quick-filter', { detail: { quick: q } }));
+          });
+        });
+        window.addEventListener('wh-grid-reset', () => setActiveQuick('all'));
+      }
 
       // C1: Deterministic Wallpaper of the Day
       const dailyEl = document.getElementById('daily-pick');

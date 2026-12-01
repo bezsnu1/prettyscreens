@@ -119,11 +119,17 @@ const showColorFilter = availableColors.length > 1;
           </button>
         </div>
 
+        <button type="button" class="filter-pill" data-grid-random title="Open a random wallpaper from current filter" aria-label="Open a random wallpaper from current filter">
+          Random ↻
+        </button>
+
         <div class="filter-sort">
           <label class="filter-label" for={`${gridId}-sort`}>Sort</label>
           <select id={`${gridId}-sort`} class="filter-select" data-filter-sort>
             <option value="newest">Newest first</option>
             <option value="resolution">Highest resolution</option>
+            <option value="darkest">Darkest (OLED)</option>
+            <option value="random">Random order</option>
             <option value="title">Title (A–Z)</option>
           </select>
         </div>
@@ -158,11 +164,13 @@ const showColorFilter = availableColors.length > 1;
       if (!container) return;
 
       const pageSize = Number(root.getAttribute('data-page-size')) || 24;
+      const params = new URLSearchParams(window.location.search);
       let visibleLimit = pageSize;
-      let orientation = 'all';
-      let resolution = 'all';
-      let colorFamily = 'all';
-      let sortBy = 'newest';
+      let orientation = params.get('orient') || 'all';
+      let resolution = params.get('res') || 'all';
+      let colorFamily = params.get('color') || 'all';
+      let quickTag = params.get('quick') || 'all';
+      let sortBy = params.get('sort') || 'newest';
 
       const cards = Array.from(container.querySelectorAll('.card'));
       const emptyEl = root.querySelector('[data-filter-empty]');
@@ -174,33 +182,95 @@ const showColorFilter = availableColors.length > 1;
       const colorBtns = root.querySelectorAll('[data-filter-color]');
       const densityBtns = root.querySelectorAll('[data-density]');
       const sortSelect = root.querySelector('[data-filter-sort]');
+      const randomBtn = root.querySelector('[data-grid-random]');
       const resetBtn = root.querySelector('[data-filter-reset]');
 
-      const apply = () => {
-        const sorted = [...cards].sort((a, b) => {
-          if (sortBy === 'resolution') {
-            return Number(b.getAttribute('data-pixels') || 0) - Number(a.getAttribute('data-pixels') || 0);
-          }
-          if (sortBy === 'title') {
-            const ta = a.querySelector('.card-title')?.textContent || '';
-            const tb = b.querySelector('.card-title')?.textContent || '';
-            return ta.localeCompare(tb);
-          }
-          return Number(b.getAttribute('data-added') || 0) - Number(a.getAttribute('data-added') || 0);
+      const syncUrl = () => {
+        const next = new URLSearchParams(window.location.search);
+        const setOrDel = (k, v, def) => {
+          if (v && v !== def) next.set(k, v);
+          else next.delete(k);
+        };
+        setOrDel('orient', orientation, 'all');
+        setOrDel('res', resolution, 'all');
+        setOrDel('color', colorFamily, 'all');
+        setOrDel('quick', quickTag, 'all');
+        setOrDel('sort', sortBy, 'newest');
+        const qs = next.toString();
+        const url = window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash;
+        history.replaceState(null, '', url);
+      };
+
+      const syncButtons = () => {
+        orientBtns.forEach((b) => {
+          const active = (b.getAttribute('data-filter-orientation') || 'all') === orientation;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
         });
+        resBtns.forEach((b) => {
+          const active = (b.getAttribute('data-filter-resolution') || 'all') === resolution;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        colorBtns.forEach((b) => {
+          const active = (b.getAttribute('data-filter-color') || 'all') === colorFamily;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        if (sortSelect) sortSelect.value = sortBy;
+      };
+
+      let matchedCards = [];
+
+      const apply = (pushUrl = false) => {
+        let sorted = [...cards];
+        if (sortBy === 'random') {
+          for (let i = sorted.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [sorted[i], sorted[j]] = [sorted[j], sorted[i]];
+          }
+        } else {
+          sorted.sort((a, b) => {
+            if (sortBy === 'resolution') {
+              return Number(b.getAttribute('data-pixels') || 0) - Number(a.getAttribute('data-pixels') || 0);
+            }
+            if (sortBy === 'darkest') {
+              return Number(a.getAttribute('data-luma') || 128) - Number(b.getAttribute('data-luma') || 128);
+            }
+            if (sortBy === 'title') {
+              const ta = a.querySelector('.card-title')?.textContent || '';
+              const tb = b.querySelector('.card-title')?.textContent || '';
+              return ta.localeCompare(tb);
+            }
+            return Number(b.getAttribute('data-added') || 0) - Number(a.getAttribute('data-added') || 0);
+          });
+        }
 
         sorted.forEach((card) => container.appendChild(card));
 
+        matchedCards = [];
         let matchedCount = 0;
         let shownCount = 0;
         sorted.forEach((card) => {
           const cOrient = card.getAttribute('data-orientation') || '';
           const cRes = card.getAttribute('data-resolution') || '';
           const cCol = card.getAttribute('data-color-family') || '';
+          const cCat = (card.getAttribute('data-category') || '').toLowerCase();
+          const cTags = (card.getAttribute('data-tags') || '').toLowerCase();
+          const cLuma = Number(card.getAttribute('data-luma') || 128);
+
           const matchesOrient = orientation === 'all' || cOrient === orientation;
           const matchesRes = resolution === 'all' || cRes === resolution;
           const matchesCol = colorFamily === 'all' || cCol === colorFamily;
-          if (matchesOrient && matchesRes && matchesCol) {
+          let matchesQuick = true;
+          if (quickTag === '4k') matchesQuick = cRes === '4K';
+          else if (quickTag === 'amoled') matchesQuick = cTags.includes('amoled') || cTags.includes('oled') || cLuma < 24;
+          else if (quickTag === 'phone') matchesQuick = cOrient === 'portrait';
+          else if (quickTag === 'minimal') matchesQuick = cCat === 'minimal' || cTags.includes('minimal');
+          else if (quickTag === 'space') matchesQuick = cCat === 'space' || cTags.includes('space');
+
+          if (matchesOrient && matchesRes && matchesCol && matchesQuick) {
+            matchedCards.push(card);
             matchedCount += 1;
             const visible = matchedCount <= visibleLimit;
             card.hidden = !visible;
@@ -218,18 +288,15 @@ const showColorFilter = availableColors.length > 1;
         }
         if (emptyEl) emptyEl.hidden = matchedCount > 0;
         if (loadMoreWrap) loadMoreWrap.hidden = matchedCount <= visibleLimit;
+        if (pushUrl) syncUrl();
       };
 
       orientBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
           orientation = btn.getAttribute('data-filter-orientation') || 'all';
           visibleLimit = pageSize;
-          orientBtns.forEach((b) => {
-            const active = b === btn;
-            b.classList.toggle('is-active', active);
-            b.setAttribute('aria-pressed', String(active));
-          });
-          apply();
+          syncButtons();
+          apply(true);
         });
       });
 
@@ -237,12 +304,8 @@ const showColorFilter = availableColors.length > 1;
         btn.addEventListener('click', () => {
           resolution = btn.getAttribute('data-filter-resolution') || 'all';
           visibleLimit = pageSize;
-          resBtns.forEach((b) => {
-            const active = b === btn;
-            b.classList.toggle('is-active', active);
-            b.setAttribute('aria-pressed', String(active));
-          });
-          apply();
+          syncButtons();
+          apply(true);
         });
       });
 
@@ -250,12 +313,8 @@ const showColorFilter = availableColors.length > 1;
         btn.addEventListener('click', () => {
           colorFamily = btn.getAttribute('data-filter-color') || 'all';
           visibleLimit = pageSize;
-          colorBtns.forEach((b) => {
-            const active = b === btn;
-            b.classList.toggle('is-active', active);
-            b.setAttribute('aria-pressed', String(active));
-          });
-          apply();
+          syncButtons();
+          apply(true);
         });
       });
 
@@ -273,38 +332,41 @@ const showColorFilter = availableColors.length > 1;
 
       sortSelect?.addEventListener('change', () => {
         sortBy = sortSelect.value;
-        apply();
+        apply(true);
+      });
+
+      randomBtn?.addEventListener('click', () => {
+        const pool = matchedCards.length ? matchedCards : cards;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        const href = pick?.querySelector('.card-link')?.getAttribute('href');
+        if (href) window.location.href = href;
       });
 
       loadMoreBtn?.addEventListener('click', () => {
         visibleLimit += pageSize;
-        apply();
+        apply(false);
       });
 
       resetBtn?.addEventListener('click', () => {
         orientation = 'all';
         resolution = 'all';
         colorFamily = 'all';
+        quickTag = 'all';
+        sortBy = 'newest';
         visibleLimit = pageSize;
-        orientBtns.forEach((b) => {
-          const active = b.getAttribute('data-filter-orientation') === 'all';
-          b.classList.toggle('is-active', active);
-          b.setAttribute('aria-pressed', String(active));
-        });
-        resBtns.forEach((b) => {
-          const active = b.getAttribute('data-filter-resolution') === 'all';
-          b.classList.toggle('is-active', active);
-          b.setAttribute('aria-pressed', String(active));
-        });
-        colorBtns.forEach((b) => {
-          const active = b.getAttribute('data-filter-color') === 'all';
-          b.classList.toggle('is-active', active);
-          b.setAttribute('aria-pressed', String(active));
-        });
-        apply();
+        syncButtons();
+        window.dispatchEvent(new CustomEvent('wh-grid-reset'));
+        apply(true);
       });
 
-      apply();
+      window.addEventListener('wh-grid-quick-filter', (e) => {
+        quickTag = e.detail?.quick || 'all';
+        visibleLimit = pageSize;
+        apply(true);
+      });
+
+      syncButtons();
+      apply(false);
     })();
   </script>
 )}
