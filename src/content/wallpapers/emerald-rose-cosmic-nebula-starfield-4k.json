@@ -1,0 +1,41 @@
+{
+  "title": "Emerald and Rose Cosmic Nebula Starfield",
+  "description": "Luminous emerald, violet, and rose-gold interstellar nebula clouds drifting through a crisp deep-space starfield in native 4K for desktop.",
+  "story": "Layered volumetric glow ellipses evoke long-exposure astrophotography of an emission nebula, balancing rich teal and magenta cosmic dust against calm deep-space blacks.",
+  "category": "space",
+  "tags": [
+    "nebula",
+    "space",
+    "astronomy",
+    "night",
+    "dark",
+    "desktop"
+  ],
+  "color": "#080818",
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/emerald-rose-cosmic-nebula-starfield-4k/thumb.webp",
+  "preview": "/wallpapers/emerald-rose-cosmic-nebula-starfield-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/emerald-rose-cosmic-nebula-starfield-4k/emerald-rose-cosmic-nebula-starfield-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/emerald-rose-cosmic-nebula-starfield-4k/emerald-rose-cosmic-nebula-starfield-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/emerald-rose-cosmic-nebula-starfield-4k/emerald-rose-cosmic-nebula-starfield-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

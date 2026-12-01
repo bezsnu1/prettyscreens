@@ -49,7 +49,11 @@ import { SITE } from '../site.config.mjs';
   <p class="muted" id="search-status" aria-live="polite"></p>
   <div class="filter-empty" id="search-empty" hidden>
     <p class="muted" id="search-empty-msg">No wallpapers matched your search.</p>
-    <button type="button" class="btn secondary" id="search-clear-btn">Clear search</button>
+    <div style="display:flex;flex-wrap:wrap;gap:0.5rem;justify-content:center;">
+      <button type="button" class="btn secondary" id="search-clear-btn">Clear search</button>
+      <a href="/discover/" class="btn secondary">Try Swipe Feed</a>
+      <a href="/create/" class="btn">Build your own in 4K Studio</a>
+    </div>
     <h2 style="margin-top:1.5rem;width:100%;text-align:left;">Suggested wallpapers</h2>
     <div class="grid" id="search-suggested" style="width:100%;text-align:left;"></div>
   </div>

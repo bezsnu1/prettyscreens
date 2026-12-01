@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import '../styles/studio.css';
 import { SITE } from '../site.config.mjs';
 import {
   DEFAULT_PROJECT,
@@ -395,6 +396,7 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
       STUDIO_PALETTES,
       STUDIO_TEMPLATES,
       createLayer,
+      mixHex,
       renderStudioSvg,
       type BlendMode,
       type LayerKind,
@@ -1151,6 +1153,18 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
       toast('Downloaded vector SVG');
     });
 
+    function tryLoadRemixParam() {
+      const remix = new URLSearchParams(window.location.search).get('remix');
+      if (!remix || !/^[0-9a-fA-F]{6}$/.test(remix)) return;
+      const base = `#${remix}`;
+      project.bg = base;
+      project.accent = mixHex(base, '#e8844c', 0.45);
+      project.deep = mixHex(base, '#05060a', 0.65);
+      project.glow = mixHex(base, '#ffffff', 0.82);
+      toast(`Remixing palette from ${base.toUpperCase()}`);
+    }
+
+    tryLoadRemixParam();
     tryLoadFromHash();
     syncAll();
     renderSavedDesigns();

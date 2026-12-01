@@ -189,6 +189,7 @@ const fontsHref =
         <div class="footer-navs">
           <p class="footer-links" aria-label="Explore">
             <a href="/desktop/">Desktop 4K</a>
+            <a href="/4k/">True 4K</a>
             <a href="/phone/">Phone</a>
             <a href="/discover/">Discover Feed</a>
             <a href="/collections/">Collections</a>
@@ -427,6 +428,11 @@ const fontsHref =
             if (badge) badge.hidden = false;
           }
         });
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
+          });
+        }
       })();
     </script>
   </body>

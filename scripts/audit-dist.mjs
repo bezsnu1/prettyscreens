@@ -20,7 +20,16 @@ function walk(dir, out = []) {
 }
 
 const errors = [];
-const required = ['_headers', 'sitemap-index.xml', 'rss.xml', 'search-index.json', 'manifest.webmanifest', 'robots.txt', '404.html'];
+const required = [
+  '_headers',
+  'sitemap-index.xml',
+  'rss.xml',
+  'search-index.json',
+  'manifest.webmanifest',
+  'robots.txt',
+  'sw.js',
+  '404.html',
+];
 for (const f of required) {
   if (!fs.existsSync(path.join(DIST, f))) errors.push(`Missing required build output: dist/${f}`);
 }
@@ -29,6 +38,7 @@ const htmlFiles = walk(DIST).filter((f) => f.endsWith('.html'));
 let missingAlt = 0;
 let missingDims = 0;
 let brokenLinks = 0;
+let unsafeExternal = 0;
 
 for (const file of htmlFiles) {
   const html = fs.readFileSync(file, 'utf8');
@@ -45,6 +55,15 @@ for (const file of htmlFiles) {
     }
   }
 
+  for (const m of noScripts.matchAll(/<a\b[^>]*target="_blank"[^>]*>/gi)) {
+    const tag = m[0];
+    const rel = tag.match(/\brel="([^"]*)"/i)?.[1] ?? '';
+    if (!/\bnoopener\b/i.test(rel) || !/\bnoreferrer\b/i.test(rel)) {
+      unsafeExternal++;
+      errors.push(`External target="_blank" missing rel="noopener noreferrer" in ${path.relative(ROOT, file)}`);
+    }
+  }
+
   for (const m of noScripts.matchAll(/<img\b[^>]*>/g)) {
     const tag = m[0];
     if (!/\balt=/.test(tag)) missingAlt++;
@@ -56,9 +75,15 @@ if (missingAlt > 0) errors.push(`${missingAlt} <img> tag(s) missing alt attribut
 if (missingDims > 0) errors.push(`${missingDims} <img> tag(s) missing explicit width/height`);
 
 const astroDir = path.join(DIST, '_astro');
-const cssBytes = fs.existsSync(astroDir)
-  ? fs.readdirSync(astroDir).filter((f) => f.endsWith('.css')).reduce((sum, f) => sum + fs.statSync(path.join(astroDir, f)).size, 0)
-  : 0;
+const cssFiles = fs.existsSync(astroDir) ? fs.readdirSync(astroDir).filter((f) => f.endsWith('.css')) : [];
+const baseCssFile = cssFiles.find((f) => f.startsWith('Base.'));
+const baseCssBytes = baseCssFile ? fs.statSync(path.join(astroDir, baseCssFile)).size : 0;
+const totalCssBytes = cssFiles.reduce((sum, f) => sum + fs.statSync(path.join(astroDir, f)).size, 0);
+
+const MAX_GLOBAL_CSS_BYTES = 45 * 1024;
+if (baseCssBytes > MAX_GLOBAL_CSS_BYTES) {
+  errors.push(`Global Base CSS (${(baseCssBytes / 1024).toFixed(1)} KB) exceeds 45.0 KB budget`);
+}
 
 if (errors.length > 0) {
   errors.forEach((e) => console.error('✗', e));
@@ -66,5 +91,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `✓ Audit passed: ${htmlFiles.length} HTML pages, 0 broken links, 0 img issues, CSS ${(cssBytes / 1024).toFixed(1)} KB`
+  `✓ Audit passed: ${htmlFiles.length} HTML pages, 0 broken links, 0 img issues, 0 unsafe external links, Global CSS ${(baseCssBytes / 1024).toFixed(1)} KB (Total CSS ${(totalCssBytes / 1024).toFixed(1)} KB)`
 );

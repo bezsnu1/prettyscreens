@@ -1,0 +1,41 @@
+{
+  "title": "Tokyo Neon Skyline in Midnight Rain",
+  "description": "Layered cyberpunk Tokyo skyscrapers glowing with cyan and magenta neon strips under fine midnight rain, rendered in crisp 4K for desktop.",
+  "story": "Inspired by Shinjuku rainstorms after midnight, receding megastructure silhouettes shimmer with vertical cyan and crimson light signs mirrored in wet asphalt below.",
+  "category": "dark",
+  "tags": [
+    "tokyo",
+    "cyberpunk",
+    "neon",
+    "dark",
+    "night",
+    "desktop"
+  ],
+  "color": "#080818",
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/tokyo-neon-skyline-midnight-rain-4k/thumb.webp",
+  "preview": "/wallpapers/tokyo-neon-skyline-midnight-rain-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/tokyo-neon-skyline-midnight-rain-4k/tokyo-neon-skyline-midnight-rain-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/tokyo-neon-skyline-midnight-rain-4k/tokyo-neon-skyline-midnight-rain-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/tokyo-neon-skyline-midnight-rain-4k/tokyo-neon-skyline-midnight-rain-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

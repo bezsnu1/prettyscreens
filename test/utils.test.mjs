@@ -32,3 +32,37 @@ test('getResolutionTier classifies landscape and portrait dimensions accurately'
   assert.equal(getResolutionTier(1080, 1920), 'HD');
   assert.equal(getResolutionTier(1408, 768), null);
 });
+
+test('studio-engine escapes XSS payloads, allowlists blend modes, caps layers, and clamps dimensions', async () => {
+  const { renderStudioSvg, createLayer } = await import('../src/lib/studio-engine.ts');
+  const evilText = createLayer('text', {
+    text: '<script>alert(1)</script>"&',
+    // @ts-expect-error testing untrusted runtime input
+    blend: 'normal;background:url(javascript:alert(1))',
+  });
+  const manyLayers = Array.from({ length: 35 }, (_, i) =>
+    i === 0 ? evilText : createLayer('stars', { id: `s-${i}` }),
+  );
+
+  const svg = renderStudioSvg({
+    width: 999999,
+    height: -50,
+    bg: 'red;expression(alert(1))',
+    layers: manyLayers,
+  });
+
+  // Escaped XSS payload in text layer
+  assert.ok(!svg.includes('<script>alert(1)</script>'), 'raw <script> must not appear in SVG');
+  assert.ok(svg.includes('&lt;script&gt;alert(1)&lt;/script&gt;'), 'text payload must be XML-escaped');
+
+  // Malicious blend mode rejected
+  assert.ok(!svg.includes('javascript:alert'), 'malicious blend value must be stripped');
+
+  // Dimensions clamped to 120..5120
+  assert.ok(svg.includes('width="5120"'), 'width must be clamped to max 5120');
+  assert.ok(svg.includes('height="120"'), 'height must be clamped to min 120');
+
+  // Layer count capped at 20
+  const layerMatches = svg.match(/id="layer-\d+"/g) || [];
+  assert.equal(layerMatches.length, 20, 'rendered layers must be capped at 20');
+});
