@@ -1,0 +1,696 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config.mjs';
+import { STUDIO_PALETTES, DEFAULT_CONFIG, renderStudioSvg } from '../lib/studio-engine';
+
+const initialSvg = renderStudioSvg(DEFAULT_CONFIG);
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: `${SITE.name} 4K Wallpaper Studio`,
+  url: new URL('/create/', Astro.site).href,
+  applicationCategory: 'DesignApplication',
+  operatingSystem: 'Any',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description:
+    'Free browser-based 4K wallpaper maker. Combine landscapes, geometric shapes, celestial objects, custom color palettes, mist, stars, and export in native 4K PNG, JPG, or SVG.',
+};
+
+const SCENES = [
+  { id: 'mountains', label: 'Mountains' },
+  { id: 'forest', label: 'Pine Forest' },
+  { id: 'waves', label: 'Ocean Waves' },
+  { id: 'dunes', label: 'Desert Dunes' },
+  { id: 'ribbons', label: 'Neon Ribbons' },
+  { id: 'bauhaus', label: 'Bauhaus' },
+  { id: 'spheres', label: '3D Spheres' },
+  { id: 'topo', label: 'Topographic' },
+  { id: 'gradient', label: 'Pure Aura' },
+];
+
+const FOCALS = [
+  { id: 'none', label: 'None' },
+  { id: 'crescent', label: 'Crescent' },
+  { id: 'sun', label: 'Sun' },
+  { id: 'eclipse', label: 'Eclipse' },
+  { id: 'planet', label: 'Planet' },
+  { id: 'prism', label: 'Prism' },
+];
+
+const SIZES = [
+  { id: '4k', label: '4K Desktop', w: 3840, h: 2160 },
+  { id: 'uw', label: 'Ultrawide', w: 3440, h: 1440 },
+  { id: '2k', label: '2K QHD', w: 2560, h: 1440 },
+  { id: 'phone-qhd', label: 'Phone QHD', w: 1440, h: 2796 },
+  { id: 'iphone', label: 'iPhone Pro', w: 1290, h: 2796 },
+  { id: 'auto', label: 'My Screen', w: 0, h: 0 },
+];
+---
+<Base
+  title="Custom 4K Wallpaper Studio"
+  description="Build your own 4K desktop or QHD phone wallpaper from scratch. Mix mountains, waves, Bauhaus shapes, celestial objects, and custom palettes — free PNG, JPG & SVG."
+  jsonLd={webAppSchema}
+>
+  <section class="studio-head">
+    <div class="studio-head-copy">
+      <p class="eyebrow">Interactive 4K Generator · 100% In-Browser</p>
+      <h1>Custom Wallpaper Studio</h1>
+      <p class="studio-lead">
+        Combine landscapes, geometric scenes, celestial focal points, color palettes, and atmospheric layers. Export crisp native 4K PNG, JPG, or infinite SVG with zero watermark.
+      </p>
+    </div>
+    <div class="studio-head-actions">
+      <button type="button" class="btn" id="st-random">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="16 3 21 3 21 8" />
+          <line x1="4" y1="20" x2="21" y2="3" />
+          <polyline points="21 16 21 21 16 21" />
+          <line x1="15" y1="15" x2="21" y2="21" />
+          <line x1="4" y1="4" x2="9" y2="9" />
+        </svg>
+        <span>Surprise Me</span>
+      </button>
+      <button type="button" class="btn" id="st-share">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </svg>
+        <span>Share Link</span>
+      </button>
+    </div>
+  </section>
+
+  <div class="studio-layout">
+    <!-- Left / Sticky Live Canvas Stage -->
+    <div class="studio-stage-col">
+      <div class="studio-stage-card">
+        <div class="studio-stage-bar">
+          <span class="studio-dim-pill" id="st-dim-readout">3840 × 2160 · 16:9</span>
+          <div class="studio-overlay-group" role="group" aria-label="Preview overlay mode">
+            <button type="button" class="studio-mini-btn is-active" data-overlay="clean">Clean</button>
+            <button type="button" class="studio-mini-btn" data-overlay="phone">Phone Lock</button>
+            <button type="button" class="studio-mini-btn" data-overlay="desktop">Desktop UI</button>
+          </div>
+        </div>
+
+        <div class="studio-viewport" id="st-viewport">
+          <div class="studio-canvas-box" id="st-canvas-box" title="Click anywhere to reposition focal object">
+            <div class="studio-svg-mount" id="st-svg-mount" set:html={initialSvg} />
+
+            <!-- Optional Phone Lock Screen Overlay -->
+            <div class="studio-overlay studio-overlay-phone" id="st-ov-phone" hidden aria-hidden="true">
+              <div class="st-lock-top">
+                <div class="st-lock-date">Tuesday, June 18</div>
+                <div class="st-lock-time">09:41</div>
+              </div>
+              <div class="st-lock-bottom">
+                <span class="st-lock-pill"></span>
+                <span class="st-lock-home"></span>
+                <span class="st-lock-pill"></span>
+              </div>
+            </div>
+
+            <!-- Optional Desktop Bar + Dock Overlay -->
+            <div class="studio-overlay studio-overlay-desktop" id="st-ov-desktop" hidden aria-hidden="true">
+              <div class="st-desk-bar">
+                <span></span>
+                <span>09:41</span>
+              </div>
+              <div class="st-desk-dock">
+                <i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="studio-stage-hint" id="st-stage-hint">
+          Tip: Click anywhere on the preview to move the celestial / focal object.
+        </p>
+
+        <div class="studio-export-row">
+          <button type="button" class="btn btn-primary studio-dl-main" id="st-dl-png">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span id="st-dl-png-label">Download 4K PNG</span>
+          </button>
+          <button type="button" class="btn" id="st-dl-jpg">JPG (92%)</button>
+          <button type="button" class="btn" id="st-dl-svg">Vector SVG</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right / Modular Controls -->
+    <div class="studio-controls">
+      <!-- 1. Resolution -->
+      <section class="studio-panel" aria-labelledby="st-sec-size">
+        <h2 class="studio-panel-title" id="st-sec-size">1. Format &amp; Resolution</h2>
+        <div class="studio-pill-grid" id="st-size-group">
+          {SIZES.map((s, idx) => (
+            <button
+              type="button"
+              class={`studio-chip${idx === 0 ? ' is-active' : ''}`}
+              data-size-id={s.id}
+              data-w={s.w}
+              data-h={s.h}
+            >
+              <span>{s.label}</span>
+              <small>{s.w ? `${s.w}×${s.h}` : 'Auto'}</small>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <!-- 2. Scene / Base Shapes -->
+      <section class="studio-panel" aria-labelledby="st-sec-scene">
+        <h2 class="studio-panel-title" id="st-sec-scene">2. Scene &amp; Shapes</h2>
+        <div class="studio-pill-grid studio-pill-grid-3" id="st-scene-group">
+          {SCENES.map((sc) => (
+            <button
+              type="button"
+              class={`studio-chip${sc.id === DEFAULT_CONFIG.scene ? ' is-active' : ''}`}
+              data-scene={sc.id}
+            >
+              {sc.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <!-- 3. Celestial / Focal Object -->
+      <section class="studio-panel" aria-labelledby="st-sec-focal">
+        <h2 class="studio-panel-title" id="st-sec-focal">3. Focal Object</h2>
+        <div class="studio-pill-grid studio-pill-grid-3" id="st-focal-group">
+          {FOCALS.map((f) => (
+            <button
+              type="button"
+              class={`studio-chip${f.id === DEFAULT_CONFIG.focal ? ' is-active' : ''}`}
+              data-focal={f.id}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <div class="studio-sliders-row" id="st-focal-sliders">
+          <label class="studio-slider">
+            <span>Size <output id="st-out-fscale">100%</output></span>
+            <input type="range" id="st-fscale" min="50" max="160" value={DEFAULT_CONFIG.focalScale} />
+          </label>
+          <label class="studio-slider">
+            <span>Position X <output id="st-out-fx">72%</output></span>
+            <input type="range" id="st-fx" min="15" max="85" value={DEFAULT_CONFIG.focalX} />
+          </label>
+          <label class="studio-slider">
+            <span>Position Y <output id="st-out-fy">26%</output></span>
+            <input type="range" id="st-fy" min="14" max="68" value={DEFAULT_CONFIG.focalY} />
+          </label>
+        </div>
+      </section>
+
+      <!-- 4. Colors -->
+      <section class="studio-panel" aria-labelledby="st-sec-colors">
+        <div class="studio-panel-head">
+          <h2 class="studio-panel-title" id="st-sec-colors">4. Color Palette</h2>
+          <button type="button" class="studio-link-btn" id="st-swap-colors">Swap Sky / Deep</button>
+        </div>
+        <div class="studio-palettes" id="st-palette-group">
+          {STUDIO_PALETTES.map((p, idx) => (
+            <button
+              type="button"
+              class={`studio-pal-btn${idx === 0 ? ' is-active' : ''}`}
+              data-pal-id={p.id}
+              data-bg={p.bg}
+              data-accent={p.accent}
+              data-deep={p.deep}
+              data-glow={p.glow}
+              title={p.name}
+            >
+              <span class="studio-pal-dots" aria-hidden="true">
+                <i style={`background:${p.bg}`}></i>
+                <i style={`background:${p.accent}`}></i>
+                <i style={`background:${p.deep}`}></i>
+              </span>
+              <span class="studio-pal-name">{p.name}</span>
+            </button>
+          ))}
+        </div>
+        <div class="studio-color-pickers">
+          <label class="studio-color-field">
+            <input type="color" id="st-col-bg" value={DEFAULT_CONFIG.bg} />
+            <span>Sky / Base</span>
+          </label>
+          <label class="studio-color-field">
+            <input type="color" id="st-col-accent" value={DEFAULT_CONFIG.accent} />
+            <span>Mid / Accent</span>
+          </label>
+          <label class="studio-color-field">
+            <input type="color" id="st-col-deep" value={DEFAULT_CONFIG.deep} />
+            <span>Foreground</span>
+          </label>
+          <label class="studio-color-field">
+            <input type="color" id="st-col-glow" value={DEFAULT_CONFIG.glow} />
+            <span>Light / Glow</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- 5. Atmosphere & Detail -->
+      <section class="studio-panel" aria-labelledby="st-sec-atmo">
+        <div class="studio-panel-head">
+          <h2 class="studio-panel-title" id="st-sec-atmo">5. Atmosphere &amp; Variation</h2>
+          <button type="button" class="studio-link-btn" id="st-new-seed">New Seed ↻</button>
+        </div>
+        <div class="studio-sliders-grid">
+          <label class="studio-slider">
+            <span>Layers <output id="st-out-layers">5</output></span>
+            <input type="range" id="st-layers" min="3" max="8" value={DEFAULT_CONFIG.layers} />
+          </label>
+          <label class="studio-slider">
+            <span>Stars <output id="st-out-stars">110</output></span>
+            <input type="range" id="st-stars" min="0" max="240" step="10" value={DEFAULT_CONFIG.stars} />
+          </label>
+          <label class="studio-slider">
+            <span>Mist / Haze <output id="st-out-mist">45%</output></span>
+            <input type="range" id="st-mist" min="0" max="100" step="5" value={DEFAULT_CONFIG.mist} />
+          </label>
+          <label class="studio-slider">
+            <span>Film Grain <output id="st-out-grain">6%</output></span>
+            <input type="range" id="st-grain" min="0" max="22" value={DEFAULT_CONFIG.grain} />
+          </label>
+        </div>
+        <label class="studio-toggle-row">
+          <input type="checkbox" id="st-aurora" />
+          <span>Add Northern Lights (Aurora ribbons)</span>
+        </label>
+      </section>
+    </div>
+  </div>
+
+  <section class="studio-seo-notes">
+    <h2>Build Your Own 4K Wallpaper in Seconds</h2>
+    <div class="studio-notes-grid">
+      <div>
+        <h3>Native 4K &amp; QHD Export</h3>
+        <p>Every wallpaper is mathematically rendered in your browser at exact pixel dimensions — up to 3840×2160 4K desktop, 3440×1440 ultrawide, or 1440×2796 QHD phone — with zero compression artifacts.</p>
+      </div>
+      <div>
+        <h3>OLED &amp; Lock-Screen Friendly</h3>
+        <p>Switch to Phone QHD and toggle the Phone Lock preview to verify your sun, moon, or prism sits cleanly beneath your iOS or Android lock-screen clock.</p>
+      </div>
+      <div>
+        <h3>Shareable Design Links</h3>
+        <p>Hit <strong>Share Link</strong> to copy a compact URL encoding your exact scene, colors, and variation seed — no account or cloud upload required.</p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import {
+      DEFAULT_CONFIG,
+      STUDIO_PALETTES,
+      renderStudioSvg,
+      type FocalType,
+      type SceneType,
+      type StudioConfig,
+    } from '../lib/studio-engine';
+
+    const state: StudioConfig = { ...DEFAULT_CONFIG };
+    let activeSizeId = '4k';
+
+    const mount = document.getElementById('st-svg-mount');
+    const canvasBox = document.getElementById('st-canvas-box');
+    const dimReadout = document.getElementById('st-dim-readout');
+    const dlPngBtn = document.getElementById('st-dl-png') as HTMLButtonElement | null;
+    const dlPngLabel = document.getElementById('st-dl-png-label');
+    const dlJpgBtn = document.getElementById('st-dl-jpg') as HTMLButtonElement | null;
+    const dlSvgBtn = document.getElementById('st-dl-svg') as HTMLButtonElement | null;
+    const ovPhone = document.getElementById('st-ov-phone');
+    const ovDesktop = document.getElementById('st-ov-desktop');
+    const focalSliders = document.getElementById('st-focal-sliders');
+
+    const colBg = document.getElementById('st-col-bg') as HTMLInputElement;
+    const colAccent = document.getElementById('st-col-accent') as HTMLInputElement;
+    const colDeep = document.getElementById('st-col-deep') as HTMLInputElement;
+    const colGlow = document.getElementById('st-col-glow') as HTMLInputElement;
+    const inLayers = document.getElementById('st-layers') as HTMLInputElement;
+    const inStars = document.getElementById('st-stars') as HTMLInputElement;
+    const inMist = document.getElementById('st-mist') as HTMLInputElement;
+    const inGrain = document.getElementById('st-grain') as HTMLInputElement;
+    const inAurora = document.getElementById('st-aurora') as HTMLInputElement;
+    const inFScale = document.getElementById('st-fscale') as HTMLInputElement;
+    const inFX = document.getElementById('st-fx') as HTMLInputElement;
+    const inFY = document.getElementById('st-fy') as HTMLInputElement;
+
+    const outLayers = document.getElementById('st-out-layers');
+    const outStars = document.getElementById('st-out-stars');
+    const outMist = document.getElementById('st-out-mist');
+    const outGrain = document.getElementById('st-out-grain');
+    const outFScale = document.getElementById('st-out-fscale');
+    const outFX = document.getElementById('st-out-fx');
+    const outFY = document.getElementById('st-out-fy');
+
+    function gcd(a: number, b: number): number {
+      return b === 0 ? a : gcd(b, a % b);
+    }
+
+    function ratioLabel(w: number, h: number): string {
+      const g = gcd(w, h);
+      const rw = Math.round(w / g);
+      const rh = Math.round(h / g);
+      if (rw <= 25 && rh <= 25) return `${rw}:${rh}`;
+      return w >= h ? `${(w / h).toFixed(2)}:1` : `1:${(h / w).toFixed(2)}`;
+    }
+
+    function syncControlsFromState() {
+      colBg.value = state.bg;
+      colAccent.value = state.accent;
+      colDeep.value = state.deep;
+      colGlow.value = state.glow;
+      inLayers.value = String(state.layers);
+      inStars.value = String(state.stars);
+      inMist.value = String(state.mist);
+      inGrain.value = String(state.grain);
+      inAurora.checked = state.aurora;
+      inFScale.value = String(state.focalScale);
+      inFX.value = String(state.focalX);
+      inFY.value = String(state.focalY);
+
+      if (outLayers) outLayers.textContent = String(state.layers);
+      if (outStars) outStars.textContent = String(state.stars);
+      if (outMist) outMist.textContent = `${state.mist}%`;
+      if (outGrain) outGrain.textContent = `${state.grain}%`;
+      if (outFScale) outFScale.textContent = `${state.focalScale}%`;
+      if (outFX) outFX.textContent = `${state.focalX}%`;
+      if (outFY) outFY.textContent = `${state.focalY}%`;
+
+      document.querySelectorAll('#st-scene-group .studio-chip').forEach((el) => {
+        el.classList.toggle('is-active', (el as HTMLElement).dataset.scene === state.scene);
+      });
+      document.querySelectorAll('#st-focal-group .studio-chip').forEach((el) => {
+        el.classList.toggle('is-active', (el as HTMLElement).dataset.focal === state.focal);
+      });
+      if (focalSliders) {
+        focalSliders.classList.toggle('is-disabled', state.focal === 'none');
+      }
+    }
+
+    let rafId = 0;
+    function render() {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        const previewScale = Math.min(1, 1440 / Math.max(state.width, state.height));
+        const pw = Math.max(360, Math.round(state.width * previewScale));
+        const ph = Math.max(360, Math.round(state.height * previewScale));
+        if (mount) {
+          mount.innerHTML = renderStudioSvg({ ...state, width: pw, height: ph });
+        }
+        if (canvasBox) {
+          canvasBox.style.aspectRatio = `${state.width} / ${state.height}`;
+          canvasBox.classList.toggle('is-portrait', state.height > state.width);
+        }
+        if (dimReadout) {
+          dimReadout.textContent = `${state.width} × ${state.height} · ${ratioLabel(state.width, state.height)}`;
+        }
+        if (dlPngLabel) {
+          const tag = state.width >= 3400 ? '4K' : state.height >= 2500 ? 'QHD' : 'HD';
+          dlPngLabel.textContent = `Download ${tag} PNG`;
+        }
+      });
+    }
+
+    function readUrlParams() {
+      const p = new URLSearchParams(window.location.search);
+      const sc = p.get('scene') as SceneType | null;
+      if (sc && ['mountains', 'forest', 'waves', 'dunes', 'ribbons', 'bauhaus', 'spheres', 'topo', 'gradient'].includes(sc)) {
+        state.scene = sc;
+      }
+      const fc = p.get('focal') as FocalType | null;
+      if (fc && ['none', 'sun', 'crescent', 'eclipse', 'planet', 'prism'].includes(fc)) {
+        state.focal = fc;
+      }
+      const hex = (v: string | null) => (v && /^[0-9a-fA-F]{6}$/.test(v) ? `#${v}` : null);
+      state.bg = hex(p.get('bg')) ?? state.bg;
+      state.accent = hex(p.get('ac')) ?? state.accent;
+      state.deep = hex(p.get('dp')) ?? state.deep;
+      state.glow = hex(p.get('gl')) ?? state.glow;
+
+      const num = (k: string, min: number, max: number) => {
+        const v = Number(p.get(k));
+        return Number.isFinite(v) && p.has(k) ? Math.max(min, Math.min(max, v)) : null;
+      };
+      state.layers = num('l', 3, 8) ?? state.layers;
+      state.stars = num('st', 0, 240) ?? state.stars;
+      state.mist = num('m', 0, 100) ?? state.mist;
+      state.grain = num('g', 0, 22) ?? state.grain;
+      state.seed = num('sd', 1, 9999) ?? state.seed;
+      state.focalX = num('fx', 15, 85) ?? state.focalX;
+      state.focalY = num('fy', 14, 68) ?? state.focalY;
+      state.focalScale = num('fs', 50, 160) ?? state.focalScale;
+      if (p.has('au')) state.aurora = p.get('au') === '1';
+
+      const w = num('w', 640, 5120);
+      const h = num('h', 640, 5120);
+      if (w && h) {
+        state.width = w;
+        state.height = h;
+      }
+    }
+
+    function buildShareUrl(): string {
+      const p = new URLSearchParams();
+      p.set('scene', state.scene);
+      p.set('focal', state.focal);
+      p.set('bg', state.bg.slice(1));
+      p.set('ac', state.accent.slice(1));
+      p.set('dp', state.deep.slice(1));
+      p.set('gl', state.glow.slice(1));
+      p.set('l', String(state.layers));
+      p.set('st', String(state.stars));
+      p.set('m', String(state.mist));
+      p.set('g', String(state.grain));
+      p.set('sd', String(state.seed));
+      p.set('fx', String(state.focalX));
+      p.set('fy', String(state.focalY));
+      p.set('fs', String(state.focalScale));
+      if (state.aurora) p.set('au', '1');
+      p.set('w', String(state.width));
+      p.set('h', String(state.height));
+      return `${window.location.origin}${window.location.pathname}?${p.toString()}`;
+    }
+
+    async function exportRaster(mime: 'image/png' | 'image/jpeg', ext: 'png' | 'jpg') {
+      const btn = mime === 'image/png' ? dlPngBtn : dlJpgBtn;
+      if (btn) btn.disabled = true;
+      try {
+        const svgStr = renderStudioSvg(state);
+        const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        const img = new Image();
+        img.decoding = 'async';
+        await new Promise<void>((resolve, reject) => {
+          img.onload = () => resolve();
+          img.onerror = () => reject(new Error('SVG render error'));
+          img.src = url;
+        });
+        const canvas = document.createElement('canvas');
+        canvas.width = state.width;
+        canvas.height = state.height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('Canvas unavailable');
+        ctx.fillStyle = state.bg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+
+        const blob = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob((b) => resolve(b), mime, mime === 'image/jpeg' ? 0.92 : undefined),
+        );
+        if (!blob) throw new Error('Export failed');
+        const dlUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = dlUrl;
+        a.download = `wallpaper-${state.scene}-${state.width}x${state.height}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(dlUrl), 4000);
+        (window as unknown as { whToast?: (m: string) => void }).whToast?.(
+          `Downloaded ${state.width}×${state.height} ${ext.toUpperCase()}`,
+        );
+      } catch {
+        (window as unknown as { whToast?: (m: string) => void }).whToast?.('Could not export image — try SVG');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function exportSvg() {
+      const svgStr = renderStudioSvg(state);
+      const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `wallpaper-${state.scene}-${state.width}x${state.height}.svg`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      (window as unknown as { whToast?: (m: string) => void }).whToast?.('Downloaded vector SVG');
+    }
+
+    // Bind size buttons
+    document.getElementById('st-size-group')?.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-size-id]');
+      if (!btn) return;
+      activeSizeId = btn.dataset.sizeId ?? '4k';
+      document.querySelectorAll('#st-size-group .studio-chip').forEach((el) => el.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      if (activeSizeId === 'auto') {
+        const dpr = Math.min(3, window.devicePixelRatio || 1);
+        state.width = Math.max(1080, Math.round(window.screen.width * dpr));
+        state.height = Math.max(1080, Math.round(window.screen.height * dpr));
+      } else {
+        state.width = Number(btn.dataset.w) || 3840;
+        state.height = Number(btn.dataset.h) || 2160;
+      }
+      render();
+    });
+
+    // Bind scene buttons
+    document.getElementById('st-scene-group')?.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-scene]');
+      if (!btn) return;
+      state.scene = btn.dataset.scene as SceneType;
+      syncControlsFromState();
+      render();
+    });
+
+    // Bind focal buttons
+    document.getElementById('st-focal-group')?.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-focal]');
+      if (!btn) return;
+      state.focal = btn.dataset.focal as FocalType;
+      syncControlsFromState();
+      render();
+    });
+
+    // Bind palette presets
+    document.getElementById('st-palette-group')?.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-pal-id]');
+      if (!btn) return;
+      document.querySelectorAll('#st-palette-group .studio-pal-btn').forEach((el) => el.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      state.bg = btn.dataset.bg ?? state.bg;
+      state.accent = btn.dataset.accent ?? state.accent;
+      state.deep = btn.dataset.deep ?? state.deep;
+      state.glow = btn.dataset.glow ?? state.glow;
+      syncControlsFromState();
+      render();
+    });
+
+    // Bind color pickers
+    const clearPalActive = () =>
+      document.querySelectorAll('#st-palette-group .studio-pal-btn').forEach((el) => el.classList.remove('is-active'));
+    colBg.addEventListener('input', () => { state.bg = colBg.value; clearPalActive(); render(); });
+    colAccent.addEventListener('input', () => { state.accent = colAccent.value; clearPalActive(); render(); });
+    colDeep.addEventListener('input', () => { state.deep = colDeep.value; clearPalActive(); render(); });
+    colGlow.addEventListener('input', () => { state.glow = colGlow.value; clearPalActive(); render(); });
+
+    document.getElementById('st-swap-colors')?.addEventListener('click', () => {
+      const tmp = state.bg;
+      state.bg = state.deep;
+      state.deep = tmp;
+      clearPalActive();
+      syncControlsFromState();
+      render();
+    });
+
+    // Bind sliders & toggles
+    inLayers.addEventListener('input', () => { state.layers = Number(inLayers.value); syncControlsFromState(); render(); });
+    inStars.addEventListener('input', () => { state.stars = Number(inStars.value); syncControlsFromState(); render(); });
+    inMist.addEventListener('input', () => { state.mist = Number(inMist.value); syncControlsFromState(); render(); });
+    inGrain.addEventListener('input', () => { state.grain = Number(inGrain.value); syncControlsFromState(); render(); });
+    inAurora.addEventListener('change', () => { state.aurora = inAurora.checked; render(); });
+    inFScale.addEventListener('input', () => { state.focalScale = Number(inFScale.value); syncControlsFromState(); render(); });
+    inFX.addEventListener('input', () => { state.focalX = Number(inFX.value); syncControlsFromState(); render(); });
+    inFY.addEventListener('input', () => { state.focalY = Number(inFY.value); syncControlsFromState(); render(); });
+
+    document.getElementById('st-new-seed')?.addEventListener('click', () => {
+      state.seed = Math.floor(1 + Math.random() * 9999);
+      render();
+    });
+
+    // Click on preview canvas to position focal object
+    canvasBox?.addEventListener('click', (e) => {
+      if (state.focal === 'none') return;
+      const rect = canvasBox.getBoundingClientRect();
+      const x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+      const y = Math.round(((e.clientY - rect.top) / rect.height) * 100);
+      state.focalX = Math.max(15, Math.min(85, x));
+      state.focalY = Math.max(14, Math.min(68, y));
+      syncControlsFromState();
+      render();
+    });
+
+    // Preview overlays
+    document.querySelector('.studio-overlay-group')?.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-overlay]');
+      if (!btn) return;
+      const mode = btn.dataset.overlay;
+      document.querySelectorAll('.studio-overlay-group .studio-mini-btn').forEach((el) => el.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      if (ovPhone) ovPhone.hidden = mode !== 'phone';
+      if (ovDesktop) ovDesktop.hidden = mode !== 'desktop';
+    });
+
+    // Surprise Me randomizer
+    document.getElementById('st-random')?.addEventListener('click', () => {
+      const scenes: SceneType[] = ['mountains', 'forest', 'waves', 'dunes', 'ribbons', 'bauhaus', 'spheres', 'topo', 'gradient'];
+      const focals: FocalType[] = ['none', 'sun', 'crescent', 'eclipse', 'planet', 'prism'];
+      const pal = STUDIO_PALETTES[Math.floor(Math.random() * STUDIO_PALETTES.length)];
+      state.scene = scenes[Math.floor(Math.random() * scenes.length)];
+      state.focal = focals[Math.floor(Math.random() * focals.length)];
+      state.bg = pal.bg;
+      state.accent = pal.accent;
+      state.deep = pal.deep;
+      state.glow = pal.glow;
+      state.layers = 4 + Math.floor(Math.random() * 4);
+      state.seed = Math.floor(1 + Math.random() * 9999);
+      state.stars = pal.id === 'alabaster' ? 0 : Math.floor(Math.random() * 18) * 10;
+      state.mist = Math.floor(Math.random() * 14) * 5;
+      state.aurora = pal.id !== 'alabaster' && Math.random() < 0.35;
+      state.focalX = 24 + Math.floor(Math.random() * 52);
+      state.focalY = 20 + Math.floor(Math.random() * 24);
+      state.focalScale = 80 + Math.floor(Math.random() * 45);
+      document.querySelectorAll('#st-palette-group .studio-pal-btn').forEach((el) => {
+        el.classList.toggle('is-active', (el as HTMLElement).dataset.palId === pal.id);
+      });
+      syncControlsFromState();
+      render();
+    });
+
+    // Share link
+    document.getElementById('st-share')?.addEventListener('click', async () => {
+      const url = buildShareUrl();
+      try {
+        await navigator.clipboard.writeText(url);
+        window.history.replaceState({}, '', url);
+        (window as unknown as { whToast?: (m: string) => void }).whToast?.('Design link copied to clipboard');
+      } catch {
+        window.history.replaceState({}, '', url);
+        (window as unknown as { whToast?: (m: string) => void }).whToast?.('URL updated — copy from address bar');
+      }
+    });
+
+    dlPngBtn?.addEventListener('click', () => exportRaster('image/png', 'png'));
+    dlJpgBtn?.addEventListener('click', () => exportRaster('image/jpeg', 'jpg'));
+    dlSvgBtn?.addEventListener('click', exportSvg);
+
+    readUrlParams();
+    syncControlsFromState();
+    render();
+  </script>
+</Base>
