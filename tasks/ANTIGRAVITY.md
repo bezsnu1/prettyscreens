@@ -1,0 +1,98 @@
+# Antigravity (Gemini) — Task List
+
+This file is the to-do list for the **Antigravity agent (Gemini)**.
+The Claude scheduled task works on `ROADMAP.md` and `tasks/01–04*.md` and does **not** touch this file,
+so the two agents don't collide.
+
+> Owner's note (PL): wpisz w Antigravity `/next-task`, a agent sam weźmie kolejne zadanie z tej listy.
+
+---
+
+## Rules for every run (read first)
+
+1. **`git pull origin main` before you start.** Claude pushes to `main` every ~2h, so always start from the latest code.
+2. Follow `.agent/rules/project.md` (English site copy, title/description lengths, never change slugs, never hand-edit `width`/`height`/`downloads`/`color`).
+3. Take **the first unchecked task** (top to bottom), or 2 small ones. Do not skip ahead unless a task is marked *needs owner*.
+4. Do **not** work on items in `ROADMAP.md` or `tasks/01-04*.md` — those belong to Claude.
+5. `npm run build` must pass before committing. Where a task involves UI, also check it in the browser at **1440px** and **390px** widths, in both **dark and light** themes.
+6. Commit with a short English message, push to `main`, then tick the box `[x]` here and add one line to the **Done log** at the bottom.
+7. If a task turns out to be already done, tick it, write "already present" in the log, and move on.
+8. Talk to the owner in Polish; write the site in English.
+
+Legend: **P0** = do first · **P1** = important · **P2** = nice to have · 🖼 = needs image generation · 🌐 = needs the browser
+
+---
+
+## A. Wallpaper catalog growth 🖼 (P0 — the site needs 60–100+ wallpapers before AdSense)
+
+Generate original images with your image model, save them to `inbox/`, then run the `/add-wallpapers` workflow (it uses `scripts/lib.mjs` — never write image JSON by hand).
+Generate at the **highest resolution your model offers** (aim for ≥ 2560 px on the long edge). Every image must be original and contain no text, logos, watermarks, real brands or recognisable people.
+
+- [ ] **A1 · Winter & snow (8, P0, seasonal: December)** — snowy pine forest at blue hour, frozen lake, minimal snowfall over mountains, cozy cabin lights in snow, aurora over snowfield, frosted glass macro. Mix: 5 desktop, 3 phone.
+- [ ] **A2 · Holiday season (6, P0, seasonal)** — tasteful, non-kitsch: warm bokeh lights, minimal ornaments on dark background, candle glow, snowy night village. 3 desktop, 3 phone. Use the existing `minimal`/`dark`/`nature` categories where they fit.
+- [ ] **A3 · AMOLED / pure-black phone (8, P0)** — true `#000000` backgrounds with a small bright subject: a single neon line, a crescent moon, a glowing jellyfish, a thin geometric shape. All phone (portrait). Category `dark`.
+- [ ] **A4 · Architecture (6, P0)** — category has only 2. Brutalist concrete, terracotta arches, minimalist white stairs, Japanese wooden temple detail, glass skyscraper reflections, desert modernist house.
+- [ ] **A5 · Space (6, P0)** — category has only 3. Nebula close-up, ringed planet over a moon horizon, deep star field, solar eclipse, astronaut-free spacecraft silhouette, galaxy spiral.
+- [ ] **A6 · Matching desktop + phone pairs (6 pairs = 12, P1)** — pick 6 of the most attractive existing desktop wallpapers and generate a *new* portrait image in the same style/palette (do not edit or replace the originals). Mention "matching set" in the description.
+- [ ] **A7 · Productivity / focus desktops (6, P1)** — very calm images with an empty area on the left or centre so desktop icons stay readable: soft gradients, foggy hills, paper texture, muted dunes.
+- [ ] **A8 · Ultrawide 21:9 (5, P1)** — panoramic landscapes (fjord, desert, mountain ridge, city skyline at dusk, ocean horizon) generated at a ~21:9 ratio.
+- [ ] **A9 · New Year 2027 (4, P1)** — fireworks over a calm lake, golden sparkle bokeh, minimal midnight clock-free abstract. Publish before 28 December.
+- [ ] **A10 · Nature long-tail (8, P2)** — Nordic fjord, Japanese bamboo forest, Iceland black sand beach, lavender field at sunset, misty rainforest, autumn maple, desert canyon, alpine lake.
+- [ ] **A11 · Abstract (6, P2)** — liquid chrome, soft 3D shapes, paper-cut layers, grain gradient, glass refraction, flowing silk.
+
+## B. SEO & helpful content (P0–P1)
+
+- [ ] **B1 · "About this wallpaper" text (P0)** — add an optional `story` field (string, 60–120 words) to the wallpaper schema in `src/content.config.ts`, render it on `src/pages/wallpaper/[slug].astro` under the description, and write a unique, natural English paragraph for every existing wallpaper (what it shows, mood, best device/setup use, colour suggestions for themes/widgets). Update `docs/CONTENT_GUIDELINES.md` and the `/add-wallpapers` workflow so new wallpapers get one too. This fights "thin content".
+- [ ] **B2 · How-to guides (P0)** — create `/guides/` with 4 pages: *How to change the wallpaper on iPhone*, *…on Android*, *…on Windows 11*, *…on macOS*. 400–700 words each, numbered steps, a "Pick a wallpaper for your device" grid of 6 matching wallpapers at the bottom, `HowTo`-style headings, `BreadcrumbList` JSON-LD. Link the guides from the footer and from each wallpaper page ("How to set this as your wallpaper").
+- [ ] **B3 · Screen resolution guide (P1)** — `/guides/screen-resolutions/`: a table of common resolutions (HD, Full HD, QHD, 4K, 5K, ultrawide, popular iPhone/Android/iPad sizes), a small script that shows "Your screen: 2560×1440 @2x", and links to matching wallpapers.
+- [ ] **B4 · Image structured data (P1)** — verify every wallpaper page has `ImageObject` JSON-LD with `contentUrl`, `thumbnailUrl`, `width`, `height`, `license` (link to `/terms/`), `acquireLicensePage`, `creditText` and `creator`. Add what's missing. Validate one page with the Rich Results Test 🌐.
+- [ ] **B5 · Image sitemap (P1)** — add `<image:image>` entries (full image + title) for wallpaper pages, either via the `serialize` option of `@astrojs/sitemap` or a separate `src/pages/sitemap-images.xml.ts`. Reference it in `robots.txt`.
+- [ ] **B6 · Smarter "Similar wallpapers" (P1)** — on wallpaper pages, score other wallpapers by shared tags (×2), same category (×1), same orientation (×1) and close colour (×1); show the top 6. Exclude the current one. Keep it build-time (no client JS).
+- [ ] **B7 · IndexNow on deploy (P1)** — add a GitHub Action that, on push to `main` touching `src/content/wallpapers/**`, pings `https://api.indexnow.org/indexnow` with the new wallpaper URLs. Put the key file in `public/` (the key is not secret by design). Bing/Yandex then index new wallpapers within hours.
+- [ ] **B8 · Pinterest-friendly pages (P1)** — Pinterest is a major traffic source for wallpapers. Add `og:image:width/height`, `og:image:alt`, `article:published_time` on wallpaper pages, and a "Save to Pinterest" share option (plain link to `pinterest.com/pin/create/button/?url=…&media=…&description=…`, no Pinterest JS). Portrait wallpapers should use the portrait image as `og:image`.
+- [ ] **B9 · Colour hub pages (P2)** — `/color/[family]/` (black, white, blue, green, red, orange, purple, pink, gray…) computed from the `color` field. Generate a page **only** for families with ≥ 4 wallpapers; others get no page and no link. Add an intro sentence per colour and link the families from the wallpaper page swatch.
+- [ ] **B10 · Device-model landing copy (P2)** — on `/phone/` and `/desktop/`, add a short helpful section (150–250 words) with tips: aspect ratios, OLED battery benefit of dark wallpapers, multi-monitor tips, plus links to the guides from B2.
+- [ ] **B11 · Title & meta audit (P2)** 🌐 — crawl the built `dist/` and list pages whose `<title>` is > 60 chars, whose meta description is missing / duplicated / > 160 chars, or with more than one `<h1>`. Fix them in the templates.
+
+## C. Features & UX (P1–P2) — not covered by `tasks/03`
+
+- [ ] **C1 · Wallpaper of the day (P1)** — on the homepage, pick a wallpaper client-side based on today's date (deterministic: `dayIndex % count`) so it changes daily even without a new deploy. Show it as a small "Today's pick" card near the hero with a direct download link.
+- [ ] **C2 · Post-download "More like this" panel (P1)** — after a download button is clicked, show a small non-blocking panel (inline, under the buttons) with 4 similar wallpapers and a "Save" hint. Increases pages per visit. No pop-ups, no blocking the download.
+- [ ] **C3 · Sticky mobile download bar (P1)** — on wallpaper pages at ≤ 820px, when the main download buttons scroll out of view, show a slim sticky bar above the bottom tab bar with the best-fit download button. Use `IntersectionObserver`; respect safe-area insets.
+- [ ] **C4 · Cross-page view transitions (P2)** — enable native CSS cross-document view transitions (`@view-transition { navigation: auto; }`) and give the card image → detail image a shared `view-transition-name` for a smooth zoom. No JS router. Disable under `prefers-reduced-motion`.
+- [ ] **C5 · Keyboard shortcut help (P2)** — pressing `?` opens a small accessible dialog listing all shortcuts already in the site (`/` search, `F`, `S`, arrows, …). Close with `Esc`. Add a tiny "Keyboard shortcuts" link in the footer.
+- [ ] **C6 · Colour filter in Grid (P2)** — add colour-family chips to the existing filter bar in `src/components/Grid.astro` (only families present in the current list). Works together with orientation/resolution filters and the result counter.
+- [ ] **C7 · Better empty states (P2)** — `/saved/` with nothing saved, search with no results, and filters with 0 results should each show a friendly message plus 6 suggested wallpapers and a "Clear filters" button where relevant.
+- [ ] **C8 · "New" badge (P2)** — show a small `New` badge on cards for wallpapers added in the last 7 days (use the existing date field; compute client-side so the badge disappears without a redeploy).
+- [ ] **C9 · Reduced motion & data saver (P2)** — audit all animations/transitions and the Spotlight Hero; respect `prefers-reduced-motion` and skip autoplaying/rotating effects when `navigator.connection.saveData` is true.
+
+## D. Browser QA 🌐 (P1 — Antigravity's browser is ideal for this)
+
+For each task: run `npm run build && npm run preview`, test, **fix what you find**, and list the fixes in the Done log.
+
+- [ ] **D1 · Responsive sweep** — every page type at 320, 390, 768, 1024, 1440 and 1920 px: no horizontal scroll, no overlapping elements, tap targets ≥ 44px, bottom tab bar never hides content.
+- [ ] **D2 · Light theme pass** — the light theme gets less attention than dark. Check contrast (WCAG AA) of text, badges, chips, buttons, focus rings and the footer in light mode on every page type.
+- [ ] **D3 · Interactive features test** — test and fix: search + `/` shortcut, all Grid filters/sort/density/load more, Save/unsave + header counter, Share, copy hex, palette, cropper (desktop and phone wallpapers), lightbox, device preview, prev/next + arrow keys, theme toggle persistence, back-to-top, Surprise me.
+- [ ] **D4 · Keyboard-only & screen reader pass** — navigate the homepage and a wallpaper page with Tab only: visible focus everywhere, logical order, dialogs trap focus and return it on close, all icon buttons have labels.
+- [ ] **D5 · Live site check** — on `https://tapety.stenoblockt4.workers.dev`: check `robots.txt`, `sitemap-index.xml`, `rss.xml`, `search-index.json`, a 404 URL (must return the custom page with status 404), response headers from `public/_headers`, and the browser console for errors/CSP violations on 5 pages.
+- [ ] **D6 · Ad layout dry run** — temporarily set a fake `adsenseClient` locally (do **not** commit it) and check that ad slots reserve space (no layout shift), don't push download buttons below the fold on mobile, and never sit between a heading and its content. Write findings into F1.
+
+## E. Code quality (P2)
+
+- [ ] **E1 · Split the wallpaper page** — `src/pages/wallpaper/[slug].astro` is ~630 lines. Extract components (`DevicePreview`, `DownloadPanel`, `Palette`, `Cropper`, `PrevNext`, `SimilarGrid`) into `src/components/wallpaper/` without changing behaviour or HTML output order. Verify with D3 afterwards.
+- [ ] **E2 · Move inline scripts to modules** — move larger `<script>` blocks from pages/layout into `src/scripts/*.ts` (Astro bundles and dedupes them). Keep the tiny theme no-flash script inline in `<head>`.
+- [ ] **E3 · Type checking** — add `@astrojs/check` + `typescript` dev deps and an `npm run check` script; fix reported errors. Do **not** add it to `npm run build` until it's clean.
+- [ ] **E4 · Unit tests for helpers** — add `node --test` tests for `src/lib/utils.ts` (resolution tier, orientation, colour helpers, slug/escape helpers) and an `npm test` script.
+- [ ] **E5 · CI build check** — add `.github/workflows/build-check.yml` running `npm ci && npm run build` (plus `npm test` once E4 is done) on every push to `main`, so a broken push is visible in the Actions tab.
+- [ ] **E6 · Split `global.css`** — 2200+ lines. Split into logical partials (`tokens`, `base`, `layout`, `components`, `wallpaper`, `utilities`) imported from one entry file. Output must look identical — compare screenshots before/after.
+
+## F. Monetization prep (P1)
+
+- [ ] **F1 · Ad placement plan** — extend `src/components/Ad.astro` with named placements (`top-banner`, `in-feed`, `below-download`, `sidebar`) that reserve a fixed min-height to avoid CLS. Add an in-feed slot after every 12th card in `Grid.astro` and one slot below the download buttons. Everything must still render nothing while `adsenseClient` is empty.
+- [ ] **F2 · Consent readiness** — AdSense in the EU/UK requires a Google-certified CMP. Add a short section to `docs/` explaining how to enable Google's built-in consent message in AdSense, update `privacy.astro` to mention it, and make sure the CSP in `public/_headers` allows the `fundingchoicesmessages.google.com` domain.
+- [ ] **F3 · Cloudflare Web Analytics (needs owner)** — prepare an optional, cookieless analytics snippet controlled by a `cfAnalyticsToken` setting in `src/site.config.mjs` (empty = disabled), plus the CSP entry. The owner will paste the token later.
+
+---
+
+## Done log
+<!-- One line per task: date · task id · what changed -->

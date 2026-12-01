@@ -31,3 +31,9 @@ Work through these in priority order:
    Multi-device aspect-ratio cropper, Phone Home-Screen icon preview toggle, Curated Mood Collections, PWA `manifest.webmanifest`, and Recently Viewed strip.
 4. **[04-performance-and-cleanup.md](./04-performance-and-cleanup.md)** *(Priority: P2 — Speed & Maintainability)*  
    Prune unused CSS (`collection-rail` / `rail-pill`), add automated HTML/link audit npm script, optimize thumbnail budgets, and add AVIF support if beneficial.
+
+---
+
+## Antigravity (Gemini) tasks
+
+A separate list for the Antigravity agent lives in **[ANTIGRAVITY.md](./ANTIGRAVITY.md)** (run `/next-task` in Antigravity). Claude does not work on that list.
