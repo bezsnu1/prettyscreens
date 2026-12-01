@@ -515,6 +515,15 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
       });
     }
 
+    const esc = (s: string) =>
+      String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    const safeColor = (c: string, fb: string) => (/^#[0-9a-fA-F]{6}$/.test(c) ? c : fb);
+
     function renderLayerList() {
       if (layerCountBadge) layerCountBadge.textContent = String(project.layers.length);
       const reversed = [...project.layers].reverse();
@@ -522,13 +531,15 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
         layerListEl.innerHTML = reversed
           .map((ly) => {
             const isSel = ly.id === selectedId;
-            const swatch = ly.color || project.accent;
-            return `<div class="studio-layer-row${isSel ? ' is-selected' : ''}${ly.visible ? '' : ' is-hidden'}" data-ly-id="${ly.id}">
+            const swatch = safeColor(ly.color, safeColor(project.accent, '#e8844c'));
+            const safeId = esc(ly.id);
+            const safeName = esc(ly.name);
+            return `<div class="studio-layer-row${isSel ? ' is-selected' : ''}${ly.visible ? '' : ' is-hidden'}" data-ly-id="${safeId}">
               <button type="button" class="studio-ly-vis" data-act="vis" title="Toggle visibility">${ly.visible ? '●' : '○'}</button>
               <button type="button" class="studio-ly-main" data-act="select">
                 <span class="studio-ly-dot" style="background:${swatch}"></span>
-                <span class="studio-ly-name">${ly.name}</span>
-                <small class="studio-ly-meta">${ly.opacity}%</small>
+                <span class="studio-ly-name">${safeName}</span>
+                <small class="studio-ly-meta">${Math.round(ly.opacity)}%</small>
               </button>
               <div class="studio-ly-acts">
                 <button type="button" data-act="up" title="Up">↑</button>
@@ -544,7 +555,7 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
         quickLayersEl.innerHTML = reversed
           .map(
             (ly) =>
-              `<button type="button" class="st-qly${ly.id === selectedId ? ' is-active' : ''}" data-qly="${ly.id}">${ly.name}</button>`,
+              `<button type="button" class="st-qly${ly.id === selectedId ? ' is-active' : ''}" data-qly="${esc(ly.id)}">${esc(ly.name)}</button>`,
           )
           .join('');
       }
@@ -953,10 +964,10 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
       grid.innerHTML = list
         .map((d) => {
           const thumb = renderStudioSvg({ ...d.project, width: 320, height: 180, texture: 'none' });
-          return `<div class="studio-saved-card" data-saved-id="${d.id}">
+          return `<div class="studio-saved-card" data-saved-id="${esc(d.id)}">
             <button type="button" class="studio-saved-thumb" data-saved-act="load" title="Load design">${thumb}</button>
             <div class="studio-saved-meta">
-              <span>${d.name}</span>
+              <span>${esc(d.name)}</span>
               <button type="button" data-saved-act="del" title="Delete">×</button>
             </div>
           </div>`;
@@ -1000,7 +1011,7 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
       }
     });
 
-    // Shareable URL hash
+    // Shareable URL hash (strictly bounded & validated against XSS / DoS)
     function encodeProjectHash(p: StudioProject): string {
       const bytes = new TextEncoder().encode(JSON.stringify(p));
       let bin = '';
@@ -1009,16 +1020,64 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
     }
     function tryLoadFromHash() {
       const hash = window.location.hash;
-      if (!hash.startsWith('#p=')) return;
+      if (!hash.startsWith('#p=') || hash.length > 12000) return;
       try {
         const b64 = hash.slice(3).replace(/-/g, '+').replace(/_/g, '/');
         const bin = atob(b64);
         const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-        const parsed = JSON.parse(new TextDecoder().decode(bytes)) as StudioProject;
-        if (parsed && Array.isArray(parsed.layers) && parsed.width && parsed.height) {
-          project = parsed;
-          selectedId = project.layers[project.layers.length - 1]?.id ?? '';
-        }
+        const parsed = JSON.parse(new TextDecoder().decode(bytes)) as Partial<StudioProject>;
+        if (!parsed || !Array.isArray(parsed.layers)) return;
+        const clamp = (v: unknown, lo: number, hi: number, fb: number) => {
+          const n = Number(v);
+          return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fb;
+        };
+        const safeLayers = parsed.layers.slice(0, 20).map((raw) => {
+          const base = createLayer(raw.kind as LayerKind);
+          return {
+            ...base,
+            name: String(raw.name ?? base.name).slice(0, 32),
+            visible: Boolean(raw.visible ?? true),
+            opacity: clamp(raw.opacity, 0, 100, base.opacity),
+            blend: (['normal', 'screen', 'overlay', 'soft-light', 'multiply', 'color-dodge'].includes(String(raw.blend))
+              ? raw.blend
+              : 'normal') as BlendMode,
+            color: safeColor(String(raw.color ?? ''), ''),
+            color2: safeColor(String(raw.color2 ?? ''), ''),
+            x: clamp(raw.x, 0, 100, base.x),
+            y: clamp(raw.y, 0, 100, base.y),
+            scale: clamp(raw.scale, 30, 200, base.scale),
+            rotation: clamp(raw.rotation, -180, 180, 0),
+            flipX: Boolean(raw.flipX),
+            wireframe: Boolean(raw.wireframe),
+            count: clamp(raw.count, 1, 12, base.count),
+            seed: clamp(raw.seed, 1, 9999, base.seed),
+            blur: clamp(raw.blur, 0, 40, base.blur),
+            mist: clamp(raw.mist, 0, 100, base.mist),
+            text: raw.text !== undefined ? String(raw.text).slice(0, 40) : base.text,
+            font: (['sans', 'mono', 'serif'].includes(String(raw.font)) ? raw.font : base.font) as StudioLayer['font'],
+            letterSpacing: clamp(raw.letterSpacing, 0, 36, base.letterSpacing ?? 14),
+          };
+        });
+        project = {
+          ...cloneProject(DEFAULT_PROJECT),
+          width: Math.round(clamp(parsed.width, 640, 5120, project.width)),
+          height: Math.round(clamp(parsed.height, 640, 5120, project.height)),
+          skyStyle: (['linear', 'radial', 'mesh', 'solid'].includes(String(parsed.skyStyle)) ? parsed.skyStyle : 'linear') as SkyStyle,
+          skyAngle: clamp(parsed.skyAngle, 0, 360, 180),
+          bg: safeColor(String(parsed.bg ?? ''), DEFAULT_PROJECT.bg),
+          accent: safeColor(String(parsed.accent ?? ''), DEFAULT_PROJECT.accent),
+          deep: safeColor(String(parsed.deep ?? ''), DEFAULT_PROJECT.deep),
+          glow: safeColor(String(parsed.glow ?? ''), DEFAULT_PROJECT.glow),
+          vignette: clamp(parsed.vignette, 0, 100, 25),
+          texture: (['none', 'grain', 'scanlines', 'dots', 'grid'].includes(String(parsed.texture)) ? parsed.texture : 'grain') as TextureKind,
+          textureStrength: clamp(parsed.textureStrength, 0, 25, 6),
+          hue: clamp(parsed.hue, -180, 180, 0),
+          brightness: clamp(parsed.brightness, 60, 140, 100),
+          contrast: clamp(parsed.contrast, 60, 150, 100),
+          saturate: clamp(parsed.saturate, 0, 180, 100),
+          layers: safeLayers,
+        };
+        selectedId = project.layers[project.layers.length - 1]?.id ?? '';
       } catch {}
     }
     document.getElementById('st-share')?.addEventListener('click', async () => {

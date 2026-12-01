@@ -1079,15 +1079,32 @@ function renderTextureOverlay(p: StudioProject): string {
   return `<rect width="${w}" height="${h}" fill="url(#st-pat-grid)" opacity="${op}"/>`;
 }
 
+const VALID_BLENDS = new Set<BlendMode>(['normal', 'screen', 'overlay', 'soft-light', 'multiply', 'color-dodge']);
+
+function clampNum(v: unknown, min: number, max: number, fallback: number): number {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+}
+
 export function renderStudioSvg(raw: Partial<StudioProject>): string {
+  const safeLayers = (Array.isArray(raw.layers) ? raw.layers : DEFAULT_PROJECT.layers).slice(0, 20);
   const p: StudioProject = {
     ...DEFAULT_PROJECT,
     ...raw,
+    width: Math.round(clampNum(raw.width, 120, 5120, DEFAULT_PROJECT.width)),
+    height: Math.round(clampNum(raw.height, 120, 5120, DEFAULT_PROJECT.height)),
+    skyAngle: clampNum(raw.skyAngle, 0, 360, DEFAULT_PROJECT.skyAngle),
+    vignette: clampNum(raw.vignette, 0, 100, DEFAULT_PROJECT.vignette),
+    textureStrength: clampNum(raw.textureStrength, 0, 25, DEFAULT_PROJECT.textureStrength),
+    hue: clampNum(raw.hue, -180, 180, 0),
+    brightness: clampNum(raw.brightness, 50, 160, 100),
+    contrast: clampNum(raw.contrast, 50, 160, 100),
+    saturate: clampNum(raw.saturate, 0, 200, 100),
     bg: sanitizeHex(raw.bg, DEFAULT_PROJECT.bg),
     accent: sanitizeHex(raw.accent, DEFAULT_PROJECT.accent),
     deep: sanitizeHex(raw.deep, DEFAULT_PROJECT.deep),
     glow: sanitizeHex(raw.glow, DEFAULT_PROJECT.glow),
-    layers: raw.layers ?? DEFAULT_PROJECT.layers,
+    layers: safeLayers,
   };
 
   const { width: w, height: h, bg, accent, deep, glow } = p;
@@ -1105,19 +1122,22 @@ export function renderStudioSvg(raw: Partial<StudioProject>): string {
 
   let blurDefs = '';
   const renderedLayers = p.layers
-    .filter((l) => l.visible)
+    .filter((l) => l && l.visible)
     .map((layer, idx) => {
-      const op = Math.max(0, Math.min(1, layer.opacity / 100)).toFixed(2);
-      const blendStyle = layer.blend && layer.blend !== 'normal' ? `mix-blend-mode:${layer.blend};` : '';
+      const op = Math.max(0, Math.min(1, clampNum(layer.opacity, 0, 100, 100) / 100)).toFixed(2);
+      const safeBlend = VALID_BLENDS.has(layer.blend) ? layer.blend : 'normal';
+      const blendStyle = safeBlend !== 'normal' ? `mix-blend-mode:${safeBlend};` : '';
+      const safeBlur = clampNum(layer.blur, 0, 40, 0);
+      const safeRot = clampNum(layer.rotation, -180, 180, 0);
       let filterAttr = '';
-      if (layer.blur > 0) {
-        const std = ((layer.blur * Math.min(w, h)) / 1000).toFixed(1);
+      if (safeBlur > 0) {
+        const std = ((safeBlur * Math.min(w, h)) / 1000).toFixed(1);
         blurDefs += `<filter id="st-bl-${idx}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${std}"/></filter>`;
         filterAttr = ` filter="url(#st-bl-${idx})"`;
       }
       const transforms: string[] = [];
-      if (layer.rotation) {
-        transforms.push(`rotate(${layer.rotation} ${(w * 0.5).toFixed(0)} ${(h * 0.5).toFixed(0)})`);
+      if (safeRot) {
+        transforms.push(`rotate(${safeRot} ${(w * 0.5).toFixed(0)} ${(h * 0.5).toFixed(0)})`);
       }
       if (layer.flipX) {
         transforms.push(`translate(${w} 0) scale(-1 1)`);

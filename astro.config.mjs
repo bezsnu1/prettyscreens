@@ -30,6 +30,11 @@ try {
 export default defineConfig({
   site: SITE.url,
   trailingSlash: 'always',
+  compressHTML: true,
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
   i18n: {
     defaultLocale: 'en',
     locales: ['en'],
