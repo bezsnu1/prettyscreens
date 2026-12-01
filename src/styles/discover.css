@@ -644,7 +644,7 @@
   }
 
   .disc-stage {
-    height: calc(100dvh - 134px - env(safe-area-inset-bottom, 0px));
+    height: calc(100dvh - 118px - env(safe-area-inset-bottom, 0px));
     min-height: 440px;
     border-radius: 18px;
   }
@@ -672,10 +672,6 @@
   .disc-info-scrim {
     padding: 3rem 3.8rem 0.85rem 0.85rem;
   }
-}
-
-@media (max-width: 768px) {
-  .disc-stage { height: calc(100dvh - 118px - env(safe-area-inset-bottom, 0px)); }
 }
 
 /* Autoplay countdown progress bar */

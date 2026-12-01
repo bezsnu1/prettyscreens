@@ -241,7 +241,7 @@ console.log(
   `✓ Audit passed: ${htmlFiles.length} HTML pages, 0 broken links, 0 img issues, 0 unsafe external links, 0 JSON-LD/security issues`
 );
 console.log(
-  `  Budgets: Global CSS ${(baseCssBytes / 1024).toFixed(1)} KB | Wallpaper CSS ${(wpCssBytes / 1024).toFixed(1)} KB | Studio CSS ${(studioCssBytes / 1024).toFixed(1)} KB | Discover CSS ${(discoverCssBytes / 1024).toFixed(1)} KB | search-index ${searchIdxKB} KB`
+  `  Budgets: Global CSS ${(baseCssBytes / 1024).toFixed(1)} KB | Wallpaper CSS ${(wpCssBytes / 1024).toFixed(1)} KB | Studio CSS ${(studioCssBytes / 1024).toFixed(1)} KB | Discover CSS ${(discoverCssBytes / 1024).toFixed(1)} KB | Total CSS ${(totalCssBytes / 1024).toFixed(1)} KB | search-index ${searchIdxKB} KB`
 );
 console.log(
   `  Weights: dist/ ${(totalDistBytes / (1024 * 1024)).toFixed(1)} MB | heaviest HTML ${(heaviestHtml.size / 1024).toFixed(1)} KB (${heaviestHtml.file}) | heaviest JS ${(heaviestJs.size / 1024).toFixed(1)} KB | thumb avg ${avgThumbKB} KB (AVIF -${avifSavePct}%) / max ${maxThumbKB} KB | preview avg ${avgPrevKB} KB / max ${maxPrevKB} KB`

@@ -437,7 +437,6 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
   <script>
     import {
       DEFAULT_PROJECT,
-      STUDIO_PALETTES,
       STUDIO_TEMPLATES,
       buildSurpriseProject,
       createLayer,
@@ -543,7 +542,10 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
     const inCon = document.getElementById('st-con') as HTMLInputElement;
     const inSat = document.getElementById('st-sat') as HTMLInputElement;
 
-    const toast = (msg: string) => (window as unknown as { whToast?: (m: string) => void }).whToast?.(msg);
+    const toast = (msg: string) => {
+      if (liveEl) liveEl.textContent = msg;
+      (window as unknown as { whToast?: (m: string) => void }).whToast?.(msg);
+    };
 
     function getSelectedLayer(): StudioLayer | undefined {
       return project.layers.find((l) => l.id === selectedId);
