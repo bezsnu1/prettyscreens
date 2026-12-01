@@ -1,0 +1,48 @@
+{
+  "title": "Royal Plum Cosmic Orbs Horizon",
+  "description": "Glowing royal plum and lilac spheres drifting through flowing violet streams. Crisp 4K abstract desktop background with rich purple tones.",
+  "story": "Soft cosmic orbs illuminate sweeping violet currents, crafted specifically for fans of deep purple desk setups and RGB accents.",
+  "category": "space",
+  "tags": [
+    "space",
+    "nebula",
+    "abstract",
+    "gradient",
+    "night",
+    "desktop"
+  ],
+  "color": "#380848",
+  "palette": [
+    "#380848",
+    "#7830a8",
+    "#786090",
+    "#a878d8",
+    "#481878"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/royal-plum-cosmic-orbs-4k/thumb.webp",
+  "preview": "/wallpapers/royal-plum-cosmic-orbs-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/royal-plum-cosmic-orbs-4k/royal-plum-cosmic-orbs-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/royal-plum-cosmic-orbs-4k/royal-plum-cosmic-orbs-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/royal-plum-cosmic-orbs-4k/royal-plum-cosmic-orbs-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

@@ -26,5 +26,12 @@
     }
   ],
   "added": "2026-11-30",
-  "story": "Luminous clouds of warm amber and copper cosmic dust drift through a dense starfield in deep space. The contrast between the dark celestial void and the glowing golden core adds atmosphere without overwhelming your screen, making it a strong centerpiece for dual-monitor and ultrawide desktop setups. Warm gold or soft cream UI accents complement the nebula glow beautifully."
+  "story": "Luminous clouds of warm amber and copper cosmic dust drift through a dense starfield in deep space. The contrast between the dark celestial void and the glowing golden core adds atmosphere without overwhelming your screen, making it a strong centerpiece for dual-monitor and ultrawide desktop setups. Warm gold or soft cream UI accents complement the nebula glow beautifully.",
+  "palette": [
+    "#080808",
+    "#001830",
+    "#303030",
+    "#484848",
+    "#003060"
+  ]
 }

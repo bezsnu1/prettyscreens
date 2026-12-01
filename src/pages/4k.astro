@@ -32,11 +32,42 @@ const jsonLd = [
       })),
     },
   },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'Are these wallpapers native 4K (3840×2160) without upscaling?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Yes. Every wallpaper listed on the /4k/ hub is natively rendered at 3840×2160 or higher, with crisp 2K QHD and 1080p tiers also provided.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Can I download 4K wallpapers for free without an account?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Yes. All downloads are completely free for personal desktop and mobile use, with no sign-up wall or watermarks.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'How do I fit a 4K wallpaper to an ultrawide 3440×1440 monitor?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Open any wallpaper page and use the built-in Crop & Download selector to export an exact 3440×1440 crop, or build a native ultrawide design in 4K Studio.',
+        },
+      },
+    ],
+  },
 ];
 ---
 <Base
   title="True 4K UHD Wallpapers (3840×2160)"
   description={`Download ${items.length} genuine 4K UHD (3840×2160) desktop wallpapers. Crisp zero-upscale artwork with 2K and Full HD variants — free, fast, and watermark-free.`}
+  image="/og-4k.png"
   jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">

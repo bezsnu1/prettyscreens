@@ -7,19 +7,51 @@ import { getWallpapers } from '../lib/utils';
 const all = await getWallpapers();
 const items = all.filter((w) => w.data.orientation === 'portrait');
 
-const breadcrumbJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
-    { '@type': 'ListItem', position: 2, name: 'Phone Wallpapers', item: new URL('/phone/', Astro.site).href },
-  ],
-};
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Phone Wallpapers', item: new URL('/phone/', Astro.site).href },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'What resolution are the phone wallpapers?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Vertical phone wallpapers are provided in QHD (1440×2560 / 1290×2796) and Full HD (1080×1920) so they stay razor-sharp on Retina and OLED displays.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Can I preview how a wallpaper looks on my Lock Screen before downloading?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Yes. Every wallpaper page includes interactive Lock Screen and Home Screen icon previews, and you can also toggle UI preview inside the Discover Swipe Feed.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'How do I avoid blurry cropping on iPhone or Android?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Download the native vertical QHD file or use the Crop & Download tool on the wallpaper page set to My Screen (Auto).',
+        },
+      },
+    ],
+  },
+];
 ---
 <Base
   title="Free Phone & Mobile Wallpapers"
   description={`Download ${items.length} free vertical phone wallpapers in QHD and Full HD for iPhone and Android lock screens and home screens.`}
-  jsonLd={breadcrumbJsonLd}
+  jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>

@@ -38,5 +38,12 @@
       "file": "/wallpapers/amoled-crimson-neon-horizon-lines/amoled-crimson-neon-horizon-lines-1080x1920.jpg"
     }
   ],
-  "added": "2026-12-01"
+  "added": "2026-12-01",
+  "palette": [
+    "#080808",
+    "#481818",
+    "#300000",
+    "#000000",
+    "#180000"
+  ]
 }

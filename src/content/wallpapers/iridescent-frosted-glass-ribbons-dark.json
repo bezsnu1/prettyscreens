@@ -25,5 +25,12 @@
     }
   ],
   "added": "2026-11-30",
-  "story": "Translucent frosted glass ribbons twist through a dark ambient backdrop, diffusing soft cyan and violet light along their edges. The subtle blur and tactile depth give modern laptops and desktop displays a sleek, studio-crafted finish without harsh glare. Pair with dark mode, glassmorphic docks, and clean white typography for a cohesive look."
+  "story": "Translucent frosted glass ribbons twist through a dark ambient backdrop, diffusing soft cyan and violet light along their edges. The subtle blur and tactile depth give modern laptops and desktop displays a sleek, studio-crafted finish without harsh glare. Pair with dark mode, glassmorphic docks, and clean white typography for a cohesive look.",
+  "palette": [
+    "#181818",
+    "#303030",
+    "#7890a8",
+    "#606078",
+    "#484860"
+  ]
 }

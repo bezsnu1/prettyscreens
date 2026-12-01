@@ -37,5 +37,12 @@
       "file": "/wallpapers/liquid-gold-metallic-rings-oled-phone/liquid-gold-metallic-rings-oled-phone-1080x1920.jpg"
     }
   ],
-  "added": "2026-12-01"
+  "added": "2026-12-01",
+  "palette": [
+    "#080808",
+    "#604830",
+    "#301818",
+    "#786048",
+    "#907830"
+  ]
 }

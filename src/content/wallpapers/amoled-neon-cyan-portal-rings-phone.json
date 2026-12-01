@@ -1,0 +1,42 @@
+{
+  "title": "AMOLED Neon Cyan Portal Rings",
+  "description": "Luminous electric-cyan concentric rings suspended in pure #000000 pitch black. Crisp battery-saving QHD AMOLED phone lock-screen background.",
+  "story": "Five razor-sharp cyan rings radiate over true zero-luminance black, letting OLED subpixels switch off around the edges while framing the lock-screen clock.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "oled",
+    "neon",
+    "dark",
+    "geometric",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#003030",
+    "#000000",
+    "#001818",
+    "#000018"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2560,
+  "thumb": "/wallpapers/amoled-neon-cyan-portal-rings-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-neon-cyan-portal-rings-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-neon-cyan-portal-rings-phone/amoled-neon-cyan-portal-rings-phone-1440x2560.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-neon-cyan-portal-rings-phone/amoled-neon-cyan-portal-rings-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

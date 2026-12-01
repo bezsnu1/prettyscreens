@@ -38,5 +38,12 @@
       "file": "/wallpapers/brutalist-terracotta-staircase-geometry-phone/brutalist-terracotta-staircase-geometry-phone-1080x1920.jpg"
     }
   ],
-  "added": "2026-12-01"
+  "added": "2026-12-01",
+  "palette": [
+    "#e88858",
+    "#c06048",
+    "#a84830",
+    "#f0a878",
+    "#c06030"
+  ]
 }

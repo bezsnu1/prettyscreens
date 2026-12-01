@@ -48,10 +48,40 @@ import { SITE } from '../site.config.mjs';
       responsible for the privacy practices or content of third-party websites.
     </p>
 
+    <h2>Your Local Browser Data</h2>
+    <p>
+      Bookmarks, folders, viewing history, Swipe Feed taste preferences, and saved Studio designs are stored exclusively in your browser's local storage and never leave your device. You can wipe all local data and offline caches at any time:
+    </p>
+    <p>
+      <button type="button" class="btn secondary" id="clear-all-local-data">Delete all my local data</button>
+    </p>
+
     <h2>Contact &amp; Privacy Requests</h2>
     <p>
       If you have questions about this Privacy Policy or wish to submit a privacy inquiry, please email us at{' '}
       <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
     </p>
   </article>
+
+  <script is:inline>
+    (() => {
+      const btn = document.getElementById('clear-all-local-data');
+      btn?.addEventListener('click', async () => {
+        try { localStorage.clear(); } catch {}
+        try { sessionStorage.clear(); } catch {}
+        try {
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map((k) => caches.delete(k)));
+          }
+          if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map((r) => r.unregister()));
+          }
+        } catch {}
+        window.dispatchEvent(new Event('wh-saved-updated'));
+        window.whToast?.('All local data and offline caches cleared');
+      });
+    })();
+  </script>
 </Base>

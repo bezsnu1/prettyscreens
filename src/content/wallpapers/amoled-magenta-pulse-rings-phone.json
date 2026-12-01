@@ -1,0 +1,42 @@
+{
+  "title": "AMOLED Magenta Pulse Rings Night",
+  "description": "Vivid neon magenta concentric rings glowing against a true #000000 pitch-black canvas. Bold QHD vertical background for AMOLED phones.",
+  "story": "Hot magenta rings pulse outward against an infinite black void, delivering dramatic OLED contrast and clean negative space for icons.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "oled",
+    "neon",
+    "cyberpunk",
+    "dark",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#300018",
+    "#000000",
+    "#180018",
+    "#180000"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2560,
+  "thumb": "/wallpapers/amoled-magenta-pulse-rings-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-magenta-pulse-rings-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-magenta-pulse-rings-phone/amoled-magenta-pulse-rings-phone-1440x2560.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-magenta-pulse-rings-phone/amoled-magenta-pulse-rings-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

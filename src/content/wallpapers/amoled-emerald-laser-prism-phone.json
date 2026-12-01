@@ -1,0 +1,42 @@
+{
+  "title": "AMOLED Emerald Laser Prism Beam",
+  "description": "Glowing emerald geometric prism splitting a crisp neon beam across pure #000000 black. Sharp QHD phone background built for OLED displays.",
+  "story": "A clean triangular emerald prism slices through pure pitch black with minimal light scatter, ideal for uncluttered OLED smartphone screens.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "oled",
+    "neon",
+    "geometric",
+    "minimal",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#183018",
+    "#000000",
+    "#001800",
+    "#001818"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2560,
+  "thumb": "/wallpapers/amoled-emerald-laser-prism-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-emerald-laser-prism-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-emerald-laser-prism-phone/amoled-emerald-laser-prism-phone-1440x2560.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-emerald-laser-prism-phone/amoled-emerald-laser-prism-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

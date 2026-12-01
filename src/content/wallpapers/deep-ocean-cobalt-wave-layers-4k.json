@@ -37,5 +37,12 @@
       "file": "/wallpapers/deep-ocean-cobalt-wave-layers-4k/deep-ocean-cobalt-wave-layers-4k-1920x1080.jpg"
     }
   ],
-  "added": "2026-12-01"
+  "added": "2026-12-01",
+  "palette": [
+    "#184878",
+    "#306090",
+    "#001830",
+    "#183048",
+    "#4878a8"
+  ]
 }

@@ -4,8 +4,9 @@ import { SITE } from '../site.config.mjs';
 import { getWallpapers } from '../lib/utils';
 
 const all = await getWallpapers();
+const count4k = all.filter((w) => Math.max(w.data.width, w.data.height) >= 3840).length;
 ---
-<Base title="About" description={`Learn about ${SITE.name} – curated, high-resolution wallpapers free for personal desktop and mobile use.`}>
+<Base title="About Wallpaper Haven – 4K Wallpapers & Studio" description={`Learn about ${SITE.name} – ${all.length} curated HD, 2K, and ${count4k} true 4K wallpapers plus an offline-ready 4K Wallpaper Studio, free for personal use.`}>
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
     <span aria-hidden="true">›</span>
@@ -16,23 +17,25 @@ const all = await getWallpapers();
     <h1>About {SITE.name}</h1>
     <p>
       {SITE.name} is an independent wallpaper library built for people who want clean, sharp backgrounds without
-      watermarks, sign-up walls, or cluttered download timers. Every image in our catalog ({all.length} and growing)
-      is prepared in multiple high-resolution sizes—from Full HD up to 2K and 4K—so it fits desktop monitors, laptops,
-      tablets, and smartphones cleanly.
+      watermarks, sign-up walls, or cluttered download timers. Our growing catalog currently offers <strong>{all.length} curated wallpapers</strong> — including <strong>{count4k} true 4K downloads</strong> — prepared in multiple high-resolution sizes for desktop monitors, ultrawide displays, tablets, and smartphones.
+    </p>
+
+    <h2>Built-In 4K Wallpaper Studio</h2>
+    <p>
+      Can't find the exact palette or framing you want? Open our browser-based <a href="/create/">4K Wallpaper Studio</a> to compose custom multi-layer scenes with 29 procedural generators, symmetry modes, color harmonies, and native 4K PNG, JPG, WebP, or vector SVG export — completely offline-ready and private.
     </p>
 
     <h2>Original &amp; Curated Artwork</h2>
     <p>
-      Wallpapers published on {SITE.name} are either original digital creations, curated AI-assisted artwork, or
+      Wallpapers published on {SITE.name} are either original procedural creations, curated AI-assisted artwork, or
       verified public-domain / CC0-licensed imagery. We review every upload for visual clarity, framing, and accurate
       descriptive metadata before it goes live.
     </p>
 
     <h2>Fast, Lightweight Browsing</h2>
     <p>
-      Every preview is served in modern WebP format while direct downloads preserve crisp resolution for your screen.
-      You can explore by <a href="/category/">category</a>, browse <a href="/tag/">tags</a>, or use our instant{' '}
-      <a href="/search/">search page</a> to find the exact mood or palette you want.
+      Every preview is served in modern WebP/AVIF formats while direct downloads preserve crisp resolution for your screen.
+      Explore by <a href="/category/">category</a>, browse <a href="/color/">colors</a>, swipe through <a href="/discover/">Discover Feed</a>, or jump straight into <a href="/4k/">True 4K</a>.
     </p>
 
     <h2>Questions or Feedback</h2>

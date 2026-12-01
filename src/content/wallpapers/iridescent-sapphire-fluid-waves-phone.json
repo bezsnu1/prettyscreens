@@ -37,5 +37,12 @@
       "file": "/wallpapers/iridescent-sapphire-fluid-waves-phone/iridescent-sapphire-fluid-waves-phone-1080x1920.jpg"
     }
   ],
-  "added": "2026-12-01"
+  "added": "2026-12-01",
+  "palette": [
+    "#184898",
+    "#3060a8",
+    "#183078",
+    "#4878c0",
+    "#6090f0"
+  ]
 }

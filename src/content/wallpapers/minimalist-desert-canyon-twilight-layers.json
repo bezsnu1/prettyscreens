@@ -38,5 +38,12 @@
       "file": "/wallpapers/minimalist-desert-canyon-twilight-layers/minimalist-desert-canyon-twilight-layers-1080x1920.jpg"
     }
   ],
-  "added": "2026-12-01"
+  "added": "2026-12-01",
+  "palette": [
+    "#280818",
+    "#483048",
+    "#a84848",
+    "#783030",
+    "#784860"
+  ]
 }

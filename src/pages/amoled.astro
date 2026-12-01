@@ -36,11 +36,42 @@ const jsonLd = [
       })),
     },
   },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'Do pure black AMOLED wallpapers really save battery?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Yes. On OLED and AMOLED displays, pure #000000 pixels switch off individually, lowering screen power draw compared to bright or white backgrounds.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Will these AMOLED wallpapers work on iPhone, Samsung Galaxy, and Pixel?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Yes. Portrait QHD and 4K desktop downloads are sized for modern OLED smartphones (iPhone Pro, Galaxy S/Ultra, Pixel Pro) as well as OLED monitors.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Can I make my own custom pure-black OLED wallpaper?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Yes. Open 4K Wallpaper Studio and pick the AMOLED Red or Obsidian Gold palette to generate custom true-black artwork at your exact screen resolution.',
+        },
+      },
+    ],
+  },
 ];
 ---
 <Base
   title="True Black AMOLED & OLED Wallpapers"
   description={`Download ${items.length} true black AMOLED and OLED wallpapers in 4K and QHD for iPhone, Samsung Galaxy, Pixel, and OLED monitors — crisp contrast & battery friendly.`}
+  image="/og-amoled.png"
   jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">

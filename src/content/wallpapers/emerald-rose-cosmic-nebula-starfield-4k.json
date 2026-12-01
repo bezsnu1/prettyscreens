@@ -37,5 +37,12 @@
       "file": "/wallpapers/emerald-rose-cosmic-nebula-starfield-4k/emerald-rose-cosmic-nebula-starfield-4k-1920x1080.jpg"
     }
   ],
-  "added": "2026-12-01"
+  "added": "2026-12-01",
+  "palette": [
+    "#080818",
+    "#301848",
+    "#003030",
+    "#184848",
+    "#603060"
+  ]
 }

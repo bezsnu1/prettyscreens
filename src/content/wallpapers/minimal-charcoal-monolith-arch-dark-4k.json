@@ -1,0 +1,48 @@
+{
+  "title": "Minimal Charcoal Monolith Arch Dark",
+  "description": "Matte charcoal architectural arch framed by a subtle silver rim glow. Sleek dark minimalist 4K background engineered for modern workspaces.",
+  "story": "Inspired by brutalist gallery doorways, a single matte-charcoal arch anchors the center while keeping outer margins quiet for clean desktop layouts.",
+  "category": "minimal",
+  "tags": [
+    "minimal",
+    "dark",
+    "monochrome",
+    "architecture",
+    "modern",
+    "desktop"
+  ],
+  "color": "#080818",
+  "palette": [
+    "#080818",
+    "#303030",
+    "#181818",
+    "#181830",
+    "#001818"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/minimal-charcoal-monolith-arch-dark-4k/thumb.webp",
+  "preview": "/wallpapers/minimal-charcoal-monolith-arch-dark-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/minimal-charcoal-monolith-arch-dark-4k/minimal-charcoal-monolith-arch-dark-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/minimal-charcoal-monolith-arch-dark-4k/minimal-charcoal-monolith-arch-dark-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/minimal-charcoal-monolith-arch-dark-4k/minimal-charcoal-monolith-arch-dark-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

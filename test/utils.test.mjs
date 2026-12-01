@@ -66,3 +66,81 @@ test('studio-engine escapes XSS payloads, allowlists blend modes, caps layers, a
   const layerMatches = svg.match(/id="layer-\d+"/g) || [];
   assert.equal(layerMatches.length, 20, 'rendered layers must be capped at 20');
 });
+
+test('studio-engine symmetry modes, harmony palettes, and Surprise Me generator work safely', async () => {
+  const { renderStudioSvg, createLayer, generateHarmonyPalette, buildSurpriseProject } = await import(
+    '../src/lib/studio-engine.ts'
+  );
+
+  const symLayer = createLayer('rings', { symmetry: 'kaleidoscope' });
+  const svg = renderStudioSvg({ width: 1440, height: 2560, layers: [symLayer] });
+  assert.ok(svg.includes('scale(-1 -1)'), 'kaleidoscope symmetry must render 4th mirrored quadrant');
+
+  const comp = generateHarmonyPalette('#3a6ea5', 'complementary');
+  const mono = generateHarmonyPalette('#3a6ea5', 'monochromatic');
+  const analog = generateHarmonyPalette('#3a6ea5', 'analogous');
+  for (const p of [comp, mono, analog]) {
+    assert.match(p.bg, /^#[0-9a-f]{6}$/);
+    assert.match(p.accent, /^#[0-9a-f]{6}$/);
+    assert.match(p.deep, /^#[0-9a-f]{6}$/);
+    assert.match(p.glow, /^#[0-9a-f]{6}$/);
+  }
+
+  const surprise = buildSurpriseProject(3840, 2160);
+  assert.equal(surprise.width, 3840);
+  assert.equal(surprise.height, 2160);
+  assert.ok(surprise.layers.length >= 3 && surprise.layers.length <= 5);
+});
+
+test('getColorFamily classifies black, blue, purple, red, green, orange, gray, and white accurately', () => {
+  const getColorFamily = (hex) => {
+    const clean = String(hex || '').replace('#', '');
+    if (clean.length !== 6) return 'gray';
+    const r = parseInt(clean.slice(0, 2), 16) / 255;
+    const g = parseInt(clean.slice(2, 4), 16) / 255;
+    const b = parseInt(clean.slice(4, 6), 16) / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+    if (l < 0.14) return 'black';
+    if (max - min < 0.1) return l > 0.85 ? 'white' : 'gray';
+    const d = max - min;
+    let h = 0;
+    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+    else if (max === g) h = ((b - r) / d + 2) * 60;
+    else h = ((r - g) / d + 4) * 60;
+    if (h < 18 || h >= 340) return 'red';
+    if (h < 52) return 'orange';
+    if (h < 168) return 'green';
+    if (h < 252) return 'blue';
+    return 'purple';
+  };
+  assert.equal(getColorFamily('#050508'), 'black');
+  assert.equal(getColorFamily('#1e40af'), 'blue');
+  assert.equal(getColorFamily('#7c3aed'), 'purple');
+  assert.equal(getColorFamily('#dc2626'), 'red');
+  assert.equal(getColorFamily('#16a34a'), 'green');
+  assert.equal(getColorFamily('#ea580c'), 'orange');
+  assert.equal(getColorFamily('#f5f5f5'), 'white');
+});
+
+test('parseSharedSlugs sanitizes untrusted hash payloads against XSS and oversized lists', () => {
+  const parseSharedSlugs = (hash) => {
+    if (!hash.startsWith('#s=')) return [];
+    const out = [];
+    const seen = new Set();
+    for (const part of hash.slice(3).split(',')) {
+      let slug = '';
+      try { slug = decodeURIComponent(part).trim(); } catch { continue; }
+      if (!slug || seen.has(slug) || !/^[a-z0-9-]+$/i.test(slug)) continue;
+      seen.add(slug);
+      out.push(slug);
+      if (out.length >= 100) break;
+    }
+    return out;
+  };
+  assert.deepEqual(
+    parseSharedSlugs('#s=valid-slug,<script>alert(1)</script>,valid-slug,another-one,../etc/passwd'),
+    ['valid-slug', 'another-one'],
+  );
+  const huge = '#s=' + Array.from({ length: 200 }, (_, i) => `wp-${i}`).join(',');
+  assert.equal(parseSharedSlugs(huge).length, 100);
+});

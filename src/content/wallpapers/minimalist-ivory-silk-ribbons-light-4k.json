@@ -37,5 +37,12 @@
       "file": "/wallpapers/minimalist-ivory-silk-ribbons-light-4k/minimalist-ivory-silk-ribbons-light-4k-1920x1080.jpg"
     }
   ],
-  "added": "2026-12-01"
+  "added": "2026-12-01",
+  "palette": [
+    "#e8e8d8",
+    "#f0f0d8",
+    "#f0f0f0",
+    "#d8d8d8",
+    "#f0d8d8"
+  ]
 }

@@ -38,5 +38,12 @@
       "file": "/wallpapers/indigo-cyan-wave-interference-ribbons/indigo-cyan-wave-interference-ribbons-1920x1080.jpg"
     }
   ],
-  "added": "2026-12-01"
+  "added": "2026-12-01",
+  "palette": [
+    "#080818",
+    "#001818",
+    "#181830",
+    "#001830",
+    "#181818"
+  ]
 }

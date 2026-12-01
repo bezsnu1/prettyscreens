@@ -38,5 +38,12 @@
       "file": "/wallpapers/sunset-coral-indigo-mesh-spheres/sunset-coral-indigo-mesh-spheres-1080x1920.jpg"
     }
   ],
-  "added": "2026-12-01"
+  "added": "2026-12-01",
+  "palette": [
+    "#281848",
+    "#783048",
+    "#a84848",
+    "#484890",
+    "#6060a8"
+  ]
 }

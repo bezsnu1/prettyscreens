@@ -1,0 +1,42 @@
+{
+  "title": "Ruby Ember Velvet Orbs Glow",
+  "description": "Deep ruby-red spheres and glowing ember ribbons tailored for vertical QHD phone displays. Dramatic red aesthetic with smooth tonal contrast.",
+  "story": "Warm ruby orbs and sweeping crimson lines bring sculptural depth to mobile lock screens while keeping white clock typography ultra-legible.",
+  "category": "abstract",
+  "tags": [
+    "abstract",
+    "warm",
+    "modern",
+    "gradient",
+    "neon",
+    "phone"
+  ],
+  "color": "#780828",
+  "palette": [
+    "#780828",
+    "#c03048",
+    "#a86078",
+    "#d87878",
+    "#a81830"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2560,
+  "thumb": "/wallpapers/ruby-ember-velvet-orbs-phone/thumb.webp",
+  "preview": "/wallpapers/ruby-ember-velvet-orbs-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/ruby-ember-velvet-orbs-phone/ruby-ember-velvet-orbs-phone-1440x2560.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/ruby-ember-velvet-orbs-phone/ruby-ember-velvet-orbs-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

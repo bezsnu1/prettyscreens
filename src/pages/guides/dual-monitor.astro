@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/dual-monitor/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Dual Monitor 4K Setup', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="How to Set Dual-Monitor 4K Wallpapers on Windows 11 & macOS"
+  description="Step-by-step guide to spanning panoramic 5120×1440 wallpapers or setting independent 4K backgrounds across two monitors on Windows 11 and macOS."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Dual Monitor 4K Setup</span>
+  </nav>
+
+  <article class="prose">
+    <h1>How to Set Dual-Monitor 4K Wallpapers on Windows 11 &amp; macOS</h1>
+    <p class="muted">
+      Whether you want one seamless panoramic scene stretching across both displays or two coordinated 4K wallpapers matched by color, setup takes less than a minute.
+    </p>
+
+    <h2>Windows 11: Span or Set Per Monitor</h2>
+    <ol>
+      <li>Right-click the desktop and choose <strong>Personalize → Background</strong>.</li>
+      <li>For one wide 5120×1440 panoramic image, select <strong>Choose a fit → Span</strong>.</li>
+      <li>For two separate 4K images, right-click a recent wallpaper thumbnail and choose <strong>Set for monitor 1</strong> or <strong>Set for monitor 2</strong>.</li>
+    </ol>
+
+    <h2>macOS: Independent Spaces &amp; Displays</h2>
+    <ol>
+      <li>Open <strong>System Settings → Wallpaper</strong>.</li>
+      <li>Turn off <em>Show on all Spaces</em> to assign a unique 4K wallpaper to each connected display.</li>
+      <li>Match color palettes across both screens using our <strong>Match with similar color</strong> suggestions on every wallpaper page.</li>
+    </ol>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/ultrawide/" class="btn">Browse Ultrawide &amp; 4K</a>
+      <a href="/create/" class="btn secondary">Generate 5120×1440 Dual Monitor</a>
+    </div>
+  </article>
+</Base>

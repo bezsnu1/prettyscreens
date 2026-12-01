@@ -37,5 +37,12 @@
       "file": "/wallpapers/cyberpunk-tokyo-neon-tower-phone/cyberpunk-tokyo-neon-tower-phone-1080x1920.jpg"
     }
   ],
-  "added": "2026-12-01"
+  "added": "2026-12-01",
+  "palette": [
+    "#080818",
+    "#183048",
+    "#483060",
+    "#180018",
+    "#181830"
+  ]
 }

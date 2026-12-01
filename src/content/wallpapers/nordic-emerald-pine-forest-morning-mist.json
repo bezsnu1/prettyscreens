@@ -38,5 +38,12 @@
       "file": "/wallpapers/nordic-emerald-pine-forest-morning-mist/nordic-emerald-pine-forest-morning-mist-1920x1080.jpg"
     }
   ],
-  "added": "2026-12-01"
+  "added": "2026-12-01",
+  "palette": [
+    "#487868",
+    "#609078",
+    "#78a890",
+    "#183018",
+    "#306048"
+  ]
 }

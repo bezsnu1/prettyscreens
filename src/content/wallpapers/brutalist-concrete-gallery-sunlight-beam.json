@@ -26,5 +26,12 @@
     }
   ],
   "added": "2026-12-01",
-  "story": "A sharp diagonal beam of warm afternoon sunlight cuts across raw architectural concrete walls inside a serene brutalist gallery space. The interplay of crisp geometric shadows and subtle surface texture creates depth without visual clutter, making it an ideal desktop background for focused creative or coding workspaces. It pairs naturally with dark-mode taskbars, warm sand or terracotta accent colors, and minimalist sans-serif widgets."
+  "story": "A sharp diagonal beam of warm afternoon sunlight cuts across raw architectural concrete walls inside a serene brutalist gallery space. The interplay of crisp geometric shadows and subtle surface texture creates depth without visual clutter, making it an ideal desktop background for focused creative or coding workspaces. It pairs naturally with dark-mode taskbars, warm sand or terracotta accent colors, and minimalist sans-serif widgets.",
+  "palette": [
+    "#282818",
+    "#606060",
+    "#484848",
+    "#000000",
+    "#a89078"
+  ]
 }

@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import Grid from '../components/Grid.astro';
+import Ad from '../components/Ad.astro';
+import { getWallpapers, img } from '../lib/utils';
+
+const all = await getWallpapers();
+const items = all.filter((w) => w.data.orientation === 'landscape' && w.data.width >= 2560);
+const pageUrl = new URL('/ultrawide/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Ultrawide Wallpapers', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Ultrawide & Panoramic 4K Wallpapers',
+    url: pageUrl,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items.slice(0, 20).map((w, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
+        name: w.data.title,
+      })),
+    },
+  },
+];
+---
+<Base
+  title="Ultrawide & Panoramic 4K Wallpapers"
+  description="High-resolution widescreen and 21:9 ultrawide wallpapers (3440×1440 & 4K) built for expansive desktop monitors — free downloads, zero watermarks."
+  image={items[0] ? img(items[0].data.preview) : undefined}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Ultrawide</span>
+  </nav>
+
+  <div class="section-head">
+    <h1>Ultrawide &amp; panoramic wallpapers</h1>
+    <span class="section-count">{items.length} widescreen picks</span>
+  </div>
+  <p class="muted prose">
+    Expansive high-resolution desktop backgrounds ideal for 21:9 ultrawide (3440×1440), dual-monitor, and 4K displays. Open any wallpaper to crop cleanly to 3440×1440 or build a native 5120×1440 dual-monitor scene in <a href="/create/">4K Studio</a>.
+  </p>
+
+  <Ad />
+  <Grid items={items} filterable={true} />
+</Base>

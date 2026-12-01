@@ -38,5 +38,12 @@
       "file": "/wallpapers/nordic-aurora-ribbons-over-snow-ridge/nordic-aurora-ribbons-over-snow-ridge-1920x1080.jpg"
     }
   ],
-  "added": "2026-12-01"
+  "added": "2026-12-01",
+  "palette": [
+    "#081828",
+    "#186078",
+    "#183048",
+    "#18a890",
+    "#18a8c0"
+  ]
 }

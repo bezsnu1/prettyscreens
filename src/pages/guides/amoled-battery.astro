@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/amoled-battery/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'AMOLED Battery Guide', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="How Pure Black AMOLED Wallpapers Save OLED Battery"
+  description="Learn how true #000000 black pixels turn off individual OLED subpixels to reduce power draw, prevent eye strain, and make icons pop on iPhone and Android."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">AMOLED Battery</span>
+  </nav>
+
+  <article class="prose">
+    <h1>How Pure Black AMOLED Wallpapers Save OLED Battery</h1>
+    <p class="muted">
+      Unlike traditional LCD displays that rely on a constant full-screen backlight, OLED and AMOLED panels illuminate every single pixel independently. When a pixel displays pure black (<code>#000000</code>), its organic diode switches completely off — drawing near-zero power.
+    </p>
+
+    <h2>1. True Black (#000000) vs. Dark Gray</h2>
+    <p>
+      Even a subtle charcoal gray (<code>#121212</code>) keeps pixels faintly lit. Choosing backgrounds with large pure-black areas maximizes power savings on Always-On Displays, lock screens, and home screens.
+    </p>
+
+    <h2>2. Real-World Battery Impact</h2>
+    <p>
+      At high screen brightness (70–100%), switching from a bright white wallpaper + light mode to a pure-black AMOLED wallpaper + system dark mode can cut display power consumption by 25–45% while on the home and lock screens.
+    </p>
+
+    <h2>3. Extra Benefit: Crisp Contrast &amp; Night Comfort</h2>
+    <p>
+      Pure black frames subtle neon, gold, or sapphire accents with infinite contrast and prevents harsh white glare when checking your phone in a dark room.
+    </p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/amoled/" class="btn">Browse AMOLED Wallpapers</a>
+      <a href="/create/" class="btn secondary">Create Pure Black in 4K Studio</a>
+    </div>
+  </article>
+</Base>

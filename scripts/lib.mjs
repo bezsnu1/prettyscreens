@@ -47,6 +47,47 @@ export async function existingCategories() {
 
 const toHex = ({ r, g, b }) => '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
 
+export async function extractPalette(input, dominantHex) {
+  const { data } = await sharp(input)
+    .rotate()
+    .resize(16, 16, { fit: 'cover' })
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  const buckets = new Map();
+  for (let i = 0; i < data.length; i += 3) {
+    const r = Math.round(data[i] / 24) * 24;
+    const g = Math.round(data[i + 1] / 24) * 24;
+    const b = Math.round(data[i + 2] / 24) * 24;
+    const hex = toHex({
+      r: Math.min(255, r),
+      g: Math.min(255, g),
+      b: Math.min(255, b),
+    });
+    buckets.set(hex, (buckets.get(hex) || 0) + 1);
+  }
+
+  const hexToRgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const dist = (a, b) => {
+    const [r1, g1, b1] = hexToRgb(a);
+    const [r2, g2, b2] = hexToRgb(b);
+    return Math.hypot(r1 - r2, g1 - g2, b1 - b2);
+  };
+
+  const out = [dominantHex];
+  const ranked = [...buckets.entries()].sort((a, b) => b[1] - a[1]).map(([h]) => h);
+  for (const hex of ranked) {
+    if (out.length >= 5) break;
+    if (out.every((existing) => dist(existing, hex) >= 36)) out.push(hex);
+  }
+  for (const hex of ranked) {
+    if (out.length >= 5) break;
+    if (!out.includes(hex)) out.push(hex);
+  }
+  return out.slice(0, 5);
+}
+
 /**
  * Creates all image sizes in public/wallpapers/<slug>/ and writes/updates
  * src/content/wallpapers/<slug>.json. Text fields (title, description, ...) are
@@ -69,8 +110,11 @@ export async function processImage(input, slug, meta = {}) {
   const base = `/wallpapers/${slug}`;
 
   const { dominant } = await sharp(input).rotate().resize(64).stats();
+  const dominantHex = toHex(dominant);
+  const palette = await extractPalette(input, dominantHex);
 
   await sharp(input).rotate().resize({ width: 600 }).webp({ quality: 72 }).toFile(path.join(outDir, 'thumb.webp'));
+  await sharp(input).rotate().resize({ width: 600 }).avif({ quality: 52, effort: 3 }).toFile(path.join(outDir, 'thumb.avif'));
   await sharp(input).rotate().resize({ width: Math.min(1600, width) }).webp({ quality: 80 }).toFile(path.join(outDir, 'preview.webp'));
 
   const downloads = [];
@@ -99,7 +143,8 @@ export async function processImage(input, slug, meta = {}) {
     ...(story ? { story } : {}),
     category: meta.category ?? prev.category ?? 'TODO',
     tags: meta.tags ?? prev.tags ?? ['TODO'],
-    color: toHex(dominant),
+    color: dominantHex,
+    palette,
     orientation,
     width,
     height,

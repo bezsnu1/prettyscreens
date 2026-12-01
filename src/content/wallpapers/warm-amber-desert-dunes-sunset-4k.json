@@ -38,5 +38,12 @@
       "file": "/wallpapers/warm-amber-desert-dunes-sunset-4k/warm-amber-desert-dunes-sunset-4k-1920x1080.jpg"
     }
   ],
-  "added": "2026-12-01"
+  "added": "2026-12-01",
+  "palette": [
+    "#d87848",
+    "#783018",
+    "#f0a860",
+    "#904830",
+    "#fff0d8"
+  ]
 }

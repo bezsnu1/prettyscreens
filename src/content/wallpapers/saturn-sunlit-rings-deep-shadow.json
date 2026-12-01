@@ -25,5 +25,12 @@
     }
   ],
   "added": "2026-12-01",
-  "story": "Sunlight grazes the icy rings of Saturn while the planet casts a dramatic razor-sharp shadow across deep space. The stark interplay of warm pale gold and infinite black creates a clean, awe-inspiring widescreen desktop background that keeps workspace clutter invisible. Neutral white or soft champagne accents highlight the planetary geometry."
+  "story": "Sunlight grazes the icy rings of Saturn while the planet casts a dramatic razor-sharp shadow across deep space. The stark interplay of warm pale gold and infinite black creates a clean, awe-inspiring widescreen desktop background that keeps workspace clutter invisible. Neutral white or soft champagne accents highlight the planetary geometry.",
+  "palette": [
+    "#080808",
+    "#786048",
+    "#303030",
+    "#a89078",
+    "#907860"
+  ]
 }

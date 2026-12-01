@@ -1,0 +1,42 @@
+{
+  "title": "AMOLED Electric Violet Prism Glow",
+  "description": "Sharp electric-violet prism refracting a luminous beam over pure #000000 black. Sleek QHD AMOLED background tailored for OLED phones.",
+  "story": "Violet light refracts cleanly through a centered geometric prism over true black pixels, balancing bold color with OLED power savings.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "oled",
+    "neon",
+    "geometric",
+    "dark",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#301830",
+    "#000000",
+    "#180018",
+    "#181818"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2560,
+  "thumb": "/wallpapers/amoled-electric-violet-prism-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-electric-violet-prism-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-electric-violet-prism-phone/amoled-electric-violet-prism-phone-1440x2560.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-electric-violet-prism-phone/amoled-electric-violet-prism-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

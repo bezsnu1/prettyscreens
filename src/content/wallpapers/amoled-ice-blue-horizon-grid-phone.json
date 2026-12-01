@@ -1,0 +1,42 @@
+{
+  "title": "AMOLED Ice Blue Horizon Lines",
+  "description": "Minimalist ice-blue neon horizon bands floating over pure #000000 OLED black. Crisp vertical QHD background for clean phone lock screens.",
+  "story": "Cool ice-blue light bars taper smoothly into pitch black, keeping notifications and widgets legible at a glance.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "oled",
+    "neon",
+    "dark-blue",
+    "minimal",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#184860",
+    "#003030",
+    "#000000",
+    "#183048"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2560,
+  "thumb": "/wallpapers/amoled-ice-blue-horizon-grid-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-ice-blue-horizon-grid-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-ice-blue-horizon-grid-phone/amoled-ice-blue-horizon-grid-phone-1440x2560.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-ice-blue-horizon-grid-phone/amoled-ice-blue-horizon-grid-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

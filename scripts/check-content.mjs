@@ -17,6 +17,10 @@ if (SITE.contactEmail?.includes('example.com')) {
   warnings.push('site.config.mjs: replace placeholder contactEmail before applying for AdSense');
 }
 
+const descriptions = new Map();
+const descTokens = [];
+let missingStory = 0;
+
 for (const f of files) {
   const d = JSON.parse(await fs.readFile(path.join(CONTENT_DIR, f), 'utf8'));
   const e = (m) => errors.push(`${f}: ${m}`);
@@ -37,8 +41,27 @@ for (const f of files) {
 
   if (!d.description || typeof d.description !== 'string') {
     e('missing description');
-  } else if (d.description.length < 100 || d.description.length > 170) {
-    w(`description should be 100-170 chars (is ${d.description.length})`);
+  } else {
+    if (d.description.length < 100 || d.description.length > 170) {
+      w(`description should be 100-170 chars (is ${d.description.length})`);
+    }
+    const normDesc = d.description.trim().toLowerCase();
+    if (descriptions.has(normDesc)) e(`duplicate description with ${descriptions.get(normDesc)}`);
+    descriptions.set(normDesc, f);
+    const words = new Set(normDesc.split(/[^a-z0-9]+/).filter((x) => x.length > 3));
+    for (const prev of descTokens) {
+      let inter = 0;
+      for (const word of words) if (prev.words.has(word)) inter++;
+      const union = new Set([...words, ...prev.words]).size;
+      if (union > 0 && inter / union > 0.85) {
+        w(`description very similar to ${prev.file}`);
+      }
+    }
+    descTokens.push({ file: f, words });
+  }
+
+  if (!d.story || typeof d.story !== 'string' || d.story.trim().length < 20) {
+    missingStory++;
   }
 
   if (!Array.isArray(d.tags) || d.tags.length < 3) {
@@ -69,6 +92,8 @@ for (const f of files) {
     }
   }
 }
+
+if (missingStory > 0) warnings.push(`${missingStory} wallpaper(s) missing optional "story" field`);
 
 warnings.forEach((msg) => console.warn('⚠', msg));
 if (errors.length) {

@@ -37,5 +37,12 @@
       "file": "/wallpapers/cosmic-violet-ringed-planet-horizon-4k/cosmic-violet-ringed-planet-horizon-4k-1920x1080.jpg"
     }
   ],
-  "added": "2026-12-01"
+  "added": "2026-12-01",
+  "palette": [
+    "#281858",
+    "#180030",
+    "#483078",
+    "#604890",
+    "#a860d8"
+  ]
 }

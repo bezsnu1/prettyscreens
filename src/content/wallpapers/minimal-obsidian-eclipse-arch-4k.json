@@ -1,0 +1,48 @@
+{
+  "title": "Minimal Obsidian Eclipse Arch Halo",
+  "description": "Deep obsidian arch backlit by a whisper-soft warm amber halo. Refined dark minimalist 4K background tailored for low-glare evening monitors.",
+  "story": "A muted amber glow peeks behind a deep obsidian architectural silhouette, delivering quiet warmth without harsh contrast at night.",
+  "category": "minimal",
+  "tags": [
+    "minimal",
+    "dark",
+    "amoled",
+    "warm",
+    "modern",
+    "desktop"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#303030",
+    "#181818",
+    "#000000",
+    "#000018"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/minimal-obsidian-eclipse-arch-4k/thumb.webp",
+  "preview": "/wallpapers/minimal-obsidian-eclipse-arch-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/minimal-obsidian-eclipse-arch-4k/minimal-obsidian-eclipse-arch-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/minimal-obsidian-eclipse-arch-4k/minimal-obsidian-eclipse-arch-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/minimal-obsidian-eclipse-arch-4k/minimal-obsidian-eclipse-arch-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

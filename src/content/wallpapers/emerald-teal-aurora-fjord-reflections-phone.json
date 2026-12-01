@@ -37,5 +37,12 @@
       "file": "/wallpapers/emerald-teal-aurora-fjord-reflections-phone/emerald-teal-aurora-fjord-reflections-phone-1080x1920.jpg"
     }
   ],
-  "added": "2026-12-01"
+  "added": "2026-12-01",
+  "palette": [
+    "#082828",
+    "#184848",
+    "#003030",
+    "#186060",
+    "#184860"
+  ]
 }

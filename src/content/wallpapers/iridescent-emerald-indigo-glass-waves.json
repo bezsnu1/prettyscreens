@@ -25,5 +25,12 @@
     }
   ],
   "added": "2026-12-01",
-  "story": "Layered sheets of iridescent liquid glass bend emerald, teal, and deep indigo light across a dark studio background. The smooth flowing curves provide modern 3D depth while maintaining dark edges that keep desktop folders and docks easy to scan. Works particularly well with dark system themes and subtle cyan or emerald highlight colors."
+  "story": "Layered sheets of iridescent liquid glass bend emerald, teal, and deep indigo light across a dark studio background. The smooth flowing curves provide modern 3D depth while maintaining dark edges that keep desktop folders and docks easy to scan. Works particularly well with dark system themes and subtle cyan or emerald highlight colors.",
+  "palette": [
+    "#080818",
+    "#183030",
+    "#304860",
+    "#606060",
+    "#607890"
+  ]
 }

@@ -38,5 +38,12 @@
       "file": "/wallpapers/amoled-cobalt-geometric-prism-phone/amoled-cobalt-geometric-prism-phone-1080x1920.jpg"
     }
   ],
-  "added": "2026-12-01"
+  "added": "2026-12-01",
+  "palette": [
+    "#080808",
+    "#001830",
+    "#183048",
+    "#000000",
+    "#000018"
+  ]
 }

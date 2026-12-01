@@ -8,7 +8,7 @@ export const GET: APIRoute = async () => {
     return {
       slug: wp.id,
       title: d.title,
-      description: d.description,
+      description: d.description.slice(0, 110),
       category: d.category,
       tags: d.tags,
       thumb: img(d.thumb),

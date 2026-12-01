@@ -26,5 +26,12 @@
     }
   ],
   "added": "2026-11-30",
-  "story": "Still glacial water mirrors snow-dusted Nordic peaks and misty evergreen slopes during the calm blue hour just after sunset. The cool twilight tones and balanced horizon bring serenity to desktop monitors and ultrawide displays while keeping contrast gentle on the eyes. Slate-blue or crisp white UI accents fit naturally with the alpine mood."
+  "story": "Still glacial water mirrors snow-dusted Nordic peaks and misty evergreen slopes during the calm blue hour just after sunset. The cool twilight tones and balanced horizon bring serenity to desktop monitors and ultrawide displays while keeping contrast gentle on the eyes. Slate-blue or crisp white UI accents fit naturally with the alpine mood.",
+  "palette": [
+    "#080808",
+    "#486078",
+    "#304860",
+    "#183048",
+    "#607890"
+  ]
 }

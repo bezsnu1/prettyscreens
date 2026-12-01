@@ -26,5 +26,12 @@
     }
   ],
   "added": "2026-12-01",
-  "story": "Low golden-hour sunlight sculpts sweeping Saharan sand dunes into warm amber highlights and deep charcoal shadows. The tranquil horizontal flow and natural earth palette bring warmth to bright or dark desktop environments alike without feeling busy. Pair this landscape with warm beige, sand, or muted bronze accent colors for a grounded, relaxed workspace."
+  "story": "Low golden-hour sunlight sculpts sweeping Saharan sand dunes into warm amber highlights and deep charcoal shadows. The tranquil horizontal flow and natural earth palette bring warmth to bright or dark desktop environments alike without feeling busy. Pair this landscape with warm beige, sand, or muted bronze accent colors for a grounded, relaxed workspace.",
+  "palette": [
+    "#181818",
+    "#303030",
+    "#c07830",
+    "#906030",
+    "#f09048"
+  ]
 }

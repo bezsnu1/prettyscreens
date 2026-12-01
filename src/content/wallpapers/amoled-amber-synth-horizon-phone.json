@@ -1,0 +1,42 @@
+{
+  "title": "AMOLED Amber Synth Horizon Lines",
+  "description": "Warm glowing amber horizon lines fading into pure #000000 OLED blackness. High-contrast vertical QHD background for night-friendly phones.",
+  "story": "Crisp retro-futuristic amber scanlines sit cleanly below the lock-screen clock while leaving the upper half completely black for maximum OLED efficiency.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "oled",
+    "neon",
+    "warm",
+    "minimal",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#603000",
+    "#301800",
+    "#000000",
+    "#181800"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2560,
+  "thumb": "/wallpapers/amoled-amber-synth-horizon-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-amber-synth-horizon-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-amber-synth-horizon-phone/amoled-amber-synth-horizon-phone-1440x2560.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-amber-synth-horizon-phone/amoled-amber-synth-horizon-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-01"
+}

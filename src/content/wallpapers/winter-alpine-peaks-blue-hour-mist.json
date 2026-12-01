@@ -38,5 +38,12 @@
       "file": "/wallpapers/winter-alpine-peaks-blue-hour-mist/winter-alpine-peaks-blue-hour-mist-1920x1080.jpg"
     }
   ],
-  "added": "2026-12-01"
+  "added": "2026-12-01",
+  "palette": [
+    "#081828",
+    "#183048",
+    "#304860",
+    "#607890",
+    "#181830"
+  ]
 }

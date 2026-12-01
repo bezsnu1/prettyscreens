@@ -38,5 +38,12 @@
       "file": "/wallpapers/amoled-emerald-crescent-orbit-minimal/amoled-emerald-crescent-orbit-minimal-1080x1920.jpg"
     }
   ],
-  "added": "2026-12-01"
+  "added": "2026-12-01",
+  "palette": [
+    "#080808",
+    "#306048",
+    "#183030",
+    "#60c0a8",
+    "#48a890"
+  ]
 }

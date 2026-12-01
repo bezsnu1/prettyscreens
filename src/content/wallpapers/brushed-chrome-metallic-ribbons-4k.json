@@ -37,5 +37,12 @@
       "file": "/wallpapers/brushed-chrome-metallic-ribbons-4k/brushed-chrome-metallic-ribbons-4k-1920x1080.jpg"
     }
   ],
-  "added": "2026-12-01"
+  "added": "2026-12-01",
+  "palette": [
+    "#181828",
+    "#a8a8a8",
+    "#c0c0c0",
+    "#909090",
+    "#787878"
+  ]
 }

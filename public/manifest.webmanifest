@@ -25,5 +25,25 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Swipe Feed",
+      "short_name": "Discover",
+      "url": "/discover/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "4K Wallpaper Studio",
+      "short_name": "Studio",
+      "url": "/create/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Saved Wallpapers",
+      "short_name": "Saved",
+      "url": "/saved/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
   ]
 }

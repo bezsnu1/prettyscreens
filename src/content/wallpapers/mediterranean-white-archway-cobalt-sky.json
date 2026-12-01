@@ -37,5 +37,12 @@
       "file": "/wallpapers/mediterranean-white-archway-cobalt-sky/mediterranean-white-archway-cobalt-sky-1080x1920.jpg"
     }
   ],
-  "added": "2026-12-01"
+  "added": "2026-12-01",
+  "palette": [
+    "#e8e8e8",
+    "#1860a8",
+    "#4890d8",
+    "#3078c0",
+    "#c0d8d8"
+  ]
 }

@@ -25,5 +25,12 @@
     }
   ],
   "added": "2026-12-01",
-  "story": "Looking up through a sculptural white spiral staircase, crisp architectural curves and soft gallery daylight form a hypnotic geometric study. Designed for lovers of bright, airy phone setups, this vertical monochrome composition looks striking with light-mode interfaces, black-and-white icon packs, and thin typographic lock-screen clocks."
+  "story": "Looking up through a sculptural white spiral staircase, crisp architectural curves and soft gallery daylight form a hypnotic geometric study. Designed for lovers of bright, airy phone setups, this vertical monochrome composition looks striking with light-mode interfaces, black-and-white icon packs, and thin typographic lock-screen clocks.",
+  "palette": [
+    "#a8b8c8",
+    "#90a8a8",
+    "#d8d8d8",
+    "#789090",
+    "#f0f0f0"
+  ]
 }

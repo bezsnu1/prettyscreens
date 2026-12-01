@@ -26,5 +26,12 @@
     }
   ],
   "added": "2026-12-01",
-  "story": "Sunlit terracotta and warm sandstone arches cast gentle architectural shadows across a calm minimalist 3D still life. Its warm neutral palette brings an inviting, Mediterranean gallery mood to desktop monitors and creative workspaces. Pair with light or warm-dark themes, cream accents, and understated minimalist icons."
+  "story": "Sunlit terracotta and warm sandstone arches cast gentle architectural shadows across a calm minimalist 3D still life. Its warm neutral palette brings an inviting, Mediterranean gallery mood to desktop monitors and creative workspaces. Pair with light or warm-dark themes, cream accents, and understated minimalist icons.",
+  "palette": [
+    "#d8c8b8",
+    "#c0a890",
+    "#a89078",
+    "#786048",
+    "#907860"
+  ]
 }

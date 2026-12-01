@@ -25,5 +25,12 @@
     }
   ],
   "added": "2026-12-01",
-  "story": "A thin arc of electric blue atmosphere curves across the blackness of space as sunlight grazes Earth from low orbit. With deep shadow dominating the upper frame, desktop icons and menu bars remain crystal clear while the luminous horizon anchors the bottom edge of your display. Ideal for space enthusiasts who want a clean, cinematic widescreen setup paired with cool blue or white accents."
+  "story": "A thin arc of electric blue atmosphere curves across the blackness of space as sunlight grazes Earth from low orbit. With deep shadow dominating the upper frame, desktop icons and menu bars remain crystal clear while the luminous horizon anchors the bottom edge of your display. Ideal for space enthusiasts who want a clean, cinematic widescreen setup paired with cool blue or white accents.",
+  "palette": [
+    "#080808",
+    "#001848",
+    "#6090f0",
+    "#183060",
+    "#4878d8"
+  ]
 }

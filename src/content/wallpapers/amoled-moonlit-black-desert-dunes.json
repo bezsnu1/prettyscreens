@@ -26,5 +26,12 @@
     }
   ],
   "added": "2026-11-30",
-  "story": "Soft silver moonlight traces the ridges of dark desert dunes against a pitch-black night sky, leaving expansive negative space across the upper frame. Because nearly all shadows drop to true black, this portrait background shines on OLED and AMOLED smartphones—helping save battery while keeping lock-screen clocks and notifications effortlessly legible. Pair it with crisp white or cool-gray icon packs and minimal monochrome widgets for a quiet, nocturnal aesthetic."
+  "story": "Soft silver moonlight traces the ridges of dark desert dunes against a pitch-black night sky, leaving expansive negative space across the upper frame. Because nearly all shadows drop to true black, this portrait background shines on OLED and AMOLED smartphones—helping save battery while keeping lock-screen clocks and notifications effortlessly legible. Pair it with crisp white or cool-gray icon packs and minimal monochrome widgets for a quiet, nocturnal aesthetic.",
+  "palette": [
+    "#080808",
+    "#303030",
+    "#484848",
+    "#606060",
+    "#000000"
+  ]
 }

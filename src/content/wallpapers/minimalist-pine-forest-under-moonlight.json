@@ -38,5 +38,12 @@
     }
   ],
   "added": "2026-11-30",
-  "story": "Layered silhouettes of dark evergreen pines fade into cool moonlit mist beneath a quiet night sky. The gentle depth and calm blue-green shadows create a peaceful desktop atmosphere that stays comfortable during long work or study hours. Pair it with dark-mode editors, muted sage or slate accents, and minimalist calendar widgets."
+  "story": "Layered silhouettes of dark evergreen pines fade into cool moonlit mist beneath a quiet night sky. The gentle depth and calm blue-green shadows create a peaceful desktop atmosphere that stays comfortable during long work or study hours. Pair it with dark-mode editors, muted sage or slate accents, and minimalist calendar widgets.",
+  "palette": [
+    "#081818",
+    "#183030",
+    "#90a890",
+    "#484848",
+    "#c0d8c0"
+  ]
 }
