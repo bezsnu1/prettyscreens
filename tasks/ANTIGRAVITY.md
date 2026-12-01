@@ -81,7 +81,7 @@ For each task: run `npm run build && npm run preview`, test, **fix what you find
 
 - [ ] **E1 · Split the wallpaper page** — `src/pages/wallpaper/[slug].astro` is ~630 lines. Extract components (`DevicePreview`, `DownloadPanel`, `Palette`, `Cropper`, `PrevNext`, `SimilarGrid`) into `src/components/wallpaper/` without changing behaviour or HTML output order. Verify with D3 afterwards.
 - [ ] **E2 · Move inline scripts to modules** — move larger `<script>` blocks from pages/layout into `src/scripts/*.ts` (Astro bundles and dedupes them). Keep the tiny theme no-flash script inline in `<head>`.
-- [ ] **E3 · Type checking** — add `@astrojs/check` + `typescript` dev deps and an `npm run check` script; fix reported errors. Do **not** add it to `npm run build` until it's clean.
+- [x] **E3 · Type checking** — add `@astrojs/check` + `typescript` dev deps and an `npm run check` script; fix reported errors. Do **not** add it to `npm run build` until it's clean.
 - [x] **E4 · Unit tests for helpers** — add `node --test` tests for `src/lib/utils.ts` (resolution tier, orientation, colour helpers, slug/escape helpers) and an `npm test` script.
 - [x] **E5 · CI build check** — add `.github/workflows/build-check.yml` running `npm ci && npm run build` (plus `npm test` once E4 is done) on every push to `main`, so a broken push is visible in the Actions tab.
 - [ ] **E6 · Split `global.css`** — 2200+ lines. Split into logical partials (`tokens`, `base`, `layout`, `components`, `wallpaper`, `utilities`) imported from one entry file. Output must look identical — compare screenshots before/after.
@@ -104,3 +104,4 @@ For each task: run `npm run build && npm run preview`, test, **fix what you find
 - 2026-11-30 · F1, F2, F3 · Added named CLS-reserving placements in `Ad.astro`, EU/UK Google CMP docs (`docs/CONSENT_CMP.md`) + `privacy.astro` + CSP allowlist, and optional `cfAnalyticsToken` Cloudflare Web Analytics snippet.
 - 2026-11-30 · B7, B11, C7, C9 · Added IndexNow workflow + verification key file, fixed all 45 >60-char titles (90/90 pages now <=60 chars, 0 bad/duplicate metas, 1 H1/page), upgraded `/saved/` and `/search/` empty states with 6 suggested wallpapers, and added `saveData` support in Spotlight Hero.
 - 2026-11-30 · B9, C6, D5 · Added `getColorFamily()` + `COLOR_META` in `src/lib/utils.ts`, `/color/[family]/` hub pages (only for >=4 wallpapers) linked from wallpaper swatch, dynamic Color filter pills in `Grid.astro`, and verified live production endpoints (200/404) & security headers on `tapety.stenoblockt4.workers.dev`.
+- 2026-11-30 · E3 · Added `@astrojs/check`, `typescript`, strict `tsconfig.json`, and `npm run check` (wired into CI); fixed implicit `any` in `astro.config.mjs` (0 errors, 0 warnings across 44 files).

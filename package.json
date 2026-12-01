@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "npm run check:content && astro build",
+    "check": "astro check",
     "audit": "node scripts/audit-dist.mjs",
     "test": "node --test test/*.test.mjs",
     "preview": "astro preview",
@@ -20,5 +21,9 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
   }
 }
