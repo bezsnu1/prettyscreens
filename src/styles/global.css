@@ -3662,6 +3662,503 @@ h2 {
   }
 }
 
+/* === Discover Swipe Feed (/discover/) === */
+.disc-sr-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.disc-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0.85rem 0 1.5rem;
+}
+
+.disc-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.disc-top-left,
+.disc-top-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.disc-seg {
+  display: inline-flex;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.disc-seg-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.34rem 0.72rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.16s var(--ease), color 0.16s var(--ease);
+}
+
+.disc-seg-btn.is-active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.disc-cat-select {
+  padding: 0.42rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.disc-counter {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  padding: 0.32rem 0.65rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.disc-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(500px, 76dvh, 840px);
+  border-radius: 20px;
+  overflow: hidden;
+  background: #070709;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  touch-action: none;
+}
+
+.disc-ambient {
+  position: absolute;
+  inset: -24px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(36px) saturate(1.25) brightness(0.42);
+  transform: scale(1.1);
+  pointer-events: none;
+  transition: background-color 0.3s ease;
+}
+
+.disc-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  cursor: grab;
+  will-change: transform, opacity;
+}
+
+.disc-card:active {
+  cursor: grabbing;
+}
+
+.disc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.disc-stamp {
+  position: absolute;
+  top: 1.5rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 8;
+  transition: opacity 0.08s linear;
+}
+
+.disc-stamp-like {
+  left: 1.5rem;
+  color: #4ade80;
+  border: 2.5px solid #4ade80;
+  background: rgba(10, 22, 14, 0.62);
+  transform: rotate(-8deg);
+}
+
+.disc-stamp-skip {
+  right: 5rem;
+  color: #f8fafc;
+  border: 2.5px solid rgba(255, 255, 255, 0.85);
+  background: rgba(10, 10, 14, 0.58);
+  transform: rotate(8deg);
+}
+
+.disc-nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 9;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(12, 12, 16, 0.52);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.disc-nav-arrow:hover {
+  background: rgba(12, 12, 16, 0.82);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.disc-nav-prev {
+  left: 1rem;
+}
+
+.disc-nav-next {
+  right: 5.2rem;
+}
+
+.disc-rail {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 1.15rem;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.disc-rail-btn {
+  width: 56px;
+  padding: 0.5rem 0.25rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(12, 12, 16, 0.56);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22rem;
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.disc-rail-btn:hover {
+  background: rgba(20, 20, 26, 0.85);
+  border-color: rgba(255, 255, 255, 0.38);
+  opacity: 1;
+}
+
+.disc-rail-btn.is-saved {
+  background: rgba(232, 72, 85, 0.88);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.disc-rail-btn.is-saved svg {
+  fill: #fff;
+}
+
+.disc-rail-btn.is-active {
+  background: rgba(232, 132, 76, 0.88);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.disc-rail-primary {
+  background: var(--accent);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.disc-info-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  padding: 4.5rem 5.4rem 1.2rem 1.25rem;
+  background: linear-gradient(to top, rgba(6, 6, 9, 0.88) 0%, rgba(6, 6, 9, 0.42) 55%, transparent 100%);
+  color: #fff;
+  pointer-events: none;
+}
+
+.disc-info-scrim a {
+  pointer-events: auto;
+}
+
+.disc-info-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.35rem;
+}
+
+.disc-reason-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.18rem 0.58rem;
+  border-radius: 999px;
+  background: rgba(232, 132, 76, 0.9);
+  color: #fff;
+}
+
+.disc-tier-pill {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.16rem 0.48rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(6px);
+}
+
+.disc-dim-text {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.disc-title {
+  display: inline-block;
+  color: #fff;
+  font-size: clamp(1.08rem, 2.2vw, 1.45rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-bottom: 0.4rem;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+.disc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.disc-tag {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+}
+
+/* Mockup overlays inside Discover */
+.disc-mockup {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #fff;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.42);
+}
+
+.disc-mockup[hidden] {
+  display: none;
+}
+
+.disc-mockup-phone {
+  padding: 4.5rem 2rem 6.5rem;
+  align-items: center;
+}
+
+.disc-lock-top {
+  text-align: center;
+}
+
+.disc-lock-date {
+  font-size: 0.95rem;
+  font-weight: 600;
+  opacity: 0.94;
+}
+
+.disc-lock-time {
+  font-size: clamp(3.4rem, 11vw, 5.2rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+}
+
+.disc-lock-bottom {
+  width: min(320px, 82%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.disc-lock-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgba(15, 15, 20, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(10px);
+}
+
+.disc-lock-bar {
+  width: 120px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.disc-desk-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.45rem 1rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: rgba(10, 10, 14, 0.42);
+  backdrop-filter: blur(10px);
+}
+
+.disc-desk-dots {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.disc-desk-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.disc-desk-dock {
+  align-self: center;
+  margin-bottom: 5.5rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  backdrop-filter: blur(12px);
+  display: flex;
+  gap: 0.55rem;
+}
+
+.disc-desk-dock i {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.disc-footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.disc-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.disc-reset-btn {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.disc-reset-btn:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 720px) {
+  .disc-stage {
+    height: calc(100dvh - 210px);
+    min-height: 460px;
+    border-radius: 16px;
+  }
+
+  .disc-nav-arrow {
+    display: none;
+  }
+
+  .disc-stamp-skip {
+    right: 1.5rem;
+  }
+
+  .disc-rail {
+    right: 0.6rem;
+    bottom: 0.9rem;
+    gap: 0.4rem;
+  }
+
+  .disc-rail-btn {
+    width: 50px;
+    padding: 0.42rem 0.2rem;
+    font-size: 0.64rem;
+  }
+
+  .disc-info-scrim {
+    padding: 4rem 4.4rem 1rem 1rem;
+  }
+
+  .disc-hint-text {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   @view-transition {
     navigation: none;
