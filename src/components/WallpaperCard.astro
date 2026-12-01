@@ -80,6 +80,8 @@ const ariaLabel = `${title}${tier ? ` (${tier} ${orientationLabel})` : ` (${orie
     type="button"
     class="card-preview-btn"
     data-quick-preview
+    data-qp-slug={wp.id}
+    data-qp-color={color.replace('#', '')}
     data-qp-src={img(preview)}
     data-qp-title={title}
     data-qp-url={`/wallpaper/${wp.id}/`}

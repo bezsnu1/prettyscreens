@@ -221,7 +221,7 @@ import { SITE } from '../site.config.mjs';
           `<button type="button" class="filter-pill${activeFolder === 'all' ? ' is-active' : ''}" data-folder="all">All</button>`,
           ...names.map(
             (n) =>
-              `<button type="button" class="filter-pill${activeFolder === n ? ' is-active' : ''}" data-folder="${esc(n)}">${esc(n)} (${(folders[n] || []).length})</button>`
+              `<span style="display:inline-flex;align-items:center;gap:2px;"><button type="button" class="filter-pill${activeFolder === n ? ' is-active' : ''}" data-folder="${esc(n)}">${esc(n)} (${(folders[n] || []).length})</button><button type="button" class="copy-hex-btn" data-del-folder="${esc(n)}" aria-label="Delete folder ${esc(n)}" title="Delete folder" style="padding:0.15rem 0.38rem;">×</button></span>`
           ),
         ].join('');
       };
@@ -327,6 +327,17 @@ import { SITE } from '../site.config.mjs';
       });
 
       folderPills?.addEventListener('click', (e) => {
+        const delBtn = e.target?.closest?.('[data-del-folder]');
+        if (delBtn) {
+          const name = delBtn.getAttribute('data-del-folder') || '';
+          const folders = readFolders();
+          delete folders[name];
+          saveFolders(folders);
+          if (activeFolder === name) activeFolder = 'all';
+          window.whToast?.(`Deleted folder "${name}"`);
+          render();
+          return;
+        }
         const btn = e.target?.closest?.('[data-folder]');
         if (!btn) return;
         activeFolder = btn.getAttribute('data-folder') || 'all';

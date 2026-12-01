@@ -286,9 +286,9 @@ const fontsHref =
       </svg>
     </button>
 
-    <!-- Quick Preview Modal (Item 35) -->
+    <!-- Quick Preview Modal (Item 35 + Save/Remix) -->
     <div class="shortcuts-backdrop" id="wh-qp-modal" role="dialog" aria-modal="true" aria-labelledby="wh-qp-title" hidden>
-      <div class="shortcuts-modal" style="max-width:720px;width:min(94vw,720px);padding:0.9rem;">
+      <div class="shortcuts-modal" style="max-width:740px;width:min(94vw,740px);padding:0.9rem;">
         <div class="shortcuts-head" style="margin-bottom:0.65rem;">
           <h2 id="wh-qp-title" style="font-size:1rem;margin:0;">Quick preview</h2>
           <button type="button" class="icon-btn" id="wh-qp-close" aria-label="Close quick preview" title="Close">
@@ -298,14 +298,31 @@ const fontsHref =
             </svg>
           </button>
         </div>
-        <img id="wh-qp-img" src="" alt="" width="1200" height="750" style="width:100%;max-height:66vh;object-fit:contain;border-radius:10px;background:#0a0a0c;display:block;" />
+        <img id="wh-qp-img" src="" alt="" width="1200" height="750" style="width:100%;max-height:64vh;object-fit:contain;border-radius:10px;background:#0a0a0c;display:block;" />
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-top:0.75rem;">
           <span class="muted" id="wh-qp-dim" style="font-size:0.82rem;"></span>
-          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
-            <a id="wh-qp-open" class="btn secondary" href="/">Open page</a>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+            <button type="button" id="wh-qp-save" class="btn secondary" data-quick-save="">Save</button>
+            <a id="wh-qp-remix" class="btn secondary" href="/create/">Remix</a>
+            <a id="wh-qp-open" class="btn secondary" href="/">Details</a>
             <a id="wh-qp-dl" class="btn" href="/" download>Download</a>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Instant Command Palette (Ctrl+K or /) -->
+    <div class="shortcuts-backdrop" id="wh-cmd-modal" role="dialog" aria-modal="true" aria-label="Quick search command palette" hidden>
+      <div class="shortcuts-modal wh-cmd-box">
+        <div class="wh-cmd-head">
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.5" />
+            <line x1="13.5" y1="13.5" x2="17" y2="17" />
+          </svg>
+          <input id="wh-cmd-input" type="search" placeholder="Search 79+ wallpapers, colors, or jump to a page…" autocomplete="off" aria-label="Quick search" />
+          <kbd>Esc</kbd>
+        </div>
+        <div class="wh-cmd-body" id="wh-cmd-results"></div>
       </div>
     </div>
 
@@ -379,6 +396,7 @@ const fontsHref =
             btn.classList.toggle('is-saved', active);
             btn.setAttribute('aria-pressed', String(active));
             btn.setAttribute('aria-label', active ? 'Remove from saved' : 'Save wallpaper');
+            if (btn.id === 'wh-qp-save') btn.textContent = active ? 'Saved ✓' : 'Save';
           });
         };
 
@@ -398,13 +416,15 @@ const fontsHref =
           window.whToast?.(wasSaved ? 'Removed from saved' : 'Saved to bookmarks');
         });
 
-        // Quick Preview Modal (Item 35)
+        // Quick Preview Modal (Item 35 + Save/Remix)
         const qpModal = document.getElementById('wh-qp-modal');
         const qpImg = document.getElementById('wh-qp-img');
         const qpTitle = document.getElementById('wh-qp-title');
         const qpDim = document.getElementById('wh-qp-dim');
         const qpOpen = document.getElementById('wh-qp-open');
         const qpDl = document.getElementById('wh-qp-dl');
+        const qpSave = document.getElementById('wh-qp-save');
+        const qpRemix = document.getElementById('wh-qp-remix');
         const closeQp = () => {
           if (qpModal) qpModal.hidden = true;
         };
@@ -417,6 +437,8 @@ const fontsHref =
           if (!btn || !qpModal) return;
           e.preventDefault();
           e.stopPropagation();
+          const slug = btn.getAttribute('data-qp-slug') || '';
+          const col = btn.getAttribute('data-qp-color') || '';
           if (qpImg) {
             qpImg.setAttribute('src', btn.getAttribute('data-qp-src') || '');
             qpImg.setAttribute('alt', btn.getAttribute('data-qp-title') || '');
@@ -425,7 +447,100 @@ const fontsHref =
           if (qpDim) qpDim.textContent = btn.getAttribute('data-qp-dim') || '';
           if (qpOpen) qpOpen.setAttribute('href', btn.getAttribute('data-qp-url') || '/');
           if (qpDl) qpDl.setAttribute('href', btn.getAttribute('data-qp-dl') || '/');
+          if (qpSave) {
+            qpSave.setAttribute('data-quick-save', slug);
+            qpSave.hidden = !slug;
+          }
+          if (qpRemix) {
+            qpRemix.setAttribute('href', col ? `/create/?remix=${encodeURIComponent(col)}` : '/create/');
+          }
+          syncAllSavedUi();
           qpModal.hidden = false;
+        });
+
+        // Instant Command Palette (Ctrl+K / /)
+        const cmdModal = document.getElementById('wh-cmd-modal');
+        const cmdInput = document.getElementById('wh-cmd-input');
+        const cmdResults = document.getElementById('wh-cmd-results');
+        let cmdIndex = null;
+        const quickRoutes = [
+          { title: 'Discover Swipe Feed', sub: 'Full-screen swipe & For You feed', href: '/discover/' },
+          { title: '4K Wallpaper Studio', sub: 'Create custom 4K & phone wallpapers', href: '/create/' },
+          { title: 'True 4K Wallpapers', sub: 'Native 3840×2160 UHD backgrounds', href: '/4k/' },
+          { title: 'AMOLED & OLED Dark', sub: 'Pure #000000 battery-friendly picks', href: '/amoled/' },
+          { title: 'Browse by Color', sub: 'Black, Blue, Purple, Red, Orange, Green, White', href: '/color/' },
+          { title: 'Saved Wallpapers', sub: 'Your bookmarks & custom folders', href: '/saved/' },
+        ];
+        const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const renderCmd = (q = '') => {
+          if (!cmdResults) return;
+          const clean = q.trim().toLowerCase();
+          if (!clean) {
+            cmdResults.innerHTML =
+              '<div class="wh-cmd-sec">Quick jump</div>' +
+              quickRoutes
+                .map((r) => `<a class="wh-cmd-item" href="${r.href}"><span><strong>${r.title}</strong><small>${r.sub}</small></span><span>→</span></a>`)
+                .join('');
+            return;
+          }
+          const matchedRoutes = quickRoutes.filter((r) => `${r.title} ${r.sub}`.toLowerCase().includes(clean));
+          const matchedWps = (cmdIndex || [])
+            .filter((w) => `${w.title} ${w.category} ${(w.tags || []).join(' ')} ${w.orientation}`.toLowerCase().includes(clean))
+            .slice(0, 8);
+          let html = '';
+          if (matchedWps.length) {
+            html +=
+              '<div class="wh-cmd-sec">Wallpapers</div>' +
+              matchedWps
+                .map(
+                  (w) =>
+                    `<a class="wh-cmd-item" href="/wallpaper/${encodeURIComponent(w.slug)}/"><span style="display:flex;align-items:center;gap:0.65rem;"><img src="${escHtml(w.thumb)}" alt="" width="48" height="32" style="width:48px;height:32px;object-fit:cover;border-radius:6px;flex-shrink:0;" /><span><strong>${escHtml(w.title)}</strong><small>${escHtml(w.category)} · ${w.width}×${w.height}</small></span></span><span>→</span></a>`,
+                )
+                .join('');
+          }
+          if (matchedRoutes.length) {
+            html +=
+              '<div class="wh-cmd-sec">Pages</div>' +
+              matchedRoutes
+                .map((r) => `<a class="wh-cmd-item" href="${r.href}"><span><strong>${r.title}</strong><small>${r.sub}</small></span><span>→</span></a>`)
+                .join('');
+          }
+          if (!html) {
+            html = `<a class="wh-cmd-item" href="/search/?q=${encodeURIComponent(q.trim())}"><span><strong>Search "${escHtml(q.trim())}"</strong><small>Open full search page</small></span><span>→</span></a>`;
+          }
+          cmdResults.innerHTML = html;
+        };
+        const openCmd = async () => {
+          if (!cmdModal || !cmdInput) return;
+          cmdModal.hidden = false;
+          cmdInput.value = '';
+          renderCmd('');
+          cmdInput.focus();
+          if (!cmdIndex) {
+            try {
+              const r = await fetch('/search-index.json');
+              if (r.ok) {
+                cmdIndex = await r.json();
+                renderCmd(cmdInput.value);
+              }
+            } catch {}
+          }
+        };
+        const closeCmd = () => {
+          if (cmdModal) cmdModal.hidden = true;
+        };
+        cmdModal?.addEventListener('click', (e) => {
+          if (e.target === cmdModal) closeCmd();
+        });
+        cmdInput?.addEventListener('input', () => renderCmd(cmdInput.value));
+        cmdInput?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            const firstLink = cmdResults?.querySelector('a.wh-cmd-item');
+            if (firstLink) {
+              e.preventDefault();
+              window.location.href = firstLink.getAttribute('href') || '/search/';
+            }
+          }
         });
 
         syncAllSavedUi();
@@ -444,7 +559,7 @@ const fontsHref =
           } catch {}
         });
 
-        // Keyboard shortcuts help dialog (?) + / and Ctrl+K search
+        // Keyboard shortcuts help dialog (?) + / and Ctrl+K command palette
         const shortcutsDialog = document.getElementById('shortcuts-dialog');
         const openShortcutsBtn = document.getElementById('open-shortcuts-btn');
         const closeShortcutsBtn = document.getElementById('close-shortcuts-btn');
@@ -470,17 +585,16 @@ const fontsHref =
         });
 
         const openQuickSearch = () => {
-          const searchInput =
-            document.getElementById('search-page-input') ||
-            document.getElementById('hero-search-input');
+          const searchInput = document.getElementById('search-page-input');
           if (searchInput) searchInput.focus();
-          else window.location.href = '/search/';
+          else openCmd();
         };
 
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
             closeShortcuts();
             closeQp();
+            closeCmd();
             return;
           }
           if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {

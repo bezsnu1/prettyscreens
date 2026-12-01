@@ -2337,3 +2337,34 @@ h2 {
 .chips a{display:inline-flex;align-items:center;padding:0.32rem 0.72rem;border-radius:999px;background:var(--bg-elevated);border:1px solid var(--border);color:var(--muted);font-size:0.8rem;font-weight:500;text-decoration:none;transition:border-color 0.15s ease,color 0.15s ease;}
 .chips a:hover{color:var(--text);border-color:var(--border-strong);}
 .card{content-visibility:auto;contain-intrinsic-size:300px 200px;}
+
+/* Modern polish: smooth card hover zoom, Home color strip & Command Palette */
+.card:hover .card-img { transform: scale(1.035); }
+.card-img { transition: opacity 0.28s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+.site-header { backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); }
+.color-strip-home {
+  display: flex; align-items: center; gap: 0.4rem; overflow-x: auto;
+  margin-top: 0.75rem; padding: 0.15rem 0; scrollbar-width: none;
+}
+.color-strip-home::-webkit-scrollbar { display: none; }
+.color-strip-home a { text-decoration: none; white-space: nowrap; }
+
+.wh-cmd-box { max-width: 560px; width: min(94vw, 560px); padding: 0; overflow: hidden; }
+.wh-cmd-head {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.85rem 1rem; border-bottom: 1px solid var(--border);
+}
+.wh-cmd-head input {
+  flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text);
+  font: inherit; font-size: 0.95rem; outline: none;
+}
+.wh-cmd-body { max-height: 58vh; overflow-y: auto; padding: 0.45rem; display: flex; flex-direction: column; gap: 0.18rem; }
+.wh-cmd-sec { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 0.45rem 0.65rem 0.2rem; }
+.wh-cmd-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  padding: 0.52rem 0.65rem; border-radius: 10px; text-decoration: none; color: var(--text);
+  transition: background 0.12s ease;
+}
+.wh-cmd-item:hover, .wh-cmd-item:focus-visible { background: var(--bg-elevated); }
+.wh-cmd-item strong { display: block; font-size: 0.88rem; }
+.wh-cmd-item small { display: block; font-size: 0.74rem; color: var(--muted); }

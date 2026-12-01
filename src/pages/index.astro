@@ -225,6 +225,24 @@ const websiteJsonLd = {
         <strong>Pure AMOLED</strong><span>True #000000 OLED</span>
       </a>
     </div>
+    <div class="color-strip-home" aria-label="Browse by dominant color">
+      <span class="filter-label">By color</span>
+      {[
+        { id: 'black', label: 'Black', hex: '#141418' },
+        { id: 'blue', label: 'Blue', hex: '#2f6fd6' },
+        { id: 'purple', label: 'Purple', hex: '#7e4cc9' },
+        { id: 'red', label: 'Red', hex: '#cf3c46' },
+        { id: 'orange', label: 'Orange', hex: '#e07a3b' },
+        { id: 'green', label: 'Green', hex: '#2e8b64' },
+        { id: 'white', label: 'White', hex: '#eceae4' },
+      ].map((c) => (
+        <a class="filter-pill filter-pill-color" href={`/color/${c.id}/`}>
+          <span class="color-pill-dot" style={`background:${c.hex}`} aria-hidden="true"></span>
+          <span>{c.label}</span>
+        </a>
+      ))}
+      <a class="filter-pill" href="/color/">All colors →</a>
+    </div>
   </section>
 
   <Ad placement="top-banner" />
