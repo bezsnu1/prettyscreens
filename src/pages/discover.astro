@@ -10,36 +10,43 @@ const all = (await getCollection('wallpapers')).sort(
 
 const categories = [...new Set(all.map((w) => w.data.category))].sort();
 
-const feedItems = all.map((w) => ({
-  id: w.id,
-  title: w.data.title,
-  description: w.data.description,
-  category: w.data.category,
-  categoryLabel: titleCase(w.data.category),
-  tags: w.data.tags,
-  color: w.data.color,
-  colorFamily: getColorFamily(w.data.color),
-  orientation: w.data.orientation,
-  width: w.data.width,
-  height: w.data.height,
-  tier: getResolutionTier(w.data.width, w.data.height) || 'HD',
-  added: w.data.added.toISOString().slice(0, 10),
-  preview: img(w.data.preview),
-  thumb: img(w.data.thumb),
-  url: `/wallpaper/${w.id}/`,
-  downloads: w.data.downloads.map((d) => ({
+const feedItems = all.map((w) => {
+  const downloads = w.data.downloads.map((d) => ({
     label: d.label,
     width: d.width,
     height: d.height,
     file: img(d.file),
-  })),
-}));
+  }));
+  // Pick crisp native high-res JPEG for sharp full-screen display (prefers 2K/QHD/4K over soft preview.webp)
+  const crisp =
+    downloads.find((d) => d.width === 1290 || d.width === 1440 || d.width === 2560) ||
+    downloads[0];
+  return {
+    id: w.id,
+    title: w.data.title,
+    description: w.data.description,
+    category: w.data.category,
+    categoryLabel: titleCase(w.data.category),
+    tags: w.data.tags,
+    color: w.data.color,
+    colorFamily: getColorFamily(w.data.color),
+    orientation: w.data.orientation,
+    width: w.data.width,
+    height: w.data.height,
+    tier: getResolutionTier(w.data.width, w.data.height) || 'HD',
+    added: w.data.added.toISOString().slice(0, 10),
+    preview: crisp ? crisp.file : img(w.data.preview),
+    thumb: img(w.data.thumb),
+    url: `/wallpaper/${w.id}/`,
+    downloads,
+  };
+});
 
 const first = feedItems[0];
 ---
 <Base
   title="Discover – Swipe 4K Wallpapers Feed"
-  description="Swipe through curated 4K desktop and QHD phone wallpapers in full screen. Smart For You feed adapts to your taste, with live Lock Screen and Desktop UI previews."
+  description="Swipe through crystal-clear 4K desktop and QHD phone wallpapers in full screen. Smart For You feed adapts to your taste, with fast autoplay and live UI previews."
   preloadImage={first?.preview}
 >
   <section class="disc-shell" id="disc-shell" data-feed={JSON.stringify(feedItems)}>
@@ -69,7 +76,7 @@ const first = feedItems[0];
         )}
       </div>
 
-      <!-- Floating Top Glass HUD (stays inside stage, never pushes wallpaper off-screen) -->
+      <!-- Floating Top Glass HUD -->
       <div class="disc-hud-top" id="disc-hud-top">
         <div class="disc-seg" role="group" aria-label="Feed algorithm mode" id="disc-mode-group">
           <button type="button" class="disc-seg-btn is-active" data-mode="foryou">For You</button>
@@ -78,12 +85,26 @@ const first = feedItems[0];
         </div>
 
         <div class="disc-hud-top-right">
-          <span class="disc-counter" id="disc-counter">1/{feedItems.length}</span>
-          <button type="button" class="disc-filter-toggle" id="disc-filter-toggle" aria-expanded="false" aria-controls="disc-filter-sheet" title="Filters & options">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <!-- Visible Fast Autoplay Toggle -->
+          <button type="button" class="disc-glass-pill" id="disc-auto-btn" aria-pressed="false" title="Fast Autoplay (2s)">
+            <svg class="disc-ico-play" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+              <path d="M6.5 4.8a1 1 0 0 1 1.5-.86l11.2 6.7a1 1 0 0 1 0 1.72L8 19.06a1 1 0 0 1-1.5-.86V4.8z" />
+            </svg>
+            <svg class="disc-ico-pause" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" style="display:none" aria-hidden="true">
+              <rect x="6" y="4" width="4.5" height="16" rx="1.5" />
+              <rect x="13.5" y="4" width="4.5" height="16" rx="1.5" />
+            </svg>
+            <span id="disc-auto-label">Auto</span>
+          </button>
+
+          <button type="button" class="disc-glass-pill" id="disc-filter-toggle" aria-expanded="false" aria-controls="disc-filter-sheet" title="Filters & options">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="4" y1="6" x2="20" y2="6" />
-              <line x1="7" y1="12" x2="17" y2="12" />
-              <line x1="10" y1="18" x2="14" y2="18" />
+              <circle cx="9" cy="6" r="2" fill="currentColor" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <circle cx="15" cy="12" r="2" fill="currentColor" />
+              <line x1="4" y1="18" x2="20" y2="18" />
+              <circle cx="10" cy="18" r="2" fill="currentColor" />
             </svg>
             <span id="disc-filter-badge">Filter</span>
           </button>
@@ -110,8 +131,7 @@ const first = feedItems[0];
           </select>
         </div>
         <div class="disc-sheet-actions">
-          <button type="button" class="disc-sheet-btn" id="disc-auto-btn">▶ Autoplay</button>
-          <button type="button" class="disc-sheet-btn" id="disc-undo-btn" hidden>↶ Rewind</button>
+          <button type="button" class="disc-sheet-btn" id="disc-undo-btn" hidden>Rewind last</button>
           <button type="button" class="disc-sheet-btn" id="disc-reset-taste" hidden>Reset taste</button>
         </div>
         <p class="disc-sheet-vibe" id="disc-taste-summary">Double-tap or swipe right to train For You</p>
@@ -120,12 +140,12 @@ const first = feedItems[0];
       <!-- Desktop Left/Right Nav Arrows -->
       <button type="button" class="disc-nav-arrow disc-nav-prev" id="disc-prev" aria-label="Previous wallpaper (Left Arrow)">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="15 18 9 12 15 6" />
+          <path d="M15 18l-6-6 6-6" />
         </svg>
       </button>
       <button type="button" class="disc-nav-arrow disc-nav-next" id="disc-next" aria-label="Next wallpaper (Right Arrow)">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="9 18 15 12 9 6" />
+          <path d="M9 18l6-6-6-6" />
         </svg>
       </button>
 
@@ -146,8 +166,8 @@ const first = feedItems[0];
         )}
 
         <!-- Live Swipe Direction Stamp -->
-        <div class="disc-stamp disc-stamp-like" id="disc-stamp-like" aria-hidden="true">SAVED ♥</div>
-        <div class="disc-stamp disc-stamp-skip" id="disc-stamp-skip" aria-hidden="true">NEXT →</div>
+        <div class="disc-stamp disc-stamp-like" id="disc-stamp-like" aria-hidden="true">SAVED</div>
+        <div class="disc-stamp disc-stamp-skip" id="disc-stamp-skip" aria-hidden="true">NEXT</div>
 
         <!-- Optional Phone Lock Screen Overlay -->
         <div class="disc-mockup disc-mockup-phone" id="disc-ov-phone" hidden aria-hidden="true">
@@ -178,21 +198,21 @@ const first = feedItems[0];
           <div class="disc-info-meta">
             <span class="disc-reason-pill" id="disc-reason">For You</span>
             <span class="disc-tier-pill" id="disc-tier">{first?.tier}</span>
-            <span class="disc-dim-text" id="disc-dim">{first ? `${first.width}×${first.height}` : ''}</span>
+            <span class="disc-dim-text" id="disc-counter">1/{feedItems.length}</span>
           </div>
           <a href={first?.url || '/'} class="disc-title" id="disc-title">{first?.title}</a>
         </div>
       </div>
 
-      <!-- Floating Heart Burst Container (spawns at exact tap X/Y) -->
+      <!-- Floating Heart Burst Container -->
       <div class="disc-heart-layer" id="disc-heart-layer" aria-hidden="true"></div>
 
-      <!-- Sleek Frosted Glass Action Rail (fixed inside stage, outside swipe transform) -->
+      <!-- Modern Frosted Glass Action Rail -->
       <div class="disc-rail" id="disc-rail" role="toolbar" aria-label="Wallpaper actions">
-        <button type="button" class="disc-rail-btn" id="disc-like-btn" aria-label="Save wallpaper (S)" title="Like & Save (Double-tap or S)">
+        <button type="button" class="disc-rail-btn disc-rail-heart" id="disc-like-btn" aria-label="Save wallpaper (S)" title="Like & Save (Double-tap or S)">
           <span class="disc-rail-circle">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19.5 12.57 12 20l-7.5-7.43A5 5 0 1 1 12 6.01a5 5 0 1 1 7.5 6.56z" />
             </svg>
           </span>
           <span id="disc-like-label">Save</span>
@@ -201,9 +221,9 @@ const first = feedItems[0];
         <a href={first?.downloads[0]?.file || '#'} download class="disc-rail-btn disc-rail-primary" id="disc-dl-btn" aria-label="Quick download best fit" title="Download best fit">
           <span class="disc-rail-circle">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
+              <path d="M12 3v12" />
+              <path d="m7 11 5 5 5-5" />
+              <path d="M5 20h14" />
             </svg>
           </span>
           <span id="disc-dl-label">Get</span>
@@ -211,10 +231,10 @@ const first = feedItems[0];
 
         <button type="button" class="disc-rail-btn" id="disc-preview-btn" aria-label="Toggle Lock Screen or Desktop UI preview (P)" title="Preview UI overlay (P)">
           <span class="disc-rail-circle">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="5" y="2" width="14" height="20" rx="2.5" />
-              <line x1="9" y1="7" x2="15" y2="7" />
-              <line x1="11" y1="18" x2="13" y2="18" />
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="2.5" width="12" height="19" rx="3" />
+              <path d="M10 6h4" />
+              <path d="M10 18h4" />
             </svg>
           </span>
           <span id="disc-preview-label">UI</span>
@@ -222,11 +242,11 @@ const first = feedItems[0];
 
         <button type="button" class="disc-rail-btn" id="disc-fit-btn" aria-label="Toggle Fill or Fit display mode (F)" title="Toggle Fill / Fit (F)">
           <span class="disc-rail-circle">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="15 3 21 3 21 9" />
-              <polyline points="9 21 3 21 3 15" />
-              <line x1="21" y1="3" x2="14" y2="10" />
-              <line x1="3" y1="21" x2="10" y2="14" />
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 4h5v5" />
+              <path d="M9 20H4v-5" />
+              <path d="m20 4-6 6" />
+              <path d="m4 20 6-6" />
             </svg>
           </span>
           <span id="disc-fit-label">Fill</span>
@@ -234,10 +254,11 @@ const first = feedItems[0];
 
         <a href={first?.url || '/'} class="disc-rail-btn" id="disc-details-btn" aria-label="Open wallpaper details and cropper" title="All sizes & cropper (Enter)">
           <span class="disc-rail-circle">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="16" x2="12" y2="12" />
-              <line x1="12" y1="8" x2="12.01" y2="8" />
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.8" />
+              <rect x="14" y="3" width="7" height="7" rx="1.8" />
+              <rect x="3" y="14" width="7" height="7" rx="1.8" />
+              <rect x="14" y="14" width="7" height="7" rx="1.8" />
             </svg>
           </span>
           <span>Sizes</span>
@@ -245,12 +266,10 @@ const first = feedItems[0];
 
         <button type="button" class="disc-rail-btn" id="disc-share-btn" aria-label="Share wallpaper" title="Share">
           <span class="disc-rail-circle">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="18" cy="5" r="3" />
-              <circle cx="6" cy="12" r="3" />
-              <circle cx="18" cy="19" r="3" />
-              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" />
+              <path d="m16 6-4-4-4 4" />
+              <path d="M12 2v13" />
             </svg>
           </span>
           <span>Share</span>
@@ -313,7 +332,6 @@ const first = feedItems[0];
     const titleEl = document.getElementById('disc-title') as HTMLAnchorElement;
     const reasonEl = document.getElementById('disc-reason');
     const tierEl = document.getElementById('disc-tier');
-    const dimEl = document.getElementById('disc-dim');
     const counterEl = document.getElementById('disc-counter');
     const likeBtn = document.getElementById('disc-like-btn');
     const likeLabel = document.getElementById('disc-like-label');
@@ -333,6 +351,9 @@ const first = feedItems[0];
     const tasteSummary = document.getElementById('disc-taste-summary');
     const resetTasteBtn = document.getElementById('disc-reset-taste');
     const autoBtn = document.getElementById('disc-auto-btn');
+    const autoLabel = document.getElementById('disc-auto-label');
+    const icoPlay = autoBtn?.querySelector('.disc-ico-play') as SVGElement | null;
+    const icoPause = autoBtn?.querySelector('.disc-ico-pause') as SVGElement | null;
     const undoBtn = document.getElementById('disc-undo-btn');
 
     const toast = (m: string) => (window as unknown as { whToast?: (s: string) => void }).whToast?.(m);
@@ -436,11 +457,11 @@ const first = feedItems[0];
       const y = clientY !== undefined ? clientY - rect.top : rect.height / 2;
       const el = document.createElement('span');
       el.className = 'disc-heart-pop';
-      el.textContent = '♥';
+      el.innerHTML = `<svg viewBox="0 0 24 24" width="84" height="84" fill="currentColor" aria-hidden="true"><path d="M19.5 12.57 12 20l-7.5-7.43A5 5 0 1 1 12 6.01a5 5 0 1 1 7.5 6.56z"/></svg>`;
       el.style.left = `${x}px`;
       el.style.top = `${y}px`;
       heartLayer.appendChild(el);
-      setTimeout(() => el.remove(), 650);
+      setTimeout(() => el.remove(), 660);
     }
 
     // State
@@ -563,7 +584,6 @@ const first = feedItems[0];
       if (detailsBtn) detailsBtn.href = item.url;
       if (reasonEl) reasonEl.textContent = reason;
       if (tierEl) tierEl.textContent = item.tier;
-      if (dimEl) dimEl.textContent = `${item.width}×${item.height}`;
       if (counterEl) counterEl.textContent = `${currentIdx + 1}/${queue.length}`;
 
       const isSaved = getSavedSet().has(item.id);
@@ -589,11 +609,19 @@ const first = feedItems[0];
       if (previewLabel) previewLabel.textContent = previewMode === 'on' ? 'Hide' : 'UI';
     }
 
+    function syncAutoplayUI(active: boolean) {
+      autoBtn?.classList.toggle('is-playing', active);
+      autoBtn?.setAttribute('aria-pressed', active ? 'true' : 'false');
+      if (autoLabel) autoLabel.textContent = active ? 'Live' : 'Auto';
+      if (icoPlay) icoPlay.style.display = active ? 'none' : 'block';
+      if (icoPause) icoPause.style.display = active ? 'block' : 'none';
+    }
+
     function stopAutoplay() {
       if (autoplayTimer !== null) {
         clearInterval(autoplayTimer);
         autoplayTimer = null;
-        if (autoBtn) autoBtn.textContent = '▶ Autoplay';
+        syncAutoplayUI(false);
       }
     }
 
@@ -616,7 +644,7 @@ const first = feedItems[0];
           peekWrap.style.transform = 'scale(1)';
           peekWrap.style.opacity = '1';
         }
-        card.style.transition = 'transform 0.24s ease, opacity 0.22s ease';
+        card.style.transition = 'transform 0.22s ease, opacity 0.2s ease';
         card.style.transform = `translateX(${animatedDir === 'right' ? '110%' : '-110%'}) rotate(${animatedDir === 'right' ? 8 : -8}deg)`;
         card.style.opacity = '0';
         setTimeout(() => {
@@ -625,7 +653,7 @@ const first = feedItems[0];
           card.style.transform = 'translateX(0) rotate(0deg) scale(1)';
           card.style.opacity = '1';
           renderCurrent();
-        }, 210);
+        }, 190);
       } else {
         currentIdx = (currentIdx + delta + queue.length) % queue.length;
         renderCurrent();
@@ -640,7 +668,7 @@ const first = feedItems[0];
       if (nowSaved) {
         if (!already) trainTaste(entry.item, 2.5);
         spawnHeart(opts.x, opts.y);
-        toast(already ? 'Already in Saved ♥' : 'Saved ♥ — tuning For You');
+        toast(already ? 'Already in Saved' : 'Saved — tuning For You');
       } else {
         toast('Removed from Saved');
       }
@@ -704,7 +732,6 @@ const first = feedItems[0];
 
       const moved = Math.hypot(dx, dy);
 
-      // Clean tap (no drag): handle Double-Tap Like (380ms window) vs Single-Tap Clean View
       if (moved < 18 && e) {
         card.style.transform = '';
         const now = Date.now();
@@ -760,7 +787,7 @@ const first = feedItems[0];
         stopAutoplay();
         const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
         go(delta > 0 ? 1 : -1);
-        setTimeout(() => { wheelLock = false; }, 340);
+        setTimeout(() => { wheelLock = false; }, 320);
       },
       { passive: false },
     );
@@ -771,6 +798,18 @@ const first = feedItems[0];
       const open = filterSheet.hidden;
       filterSheet.hidden = !open;
       filterToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    // Fast Autoplay (2.0s) right on top bar
+    autoBtn?.addEventListener('click', () => {
+      if (autoplayTimer !== null) {
+        stopAutoplay();
+        toast('Autoplay paused');
+      } else {
+        autoplayTimer = window.setInterval(() => go(1, 'left'), 2000);
+        syncAutoplayUI(true);
+        toast('Fast Autoplay on (2s)');
+      }
     });
 
     // Action buttons
@@ -804,18 +843,6 @@ const first = feedItems[0];
           toast('Wallpaper link copied');
         }
       } catch {}
-    });
-
-    autoBtn?.addEventListener('click', () => {
-      if (autoplayTimer !== null) {
-        stopAutoplay();
-        toast('Autoplay paused');
-      } else {
-        autoplayTimer = window.setInterval(() => go(1, 'left'), 4800);
-        if (autoBtn) autoBtn.textContent = '⏸ Pause';
-        if (filterSheet) filterSheet.hidden = true;
-        toast('Autoplay started (5s)');
-      }
     });
 
     undoBtn?.addEventListener('click', () => {
