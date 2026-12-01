@@ -26,6 +26,7 @@ Focus on specific, lower-competition search queries rather than generic terms:
 ## 4. Metadata & SEO Checklist
 - **Title**: 30–60 characters, Title Case, natural English, no word `"wallpaper"`.
 - **Description**: 120–160 characters, describes visible subject + mood + desktop/phone suitability, no keyword stuffing.
+- **Story (`story`)**: 60–120 words, natural English editorial paragraph explaining what is visible, the mood, ideal desktop/phone setup, and suggested UI accent or widget colors.
 - **Category**: single lowercase word; reuse existing categories (`minimal`, `nature`, `dark`, `abstract`, `space`, `architecture`) whenever possible.
 - **Tags**: 5–8 lowercase English tags, 1–3 words each.
 - **Validation**: `npm run build` (which runs `scripts/check-content.mjs`) must pass with zero errors before committing.

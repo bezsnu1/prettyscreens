@@ -7,18 +7,35 @@ import { SITE } from '../../site.config.mjs';
 
 export async function getStaticPaths() {
   const all = await getWallpapers();
+  const hexToRgb = (hex: string): [number, number, number] => {
+    const clean = hex.replace('#', '');
+    if (clean.length !== 6) return [0, 0, 0];
+    return [
+      parseInt(clean.slice(0, 2), 16) || 0,
+      parseInt(clean.slice(2, 4), 16) || 0,
+      parseInt(clean.slice(4, 6), 16) || 0,
+    ];
+  };
+  const closeColor = (a: string, b: string) => {
+    const [r1, g1, b1] = hexToRgb(a);
+    const [r2, g2, b2] = hexToRgb(b);
+    return Math.hypot(r1 - r2, g1 - g2, b1 - b2) < 85;
+  };
+
   return all.map((wp, idx) => {
     const related = all
       .filter((o) => o.id !== wp.id)
       .map((o) => ({
         o,
         score:
-          (o.data.category === wp.data.category ? 3 : 0) +
-          o.data.tags.filter((t) => wp.data.tags.includes(t)).length,
+          o.data.tags.filter((t) => wp.data.tags.includes(t)).length * 2 +
+          (o.data.category === wp.data.category ? 1 : 0) +
+          (o.data.orientation === wp.data.orientation ? 1 : 0) +
+          (closeColor(o.data.color, wp.data.color) ? 1 : 0),
       }))
       .filter((x) => x.score > 0)
       .sort((a, b) => b.score - a.score)
-      .slice(0, 8)
+      .slice(0, 6)
       .map((x) => x.o);
     const prevWp = all[(idx - 1 + all.length) % all.length];
     const nextWp = all[(idx + 1) % all.length];
@@ -40,21 +57,31 @@ const previewH = Math.round((1600 * d.height) / d.width);
 const tier = getResolutionTier(d.width, d.height);
 const previewUrl = img(d.preview);
 const fullUrl = img(d.downloads[0].file);
+const pageAbsUrl = new URL(`/wallpaper/${wp.id}/`, Astro.site).href;
+const fullAbsUrl = new URL(fullUrl, Astro.site).href;
+const termsUrl = new URL('/terms/', Astro.site).href;
+const pinterestHref = `https://www.pinterest.com/pin/create/button/?url=${encodeURIComponent(pageAbsUrl)}&media=${encodeURIComponent(fullAbsUrl)}&description=${encodeURIComponent(`${d.title} – Free wallpaper from ${SITE.name}`)}`;
 
 const imageJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ImageObject',
   name: d.title,
   description: d.description,
-  contentUrl: new URL(fullUrl, Astro.site).href,
+  contentUrl: fullAbsUrl,
   thumbnailUrl: new URL(img(d.thumb), Astro.site).href,
   width: d.width,
   height: d.height,
   uploadDate: d.added.toISOString().slice(0, 10),
   keywords: d.tags.join(', '),
+  license: termsUrl,
+  acquireLicensePage: termsUrl,
   creditText: SITE.name,
   copyrightNotice: SITE.name,
-  acquireLicensePage: new URL('/terms/', Astro.site).href,
+  creator: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: new URL('/', Astro.site).href,
+  },
 };
 
 const breadcrumbJsonLd = {
@@ -72,7 +99,7 @@ const breadcrumbJsonLd = {
       '@type': 'ListItem',
       position: 3,
       name: d.title,
-      item: new URL(`/wallpaper/${wp.id}/`, Astro.site).href,
+      item: pageAbsUrl,
     },
   ],
 };
@@ -81,6 +108,10 @@ const breadcrumbJsonLd = {
   title={`${d.title} – Free ${tier === '4K' ? '4K ' : ''}Wallpaper`}
   description={d.description}
   image={previewUrl}
+  imageWidth={Math.min(1600, d.width)}
+  imageHeight={previewH}
+  imageAlt={d.title}
+  publishedTime={d.added.toISOString()}
   preloadImage={previewUrl}
   type="article"
   jsonLd={[imageJsonLd, breadcrumbJsonLd]}
@@ -145,6 +176,19 @@ const breadcrumbJsonLd = {
             <span class="share-btn-label">Share</span>
           </button>
 
+          <a
+            class="preview-fullscreen-btn"
+            href={pinterestHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Save ${d.title} to Pinterest`}
+          >
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="currentColor" aria-hidden="true">
+              <path d="M10 2a8 8 0 0 0-2.92 15.45c-.04-.66-.08-1.67.02-2.39l.63-2.66s-.16-.32-.16-.8c0-.75.44-1.31.98-1.31.46 0 .68.35.68.76 0 .46-.3 1.15-.45 1.8-.13.53.27.97.8.97.96 0 1.7-1.01 1.7-2.47 0-1.29-.93-2.19-2.25-2.19-1.53 0-2.43 1.15-2.43 2.34 0 .46.18.96.4 1.23.04.05.05.1.04.15l-.15.6c-.02.1-.08.12-.18.07-.67-.31-1.09-1.3-1.09-2.09 0-1.7 1.24-3.27 3.57-3.27 1.87 0 3.33 1.34 3.33 3.12 0 1.86-1.17 3.36-2.8 3.36-.55 0-1.06-.28-1.24-.62l-.34 1.28c-.12.47-.45 1.06-.67 1.42A8 8 0 1 0 10 2z" />
+            </svg>
+            <span>Pin</span>
+          </a>
+
           <button type="button" class="preview-fullscreen-btn" id="open-lightbox" aria-label="Open fullscreen preview">
             <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="13 3 17 3 17 7" />
@@ -198,6 +242,18 @@ const breadcrumbJsonLd = {
         <div class="palette-swatches" id="wp-palette-swatches"></div>
         <span class="palette-hint" id="wp-palette-hint">Click any swatch to copy hex</span>
       </div>
+
+      {d.story && (
+        <section class="wp-story" aria-labelledby="about-wp-heading">
+          <h2 id="about-wp-heading">About this wallpaper</h2>
+          <p>{d.story}</p>
+          <p class="wp-guide-link">
+            <a href={d.orientation === 'portrait' ? '/guides/iphone/' : '/guides/windows-11/'}>
+              How to set this as your wallpaper →
+            </a>
+          </p>
+        </section>
+      )}
     </div>
 
     <aside class="wp-sidebar">
@@ -209,6 +265,7 @@ const breadcrumbJsonLd = {
             class={`btn ${i === 0 ? '' : 'secondary'}`}
             href={img(dl.file)}
             download
+            data-dl-trigger
             data-dl-width={dl.width}
             data-dl-height={dl.height}
           >
@@ -231,6 +288,7 @@ const breadcrumbJsonLd = {
             type="button"
             class="btn secondary custom-crop-btn"
             id="custom-crop-btn"
+            data-dl-trigger
             data-src={fullUrl}
             data-slug={wp.id}
           >
@@ -239,6 +297,24 @@ const breadcrumbJsonLd = {
           </button>
         </div>
       </div>
+
+      {related.length > 0 && (
+        <div class="post-dl-panel" id="post-dl-panel" aria-live="polite" hidden>
+          <div class="post-dl-head">
+            <strong>Download started · More like this</strong>
+            <button type="button" class="post-dl-close" id="post-dl-close" aria-label="Dismiss suggestions">×</button>
+          </div>
+          <div class="post-dl-grid">
+            {related.slice(0, 4).map((item) => (
+              <a class="post-dl-thumb" href={`/wallpaper/${item.id}/`} title={item.data.title}>
+                <img src={img(item.data.thumb)} alt={item.data.title} width="160" height="100" loading="lazy" decoding="async" />
+              </a>
+            ))}
+          </div>
+          <p class="post-dl-hint">Tip: Press <kbd>S</kbd> or tap Save to bookmark favorites for later.</p>
+        </div>
+      )}
+
       <dl class="meta">
         <dt>Category</dt>
         <dd><a href={`/category/${slugify(d.category)}/`}>{titleCase(d.category)}</a></dd>
@@ -259,10 +335,15 @@ const breadcrumbJsonLd = {
         {d.tags.map((t) => <li><a href={`/tag/${slugify(t)}/`}>#{t}</a></li>)}
       </ul>
       <p class="kbd-hints muted" aria-hidden="true">
-        Shortcuts: <kbd>F</kbd> Fullscreen · <kbd>S</kbd> Save · <kbd>←</kbd> <kbd>→</kbd> Browse
+        Shortcuts: <kbd>F</kbd> Fullscreen · <kbd>S</kbd> Save · <kbd>←</kbd> <kbd>→</kbd> Browse · <kbd>?</kbd> Help
       </p>
-      <Ad />
+      <Ad placement="sidebar" />
     </aside>
+  </div>
+
+  <div class="sticky-mobile-dl" id="sticky-mobile-dl" hidden>
+    <span class="sticky-mobile-dl-title">{d.title}</span>
+    <a class="btn" href={fullUrl} download data-dl-trigger>Download {d.downloads[0].label}</a>
   </div>
 
   {(prevWp || nextWp) && (
@@ -706,6 +787,31 @@ const breadcrumbJsonLd = {
         });
 
         syncSaveUi();
+      }
+
+      // C2: Post-download inline "More like this" panel
+      const postDlPanel = document.getElementById('post-dl-panel');
+      const postDlClose = document.getElementById('post-dl-close');
+      document.querySelectorAll('[data-dl-trigger]').forEach((el) => {
+        el.addEventListener('click', () => {
+          if (postDlPanel) postDlPanel.hidden = false;
+        });
+      });
+      postDlClose?.addEventListener('click', () => {
+        if (postDlPanel) postDlPanel.hidden = true;
+      });
+
+      // C3: Sticky mobile download bar when main downloads scroll out of view
+      const stickyBar = document.getElementById('sticky-mobile-dl');
+      if (stickyBar && dlContainer && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            const visible = entries[0]?.isIntersecting ?? true;
+            stickyBar.hidden = visible;
+          },
+          { threshold: 0.05 }
+        );
+        io.observe(dlContainer);
       }
     })();
   </script>

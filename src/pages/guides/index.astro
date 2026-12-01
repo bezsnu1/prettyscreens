@@ -1,0 +1,73 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE } from '../../site.config.mjs';
+
+const guides = [
+  {
+    href: '/guides/iphone/',
+    badge: 'iOS',
+    title: 'How to Change the Wallpaper on iPhone',
+    summary: 'Step-by-step guide to setting sharp Lock Screen and Home Screen wallpapers on iPhone without blurry cropping or awkward zoom.',
+  },
+  {
+    href: '/guides/android/',
+    badge: 'Android',
+    title: 'How to Change the Wallpaper on Android',
+    summary: 'Set crisp QHD and AMOLED wallpapers on Pixel, Samsung Galaxy, and other Android phones with clean icon readability.',
+  },
+  {
+    href: '/guides/windows-11/',
+    badge: 'Windows',
+    title: 'How to Change the Wallpaper on Windows 11',
+    summary: 'Apply 4K and ultrawide backgrounds on Windows 11, pick the right Fill/Fit mode, and configure dual-monitor setups cleanly.',
+  },
+  {
+    href: '/guides/macos/',
+    badge: 'macOS',
+    title: 'How to Change the Wallpaper on macOS',
+    summary: 'Set crisp Retina and 4K/5K desktop wallpapers on MacBook and iMac displays, including per-Space and multi-display settings.',
+  },
+  {
+    href: '/guides/screen-resolutions/',
+    badge: 'Reference',
+    title: 'Wallpaper Screen Resolution Guide',
+    summary: 'Detect your exact display size automatically and compare HD, QHD, 4K, 5K, ultrawide, iPhone, Android, and iPad resolutions.',
+  },
+];
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+  ],
+};
+---
+<Base
+  title="Wallpaper Setup & Resolution Guides"
+  description={`Step-by-step guides to setting crisp desktop and phone wallpapers on iPhone, Android, Windows 11, and macOS, plus a screen resolution reference on ${SITE.name}.`}
+  jsonLd={breadcrumbJsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Guides</span>
+  </nav>
+
+  <h1>Wallpaper guides</h1>
+  <p class="muted prose">
+    Practical step-by-step instructions for setting crisp, uncropped backgrounds on every device—plus a live screen resolution checker to help you download the sharpest fit.
+  </p>
+
+  <div class="guides-grid">
+    {guides.map((g) => (
+      <a class="guide-card" href={g.href}>
+        <span class="guide-badge">{g.badge}</span>
+        <h2>{g.title}</h2>
+        <p class="muted">{g.summary}</p>
+        <span class="guide-cta">Read guide →</span>
+      </a>
+    ))}
+  </div>
+</Base>

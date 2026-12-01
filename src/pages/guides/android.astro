@@ -1,0 +1,76 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import { getWallpapers } from '../../lib/utils';
+
+const phoneWallpapers = (await getWallpapers()).filter((w) => w.data.orientation === 'portrait').slice(0, 6);
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Android', item: new URL('/guides/android/', Astro.site).href },
+  ],
+};
+---
+<Base
+  title="How to Change the Wallpaper on Android"
+  description="Learn how to download and set crisp QHD and AMOLED wallpapers on Google Pixel, Samsung Galaxy, and other Android smartphones."
+  jsonLd={breadcrumbJsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Android</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>How to change the wallpaper on Android</h1>
+    <p class="muted">
+      Android gives you full control over Lock Screen and Home Screen backgrounds—and even adapts system accent colors automatically with Material You. Here is how to apply high-resolution wallpapers cleanly on Pixel, Samsung Galaxy, and other Android phones.
+    </p>
+
+    <h2>Step 1: Download the full-resolution file</h2>
+    <p>
+      Browse to any portrait wallpaper and tap the primary download button, or select <strong>Phone QHD (1440×2560)</strong> or <strong>My Screen (Auto)</strong> inside the <strong>Crop &amp; Download</strong> studio. Chrome or Firefox will save the full-quality JPG directly into your phone's <strong>Downloads</strong> folder with zero extra compression.
+    </p>
+
+    <h2>Step 2: Apply on Google Pixel &amp; stock Android</h2>
+    <ol>
+      <li>Touch and hold an empty area on your Home Screen and tap <strong>Wallpaper &amp; style</strong>.</li>
+      <li>Tap <strong>More wallpapers</strong>, then select <strong>My photos</strong> (or <strong>Downloads</strong>).</li>
+      <li>Choose the downloaded image and drag or pinch to position the focal point cleanly behind your widgets.</li>
+      <li>Tap <strong>Set wallpaper</strong> and choose <strong>Home screen</strong>, <strong>Lock screen</strong>, or <strong>Home and lock screens</strong>.</li>
+      <li>Optionally choose a matching Material You palette under <strong>Wallpaper colors</strong> to harmonize quick settings and app icons.</li>
+    </ol>
+
+    <h2>Step 3: Apply on Samsung Galaxy (One UI)</h2>
+    <ol>
+      <li>Open the <strong>Gallery</strong> app and find your downloaded wallpaper under <strong>Downloads</strong>.</li>
+      <li>Tap the <strong>⋮</strong> menu in the bottom-right corner and choose <strong>Set as wallpaper</strong>.</li>
+      <li>Select <strong>Lock screen</strong>, <strong>Home screen</strong>, or <strong>Lock and home screens</strong>.</li>
+      <li>Adjust framing, check <strong>Darken wallpaper in Dark mode</strong> if desired, and tap <strong>Done</strong>.</li>
+    </ol>
+
+    <h2>Tips for AMOLED Android screens</h2>
+    <ul>
+      <li><strong>Disable wallpaper scrolling if images look zoomed in:</strong> Some launchers zoom horizontally to scroll across pages; cropping to your exact screen size avoids soft edges.</li>
+      <li><strong>Use true-black backgrounds for battery savings:</strong> Explore our <a href="/collections/amoled-dark/">AMOLED &amp; Pitch Black collection</a> for ultra-crisp contrast on OLED displays.</li>
+      <li><strong>Test icon legibility first:</strong> On any wallpaper page, switch the preview to <strong>Phone → Icons</strong> to see how app icons sit over the image before downloading.</li>
+    </ul>
+  </article>
+
+  {phoneWallpapers.length > 0 && (
+    <section aria-labelledby="pick-android-heading">
+      <div class="section-head">
+        <h2 id="pick-android-heading">Pick a wallpaper for your Android phone</h2>
+        <a class="section-count" href="/phone/">All phone wallpapers →</a>
+      </div>
+      <Grid items={phoneWallpapers} />
+    </section>
+  )}
+</Base>

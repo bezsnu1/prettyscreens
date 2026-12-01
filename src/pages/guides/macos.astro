@@ -1,0 +1,74 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import { getWallpapers } from '../../lib/utils';
+
+const desktopWallpapers = (await getWallpapers()).filter((w) => w.data.orientation === 'landscape').slice(0, 6);
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'macOS', item: new URL('/guides/macos/', Astro.site).href },
+  ],
+};
+---
+<Base
+  title="How to Change the Wallpaper on macOS"
+  description="Step-by-step guide to setting crisp 4K and Retina desktop wallpapers on MacBook, iMac, and external displays in macOS."
+  jsonLd={breadcrumbJsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">macOS</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>How to change the wallpaper on macOS</h1>
+    <p class="muted">
+      MacBook Retina screens and 4K/5K external displays reward crisp, high-resolution photography and clean minimal backgrounds. Follow these steps to apply a wallpaper cleanly across single or multi-display macOS setups.
+    </p>
+
+    <h2>Step 1: Download the sharpest resolution for your Mac</h2>
+    <p>
+      Open any widescreen wallpaper and download the <strong>4K</strong> or <strong>Best fit</strong> file—or use our <strong>Crop &amp; Download → My Screen (Auto)</strong> button to match your MacBook's exact 16:10 Retina pixel dimensions. Move the downloaded file into a permanent folder like <code>~/Pictures/Wallpapers</code> so macOS never loses the reference.
+    </p>
+
+    <h2>Step 2: Set from Finder (fastest method)</h2>
+    <ol>
+      <li>Open <strong>Finder</strong> and locate your saved wallpaper image.</li>
+      <li>Control-click (or right-click) the file and select <strong>Set Desktop Picture</strong>.</li>
+      <li>macOS immediately applies the image to your current display and Space.</li>
+    </ol>
+
+    <h2>Step 3: Fine-tune in System Settings</h2>
+    <ol>
+      <li>Open <strong>System Settings → Wallpaper</strong> from the Apple menu.</li>
+      <li>Click <strong>Add Folder or Album…</strong> to point macOS at your <code>Wallpapers</code> folder for quick switching or timed rotation.</li>
+      <li>Choose <strong>Fill Screen</strong> for full edge-to-edge framing without letterbox bars.</li>
+      <li>Toggle <strong>Show on all Spaces</strong> if you want the same calm background across every virtual desktop.</li>
+    </ol>
+
+    <h2>Tips for MacBook &amp; Studio Display setups</h2>
+    <ul>
+      <li><strong>Keep the top menu bar legible:</strong> Wallpapers with darker or calm upper edges keep the translucent macOS menu bar crisp in both Light and Dark Appearance.</li>
+      <li><strong>Preview before downloading:</strong> Switch the preview on any wallpaper page to <strong>Desktop</strong> to inspect how the menu bar and dock sit over the artwork.</li>
+      <li><strong>Verify Retina scaling:</strong> Check our <a href="/guides/screen-resolutions/">Screen Resolution Guide</a> to see your Mac's true pixel size at 2x Retina scale.</li>
+    </ul>
+  </article>
+
+  {desktopWallpapers.length > 0 && (
+    <section aria-labelledby="pick-mac-heading">
+      <div class="section-head">
+        <h2 id="pick-mac-heading">Pick a wallpaper for macOS</h2>
+        <a class="section-count" href="/desktop/">All desktop wallpapers →</a>
+      </div>
+      <Grid items={desktopWallpapers} />
+    </section>
+  )}
+</Base>

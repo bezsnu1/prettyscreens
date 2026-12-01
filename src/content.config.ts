@@ -7,6 +7,7 @@ const wallpapers = defineCollection({
   schema: z.object({
     title: z.string().max(70),
     description: z.string(),
+    story: z.string().optional(),
     category: z.string(),
     tags: z.array(z.string()).default([]),
     color: z.string(), // dominant color, hex

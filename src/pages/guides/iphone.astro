@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import { getWallpapers } from '../../lib/utils';
+
+const phoneWallpapers = (await getWallpapers()).filter((w) => w.data.orientation === 'portrait').slice(0, 6);
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'iPhone', item: new URL('/guides/iphone/', Astro.site).href },
+  ],
+};
+---
+<Base
+  title="How to Change the Wallpaper on iPhone"
+  description="Step-by-step guide to downloading and setting crisp, sharp Lock Screen and Home Screen wallpapers on iPhone without unwanted zoom or blur."
+  jsonLd={breadcrumbJsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">iPhone</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>How to change the wallpaper on iPhone</h1>
+    <p class="muted">
+      Modern iPhones feature tall 19.5:9 OLED screens with Dynamic Island, customizable Lock Screen clocks, and optional Home Screen blur. Follow these steps to save and apply any vertical wallpaper cleanly without losing sharpness.
+    </p>
+
+    <h2>Step 1: Download the highest portrait resolution</h2>
+    <p>
+      Open any wallpaper page in Safari and tap the primary download button—or use the built-in <strong>Crop &amp; Download</strong> studio with the <strong>iPhone (1290×2796)</strong> preset. When Safari asks whether you want to download the image, tap <strong>Download</strong>. Open the blue download arrow in the address bar, tap the image, tap the <strong>Share</strong> icon in the bottom-left corner, and choose <strong>Save Image</strong> to store it in your Photos library at full quality.
+    </p>
+
+    <h2>Step 2: Apply from the Photos app (fastest method)</h2>
+    <ol>
+      <li>Open the <strong>Photos</strong> app and select your newly saved wallpaper.</li>
+      <li>Tap the <strong>Share</strong> button in the bottom-left corner and scroll down to tap <strong>Use as Wallpaper</strong>.</li>
+      <li>Pinch gently with two fingers to fine-tune framing so the subject sits cleanly below the Lock Screen clock and Dynamic Island.</li>
+      <li>Tap the <strong>⋯</strong> menu in the bottom-right corner if you want to toggle <strong>Depth Effect</strong> or <strong>Extend Wallpaper</strong>.</li>
+      <li>Tap <strong>Add</strong> in the top-right corner, then choose <strong>Set as Wallpaper Pair</strong> (same image on both screens) or <strong>Customize Home Screen</strong>.</li>
+    </ol>
+
+    <h2>Step 3: Keep Home Screen app icons readable</h2>
+    <p>
+      If you choose <strong>Customize Home Screen</strong>, iOS lets you apply a subtle <strong>Blur</strong> toggle in the bottom-right corner or pick a different darker image specifically for the Home Screen. Pairing a detailed photo on your Lock Screen with a darker minimal or OLED background behind your app icons makes daily navigation much easier on the eyes.
+    </p>
+
+    <h2>Step 4: Switch between multiple Lock Screens</h2>
+    <p>
+      On iOS 16 and newer, you can keep several curated wallpaper pairs ready at once. Wake your iPhone, press and hold the Lock Screen until the gallery zooms out, and swipe left or right to switch themes—or tap <strong>+</strong> to add a new wallpaper linked to a Focus mode (such as Work, Sleep, or Personal).
+    </p>
+
+    <h2>Tips for the sharpest iPhone display</h2>
+    <ul>
+      <li><strong>Avoid screenshots:</strong> Always save the original file instead of taking a screenshot, which adds compression and crops out resolution.</li>
+      <li><strong>Try true-black OLED backgrounds:</strong> On OLED iPhones, pitch-black pixels turn off completely, improving contrast and helping preserve battery life.</li>
+      <li><strong>Check exact screen dimensions:</strong> Visit our <a href="/guides/screen-resolutions/">Screen Resolution Guide</a> to verify your iPhone's pixel size.</li>
+    </ul>
+  </article>
+
+  {phoneWallpapers.length > 0 && (
+    <section aria-labelledby="pick-iphone-heading">
+      <div class="section-head">
+        <h2 id="pick-iphone-heading">Pick a wallpaper for your iPhone</h2>
+        <a class="section-count" href="/phone/">All phone wallpapers →</a>
+      </div>
+      <Grid items={phoneWallpapers} />
+    </section>
+  )}
+</Base>

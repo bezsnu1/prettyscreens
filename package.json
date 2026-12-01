@@ -7,6 +7,7 @@
     "dev": "astro dev",
     "build": "npm run check:content && astro build",
     "audit": "node scripts/audit-dist.mjs",
+    "test": "node --test test/*.test.mjs",
     "preview": "astro preview",
     "process": "node scripts/process-image.mjs",
     "check:content": "node scripts/check-content.mjs",

@@ -30,6 +30,16 @@ const categoryMeta = categories.map((cat) => {
 });
 
 const allSlugs = all.map((w) => w.id);
+const dailyPool = all.map((w) => ({
+  slug: w.id,
+  title: w.data.title,
+  category: titleCase(w.data.category),
+  thumb: img(w.data.thumb),
+  download: img(w.data.downloads[0]?.file || w.data.preview),
+  label: w.data.downloads[0]?.label || 'Original',
+  dims: `${w.data.width}×${w.data.height}`,
+  color: w.data.color,
+}));
 
 const websiteJsonLd = {
   '@context': 'https://schema.org',
@@ -131,6 +141,36 @@ const websiteJsonLd = {
     </div>
   </section>
 
+  {featured && (
+    <section class="daily-pick" id="daily-pick" data-pool={JSON.stringify(dailyPool)} aria-label="Wallpaper of the day">
+      <a class="daily-pick-thumb" id="daily-pick-link" href={`/wallpaper/${featured.id}/`} style={`background:${featured.data.color}`}>
+        <img
+          id="daily-pick-img"
+          src={img(featured.data.thumb)}
+          alt={featured.data.title}
+          width="160"
+          height="100"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+      <div class="daily-pick-copy">
+        <span class="daily-pick-eyebrow">Today's pick</span>
+        <a class="daily-pick-title" id="daily-pick-title" href={`/wallpaper/${featured.id}/`}>
+          {featured.data.title}
+        </a>
+        <span class="daily-pick-meta" id="daily-pick-meta">
+          {titleCase(featured.data.category)} · {featured.data.width}×{featured.data.height}
+        </span>
+      </div>
+      <div class="daily-pick-actions">
+        <a class="btn" id="daily-pick-dl" href={img(featured.data.downloads[0]?.file || featured.data.preview)} download>
+          Download {featured.data.downloads[0]?.label || 'Original'}
+        </a>
+      </div>
+    </section>
+  )}
+
   <section class="collections-band" aria-labelledby="collections-heading">
     <div class="section-head">
       <h2 id="collections-heading">Explore collections</h2>
@@ -158,7 +198,7 @@ const websiteJsonLd = {
     </div>
   </section>
 
-  <Ad />
+  <Ad placement="top-banner" />
 
   <section aria-labelledby="latest-heading">
     <div class="section-head">
@@ -179,6 +219,41 @@ const websiteJsonLd = {
           window.location.href = `/wallpaper/${encodeURIComponent(pick)}/`;
         } catch {}
       });
+
+      // C1: Deterministic Wallpaper of the Day
+      const dailyEl = document.getElementById('daily-pick');
+      if (dailyEl) {
+        try {
+          const pool = JSON.parse(dailyEl.getAttribute('data-pool') || '[]');
+          if (Array.isArray(pool) && pool.length > 0) {
+            const dayIndex = Math.floor(Date.now() / 86400000);
+            const item = pool[dayIndex % pool.length];
+            const href = `/wallpaper/${encodeURIComponent(item.slug)}/`;
+            const linkEl = document.getElementById('daily-pick-link');
+            const imgEl = document.getElementById('daily-pick-img');
+            const titleEl = document.getElementById('daily-pick-title');
+            const metaEl = document.getElementById('daily-pick-meta');
+            const dlEl = document.getElementById('daily-pick-dl');
+            if (linkEl) {
+              linkEl.setAttribute('href', href);
+              if (/^#[0-9a-f]{6}$/i.test(item.color || '')) linkEl.style.background = item.color;
+            }
+            if (imgEl) {
+              imgEl.setAttribute('src', item.thumb);
+              imgEl.setAttribute('alt', item.title);
+            }
+            if (titleEl) {
+              titleEl.setAttribute('href', href);
+              titleEl.textContent = item.title;
+            }
+            if (metaEl) metaEl.textContent = `${item.category} · ${item.dims}`;
+            if (dlEl) {
+              dlEl.setAttribute('href', item.download);
+              dlEl.textContent = `Download ${item.label}`;
+            }
+          }
+        } catch {}
+      }
 
       const bgImg = document.getElementById('spotlight-bg-img');
       const creditLink = document.getElementById('spotlight-credit');

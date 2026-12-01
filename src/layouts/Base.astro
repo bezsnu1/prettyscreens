@@ -7,6 +7,10 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  imageAlt?: string;
+  publishedTime?: string;
   preloadImage?: string;
   noindex?: boolean;
   type?: 'website' | 'article';
@@ -17,6 +21,10 @@ const {
   title,
   description = SITE.description,
   image = '/og-default.png',
+  imageWidth,
+  imageHeight,
+  imageAlt,
+  publishedTime,
   preloadImage,
   noindex = false,
   type = 'website',
@@ -65,6 +73,10 @@ const fontsHref =
     <meta property="og:type" content={type} />
     <meta property="og:url" content={canonical} />
     {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && imageWidth && <meta property="og:image:width" content={String(imageWidth)} />}
+    {ogImage && imageHeight && <meta property="og:image:height" content={String(imageHeight)} />}
+    {ogImage && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
     <script is:inline>
       (() => {
@@ -87,6 +99,13 @@ const fontsHref =
         async
         src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
         crossorigin="anonymous"
+      />
+    )}
+    {(import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsToken) && (
+      <script
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsToken })}
       />
     )}
   </head>
@@ -168,7 +187,7 @@ const fontsHref =
             <a href="/phone/">Phone</a>
             <a href="/collections/">Collections</a>
             <a href="/category/">Categories</a>
-            <a href="/tag/">Tags</a>
+            <a href="/guides/">Guides</a>
             <a href="/search/">Search</a>
             <a href="/saved/">Saved</a>
           </p>
@@ -178,10 +197,33 @@ const fontsHref =
             <a href="/terms/">Terms</a>
             <a href="/contact/">Contact</a>
             <a href="/rss.xml">RSS</a>
+            <button type="button" class="footer-kbd-btn" id="open-shortcuts-btn">Shortcuts (?)</button>
           </p>
         </div>
       </div>
     </footer>
+
+    <div class="shortcuts-backdrop" id="shortcuts-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title" hidden>
+      <div class="shortcuts-modal">
+        <div class="shortcuts-head">
+          <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+          <button type="button" class="icon-btn" id="close-shortcuts-btn" aria-label="Close keyboard shortcuts">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="6" y1="6" x2="18" y2="18" />
+              <line x1="18" y1="6" x2="6" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <dl class="shortcuts-list">
+          <div><dt><kbd>/</kbd></dt><dd>Focus search or open Search page</dd></div>
+          <div><dt><kbd>F</kbd></dt><dd>Toggle fullscreen preview on wallpaper pages</dd></div>
+          <div><dt><kbd>S</kbd></dt><dd>Save or unsave current wallpaper</dd></div>
+          <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous / next wallpaper</dd></div>
+          <div><dt><kbd>?</kbd></dt><dd>Show this keyboard shortcuts dialog</dd></div>
+          <div><dt><kbd>Esc</kbd></dt><dd>Close dialogs or fullscreen lightbox</dd></div>
+        </dl>
+      </div>
+    </div>
 
     <nav class="mobile-tabbar" aria-label="Mobile navigation">
       <a href="/" class={pathname === '/' ? 'is-active' : undefined} aria-current={pathname === '/' ? 'page' : undefined}>
@@ -305,16 +347,52 @@ const fontsHref =
           const next = current === 'light' ? 'dark' : 'light';
           document.documentElement.setAttribute('data-theme', next);
           const meta = document.getElementById('meta-theme-color');
-          if (meta) meta.setAttribute('content', next === 'light' ? '#f6f5f0' : '#0a0a0a');
+          if (meta) meta.setAttribute('content', next === 'light' ? '#f6f5f0' : '#0b0b0c');
           try {
             localStorage.setItem('wh_theme_v1', next);
           } catch {}
         });
 
+        // Keyboard shortcuts help dialog (?)
+        const shortcutsDialog = document.getElementById('shortcuts-dialog');
+        const openShortcutsBtn = document.getElementById('open-shortcuts-btn');
+        const closeShortcutsBtn = document.getElementById('close-shortcuts-btn');
+        let lastFocused = null;
+
+        const openShortcuts = () => {
+          if (!shortcutsDialog) return;
+          lastFocused = document.activeElement;
+          shortcutsDialog.hidden = false;
+          closeShortcutsBtn?.focus();
+        };
+
+        const closeShortcuts = () => {
+          if (!shortcutsDialog || shortcutsDialog.hidden) return;
+          shortcutsDialog.hidden = true;
+          if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+        };
+
+        openShortcutsBtn?.addEventListener('click', openShortcuts);
+        closeShortcutsBtn?.addEventListener('click', closeShortcuts);
+        shortcutsDialog?.addEventListener('click', (e) => {
+          if (e.target === shortcutsDialog) closeShortcuts();
+        });
+
         document.addEventListener('keydown', (e) => {
-          if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+          if (e.key === 'Escape') {
+            closeShortcuts();
+            return;
+          }
           const tag = document.activeElement?.tagName;
           if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+          if (e.metaKey || e.ctrlKey || e.altKey) return;
+          if (e.key === '?') {
+            e.preventDefault();
+            if (shortcutsDialog?.hidden) openShortcuts();
+            else closeShortcuts();
+            return;
+          }
+          if (e.key !== '/') return;
           e.preventDefault();
           const searchInput =
             document.getElementById('search-page-input') ||
@@ -334,6 +412,17 @@ const fontsHref =
           });
           syncTopBtn();
         }
+
+        // C8: Client-side "New" badge for wallpapers added in the last 7 days
+        const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+        const nowMs = Date.now();
+        document.querySelectorAll('.card[data-added]').forEach((card) => {
+          const addedMs = Number(card.getAttribute('data-added') || 0);
+          if (addedMs > 0 && nowMs - addedMs <= SEVEN_DAYS_MS && nowMs >= addedMs - 86400000) {
+            const badge = card.querySelector('[data-new-badge]');
+            if (badge) badge.hidden = false;
+          }
+        });
       })();
     </script>
   </body>
