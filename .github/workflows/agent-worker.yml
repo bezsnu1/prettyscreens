@@ -1,6 +1,6 @@
 # Autonomous AI developer working through ROADMAP.md in GitHub's cloud (computer can be off).
 # Main development runs on the owner's computer (OpenBot agents, hourly). This cloud worker is the
-# FALLBACK for when that computer is off. Every hour Claude (:23) and Gemini (:53) check when the
+# FALLBACK for when that computer is off. Every hour (:23) Claude checks when the
 # local agents last pushed (commits NOT made by ai-agent-bot) and exit within seconds if that was
 # less than 120 minutes ago. The repo is public, so Actions minutes are free and unlimited.
 #
@@ -13,7 +13,6 @@ name: AI agent worker
 on:
   schedule:
     - cron: '23 * * * *' # Claude
-    - cron: '53 * * * *' # Gemini (owner's subscription)
   workflow_dispatch:
     inputs:
       task:
@@ -160,3 +159,6 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="AI agent: site improvements" \
               -f head="$BRANCH" -f base=main -f body="$BODY" --jq '.html_url'
           fi
+
+# Note: Gemini subscription cannot run here – Google no longer supports Gemini CLI for personal
+# accounts (Antigravity only). PROVIDER=gemini remains for manual runs with an API key setup.
