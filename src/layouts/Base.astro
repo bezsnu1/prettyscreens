@@ -341,7 +341,7 @@ const safeJsonLd = (schema: object) => JSON.stringify(schema).replace(/</g, '\\u
 
     <div class="wh-toast" id="wh-toast" role="status" aria-live="polite" hidden></div>
 
-    <script is:inline>
+    <script>
       (() => {
         const STORAGE_KEY = 'wh_saved_wallpapers_v1';
         const toastEl = document.getElementById('wh-toast');
