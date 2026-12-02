@@ -59,8 +59,9 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
         <button type="button" class="st-tbtn" id="st-redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
         </button>
-        <button type="button" class="st-tbtn" id="st-random" title="Surprise Me" aria-label="Randomize design">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
+        <button type="button" class="st-tbtn" id="st-shuffle" title="Shuffle seed (keep current scene)" aria-label="Shuffle seed">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          <span>Shuffle</span>
         </button>
         <button type="button" class="st-tbtn" id="st-save-local" title="Save Design" aria-label="Save design to browser">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
@@ -181,7 +182,7 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
               <button type="button" class="st-mini-pill" data-harm="analogous">Analogous</button>
               <button type="button" class="st-mini-pill" data-harm="complementary">Complement</button>
               <button type="button" class="st-mini-pill" data-harm="monochromatic">Mono</button>
-              <button type="button" class="st-mini-pill" id="st-extract-img-btn" title="Extract 4 colors from any photo locally">From Photo</button>
+              <button type="button" class="st-mini-pill" id="st-extract-img-btn" title="Extract 4 colors from any photo locally (never uploaded)">From my photo</button>
               <input type="file" id="st-extract-img-file" accept="image/*" hidden />
             </div>
           </section>
@@ -447,7 +448,7 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
             </div>
             <div class="studio-saved-grid" id="st-saved-grid"></div>
             <p class="st-empty" id="st-saved-empty">
-              Tap <strong>💾</strong> at the top to save your multi-layer project locally in this browser.
+              Use <strong>Save</strong> at the top to keep your multi-layer project locally in this browser.
             </p>
           </section>
         </div>
@@ -459,11 +460,12 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
     import {
       DEFAULT_PROJECT,
       STUDIO_TEMPLATES,
-      buildSurpriseProject,
       createLayer,
+      extractPaletteFromPixels,
       generateHarmonyPalette,
       mixHex,
       renderStudioSvg,
+      shuffleProjectSeeds,
       type BlendMode,
       type HarmonyMode,
       type LayerKind,
@@ -1071,13 +1073,12 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
       if (ovDesktop) ovDesktop.hidden = mode !== 'desktop';
     });
 
-    // Surprise Me
-    document.getElementById('st-random')?.addEventListener('click', () => {
+    // Shuffle seed within current generator/scene
+    document.getElementById('st-shuffle')?.addEventListener('click', () => {
       pushHistory();
-      project = buildSurpriseProject(project.width, project.height);
-      selectedId = project.layers[project.layers.length - 1]?.id ?? '';
+      project = shuffleProjectSeeds(project);
       syncAll();
-      toast('Generated fresh surprise scene');
+      toast('Shuffled scene seed');
     });
 
     // Local Saved Designs
@@ -1395,7 +1396,7 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
       });
     });
 
-    // Extract 4-color palette locally from user-selected image
+    // Extract 4-color palette locally from user-selected image (client-side only, never uploaded)
     const extractBtn = document.getElementById('st-extract-img-btn');
     const extractFile = document.getElementById('st-extract-img-file') as HTMLInputElement | null;
     extractBtn?.addEventListener('click', () => extractFile?.click());
@@ -1411,29 +1412,20 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
           im.src = url;
         });
         const c = document.createElement('canvas');
-        c.width = 16;
-        c.height = 16;
+        c.width = 32;
+        c.height = 32;
         const ctx = c.getContext('2d');
         if (!ctx) throw new Error('no ctx');
-        ctx.drawImage(im, 0, 0, 16, 16);
-        const data = ctx.getImageData(0, 0, 16, 16).data;
-        const samples: { hex: string; luma: number }[] = [];
-        const toHex = (r: number, g: number, b: number) =>
-          '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
-        for (let i = 0; i < data.length; i += 16) {
-          const r = data[i], g = data[i + 1], b = data[i + 2];
-          samples.push({ hex: toHex(r, g, b), luma: 0.299 * r + 0.587 * g + 0.114 * b });
-        }
-        samples.sort((a, b) => a.luma - b.luma);
-        if (samples.length >= 4) {
-          pushHistory();
-          project.deep = samples[0].hex;
-          project.bg = samples[Math.floor(samples.length * 0.25)].hex;
-          project.accent = samples[Math.floor(samples.length * 0.65)].hex;
-          project.glow = samples[samples.length - 1].hex;
-          syncAll();
-          toast(`Extracted palette from ${file.name}`);
-        }
+        ctx.drawImage(im, 0, 0, 32, 32);
+        const pal = extractPaletteFromPixels(ctx.getImageData(0, 0, 32, 32).data);
+        pushHistory();
+        project.deep = pal.deep;
+        project.bg = pal.bg;
+        project.accent = pal.accent;
+        project.glow = pal.glow;
+        document.querySelectorAll('#st-palette-group .st-pal-chip').forEach((el) => el.classList.remove('is-active'));
+        syncAll();
+        toast(`Extracted local palette from ${file.name}`);
       } catch {
         toast('Could not extract palette from image');
       } finally {

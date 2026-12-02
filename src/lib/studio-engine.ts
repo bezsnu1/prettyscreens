@@ -1738,3 +1738,73 @@ export function buildSurpriseProject(width: number, height: number): StudioProje
     layers,
   };
 }
+
+/** Generate fresh seeds for every layer in the current scene without changing generator types or palette. */
+export function shuffleProjectSeeds(
+  project: StudioProject,
+  rng: () => number = Math.random,
+): StudioProject {
+  const nextSeed = (prev: number) => {
+    let s = Math.floor(1 + rng() * 9998);
+    if (s === prev) s = (s % 9998) + 1;
+    return s;
+  };
+  return {
+    ...project,
+    layers: project.layers.map((layer) => ({
+      ...layer,
+      seed: nextSeed(layer.seed),
+    })),
+  };
+}
+
+/** Extract a 4-color Studio palette (deep, bg, accent, glow) client-side from RGBA pixel data. */
+export function extractPaletteFromPixels(
+  data: Uint8ClampedArray | number[],
+): { bg: string; accent: string; deep: string; glow: string } {
+  interface Sample {
+    hex: string;
+    luma: number;
+    sat: number;
+  }
+  const samples: Sample[] = [];
+  for (let i = 0; i + 3 < data.length; i += 4) {
+    const a = data[i + 3];
+    if (a < 128) continue;
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+    const sat = max === 0 ? 0 : (max - min) / max;
+    samples.push({ hex: rgbToHex(r, g, b), luma, sat });
+  }
+  if (samples.length === 0) {
+    return {
+      bg: DEFAULT_PROJECT.bg,
+      accent: DEFAULT_PROJECT.accent,
+      deep: DEFAULT_PROJECT.deep,
+      glow: DEFAULT_PROJECT.glow,
+    };
+  }
+  const byLuma = [...samples].sort((a, b) => a.luma - b.luma);
+  const pickAt = (frac: number) => byLuma[Math.min(byLuma.length - 1, Math.floor(byLuma.length * frac))].hex;
+
+  const deep = pickAt(0.06);
+  const bg = pickAt(0.24);
+  const glow = pickAt(0.92);
+
+  // Choose the most vibrant mid-tone sample for accent
+  let bestAccent = pickAt(0.62);
+  let bestScore = -1;
+  for (const s of samples) {
+    const midWeight = 1 - Math.abs(s.luma / 255 - 0.54) * 1.4;
+    const score = s.sat * Math.max(0.15, midWeight);
+    if (score > bestScore) {
+      bestScore = score;
+      bestAccent = s.hex;
+    }
+  }
+  return { bg, accent: bestAccent, deep, glow };
+}

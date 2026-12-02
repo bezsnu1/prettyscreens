@@ -153,6 +153,35 @@ test('studio-engine Night Sky generator supports lunar phases, starfield, aurora
   assert.notEqual(crescentSvg, waningSvg, 'waxing and waning crescents must differ');
 });
 
+test('studio-engine Shuffle re-seeds in place and client-side photo palette extractor picks distinct tones', async () => {
+  const { DEFAULT_PROJECT, shuffleProjectSeeds, extractPaletteFromPixels } = await import(
+    '../src/lib/studio-engine.ts'
+  );
+  const shuffled = shuffleProjectSeeds(DEFAULT_PROJECT, () => 0.42);
+  assert.equal(shuffled.bg, DEFAULT_PROJECT.bg, 'Shuffle must preserve palette');
+  assert.deepEqual(
+    shuffled.layers.map((l) => l.kind),
+    DEFAULT_PROJECT.layers.map((l) => l.kind),
+    'Shuffle must keep the same generator layer types',
+  );
+  for (let i = 0; i < shuffled.layers.length; i++) {
+    assert.notEqual(shuffled.layers[i].seed, DEFAULT_PROJECT.layers[i].seed, 'each layer must get a new seed');
+  }
+
+  // Synthetic 4-pixel RGBA sample: dark navy, muted slate, vivid coral, bright off-white
+  const pixels = new Uint8ClampedArray([
+    10, 14, 24, 255,
+    45, 58, 78, 255,
+    220, 88, 52, 255,
+    244, 240, 234, 255,
+  ]);
+  const pal = extractPaletteFromPixels(pixels);
+  assert.equal(pal.deep, '#0a0e18');
+  assert.equal(pal.accent, '#dc5834');
+  assert.equal(pal.glow, '#f4f0ea');
+  assert.match(pal.bg, /^#[0-9a-f]{6}$/);
+});
+
 test('getColorFamily classifies black, blue, purple, red, green, orange, gray, and white accurately', () => {
   const getColorFamily = (hex) => {
     const clean = String(hex || '').replace('#', '');
