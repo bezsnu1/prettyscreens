@@ -46,6 +46,9 @@ export interface DiscoverFeedItem {
   tags: string[];
   added: string;
   downloads: DiscoverDownload[];
+  /** preview.avif URL and its long side in px (used instead of a JPG when sharp enough) */
+  previewAvif?: string;
+  previewLong?: number;
 }
 
 export function escHtml(s: unknown): string {

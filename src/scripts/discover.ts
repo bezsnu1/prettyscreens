@@ -19,9 +19,24 @@ if (shell && feed) {
     return sorted.find((d) => Math.max(d.width, d.height) >= need) || sorted[sorted.length - 1];
   };
 
-  // Display image: sharp enough for the viewport, not the full 4K file.
+  // AVIF support (1×1 test image). Without it the feed keeps using the JPG downloads.
+  let avifOk = false;
+  const avifCheck = new Promise<void>((resolve) => {
+    const t = new Image();
+    t.onload = () => {
+      avifOk = t.width > 0;
+      resolve();
+    };
+    t.onerror = () => resolve();
+    t.src =
+      'data:image/avif;base64,AAAAHGZ0eXBhdmlmAAAAAG1pZjFhdmlmbWlhZgAAANZtZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAACJpbG9jAAAAAERAAAEAAQAAAAAA+gABAAAAAAAAAB0AAAAjaWluZgAAAAAAAQAAABVpbmZlAgAAAAABAABhdjAxAAAAAA5waXRtAAAAAAABAAAAVmlwcnAAAAA4aXBjbwAAAAxhdjFDgSACAAAAABRpc3BlAAAAAAAAAAEAAAABAAAAEHBpeGkAAAAAAwgICAAAABZpcG1hAAAAAAAAAAEAAQOBAgMAAAAlbWRhdBIACgc4AAaQENBpMhAZQmMEwAA0AACQQM6Xt10S';
+  });
+
+  // Display image: sharp enough for the viewport, not the full 4K file. The AVIF preview
+  // (2–3× smaller than a JPG) is used whenever it covers the screen.
   const displaySrc = (item: DiscoverFeedItem) => {
     const need = Math.max(window.innerWidth, window.innerHeight) * Math.min(window.devicePixelRatio || 1, 2);
+    if (avifOk && item.previewAvif && (item.previewLong || 0) >= need) return item.previewAvif;
     const sorted = [...item.downloads].sort((a, b) => Math.max(a.width, a.height) - Math.max(b.width, b.height));
     return (sorted.find((d) => Math.max(d.width, d.height) >= need) || sorted[sorted.length - 1]).file;
   };
@@ -217,13 +232,27 @@ if (shell && feed) {
     observeAll();
   };
 
+  // The server-rendered first slide (already loading, often the LCP image) stays first on the
+  // initial render and keeps its image, so the feed does not download a second picture.
+  let ssr: { slug?: string; src?: string } | null = (() => {
+    const el = feed.querySelector<HTMLElement>('[data-ssr]');
+    const im = el?.querySelector<HTMLImageElement>('.feed-img');
+    return el ? { slug: el.dataset.slug, src: im?.currentSrc || im?.getAttribute('src') || undefined } : null;
+  })();
+
   const reset = (startSlug?: string) => {
-    order = buildOrder(startSlug);
+    const keep = ssr && !startSlug ? ssr : null;
+    ssr = null;
+    order = buildOrder(startSlug || keep?.slug);
     rendered = 0;
     current = 0;
     feed.innerHTML = '';
     feed.scrollTop = 0;
     appendBatch();
+    if (keep?.src) {
+      const first = feed.querySelector<HTMLImageElement>('.feed-slide .feed-img');
+      if (first) first.dataset.src = keep.src;
+    }
     setImages();
   };
 
@@ -307,9 +336,8 @@ if (shell && feed) {
     }
   } catch {}
 
-  fetch('/discover-feed.json')
-    .then((r) => (r.ok ? r.json() : []))
-    .then((data: unknown) => {
+  Promise.all([fetch('/discover-feed.json').then((r) => (r.ok ? r.json() : [])), avifCheck])
+    .then(([data]: [unknown, void]) => {
       items = Array.isArray(data) ? (data as DiscoverFeedItem[]) : [];
       if (!items.length) return;
       const start = new URLSearchParams(window.location.search).get('w') || undefined;

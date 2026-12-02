@@ -17,8 +17,14 @@ export async function GET() {
     const crisp =
       downloads.find((d) => d.width === 1290 || d.width === 1440 || d.width === 2560) ||
       downloads[0];
+    // preview.avif is min(1600, width) wide (scripts/lib.mjs); its long side decides whether it is
+    // sharp enough to replace a JPG download in the feed.
+    const pw = Math.min(1600, w.data.width);
+    const previewLong = Math.max(pw, Math.round((pw * w.data.height) / w.data.width));
     return {
       id: w.id,
+      previewAvif: img(w.data.preview.replace(/\.webp$/, '.avif')),
+      previewLong,
       title: w.data.title,
       category: w.data.category,
       categoryLabel: titleCase(w.data.category),
