@@ -1950,6 +1950,37 @@ h2 {
   min-height: 120px;
 }
 
+.ad-label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted, #888);
+}
+
+/* In-feed tile inside the masonry grid (placed by Grid.astro script). */
+.grid-ad {
+  break-inside: avoid;
+  display: block;
+  width: 100%;
+  margin: 0 0 14px;
+  min-height: 250px;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.grid-ad[hidden] {
+  display: none;
+}
+
+.ad-below-download {
+  margin: 1rem 0;
+}
+
 .filter-pill-color {
   display: inline-flex;
   align-items: center;

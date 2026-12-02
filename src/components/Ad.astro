@@ -1,25 +1,33 @@
 ---
 // Responsive AdSense unit with named placements that reserve space to prevent CLS.
 // Renders nothing while adsenseClient is empty.
+// - `layoutKey`: in-feed layout key from AdSense (enables the native "fluid" in-feed format).
+// - `deferPush`: skip the inline push; the caller pushes after inserting the unit
+//   into the visible DOM (used by Grid.astro, which places in-feed units client-side).
 import { ADSENSE_CLIENT } from '../lib/utils';
 
 interface Props {
   slot?: string;
   placement?: 'top-banner' | 'in-feed' | 'below-download' | 'sidebar';
+  layoutKey?: string;
+  deferPush?: boolean;
 }
 
-const { slot = '', placement = 'top-banner' } = Astro.props;
+const { slot = '', placement = 'top-banner', layoutKey = '', deferPush = false } = Astro.props;
+const useFluid = placement === 'in-feed' && Boolean(layoutKey);
 ---
 {ADSENSE_CLIENT && (
   <div class={`ad ad-${placement}`} aria-label="Advertisement">
+    <span class="ad-label" aria-hidden="true">Advertisement</span>
     <ins
       class="adsbygoogle"
       style="display:block"
       data-ad-client={ADSENSE_CLIENT}
       data-ad-slot={slot}
-      data-ad-format={placement === 'in-feed' ? 'fluid' : 'auto'}
+      data-ad-format={useFluid ? 'fluid' : 'auto'}
+      data-ad-layout-key={useFluid ? layoutKey : undefined}
       data-full-width-responsive="true"
     ></ins>
-    <script is:inline>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    {!deferPush && <script is:inline>(adsbygoogle = window.adsbygoogle || []).push({});</script>}
   </div>
 )}

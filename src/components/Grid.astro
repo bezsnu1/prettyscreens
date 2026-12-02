@@ -1,7 +1,8 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import WallpaperCard from './WallpaperCard.astro';
-import { COLOR_META, getColorFamily, type ColorFamily } from '../lib/utils';
+import Ad from './Ad.astro';
+import { ADSENSE_CLIENT, COLOR_META, getColorFamily, type ColorFamily } from '../lib/utils';
 
 interface Props {
   items: CollectionEntry<'wallpapers'>[];
@@ -46,6 +47,11 @@ const availableColors = colorOrder.filter((fam) =>
 const showOrientFilter = availableOrientations.length > 1;
 const showResFilter = availableResolutions.length > 1;
 const showColorFilter = availableColors.length > 1;
+
+// In-feed ads: one tile after every AD_EVERY visible cards, placed client-side so
+// filtering/sorting never shows an ad as the last item or next to another ad.
+const AD_EVERY = 12;
+const adsInFeed = Boolean(ADSENSE_CLIENT) && items.length > AD_EVERY;
 ---
 <div class="grid-wrapper" data-grid-wrapper={gridId} data-page-size={pageSize}>
   {filterable && items.length > 0 && (
@@ -168,6 +174,12 @@ const showColorFilter = availableColors.length > 1;
     {items.map((wp, i) => <WallpaperCard wp={wp} eager={i < 4} hidden={i >= pageSize} />)}
   </div>
 
+  {adsInFeed && (
+    <template data-grid-ad-template>
+      <Ad placement="in-feed" deferPush />
+    </template>
+  )}
+
   {items.length === 0 && <p class="muted">No wallpapers here yet.</p>}
 
   <div class="filter-empty" data-filter-empty hidden>
@@ -188,8 +200,8 @@ const showColorFilter = availableColors.length > 1;
   )}
 </div>
 
-{(filterable || items.length > pageSize) && (
-  <script is:inline define:vars={{ gridId }}>
+{(filterable || items.length > pageSize || adsInFeed) && (
+  <script is:inline define:vars={{ gridId, adEvery: adsInFeed ? AD_EVERY : 0 }}>
     (() => {
       const root = document.querySelector(`[data-grid-wrapper="${gridId}"]`);
       if (!root) return;
@@ -272,6 +284,34 @@ const showColorFilter = availableColors.length > 1;
 
       let matchedCards = [];
 
+      // In-feed ad tiles. Each tile is created once and only moved when the card
+      // order or filters change, so "Load more" never reloads an existing ad.
+      const adTemplate = root.querySelector('[data-grid-ad-template]');
+      const adPool = [];
+      const placeAds = () => {
+        if (!adEvery || !adTemplate) return;
+        const visible = cards.filter((c) => !c.hidden);
+        const anchors = [];
+        for (let i = adEvery; i < visible.length; i += adEvery) anchors.push(visible[i - 1]);
+        anchors.forEach((card, k) => {
+          let tile = adPool[k];
+          const isNew = !tile;
+          if (isNew) {
+            const frag = adTemplate.content.cloneNode(true);
+            tile = frag.firstElementChild;
+            if (!tile) return;
+            tile.classList.add('grid-ad');
+            adPool[k] = tile;
+          }
+          tile.hidden = false;
+          if (card.nextElementSibling !== tile) card.after(tile);
+          if (isNew) {
+            try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
+          }
+        });
+        for (let k = anchors.length; k < adPool.length; k++) adPool[k].hidden = true;
+      };
+
       const apply = (pushUrl = false) => {
         let sorted = [...cards];
         if (sortBy === 'random') {
@@ -296,7 +336,11 @@ const showColorFilter = availableColors.length > 1;
           });
         }
 
-        sorted.forEach((card) => container.appendChild(card));
+        // Re-append only when the order actually changed (keeps ad iframes in place).
+        const currentOrder = Array.from(container.querySelectorAll('.card'));
+        if (sorted.some((card, i) => currentOrder[i] !== card)) {
+          sorted.forEach((card) => container.appendChild(card));
+        }
 
         matchedCards = [];
         let matchedCount = 0;
@@ -338,6 +382,7 @@ const showColorFilter = availableColors.length > 1;
         }
         if (emptyEl) emptyEl.hidden = matchedCount > 0;
         if (loadMoreWrap) loadMoreWrap.hidden = matchedCount <= visibleLimit;
+        placeAds();
         if (pushUrl) syncUrl();
       };
 
