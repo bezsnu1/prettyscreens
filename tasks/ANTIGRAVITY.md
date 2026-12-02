@@ -19,6 +19,13 @@ so the two agents don't collide.
 7. If a task turns out to be already done, tick it, write "already present" in the log, and move on.
 8. Talk to the owner in Polish; write the site in English.
 
+### Model routing — use all Antigravity quotas (owner request 2026-12-02)
+Antigravity gives separate limits for **Gemini, Claude and GPT** models. Use all three, not only Gemini:
+- **Gemini** — image generation 🖼 (A*, H6), browser QA 🌐 (D*, G1/G3/G5), anything multimodal.
+- **Claude** (in Antigravity) — larger code tasks and refactors (E*, H generators, Studio code), tricky bugs.
+- **GPT** — text work: wallpaper `story`/descriptions, collection intros, guides, title/meta audits, test writing.
+- When one model's quota runs out, switch to another and continue the same task instead of stopping. Note the model used in the Done log line, e.g. `· (GPT)`.
+
 Legend: **P0** = do first · **P1** = important · **P2** = nice to have · 🖼 = needs image generation · 🌐 = needs the browser
 
 ### ⚠ Priority order (updated 2026-12-02 — owner wants to earn from the site soon)
