@@ -173,7 +173,8 @@ const adsInFeed = Boolean(ADSENSE_CLIENT) && items.length > AD_EVERY;
   )}
 
   <div class="grid" data-grid-container data-density="balanced">
-    {items.map((wp, i) => <WallpaperCard wp={wp} eager={i < 4} hidden={i >= pageSize} />)}
+    {/* With deviceDefault the first SSR cards may be hidden for this device, so none are eager */}
+    {items.map((wp, i) => <WallpaperCard wp={wp} eager={!deviceDefault && i < 4} hidden={i >= pageSize} />)}
   </div>
 
   {adsInFeed && (

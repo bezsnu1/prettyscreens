@@ -1,4 +1,6 @@
 ---
+import fs from 'node:fs';
+import path from 'node:path';
 import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
 import Ad from '../components/Ad.astro';
@@ -54,9 +56,13 @@ const HERO_DESKTOP = [
 const HERO_PHONE = ['emerald-aurora-norwegian-fjord-night'];
 const featured = pick(HERO_DESKTOP, 'landscape') || desktopItems[0] || all[0];
 const featuredPhone = pick(HERO_PHONE, 'portrait');
-const srcsetOf = (w: Wp) =>
+// Optional 900px hero variants (scripts/hero-variants.mjs) keep phones off the 1600px preview.
+const heroDir = (w: Wp) => w.data.preview.replace(/\/preview\.webp$/, '');
+const hasHero900 = (w: Wp) => fs.existsSync(path.join(process.cwd(), 'public', heroDir(w).replace(/^\/+/, ''), 'hero-900.webp'));
+const srcsetOf = (w: Wp, format: 'webp' | 'avif' = 'webp') =>
   [
-    `${img(w.data.preview)} ${Math.min(1600, w.data.width)}w`,
+    ...(hasHero900(w) ? [`${img(`${heroDir(w)}/hero-900.${format}`)} 900w`] : []),
+    `${img(format === 'avif' ? w.data.preview.replace(/\.webp$/, '.avif') : w.data.preview)} ${Math.min(1600, w.data.width)}w`,
     ...w.data.downloads.filter((d) => d.width > 1600).map((d) => `${img(d.file)} ${d.width}w`),
   ].join(', ');
 
@@ -92,8 +98,12 @@ const websiteJsonLd = {
     {featured && (
       <picture>
         {featuredPhone && (
+          <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={srcsetOf(featuredPhone, 'avif')} sizes="100vw" />
+        )}
+        {featuredPhone && (
           <source media="(max-aspect-ratio: 1/1)" srcset={srcsetOf(featuredPhone)} sizes="100vw" />
         )}
+        <source type="image/avif" srcset={srcsetOf(featured, 'avif')} sizes="100vw" />
         <img
           class="hero-img"
           src={img(featured.data.preview)}
