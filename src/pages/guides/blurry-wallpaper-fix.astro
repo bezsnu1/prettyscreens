@@ -1,0 +1,134 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import { getWallpapers } from '../../lib/utils';
+
+const sharp4k = (await getWallpapers())
+  .filter((w) => w.data.orientation === 'landscape' && w.data.width >= 3840)
+  .slice(0, 6);
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Blurry or stretched wallpaper', item: new URL('/guides/blurry-wallpaper-fix/', Astro.site).href },
+  ],
+};
+---
+<Base
+  title="Wallpaper Looks Blurry or Stretched? How to Fix It"
+  description="Why desktop and phone wallpapers turn blurry, pixelated or stretched, and the exact steps to fix it on Windows, macOS, iPhone and Android."
+  jsonLd={breadcrumbJsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Blurry or stretched wallpaper</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>Wallpaper looks blurry or stretched? How to fix it</h1>
+    <p class="muted">
+      A wallpaper that looked sharp in the browser can turn soft, blocky or squashed once it is on your screen. Almost
+      always the cause is one of four things: the file is smaller than your display, its shape does not match your
+      screen, the system scales or compresses it, or the phone adds a zoom effect. Work through the steps below in order.
+    </p>
+
+    <h2>Step 1: Find your real screen resolution</h2>
+    <ol>
+      <li>
+        <strong>Windows:</strong> open <strong>Settings → System → Display</strong> and read <strong>Display resolution</strong>.
+        Ignore the <strong>Scale</strong> percentage; the wallpaper needs the full pixel size.
+      </li>
+      <li>
+        <strong>macOS:</strong> open <strong>Apple menu → About This Mac → More Info → Displays</strong>. MacBooks show a
+        smaller “looks like” size, but the panel has twice as many pixels, so a 1440×900 setting needs a 2880×1800 image.
+      </li>
+      <li>
+        <strong>Phones:</strong> use the model name. Our <a href="/guides/screen-resolutions/">screen resolution guide</a>
+        lists common iPhone and Android sizes and can detect your screen automatically.
+      </li>
+    </ol>
+
+    <h2>Step 2: Download a file at least that large</h2>
+    <p>
+      Blur is usually upscaling: a 1920×1080 file on a 2560×1440 or 4K monitor is stretched by 33–100%, and every edge
+      gets soft. On every wallpaper page here, the <strong>Size</strong> menu preselects the best fit for the screen you
+      are browsing on. Choose that size or larger. A bigger file is never a problem, because downscaling keeps detail
+      crisp. If you browse on a different device than the one you are decorating, pick the size by hand.
+    </p>
+
+    <h2>Step 3: Match the aspect ratio instead of stretching</h2>
+    <p>
+      “Stretched” means the image was forced into a different shape. A 16:9 picture on a 21:9 ultrawide, a 16:10
+      MacBook or a tall 19.5:9 phone either gets distorted or cropped. Fix it in one of two ways:
+    </p>
+    <ol>
+      <li>Browse wallpapers made for your shape on the <a href="/resolution/">wallpapers by resolution</a> pages.</li>
+      <li>
+        Or open any wallpaper, open the <strong>Size</strong> menu and pick your screen under
+        <strong>Crop to fit a screen</strong>. The crop is made in your browser at the exact size, centred on the image.
+      </li>
+    </ol>
+
+    <h2>Step 4: Use the right fit mode</h2>
+    <ol>
+      <li>
+        <strong>Windows 11:</strong> in <strong>Settings → Personalization → Background</strong>, set
+        <strong>Choose a fit for your desktop image</strong> to <strong>Fill</strong>. Avoid <strong>Stretch</strong>,
+        which ignores the aspect ratio.
+      </li>
+      <li>
+        <strong>macOS:</strong> in <strong>System Settings → Wallpaper</strong>, choose <strong>Fill Screen</strong>
+        rather than <strong>Stretch to Fill Screen</strong>.
+      </li>
+      <li>
+        <strong>iPhone:</strong> when you add the wallpaper, pinch to frame it, and turn off <strong>Perspective Zoom</strong>
+        if it appears (older iOS versions). Perspective zoom enlarges the image so it can move, which softens it.
+      </li>
+      <li>
+        <strong>Android:</strong> if your launcher scrolls the wallpaper across home-screen pages, it enlarges the image
+        sideways. Turn off wallpaper scrolling in the launcher settings when your phone offers it, or use a crop that
+        matches the screen exactly.
+      </li>
+    </ol>
+
+    <h2>Step 5: Stop extra compression</h2>
+    <ul>
+      <li>
+        <strong>Do not send the wallpaper to yourself through a chat app.</strong> Messengers recompress photos heavily.
+        Download it directly on the device you want to use it on, or transfer it as a file.
+      </li>
+      <li>
+        <strong>Keep the original file.</strong> On Windows, store it in a permanent folder such as
+        <code>Pictures\Wallpapers</code>; deleting the file from Downloads can make Windows fall back to a cached copy.
+      </li>
+      <li>
+        <strong>Banding in gradients</strong> (visible stripes in skies) comes from heavy compression. Use the largest
+        size, which is saved at higher quality.
+      </li>
+    </ul>
+
+    <h2>Still not sharp?</h2>
+    <p>
+      Check the preview at 100% first: on any wallpaper page, hover the image and use the zoom button to see real pixels.
+      If the image itself looks soft there, it is the source, so <a href="/contact/">tell us which wallpaper</a> and we will
+      replace or remove it. For monitors, our <a href="/guides/best-4k-monitor-settings/">4K monitor settings guide</a>
+      covers scaling and HDR quirks that can dull an otherwise sharp image.
+    </p>
+  </article>
+
+  {sharp4k.length > 0 && (
+    <section aria-labelledby="sharp-heading">
+      <div class="section-head">
+        <h2 id="sharp-heading">Native 4K wallpapers that stay sharp</h2>
+        <a class="section-count" href="/resolution/3840x2160/">All 4K wallpapers →</a>
+      </div>
+      <Grid items={sharp4k} />
+    </section>
+  )}
+</Base>

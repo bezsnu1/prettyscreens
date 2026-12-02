@@ -1,0 +1,125 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import { getWallpapers } from '../../lib/utils';
+
+const phoneWallpapers = (await getWallpapers())
+  .filter((w) => w.data.orientation === 'portrait')
+  .slice(0, 6);
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Samsung Galaxy', item: new URL('/guides/samsung/', Astro.site).href },
+  ],
+};
+---
+<Base
+  title="How to Set a Lock Screen and Home Screen Wallpaper on Samsung Galaxy"
+  description="Step-by-step guide for Samsung Galaxy phones with One UI: set different lock and home screen wallpapers, keep them sharp, and pick the right size."
+  jsonLd={breadcrumbJsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Samsung Galaxy</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>How to set a lock screen and home screen wallpaper on Samsung Galaxy</h1>
+    <p class="muted">
+      Samsung's One UI lets you use one wallpaper everywhere or a different image on the lock screen and the home screen.
+      The menus below match recent One UI versions on Galaxy S, A and Z phones; names can differ slightly between
+      versions, but the path is the same.
+    </p>
+
+    <h2>Step 1: Download a wallpaper in the right size</h2>
+    <ol>
+      <li>Open a portrait wallpaper on your Galaxy in Chrome or Samsung Internet.</li>
+      <li>
+        Tap <strong>Download</strong>. The <strong>Size</strong> menu preselects the best fit for your screen. Most Galaxy
+        phones use 1080×2340 or 1080×2400 (A-series and base S models) or 1440×3120–1440×3200 (Ultra models), so the
+        <strong>Phone QHD</strong> file or larger works for all of them.
+      </li>
+      <li>
+        For an exact fit, open the <strong>Size</strong> menu and choose <strong>My screen (auto crop)</strong> under
+        <strong>Crop to fit a screen</strong>. The file lands in <strong>Gallery → Albums → Download</strong>.
+      </li>
+    </ol>
+
+    <h2>Step 2: Set it from the Gallery app (fastest)</h2>
+    <ol>
+      <li>Open <strong>Gallery</strong> and tap the downloaded image.</li>
+      <li>Tap the <strong>⋮</strong> (More) button and choose <strong>Set as wallpaper</strong>.</li>
+      <li>Pick <strong>Lock screen</strong>, <strong>Home screen</strong> or <strong>Lock and home screens</strong>.</li>
+      <li>Drag and pinch to frame the image, then tap <strong>Done</strong> (or <strong>Set on lock screen</strong>).</li>
+    </ol>
+
+    <h2>Step 3: Use different images for lock and home screen</h2>
+    <ol>
+      <li>Open <strong>Settings → Wallpaper and style</strong>.</li>
+      <li>Tap <strong>Change wallpapers</strong> and choose <strong>Gallery</strong>.</li>
+      <li>Select the image you want for the lock screen and set it for <strong>Lock screen</strong> only.</li>
+      <li>Repeat with a second image and choose <strong>Home screen</strong> only.</li>
+    </ol>
+    <p>
+      A good pairing is a busy, photographic image on the lock screen and a calmer version, such as a darker or blurred
+      crop of the same scene, behind your app icons. On any wallpaper page, open <strong>Customize</strong>, raise
+      <strong>Dim</strong> or <strong>Frost blur</strong>, and use <strong>Download Styled JPG</strong> to make that calm
+      home-screen copy in one step.
+    </p>
+
+    <h2>Step 4: Edit the lock screen layout</h2>
+    <ol>
+      <li>Long-press the lock screen after unlocking with your fingerprint or face, or go to
+        <strong>Settings → Lock screen</strong> and tap the preview.</li>
+      <li>Move or restyle the clock so it sits over a quiet part of the image, such as open sky.</li>
+      <li>Tap <strong>Done</strong> to save the layout.</li>
+    </ol>
+
+    <h2>Why does my wallpaper look zoomed in?</h2>
+    <p>
+      One UI fills the whole screen, so an image with a different shape than your phone is cropped on two sides. A 9:16
+      photo on a 20:9 Galaxy loses a strip on the left and right, which looks like a zoom. You can fix it in two ways:
+      frame the image yourself with pinch and drag in Step 2, or download a crop that already matches your screen with
+      <strong>My screen (auto crop)</strong>. Images with the subject in the centre handle this best, because nothing
+      important sits near the edges.
+    </p>
+
+    <h2>Tips for sharp results on Galaxy AMOLED screens</h2>
+    <ul>
+      <li>
+        <strong>Darker images look best and save power.</strong> Galaxy phones use AMOLED panels, where true-black pixels
+        are switched off. See the <a href="/guides/amoled-battery/">AMOLED battery guide</a> and the
+        <a href="/amoled/">AMOLED wallpapers</a>.
+      </li>
+      <li>
+        <strong>Check “Dark mode” dimming.</strong> In <strong>Settings → Display → Dark mode settings</strong>, some
+        versions offer <strong>Apply to wallpaper</strong>. If your wallpaper looks dull at night, this setting is why.
+      </li>
+      <li>
+        <strong>Foldables need two images.</strong> Galaxy Z Fold has a tall cover screen and a nearly square inner
+        screen. Use a portrait wallpaper for the cover and crop a desktop or square image for the inner display.
+      </li>
+      <li>
+        <strong>Still blurry?</strong> Follow the <a href="/guides/blurry-wallpaper-fix/">blurry wallpaper fix</a>; the
+        usual cause is a file sent through a chat app or a too-small download.
+      </li>
+    </ul>
+  </article>
+
+  {phoneWallpapers.length > 0 && (
+    <section aria-labelledby="pick-galaxy-heading">
+      <div class="section-head">
+        <h2 id="pick-galaxy-heading">Wallpapers that fit Galaxy phones</h2>
+        <a class="section-count" href="/resolution/1080x2400/">More 20:9 wallpapers →</a>
+      </div>
+      <Grid items={phoneWallpapers} />
+    </section>
+  )}
+</Base>

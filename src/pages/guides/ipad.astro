@@ -1,0 +1,124 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import { getWallpapers } from '../../lib/utils';
+
+// iPads rotate, so centred landscape images in native 4K crop well to both orientations
+const ipadPicks = (await getWallpapers())
+  .filter((w) => w.data.orientation === 'landscape' && w.data.width >= 3840)
+  .slice(6, 12);
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'iPad', item: new URL('/guides/ipad/', Astro.site).href },
+  ],
+};
+---
+<Base
+  title="How to Change the Wallpaper on iPad (and Keep It Sharp When Rotating)"
+  description="Set a Lock Screen and Home Screen wallpaper on iPad, pick the right size for iPad Pro, Air and mini, and avoid cropping when the iPad rotates."
+  jsonLd={breadcrumbJsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">iPad</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>How to change the wallpaper on iPad</h1>
+    <p class="muted">
+      An iPad wallpaper has to work in two shapes: portrait and landscape. iPadOS shows the centre of the image in both,
+      so a picture with the subject in the middle and some empty space around it looks right however you hold the tablet.
+      Here is how to download, set and frame one.
+    </p>
+
+    <h2>Step 1: Pick an image that survives rotation</h2>
+    <p>
+      iPad screens are close to 4:3, much squarer than a phone or a 16:9 monitor. When the iPad rotates, iPadOS crops a
+      different part of the wallpaper. Images with a centred subject, a wide horizon or an abstract pattern work best;
+      a subject on the far left or right edge will be cut off in one of the orientations.
+    </p>
+
+    <h2>Step 2: Download the largest size</h2>
+    <ol>
+      <li>Open a wallpaper in Safari on your iPad and tap <strong>Download</strong>.</li>
+      <li>
+        Choose the largest size in the <strong>Size</strong> menu (4K for landscape images). The 12.9-inch and 13-inch
+        iPad Pro use 2048×2732 pixels, so a 4K image has enough detail in both orientations. For an exact file, pick
+        <strong>iPad — 2048×2732</strong> under <strong>Crop to fit a screen</strong>.
+      </li>
+      <li>
+        Tap the download arrow in Safari's toolbar, open the image, tap <strong>Share</strong> and choose
+        <strong>Save Image</strong> so it appears in the <strong>Photos</strong> app.
+      </li>
+    </ol>
+
+    <h2>Step 3: Set it as your wallpaper</h2>
+    <ol>
+      <li>Open <strong>Settings → Wallpaper</strong> and tap <strong>Add New Wallpaper</strong>.</li>
+      <li>Tap <strong>Photos</strong> and select the image you saved.</li>
+      <li>Pinch and drag to frame it. Rotate the iPad while editing to check both orientations.</li>
+      <li>Tap <strong>Add</strong>, then choose <strong>Set as Wallpaper Pair</strong> to use it on both screens, or
+        <strong>Customize Home Screen</strong> to pick a different home-screen look.</li>
+    </ol>
+    <p>
+      On older iPadOS versions without lock-screen customization, the path is
+      <strong>Settings → Wallpaper → Choose a New Wallpaper → All Photos</strong>, then <strong>Set Lock Screen</strong>,
+      <strong>Set Home Screen</strong> or <strong>Set Both</strong>.
+    </p>
+
+    <h2>Step 4: Make the home screen readable</h2>
+    <ul>
+      <li>
+        When customizing the home screen, try the <strong>Blur</strong> option: your lock screen stays sharp while the
+        icons sit on a soft background.
+      </li>
+      <li>
+        For a matching but calmer copy, open <strong>Customize</strong> on any wallpaper page here, raise
+        <strong>Dim</strong> or <strong>Frost blur</strong>, and tap <strong>Download Styled JPG</strong>.
+      </li>
+      <li>
+        Use <strong>Customize → iPad</strong> on a wallpaper page to preview how the image sits in a tablet frame before
+        you download it.
+      </li>
+    </ul>
+
+    <h2>Why does my iPad wallpaper look zoomed in?</h2>
+    <p>
+      To cover the screen in both orientations, iPadOS needs an image that is wider than the screen in portrait and
+      taller than it in landscape, so it enlarges the wallpaper until both fit. A portrait phone wallpaper is the worst
+      case: in landscape only a thin horizontal slice is visible. Use a landscape or square image with the subject in the
+      centre, and zoom out as far as the editor allows when framing it in Step 3. If the image still looks enlarged, try
+      a different picture with more empty space around the subject.
+    </p>
+
+    <h2>Common iPad screen sizes</h2>
+    <ul>
+      <li><strong>iPad Pro 12.9″ / 13″:</strong> 2048×2732 or larger</li>
+      <li><strong>iPad Pro 11″, iPad Air:</strong> around 1640×2360 to 1668×2420</li>
+      <li><strong>iPad mini:</strong> 1488×2266</li>
+    </ul>
+    <p>
+      Any 4K landscape wallpaper covers all of these. For the exact size of your model, check the
+      <a href="/guides/screen-resolutions/">screen resolution guide</a>. If an image turns soft after setting it, the
+      <a href="/guides/blurry-wallpaper-fix/">blurry wallpaper fix</a> walks through the usual causes.
+    </p>
+  </article>
+
+  {ipadPicks.length > 0 && (
+    <section aria-labelledby="pick-ipad-heading">
+      <div class="section-head">
+        <h2 id="pick-ipad-heading">4K wallpapers that work on iPad</h2>
+        <a class="section-count" href="/ipad/">All iPad wallpapers →</a>
+      </div>
+      <Grid items={ipadPicks} />
+    </section>
+  )}
+</Base>
