@@ -1,0 +1,134 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import { getWallpapers } from '../../lib/utils';
+
+const picks = (await getWallpapers())
+  .filter((w) => w.data.orientation === 'landscape' && w.data.width >= 3840)
+  .slice(18, 24);
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Linux (GNOME & KDE)', item: new URL('/guides/linux/', Astro.site).href },
+  ],
+};
+---
+<Base
+  title="How to Change the Wallpaper on Linux (GNOME and KDE Plasma)"
+  description="Set a desktop wallpaper on Ubuntu, Fedora and other Linux distributions with GNOME or KDE Plasma, from the settings, the file manager or the command line."
+  jsonLd={breadcrumbJsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Linux</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>How to change the wallpaper on Linux (GNOME and KDE Plasma)</h1>
+    <p class="muted">
+      Most Linux desktops use either GNOME (Ubuntu, Fedora Workstation, Debian's default) or KDE Plasma (Kubuntu, Fedora
+      KDE, openSUSE, Steam Deck desktop mode). Both make it easy to use your own image. Pick the section for your desktop
+      below; menu names match current releases and may differ slightly on older ones.
+    </p>
+
+    <h2>Step 1: Download and keep the file</h2>
+    <ol>
+      <li>Open a wallpaper in your browser and click <strong>Download</strong>. The <strong>Size</strong> menu
+        preselects the best fit for your monitor.</li>
+      <li>
+        Move the file from <code>~/Downloads</code> to a permanent folder such as <code>~/Pictures/Wallpapers</code>.
+        Both desktops point to the file, so if you delete it later the wallpaper disappears.
+      </li>
+    </ol>
+
+    <h2>Step 2a: GNOME (Ubuntu, Fedora Workstation)</h2>
+    <ol>
+      <li>Open <strong>Settings</strong> and go to <strong>Appearance</strong> (called <strong>Background</strong> on
+        some versions).</li>
+      <li>Click <strong>Add Picture…</strong> and choose your file. It is applied right away.</li>
+      <li>
+        Faster: in the <strong>Files</strong> app, right-click the image and choose <strong>Set as Background</strong>.
+      </li>
+    </ol>
+    <p>
+      GNOME stores separate wallpapers for the light and dark style. From a terminal you can set both at once:
+    </p>
+    <pre><code>gsettings set org.gnome.desktop.background picture-uri "file://$HOME/Pictures/Wallpapers/wallpaper.jpg"
+gsettings set org.gnome.desktop.background picture-uri-dark "file://$HOME/Pictures/Wallpapers/wallpaper.jpg"
+gsettings set org.gnome.desktop.background picture-options "zoom"</code></pre>
+    <p>
+      The <code>zoom</code> option fills the screen while keeping the aspect ratio; avoid <code>stretched</code>, which
+      distorts the image.
+    </p>
+
+    <h2>Step 2b: KDE Plasma (Kubuntu, Fedora KDE, openSUSE)</h2>
+    <ol>
+      <li>Right-click the desktop and choose <strong>Configure Desktop and Wallpaper…</strong>.</li>
+      <li>Make sure <strong>Wallpaper type</strong> is set to <strong>Image</strong>.</li>
+      <li>Click <strong>Add Image…</strong> and select your file, then choose it in the grid.</li>
+      <li>Set <strong>Positioning</strong> to <strong>Scaled and Cropped</strong> and click <strong>Apply</strong>.</li>
+    </ol>
+    <p>
+      With several monitors, Plasma keeps a separate wallpaper for each screen: open the dialog from the desktop of each
+      monitor. To change the login and lock screen too, type <strong>Login Screen</strong> or <strong>Screen Locking</strong>
+      in the System Settings search box; both pages have their own background setting.
+    </p>
+
+    <h2>Optional: rotate wallpapers automatically</h2>
+    <p>
+      KDE Plasma has a built-in slideshow. In <strong>Configure Desktop and Wallpaper…</strong>, change
+      <strong>Wallpaper type</strong> to <strong>Slideshow</strong>, click <strong>Add Folder…</strong>, select
+      <code>~/Pictures/Wallpapers</code> and set how often it should change. GNOME has no slideshow switch in Settings;
+      the simplest route there is a GNOME Shell extension that rotates a folder of images, installed through the
+      <strong>Extension Manager</strong> app. In both cases, download several wallpapers in the same size so the
+      transition does not jump between sharp and soft images.
+    </p>
+
+    <h2>Step 3: Multiple monitors and ultrawides</h2>
+    <ul>
+      <li>
+        GNOME shows the same image on every monitor. For a different image per screen or a single panorama across two
+        screens, use a combined image such as 5120×1440 from our
+        <a href="/guides/dual-monitor/">dual-monitor guide</a> with the <code>spanned</code> picture option.
+      </li>
+      <li>
+        For 21:9 monitors, use the <a href="/resolution/3440x1440/">3440×1440 wallpapers</a> or the
+        <strong>Crop to fit</strong> option on any wallpaper page.
+      </li>
+    </ul>
+
+    <h2>Troubleshooting</h2>
+    <ul>
+      <li>
+        <strong>Blurry with fractional scaling:</strong> the wallpaper is drawn at native resolution, so pick the file
+        by your monitor's real pixel size, not the scaled one. The
+        <a href="/guides/blurry-wallpaper-fix/">blurry wallpaper guide</a> covers the rest.
+      </li>
+      <li>
+        <strong>Wallpaper resets after reboot:</strong> the file probably moved or was in a temporary folder. Put it in
+        <code>~/Pictures</code> and set it again.
+      </li>
+      <li>
+        <strong>Dark style shows the old image (GNOME):</strong> you only changed the light-style wallpaper. Run the
+        <code>picture-uri-dark</code> command above, or set the image again while the dark style is active.
+      </li>
+    </ul>
+  </article>
+
+  {picks.length > 0 && (
+    <section aria-labelledby="pick-linux-heading">
+      <div class="section-head">
+        <h2 id="pick-linux-heading">4K wallpapers for your Linux desktop</h2>
+        <a class="section-count" href="/resolution/3840x2160/">All 4K wallpapers →</a>
+      </div>
+      <Grid items={picks} />
+    </section>
+  )}
+</Base>

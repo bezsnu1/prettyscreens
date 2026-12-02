@@ -1,0 +1,128 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import { getWallpapers } from '../../lib/utils';
+
+const picks = (await getWallpapers())
+  .filter((w) => w.data.orientation === 'landscape' && w.data.width >= 3840)
+  .slice(12, 18);
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Chromebook', item: new URL('/guides/chromebook/', Astro.site).href },
+  ],
+};
+---
+<Base
+  title="How to Change the Wallpaper on a Chromebook"
+  description="Set your own wallpaper on a Chromebook from the desktop menu or the Files app, pick the right size for your screen and avoid a blurry or cropped background."
+  jsonLd={breadcrumbJsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Chromebook</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>How to change the wallpaper on a Chromebook</h1>
+    <p class="muted">
+      ChromeOS has its own wallpaper collections, but you can use any image you download. It takes under a minute from
+      either the desktop menu or the Files app. Menu names below match recent ChromeOS versions and may differ slightly
+      on older ones.
+    </p>
+
+    <h2>Step 1: Check your screen size</h2>
+    <p>
+      Many Chromebooks use 1366×768 or 1920×1080, while premium models such as 3:2 and 16:10 laptops go higher. To see
+      yours, open <strong>Settings → Device → Displays</strong>. The wallpaper should be at least as large as the native
+      resolution shown there, and ideally the same shape. Our <a href="/guides/screen-resolutions/">screen resolution
+      guide</a> can also detect it in the browser.
+    </p>
+
+    <h2>Step 2: Download the wallpaper</h2>
+    <ol>
+      <li>Open a landscape wallpaper in Chrome and tap <strong>Download</strong>. The <strong>Size</strong> menu
+        preselects the best fit for the screen you are using.</li>
+      <li>
+        If your Chromebook has a 3:2 or 16:10 screen, open the <strong>Size</strong> menu and choose
+        <strong>My screen (auto crop)</strong> under <strong>Crop to fit a screen</strong>. You get a file in the exact
+        shape of your display, so nothing is stretched.
+      </li>
+      <li>The file is saved to the <strong>Downloads</strong> folder in the <strong>Files</strong> app.</li>
+    </ol>
+
+    <h2>Step 3: Set it from the desktop</h2>
+    <ol>
+      <li>Right-click an empty part of the desktop (tap with two fingers on the touchpad).</li>
+      <li>Choose <strong>Set wallpaper &amp; style</strong>, then <strong>Wallpaper</strong>.</li>
+      <li>Open <strong>My images</strong> and pick the file you downloaded.</li>
+      <li>
+        If ChromeOS shows layout options, choose <strong>Fill</strong> to cover the screen. <strong>Center</strong>
+        keeps the original size and can leave borders.
+      </li>
+    </ol>
+
+    <h2>Alternative: set it from the Files app</h2>
+    <ol>
+      <li>Open the <strong>Files</strong> app and go to <strong>Downloads</strong>.</li>
+      <li>Right-click the image and choose <strong>Set as wallpaper</strong>.</li>
+    </ol>
+
+    <h2>Why does my Chromebook wallpaper look blurry?</h2>
+    <ul>
+      <li>
+        <strong>The file is smaller than the screen.</strong> ChromeOS enlarges small images to fill the display.
+        Download a bigger size; the 4K file always works.
+      </li>
+      <li>
+        <strong>Display scaling changes nothing for the wallpaper.</strong> Even if you use a larger text size in
+        <strong>Displays</strong>, the wallpaper is drawn at the full native resolution, so choose the file by native size.
+      </li>
+      <li>
+        <strong>Images copied from a chat app are compressed.</strong> Download directly in Chrome instead.
+      </li>
+    </ul>
+    <p>
+      More causes and fixes are in the <a href="/guides/blurry-wallpaper-fix/">blurry or stretched wallpaper guide</a>.
+    </p>
+
+    <h2>Use more than one wallpaper</h2>
+    <p>
+      ChromeOS's built-in collections offer a <strong>Change daily</strong> switch, and recent versions can also use an
+      album from <strong>Google Photos</strong> as a rotating source. To rotate your own downloads, create an album in
+      Google Photos, upload a few wallpapers from this site to it, then pick that album in
+      <strong>Set wallpaper &amp; style → Wallpaper → Google Photos</strong>. Choose images with similar brightness, so the
+      text on your shelf and desktop stays readable whichever one is showing. If the Google Photos option is missing,
+      your ChromeOS version or account type does not offer it; a single image from <strong>My images</strong> still works.
+    </p>
+
+    <h2>Tips</h2>
+    <ul>
+      <li>
+        <strong>Dark and light theme:</strong> ChromeOS can pick system accent colours from your wallpaper. Images with
+        one clear main colour give the most pleasant result.
+      </li>
+      <li>
+        <strong>External monitor:</strong> when you connect a second display, ChromeOS scales the same wallpaper to it.
+        If the monitor is 4K, use the 4K download so it stays sharp there as well.
+      </li>
+    </ul>
+  </article>
+
+  {picks.length > 0 && (
+    <section aria-labelledby="pick-chromebook-heading">
+      <div class="section-head">
+        <h2 id="pick-chromebook-heading">Wallpapers for your Chromebook</h2>
+        <a class="section-count" href="/resolution/1920x1080/">All 1080p wallpapers →</a>
+      </div>
+      <Grid items={picks} />
+    </section>
+  )}
+</Base>
