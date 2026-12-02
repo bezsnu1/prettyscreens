@@ -130,7 +130,7 @@ export const LAYER_CATALOG: {
   { kind: 'nebula', label: 'Nebula Glow', group: 'Sky & Space' },
   { kind: 'aurora', label: 'Aurora', group: 'Sky & Space' },
   { kind: 'sun', label: 'Glowing Sun', group: 'Sky & Space' },
-  { kind: 'crescent', label: 'Crescent Moon', group: 'Sky & Space' },
+  { kind: 'crescent', label: 'Moon Phase', group: 'Sky & Space' },
   { kind: 'eclipse', label: 'Solar Eclipse', group: 'Sky & Space' },
   { kind: 'planet', label: 'Ringed Planet', group: 'Sky & Space' },
   { kind: 'prism', label: 'Iso Prism', group: 'Sky & Space' },
@@ -182,7 +182,7 @@ export function createLayer(kind: LayerKind, overrides: Partial<StudioLayer> = {
     nebula: { count: 4, mist: 0, x: 52, y: 42, seed: 94, opacity: 62, blend: 'screen', blur: 18 },
     aurora: { count: 6, mist: 0, y: 24, seed: 91, opacity: 78, blend: 'screen' },
     sun: { x: 68, y: 28, scale: 105 },
-    crescent: { x: 72, y: 25, scale: 100 },
+    crescent: { x: 72, y: 25, scale: 100, count: 2 },
     eclipse: { x: 50, y: 42, scale: 125 },
     planet: { x: 62, y: 40, scale: 115 },
     prism: { x: 50, y: 44, scale: 110 },
@@ -512,6 +512,32 @@ export const STUDIO_TEMPLATES: StudioTemplate[] = [
       ],
     },
   },
+  {
+    id: 'night-sky',
+    name: 'Night Sky',
+    tag: 'Night',
+    project: {
+      skyStyle: 'linear',
+      skyAngle: 180,
+      bg: '#071224',
+      accent: '#2d6a8e',
+      deep: '#030812',
+      glow: '#d9eeff',
+      vignette: 26,
+      texture: 'grain',
+      textureStrength: 5,
+      hue: 0,
+      brightness: 100,
+      contrast: 105,
+      saturate: 106,
+      layers: [
+        createLayer('stars', { id: 't13-stars', count: 7, seed: 41 }),
+        createLayer('aurora', { id: 't13-aur', count: 5, y: 24, seed: 83, opacity: 56 }),
+        createLayer('crescent', { id: 't13-moon', x: 74, y: 22, scale: 95, count: 2 }),
+        createLayer('mountains', { id: 't13-hor', count: 5, y: 56, mist: 38, seed: 64 }),
+      ],
+    },
+  },
 ];
 
 export const DEFAULT_PROJECT: StudioProject = {
@@ -598,15 +624,21 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
     case 'stars': {
       const rand = seededRand(layer.seed * 31 + 7);
       const starCount = count * 30;
-      const maxY = h * 0.82;
+      const maxY = h * 0.84;
       const unit = (Math.min(w, h) / 1000) * scaleFactor;
       let out = '';
       for (let i = 0; i < starCount; i++) {
-        const x = (rand() * w).toFixed(1);
-        const y = (rand() * maxY).toFixed(1);
-        const r = ((0.55 + rand() * 1.6) * unit).toFixed(2);
-        const op = (0.2 + rand() * 0.75).toFixed(2);
-        out += `<circle cx="${x}" cy="${y}" r="${r}" fill="${glow}" opacity="${op}"/>`;
+        const x = rand() * w;
+        const y = rand() * maxY;
+        const mag = rand();
+        const r = (0.45 + Math.pow(mag, 2.2) * 2.1) * unit;
+        const op = (0.18 + mag * 0.78).toFixed(2);
+        const col = mag > 0.86 ? '#ffffff' : glow;
+        out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="${col}" opacity="${op}"/>`;
+        if (mag > 0.965 && !layer.wireframe) {
+          const ray = r * 3.4;
+          out += `<path d="M ${(x - ray).toFixed(1)} ${y.toFixed(1)} L ${(x + ray).toFixed(1)} ${y.toFixed(1)} M ${x.toFixed(1)} ${(y - ray).toFixed(1)} L ${x.toFixed(1)} ${(y + ray).toFixed(1)}" stroke="${col}" stroke-width="${Math.max(0.7, r * 0.45).toFixed(2)}" opacity="0.55"/>`;
+        }
       }
       return out;
     }
@@ -704,19 +736,51 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
 
     case 'crescent': {
       const r = Math.min(w, h) * 0.105 * scaleFactor;
-      return `<defs>
-        <radialGradient id="${uid}-glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="${glow}" stop-opacity="0.8"/>
-          <stop offset="45%" stop-color="${accent}" stop-opacity="0.24"/>
+      // count 1..8 controls lunar phase:
+      // 1 thin waxing crescent, 2 waxing crescent, 3 first quarter, 4 waxing gibbous,
+      // 5 full moon, 6 waning gibbous, 7 last quarter, 8 thin waning crescent
+      const phase = ((Math.max(1, Math.min(8, Math.round(count))) - 1) % 8) + 1;
+      const glowDef = `<radialGradient id="${uid}-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="${glow}" stop-opacity="0.78"/>
+          <stop offset="45%" stop-color="${accent}" stop-opacity="0.22"/>
           <stop offset="100%" stop-color="${p.bg}" stop-opacity="0"/>
-        </radialGradient>
+        </radialGradient>`;
+
+      if (phase === 5) {
+        // Full moon with subtle soft lunar shading
+        const rand = seededRand(layer.seed * 23 + 5);
+        let craters = '';
+        for (let i = 0; i < 4; i++) {
+          const ang = rand() * Math.PI * 2;
+          const dist = r * (0.18 + rand() * 0.42);
+          const cr = r * (0.1 + rand() * 0.14);
+          craters += `<circle cx="${(cx + Math.cos(ang) * dist).toFixed(1)}" cy="${(cy + Math.sin(ang) * dist).toFixed(1)}" r="${cr.toFixed(1)}" fill="${mixHex(glow, accent, 0.32)}" opacity="0.22"/>`;
+        }
+        return `<defs>${glowDef}</defs>
+        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r * 2.6).toFixed(1)}" fill="url(#${uid}-glow)" opacity="0.65"/>
+        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" ${paintAttrs(glow, layer.wireframe, unitSw * 1.4, glow)} opacity="0.96"/>
+        ${layer.wireframe ? '' : craters}`;
+      }
+
+      const offsets: Record<number, [number, number, number]> = {
+        1: [0.28, -0.1, 0.95],
+        2: [0.46, -0.14, 0.92],
+        3: [0.82, -0.06, 0.98],
+        4: [1.18, -0.04, 1.05],
+        6: [-1.18, -0.04, 1.05],
+        7: [-0.82, -0.06, 0.98],
+        8: [-0.32, -0.1, 0.94],
+      };
+      const [ox, oy, rm] = offsets[phase] ?? offsets[2];
+      return `<defs>
+        ${glowDef}
         <mask id="${uid}-mask">
           <rect width="${w}" height="${h}" fill="#ffffff"/>
-          <circle cx="${(cx + r * 0.42).toFixed(1)}" cy="${(cy - r * 0.14).toFixed(1)}" r="${(r * 0.92).toFixed(1)}" fill="#000000"/>
+          <circle cx="${(cx + r * ox).toFixed(1)}" cy="${(cy + r * oy).toFixed(1)}" r="${(r * rm).toFixed(1)}" fill="#000000"/>
         </mask>
       </defs>
       <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r * 2.5).toFixed(1)}" fill="url(#${uid}-glow)" opacity="0.6"/>
-      <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${glow}" mask="url(#${uid}-mask)" opacity="0.96"/>`;
+      <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" ${paintAttrs(glow, layer.wireframe, unitSw * 1.4, glow)} mask="url(#${uid}-mask)" opacity="0.96"/>`;
     }
 
     case 'eclipse': {

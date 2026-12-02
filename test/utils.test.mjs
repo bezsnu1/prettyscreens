@@ -138,6 +138,21 @@ test('studio-engine Bauhaus generator produces seeded circles, arcs, bars, and g
   assert.ok(s1.includes('<rect '), 'must include geometric bars');
 });
 
+test('studio-engine Night Sky generator supports lunar phases, starfield, aurora, and horizons', async () => {
+  const { renderStudioSvg, createLayer, STUDIO_TEMPLATES } = await import('../src/lib/studio-engine.ts');
+  const nightTpl = STUDIO_TEMPLATES.find((t) => t.id === 'night-sky');
+  assert.ok(nightTpl, 'night-sky template must exist');
+  const kinds = nightTpl.project.layers.map((l) => l.kind);
+  assert.ok(kinds.includes('stars') && kinds.includes('crescent') && kinds.includes('aurora'));
+
+  const crescentSvg = renderStudioSvg({ width: 1440, height: 2560, layers: [createLayer('crescent', { id: 'm1', count: 2 })] });
+  const fullMoonSvg = renderStudioSvg({ width: 1440, height: 2560, layers: [createLayer('crescent', { id: 'm1', count: 5 })] });
+  const waningSvg = renderStudioSvg({ width: 1440, height: 2560, layers: [createLayer('crescent', { id: 'm1', count: 8 })] });
+  assert.ok(crescentSvg.includes('<mask '), 'crescent phase must apply shadow mask');
+  assert.ok(!fullMoonSvg.includes('<mask '), 'full moon phase 5 must render without shadow mask');
+  assert.notEqual(crescentSvg, waningSvg, 'waxing and waning crescents must differ');
+});
+
 test('getColorFamily classifies black, blue, purple, red, green, orange, gray, and white accurately', () => {
   const getColorFamily = (hex) => {
     const clean = String(hex || '').replace('#', '');

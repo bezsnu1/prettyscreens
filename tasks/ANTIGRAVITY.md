@@ -35,7 +35,7 @@ Claude is redesigning the site (ROADMAP Phase 10: quieter, photo-first, no gimmi
 - [x] **H1 · Generator: gradient mesh / grain** — smooth multi-point mesh gradients with optional film grain and blur, seeded (same seed = same image), palettes from the existing palette system. Exports at the chosen resolution.
 - [x] **H2 · Generator: waves & dunes** — layered sine/noise silhouettes (ocean waves, sand dunes, rolling hills) with depth fog.
 - [x] **H3 · Generator: geometric / Bauhaus** — seeded compositions of circles, arcs, bars and grids in a restrained palette.
-- [ ] **H4 · Generator: night sky** — star field, moon phase, optional aurora band and horizon silhouette (mountains, forest, city).
+- [x] **H4 · Generator: night sky** — star field, moon phase, optional aurora band and horizon silhouette (mountains, forest, city).
 - [ ] **H5 · "Randomize" & "From my photo"** — one "Shuffle" button (new seed within the current generator) and an option to upload a photo and extract its palette for any generator. Everything client-side, nothing uploaded.
 - [ ] **H6 · Premium art batch (owner approved — platform: Lemon Squeezy)** — generate 12 "super epic" showpiece wallpapers in the highest resolution your model offers (cinematic fantasy landscapes, cosmic vistas, hyper-detailed macro, etc.; still original, no text/logos/people). Save originals ONLY to `C:\Users\opalu\OpenBot\Shared\tapety-premium\` (outside the repo — never commit originals or put them in `public/`). For the site, generate watermarked previews ≤ 1280 px via a script and let Claude's `/premium/` pages use them.
 
@@ -131,3 +131,4 @@ For each task: run `npm run build && npm run preview`, test, **fix what you find
 - 2026-12-02 · H1 · Added seeded multi-point Gradient Mesh generator (`mesh` layer + `gradient-mesh` starter template) with palette support, blur, film grain, 4K/QHD export, unit tests, and 390px mobile overflow fix in Studio.
 - 2026-12-02 · H2 · Upgraded `waves` & `dunes` with multi-octave seeded sine/value-noise silhouettes and depth fog, added `hills` (Rolling Hills) layer + `ocean-waves`/`rolling-dunes` starter templates, enabled Mist slider for all three, and added unit tests.
 - 2026-12-02 · H3 · Upgraded `bauhaus` generator to full seeded grid compositions of circles, quarter/half arcs, modernist bars, and hairline grid lines in a restrained palette, added `bauhaus-grid` starter template and unit tests.
+- 2026-12-02 · H4 · Upgraded `crescent` into an 8-phase Moon Phase generator (waxing/quarter/gibbous/full/waning) with dedicated Phase slider, enhanced starfield magnitude sparkles, added `night-sky` starter template (stars, moon phase, aurora, horizon), and unit tests.
