@@ -96,4 +96,7 @@ npm install         # raz
 npm run dev         # podgląd na http://localhost:4321
 npm run auto        # przetwórz inbox/ z Gemini (wymaga .env)
 npm run build       # sprawdzenie + build
+npm run upscale -- <ścieżka do realesrgan-ncnn-vulkan.exe> [slug ...]
+                    # AI-powiększenie tapet o dłuższym boku < 2560 px do 4K / 1440×2796
+                    # (potrzebna karta graficzna z Vulkan; build ostrzega o takich tapetach)
 ```

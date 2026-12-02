@@ -17,6 +17,7 @@
     "process": "node scripts/process-image.mjs",
     "check:content": "node scripts/check-content.mjs",
     "auto": "node --env-file-if-exists=.env scripts/auto-inbox.mjs",
+    "upscale": "node scripts/upscale-lowres.mjs",
     "premium:preview": "node scripts/premium-preview.mjs"
   },
   "dependencies": {

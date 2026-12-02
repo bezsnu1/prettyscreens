@@ -84,6 +84,10 @@ for (const f of files) {
     e(`invalid hex color "${d.color}"`);
   }
 
+  if (d.width && d.height && Math.max(d.width, d.height) < 2560) {
+    w(`low resolution ${d.width}x${d.height} – upscale with "npm run upscale -- <realesrgan exe> ${f.replace('.json', '')}"`);
+  }
+
   const assetPaths = [d.thumb, d.preview, ...(d.downloads ?? []).map((x) => x.file)].filter(Boolean);
   for (const p of assetPaths) {
     if (!p.startsWith('/')) e(`asset path must start with "/" (got "${p}")`);

@@ -9,10 +9,10 @@
 
 ## Actionable Tasks
 
-- [ ] **Add an upscaling workflow before `scripts/lib.mjs`**
+- [x] **Add an upscaling workflow before `scripts/lib.mjs`** — done 2026-12-02: `npm run upscale` (`scripts/upscale-lowres.mjs`, Real-ESRGAN x4plus → processImage, same slugs); all 240 wallpapers now have a long side ≥ 2560 px and `check-content` warns about any new low-res one.
   - Integrate a clean 2x/4x upscaler (e.g., local Real-ESRGAN / Upscayl CLI or cloud upscaler) into `scripts/` so AI-generated `1408×768` / `768×1408` images are cleanly upscaled to `3840×2160` (desktop 4K) and `1440×2796` (phone QHD / iPhone) before `processImage()` runs.
   - Re-process existing 20 AI wallpapers (keeping exact same slugs!) so all 23 wallpapers offer full `4K / 2K QHD / Full HD` or `Phone QHD / iPhone / Phone FHD` download tiers and badges.
-- [ ] **Grow catalog to 60–100+ high-intent wallpapers**
+- [x] **Grow catalog to 60–100+ high-intent wallpapers** — done: 240 wallpapers (2026-12-02).
   - Prioritize underrepresented categories first: `architecture` (currently 2), `space` (currently 3), and vertical `phone` wallpapers (currently 7 vs 16 desktop).
   - Target high-search-intent long-tail niches:
     - *AMOLED / OLED pitch-black phone wallpapers*
