@@ -21,9 +21,23 @@ so the two agents don't collide.
 
 Legend: **P0** = do first · **P1** = important · **P2** = nice to have · 🖼 = needs image generation · 🌐 = needs the browser
 
+### ⚠ Priority order (updated 2026-12-02 — owner wants to earn from the site soon)
+The catalog already has 240 wallpapers, which is enough for now. **Develop the site, don't just add wallpapers.** Work in this order, top to bottom:
+1. Seasonal wallpapers only: **A1, A2, A9** (December traffic; tag them `winter` / `christmas` / `new-year` — Claude builds `/winter/`, `/christmas/`, `/new-year/` landing pages from these tags).
+2. **Section G** (monetization & traffic) below.
+3. **Section D** (browser QA, incl. D6 ad layout dry run) and **Section E** (code quality).
+4. Remaining A items last. Never do two wallpaper batches in a row — check the Done log; if the last entry was wallpapers, do a G/D/E task.
+
 ---
 
-## A. Wallpaper catalog growth 🖼 (P0 — the site needs 60–100+ wallpapers before AdSense)
+## G. Monetization & traffic (P0) — Antigravity
+- [ ] **G1 · Ad viewability & UX check** 🌐 — after Claude ships ROADMAP 9.1 (in-feed + below-download ad slots), run the D6 dry run on homepage, a category page, a wallpaper page and `/search/` at 390px and 1440px. Fix any layout shift, overlap or ad placed between a heading and its content. Do not commit the fake `adsenseClient`.
+- [ ] **G2 · Collections that people search for** — add 6 curated collections (via the existing `/collections/` system) aimed at real searches: "aesthetic phone wallpapers", "cozy winter desktop", "minimal work desktop", "dark mode lock screens", "dual-monitor panoramas", "calm nature for focus". Each with a 120–200-word unique intro and ≥ 8 fitting existing wallpapers.
+- [ ] **G3 · Pinterest test** 🌐 — open 3 wallpaper pages, use "Save to Pinterest" link, and verify the image, description and URL are correct (do not actually publish a pin). Fix the link builder if anything is wrong.
+- [ ] **G4 · Stories for new wallpapers** — make sure every wallpaper added since B1 has a unique `story` paragraph (60–120 words); add missing ones without touching generated fields.
+- [ ] **G5 · Homepage conversion pass** 🌐 — on mobile, the first screen must show: search, a clear value line, and real wallpapers. Shorten anything that pushes wallpapers below the fold. Screenshot before/after in the commit message description.
+
+## A. Wallpaper catalog growth 🖼 (P1 now — only seasonal A1/A2/A9 are P0)
 
 Generate original images with your image model, save them to `inbox/`, then run the `/add-wallpapers` workflow (it uses `scripts/lib.mjs` — never write image JSON by hand).
 Generate at the **highest resolution your model offers** (aim for ≥ 2560 px on the long edge). Every image must be original and contain no text, logos, watermarks, real brands or recognisable people.
