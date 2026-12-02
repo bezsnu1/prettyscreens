@@ -102,7 +102,7 @@ For each task: run `npm run build && npm run preview`, test, **fix what you find
 
 ## E. Code quality (P2)
 
-- [ ] **E1 · Split the wallpaper page** — `src/pages/wallpaper/[slug].astro` is ~630 lines. Extract components (`DevicePreview`, `DownloadPanel`, `Palette`, `Cropper`, `PrevNext`, `SimilarGrid`) into `src/components/wallpaper/` without changing behaviour or HTML output order. Verify with D3 afterwards.
+- [x] **E1 · Split the wallpaper page** — `src/pages/wallpaper/[slug].astro` is ~630 lines. Extract components (`DevicePreview`, `DownloadPanel`, `Palette`, `Cropper`, `PrevNext`, `SimilarGrid`) into `src/components/wallpaper/` without changing behaviour or HTML output order. Verify with D3 afterwards.
 - [ ] **E2 · Move inline scripts to modules** — move larger `<script>` blocks from pages/layout into `src/scripts/*.ts` (Astro bundles and dedupes them). Keep the tiny theme no-flash script inline in `<head>`.
 - [x] **E3 · Type checking** — add `@astrojs/check` + `typescript` dev deps and an `npm run check` script; fix reported errors. Do **not** add it to `npm run build` until it's clean.
 - [x] **E4 · Unit tests for helpers** — add `node --test` tests for `src/lib/utils.ts` (resolution tier, orientation, colour helpers, slug/escape helpers) and an `npm test` script.
@@ -139,3 +139,4 @@ For each task: run `npm run build && npm run preview`, test, **fix what you find
 - 2026-12-02 · G1, D6 · Ran AdSense dry run (`PUBLIC_ADSENSE_CLIENT`, never committed) at 390px & 1440px on `/`, `/category/dark/`, `/wallpaper/...`, `/search/`: moved `<Ad placement="top-banner" />` below `<Grid />` on 15 listing pages so no ad sits between heading and content (category first card 776px->332px on mobile), set `.grid-ad { column-span: all }` on mobile (`<=640px`) + `.ad { max-width: 100%; overflow: hidden }`, and fixed 93px `.wp-pager` mobile horizontal overflow on wallpaper pages.
 - 2026-12-02 · D1, D2, D3, D4 · Swept 9 page types at 320/390/768/1024/1440/1920px, audited WCAG AA contrast in light & dark themes, tested interactive controls, dialogs & keyboard focus return; fixed 42px 320px overflow on `.wp-stage`/`.preview-tabs` in `wallpaper.css` and fixed 1.19:1 unreadable white-on-off-white active controls in `studio.css` (`color: var(--brand-ink)`).
 - 2026-12-02 · G4 · Wrote unique 60–75-word editorial `story` paragraphs for all 235 short/duplicate wallpaper entries (240/240 unique, 0 duplicates, zero generated fields modified).
+- 2026-12-02 · E1 · Extracted `DevicePreview`, `DownloadPanel`, `Palette`, `Cropper`, `PrevNext`, and `SimilarGrid` components into `src/components/wallpaper/` from `src/pages/wallpaper/[slug].astro` preserving identical HTML output order and verified all wallpaper interactions.

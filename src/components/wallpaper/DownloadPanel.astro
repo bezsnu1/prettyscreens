@@ -1,0 +1,59 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Ad from '../Ad.astro';
+import Cropper from './Cropper.astro';
+import { img } from '../../lib/utils';
+
+interface DownloadOption {
+  label: string;
+  file: string;
+  width: number;
+  height: number;
+  sizeText: string;
+}
+
+interface Props {
+  downloads: DownloadOption[];
+  fullUrl: string;
+  slug: string;
+  related: CollectionEntry<'wallpapers'>[];
+}
+
+const { downloads, fullUrl, slug, related } = Astro.props;
+---
+<div class="downloads" id="wp-downloads">
+  <p class="muted" id="best-screen-hint" style="font-size:0.78rem;margin:0 0 0.2rem;" hidden></p>
+  {downloads.map((dl, i) => (
+    <a
+      class={`btn ${i === 0 ? '' : 'secondary'}`}
+      href={img(dl.file)}
+      download
+      data-dl-trigger
+      data-dl-width={dl.width}
+      data-dl-height={dl.height}
+    >
+      <span class="btn-label">Download {dl.label}</span>
+      <span class="btn-dim">{dl.width}×{dl.height}{dl.sizeText ? ` · ${dl.sizeText}` : ''}</span>
+    </a>
+  ))}
+  <Cropper fullUrl={fullUrl} slug={slug} />
+</div>
+
+{related.length > 0 && (
+  <div class="post-dl-panel" id="post-dl-panel" aria-live="polite" hidden>
+    <div class="post-dl-head">
+      <strong>Download started · More like this</strong>
+      <button type="button" class="post-dl-close" id="post-dl-close" aria-label="Dismiss suggestions">×</button>
+    </div>
+    <div class="post-dl-grid">
+      {related.slice(0, 4).map((item) => (
+        <a class="post-dl-thumb" href={`/wallpaper/${item.id}/`} title={item.data.title}>
+          <img src={img(item.data.thumb)} alt={item.data.title} width="160" height="100" loading="lazy" decoding="async" />
+        </a>
+      ))}
+    </div>
+    <p class="post-dl-hint">Tip: Press <kbd>S</kbd> or tap Save to bookmark favorites for later.</p>
+  </div>
+)}
+
+<Ad placement="below-download" />

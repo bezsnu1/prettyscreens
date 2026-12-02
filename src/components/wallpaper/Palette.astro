@@ -1,0 +1,65 @@
+---
+interface Props {
+  palette?: string[];
+  fullUrl: string;
+  slug: string;
+}
+
+const { palette = [], fullUrl, slug } = Astro.props;
+---
+<details class="wp-customize">
+  <summary>Customize: colour palette, dim &amp; blur</summary>
+  <div class="palette-bar" id="wp-palette" aria-label="Extracted color palette" hidden={palette.length === 0}>
+    <span class="palette-label">Palette</span>
+    <div class="palette-swatches" id="wp-palette-swatches">
+      {palette.map((hex) => (
+        <button type="button" class="palette-chip" data-hex={hex} aria-label={`Copy color ${hex}`}>
+          <span class="palette-dot" style={`background:${hex}`}></span>
+          <code>{hex}</code>
+        </button>
+      ))}
+    </div>
+    {palette.length > 1 && (
+      <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+        <button type="button" class="copy-hex-btn" id="wp-copy-all-hex" data-hex={palette.join(', ')} aria-label="Copy all palette hex codes">
+          Copy HEX
+        </button>
+        <button
+          type="button"
+          class="copy-hex-btn"
+          id="wp-copy-css"
+          data-hex={`background: linear-gradient(135deg, ${palette.join(', ')});`}
+          aria-label="Copy CSS gradient"
+        >
+          CSS Gradient
+        </button>
+        <button
+          type="button"
+          class="copy-hex-btn"
+          id="wp-copy-tw"
+          data-hex={JSON.stringify(Object.fromEntries(palette.map((c, i) => [`wp-${i + 1}`, c])), null, 2)}
+          aria-label="Copy Tailwind color tokens"
+        >
+          Tailwind
+        </button>
+      </div>
+    )}
+    <span class="palette-hint" id="wp-palette-hint">Click any swatch to copy hex</span>
+  </div>
+
+  <div class="palette-bar" id="wp-dim-bar" style="justify-content:space-between;flex-wrap:wrap;gap:0.65rem;">
+    <label for="wp-dim-range" style="display:inline-flex;align-items:center;gap:0.45rem;font-size:0.8rem;color:var(--muted);flex:1;min-width:160px;">
+      <span>Dim</span>
+      <input type="range" id="wp-dim-range" min="0" max="50" step="5" value="0" style="flex:1;accent-color:var(--brand);" />
+      <output id="wp-dim-out" style="min-width:2.2rem;text-align:right;color:var(--fg);font-weight:600;">0%</output>
+    </label>
+    <label for="wp-blur-range" style="display:inline-flex;align-items:center;gap:0.45rem;font-size:0.8rem;color:var(--muted);flex:1;min-width:160px;">
+      <span>Frost blur</span>
+      <input type="range" id="wp-blur-range" min="0" max="24" step="2" value="0" style="flex:1;accent-color:var(--brand);" />
+      <output id="wp-blur-out" style="min-width:2.2rem;text-align:right;color:var(--fg);font-weight:600;">0px</output>
+    </label>
+    <button type="button" class="copy-hex-btn" id="wp-dim-dl-btn" data-src={fullUrl} data-slug={slug} hidden>
+      Download Styled JPG
+    </button>
+  </div>
+</details>

@@ -3,8 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Base from '../../layouts/Base.astro';
 import '../../styles/wallpaper.css';
-import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
+import DevicePreview from '../../components/wallpaper/DevicePreview.astro';
+import Palette from '../../components/wallpaper/Palette.astro';
+import DownloadPanel from '../../components/wallpaper/DownloadPanel.astro';
+import PrevNext from '../../components/wallpaper/PrevNext.astro';
+import SimilarGrid from '../../components/wallpaper/SimilarGrid.astro';
 import { COLOR_META, getColorFamily, getResolutionTier, getWallpapers, img, slugify, titleCase, type ColorFamily } from '../../lib/utils';
 import { SITE } from '../../site.config.mjs';
 
@@ -166,203 +170,20 @@ const breadcrumbJsonLd = {
 
   <div class="wp">
     <div class="wp-stage">
-      <div class="preview-bar" role="toolbar" aria-label="Wallpaper preview options">
-        <div class="preview-tabs" role="tablist" aria-label="Preview mode">
-          <button type="button" class="preview-tab is-active" role="tab" aria-selected="true" data-mode="original">
-            Original
-          </button>
-          <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="desktop">
-            Desktop
-          </button>
-          <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="phone">
-            Phone
-          </button>
-          <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="ipad">
-            iPad
-          </button>
-          <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="ultrawide">
-            21:9
-          </button>
-        </div>
+      <DevicePreview
+        slug={wp.id}
+        title={d.title}
+        orientation={d.orientation}
+        color={d.color}
+        thumbUrl={img(d.thumb)}
+        previewUrl={previewUrl}
+        previewAvifUrl={previewAvifUrl}
+        previewW={previewW}
+        previewH={previewH}
+        pinterestHref={pinterestHref}
+      />
 
-        <div class="phone-subtoggle" id="phone-subtoggle" role="group" aria-label="Phone screen view" hidden>
-          <button type="button" class="filter-pill is-active" data-phone-view="lock" aria-pressed="true">Lock</button>
-          <button type="button" class="filter-pill" data-phone-view="home" aria-pressed="false">Icons</button>
-        </div>
-
-        <div class="preview-actions">
-          <button
-            type="button"
-            class="preview-fullscreen-btn save-btn"
-            id="save-wallpaper-btn"
-            data-slug={wp.id}
-            aria-pressed="false"
-            aria-label={`Save ${d.title} to your bookmarks`}
-          >
-            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 3.5h10a1 1 0 0 1 1 1v12.5l-6-3.8-6 3.8V4.5a1 1 0 0 1 1-1z" />
-            </svg>
-            <span class="save-btn-label">Save</span>
-          </button>
-
-          <button
-            type="button"
-            class="preview-fullscreen-btn"
-            id="share-wallpaper-btn"
-            data-title={d.title}
-            aria-label={`Share ${d.title}`}
-          >
-            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="14.5" cy="4.5" r="2.2" />
-              <circle cx="5.5" cy="10" r="2.2" />
-              <circle cx="14.5" cy="15.5" r="2.2" />
-              <line x1="7.5" y1="8.9" x2="12.5" y2="5.6" />
-              <line x1="7.5" y1="11.1" x2="12.5" y2="14.4" />
-            </svg>
-            <span class="share-btn-label">Share</span>
-          </button>
-
-          <a
-            class="preview-fullscreen-btn"
-            href={pinterestHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Save ${d.title} to Pinterest`}
-          >
-            <svg viewBox="0 0 20 20" width="15" height="15" fill="currentColor" aria-hidden="true">
-              <path d="M10 2a8 8 0 0 0-2.92 15.45c-.04-.66-.08-1.67.02-2.39l.63-2.66s-.16-.32-.16-.8c0-.75.44-1.31.98-1.31.46 0 .68.35.68.76 0 .46-.3 1.15-.45 1.8-.13.53.27.97.8.97.96 0 1.7-1.01 1.7-2.47 0-1.29-.93-2.19-2.25-2.19-1.53 0-2.43 1.15-2.43 2.34 0 .46.18.96.4 1.23.04.05.05.1.04.15l-.15.6c-.02.1-.08.12-.18.07-.67-.31-1.09-1.3-1.09-2.09 0-1.7 1.24-3.27 3.57-3.27 1.87 0 3.33 1.34 3.33 3.12 0 1.86-1.17 3.36-2.8 3.36-.55 0-1.06-.28-1.24-.62l-.34 1.28c-.12.47-.45 1.06-.67 1.42A8 8 0 1 0 10 2z" />
-            </svg>
-            <span>Pin</span>
-          </a>
-
-          <a
-            class="preview-fullscreen-btn"
-            href={`/create/?remix=${d.color.replace('#', '')}`}
-            aria-label={`Remix ${d.title} palette in 4K Studio`}
-            title="Remix palette in 4K Studio"
-          >
-            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12.5 3.5l4 4L7 17H3v-4l9.5-9.5z" />
-            </svg>
-            <span>Remix</span>
-          </a>
-
-          <button type="button" class="preview-fullscreen-btn" id="wp-zoom-btn" aria-pressed="false" aria-label="Toggle 100% detail zoom" title="Toggle 100% zoom">
-            <span>Zoom</span>
-          </button>
-
-          <button type="button" class="preview-fullscreen-btn" id="wp-pin-backdrop" data-thumb={img(d.thumb)} aria-pressed="false" aria-label="Pin as site header backdrop" title="Pin blurred backdrop">
-            <span>Backdrop</span>
-          </button>
-
-          <button type="button" class="preview-fullscreen-btn" id="open-lightbox" aria-label="Open fullscreen preview">
-            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="13 3 17 3 17 7" />
-              <polyline points="7 17 3 17 3 13" />
-              <line x1="17" y1="3" x2="12" y2="8" />
-              <line x1="3" y1="17" x2="8" y2="12" />
-            </svg>
-            <span>Fullscreen</span>
-          </button>
-        </div>
-      </div>
-
-      <div class={`wp-image ${d.orientation}`} id="wp-preview-frame" data-mode="original" data-phone-view="lock" style={`background:${d.color}`}>
-        <div class="device-chrome device-desktop-bar" aria-hidden="true">
-          <span class="device-dots"><i></i><i></i><i></i></span>
-          <span class="device-clock" data-live-time>09:41</span>
-        </div>
-        <div class="device-chrome device-phone-notch" aria-hidden="true">
-          <span class="phone-island"></span>
-          <span class="phone-time" data-live-time>09:41</span>
-          <span class="phone-date" data-live-date>Monday, June 12</span>
-        </div>
-        <div class="device-chrome device-phone-home" aria-hidden="true">
-          <span class="phone-island"></span>
-          <div class="phone-home-grid">
-            <span></span><span></span><span></span><span></span>
-            <span></span><span></span><span></span><span></span>
-            <span></span><span></span><span></span><span></span>
-          </div>
-          <div class="phone-home-dock">
-            <span></span><span></span><span></span><span></span>
-          </div>
-        </div>
-        <button type="button" class="wp-image-trigger" id="wp-image-trigger" aria-label={`Inspect ${d.title} in fullscreen`}>
-          <picture>
-            <source srcset={previewAvifUrl} type="image/avif" />
-            <img
-              id="wp-main-img"
-              src={previewUrl}
-              alt={d.title}
-              width={previewW}
-              height={previewH}
-              fetchpriority="high"
-            />
-          </picture>
-          <span id="wp-dim-veil" aria-hidden="true" style="position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 0.12s ease;"></span>
-        </button>
-        <div class="device-chrome device-desktop-dock" aria-hidden="true">
-          <span></span><span></span><span></span><span></span><span></span>
-        </div>
-      </div>
-
-      <details class="wp-customize">
-        <summary>Customize: colour palette, dim &amp; blur</summary>
-      <div class="palette-bar" id="wp-palette" aria-label="Extracted color palette" hidden={!d.palette || d.palette.length === 0}>
-        <span class="palette-label">Palette</span>
-        <div class="palette-swatches" id="wp-palette-swatches">
-          {(d.palette ?? []).map((hex) => (
-            <button type="button" class="palette-chip" data-hex={hex} aria-label={`Copy color ${hex}`}>
-              <span class="palette-dot" style={`background:${hex}`}></span>
-              <code>{hex}</code>
-            </button>
-          ))}
-        </div>
-        {d.palette && d.palette.length > 1 && (
-          <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
-            <button type="button" class="copy-hex-btn" id="wp-copy-all-hex" data-hex={d.palette.join(', ')} aria-label="Copy all palette hex codes">
-              Copy HEX
-            </button>
-            <button
-              type="button"
-              class="copy-hex-btn"
-              id="wp-copy-css"
-              data-hex={`background: linear-gradient(135deg, ${d.palette.join(', ')});`}
-              aria-label="Copy CSS gradient"
-            >
-              CSS Gradient
-            </button>
-            <button
-              type="button"
-              class="copy-hex-btn"
-              id="wp-copy-tw"
-              data-hex={JSON.stringify(Object.fromEntries(d.palette.map((c, i) => [`wp-${i + 1}`, c])), null, 2)}
-              aria-label="Copy Tailwind color tokens"
-            >
-              Tailwind
-            </button>
-          </div>
-        )}
-        <span class="palette-hint" id="wp-palette-hint">Click any swatch to copy hex</span>
-      </div>
-
-      <div class="palette-bar" id="wp-dim-bar" style="justify-content:space-between;flex-wrap:wrap;gap:0.65rem;">
-        <label for="wp-dim-range" style="display:inline-flex;align-items:center;gap:0.45rem;font-size:0.8rem;color:var(--muted);flex:1;min-width:160px;">
-          <span>Dim</span>
-          <input type="range" id="wp-dim-range" min="0" max="50" step="5" value="0" style="flex:1;accent-color:var(--brand);" />
-          <output id="wp-dim-out" style="min-width:2.2rem;text-align:right;color:var(--fg);font-weight:600;">0%</output>
-        </label>
-        <label for="wp-blur-range" style="display:inline-flex;align-items:center;gap:0.45rem;font-size:0.8rem;color:var(--muted);flex:1;min-width:160px;">
-          <span>Frost blur</span>
-          <input type="range" id="wp-blur-range" min="0" max="24" step="2" value="0" style="flex:1;accent-color:var(--brand);" />
-          <output id="wp-blur-out" style="min-width:2.2rem;text-align:right;color:var(--fg);font-weight:600;">0px</output>
-        </label>
-        <button type="button" class="copy-hex-btn" id="wp-dim-dl-btn" data-src={fullUrl} data-slug={wp.id} hidden>
-          Download Styled JPG
-        </button>
-      </div>
-      </details>
+      <Palette palette={d.palette} fullUrl={fullUrl} slug={wp.id} />
 
       {d.story && (
         <section class="wp-story" aria-labelledby="about-wp-heading">
@@ -380,64 +201,7 @@ const breadcrumbJsonLd = {
     <aside class="wp-sidebar">
       <h1>{d.title}</h1>
       <p class="muted">{d.description}</p>
-      <div class="downloads" id="wp-downloads">
-        <p class="muted" id="best-screen-hint" style="font-size:0.78rem;margin:0 0 0.2rem;" hidden></p>
-        {downloadsWithSize.map((dl, i) => (
-          <a
-            class={`btn ${i === 0 ? '' : 'secondary'}`}
-            href={img(dl.file)}
-            download
-            data-dl-trigger
-            data-dl-width={dl.width}
-            data-dl-height={dl.height}
-          >
-            <span class="btn-label">Download {dl.label}</span>
-            <span class="btn-dim">{dl.width}×{dl.height}{dl.sizeText ? ` · ${dl.sizeText}` : ''}</span>
-          </a>
-        ))}
-        <div class="crop-studio">
-          <label class="sr-only" for="custom-crop-preset">Choose crop resolution</label>
-          <select id="custom-crop-preset" class="filter-select crop-preset-select" aria-label="Target device size">
-            <option value="auto">My Screen (Auto)</option>
-            <option value="3840x2160">Desktop 4K (3840×2160)</option>
-            <option value="2560x1440">Desktop 2K (2560×1440)</option>
-            <option value="3440x1440">Ultrawide 21:9 (3440×1440)</option>
-            <option value="1290x2796">iPhone (1290×2796)</option>
-            <option value="1440x2560">Phone QHD (1440×2560)</option>
-            <option value="2048x2732">Tablet / iPad (2048×2732)</option>
-          </select>
-          <button
-            type="button"
-            class="btn secondary custom-crop-btn"
-            id="custom-crop-btn"
-            data-dl-trigger
-            data-src={fullUrl}
-            data-slug={wp.id}
-          >
-            <span class="btn-label">Crop &amp; Download</span>
-            <span class="btn-dim" id="custom-crop-dim">Auto</span>
-          </button>
-        </div>
-      </div>
-
-      {related.length > 0 && (
-        <div class="post-dl-panel" id="post-dl-panel" aria-live="polite" hidden>
-          <div class="post-dl-head">
-            <strong>Download started · More like this</strong>
-            <button type="button" class="post-dl-close" id="post-dl-close" aria-label="Dismiss suggestions">×</button>
-          </div>
-          <div class="post-dl-grid">
-            {related.slice(0, 4).map((item) => (
-              <a class="post-dl-thumb" href={`/wallpaper/${item.id}/`} title={item.data.title}>
-                <img src={img(item.data.thumb)} alt={item.data.title} width="160" height="100" loading="lazy" decoding="async" />
-              </a>
-            ))}
-          </div>
-          <p class="post-dl-hint">Tip: Press <kbd>S</kbd> or tap Save to bookmark favorites for later.</p>
-        </div>
-      )}
-
-      <Ad placement="below-download" />
+      <DownloadPanel downloads={downloadsWithSize} fullUrl={fullUrl} slug={wp.id} related={related} />
 
       <dl class="meta">
         <dt>Category</dt>
@@ -492,72 +256,9 @@ const breadcrumbJsonLd = {
     <a class="btn" href={fullUrl} download data-dl-trigger>Download {d.downloads[0].label}</a>
   </div>
 
-  {(prevWp || nextWp) && (
-    <nav class="wp-pager" aria-label="Adjacent wallpapers">
-      {prevWp && (
-        <a class="wp-pager-link wp-pager-prev" id="wp-prev-link" href={`/wallpaper/${prevWp.id}/`}>
-          <img
-            class="wp-pager-thumb"
-            src={img(prevWp.data.thumb)}
-            alt=""
-            width="72"
-            height="48"
-            loading="lazy"
-            decoding="async"
-          />
-          <span class="wp-pager-text">
-            <span class="wp-pager-dir">← Previous</span>
-            <span class="wp-pager-title">{prevWp.data.title}</span>
-          </span>
-        </a>
-      )}
-      {nextWp && (
-        <a class="wp-pager-link wp-pager-next" id="wp-next-link" href={`/wallpaper/${nextWp.id}/`}>
-          <span class="wp-pager-text">
-            <span class="wp-pager-dir">Next →</span>
-            <span class="wp-pager-title">{nextWp.data.title}</span>
-          </span>
-          <img
-            class="wp-pager-thumb"
-            src={img(nextWp.data.thumb)}
-            alt=""
-            width="72"
-            height="48"
-            loading="lazy"
-            decoding="async"
-          />
-        </a>
-      )}
-    </nav>
-  )}
+  <PrevNext prevWp={prevWp} nextWp={nextWp} />
 
-  {related.length > 0 && (
-    <section aria-labelledby="similar-heading">
-      <div class="section-head">
-        <h2 id="similar-heading">Similar wallpapers</h2>
-        <span class="section-count">{related.length} {related.length === 1 ? 'match' : 'matches'}</span>
-      </div>
-      <Grid items={related} />
-    </section>
-  )}
-
-  {colorMatches.length > 0 && (
-    <section aria-labelledby="color-match-heading" style="margin-top:2rem;">
-      <div class="section-head">
-        <h2 id="color-match-heading">Match with similar color</h2>
-        <span class="section-count">{colorMatches.length} closest tones</span>
-      </div>
-      <Grid items={colorMatches} />
-    </section>
-  )}
-
-  <section id="wp-recent-section" aria-labelledby="wp-recent-heading" style="margin-top:2rem;" hidden>
-    <div class="section-head">
-      <h2 id="wp-recent-heading">Recently viewed</h2>
-      <a class="section-count" href="/saved/">Saved →</a>
-    </div>
-    <div class="grid" id="wp-recent-grid" data-current-slug={wp.id}></div>
-  </section>
+  <SimilarGrid slug={wp.id} related={related} colorMatches={colorMatches} />
 
   <div class="lightbox" id="wp-lightbox" role="dialog" aria-modal="true" aria-label={`Fullscreen preview of ${d.title}`} hidden>
     <button type="button" class="lightbox-close" id="close-lightbox" aria-label="Close fullscreen preview">

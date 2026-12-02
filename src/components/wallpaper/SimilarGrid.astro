@@ -1,0 +1,39 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Grid from '../Grid.astro';
+
+interface Props {
+  slug: string;
+  related: CollectionEntry<'wallpapers'>[];
+  colorMatches: CollectionEntry<'wallpapers'>[];
+}
+
+const { slug, related, colorMatches } = Astro.props;
+---
+{related.length > 0 && (
+  <section aria-labelledby="similar-heading">
+    <div class="section-head">
+      <h2 id="similar-heading">Similar wallpapers</h2>
+      <span class="section-count">{related.length} {related.length === 1 ? 'match' : 'matches'}</span>
+    </div>
+    <Grid items={related} />
+  </section>
+)}
+
+{colorMatches.length > 0 && (
+  <section aria-labelledby="color-match-heading" style="margin-top:2rem;">
+    <div class="section-head">
+      <h2 id="color-match-heading">Match with similar color</h2>
+      <span class="section-count">{colorMatches.length} closest tones</span>
+    </div>
+    <Grid items={colorMatches} />
+  </section>
+)}
+
+<section id="wp-recent-section" aria-labelledby="wp-recent-heading" style="margin-top:2rem;" hidden>
+  <div class="section-head">
+    <h2 id="wp-recent-heading">Recently viewed</h2>
+    <a class="section-count" href="/saved/">Saved →</a>
+  </div>
+  <div class="grid" id="wp-recent-grid" data-current-slug={slug}></div>
+</section>
