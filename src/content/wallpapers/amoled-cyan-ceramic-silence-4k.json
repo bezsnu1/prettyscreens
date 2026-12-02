@@ -1,0 +1,49 @@
+{
+  "title": "Pitch Cyan Ceramic Silence Edition",
+  "description": "Pitch Cyan tones frame gentle matte curves inspired by Scandinavian pottery tones, crafted with smooth gradients and balanced negative space on 4K desktop and",
+  "story": "Inspired by modern Scandinavian industrial design and calm nocturnal light studies. Palette anchored in pitch cyan accents for 4K desktop and MacBook displays.",
+  "category": "minimal",
+  "tags": [
+    "minimal",
+    "calm",
+    "modern",
+    "nordic",
+    "arches",
+    "dark",
+    "desktop"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#007890",
+    "#004848",
+    "#0090c0",
+    "#001830"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/amoled-cyan-ceramic-silence-4k/thumb.webp",
+  "preview": "/wallpapers/amoled-cyan-ceramic-silence-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/amoled-cyan-ceramic-silence-4k/amoled-cyan-ceramic-silence-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/amoled-cyan-ceramic-silence-4k/amoled-cyan-ceramic-silence-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/amoled-cyan-ceramic-silence-4k/amoled-cyan-ceramic-silence-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

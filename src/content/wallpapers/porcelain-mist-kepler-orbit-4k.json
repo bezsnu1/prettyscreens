@@ -1,0 +1,49 @@
+{
+  "title": "Porcelain Mist Kepler Orbit Edition",
+  "description": "Porcelain Mist tones frame a distant ringed exoplanet suspended in deep starlight, crafted with smooth gradients and balanced negative space on 4K desktop and",
+  "story": "Layered procedural geometry and subtle atmospheric mist give this composition quiet depth without competing with screen icons. Palette anchored in porcelain mist accents for 4K desktop and MacBook displays.",
+  "category": "space",
+  "tags": [
+    "space",
+    "astronomy",
+    "dark",
+    "night",
+    "modern",
+    "white",
+    "desktop"
+  ],
+  "color": "#e8d8d8",
+  "palette": [
+    "#e8d8d8",
+    "#d8c0c0",
+    "#c0a8a8",
+    "#d8d8d8",
+    "#f0f0f0"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/porcelain-mist-kepler-orbit-4k/thumb.webp",
+  "preview": "/wallpapers/porcelain-mist-kepler-orbit-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/porcelain-mist-kepler-orbit-4k/porcelain-mist-kepler-orbit-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/porcelain-mist-kepler-orbit-4k/porcelain-mist-kepler-orbit-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/porcelain-mist-kepler-orbit-4k/porcelain-mist-kepler-orbit-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

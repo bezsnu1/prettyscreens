@@ -1,0 +1,49 @@
+{
+  "title": "Crimson Velvet Canyon Echo Mobile",
+  "description": "Crimson Velvet tones frame deep terracotta canyon walls bathed in golden mist, designed for distraction-free focus and crisp icon clarity on iPhone and Androi",
+  "story": "Clean upper headroom and balanced contrast make this piece equally comfortable behind lock-screen typography or desktop docks. Palette anchored in crimson velvet accents for iPhone and Android OLED screens.",
+  "category": "nature",
+  "tags": [
+    "nature",
+    "desert",
+    "sunset",
+    "warm",
+    "calm",
+    "red",
+    "phone"
+  ],
+  "color": "#780808",
+  "palette": [
+    "#780808",
+    "#480000",
+    "#a80018",
+    "#c00048",
+    "#f00048"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/crimson-velvet-canyon-echo-phone/thumb.webp",
+  "preview": "/wallpapers/crimson-velvet-canyon-echo-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/crimson-velvet-canyon-echo-phone/crimson-velvet-canyon-echo-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/crimson-velvet-canyon-echo-phone/crimson-velvet-canyon-echo-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/crimson-velvet-canyon-echo-phone/crimson-velvet-canyon-echo-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

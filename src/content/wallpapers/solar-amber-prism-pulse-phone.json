@@ -1,0 +1,49 @@
+{
+  "title": "Solar Amber Prism Pulse Mobile",
+  "description": "Solar Amber tones frame an illuminated crystal prism radiating subtle dark-mode light, composed for serene daily workspaces and late-night sessions on iPhone ",
+  "story": "Each tonal band was tuned to avoid color banding on 4K and Retina panels while preserving rich shadow detail. Palette anchored in solar amber accents for iPhone and Android OLED screens.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "oled",
+    "dark",
+    "neon",
+    "cyberpunk",
+    "orange",
+    "phone"
+  ],
+  "color": "#982808",
+  "palette": [
+    "#982808",
+    "#600000",
+    "#300000",
+    "#f07800",
+    "#a84800"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/solar-amber-prism-pulse-phone/thumb.webp",
+  "preview": "/wallpapers/solar-amber-prism-pulse-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/solar-amber-prism-pulse-phone/solar-amber-prism-pulse-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/solar-amber-prism-pulse-phone/solar-amber-prism-pulse-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/solar-amber-prism-pulse-phone/solar-amber-prism-pulse-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

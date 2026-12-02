@@ -1,0 +1,49 @@
+{
+  "title": "Crimson Velvet Glass Atrium Edition",
+  "description": "Crimson Velvet tones frame frosted geometric glass panels catching clean studio reflections, rendered in razor-sharp detail for modern HiDPI screens on 4K des",
+  "story": "Built from crisp vector contours and soft radial illumination for sharp edges at any display scale. Palette anchored in crimson velvet accents for 4K desktop and MacBook displays.",
+  "category": "architecture",
+  "tags": [
+    "architecture",
+    "minimal",
+    "modern",
+    "arches",
+    "calm",
+    "red",
+    "desktop"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#d80030",
+    "#480000",
+    "#900018",
+    "#903030"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/crimson-velvet-glass-atrium-4k/thumb.webp",
+  "preview": "/wallpapers/crimson-velvet-glass-atrium-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/crimson-velvet-glass-atrium-4k/crimson-velvet-glass-atrium-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/crimson-velvet-glass-atrium-4k/crimson-velvet-glass-atrium-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/crimson-velvet-glass-atrium-4k/crimson-velvet-glass-atrium-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

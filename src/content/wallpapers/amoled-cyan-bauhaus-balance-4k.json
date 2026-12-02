@@ -1,0 +1,48 @@
+{
+  "title": "Pitch Cyan Bauhaus Balance Edition",
+  "description": "Pitch Cyan tones frame clean Bauhaus geometric forms arranged with serene spacing, composed for serene daily workspaces and late-night sessions on 4K desktop ",
+  "story": "Clean upper headroom and balanced contrast make this piece equally comfortable behind lock-screen typography or desktop docks. Palette anchored in pitch cyan accents for 4K desktop and MacBook displays.",
+  "category": "minimal",
+  "tags": [
+    "minimal",
+    "calm",
+    "modern",
+    "nordic",
+    "arches",
+    "dark",
+    "desktop"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#000000",
+    "#001818",
+    "#000018"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/amoled-cyan-bauhaus-balance-4k/thumb.webp",
+  "preview": "/wallpapers/amoled-cyan-bauhaus-balance-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/amoled-cyan-bauhaus-balance-4k/amoled-cyan-bauhaus-balance-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/amoled-cyan-bauhaus-balance-4k/amoled-cyan-bauhaus-balance-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/amoled-cyan-bauhaus-balance-4k/amoled-cyan-bauhaus-balance-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

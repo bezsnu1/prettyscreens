@@ -1,0 +1,49 @@
+{
+  "title": "Slate Glacier Redrock Mesa Panorama",
+  "description": "Slate Glacier tones frame sun-baked desert mesas layered in warm twilight, rendered in razor-sharp detail for modern HiDPI screens on ultrawide 21:9 monitors.",
+  "story": "Built from crisp vector contours and soft radial illumination for sharp edges at any display scale. Palette anchored in slate glacier accents for ultrawide 21:9 monitors.",
+  "category": "nature",
+  "tags": [
+    "nature",
+    "desert",
+    "sunset",
+    "warm",
+    "calm",
+    "white",
+    "ultrawide"
+  ],
+  "color": "#a8b8c8",
+  "palette": [
+    "#a8b8c8",
+    "#7890a8",
+    "#f0f0f0",
+    "#90a8c0",
+    "#a8c0d8"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 1600,
+  "thumb": "/wallpapers/slate-glacier-redrock-mesa-21-9/thumb.webp",
+  "preview": "/wallpapers/slate-glacier-redrock-mesa-21-9/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 3840,
+      "height": 1600,
+      "file": "/wallpapers/slate-glacier-redrock-mesa-21-9/slate-glacier-redrock-mesa-21-9-original.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/slate-glacier-redrock-mesa-21-9/slate-glacier-redrock-mesa-21-9-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/slate-glacier-redrock-mesa-21-9/slate-glacier-redrock-mesa-21-9-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

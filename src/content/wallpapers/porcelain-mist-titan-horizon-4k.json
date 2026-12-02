@@ -1,0 +1,49 @@
+{
+  "title": "Porcelain Mist Titan Horizon Edition",
+  "description": "Porcelain Mist tones frame a tilted gas giant hovering over an atmospheric horizon, tuned for vivid high-contrast clarity without visual clutter on 4K desktop",
+  "story": "Inspired by modern Scandinavian industrial design and calm nocturnal light studies. Palette anchored in porcelain mist accents for 4K desktop and MacBook displays.",
+  "category": "space",
+  "tags": [
+    "space",
+    "astronomy",
+    "dark",
+    "night",
+    "modern",
+    "white",
+    "desktop"
+  ],
+  "color": "#c8c8b8",
+  "palette": [
+    "#c8c8b8",
+    "#d8d8d8",
+    "#c0a8a8",
+    "#f0f0f0",
+    "#d8d8c0"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/porcelain-mist-titan-horizon-4k/thumb.webp",
+  "preview": "/wallpapers/porcelain-mist-titan-horizon-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/porcelain-mist-titan-horizon-4k/porcelain-mist-titan-horizon-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/porcelain-mist-titan-horizon-4k/porcelain-mist-titan-horizon-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/porcelain-mist-titan-horizon-4k/porcelain-mist-titan-horizon-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

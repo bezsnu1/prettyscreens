@@ -80,7 +80,7 @@ const discoverJsonLd = [
   <section
     class="disc-shell"
     id="disc-shell"
-    data-feed={JSON.stringify(feedItems)}
+    data-feed={JSON.stringify(feedItems.slice(0, 12))}
     data-collections={JSON.stringify(collectionTitles)}
   >
     <h1 class="disc-sr-title">Discover Wallpapers Swipe Feed</h1>
@@ -1269,5 +1269,28 @@ const discoverJsonLd = [
     syncFilterPills();
     updateTasteUI();
     buildQueue();
+
+    // Hydrate full catalog asynchronously so /discover/ HTML stays tiny
+    fetch('/discover-feed.json')
+      .then((r) => (r.ok ? r.json() : []))
+      .then((full: FeedItem[]) => {
+        if (!Array.isArray(full) || full.length <= allItems.length) return;
+        const have = new Set(allItems.map((x) => x.id));
+        const extra = full.filter((x) => !have.has(x.id));
+        if (!extra.length) return;
+        allItems.push(...extra);
+        const curId = queue[currentIdx]?.item.id;
+        buildQueue();
+        if (curId) {
+          const idx = queue.findIndex((q) => q.item.id === curId);
+          if (idx > 0) {
+            const [cur] = queue.splice(idx, 1);
+            queue.unshift(cur);
+            currentIdx = 0;
+          }
+        }
+        if (counterEl) counterEl.textContent = `${currentIdx + 1}/${queue.length}`;
+      })
+      .catch(() => {});
   </script>
 </Base>

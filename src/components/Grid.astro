@@ -7,9 +7,12 @@ interface Props {
   items: CollectionEntry<'wallpapers'>[];
   filterable?: boolean;
   pageSize?: number;
+  maxSsrItems?: number;
 }
 
-const { items, filterable = false, pageSize = 24 } = Astro.props;
+const { items: rawItems, filterable = false, pageSize = 24, maxSsrItems = 72 } = Astro.props;
+const totalCount = rawItems.length;
+const items = rawItems.slice(0, maxSsrItems);
 const pathKey = Astro.url.pathname.replace(/[^a-z0-9]+/gi, '-').replace(/(^-|-$)/g, '') || 'home';
 const gridId = `grid-${pathKey}-${items.length}`;
 
@@ -176,6 +179,12 @@ const showColorFilter = availableColors.length > 1;
     <div class="load-more-wrap" data-load-more-wrap>
       <button type="button" class="btn secondary" data-load-more>Load more wallpapers</button>
     </div>
+  )}
+
+  {totalCount > items.length && (
+    <p class="muted" style="text-align:center;margin-top:0.85rem;font-size:0.84rem;">
+      Showing newest {items.length} of {totalCount} — <a href="/search/">browse all in Search →</a>
+    </p>
   )}
 </div>
 

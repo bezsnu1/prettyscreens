@@ -1,0 +1,49 @@
+{
+  "title": "Nordic Emerald Tundra Horizon Panorama",
+  "description": "Nordic Emerald tones frame sweeping arctic mountain silhouettes at blue hour, designed for distraction-free focus and crisp icon clarity on ultrawide 21:9 mon",
+  "story": "Each tonal band was tuned to avoid color banding on 4K and Retina panels while preserving rich shadow detail. Palette anchored in nordic emerald accents for ultrawide 21:9 monitors.",
+  "category": "nature",
+  "tags": [
+    "nature",
+    "mountains",
+    "nordic",
+    "calm",
+    "misty",
+    "green",
+    "ultrawide"
+  ],
+  "color": "#087848",
+  "palette": [
+    "#087848",
+    "#004830",
+    "#000000",
+    "#009078",
+    "#48c0a8"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 1600,
+  "thumb": "/wallpapers/nordic-emerald-tundra-horizon-21-9/thumb.webp",
+  "preview": "/wallpapers/nordic-emerald-tundra-horizon-21-9/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 3840,
+      "height": 1600,
+      "file": "/wallpapers/nordic-emerald-tundra-horizon-21-9/nordic-emerald-tundra-horizon-21-9-original.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/nordic-emerald-tundra-horizon-21-9/nordic-emerald-tundra-horizon-21-9-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/nordic-emerald-tundra-horizon-21-9/nordic-emerald-tundra-horizon-21-9-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

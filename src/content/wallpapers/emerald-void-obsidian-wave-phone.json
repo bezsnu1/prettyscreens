@@ -1,0 +1,49 @@
+{
+  "title": "Emerald Void Obsidian Wave Mobile",
+  "description": "Emerald Void tones frame flowing neon silk ribbons over an unlit AMOLED canvas, built to keep widgets, clocks, and desktop folders legible on iPhone and Andro",
+  "story": "Built from crisp vector contours and soft radial illumination for sharp edges at any display scale. Palette anchored in emerald void accents for iPhone and Android OLED screens.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "oled",
+    "dark",
+    "neon",
+    "cyberpunk",
+    "green",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#003018",
+    "#000000",
+    "#001800",
+    "#001818"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/emerald-void-obsidian-wave-phone/thumb.webp",
+  "preview": "/wallpapers/emerald-void-obsidian-wave-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/emerald-void-obsidian-wave-phone/emerald-void-obsidian-wave-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/emerald-void-obsidian-wave-phone/emerald-void-obsidian-wave-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/emerald-void-obsidian-wave-phone/emerald-void-obsidian-wave-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

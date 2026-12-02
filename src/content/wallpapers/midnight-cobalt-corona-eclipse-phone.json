@@ -1,0 +1,49 @@
+{
+  "title": "Midnight Cobalt Corona Eclipse Mobile",
+  "description": "Midnight Cobalt tones frame a luminous solar eclipse burning inside a midnight void, built to keep widgets, clocks, and desktop folders legible on iPhone and ",
+  "story": "Built from crisp vector contours and soft radial illumination for sharp edges at any display scale. Palette anchored in midnight cobalt accents for iPhone and Android OLED screens.",
+  "category": "space",
+  "tags": [
+    "space",
+    "astronomy",
+    "dark",
+    "night",
+    "modern",
+    "blue",
+    "phone"
+  ],
+  "color": "#080858",
+  "palette": [
+    "#080858",
+    "#003090",
+    "#0048c0",
+    "#3060a8",
+    "#000030"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/midnight-cobalt-corona-eclipse-phone/thumb.webp",
+  "preview": "/wallpapers/midnight-cobalt-corona-eclipse-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/midnight-cobalt-corona-eclipse-phone/midnight-cobalt-corona-eclipse-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/midnight-cobalt-corona-eclipse-phone/midnight-cobalt-corona-eclipse-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/midnight-cobalt-corona-eclipse-phone/midnight-cobalt-corona-eclipse-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

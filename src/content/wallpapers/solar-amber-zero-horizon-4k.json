@@ -1,0 +1,49 @@
+{
+  "title": "Solar Amber Zero Horizon Edition",
+  "description": "Solar Amber tones frame razor-sharp luminous vectors framed by true OLED black, rendered in razor-sharp detail for modern HiDPI screens on 4K desktop and MacB",
+  "story": "Layered procedural geometry and subtle atmospheric mist give this composition quiet depth without competing with screen icons. Palette anchored in solar amber accents for 4K desktop and MacBook displays.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "oled",
+    "dark",
+    "neon",
+    "cyberpunk",
+    "orange",
+    "desktop"
+  ],
+  "color": "#982808",
+  "palette": [
+    "#982808",
+    "#600000",
+    "#300000",
+    "#783018",
+    "#901800"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/solar-amber-zero-horizon-4k/thumb.webp",
+  "preview": "/wallpapers/solar-amber-zero-horizon-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/solar-amber-zero-horizon-4k/solar-amber-zero-horizon-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/solar-amber-zero-horizon-4k/solar-amber-zero-horizon-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/solar-amber-zero-horizon-4k/solar-amber-zero-horizon-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

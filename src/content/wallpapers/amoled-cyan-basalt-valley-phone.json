@@ -1,0 +1,49 @@
+{
+  "title": "Pitch Cyan Basalt Valley Mobile",
+  "description": "Pitch Cyan tones frame dark volcanic ridges cradling a serene highland valley, composed for serene daily workspaces and late-night sessions on iPhone and Andr",
+  "story": "Each tonal band was tuned to avoid color banding on 4K and Retina panels while preserving rich shadow detail. Palette anchored in pitch cyan accents for iPhone and Android OLED screens.",
+  "category": "nature",
+  "tags": [
+    "nature",
+    "mountains",
+    "nordic",
+    "calm",
+    "misty",
+    "dark",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#006078",
+    "#003048",
+    "#0090a8",
+    "#000030"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/amoled-cyan-basalt-valley-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-cyan-basalt-valley-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-cyan-basalt-valley-phone/amoled-cyan-basalt-valley-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/amoled-cyan-basalt-valley-phone/amoled-cyan-basalt-valley-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-cyan-basalt-valley-phone/amoled-cyan-basalt-valley-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

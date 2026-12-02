@@ -1,0 +1,49 @@
+{
+  "title": "Nordic Emerald Bauhaus Balance Mobile",
+  "description": "Nordic Emerald tones frame clean Bauhaus geometric forms arranged with serene spacing, designed for distraction-free focus and crisp icon clarity on iPhone an",
+  "story": "Inspired by modern Scandinavian industrial design and calm nocturnal light studies. Palette anchored in nordic emerald accents for iPhone and Android OLED screens.",
+  "category": "minimal",
+  "tags": [
+    "minimal",
+    "calm",
+    "modern",
+    "nordic",
+    "arches",
+    "green",
+    "phone"
+  ],
+  "color": "#084828",
+  "palette": [
+    "#084828",
+    "#006048",
+    "#009060",
+    "#30a878",
+    "#004830"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/nordic-emerald-bauhaus-balance-phone/thumb.webp",
+  "preview": "/wallpapers/nordic-emerald-bauhaus-balance-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/nordic-emerald-bauhaus-balance-phone/nordic-emerald-bauhaus-balance-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/nordic-emerald-bauhaus-balance-phone/nordic-emerald-bauhaus-balance-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/nordic-emerald-bauhaus-balance-phone/nordic-emerald-bauhaus-balance-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

@@ -1,0 +1,49 @@
+{
+  "title": "Obsidian Violet Silk Flow Panorama",
+  "description": "Obsidian Violet tones frame smooth iridescent silk ribbons curving across a rich gradient, built to keep widgets, clocks, and desktop folders legible on ultra",
+  "story": "Each tonal band was tuned to avoid color banding on 4K and Retina panels while preserving rich shadow detail. Palette anchored in obsidian violet accents for ultrawide 21:9 monitors.",
+  "category": "abstract",
+  "tags": [
+    "abstract",
+    "gradient",
+    "modern",
+    "calm",
+    "iridescent",
+    "purple",
+    "ultrawide"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#181830",
+    "#181860",
+    "#000000",
+    "#181818"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 1600,
+  "thumb": "/wallpapers/obsidian-violet-silk-flow-21-9/thumb.webp",
+  "preview": "/wallpapers/obsidian-violet-silk-flow-21-9/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 3840,
+      "height": 1600,
+      "file": "/wallpapers/obsidian-violet-silk-flow-21-9/obsidian-violet-silk-flow-21-9-original.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/obsidian-violet-silk-flow-21-9/obsidian-violet-silk-flow-21-9-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/obsidian-violet-silk-flow-21-9/obsidian-violet-silk-flow-21-9-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

@@ -1,0 +1,49 @@
+{
+  "title": "Emerald Void Void Portal Edition",
+  "description": "Emerald Void tones frame glowing concentric neon rings floating in pitch-black space, built to keep widgets, clocks, and desktop folders legible on 4K desktop",
+  "story": "Layered procedural geometry and subtle atmospheric mist give this composition quiet depth without competing with screen icons. Palette anchored in emerald void accents for 4K desktop and MacBook displays.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "oled",
+    "dark",
+    "neon",
+    "cyberpunk",
+    "green",
+    "desktop"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#003018",
+    "#000000",
+    "#001800",
+    "#001818"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/emerald-void-void-portal-4k/thumb.webp",
+  "preview": "/wallpapers/emerald-void-void-portal-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/emerald-void-void-portal-4k/emerald-void-void-portal-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/emerald-void-void-portal-4k/emerald-void-void-portal-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/emerald-void-void-portal-4k/emerald-void-void-portal-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

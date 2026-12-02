@@ -1,0 +1,49 @@
+{
+  "title": "Royal Amethyst Facet Shards Edition",
+  "description": "Royal Amethyst tones frame translucent geometric crystal shards catching directional light, tuned for vivid high-contrast clarity without visual clutter on 4K",
+  "story": "Clean upper headroom and balanced contrast make this piece equally comfortable behind lock-screen typography or desktop docks. Palette anchored in royal amethyst accents for 4K desktop and MacBook displays.",
+  "category": "abstract",
+  "tags": [
+    "abstract",
+    "gradient",
+    "modern",
+    "calm",
+    "iridescent",
+    "purple",
+    "desktop"
+  ],
+  "color": "#380888",
+  "palette": [
+    "#380888",
+    "#4800a8",
+    "#180060",
+    "#7830c0",
+    "#000030"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/royal-amethyst-facet-shards-4k/thumb.webp",
+  "preview": "/wallpapers/royal-amethyst-facet-shards-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/royal-amethyst-facet-shards-4k/royal-amethyst-facet-shards-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/royal-amethyst-facet-shards-4k/royal-amethyst-facet-shards-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/royal-amethyst-facet-shards-4k/royal-amethyst-facet-shards-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

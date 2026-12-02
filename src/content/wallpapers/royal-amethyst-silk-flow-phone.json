@@ -1,0 +1,49 @@
+{
+  "title": "Royal Amethyst Silk Flow Mobile",
+  "description": "Royal Amethyst tones frame smooth iridescent silk ribbons curving across a rich gradient, built to keep widgets, clocks, and desktop folders legible on iPhone",
+  "story": "Each tonal band was tuned to avoid color banding on 4K and Retina panels while preserving rich shadow detail. Palette anchored in royal amethyst accents for iPhone and Android OLED screens.",
+  "category": "abstract",
+  "tags": [
+    "abstract",
+    "gradient",
+    "modern",
+    "calm",
+    "iridescent",
+    "purple",
+    "phone"
+  ],
+  "color": "#480898",
+  "palette": [
+    "#480898",
+    "#7848a8",
+    "#300078",
+    "#181848",
+    "#483078"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/royal-amethyst-silk-flow-phone/thumb.webp",
+  "preview": "/wallpapers/royal-amethyst-silk-flow-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/royal-amethyst-silk-flow-phone/royal-amethyst-silk-flow-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/royal-amethyst-silk-flow-phone/royal-amethyst-silk-flow-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/royal-amethyst-silk-flow-phone/royal-amethyst-silk-flow-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

@@ -1,0 +1,49 @@
+{
+  "title": "Crimson Velvet Canyon Echo Edition",
+  "description": "Crimson Velvet tones frame deep terracotta canyon walls bathed in golden mist, rendered in razor-sharp detail for modern HiDPI screens on 4K desktop and MacBo",
+  "story": "Inspired by modern Scandinavian industrial design and calm nocturnal light studies. Palette anchored in crimson velvet accents for 4K desktop and MacBook displays.",
+  "category": "nature",
+  "tags": [
+    "nature",
+    "desert",
+    "sunset",
+    "warm",
+    "calm",
+    "red",
+    "desktop"
+  ],
+  "color": "#780808",
+  "palette": [
+    "#780808",
+    "#a83048",
+    "#180000",
+    "#900030",
+    "#480000"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/crimson-velvet-canyon-echo-4k/thumb.webp",
+  "preview": "/wallpapers/crimson-velvet-canyon-echo-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/crimson-velvet-canyon-echo-4k/crimson-velvet-canyon-echo-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/crimson-velvet-canyon-echo-4k/crimson-velvet-canyon-echo-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/crimson-velvet-canyon-echo-4k/crimson-velvet-canyon-echo-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

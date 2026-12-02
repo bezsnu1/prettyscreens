@@ -1,0 +1,49 @@
+{
+  "title": "Obsidian Violet Kinetic Spiral Edition",
+  "description": "Obsidian Violet tones frame a hypnotic golden-ratio dot spiral pulsing with soft color, designed for distraction-free focus and crisp icon clarity on 4K deskt",
+  "story": "Clean upper headroom and balanced contrast make this piece equally comfortable behind lock-screen typography or desktop docks. Palette anchored in obsidian violet accents for 4K desktop and MacBook displays.",
+  "category": "abstract",
+  "tags": [
+    "abstract",
+    "gradient",
+    "modern",
+    "calm",
+    "iridescent",
+    "purple",
+    "desktop"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#7800d8",
+    "#480090",
+    "#604878",
+    "#300060"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/obsidian-violet-kinetic-spiral-4k/thumb.webp",
+  "preview": "/wallpapers/obsidian-violet-kinetic-spiral-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/obsidian-violet-kinetic-spiral-4k/obsidian-violet-kinetic-spiral-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/obsidian-violet-kinetic-spiral-4k/obsidian-violet-kinetic-spiral-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/obsidian-violet-kinetic-spiral-4k/obsidian-violet-kinetic-spiral-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

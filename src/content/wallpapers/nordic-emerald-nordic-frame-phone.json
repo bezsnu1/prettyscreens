@@ -1,0 +1,49 @@
+{
+  "title": "Nordic Emerald Nordic Frame Mobile",
+  "description": "Nordic Emerald tones frame minimalist architectural lines and soft frosted glass depth, rendered in razor-sharp detail for modern HiDPI screens on iPhone and ",
+  "story": "Each tonal band was tuned to avoid color banding on 4K and Retina panels while preserving rich shadow detail. Palette anchored in nordic emerald accents for iPhone and Android OLED screens.",
+  "category": "minimal",
+  "tags": [
+    "minimal",
+    "calm",
+    "modern",
+    "nordic",
+    "arches",
+    "green",
+    "phone"
+  ],
+  "color": "#087848",
+  "palette": [
+    "#087848",
+    "#00a878",
+    "#004830",
+    "#007848",
+    "#009060"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/nordic-emerald-nordic-frame-phone/thumb.webp",
+  "preview": "/wallpapers/nordic-emerald-nordic-frame-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/nordic-emerald-nordic-frame-phone/nordic-emerald-nordic-frame-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/nordic-emerald-nordic-frame-phone/nordic-emerald-nordic-frame-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/nordic-emerald-nordic-frame-phone/nordic-emerald-nordic-frame-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

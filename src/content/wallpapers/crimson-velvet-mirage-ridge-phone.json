@@ -1,0 +1,49 @@
+{
+  "title": "Crimson Velvet Mirage Ridge Mobile",
+  "description": "Crimson Velvet tones frame smooth ochre dune crests catching late afternoon light, composed for serene daily workspaces and late-night sessions on iPhone and ",
+  "story": "Clean upper headroom and balanced contrast make this piece equally comfortable behind lock-screen typography or desktop docks. Palette anchored in crimson velvet accents for iPhone and Android OLED screens.",
+  "category": "nature",
+  "tags": [
+    "nature",
+    "desert",
+    "sunset",
+    "warm",
+    "calm",
+    "red",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#600000",
+    "#a80030",
+    "#d80048",
+    "#300000"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/crimson-velvet-mirage-ridge-phone/thumb.webp",
+  "preview": "/wallpapers/crimson-velvet-mirage-ridge-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/crimson-velvet-mirage-ridge-phone/crimson-velvet-mirage-ridge-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/crimson-velvet-mirage-ridge-phone/crimson-velvet-mirage-ridge-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/crimson-velvet-mirage-ridge-phone/crimson-velvet-mirage-ridge-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

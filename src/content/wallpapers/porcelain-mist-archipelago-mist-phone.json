@@ -1,0 +1,49 @@
+{
+  "title": "Porcelain Mist Archipelago Mist Mobile",
+  "description": "Porcelain Mist tones frame quiet coastal islands mirrored across a glassy sea horizon, crafted with smooth gradients and balanced negative space on iPhone and",
+  "story": "Each tonal band was tuned to avoid color banding on 4K and Retina panels while preserving rich shadow detail. Palette anchored in porcelain mist accents for iPhone and Android OLED screens.",
+  "category": "nature",
+  "tags": [
+    "nature",
+    "ocean",
+    "calm",
+    "nordic",
+    "misty",
+    "white",
+    "phone"
+  ],
+  "color": "#d8d8d8",
+  "palette": [
+    "#d8d8d8",
+    "#a8a890",
+    "#c0c0c0",
+    "#f0f0f0",
+    "#d8d8c0"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/porcelain-mist-archipelago-mist-phone/thumb.webp",
+  "preview": "/wallpapers/porcelain-mist-archipelago-mist-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/porcelain-mist-archipelago-mist-phone/porcelain-mist-archipelago-mist-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/porcelain-mist-archipelago-mist-phone/porcelain-mist-archipelago-mist-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/porcelain-mist-archipelago-mist-phone/porcelain-mist-archipelago-mist-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

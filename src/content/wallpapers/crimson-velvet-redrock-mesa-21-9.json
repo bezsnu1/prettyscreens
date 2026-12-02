@@ -1,0 +1,49 @@
+{
+  "title": "Crimson Velvet Redrock Mesa Panorama",
+  "description": "Crimson Velvet tones frame sun-baked desert mesas layered in warm twilight, tuned for vivid high-contrast clarity without visual clutter on ultrawide 21:9 mon",
+  "story": "Built from crisp vector contours and soft radial illumination for sharp edges at any display scale. Palette anchored in crimson velvet accents for ultrawide 21:9 monitors.",
+  "category": "nature",
+  "tags": [
+    "nature",
+    "desert",
+    "sunset",
+    "warm",
+    "calm",
+    "red",
+    "ultrawide"
+  ],
+  "color": "#880808",
+  "palette": [
+    "#880808",
+    "#000000",
+    "#a80030",
+    "#480000",
+    "#780030"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 1600,
+  "thumb": "/wallpapers/crimson-velvet-redrock-mesa-21-9/thumb.webp",
+  "preview": "/wallpapers/crimson-velvet-redrock-mesa-21-9/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 3840,
+      "height": 1600,
+      "file": "/wallpapers/crimson-velvet-redrock-mesa-21-9/crimson-velvet-redrock-mesa-21-9-original.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/crimson-velvet-redrock-mesa-21-9/crimson-velvet-redrock-mesa-21-9-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/crimson-velvet-redrock-mesa-21-9/crimson-velvet-redrock-mesa-21-9-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

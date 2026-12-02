@@ -1,0 +1,49 @@
+{
+  "title": "Crimson Velvet Erg Dunes Edition",
+  "description": "Crimson Velvet tones frame sculpted wind-carved sand dunes glowing at dusk, crafted with smooth gradients and balanced negative space on 4K desktop and MacBoo",
+  "story": "Built from crisp vector contours and soft radial illumination for sharp edges at any display scale. Palette anchored in crimson velvet accents for 4K desktop and MacBook displays.",
+  "category": "nature",
+  "tags": [
+    "nature",
+    "desert",
+    "sunset",
+    "warm",
+    "calm",
+    "red",
+    "desktop"
+  ],
+  "color": "#780808",
+  "palette": [
+    "#780808",
+    "#480000",
+    "#180000",
+    "#c00030",
+    "#ffa8a8"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/crimson-velvet-erg-dunes-4k/thumb.webp",
+  "preview": "/wallpapers/crimson-velvet-erg-dunes-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/crimson-velvet-erg-dunes-4k/crimson-velvet-erg-dunes-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/crimson-velvet-erg-dunes-4k/crimson-velvet-erg-dunes-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/crimson-velvet-erg-dunes-4k/crimson-velvet-erg-dunes-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

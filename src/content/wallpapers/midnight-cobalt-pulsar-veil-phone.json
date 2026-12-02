@@ -1,0 +1,49 @@
+{
+  "title": "Midnight Cobalt Pulsar Veil Mobile",
+  "description": "Midnight Cobalt tones frame radiant stardust ribbons weaving around an orbital moon, rendered in razor-sharp detail for modern HiDPI screens on iPhone and And",
+  "story": "Each tonal band was tuned to avoid color banding on 4K and Retina panels while preserving rich shadow detail. Palette anchored in midnight cobalt accents for iPhone and Android OLED screens.",
+  "category": "space",
+  "tags": [
+    "space",
+    "astronomy",
+    "dark",
+    "night",
+    "modern",
+    "blue",
+    "phone"
+  ],
+  "color": "#082878",
+  "palette": [
+    "#082878",
+    "#000048",
+    "#4878c0",
+    "#004890",
+    "#1860a8"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/midnight-cobalt-pulsar-veil-phone/thumb.webp",
+  "preview": "/wallpapers/midnight-cobalt-pulsar-veil-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/midnight-cobalt-pulsar-veil-phone/midnight-cobalt-pulsar-veil-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/midnight-cobalt-pulsar-veil-phone/midnight-cobalt-pulsar-veil-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/midnight-cobalt-pulsar-veil-phone/midnight-cobalt-pulsar-veil-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

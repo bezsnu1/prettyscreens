@@ -1,0 +1,49 @@
+{
+  "title": "Obsidian Violet Facet Shards Edition",
+  "description": "Obsidian Violet tones frame translucent geometric crystal shards catching directional light, built to keep widgets, clocks, and desktop folders legible on 4K ",
+  "story": "Layered procedural geometry and subtle atmospheric mist give this composition quiet depth without competing with screen icons. Palette anchored in obsidian violet accents for 4K desktop and MacBook displays.",
+  "category": "abstract",
+  "tags": [
+    "abstract",
+    "gradient",
+    "modern",
+    "calm",
+    "iridescent",
+    "purple",
+    "desktop"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#000048",
+    "#9048c0",
+    "#6000a8",
+    "#a860d8"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/obsidian-violet-facet-shards-4k/thumb.webp",
+  "preview": "/wallpapers/obsidian-violet-facet-shards-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/obsidian-violet-facet-shards-4k/obsidian-violet-facet-shards-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/obsidian-violet-facet-shards-4k/obsidian-violet-facet-shards-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/obsidian-violet-facet-shards-4k/obsidian-violet-facet-shards-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

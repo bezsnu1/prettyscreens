@@ -1,0 +1,49 @@
+{
+  "title": "Porcelain Mist Quasar Drift Mobile",
+  "description": "Porcelain Mist tones frame glowing cosmic nebula clouds drifting past bright stars, crafted with smooth gradients and balanced negative space on iPhone and An",
+  "story": "Each tonal band was tuned to avoid color banding on 4K and Retina panels while preserving rich shadow detail. Palette anchored in porcelain mist accents for iPhone and Android OLED screens.",
+  "category": "space",
+  "tags": [
+    "space",
+    "astronomy",
+    "dark",
+    "night",
+    "modern",
+    "white",
+    "phone"
+  ],
+  "color": "#c8c8b8",
+  "palette": [
+    "#c8c8b8",
+    "#d8d8d8",
+    "#f0f0f0",
+    "#c0a8a8",
+    "#f0f0d8"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/porcelain-mist-quasar-drift-phone/thumb.webp",
+  "preview": "/wallpapers/porcelain-mist-quasar-drift-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/porcelain-mist-quasar-drift-phone/porcelain-mist-quasar-drift-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/porcelain-mist-quasar-drift-phone/porcelain-mist-quasar-drift-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/porcelain-mist-quasar-drift-phone/porcelain-mist-quasar-drift-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

@@ -1,0 +1,49 @@
+{
+  "title": "Porcelain Mist Archipelago Mist Edition",
+  "description": "Porcelain Mist tones frame quiet coastal islands mirrored across a glassy sea horizon, rendered in razor-sharp detail for modern HiDPI screens on 4K desktop a",
+  "story": "Layered procedural geometry and subtle atmospheric mist give this composition quiet depth without competing with screen icons. Palette anchored in porcelain mist accents for 4K desktop and MacBook displays.",
+  "category": "nature",
+  "tags": [
+    "nature",
+    "ocean",
+    "calm",
+    "nordic",
+    "misty",
+    "white",
+    "desktop"
+  ],
+  "color": "#c8c8b8",
+  "palette": [
+    "#c8c8b8",
+    "#c0a8a8",
+    "#a89090",
+    "#d8d8d8",
+    "#c0c0a8"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/porcelain-mist-archipelago-mist-4k/thumb.webp",
+  "preview": "/wallpapers/porcelain-mist-archipelago-mist-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/porcelain-mist-archipelago-mist-4k/porcelain-mist-archipelago-mist-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/porcelain-mist-archipelago-mist-4k/porcelain-mist-archipelago-mist-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/porcelain-mist-archipelago-mist-4k/porcelain-mist-archipelago-mist-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

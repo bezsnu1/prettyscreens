@@ -1,0 +1,49 @@
+{
+  "title": "Crimson Velvet Skyline Dusk Edition",
+  "description": "Crimson Velvet tones frame crisp modernist architectural silhouettes against twilight mist, rendered in razor-sharp detail for modern HiDPI screens on 4K desk",
+  "story": "Inspired by modern Scandinavian industrial design and calm nocturnal light studies. Palette anchored in crimson velvet accents for 4K desktop and MacBook displays.",
+  "category": "architecture",
+  "tags": [
+    "architecture",
+    "minimal",
+    "modern",
+    "arches",
+    "calm",
+    "red",
+    "desktop"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#600000",
+    "#a81848",
+    "#900030",
+    "#d80030"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/crimson-velvet-skyline-dusk-4k/thumb.webp",
+  "preview": "/wallpapers/crimson-velvet-skyline-dusk-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/crimson-velvet-skyline-dusk-4k/crimson-velvet-skyline-dusk-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/crimson-velvet-skyline-dusk-4k/crimson-velvet-skyline-dusk-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/crimson-velvet-skyline-dusk-4k/crimson-velvet-skyline-dusk-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

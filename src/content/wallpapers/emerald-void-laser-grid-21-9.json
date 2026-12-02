@@ -1,0 +1,48 @@
+{
+  "title": "Emerald Void Laser Grid Panorama",
+  "description": "Emerald Void tones frame crisp retro-futuristic synth lines slicing through pure black, tuned for vivid high-contrast clarity without visual clutter on ultraw",
+  "story": "Each tonal band was tuned to avoid color banding on 4K and Retina panels while preserving rich shadow detail. Palette anchored in emerald void accents for ultrawide 21:9 monitors.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "oled",
+    "dark",
+    "neon",
+    "cyberpunk",
+    "green",
+    "ultrawide"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#000000",
+    "#001800",
+    "#001818"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 1600,
+  "thumb": "/wallpapers/emerald-void-laser-grid-21-9/thumb.webp",
+  "preview": "/wallpapers/emerald-void-laser-grid-21-9/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 3840,
+      "height": 1600,
+      "file": "/wallpapers/emerald-void-laser-grid-21-9/emerald-void-laser-grid-21-9-original.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/emerald-void-laser-grid-21-9/emerald-void-laser-grid-21-9-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/emerald-void-laser-grid-21-9/emerald-void-laser-grid-21-9-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

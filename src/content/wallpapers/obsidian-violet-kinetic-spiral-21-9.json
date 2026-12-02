@@ -1,0 +1,49 @@
+{
+  "title": "Obsidian Violet Kinetic Spiral Panorama",
+  "description": "Obsidian Violet tones frame a hypnotic golden-ratio dot spiral pulsing with soft color, designed for distraction-free focus and crisp icon clarity on ultrawid",
+  "story": "Each tonal band was tuned to avoid color banding on 4K and Retina panels while preserving rich shadow detail. Palette anchored in obsidian violet accents for ultrawide 21:9 monitors.",
+  "category": "abstract",
+  "tags": [
+    "abstract",
+    "gradient",
+    "modern",
+    "calm",
+    "iridescent",
+    "purple",
+    "ultrawide"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#000030",
+    "#180060",
+    "#480090",
+    "#7818a8"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 1600,
+  "thumb": "/wallpapers/obsidian-violet-kinetic-spiral-21-9/thumb.webp",
+  "preview": "/wallpapers/obsidian-violet-kinetic-spiral-21-9/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 3840,
+      "height": 1600,
+      "file": "/wallpapers/obsidian-violet-kinetic-spiral-21-9/obsidian-violet-kinetic-spiral-21-9-original.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/obsidian-violet-kinetic-spiral-21-9/obsidian-violet-kinetic-spiral-21-9-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/obsidian-violet-kinetic-spiral-21-9/obsidian-violet-kinetic-spiral-21-9-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

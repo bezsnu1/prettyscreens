@@ -1,0 +1,49 @@
+{
+  "title": "Royal Amethyst Facet Shards Mobile",
+  "description": "Royal Amethyst tones frame translucent geometric crystal shards catching directional light, built to keep widgets, clocks, and desktop folders legible on iPho",
+  "story": "Built from crisp vector contours and soft radial illumination for sharp edges at any display scale. Palette anchored in royal amethyst accents for iPhone and Android OLED screens.",
+  "category": "abstract",
+  "tags": [
+    "abstract",
+    "gradient",
+    "modern",
+    "calm",
+    "iridescent",
+    "purple",
+    "phone"
+  ],
+  "color": "#480898",
+  "palette": [
+    "#480898",
+    "#7848a8",
+    "#000030",
+    "#301860",
+    "#603090"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/royal-amethyst-facet-shards-phone/thumb.webp",
+  "preview": "/wallpapers/royal-amethyst-facet-shards-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/royal-amethyst-facet-shards-phone/royal-amethyst-facet-shards-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/royal-amethyst-facet-shards-phone/royal-amethyst-facet-shards-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/royal-amethyst-facet-shards-phone/royal-amethyst-facet-shards-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

@@ -1,0 +1,49 @@
+{
+  "title": "Slate Glacier Mirage Ridge Mobile",
+  "description": "Slate Glacier tones frame smooth ochre dune crests catching late afternoon light, built to keep widgets, clocks, and desktop folders legible on iPhone and And",
+  "story": "Inspired by modern Scandinavian industrial design and calm nocturnal light studies. Palette anchored in slate glacier accents for iPhone and Android OLED screens.",
+  "category": "nature",
+  "tags": [
+    "nature",
+    "desert",
+    "sunset",
+    "warm",
+    "calm",
+    "white",
+    "phone"
+  ],
+  "color": "#a8b8c8",
+  "palette": [
+    "#a8b8c8",
+    "#7890a8",
+    "#c0d8d8",
+    "#f0f0f0",
+    "#90a8c0"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/slate-glacier-mirage-ridge-phone/thumb.webp",
+  "preview": "/wallpapers/slate-glacier-mirage-ridge-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/slate-glacier-mirage-ridge-phone/slate-glacier-mirage-ridge-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/slate-glacier-mirage-ridge-phone/slate-glacier-mirage-ridge-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/slate-glacier-mirage-ridge-phone/slate-glacier-mirage-ridge-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

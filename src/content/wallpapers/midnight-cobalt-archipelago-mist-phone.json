@@ -1,0 +1,49 @@
+{
+  "title": "Midnight Cobalt Archipelago Mist Mobile",
+  "description": "Midnight Cobalt tones frame quiet coastal islands mirrored across a glassy sea horizon, crafted with smooth gradients and balanced negative space on iPhone an",
+  "story": "Clean upper headroom and balanced contrast make this piece equally comfortable behind lock-screen typography or desktop docks. Palette anchored in midnight cobalt accents for iPhone and Android OLED screens.",
+  "category": "nature",
+  "tags": [
+    "nature",
+    "ocean",
+    "calm",
+    "nordic",
+    "misty",
+    "blue",
+    "phone"
+  ],
+  "color": "#082888",
+  "palette": [
+    "#082888",
+    "#0048c0",
+    "#003060",
+    "#0060f0",
+    "#184878"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/midnight-cobalt-archipelago-mist-phone/thumb.webp",
+  "preview": "/wallpapers/midnight-cobalt-archipelago-mist-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/midnight-cobalt-archipelago-mist-phone/midnight-cobalt-archipelago-mist-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/midnight-cobalt-archipelago-mist-phone/midnight-cobalt-archipelago-mist-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/midnight-cobalt-archipelago-mist-phone/midnight-cobalt-archipelago-mist-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

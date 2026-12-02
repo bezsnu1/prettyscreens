@@ -1,0 +1,49 @@
+{
+  "title": "Slate Glacier Redrock Mesa Edition",
+  "description": "Slate Glacier tones frame sun-baked desert mesas layered in warm twilight, rendered in razor-sharp detail for modern HiDPI screens on 4K desktop and MacBook d",
+  "story": "Inspired by modern Scandinavian industrial design and calm nocturnal light studies. Palette anchored in slate glacier accents for 4K desktop and MacBook displays.",
+  "category": "nature",
+  "tags": [
+    "nature",
+    "desert",
+    "sunset",
+    "warm",
+    "calm",
+    "white",
+    "desktop"
+  ],
+  "color": "#a8b8c8",
+  "palette": [
+    "#a8b8c8",
+    "#c0d8d8",
+    "#78a8c0",
+    "#f0f0f0",
+    "#90a8c0"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/slate-glacier-redrock-mesa-4k/thumb.webp",
+  "preview": "/wallpapers/slate-glacier-redrock-mesa-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/slate-glacier-redrock-mesa-4k/slate-glacier-redrock-mesa-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/slate-glacier-redrock-mesa-4k/slate-glacier-redrock-mesa-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/slate-glacier-redrock-mesa-4k/slate-glacier-redrock-mesa-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

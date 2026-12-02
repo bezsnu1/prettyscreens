@@ -1,0 +1,49 @@
+{
+  "title": "Slate Glacier Glass Atrium Edition",
+  "description": "Slate Glacier tones frame frosted geometric glass panels catching clean studio reflections, tuned for vivid high-contrast clarity without visual clutter on 4K",
+  "story": "Layered procedural geometry and subtle atmospheric mist give this composition quiet depth without competing with screen icons. Palette anchored in slate glacier accents for 4K desktop and MacBook displays.",
+  "category": "architecture",
+  "tags": [
+    "architecture",
+    "minimal",
+    "modern",
+    "arches",
+    "calm",
+    "white",
+    "desktop"
+  ],
+  "color": "#c8d8d8",
+  "palette": [
+    "#c8d8d8",
+    "#a8c0d8",
+    "#f0f0f0",
+    "#6090a8",
+    "#90a8c0"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/slate-glacier-glass-atrium-4k/thumb.webp",
+  "preview": "/wallpapers/slate-glacier-glass-atrium-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/slate-glacier-glass-atrium-4k/slate-glacier-glass-atrium-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/slate-glacier-glass-atrium-4k/slate-glacier-glass-atrium-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/slate-glacier-glass-atrium-4k/slate-glacier-glass-atrium-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

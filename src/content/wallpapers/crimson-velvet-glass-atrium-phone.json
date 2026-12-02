@@ -1,0 +1,49 @@
+{
+  "title": "Crimson Velvet Glass Atrium Mobile",
+  "description": "Crimson Velvet tones frame frosted geometric glass panels catching clean studio reflections, designed for distraction-free focus and crisp icon clarity on iPh",
+  "story": "Inspired by modern Scandinavian industrial design and calm nocturnal light studies. Palette anchored in crimson velvet accents for iPhone and Android OLED screens.",
+  "category": "architecture",
+  "tags": [
+    "architecture",
+    "minimal",
+    "modern",
+    "arches",
+    "calm",
+    "red",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#900018",
+    "#300000",
+    "#d80030",
+    "#d84860"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/crimson-velvet-glass-atrium-phone/thumb.webp",
+  "preview": "/wallpapers/crimson-velvet-glass-atrium-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/crimson-velvet-glass-atrium-phone/crimson-velvet-glass-atrium-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/crimson-velvet-glass-atrium-phone/crimson-velvet-glass-atrium-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/crimson-velvet-glass-atrium-phone/crimson-velvet-glass-atrium-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}

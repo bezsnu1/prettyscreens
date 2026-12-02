@@ -1,0 +1,49 @@
+{
+  "title": "Crimson Velvet Metro Tower Mobile",
+  "description": "Crimson Velvet tones frame sleek urban tower verticals framed in atmospheric depth, tuned for vivid high-contrast clarity without visual clutter on iPhone and",
+  "story": "Built from crisp vector contours and soft radial illumination for sharp edges at any display scale. Palette anchored in crimson velvet accents for iPhone and Android OLED screens.",
+  "category": "architecture",
+  "tags": [
+    "architecture",
+    "minimal",
+    "modern",
+    "arches",
+    "calm",
+    "red",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#480000",
+    "#780000",
+    "#901830",
+    "#c06078"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2796,
+  "thumb": "/wallpapers/crimson-velvet-metro-tower-phone/thumb.webp",
+  "preview": "/wallpapers/crimson-velvet-metro-tower-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/crimson-velvet-metro-tower-phone/crimson-velvet-metro-tower-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/crimson-velvet-metro-tower-phone/crimson-velvet-metro-tower-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/crimson-velvet-metro-tower-phone/crimson-velvet-metro-tower-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}
