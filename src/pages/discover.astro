@@ -38,7 +38,7 @@ const AD_EVERY = 8;
     <div class="feed" data-feed tabindex="0" aria-label="Wallpapers, scroll for next" role="feed" aria-busy="true">
       {first && firstDl && (
         <article class="feed-slide" data-slug={first.id} data-ssr aria-label={first.data.title} style={`--c:${first.data.color}`}>
-          <img class="feed-bg" src={img(first.data.thumb)} alt="" aria-hidden="true" />
+          <img class="feed-bg" src={img(first.data.thumb)} alt="" aria-hidden="true" width="600" height={Math.round((600 * first.data.height) / first.data.width)} />
           <img
             class={`feed-img ${first.data.orientation}`}
             src={img(firstDl.file)}
