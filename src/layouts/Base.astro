@@ -1,6 +1,8 @@
 ---
 import { SITE } from '../site.config.mjs';
 import { ADSENSE_CLIENT } from '../lib/utils';
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource/instrument-serif/latin-400.css';
 import '../styles/global.css';
 
 interface Props {
@@ -42,7 +44,7 @@ const pathname = Astro.url.pathname;
 const navLinks = [
   { href: '/desktop/', label: 'Desktop', match: '/desktop/' },
   { href: '/phone/', label: 'Phone', match: '/phone/' },
-  { href: '/discover/', label: 'Discover', match: '/discover/' },
+  { href: '/discover/', label: 'Feed', match: '/discover/' },
   { href: '/collections/', label: 'Collections', match: '/collections/' },
   { href: '/create/', label: 'Create', match: '/create/' },
   { href: '/saved/', label: 'Saved', match: '/saved/', isSaved: true },
@@ -50,8 +52,6 @@ const navLinks = [
 
 const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const safeJsonLd = (schema: object) => JSON.stringify(schema).replace(/</g, '\\u003c');
-const fontsHref =
-  'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap';
 ---
 <!doctype html>
 <html lang="en" data-theme="dark">
@@ -69,10 +69,6 @@ const fontsHref =
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS Feed`} href="/rss.xml" />
     {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link id="google-fonts-css" rel="stylesheet" href={fontsHref} media="print" />
-    <noscript><link rel="stylesheet" href={fontsHref} /></noscript>
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -86,8 +82,6 @@ const fontsHref =
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
     <script is:inline>
       (() => {
-        const fontLink = document.getElementById('google-fonts-css');
-        if (fontLink) fontLink.media = 'all';
         try {
           const saved = localStorage.getItem('wh_theme_v1');
           const theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
@@ -117,7 +111,6 @@ const fontsHref =
     <slot name="head" />
   </head>
   <body>
-    <div id="wh-scroll-bar" aria-hidden="true"></div>
     <svg aria-hidden="true" width="0" height="0" style="display:none">
       <symbol id="ic-orient-portrait" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="1.5" width="8" height="13" rx="1.6" /></symbol>
       <symbol id="ic-orient-square" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="2.5" width="11" height="11" rx="1.6" /></symbol>
@@ -228,7 +221,6 @@ const fontsHref =
             <a href="/rss.xml">RSS</a>
             <button type="button" class="footer-kbd-btn" id="footer-theme-toggle">Theme</button>
             <button type="button" class="footer-kbd-btn" id="open-shortcuts-btn">Shortcuts (?)</button>
-            <span class="footer-kbd-btn" id="wh-streak-pill" hidden aria-label="Daily visit streak"></span>
           </p>
         </div>
       </div>
@@ -269,7 +261,7 @@ const fontsHref =
           <rect x="4" y="3" width="16" height="18" rx="3" />
           <polygon points="10 9 15 12 10 15 10 9" />
         </svg>
-        <span>Swipe</span>
+        <span>Feed</span>
       </a>
       <a href="/phone/" class={pathname.startsWith('/phone/') ? 'is-active' : undefined} aria-current={pathname.startsWith('/phone/') ? 'page' : undefined}>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -339,19 +331,10 @@ const fontsHref =
             <circle cx="9" cy="9" r="5.5" />
             <line x1="13.5" y1="13.5" x2="17" y2="17" />
           </svg>
-          <input id="wh-cmd-input" type="search" placeholder="Search 79+ wallpapers, colors, or jump to a page…" autocomplete="off" aria-label="Quick search" />
+          <input id="wh-cmd-input" type="search" placeholder="Search wallpapers, colors or pages" autocomplete="off" aria-label="Quick search" />
           <kbd>Esc</kbd>
         </div>
         <div class="wh-cmd-body" id="wh-cmd-results"></div>
-      </div>
-    </div>
-
-    <!-- Discreet PWA Install Banner (Item 74) -->
-    <div class="wh-pwa-banner" id="wh-pwa-banner" role="region" aria-label="Install app" hidden>
-      <span>Install <strong>{SITE.name}</strong> for offline 4K Studio &amp; instant access</span>
-      <div style="display:flex;gap:0.4rem;">
-        <button type="button" class="btn" id="wh-pwa-install" style="padding:0.32rem 0.7rem;font-size:0.78rem;">Install</button>
-        <button type="button" class="btn secondary" id="wh-pwa-dismiss" aria-label="Dismiss install prompt" title="Dismiss" style="padding:0.32rem 0.55rem;font-size:0.78rem;">×</button>
       </div>
     </div>
 
@@ -485,7 +468,7 @@ const fontsHref =
         const cmdResults = document.getElementById('wh-cmd-results');
         let cmdIndex = null;
         const quickRoutes = [
-          { title: 'Discover Swipe Feed', sub: 'Full-screen swipe & For You feed', href: '/discover/' },
+          { title: 'Feed', sub: 'Full-screen vertical wallpaper feed', href: '/discover/' },
           { title: '4K Wallpaper Studio', sub: 'Create custom 4K & phone wallpapers', href: '/create/' },
           { title: 'True 4K Wallpapers', sub: 'Native 3840×2160 UHD backgrounds', href: '/4k/' },
           { title: 'AMOLED & OLED Dark', sub: 'Pure #000000 battery-friendly picks', href: '/amoled/' },
@@ -640,30 +623,6 @@ const fontsHref =
         document.getElementById('theme-toggle')?.addEventListener('click', toggleTheme);
         document.getElementById('footer-theme-toggle')?.addEventListener('click', toggleTheme);
 
-        // Daily Streak counter (local, private)
-        try {
-          const today = new Date().toISOString().slice(0, 10);
-          const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-          const raw = JSON.parse(localStorage.getItem('wh_daily_streak_v1') || 'null');
-          let count = 1;
-          if (raw && typeof raw.lastDate === 'string' && typeof raw.count === 'number') {
-            count = raw.lastDate === today ? raw.count : raw.lastDate === yesterday ? raw.count + 1 : 1;
-          }
-          localStorage.setItem('wh_daily_streak_v1', JSON.stringify({ count, lastDate: today }));
-          const streakEl = document.getElementById('wh-streak-pill');
-          if (streakEl && count >= 1) {
-            streakEl.textContent = `${count}d streak`;
-            streakEl.hidden = false;
-          }
-        } catch {}
-
-        // Mobile tabbar subtle haptic tap
-        document.querySelectorAll('.mobile-tabbar a').forEach((a) => {
-          a.addEventListener('click', () => {
-            try { navigator.vibrate?.(10); } catch {}
-          });
-        });
-
         // Keyboard shortcuts help dialog (?) + / and Ctrl+K command palette
         const shortcutsDialog = document.getElementById('shortcuts-dialog');
         const openShortcutsBtn = document.getElementById('open-shortcuts-btn');
@@ -732,16 +691,11 @@ const fontsHref =
         });
 
         const backToTop = document.getElementById('back-to-top');
-        const scrollBar = document.getElementById('wh-scroll-bar');
-        if (backToTop || scrollBar) {
+        if (backToTop) {
           let scrollTick = false;
           const syncScrollUi = () => {
             scrollTick = false;
             if (backToTop) backToTop.hidden = window.scrollY < Math.max(480, window.innerHeight * 1.5);
-            if (scrollBar) {
-              const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-              scrollBar.style.width = `${Math.min(100, (window.scrollY / maxScroll) * 100).toFixed(1)}%`;
-            }
           };
           const onScroll = () => {
             if (!scrollTick) {
@@ -755,42 +709,6 @@ const fontsHref =
           });
           syncScrollUi();
         }
-
-        // C8: Client-side "New" badge for wallpapers added in the last 7 days
-        const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
-        const nowMs = Date.now();
-        document.querySelectorAll('.card[data-added]').forEach((card) => {
-          const addedMs = Number(card.getAttribute('data-added') || 0);
-          if (addedMs > 0 && nowMs - addedMs <= SEVEN_DAYS_MS && nowMs >= addedMs - 86400000) {
-            const badge = card.querySelector('[data-new-badge]');
-            if (badge) badge.hidden = false;
-          }
-        });
-
-        // PWA Install Banner (Item 74)
-        const pwaBanner = document.getElementById('wh-pwa-banner');
-        const pwaInstallBtn = document.getElementById('wh-pwa-install');
-        const pwaDismissBtn = document.getElementById('wh-pwa-dismiss');
-        let deferredPrompt = null;
-        window.addEventListener('beforeinstallprompt', (e) => {
-          e.preventDefault();
-          deferredPrompt = e;
-          try {
-            if (localStorage.getItem('wh_pwa_dismissed_v1') === '1') return;
-          } catch {}
-          if (pwaBanner) pwaBanner.hidden = false;
-        });
-        pwaInstallBtn?.addEventListener('click', async () => {
-          if (!deferredPrompt) return;
-          deferredPrompt.prompt();
-          try { await deferredPrompt.userChoice; } catch {}
-          deferredPrompt = null;
-          if (pwaBanner) pwaBanner.hidden = true;
-        });
-        pwaDismissBtn?.addEventListener('click', () => {
-          if (pwaBanner) pwaBanner.hidden = true;
-          try { localStorage.setItem('wh_pwa_dismissed_v1', '1'); } catch {}
-        });
 
         // Smooth card thumbnail fade-in without repeated inline onload attributes
         document.querySelectorAll('img.card-img').forEach((im) => {

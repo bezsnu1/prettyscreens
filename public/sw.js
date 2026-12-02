@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'wh-shell-v4';
+const SHELL_CACHE = 'wh-shell-v5';
 const IMG_CACHE = 'wh-img-v1';
 const MAX_IMG_ENTRIES = 60;
 const MAX_SHELL_ENTRIES = 40;

@@ -2446,3 +2446,173 @@ h2 {
 @keyframes whFadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
 .wh-cmd-item.is-selected { background: var(--surface-hover); }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* ==========================================================================
+   Design reset 2026-12 — "quiet gallery" (see docs/DESIGN.md)
+   The wallpapers are the design. One neutral palette, the primary action is
+   the only filled control, no orange glow, no pill soup, no tech-mono labels.
+   ========================================================================== */
+:root,
+[data-theme='dark'] {
+  --bg: #0c0c0b;
+  --bg-elevated: #131312;
+  --surface: #191918;
+  --surface-hover: #222220;
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #ecebe6;
+  --muted: #8f8e88;
+  --brand: #ecebe6;
+  --brand-ink: #0c0c0b;
+  --brand-soft: rgba(236, 235, 230, 0.08);
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 12px;
+  --shadow-card: none;
+  --shadow-card-hover: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+[data-theme='light'] {
+  --bg: #f4f3ee;
+  --bg-elevated: #fbfaf7;
+  --surface: #ebe9e2;
+  --surface-hover: #e2e0d8;
+  --border: rgba(20, 20, 18, 0.09);
+  --border-strong: rgba(20, 20, 18, 0.2);
+  --text: #161614;
+  --muted: #5f5e58;
+  --brand: #161614;
+  --brand-ink: #fbfaf7;
+  --brand-soft: rgba(22, 22, 20, 0.07);
+  --shadow-card-hover: 0 10px 28px rgba(20, 20, 18, 0.12);
+}
+
+body { font-size: 15px; line-height: 1.6; font-feature-settings: 'cv11', 'ss01'; }
+h1, .spotlight-title, .page-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.04;
+}
+h1 { font-size: clamp(2.1rem, 4.2vw, 3.4rem); }
+h2 { font-weight: 600; letter-spacing: -0.015em; font-size: clamp(1.1rem, 1.6vw, 1.3rem); }
+
+/* Mono only for real code / keys */
+.nav-badge, .tabbar-badge, .section-count, .badge, .card-sub, .filter-count, .btn-dim,
+.cat-card-count, .chip-count, .mini-cat-count, .daily-pick-eyebrow, .daily-pick-meta,
+.guide-badge, .screen-detector-value, .header-search-kbd {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Controls: squared, quiet. Only the primary action is filled. */
+.header-search-link, .site-nav a, .filter-pill, .chips a, .spotlight-link, .spotlight-credit,
+.btn, .btn-fit-badge, .wh-toast, .icon-btn, .back-to-top, .card-save-btn, .card-preview-btn {
+  border-radius: var(--radius-sm);
+}
+.spotlight-link.is-accent, .filter-pill.is-active, .btn-primary, .btn:not(.secondary),
+.chips a.is-current-chip, .card-save-btn.is-saved {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--brand-ink);
+  box-shadow: none;
+}
+.btn, .btn:hover, .spotlight-link, .filter-pill { box-shadow: none; transform: none; }
+.btn:not(.secondary):hover { opacity: 0.88; }
+.filter-pill { font-weight: 500; }
+.site-nav a { font-weight: 500; }
+.site-nav a.active, .site-nav a[aria-current='page'] { background: transparent; color: var(--text); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.logo-svg, .mobile-tabbar a.is-active, .guide-badge, .guide-cta { color: var(--text); }
+.logo { font-weight: 600; letter-spacing: -0.01em; }
+.guide-card:hover, .mini-cat-card:hover { border-color: var(--border-strong); }
+.screen-detector { border-color: var(--border-strong); }
+:where(a, button, input, select, summary):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* Cards: image first. Badges and actions appear on hover / focus only. */
+.card { border-radius: var(--radius); box-shadow: none; }
+.card:hover { transform: none; }
+.card-badges, .card-save-btn, .card-preview-btn, .card-overlay { opacity: 0; transition: opacity 0.18s var(--ease); }
+.card:hover .card-badges, .card:hover .card-save-btn, .card:hover .card-preview-btn, .card:hover .card-overlay,
+.card:focus-within .card-badges, .card:focus-within .card-save-btn, .card:focus-within .card-preview-btn, .card:focus-within .card-overlay,
+.card-save-btn.is-saved { opacity: 1; }
+.badge { background: rgba(0, 0, 0, 0.55); color: #fff; border: 0; font-weight: 600; font-size: 0.68rem; }
+.card-sub { font-size: 0.74rem; opacity: 0.8; }
+@media (hover: none) {
+  .card-badges, .card-overlay, .card-preview-btn { display: none; }
+  .card-save-btn { opacity: 0.9; }
+}
+.card:has(.card-img:not(.is-loaded))::before { display: none; }
+
+/* Toolbars: fewer visible controls */
+.density-toggle, [data-grid-random] { display: none; }
+@media (min-width: 1100px) { .density-toggle { display: inline-flex; } }
+.kbd-hints, .header-search-kbd { display: none; }
+.filter-bar { background: transparent; border: 0; padding-left: 0; padding-right: 0; }
+.wh-toast { font-weight: 500; }
+
+/* Homepage hero (full-bleed photo) */
+.hero {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  min-height: min(76vh, 720px);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  color: #fff;
+  background: #111;
+}
+.hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero-scrim {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.25) 45%, rgba(0, 0, 0, 0.05) 100%);
+}
+.hero-inner {
+  position: relative;
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 0 clamp(14px, 3vw, 28px) clamp(28px, 6vh, 64px);
+}
+.hero h1 { color: #fff; margin: 0 0 0.6rem; font-size: clamp(2.6rem, 6vw, 5rem); max-width: 14ch; }
+.hero-lead { margin: 0 0 1.3rem; max-width: 46ch; color: rgba(255, 255, 255, 0.82); font-size: 1.02rem; }
+.hero-search { display: flex; gap: 0.5rem; max-width: 520px; }
+.hero-search input {
+  flex: 1; min-width: 0; height: 46px; padding: 0 0.95rem;
+  border-radius: var(--radius-sm); border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(0, 0, 0, 0.35); color: #fff; font: inherit;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.hero-search input::placeholder { color: rgba(255, 255, 255, 0.62); }
+.hero-search .btn { height: 46px; background: #fff; color: #111; border-color: #fff; }
+.hero-links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.3rem; margin-top: 1.15rem; }
+.hero-links a { color: #fff; font-weight: 500; font-size: 0.95rem; border-bottom: 1px solid rgba(255, 255, 255, 0.35); padding-bottom: 2px; }
+.hero-links a:hover { opacity: 1; border-color: #fff; }
+.hero-links span { color: rgba(255, 255, 255, 0.6); font-weight: 400; margin-left: 0.15rem; }
+.hero-credit {
+  position: absolute; right: clamp(14px, 3vw, 28px); bottom: clamp(14px, 3vh, 24px);
+  color: rgba(255, 255, 255, 0.75); font-size: 0.78rem; max-width: 40ch; text-align: right;
+}
+@media (max-width: 720px) {
+  .hero { min-height: 72vh; }
+  .hero-credit { display: none; }
+}
+
+.home-gallery { margin-top: 2.2rem; }
+.home-categories { margin-top: 2.6rem; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.section-link { color: var(--muted); font-size: 0.9rem; }
+.text-tabs { display: flex; gap: 0.15rem 1rem; flex-wrap: wrap; }
+.text-tabs button {
+  background: none; border: 0; padding: 0.25rem 0; color: var(--muted); font: inherit; font-size: 0.92rem; cursor: pointer;
+  border-bottom: 1px solid transparent;
+}
+.text-tabs button:hover { color: var(--text); }
+.text-tabs button[aria-pressed='true'] { color: var(--text); border-bottom-color: var(--text); }
+.text-links { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin-top: 1.2rem; font-size: 0.92rem; }
+.text-links a { color: var(--text); border-bottom: 1px solid var(--border-strong); }
+.center-row { text-align: center; margin-top: 1.4rem; }
+.personal-strip { margin-top: 2rem; }

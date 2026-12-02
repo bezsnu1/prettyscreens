@@ -24,12 +24,6 @@ const luma =
     : 128;
 const orientationLabel =
   orientation === 'portrait' ? 'Phone' : orientation === 'square' ? 'Square' : 'Desktop';
-const orientIcon =
-  orientation === 'portrait'
-    ? '#ic-orient-portrait'
-    : orientation === 'square'
-      ? '#ic-orient-square'
-      : '#ic-orient-landscape';
 const ariaLabel = `${title}${tier ? ` (${tier} ${orientationLabel})` : ` (${orientationLabel})`}`;
 ---
 <article
@@ -58,13 +52,11 @@ const ariaLabel = `${title}${tier ? ` (${tier} ${orientationLabel})` : ` (${orie
         decoding="async"
       />
     </picture>
-    <span class="card-badges" aria-hidden="true">
-      <span class="badge badge-new" data-new-badge hidden>NEW</span>
-      {tier && <span class="badge badge-res">{tier}</span>}
-      <span class="badge badge-orient" title={`${titleCase(orientation)} (${width}×${height})`}>
-        <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><use href={orientIcon} /></svg>
+    {tier && (
+      <span class="card-badges" aria-hidden="true">
+        <span class="badge badge-res">{tier}</span>
       </span>
-    </span>
+    )}
     <span class="card-overlay">
       <span class="card-title">{title}</span>
       <span class="card-sub">{titleCase(category)} · {width}×{height}</span>

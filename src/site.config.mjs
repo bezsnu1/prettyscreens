@@ -12,4 +12,6 @@ export const SITE = {
   // Optional Cloudflare Web Analytics token (cookieless). Empty = disabled.
   cfAnalyticsToken: '', // can also be set via env PUBLIC_CF_ANALYTICS_TOKEN
   contactEmail: 'contact@example.com',
+  // Premium wallpapers sold via Lemon Squeezy (see docs/PREMIUM.md). false = /premium/ is not linked.
+  premiumEnabled: false,
 };

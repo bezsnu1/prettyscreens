@@ -454,36 +454,6 @@ const adsInFeed = Boolean(ADSENSE_CLIENT) && items.length > AD_EVERY;
         apply(false);
       });
 
-      // Optional Infinite Scroll auto-load via IntersectionObserver
-      if (loadMoreWrap && loadMoreBtn && 'IntersectionObserver' in window) {
-        let autoLoad = false;
-        const autoBtn = document.createElement('button');
-        autoBtn.type = 'button';
-        autoBtn.className = 'filter-pill';
-        autoBtn.textContent = 'Auto-load: Off';
-        autoBtn.setAttribute('aria-pressed', 'false');
-        autoBtn.style.marginLeft = '0.5rem';
-        loadMoreWrap.appendChild(autoBtn);
-
-        const io = new IntersectionObserver(
-          (entries) => {
-            if (autoLoad && entries[0]?.isIntersecting && !loadMoreWrap.hidden) {
-              visibleLimit += pageSize;
-              apply(false);
-            }
-          },
-          { rootMargin: '220px' },
-        );
-        io.observe(loadMoreWrap);
-
-        autoBtn.addEventListener('click', () => {
-          autoLoad = !autoLoad;
-          autoBtn.textContent = autoLoad ? 'Auto-load: On' : 'Auto-load: Off';
-          autoBtn.classList.toggle('is-active', autoLoad);
-          autoBtn.setAttribute('aria-pressed', String(autoLoad));
-        });
-      }
-
       resetBtn?.addEventListener('click', () => {
         orientation = 'all';
         resolution = 'all';
