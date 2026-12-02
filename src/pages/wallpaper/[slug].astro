@@ -84,7 +84,8 @@ const formatBytes = (filePath: string): string => {
 const { wp, related, colorMatches, colorHub, prevWp, nextWp } = Astro.props;
 const d = wp.data;
 const downloadsWithSize = d.downloads.map((dl) => ({ ...dl, sizeText: formatBytes(dl.file) }));
-const previewH = Math.round((1600 * d.height) / d.width);
+const previewW = Math.min(1600, d.width);
+const previewH = Math.round((previewW * d.height) / d.width);
 const tier = getResolutionTier(d.width, d.height);
 const previewUrl = img(d.preview);
 const previewAvifUrl = img(d.preview.replace(/\.webp$/, '.avif'));
@@ -147,7 +148,7 @@ const breadcrumbJsonLd = {
   title={`${d.title} – Free ${tier === '4K' ? '4K ' : ''}Wallpaper`}
   description={d.description}
   image={previewUrl}
-  imageWidth={Math.min(1600, d.width)}
+  imageWidth={previewW}
   imageHeight={previewH}
   imageAlt={d.title}
   publishedTime={d.added.toISOString()}
@@ -294,7 +295,7 @@ const breadcrumbJsonLd = {
               id="wp-main-img"
               src={previewUrl}
               alt={d.title}
-              width="1600"
+              width={previewW}
               height={previewH}
               fetchpriority="high"
             />
