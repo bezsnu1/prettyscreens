@@ -4,7 +4,8 @@
 # exhausted, the script ends quietly – the next scheduled run continues after limits reset.
 set -uo pipefail
 
-PROMPT="$(cat .github/agent/prompt.md)"
+PROVIDER="${PROVIDER:-claude}"
+if [ "$PROVIDER" = "gemini" ]; then PROMPT="$(cat .github/agent/prompt-gemini.md)"; else PROMPT="$(cat .github/agent/prompt.md)"; fi
 if [ -n "${AGENT_TASK:-}" ]; then
   PROMPT="$PROMPT
 
@@ -33,6 +34,32 @@ attempt() { # attempt <name> <command...>
   return 1
 }
 
+# Gemini with the owner's Google login (Gemini CLI OAuth, subscription limits) – secret GEMINI_OAUTH_CREDS.
+gemini_oauth() {
+  [ -n "${GEMINI_OAUTH_CREDS:-}" ] || return 1
+  mkdir -p "$HOME/.gemini"
+  printf '%s' "$GEMINI_OAUTH_CREDS" > "$HOME/.gemini/oauth_creds.json"
+  chmod 600 "$HOME/.gemini/oauth_creds.json"
+  printf '{"security":{"auth":{"selectedType":"oauth-personal"}}}' > "$HOME/.gemini/settings.json"
+  # "auto" = let Gemini CLI pick the best model the subscription allows.
+  for m in ${GEMINI_OAUTH_MODELS:-auto gemini-flash-latest}; do
+    if [ "$m" = "auto" ]; then
+      attempt "Gemini (subscription, auto)" env -u GEMINI_API_KEY gemini --approval-mode yolo -p "$PROMPT" && return 0
+    else
+      attempt "Gemini (subscription) $m" env -u GEMINI_API_KEY gemini -m "$m" --approval-mode yolo -p "$PROMPT" && return 0
+    fi
+  done
+  return 1
+}
+
+if [ "$PROVIDER" = "gemini" ]; then
+  gemini_oauth && exit 0
+  echo "Gemini subscription run unavailable or limited – ending quietly."
+  echo "none" > /tmp/agent-used
+  git reset -q --hard HEAD && git clean -fdq
+  exit 0
+fi
+
 if [ -z "${GEMINI_API_KEY:-}${CLAUDE_CODE_OAUTH_TOKEN:-}${ANTHROPIC_API_KEY:-}${OPENAI_API_KEY:-}" ]; then
   echo "::warning::No API keys configured. Add GEMINI_API_KEY in Settings → Secrets and variables → Actions."
   exit 0
@@ -44,8 +71,9 @@ if [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}${ANTHROPIC_API_KEY:-}" ]; then
   attempt "Claude ${CLAUDE_MODEL:-sonnet}" npx -y @anthropic-ai/claude-code -p "$PROMPT" --model "${CLAUDE_MODEL:-sonnet}" --dangerously-skip-permissions --max-turns 100 && exit 0
 fi
 
-# 2) Gemini. NOTE: the free tier allows only ~20 requests/day per model – enough for wallpaper
+# 2) Gemini subscription first, then the free API key. NOTE: the free tier allows only ~20 requests/day per model – enough for wallpaper
 #    descriptions, but usually not for coding work. Enable billing in AI Studio for real use.
+gemini_oauth && exit 0
 if [ -n "${GEMINI_API_KEY:-}" ]; then
   for m in ${GEMINI_MODELS:-gemini-pro-latest gemini-flash-latest}; do
     attempt "Gemini $m" gemini -m "$m" --approval-mode yolo -p "$PROMPT" && exit 0
