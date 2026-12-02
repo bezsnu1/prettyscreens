@@ -13,7 +13,7 @@ $AGENT_TASK"
 fi
 
 LIMIT_RE='429|RESOURCE_EXHAUSTED|[Qq]uota|rate.?limit|usage limit|limit reached|exhausted|credit balance'
-RUN_TIMEOUT="${AGENT_TIMEOUT:-45m}"
+RUN_TIMEOUT="${AGENT_TIMEOUT:-32m}"
 export GEMINI_CLI_TRUST_WORKSPACE=true
 
 attempt() { # attempt <name> <command...>

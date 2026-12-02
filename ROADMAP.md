@@ -6,7 +6,7 @@ The site is an Astro static site deployed to **Cloudflare Workers** (`wrangler.j
 ## Working Rules for Automated Runs
 - Follow every rule in `.agent/rules/project.md`.
 - Do NOT work on tasks in `tasks/ANTIGRAVITY.md` — that list belongs to the Antigravity (Gemini) agent.
-- Pick **1–2 unchecked tasks** from the earliest incomplete phase.
+- Pick **1–2 unchecked tasks** in priority order: **Phase 10 → Phase 9 → older phases → `tasks/02-04`**. Skip tasks that need image generation or owner accounts/decisions.
 - Keep all public site copy in natural **English**.
 - Never delete existing wallpapers, change existing slugs, or hand-edit generated image metadata (`width`, `height`, `downloads`, `color`).
 - Run `npm run build` (which also runs `scripts/check-content.mjs`) before committing.

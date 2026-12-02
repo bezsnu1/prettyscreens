@@ -1,5 +1,8 @@
 # Autonomous AI developer working through ROADMAP.md in GitHub's cloud (computer can be off).
-# Schedule DISABLED: site development now runs as a Claude Code scheduled task. Manual runs still possible.
+# Main development runs on the owner's computer (OpenBot agents, hourly). This cloud worker is the
+# FALLBACK for when that computer is off: every 2 hours it checks the last commit on main and exits
+# within seconds if anything was pushed in the last 100 minutes (= local agents are active).
+# Keep timeout low: private repos have 2,000 free Actions minutes per month.
 #
 # Mode (repo Settings → Secrets and variables → Actions → Variables → AGENT_MODE):
 #   "pr"   (default) – all work collects in ONE pull request (branch agent/work). You merge it when you want.
@@ -8,6 +11,8 @@
 name: AI agent worker
 
 on:
+  schedule:
+    - cron: '23 */2 * * *'
   workflow_dispatch:
     inputs:
       task:
@@ -26,28 +31,47 @@ concurrency:
 jobs:
   work:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 45
     env:
       GH_TOKEN: ${{ github.token }}
       MODE: ${{ vars.AGENT_MODE || 'pr' }}
       BRANCH: agent/work
     steps:
+      - name: Skip when the local agents are active
+        id: idle
+        if: github.event_name == 'schedule'
+        env:
+          HAS_KEYS: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '' || secrets.GEMINI_API_KEY != '' }}
+        run: |
+          LAST=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '.commit.committer.date')
+          AGE=$(( ( $(date +%s) - $(date -d "$LAST" +%s) ) / 60 ))
+          echo "Last commit on main: $LAST ($AGE min ago)"
+          if [ "$AGE" -lt 100 ]; then
+            echo "Local agents active – skipping cloud run."; echo "skip=true" >> "$GITHUB_OUTPUT"
+          elif [ "$HAS_KEYS" != "true" ]; then
+            echo "No AI keys configured – skipping."; echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.idle.outputs.skip != 'true'
         with:
           fetch-depth: 0
 
       - uses: actions/setup-node@v4
+        if: steps.idle.outputs.skip != 'true'
         with:
           node-version: 22
           cache: npm
 
       - name: Install dependencies and agent CLI
+        if: steps.idle.outputs.skip != 'true'
         run: |
           npm ci
           npm install -g @google/gemini-cli
 
       - name: Prepare branch
         id: prep
+        if: steps.idle.outputs.skip != 'true'
         run: |
           git config user.name "ai-agent-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -69,7 +93,7 @@ jobs:
           fi
 
       - name: Run AI agent (Claude → Gemini → Codex fallback)
-        if: steps.prep.outputs.skip != 'true'
+        if: steps.idle.outputs.skip != 'true' && steps.prep.outputs.skip != 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -81,7 +105,7 @@ jobs:
         run: ./scripts/agent-run.sh
 
       - name: Verify build (never publish a broken site)
-        if: steps.prep.outputs.skip != 'true'
+        if: steps.idle.outputs.skip != 'true' && steps.prep.outputs.skip != 'true'
         run: |
           # the agent must not change workflows/secrets – revert anything there
           git checkout HEAD -- .github 2>/dev/null || true
@@ -92,7 +116,7 @@ jobs:
           npm run build
 
       - name: Commit and publish
-        if: steps.prep.outputs.skip != 'true' && env.NO_CHANGES != '1'
+        if: steps.idle.outputs.skip != 'true' && steps.prep.outputs.skip != 'true' && env.NO_CHANGES != '1'
         run: |
           MSG="$(head -n1 .agent-commit-msg 2>/dev/null || echo 'AI agent: site improvements')"
           SUMMARY="$(cat .agent-summary.md 2>/dev/null || echo '- (brak podsumowania)')"

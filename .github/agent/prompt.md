@@ -13,7 +13,7 @@ Nobody is watching this run – work carefully and conservatively.
 - Do not invent new roadmap tasks unless they fix a real problem you found.
 
 ## Each run
-1. Read `ROADMAP.md`. Pick the next 1–2 unchecked tasks from the earliest incomplete phase.
+1. Read `ROADMAP.md`. Pick the next 1–2 unchecked tasks in this priority order: Phase 10, then Phase 9, then any older phase, then `tasks/02-04`. Skip tasks that need image generation or the owner's accounts/decisions.
    If every task is checked, do nothing except writing the files in step 5 saying there is nothing to do.
 2. Implement them cleanly with high visual, UX, SEO, accessibility and code quality. Keep pages fast (minimal client JS).
 3. Run `npm run build` (it also runs `scripts/check-content.mjs`). Fix every error until it passes.
