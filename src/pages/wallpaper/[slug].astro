@@ -566,7 +566,7 @@ const breadcrumbJsonLd = {
         <line x1="18" y1="6" x2="6" y2="18" />
       </svg>
     </button>
-    <img src={previewUrl} alt={d.title} width="1600" height={previewH} loading="lazy" decoding="async" />
+    <img src={previewUrl} alt={d.title} width={previewW} height={previewH} loading="lazy" decoding="async" />
     <div class="lightbox-bar">
       <span>{d.title} · {d.width}×{d.height}</span>
       <a class="btn" href={fullUrl} download>Download {d.downloads[0].label}</a>

@@ -185,7 +185,7 @@
 
 .st-ov-btn.is-active {
   background: var(--brand);
-  color: #ffffff;
+  color: var(--brand-ink);
 }
 
 /* Preview overlays */
@@ -315,7 +315,7 @@
 
 .st-tab.is-active {
   background: var(--brand);
-  color: #ffffff;
+  color: var(--brand-ink);
 }
 
 .st-pane {
@@ -502,11 +502,12 @@
 .st-chip.is-active {
   background: var(--brand);
   border-color: var(--brand);
-  color: #ffffff;
+  color: var(--brand-ink);
 }
 
 .st-chip.is-active small {
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--brand-ink);
+  opacity: 0.78;
 }
 
 /* Layer Stack & Add Elements */
@@ -662,7 +663,7 @@
 .st-mini-pill.is-active {
   background: var(--brand);
   border-color: var(--brand);
-  color: #ffffff;
+  color: var(--brand-ink);
 }
 
 .st-quick-layers {
@@ -689,7 +690,7 @@
 .st-qly.is-active {
   background: var(--brand);
   border-color: var(--brand);
-  color: #ffffff;
+  color: var(--brand-ink);
 }
 
 .st-text-box {
