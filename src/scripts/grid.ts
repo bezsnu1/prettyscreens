@@ -1,0 +1,297 @@
+import './shared';
+
+const DENSITY_KEY = 'wh_grid_density_v1';
+
+function initGrid(root: HTMLElement): void {
+  if (root.dataset.gridInit === '1') return;
+  root.dataset.gridInit = '1';
+
+  const container = root.querySelector<HTMLElement>('[data-grid-container]');
+  if (!container) return;
+
+  const pageSize = Number(root.getAttribute('data-page-size')) || 24;
+  const adEvery = Number(root.getAttribute('data-ad-every')) || 0;
+  const deviceDefault = root.getAttribute('data-device-default') === '1';
+
+  const params = new URLSearchParams(window.location.search);
+  let visibleLimit = pageSize;
+  const deviceOrient = () => (window.matchMedia('(max-aspect-ratio: 1/1)').matches ? 'portrait' : 'landscape');
+  let orientation = params.get('orient') || (deviceDefault ? deviceOrient() : 'all');
+  let resolution = params.get('res') || 'all';
+  let colorFamily = params.get('color') || 'all';
+  let quickTag = params.get('quick') || 'all';
+  let sortBy = params.get('sort') || 'newest';
+
+  const cards = Array.from(container.querySelectorAll<HTMLElement>('.card'));
+  const emptyEl = root.querySelector<HTMLElement>('[data-filter-empty]');
+  const countEl = root.querySelector<HTMLElement>('[data-filter-count]');
+  const loadMoreWrap = root.querySelector<HTMLElement>('[data-load-more-wrap]');
+  const loadMoreBtn = root.querySelector<HTMLButtonElement>('[data-load-more]');
+  const orientBtns = root.querySelectorAll<HTMLElement>('[data-filter-orientation]');
+  const resBtns = root.querySelectorAll<HTMLElement>('[data-filter-resolution]');
+  const colorBtns = root.querySelectorAll<HTMLElement>('[data-filter-color]');
+  const densityBtns = root.querySelectorAll<HTMLElement>('[data-density]');
+  const sortSelect = root.querySelector<HTMLSelectElement>('[data-filter-sort]');
+  const randomBtn = root.querySelector<HTMLButtonElement>('[data-grid-random]');
+  const resetBtn = root.querySelector<HTMLButtonElement>('[data-filter-reset]');
+  const drawerToggle = root.querySelector<HTMLButtonElement>('[data-filter-drawer-toggle]');
+  const drawerEl = root.querySelector<HTMLElement>('[data-filter-drawer]');
+
+  if (drawerToggle && drawerEl) {
+    const hasUrlFilter = orientation !== 'all' || resolution !== 'all' || colorFamily !== 'all';
+    if (hasUrlFilter) {
+      drawerEl.hidden = false;
+      drawerToggle.setAttribute('aria-expanded', 'true');
+      drawerToggle.classList.add('is-active');
+    }
+    drawerToggle.addEventListener('click', () => {
+      const open = Boolean(drawerEl.hidden);
+      drawerEl.hidden = !open;
+      drawerToggle.setAttribute('aria-expanded', String(open));
+      drawerToggle.classList.toggle('is-active', open);
+    });
+  }
+
+  const syncUrl = () => {
+    const next = new URLSearchParams(window.location.search);
+    const setOrDel = (k: string, v: string, def: string) => {
+      if (v && v !== def) next.set(k, v);
+      else next.delete(k);
+    };
+    setOrDel('orient', orientation, 'all');
+    setOrDel('res', resolution, 'all');
+    setOrDel('color', colorFamily, 'all');
+    setOrDel('quick', quickTag, 'all');
+    setOrDel('sort', sortBy, 'newest');
+    const qs = next.toString();
+    const url = window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash;
+    history.replaceState(null, '', url);
+  };
+
+  const syncButtons = () => {
+    orientBtns.forEach((b) => {
+      const active = (b.getAttribute('data-filter-orientation') || 'all') === orientation;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    resBtns.forEach((b) => {
+      const active = (b.getAttribute('data-filter-resolution') || 'all') === resolution;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    colorBtns.forEach((b) => {
+      const active = (b.getAttribute('data-filter-color') || 'all') === colorFamily;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    if (sortSelect) sortSelect.value = sortBy;
+  };
+
+  let matchedCards: HTMLElement[] = [];
+
+  // In-feed ad tiles. Each tile is created once and only moved when the card
+  // order or filters change, so "Load more" never reloads an existing ad.
+  const adTemplate = root.querySelector<HTMLTemplateElement>('[data-grid-ad-template]');
+  const adPool: HTMLElement[] = [];
+  const placeAds = () => {
+    if (!adEvery || !adTemplate) return;
+    const visible = cards.filter((c) => !c.hidden);
+    const anchors: HTMLElement[] = [];
+    for (let i = adEvery; i < visible.length; i += adEvery) anchors.push(visible[i - 1]);
+    anchors.forEach((card, k) => {
+      let tile = adPool[k];
+      const isNew = !tile;
+      if (isNew) {
+        const frag = adTemplate.content.cloneNode(true) as DocumentFragment;
+        const first = frag.firstElementChild;
+        if (!(first instanceof HTMLElement)) return;
+        tile = first;
+        tile.classList.add('grid-ad');
+        adPool[k] = tile;
+      }
+      tile.hidden = false;
+      if (card.nextElementSibling !== tile) card.after(tile);
+      if (isNew) {
+        try {
+          (window.adsbygoogle = window.adsbygoogle || []).push({});
+        } catch {}
+      }
+    });
+    for (let k = anchors.length; k < adPool.length; k++) adPool[k].hidden = true;
+  };
+
+  const apply = (pushUrl = false) => {
+    const sorted = [...cards];
+    if (sortBy === 'random') {
+      for (let i = sorted.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [sorted[i], sorted[j]] = [sorted[j], sorted[i]];
+      }
+    } else {
+      sorted.sort((a, b) => {
+        if (sortBy === 'resolution') {
+          return Number(b.getAttribute('data-pixels') || 0) - Number(a.getAttribute('data-pixels') || 0);
+        }
+        if (sortBy === 'darkest') {
+          return Number(a.getAttribute('data-luma') || 128) - Number(b.getAttribute('data-luma') || 128);
+        }
+        if (sortBy === 'title') {
+          const ta = a.querySelector('.card-title')?.textContent || '';
+          const tb = b.querySelector('.card-title')?.textContent || '';
+          return ta.localeCompare(tb);
+        }
+        return Number(b.getAttribute('data-added') || 0) - Number(a.getAttribute('data-added') || 0);
+      });
+    }
+
+    // Re-append only when the order actually changed (keeps ad iframes in place).
+    const currentOrder = Array.from(container.querySelectorAll<HTMLElement>('.card'));
+    if (sorted.some((card, i) => currentOrder[i] !== card)) {
+      sorted.forEach((card) => container.appendChild(card));
+    }
+
+    matchedCards = [];
+    let matchedCount = 0;
+    let shownCount = 0;
+    sorted.forEach((card) => {
+      const cOrient = card.getAttribute('data-orientation') || '';
+      const cRes = card.getAttribute('data-resolution') || '';
+      const cCol = card.getAttribute('data-color-family') || '';
+      const cCat = (card.getAttribute('data-category') || '').toLowerCase();
+      const cTags = (card.getAttribute('data-tags') || '').toLowerCase();
+      const cLuma = Number(card.getAttribute('data-luma') || 128);
+
+      const matchesOrient = orientation === 'all' || cOrient === orientation;
+      const matchesRes = resolution === 'all' || cRes === resolution;
+      const matchesCol = colorFamily === 'all' || cCol === colorFamily;
+      let matchesQuick = true;
+      if (quickTag === '4k') matchesQuick = cRes === '4K';
+      else if (quickTag === 'amoled') matchesQuick = cTags.includes('amoled') || cTags.includes('oled') || cLuma < 24;
+      else if (quickTag === 'phone') matchesQuick = cOrient === 'portrait';
+      else if (quickTag === 'minimal') matchesQuick = cCat === 'minimal' || cTags.includes('minimal');
+      else if (quickTag === 'space') matchesQuick = cCat === 'space' || cTags.includes('space');
+
+      if (matchesOrient && matchesRes && matchesCol && matchesQuick) {
+        matchedCards.push(card);
+        matchedCount += 1;
+        const visible = matchedCount <= visibleLimit;
+        card.hidden = !visible;
+        if (visible) shownCount += 1;
+      } else {
+        card.hidden = true;
+      }
+    });
+
+    if (countEl) {
+      countEl.textContent =
+        matchedCount === shownCount
+          ? `${matchedCount} ${matchedCount === 1 ? 'wallpaper' : 'wallpapers'}`
+          : `Showing ${shownCount} of ${matchedCount}`;
+    }
+    if (emptyEl) emptyEl.hidden = matchedCount > 0;
+    if (loadMoreWrap) loadMoreWrap.hidden = matchedCount <= visibleLimit;
+    placeAds();
+    if (pushUrl) syncUrl();
+  };
+
+  orientBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      orientation = btn.getAttribute('data-filter-orientation') || 'all';
+      visibleLimit = pageSize;
+      syncButtons();
+      apply(true);
+    });
+  });
+
+  resBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      resolution = btn.getAttribute('data-filter-resolution') || 'all';
+      visibleLimit = pageSize;
+      syncButtons();
+      apply(true);
+    });
+  });
+
+  colorBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      colorFamily = btn.getAttribute('data-filter-color') || 'all';
+      visibleLimit = pageSize;
+      syncButtons();
+      apply(true);
+    });
+  });
+
+  const applyDensity = (mode: string) => {
+    container.setAttribute('data-density', mode);
+    densityBtns.forEach((b) => {
+      const active = (b.getAttribute('data-density') || 'balanced') === mode;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+  };
+  try {
+    const savedDensity = localStorage.getItem(DENSITY_KEY);
+    if (savedDensity === 'compact' || savedDensity === 'balanced' || savedDensity === 'large') {
+      applyDensity(savedDensity);
+    }
+  } catch {}
+
+  densityBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.getAttribute('data-density') || 'balanced';
+      applyDensity(mode);
+      try {
+        localStorage.setItem(DENSITY_KEY, mode);
+      } catch {}
+    });
+  });
+
+  sortSelect?.addEventListener('change', () => {
+    sortBy = sortSelect.value;
+    apply(true);
+  });
+
+  randomBtn?.addEventListener('click', () => {
+    const pool = matchedCards.length ? matchedCards : cards;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    const href = pick?.querySelector('.card-link')?.getAttribute('href');
+    if (href) window.location.href = href;
+  });
+
+  loadMoreBtn?.addEventListener('click', () => {
+    visibleLimit += pageSize;
+    apply(false);
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    orientation = 'all';
+    resolution = 'all';
+    colorFamily = 'all';
+    quickTag = 'all';
+    sortBy = 'newest';
+    visibleLimit = pageSize;
+    syncButtons();
+    window.dispatchEvent(new CustomEvent('wh-grid-reset'));
+    apply(true);
+  });
+
+  window.addEventListener('wh-grid-orient', (e) => {
+    const detail = (e as CustomEvent<{ orient?: string }>).detail;
+    orientation = detail?.orient || 'all';
+    visibleLimit = pageSize;
+    syncButtons();
+    apply(true);
+  });
+
+  window.addEventListener('wh-grid-quick-filter', (e) => {
+    const detail = (e as CustomEvent<{ quick?: string }>).detail;
+    quickTag = detail?.quick || 'all';
+    visibleLimit = pageSize;
+    apply(true);
+  });
+
+  syncButtons();
+  apply(false);
+}
+
+document.querySelectorAll<HTMLElement>('[data-grid-wrapper][data-grid-interactive="1"]').forEach(initGrid);

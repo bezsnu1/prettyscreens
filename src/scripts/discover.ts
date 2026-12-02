@@ -1,0 +1,320 @@
+import { RECENT_KEY, SAVED_KEY, escHtml, readStringList, safeHex, type DiscoverFeedItem } from './shared';
+
+const shell = document.querySelector<HTMLElement>('[data-feed-shell]');
+const feed = shell?.querySelector<HTMLElement>('[data-feed]');
+
+if (shell && feed) {
+  const AD_EVERY = Number(shell.getAttribute('data-ad-every')) || 0;
+  const adTpl = shell.querySelector<HTMLTemplateElement>('[data-feed-ad]');
+  const BATCH = 8;
+  const NEAR = 2; // load images within this many slides of the current one
+  const KEEP = 6; // unload images further away than this
+
+  const isPhone = () => window.matchMedia('(max-aspect-ratio: 1/1)').matches;
+
+  // Best download for this screen: smallest file that still covers the screen in device pixels.
+  const bestDownload = (item: DiscoverFeedItem) => {
+    const need = Math.max(window.screen.width, window.screen.height) * Math.min(window.devicePixelRatio || 1, 3);
+    const sorted = [...item.downloads].sort((a, b) => Math.max(a.width, a.height) - Math.max(b.width, b.height));
+    return sorted.find((d) => Math.max(d.width, d.height) >= need) || sorted[sorted.length - 1];
+  };
+
+  // Display image: sharp enough for the viewport, not the full 4K file.
+  const displaySrc = (item: DiscoverFeedItem) => {
+    const need = Math.max(window.innerWidth, window.innerHeight) * Math.min(window.devicePixelRatio || 1, 2);
+    const sorted = [...item.downloads].sort((a, b) => Math.max(a.width, a.height) - Math.max(b.width, b.height));
+    return (sorted.find((d) => Math.max(d.width, d.height) >= need) || sorted[sorted.length - 1]).file;
+  };
+
+  let items: DiscoverFeedItem[] = [];
+  let order: DiscoverFeedItem[] = [];
+  let rendered = 0; // number of wallpaper items rendered from `order`
+  let mode = 'foryou';
+  let current = 0;
+  const slides = () => Array.from(feed.querySelectorAll<HTMLElement>('.feed-slide'));
+
+  const seededShuffle = <T,>(arr: T[], seed: number): T[] => {
+    const a = [...arr];
+    let s = seed >>> 0;
+    for (let i = a.length - 1; i > 0; i--) {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      const j = s % (i + 1);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  const buildOrder = (startSlug?: string): DiscoverFeedItem[] => {
+    let list = items;
+    if (mode === 'portrait' || mode === 'landscape') list = items.filter((w) => w.orientation === mode);
+    if (mode === 'foryou') {
+      const fit = items.filter((w) => w.orientation === (isPhone() ? 'portrait' : 'landscape'));
+      const base = fit.length >= 10 ? fit : items;
+      const seeds = new Set([...readStringList(SAVED_KEY), ...readStringList(RECENT_KEY)]);
+      const likedTags = new Map<string, number>();
+      base
+        .filter((w) => seeds.has(w.id))
+        .forEach((w) => [...w.tags, w.category].forEach((t) => likedTags.set(t, (likedTags.get(t) || 0) + 1)));
+      const day = Math.floor(Date.now() / 86400000);
+      const shuffled = seededShuffle(base, day * 7919 + base.length);
+      const score = (w: DiscoverFeedItem) => {
+        let s = 0;
+        for (const t of [...w.tags, w.category]) s += likedTags.get(t) || 0;
+        if (seeds.has(w.id)) s -= 50; // don't lead with what you already saved
+        const ageDays = (Date.now() - Date.parse(w.added)) / 86400000;
+        if (ageDays < 7) s += 1.5;
+        return s;
+      };
+      // Interleave: affinity-ranked picks with fresh random ones so the feed never gets stuck.
+      const ranked = likedTags.size ? [...shuffled].sort((a, b) => score(b) - score(a)) : shuffled;
+      const out: DiscoverFeedItem[] = [];
+      const used = new Set<string>();
+      let r = 0;
+      let f = 0;
+      while (out.length < base.length) {
+        const src = out.length % 3 === 2 ? shuffled : ranked;
+        const idx = src === shuffled ? f++ : r++;
+        const w = src[idx % src.length];
+        if (w && !used.has(w.id)) {
+          used.add(w.id);
+          out.push(w);
+        }
+        if (r + f > base.length * 3) break;
+      }
+      list = out;
+    }
+    if (startSlug) {
+      const hit = items.find((w) => w.id === startSlug);
+      if (hit) list = [hit, ...list.filter((w) => w.id !== startSlug)];
+    }
+    return list;
+  };
+
+  const slideHtml = (w: DiscoverFeedItem) => {
+    const dl = bestDownload(w);
+    const orient = w.orientation;
+    return `<article class="feed-slide" data-slug="${escHtml(w.id)}" aria-label="${escHtml(w.title)}" style="--c:${safeHex(w.color, '#111111')}">
+      <img class="feed-bg" data-src="${escHtml(w.thumb)}" alt="" aria-hidden="true" />
+      <img class="feed-img ${escHtml(orient)}" data-src="${escHtml(displaySrc(w))}" alt="${escHtml(w.title)}" width="${w.width}" height="${w.height}" decoding="async" />
+      <div class="feed-meta">
+        <a class="feed-title" href="${escHtml(w.url)}">${escHtml(w.title)}</a>
+        <span class="feed-sub">${escHtml(w.categoryLabel)} · ${w.width}×${w.height} · ${escHtml(w.tier)}</span>
+      </div>
+      <div class="feed-rail">
+        <button type="button" class="feed-act" data-quick-save="${escHtml(w.id)}" aria-pressed="false" aria-label="Save">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4.5L5 21V5a1 1 0 0 1 1-1z"/></svg>
+          <span>Save</span>
+        </button>
+        <a class="feed-act" href="${escHtml(dl.file)}" download data-feed-dl aria-label="Download ${escHtml(dl.label)}">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+          <span>${escHtml(dl.label)}</span>
+        </a>
+        <button type="button" class="feed-act" data-feed-share aria-label="Share">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>
+          <span>Share</span>
+        </button>
+        <a class="feed-act" href="${escHtml(w.url)}" aria-label="Details and more sizes">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>
+          <span>More</span>
+        </a>
+      </div>
+    </article>`;
+  };
+
+  const adSlide = () => {
+    if (!adTpl) return null;
+    const el = document.createElement('article');
+    el.className = 'feed-slide feed-ad';
+    el.setAttribute('aria-label', 'Advertisement');
+    el.appendChild(adTpl.content.cloneNode(true));
+    return el;
+  };
+
+  const setImages = () => {
+    const list = slides();
+    list.forEach((s, i) => {
+      const near = Math.abs(i - current) <= NEAR;
+      const far = Math.abs(i - current) > KEEP;
+      s.querySelectorAll<HTMLImageElement>('img[data-src], img[data-loaded]').forEach((im) => {
+        if (near && im.dataset.src && !im.getAttribute('src')) {
+          im.setAttribute('src', im.dataset.src);
+          im.dataset.loaded = '1';
+        } else if (far && im.dataset.loaded && im.dataset.src) {
+          im.removeAttribute('src');
+          delete im.dataset.loaded;
+        }
+      });
+    });
+  };
+
+  const pushRecent = (slug: string) => {
+    try {
+      const list = readStringList(RECENT_KEY).filter((s) => s !== slug);
+      list.unshift(slug);
+      localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 40)));
+    } catch {}
+  };
+
+  let io: IntersectionObserver | null = null;
+  const observeAll = () => {
+    if (!io) {
+      io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (!e.isIntersecting || e.intersectionRatio < 0.6) return;
+            const target = e.target;
+            if (!(target instanceof HTMLElement)) return;
+            const list = slides();
+            current = list.indexOf(target);
+            const slug = target.getAttribute('data-slug');
+            if (slug) {
+              const url = new URL(window.location.href);
+              url.searchParams.set('w', slug);
+              history.replaceState(null, '', url);
+              pushRecent(slug);
+            }
+            setImages();
+            if (current >= list.length - 3) appendBatch();
+          });
+        },
+        { root: feed, threshold: [0.6] },
+      );
+    }
+    const observer = io;
+    slides().forEach((s) => {
+      if (!s.dataset.obs) {
+        s.dataset.obs = '1';
+        observer.observe(s);
+      }
+    });
+  };
+
+  const appendBatch = () => {
+    if (rendered >= order.length) return;
+    const frag = document.createDocumentFragment();
+    const tmp = document.createElement('div');
+    const end = Math.min(order.length, rendered + BATCH);
+    const newAds: HTMLElement[] = [];
+    for (let i = rendered; i < end; i++) {
+      tmp.innerHTML = slideHtml(order[i]);
+      if (tmp.firstElementChild) frag.appendChild(tmp.firstElementChild);
+      if (AD_EVERY && (i + 1) % AD_EVERY === 0) {
+        const ad = adSlide();
+        if (ad) {
+          frag.appendChild(ad);
+          newAds.push(ad);
+        }
+      }
+    }
+    rendered = end;
+    feed.appendChild(frag);
+    newAds.forEach(() => {
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch {}
+    });
+    window.dispatchEvent(new Event('wh-saved-updated'));
+    observeAll();
+  };
+
+  const reset = (startSlug?: string) => {
+    order = buildOrder(startSlug);
+    rendered = 0;
+    current = 0;
+    feed.innerHTML = '';
+    feed.scrollTop = 0;
+    appendBatch();
+    setImages();
+  };
+
+  // Mode tabs
+  shell.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) =>
+    b.addEventListener('click', () => {
+      mode = b.getAttribute('data-mode') || 'foryou';
+      shell.querySelectorAll<HTMLElement>('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      reset();
+      feed.focus({ preventScroll: true });
+    }),
+  );
+
+  // Share
+  feed.addEventListener('click', async (e) => {
+    const target = e.target instanceof Element ? e.target : null;
+    const btn = target?.closest<HTMLElement>('[data-feed-share]');
+    if (!btn) return;
+    const slide = btn.closest('.feed-slide');
+    const slug = slide?.getAttribute('data-slug');
+    const title = slide?.querySelector('.feed-title')?.textContent || 'Wallpaper';
+    const url = new URL(`/wallpaper/${slug}/`, window.location.origin).href;
+    try {
+      if (navigator.share) await navigator.share({ title, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        window.whToast?.('Link copied');
+      }
+    } catch {}
+  });
+
+  // Double-tap / double-click on the image saves it.
+  let lastTap = 0;
+  feed.addEventListener('pointerup', (e) => {
+    const target = e.target instanceof Element ? e.target : null;
+    if (target?.closest('.feed-rail, a, button')) return;
+    const now = Date.now();
+    if (now - lastTap < 300) {
+      const slide = target?.closest<HTMLElement>('.feed-slide');
+      const save = slide?.querySelector<HTMLButtonElement>('[data-quick-save]');
+      if (save && !save.classList.contains('is-saved')) save.click();
+      slide?.classList.remove('pulse');
+      void slide?.offsetWidth;
+      slide?.classList.add('pulse');
+    }
+    lastTap = now;
+  });
+
+  // Keyboard
+  const go = (dir: number) => {
+    const list = slides();
+    const next = list[Math.max(0, Math.min(list.length - 1, current + dir))];
+    next?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  document.addEventListener('keydown', (e) => {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'arrowdown' || k === 'j' || k === 'pagedown') {
+      e.preventDefault();
+      go(1);
+    } else if (k === 'arrowup' || k === 'k' || k === 'pageup') {
+      e.preventDefault();
+      go(-1);
+    } else if (k === 's') {
+      slides()[current]?.querySelector<HTMLButtonElement>('[data-quick-save]')?.click();
+    } else if (k === 'd') {
+      slides()[current]?.querySelector<HTMLAnchorElement>('[data-feed-dl]')?.click();
+    }
+  });
+
+  // One-time hint
+  const hint = shell.querySelector<HTMLElement>('[data-feed-hint]');
+  try {
+    if (hint && !localStorage.getItem('wh_feed_hint_v2')) {
+      hint.hidden = false;
+      setTimeout(() => {
+        hint.hidden = true;
+      }, 2600);
+      localStorage.setItem('wh_feed_hint_v2', '1');
+    }
+  } catch {}
+
+  fetch('/discover-feed.json')
+    .then((r) => (r.ok ? r.json() : []))
+    .then((data: unknown) => {
+      items = Array.isArray(data) ? (data as DiscoverFeedItem[]) : [];
+      if (!items.length) return;
+      const start = new URLSearchParams(window.location.search).get('w') || undefined;
+      reset(start);
+      feed.setAttribute('aria-busy', 'false');
+    })
+    .catch(() => feed.setAttribute('aria-busy', 'false'));
+}

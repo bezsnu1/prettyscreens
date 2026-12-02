@@ -1,0 +1,76 @@
+import { RECENT_KEY, SAVED_KEY, escHtml, readStringList, safeHex, type SearchIndexItem } from './shared';
+
+// Device tabs: default to this screen's shape (same rule as the Grid), switchable.
+const dev = document.getElementById('home-device-bar');
+if (dev) {
+  const dBtns = dev.querySelectorAll<HTMLElement>('[data-orient]');
+  const setDev = (val: string) =>
+    dBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-orient') === val)));
+  setDev(
+    new URLSearchParams(window.location.search).get('orient') ||
+      (window.matchMedia('(max-aspect-ratio: 1/1)').matches ? 'portrait' : 'landscape'),
+  );
+  dBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      const o = b.getAttribute('data-orient') || 'landscape';
+      setDev(o);
+      window.dispatchEvent(new CustomEvent('wh-grid-orient', { detail: { orient: o } }));
+    }),
+  );
+}
+
+// Quick filter tabs drive the Grid below.
+const bar = document.getElementById('home-quick-bar');
+if (bar) {
+  const btns = bar.querySelectorAll<HTMLElement>('[data-quick]');
+  const setActive = (val: string) =>
+    btns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-quick') === val)));
+  setActive(new URLSearchParams(window.location.search).get('quick') || 'all');
+  btns.forEach((b) =>
+    b.addEventListener('click', () => {
+      const q = b.getAttribute('data-quick') || 'all';
+      setActive(q);
+      window.dispatchEvent(new CustomEvent('wh-grid-quick-filter', { detail: { quick: q } }));
+    }),
+  );
+  window.addEventListener('wh-grid-reset', () => setActive('all'));
+}
+
+// "Picked for you" from saved + recently viewed (local only, nothing leaves the device).
+const seeds = [...new Set([...readStringList(SAVED_KEY), ...readStringList(RECENT_KEY)])];
+const sec = document.getElementById('home-personal');
+const pGrid = document.getElementById('personal-grid');
+
+if (seeds.length && sec && pGrid) {
+  fetch('/search-index.json')
+    .then((r) => (r.ok ? r.json() : []))
+    .then((all: unknown) => {
+      if (!Array.isArray(all) || !all.length) return;
+      const items = all as SearchIndexItem[];
+      const bySlug = new Map(items.map((w) => [w.slug, w]));
+      const seedItems = seeds.map((s) => bySlug.get(s)).filter((w): w is SearchIndexItem => Boolean(w));
+      if (!seedItems.length) return;
+      const favCats = new Set(seedItems.map((w) => w.category));
+      const favTags = new Set(seedItems.flatMap((w) => w.tags || []));
+      const seedSet = new Set(seeds);
+      const ranked = items
+        .filter((w) => !seedSet.has(w.slug))
+        .map((w) => {
+          let score = favCats.has(w.category) ? 2.5 : 0;
+          for (const t of w.tags || []) if (favTags.has(t)) score += 1.2;
+          return { w, score };
+        })
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 4)
+        .map((x) => x.w);
+      if (!ranked.length) return;
+      pGrid.innerHTML = ranked
+        .map((item) => {
+          const h = Math.round((600 * item.height) / item.width);
+          return `<article class="card" style="background:${safeHex(item.color)}"><a class="card-link" href="/wallpaper/${encodeURIComponent(item.slug)}/"><img class="card-img is-loaded" src="${escHtml(item.thumb)}" alt="${escHtml(item.title)}" width="600" height="${h}" loading="lazy" decoding="async" /><span class="card-overlay"><span class="card-title">${escHtml(item.title)}</span></span></a></article>`;
+        })
+        .join('');
+      sec.hidden = false;
+    })
+    .catch(() => {});
+}
