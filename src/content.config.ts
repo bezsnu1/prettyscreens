@@ -22,4 +22,25 @@ const wallpapers = defineCollection({
   }),
 });
 
-export const collections = { wallpapers };
+// Premium wallpapers sold through Lemon Squeezy. Only watermarked previews live in the repo
+// (public/premium/<slug>/); originals are uploaded to Lemon Squeezy and never committed.
+const premium = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/content/premium' }),
+  schema: z.object({
+    title: z.string().max(70),
+    description: z.string(),
+    price: z.string(), // display price, e.g. "$4" — the real price is set in Lemon Squeezy
+    buyUrl: z.string().url(), // Lemon Squeezy checkout link
+    preview: z.string(), // watermarked preview (<= 1600 px)
+    thumb: z.string(),
+    width: z.number(), // resolution of the original the buyer gets
+    height: z.number(),
+    orientation: z.enum(['landscape', 'portrait', 'square']),
+    color: z.string().default('#111111'),
+    files: z.array(z.string()).default([]), // human-readable list of what is included
+    tags: z.array(z.string()).default([]),
+    added: z.coerce.date(),
+  }),
+});
+
+export const collections = { wallpapers, premium };

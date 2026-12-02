@@ -47,6 +47,7 @@ const navLinks = [
   { href: '/discover/', label: 'Feed', match: '/discover/' },
   { href: '/collections/', label: 'Collections', match: '/collections/' },
   { href: '/create/', label: 'Create', match: '/create/' },
+  ...(SITE.premiumEnabled ? [{ href: '/premium/', label: 'Premium', match: '/premium/' }] : []),
   { href: '/saved/', label: 'Saved', match: '/saved/', isSaved: true },
 ];
 

@@ -1,0 +1,81 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { SITE } from '../../site.config.mjs';
+import { img } from '../../lib/utils';
+
+const items = (await getCollection('premium')).sort((a, b) => b.data.added.valueOf() - a.data.added.valueOf());
+const live = Boolean(SITE.premiumEnabled) && items.length > 0;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Premium', item: new URL('/premium/', Astro.site).href },
+  ],
+};
+---
+<Base
+  title="Premium Wallpapers – Showpiece 4K & 8K Art"
+  description="Hand-picked showpiece wallpapers in full original resolution. Each one is a one-time purchase that supports the free collection."
+  noindex={!live}
+  jsonLd={jsonLd}
+>
+  <header class="premium-head">
+    <p class="premium-eyebrow">Premium</p>
+    <h1>Showpiece wallpapers.</h1>
+    <p class="premium-lead">
+      A small, carefully made collection in full original resolution — the most detailed work on the site.
+      Every purchase keeps the rest of {SITE.name} free.
+    </p>
+  </header>
+
+  {items.length === 0 ? (
+    <section class="premium-empty">
+      <p>The first premium drop is being prepared. In the meantime, everything in the <a href="/">free collection</a> is yours to download.</p>
+    </section>
+  ) : (
+    <section class="premium-grid" aria-label="Premium wallpapers">
+      {items.map((p) => (
+        <a class="premium-card" href={`/premium/${p.id}/`} style={`background:${p.data.color}`}>
+          <img src={img(p.data.thumb)} alt={p.data.title} width="600" height={Math.round((600 * p.data.height) / p.data.width)} loading="lazy" decoding="async" />
+          <span class="premium-card-info">
+            <span class="premium-card-title">{p.data.title}</span>
+            <span class="premium-card-meta">{p.data.width}×{p.data.height} · {p.data.price}</span>
+          </span>
+        </a>
+      ))}
+    </section>
+  )}
+
+  <section class="premium-faq">
+    <h2>How it works</h2>
+    <dl>
+      <dt>What do I get?</dt>
+      <dd>The original file in full resolution, without the watermark you see in the preview, delivered instantly by our payment partner Lemon Squeezy.</dd>
+      <dt>Can I use it on all my devices?</dt>
+      <dd>Yes — personal use on any number of your own screens. Resale or redistribution is not allowed. See <a href="/terms/">Terms</a>.</dd>
+      <dt>Payments and taxes</dt>
+      <dd>Checkout, VAT and receipts are handled by Lemon Squeezy (merchant of record). We never see your card details.</dd>
+    </dl>
+  </section>
+
+  <style>
+    .premium-head { max-width: 720px; margin: 3rem 0 2rem; }
+    .premium-eyebrow { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; margin: 0; }
+    .premium-head h1 { margin: 0.3rem 0 0.8rem; }
+    .premium-lead { color: var(--muted); font-size: 1.05rem; margin: 0; }
+    .premium-empty { padding: 2.5rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); color: var(--muted); }
+    .premium-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .premium-card { position: relative; display: block; border-radius: var(--radius); overflow: hidden; }
+    .premium-card img { width: 100%; height: auto; display: block; transition: transform 0.4s var(--ease); }
+    .premium-card:hover img { transform: scale(1.02); }
+    .premium-card:hover { opacity: 1; }
+    .premium-card-info { position: absolute; left: 0; right: 0; bottom: 0; padding: 2rem 0.9rem 0.8rem; background: linear-gradient(to top, rgba(0,0,0,.7), transparent); color: #fff; display: flex; justify-content: space-between; gap: 0.5rem; align-items: baseline; }
+    .premium-card-title { font-weight: 600; }
+    .premium-card-meta { font-size: 0.8rem; opacity: 0.85; white-space: nowrap; }
+    .premium-faq { max-width: 720px; margin: 3rem 0; }
+    .premium-faq dt { font-weight: 600; margin-top: 1rem; }
+    .premium-faq dd { margin: 0.25rem 0 0; color: var(--muted); }
+  </style>
+</Base>
