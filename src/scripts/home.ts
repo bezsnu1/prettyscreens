@@ -1,5 +1,14 @@
 import { RECENT_KEY, SAVED_KEY, escHtml, readStringList, safeHex, type SearchIndexItem } from './shared';
 
+// Seasonal hero link: show the first in-season page (links are pre-sorted by priority).
+{
+  const month = new Date().getMonth() + 1;
+  const link = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-season-months]')).find((a) =>
+    (a.dataset.seasonMonths || '').split(',').map(Number).includes(month),
+  );
+  if (link) link.hidden = false;
+}
+
 // Device tabs: default to this screen's shape (same rule as the Grid), switchable.
 const dev = document.getElementById('home-device-bar');
 if (dev) {

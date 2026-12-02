@@ -6,8 +6,15 @@ import Grid from '../components/Grid.astro';
 import Ad from '../components/Ad.astro';
 import { SITE } from '../site.config.mjs';
 import { getWallpapers, img, titleCase, slugify } from '../lib/utils';
+import { builtSeasons } from '../lib/seasons';
 
 const all = await getWallpapers();
+// In-season landing page links: the specific holiday wins over the general season (home.ts shows the
+// first one whose months include today's month, so it switches without a redeploy).
+const SEASON_PRIORITY = ['christmas', 'new-year', 'halloween', 'spring', 'winter'];
+const seasonLinks = builtSeasons(all)
+  .map(({ s }) => s)
+  .sort((a, b) => SEASON_PRIORITY.indexOf(a.slug) - SEASON_PRIORITY.indexOf(b.slug));
 const categories = [...new Set(all.map((w) => w.data.category))].sort();
 const desktopItems = all.filter((w) => w.data.orientation === 'landscape');
 const phoneItems = all.filter((w) => w.data.orientation === 'portrait');
@@ -134,6 +141,9 @@ const websiteJsonLd = {
         <a href="/phone/">Phone <span>{phoneItems.length}</span></a>
         <a href="/discover/">Feed</a>
         <a href="/create/">Studio</a>
+        {seasonLinks.map((s) => (
+          <a href={`/${s.slug}/`} data-season-months={s.months.join(',')} hidden>{s.name}</a>
+        ))}
         {SITE.premiumEnabled && <a href="/premium/">Premium</a>}
       </nav>
     </div>
