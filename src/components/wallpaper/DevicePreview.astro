@@ -1,131 +1,16 @@
 ---
 interface Props {
-  slug: string;
   title: string;
   orientation: 'landscape' | 'portrait' | 'square';
   color: string;
-  thumbUrl: string;
   previewUrl: string;
   previewAvifUrl: string;
   previewW: number;
   previewH: number;
-  pinterestHref: string;
 }
 
-const {
-  slug,
-  title,
-  orientation,
-  color,
-  thumbUrl,
-  previewUrl,
-  previewAvifUrl,
-  previewW,
-  previewH,
-  pinterestHref,
-} = Astro.props;
+const { title, orientation, color, previewUrl, previewAvifUrl, previewW, previewH } = Astro.props;
 ---
-<div class="preview-bar" role="toolbar" aria-label="Wallpaper preview options">
-  <div class="preview-tabs" role="tablist" aria-label="Preview mode">
-    <button type="button" class="preview-tab is-active" role="tab" aria-selected="true" data-mode="original">
-      Original
-    </button>
-    <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="desktop">
-      Desktop
-    </button>
-    <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="phone">
-      Phone
-    </button>
-    <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="ipad">
-      iPad
-    </button>
-    <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="ultrawide">
-      21:9
-    </button>
-  </div>
-
-  <div class="phone-subtoggle" id="phone-subtoggle" role="group" aria-label="Phone screen view" hidden>
-    <button type="button" class="filter-pill is-active" data-phone-view="lock" aria-pressed="true">Lock</button>
-    <button type="button" class="filter-pill" data-phone-view="home" aria-pressed="false">Icons</button>
-  </div>
-
-  <div class="preview-actions">
-    <button
-      type="button"
-      class="preview-fullscreen-btn save-btn"
-      id="save-wallpaper-btn"
-      data-slug={slug}
-      aria-pressed="false"
-      aria-label={`Save ${title} to your bookmarks`}
-    >
-      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M5 3.5h10a1 1 0 0 1 1 1v12.5l-6-3.8-6 3.8V4.5a1 1 0 0 1 1-1z" />
-      </svg>
-      <span class="save-btn-label">Save</span>
-    </button>
-
-    <button
-      type="button"
-      class="preview-fullscreen-btn"
-      id="share-wallpaper-btn"
-      data-title={title}
-      aria-label={`Share ${title}`}
-    >
-      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="14.5" cy="4.5" r="2.2" />
-        <circle cx="5.5" cy="10" r="2.2" />
-        <circle cx="14.5" cy="15.5" r="2.2" />
-        <line x1="7.5" y1="8.9" x2="12.5" y2="5.6" />
-        <line x1="7.5" y1="11.1" x2="12.5" y2="14.4" />
-      </svg>
-      <span class="share-btn-label">Share</span>
-    </button>
-
-    <a
-      class="preview-fullscreen-btn"
-      href={pinterestHref}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Save ${title} to Pinterest`}
-    >
-      <svg viewBox="0 0 20 20" width="15" height="15" fill="currentColor" aria-hidden="true">
-        <path d="M10 2a8 8 0 0 0-2.92 15.45c-.04-.66-.08-1.67.02-2.39l.63-2.66s-.16-.32-.16-.8c0-.75.44-1.31.98-1.31.46 0 .68.35.68.76 0 .46-.3 1.15-.45 1.8-.13.53.27.97.8.97.96 0 1.7-1.01 1.7-2.47 0-1.29-.93-2.19-2.25-2.19-1.53 0-2.43 1.15-2.43 2.34 0 .46.18.96.4 1.23.04.05.05.1.04.15l-.15.6c-.02.1-.08.12-.18.07-.67-.31-1.09-1.3-1.09-2.09 0-1.7 1.24-3.27 3.57-3.27 1.87 0 3.33 1.34 3.33 3.12 0 1.86-1.17 3.36-2.8 3.36-.55 0-1.06-.28-1.24-.62l-.34 1.28c-.12.47-.45 1.06-.67 1.42A8 8 0 1 0 10 2z" />
-      </svg>
-      <span>Pin</span>
-    </a>
-
-    <a
-      class="preview-fullscreen-btn"
-      href={`/create/?remix=${color.replace('#', '')}`}
-      aria-label={`Remix ${title} palette in 4K Studio`}
-      title="Remix palette in 4K Studio"
-    >
-      <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12.5 3.5l4 4L7 17H3v-4l9.5-9.5z" />
-      </svg>
-      <span>Remix</span>
-    </a>
-
-    <button type="button" class="preview-fullscreen-btn" id="wp-zoom-btn" aria-pressed="false" aria-label="Toggle 100% detail zoom" title="Toggle 100% zoom">
-      <span>Zoom</span>
-    </button>
-
-    <button type="button" class="preview-fullscreen-btn" id="wp-pin-backdrop" data-thumb={thumbUrl} aria-pressed="false" aria-label="Pin as site header backdrop" title="Pin blurred backdrop">
-      <span>Backdrop</span>
-    </button>
-
-    <button type="button" class="preview-fullscreen-btn" id="open-lightbox" aria-label="Open fullscreen preview">
-      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="13 3 17 3 17 7" />
-        <polyline points="7 17 3 17 3 13" />
-        <line x1="17" y1="3" x2="12" y2="8" />
-        <line x1="3" y1="17" x2="8" y2="12" />
-      </svg>
-      <span>Fullscreen</span>
-    </button>
-  </div>
-</div>
-
 <div class={`wp-image ${orientation}`} id="wp-preview-frame" data-mode="original" data-phone-view="lock" style={`background:${color}`}>
   <div class="device-chrome device-desktop-bar" aria-hidden="true">
     <span class="device-dots"><i></i><i></i><i></i></span>
@@ -163,5 +48,20 @@ const {
   </button>
   <div class="device-chrome device-desktop-dock" aria-hidden="true">
     <span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="wp-image-tools" role="toolbar" aria-label="Image view">
+    <button type="button" class="wp-tool" id="wp-zoom-btn" aria-pressed="false" aria-label="Toggle 100% detail zoom" title="100% zoom">
+      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <circle cx="8.5" cy="8.5" r="5" /><line x1="12.3" y1="12.3" x2="16.5" y2="16.5" /><line x1="6.5" y1="8.5" x2="10.5" y2="8.5" /><line x1="8.5" y1="6.5" x2="8.5" y2="10.5" />
+      </svg>
+    </button>
+    <button type="button" class="wp-tool" id="open-lightbox" aria-label="Open fullscreen preview" title="Fullscreen">
+      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="13 3 17 3 17 7" />
+        <polyline points="7 17 3 17 3 13" />
+        <line x1="17" y1="3" x2="12" y2="8" />
+        <line x1="3" y1="17" x2="8" y2="12" />
+      </svg>
+    </button>
   </div>
 </div>

@@ -171,19 +171,16 @@ const breadcrumbJsonLd = {
   <div class="wp">
     <div class="wp-stage">
       <DevicePreview
-        slug={wp.id}
         title={d.title}
         orientation={d.orientation}
         color={d.color}
-        thumbUrl={img(d.thumb)}
         previewUrl={previewUrl}
         previewAvifUrl={previewAvifUrl}
         previewW={previewW}
         previewH={previewH}
-        pinterestHref={pinterestHref}
       />
 
-      <Palette palette={d.palette} fullUrl={fullUrl} slug={wp.id} />
+      <Palette palette={d.palette} fullUrl={fullUrl} slug={wp.id} thumbUrl={img(d.thumb)} />
 
       {d.story && (
         <section class="wp-story" aria-labelledby="about-wp-heading">
@@ -201,7 +198,15 @@ const breadcrumbJsonLd = {
     <aside class="wp-sidebar">
       <h1>{d.title}</h1>
       <p class="muted">{d.description}</p>
-      <DownloadPanel downloads={downloadsWithSize} fullUrl={fullUrl} slug={wp.id} related={related} />
+      <DownloadPanel
+        downloads={downloadsWithSize}
+        fullUrl={fullUrl}
+        slug={wp.id}
+        title={d.title}
+        color={d.color}
+        pinterestHref={pinterestHref}
+        related={related}
+      />
 
       <dl class="meta">
         <dt>Category</dt>
@@ -226,27 +231,17 @@ const breadcrumbJsonLd = {
         </dd>
       </dl>
       {worksGreatOn.length > 0 && (
-        <div style="margin:0.65rem 0;">
-          <span class="muted" style="font-size:0.75rem;display:block;margin-bottom:0.35rem;">Works great on</span>
-          <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
-            {worksGreatOn.map((dev) => (
-              <span class="filter-pill" style="font-size:0.74rem;padding:0.2rem 0.55rem;cursor:default;">{dev}</span>
-            ))}
-          </div>
-        </div>
+        <p class="wp-works muted">Works great on {worksGreatOn.join(', ')}.</p>
       )}
       <ul class="chips">
         {d.tags.map((t) => <li><a href={`/tag/${slugify(t)}/`}>#{t}</a></li>)}
       </ul>
-      <details style="margin:0.75rem 0;padding:0.6rem 0.75rem;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:0.8rem;">
-        <summary style="cursor:pointer;font-weight:600;color:var(--fg);">Report / License info</summary>
-        <p class="muted" style="margin:0.45rem 0 0;line-height:1.5;">
+      <details class="wp-license">
+        <summary>Report / License info</summary>
+        <p class="muted">
           Free for personal desktop, phone, and tablet backgrounds with no attribution required. Redistribution as a competing wallpaper pack is not permitted. See <a href="/terms/">Terms &amp; License</a> or <a href="/contact/">report an issue</a>.
         </p>
       </details>
-      <p class="kbd-hints muted" aria-hidden="true">
-        Shortcuts: <kbd>D</kbd> Download · <kbd>F</kbd> Fullscreen · <kbd>S</kbd> Save · <kbd>←</kbd> <kbd>→</kbd> Browse
-      </p>
       <Ad placement="sidebar" />
     </aside>
   </div>
@@ -387,20 +382,20 @@ const breadcrumbJsonLd = {
         }
       });
 
-      const copyBtn = document.querySelector('.copy-hex-btn');
-      copyBtn?.addEventListener('click', async () => {
-        const hex = copyBtn.getAttribute('data-hex');
-        if (!hex) return;
-        try {
-          await navigator.clipboard.writeText(hex);
-          copyBtn.textContent = 'Copied!';
-          window.whToast?.(`Copied ${hex}`);
-          setTimeout(() => {
-            copyBtn.textContent = 'Copy';
-          }, 1600);
-        } catch {
-          copyBtn.textContent = hex;
-        }
+      document.querySelectorAll('.copy-hex-btn[data-hex]').forEach((btn) => {
+        const original = btn.textContent;
+        btn.addEventListener('click', async () => {
+          const value = btn.getAttribute('data-hex');
+          if (!value) return;
+          try {
+            await navigator.clipboard.writeText(value);
+            btn.textContent = 'Copied!';
+            window.whToast?.('Copied to clipboard');
+            setTimeout(() => {
+              btn.textContent = original;
+            }, 1600);
+          } catch {}
+        });
       });
 
       const shareBtn = document.getElementById('share-wallpaper-btn');
@@ -426,65 +421,83 @@ const breadcrumbJsonLd = {
         });
       }
 
-      // Smart screen resolution detection + Best fit badge + Multi-Device Screen Cropper
+      // Single Download button + size dropdown (original files or client-side crop)
       const dpr = Math.min(window.devicePixelRatio || 1, 3);
       const screenW = Math.max(320, Math.round(window.screen.width * dpr));
       const screenH = Math.max(320, Math.round(window.screen.height * dpr));
 
       const dlContainer = document.getElementById('wp-downloads');
-      if (dlContainer) {
-        const links = Array.from(dlContainer.querySelectorAll('a[data-dl-width]'));
-        if (links.length > 1) {
+      const sizeSelect = document.getElementById('wp-dl-size');
+      const dlPrimary = document.getElementById('wp-dl-primary');
+      const dlDim = document.getElementById('wp-dl-dim');
+      const dlLabel = dlPrimary?.querySelector('.btn-label');
+      const bestHint = document.getElementById('best-screen-hint');
+
+      if (sizeSelect && dlPrimary) {
+        const fileOpts = Array.from(sizeSelect.querySelectorAll('option[data-href]'));
+        // Pick the smallest original that still covers this screen (else the largest)
+        if (fileOpts.length > 1) {
           let best = null;
           let bestScore = Infinity;
-          for (const link of links) {
-            const w = Number(link.getAttribute('data-dl-width') || 0);
-            const h = Number(link.getAttribute('data-dl-height') || 0);
-            const fits = w >= screenW && h >= screenH;
-            const diff = Math.abs(w - screenW) + Math.abs(h - screenH);
-            const score = (fits ? 0 : 100000) + diff;
+          for (const opt of fileOpts) {
+            const w = Number(opt.getAttribute('data-dl-width') || 0);
+            const h = Number(opt.getAttribute('data-dl-height') || 0);
+            const fits = Math.max(w, h) >= Math.max(screenW, screenH) * 0.85 && Math.min(w, h) >= Math.min(screenW, screenH) * 0.85;
+            const score = (fits ? 0 : 100000) + Math.abs(w - screenW) + Math.abs(h - screenH);
             if (score < bestScore) {
               bestScore = score;
-              best = link;
+              best = opt;
             }
           }
           if (best) {
-            const badge = document.createElement('span');
-            badge.className = 'btn-fit-badge';
-            badge.textContent = 'Best fit';
-            best.querySelector('.btn-label')?.appendChild(badge);
+            best.selected = true;
+            best.textContent = `${best.textContent} · best fit`;
+            if (bestHint) {
+              bestHint.textContent = `Best fit for your ${screenW}×${screenH} screen is preselected.`;
+              bestHint.hidden = false;
+            }
           }
         }
-      }
 
-      const cropBtn = document.getElementById('custom-crop-btn');
-      const cropDim = document.getElementById('custom-crop-dim');
-      const cropPreset = document.getElementById('custom-crop-preset');
+        const getCropDims = (val) => {
+          if (val === 'auto') return { w: screenW, h: screenH };
+          const [w, h] = val.split('x').map(Number);
+          return { w: w || screenW, h: h || screenH };
+        };
 
-      const getTargetDims = () => {
-        const val = cropPreset?.value || 'auto';
-        if (val === 'auto') return { w: screenW, h: screenH };
-        const [w, h] = val.split('x').map(Number);
-        return { w: w || screenW, h: h || screenH };
-      };
+        const syncPrimary = () => {
+          const opt = sizeSelect.selectedOptions[0];
+          if (!opt) return;
+          if (opt.value.startsWith('crop:')) {
+            const { w, h } = getCropDims(opt.value.slice(5));
+            dlPrimary.dataset.mode = 'crop';
+            if (dlDim) dlDim.textContent = `Cropped ${w}×${h} JPG`;
+          } else {
+            dlPrimary.dataset.mode = 'file';
+            dlPrimary.setAttribute('href', opt.getAttribute('data-href') || dlPrimary.getAttribute('href'));
+            if (dlDim) dlDim.textContent = opt.getAttribute('data-dim') || '';
+          }
+        };
+        sizeSelect.addEventListener('change', syncPrimary);
+        syncPrimary();
 
-      const syncCropDim = () => {
-        const { w, h } = getTargetDims();
-        if (cropDim) cropDim.textContent = `${w}×${h}`;
-      };
-
-      if (cropBtn && cropDim) {
-        syncCropDim();
-        cropPreset?.addEventListener('change', syncCropDim);
-
-        cropBtn.addEventListener('click', () => {
-          const src = cropBtn.getAttribute('data-src');
-          const slug = cropBtn.getAttribute('data-slug') || 'wallpaper';
+        let cropping = false;
+        dlPrimary.addEventListener('click', (e) => {
+          if (dlPrimary.dataset.mode !== 'crop') return;
+          e.preventDefault();
+          if (cropping) return;
+          const src = dlPrimary.getAttribute('data-src');
+          const slug = dlPrimary.getAttribute('data-slug') || 'wallpaper';
           if (!src) return;
-          const { w: targetW, h: targetH } = getTargetDims();
-          const label = cropBtn.querySelector('.btn-label');
-          if (label) label.textContent = 'Preparing crop…';
-          cropBtn.disabled = true;
+          const { w: targetW, h: targetH } = getCropDims(sizeSelect.value.slice(5));
+          cropping = true;
+          dlPrimary.setAttribute('aria-busy', 'true');
+          if (dlLabel) dlLabel.textContent = 'Preparing crop…';
+          const done = () => {
+            cropping = false;
+            dlPrimary.removeAttribute('aria-busy');
+            if (dlLabel) dlLabel.textContent = 'Download';
+          };
 
           const image = new Image();
           image.onload = () => {
@@ -494,7 +507,6 @@ const breadcrumbJsonLd = {
               canvas.height = targetH;
               const ctx = canvas.getContext('2d');
               if (!ctx) throw new Error('No 2d context');
-
               const srcRatio = image.naturalWidth / image.naturalHeight;
               const dstRatio = targetW / targetH;
               let sx = 0, sy = 0, sw = image.naturalWidth, sh = image.naturalHeight;
@@ -505,7 +517,6 @@ const breadcrumbJsonLd = {
                 sh = Math.round(image.naturalWidth / dstRatio);
                 sy = Math.round((image.naturalHeight - sh) / 2);
               }
-
               ctx.drawImage(image, sx, sy, sw, sh, 0, 0, targetW, targetH);
               canvas.toBlob(
                 (blob) => {
@@ -520,24 +531,29 @@ const breadcrumbJsonLd = {
                     setTimeout(() => URL.revokeObjectURL(url), 4000);
                     window.whToast?.(`Downloaded ${targetW}×${targetH} crop`);
                   }
-                  if (label) label.textContent = 'Crop & Download';
-                  cropBtn.disabled = false;
+                  canvas.width = 0;
+                  canvas.height = 0;
+                  done();
                 },
                 'image/jpeg',
                 0.92
               );
             } catch {
-              if (label) label.textContent = 'Crop & Download';
-              cropBtn.disabled = false;
+              done();
             }
           };
-          image.onerror = () => {
-            if (label) label.textContent = 'Crop & Download';
-            cropBtn.disabled = false;
-          };
+          image.onerror = done;
           image.src = src;
         });
       }
+
+      // Palette action opens the Customize panel
+      const customize = document.getElementById('wp-customize');
+      document.getElementById('wp-open-palette')?.addEventListener('click', () => {
+        if (!customize) return;
+        customize.open = true;
+        customize.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+      });
 
       // Extract 5 harmonious colors from preview image
       const mainImg = document.getElementById('wp-main-img');
@@ -679,34 +695,6 @@ const breadcrumbJsonLd = {
         io.observe(dlContainer);
       }
 
-      // Item 24: Detect device resolution & highlight best matching download
-      const bestHint = document.getElementById('best-screen-hint');
-      const dlLinks = Array.from(document.querySelectorAll('#wp-downloads a[data-dl-width]'));
-      if (dlLinks.length > 0) {
-        const dpr = Math.min(3, window.devicePixelRatio || 1);
-        const sw = Math.round(window.screen.width * dpr);
-        const sh = Math.round(window.screen.height * dpr);
-        let bestLink = dlLinks[0];
-        let bestScore = Infinity;
-        for (const a of dlLinks) {
-          const w = Number(a.getAttribute('data-dl-width')) || 0;
-          const h = Number(a.getAttribute('data-dl-height')) || 0;
-          const underPenalty = w < sw * 0.85 || h < sh * 0.85 ? 5000000 : 0;
-          const diff = Math.abs(w - sw) + Math.abs(h - sh) + underPenalty;
-          if (diff < bestScore) {
-            bestScore = diff;
-            bestLink = a;
-          }
-        }
-        dlLinks.forEach((a) => {
-          a.classList.toggle('secondary', a !== bestLink);
-        });
-        if (bestHint) {
-          bestHint.textContent = `Recommended for your ${sw}×${sh} screen highlighted below`;
-          bestHint.hidden = false;
-        }
-      }
-
       // Dim + Frost Blur sliders & styled JPG export
       const dimRange = document.getElementById('wp-dim-range');
       const dimOut = document.getElementById('wp-dim-out');
@@ -831,7 +819,7 @@ const breadcrumbJsonLd = {
         const tag = document.activeElement?.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
         if (e.key.toLowerCase() === 'd') {
-          const primaryDl = document.querySelector('#wp-downloads a.btn:not(.secondary)') || document.querySelector('#wp-downloads a.btn');
+          const primaryDl = document.getElementById('wp-dl-primary');
           if (primaryDl) {
             e.preventDefault();
             primaryDl.click();

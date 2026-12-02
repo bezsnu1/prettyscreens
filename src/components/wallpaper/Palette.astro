@@ -1,14 +1,30 @@
 ---
+/* Customize panel: device preview tabs, palette, dim & blur, header backdrop */
 interface Props {
   palette?: string[];
   fullUrl: string;
   slug: string;
+  thumbUrl: string;
 }
 
-const { palette = [], fullUrl, slug } = Astro.props;
+const { palette = [], fullUrl, slug, thumbUrl } = Astro.props;
 ---
-<details class="wp-customize">
-  <summary>Customize: colour palette, dim &amp; blur</summary>
+<details class="wp-customize" id="wp-customize">
+  <summary>Customize: device preview, palette, dim &amp; blur</summary>
+  <div class="wp-customize-row" role="toolbar" aria-label="Device preview">
+    <div class="preview-tabs" role="tablist" aria-label="Preview mode">
+      <button type="button" class="preview-tab is-active" role="tab" aria-selected="true" data-mode="original">Original</button>
+      <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="desktop">Desktop</button>
+      <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="phone">Phone</button>
+      <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="ipad">iPad</button>
+      <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="ultrawide">21:9</button>
+    </div>
+    <div class="phone-subtoggle" id="phone-subtoggle" role="group" aria-label="Phone screen view" hidden>
+      <button type="button" class="filter-pill is-active" data-phone-view="lock" aria-pressed="true">Lock</button>
+      <button type="button" class="filter-pill" data-phone-view="home" aria-pressed="false">Icons</button>
+    </div>
+  </div>
+
   <div class="palette-bar" id="wp-palette" aria-label="Extracted color palette" hidden={palette.length === 0}>
     <span class="palette-label">Palette</span>
     <div class="palette-swatches" id="wp-palette-swatches">
@@ -21,13 +37,12 @@ const { palette = [], fullUrl, slug } = Astro.props;
     </div>
     {palette.length > 1 && (
       <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
-        <button type="button" class="copy-hex-btn" id="wp-copy-all-hex" data-hex={palette.join(', ')} aria-label="Copy all palette hex codes">
+        <button type="button" class="copy-hex-btn" data-hex={palette.join(', ')} aria-label="Copy all palette hex codes">
           Copy HEX
         </button>
         <button
           type="button"
           class="copy-hex-btn"
-          id="wp-copy-css"
           data-hex={`background: linear-gradient(135deg, ${palette.join(', ')});`}
           aria-label="Copy CSS gradient"
         >
@@ -36,7 +51,6 @@ const { palette = [], fullUrl, slug } = Astro.props;
         <button
           type="button"
           class="copy-hex-btn"
-          id="wp-copy-tw"
           data-hex={JSON.stringify(Object.fromEntries(palette.map((c, i) => [`wp-${i + 1}`, c])), null, 2)}
           aria-label="Copy Tailwind color tokens"
         >
@@ -60,6 +74,12 @@ const { palette = [], fullUrl, slug } = Astro.props;
     </label>
     <button type="button" class="copy-hex-btn" id="wp-dim-dl-btn" data-src={fullUrl} data-slug={slug} hidden>
       Download Styled JPG
+    </button>
+  </div>
+
+  <div class="wp-customize-row">
+    <button type="button" class="copy-hex-btn" id="wp-pin-backdrop" data-thumb={thumbUrl} aria-pressed="false" aria-label="Pin as site header backdrop">
+      Use as header backdrop
     </button>
   </div>
 </details>
