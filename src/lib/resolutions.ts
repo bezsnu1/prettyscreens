@@ -1,0 +1,181 @@
+import type { CollectionEntry } from 'astro:content';
+
+type Wp = CollectionEntry<'wallpapers'>;
+
+export interface Resolution {
+  /** URL slug, e.g. "1920x1080" */
+  slug: string;
+  width: number;
+  height: number;
+  /** Short marketing name, e.g. "Full HD" */
+  name: string;
+  /** Typical devices, used in titles and intro copy */
+  devices: string;
+  intro: string;
+  /** Guide that explains how to set the wallpaper on these devices */
+  guide: { href: string; label: string };
+}
+
+export const RESOLUTIONS: Resolution[] = [
+  {
+    slug: '1920x1080',
+    width: 1920,
+    height: 1080,
+    name: 'Full HD 1080p',
+    devices: 'most laptops and 24-inch monitors',
+    intro:
+      '1920×1080 is still the most common desktop resolution, used by the majority of 15-inch laptops, office monitors and budget gaming screens. Every wallpaper below is 16:9 and at least Full HD, so it fills the screen without stretching. Larger sources also downscale cleanly, which keeps gradients smooth and fine detail crisp.',
+    guide: { href: '/guides/windows-11/', label: 'How to set a wallpaper on Windows 11' },
+  },
+  {
+    slug: '2560x1440',
+    width: 2560,
+    height: 1440,
+    name: '2K QHD 1440p',
+    devices: '27-inch QHD monitors and gaming displays',
+    intro:
+      '2560×1440 (QHD) is the sweet spot for 27-inch monitors and high-refresh gaming screens. At this density a 1080p image looks soft, so we only list 16:9 wallpapers with a native 2560×1440 file or larger. Download the QHD size for an exact match, or the 4K file if you also use display scaling.',
+    guide: { href: '/guides/windows-11/', label: 'How to set a wallpaper on Windows 11' },
+  },
+  {
+    slug: '3840x2160',
+    width: 3840,
+    height: 2160,
+    name: '4K UHD 2160p',
+    devices: '4K monitors, TVs and high-end laptops',
+    intro:
+      '3840×2160 is four times the pixels of Full HD, so wallpapers have to be made for it: upscaled 1080p images show blurry edges and banding. Everything on this page has a true 3840×2160 download in 16:9, ready for 4K monitors, 4K TVs used as screens and high-resolution laptop panels.',
+    guide: { href: '/guides/best-4k-monitor-settings/', label: 'Best 4K monitor settings for wallpapers' },
+  },
+  {
+    slug: '3440x1440',
+    width: 3440,
+    height: 1440,
+    name: 'Ultrawide 21:9',
+    devices: '34-inch ultrawide monitors',
+    intro:
+      '3440×1440 is the standard for 34-inch ultrawide monitors. A normal 16:9 wallpaper loses its top and bottom on these screens, so this page lists only panoramic images close to 21:9. For a 16:9 favourite, open it and use the Crop to fit option in the download menu to get an exact 3440×1440 file.',
+    guide: { href: '/ultrawide/', label: 'Browse all ultrawide wallpapers' },
+  },
+  {
+    slug: '2560x1080',
+    width: 2560,
+    height: 1080,
+    name: 'Ultrawide 1080p',
+    devices: '29-inch and entry-level ultrawide monitors',
+    intro:
+      '2560×1080 is the entry-level ultrawide format found on 29-inch and budget 34-inch monitors. It has the same 21:9 shape as 3440×1440 but fewer pixels, so any panoramic image below downscales perfectly. Pick a wide horizon or a calm gradient so desktop icons on the left stay easy to read.',
+    guide: { href: '/ultrawide/', label: 'Browse all ultrawide wallpapers' },
+  },
+  {
+    slug: '1366x768',
+    width: 1366,
+    height: 768,
+    name: 'HD 768p',
+    devices: 'older and budget laptops',
+    intro:
+      '1366×768 remains common on older and budget laptops and small office PCs. It is close to 16:9, so every widescreen wallpaper here fits after a light downscale. Choose the Full HD download: it is small enough to load fast and still sharper than a file made at exactly 1366×768.',
+    guide: { href: '/guides/windows-11/', label: 'How to set a wallpaper on Windows 11' },
+  },
+  {
+    slug: '1170x2532',
+    width: 1170,
+    height: 2532,
+    name: 'iPhone 12 / 13 / 14',
+    devices: 'iPhone 12, 13 and 14',
+    intro:
+      '1170×2532 is the screen of the iPhone 12, 12 Pro, 13, 13 Pro and 14. These phones use a tall 19.5:9 shape, so we list portrait wallpapers that already match it and need no awkward crop. Download the iPhone size, then pinch to fit in Settings so the clock and widgets sit over the calmer part of the image.',
+    guide: { href: '/guides/iphone/', label: 'How to set a wallpaper on iPhone' },
+  },
+  {
+    slug: '1179x2556',
+    width: 1179,
+    height: 2556,
+    name: 'iPhone 15 / 16',
+    devices: 'iPhone 14 Pro, 15, 15 Pro and 16',
+    intro:
+      '1179×2556 is used by the iPhone 14 Pro, 15, 15 Pro and 16. The Dynamic Island sits at the top, so portrait wallpapers with open sky or soft gradients up there look cleanest on the lock screen. All images below share the tall 19.5:9 shape and have enough pixels for a sharp result.',
+    guide: { href: '/guides/iphone-depth-effect/', label: 'iPhone depth effect wallpapers guide' },
+  },
+  {
+    slug: '1290x2796',
+    width: 1290,
+    height: 2796,
+    name: 'iPhone Pro Max',
+    devices: 'iPhone 14 Pro Max, 15 Plus, 15 Pro Max and 16 Plus',
+    intro:
+      '1290×2796 is the largest iPhone screen, used by the Pro Max and Plus models. Most wallpapers here include a native 1290×2796 iPhone download, and the rest can be cropped to that exact size from the download menu. Darker images also save a little battery on these OLED panels, especially with an always-on display.',
+    guide: { href: '/guides/iphone/', label: 'How to set a wallpaper on iPhone' },
+  },
+  {
+    slug: '1080x2400',
+    width: 1080,
+    height: 2400,
+    name: 'Android FHD+ 20:9',
+    devices: 'Samsung Galaxy A-series, Pixel and most mid-range Android phones',
+    intro:
+      '1080×2400 (FHD+, 20:9) is the most common Android resolution, used by Galaxy A-series, many Pixel models and most mid-range phones. The wallpapers below are tall portrait images close to 20:9, so they fill the screen on both the lock and home screen without black bars.',
+    guide: { href: '/guides/android/', label: 'How to set a wallpaper on Android' },
+  },
+  {
+    slug: '1440x3200',
+    width: 1440,
+    height: 3200,
+    name: 'Android QHD+ 20:9',
+    devices: 'Galaxy S Ultra and other flagship Android phones',
+    intro:
+      '1440×3200 (QHD+) is the flagship Android resolution, used by Galaxy S Ultra models and other high-end phones. At this density soft images are easy to spot, so pick the largest phone download on each wallpaper page for the sharpest result. AMOLED-friendly dark images look especially deep on these screens.',
+    guide: { href: '/guides/android/', label: 'How to set a wallpaper on Android' },
+  },
+  {
+    slug: '2048x2732',
+    width: 2048,
+    height: 2732,
+    name: 'iPad Pro 12.9"',
+    devices: 'iPad Pro 12.9-inch',
+    intro:
+      '2048×2732 is the iPad Pro 12.9-inch screen in portrait. iPads use a squarer 3:4 shape and rotate, so the best wallpapers keep the subject in the centre. Open any image and choose the iPad option in Crop to fit to get an exact 2048×2732 file.',
+    guide: { href: '/ipad/', label: 'Browse iPad wallpapers' },
+  },
+];
+
+/** Largest pixel size available for a wallpaper (source or biggest download). */
+const maxSize = (w: Wp) => {
+  let width = w.data.width;
+  let height = w.data.height;
+  for (const d of w.data.downloads) {
+    if (d.width * d.height > width * height) {
+      width = d.width;
+      height = d.height;
+    }
+  }
+  return { width, height };
+};
+
+/**
+ * Wallpapers whose aspect ratio fits the target: ±8% for desktop sizes, ±16% for portrait
+ * screens (phones always crop the sides of a 9:16–9:17.5 image on a 19.5:9/20:9 display, and
+ * our portrait sources are ~0.515, i.e. 11–14% wider than modern phones). Images at least as
+ * large as the target come first (largest first), then the best smaller ones.
+ */
+export function matchResolution(all: Wp[], r: Resolution): Wp[] {
+  const target = r.width / r.height;
+  const tolerance = r.height > r.width ? 0.16 : 0.08;
+  const fits = all.filter((w) => Math.abs(w.data.width / w.data.height / target - 1) <= tolerance);
+  const big = (w: Wp) => {
+    const s = maxSize(w);
+    return s.width >= r.width && s.height >= r.height;
+  };
+  const px = (w: Wp) => {
+    const s = maxSize(w);
+    return s.width * s.height;
+  };
+  return [...fits].sort((a, b) => Number(big(b)) - Number(big(a)) || px(b) - px(a));
+}
+
+export const MIN_MATCHES = 6;
+
+/** Resolutions that get a page (at least MIN_MATCHES wallpapers), with their matches. */
+export function builtResolutions(all: Wp[]) {
+  return RESOLUTIONS.map((r) => ({ r, items: matchResolution(all, r) })).filter(({ items }) => items.length >= MIN_MATCHES);
+}

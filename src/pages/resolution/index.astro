@@ -1,0 +1,124 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getWallpapers, img } from '../../lib/utils';
+import { builtResolutions } from '../../lib/resolutions';
+
+const builtRaw = builtResolutions(await getWallpapers());
+// Give every tile its own cover: the best match not already used by an earlier tile
+const usedCovers = new Set<string>();
+const built = builtRaw.map((b) => {
+  const cover = b.items.find((w) => !usedCovers.has(w.id)) ?? b.items[0];
+  usedCovers.add(cover.id);
+  return { ...b, cover };
+});
+const portrait = built.filter(({ r }) => r.width <= r.height);
+const groups = [
+  { title: 'Desktop & laptop', list: built.filter(({ r }) => r.width > r.height) },
+  { title: portrait.some(({ r }) => r.width / r.height > 0.6) ? 'Phone & tablet' : 'Phone', list: portrait },
+].filter((g) => g.list.length > 0);
+const pageUrl = new URL('/resolution/', Astro.site).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Wallpapers by resolution', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Wallpapers by Screen Resolution',
+    url: pageUrl,
+    hasPart: built.map(({ r }) => ({
+      '@type': 'CollectionPage',
+      name: `${r.width}×${r.height} wallpapers`,
+      url: new URL(`/resolution/${r.slug}/`, Astro.site).href,
+    })),
+  },
+];
+---
+<Base
+  title="Wallpapers by Screen Resolution – 1080p, 1440p, 4K, iPhone & Android"
+  description="Find wallpapers that exactly fit your screen: Full HD, QHD, 4K, ultrawide 21:9, iPhone, Android and iPad resolutions. Free downloads, no watermarks."
+  image={built[0]?.items[0] ? img(built[0].items[0].data.preview) : undefined}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Resolutions</span>
+  </nav>
+
+  <div class="section-head">
+    <h1>Wallpapers by screen resolution</h1>
+  </div>
+  <p class="muted prose">
+    A wallpaper looks sharpest when its shape and pixel size match your screen. Pick your resolution below to see only
+    images with the right aspect ratio. Not sure what you have? Check the
+    <a href="/guides/screen-resolutions/">screen resolution guide</a>.
+  </p>
+
+  {groups.map((g) => (
+    <section class="res-group" aria-label={g.title}>
+      <h2>{g.title}</h2>
+      <ul class="res-grid">
+        {g.list.map(({ r, items, cover }) => (
+          <li>
+            <a class="res-tile" href={`/resolution/${r.slug}/`}>
+              <img
+                src={img(cover.data.thumb)}
+                alt=""
+                width="600"
+                height={Math.round((600 * cover.data.height) / cover.data.width)}
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="res-tile-text">
+                <strong>{r.width}×{r.height}</strong>
+                <span>{r.name} · {items.length} wallpapers</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</Base>
+
+<style>
+  .res-group { margin-top: 2rem; }
+  .res-group h2 { font-size: 1.1rem; margin: 0 0 0.85rem; }
+  .res-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.75rem;
+  }
+  .res-tile {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface);
+    color: #fff;
+    text-decoration: none;
+  }
+  .res-tile img { width: 100%; height: 100%; object-fit: cover; }
+  .res-tile-text {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.75rem 0.85rem;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));
+    font-size: 0.8rem;
+  }
+  .res-tile-text strong { font-size: 1rem; }
+  .res-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
