@@ -6,6 +6,7 @@ export type LayerKind =
   | 'skyline'
   | 'canyon'
   | 'islands'
+  | 'mesh'
   | 'ribbons'
   | 'grid'
   | 'bauhaus'
@@ -109,6 +110,7 @@ export const LAYER_CATALOG: {
   { kind: 'canyon', label: 'Canyon Mesas', group: 'Landscapes' },
   { kind: 'islands', label: 'Reflective Sea', group: 'Landscapes' },
   { kind: 'skyline', label: 'City Skyline', group: 'Landscapes' },
+  { kind: 'mesh', label: 'Gradient Mesh', group: 'Geometry' },
   { kind: 'ribbons', label: 'Neon Ribbons', group: 'Geometry' },
   { kind: 'grid', label: 'Synth Grid', group: 'Geometry' },
   { kind: 'bauhaus', label: 'Bauhaus', group: 'Geometry' },
@@ -161,6 +163,7 @@ export function createLayer(kind: LayerKind, overrides: Partial<StudioLayer> = {
     canyon: { count: 4, mist: 20, y: 55, seed: 84 },
     islands: { count: 3, mist: 15, y: 58, seed: 47 },
     skyline: { count: 3, mist: 25, y: 66, seed: 77 },
+    mesh: { count: 6, mist: 0, x: 50, y: 50, scale: 112, blur: 18, seed: 42, opacity: 92 },
     ribbons: { count: 5, mist: 0, y: 50, seed: 19, blend: 'screen' },
     grid: { count: 6, mist: 0, y: 58, seed: 12, opacity: 75 },
     bauhaus: { count: 4, mist: 0, y: 86, seed: 33 },
@@ -411,6 +414,29 @@ export const STUDIO_TEMPLATES: StudioTemplate[] = [
         createLayer('bauhaus', { id: 't8-bh', count: 3, y: 88, opacity: 88, seed: 14 }),
         createLayer('frame', { id: 't8-fr', opacity: 35, color: '#242220' }),
         createLayer('text', { id: 't8-txt', x: 50, y: 24, scale: 95, text: 'DEEP WORK', font: 'sans', letterSpacing: 18, color: '#242220' }),
+      ],
+    },
+  },
+  {
+    id: 'gradient-mesh',
+    name: 'Gradient Mesh',
+    tag: 'Abstract',
+    project: {
+      skyStyle: 'linear',
+      skyAngle: 145,
+      bg: '#101828',
+      accent: '#c96b45',
+      deep: '#070a12',
+      glow: '#f3d7c3',
+      vignette: 18,
+      texture: 'grain',
+      textureStrength: 9,
+      hue: 0,
+      brightness: 100,
+      contrast: 104,
+      saturate: 108,
+      layers: [
+        createLayer('mesh', { id: 't9-mesh', count: 6, scale: 115, blur: 18, seed: 42, opacity: 94 }),
       ],
     },
   },
@@ -886,6 +912,52 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
         out += `<line x1="${tx.toFixed(1)}" y1="${horizonY.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${h}" stroke="${col}" stroke-width="${unitSw.toFixed(1)}" opacity="0.58"/>`;
       }
       return out;
+    }
+
+    case 'mesh': {
+      const rand = seededRand(layer.seed * 131 + 17);
+      const pts = Math.max(4, Math.min(12, count + 2));
+      const paletteStops = [
+        accent,
+        glow,
+        mixHex(accent, glow, 0.52),
+        mixHex(p.bg, accent, 0.58),
+        mixHex(accent, deep, 0.42),
+        mixHex(glow, p.bg, 0.36),
+      ];
+      const cols = Math.ceil(Math.sqrt(pts * (w / Math.max(1, h))));
+      const rows = Math.max(2, Math.ceil(pts / Math.max(1, cols)));
+      const shiftX = (layer.x - 50) * 0.01 * w;
+      const shiftY = (layer.y - 50) * 0.01 * h;
+      let defs = '';
+      let shapes = '';
+      for (let i = 0; i < pts; i++) {
+        const colIdx = i % cols;
+        const rowIdx = Math.floor(i / cols) % rows;
+        const baseX = ((colIdx + 0.5) / cols) * w;
+        const baseY = ((rowIdx + 0.5) / rows) * h;
+        const mx = baseX + (rand() - 0.5) * (w / cols) * 0.92 + shiftX;
+        const my = baseY + (rand() - 0.5) * (h / rows) * 0.92 + shiftY;
+        const rx = Math.max(w, h) * (0.28 + rand() * 0.28) * scaleFactor;
+        const ry = rx * (0.58 + rand() * 0.65);
+        const rot = Math.round((rand() - 0.5) * 160);
+        const cCore = paletteStops[(i + (layer.seed % paletteStops.length)) % paletteStops.length];
+        const cMid = mixHex(cCore, p.bg, 0.46);
+        const gid = `${uid}-msh-${i}`;
+        const coreOp = (0.62 + rand() * 0.28).toFixed(2);
+        const midOp = (0.28 + rand() * 0.18).toFixed(2);
+        defs += `<radialGradient id="${gid}" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="${cCore}" stop-opacity="${coreOp}"/>
+          <stop offset="52%" stop-color="${cMid}" stop-opacity="${midOp}"/>
+          <stop offset="100%" stop-color="${p.bg}" stop-opacity="0"/>
+        </radialGradient>`;
+        if (layer.wireframe) {
+          shapes += `<ellipse cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" rx="${(rx * 0.55).toFixed(1)}" ry="${(ry * 0.55).toFixed(1)}" transform="rotate(${rot} ${mx.toFixed(1)} ${my.toFixed(1)})" fill="none" stroke="${cCore}" stroke-width="${unitSw.toFixed(1)}" opacity="0.72"/>`;
+        } else {
+          shapes += `<ellipse cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" transform="rotate(${rot} ${mx.toFixed(1)} ${my.toFixed(1)})" fill="url(#${gid})"/>`;
+        }
+      }
+      return `<defs>${defs}</defs>${shapes}`;
     }
 
     case 'ribbons': {

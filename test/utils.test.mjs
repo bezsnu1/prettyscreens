@@ -92,6 +92,26 @@ test('studio-engine symmetry modes, harmony palettes, and Surprise Me generator 
   assert.ok(surprise.layers.length >= 3 && surprise.layers.length <= 5);
 });
 
+test('studio-engine gradient mesh generator is deterministic per seed and supports blur + film grain', async () => {
+  const { renderStudioSvg, createLayer, STUDIO_TEMPLATES } = await import('../src/lib/studio-engine.ts');
+  const meshTpl = STUDIO_TEMPLATES.find((t) => t.id === 'gradient-mesh');
+  assert.ok(meshTpl, 'gradient-mesh starter template must exist');
+
+  const layerA1 = createLayer('mesh', { id: 'm1', seed: 77, count: 6, blur: 18 });
+  const layerA2 = createLayer('mesh', { id: 'm1', seed: 77, count: 6, blur: 18 });
+  const layerB = createLayer('mesh', { id: 'm1', seed: 78, count: 6, blur: 18 });
+
+  const svgA1 = renderStudioSvg({ width: 3840, height: 2160, texture: 'grain', textureStrength: 10, layers: [layerA1] });
+  const svgA2 = renderStudioSvg({ width: 3840, height: 2160, texture: 'grain', textureStrength: 10, layers: [layerA2] });
+  const svgB = renderStudioSvg({ width: 3840, height: 2160, texture: 'grain', textureStrength: 10, layers: [layerB] });
+
+  assert.equal(svgA1, svgA2, 'same seed must produce identical mesh SVG');
+  assert.notEqual(svgA1, svgB, 'different seed must change mesh node layout');
+  assert.ok(svgA1.includes('feGaussianBlur'), 'blur filter must be rendered for mesh layer');
+  assert.ok(svgA1.includes('filter="url(#st-grain)"'), 'film grain overlay must be rendered');
+  assert.ok(svgA1.includes('width="3840" height="2160"'), 'export resolution must match requested 4K size');
+});
+
 test('getColorFamily classifies black, blue, purple, red, green, orange, gray, and white accurately', () => {
   const getColorFamily = (hex) => {
     const clean = String(hex || '').replace('#', '');

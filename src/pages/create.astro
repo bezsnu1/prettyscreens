@@ -21,7 +21,7 @@ const webAppSchema = {
   operatingSystem: 'Any',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   description:
-    'Interactive multi-layer 4K wallpaper creator with 29 elements, wireframe mode, rotation, blend modes, hue shift, textures, and native 4K PNG, JPG, WebP, or SVG export.',
+    `Interactive multi-layer 4K wallpaper creator with ${LAYER_CATALOG.length} procedural elements, wireframe mode, rotation, blend modes, hue shift, textures, and native 4K PNG, JPG, WebP, or SVG export.`,
 };
 
 const SIZES = [
@@ -40,7 +40,7 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
 ---
 <Base
   title="4K Wallpaper Studio – Custom Wallpaper Maker"
-  description="Build custom 4K desktop or QHD phone wallpapers with 29 procedural layers, wireframe mode, rotation, blend modes, hue shift & textures — free PNG, JPG, WebP & SVG."
+  description={`Create custom 4K desktop or QHD phone wallpapers with ${LAYER_CATALOG.length} procedural layers, seeded gradient mesh, grain & palettes — free PNG, WebP & SVG.`}
   image="/og-create.png"
   jsonLd={webAppSchema}
 >
@@ -213,7 +213,7 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
 
           <section class="st-card">
             <div class="st-card-head">
-              <h2>Add Element (29 types)</h2>
+              <h2>Add Element ({LAYER_CATALOG.length} types)</h2>
             </div>
             <div class="st-add-groups" id="st-add-drawer">
               {LAYER_GROUPS.map((grp) => (
