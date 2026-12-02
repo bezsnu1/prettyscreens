@@ -306,6 +306,8 @@ const breadcrumbJsonLd = {
         </div>
       </div>
 
+      <details class="wp-customize">
+        <summary>Customize: colour palette, dim &amp; blur</summary>
       <div class="palette-bar" id="wp-palette" aria-label="Extracted color palette" hidden={!d.palette || d.palette.length === 0}>
         <span class="palette-label">Palette</span>
         <div class="palette-swatches" id="wp-palette-swatches">
@@ -359,6 +361,7 @@ const breadcrumbJsonLd = {
           Download Styled JPG
         </button>
       </div>
+      </details>
 
       {d.story && (
         <section class="wp-story" aria-labelledby="about-wp-heading">

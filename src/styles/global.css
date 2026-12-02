@@ -2616,3 +2616,9 @@ h2 { font-weight: 600; letter-spacing: -0.015em; font-size: clamp(1.1rem, 1.6vw,
 .text-links a { color: var(--text); border-bottom: 1px solid var(--border-strong); }
 .center-row { text-align: center; margin-top: 1.4rem; }
 .personal-strip { margin-top: 2rem; }
+
+/* Wallpaper page: advanced tools collapsed */
+.wp-customize { margin: 0.9rem 0; border: 1px solid var(--border); border-radius: var(--radius); padding: 0 0.9rem; }
+.wp-customize > summary { cursor: pointer; padding: 0.75rem 0; color: var(--muted); font-size: 0.9rem; font-weight: 500; }
+.wp-customize[open] > summary { color: var(--text); }
+.wp-customize .palette-bar { margin-bottom: 0.8rem; }
