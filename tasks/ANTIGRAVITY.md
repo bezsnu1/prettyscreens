@@ -24,11 +24,20 @@ Legend: **P0** = do first · **P1** = important · **P2** = nice to have · 🖼
 ### ⚠ Priority order (updated 2026-12-02 — owner wants to earn from the site soon)
 The catalog already has 240 wallpapers, which is enough for now. **Develop the site, don't just add wallpapers.** Work in this order, top to bottom:
 1. Seasonal wallpapers only: **A1, A2, A9** (December traffic; tag them `winter` / `christmas` / `new-year` — Claude builds `/winter/`, `/christmas/`, `/new-year/` landing pages from these tags).
-2. **Section G** (monetization & traffic) below.
+2. **Section H** (Create Studio generators + premium art) and **Section G** (monetization & traffic) below.
 3. **Section D** (browser QA, incl. D6 ad layout dry run) and **Section E** (code quality).
 4. Remaining A items last. Never do two wallpaper batches in a row — check the Done log; if the last entry was wallpapers, do a G/D/E task.
 
 ---
+
+## H. Create Studio & Premium art (P0, owner request 2026-12-02)
+Claude is redesigning the site (ROADMAP Phase 10: quieter, photo-first, no gimmicks). Match that style: no emoji, no glowing buttons, no extra pill rows. Claude owns `/create/` URL-state / remix / export (ROADMAP 10.9) — you add **scene generators** inside the existing Studio code.
+- [ ] **H1 · Generator: gradient mesh / grain** — smooth multi-point mesh gradients with optional film grain and blur, seeded (same seed = same image), palettes from the existing palette system. Exports at the chosen resolution.
+- [ ] **H2 · Generator: waves & dunes** — layered sine/noise silhouettes (ocean waves, sand dunes, rolling hills) with depth fog.
+- [ ] **H3 · Generator: geometric / Bauhaus** — seeded compositions of circles, arcs, bars and grids in a restrained palette.
+- [ ] **H4 · Generator: night sky** — star field, moon phase, optional aurora band and horizon silhouette (mountains, forest, city).
+- [ ] **H5 · "Randomize" & "From my photo"** — one "Shuffle" button (new seed within the current generator) and an option to upload a photo and extract its palette for any generator. Everything client-side, nothing uploaded.
+- [ ] **H6 · Premium art batch (needs owner's go-ahead on the paywall platform — check ROADMAP 10.8 first)** — generate 12 "super epic" showpiece wallpapers in the highest resolution your model offers (cinematic fantasy landscapes, cosmic vistas, hyper-detailed macro, etc.; still original, no text/logos/people). Save originals ONLY to `C:\Users\opalu\OpenBot\Shared\tapety-premium\` (outside the repo — never commit originals or put them in `public/`). For the site, generate watermarked previews ≤ 1280 px via a script and let Claude's `/premium/` pages use them.
 
 ## G. Monetization & traffic (P0) — Antigravity
 - [ ] **G1 · Ad viewability & UX check** 🌐 — after Claude ships ROADMAP 9.1 (in-feed + below-download ad slots), run the D6 dry run on homepage, a category page, a wallpaper page and `/search/` at 390px and 1440px. Fix any layout shift, overlap or ad placed between a heading and its content. Do not commit the fake `adsenseClient`.
