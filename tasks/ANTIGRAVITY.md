@@ -44,7 +44,7 @@ Claude is redesigning the site (ROADMAP Phase 10: quieter, photo-first, no gimmi
 - [x] **G2 · Collections that people search for** — add 6 curated collections (via the existing `/collections/` system) aimed at real searches: "aesthetic phone wallpapers", "cozy winter desktop", "minimal work desktop", "dark mode lock screens", "dual-monitor panoramas", "calm nature for focus". Each with a 120–200-word unique intro and ≥ 8 fitting existing wallpapers.
 - [x] **G3 · Pinterest test** 🌐 — open 3 wallpaper pages, use "Save to Pinterest" link, and verify the image, description and URL are correct (do not actually publish a pin). Fix the link builder if anything is wrong.
 - [ ] **G4 · Stories for new wallpapers** — make sure every wallpaper added since B1 has a unique `story` paragraph (60–120 words); add missing ones without touching generated fields.
-- [ ] **G5 · Homepage conversion pass** 🌐 — on mobile, the first screen must show: search, a clear value line, and real wallpapers. Shorten anything that pushes wallpapers below the fold. Screenshot before/after in the commit message description.
+- [x] **G5 · Homepage conversion pass** 🌐 — on mobile, the first screen must show: search, a clear value line, and real wallpapers. Shorten anything that pushes wallpapers below the fold. Screenshot before/after in the commit message description.
 
 ## A. Wallpaper catalog growth 🖼 (P1 now — only seasonal A1/A2/A9 are P0)
 
@@ -135,3 +135,4 @@ For each task: run `npm run build && npm run preview`, test, **fix what you find
 - 2026-12-02 · H5 · Added in-place `Shuffle` button (`shuffleProjectSeeds`), upgraded client-side `From my photo` chroma-aware palette extraction (`extractPaletteFromPixels`), removed Studio emoji & glowing button shadow per `docs/DESIGN.md`, and fixed mobile bottom-bar spacing.
 - 2026-12-02 · G2 · Added 6 search-intent curated collections (`aesthetic-phone-wallpapers`, `cozy-winter-desktop`, `minimal-work-desktop`, `dark-mode-lock-screens`, `dual-monitor-panoramas`, `calm-nature-for-focus`), each with a unique 120–200-word intro and 14–107 matching wallpapers.
 - 2026-12-02 · G3 · Tested Save to Pinterest links on 3 wallpapers (desktop, phone, ultrawide) and verified image preview on Pinterest; fixed `og:image:height` and preview `<img>` width/height distortion for portrait/<1600px wallpapers in `src/pages/wallpaper/[slug].astro`.
+- 2026-12-02 · G5 · Compacted mobile homepage hero & gallery header at `<=720px` so headline, value line, search, and real wallpaper cards all appear above the fold (`390x844`: hero 608px->278px, first card top 839px->481px, visible above tabbar 0px->305px).
