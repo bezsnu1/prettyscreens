@@ -17,19 +17,31 @@
     "#303018",
     "#484830",
     "#606048",
-    "#a8a890"
+    "#909078"
   ],
   "orientation": "landscape",
-  "width": 1376,
-  "height": 768,
+  "width": 3870,
+  "height": 2160,
   "thumb": "/wallpapers/ancient-california-redwood-forest-sunbeams/thumb.webp",
   "preview": "/wallpapers/ancient-california-redwood-forest-sunbeams/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 1376,
-      "height": 768,
-      "file": "/wallpapers/ancient-california-redwood-forest-sunbeams/ancient-california-redwood-forest-sunbeams-original.jpg"
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/ancient-california-redwood-forest-sunbeams/ancient-california-redwood-forest-sunbeams-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/ancient-california-redwood-forest-sunbeams/ancient-california-redwood-forest-sunbeams-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/ancient-california-redwood-forest-sunbeams/ancient-california-redwood-forest-sunbeams-1920x1080.jpg"
     }
   ],
   "added": "2026-12-02"

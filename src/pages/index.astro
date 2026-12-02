@@ -10,20 +10,55 @@ const categories = [...new Set(all.map((w) => w.data.category))].sort();
 const desktopItems = all.filter((w) => w.data.orientation === 'landscape');
 const phoneItems = all.filter((w) => w.data.orientation === 'portrait');
 
-// Hero: a rotating pick of the best true-4K desktop images (chosen client-side per day,
-// server-rendered with a stable default so there is no layout shift).
-const heroPool = [
-  'misty-nordic-alpine-lake-twilight',
-  'emerald-aurora-norwegian-fjord-night',
+// Homepage gallery: computers see desktop wallpapers, phones see phone wallpapers (Grid picks by
+// screen shape). Variants of one image (…-4k / …-phone / …-21-9) appear only once per device.
+const baseKey = (id: string) => id.replace(/-(4k|phone|mobile|desktop|21-9|ultrawide|tablet|uhd)$/, '');
+const dedupe = (list: typeof all) => {
+  const seen = new Set<string>();
+  return list.filter((w) => !seen.has(baseKey(w.id)) && Boolean(seen.add(baseKey(w.id))));
+};
+// Same-day batches often come as a series ("Pitch Cyan …" ×8); round-robin the series within each
+// day so a row never shows eight near-identical tiles. (Grid's "newest" sort is stable, keeping this.)
+const mixSeries = (list: typeof all) => {
+  const byDay = new Map<string, typeof all>();
+  for (const w of list) {
+    const day = String(w.data.added ?? '');
+    byDay.set(day, [...(byDay.get(day) ?? []), w]);
+  }
+  return [...byDay.values()].flatMap((dayItems) => {
+    const series = new Map<string, typeof all>();
+    for (const w of dayItems) {
+      const key = w.id.split('-').slice(0, 2).join('-');
+      series.set(key, [...(series.get(key) ?? []), w]);
+    }
+    const queues = [...series.values()];
+    const out: typeof all = [];
+    while (queues.some((q) => q.length)) for (const q of queues) if (q.length) out.push(q.shift()!);
+    return out;
+  });
+};
+const homeItems = [...mixSeries(dedupe(desktopItems)).slice(0, 48), ...mixSeries(dedupe(phoneItems)).slice(0, 48)];
+
+// Hero: photographic images only (no line-art), rotated daily at build time (the site rebuilds
+// many times a day). Computers get a landscape image, phones a portrait one, both sharp via srcset.
+type Wp = (typeof all)[number];
+const pick = (ids: string[], orientation: string) => {
+  const pool = ids.map((id) => all.find((w) => w.id === id)).filter((w): w is Wp => Boolean(w) && w!.data.orientation === orientation);
+  return pool.length ? pool[Math.floor(Date.now() / 86400000) % pool.length] : undefined;
+};
+const HERO_DESKTOP = [
   'golden-hour-saharan-desert-dunes',
+  'misty-nordic-alpine-lake-twilight',
   'deep-space-nebula-amber-starfield',
-]
-  .map((id) => desktopItems.find((w) => w.id === id))
-  .concat(desktopItems.slice(0, 1))
-  .filter((w): w is (typeof all)[number] => Boolean(w))
-  .filter((w, i, arr) => arr.findIndex((x) => x.id === w.id) === i);
-const featured = heroPool[0] || all[0];
-const heroData = heroPool.map((w) => ({ slug: w.id, title: w.data.title, preview: img(w.data.preview), color: w.data.color }));
+];
+const HERO_PHONE = ['emerald-aurora-norwegian-fjord-night'];
+const featured = pick(HERO_DESKTOP, 'landscape') || desktopItems[0] || all[0];
+const featuredPhone = pick(HERO_PHONE, 'portrait');
+const srcsetOf = (w: Wp) =>
+  [
+    `${img(w.data.preview)} ${Math.min(1600, w.data.width)}w`,
+    ...w.data.downloads.filter((d) => d.width > 1600).map((d) => `${img(d.file)} ${d.width}w`),
+  ].join(', ');
 
 const categoryMeta = categories.map((cat) => {
   const inCat = all.filter((w) => w.data.category === cat);
@@ -52,20 +87,26 @@ const websiteJsonLd = {
   },
 };
 ---
-<Base jsonLd={websiteJsonLd} preloadImage={featured ? img(featured.data.preview) : undefined}>
-  <section class="hero" aria-labelledby="hero-heading" data-hero-pool={JSON.stringify(heroData)}>
+<Base jsonLd={websiteJsonLd}>
+  <section class="hero" aria-labelledby="hero-heading">
     {featured && (
-      <img
-        id="hero-img"
-        class="hero-img"
-        src={img(featured.data.preview)}
-        alt=""
-        width="1600"
-        height={Math.round((1600 * featured.data.height) / featured.data.width)}
-        fetchpriority="high"
-        decoding="async"
-        style={`background:${featured.data.color}`}
-      />
+      <picture>
+        {featuredPhone && (
+          <source media="(max-aspect-ratio: 1/1)" srcset={srcsetOf(featuredPhone)} sizes="100vw" />
+        )}
+        <img
+          class="hero-img"
+          src={img(featured.data.preview)}
+          srcset={srcsetOf(featured)}
+          sizes="100vw"
+          alt=""
+          width={featured.data.width}
+          height={featured.data.height}
+          fetchpriority="high"
+          decoding="async"
+          style={`background:${featured.data.color}`}
+        />
+      </picture>
     )}
     <div class="hero-scrim" aria-hidden="true"></div>
     <div class="hero-inner">
@@ -87,8 +128,13 @@ const websiteJsonLd = {
       </nav>
     </div>
     {featured && (
-      <a id="hero-credit" class="hero-credit" href={`/wallpaper/${featured.id}/`}>
-        <span id="hero-credit-title">{featured.data.title}</span> →
+      <a class:list={['hero-credit', featuredPhone && 'hero-credit-desktop']} href={`/wallpaper/${featured.id}/`}>
+        {featured.data.title} →
+      </a>
+    )}
+    {featuredPhone && (
+      <a class="hero-credit hero-credit-phone" href={`/wallpaper/${featuredPhone.id}/`}>
+        {featuredPhone.data.title} →
       </a>
     )}
   </section>
@@ -104,16 +150,19 @@ const websiteJsonLd = {
   <section aria-labelledby="latest-heading" class="home-gallery">
     <div class="section-head">
       <h2 id="latest-heading">Latest</h2>
+      <div class="text-tabs" id="home-device-bar" role="group" aria-label="Device">
+        <button type="button" data-orient="landscape" aria-pressed="true">Desktop</button>
+        <button type="button" data-orient="portrait" aria-pressed="false">Phone</button>
+      </div>
       <div class="text-tabs" id="home-quick-bar" role="group" aria-label="Quick filter">
         <button type="button" data-quick="all" aria-pressed="true">All</button>
         <button type="button" data-quick="4k" aria-pressed="false">4K</button>
-        <button type="button" data-quick="phone" aria-pressed="false">Phone</button>
         <button type="button" data-quick="amoled" aria-pressed="false">AMOLED</button>
         <button type="button" data-quick="minimal" aria-pressed="false">Minimal</button>
         <button type="button" data-quick="space" aria-pressed="false">Space</button>
       </div>
     </div>
-    <Grid items={all.slice(0, 48)} filterable={true} />
+    <Grid items={homeItems} filterable={true} maxSsrItems={96} deviceDefault={true} />
     {all.length > 48 && (
       <div class="center-row">
         <a class="btn secondary" href="/search/">Browse all {all.length} wallpapers</a>
@@ -151,21 +200,20 @@ const websiteJsonLd = {
 
   <script is:inline>
     (() => {
-      // Hero image of the day (deterministic, no layout shift: same box, new src).
-      const hero = document.querySelector('[data-hero-pool]');
-      try {
-        const pool = JSON.parse(hero?.getAttribute('data-hero-pool') || '[]');
-        const saveData = Boolean(navigator.connection && navigator.connection.saveData);
-        if (pool.length > 1 && !saveData) {
-          const item = pool[Math.floor(Date.now() / 86400000) % pool.length];
-          const im = document.getElementById('hero-img');
-          const credit = document.getElementById('hero-credit');
-          const title = document.getElementById('hero-credit-title');
-          if (im && item.preview && im.getAttribute('src') !== item.preview) im.setAttribute('src', item.preview);
-          if (credit) credit.setAttribute('href', `/wallpaper/${encodeURIComponent(item.slug)}/`);
-          if (title) title.textContent = item.title;
-        }
-      } catch {}
+      // Device tabs: default to this screen's shape (same rule as the Grid), switchable.
+      const dev = document.getElementById('home-device-bar');
+      if (dev) {
+        const dBtns = dev.querySelectorAll('[data-orient]');
+        const setDev = (val) => dBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-orient') === val)));
+        setDev(new URLSearchParams(window.location.search).get('orient') || (window.matchMedia('(max-aspect-ratio: 1/1)').matches ? 'portrait' : 'landscape'));
+        dBtns.forEach((b) =>
+          b.addEventListener('click', () => {
+            const o = b.getAttribute('data-orient') || 'landscape';
+            setDev(o);
+            window.dispatchEvent(new CustomEvent('wh-grid-orient', { detail: { orient: o } }));
+          }),
+        );
+      }
 
       // Quick filter tabs drive the Grid below.
       const bar = document.getElementById('home-quick-bar');

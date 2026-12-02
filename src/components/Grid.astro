@@ -9,9 +9,11 @@ interface Props {
   filterable?: boolean;
   pageSize?: number;
   maxSsrItems?: number;
+  /** Default the Device filter to the visitor's screen (phone → portrait, computer → landscape). */
+  deviceDefault?: boolean;
 }
 
-const { items: rawItems, filterable = false, pageSize = 24, maxSsrItems = 72 } = Astro.props;
+const { items: rawItems, filterable = false, pageSize = 24, maxSsrItems = 72, deviceDefault = false } = Astro.props;
 const totalCount = rawItems.length;
 const items = rawItems.slice(0, maxSsrItems);
 const pathKey = Astro.url.pathname.replace(/[^a-z0-9]+/gi, '-').replace(/(^-|-$)/g, '') || 'home';
@@ -201,7 +203,7 @@ const adsInFeed = Boolean(ADSENSE_CLIENT) && items.length > AD_EVERY;
 </div>
 
 {(filterable || items.length > pageSize || adsInFeed) && (
-  <script is:inline define:vars={{ gridId, adEvery: adsInFeed ? AD_EVERY : 0 }}>
+  <script is:inline define:vars={{ gridId, adEvery: adsInFeed ? AD_EVERY : 0, deviceDefault }}>
     (() => {
       const root = document.querySelector(`[data-grid-wrapper="${gridId}"]`);
       if (!root) return;
@@ -211,7 +213,8 @@ const adsInFeed = Boolean(ADSENSE_CLIENT) && items.length > AD_EVERY;
       const pageSize = Number(root.getAttribute('data-page-size')) || 24;
       const params = new URLSearchParams(window.location.search);
       let visibleLimit = pageSize;
-      let orientation = params.get('orient') || 'all';
+      const deviceOrient = () => (window.matchMedia('(max-aspect-ratio: 1/1)').matches ? 'portrait' : 'landscape');
+      let orientation = params.get('orient') || (deviceDefault ? deviceOrient() : 'all');
       let resolution = params.get('res') || 'all';
       let colorFamily = params.get('color') || 'all';
       let quickTag = params.get('quick') || 'all';
@@ -463,6 +466,13 @@ const adsInFeed = Boolean(ADSENSE_CLIENT) && items.length > AD_EVERY;
         visibleLimit = pageSize;
         syncButtons();
         window.dispatchEvent(new CustomEvent('wh-grid-reset'));
+        apply(true);
+      });
+
+      window.addEventListener('wh-grid-orient', (e) => {
+        orientation = e.detail?.orient || 'all';
+        visibleLimit = pageSize;
+        syncButtons();
         apply(true);
       });
 

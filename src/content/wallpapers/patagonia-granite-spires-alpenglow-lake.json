@@ -16,20 +16,32 @@
     "#080808",
     "#787878",
     "#c0c0c0",
-    "#a8a8a8",
-    "#909090"
+    "#606060",
+    "#a8a8a8"
   ],
   "orientation": "landscape",
-  "width": 1376,
-  "height": 768,
+  "width": 3870,
+  "height": 2160,
   "thumb": "/wallpapers/patagonia-granite-spires-alpenglow-lake/thumb.webp",
   "preview": "/wallpapers/patagonia-granite-spires-alpenglow-lake/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 1376,
-      "height": 768,
-      "file": "/wallpapers/patagonia-granite-spires-alpenglow-lake/patagonia-granite-spires-alpenglow-lake-original.jpg"
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/patagonia-granite-spires-alpenglow-lake/patagonia-granite-spires-alpenglow-lake-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/patagonia-granite-spires-alpenglow-lake/patagonia-granite-spires-alpenglow-lake-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/patagonia-granite-spires-alpenglow-lake/patagonia-granite-spires-alpenglow-lake-1920x1080.jpg"
     }
   ],
   "added": "2026-12-02"

@@ -14,22 +14,34 @@
   "color": "#080808",
   "palette": [
     "#080808",
-    "#303030",
-    "#484848",
+    "#181830",
     "#606060",
+    "#484848",
     "#787878"
   ],
   "orientation": "portrait",
-  "width": 768,
-  "height": 1376,
+  "width": 1561,
+  "height": 2796,
   "thumb": "/wallpapers/nordic-dark-fjord-cliffs-silver-mist-phone/thumb.webp",
   "preview": "/wallpapers/nordic-dark-fjord-cliffs-silver-mist-phone/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 768,
-      "height": 1376,
-      "file": "/wallpapers/nordic-dark-fjord-cliffs-silver-mist-phone/nordic-dark-fjord-cliffs-silver-mist-phone-original.jpg"
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/nordic-dark-fjord-cliffs-silver-mist-phone/nordic-dark-fjord-cliffs-silver-mist-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/nordic-dark-fjord-cliffs-silver-mist-phone/nordic-dark-fjord-cliffs-silver-mist-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/nordic-dark-fjord-cliffs-silver-mist-phone/nordic-dark-fjord-cliffs-silver-mist-phone-1080x1920.jpg"
     }
   ],
   "added": "2026-12-02"

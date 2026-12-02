@@ -16,20 +16,32 @@
     "#080808",
     "#301800",
     "#c0a890",
-    "#603000",
+    "#786048",
     "#d8c0a8"
   ],
   "orientation": "landscape",
-  "width": 1376,
-  "height": 768,
+  "width": 3870,
+  "height": 2160,
   "thumb": "/wallpapers/italian-dolomites-golden-larch-autumn-peaks/thumb.webp",
   "preview": "/wallpapers/italian-dolomites-golden-larch-autumn-peaks/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 1376,
-      "height": 768,
-      "file": "/wallpapers/italian-dolomites-golden-larch-autumn-peaks/italian-dolomites-golden-larch-autumn-peaks-original.jpg"
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/italian-dolomites-golden-larch-autumn-peaks/italian-dolomites-golden-larch-autumn-peaks-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/italian-dolomites-golden-larch-autumn-peaks/italian-dolomites-golden-larch-autumn-peaks-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/italian-dolomites-golden-larch-autumn-peaks/italian-dolomites-golden-larch-autumn-peaks-1920x1080.jpg"
     }
   ],
   "added": "2026-12-02"

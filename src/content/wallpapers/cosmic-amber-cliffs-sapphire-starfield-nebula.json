@@ -16,20 +16,32 @@
     "#080808",
     "#001830",
     "#603018",
-    "#003060",
-    "#301818"
+    "#301818",
+    "#003060"
   ],
   "orientation": "landscape",
-  "width": 1376,
-  "height": 768,
+  "width": 3870,
+  "height": 2160,
   "thumb": "/wallpapers/cosmic-amber-cliffs-sapphire-starfield-nebula/thumb.webp",
   "preview": "/wallpapers/cosmic-amber-cliffs-sapphire-starfield-nebula/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 1376,
-      "height": 768,
-      "file": "/wallpapers/cosmic-amber-cliffs-sapphire-starfield-nebula/cosmic-amber-cliffs-sapphire-starfield-nebula-original.jpg"
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/cosmic-amber-cliffs-sapphire-starfield-nebula/cosmic-amber-cliffs-sapphire-starfield-nebula-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/cosmic-amber-cliffs-sapphire-starfield-nebula/cosmic-amber-cliffs-sapphire-starfield-nebula-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/cosmic-amber-cliffs-sapphire-starfield-nebula/cosmic-amber-cliffs-sapphire-starfield-nebula-1920x1080.jpg"
     }
   ],
   "added": "2026-12-02"

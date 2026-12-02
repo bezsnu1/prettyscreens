@@ -15,21 +15,33 @@
   "palette": [
     "#082838",
     "#004848",
-    "#007878",
-    "#186060",
+    "#186078",
+    "#009090",
     "#487890"
   ],
   "orientation": "landscape",
-  "width": 1376,
-  "height": 768,
+  "width": 3870,
+  "height": 2160,
   "thumb": "/wallpapers/lofoten-winter-peaks-emerald-aurora-fjord/thumb.webp",
   "preview": "/wallpapers/lofoten-winter-peaks-emerald-aurora-fjord/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 1376,
-      "height": 768,
-      "file": "/wallpapers/lofoten-winter-peaks-emerald-aurora-fjord/lofoten-winter-peaks-emerald-aurora-fjord-original.jpg"
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/lofoten-winter-peaks-emerald-aurora-fjord/lofoten-winter-peaks-emerald-aurora-fjord-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/lofoten-winter-peaks-emerald-aurora-fjord/lofoten-winter-peaks-emerald-aurora-fjord-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/lofoten-winter-peaks-emerald-aurora-fjord/lofoten-winter-peaks-emerald-aurora-fjord-1920x1080.jpg"
     }
   ],
   "added": "2026-12-02"

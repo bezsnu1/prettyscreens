@@ -2304,6 +2304,11 @@ h2 { font-weight: 600; letter-spacing: -0.015em; font-size: clamp(1.1rem, 1.6vw,
   position: absolute; right: clamp(14px, 3vw, 28px); bottom: clamp(14px, 3vh, 24px);
   color: rgba(255, 255, 255, 0.75); font-size: 0.78rem; max-width: 40ch; text-align: right;
 }
+.hero-credit-phone { display: none; }
+@media (max-aspect-ratio: 1/1) {
+  .hero-credit-desktop { display: none; }
+  .hero-credit-phone { display: block; }
+}
 @media (max-width: 720px) {
   .hero { min-height: 0; padding-top: 1.8rem; }
   .hero-inner { padding-bottom: 1.2rem; }

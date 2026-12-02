@@ -1,6 +1,7 @@
 {
   "title": "Warm Sandstone and Terracotta Arches",
   "description": "Matte sandstone and muted terracotta geometric arches bathed in soft diffused morning window light. A calm, warm neutral aesthetic for uncluttered desktops.",
+  "story": "Sunlit terracotta and warm sandstone arches cast gentle architectural shadows across a calm minimalist 3D still life. Its warm neutral palette brings an inviting, Mediterranean gallery mood to desktop monitors and creative workspaces. Pair with light or warm-dark themes, cream accents, and understated minimalist icons.",
   "category": "minimal",
   "tags": [
     "minimal",
@@ -12,26 +13,37 @@
     "desktop"
   ],
   "color": "#d8c8b8",
-  "orientation": "landscape",
-  "width": 1376,
-  "height": 768,
-  "thumb": "/wallpapers/warm-sandstone-terracotta-minimal-arches/thumb.webp",
-  "preview": "/wallpapers/warm-sandstone-terracotta-minimal-arches/preview.webp",
-  "downloads": [
-    {
-      "label": "Original",
-      "width": 1376,
-      "height": 768,
-      "file": "/wallpapers/warm-sandstone-terracotta-minimal-arches/warm-sandstone-terracotta-minimal-arches-original.jpg"
-    }
-  ],
-  "added": "2026-12-01",
-  "story": "Sunlit terracotta and warm sandstone arches cast gentle architectural shadows across a calm minimalist 3D still life. Its warm neutral palette brings an inviting, Mediterranean gallery mood to desktop monitors and creative workspaces. Pair with light or warm-dark themes, cream accents, and understated minimalist icons.",
   "palette": [
     "#d8c8b8",
     "#c0a890",
     "#a89078",
     "#786048",
     "#907860"
-  ]
+  ],
+  "orientation": "landscape",
+  "width": 3870,
+  "height": 2160,
+  "thumb": "/wallpapers/warm-sandstone-terracotta-minimal-arches/thumb.webp",
+  "preview": "/wallpapers/warm-sandstone-terracotta-minimal-arches/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/warm-sandstone-terracotta-minimal-arches/warm-sandstone-terracotta-minimal-arches-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/warm-sandstone-terracotta-minimal-arches/warm-sandstone-terracotta-minimal-arches-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/warm-sandstone-terracotta-minimal-arches/warm-sandstone-terracotta-minimal-arches-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
 }

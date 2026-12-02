@@ -1,6 +1,7 @@
 {
   "title": "Deep Space Nebula and Amber Starfield",
   "description": "Vast cosmic dust cliffs glowing in midnight navy and warm amber beneath a crisp pinpoint starfield. An awe-inspiring deep-space scene for widescreen desktops.",
+  "story": "Luminous clouds of warm amber and copper cosmic dust drift through a dense starfield in deep space. The contrast between the dark celestial void and the glowing golden core adds atmosphere without overwhelming your screen, making it a strong centerpiece for dual-monitor and ultrawide desktop setups. Warm gold or soft cream UI accents complement the nebula glow beautifully.",
   "category": "space",
   "tags": [
     "space",
@@ -11,27 +12,38 @@
     "desktop",
     "warm"
   ],
-  "color": "#080808",
+  "color": "#080818",
+  "palette": [
+    "#080818",
+    "#303030",
+    "#001848",
+    "#484848",
+    "#183060"
+  ],
   "orientation": "landscape",
-  "width": 1376,
-  "height": 768,
+  "width": 3870,
+  "height": 2160,
   "thumb": "/wallpapers/deep-space-nebula-amber-starfield/thumb.webp",
   "preview": "/wallpapers/deep-space-nebula-amber-starfield/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 1376,
-      "height": 768,
-      "file": "/wallpapers/deep-space-nebula-amber-starfield/deep-space-nebula-amber-starfield-original.jpg"
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/deep-space-nebula-amber-starfield/deep-space-nebula-amber-starfield-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/deep-space-nebula-amber-starfield/deep-space-nebula-amber-starfield-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/deep-space-nebula-amber-starfield/deep-space-nebula-amber-starfield-1920x1080.jpg"
     }
   ],
-  "added": "2026-11-30",
-  "story": "Luminous clouds of warm amber and copper cosmic dust drift through a dense starfield in deep space. The contrast between the dark celestial void and the glowing golden core adds atmosphere without overwhelming your screen, making it a strong centerpiece for dual-monitor and ultrawide desktop setups. Warm gold or soft cream UI accents complement the nebula glow beautifully.",
-  "palette": [
-    "#080808",
-    "#001830",
-    "#303030",
-    "#484848",
-    "#003060"
-  ]
+  "added": "2026-11-30"
 }

@@ -1,6 +1,7 @@
 {
   "title": "Golden Hour Saharan Desert Dunes",
   "description": "Sweeping Saharan sand dunes at sunset with a sharp S-curve ridge dividing warm amber sand and cool dark shadows. Calm fine-art landscape for desktop monitors.",
+  "story": "Low golden-hour sunlight sculpts sweeping Saharan sand dunes into warm amber highlights and deep charcoal shadows. The tranquil horizontal flow and natural earth palette bring warmth to bright or dark desktop environments alike without feeling busy. Pair this landscape with warm beige, sand, or muted bronze accent colors for a grounded, relaxed workspace.",
   "category": "nature",
   "tags": [
     "nature",
@@ -12,26 +13,37 @@
     "desert"
   ],
   "color": "#181818",
+  "palette": [
+    "#181818",
+    "#303030",
+    "#a86030",
+    "#c07848",
+    "#787878"
+  ],
   "orientation": "landscape",
-  "width": 1376,
-  "height": 768,
+  "width": 3870,
+  "height": 2160,
   "thumb": "/wallpapers/golden-hour-saharan-desert-dunes/thumb.webp",
   "preview": "/wallpapers/golden-hour-saharan-desert-dunes/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 1376,
-      "height": 768,
-      "file": "/wallpapers/golden-hour-saharan-desert-dunes/golden-hour-saharan-desert-dunes-original.jpg"
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/golden-hour-saharan-desert-dunes/golden-hour-saharan-desert-dunes-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/golden-hour-saharan-desert-dunes/golden-hour-saharan-desert-dunes-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/golden-hour-saharan-desert-dunes/golden-hour-saharan-desert-dunes-1920x1080.jpg"
     }
   ],
-  "added": "2026-12-01",
-  "story": "Low golden-hour sunlight sculpts sweeping Saharan sand dunes into warm amber highlights and deep charcoal shadows. The tranquil horizontal flow and natural earth palette bring warmth to bright or dark desktop environments alike without feeling busy. Pair this landscape with warm beige, sand, or muted bronze accent colors for a grounded, relaxed workspace.",
-  "palette": [
-    "#181818",
-    "#303030",
-    "#c07830",
-    "#906030",
-    "#f09048"
-  ]
+  "added": "2026-12-01"
 }

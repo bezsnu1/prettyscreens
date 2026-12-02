@@ -1,6 +1,7 @@
 {
   "title": "Misty Nordic Alpine Lake at Twilight",
   "description": "Quiet Nordic alpine lake reflecting jagged snow-dusted peaks and misty dark pine forests during blue hour. A tranquil atmospheric landscape for desktop screens.",
+  "story": "Still glacial water mirrors snow-dusted Nordic peaks and misty evergreen slopes during the calm blue hour just after sunset. The cool twilight tones and balanced horizon bring serenity to desktop monitors and ultrawide displays while keeping contrast gentle on the eyes. Slate-blue or crisp white UI accents fit naturally with the alpine mood.",
   "category": "nature",
   "tags": [
     "nature",
@@ -12,26 +13,37 @@
     "desktop"
   ],
   "color": "#080808",
-  "orientation": "landscape",
-  "width": 1376,
-  "height": 768,
-  "thumb": "/wallpapers/misty-nordic-alpine-lake-twilight/thumb.webp",
-  "preview": "/wallpapers/misty-nordic-alpine-lake-twilight/preview.webp",
-  "downloads": [
-    {
-      "label": "Original",
-      "width": 1376,
-      "height": 768,
-      "file": "/wallpapers/misty-nordic-alpine-lake-twilight/misty-nordic-alpine-lake-twilight-original.jpg"
-    }
-  ],
-  "added": "2026-11-30",
-  "story": "Still glacial water mirrors snow-dusted Nordic peaks and misty evergreen slopes during the calm blue hour just after sunset. The cool twilight tones and balanced horizon bring serenity to desktop monitors and ultrawide displays while keeping contrast gentle on the eyes. Slate-blue or crisp white UI accents fit naturally with the alpine mood.",
   "palette": [
     "#080808",
     "#486078",
     "#304860",
     "#183048",
     "#607890"
-  ]
+  ],
+  "orientation": "landscape",
+  "width": 3870,
+  "height": 2160,
+  "thumb": "/wallpapers/misty-nordic-alpine-lake-twilight/thumb.webp",
+  "preview": "/wallpapers/misty-nordic-alpine-lake-twilight/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/misty-nordic-alpine-lake-twilight/misty-nordic-alpine-lake-twilight-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/misty-nordic-alpine-lake-twilight/misty-nordic-alpine-lake-twilight-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/misty-nordic-alpine-lake-twilight/misty-nordic-alpine-lake-twilight-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-11-30"
 }

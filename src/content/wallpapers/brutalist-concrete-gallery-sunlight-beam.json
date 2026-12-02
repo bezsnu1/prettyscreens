@@ -1,6 +1,7 @@
 {
   "title": "Brutalist Concrete Gallery Sunlight Beam",
   "description": "Monolithic raw concrete gallery hall cut by a sharp diagonal beam of warm golden afternoon sunlight across deep cool shadows. Crisp architectural minimalism.",
+  "story": "A sharp diagonal beam of warm afternoon sunlight cuts across raw architectural concrete walls inside a serene brutalist gallery space. The interplay of crisp geometric shadows and subtle surface texture creates depth without visual clutter, making it an ideal desktop background for focused creative or coding workspaces. It pairs naturally with dark-mode taskbars, warm sand or terracotta accent colors, and minimalist sans-serif widgets.",
   "category": "architecture",
   "tags": [
     "architecture",
@@ -12,26 +13,37 @@
     "brutalist"
   ],
   "color": "#282818",
-  "orientation": "landscape",
-  "width": 1376,
-  "height": 768,
-  "thumb": "/wallpapers/brutalist-concrete-gallery-sunlight-beam/thumb.webp",
-  "preview": "/wallpapers/brutalist-concrete-gallery-sunlight-beam/preview.webp",
-  "downloads": [
-    {
-      "label": "Original",
-      "width": 1376,
-      "height": 768,
-      "file": "/wallpapers/brutalist-concrete-gallery-sunlight-beam/brutalist-concrete-gallery-sunlight-beam-original.jpg"
-    }
-  ],
-  "added": "2026-12-01",
-  "story": "A sharp diagonal beam of warm afternoon sunlight cuts across raw architectural concrete walls inside a serene brutalist gallery space. The interplay of crisp geometric shadows and subtle surface texture creates depth without visual clutter, making it an ideal desktop background for focused creative or coding workspaces. It pairs naturally with dark-mode taskbars, warm sand or terracotta accent colors, and minimalist sans-serif widgets.",
   "palette": [
     "#282818",
     "#606060",
     "#484848",
     "#000000",
-    "#a89078"
-  ]
+    "#787878"
+  ],
+  "orientation": "landscape",
+  "width": 3870,
+  "height": 2160,
+  "thumb": "/wallpapers/brutalist-concrete-gallery-sunlight-beam/thumb.webp",
+  "preview": "/wallpapers/brutalist-concrete-gallery-sunlight-beam/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/brutalist-concrete-gallery-sunlight-beam/brutalist-concrete-gallery-sunlight-beam-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/brutalist-concrete-gallery-sunlight-beam/brutalist-concrete-gallery-sunlight-beam-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/brutalist-concrete-gallery-sunlight-beam/brutalist-concrete-gallery-sunlight-beam-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
 }

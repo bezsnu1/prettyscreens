@@ -20,16 +20,28 @@
     "#003030"
   ],
   "orientation": "landscape",
-  "width": 1376,
-  "height": 768,
+  "width": 3870,
+  "height": 2160,
   "thumb": "/wallpapers/emerald-comet-milky-way-alpine-peaks-night/thumb.webp",
   "preview": "/wallpapers/emerald-comet-milky-way-alpine-peaks-night/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 1376,
-      "height": 768,
-      "file": "/wallpapers/emerald-comet-milky-way-alpine-peaks-night/emerald-comet-milky-way-alpine-peaks-night-original.jpg"
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/emerald-comet-milky-way-alpine-peaks-night/emerald-comet-milky-way-alpine-peaks-night-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/emerald-comet-milky-way-alpine-peaks-night/emerald-comet-milky-way-alpine-peaks-night-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/emerald-comet-milky-way-alpine-peaks-night/emerald-comet-milky-way-alpine-peaks-night-1920x1080.jpg"
     }
   ],
   "added": "2026-12-02"

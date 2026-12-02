@@ -20,16 +20,28 @@
     "#181800"
   ],
   "orientation": "portrait",
-  "width": 768,
-  "height": 1376,
+  "width": 1561,
+  "height": 2796,
   "thumb": "/wallpapers/matte-obsidian-topographic-gold-contours-phone/thumb.webp",
   "preview": "/wallpapers/matte-obsidian-topographic-gold-contours-phone/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 768,
-      "height": 1376,
-      "file": "/wallpapers/matte-obsidian-topographic-gold-contours-phone/matte-obsidian-topographic-gold-contours-phone-original.jpg"
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/matte-obsidian-topographic-gold-contours-phone/matte-obsidian-topographic-gold-contours-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/matte-obsidian-topographic-gold-contours-phone/matte-obsidian-topographic-gold-contours-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/matte-obsidian-topographic-gold-contours-phone/matte-obsidian-topographic-gold-contours-phone-1080x1920.jpg"
     }
   ],
   "added": "2026-12-02"

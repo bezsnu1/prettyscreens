@@ -14,22 +14,34 @@
   "color": "#685848",
   "palette": [
     "#685848",
-    "#d8a878",
     "#f0c090",
-    "#301800",
-    "#a89078"
+    "#d8a878",
+    "#a89060",
+    "#787860"
   ],
   "orientation": "portrait",
-  "width": 768,
-  "height": 1376,
+  "width": 1561,
+  "height": 2796,
   "thumb": "/wallpapers/mediterranean-travertine-arches-sunlight-phone/thumb.webp",
   "preview": "/wallpapers/mediterranean-travertine-arches-sunlight-phone/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 768,
-      "height": 1376,
-      "file": "/wallpapers/mediterranean-travertine-arches-sunlight-phone/mediterranean-travertine-arches-sunlight-phone-original.jpg"
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/mediterranean-travertine-arches-sunlight-phone/mediterranean-travertine-arches-sunlight-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/mediterranean-travertine-arches-sunlight-phone/mediterranean-travertine-arches-sunlight-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/mediterranean-travertine-arches-sunlight-phone/mediterranean-travertine-arches-sunlight-phone-1080x1920.jpg"
     }
   ],
   "added": "2026-12-02"

@@ -1,6 +1,7 @@
 {
   "title": "Misty Pacific Northwest Cedar Valley",
   "description": "Endless emerald evergreen ridges layered with soft silver morning fog across a quiet Pacific Northwest valley. Serene atmospheric nature view for desktops.",
+  "story": "Low morning fog weaves between towering evergreen cedars across a lush Pacific Northwest mountain valley. The rich natural greens and soft atmospheric haze make this landscape a refreshing, eye-friendly desktop background for everyday productivity. Pair with earthy green, warm charcoal, or light-neutral system themes.",
   "category": "nature",
   "tags": [
     "nature",
@@ -11,26 +12,37 @@
     "misty"
   ],
   "color": "#080808",
-  "orientation": "landscape",
-  "width": 1376,
-  "height": 768,
-  "thumb": "/wallpapers/misty-pacific-northwest-cedar-valley/thumb.webp",
-  "preview": "/wallpapers/misty-pacific-northwest-cedar-valley/preview.webp",
-  "downloads": [
-    {
-      "label": "Original",
-      "width": 1376,
-      "height": 768,
-      "file": "/wallpapers/misty-pacific-northwest-cedar-valley/misty-pacific-northwest-cedar-valley-original.jpg"
-    }
-  ],
-  "added": "2026-12-01",
-  "story": "Low morning fog weaves between towering evergreen cedars across a lush Pacific Northwest mountain valley. The rich natural greens and soft atmospheric haze make this landscape a refreshing, eye-friendly desktop background for everyday productivity. Pair with earthy green, warm charcoal, or light-neutral system themes.",
   "palette": [
     "#080808",
     "#d8d8d8",
     "#183018",
-    "#486060",
-    "#304830"
-  ]
+    "#607890",
+    "#486060"
+  ],
+  "orientation": "landscape",
+  "width": 3870,
+  "height": 2160,
+  "thumb": "/wallpapers/misty-pacific-northwest-cedar-valley/thumb.webp",
+  "preview": "/wallpapers/misty-pacific-northwest-cedar-valley/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/misty-pacific-northwest-cedar-valley/misty-pacific-northwest-cedar-valley-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/misty-pacific-northwest-cedar-valley/misty-pacific-northwest-cedar-valley-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/misty-pacific-northwest-cedar-valley/misty-pacific-northwest-cedar-valley-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
 }

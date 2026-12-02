@@ -11,25 +11,37 @@
     "calm",
     "desktop"
   ],
-  "color": "#080808",
+  "color": "#180808",
   "palette": [
-    "#080808",
+    "#180808",
     "#903018",
     "#486090",
     "#c04830",
     "#6078a8"
   ],
   "orientation": "landscape",
-  "width": 1376,
-  "height": 768,
+  "width": 3870,
+  "height": 2160,
   "thumb": "/wallpapers/namib-desert-crimson-dune-ridge-twilight/thumb.webp",
   "preview": "/wallpapers/namib-desert-crimson-dune-ridge-twilight/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 1376,
-      "height": 768,
-      "file": "/wallpapers/namib-desert-crimson-dune-ridge-twilight/namib-desert-crimson-dune-ridge-twilight-original.jpg"
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/namib-desert-crimson-dune-ridge-twilight/namib-desert-crimson-dune-ridge-twilight-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/namib-desert-crimson-dune-ridge-twilight/namib-desert-crimson-dune-ridge-twilight-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/namib-desert-crimson-dune-ridge-twilight/namib-desert-crimson-dune-ridge-twilight-1920x1080.jpg"
     }
   ],
   "added": "2026-12-02"

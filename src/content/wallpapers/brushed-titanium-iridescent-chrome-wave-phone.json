@@ -11,25 +11,37 @@
     "minimal",
     "phone"
   ],
-  "color": "#181818",
+  "color": "#282828",
   "palette": [
-    "#181818",
-    "#303030",
+    "#282828",
     "#484848",
     "#606060",
-    "#787890"
+    "#909090",
+    "#787878"
   ],
   "orientation": "portrait",
-  "width": 768,
-  "height": 1376,
+  "width": 1561,
+  "height": 2796,
   "thumb": "/wallpapers/brushed-titanium-iridescent-chrome-wave-phone/thumb.webp",
   "preview": "/wallpapers/brushed-titanium-iridescent-chrome-wave-phone/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 768,
-      "height": 1376,
-      "file": "/wallpapers/brushed-titanium-iridescent-chrome-wave-phone/brushed-titanium-iridescent-chrome-wave-phone-original.jpg"
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/brushed-titanium-iridescent-chrome-wave-phone/brushed-titanium-iridescent-chrome-wave-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/brushed-titanium-iridescent-chrome-wave-phone/brushed-titanium-iridescent-chrome-wave-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/brushed-titanium-iridescent-chrome-wave-phone/brushed-titanium-iridescent-chrome-wave-phone-1080x1920.jpg"
     }
   ],
   "added": "2026-12-02"

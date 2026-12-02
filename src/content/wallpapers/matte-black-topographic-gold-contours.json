@@ -1,6 +1,7 @@
 {
   "title": "Matte Black Topographic Gold Contours",
   "description": "Matte charcoal topographic elevation contour lines accented with ultra-fine brushed champagne gold paths. Clean, low-glare dark design for modern desktops.",
+  "story": "Fine brushed-gold elevation lines trace flowing topographic contours across a matte black surface, blending cartographic precision with understated luxury. Because the background stays dark and low-glare across the entire frame, it excels on high-resolution desktops where icon clarity matters most. Warm gold, amber, or neutral gray UI themes pair cleanly with the metallic linework.",
   "category": "dark",
   "tags": [
     "amoled",
@@ -12,26 +13,33 @@
     "desktop"
   ],
   "color": "#181818",
+  "palette": [
+    "#181818"
+  ],
   "orientation": "landscape",
-  "width": 1376,
-  "height": 768,
+  "width": 3870,
+  "height": 2160,
   "thumb": "/wallpapers/matte-black-topographic-gold-contours/thumb.webp",
   "preview": "/wallpapers/matte-black-topographic-gold-contours/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 1376,
-      "height": 768,
-      "file": "/wallpapers/matte-black-topographic-gold-contours/matte-black-topographic-gold-contours-original.jpg"
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/matte-black-topographic-gold-contours/matte-black-topographic-gold-contours-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/matte-black-topographic-gold-contours/matte-black-topographic-gold-contours-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/matte-black-topographic-gold-contours/matte-black-topographic-gold-contours-1920x1080.jpg"
     }
   ],
-  "added": "2026-12-01",
-  "story": "Fine brushed-gold elevation lines trace flowing topographic contours across a matte black surface, blending cartographic precision with understated luxury. Because the background stays dark and low-glare across the entire frame, it excels on high-resolution desktops where icon clarity matters most. Warm gold, amber, or neutral gray UI themes pair cleanly with the metallic linework.",
-  "palette": [
-    "#181818",
-    "#18181f",
-    "#3a3a48",
-    "#8a8a98",
-    "#e8844c"
-  ]
+  "added": "2026-12-01"
 }

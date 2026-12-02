@@ -15,21 +15,33 @@
   "palette": [
     "#081808",
     "#486048",
-    "#787878",
-    "#304830",
-    "#909090"
+    "#789078",
+    "#607860",
+    "#303018"
   ],
   "orientation": "landscape",
-  "width": 1376,
-  "height": 768,
+  "width": 3870,
+  "height": 2160,
   "thumb": "/wallpapers/kyoto-emerald-bamboo-grove-morning-mist/thumb.webp",
   "preview": "/wallpapers/kyoto-emerald-bamboo-grove-morning-mist/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 1376,
-      "height": 768,
-      "file": "/wallpapers/kyoto-emerald-bamboo-grove-morning-mist/kyoto-emerald-bamboo-grove-morning-mist-original.jpg"
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/kyoto-emerald-bamboo-grove-morning-mist/kyoto-emerald-bamboo-grove-morning-mist-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/kyoto-emerald-bamboo-grove-morning-mist/kyoto-emerald-bamboo-grove-morning-mist-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/kyoto-emerald-bamboo-grove-morning-mist/kyoto-emerald-bamboo-grove-morning-mist-1920x1080.jpg"
     }
   ],
   "added": "2026-12-02"

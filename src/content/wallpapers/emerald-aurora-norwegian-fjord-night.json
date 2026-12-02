@@ -1,6 +1,7 @@
 {
   "title": "Emerald Aurora Over Norwegian Fjord",
   "description": "Glowing emerald and teal northern lights rippling over snowy Norwegian fjord peaks with glassy water reflections. Crisp vertical framing for phone lock screens.",
+  "story": "Ribbons of emerald green northern lights ripple above snow-dusted Norwegian peaks, casting shimmering reflections across a still dark fjord below. Framed vertically for smartphones, the darkest water at the bottom anchors your dock while the bright aurora draws the eye upward behind the lock-screen clock. Cool teal or crisp white accent themes harmonize naturally with the winter night palette.",
   "category": "nature",
   "tags": [
     "nature",
@@ -12,26 +13,37 @@
     "aurora"
   ],
   "color": "#080808",
+  "palette": [
+    "#080808",
+    "#304848",
+    "#183030",
+    "#486060",
+    "#609090"
+  ],
   "orientation": "portrait",
-  "width": 768,
-  "height": 1376,
+  "width": 1561,
+  "height": 2796,
   "thumb": "/wallpapers/emerald-aurora-norwegian-fjord-night/thumb.webp",
   "preview": "/wallpapers/emerald-aurora-norwegian-fjord-night/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 768,
-      "height": 1376,
-      "file": "/wallpapers/emerald-aurora-norwegian-fjord-night/emerald-aurora-norwegian-fjord-night-original.jpg"
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/emerald-aurora-norwegian-fjord-night/emerald-aurora-norwegian-fjord-night-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/emerald-aurora-norwegian-fjord-night/emerald-aurora-norwegian-fjord-night-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/emerald-aurora-norwegian-fjord-night/emerald-aurora-norwegian-fjord-night-1080x1920.jpg"
     }
   ],
-  "added": "2026-11-30",
-  "story": "Ribbons of emerald green northern lights ripple above snow-dusted Norwegian peaks, casting shimmering reflections across a still dark fjord below. Framed vertically for smartphones, the darkest water at the bottom anchors your dock while the bright aurora draws the eye upward behind the lock-screen clock. Cool teal or crisp white accent themes harmonize naturally with the winter night palette.",
-  "palette": [
-    "#080808",
-    "#304848",
-    "#486060",
-    "#183030",
-    "#609090"
-  ]
+  "added": "2026-11-30"
 }

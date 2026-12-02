@@ -1,6 +1,7 @@
 {
   "title": "Iridescent Frosted Glass Ribbons",
   "description": "Translucent frosted glass ribbons curving through deep charcoal space with soft cyan and violet refractions. A crisp modern 3D aesthetic for desktop monitors.",
+  "story": "Translucent frosted glass ribbons twist through a dark ambient backdrop, diffusing soft cyan and violet light along their edges. The subtle blur and tactile depth give modern laptops and desktop displays a sleek, studio-crafted finish without harsh glare. Pair with dark mode, glassmorphic docks, and clean white typography for a cohesive look.",
   "category": "abstract",
   "tags": [
     "abstract",
@@ -11,26 +12,37 @@
     "desktop"
   ],
   "color": "#181818",
+  "palette": [
+    "#181818",
+    "#303030",
+    "#484860",
+    "#606078",
+    "#7890a8"
+  ],
   "orientation": "landscape",
-  "width": 1376,
-  "height": 768,
+  "width": 3870,
+  "height": 2160,
   "thumb": "/wallpapers/iridescent-frosted-glass-ribbons-dark/thumb.webp",
   "preview": "/wallpapers/iridescent-frosted-glass-ribbons-dark/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 1376,
-      "height": 768,
-      "file": "/wallpapers/iridescent-frosted-glass-ribbons-dark/iridescent-frosted-glass-ribbons-dark-original.jpg"
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/iridescent-frosted-glass-ribbons-dark/iridescent-frosted-glass-ribbons-dark-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/iridescent-frosted-glass-ribbons-dark/iridescent-frosted-glass-ribbons-dark-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/iridescent-frosted-glass-ribbons-dark/iridescent-frosted-glass-ribbons-dark-1920x1080.jpg"
     }
   ],
-  "added": "2026-11-30",
-  "story": "Translucent frosted glass ribbons twist through a dark ambient backdrop, diffusing soft cyan and violet light along their edges. The subtle blur and tactile depth give modern laptops and desktop displays a sleek, studio-crafted finish without harsh glare. Pair with dark mode, glassmorphic docks, and clean white typography for a cohesive look.",
-  "palette": [
-    "#181818",
-    "#303030",
-    "#7890a8",
-    "#606078",
-    "#484860"
-  ]
+  "added": "2026-11-30"
 }

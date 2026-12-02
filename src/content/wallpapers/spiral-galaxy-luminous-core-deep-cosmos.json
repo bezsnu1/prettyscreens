@@ -20,16 +20,28 @@
     "#786078"
   ],
   "orientation": "landscape",
-  "width": 1376,
-  "height": 768,
+  "width": 3870,
+  "height": 2160,
   "thumb": "/wallpapers/spiral-galaxy-luminous-core-deep-cosmos/thumb.webp",
   "preview": "/wallpapers/spiral-galaxy-luminous-core-deep-cosmos/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 1376,
-      "height": 768,
-      "file": "/wallpapers/spiral-galaxy-luminous-core-deep-cosmos/spiral-galaxy-luminous-core-deep-cosmos-original.jpg"
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/spiral-galaxy-luminous-core-deep-cosmos/spiral-galaxy-luminous-core-deep-cosmos-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/spiral-galaxy-luminous-core-deep-cosmos/spiral-galaxy-luminous-core-deep-cosmos-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/spiral-galaxy-luminous-core-deep-cosmos/spiral-galaxy-luminous-core-deep-cosmos-1920x1080.jpg"
     }
   ],
   "added": "2026-12-02"

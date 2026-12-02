@@ -1,6 +1,7 @@
 {
   "title": "Dark Obsidian Silk Waves Abstract",
   "description": "Smooth matte black silk waves accented with subtle deep indigo and cool silver highlights. A sleek, low-glare dark background crafted for OLED desktop setups.",
+  "story": "Fluid folds of matte obsidian silk ripple across a deep black canvas, illuminated only by gentle rim light along the crests. Designed for dark-mode lovers and OLED displays, the composition keeps brightness low to reduce eye strain during late-night sessions while preserving rich sculptural depth. White or muted silver desktop icons stand out cleanly against the shadowed troughs.",
   "category": "dark",
   "tags": [
     "amoled",
@@ -12,26 +13,37 @@
     "desktop"
   ],
   "color": "#080808",
-  "orientation": "landscape",
-  "width": 1376,
-  "height": 768,
-  "thumb": "/wallpapers/dark-obsidian-silk-waves-abstract/thumb.webp",
-  "preview": "/wallpapers/dark-obsidian-silk-waves-abstract/preview.webp",
-  "downloads": [
-    {
-      "label": "Original",
-      "width": 1376,
-      "height": 768,
-      "file": "/wallpapers/dark-obsidian-silk-waves-abstract/dark-obsidian-silk-waves-abstract-original.jpg"
-    }
-  ],
-  "added": "2026-11-30",
-  "story": "Fluid folds of matte obsidian silk ripple across a deep black canvas, illuminated only by gentle rim light along the crests. Designed for dark-mode lovers and OLED displays, the composition keeps brightness low to reduce eye strain during late-night sessions while preserving rich sculptural depth. White or muted silver desktop icons stand out cleanly against the shadowed troughs.",
   "palette": [
     "#080808",
     "#303030",
     "#181818",
     "#000000",
     "#000018"
-  ]
+  ],
+  "orientation": "landscape",
+  "width": 3870,
+  "height": 2160,
+  "thumb": "/wallpapers/dark-obsidian-silk-waves-abstract/thumb.webp",
+  "preview": "/wallpapers/dark-obsidian-silk-waves-abstract/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/dark-obsidian-silk-waves-abstract/dark-obsidian-silk-waves-abstract-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/dark-obsidian-silk-waves-abstract/dark-obsidian-silk-waves-abstract-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/dark-obsidian-silk-waves-abstract/dark-obsidian-silk-waves-abstract-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-11-30"
 }

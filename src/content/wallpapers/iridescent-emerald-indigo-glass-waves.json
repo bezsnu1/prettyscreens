@@ -1,6 +1,7 @@
 {
   "title": "Iridescent Emerald and Indigo Glass Waves",
   "description": "Smooth holographic liquid glass folds shifting between deep emerald, royal indigo, and muted rose gold on dark obsidian. Sleek 3D abstract art for desktops.",
+  "story": "Layered sheets of iridescent liquid glass bend emerald, teal, and deep indigo light across a dark studio background. The smooth flowing curves provide modern 3D depth while maintaining dark edges that keep desktop folders and docks easy to scan. Works particularly well with dark system themes and subtle cyan or emerald highlight colors.",
   "category": "abstract",
   "tags": [
     "abstract",
@@ -11,26 +12,37 @@
     "desktop"
   ],
   "color": "#080818",
-  "orientation": "landscape",
-  "width": 1376,
-  "height": 768,
-  "thumb": "/wallpapers/iridescent-emerald-indigo-glass-waves/thumb.webp",
-  "preview": "/wallpapers/iridescent-emerald-indigo-glass-waves/preview.webp",
-  "downloads": [
-    {
-      "label": "Original",
-      "width": 1376,
-      "height": 768,
-      "file": "/wallpapers/iridescent-emerald-indigo-glass-waves/iridescent-emerald-indigo-glass-waves-original.jpg"
-    }
-  ],
-  "added": "2026-12-01",
-  "story": "Layered sheets of iridescent liquid glass bend emerald, teal, and deep indigo light across a dark studio background. The smooth flowing curves provide modern 3D depth while maintaining dark edges that keep desktop folders and docks easy to scan. Works particularly well with dark system themes and subtle cyan or emerald highlight colors.",
   "palette": [
     "#080818",
     "#183030",
     "#304860",
-    "#606060",
-    "#607890"
-  ]
+    "#486078",
+    "#787890"
+  ],
+  "orientation": "landscape",
+  "width": 3870,
+  "height": 2160,
+  "thumb": "/wallpapers/iridescent-emerald-indigo-glass-waves/thumb.webp",
+  "preview": "/wallpapers/iridescent-emerald-indigo-glass-waves/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/iridescent-emerald-indigo-glass-waves/iridescent-emerald-indigo-glass-waves-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/iridescent-emerald-indigo-glass-waves/iridescent-emerald-indigo-glass-waves-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/iridescent-emerald-indigo-glass-waves/iridescent-emerald-indigo-glass-waves-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-01"
 }

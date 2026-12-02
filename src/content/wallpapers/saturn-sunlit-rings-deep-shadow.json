@@ -1,6 +1,7 @@
 {
   "title": "Saturn Sunlit Rings in Deep Shadow",
   "description": "Dramatic view of Saturn and its crisp sunlit icy rings emerging from velvet black shadow with golden atmospheric rim light. Clean deep-space desktop framing.",
+  "story": "Sunlight grazes the icy rings of Saturn while the planet casts a dramatic razor-sharp shadow across deep space. The stark interplay of warm pale gold and infinite black creates a clean, awe-inspiring widescreen desktop background that keeps workspace clutter invisible. Neutral white or soft champagne accents highlight the planetary geometry.",
   "category": "space",
   "tags": [
     "space",
@@ -11,26 +12,37 @@
     "desktop"
   ],
   "color": "#080808",
+  "palette": [
+    "#080808",
+    "#786048",
+    "#907860",
+    "#484830",
+    "#a89078"
+  ],
   "orientation": "landscape",
-  "width": 1376,
-  "height": 768,
+  "width": 3870,
+  "height": 2160,
   "thumb": "/wallpapers/saturn-sunlit-rings-deep-shadow/thumb.webp",
   "preview": "/wallpapers/saturn-sunlit-rings-deep-shadow/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 1376,
-      "height": 768,
-      "file": "/wallpapers/saturn-sunlit-rings-deep-shadow/saturn-sunlit-rings-deep-shadow-original.jpg"
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/saturn-sunlit-rings-deep-shadow/saturn-sunlit-rings-deep-shadow-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/saturn-sunlit-rings-deep-shadow/saturn-sunlit-rings-deep-shadow-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/saturn-sunlit-rings-deep-shadow/saturn-sunlit-rings-deep-shadow-1920x1080.jpg"
     }
   ],
-  "added": "2026-12-01",
-  "story": "Sunlight grazes the icy rings of Saturn while the planet casts a dramatic razor-sharp shadow across deep space. The stark interplay of warm pale gold and infinite black creates a clean, awe-inspiring widescreen desktop background that keeps workspace clutter invisible. Neutral white or soft champagne accents highlight the planetary geometry.",
-  "palette": [
-    "#080808",
-    "#786048",
-    "#303030",
-    "#a89078",
-    "#907860"
-  ]
+  "added": "2026-12-01"
 }

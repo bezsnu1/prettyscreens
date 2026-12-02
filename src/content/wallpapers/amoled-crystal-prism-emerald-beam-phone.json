@@ -15,21 +15,33 @@
   "palette": [
     "#080808",
     "#303030",
-    "#789090",
-    "#607878",
-    "#184848"
+    "#909090",
+    "#184848",
+    "#606060"
   ],
   "orientation": "portrait",
-  "width": 768,
-  "height": 1376,
+  "width": 1561,
+  "height": 2796,
   "thumb": "/wallpapers/amoled-crystal-prism-emerald-beam-phone/thumb.webp",
   "preview": "/wallpapers/amoled-crystal-prism-emerald-beam-phone/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 768,
-      "height": 1376,
-      "file": "/wallpapers/amoled-crystal-prism-emerald-beam-phone/amoled-crystal-prism-emerald-beam-phone-original.jpg"
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-crystal-prism-emerald-beam-phone/amoled-crystal-prism-emerald-beam-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/amoled-crystal-prism-emerald-beam-phone/amoled-crystal-prism-emerald-beam-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-crystal-prism-emerald-beam-phone/amoled-crystal-prism-emerald-beam-phone-1080x1920.jpg"
     }
   ],
   "added": "2026-12-02"

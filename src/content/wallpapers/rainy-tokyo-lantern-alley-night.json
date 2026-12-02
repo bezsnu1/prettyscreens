@@ -1,6 +1,7 @@
 {
   "title": "Rainy Tokyo Lantern Alley at Night",
   "description": "Quiet rain-slicked Tokyo side street at night glowing with cyan and warm amber lantern reflections on wet cobblestones. Moody vertical framing for smartphones.",
+  "story": "Warm glowing lanterns and neon reflections shimmer across rain-soaked cobblestones in a quiet Tokyo side street at night. Framed vertically for smartphones, the moody dark shadows keep the lock screen readable while the rich crimson and amber highlights add cinematic energy. Ideal for dark-mode phones with warm red or amber widget accents.",
   "category": "dark",
   "tags": [
     "dark",
@@ -11,26 +12,37 @@
     "cyberpunk"
   ],
   "color": "#080808",
+  "palette": [
+    "#080808",
+    "#183030",
+    "#301818",
+    "#484848",
+    "#607878"
+  ],
   "orientation": "portrait",
-  "width": 768,
-  "height": 1376,
+  "width": 1561,
+  "height": 2796,
   "thumb": "/wallpapers/rainy-tokyo-lantern-alley-night/thumb.webp",
   "preview": "/wallpapers/rainy-tokyo-lantern-alley-night/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 768,
-      "height": 1376,
-      "file": "/wallpapers/rainy-tokyo-lantern-alley-night/rainy-tokyo-lantern-alley-night-original.jpg"
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/rainy-tokyo-lantern-alley-night/rainy-tokyo-lantern-alley-night-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/rainy-tokyo-lantern-alley-night/rainy-tokyo-lantern-alley-night-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/rainy-tokyo-lantern-alley-night/rainy-tokyo-lantern-alley-night-1080x1920.jpg"
     }
   ],
-  "added": "2026-12-01",
-  "story": "Warm glowing lanterns and neon reflections shimmer across rain-soaked cobblestones in a quiet Tokyo side street at night. Framed vertically for smartphones, the moody dark shadows keep the lock screen readable while the rich crimson and amber highlights add cinematic energy. Ideal for dark-mode phones with warm red or amber widget accents.",
-  "palette": [
-    "#080808",
-    "#183030",
-    "#483018",
-    "#604830",
-    "#304848"
-  ]
+  "added": "2026-12-01"
 }

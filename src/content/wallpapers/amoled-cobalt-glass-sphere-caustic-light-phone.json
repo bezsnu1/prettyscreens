@@ -14,22 +14,34 @@
   "color": "#080808",
   "palette": [
     "#080808",
-    "#001848",
+    "#001830",
+    "#001860",
     "#184890",
-    "#183060",
     "#3060a8"
   ],
   "orientation": "portrait",
-  "width": 768,
-  "height": 1376,
+  "width": 1561,
+  "height": 2796,
   "thumb": "/wallpapers/amoled-cobalt-glass-sphere-caustic-light-phone/thumb.webp",
   "preview": "/wallpapers/amoled-cobalt-glass-sphere-caustic-light-phone/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 768,
-      "height": 1376,
-      "file": "/wallpapers/amoled-cobalt-glass-sphere-caustic-light-phone/amoled-cobalt-glass-sphere-caustic-light-phone-original.jpg"
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-cobalt-glass-sphere-caustic-light-phone/amoled-cobalt-glass-sphere-caustic-light-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/amoled-cobalt-glass-sphere-caustic-light-phone/amoled-cobalt-glass-sphere-caustic-light-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-cobalt-glass-sphere-caustic-light-phone/amoled-cobalt-glass-sphere-caustic-light-phone-1080x1920.jpg"
     }
   ],
   "added": "2026-12-02"

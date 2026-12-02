@@ -1,6 +1,7 @@
 {
   "title": "Luminous Cobalt Blue Silk on Black",
   "description": "Flowing deep cobalt blue and sapphire liquid silk waves sweeping diagonally across a pitch-black OLED canvas. Clean dark upper space for phone lock screens.",
+  "story": "A single sweeping fold of luminous cobalt-blue silk emerges from pure pitch black, creating striking contrast tailored for modern OLED phone screens. The deep black upper and lower regions preserve battery life and keep status bars, lock-screen clocks, and dock icons razor sharp. Electric blue or clean white accent icons match the radiant sheen effortlessly.",
   "category": "abstract",
   "tags": [
     "amoled",
@@ -12,26 +13,37 @@
     "phone"
   ],
   "color": "#080808",
-  "orientation": "portrait",
-  "width": 768,
-  "height": 1376,
-  "thumb": "/wallpapers/luminous-cobalt-blue-silk-oled/thumb.webp",
-  "preview": "/wallpapers/luminous-cobalt-blue-silk-oled/preview.webp",
-  "downloads": [
-    {
-      "label": "Original",
-      "width": 768,
-      "height": 1376,
-      "file": "/wallpapers/luminous-cobalt-blue-silk-oled/luminous-cobalt-blue-silk-oled-original.jpg"
-    }
-  ],
-  "added": "2026-12-01",
-  "story": "A single sweeping fold of luminous cobalt-blue silk emerges from pure pitch black, creating striking contrast tailored for modern OLED phone screens. The deep black upper and lower regions preserve battery life and keep status bars, lock-screen clocks, and dock icons razor sharp. Electric blue or clean white accent icons match the radiant sheen effortlessly.",
   "palette": [
     "#080808",
     "#001848",
     "#184890",
     "#003078",
     "#1860c0"
-  ]
+  ],
+  "orientation": "portrait",
+  "width": 1561,
+  "height": 2796,
+  "thumb": "/wallpapers/luminous-cobalt-blue-silk-oled/thumb.webp",
+  "preview": "/wallpapers/luminous-cobalt-blue-silk-oled/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/luminous-cobalt-blue-silk-oled/luminous-cobalt-blue-silk-oled-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/luminous-cobalt-blue-silk-oled/luminous-cobalt-blue-silk-oled-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/luminous-cobalt-blue-silk-oled/luminous-cobalt-blue-silk-oled-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-01"
 }

@@ -1,6 +1,7 @@
 {
   "title": "Minimalist White Spiral Staircase",
   "description": "Looking straight up a hypnotic matte white plaster and dark steel spiral staircase toward a cool daylight skylight. Crisp architectural symmetry for phones.",
+  "story": "Looking up through a sculptural white spiral staircase, crisp architectural curves and soft gallery daylight form a hypnotic geometric study. Designed for lovers of bright, airy phone setups, this vertical monochrome composition looks striking with light-mode interfaces, black-and-white icon packs, and thin typographic lock-screen clocks.",
   "category": "architecture",
   "tags": [
     "architecture",
@@ -10,27 +11,38 @@
     "modern",
     "phone"
   ],
-  "color": "#a8b8c8",
+  "color": "#b8b8c8",
+  "palette": [
+    "#b8b8c8",
+    "#90a8a8",
+    "#c0d8d8",
+    "#789090",
+    "#f0f0f0"
+  ],
   "orientation": "portrait",
-  "width": 768,
-  "height": 1376,
+  "width": 1561,
+  "height": 2796,
   "thumb": "/wallpapers/minimalist-white-spiral-staircase-geometry/thumb.webp",
   "preview": "/wallpapers/minimalist-white-spiral-staircase-geometry/preview.webp",
   "downloads": [
     {
-      "label": "Original",
-      "width": 768,
-      "height": 1376,
-      "file": "/wallpapers/minimalist-white-spiral-staircase-geometry/minimalist-white-spiral-staircase-geometry-original.jpg"
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/minimalist-white-spiral-staircase-geometry/minimalist-white-spiral-staircase-geometry-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/minimalist-white-spiral-staircase-geometry/minimalist-white-spiral-staircase-geometry-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/minimalist-white-spiral-staircase-geometry/minimalist-white-spiral-staircase-geometry-1080x1920.jpg"
     }
   ],
-  "added": "2026-12-01",
-  "story": "Looking up through a sculptural white spiral staircase, crisp architectural curves and soft gallery daylight form a hypnotic geometric study. Designed for lovers of bright, airy phone setups, this vertical monochrome composition looks striking with light-mode interfaces, black-and-white icon packs, and thin typographic lock-screen clocks.",
-  "palette": [
-    "#a8b8c8",
-    "#90a8a8",
-    "#d8d8d8",
-    "#789090",
-    "#f0f0f0"
-  ]
+  "added": "2026-12-01"
 }

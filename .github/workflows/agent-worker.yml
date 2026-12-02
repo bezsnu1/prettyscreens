@@ -1,8 +1,8 @@
 # Autonomous AI developer working through ROADMAP.md in GitHub's cloud (computer can be off).
 # Main development runs on the owner's computer (OpenBot agents, hourly). This cloud worker is the
-# FALLBACK for when that computer is off. Every 15 minutes Claude checks when the
+# FALLBACK for when that computer is off. Every 5 minutes Claude checks when the
 # local agents last pushed (commits NOT made by ai-agent-bot) and exit within seconds if that was
-# less than 120 minutes ago. The repo is public, so Actions minutes are free and unlimited.
+# less than 45 minutes ago. The repo is public, so Actions minutes are free and unlimited.
 #
 # Mode (repo Settings → Secrets and variables → Actions → Variables → AGENT_MODE):
 #   "pr"   (default) – all work collects in ONE pull request (branch agent/work). You merge it when you want.
@@ -12,7 +12,7 @@ name: AI agent worker
 
 on:
   schedule:
-    - cron: '*/15 * * * *' # Claude – effectively back-to-back (runs queue, one at a time)
+    - cron: '*/5 * * * *' # Claude – GitHub minimum; runs queue one at a time, so work is back-to-back
   workflow_dispatch:
     inputs:
       task:
@@ -52,7 +52,7 @@ jobs:
             --jq '[.[] | select((.commit.author.name // "") | startswith("ai-agent-bot") | not)][0].commit.committer.date // "1970-01-01T00:00:00Z"')
           AGE=$(( ( $(date +%s) - $(date -d "$LAST" +%s) ) / 60 ))
           echo "Provider: $PROVIDER. Last local-agent commit on main: $LAST ($AGE min ago)"
-          if [ "$AGE" -lt 120 ]; then
+          if [ "$AGE" -lt 45 ]; then
             echo "Local agents active – skipping cloud run."; echo "skip=true" >> "$GITHUB_OUTPUT"
           elif [ "$HAS_KEYS" != "true" ]; then
             echo "No AI keys configured – skipping."; echo "skip=true" >> "$GITHUB_OUTPUT"
