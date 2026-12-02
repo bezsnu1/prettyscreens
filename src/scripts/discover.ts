@@ -234,10 +234,11 @@ if (shell && feed) {
 
   // The server-rendered first slide (already loading, often the LCP image) stays first on the
   // initial render and keeps its image, so the feed does not download a second picture.
-  let ssr: { slug?: string; src?: string } | null = (() => {
+  // The element itself is moved into the new slide, so the picture never blanks while it re-decodes.
+  let ssr: { slug?: string; media?: Element | null; im?: HTMLImageElement | null } | null = (() => {
     const el = feed.querySelector<HTMLElement>('[data-ssr]');
     const im = el?.querySelector<HTMLImageElement>('.feed-img');
-    return el ? { slug: el.dataset.slug, src: im?.currentSrc || im?.getAttribute('src') || undefined } : null;
+    return el ? { slug: el.dataset.slug, im, media: im?.closest('picture') || im } : null;
   })();
 
   const reset = (startSlug?: string) => {
@@ -249,9 +250,11 @@ if (shell && feed) {
     feed.innerHTML = '';
     feed.scrollTop = 0;
     appendBatch();
-    if (keep?.src) {
-      const first = feed.querySelector<HTMLImageElement>('.feed-slide .feed-img');
-      if (first) first.dataset.src = keep.src;
+    const first = feed.querySelector<HTMLImageElement>('.feed-slide .feed-img');
+    if (keep?.im && keep.media && first && first.closest<HTMLElement>('.feed-slide')?.dataset.slug === keep.slug) {
+      keep.im.dataset.src = keep.im.currentSrc || keep.im.getAttribute('src') || '';
+      keep.im.dataset.loaded = '1';
+      first.replaceWith(keep.media);
     }
     setImages();
   };
