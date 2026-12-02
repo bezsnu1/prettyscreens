@@ -5,6 +5,7 @@ export interface CuratedCollection {
   title: string;
   tagline: string;
   description: string;
+  intro?: string;
   match: (wp: CollectionEntry<'wallpapers'>) => boolean;
 }
 
@@ -97,5 +98,82 @@ export const COLLECTIONS: CuratedCollection[] = [
       'Futuristic neon and synthwave wallpapers with electric cyan, magenta, crimson, and nocturnal city reflections built to pop on high-contrast OLED screens.',
     match: (wp) =>
       hasAny(wp, ['cyberpunk', 'neon', 'tokyo', 'synth', 'laser', 'portal', 'magenta', 'violet']),
+  },
+  {
+    slug: 'aesthetic-phone-wallpapers',
+    title: 'Aesthetic Phone',
+    tagline: 'Soft palettes, glass light, and vertical compositions framed for mobile lock screens.',
+    description:
+      'Download free aesthetic phone wallpapers in QHD vertical resolution: frosted glass light, soft silk gradients, pastel skies, and serene minimal textures.',
+    intro:
+      'A great aesthetic phone wallpaper sets the tone every time you lift your screen without competing against widgets, notification cards, or the lock-screen clock. This curated vertical set focuses on quiet visual harmony: soft frosted-glass refractions, silk waves, misty dawn gradients, and tactile minimal textures cropped specifically for tall 9:16 and 9:19.5 smartphone displays. Every image leaves generous visual breathing room near the upper third so time and date typography stay legible at a glance, whether you use iOS depth effects or a clean Android home screen with minimal icon packs. Pair the lighter porcelain and lavender scenes with soft neutral widgets during the day, or choose the moody sapphire and violet pieces for evening comfort. All downloads are watermark-free and sized cleanly for modern retina and QHD phones.',
+    match: (wp) =>
+      wp.data.orientation === 'portrait' &&
+      (wp.data.category === 'minimal' ||
+        wp.data.category === 'abstract' ||
+        hasAny(wp, ['pastel', 'silk', 'glass', 'gradient', 'lavender', 'aurora', 'soft', 'minimal'])),
+  },
+  {
+    slug: 'cozy-winter-desktop',
+    title: 'Cozy Winter Desktop',
+    tagline: 'Snow-dusted peaks, blue-hour glaciers, frosted glass, and northern lights for widescreen displays.',
+    description:
+      'Cozy winter desktop wallpapers in 4K and 2K: blue-hour alpine peaks, glowing arctic auroras, frosted glass horizons, and calm snow-covered landscapes.',
+    intro:
+      'Bring calm seasonal atmosphere to your workspace with widescreen winter desktop backgrounds that balance crisp cold-weather clarity with quiet visual warmth. Instead of noisy holiday clutter, this collection gathers serene alpine peaks at blue hour, icy glacial lagoons at dusk, emerald northern lights arching over snow ridges, and delicate frosted-glass horizons rendered in high resolution for 1440p and 4K monitors. The cool slate, deep cobalt, and soft silver palettes pair naturally with dark-mode code editors, browsers, and macOS or Windows taskbars without harsh white glare during long winter afternoons. Each wallpaper is composed with open sky or soft atmospheric mist so desktop folders and widgets stay easy to scan. Pick a deep aurora fjord for late-night focus or a pale misty snow ridge for bright morning light.',
+    match: (wp) =>
+      wp.data.orientation === 'landscape' &&
+      hasAny(wp, ['winter', 'snow', 'glacier', 'ice', 'frosted', 'arctic', 'aurora', 'blue-hour', 'alpine']),
+  },
+  {
+    slug: 'minimal-work-desktop',
+    title: 'Minimal Work Desktop',
+    tagline: 'Low-clutter architecture, soft horizons, and muted surfaces built for deep daily focus.',
+    description:
+      'Minimal work desktop wallpapers in 4K: quiet architectural geometry, matte horizons, ceramic curves, and calm low-contrast scenes for distraction-free screens.',
+    intro:
+      'Your desktop background sits behind every spreadsheet, document, and meeting window all day, so visual restraint directly reduces screen fatigue. This minimal work desktop collection gathers uncluttered widescreen compositions with calm negative space, balanced matte tones, and crisp architectural lines that never fight with desktop icons or open toolbars. Inside you will find warm travertine portals, Scandinavian ceramic curves, muted desert contours, and soft atmospheric horizons available in clean 2K and 4K formats for laptops and external monitors. Both dark charcoal and airy daylight palettes are represented so you can match your operating system theme without straining your eyes. Use the resolution and color filters below to dial in a quiet backdrop that keeps your attention on the work in front of you rather than busy visual noise.',
+    match: (wp) =>
+      wp.data.orientation === 'landscape' &&
+      (wp.data.category === 'minimal' ||
+        wp.data.category === 'architecture' ||
+        hasAny(wp, ['minimal', 'calm', 'clean', 'ceramic', 'linen', 'sand', 'matte', 'contour'])),
+  },
+  {
+    slug: 'dark-mode-lock-screens',
+    title: 'Dark Mode Lock Screens',
+    tagline: 'Deep obsidian shadows and restrained luminous accents tailored for OLED phone lock screens.',
+    description:
+      'Dark mode lock screen wallpapers for OLED phones: true-black AMOLED accents, nocturnal horizons, glowing prisms, and low-glare vertical night scenes.',
+    intro:
+      'Checking your phone in a dim room should never feel like staring into a flashlight. These dark mode lock screen wallpapers are selected specifically for portrait OLED and AMOLED displays, combining deep near-black and pitch-black backgrounds with restrained focal accents—a thin horizon line, a moonlit silhouette, a subtle glass prism, or distant starlight. Because OLED panels switch off individual pixels in true black regions, darker lock screens look inkier, reduce nighttime glare, and help preserve battery life across always-on display modes. Each vertical frame keeps the upper portion calm and dark so white clock digits, widgets, and incoming alerts maintain effortless contrast. Whether you prefer pure minimalist obsidian geometry or nocturnal cosmic vistas, every background downloads cleanly at native smartphone resolution with zero compression artifacts.',
+    match: (wp) =>
+      wp.data.orientation === 'portrait' &&
+      (wp.data.category === 'dark' ||
+        hasAny(wp, ['amoled', 'oled', 'obsidian', 'midnight', 'eclipse', 'night', 'black'])),
+  },
+  {
+    slug: 'dual-monitor-panoramas',
+    title: 'Dual-Monitor Panoramas',
+    tagline: 'Expansive 21:9 ultrawide vistas and sweeping horizontal compositions built for wide setups.',
+    description:
+      'Ultrawide and dual-monitor panoramic wallpapers in 21:9 and high-resolution widescreen: sweeping mountain ridges, fjords, mesas, and cosmic horizons.',
+    intro:
+      'Standard 16:9 photos often lose their framing when stretched across an ultrawide 34-inch panel or spanned across twin side-by-side monitors. This dual-monitor panoramas collection brings together true 21:9 ultrawide renders and sweeping wide-angle landscapes engineered to carry a continuous horizon smoothly from edge to edge without awkward cropping or soft upscaling. Explore dramatic Nordic fjords at dawn, amber nebulae stretching across deep space, layered red-rock mesas, and fluid silk wave panoramas that anchor multi-window workflows in one cohesive atmosphere. On multi-display Windows or macOS setups, select Span or Fill depending on your bezel alignment, or pair matching dark panoramas across side-by-side screens for a seamless studio desk. Every image is provided at crisp native resolution with clean horizontal balance and calm negative space.',
+    match: (wp) =>
+      wp.data.orientation === 'landscape' &&
+      (wp.data.width / wp.data.height >= 2.0 || hasAny(wp, ['ultrawide', '21-9', 'panorama', 'panoramic'])),
+  },
+  {
+    slug: 'calm-nature-for-focus',
+    title: 'Calm Nature for Focus',
+    tagline: 'Misty forests, still alpine lakes, gentle hills, and quiet horizons for unhurried work.',
+    description:
+      'Calm nature wallpapers for focus in 4K and QHD: misty pine forests, tranquil alpine lakes, rolling foggy hills, and serene coastal horizons.',
+    intro:
+      'Studies on visual rest consistently point to soft natural horizons, muted greens, and atmospheric mist as the easiest scenes for tired eyes to settle on between deep work blocks. Calm nature for focus brings together unhurried outdoor compositions—still Nordic lakes at twilight, misty Pacific Northwest cedar valleys, rolling sage hills, and quiet ocean horizons—selected for low visual chaos and gentle tonal transitions. Unlike over-saturated travel postcards that distract from open apps, these natural backgrounds keep contrast balanced so text, terminal windows, and browser tabs remain comfortable to read over long sessions. Both widescreen desktop monitors and vertical mobile screens are covered, making it easy to carry the same peaceful outdoor mood from your morning desk setup to your phone lock screen.',
+    match: (wp) =>
+      wp.data.category === 'nature' ||
+      hasAny(wp, ['mist', 'fog', 'lake', 'fjord', 'forest', 'pine', 'hills', 'ocean', 'alpine']),
   },
 ];

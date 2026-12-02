@@ -41,7 +41,7 @@ const breadcrumbJsonLd = {
   <div class="section-head" style="align-items:flex-end;">
     <div>
       <h1>{col.title}</h1>
-      <p class="muted prose">{col.description}</p>
+      <p class="muted prose">{col.intro ?? col.description}</p>
     </div>
     <a class="btn" href={`/discover/?collection=${col.slug}`} style="flex-shrink:0;">
       Swipe this collection →
