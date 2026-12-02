@@ -1,0 +1,36 @@
+{
+  "title": "Ruby Crimson and Violet Cosmic Nebula",
+  "description": "Luminous ruby-red and violet deep-space nebula clouds rising into a pitch-black starfield at the top, tailored for vivid OLED phone screens.",
+  "story": "Deep cosmic black dominates the upper lock screen while glowing magenta and crimson dust filaments anchor the lower frame.",
+  "category": "space",
+  "tags": [
+    "space",
+    "astronomy",
+    "red",
+    "purple",
+    "dark",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#481830",
+    "#781830",
+    "#300018",
+    "#903048"
+  ],
+  "orientation": "portrait",
+  "width": 768,
+  "height": 1376,
+  "thumb": "/wallpapers/ruby-crimson-violet-cosmic-nebula-oled-phone/thumb.webp",
+  "preview": "/wallpapers/ruby-crimson-violet-cosmic-nebula-oled-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 768,
+      "height": 1376,
+      "file": "/wallpapers/ruby-crimson-violet-cosmic-nebula-oled-phone/ruby-crimson-violet-cosmic-nebula-oled-phone-original.jpg"
+    }
+  ],
+  "added": "2026-12-02"
+}
