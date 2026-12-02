@@ -34,11 +34,16 @@ jobs:
         run: npm run build
 
       - name: Lighthouse (mobile)
-        run: npx --yes @lhci/cli@0.14 autorun --config=lighthouserc.mobile.json
+        run: |
+          rm -rf .lighthouseci
+          npx --yes @lhci/cli@0.14 autorun --config=lighthouserc.mobile.json
 
       - name: Lighthouse (desktop)
         if: always()
-        run: npx --yes @lhci/cli@0.14 autorun --config=lighthouserc.desktop.json
+        run: |
+          # LHCI keeps results in .lighthouseci; clear it so desktop asserts only desktop runs
+          rm -rf .lighthouseci
+          npx --yes @lhci/cli@0.14 autorun --config=lighthouserc.desktop.json
 
       - name: Upload reports
         if: always()
