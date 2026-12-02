@@ -124,6 +124,20 @@ test('studio-engine waves, dunes, and rolling hills render sine/noise silhouette
   }
 });
 
+test('studio-engine Bauhaus generator produces seeded circles, arcs, bars, and grid lines', async () => {
+  const { renderStudioSvg, createLayer, STUDIO_TEMPLATES } = await import('../src/lib/studio-engine.ts');
+  assert.ok(STUDIO_TEMPLATES.some((t) => t.id === 'bauhaus-grid'), 'bauhaus-grid template must exist');
+  const s1 = renderStudioSvg({ width: 2560, height: 1440, layers: [createLayer('bauhaus', { id: 'b1', seed: 28, count: 4 })] });
+  const s2 = renderStudioSvg({ width: 2560, height: 1440, layers: [createLayer('bauhaus', { id: 'b1', seed: 28, count: 4 })] });
+  const s3 = renderStudioSvg({ width: 2560, height: 1440, layers: [createLayer('bauhaus', { id: 'b1', seed: 29, count: 4 })] });
+  assert.equal(s1, s2, 'same seed must yield identical Bauhaus composition');
+  assert.notEqual(s1, s3, 'different seed must yield a different Bauhaus composition');
+  assert.ok(s1.includes('<line '), 'must include structural grid lines');
+  assert.ok(s1.includes('<circle '), 'must include circles');
+  assert.ok(s1.includes(' A '), 'must include geometric arcs');
+  assert.ok(s1.includes('<rect '), 'must include geometric bars');
+});
+
 test('getColorFamily classifies black, blue, purple, red, green, orange, gray, and white accurately', () => {
   const getColorFamily = (hex) => {
     const clean = String(hex || '').replace('#', '');

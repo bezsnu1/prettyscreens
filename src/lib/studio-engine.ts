@@ -169,7 +169,7 @@ export function createLayer(kind: LayerKind, overrides: Partial<StudioLayer> = {
     mesh: { count: 6, mist: 0, x: 50, y: 50, scale: 112, blur: 18, seed: 42, opacity: 92 },
     ribbons: { count: 5, mist: 0, y: 50, seed: 19, blend: 'screen' },
     grid: { count: 6, mist: 0, y: 58, seed: 12, opacity: 75 },
-    bauhaus: { count: 4, mist: 0, y: 86, seed: 33 },
+    bauhaus: { count: 4, mist: 0, x: 50, y: 50, scale: 96, seed: 28 },
     spheres: { count: 4, mist: 0, y: 50, seed: 88 },
     blobs: { count: 4, mist: 0, x: 50, y: 50, seed: 51, opacity: 78, blur: 6 },
     rings: { count: 6, mist: 0, x: 50, y: 46, seed: 15, opacity: 72 },
@@ -486,6 +486,29 @@ export const STUDIO_TEMPLATES: StudioTemplate[] = [
       saturate: 102,
       layers: [
         createLayer('dunes', { id: 't11-dunes', count: 6, y: 46, mist: 44, seed: 61 }),
+      ],
+    },
+  },
+  {
+    id: 'bauhaus-grid',
+    name: 'Bauhaus Grid',
+    tag: 'Minimal',
+    project: {
+      skyStyle: 'solid',
+      skyAngle: 180,
+      bg: '#f2eee7',
+      accent: '#b85035',
+      deep: '#1c1b19',
+      glow: '#d8cfc0',
+      vignette: 6,
+      texture: 'grain',
+      textureStrength: 7,
+      hue: 0,
+      brightness: 100,
+      contrast: 102,
+      saturate: 98,
+      layers: [
+        createLayer('bauhaus', { id: 't12-bauhaus', count: 4, x: 50, y: 50, scale: 96, seed: 28 }),
       ],
     },
   },
@@ -1105,27 +1128,92 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
 
     case 'bauhaus': {
       const rand = seededRand(layer.seed * 59 + 5);
-      const floorY = h * Math.max(0.55, Math.min(0.95, layer.y / 100));
-      let out = layer.wireframe ? '' : `<rect x="0" y="${floorY.toFixed(0)}" width="${w}" height="${(h - floorY).toFixed(0)}" fill="${mixHex(p.bg, deep, 0.22)}"/>`;
-      const cols = Math.min(6, Math.max(2, count));
-      const slotW = (w * 0.78) / cols;
-      const startX = w * 0.11;
-      for (let i = 0; i < cols; i++) {
-        const x = startX + i * slotW + slotW * 0.12;
-        const bw = slotW * 0.74;
-        const bh = h * (0.3 + rand() * 0.28) * scaleFactor;
-        const y = floorY - bh;
-        const kind = (i + layer.seed) % 3;
-        const fill = i % 2 === 0 ? accent : mixHex(deep, p.bg, 0.15);
-        const inner = i % 2 === 0 ? mixHex(p.glow, p.bg, 0.2) : accent;
-        if (kind === 0) {
-          out += `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${bw.toFixed(0)}" height="${bh.toFixed(0)}" rx="${(bw / 2).toFixed(0)}" ${paintAttrs(fill, layer.wireframe, unitSw * 1.4, glow)}/>`;
-          out += `<rect x="${(x + bw * 0.18).toFixed(0)}" y="${(y + bw * 0.18).toFixed(0)}" width="${(bw * 0.64).toFixed(0)}" height="${Math.max(20, bh - bw * 0.24).toFixed(0)}" rx="${(bw * 0.32).toFixed(0)}" ${paintAttrs(inner, layer.wireframe, unitSw, accent)} opacity="0.88"/>`;
-        } else if (kind === 1) {
-          out += `<rect x="${x.toFixed(0)}" y="${(y + bw * 0.55).toFixed(0)}" width="${bw.toFixed(0)}" height="${Math.max(20, bh - bw * 0.55).toFixed(0)}" ${paintAttrs(fill, layer.wireframe, unitSw * 1.4, glow)}/>`;
-          out += `<circle cx="${(x + bw / 2).toFixed(0)}" cy="${(y + bw * 0.15).toFixed(0)}" r="${(bw * 0.38).toFixed(0)}" ${paintAttrs(inner, layer.wireframe, unitSw * 1.4, accent)}/>`;
-        } else {
-          out += `<path d="M ${x.toFixed(0)} ${floorY.toFixed(0)} L ${x.toFixed(0)} ${(y + bw / 2).toFixed(0)} A ${(bw / 2).toFixed(0)} ${(bw / 2).toFixed(0)} 0 0 1 ${(x + bw).toFixed(0)} ${(y + bw / 2).toFixed(0)} L ${(x + bw).toFixed(0)} ${floorY.toFixed(0)} Z" ${paintAttrs(fill, layer.wireframe, unitSw * 1.4, glow)}/>`;
+      const baseDiv = Math.max(2, Math.min(6, Math.round(count)));
+      const cols = w >= h ? Math.min(7, baseDiv + 1) : baseDiv;
+      const rows = w >= h ? Math.max(2, Math.round(cols * (h / w))) : Math.min(7, Math.round(cols * (h / w)));
+      const margin = Math.min(w, h) * 0.08;
+      const cellSize = Math.min((w - margin * 2) / cols, (h - margin * 2) / rows) * scaleFactor;
+      const gridW = cellSize * cols;
+      const gridH = cellSize * rows;
+      const startX = cx - gridW / 2;
+      const startY = cy - gridH / 2;
+      const sw = Math.max(1.5, unitSw * 1.1);
+
+      const toneAccent = accent;
+      const toneDark = mixHex(deep, p.bg, 0.12);
+      const toneSoft = mixHex(glow, p.bg, 0.45);
+      const toneLine = mixHex(deep, glow, 0.48);
+      const palette = [toneAccent, toneDark, toneSoft];
+
+      let out = '';
+      // Restrained structural Bauhaus grid lines
+      for (let c = 0; c <= cols; c++) {
+        const gx = startX + c * cellSize;
+        out += `<line x1="${gx.toFixed(1)}" y1="${startY.toFixed(1)}" x2="${gx.toFixed(1)}" y2="${(startY + gridH).toFixed(1)}" stroke="${toneLine}" stroke-width="${(sw * 0.45).toFixed(1)}" opacity="0.22"/>`;
+      }
+      for (let r = 0; r <= rows; r++) {
+        const gy = startY + r * cellSize;
+        out += `<line x1="${startX.toFixed(1)}" y1="${gy.toFixed(1)}" x2="${(startX + gridW).toFixed(1)}" y2="${gy.toFixed(1)}" stroke="${toneLine}" stroke-width="${(sw * 0.45).toFixed(1)}" opacity="0.22"/>`;
+      }
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = startX + c * cellSize;
+          const y = startY + r * cellSize;
+          const s = cellSize;
+          const roll = rand();
+          if (roll < 0.16) continue; // intentional negative space
+
+          const fillA = palette[Math.floor(rand() * palette.length)];
+          const fillB = palette[(Math.floor(rand() * (palette.length - 1)) + 1 + palette.indexOf(fillA)) % palette.length];
+          const motif = Math.floor(rand() * 5);
+
+          if (motif === 0) {
+            // Quarter-circle arc anchored to one of the 4 cell corners
+            const corner = Math.floor(rand() * 4);
+            let arcD = '';
+            if (corner === 0) arcD = `M ${x.toFixed(1)} ${y.toFixed(1)} L ${(x + s).toFixed(1)} ${y.toFixed(1)} A ${s.toFixed(1)} ${s.toFixed(1)} 0 0 1 ${x.toFixed(1)} ${(y + s).toFixed(1)} Z`;
+            else if (corner === 1) arcD = `M ${(x + s).toFixed(1)} ${y.toFixed(1)} L ${(x + s).toFixed(1)} ${(y + s).toFixed(1)} A ${s.toFixed(1)} ${s.toFixed(1)} 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)} Z`;
+            else if (corner === 2) arcD = `M ${(x + s).toFixed(1)} ${(y + s).toFixed(1)} L ${x.toFixed(1)} ${(y + s).toFixed(1)} A ${s.toFixed(1)} ${s.toFixed(1)} 0 0 1 ${(x + s).toFixed(1)} ${y.toFixed(1)} Z`;
+            else arcD = `M ${x.toFixed(1)} ${(y + s).toFixed(1)} L ${x.toFixed(1)} ${y.toFixed(1)} A ${s.toFixed(1)} ${s.toFixed(1)} 0 0 1 ${(x + s).toFixed(1)} ${(y + s).toFixed(1)} Z`;
+            out += `<path d="${arcD}" ${paintAttrs(fillA, layer.wireframe, sw, fillA)}/>`;
+          } else if (motif === 1) {
+            // Circle or concentric Bauhaus disc
+            const rad = s * (0.34 + rand() * 0.12);
+            out += `<circle cx="${(x + s / 2).toFixed(1)}" cy="${(y + s / 2).toFixed(1)}" r="${rad.toFixed(1)}" ${paintAttrs(fillA, layer.wireframe, sw, fillA)}/>`;
+            if (rand() > 0.5) {
+              out += `<circle cx="${(x + s / 2).toFixed(1)}" cy="${(y + s / 2).toFixed(1)}" r="${(rad * 0.45).toFixed(1)}" ${paintAttrs(fillB, layer.wireframe, sw * 0.9, fillB)}/>`;
+            }
+          } else if (motif === 2) {
+            // Horizontal or vertical modernist bars
+            const horiz = rand() > 0.5;
+            const bars = 2 + (rand() > 0.5 ? 1 : 0);
+            for (let b = 0; b < bars; b++) {
+              const barCol = b % 2 === 0 ? fillA : fillB;
+              if (horiz) {
+                const bh = (s / (bars * 2 - 1));
+                const by = y + b * bh * 2;
+                out += `<rect x="${(x + s * 0.06).toFixed(1)}" y="${by.toFixed(1)}" width="${(s * 0.88).toFixed(1)}" height="${bh.toFixed(1)}" ${paintAttrs(barCol, layer.wireframe, sw, barCol)}/>`;
+              } else {
+                const bw = (s / (bars * 2 - 1));
+                const bx = x + b * bw * 2;
+                out += `<rect x="${bx.toFixed(1)}" y="${(y + s * 0.06).toFixed(1)}" width="${bw.toFixed(1)}" height="${(s * 0.88).toFixed(1)}" ${paintAttrs(barCol, layer.wireframe, sw, barCol)}/>`;
+              }
+            }
+          } else if (motif === 3) {
+            // Semicircle arch
+            const halfR = s / 2;
+            const flip = rand() > 0.5;
+            const archD = flip
+              ? `M ${x.toFixed(1)} ${(y + s).toFixed(1)} A ${halfR.toFixed(1)} ${halfR.toFixed(1)} 0 0 1 ${(x + s).toFixed(1)} ${(y + s).toFixed(1)} Z`
+              : `M ${x.toFixed(1)} ${y.toFixed(1)} A ${halfR.toFixed(1)} ${halfR.toFixed(1)} 0 0 0 ${(x + s).toFixed(1)} ${y.toFixed(1)} Z`;
+            out += `<path d="${archD}" ${paintAttrs(fillA, layer.wireframe, sw, fillA)}/>`;
+          } else {
+            // Split block + accent dot
+            const split = s * 0.5;
+            out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${split.toFixed(1)}" height="${s.toFixed(1)}" ${paintAttrs(fillA, layer.wireframe, sw, fillA)}/>`;
+            out += `<circle cx="${(x + s * 0.75).toFixed(1)}" cy="${(y + s * 0.5).toFixed(1)}" r="${(s * 0.18).toFixed(1)}" ${paintAttrs(fillB, layer.wireframe, sw, fillB)}/>`;
+          }
         }
       }
       return out;
