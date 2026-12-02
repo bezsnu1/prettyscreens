@@ -2,6 +2,8 @@
 import { SITE } from '../site.config.mjs';
 import { ADSENSE_CLIENT } from '../lib/utils';
 import '../styles/global.css';
+import { getWallpapers } from '../lib/utils';
+import { builtSeasons } from '../lib/seasons';
 
 interface Props {
   title?: string;
@@ -54,6 +56,7 @@ const navLinks = [
 
 const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const safeJsonLd = (schema: object) => JSON.stringify(schema).replace(/</g, '\\u003c');
+const seasonLinks = builtSeasons(await getWallpapers()).map(({ s }) => s);
 ---
 <!doctype html>
 <html lang="en" data-theme="dark">
@@ -208,6 +211,7 @@ const safeJsonLd = (schema: object) => JSON.stringify(schema).replace(/</g, '\\u
             <a href="/4k/">True 4K</a>
             <a href="/ultrawide/">Ultrawide</a>
             <a href="/resolution/">By resolution</a>
+            {seasonLinks.map((s) => <a href={`/${s.slug}/`}>{s.name}</a>)}
             <a href="/mac/">MacBook</a>
             <a href="/phone/">Phone</a>
             <a href="/iphone/">iPhone</a>
