@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import Ad from '../Ad.astro';
 import { img } from '../../lib/utils';
+import { SITE } from '../../site.config.mjs';
 
 interface DownloadOption {
   label: string;
@@ -129,6 +130,11 @@ const { downloads, fullUrl, slug, title, color, pinterestHref, related } = Astro
         </a>
       ))}
     </div>
+    {SITE.supportUrl && (
+      <p class="post-dl-support">
+        Enjoying free wallpapers? <a href={SITE.supportUrl} target="_blank" rel="noopener noreferrer">Support the site</a>
+      </p>
+    )}
   </div>
 )}
 

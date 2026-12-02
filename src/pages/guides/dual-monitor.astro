@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import RecommendedGear from '../../components/RecommendedGear.astro';
 
 const pageUrl = new URL('/guides/dual-monitor/', Astro.site).href;
 const jsonLd = {
@@ -48,4 +49,6 @@ const jsonLd = {
       <a href="/create/" class="btn secondary">Generate 5120×1440 Dual Monitor</a>
     </div>
   </article>
+
+  <RecommendedGear items={[{ label: 'Dual monitor arms', query: 'dual monitor arm desk mount' }, { label: '34-inch ultrawide monitors', query: '34 inch ultrawide monitor 3440x1440' }, { label: 'USB-C docks for two displays', query: 'usb c dock dual monitor' }]} />
 </Base>

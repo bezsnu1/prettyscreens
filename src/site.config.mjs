@@ -14,4 +14,11 @@ export const SITE = {
   contactEmail: 'contact@example.com',
   // Premium wallpapers sold via Lemon Squeezy (see docs/PREMIUM.md). false = /premium/ is not linked.
   premiumEnabled: false,
+  // Optional monetization switches (README → "Monetyzacja"). Empty = hidden everywhere.
+  // Ko-fi / Buy Me a Coffee page, e.g. 'https://ko-fi.com/yourname' – button after download + footer link.
+  supportUrl: '',
+  // Newsletter signup page (Buttondown, Substack, MailerLite…) – footer link.
+  newsletterUrl: '',
+  // Amazon Associates tag, e.g. 'yourtag-20' – "Recommended gear" block in hardware guides.
+  affiliateTag: '',
 };

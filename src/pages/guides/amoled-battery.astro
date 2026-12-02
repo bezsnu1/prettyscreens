@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import RecommendedGear from '../../components/RecommendedGear.astro';
 
 const pageUrl = new URL('/guides/amoled-battery/', Astro.site).href;
 const jsonLd = {
@@ -49,4 +50,6 @@ const jsonLd = {
       <a href="/create/" class="btn secondary">Create Pure Black in 4K Studio</a>
     </div>
   </article>
+
+  <RecommendedGear items={[{ label: 'OLED monitors', query: 'OLED monitor' }, { label: 'Phone screen protectors', query: 'tempered glass screen protector' }]} />
 </Base>

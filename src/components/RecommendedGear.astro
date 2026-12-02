@@ -1,0 +1,46 @@
+---
+/**
+ * "Recommended gear" block for hardware guides. Renders nothing until SITE.affiliateTag
+ * (Amazon Associates) is set. Links are Amazon searches, not specific product claims.
+ */
+import { SITE } from '../site.config.mjs';
+
+interface Props {
+  /** Short search phrases, e.g. ['27 inch 4K monitor', 'monitor light bar'] */
+  items: { label: string; query: string; note?: string }[];
+  heading?: string;
+}
+
+const { items, heading = 'Recommended gear' } = Astro.props;
+const tag = SITE.affiliateTag;
+const href = (q: string) => `https://www.amazon.com/s?k=${encodeURIComponent(q)}&tag=${encodeURIComponent(tag)}`;
+---
+{tag && items.length > 0 && (
+  <aside class="gear" aria-labelledby="gear-heading">
+    <h2 id="gear-heading">{heading}</h2>
+    <ul>
+      {items.map((it) => (
+        <li>
+          <a href={href(it.query)} target="_blank" rel="sponsored nofollow noopener noreferrer">{it.label}</a>
+          {it.note && <span class="muted"> — {it.note}</span>}
+        </li>
+      ))}
+    </ul>
+    <p class="gear-note muted">
+      As an Amazon Associate we earn from qualifying purchases. This does not change the price you pay.
+    </p>
+  </aside>
+)}
+
+<style>
+  .gear {
+    margin: 2rem 0;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .gear h2 { font-size: 1.05rem; margin: 0 0 0.6rem; }
+  .gear ul { margin: 0; padding-left: 1.1rem; }
+  .gear li { margin: 0.3rem 0; }
+  .gear-note { margin: 0.75rem 0 0; font-size: 0.78rem; }
+</style>

@@ -221,6 +221,8 @@ const safeJsonLd = (schema: object) => JSON.stringify(schema).replace(/</g, '\\u
             <a href="/terms/">Terms</a>
             <a href="/contact/">Contact</a>
             <a href="/rss.xml">RSS</a>
+            {SITE.newsletterUrl && <a href={SITE.newsletterUrl} target="_blank" rel="noopener noreferrer">Newsletter</a>}
+            {SITE.supportUrl && <a href={SITE.supportUrl} target="_blank" rel="noopener noreferrer">Support us</a>}
             <button type="button" class="footer-kbd-btn" id="footer-theme-toggle">Theme</button>
             <button type="button" class="footer-kbd-btn" id="open-shortcuts-btn">Shortcuts (?)</button>
           </p>

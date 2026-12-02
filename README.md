@@ -76,6 +76,12 @@ Zasady, których agent zawsze przestrzega, są w `.agent/rules/project.md`.
 Gdy dostaniesz akceptację, wpisz `adsenseClient: 'ca-pub-…'` w `src/site.config.mjs`. Reklamy pojawią się same. Dodaj też plik `public/ads.txt` z linią podaną przez Google.
 Strony Privacy Policy, Terms, About i Contact, wymagane przez AdSense, już są.
 
+## Monetyzacja – przełączniki
+Wszystkie są w `src/site.config.mjs`. Puste = nic się nie pokazuje. Po wpisaniu wartości i pushu strona przebuduje się sama.
+- `supportUrl` – link do Ko-fi albo Buy Me a Coffee, np. `'https://ko-fi.com/twojanazwa'`. Pokazuje „Support the site” w panelu po pobraniu tapety i „Support us” w stopce.
+- `newsletterUrl` – link do strony zapisu na newsletter (np. Buttondown, Substack, MailerLite). Pokazuje „Newsletter” w stopce.
+- `affiliateTag` – Twój tag z Amazon Associates, np. `'twojtag-20'`. Pokazuje blok „Recommended gear” z linkami do wyszukiwań Amazon (monitory, uchwyty itp.) w poradnikach o monitorach, dwóch monitorach i AMOLED, z wymaganą informacją o programie partnerskim.
+
 ## Gdy tapet będzie dużo (> ~300 MB)
 Przenieś obrazki do Cloudflare R2 (10 GB za darmo, transfer bez opłat). Poproś agenta:
 > Przenieś przechowywanie obrazków z public/wallpapers do Cloudflare R2. Upload w GitHub Action, URL-e przez PUBLIC_IMAGE_BASE.

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import RecommendedGear from '../../components/RecommendedGear.astro';
 import Grid from '../../components/Grid.astro';
 import { getWallpapers } from '../../lib/utils';
 
@@ -58,6 +59,8 @@ const jsonLd = [
       macOS renders UI elements at 2× Retina scale, meaning a 2560×1440 "looks like" resolution actually drives a 5120×2880 backing buffer. Always choose <strong>4K (3840×2160)</strong> or higher from our <a href="/mac/">MacBook 4K hub</a>.
     </p>
   </article>
+
+  <RecommendedGear items={[{ label: '27-inch 4K monitors', query: '27 inch 4K monitor' }, { label: 'Monitor light bars', query: 'monitor light bar', note: 'less glare on dark wallpapers' }, { label: 'Monitor calibration tools', query: 'monitor colorimeter calibration' }]} />
 
   <section aria-labelledby="monitor-picks" style="margin-top:2rem;">
     <div class="section-head">
