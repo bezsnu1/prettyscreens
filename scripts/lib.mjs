@@ -156,5 +156,12 @@ export async function processImage(input, slug, meta = {}) {
     added: prev.added ?? new Date().toISOString().slice(0, 10),
   };
   await fs.writeFile(jsonPath, JSON.stringify(data, null, 2) + '\n');
+  // Pinterest pin image (1000×1500) for the "Pin" link on the wallpaper page
+  try {
+    const { makePin } = await import('./pin-images.mjs');
+    await makePin(slug, { force: true });
+  } catch (e) {
+    console.warn(`⚠ pin image for ${slug} failed: ${e.message}`);
+  }
   return { slug, jsonPath, data };
 }

@@ -17,9 +17,9 @@
     - Zero `<img>` missing `alt`, `width`, or `height`
     - Presence of `dist/_headers`, `dist/sitemap-index.xml`, `dist/rss.xml`, `dist/search-index.json`
     - CSS/JS bundle size budget check
-- [ ] **Responsive `<picture>` / `srcset` for thumbnails & previews**
+- [x] **Responsive `<picture>` / `srcset` for thumbnails & previews** (done 2026-12-02 in ROADMAP 10.6/9.6: card srcset/sizes, AVIF hero variants)
   - Evaluate generating a smaller `360px` mobile thumbnail alongside `600px` `thumb.webp` in `scripts/lib.mjs` (especially helpful for 2-column mobile masonry on 4G connections).
 - [ ] **Re-verify CSP with live AdSense & R2**
   - Once `ADSENSE_CLIENT` and `PUBLIC_IMAGE_BASE` (R2) are configured, test in Chrome DevTools Console to confirm zero CSP violations and tighten `img-src` / `script-src` accordingly.
-- [ ] **Run Lighthouse CI check on desktop & mobile**
+- [x] **Run Lighthouse CI check on desktop & mobile** (done 2026-12-02 in ROADMAP 9.9: .github/workflows/lighthouse.yml)
   - Target 95–100 across Performance, Accessibility, Best Practices, and SEO on homepage, category page, and wallpaper detail page.

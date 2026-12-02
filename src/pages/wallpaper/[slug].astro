@@ -104,7 +104,12 @@ const worksGreatOn = [
 const pageAbsUrl = new URL(`/wallpaper/${wp.id}/`, Astro.site).href;
 const fullAbsUrl = new URL(fullUrl, Astro.site).href;
 const termsUrl = new URL('/terms/', Astro.site).href;
-const pinterestHref = `https://www.pinterest.com/pin/create/button/?url=${encodeURIComponent(pageAbsUrl)}&media=${encodeURIComponent(fullAbsUrl)}&description=${encodeURIComponent(`${d.title} – Free wallpaper from ${SITE.name}`)}`;
+// 2:3 pin image from scripts/pin-images.mjs when present, else the full-size file
+const pinFile = `/wallpapers/${wp.id}/pin.jpg`;
+const pinMediaUrl = fs.existsSync(path.join(process.cwd(), 'public', pinFile.slice(1)))
+  ? new URL(img(pinFile), Astro.site).href
+  : fullAbsUrl;
+const pinterestHref = `https://www.pinterest.com/pin/create/button/?url=${encodeURIComponent(pageAbsUrl)}&media=${encodeURIComponent(pinMediaUrl)}&description=${encodeURIComponent(`${d.title} – Free wallpaper from ${SITE.name}`)}`;
 
 const imageJsonLd = {
   '@context': 'https://schema.org',
