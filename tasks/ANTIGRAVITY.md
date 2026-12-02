@@ -33,7 +33,7 @@ The catalog already has 240 wallpapers, which is enough for now. **Develop the s
 ## H. Create Studio & Premium art (P0, owner request 2026-12-02)
 Claude is redesigning the site (ROADMAP Phase 10: quieter, photo-first, no gimmicks). Match that style: no emoji, no glowing buttons, no extra pill rows. Claude owns `/create/` URL-state / remix / export (ROADMAP 10.9) — you add **scene generators** inside the existing Studio code.
 - [x] **H1 · Generator: gradient mesh / grain** — smooth multi-point mesh gradients with optional film grain and blur, seeded (same seed = same image), palettes from the existing palette system. Exports at the chosen resolution.
-- [ ] **H2 · Generator: waves & dunes** — layered sine/noise silhouettes (ocean waves, sand dunes, rolling hills) with depth fog.
+- [x] **H2 · Generator: waves & dunes** — layered sine/noise silhouettes (ocean waves, sand dunes, rolling hills) with depth fog.
 - [ ] **H3 · Generator: geometric / Bauhaus** — seeded compositions of circles, arcs, bars and grids in a restrained palette.
 - [ ] **H4 · Generator: night sky** — star field, moon phase, optional aurora band and horizon silhouette (mountains, forest, city).
 - [ ] **H5 · "Randomize" & "From my photo"** — one "Shuffle" button (new seed within the current generator) and an option to upload a photo and extract its palette for any generator. Everything client-side, nothing uploaded.
@@ -129,3 +129,4 @@ For each task: run `npm run build && npm run preview`, test, **fix what you find
 - 2026-11-30 · B9, C6, D5 · Added `getColorFamily()` + `COLOR_META` in `src/lib/utils.ts`, `/color/[family]/` hub pages (only for >=4 wallpapers) linked from wallpaper swatch, dynamic Color filter pills in `Grid.astro`, and verified live production endpoints (200/404) & security headers on `tapety.stenoblockt4.workers.dev`.
 - 2026-11-30 · E3 · Added `@astrojs/check`, `typescript`, strict `tsconfig.json`, and `npm run check` (wired into CI); fixed implicit `any` in `astro.config.mjs` (0 errors, 0 warnings across 44 files).
 - 2026-12-02 · H1 · Added seeded multi-point Gradient Mesh generator (`mesh` layer + `gradient-mesh` starter template) with palette support, blur, film grain, 4K/QHD export, unit tests, and 390px mobile overflow fix in Studio.
+- 2026-12-02 · H2 · Upgraded `waves` & `dunes` with multi-octave seeded sine/value-noise silhouettes and depth fog, added `hills` (Rolling Hills) layer + `ocean-waves`/`rolling-dunes` starter templates, enabled Mist slider for all three, and added unit tests.

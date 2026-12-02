@@ -683,7 +683,7 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
         if (outLs) outLs.textContent = String(ly.letterSpacing ?? 14);
       }
 
-      const hasMist = ['mountains', 'forest', 'skyline', 'canyon'].includes(ly.kind);
+      const hasMist = ['mountains', 'forest', 'skyline', 'canyon', 'waves', 'dunes', 'hills'].includes(ly.kind);
       const hasCount = !['sun', 'crescent', 'eclipse', 'planet', 'prism', 'orb', 'text', 'frame'].includes(ly.kind);
       if (wrapMist) wrapMist.hidden = !hasMist;
       if (wrapCnt) wrapCnt.hidden = !hasCount;

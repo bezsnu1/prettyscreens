@@ -112,6 +112,18 @@ test('studio-engine gradient mesh generator is deterministic per seed and suppor
   assert.ok(svgA1.includes('width="3840" height="2160"'), 'export resolution must match requested 4K size');
 });
 
+test('studio-engine waves, dunes, and rolling hills render sine/noise silhouettes with depth fog', async () => {
+  const { renderStudioSvg, createLayer } = await import('../src/lib/studio-engine.ts');
+  for (const kind of ['waves', 'dunes', 'hills']) {
+    const withFog1 = renderStudioSvg({ width: 1920, height: 1080, layers: [createLayer(kind, { id: 'l1', seed: 33, count: 5, mist: 45 })] });
+    const withFog2 = renderStudioSvg({ width: 1920, height: 1080, layers: [createLayer(kind, { id: 'l1', seed: 33, count: 5, mist: 45 })] });
+    const noFog = renderStudioSvg({ width: 1920, height: 1080, layers: [createLayer(kind, { id: 'l1', seed: 33, count: 5, mist: 0 })] });
+    assert.equal(withFog1, withFog2, `${kind} must be deterministic per seed`);
+    assert.ok(withFog1.includes('fill="url(#st-mist)"'), `${kind} with mist>0 must render depth fog`);
+    assert.ok(!noFog.includes('fill="url(#st-mist)"'), `${kind} with mist=0 must omit depth fog`);
+  }
+});
+
 test('getColorFamily classifies black, blue, purple, red, green, orange, gray, and white accurately', () => {
   const getColorFamily = (hex) => {
     const clean = String(hex || '').replace('#', '');

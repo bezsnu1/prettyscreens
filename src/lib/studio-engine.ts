@@ -3,6 +3,7 @@ export type LayerKind =
   | 'forest'
   | 'waves'
   | 'dunes'
+  | 'hills'
   | 'skyline'
   | 'canyon'
   | 'islands'
@@ -107,6 +108,7 @@ export const LAYER_CATALOG: {
   { kind: 'forest', label: 'Pine Forest', group: 'Landscapes' },
   { kind: 'waves', label: 'Ocean Waves', group: 'Landscapes' },
   { kind: 'dunes', label: 'Desert Dunes', group: 'Landscapes' },
+  { kind: 'hills', label: 'Rolling Hills', group: 'Landscapes' },
   { kind: 'canyon', label: 'Canyon Mesas', group: 'Landscapes' },
   { kind: 'islands', label: 'Reflective Sea', group: 'Landscapes' },
   { kind: 'skyline', label: 'City Skyline', group: 'Landscapes' },
@@ -158,8 +160,9 @@ export function createLayer(kind: LayerKind, overrides: Partial<StudioLayer> = {
   const defaults: Record<LayerKind, Partial<StudioLayer>> = {
     mountains: { count: 5, mist: 45, y: 52, seed: 42 },
     forest: { count: 5, mist: 40, y: 56, seed: 108 },
-    waves: { count: 6, mist: 0, y: 46, seed: 23 },
-    dunes: { count: 5, mist: 15, y: 54, seed: 61 },
+    waves: { count: 6, mist: 32, y: 46, seed: 23 },
+    dunes: { count: 5, mist: 36, y: 52, seed: 61 },
+    hills: { count: 6, mist: 42, y: 48, seed: 54 },
     canyon: { count: 4, mist: 20, y: 55, seed: 84 },
     islands: { count: 3, mist: 15, y: 58, seed: 47 },
     skyline: { count: 3, mist: 25, y: 66, seed: 77 },
@@ -440,6 +443,52 @@ export const STUDIO_TEMPLATES: StudioTemplate[] = [
       ],
     },
   },
+  {
+    id: 'ocean-waves',
+    name: 'Ocean Waves',
+    tag: 'Calm',
+    project: {
+      skyStyle: 'linear',
+      skyAngle: 180,
+      bg: '#081d2c',
+      accent: '#236e8c',
+      deep: '#030c14',
+      glow: '#cbe9f5',
+      vignette: 22,
+      texture: 'grain',
+      textureStrength: 6,
+      hue: 0,
+      brightness: 100,
+      contrast: 104,
+      saturate: 102,
+      layers: [
+        createLayer('waves', { id: 't10-waves', count: 6, y: 44, mist: 42, seed: 23 }),
+      ],
+    },
+  },
+  {
+    id: 'rolling-dunes',
+    name: 'Rolling Dunes',
+    tag: 'Nature',
+    project: {
+      skyStyle: 'linear',
+      skyAngle: 180,
+      bg: '#2c1e1a',
+      accent: '#b8764f',
+      deep: '#120a08',
+      glow: '#f4dcc2',
+      vignette: 24,
+      texture: 'grain',
+      textureStrength: 7,
+      hue: 0,
+      brightness: 100,
+      contrast: 104,
+      saturate: 102,
+      layers: [
+        createLayer('dunes', { id: 't11-dunes', count: 6, y: 46, mist: 44, seed: 61 }),
+      ],
+    },
+  },
 ];
 
 export const DEFAULT_PROJECT: StudioProject = {
@@ -454,6 +503,18 @@ function seededRand(seed: number): () => number {
   return () => {
     s = (s * 1664525 + 1013904223) >>> 0;
     return s / 4294967296;
+  };
+}
+
+function makeNoise1D(seed: number, knots = 18): (u: number) => number {
+  const rand = seededRand(seed);
+  const vals = Array.from({ length: knots + 2 }, () => rand() * 2 - 1);
+  return (u: number) => {
+    const pos = Math.max(0, Math.min(1, u)) * knots;
+    const i = Math.floor(pos);
+    const f = pos - i;
+    const smooth = f * f * (3 - 2 * f);
+    return vals[i] * (1 - smooth) + vals[i + 1] * smooth;
   };
 }
 
@@ -814,47 +875,105 @@ function renderLayerInner(layer: StudioLayer, p: StudioProject, idx: number): st
     }
 
     case 'waves': {
-      const bands = Math.max(2, Math.min(8, count));
+      const bands = Math.max(2, Math.min(9, count));
       let out = '';
-      const startFrac = Math.max(0.28, Math.min(0.82, layer.y / 100));
+      const startFrac = Math.max(0.26, Math.min(0.82, layer.y / 100));
       for (let i = 0; i < bands; i++) {
         const t = bands === 1 ? 0.5 : i / (bands - 1);
         const baseY = h * (startFrac + t * (0.94 - startFrac));
-        const amp = h * (0.03 + t * 0.022) * scaleFactor;
-        const freq = 2.0 + ((i + layer.seed) % 3) * 0.45;
-        const phase = layer.seed * 0.7 + i * 1.35;
-        const fill = mixHex(accent, deep, Math.pow(t, 0.85));
+        const amp = h * (0.028 + t * 0.024) * scaleFactor;
+        const freq = 1.85 + ((i + layer.seed) % 3) * 0.45;
+        const phase = layer.seed * 0.73 + i * 1.42;
+        const noise = makeNoise1D(layer.seed * 53 + i * 29 + 7, 14);
+        const fill = mixHex(mixHex(accent, p.bg, 0.22 * (1 - t)), deep, Math.pow(t, 0.85));
         const stroke = mixHex(p.glow, accent, t * 0.65);
         let topPath = '';
-        const steps = 90;
+        const steps = 96;
         for (let s = 0; s <= steps; s++) {
           const u = s / steps;
           const x = u * w;
-          const y = baseY + Math.sin(u * Math.PI * 2 * freq + phase) * amp + Math.cos(u * Math.PI * 4 * freq * 0.5 + phase) * amp * 0.28;
+          const swell =
+            Math.sin(u * Math.PI * 2 * freq + phase) * amp * 0.72 +
+            Math.cos(u * Math.PI * 3.7 * freq * 0.5 + phase * 1.15) * amp * 0.24 +
+            noise(u) * amp * 0.34;
+          const y = baseY + swell;
           topPath += s === 0 ? `M ${x.toFixed(1)} ${y.toFixed(1)}` : ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
         }
         if (!layer.wireframe) out += `<path d="${topPath} L ${w} ${h} L 0 ${h} Z" fill="${fill}"/>`;
-        out += `<path d="${topPath}" fill="none" stroke="${stroke}" stroke-width="${unitSw.toFixed(1)}" opacity="${layer.wireframe ? '0.88' : (0.55 - t * 0.2).toFixed(2)}"/>`;
+        out += `<path d="${topPath}" fill="none" stroke="${stroke}" stroke-width="${unitSw.toFixed(1)}" opacity="${layer.wireframe ? '0.88' : (0.5 - t * 0.18).toFixed(2)}"/>`;
+        if (!layer.wireframe && mistOp > 0.02 && i < bands - 1) {
+          out += `<rect x="0" y="${(baseY - h * 0.065).toFixed(0)}" width="${w}" height="${(h * 0.14).toFixed(0)}" fill="url(#st-mist)" opacity="${(mistOp * (0.95 - t * 0.45)).toFixed(2)}"/>`;
+        }
       }
       return out;
     }
 
     case 'dunes': {
-      const bands = Math.max(2, Math.min(8, count));
-      const rand = seededRand(layer.seed * 41 + 11);
-      const startFrac = Math.max(0.32, Math.min(0.82, layer.y / 100));
+      const bands = Math.max(2, Math.min(9, count));
+      const startFrac = Math.max(0.28, Math.min(0.82, layer.y / 100));
       let out = '';
       for (let i = 0; i < bands; i++) {
         const t = bands === 1 ? 0.5 : i / (bands - 1);
-        const yStart = h * (startFrac + t * (0.9 - startFrac));
-        const yMid1 = yStart + (rand() - 0.5) * h * 0.14 * scaleFactor;
-        const yMid2 = yStart + (rand() - 0.5) * h * 0.14 * scaleFactor;
-        const yEnd = yStart + (rand() - 0.5) * h * 0.1 * scaleFactor;
-        const fill = mixHex(mixHex(accent, p.glow, 0.18), deep, Math.pow(t, 0.92));
-        const curve = `M 0 ${yStart.toFixed(1)} C ${(w * 0.3).toFixed(1)} ${yMid1.toFixed(1)}, ${(w * 0.68).toFixed(1)} ${yMid2.toFixed(1)}, ${w} ${yEnd.toFixed(1)}`;
+        const baseY = h * (startFrac + t * (0.92 - startFrac));
+        const amp = h * (0.075 - t * 0.018) * scaleFactor;
+        const phase = layer.seed * 0.61 + i * 1.85;
+        const noise = makeNoise1D(layer.seed * 41 + i * 31 + 11, 8);
+        const fill = mixHex(mixHex(accent, p.glow, 0.2 * (1 - t)), deep, Math.pow(t, 0.9));
+        const rim = mixHex(p.glow, accent, 0.4 + t * 0.45);
+        const steps = 80;
+        let topPath = '';
+        for (let s = 0; s <= steps; s++) {
+          const u = s / steps;
+          const x = u * w;
+          // Asymmetric wind-sculpted dune profile using skewed sine + low-frequency noise
+          const wave = Math.sin(u * Math.PI * (1.35 + (i % 3) * 0.32) + phase);
+          const crest = (wave + 0.24 * Math.sin(2 * (u * Math.PI * (1.35 + (i % 3) * 0.32) + phase))) * amp * 0.65;
+          const y = baseY - crest + noise(u) * amp * 0.48;
+          topPath += s === 0 ? `M ${x.toFixed(1)} ${y.toFixed(1)}` : ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
+        }
+        if (layer.wireframe) {
+          out += `<path d="${topPath}" fill="none" stroke="${mixHex(glow, accent, t)}" stroke-width="${unitSw.toFixed(1)}"/>`;
+        } else {
+          out += `<path d="${topPath} L ${w} ${h} L 0 ${h} Z" fill="${fill}"/>`;
+          out += `<path d="${topPath}" fill="none" stroke="${rim}" stroke-width="${(unitSw * 0.75).toFixed(1)}" opacity="${(0.32 - t * 0.14).toFixed(2)}"/>`;
+          if (mistOp > 0.02 && i < bands - 1) {
+            out += `<rect x="0" y="${(baseY - h * 0.075).toFixed(0)}" width="${w}" height="${(h * 0.15).toFixed(0)}" fill="url(#st-mist)" opacity="${(mistOp * (1 - t * 0.42)).toFixed(2)}"/>`;
+          }
+        }
+      }
+      return out;
+    }
+
+    case 'hills': {
+      const bands = Math.max(2, Math.min(9, count));
+      const startFrac = Math.max(0.28, Math.min(0.82, layer.y / 100));
+      let out = '';
+      for (let i = 0; i < bands; i++) {
+        const t = bands === 1 ? 0.5 : i / (bands - 1);
+        const baseY = h * (startFrac + t * (0.93 - startFrac));
+        const amp = h * (0.095 - t * 0.022) * scaleFactor;
+        const phase = layer.seed * 0.47 + i * 1.6;
+        const noiseA = makeNoise1D(layer.seed * 67 + i * 37 + 5, 7);
+        const noiseB = makeNoise1D(layer.seed * 97 + i * 19 + 13, 15);
+        const fill = mixHex(mixHex(accent, p.bg, 0.34 * (1 - t)), deep, Math.pow(t, 0.88));
+        const steps = 84;
+        let topPath = '';
+        for (let s = 0; s <= steps; s++) {
+          const u = s / steps;
+          const x = u * w;
+          const roll =
+            Math.sin(u * Math.PI * (1.2 + i * 0.25) + phase) * amp * 0.48 +
+            noiseA(u) * amp * 0.52 +
+            noiseB(u) * amp * 0.16;
+          const y = baseY - roll;
+          topPath += s === 0 ? `M ${x.toFixed(1)} ${y.toFixed(1)}` : ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
+        }
         out += layer.wireframe
-          ? `<path d="${curve}" fill="none" stroke="${mixHex(glow, accent, t)}" stroke-width="${unitSw.toFixed(1)}"/>`
-          : `<path d="${curve} L ${w} ${h} L 0 ${h} Z" fill="${fill}"/>`;
+          ? `<path d="${topPath}" fill="none" stroke="${mixHex(glow, accent, t)}" stroke-width="${unitSw.toFixed(1)}"/>`
+          : `<path d="${topPath} L ${w} ${h} L 0 ${h} Z" fill="${fill}"/>`;
+        if (!layer.wireframe && mistOp > 0.02 && i < bands - 1) {
+          out += `<rect x="0" y="${(baseY - h * 0.08).toFixed(0)}" width="${w}" height="${(h * 0.16).toFixed(0)}" fill="url(#st-mist)" opacity="${(mistOp * (1 - t * 0.38)).toFixed(2)}"/>`;
+        }
       }
       return out;
     }
@@ -1422,7 +1541,7 @@ export function buildSurpriseProject(width: number, height: number): StudioProje
   const textures: TextureKind[] = ['none', 'grain', 'dots'];
   const skyPool: LayerKind[] = ['stars', 'nebula', 'aurora', 'clouds', 'meteors'];
   const heroPool: LayerKind[] = ['sun', 'crescent', 'eclipse', 'planet', 'orb', 'rings', 'prism', 'spheres'];
-  const fgPool: LayerKind[] = ['mountains', 'forest', 'dunes', 'waves', 'canyon', 'ribbons', 'topo', 'blobs', 'shards'];
+  const fgPool: LayerKind[] = ['mountains', 'forest', 'dunes', 'waves', 'hills', 'canyon', 'ribbons', 'topo', 'blobs', 'shards'];
 
   const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
   const rSeed = () => Math.floor(Math.random() * 900) + 10;
