@@ -38,7 +38,9 @@ function initGrid(root: HTMLElement): void {
   const drawerEl = root.querySelector<HTMLElement>('[data-filter-drawer]');
 
   if (drawerToggle && drawerEl) {
-    const hasUrlFilter = orientation !== 'all' || resolution !== 'all' || colorFamily !== 'all';
+    // Open only for filters the visitor chose (URL), not for the automatic device default,
+    // so phones see wallpapers right under the tabs instead of three rows of filter pills.
+    const hasUrlFilter = params.has('orient') || resolution !== 'all' || colorFamily !== 'all';
     if (hasUrlFilter) {
       drawerEl.hidden = false;
       drawerToggle.setAttribute('aria-expanded', 'true');

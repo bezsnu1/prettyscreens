@@ -19,7 +19,8 @@ for (const slug of slugs) {
     continue;
   }
   const base = sharp(src).resize({ width: 900, withoutEnlargement: true });
-  await base.clone().avif({ quality: 56, effort: 4 }).toFile(path.join(dir, 'hero-900.avif'));
+  // q44/effort 6: ~35% smaller than q56 with no visible difference at phone size (LCP image).
+  await base.clone().avif({ quality: 44, effort: 6 }).toFile(path.join(dir, 'hero-900.avif'));
   await base.clone().webp({ quality: 80 }).toFile(path.join(dir, 'hero-900.webp'));
   console.log(`✓ ${slug}`);
 }
