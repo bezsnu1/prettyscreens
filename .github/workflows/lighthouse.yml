@@ -1,0 +1,49 @@
+name: Lighthouse CI
+
+# Performance budgets on key pages (lighthouserc.mobile.json / lighthouserc.desktop.json):
+# CLS > 0.1 fails everywhere; LCP > 2.5 s fails on desktop and > 4 s on simulated mobile
+# (local static server without compression, so mobile numbers are pessimistic).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static site
+        run: npm run build
+
+      - name: Lighthouse (mobile)
+        run: npx --yes @lhci/cli@0.14 autorun --config=lighthouserc.mobile.json
+
+      - name: Lighthouse (desktop)
+        if: always()
+        run: npx --yes @lhci/cli@0.14 autorun --config=lighthouserc.desktop.json
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: lhci-report
+          retention-days: 14

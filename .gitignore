@@ -6,3 +6,7 @@ inbox/.last-run.txt
 .DS_Store
 .agent-commit-msg
 .agent-summary.md
+
+# Lighthouse CI output
+lhci-report/
+.lighthouseci/
