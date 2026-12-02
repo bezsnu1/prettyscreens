@@ -130,7 +130,7 @@ if (shell && feed) {
         </button>
         <a class="feed-act" href="${escHtml(w.url)}" aria-label="Details and more sizes">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>
-          <span>More</span>
+          <span>Details</span>
         </a>
       </div>
     </article>`;
