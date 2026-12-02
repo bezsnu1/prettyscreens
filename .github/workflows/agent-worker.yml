@@ -1,6 +1,6 @@
 # Autonomous AI developer working through ROADMAP.md in GitHub's cloud (computer can be off).
 # Main development runs on the owner's computer (OpenBot agents, hourly). This cloud worker is the
-# FALLBACK for when that computer is off. Every hour (:23) Claude checks when the
+# FALLBACK for when that computer is off. Every 15 minutes Claude checks when the
 # local agents last pushed (commits NOT made by ai-agent-bot) and exit within seconds if that was
 # less than 120 minutes ago. The repo is public, so Actions minutes are free and unlimited.
 #
@@ -12,7 +12,7 @@ name: AI agent worker
 
 on:
   schedule:
-    - cron: '23 * * * *' # Claude
+    - cron: '*/15 * * * *' # Claude – effectively back-to-back (runs queue, one at a time)
   workflow_dispatch:
     inputs:
       task:
