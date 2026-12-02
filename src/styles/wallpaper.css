@@ -403,7 +403,7 @@
 
 @media (max-width: 640px) {
   .wp-pager {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -411,6 +411,9 @@
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
   padding: 0.9rem 1.05rem;
   border-radius: var(--radius);
   background: var(--bg-elevated);

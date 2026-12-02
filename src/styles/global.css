@@ -1701,6 +1701,11 @@ h2 {
 }
 
 /* Named Ad Placements (F1) */
+.ad {
+  max-width: 100%;
+  overflow: hidden;
+}
+
 .ad-top-banner {
   min-height: 90px;
 }
@@ -1739,6 +1744,12 @@ h2 {
 
 .grid-ad[hidden] {
   display: none;
+}
+
+@media (max-width: 640px) {
+  .grid-ad {
+    column-span: all;
+  }
 }
 
 .ad-below-download {
