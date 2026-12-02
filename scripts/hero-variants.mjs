@@ -1,4 +1,4 @@
-// Creates phone-sized hero variants (hero-900.avif / hero-900.webp) next to preview.webp,
+// Creates phone-sized hero variants (hero-900 / hero-1200 .avif + .webp) next to preview.webp,
 // so the homepage hero does not send a 1600px image to phones.
 // Usage: node scripts/hero-variants.mjs <slug> [<slug> ...]
 import path from 'node:path';
@@ -18,9 +18,15 @@ for (const slug of slugs) {
     console.warn(`skip ${slug}: no preview.webp`);
     continue;
   }
-  const base = sharp(src).resize({ width: 900, withoutEnlargement: true });
-  // q44/effort 6: ~35% smaller than q56 with no visible difference at phone size (LCP image).
-  await base.clone().avif({ quality: 44, effort: 6 }).toFile(path.join(dir, 'hero-900.avif'));
-  await base.clone().webp({ quality: 80 }).toFile(path.join(dir, 'hero-900.webp'));
+  const { width = 0 } = await sharp(src).metadata();
+  // 900w for 2x phones and Lighthouse; 1200w for 3x phones (iPhone 390 css px × 3 = 1170),
+  // which would otherwise jump straight to the full preview.
+  for (const w of [900, 1200]) {
+    if (w === 1200 && width < 1300) continue;
+    const base = sharp(src).resize({ width: w, withoutEnlargement: true });
+    // q44/effort 6: ~35% smaller than q56 with no visible difference at phone size (LCP image).
+    await base.clone().avif({ quality: 44, effort: 6 }).toFile(path.join(dir, `hero-${w}.avif`));
+    await base.clone().webp({ quality: 80 }).toFile(path.join(dir, `hero-${w}.webp`));
+  }
   console.log(`✓ ${slug}`);
 }
