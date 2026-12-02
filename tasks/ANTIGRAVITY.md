@@ -107,7 +107,7 @@ For each task: run `npm run build && npm run preview`, test, **fix what you find
 - [x] **E3 · Type checking** — add `@astrojs/check` + `typescript` dev deps and an `npm run check` script; fix reported errors. Do **not** add it to `npm run build` until it's clean.
 - [x] **E4 · Unit tests for helpers** — add `node --test` tests for `src/lib/utils.ts` (resolution tier, orientation, colour helpers, slug/escape helpers) and an `npm test` script.
 - [x] **E5 · CI build check** — add `.github/workflows/build-check.yml` running `npm ci && npm run build` (plus `npm test` once E4 is done) on every push to `main`, so a broken push is visible in the Actions tab.
-- [ ] **E6 · Split `global.css`** — 2200+ lines. Split into logical partials (`tokens`, `base`, `layout`, `components`, `wallpaper`, `utilities`) imported from one entry file. Output must look identical — compare screenshots before/after.
+- [x] **E6 · Split `global.css`** — 2200+ lines. Split into logical partials (`tokens`, `base`, `layout`, `components`, `wallpaper`, `utilities`) imported from one entry file. Output must look identical — compare screenshots before/after.
 
 ## F. Monetization prep (P1)
 
@@ -141,3 +141,4 @@ For each task: run `npm run build && npm run preview`, test, **fix what you find
 - 2026-12-02 · G4 · Wrote unique 60–75-word editorial `story` paragraphs for all 235 short/duplicate wallpaper entries (240/240 unique, 0 duplicates, zero generated fields modified).
 - 2026-12-02 · E1 · Extracted `DevicePreview`, `DownloadPanel`, `Palette`, `Cropper`, `PrevNext`, and `SimilarGrid` components into `src/components/wallpaper/` from `src/pages/wallpaper/[slug].astro` preserving identical HTML output order and verified all wallpaper interactions.
 - 2026-12-02 · E2 · Moved large inline `<script is:inline>` blocks from `src/pages/wallpaper/[slug].astro` and `src/layouts/Base.astro` into Astro-bundled modules `src/scripts/wallpaper-page.ts` and `src/scripts/site-chrome.ts` (keeping `<head>` theme no-flash script inline).
+- 2026-12-02 · E6 · Split `src/styles/global.css` (2346 lines) into 8 ordered partials under `src/styles/partials/` (`tokens`, `base`, `layout`, `gallery`, `pages`, `components`, `utilities`, `quiet-gallery`); verified byte-for-byte identical compiled `Base.*.css` SHA256 and dark/light rendering.
