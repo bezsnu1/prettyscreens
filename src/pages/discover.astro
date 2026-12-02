@@ -24,7 +24,7 @@ const AD_EVERY = 8;
   title="Wallpaper Feed – Scroll Full-Screen HD & 4K Wallpapers"
   description="Scroll through full-screen HD and 4K wallpapers for phone and desktop, one at a time. Save favourites, download the right size for your screen in one tap."
   jsonLd={jsonLd}
-  preloadImage={firstDl ? img(firstDl.file) : undefined}
+  preloadImage={first?.data.orientation === 'portrait' ? img(first.data.preview.replace(/\.webp$/, '.avif')) : undefined}
 >
   <h1 class="sr-only">Wallpaper feed</h1>
   <div class="feed-shell" data-feed-shell data-ad-every={ADSENSE_CLIENT ? AD_EVERY : 0}>
@@ -39,15 +39,24 @@ const AD_EVERY = 8;
       {first && firstDl && (
         <article class="feed-slide" data-slug={first.id} data-ssr aria-label={first.data.title} style={`--c:${first.data.color}`}>
           <img class="feed-bg" src={img(first.data.thumb)} alt="" aria-hidden="true" width="600" height={Math.round((600 * first.data.height) / first.data.width)} />
-          <img
-            class={`feed-img ${first.data.orientation}`}
-            src={img(firstDl.file)}
-            alt={first.data.title}
-            width={firstDl.width}
-            height={firstDl.height}
-            fetchpriority="high"
-            decoding="async"
-          />
+          {/* AVIF preview (2–3× smaller) when it is sharp enough; display:contents keeps the
+              img positioned against the slide. The feed script reuses whatever was loaded. */}
+          <picture style="display:contents">
+            <source
+              type="image/avif"
+              srcset={img(first.data.preview.replace(/\.webp$/, '.avif'))}
+              media={first.data.orientation === 'portrait' ? undefined : '(max-width: 1600px)'}
+            />
+            <img
+              class={`feed-img ${first.data.orientation}`}
+              src={img(firstDl.file)}
+              alt={first.data.title}
+              width={firstDl.width}
+              height={firstDl.height}
+              fetchpriority="high"
+              decoding="async"
+            />
+          </picture>
           <div class="feed-meta">
             <a class="feed-title" href={`/wallpaper/${first.id}/`}>{first.data.title}</a>
             <span class="feed-sub">{titleCase(first.data.category)} · {first.data.width}×{first.data.height}{getResolutionTier(first.data.width, first.data.height) ? ` · ${getResolutionTier(first.data.width, first.data.height)}` : ''}</span>
