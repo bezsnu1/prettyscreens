@@ -44,9 +44,9 @@ gemini_oauth() {
   # "auto" = let Gemini CLI pick the best model the subscription allows.
   for m in ${GEMINI_OAUTH_MODELS:-auto gemini-flash-latest}; do
     if [ "$m" = "auto" ]; then
-      attempt "Gemini (subscription, auto)" env -u GEMINI_API_KEY gemini --approval-mode yolo -p "$PROMPT" && return 0
+      attempt "Gemini (subscription, auto)" env -u GEMINI_API_KEY GOOGLE_GENAI_USE_GCA=true gemini --approval-mode yolo -p "$PROMPT" && return 0
     else
-      attempt "Gemini (subscription) $m" env -u GEMINI_API_KEY gemini -m "$m" --approval-mode yolo -p "$PROMPT" && return 0
+      attempt "Gemini (subscription) $m" env -u GEMINI_API_KEY GOOGLE_GENAI_USE_GCA=true gemini -m "$m" --approval-mode yolo -p "$PROMPT" && return 0
     fi
   done
   return 1
