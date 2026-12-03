@@ -21,19 +21,22 @@ so the two agents don't collide.
 
 ### Model routing — use all Antigravity quotas (owner request 2026-12-02)
 Antigravity gives separate limits for **Gemini, Claude and GPT** models. Use all three, not only Gemini:
-- **Gemini** — image generation 🖼 (A*, H6), browser QA 🌐 (D*, G1/G3/G5), anything multimodal.
+- **Gemini** — image generation 🖼 (A*, H6) — always generate images with **Gemini Nano Banana** (owner request), browser QA 🌐 (D*, G1/G3/G5), anything multimodal.
 - **Claude** (in Antigravity) — larger code tasks and refactors (E*, H generators, Studio code), tricky bugs.
 - **GPT** — text work: wallpaper `story`/descriptions, collection intros, guides, title/meta audits, test writing.
+- **Use the full Nano Banana image quota every session** (owner request): keep generating wallpapers until the limit is hit, then switch to non-image tasks. Quality bar: super high quality, highest resolution, never generic stock-looking images — each wallpaper needs a distinct idea, composition and palette.
 - When one model's quota runs out, switch to another and continue the same task instead of stopping. Note the model used in the Done log line, e.g. `· (GPT)`.
 
 Legend: **P0** = do first · **P1** = important · **P2** = nice to have · 🖼 = needs image generation · 🌐 = needs the browser
 
-### ⚠ Priority order (updated 2026-12-02 — owner wants to earn from the site soon)
-The catalog already has 240 wallpapers, which is enough for now. **Develop the site, don't just add wallpapers.** Work in this order, top to bottom:
-1. Seasonal wallpapers only: **A1, A2, A9** (December traffic; tag them `winter` / `christmas` / `new-year` — Claude builds `/winter/`, `/christmas/`, `/new-year/` landing pages from these tags).
-2. **Section H** (Create Studio generators + premium art) and **Section G** (monetization & traffic) below.
-3. **Section D** (browser QA, incl. D6 ad layout dry run) and **Section E** (code quality).
-4. Remaining A items last. Never do two wallpaper batches in a row — check the Done log; if the last entry was wallpapers, do a G/D/E task.
+### ⚠ Priority order (updated 2026-12-03 — owner: "Banana generates wallpapers every time the limit resets")
+**Step 0 of EVERY run: Nano Banana first.** Whenever the Nano Banana image quota is available (it resets about every 5 hours), spend all of it on new wallpapers before anything else, then continue with the list below. Only subscription quota — never paid APIs or OpenBot credits. Topics for these batches, in order:
+- Seasonal first: **A1, A2, A9** (tags `winter` / `christmas` / `new-year`; `/christmas/` and `/new-year/` go live once each tag has 6 wallpapers).
+- Then the remaining A items and gaps from `npm run stats`; keep desktop and phone balanced (generate a matching phone version for strong desktop images).
+- Quality bar: photographic, highest resolution, each image a distinct idea/composition/palette; upscale with the local Real-ESRGAN script when below 4K; reject anything with text, clocks, logos, watermarks or artefacts.
+When the quota is used up (or still resetting), work top to bottom:
+1. **Section H** (Create Studio generators + premium art) and **Section G** (monetization & traffic) below.
+2. **Section D** (browser QA, incl. D6 ad layout dry run) and **Section E** (code quality).
 
 ---
 
