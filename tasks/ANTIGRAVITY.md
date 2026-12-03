@@ -124,6 +124,14 @@ For each task: run `npm run build && npm run preview`, test, **fix what you find
 
 ---
 
+## P. Polish review 🌐 (P0 — owner 2026-12-03: "the site must be truly polished")
+Claude works through Phase 13 in `ROADMAP.md`. Your job is the **second pair of eyes** in a real browser. For each task: open the live site, test, fix what you find (small, safe fixes), push, and list every fix in the Done log. If a fix is big, add it as a task under "Phase A: Agent-found improvements" in `ROADMAP.md` instead.
+- [ ] **P1 · Real-phone feel** — use the browser's device emulation (iPhone 15, Pixel 8, Galaxy S23, iPad): scroll every page type, tap every button, check nothing is hidden behind the bottom tab bar or the notch, and downloads work.
+- [ ] **P2 · First impression test** — open the homepage as a first-time visitor on phone and desktop. Within 5 seconds: is it clear what the site is, does it look premium, do the first wallpapers look great? Write 5 concrete improvements and do the 2 best.
+- [ ] **P3 · Visual consistency** — compare all page types side by side (screenshots): same spacing, radius, button styles, heading sizes, icon sizes. Fix differences.
+- [ ] **P4 · Motivation section review** — when Phase 12 lands, check every motivational wallpaper at full size: typography, line breaks, text not under the clock or dock, quotes only from public-domain authors or original. Fix or report.
+- [ ] **P5 · Weekly polish sweep (recurring, don't tick)** — once a week repeat P1–P3 on the live site and fix what has drifted.
+
 ## Done log
 <!-- One line per task: date · task id · what changed -->
 - 2026-11-30 · B1 · Added optional `story` field to schema, unique 70–100 word editorial stories to all 23 wallpapers, rendered "About this wallpaper" + guide link on wallpaper pages, updated `docs/CONTENT_GUIDELINES.md`.
