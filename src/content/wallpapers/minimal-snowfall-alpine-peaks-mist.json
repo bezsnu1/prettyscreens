@@ -1,0 +1,49 @@
+{
+  "title": "Minimal Snowfall Over Alpine Ridges",
+  "description": "Dramatic snow-covered mountain ridges emerging through pale winter mist with gentle snowfall. Clean minimalist 4K background for light desks.",
+  "story": "Jagged winter summits rise softly from low alpine mist while delicate flakes drift across an expansive pale sky. With more than half the frame given to calm ice-white negative space on the left, desktop icons and dark-text widgets remain effortlessly readable without visual clutter. Built for light-mode workspaces, ultraclean minimalist setups, and bright daylight rooms, it brings quiet Nordic clarity to any 16:9 desktop monitor.",
+  "category": "minimal",
+  "tags": [
+    "winter",
+    "snow",
+    "minimal",
+    "mountains",
+    "light",
+    "nordic",
+    "4k"
+  ],
+  "color": "#d8e8e8",
+  "palette": [
+    "#d8e8e8",
+    "#c0c0d8",
+    "#a8a8c0",
+    "#789090",
+    "#d8d8f0"
+  ],
+  "orientation": "landscape",
+  "width": 3870,
+  "height": 2160,
+  "thumb": "/wallpapers/minimal-snowfall-alpine-peaks-mist/thumb.webp",
+  "preview": "/wallpapers/minimal-snowfall-alpine-peaks-mist/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/minimal-snowfall-alpine-peaks-mist/minimal-snowfall-alpine-peaks-mist-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/minimal-snowfall-alpine-peaks-mist/minimal-snowfall-alpine-peaks-mist-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/minimal-snowfall-alpine-peaks-mist/minimal-snowfall-alpine-peaks-mist-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-03"
+}
