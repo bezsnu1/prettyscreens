@@ -1,0 +1,95 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/lock-vs-home-screen/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Lock Screen vs Home Screen', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Lock Screen vs Home Screen Wallpaper: Pick a Pair"
+  description="Why one picture rarely works on both screens, what each screen needs, and how to choose a matching lock and home screen pair on iPhone and Android."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Lock vs home screen</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Lock screen vs home screen: how to pick a pair that works</h1>
+    <p class="muted">
+      Most people set one picture everywhere and wonder why it looks great on the lock screen but messy behind their
+      apps. The two screens do different jobs, so they want slightly different pictures. Here is what each one needs and
+      how to set a matching pair.
+    </p>
+
+    <h2>What the lock screen needs</h2>
+    <p>
+      The lock screen is seen for a second or two, many times a day, usually with nothing on top except the clock, the
+      date and a few notifications. That makes it the place for the picture you actually want to look at: a strong
+      subject, a striking landscape or a short line of text.
+    </p>
+    <ul>
+      <li><strong>Keep the top third calm.</strong> The large clock sits there on both iPhone and Android. A busy sky or a face behind the digits makes the time hard to read.</li>
+      <li><strong>Put the subject in the middle or lower half.</strong> Notifications stack from the bottom, so the very bottom edge gets covered too, but the middle stays visible most of the time.</li>
+      <li><strong>Words go below the clock.</strong> If you use a quote or a goal, place it in the lower half. Our <a href="/motivation/create/">quote wallpaper maker</a> has a "Lower" position for exactly this.</li>
+    </ul>
+
+    <h2>What the home screen needs</h2>
+    <p>
+      The home screen is a background in the true sense: you look at your apps, not the picture. Icons, labels,
+      widgets and the dock cover most of it, so the best home screen wallpapers are quiet ones.
+    </p>
+    <ul>
+      <li><strong>Low detail, even brightness.</strong> Soft gradients, mist, dark skies and minimal textures keep icon labels readable everywhere on the grid.</li>
+      <li><strong>Avoid a strong subject.</strong> A mountain peak or a moon will end up hidden behind an icon or, worse, half-visible between two of them.</li>
+      <li><strong>Match your theme.</strong> With dark mode on, a dark wallpaper avoids bright patches between icons. On an OLED phone, true black areas also use less power (see the <a href="/guides/amoled-battery/">AMOLED battery guide</a>).</li>
+    </ul>
+
+    <h2>Three ways to build a matching pair</h2>
+    <p>
+      A pair looks deliberate when the two pictures clearly belong together. Three approaches that work well:
+    </p>
+    <ol>
+      <li><strong>Same picture, blurred at home.</strong> Use your favourite wallpaper on the lock screen and a blurred or darkened version on the home screen. The colours carry over, the detail does not get in the way.</li>
+      <li><strong>Same palette, different picture.</strong> Pick a detailed lock screen and a minimal home screen in the same colours. Every wallpaper page shows the palette; the <a href="/collections/">collections</a> group pictures by mood and colour, which makes finding a partner easy.</li>
+      <li><strong>Make one yourself.</strong> In <a href="/create/">Studio</a> you can build a gradient or layered scene from any palette, so the home screen matches the lock screen exactly.</li>
+    </ol>
+
+    <h2>Setting two different wallpapers</h2>
+    <h3>iPhone (iOS 16 and later)</h3>
+    <p>
+      Touch and hold the lock screen, tap <strong>Customize</strong> or <strong>+</strong>, and choose your lock screen
+      picture. When iOS asks, choose to customise the home screen instead of setting a pair. There you can pick a
+      different photo, a colour or a gradient, and turn on <strong>Blur</strong> to soften the same picture behind your
+      apps. The full steps are in the <a href="/guides/iphone/">iPhone guide</a>.
+    </p>
+    <h3>Android</h3>
+    <p>
+      On Pixel and most Android phones, set the picture from the Photos or Files app or from <strong>Wallpaper &amp;
+      style</strong>, and choose <strong>Home screen</strong> or <strong>Lock screen</strong> each time instead of both.
+      Samsung Galaxy phones work a little differently; see the <a href="/guides/samsung/">Samsung guide</a> and the
+      general <a href="/guides/android/">Android guide</a>.
+    </p>
+
+    <h2>Get the size right first</h2>
+    <p>
+      Whatever you pick, download a file at least as tall as your screen. Phone wallpapers on this site come in iPhone
+      and Android sizes, and each wallpaper page can crop to your exact screen. If a picture still looks soft, the
+      <a href="/guides/blurry-wallpaper-fix/">blurry wallpaper fix</a> covers the usual causes.
+    </p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/phone/" class="btn">Browse phone wallpapers</a>
+      <a href="/collections/dark-mode-lock-screens/" class="btn secondary">Dark mode lock screens</a>
+    </div>
+  </article>
+</Base>
