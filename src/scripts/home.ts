@@ -3,13 +3,16 @@ import { RECENT_KEY, SAVED_KEY, escHtml, readStringList, safeHex, type SearchInd
 // Seasonal hero link: show the first in-season page (links are pre-sorted by priority).
 {
   const month = new Date().getMonth() + 1;
-  const link = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-season-months]')).find((a) =>
-    (a.dataset.seasonMonths || '').split(',').map(Number).includes(month),
-  );
-  if (link) link.hidden = false;
+  // The build already shows the links for the build month; correct them only if the visitor's month differs.
+  const seasonal = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-season-months]'));
+  const link = seasonal.find((a) => (a.dataset.seasonMonths || '').split(',').map(Number).includes(month));
+  seasonal.forEach((a) => {
+    if (a.hidden !== (a !== link)) a.hidden = a !== link;
+  });
   // Independent in-season links (e.g. the New Year goals maker in Nov–Jan).
   document.querySelectorAll<HTMLAnchorElement>('[data-inseason-months]').forEach((a) => {
-    if ((a.dataset.inseasonMonths || '').split(',').map(Number).includes(month)) a.hidden = false;
+    const show = (a.dataset.inseasonMonths || '').split(',').map(Number).includes(month);
+    if (a.hidden === show) a.hidden = !show;
   });
 }
 

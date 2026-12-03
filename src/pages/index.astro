@@ -15,6 +15,9 @@ const SEASON_PRIORITY = ['christmas', 'new-year', 'halloween', 'spring', 'winter
 const seasonLinks = builtSeasons(all)
   .map(({ s }) => s)
   .sort((a, b) => SEASON_PRIORITY.indexOf(a.slug) - SEASON_PRIORITY.indexOf(b.slug));
+// Rendered visible for the build month (the site rebuilds daily) so the hero does not grow after load; home.ts re-checks.
+const buildMonth = new Date().getMonth() + 1;
+const buildSeason = seasonLinks.find((s) => s.months.includes(buildMonth));
 const categories = [...new Set(all.map((w) => w.data.category))].sort();
 const desktopItems = all.filter((w) => w.data.orientation === 'landscape');
 const phoneItems = all.filter((w) => w.data.orientation === 'portrait');
@@ -125,9 +128,9 @@ const websiteJsonLd = {
         <a href="/create/">Studio</a>
         <a href="/motivation/">Motivation</a>
         {seasonLinks.map((s) => (
-          <a href={`/${s.slug}/`} data-season-months={s.months.join(',')} hidden>{s.name}</a>
+          <a href={`/${s.slug}/`} data-season-months={s.months.join(',')} hidden={s !== buildSeason}>{s.name}</a>
         ))}
-        <a href="/motivation/2027-goals/" data-inseason-months="11,12,1" hidden>2027 goals</a>
+        <a href="/motivation/2027-goals/" data-inseason-months="11,12,1" hidden={![11, 12, 1].includes(buildMonth)}>2027 goals</a>
         {SITE.premiumEnabled && <a href="/premium/">Premium</a>}
       </nav>
     </div>
@@ -141,14 +144,6 @@ const websiteJsonLd = {
         {featuredPhone.data.title} →
       </a>
     )}
-  </section>
-
-  <section class="personal-strip" id="home-personal" hidden aria-labelledby="personal-heading">
-    <div class="section-head">
-      <h2 id="personal-heading">Picked for you</h2>
-      <a class="section-link" href="/saved/">Your saved →</a>
-    </div>
-    <div class="grid personal-grid" id="personal-grid"></div>
   </section>
 
   <section aria-labelledby="latest-heading" class="home-gallery">
@@ -172,6 +167,15 @@ const websiteJsonLd = {
         <a class="btn secondary" href="/search/">Browse all {all.length} wallpapers</a>
       </div>
     )}
+  </section>
+
+  <!-- Below the gallery: it appears after a fetch, so above the fold it would push the gallery down (CLS). -->
+  <section class="personal-strip" id="home-personal" hidden aria-labelledby="personal-heading">
+    <div class="section-head">
+      <h2 id="personal-heading">Picked for you</h2>
+      <a class="section-link" href="/saved/">Your saved →</a>
+    </div>
+    <div class="grid personal-grid" id="personal-grid"></div>
   </section>
 
   <Ad placement="top-banner" />
