@@ -1,0 +1,376 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/motivation/year-progress/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Motivation wallpapers', item: new URL('/motivation/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'Year progress wallpaper', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Year Progress Wallpaper Maker',
+    url: pageUrl,
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any (web browser)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+
+const THEMES = [
+  { id: 'night', name: 'Night', bg: '#050506', done: '#f4f1ea', left: '#2a2a2e', today: '#e8b04a', ink: '#f4f1ea', soft: '#8d8a84' },
+  { id: 'paper', name: 'Paper', bg: '#f2eee6', done: '#1b1a17', left: '#d9d3c7', today: '#c2532f', ink: '#1b1a17', soft: '#7a756b' },
+  { id: 'forest', name: 'Forest', bg: '#0d1a14', done: '#cfe3d4', left: '#22362b', today: '#f2c14e', ink: '#e8f1ea', soft: '#7f9a88' },
+  { id: 'dusk', name: 'Dusk', bg: '#17122a', done: '#f1d9e6', left: '#2e2648', today: '#ff8a5c', ink: '#f6eef4', soft: '#9b90b3' },
+];
+---
+<Base
+  title="Year Progress Wallpaper – 2027 Life Calendar for Your Lock Screen"
+  description="A lock screen that shows every day of the year as a dot, with today highlighted. Pick a colour, add one goal and download it free for phone or desktop."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/motivation/">Motivation</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Year progress</span>
+  </nav>
+
+  <header class="yp-head">
+    <h1>The year, one dot per day</h1>
+    <p class="yp-lead">
+      A quiet lock screen that shows how much of the year is gone and how much is left. Download it again any
+      day and the dots move on.
+    </p>
+  </header>
+
+  <div class="yp" data-yp-app data-themes={JSON.stringify(THEMES)}>
+    <form class="yp-controls" id="yp-form" autocomplete="off">
+      <fieldset>
+        <legend>Calendar</legend>
+        <label class="yp-field">
+          <span>Year</span>
+          <select name="year" id="yp-year"></select>
+        </label>
+        <label class="yp-field">
+          <span>One goal for the year (optional)</span>
+          <input name="goal" maxlength="40" placeholder="Run 1000 km" />
+        </label>
+        <label class="yp-check">
+          <input type="checkbox" name="percent" checked />
+          <span>Show percentage</span>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Colour</legend>
+        <div class="yp-themes" role="radiogroup" aria-label="Colour">
+          {THEMES.map((t, i) => (
+            <button type="button" class="yp-theme" data-theme={t.id} aria-pressed={i === 0 ? 'true' : 'false'} title={t.name} style={`--a:${t.bg};--b:${t.done};--c:${t.today}`}>
+              <span class="sr-only">{t.name}</span>
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <label class="yp-field">
+        <span>Size</span>
+        <select name="size">
+          <option value="auto">This screen</option>
+          <option value="1290x2796">iPhone (1290×2796)</option>
+          <option value="1080x2400">Android (1080×2400)</option>
+          <option value="1440x3200">Android QHD (1440×3200)</option>
+          <option value="2560x1440">Desktop QHD (2560×1440)</option>
+          <option value="3840x2160">Desktop 4K (3840×2160)</option>
+        </select>
+      </label>
+
+      <div class="yp-actions">
+        <button type="button" class="btn" id="yp-download">Download PNG</button>
+        <button type="button" class="btn secondary" id="yp-copy">Copy link</button>
+      </div>
+      <p class="muted yp-note" id="yp-status" aria-live="polite">Made in your browser. Nothing is uploaded.</p>
+    </form>
+
+    <div class="yp-preview-wrap">
+      <canvas id="yp-canvas" class="yp-preview" width="1290" height="2796" aria-label="Wallpaper preview"></canvas>
+    </div>
+  </div>
+
+  <section class="yp-about prose" aria-labelledby="yp-about-h">
+    <h2 id="yp-about-h">Why look at the year this way</h2>
+    <p>
+      Calendars hide time in pages and weeks. A grid of 365 dots shows the whole year at once: the filled dots are
+      days already spent, the bright one is today, and the empty ones are still yours. It is a calm reminder, not a
+      countdown, and many people find it nudges them to start the thing they keep postponing.
+    </p>
+    <p>
+      The dots are laid out in twelve rows, one per month, so you can find any date at a glance. On phones the grid
+      sits below the clock and above the shortcut buttons; on desktops it stays to the left of centre, clear of the
+      icons on most systems.
+    </p>
+    <h2>Keeping it current</h2>
+    <p>
+      The wallpaper is a picture, so it does not change on its own. Bookmark this page and download a fresh copy
+      once a week or at the start of each month; your colour and goal are saved in the link. Want words instead of
+      dots? Try the <a href="/motivation/2027-goals/">2027 goals wallpaper</a> or browse the
+      <a href="/motivation/">motivational wallpapers</a>.
+    </p>
+  </section>
+</Base>
+
+<script>
+  type Theme = { id: string; name: string; bg: string; done: string; left: string; today: string; ink: string; soft: string };
+  const app = document.querySelector<HTMLElement>('[data-yp-app]');
+  if (app) {
+    const themes: Theme[] = JSON.parse(app.dataset.themes || '[]');
+    const form = document.getElementById('yp-form') as HTMLFormElement;
+    const canvas = document.getElementById('yp-canvas') as HTMLCanvasElement;
+    const status = document.getElementById('yp-status')!;
+    const yearSel = document.getElementById('yp-year') as HTMLSelectElement;
+    let theme = themes[0]?.id || 'night';
+
+    const now = new Date();
+    const thisYear = now.getFullYear();
+    // Late in the year, default to the next one (people plan ahead in December).
+    const defaultYear = now.getMonth() === 11 && now.getDate() >= 15 ? thisYear + 1 : thisYear;
+    for (const y of [thisYear, thisYear + 1]) {
+      const o = document.createElement('option');
+      o.value = String(y);
+      o.textContent = String(y);
+      if (y === defaultYear) o.selected = true;
+      yearSel.append(o);
+    }
+
+    const MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+    const daysIn = (y: number, m: number) => new Date(y, m + 1, 0).getDate();
+
+    const autoSize = (): [number, number] => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      let w = Math.round(screen.width * dpr);
+      let h = Math.round(screen.height * dpr);
+      const k = Math.min(1, 3840 / Math.max(w, h));
+      w = Math.round(w * k);
+      h = Math.round(h * k);
+      return w >= 640 && h >= 640 ? [w, h] : [1290, 2796];
+    };
+    const sizeOf = (v: string): [number, number] => (v === 'auto' ? autoSize() : (v.split('x').map(Number) as [number, number]));
+
+    const state = () => {
+      const fd = new FormData(form);
+      return {
+        year: Number(fd.get('year') || thisYear),
+        goal: String(fd.get('goal') || '').trim(),
+        percent: fd.get('percent') === 'on',
+        size: String(fd.get('size') || 'auto'),
+        theme,
+      };
+    };
+
+    const writeHash = () => {
+      const s = state();
+      const p = new URLSearchParams();
+      p.set('y', String(s.year));
+      if (s.goal) p.set('g', s.goal);
+      if (!s.percent) p.set('p', '0');
+      p.set('t', s.theme);
+      if (s.size !== 'auto') p.set('s', s.size);
+      history.replaceState(null, '', `#${p.toString()}`);
+    };
+    const readHash = () => {
+      const p = new URLSearchParams(location.hash.slice(1));
+      if (![...p.keys()].length) return;
+      const y = p.get('y');
+      if (y && [...yearSel.options].some((o) => o.value === y)) yearSel.value = y;
+      const goal = form.elements.namedItem('goal') as HTMLInputElement;
+      goal.value = p.get('g') || '';
+      (form.elements.namedItem('percent') as HTMLInputElement).checked = p.get('p') !== '0';
+      const s = p.get('s');
+      if (s) (form.elements.namedItem('size') as HTMLSelectElement).value = s;
+      const t = p.get('t');
+      if (t && themes.some((x) => x.id === t)) theme = t;
+    };
+
+    const draw = async (W: number, H: number, c: HTMLCanvasElement) => {
+      const s = state();
+      const t = themes.find((x) => x.id === s.theme) || themes[0];
+      const ctx = c.getContext('2d')!;
+      c.width = W;
+      c.height = H;
+      const portrait = H >= W;
+      const unit = Math.min(W, H) / 100;
+      ctx.fillStyle = t.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      await Promise.all([
+        document.fonts.load(`400 ${Math.round(unit * 10)}px "Instrument Serif"`),
+        document.fonts.load(`500 ${Math.round(unit * 3)}px "Inter Variable"`),
+      ]).catch(() => {});
+
+      // Day index of "today" within the chosen year (-1 before it starts, 366 after it ends).
+      const start = new Date(s.year, 0, 1);
+      const total = (new Date(s.year + 1, 0, 1).getTime() - start.getTime()) / 86400000;
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const dayIdx = Math.floor((today.getTime() - start.getTime()) / 86400000);
+      const passed = Math.max(0, Math.min(total, dayIdx));
+      const pct = Math.round((passed / total) * 100);
+
+      // Grid: 12 rows (months) × 31 columns.
+      const gridW = portrait ? W * 0.8 : W * 0.42;
+      const x0 = portrait ? (W - gridW) / 2 : W * 0.08;
+      const labelW = unit * (portrait ? 3.4 : 2.2);
+      const cell = (gridW - labelW) / 31;
+      const r = cell * 0.32;
+      const rowGap = cell * 1.45;
+      const gridH = rowGap * 12;
+      let y = portrait ? H * 0.37 : H * 0.2;
+
+      // Header: year + optional goal.
+      const yearSize = unit * (portrait ? 15 : 12);
+      ctx.fillStyle = t.ink;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.font = `400 ${yearSize}px "Instrument Serif", Georgia, serif`;
+      ctx.fillText(String(s.year), x0, y);
+      if (s.percent) {
+        const label = dayIdx < 0 ? `${total} days ahead` : dayIdx >= total ? 'Complete' : `${pct}% gone · ${total - passed} days left`;
+        ctx.font = `500 ${unit * (portrait ? 3 : 2)}px "Inter Variable", system-ui, sans-serif`;
+        ctx.fillStyle = t.soft;
+        ctx.textAlign = 'right';
+        ctx.fillText(label, x0 + gridW, y);
+        ctx.textAlign = 'left';
+      }
+      y += unit * (portrait ? 6 : 4.5);
+
+      let d = 0;
+      for (let m = 0; m < 12; m++) {
+        const cy = y + m * rowGap + cell / 2;
+        ctx.font = `500 ${unit * (portrait ? 2.2 : 1.5)}px "Inter Variable", system-ui, sans-serif`;
+        ctx.fillStyle = t.soft;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(MONTHS[m], x0, cy);
+        for (let day = 0; day < daysIn(s.year, m); day++, d++) {
+          const cx = x0 + labelW + day * cell + cell / 2;
+          ctx.beginPath();
+          if (d === dayIdx) {
+            ctx.fillStyle = t.today;
+            ctx.arc(cx, cy, r * 1.35, 0, Math.PI * 2);
+          } else {
+            ctx.fillStyle = d < passed ? t.done : t.left;
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          }
+          ctx.fill();
+        }
+      }
+      ctx.textBaseline = 'alphabetic';
+
+      if (s.goal) {
+        const gy = y + gridH + unit * (portrait ? 7 : 5);
+        ctx.font = `400 ${unit * (portrait ? 5.4 : 3.6)}px "Instrument Serif", Georgia, serif`;
+        ctx.fillStyle = t.ink;
+        ctx.fillText(s.goal, x0, gy, gridW);
+      }
+    };
+
+    const render = () => {
+      const [w, h] = sizeOf(state().size);
+      const k = Math.min(1, 900 / Math.max(w, h));
+      canvas.style.aspectRatio = `${w} / ${h}`;
+      return draw(Math.round(w * k), Math.round(h * k), canvas);
+    };
+    let timer = 0;
+    const schedule = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        render();
+        writeHash();
+      }, 100);
+    };
+    const syncThemes = () =>
+      app.querySelectorAll<HTMLButtonElement>('[data-theme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === theme)));
+
+    app.querySelectorAll<HTMLButtonElement>('[data-theme]').forEach((b) =>
+      b.addEventListener('click', () => {
+        theme = b.dataset.theme || theme;
+        syncThemes();
+        schedule();
+      }),
+    );
+    form.addEventListener('input', schedule);
+    form.addEventListener('change', schedule);
+    form.addEventListener('submit', (e) => e.preventDefault());
+
+    document.getElementById('yp-download')?.addEventListener('click', async () => {
+      const s = state();
+      const [w, h] = sizeOf(s.size);
+      const off = document.createElement('canvas');
+      await draw(w, h, off);
+      off.toBlob((blob) => {
+        if (!blob) {
+          status.textContent = 'Sorry, your browser could not create the image.';
+          return;
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `year-progress-${s.year}-${w}x${h}.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        status.textContent =
+          h >= w
+            ? `Downloaded ${w}×${h}. Set it as your lock screen, and come back for a fresh copy next week.`
+            : `Downloaded ${w}×${h}. Set it as your desktop background, and come back for a fresh copy next week.`;
+      }, 'image/png');
+    });
+
+    document.getElementById('yp-copy')?.addEventListener('click', async () => {
+      writeHash();
+      try {
+        await navigator.clipboard.writeText(location.href);
+        status.textContent = 'Link copied. It keeps your colour and goal.';
+      } catch {
+        status.textContent = 'Copy the address bar to keep your settings.';
+      }
+    });
+
+    readHash();
+    syncThemes();
+    render();
+  }
+</script>
+
+<style>
+  .yp-head { margin: 0.5rem 0 1.5rem; max-width: 60ch; }
+  .yp-head h1 { font-family: var(--font-display, Georgia, serif); font-weight: 400; font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.05; margin: 0 0 0.75rem; text-wrap: balance; }
+  .yp-lead { font-size: 1.05rem; line-height: 1.55; margin: 0; color: var(--muted); text-wrap: pretty; }
+  .yp { display: grid; gap: 1.5rem; grid-template-columns: 1fr; align-items: start; }
+  .yp-controls { display: grid; gap: 1.1rem; }
+  .yp-controls fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 0.6rem; min-width: 0; }
+  .yp-controls legend { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
+  .yp-field { display: grid; gap: 0.3rem; font-size: 0.85rem; color: var(--muted); }
+  .yp-field input, .yp-field select { height: 44px; padding: 0 0.8rem; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font: inherit; font-size: 0.95rem; }
+  .yp-check { display: flex; align-items: center; gap: 0.55rem; min-height: 44px; font-size: 0.95rem; }
+  .yp-check input { width: 20px; height: 20px; }
+  .yp-themes { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .yp-theme { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--border-strong); cursor: pointer; background: radial-gradient(circle at 50% 50%, var(--c) 0 18%, transparent 19%), linear-gradient(135deg, var(--a) 0 55%, var(--b) 55%); }
+  .yp-theme[aria-pressed='true'] { border-color: var(--text); box-shadow: 0 0 0 2px var(--bg); }
+  .yp-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .yp-actions .btn { min-height: 46px; }
+  .yp-note { font-size: 0.85rem; margin: 0; }
+  .yp-preview-wrap { display: flex; justify-content: center; order: -1; }
+  .yp-preview { display: block; width: auto; height: auto; max-width: 100%; max-height: 62vh; border-radius: 18px; border: 1px solid var(--border-strong); }
+  .yp-about { max-width: 68ch; margin-top: 2.5rem; }
+  .yp-about h2 { font-size: 1.1rem; margin: 1.4rem 0 0.6rem; }
+  .yp-about p { color: var(--muted); }
+  @media (min-width: 900px) {
+    .yp { grid-template-columns: minmax(300px, 380px) 1fr; gap: 2.5rem; }
+    .yp-preview-wrap { position: sticky; top: 84px; order: 0; }
+    .yp-preview { max-height: 78vh; }
+  }
+</style>
