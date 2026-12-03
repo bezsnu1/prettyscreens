@@ -134,7 +134,8 @@ h2 { font-weight: 600; letter-spacing: -0.015em; font-size: clamp(1.1rem, 1.6vw,
   position: relative;
   width: 100vw;
   margin-left: calc(50% - 50vw);
-  min-height: min(76vh, 720px);
+  /* Leaves room for the first gallery row to show above the fold on a 900px-tall desktop. */
+  min-height: min(66vh, 640px);
   display: flex;
   align-items: flex-end;
   overflow: hidden;
