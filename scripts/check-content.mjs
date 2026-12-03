@@ -88,6 +88,17 @@ for (const f of files) {
     w(`low resolution ${d.width}x${d.height} – upscale with "npm run upscale -- <realesrgan exe> ${f.replace('.json', '')}"`);
   }
 
+  // Texts must not quote a resolution that does not exist for this wallpaper.
+  {
+    // Common ultrawide display sizes may be named as supported screens.
+    const known = new Set(['3440x1440', '2560x1080', `${d.width}x${d.height}`, ...(d.downloads ?? []).map((x) => `${x.width}x${x.height}`)]);
+    for (const field of ['description', 'story']) {
+      for (const m of String(d[field] ?? '').matchAll(/\b(\d{3,5})\s*[x×]\s*(\d{3,5})\b/g)) {
+        if (!known.has(`${m[1]}x${m[2]}`)) w(`${field} mentions ${m[0]}, which is not a size of this wallpaper`);
+      }
+    }
+  }
+
   const assetPaths = [d.thumb, d.preview, ...(d.downloads ?? []).map((x) => x.file)].filter(Boolean);
   for (const p of assetPaths) {
     if (!p.startsWith('/')) e(`asset path must start with "/" (got "${p}")`);
