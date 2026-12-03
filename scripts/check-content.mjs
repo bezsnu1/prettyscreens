@@ -45,6 +45,8 @@ for (const f of files) {
     if (d.description.length < 100 || d.description.length > 170) {
       w(`description should be 100-170 chars (is ${d.description.length})`);
     }
+    // A description cut mid-word (an old generator truncated at 158 chars) shows up in search results.
+    if (!/[.!?)"”]$/.test(d.description.trim())) e('description must end with a full sentence (looks truncated)');
     const normDesc = d.description.trim().toLowerCase();
     if (descriptions.has(normDesc)) e(`duplicate description with ${descriptions.get(normDesc)}`);
     descriptions.set(normDesc, f);
