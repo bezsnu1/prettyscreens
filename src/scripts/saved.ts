@@ -448,7 +448,7 @@ if (grid && status && emptyEl) {
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
-        window.whToast?.('Downloaded your Taste Card PNG');
+        window.whToast?.('Downloaded your taste card');
       }
       canvas.width = 0;
       canvas.height = 0;

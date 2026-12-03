@@ -45,6 +45,12 @@ h1, h2, h3 {
   letter-spacing: -0.03em;
   color: var(--text);
   font-weight: 700;
+  /* No lone words on the last line of a heading. */
+  text-wrap: balance;
+}
+
+p, li, dd, figcaption {
+  text-wrap: pretty;
 }
 
 h1 {

@@ -30,6 +30,21 @@
   padding: 0.78rem 1.35rem;
 }
 
+/* Three controls (404): the field gets its own row on phones. */
+@media (max-width: 560px) {
+  .search-page-form:has(.btn + .btn) {
+    flex-wrap: wrap;
+  }
+  .search-page-form:has(.btn + .btn) input {
+    flex-basis: 100%;
+  }
+  .search-page-form:has(.btn + .btn) .btn {
+    flex: 1;
+    padding-inline: 0.8rem;
+    white-space: nowrap;
+  }
+}
+
 .search-suggestions {
   display: flex;
   flex-wrap: wrap;

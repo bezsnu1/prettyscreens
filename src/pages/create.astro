@@ -152,7 +152,7 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
           <section class="st-card">
             <div class="st-card-head">
               <h2>Color Palettes</h2>
-              <button type="button" class="st-link" id="st-swap-colors">Swap Sky/Deep</button>
+              <button type="button" class="st-link" id="st-swap-colors">Swap sky/deep</button>
             </div>
             <div class="st-pal-grid" id="st-palette-group">
               {STUDIO_PALETTES.map((p, idx) => (
@@ -207,7 +207,7 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
           <section class="st-card">
             <div class="st-card-head">
               <h2>Active Layers (Top → Front)</h2>
-              <button type="button" class="st-link" id="st-goto-edit">Edit Selected →</button>
+              <button type="button" class="st-link" id="st-goto-edit">Edit selected →</button>
             </div>
             <div class="st-layer-list" id="st-layer-list" role="listbox" aria-label="Active layers"></div>
           </section>
@@ -424,11 +424,11 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
               <button type="button" class="btn" id="st-dl-jpg">JPG (92%)</button>
               <button type="button" class="btn" id="st-dl-webp">WebP (92%)</button>
               <button type="button" class="btn" id="st-dl-svg">Vector SVG</button>
-              <button type="button" class="btn" id="st-dl-pair" style="grid-column:1 / -1">Export Dual-Device Pair (4K Desktop + Phone)</button>
-              <button type="button" class="btn" id="st-export-json">Export Project (.json)</button>
-              <button type="button" class="btn" id="st-import-json">Import Project (.json)</button>
+              <button type="button" class="btn" id="st-dl-pair" style="grid-column:1 / -1">Export desktop + phone pair (4K)</button>
+              <button type="button" class="btn" id="st-export-json">Export project (.json)</button>
+              <button type="button" class="btn" id="st-import-json">Import project (.json)</button>
               <input type="file" id="st-import-file" accept=".json,application/json" hidden />
-              <button type="button" class="btn" id="st-share" style="grid-column:1 / -1">Copy Shareable Design Link</button>
+              <button type="button" class="btn" id="st-share" style="grid-column:1 / -1">Copy share link</button>
             </div>
           </section>
 
@@ -1345,7 +1345,7 @@ const LAYER_GROUPS = ['Landscapes', 'Geometry', 'Sky & Space', 'Typography & Fra
       project.width = origW;
       project.height = origH;
       syncAll();
-      toast('Exported Dual-Device Pair (4K Desktop + Phone)');
+      toast('Exported the desktop + phone pair');
     });
     dlSvgBtn.addEventListener('click', () => {
       const blob = new Blob([renderStudioSvg(project)], { type: 'image/svg+xml;charset=utf-8' });
