@@ -5,6 +5,7 @@ Every agent that adds a code-rendered wallpaper must follow this file. If a wall
 
 ## Known problem (do not repeat it)
 Many existing procedural wallpapers are the **same template in a different colour** (e.g. the AMOLED "prism", "laser orbit / neon waves", "horizon lines" phone series, "minimal waves" desktop series). `npm run similar` shows them. A new colour is **not** a new wallpaper.
+Owner decision 2026-12-03: **keep the existing ones as they are** — do not hide, noindex, merge or delete them. Just never add more like them.
 
 ## Hard rules
 1. **New idea every time.** Each wallpaper = a new combination of *motif + technique + composition*. Before you start, read the registry below; your motif+technique pair must not be there. Changing only the palette, the seed or line count does not count.
