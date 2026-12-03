@@ -2,18 +2,19 @@
 import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
-import { COLLECTIONS } from '../../lib/collections';
+import { liveCollections } from '../../lib/collections';
 import { getWallpapers } from '../../lib/utils';
 
 export async function getStaticPaths() {
   const all = await getWallpapers();
-  return COLLECTIONS.map((col) => ({
+  const live = liveCollections(all);
+  return live.map((col) => ({
     params: { slug: col.slug },
-    props: { col, items: all.filter(col.match) },
+    props: { col, items: all.filter(col.match), live },
   })).filter((entry) => entry.props.items.length > 0);
 }
 
-const { col, items } = Astro.props;
+const { col, items, live } = Astro.props;
 
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
@@ -49,7 +50,7 @@ const breadcrumbJsonLd = {
   </div>
 
   <ul class="chips" style="margin-top:1rem;">
-    {COLLECTIONS.map((other) => (
+    {live.map((other) => (
       <li>
         <a
           href={`/collections/${other.slug}/`}

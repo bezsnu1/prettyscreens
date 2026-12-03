@@ -1,12 +1,13 @@
 import { getCollection } from 'astro:content';
 import { img, getColorFamily, getResolutionTier, titleCase } from '../lib/utils';
-import { COLLECTIONS } from '../lib/collections';
+import { liveCollections } from '../lib/collections';
 
 export async function GET() {
   const all = (await getCollection('wallpapers')).sort(
     (a, b) => b.data.added.valueOf() - a.data.added.valueOf(),
   );
 
+  const live = liveCollections(all);
   const feedItems = all.map((w) => {
     const downloads = w.data.downloads.map((d) => ({
       label: d.label,
@@ -29,7 +30,7 @@ export async function GET() {
       category: w.data.category,
       categoryLabel: titleCase(w.data.category),
       tags: w.data.tags,
-      collections: COLLECTIONS.filter((c) => c.match(w)).map((c) => c.slug),
+      collections: live.filter((c) => c.match(w)).map((c) => c.slug),
       color: w.data.color,
       palette: (w.data.palette || [w.data.color]).slice(0, 4),
       colorFamily: getColorFamily(w.data.color),

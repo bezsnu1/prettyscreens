@@ -1,11 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { COLLECTIONS } from '../../lib/collections';
+import { liveCollections } from '../../lib/collections';
 import { getWallpapers, img } from '../../lib/utils';
 import { SITE } from '../../site.config.mjs';
 
 const all = await getWallpapers();
-const cards = COLLECTIONS.map((col) => {
+const cards = liveCollections(all).map((col) => {
   const items = all.filter(col.match);
   const thumbs = items.slice(0, 3);
   const cover = items.find((w) => w.data.orientation === 'landscape') || items[0];

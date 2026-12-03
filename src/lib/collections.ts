@@ -6,8 +6,12 @@ export interface CuratedCollection {
   tagline: string;
   description: string;
   intro?: string;
+  /** The page is built (and linked) only once this many wallpapers match. Default 1. */
+  minItems?: number;
   match: (wp: CollectionEntry<'wallpapers'>) => boolean;
 }
+
+const hasTag = (wp: CollectionEntry<'wallpapers'>, tag: string) => wp.data.tags.includes(tag);
 
 const hasAny = (wp: CollectionEntry<'wallpapers'>, words: string[]) => {
   const hay = `${wp.id} ${wp.data.title} ${wp.data.category} ${wp.data.tags.join(' ')}`.toLowerCase();
@@ -176,4 +180,36 @@ export const COLLECTIONS: CuratedCollection[] = [
       wp.data.category === 'nature' ||
       hasAny(wp, ['mist', 'fog', 'lake', 'fjord', 'forest', 'pine', 'hills', 'ocean', 'alpine']),
   },
+  // Motivation collections: published automatically once each has six wallpapers.
+  {
+    slug: 'discipline-lock-screens',
+    title: 'Discipline Lock Screens',
+    tagline: 'Short, firm reminders set low on dark pictures, clear of the clock.',
+    description:
+      'Discipline lock screen wallpapers for phones: short lines about showing up and keeping promises, set in clean type on dark desert, gold and mountain scenes.',
+    minItems: 6,
+    match: (wp) => wp.data.orientation === 'portrait' && hasTag(wp, 'discipline'),
+  },
+  {
+    slug: 'stoic-phone-wallpapers',
+    title: 'Stoic Phone Quotes',
+    tagline: 'Seneca and Marcus Aurelius on quiet fjords, auroras and cold coasts.',
+    description:
+      'Stoic phone wallpapers with lines from Seneca and Marcus Aurelius, set in a calm serif on dark fjords, auroras and northern skies. Lock-screen safe layout.',
+    minItems: 6,
+    match: (wp) => wp.data.orientation === 'portrait' && hasTag(wp, 'stoic'),
+  },
+  {
+    slug: 'study-focus-desktops',
+    title: 'Study Focus Desktops',
+    tagline: 'Plain light, concrete and stone with one quiet line for long study sessions.',
+    description:
+      'Study focus desktop backgrounds in 4K: one short line about deep work on calm concrete, stone and soft light, with open space left for icons and windows.',
+    minItems: 6,
+    match: (wp) => wp.data.orientation === 'landscape' && hasTag(wp, 'study and focus'),
+  },
 ];
+
+/** Collections with enough wallpapers to publish (see `minItems`). */
+export const liveCollections = (all: CollectionEntry<'wallpapers'>[]) =>
+  COLLECTIONS.filter((c) => all.filter(c.match).length >= (c.minItems ?? 1));
