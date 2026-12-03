@@ -16,7 +16,7 @@ nobody is watching, work carefully. A second agent (Claude) works on `ROADMAP.md
 ## Each run
 1. Read `tasks/ANTIGRAVITY.md` and its "Priority order". Pick the first 1–2 unchecked tasks you can do without images or a browser
    (typically sections H1–H5, G2, G4, E1, E2, E6).
-   If none are left, write the files in step 5 saying there is nothing to do.
+   If none are left, do a short audit, add 2–4 concrete, valuable tasks to `ROADMAP.md` under "## Phase A: Agent-found improvements" (above "Completed Log"), and implement the first one. Never use paid services.
 2. Implement them cleanly. Keep pages fast (minimal client JS).
 3. Run `npm run build`. Fix every error until it passes.
 4. In `tasks/ANTIGRAVITY.md`: tick the finished tasks and add one line to the Done log (date + what was done, "(cloud)").
