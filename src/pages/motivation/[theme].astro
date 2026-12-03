@@ -1,0 +1,57 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import Ad from '../../components/Ad.astro';
+import { getWallpapers, img } from '../../lib/utils';
+import { builtThemes, type MotivationTheme } from '../../lib/motivation';
+
+// A theme page is only built when it has enough wallpapers (see lib/motivation.ts).
+export async function getStaticPaths() {
+  const built = builtThemes(await getWallpapers());
+  const list = built.map(({ t }) => ({ slug: t.slug, name: t.name }));
+  return built.map(({ t, items }) => ({ params: { theme: t.slug }, props: { t, items, list } }));
+}
+
+const { t, items, list } = Astro.props as {
+  t: MotivationTheme;
+  items: Awaited<ReturnType<typeof getWallpapers>>;
+  list: { slug: string; name: string }[];
+};
+const pageUrl = new URL(`/motivation/${t.slug}/`, Astro.site).href;
+const cover = items.find((w) => w.data.orientation === 'portrait') ?? items[0];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Motivation', item: new URL('/motivation/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: t.name, item: pageUrl },
+    ],
+  },
+];
+---
+<Base title={t.title} description={t.description} image={cover ? img(cover.data.preview) : undefined} jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/motivation/">Motivation</a><span aria-hidden="true">›</span>
+    <span aria-current="page">{t.name}</span>
+  </nav>
+  <div class="section-head">
+    <h1>{t.h1}</h1>
+    <span class="section-count">{items.length} wallpapers</span>
+  </div>
+  <div class="mot-intro">{t.intro.map((p) => <p class="muted prose">{p}</p>)}</div>
+  <Grid items={items} filterable={true} />
+  <Ad placement="top-banner" />
+  <p class="mot-more">
+    More: <a href="/motivation/">All motivation</a>
+    {list.filter((o) => o.slug !== t.slug).map((o) => <> · <a href={`/motivation/${o.slug}/`}>{o.name}</a></>)}
+  </p>
+</Base>
+
+<style>
+  .mot-intro { max-width: 72ch; margin-bottom: 1.5rem; }
+  .mot-intro p { margin: 0 0 0.75rem; }
+  .mot-more { margin-top: 2rem; font-size: 0.9rem; color: var(--muted); }
+</style>

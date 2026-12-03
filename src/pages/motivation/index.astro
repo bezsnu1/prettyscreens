@@ -1,0 +1,122 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import Ad from '../../components/Ad.astro';
+import { getWallpapers, img, slugify } from '../../lib/utils';
+import { THEMES, builtThemes, motivationItems } from '../../lib/motivation';
+
+const all = await getWallpapers();
+const items = motivationItems(all);
+const built = new Set(builtThemes(all).map(({ t }) => t.slug));
+const themes = THEMES.filter((t) => items.some((w) => w.data.tags.includes(t.tag))).map((t) => ({
+  name: t.name,
+  href: built.has(t.slug) ? `/motivation/${t.slug}/` : `/tag/${slugify(t.tag)}/`,
+}));
+const hero = items.find((w) => w.data.orientation === 'portrait') ?? items[0];
+const phones = items.filter((w) => w.data.orientation === 'portrait').length;
+const pageUrl = new URL('/motivation/', Astro.site).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Motivation wallpapers', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Motivational Wallpapers',
+    url: pageUrl,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items.slice(0, 20).map((w, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
+        name: w.data.title,
+      })),
+    },
+  },
+];
+---
+<Base
+  title="Motivational Wallpapers – Quotes for Phone & Desktop"
+  description="Free motivational wallpapers with short, readable quotes in elegant type: discipline, stoic, study and calm. Lock screens and 4K desktops, no watermarks."
+  image={hero ? img(hero.data.preview) : undefined}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Motivation</span>
+  </nav>
+
+  <section class="mot-hero">
+    <div class="mot-hero-copy">
+      <h1>Motivational wallpapers</h1>
+      <p class="mot-lead">
+        One short line, set properly, on a quiet picture. Lock screens and desktops that nudge you to begin,
+        without the clip-art.
+      </p>
+      <p class="muted mot-sub">
+        {items.length} wallpapers · {phones} for phone · quotes from Lao Tzu, Seneca, Emerson and original lines.
+        Free, no watermark.
+      </p>
+      <ul class="mot-themes" aria-label="Motivation themes">
+        {themes.map((t) => <li><a href={t.href}>{t.name}</a></li>)}
+      </ul>
+    </div>
+    {hero && (
+      <a class="mot-phone" href={`/wallpaper/${hero.id}/`} aria-label={`Open ${hero.data.title}`}>
+        <img
+          src={img(hero.data.preview)}
+          alt={hero.data.title}
+          width="600"
+          height={Math.round((600 * hero.data.height) / hero.data.width)}
+          fetchpriority="high"
+          decoding="async"
+        />
+      </a>
+    )}
+  </section>
+
+  <Grid items={items} filterable={true} />
+  <Ad placement="top-banner" />
+
+  <section class="mot-about prose" aria-labelledby="mot-about-h">
+    <h2 id="mot-about-h">How these wallpapers are made</h2>
+    <p>
+      Every wallpaper is typeset at full resolution: a real serif for the quote, small spaced capitals for the
+      author, and line breaks chosen by hand so no word is left alone on a line. On phones the text stays below the
+      lock-screen clock and above the dock; on desktop it stays away from the icon columns.
+    </p>
+    <p>
+      Quotes come from public-domain authors such as Lao Tzu, Seneca, Marcus Aurelius and Emerson, or are original
+      lines written for this site. Nothing is borrowed from living authors, songs or brands.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .mot-hero { display: grid; grid-template-columns: 1fr; gap: 1.75rem; align-items: center; margin: 0.5rem 0 2.25rem; }
+  .mot-hero h1 { font-family: var(--font-display, Georgia, serif); font-weight: 400; font-size: clamp(2.2rem, 7vw, 3.6rem); line-height: 1.04; margin: 0 0 0.9rem; text-wrap: balance; }
+  .mot-lead { font-size: clamp(1.05rem, 2.6vw, 1.25rem); line-height: 1.5; margin: 0 0 0.75rem; max-width: 34ch; text-wrap: pretty; }
+  .mot-sub { font-size: 0.9rem; margin: 0 0 1.25rem; max-width: 48ch; }
+  .mot-themes { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .mot-themes a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 0.95rem; border: 1px solid var(--border-strong); border-radius: 999px; font-size: 0.9rem; color: var(--text); text-decoration: none; transition: background 0.2s var(--ease), border-color 0.2s var(--ease); }
+  .mot-themes a:hover { background: var(--surface); }
+  .mot-phone { justify-self: center; width: min(46vw, 200px); border-radius: 30px; padding: 8px; background: #050506; border: 1px solid var(--border-strong); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); }
+  .mot-phone img { display: block; width: 100%; height: auto; border-radius: 27px; aspect-ratio: 9 / 16; object-fit: cover; }
+  .mot-about { max-width: 68ch; margin-top: 2.5rem; }
+  .mot-about h2 { font-size: 1.1rem; margin: 0 0 0.6rem; }
+  .mot-about p { margin: 0 0 0.75rem; color: var(--muted); }
+  @media (min-width: 820px) {
+    .mot-hero { grid-template-columns: 1.2fr 0.8fr; gap: 3rem; margin-bottom: 3rem; }
+    .mot-phone { width: min(100%, 290px); justify-self: end; margin-right: 4rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .mot-themes a { transition: none; } }
+</style>

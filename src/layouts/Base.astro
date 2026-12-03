@@ -47,6 +47,7 @@ const pathname = Astro.url.pathname;
 const navLinks = [
   { href: '/desktop/', label: 'Desktop', match: '/desktop/' },
   { href: '/phone/', label: 'Phone', match: '/phone/' },
+  { href: '/motivation/', label: 'Motivation', match: '/motivation/' },
   { href: '/discover/', label: 'Feed', match: '/discover/' },
   { href: '/collections/', label: 'Collections', match: '/collections/' },
   { href: '/create/', label: 'Create', match: '/create/' },
@@ -222,6 +223,7 @@ const seasonLinks = builtSeasons(await getWallpapers()).map(({ s }) => s);
             <a href="/light/">Light</a>
             <a href="/minimal/">Minimal</a>
             <a href="/color/">Colors</a>
+            <a href="/motivation/">Motivation</a>
             <a href="/discover/">Discover</a>
             <a href="/collections/">Collections</a>
             <a href="/category/">Categories</a>
@@ -289,12 +291,11 @@ const seasonLinks = builtSeasons(await getWallpapers()).map(({ s }) => s);
         </svg>
         <span>Phone</span>
       </a>
-      <a href="/create/" class={pathname.startsWith('/create/') ? 'is-active' : undefined} aria-current={pathname.startsWith('/create/') ? 'page' : undefined}>
+      <a href="/motivation/" class={pathname.startsWith('/motivation/') ? 'is-active' : undefined} aria-current={pathname.startsWith('/motivation/') ? 'page' : undefined}>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 20h9" />
-          <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+          <path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4Z" />
         </svg>
-        <span>Create</span>
+        <span>Motivation</span>
       </a>
       <a href="/saved/" class={pathname.startsWith('/saved/') ? 'is-active' : undefined} aria-current={pathname.startsWith('/saved/') ? 'page' : undefined}>
         <span class="tabbar-icon-wrap">

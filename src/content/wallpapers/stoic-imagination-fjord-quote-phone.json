@@ -1,0 +1,43 @@
+{
+  "title": "Imagination vs Reality – Seneca Stoic Phone",
+  "description": "Seneca's reminder that most fears never happen, typeset in refined serif over a still, misty fjord. A quiet stoic wallpaper for phone lock screens.",
+  "story": "Seneca wrote this to a friend almost two thousand years ago, and it still fits an anxious Monday. The still black water and low mist of the fjord give the sentence room to land. The quote is placed in the middle of the screen, below the lock-screen clock and above the dock. Choose it when you want a gentle stoic nudge every time you pick up your phone.",
+  "category": "motivation",
+  "tags": [
+    "motivation",
+    "stoic",
+    "seneca quote",
+    "stoicism",
+    "fjord",
+    "dark",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#303030",
+    "#484848",
+    "#606060",
+    "#787878"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 2560,
+  "thumb": "/wallpapers/stoic-imagination-fjord-quote-phone/thumb.webp",
+  "preview": "/wallpapers/stoic-imagination-fjord-quote-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/stoic-imagination-fjord-quote-phone/stoic-imagination-fjord-quote-phone-1440x2560.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/stoic-imagination-fjord-quote-phone/stoic-imagination-fjord-quote-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-03"
+}

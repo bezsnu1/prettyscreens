@@ -30,3 +30,4 @@ Flow fields · domain-warped noise · reaction–diffusion · Voronoi/Delaunay �
 
 ## Registry (append one line per published code wallpaper)
 <!-- slug | motif | technique | composition | palette -->
+<!-- Motivation quote wallpapers (Phase 12) are not procedural: they reuse existing photos as backgrounds via scripts/motivation-wallpapers.mjs; add new entries to ITEMS there. -->
