@@ -357,3 +357,28 @@
 @keyframes whFadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
 .wh-cmd-item.is-selected { background: var(--surface-hover); }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* Touch screens: comfortable tap targets for shared controls (13.12 review). */
+@media (pointer: coarse), (max-width: 760px) {
+  .filter-pill,
+  .filter-select,
+  .filter-group input:not([type='checkbox']):not([type='range']) {
+    min-height: 44px;
+  }
+  .chips a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+  .card-save-btn,
+  .card-preview-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  /* Bigger hit area for breadcrumb links without changing the line height. */
+  .breadcrumbs a {
+    display: inline-block;
+    padding: 0.6rem 0;
+    margin: -0.6rem 0;
+  }
+}
