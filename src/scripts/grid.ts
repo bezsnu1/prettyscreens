@@ -230,6 +230,15 @@ function initGrid(root: HTMLElement): void {
     if (loadMoreWrap) loadMoreWrap.hidden = matchedCount <= visibleLimit && !moreSrc;
     if (countEl && moreSrc) countEl.textContent = `Showing ${shownCount}`;
     placeAds();
+    requestAnimationFrame(() => {
+      const cutoff = window.innerHeight + 120;
+      for (const card of matchedCards) {
+        if (card.hidden) break;
+        const im = card.querySelector<HTMLImageElement>('img.card-img');
+        if (!im || im.complete) continue;
+        if (card.getBoundingClientRect().top < cutoff) im.loading = 'eager';
+      }
+    });
     if (pushUrl) syncUrl();
   };
 
