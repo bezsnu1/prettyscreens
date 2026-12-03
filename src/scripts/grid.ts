@@ -154,6 +154,76 @@ function initGrid(root: HTMLElement): void {
     for (let k = anchors.length; k < adPool.length; k++) adPool[k].hidden = true;
   };
 
+  // CSS columns split the cards into continuous runs, so with mixed shapes (tall phone cards next
+  // to short desktop ones) one column can end hundreds of pixels lower than the others. Swap nearby
+  // cards while that evens out the column ends. Only cards below the screen move, so nothing the
+  // visitor sees shifts (no CLS), and each card moves at most a few places in the Featured order.
+  const SWAP_REACH = 8;
+  const SWAP_BUDGET_MS = 60;
+  const columnScore = (visible: HTMLElement[]) => {
+    const ends = new Map<number, number>();
+    for (const c of visible) {
+      const r = c.getBoundingClientRect();
+      const key = Math.round(r.left);
+      ends.set(key, Math.max(ends.get(key) ?? 0, r.bottom));
+    }
+    const v = [...ends.values()];
+    if (v.length < 2) return 0;
+    // Gap between the longest and shortest column, plus the average shortfall, so a swap that
+    // evens out the middle columns counts as progress even before the extremes move.
+    const max = Math.max(...v);
+    return max - Math.min(...v) + v.reduce((s, x) => s + (max - x), 0) / v.length;
+  };
+  const swapNodes = (a: HTMLElement, b: HTMLElement) => {
+    const mark = document.createComment('');
+    a.replaceWith(mark);
+    b.replaceWith(a);
+    mark.replaceWith(b);
+  };
+  const balanceTail = () => {
+    const visible = Array.from(container.children).filter(
+      (el): el is HTMLElement => el instanceof HTMLElement && el.classList.contains('card') && !el.hidden,
+    );
+    if (visible.length < 12) return;
+    const swap = (i: number, j: number) => {
+      swapNodes(visible[i], visible[j]);
+      [visible[i], visible[j]] = [visible[j], visible[i]];
+    };
+    const t0 = performance.now();
+    let best = columnScore(visible);
+    for (let pass = 0; pass < 3 && best > 24; pass++) {
+      const fold = window.innerHeight;
+      const movable = visible.map((c, i) => (c.getBoundingClientRect().top > fold ? i : -1)).filter((i) => i >= 0);
+      let pick: [number, number] | null = null;
+      for (let a = 0; a < movable.length; a++) {
+        for (let b = a + 1; b < movable.length && movable[b] - movable[a] <= SWAP_REACH; b++) {
+          swap(movable[a], movable[b]);
+          const score = columnScore(visible);
+          swap(movable[a], movable[b]);
+          if (score < best - 1) {
+            best = score;
+            pick = [movable[a], movable[b]];
+          }
+        }
+        if (performance.now() - t0 > SWAP_BUDGET_MS) break;
+      }
+      if (!pick) break;
+      swap(pick[0], pick[1]);
+      if (performance.now() - t0 > SWAP_BUDGET_MS) break;
+    }
+  };
+  let resizeTimer = 0;
+  let lastWidth = container.clientWidth;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      if (container.clientWidth === lastWidth) return;
+      lastWidth = container.clientWidth;
+      balanceTail();
+      placeAds();
+    }, 200);
+  });
+
   const apply = (pushUrl = false) => {
     const sorted = [...cards];
     if (sortBy === 'random') {
@@ -229,6 +299,7 @@ function initGrid(root: HTMLElement): void {
     // While more cards wait on the server, keep the button: the next fetch may add matches.
     if (loadMoreWrap) loadMoreWrap.hidden = matchedCount <= visibleLimit && !moreSrc;
     if (countEl && moreSrc) countEl.textContent = `Showing ${shownCount}`;
+    balanceTail();
     placeAds();
     requestAnimationFrame(() => {
       const cutoff = window.innerHeight + 120;
