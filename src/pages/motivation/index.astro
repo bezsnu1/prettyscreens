@@ -63,6 +63,7 @@ const jsonLd = [
   title="Motivational Wallpapers – Quotes for Phone & Desktop"
   description="Free motivational wallpapers with short, readable quotes in elegant type: discipline, stoic, study and calm. Lock screens and 4K desktops, no watermarks."
   image={hero ? img(hero.data.preview) : undefined}
+  preloadImage={hero ? img(hero.data.thumb.replace(/\.webp$/, '.avif')) : undefined}
   jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -93,14 +94,17 @@ const jsonLd = [
     </div>
     {hero && (
       <a class="mot-phone" href={`/wallpaper/${hero.id}/`} aria-label={`Open ${hero.data.title}`}>
-        <img
-          src={img(hero.data.preview)}
+        <picture>
+          <source srcset={img(hero.data.thumb.replace(/\.webp$/, '.avif'))} type="image/avif" />
+          <img
+          src={img(hero.data.thumb)}
           alt={hero.data.title}
           width="600"
           height={Math.round((600 * hero.data.height) / hero.data.width)}
           fetchpriority="high"
           decoding="async"
-        />
+          />
+        </picture>
       </a>
     )}
   </section>

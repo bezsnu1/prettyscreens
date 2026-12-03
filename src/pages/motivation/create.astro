@@ -144,6 +144,19 @@ const jsonLd = [
 
     <div class="qc-preview-wrap">
       <canvas id="qc-canvas" class="qc-preview" width="1290" height="2796" aria-label="Wallpaper preview"></canvas>
+      <script is:inline>
+        // Final preview shape before first paint (same rule as autoSize below), so the canvas does not jump (CLS).
+        (function () {
+          var c = document.getElementById('qc-canvas');
+          var m = /(?:^|[#&])s=(\d+)x(\d+)/.exec(location.hash);
+          var d = Math.min(window.devicePixelRatio || 1, 3);
+          var w = m ? +m[1] : Math.round(screen.width * d);
+          var h = m ? +m[2] : Math.round(screen.height * d);
+          var k = Math.min(1, 3840 / Math.max(w, h));
+          if (Math.round(w * k) < 640 || Math.round(h * k) < 640) { w = 1290; h = 2796; }
+          c.style.aspectRatio = w + ' / ' + h;
+        })();
+      </script>
     </div>
   </div>
 

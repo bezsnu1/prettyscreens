@@ -22,7 +22,8 @@
   --shadow-card: none;
   --shadow-card-hover: 0 10px 30px rgba(0, 0, 0, 0.35);
   --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  /* The fallback face matches Instrument Serif's width and line metrics, so the swap does not move the layout. */
+  --font-display: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, 'Times New Roman', serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 [data-theme='light'] {
