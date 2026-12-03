@@ -69,6 +69,9 @@ const jsonLd = [
       <ul class="mot-themes" aria-label="Motivation themes">
         {themes.map((t) => <li><a href={t.href}>{t.name}</a></li>)}
       </ul>
+      <p class="mot-make">
+        <a href="/motivation/2027-goals/">Make a 2027 goals wallpaper →</a>
+      </p>
     </div>
     {hero && (
       <a class="mot-phone" href={`/wallpaper/${hero.id}/`} aria-label={`Open ${hero.data.title}`}>
@@ -111,6 +114,8 @@ const jsonLd = [
   .mot-themes a:hover { background: var(--surface); }
   .mot-phone { justify-self: center; width: min(46vw, 200px); border-radius: 30px; padding: 8px; background: #050506; border: 1px solid var(--border-strong); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); }
   .mot-phone img { display: block; width: 100%; height: auto; border-radius: 27px; aspect-ratio: 9 / 16; object-fit: cover; }
+  .mot-make { margin: 1.1rem 0 0; font-size: 0.95rem; }
+  .mot-make a { color: var(--text); border-bottom: 1px solid var(--border-strong); text-decoration: none; }
   .mot-about { max-width: 68ch; margin-top: 2.5rem; }
   .mot-about h2 { font-size: 1.1rem; margin: 0 0 0.6rem; }
   .mot-about p { margin: 0 0 0.75rem; color: var(--muted); }

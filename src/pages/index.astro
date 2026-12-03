@@ -126,6 +126,7 @@ const websiteJsonLd = {
         {seasonLinks.map((s) => (
           <a href={`/${s.slug}/`} data-season-months={s.months.join(',')} hidden>{s.name}</a>
         ))}
+        <a href="/motivation/2027-goals/" data-inseason-months="11,12,1" hidden>2027 goals</a>
         {SITE.premiumEnabled && <a href="/premium/">Premium</a>}
       </nav>
     </div>

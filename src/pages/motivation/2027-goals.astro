@@ -1,0 +1,470 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getWallpapers, img } from '../../lib/utils';
+
+// Backgrounds: a few of the best photographic wallpapers (largest file, so exports stay sharp).
+const PICKS = [
+  'lofoten-winter-peaks-emerald-aurora-fjord',
+  'emerald-aurora-norwegian-fjord-night',
+  'misty-nordic-alpine-lake-twilight',
+  'mount-fuji-mirror-reflection-pastel-twilight',
+  'moonlit-silver-desert-dune-milky-way-phone',
+  'golden-hour-saharan-desert-dunes',
+  'dolomites-solitary-snow-spire-cloud-sea-phone',
+  'deep-space-nebula-amber-starfield',
+];
+const all = await getWallpapers();
+const backgrounds = PICKS.map((id) => all.find((w) => w.id === id))
+  .filter((w): w is (typeof all)[number] => Boolean(w))
+  .map((w) => {
+    const best = [...w.data.downloads].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+    return { slug: w.id, title: w.data.title, thumb: img(w.data.thumb), src: img(best.file), color: w.data.color };
+  });
+
+const pageUrl = new URL('/motivation/2027-goals/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Motivation wallpapers', item: new URL('/motivation/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: '2027 goals wallpaper', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: '2027 Goals Wallpaper Maker',
+    url: pageUrl,
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any (web browser)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+<Base
+  title="2027 Goals Wallpaper Maker – Free Lock Screen & Desktop"
+  description="Write up to five goals for 2027 and download them as a clean lock screen or desktop wallpaper. Free, works in your browser, nothing is uploaded."
+  image={backgrounds[0] ? backgrounds[0].thumb : undefined}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/motivation/">Motivation</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">2027 goals</span>
+  </nav>
+
+  <header class="gl-head">
+    <h1>Your 2027 goals, on your lock screen</h1>
+    <p class="gl-lead">
+      Write up to five goals, pick a background and download a wallpaper sized for your phone or desktop.
+      You will see it every time you pick up your phone.
+    </p>
+  </header>
+
+  <div class="gl" data-goals-app data-backgrounds={JSON.stringify(backgrounds)}>
+    <form class="gl-controls" id="gl-form" autocomplete="off">
+      <fieldset>
+        <legend>Goals</legend>
+        <label class="gl-field">
+          <span>Heading</span>
+          <input name="heading" maxlength="32" value="This year I will" />
+        </label>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <label class="gl-field">
+            <span class="sr-only">Goal {n}</span>
+            <input
+              name={`g${n}`}
+              maxlength="48"
+              placeholder={['Run 1000 km', 'Read 24 books', 'Save 10% of every paycheck', 'Learn to cook 20 dishes', 'Sleep before midnight'][n - 1]}
+              value={n <= 3 ? ['Run 1000 km', 'Read 24 books', 'Save 10% of every paycheck'][n - 1] : ''}
+            />
+          </label>
+        ))}
+      </fieldset>
+
+      <fieldset>
+        <legend>Background</legend>
+        <div class="gl-bgs" role="radiogroup" aria-label="Background">
+          <button type="button" class="gl-bg gl-bg-solid" data-bg="black" aria-pressed="false" title="Black (AMOLED)">
+            <span class="sr-only">Black</span>
+          </button>
+          <button type="button" class="gl-bg gl-bg-paper" data-bg="paper" aria-pressed="false" title="Paper">
+            <span class="sr-only">Paper</span>
+          </button>
+          {backgrounds.map((b, i) => (
+            <button type="button" class="gl-bg" data-bg={b.slug} aria-pressed={i === 0 ? 'true' : 'false'} title={b.title} style={`background:${b.color}`}>
+              <img src={b.thumb} alt="" width="96" height="96" loading="lazy" decoding="async" />
+              <span class="sr-only">{b.title}</span>
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="gl-row">
+        <label class="gl-field">
+          <span>Size</span>
+          <select name="size">
+            <option value="auto">This screen</option>
+            <option value="1290x2796">iPhone (1290×2796)</option>
+            <option value="1080x2400">Android (1080×2400)</option>
+            <option value="1440x3200">Android QHD (1440×3200)</option>
+            <option value="2560x1440">Desktop QHD (2560×1440)</option>
+            <option value="3840x2160">Desktop 4K (3840×2160)</option>
+          </select>
+        </label>
+        <label class="gl-field">
+          <span>Type</span>
+          <select name="font">
+            <option value="serif">Serif</option>
+            <option value="sans">Sans</option>
+          </select>
+        </label>
+      </fieldset>
+
+      <div class="gl-actions">
+        <button type="button" class="btn" id="gl-download">Download PNG</button>
+        <button type="button" class="btn secondary" id="gl-copy">Copy link</button>
+      </div>
+      <p class="muted gl-note" id="gl-status" aria-live="polite">Made in your browser. Nothing is uploaded.</p>
+    </form>
+
+    <div class="gl-preview-wrap">
+      <canvas id="gl-canvas" class="gl-preview" width="1290" height="2796" aria-label="Wallpaper preview"></canvas>
+    </div>
+  </div>
+
+  <section class="gl-about prose" aria-labelledby="gl-about-h">
+    <h2 id="gl-about-h">Why a goals wallpaper works</h2>
+    <p>
+      Most New Year resolutions fade by February because they are out of sight. You unlock your phone around
+      a hundred times a day, so a lock screen is the one place a goal is seen without any effort. Keep each line
+      short and concrete: "Run 1000 km" beats "get fit", and three goals are easier to hold than ten.
+    </p>
+    <p>
+      On phones the text is placed below the clock and above the flashlight and camera buttons, so nothing is
+      covered. On desktops it sits on the left, away from the icons on most systems. For a calmer look, choose the
+      black or paper background; black also saves battery on OLED screens.
+    </p>
+    <h2>Tips for goals you will keep</h2>
+    <ul>
+      <li>Write the result, not the wish: a number, a habit or a finish line.</li>
+      <li>Put the most important goal first. It is the one you will read most.</li>
+      <li>Update the wallpaper at the end of each quarter. Small edits keep it visible.</li>
+    </ul>
+    <p>
+      Looking for something quieter? Browse the <a href="/motivation/">motivational wallpapers</a> or the
+      <a href="/winter/">winter collection</a>.
+    </p>
+  </section>
+</Base>
+
+<script>
+  type Bg = { slug: string; title: string; thumb: string; src: string; color: string };
+  const app = document.querySelector<HTMLElement>('[data-goals-app]');
+  if (app) {
+    const backgrounds: Bg[] = JSON.parse(app.dataset.backgrounds || '[]');
+    const form = document.getElementById('gl-form') as HTMLFormElement;
+    const canvas = document.getElementById('gl-canvas') as HTMLCanvasElement;
+    const status = document.getElementById('gl-status')!;
+    const ctx = canvas.getContext('2d')!;
+    const imgCache = new Map<string, Promise<HTMLImageElement>>();
+    let bg = backgrounds[0]?.slug || 'black';
+
+    const loadImg = (src: string) => {
+      if (!imgCache.has(src)) {
+        imgCache.set(
+          src,
+          new Promise((resolve, reject) => {
+            const im = new Image();
+            im.crossOrigin = 'anonymous';
+            im.decoding = 'async';
+            im.onload = () => resolve(im);
+            im.onerror = reject;
+            im.src = src;
+          }),
+        );
+      }
+      return imgCache.get(src)!;
+    };
+
+    const autoSize = (): [number, number] => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      let w = Math.round(screen.width * dpr);
+      let h = Math.round(screen.height * dpr);
+      const scale = Math.min(1, 3840 / Math.max(w, h));
+      w = Math.round(w * scale);
+      h = Math.round(h * scale);
+      return w >= 640 && h >= 640 ? [w, h] : [1290, 2796];
+    };
+    const sizeOf = (v: string): [number, number] => {
+      if (v === 'auto') return autoSize();
+      const [w, h] = v.split('x').map(Number);
+      return [w, h];
+    };
+
+    const state = () => {
+      const fd = new FormData(form);
+      return {
+        heading: String(fd.get('heading') || '').trim(),
+        goals: [1, 2, 3, 4, 5].map((n) => String(fd.get(`g${n}`) || '').trim()).filter(Boolean),
+        size: String(fd.get('size') || 'auto'),
+        font: String(fd.get('font') || 'serif'),
+        bg,
+      };
+    };
+
+    // Shareable state in the URL hash (nothing leaves the device).
+    const writeHash = () => {
+      const s = state();
+      const p = new URLSearchParams();
+      if (s.heading) p.set('h', s.heading);
+      s.goals.forEach((g, i) => p.set(`g${i + 1}`, g));
+      p.set('bg', s.bg);
+      if (s.size !== 'auto') p.set('s', s.size);
+      if (s.font !== 'serif') p.set('f', s.font);
+      history.replaceState(null, '', `#${p.toString()}`);
+    };
+    const readHash = () => {
+      const p = new URLSearchParams(location.hash.slice(1));
+      if (![...p.keys()].length) return;
+      const set = (name: string, v: string | null) => {
+        const el = form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null;
+        if (el && v !== null) el.value = v;
+      };
+      set('heading', p.get('h'));
+      for (let n = 1; n <= 5; n++) set(`g${n}`, p.get(`g${n}`) ?? '');
+      set('size', p.get('s'));
+      set('font', p.get('f'));
+      const b = p.get('bg');
+      if (b && (b === 'black' || b === 'paper' || backgrounds.some((x) => x.slug === b))) bg = b;
+    };
+
+    const wrap = (text: string, maxW: number) => {
+      const words = text.split(/\s+/);
+      const lines: string[] = [];
+      let line = '';
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > maxW && line) {
+          lines.push(line);
+          line = word;
+        } else line = test;
+      }
+      if (line) lines.push(line);
+      return lines;
+    };
+
+    let drawToken = 0;
+    const draw = async (W: number, H: number, target: CanvasRenderingContext2D = ctx) => {
+      const token = ++drawToken;
+      const s = state();
+      const c = target.canvas;
+      c.width = W;
+      c.height = H;
+      const portrait = H >= W;
+      const unit = Math.min(W, H) / 100;
+      const light = s.bg === 'paper';
+      const ink = light ? '#1b1a17' : '#ffffff';
+      const soft = light ? 'rgba(27,26,23,0.62)' : 'rgba(255,255,255,0.72)';
+      const rule = light ? 'rgba(27,26,23,0.18)' : 'rgba(255,255,255,0.22)';
+
+      if (s.bg === 'black') {
+        target.fillStyle = '#000';
+        target.fillRect(0, 0, W, H);
+      } else if (light) {
+        target.fillStyle = '#f2eee6';
+        target.fillRect(0, 0, W, H);
+      } else {
+        const b = backgrounds.find((x) => x.slug === s.bg) || backgrounds[0];
+        target.fillStyle = b?.color || '#111';
+        target.fillRect(0, 0, W, H);
+        if (b) {
+          try {
+            const im = await loadImg(b.src);
+            if (token !== drawToken && target === ctx) return;
+            const scale = Math.max(W / im.naturalWidth, H / im.naturalHeight);
+            const dw = im.naturalWidth * scale;
+            const dh = im.naturalHeight * scale;
+            target.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh);
+          } catch {
+            /* keep the solid colour */
+          }
+        }
+        // Scrim for legibility where the text sits.
+        const g = portrait
+          ? target.createLinearGradient(0, H * 0.25, 0, H)
+          : target.createLinearGradient(0, 0, W * 0.7, 0);
+        if (portrait) {
+          g.addColorStop(0, 'rgba(0,0,0,0.05)');
+          g.addColorStop(0.35, 'rgba(0,0,0,0.55)');
+          g.addColorStop(1, 'rgba(0,0,0,0.6)');
+        } else {
+          g.addColorStop(0, 'rgba(0,0,0,0.62)');
+          g.addColorStop(0.6, 'rgba(0,0,0,0.35)');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+        }
+        target.fillStyle = g;
+        target.fillRect(0, 0, W, H);
+      }
+
+      const serif = s.font === 'serif';
+      const display = serif ? '"Instrument Serif", Georgia, serif' : '"Inter Variable", system-ui, sans-serif';
+      const body = '"Inter Variable", system-ui, sans-serif';
+      await Promise.all([
+        document.fonts.load(`400 ${Math.round(unit * 10)}px "Instrument Serif"`),
+        document.fonts.load(`500 ${Math.round(unit * 4)}px "Inter Variable"`),
+      ]).catch(() => {});
+
+      // Text block: phones below the clock (from ~36% height), desktops on the left third.
+      const x = portrait ? W * 0.1 : W * 0.08;
+      const maxW = portrait ? W * 0.8 : W * 0.4;
+      let y = portrait ? H * 0.38 : H * 0.16;
+      target.textBaseline = 'alphabetic';
+      target.textAlign = 'left';
+
+      const yearSize = unit * (portrait ? 26 : 22);
+      target.fillStyle = ink;
+      target.font = `${serif ? 400 : 600} ${yearSize}px ${display}`;
+      y += yearSize * 0.8;
+      target.fillText('2027', x - yearSize * 0.04, y);
+
+      if (s.heading) {
+        const hs = unit * (portrait ? 3.2 : 2.4);
+        target.font = `600 ${hs}px ${body}`;
+        target.fillStyle = soft;
+        y += hs * 2.4;
+        const label = s.heading.toUpperCase();
+        // Letter-spaced small caps, drawn per character for browsers without canvas letterSpacing.
+        let cx = x;
+        for (const ch of label) {
+          target.fillText(ch, cx, y);
+          cx += target.measureText(ch).width + hs * 0.18;
+        }
+      }
+
+      const gs = unit * (portrait ? 5.6 : 4);
+      const lineH = gs * 1.28;
+      y += gs * 1.2;
+      s.goals.forEach((goal, i) => {
+        target.strokeStyle = rule;
+        target.lineWidth = Math.max(1, unit * 0.18);
+        target.beginPath();
+        target.moveTo(x, y);
+        target.lineTo(x + maxW, y);
+        target.stroke();
+        y += gs * 1.35;
+        target.font = `500 ${gs * 0.62}px ${body}`;
+        target.fillStyle = soft;
+        target.fillText(String(i + 1).padStart(2, '0'), x, y - gs * 0.05);
+        target.font = `${serif ? 400 : 500} ${gs}px ${serif ? display : body}`;
+        target.fillStyle = ink;
+        const lines = wrap(goal, maxW - gs * 1.5);
+        lines.forEach((ln, k) => target.fillText(ln, x + gs * 1.5, y + k * lineH));
+        y += (lines.length - 1) * lineH + gs * 0.75;
+      });
+    };
+
+    const render = () => {
+      const [w, h] = sizeOf(state().size);
+      // Preview at reduced resolution for speed; same layout because everything scales with size.
+      const k = Math.min(1, 900 / Math.max(w, h));
+      canvas.style.aspectRatio = `${w} / ${h}`;
+      return draw(Math.round(w * k), Math.round(h * k));
+    };
+
+    let t = 0;
+    const schedule = () => {
+      clearTimeout(t);
+      t = window.setTimeout(() => {
+        render();
+        writeHash();
+      }, 120);
+    };
+
+    const syncBgButtons = () =>
+      app.querySelectorAll<HTMLButtonElement>('[data-bg]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bg === bg)));
+
+    app.querySelectorAll<HTMLButtonElement>('[data-bg]').forEach((b) =>
+      b.addEventListener('click', () => {
+        bg = b.dataset.bg || 'black';
+        syncBgButtons();
+        schedule();
+      }),
+    );
+    form.addEventListener('input', schedule);
+    form.addEventListener('submit', (e) => e.preventDefault());
+
+    document.getElementById('gl-download')?.addEventListener('click', async () => {
+      const [w, h] = sizeOf(state().size);
+      status.textContent = 'Preparing your wallpaper…';
+      const off = document.createElement('canvas');
+      const octx = off.getContext('2d')!;
+      await draw(w, h, octx);
+      off.toBlob((blob) => {
+        if (!blob) {
+          status.textContent = 'Sorry, your browser could not create the image.';
+          return;
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `2027-goals-${w}x${h}.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        status.textContent =
+          h >= w
+            ? `Downloaded ${w}×${h}. Set it as your lock screen in your phone's wallpaper settings.`
+            : `Downloaded ${w}×${h}. Set it as your desktop background.`;
+      }, 'image/png');
+    });
+
+    document.getElementById('gl-copy')?.addEventListener('click', async () => {
+      writeHash();
+      try {
+        await navigator.clipboard.writeText(location.href);
+        status.textContent = 'Link copied. It opens with your goals filled in.';
+      } catch {
+        status.textContent = 'Copy the address bar to share your goals.';
+      }
+    });
+
+    readHash();
+    syncBgButtons();
+    render();
+  }
+</script>
+
+<style>
+  .gl-head { margin: 0.5rem 0 1.5rem; max-width: 60ch; }
+  .gl-head h1 { font-family: var(--font-display, Georgia, serif); font-weight: 400; font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.05; margin: 0 0 0.75rem; text-wrap: balance; }
+  .gl-lead { font-size: 1.05rem; line-height: 1.55; margin: 0; color: var(--muted); text-wrap: pretty; }
+  .gl { display: grid; gap: 1.5rem; grid-template-columns: 1fr; align-items: start; }
+  .gl-controls { display: grid; gap: 1.1rem; }
+  .gl-controls fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 0.5rem; min-width: 0; }
+  .gl-controls legend { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
+  .gl-field { display: grid; gap: 0.3rem; font-size: 0.85rem; color: var(--muted); }
+  .gl-field input, .gl-field select { height: 44px; padding: 0 0.8rem; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font: inherit; font-size: 0.95rem; }
+  .gl-row { grid-template-columns: 1fr 1fr; }
+  .gl-bgs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .gl-bg { width: 48px; height: 48px; padding: 0; border-radius: var(--radius-sm); border: 2px solid transparent; overflow: hidden; cursor: pointer; outline-offset: 2px; }
+  .gl-bg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gl-bg[aria-pressed='true'] { border-color: var(--text); }
+  .gl-bg-solid { background: #000; border-color: var(--border-strong); }
+  .gl-bg-paper { background: #f2eee6; border-color: var(--border-strong); }
+  .gl-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .gl-actions .btn { min-height: 46px; }
+  .gl-note { font-size: 0.85rem; margin: 0; }
+  .gl-preview-wrap { display: flex; justify-content: center; order: -1; }
+  .gl-preview { display: block; width: auto; height: auto; max-width: 100%; max-height: 62vh; border-radius: 18px; border: 1px solid var(--border-strong); background: #000; }
+  .gl-about { max-width: 68ch; margin-top: 2.5rem; }
+  .gl-about h2 { font-size: 1.1rem; margin: 1.4rem 0 0.6rem; }
+  .gl-about p, .gl-about li { color: var(--muted); }
+  @media (min-width: 900px) {
+    .gl { grid-template-columns: minmax(300px, 380px) 1fr; gap: 2.5rem; }
+    .gl-preview-wrap { position: sticky; top: 84px; order: 0; }
+    .gl-preview { max-height: 78vh; }
+  }
+</style>

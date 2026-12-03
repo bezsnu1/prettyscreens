@@ -7,6 +7,10 @@ import { RECENT_KEY, SAVED_KEY, escHtml, readStringList, safeHex, type SearchInd
     (a.dataset.seasonMonths || '').split(',').map(Number).includes(month),
   );
   if (link) link.hidden = false;
+  // Independent in-season links (e.g. the New Year goals maker in Nov–Jan).
+  document.querySelectorAll<HTMLAnchorElement>('[data-inseason-months]').forEach((a) => {
+    if ((a.dataset.inseasonMonths || '').split(',').map(Number).includes(month)) a.hidden = false;
+  });
 }
 
 // Device tabs: default to this screen's shape (same rule as the Grid), switchable.
