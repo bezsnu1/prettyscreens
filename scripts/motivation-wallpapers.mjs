@@ -3,7 +3,9 @@
 // Usage: node scripts/motivation-wallpapers.mjs [slug …]   (no args = all entries below that don't exist yet)
 // Quotes: public-domain authors or original lines only (see ROADMAP Phase 12).
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { ROOT, PUBLIC_DIR, processImage, exists } from './lib.mjs';
 
@@ -16,7 +18,7 @@ export const ITEMS = [
     slug: 'discipline-single-step-moonlit-dune-quote-phone',
     bg: 'moonlit-silver-desert-dune-milky-way-phone', size: [1440, 2560],
     lines: ['A journey of', 'a thousand miles', 'begins with', 'a single step.'], by: 'Lao Tzu',
-    tone: 'dark', cy: 0.5, fs: 0.108, scrim: 0.55,
+    tone: 'dark', cy: 0.54, fs: 0.108, scrim: 0.55,
     meta: {
       title: 'A Single Step – Discipline Quote for Phone',
       description: 'Lao Tzu\'s line about the first step, set in elegant serif type over a moonlit desert dune under the Milky Way. A calm discipline lock screen for phones.',
@@ -42,7 +44,7 @@ export const ITEMS = [
     slug: 'work-great-enthusiasm-alpine-spire-quote-phone',
     bg: 'dolomites-solitary-snow-spire-cloud-sea-phone', size: [1440, 2560],
     lines: ['Nothing great was', 'ever achieved without', 'enthusiasm.'], by: 'Ralph Waldo Emerson',
-    tone: 'dark', cy: 0.4, fs: 0.092, scrim: 0.45,
+    tone: 'dark', cy: 0.5, fs: 0.092, scrim: 0.45,
     meta: {
       title: 'Nothing Great Without Enthusiasm – Emerson Phone',
       description: 'Emerson\'s line on enthusiasm in clean serif type over a lone alpine spire rising from a sea of clouds. A motivating work and career phone wallpaper.',
@@ -185,7 +187,7 @@ export const ITEMS = [
     slug: 'morning-today-is-a-clean-page-amber-horizon-quote-phone',
     bg: 'solar-amber-zero-horizon-phone', size: [1440, 2560],
     lines: ['Today is', 'a clean page.'], by: '',
-    tone: 'dark', cy: 0.34, fs: 0.125, scrim: 0.45,
+    tone: 'dark', cy: 0.72, fs: 0.12, scrim: 0.5,
     meta: {
       title: 'Today Is a Clean Page – Morning Mindset Phone',
       description: 'A fresh-start morning line in serif type over a warm amber horizon. An original, optimistic lock screen for phone to set the tone before the day begins.',
@@ -211,7 +213,7 @@ export const ITEMS = [
     slug: 'discipline-keep-the-promise-timberline-quote-phone',
     bg: 'amoled-cyan-timberline-summit-phone', size: [1440, 2560],
     lines: ['Keep the promise', 'you made', 'yourself.'], by: '',
-    tone: 'dark', cy: 0.4, fs: 0.11, scrim: 0.5,
+    tone: 'dark', cy: 0.49, fs: 0.11, scrim: 0.5,
     meta: {
       title: 'Keep the Promise You Made Yourself – Discipline',
       description: 'An original discipline line in serif type over a cool cyan timberline summit on black. A focused lock screen for phone about keeping commitments to yourself.',
@@ -263,7 +265,7 @@ export const ITEMS = [
     slug: 'morning-make-today-count-travertine-arches-quote-phone',
     bg: 'mediterranean-travertine-arches-sunlight-phone', size: [1440, 2560],
     lines: ['Make today', 'count.'], by: '',
-    tone: 'dark', cy: 0.42, fs: 0.14, scrim: 0.5,
+    tone: 'dark', cy: 0.52, fs: 0.14, scrim: 0.5,
     meta: {
       title: 'Make Today Count – Morning Mindset Phone',
       description: 'A short original morning line in serif type over sunlit Mediterranean travertine arches. A warm, bright start-of-day lock screen for phone.',
@@ -389,17 +391,31 @@ export async function render(it) {
   return sharp(base).composite(layers).png().toBuffer();
 }
 
-if (process.argv[1] === new URL(import.meta.url).pathname) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const want = process.argv.slice(2);
   const preview = process.env.PREVIEW_DIR;
+  const force = process.env.FORCE_RENDER === '1';
   for (const it of ITEMS) {
     if (want.length && !want.includes(it.slug)) continue;
-    if (!preview && (await exists(path.join(ROOT, 'src/content/wallpapers', `${it.slug}.json`)))) continue;
+    const jsonPath = path.join(ROOT, 'src/content/wallpapers', `${it.slug}.json`);
+    const alreadyExists = await exists(jsonPath);
+    if (!preview && !force && alreadyExists) continue;
     const buf = await render(it);
     if (preview) { await sharp(buf).jpeg({ quality: 88 }).toFile(path.join(preview, `${it.slug}.jpg`)); console.log('preview', it.slug); continue; }
-    const tmp = path.join('/tmp', `${it.slug}.png`);
+    let existingMeta = {};
+    if (alreadyExists) {
+      try { existingMeta = JSON.parse(await fs.readFile(jsonPath, 'utf8')); } catch {}
+    }
+    const tmp = path.join(os.tmpdir(), `${it.slug}.png`);
     await fs.writeFile(tmp, buf);
-    await processImage(tmp, it.slug, { ...it.meta, added: new Date().toISOString().slice(0, 10) });
+    await processImage(tmp, it.slug, {
+      ...it.meta,
+      title: existingMeta.title || it.meta.title,
+      description: existingMeta.description || it.meta.description,
+      story: existingMeta.story || it.meta.story,
+      added: existingMeta.added || new Date().toISOString().slice(0, 10),
+    });
+    await fs.unlink(tmp).catch(() => {});
     console.log('published', it.slug);
   }
 }
