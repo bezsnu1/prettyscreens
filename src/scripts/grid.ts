@@ -20,7 +20,8 @@ function initGrid(root: HTMLElement): void {
   let resolution = params.get('res') || 'all';
   let colorFamily = params.get('color') || 'all';
   let quickTag = params.get('quick') || 'all';
-  let sortBy = params.get('sort') || 'newest';
+  const defaultSort = root.getAttribute('data-default-sort') || 'newest';
+  let sortBy = params.get('sort') || defaultSort;
 
   const cards = Array.from(container.querySelectorAll<HTMLElement>('.card'));
   const emptyEl = root.querySelector<HTMLElement>('[data-filter-empty]');
@@ -64,7 +65,7 @@ function initGrid(root: HTMLElement): void {
     setOrDel('res', resolution, 'all');
     setOrDel('color', colorFamily, 'all');
     setOrDel('quick', quickTag, 'all');
-    setOrDel('sort', sortBy, 'newest');
+    setOrDel('sort', sortBy, defaultSort);
     const qs = next.toString();
     const url = window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash;
     history.replaceState(null, '', url);
@@ -131,6 +132,9 @@ function initGrid(root: HTMLElement): void {
       }
     } else {
       sorted.sort((a, b) => {
+        if (sortBy === 'featured') {
+          return Number(a.getAttribute('data-rank') || 0) - Number(b.getAttribute('data-rank') || 0);
+        }
         if (sortBy === 'resolution') {
           return Number(b.getAttribute('data-pixels') || 0) - Number(a.getAttribute('data-pixels') || 0);
         }
@@ -270,7 +274,7 @@ function initGrid(root: HTMLElement): void {
     resolution = 'all';
     colorFamily = 'all';
     quickTag = 'all';
-    sortBy = 'newest';
+    sortBy = defaultSort;
     visibleLimit = pageSize;
     syncButtons();
     window.dispatchEvent(new CustomEvent('wh-grid-reset'));

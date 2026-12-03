@@ -2,7 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import WallpaperCard from './WallpaperCard.astro';
 import Ad from './Ad.astro';
-import { ADSENSE_CLIENT, COLOR_META, getColorFamily, type ColorFamily } from '../lib/utils';
+import { ADSENSE_CLIENT, COLOR_META, curateOrder, getColorFamily, type ColorFamily } from '../lib/utils';
 
 interface Props {
   items: CollectionEntry<'wallpapers'>[];
@@ -11,11 +11,14 @@ interface Props {
   maxSsrItems?: number;
   /** Default the Device filter to the visitor's screen (phone → portrait, computer → landscape). */
   deviceDefault?: boolean;
+  /** 'featured' = curated, varied order (default sort "Featured"); 'newest' = by date. */
+  order?: 'featured' | 'newest';
 }
 
-const { items: rawItems, filterable = false, pageSize = 24, maxSsrItems = 72, deviceDefault = false } = Astro.props;
+const { items: rawItems, filterable = false, pageSize = 24, maxSsrItems = 72, deviceDefault = false, order = 'newest' } = Astro.props;
 const totalCount = rawItems.length;
-const items = rawItems.slice(0, maxSsrItems);
+const featured = order === 'featured';
+const items = (featured ? curateOrder(rawItems) : rawItems).slice(0, maxSsrItems);
 const pathKey = Astro.url.pathname.replace(/[^a-z0-9]+/gi, '-').replace(/(^-|-$)/g, '') || 'home';
 const gridId = `grid-${pathKey}-${items.length}`;
 
@@ -62,6 +65,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed;
   data-page-size={pageSize}
   data-ad-every={adsInFeed ? AD_EVERY : 0}
   data-device-default={deviceDefault ? '1' : undefined}
+  data-default-sort={featured ? 'featured' : 'newest'}
   data-grid-interactive={interactive ? '1' : undefined}
 >
   {filterable && items.length > 0 && (
@@ -127,6 +131,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed;
           <div class="filter-sort">
             <label class="sr-only" for={`${gridId}-sort`}>Sort wallpapers</label>
             <select id={`${gridId}-sort`} class="filter-select" data-filter-sort>
+              {featured && <option value="featured">Featured</option>}
               <option value="newest">Newest</option>
               <option value="resolution">Highest res</option>
               <option value="darkest">Darkest (OLED)</option>
@@ -182,7 +187,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed;
 
   <div class="grid" data-grid-container data-density="balanced">
     {/* With deviceDefault the first SSR cards may be hidden for this device, so none are eager */}
-    {items.map((wp, i) => <WallpaperCard wp={wp} eager={!deviceDefault && i < 4} hidden={i >= pageSize} />)}
+    {items.map((wp, i) => <WallpaperCard wp={wp} eager={!deviceDefault && i < 4} hidden={i >= pageSize} rank={i} />)}
   </div>
 
   {adsInFeed && (
@@ -206,7 +211,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed;
 
   {totalCount > items.length && (
     <p class="muted" style="text-align:center;margin-top:0.85rem;font-size:0.84rem;">
-      Showing newest {items.length} of {totalCount} — <a href="/search/">browse all in Search →</a>
+      Showing {featured ? 'featured' : 'newest'} {items.length} of {totalCount} — <a href="/search/">browse all in Search →</a>
     </p>
   )}
 </div>

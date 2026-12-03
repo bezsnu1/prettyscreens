@@ -6,9 +6,10 @@ interface Props {
   wp: CollectionEntry<'wallpapers'>;
   eager?: boolean;
   hidden?: boolean;
+  rank?: number;
 }
 
-const { wp, eager = false, hidden = false } = Astro.props;
+const { wp, eager = false, hidden = false, rank = 0 } = Astro.props;
 const { title, thumb, preview, downloads, color, width, height, orientation, category, tags, added } = wp.data;
 const thumbH = Math.round((600 * height) / width);
 // 2x candidate: the existing 1600px preview, so retina screens get sharp cards without new files
@@ -39,6 +40,7 @@ const ariaLabel = `${title}${tier ? ` (${tier} ${orientationLabel})` : ` (${orie
   data-tags={tags.join(',')}
   data-luma={luma}
   data-added={added.getTime()}
+  data-rank={rank}
   data-pixels={width * height}
   hidden={hidden || undefined}
 >

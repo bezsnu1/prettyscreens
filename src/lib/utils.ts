@@ -104,3 +104,68 @@ export function getColorFamily(hex: string): ColorFamily {
   if (h < 295) return 'purple';
   return 'pink';
 }
+
+// ---- Curated "Featured" order -------------------------------------------------------------
+// Build-time ordering for the default grid sort: the best-looking, most varied wallpapers first
+// (higher resolution, photographic categories) and never two look-alikes next to each other.
+// Nothing is hidden – this only changes the order. Orientation groups are curated separately
+// and then interleaved proportionally, so filtering to one device still gives a varied run.
+const PHOTO_CATEGORIES = new Set(['nature', 'landscape', 'space', 'city', 'ocean', 'mountains', 'winter']);
+const seriesKey = (id: string) => id.split('-').slice(0, 2).join('-');
+const hexToRgb = (hex: string) => {
+  const c = (hex || '#000000').replace('#', '');
+  return [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16) || 0);
+};
+const colorDistance = (a: string, b: string) => {
+  const [r1, g1, b1] = hexToRgb(a);
+  const [r2, g2, b2] = hexToRgb(b);
+  return Math.hypot(r1 - r2, g1 - g2, b1 - b2);
+};
+
+type WallpaperEntry = Awaited<ReturnType<typeof getWallpapers>>[number];
+
+function qualityScore(w: WallpaperEntry): number {
+  const long = Math.max(w.data.width, w.data.height);
+  let s = long >= 3840 ? 3 : long >= 2560 ? 2 : long >= 1920 ? 1 : 0;
+  if (PHOTO_CATEGORIES.has(w.data.category)) s += 1.5;
+  if (w.data.tags.length >= 6) s += 0.25;
+  return s;
+}
+
+function curateGroup(list: WallpaperEntry[]): WallpaperEntry[] {
+  // Stable base order: quality first, newest as the tie-break.
+  const pool = [...list].sort(
+    (a, b) => qualityScore(b) - qualityScore(a) || b.data.added.getTime() - a.data.added.getTime()
+  );
+  const out: WallpaperEntry[] = [];
+  while (pool.length) {
+    const recent = out.slice(-4);
+    // First candidate (within the best 40) that differs in series and colour from the recent ones.
+    const window = Math.min(pool.length, 40);
+    let pickIdx = -1;
+    for (let i = 0; i < window; i++) {
+      const c = pool[i];
+      const clash = recent.some(
+        (r, k) =>
+          seriesKey(r.id) === seriesKey(c.id) ||
+          (k >= recent.length - 2 && colorDistance(r.data.color, c.data.color) < 60)
+      );
+      if (!clash) {
+        pickIdx = i;
+        break;
+      }
+    }
+    out.push(pool.splice(pickIdx === -1 ? 0 : pickIdx, 1)[0]);
+  }
+  return out;
+}
+
+export function curateOrder<T extends WallpaperEntry>(items: T[]): T[] {
+  const groups = new Map<string, WallpaperEntry[]>();
+  for (const w of items) groups.set(w.data.orientation, [...(groups.get(w.data.orientation) ?? []), w]);
+  const ranked: { w: WallpaperEntry; pos: number }[] = [];
+  for (const g of groups.values()) {
+    curateGroup(g).forEach((w, i) => ranked.push({ w, pos: (i + 0.5) / g.length }));
+  }
+  return ranked.sort((a, b) => a.pos - b.pos).map((r) => r.w as T);
+}
