@@ -1,0 +1,31 @@
+# Code-rendered wallpapers — quality bar & idea registry
+
+Owner (2026-12-03): code-drawn wallpapers must **never repeat** and must be **polished, high quality**.
+Every agent that adds a code-rendered wallpaper must follow this file. If a wallpaper doesn't meet the bar, don't publish it.
+
+## Known problem (do not repeat it)
+Many existing procedural wallpapers are the **same template in a different colour** (e.g. the AMOLED "prism", "laser orbit / neon waves", "horizon lines" phone series, "minimal waves" desktop series). `npm run similar` shows them. A new colour is **not** a new wallpaper.
+
+## Hard rules
+1. **New idea every time.** Each wallpaper = a new combination of *motif + technique + composition*. Before you start, read the registry below; your motif+technique pair must not be there. Changing only the palette, the seed or line count does not count.
+2. **Similarity gate.** After rendering, run `npm run similar -- path/to/image.png`. If it fails (score < 0.05 to anything in the catalog), throw the image away and change the idea — don't just tweak colours.
+3. **Look at it.** Render a preview, open it and judge it honestly at phone and desktop size before publishing. Ask: would someone pick this over a photo? If not, don't publish.
+4. **Resolution:** desktop 3840×2160, phone 1440×3120 (ultrawide 5120×2160 optional). Render natively at that size — no upscaling.
+5. **Max 2 code wallpapers per run.** Quality over quantity.
+6. **No copying famous designs** (album covers, logos, film posters, brand shapes). Original compositions only.
+7. Add a line to the registry for every published wallpaper.
+
+## Quality checklist (all must be true)
+- **Depth:** at least 3 layers (background, mid, foreground/detail) — not a flat gradient with one shape.
+- **Light:** believable light — glow falloff, soft shadows, atmospheric haze or rim light. No hard, flat neon lines on pure black as the whole idea.
+- **Texture:** subtle film grain/noise (1–3%) to kill gradient banding; dithering on dark gradients.
+- **Composition:** clear focal point using thirds or golden ratio; phone wallpapers keep the top ~25% (clock) and bottom ~12% (dock) calm; desktop keeps the left third calm for icons.
+- **Colour:** harmonious palette of 3–5 colours with one accent; check it in both a dark and a light UI mockup.
+- **Detail at 100%:** crop a 1000×1000 piece at full resolution — it must still look intentional (no jaggies, no aliasing, no banding, no obvious repetition).
+- **Text** (only for motivational wallpapers): professional typography — see Phase 12 in `ROADMAP.md`.
+
+## Technique ideas (combine with a motif — each combination once)
+Flow fields · domain-warped noise · reaction–diffusion · Voronoi/Delaunay · L-systems & recursive trees · particle trails · ray-marched SDF shapes (soft shadows, AO) · metaballs · contour/topographic lines from noise · watercolour bleed simulation · paper-cut layered parallax · halftone & risograph print · glass/caustics · Truchet tiles · circle packing · strange attractors · phyllotaxis · moiré · procedural terrain with atmospheric perspective · aurora curtains · starfield + nebula volumes · ink-in-water simulation.
+
+## Registry (append one line per published code wallpaper)
+<!-- slug | motif | technique | composition | palette -->
