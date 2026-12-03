@@ -6,21 +6,31 @@ import { getWallpapers, slugify, titleCase } from '../../lib/utils';
 
 export async function getStaticPaths() {
   const all = await getWallpapers();
-  const tags = [...new Set(all.flatMap((w) => w.data.tags))];
-  return tags.map((t) => {
-    const items = all.filter((w) => w.data.tags.includes(t));
+  // Tags that differ only in spelling ("3d render" / "3d-render") share one slug: merge them into one page.
+  const variants = new Map<string, Map<string, number>>();
+  for (const w of all) {
+    for (const t of w.data.tags) {
+      const v = variants.get(slugify(t)) ?? new Map<string, number>();
+      v.set(t, (v.get(t) ?? 0) + 1);
+      variants.set(slugify(t), v);
+    }
+  }
+  return [...variants.entries()].map(([slug, v]) => {
+    const t = [...v.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    const items = all.filter((w) => w.data.tags.some((x) => slugify(x) === slug));
     const co = new Map<string, number>();
     for (const w of items) {
       for (const other of w.data.tags) {
-        if (other !== t) co.set(other, (co.get(other) || 0) + 1);
+        if (slugify(other) !== slug) co.set(other, (co.get(other) || 0) + 1);
       }
     }
     const relatedTags = [...co.entries()]
       .sort((a, b) => b[1] - a[1])
       .slice(0, 8)
-      .map(([tag]) => tag);
+      .map(([tag]) => tag)
+      .filter((tag, i, a) => a.findIndex((x) => slugify(x) === slugify(tag)) === i);
     return {
-      params: { tag: slugify(t) },
+      params: { tag: slug },
       props: { name: t, items, relatedTags },
     };
   });

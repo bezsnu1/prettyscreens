@@ -4,7 +4,14 @@ import { getWallpapers, slugify } from '../../lib/utils';
 
 const all = await getWallpapers();
 const counts = new Map<string, number>();
-all.flatMap((w) => w.data.tags).forEach((t) => counts.set(t, (counts.get(t) ?? 0) + 1));
+const seen = new Map<string, string>();
+for (const w of all) {
+  for (const k of new Set(w.data.tags.map((t) => slugify(t)))) {
+    const name = w.data.tags.find((t) => slugify(t) === k)!;
+    if (!seen.has(k)) seen.set(k, name);
+    counts.set(seen.get(k)!, (counts.get(seen.get(k)!) ?? 0) + 1);
+  }
+}
 const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 
 const breadcrumbJsonLd = {
