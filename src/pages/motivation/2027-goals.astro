@@ -448,9 +448,9 @@ const jsonLd = [
   .gl-controls { display: grid; gap: 1.1rem; }
   .gl-controls fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 0.5rem; min-width: 0; }
   .gl-controls legend { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
-  .gl-field { display: grid; gap: 0.3rem; font-size: 0.85rem; color: var(--muted); }
-  .gl-field input, .gl-field select { height: 44px; padding: 0 0.8rem; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font: inherit; font-size: 0.95rem; }
-  .gl-row { grid-template-columns: 1fr 1fr; }
+  .gl-field { display: grid; gap: 0.3rem; font-size: 0.85rem; color: var(--muted); min-width: 0; }
+  .gl-field input, .gl-field select { width: 100%; min-width: 0; height: 44px; padding: 0 0.8rem; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font: inherit; font-size: 0.95rem; }
+  .gl-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .gl-bgs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .gl-bg { width: 48px; height: 48px; padding: 0; border-radius: var(--radius-sm); border: 2px solid transparent; overflow: hidden; cursor: pointer; outline-offset: 2px; }
   .gl-bg img { width: 100%; height: 100%; object-fit: cover; display: block; }

@@ -838,6 +838,19 @@
   outline-offset: 2px;
 }
 
+@media (max-width: 820px), (pointer: coarse) {
+  .wp-tool {
+    width: 44px;
+    height: 44px;
+  }
+
+  .preview-tab {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
 .wp-customize-row {
   display: flex;
   flex-wrap: wrap;
