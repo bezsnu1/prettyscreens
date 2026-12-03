@@ -104,3 +104,12 @@ export function builtThemes(all: Wp[]) {
     (x) => x.items.length >= MOTIVATION_MIN_ITEMS,
   );
 }
+
+/**
+ * "Today's motivation": a stable daily pick. Items are ordered by id so the pick only changes when the
+ * date changes (or wallpapers are added). The same formula runs in the browser (local date) and at build
+ * time for the RSS feed; keep them in sync.
+ */
+export const dailyOrder = (items: Wp[]) => [...items].sort((a, b) => a.id.localeCompare(b.id));
+export const epochDay = (d: Date) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+export const dailyIndex = (day: number, n: number) => (n ? ((day % n) + n) % n : 0);

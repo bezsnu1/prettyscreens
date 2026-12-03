@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
 import { getWallpapers, img, slugify } from '../../lib/utils';
-import { THEMES, builtThemes, motivationItems } from '../../lib/motivation';
+import { THEMES, builtThemes, motivationItems, dailyOrder, dailyIndex, epochDay } from '../../lib/motivation';
 
 const all = await getWallpapers();
 const items = motivationItems(all);
@@ -15,6 +15,22 @@ const themes = THEMES.filter((t) => items.some((w) => w.data.tags.includes(t.tag
 const hero = items.find((w) => w.data.orientation === 'portrait') ?? items[0];
 const phones = items.filter((w) => w.data.orientation === 'portrait').length;
 const pageUrl = new URL('/motivation/', Astro.site).href;
+
+// Today's motivation: build-time pick, re-picked in the browser with the visitor's local date.
+const daily = dailyOrder(items).map((w) => {
+  const best = [...w.data.downloads].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+  return {
+    slug: w.id,
+    title: w.data.title,
+    preview: img(w.data.preview),
+    w: w.data.width,
+    h: w.data.height,
+    file: img(best.file),
+    size: `${best.width}×${best.height}`,
+    color: w.data.color,
+  };
+});
+const todayPick = daily[dailyIndex(epochDay(new Date()), daily.length)];
 
 const jsonLd = [
   {
@@ -88,6 +104,20 @@ const jsonLd = [
     )}
   </section>
 
+  {todayPick && (
+    <section class="mot-today" aria-labelledby="mot-today-h" data-daily={JSON.stringify(daily)}>
+      <a class="mot-today-img" id="mot-today-link" href={`/wallpaper/${todayPick.slug}/`} style={`background:${todayPick.color}`}>
+        <img id="mot-today-pic" src={todayPick.preview} alt={todayPick.title} width="320" height={Math.round((320 * todayPick.h) / todayPick.w)} loading="lazy" decoding="async" />
+      </a>
+      <div class="mot-today-copy">
+        <h2 id="mot-today-h">Today's motivation</h2>
+        <p class="mot-today-title" id="mot-today-title">{todayPick.title}</p>
+        <p class="muted mot-today-sub">A new one every day. <a href="/motivation/rss.xml">Follow by RSS</a></p>
+        <a class="btn" id="mot-today-dl" href={todayPick.file} download>Download <span id="mot-today-size">{todayPick.size}</span></a>
+      </div>
+    </section>
+  )}
+
   <Grid items={items} filterable={true} />
   <Ad placement="top-banner" />
 
@@ -105,7 +135,45 @@ const jsonLd = [
   </section>
 </Base>
 
+<script>
+  // Same formula as dailyIndex/epochDay in src/lib/motivation.ts, with the visitor's local date
+  // (the RSS feed uses the full list; the page narrows it to the visitor's screen shape).
+  const sec = document.querySelector<HTMLElement>('[data-daily]');
+  if (sec) {
+    try {
+      const all = JSON.parse(sec.dataset.daily || '[]');
+      // Phones get a phone wallpaper, computers a desktop one (same rotation within each group).
+      const portrait = window.matchMedia('(max-aspect-ratio: 1/1)').matches;
+      const fit = all.filter((i: { w: number; h: number }) => i.h >= i.w === portrait);
+      const list = fit.length ? fit : all;
+      const d = new Date();
+      const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+      const item = list.length ? list[((day % list.length) + list.length) % list.length] : null;
+      const pic = document.getElementById('mot-today-pic') as HTMLImageElement | null;
+      if (item && pic && !pic.src.endsWith(item.preview)) {
+        pic.src = item.preview;
+        pic.alt = item.title;
+        pic.height = Math.round((320 * item.h) / item.w);
+        (document.getElementById('mot-today-link') as HTMLAnchorElement).href = `/wallpaper/${item.slug}/`;
+        document.getElementById('mot-today-title')!.textContent = item.title;
+        (document.getElementById('mot-today-dl') as HTMLAnchorElement).href = item.file;
+        document.getElementById('mot-today-size')!.textContent = item.size;
+      }
+    } catch {}
+  }
+</script>
+
 <style>
+  .mot-today { display: grid; grid-template-columns: 112px 1fr; gap: 1.1rem; align-items: center; margin: 0 0 2.25rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); }
+  .mot-today-img { display: block; border-radius: var(--radius-sm); overflow: hidden; }
+  .mot-today-img img { display: block; width: 100%; height: auto; }
+  .mot-today h2 { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.35rem; }
+  .mot-today-title { font-family: var(--font-display, Georgia, serif); font-size: clamp(1.2rem, 3.2vw, 1.6rem); line-height: 1.15; margin: 0 0 0.4rem; text-wrap: balance; }
+  .mot-today-sub { font-size: 0.85rem; margin: 0 0 0.8rem; }
+  .mot-today-sub a { color: inherit; }
+  .mot-today .btn { min-height: 44px; display: inline-flex; align-items: center; gap: 0.35rem; }
+  .mot-today .btn span { opacity: 0.7; font-weight: 400; }
+  @media (min-width: 820px) { .mot-today { grid-template-columns: 160px 1fr; gap: 1.75rem; padding: 1.25rem; } }
   .mot-hero { display: grid; grid-template-columns: 1fr; gap: 1.75rem; align-items: center; margin: 0.5rem 0 2.25rem; }
   .mot-hero h1 { font-family: var(--font-display, Georgia, serif); font-weight: 400; font-size: clamp(2.2rem, 7vw, 3.6rem); line-height: 1.04; margin: 0 0 0.9rem; text-wrap: balance; }
   .mot-lead { font-size: clamp(1.05rem, 2.6vw, 1.25rem); line-height: 1.5; margin: 0 0 0.75rem; max-width: 34ch; text-wrap: pretty; }
