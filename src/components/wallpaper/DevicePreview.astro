@@ -5,11 +5,14 @@ interface Props {
   color: string;
   previewUrl: string;
   previewAvifUrl: string;
+  /** Optional AVIF srcset with a larger detail variant (needs `sizes`). */
+  avifSrcset?: string;
+  sizes?: string;
   previewW: number;
   previewH: number;
 }
 
-const { title, orientation, color, previewUrl, previewAvifUrl, previewW, previewH } = Astro.props;
+const { title, orientation, color, previewUrl, previewAvifUrl, avifSrcset, sizes, previewW, previewH } = Astro.props;
 ---
 <div class={`wp-image ${orientation}`} id="wp-preview-frame" data-mode="original" data-phone-view="lock" style={`background:${color}`}>
   <div class="device-chrome device-desktop-bar" aria-hidden="true">
@@ -34,7 +37,7 @@ const { title, orientation, color, previewUrl, previewAvifUrl, previewW, preview
   </div>
   <button type="button" class="wp-image-trigger" id="wp-image-trigger" aria-label={`Inspect ${title} in fullscreen`}>
     <picture>
-      <source srcset={previewAvifUrl} type="image/avif" />
+      <source srcset={avifSrcset ?? previewAvifUrl} sizes={avifSrcset ? sizes : undefined} type="image/avif" />
       <img
         id="wp-main-img"
         src={previewUrl}
