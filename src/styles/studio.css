@@ -912,6 +912,31 @@
   .st-stage-col { top: 50px; }
 }
 
+/* Touch screens: every control is at least 44px tall so it is easy to hit with a thumb. */
+@media (pointer: coarse), (max-width: 960px) {
+  .st-tbtn,
+  .st-tab,
+  .st-pal-chip,
+  .st-mini-pill {
+    min-height: 44px;
+  }
+  .st-tbtn { min-width: 44px; }
+  .st-ov-btn {
+    min-height: 44px;
+    padding-inline: 0.7rem;
+  }
+  .st-link,
+  .st-link-xs {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .st-app input[type='color'] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 520px) {
   .st-topbar {
     flex-wrap: wrap;
