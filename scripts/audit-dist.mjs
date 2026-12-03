@@ -84,10 +84,12 @@ for (const file of htmlFiles) {
 
   // Single <h1> check (Item 82)
   const h1Count = (noScripts.match(/<h1\b/gi) || []).length;
-  if (h1Count !== 1) badH1Pages++;
+  // Card fragments fetched by scripts (e.g. /home-more/) are not pages: no h1 or canonical needed.
+  const isFragment = /<html\b[^>]*\bdata-page-fragment\b/i.test(html);
+  if (h1Count !== 1 && !isFragment) badH1Pages++;
 
   // Canonical link check
-  if (!/<link\s+rel="canonical"\s+href="https:\/\/[^"]+"/i.test(noScripts)) {
+  if (!isFragment && !/<link\s+rel="canonical"\s+href="https:\/\/[^"]+"/i.test(noScripts)) {
     missingCanonical++;
   }
 

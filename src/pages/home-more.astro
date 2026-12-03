@@ -1,0 +1,21 @@
+---
+// Not a page for people or search engines: the homepage grid (grid.ts) fetches these extra cards
+// on demand, so the homepage HTML carries only the first page per device. Kept out of the sitemap
+// (astro.config.mjs) and marked noindex (here and in public/_headers).
+import WallpaperCard from '../components/WallpaperCard.astro';
+import { getWallpapers } from '../lib/utils';
+import { homeGallery } from '../lib/home-gallery';
+
+const { more } = homeGallery(await getWallpapers());
+---
+<!doctype html>
+<html lang="en" data-page-fragment>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, follow" />
+    <title>More wallpapers</title>
+  </head>
+  <body>
+    {more.map(({ wp, rank }) => <WallpaperCard wp={wp} hidden={true} rank={rank} />)}
+  </body>
+</html>

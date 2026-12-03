@@ -92,6 +92,37 @@ function initGrid(root: HTMLElement): void {
 
   let matchedCards: HTMLElement[] = [];
 
+  // Extra cards kept out of the first HTML (homepage weight): a static fragment fetched once,
+  // when the visitor asks for more or changes a filter/sort, or when the browser is idle.
+  let moreSrc = root.getAttribute('data-more-src') || '';
+  let morePromise: Promise<void> | null = null;
+  const fetchMore = (): Promise<void> => {
+    if (!moreSrc) return Promise.resolve();
+    morePromise ??= fetch(moreSrc, { credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
+      .then((html) => {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const known = new Set(cards.map((c) => c.querySelector('.card-link')?.getAttribute('href')));
+        doc.querySelectorAll<HTMLElement>('article.card').forEach((card) => {
+          if (known.has(card.querySelector('.card-link')?.getAttribute('href'))) return;
+          const node = document.importNode(card, true) as HTMLElement;
+          node.hidden = true;
+          container.appendChild(node);
+          cards.push(node);
+        });
+        window.dispatchEvent(new CustomEvent('wh-saved-updated'));
+      })
+      .catch(() => {})
+      .finally(() => {
+        moreSrc = '';
+      });
+    return morePromise;
+  };
+  const withMore = (fn: () => void) => {
+    fn();
+    if (moreSrc) void fetchMore().then(fn);
+  };
+
   // In-feed ad tiles. Each tile is created once and only moved when the card
   // order or filters change, so "Load more" never reloads an existing ad.
   const adTemplate = root.querySelector<HTMLTemplateElement>('[data-grid-ad-template]');
@@ -195,7 +226,9 @@ function initGrid(root: HTMLElement): void {
           : `Showing ${shownCount} of ${matchedCount}`;
     }
     if (emptyEl) emptyEl.hidden = matchedCount > 0;
-    if (loadMoreWrap) loadMoreWrap.hidden = matchedCount <= visibleLimit;
+    // While more cards wait on the server, keep the button: the next fetch may add matches.
+    if (loadMoreWrap) loadMoreWrap.hidden = matchedCount <= visibleLimit && !moreSrc;
+    if (countEl && moreSrc) countEl.textContent = `Showing ${shownCount}`;
     placeAds();
     if (pushUrl) syncUrl();
   };
@@ -205,7 +238,7 @@ function initGrid(root: HTMLElement): void {
       orientation = btn.getAttribute('data-filter-orientation') || 'all';
       visibleLimit = pageSize;
       syncButtons();
-      apply(true);
+      withMore(() => apply(true));
     });
   });
 
@@ -214,7 +247,7 @@ function initGrid(root: HTMLElement): void {
       resolution = btn.getAttribute('data-filter-resolution') || 'all';
       visibleLimit = pageSize;
       syncButtons();
-      apply(true);
+      withMore(() => apply(true));
     });
   });
 
@@ -223,7 +256,7 @@ function initGrid(root: HTMLElement): void {
       colorFamily = btn.getAttribute('data-filter-color') || 'all';
       visibleLimit = pageSize;
       syncButtons();
-      apply(true);
+      withMore(() => apply(true));
     });
   });
 
@@ -254,7 +287,7 @@ function initGrid(root: HTMLElement): void {
 
   sortSelect?.addEventListener('change', () => {
     sortBy = sortSelect.value;
-    apply(true);
+    withMore(() => apply(true));
   });
 
   randomBtn?.addEventListener('click', () => {
@@ -266,6 +299,14 @@ function initGrid(root: HTMLElement): void {
 
   loadMoreBtn?.addEventListener('click', () => {
     visibleLimit += pageSize;
+    if (moreSrc) {
+      loadMoreBtn.disabled = true;
+      void fetchMore().then(() => {
+        loadMoreBtn.disabled = false;
+        apply(false);
+      });
+      return;
+    }
     apply(false);
   });
 
@@ -278,7 +319,7 @@ function initGrid(root: HTMLElement): void {
     visibleLimit = pageSize;
     syncButtons();
     window.dispatchEvent(new CustomEvent('wh-grid-reset'));
-    apply(true);
+    withMore(() => apply(true));
   });
 
   window.addEventListener('wh-grid-orient', (e) => {
@@ -286,18 +327,31 @@ function initGrid(root: HTMLElement): void {
     orientation = detail?.orient || 'all';
     visibleLimit = pageSize;
     syncButtons();
-    apply(true);
+    withMore(() => apply(true));
   });
 
   window.addEventListener('wh-grid-quick-filter', (e) => {
     const detail = (e as CustomEvent<{ quick?: string }>).detail;
     quickTag = detail?.quick || 'all';
     visibleLimit = pageSize;
-    apply(true);
+    withMore(() => apply(true));
   });
 
   syncButtons();
   apply(false);
+
+  // Fetch the extra cards a little before the visitor reaches "Load more", so it feels instant.
+  if (moreSrc && loadMoreWrap && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        void fetchMore().then(() => apply(false));
+      },
+      { rootMargin: '800px 0px' },
+    );
+    io.observe(loadMoreWrap);
+  }
 }
 
 document.querySelectorAll<HTMLElement>('[data-grid-wrapper][data-grid-interactive="1"]').forEach(initGrid);

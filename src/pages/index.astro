@@ -7,6 +7,7 @@ import Ad from '../components/Ad.astro';
 import { SITE } from '../site.config.mjs';
 import { getWallpapers, img, titleCase, slugify } from '../lib/utils';
 import { builtSeasons } from '../lib/seasons';
+import { homeGallery, HOME_MORE_URL } from '../lib/home-gallery';
 
 const all = await getWallpapers();
 // In-season landing page links: the specific holiday wins over the general season (home.ts shows the
@@ -23,14 +24,9 @@ const desktopItems = all.filter((w) => w.data.orientation === 'landscape');
 const phoneItems = all.filter((w) => w.data.orientation === 'portrait');
 
 // Homepage gallery: computers see desktop wallpapers, phones see phone wallpapers (Grid picks by
-// screen shape). Variants of one image (…-4k / …-phone / …-21-9) appear only once per device.
-const baseKey = (id: string) => id.replace(/-(4k|phone|mobile|desktop|21-9|ultrawide|tablet|uhd)$/, '');
-const dedupe = (list: typeof all) => {
-  const seen = new Set<string>();
-  return list.filter((w) => !seen.has(baseKey(w.id)) && Boolean(seen.add(baseKey(w.id))));
-};
-// Default order of the grid is the curated "Featured" order (see curateOrder in lib/utils.ts).
-const homeItems = [...dedupe(desktopItems), ...dedupe(phoneItems)];
+// screen shape), in the curated "Featured" order. Only the first page per device is in this HTML;
+// the rest comes from /home-more/ on demand (lib/home-gallery.ts) to keep the homepage light.
+const gallery = homeGallery(all);
 
 // Hero: photographic images only (no line-art), rotated daily at build time (the site rebuilds
 // many times a day). Computers get a landscape image, phones a portrait one, both sharp via srcset.
@@ -161,7 +157,7 @@ const websiteJsonLd = {
         <button type="button" data-quick="space" aria-pressed="false">Space</button>
       </div>
     </div>
-    <Grid items={homeItems} filterable={true} maxSsrItems={96} deviceDefault={true} order="featured" />
+    <Grid items={all} ranked={gallery.ssr} moreSrc={HOME_MORE_URL} moreCount={gallery.more.length} filterable={true} deviceDefault={true} order="featured" />
     {all.length > 48 && (
       <div class="center-row">
         <a class="btn secondary" href="/search/">Browse all {all.length} wallpapers</a>

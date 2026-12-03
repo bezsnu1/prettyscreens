@@ -41,7 +41,8 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: (page) => !thinTagUrls.has(page),
+      // /home-more/ is a card fragment the homepage fetches, not a page.
+      filter: (page) => !thinTagUrls.has(page) && !page.endsWith('/home-more/'),
     }),
   ],
 });

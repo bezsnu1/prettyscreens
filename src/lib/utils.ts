@@ -122,7 +122,7 @@ const colorDistance = (a: string, b: string) => {
   return Math.hypot(r1 - r2, g1 - g2, b1 - b2);
 };
 
-type WallpaperEntry = Awaited<ReturnType<typeof getWallpapers>>[number];
+export type WallpaperEntry = Awaited<ReturnType<typeof getWallpapers>>[number];
 
 function qualityScore(w: WallpaperEntry): number {
   const long = Math.max(w.data.width, w.data.height);
