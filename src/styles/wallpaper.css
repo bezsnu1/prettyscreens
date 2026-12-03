@@ -962,3 +962,36 @@
   font-size: 0.8rem;
   color: var(--muted);
 }
+
+/* ---- 13.5 polish: typography, breadcrumb, sticky sidebar ---- */
+.wp-sidebar h1 { text-wrap: balance; }
+.wp-sidebar > .muted,
+.wp-story p { text-wrap: pretty; }
+.wp-story p { max-width: 68ch; }
+.wp-works { text-wrap: pretty; }
+
+@media (min-width: 901px) {
+  .wp-sidebar {
+    position: sticky;
+    top: 4.5rem;
+    max-height: calc(100vh - 5.5rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+@media (max-width: 640px) {
+  nav.breadcrumbs {
+    display: flex;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    gap: 0.35rem;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  nav.breadcrumbs > span[aria-current] {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
