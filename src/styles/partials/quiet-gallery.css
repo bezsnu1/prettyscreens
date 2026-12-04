@@ -119,7 +119,9 @@ h2 { font-weight: 600; letter-spacing: -0.015em; font-size: clamp(1.1rem, 1.6vw,
 .card-sub { font-size: 0.74rem; opacity: 0.8; }
 @media (hover: none) {
   .card-badges, .card-overlay, .card-preview-btn { display: none; }
-  .card-save-btn { opacity: 0.9; }
+  /* Bottom-right sits in the phone dock zone, clear of centred quote text. */
+  .card .card-save-btn { opacity: 0.8; top: auto; left: auto; right: 6px; bottom: 6px; width: 36px; height: 36px; min-width: 36px; min-height: 36px; }
+  .card .card-save-btn.is-saved { opacity: 1; }
 }
 .card:has(.card-img:not(.is-loaded))::before { display: none; }
 .card-img { opacity: 1; }

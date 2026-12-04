@@ -135,12 +135,13 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.2 Same cap for other grid pages** — check HTML weight of `/category/*`, `/tag/*`, `/color/*`; where above ~140 KB, lower `maxSsrItems` or use the `/home-more/` fragment pattern (`src/lib/home-gallery.ts`).
 - [x] **A.3 Tag route warning** — the build warns that `/tag/3d-render` conflicts with another `/tag/[tag]` route (two tags give the same slug). Make slugs unique or merge the tags so no page is silently skipped (`src/pages/tag/[tag].astro`).
 - [x] **A.4 No quote wallpapers in guide picks** — guide "pick" grids (4K monitor, Linux, blurry fix, Chromebook, iPad, Steam Deck) showed motivational wallpapers with text on them; now excluded via the `motivation` tag.
-- [ ] **A.5 Bookmark button over quote text** — on small cards the save button can overlap quote text of motivation wallpapers (e.g. `Grid`/card CSS); move it or reduce its size on cards under ~200px wide.
+- [x] **A.5 Bookmark button over quote text** (touch: small bottom-right button in the dock zone) — on small cards the save button can overlap quote text of motivation wallpapers (e.g. `Grid`/card CSS); move it or reduce its size on cards under ~200px wide.
 - [ ] **A.6 Real light-theme screenshot pass** — remaining 13.12 work: check desktop (1440px) in light theme for `/`, `/motivation/`, wallpaper page, tag page.
 
 ---
 
 ## Completed Log
+- 2026-12-04: A.5 — on touch screens the card save button moved from top-left to a 36px bottom-right button (dock zone) so it no longer covers quote text on motivation cards; desktop hover behaviour unchanged.
 - 2026-12-04: A.4 — Guide pick grids no longer include quote wallpapers. Checked home, motivation, create and a guide at 390px (dark and light); the rest looked fine. 11.1 skipped this run (no time for a quality-bar procedural piece).
 - 2026-12-04: A.2 — Category, tag and color pages now render at most 48 cards (`maxSsrItems={48}`). Largest pages shrank from 187–195 KB to 131–137 KB of HTML (e.g. /tag/phone 195 → 137 KB). The rest stays reachable through the existing "browse all in Search" link. Build and content checks pass; no headless browser was used in this run.
 - 2026-12-03: A.3 — Tags that differ only in spelling ("3d render" / "3d-render") now share one `/tag/<slug>/` page listing wallpapers from both variants; the tag index shows one entry per slug and related tags are de-duplicated. The build conflict warning is gone; no wallpaper data changed.
