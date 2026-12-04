@@ -1,0 +1,133 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import { getWallpapers } from '../../lib/utils';
+
+// Photo-real 4K landscapes with a wide horizon (crop well to 21:9) first, then two native panoramic pieces.
+const all = (await getWallpapers()).filter((w) => w.data.orientation === 'landscape' && !w.data.tags.includes('motivation'));
+const panoramic = all.filter((w) => w.data.width / w.data.height >= 2.2);
+const wide4k = all.filter((w) => w.data.width >= 3840 && w.data.width / w.data.height < 2.2 && w.data.category === 'nature');
+const picks = [...wide4k.slice(0, 4), ...panoramic.slice(0, 2)];
+
+const pageUrl = new URL('/guides/ultrawide/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Ultrawide wallpapers', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Ultrawide Wallpaper Guide: 21:9 and 32:9 Without Stretching"
+  description="Which file size to download for 3440×1440, 2560×1080 and 5120×1440 monitors, how to crop a 4K wallpaper to 21:9, and how to set it on Windows and macOS."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Ultrawide wallpapers</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>Ultrawide wallpapers: how to get 21:9 and 32:9 without stretching</h1>
+    <p class="muted">
+      An ultrawide monitor makes a normal wallpaper look wrong in one of two ways: the picture is stretched sideways, or
+      it is zoomed in so far that the top and bottom disappear and the rest turns soft. Both come from the same thing:
+      the shape of the image does not match the shape of the screen. Here is how to pick the right file and set it up.
+    </p>
+
+    <h2>Step 1: Know your screen's shape</h2>
+    <p>
+      Ultrawide monitors come in a few standard sizes. The number that matters most is the aspect ratio, because a
+      wallpaper with the same shape fills the screen without any cropping.
+    </p>
+    <ul>
+      <li><strong>3440×1440 (21:9)</strong> is the common 34-inch ultrawide. It is the most popular size by far.</li>
+      <li><strong>2560×1080 (21:9)</strong> is the entry-level version on 29-inch and budget 34-inch screens. Same shape, fewer pixels.</li>
+      <li><strong>3840×1600 (24:10)</strong> is used by some 38-inch models. Slightly taller than 21:9, so 21:9 images lose a little at the sides.</li>
+      <li><strong>5120×1440 (32:9)</strong> is the "super ultrawide" 49-inch format, as wide as two 27-inch 1440p monitors side by side.</li>
+    </ul>
+    <p>
+      Not sure which one you have? The <a href="/guides/screen-resolutions/">screen resolution checker</a> reads your
+      size automatically. On Windows, the value next to <strong>Display resolution</strong> in
+      <strong>Settings → System → Display</strong> is the one to use.
+    </p>
+
+    <h2>Step 2: Pick a file that is wide enough</h2>
+    <p>
+      The rule is simple: the wallpaper should be at least as wide as your screen <em>after</em> it has been cropped to
+      your shape. A 16:9 picture always loses its top and bottom on an ultrawide, so check how much width is left:
+    </p>
+    <ul>
+      <li><strong>For 3440×1440:</strong> a 3840×2160 (4K) wallpaper is enough. Cropped to 21:9 it becomes about 3840×1646, which then scales <em>down</em> to 3440×1440, so it stays sharp. A 2560×1440 file is too small: it has to be enlarged by about 34% and will look soft.</li>
+      <li><strong>For 2560×1080:</strong> any 4K or 2K wallpaper works, even a 1920×1080 one only needs a small enlargement.</li>
+      <li><strong>For 5120×1440:</strong> a 4K wallpaper is not wide enough. Cropped to 32:9 it is 3840×1080 and has to be enlarged by a third. Look for panoramic images, or make a native 5120×1440 design (see below).</li>
+    </ul>
+    <p>
+      The <a href="/resolution/3440x1440/">3440×1440 page</a> and the <a href="/ultrawide/">ultrawide collection</a> list
+      images that are already close to 21:9, so nothing important gets cut off.
+    </p>
+
+    <h2>Step 3: Crop it to your exact size</h2>
+    <p>
+      Letting the system crop the picture works, but it always cuts from the centre. Cropping it yourself gives a
+      better result, because you get a file with exactly your monitor's pixels.
+    </p>
+    <ol>
+      <li>Open any landscape wallpaper and open the <strong>Size</strong> menu next to Download.</li>
+      <li>Under <strong>Crop to fit a screen</strong>, choose <strong>Ultrawide 21:9 — 3440×1440</strong>, or <strong>My screen (auto crop)</strong> to use your current monitor's size.</li>
+      <li>The crop is made in your browser from the largest file, and you download a ready-made PNG.</li>
+    </ol>
+    <p>
+      Pictures with a wide horizon, a low skyline or soft gradients survive a 21:9 crop best. A tall subject, such as a
+      single tree, a tower or a portrait, tends to lose its top. For 32:9, <a href="/create/">Studio</a> has a
+      5120×1440 preset, so gradients and layered landscapes can be made at the native size with nothing to crop.
+    </p>
+
+    <h2>Step 4: Set it on Windows 11</h2>
+    <ol>
+      <li>Right-click the desktop and choose <strong>Personalize → Background</strong>.</li>
+      <li>Pick <strong>Picture</strong>, click <strong>Browse photos</strong> and select your file.</li>
+      <li>Under <strong>Choose a fit for your desktop image</strong>, select <strong>Fill</strong>. Avoid <strong>Stretch</strong>, which squashes the picture, and <strong>Fit</strong>, which adds black bars.</li>
+    </ol>
+    <p>
+      Running an ultrawide next to a normal monitor? Give each screen its own file: right-click the picture in
+      <strong>Recent images</strong> and pick the monitor. The <a href="/guides/dual-monitor/">dual monitor guide</a>
+      covers spanning one picture across both and the full <a href="/guides/windows-11/">Windows 11 guide</a> has the
+      remaining settings.
+    </p>
+
+    <h2>Step 5: Set it on macOS</h2>
+    <p>
+      Open <strong>System Settings → Wallpaper</strong>, click <strong>Add Photo</strong> or <strong>Add Folder</strong>,
+      and pick your file. Use <strong>Fill Screen</strong> in the menu next to the preview. With more than one display,
+      each one can have its own picture. Details are in the <a href="/guides/macos/">macOS guide</a>.
+    </p>
+
+    <h2>Tips for a curved screen</h2>
+    <ul>
+      <li><strong>Keep the subject near the middle.</strong> On a curved 34-inch or 49-inch screen the edges sit at an angle and partly in your peripheral vision.</li>
+      <li><strong>Calm edges are fine.</strong> Taskbar icons and desktop shortcuts usually live at the edges, so a quiet sky or dark foreground there keeps them readable.</li>
+      <li><strong>Watch out for straight lines.</strong> Strong horizontal lines near the top or bottom can look bent on a tight curve; a horizon near the middle looks natural.</li>
+    </ul>
+    <p>
+      If a wallpaper still looks soft after all this, the <a href="/guides/blurry-wallpaper-fix/">blurry wallpaper fix</a>
+      walks through scaling and compression causes one by one.
+    </p>
+  </article>
+
+  {picks.length > 0 && (
+    <section aria-labelledby="uw-heading">
+      <div class="section-head">
+        <h2 id="uw-heading">Wide wallpapers that crop well to 21:9</h2>
+        <a class="section-count" href="/resolution/3440x1440/">All 3440×1440 wallpapers →</a>
+      </div>
+      <Grid items={picks} />
+    </section>
+  )}
+</Base>
