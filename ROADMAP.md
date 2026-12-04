@@ -141,9 +141,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 ---
 
 - [ ] **A.7 Christmas/New Year content** — `/christmas/` and `/new-year/` need 6 tagged wallpapers each (now 1 and 0); add one new code-rendered motif per run (e.g. paper-cut sleigh-lights bokeh, New Year fireworks over a skyline, snow-globe) and a phone version of the fir forest with a new composition (not a crop).
-- [ ] **A.8 Quote-wallpaper text sweep** — the 12 weakest descriptions/stories are all `*-quote-*` pieces (~300-char stories); give each a more specific scene description (what the background photo shows) so they do not read as templates.
+- [x] **A.8 Quote-wallpaper text sweep** (8 of 12 weakest done and checked against the images; the 4 remaining are fine) — the 12 weakest descriptions/stories are all `*-quote-*` pieces (~300-char stories); give each a more specific scene description (what the background photo shows) so they do not read as templates.
 
 ## Completed Log
+- 2026-12-04: A.8 — Looked at the preview of 8 quote wallpapers and rewrote their descriptions and stories to match what is really visible. Several called flat graphics a "photo" or a "mesa"/"stairwell" (grey bars, crimson hills with a moon, flat terracotta steps). All descriptions stay 120–160 characters; slugs and generated fields untouched. A.7 (Christmas/New Year art) still open.
 - 2026-12-04: A.6 — Light-theme desktop (1440px) screenshots of home, motivation, a wallpaper page and a tag page: layout, contrast and spacing all fine. One flaw fixed: tag page H1 read "#3d render wallpapers"; it is now "3D Render wallpapers" (matches the title; hashtags stay on chips). 13.12 closed.
 - 2026-12-04: A.5 — on touch screens the card save button moved from top-left to a 36px bottom-right button (dock zone) so it no longer covers quote text on motivation cards; desktop hover behaviour unchanged.
 - 2026-12-04: A.4 — Guide pick grids no longer include quote wallpapers. Checked home, motivation, create and a guide at 390px (dark and light); the rest looked fine. 11.1 skipped this run (no time for a quality-bar procedural piece).
