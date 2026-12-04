@@ -140,6 +140,9 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 ---
 
+- [ ] **A.7 Christmas/New Year content** — `/christmas/` and `/new-year/` need 6 tagged wallpapers each (now 1 and 0); add one new code-rendered motif per run (e.g. paper-cut sleigh-lights bokeh, New Year fireworks over a skyline, snow-globe) and a phone version of the fir forest with a new composition (not a crop).
+- [ ] **A.8 Quote-wallpaper text sweep** — the 12 weakest descriptions/stories are all `*-quote-*` pieces (~300-char stories); give each a more specific scene description (what the background photo shows) so they do not read as templates.
+
 ## Completed Log
 - 2026-12-04: A.6 — Light-theme desktop (1440px) screenshots of home, motivation, a wallpaper page and a tag page: layout, contrast and spacing all fine. One flaw fixed: tag page H1 read "#3d render wallpapers"; it is now "3D Render wallpapers" (matches the title; hashtags stay on chips). 13.12 closed.
 - 2026-12-04: A.5 — on touch screens the card save button moved from top-left to a 36px bottom-right button (dock zone) so it no longer covers quote text on motivation cards; desktop hover behaviour unchanged.
@@ -205,3 +208,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - 2026-12-03: Wallpaper page polish (part of 13.5): text-wrap balance/pretty, sticky desktop sidebar, single-line breadcrumb on mobile.
 - 2026-12-03: 12.2 — 6 more quote wallpapers (gym, discipline, stoic 4K, work 4K, calm 4K, study) via `scripts/motivation-wallpapers.mjs`; 12/24 done. Theme pages still need ≥6 each to be built.
 - 2026-12-03: Added 6 more motivational quote wallpapers (18/24): gym, morning, Seneca stoic, discipline phone + gym and work desktops.
+- 2026-12-04: 11.1 — new code-rendered 4K wallpaper `christmas-eve-fir-forest-cabin-moonlight-4k` (paper-cut layered fir ridges, mist, moon, snow, one lit cabin; first `christmas`-tagged piece, registered in docs/PROCEDURAL_ART.md; similarity gate passed). Added A.7/A.8.

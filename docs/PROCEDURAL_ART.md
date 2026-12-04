@@ -31,3 +31,4 @@ Flow fields · domain-warped noise · reaction–diffusion · Voronoi/Delaunay �
 ## Registry (append one line per published code wallpaper)
 <!-- slug | motif | technique | composition | palette -->
 <!-- Motivation quote wallpapers (Phase 12) are not procedural: they reuse existing photos as backgrounds via scripts/motivation-wallpapers.mjs; add new entries to ITEMS there. -->
+christmas-eve-fir-forest-cabin-moonlight-4k | fir forest + lit cabin under moon | paper-cut layered ridges (stacked-tier SVG firs, mist bands, grain) rendered with sharp | moon upper right, cabin lower left third, calm left third | navy/steel blue + one amber accent
