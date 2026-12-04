@@ -19,6 +19,8 @@ const { s, items, builtList } = Astro.props as {
 };
 const pageUrl = new URL(`/${s.slug}/`, Astro.site).href;
 const others = builtList.filter((o) => o.slug !== s.slug);
+const otherHrefs = new Set(others.map((o) => `/${o.slug}/`));
+const relatedLinks = s.related.filter((r) => !otherHrefs.has(r.href));
 const cover = items.find((w) => w.data.orientation === 'landscape') ?? items[0];
 
 const jsonLd = [
@@ -69,7 +71,7 @@ const jsonLd = [
     <h2 id="season-more-heading">Keep browsing</h2>
     <ul class="season-links">
       {others.map((o) => <li><a href={`/${o.slug}/`}>{o.name} wallpapers</a></li>)}
-      {s.related.map((r) => <li><a href={r.href}>{r.label}</a></li>)}
+      {relatedLinks.map((r) => <li><a href={r.href}>{r.label}</a></li>)}
     </ul>
   </section>
   <Ad placement="top-banner" />
