@@ -12,16 +12,16 @@
     "desktop",
     "desert"
   ],
-  "color": "#181818",
+  "color": "#181828",
   "palette": [
-    "#181818",
-    "#303030",
-    "#a86030",
+    "#181828",
+    "#784830",
     "#c07848",
-    "#787878"
+    "#f0a860",
+    "#a86030"
   ],
   "orientation": "landscape",
-  "width": 3870,
+  "width": 3840,
   "height": 2160,
   "thumb": "/wallpapers/golden-hour-saharan-desert-dunes/thumb.webp",
   "preview": "/wallpapers/golden-hour-saharan-desert-dunes/preview.webp",
