@@ -1,0 +1,50 @@
+{
+  "title": "Christmas Snow Globe With a Moonlit Cabin",
+  "description": "A glass snow globe on a dark table holds a tiny lit cabin, fir trees and a full moon, a cosy Christmas night lock screen for phones.",
+  "category": "abstract",
+  "tags": [
+    "christmas",
+    "snow globe",
+    "winter night",
+    "cozy cabin",
+    "holiday",
+    "moonlight",
+    "bokeh",
+    "phone"
+  ],
+  "color": "#080818",
+  "palette": [
+    "#080818",
+    "#304860",
+    "#301818",
+    "#486078",
+    "#7890a8"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 3120,
+  "thumb": "/wallpapers/christmas-snow-globe-cabin-moonlit-night-phone/thumb.webp",
+  "preview": "/wallpapers/christmas-snow-globe-cabin-moonlit-night-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/christmas-snow-globe-cabin-moonlit-night-phone/christmas-snow-globe-cabin-moonlit-night-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/christmas-snow-globe-cabin-moonlit-night-phone/christmas-snow-globe-cabin-moonlit-night-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/christmas-snow-globe-cabin-moonlit-night-phone/christmas-snow-globe-cabin-moonlit-night-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-04",
+  "story": "A brass-footed snow globe sits on a dark table in front of blurred warm party lights. Inside, snow drifts around a small cabin with one glowing window, two fir trees and a full moon. The top quarter stays calm and dark for the lock-screen clock, and the dock area is a quiet brown tabletop. Rendered natively in code at 1440x3120: an SVG scene clipped to a sphere, a glass pass with rim light and reflections, and fine grain to avoid banding."
+}
