@@ -140,7 +140,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 ---
 
-- [ ] **A.7 Christmas/New Year content** (progress 2026-12-04: fireworks skyline, frosted-window string lights, a snow globe phone wallpaper and a sparkler light painting added) — `/christmas/` and `/new-year/` need 6 tagged wallpapers each (now 1 and 0); add one new code-rendered motif per run (e.g. paper-cut sleigh-lights bokeh, New Year fireworks over a skyline, snow-globe) and a phone version of the fir forest with a new composition (not a crop).
+- [ ] **A.7 Christmas/New Year content** (progress 2026-12-04: fireworks skyline, frosted-window string lights, a snow globe phone wallpaper, a sparkler light painting and sky lanterns over a lake added) — `/christmas/` and `/new-year/` need 6 tagged wallpapers each (now 1 and 0); add one new code-rendered motif per run (e.g. paper-cut sleigh-lights bokeh, New Year fireworks over a skyline, snow-globe) and a phone version of the fir forest with a new composition (not a crop).
 - [x] **A.8 Quote-wallpaper text sweep** (8 of 12 weakest done and checked against the images; the 4 remaining are fine) — the 12 weakest descriptions/stories are all `*-quote-*` pieces (~300-char stories); give each a more specific scene description (what the background photo shows) so they do not read as templates.
 
 ## Completed Log
@@ -214,3 +214,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - 2026-12-03: Added 6 more motivational quote wallpapers (18/24): gym, morning, Seneca stoic, discipline phone + gym and work desktops.
 - 2026-12-04: 11.1 — new code-rendered 4K wallpaper `christmas-eve-fir-forest-cabin-moonlight-4k` (paper-cut layered fir ridges, mist, moon, snow, one lit cabin; first `christmas`-tagged piece, registered in docs/PROCEDURAL_ART.md; similarity gate passed). Added A.7/A.8.
 - **2026-12-04**: A.7 — new code-rendered phone wallpaper `christmas-snow-globe-cabin-moonlit-night-phone` (snow globe with lit cabin, SVG clipped to a sphere + glass pass; script `scripts/render-snow-globe.mjs`, registered, similarity gate passed).
+- **2026-12-04**: A.7 — new code-rendered 4K wallpaper `new-year-sky-lanterns-mountain-lake-night-4k` (3 depth layers of lanterns with depth-of-field, hazy mountain ridges, lake reflection; `scripts/render-sky-lanterns.mjs`, registered, similarity gate passed). `/new-year/` now has 3 tagged pieces.
