@@ -128,7 +128,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **13.11 Motion & feel** — subtle, consistent transitions (150–250 ms), focus states that look designed, no layout shift (CLS 0) on any page, `prefers-reduced-motion` respected.
 - [x] **13.13 Masonry tail** — CSS-columns grids end with uneven columns (e.g. on `/motivation/` at 1440px, one column ends about 400px higher). Balance the last row without breaking the Featured order (for example, place the last few cards into the shortest columns).
 - [x] **13.14 Homepage HTML weight** — `/` is about 250 KB of HTML (96 server-rendered cards, 48 per device, most hidden behind Load more). Render fewer cards on the server and load the rest on demand. Local Lighthouse mobile is 85 uncompressed; production is 92, where server first-byte time dominates.
-- [ ] **13.12 (in progress: phone pass in dark theme on category, tag, collections, saved, winter, guides and about; top 3 fixed on 2026-12-03) Final screenshot review** — after 13.1–13.11, take screenshots of every page type at 390px and 1440px in both themes, list remaining flaws as new tasks in Phase A, and fix the top 3.
+- [x] **13.12 (done via A.6; in progress: phone pass in dark theme on category, tag, collections, saved, winter, guides and about; top 3 fixed on 2026-12-03) Final screenshot review** — after 13.1–13.11, take screenshots of every page type at 390px and 1440px in both themes, list remaining flaws as new tasks in Phase A, and fix the top 3.
 
 ## Phase A: Agent-found improvements
 - [x] **A.1 Lighter resolution pages** — `/resolution/<size>/` rendered 72 cards (up to 197 KB HTML). Now 48 (`maxSsrItems` in `src/pages/resolution/[size].astro`), about 28% smaller; the rest stays reachable via Search.
@@ -136,11 +136,12 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.3 Tag route warning** — the build warns that `/tag/3d-render` conflicts with another `/tag/[tag]` route (two tags give the same slug). Make slugs unique or merge the tags so no page is silently skipped (`src/pages/tag/[tag].astro`).
 - [x] **A.4 No quote wallpapers in guide picks** — guide "pick" grids (4K monitor, Linux, blurry fix, Chromebook, iPad, Steam Deck) showed motivational wallpapers with text on them; now excluded via the `motivation` tag.
 - [x] **A.5 Bookmark button over quote text** (touch: small bottom-right button in the dock zone) — on small cards the save button can overlap quote text of motivation wallpapers (e.g. `Grid`/card CSS); move it or reduce its size on cards under ~200px wide.
-- [ ] **A.6 Real light-theme screenshot pass** — remaining 13.12 work: check desktop (1440px) in light theme for `/`, `/motivation/`, wallpaper page, tag page.
+- [x] **A.6 Real light-theme screenshot pass** — remaining 13.12 work: check desktop (1440px) in light theme for `/`, `/motivation/`, wallpaper page, tag page.
 
 ---
 
 ## Completed Log
+- 2026-12-04: A.6 — Light-theme desktop (1440px) screenshots of home, motivation, a wallpaper page and a tag page: layout, contrast and spacing all fine. One flaw fixed: tag page H1 read "#3d render wallpapers"; it is now "3D Render wallpapers" (matches the title; hashtags stay on chips). 13.12 closed.
 - 2026-12-04: A.5 — on touch screens the card save button moved from top-left to a 36px bottom-right button (dock zone) so it no longer covers quote text on motivation cards; desktop hover behaviour unchanged.
 - 2026-12-04: A.4 — Guide pick grids no longer include quote wallpapers. Checked home, motivation, create and a guide at 390px (dark and light); the rest looked fine. 11.1 skipped this run (no time for a quality-bar procedural piece).
 - 2026-12-04: A.2 — Category, tag and color pages now render at most 48 cards (`maxSsrItems={48}`). Largest pages shrank from 187–195 KB to 131–137 KB of HTML (e.g. /tag/phone 195 → 137 KB). The rest stays reachable through the existing "browse all in Search" link. Build and content checks pass; no headless browser was used in this run.
