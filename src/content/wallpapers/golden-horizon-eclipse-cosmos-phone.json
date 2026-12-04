@@ -1,7 +1,7 @@
 {
   "title": "Golden Horizon Eclipse in Deep Cosmos",
   "description": "Glowing golden ringed world floating in a starry midnight void, formatted in crisp QHD portrait resolution for OLED phone screens.",
-  "story": "A sunlit planetary ring glows in warm amber and burnished gold around a shadowed world adrift in deep starry space. Tailored to 1440x2560 QHD portrait screens, the dark upper cosmos frames mobile lock-screen clocks and date lines cleanly while the golden arc anchors the lower half above your favorite app row. Pair it with obsidian dark-mode panels, warm honey-gold icon accents, and crisp ivory typography.",
+  "story": "A smooth amber planet hangs just above the middle of the screen, wrapped in a thin pale-gold ring that cuts across the frame, with a warm halo fading into a near-black, lightly starred sky. The planet is drawn as a clean, simple sphere rather than a photo, so it reads clearly even at lock-screen size. The dark band above it keeps the clock readable and the empty space below leaves room for your app row. Pair it with dark mode and warm gold accents.",
   "category": "space",
   "tags": [
     "space",
@@ -9,7 +9,10 @@
     "amber",
     "dark",
     "night",
-    "phone"
+    "phone",
+    "planet",
+    "orange",
+    "minimal"
   ],
   "color": "#180808",
   "palette": [
