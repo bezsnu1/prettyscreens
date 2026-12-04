@@ -1,0 +1,125 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import { getWallpapers } from '../../lib/utils';
+
+// Calm, low-contrast landscapes work best behind a person: no text, no busy detail, no strong centre subject.
+const all = (await getWallpapers()).filter(
+  (w) => w.data.orientation === 'landscape' && !w.data.tags.includes('motivation') && w.data.width / w.data.height < 2,
+);
+const calm = all.filter((w) => ['minimal', 'nature'].includes(w.data.category) && w.data.width >= 3840);
+const picks = calm.slice(0, 6);
+
+const pageUrl = new URL('/guides/video-call-backgrounds/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Video call backgrounds', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Wallpapers as Zoom, Teams and Meet Backgrounds: Setup Guide"
+  description="Use any wallpaper as a virtual background in Zoom, Microsoft Teams and Google Meet: best size, how to upload it, and how to avoid a cut-out look."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Video call backgrounds</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>Using a wallpaper as a Zoom, Teams or Meet background</h1>
+    <p class="muted">
+      A good desktop wallpaper also makes a good virtual background: it is already widescreen, already sharp, and free of
+      clutter. But a picture that looks great on your desktop can look odd behind a person. Edges flicker, the subject
+      gets lost, or the picture is too busy. This guide covers which wallpapers work, what size to use and where to upload
+      the file in the three most common apps.
+    </p>
+
+    <h2>Step 1: Pick a picture that suits a video call</h2>
+    <p>
+      The camera puts you in the middle of the frame, so the background has to leave that space calm. These rules
+      decide most of the result:
+    </p>
+    <ul>
+      <li><strong>Soft, even light.</strong> Blurry skies, fog, gradients and dim interiors hide cut-out edges around your hair and shoulders. Hard contrast and sharp detail make them flicker.</li>
+      <li><strong>No strong subject in the centre.</strong> A lone tree or a bright moon behind your head looks like a hat. Wide, quiet scenes work better than focal points.</li>
+      <li><strong>No text.</strong> Many apps mirror your own preview, so lettering looks reversed to you and distracts everyone else. Skip quote wallpapers.</li>
+      <li><strong>Colours that differ from your clothes.</strong> A green or blue shirt on a green or blue background makes the cut-out fail in patches.</li>
+    </ul>
+
+    <h2>Step 2: Use the right size</h2>
+    <p>
+      Video call apps scale everything down, so a huge file does not help. Most use a 16:9 frame:
+    </p>
+    <ul>
+      <li><strong>1920×1080</strong> is all the apps need. It matches a 1080p camera, and anything larger is scaled down.</li>
+      <li><strong>3840×2160 (4K)</strong> files work, but Zoom and Teams shrink them and some limit upload size. If an upload is rejected, use a smaller copy.</li>
+      <li><strong>Ultrawide and portrait</strong> files are cropped from the centre, so important parts may be lost. Stick to 16:9.</li>
+    </ul>
+    <p>
+      Every landscape wallpaper on this site has a <strong>Size</strong> menu next to Download. Pick the smallest
+      original file, or <strong>Desktop 2K — 2560×1440</strong> under <em>Crop to fit a screen</em>, for a lighter copy than
+      the 4K file. The app scales it down to 1080p anyway. Not sure what your camera records? The
+      <a href="/guides/screen-resolutions/">resolution guide</a> explains the common sizes.
+    </p>
+
+    <h2>Step 3: Upload it in your app</h2>
+    <h3>Zoom</h3>
+    <ol>
+      <li>Open <strong>Settings → Backgrounds &amp; Effects</strong>.</li>
+      <li>Under <strong>Virtual Backgrounds</strong> click the <strong>+</strong> button and choose <strong>Add Image</strong>.</li>
+      <li>Select your file. If your background is a solid colour or you have no green screen, leave <strong>I have a green screen</strong> off.</li>
+    </ol>
+    <h3>Microsoft Teams</h3>
+    <ol>
+      <li>In the pre-join screen, or during a call via <strong>More → Effects and avatars</strong>, open <strong>Video effects</strong>.</li>
+      <li>Click <strong>Upload</strong> (or <strong>Add new</strong>) under Backgrounds and pick your image.</li>
+      <li>Select it once it appears in the list. It is saved for later meetings.</li>
+    </ol>
+    <h3>Google Meet</h3>
+    <ol>
+      <li>Click the <strong>⋮ More options</strong> button in the preview, then <strong>Apply visual effects</strong>.</li>
+      <li>Under <strong>Backgrounds</strong>, click <strong>+ Upload a background image</strong>.</li>
+      <li>Pick your file. Meet keeps uploaded images for next time.</li>
+    </ol>
+    <p>
+      Menu names change with updates, but the idea stays the same: look for <em>Backgrounds</em>, <em>Effects</em> or
+      <em>Visual effects</em> in the video settings.
+    </p>
+
+    <h2>Step 4: Get a clean cut-out</h2>
+    <ul>
+      <li><strong>Light your face.</strong> Put a lamp or window in front of you. A bright face against a dim room is what lets the app find your outline.</li>
+      <li><strong>Sit away from the wall.</strong> Even without a green screen, a plain wall behind you works better than a busy shelf.</li>
+      <li><strong>Avoid fast gestures at the edges.</strong> Waving hands near your shoulders is where most apps lose the outline for a moment.</li>
+      <li><strong>Check the preview first.</strong> Move around for a few seconds before you join and switch pictures if the edge flickers.</li>
+    </ul>
+
+    <h2>A note on privacy</h2>
+    <p>
+      A virtual background hides your room, but it does not replace a proper privacy setup. When you share your screen,
+      your real desktop is visible, including the wallpaper. Many people use a plain dark or minimal wallpaper on their work
+      computer for exactly that reason. The <a href="/minimal/">minimal collection</a> has plenty of quiet options, and the
+      <a href="/guides/blurry-wallpaper-fix/">blurry wallpaper guide</a> helps if an image looks soft after the app
+      compresses it.
+    </p>
+  </article>
+
+  {picks.length > 0 && (
+    <section aria-labelledby="vc-heading">
+      <div class="section-head">
+        <h2 id="vc-heading">Calm backgrounds that work behind a person</h2>
+        <a class="section-count" href="/category/minimal/">More minimal wallpapers →</a>
+      </div>
+      <Grid items={picks} />
+    </section>
+  )}
+</Base>
