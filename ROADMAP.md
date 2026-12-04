@@ -132,12 +132,13 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 ## Phase A: Agent-found improvements
 - [x] **A.1 Lighter resolution pages** — `/resolution/<size>/` rendered 72 cards (up to 197 KB HTML). Now 48 (`maxSsrItems` in `src/pages/resolution/[size].astro`), about 28% smaller; the rest stays reachable via Search.
-- [ ] **A.2 Same cap for other grid pages** — check HTML weight of `/category/*`, `/tag/*`, `/color/*`; where above ~140 KB, lower `maxSsrItems` or use the `/home-more/` fragment pattern (`src/lib/home-gallery.ts`).
+- [x] **A.2 Same cap for other grid pages** — check HTML weight of `/category/*`, `/tag/*`, `/color/*`; where above ~140 KB, lower `maxSsrItems` or use the `/home-more/` fragment pattern (`src/lib/home-gallery.ts`).
 - [x] **A.3 Tag route warning** — the build warns that `/tag/3d-render` conflicts with another `/tag/[tag]` route (two tags give the same slug). Make slugs unique or merge the tags so no page is silently skipped (`src/pages/tag/[tag].astro`).
 
 ---
 
 ## Completed Log
+- 2026-12-04: A.2 — Category, tag and color pages now render at most 48 cards (`maxSsrItems={48}`). Largest pages shrank from 187–195 KB to 131–137 KB of HTML (e.g. /tag/phone 195 → 137 KB). The rest stays reachable through the existing "browse all in Search" link. Build and content checks pass; no headless browser was used in this run.
 - 2026-12-03: A.3 — Tags that differ only in spelling ("3d render" / "3d-render") now share one `/tag/<slug>/` page listing wallpapers from both variants; the tag index shows one entry per slug and related tags are de-duplicated. The build conflict warning is gone; no wallpaper data changed.
 - 2026-12-03: A.1 — Resolution pages now render 48 cards instead of 72 (e.g. 1920×1080: 197 KB → 142 KB HTML). No headless browser/Lighthouse available in this run, so the audit was done on built HTML (titles, descriptions, alt text all OK). 11.2 re-checked: weakest stories are 280+ characters and fine.
 - 2026-12-03: 13.5 (last part) — Wallpaper page main image: new `detail-2400.avif` for 174 landscape wallpapers (from the largest download; avg 38 KB vs 32 KB for the 1600px preview; `scripts/detail-variants.mjs`, and `scripts/lib.mjs` now makes it for every new landscape wallpaper). The main image and its preload share one AVIF srcset (1600w / 2400w) and sizes, so large retina screens get a sharp image while phones and normal screens still load only the preview, once (checked: one request at 1905px, DPR 1). Portrait previews are already 1440px+ wide, enough for their height on the page.
