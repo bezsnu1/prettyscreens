@@ -35,10 +35,12 @@ const pick = (ids: string[], orientation: string) => {
   const pool = ids.map((id) => all.find((w) => w.id === id)).filter((w): w is Wp => Boolean(w) && w!.data.orientation === orientation);
   return pool.length ? pool[Math.floor(Date.now() / 86400000) % pool.length] : undefined;
 };
+// Only images that stay sharp at 100% on a 4K screen (checked 2026-12-04). The dunes, alpine lake and nebula
+// were upscaled from small sources and looked soft at hero size; add them back once replaced by sharp versions.
 const HERO_DESKTOP = [
-  'golden-hour-saharan-desert-dunes',
-  'misty-nordic-alpine-lake-twilight',
-  'deep-space-nebula-amber-starfield',
+  'lofoten-winter-peaks-emerald-aurora-fjord',
+  'italian-dolomites-golden-larch-autumn-peaks',
+  'ancient-california-redwood-forest-sunbeams',
 ];
 const HERO_PHONE = ['emerald-aurora-norwegian-fjord-night'];
 const featured = pick(HERO_DESKTOP, 'landscape') || desktopItems[0] || all[0];
