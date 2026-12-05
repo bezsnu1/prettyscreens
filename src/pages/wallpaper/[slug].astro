@@ -16,7 +16,8 @@ export async function getStaticPaths() {
   const all = await getWallpapers();
   const pages = await getAllWallpapers();
   const colorCounts = new Map<ColorFamily, number>();
-  for (const w of all) {
+  // Colour pages are built from the browse list (no quote wallpapers), so count the same list.
+  for (const w of all.filter((x) => !isMotivation(x))) {
     const f = getColorFamily(w.data.color);
     colorCounts.set(f, (colorCounts.get(f) || 0) + 1);
   }
