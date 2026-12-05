@@ -145,9 +145,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.9 Season intro line breaks** — `text-wrap: pretty` made the last intro paragraph on `/christmas/` and `/new-year/` break early ("…without / the decorations."); the season intro now uses normal wrapping (`src/pages/[season].astro`).
 - [ ] **A.10 Small-grid column balance** — grids with fewer than 12 cards (e.g. `/christmas/`: 8 cards, one column ends ~500px lower) skip `balanceTail()` in `src/scripts/grid.ts`; lowering the threshold alone did not help because most cards are above the fold. Idea: for small sets, choose the card order at build time so columns end evenly, or use a row-based layout.
-- [ ] **A.11 Season pages: link to the other season and Motivation** — "Keep browsing" on `/christmas/` has Winter, New Year and one guide; add the 2027 goals builder while in season (`src/lib/seasons.ts`).
+- [x] **A.11 Season pages: link to the other season and Motivation** — "Keep browsing" on `/christmas/` has Winter, New Year and one guide; add the 2027 goals builder while in season (`src/lib/seasons.ts`).
 
 ## Completed Log
+- 2026-12-05: A.11 — `/christmas/` now links to the 2027 goals builder; `/new-year/` links to the goals builder and Motivation wallpapers (via `src/lib/seasons.ts`).
 - 2026-12-05: 11.3 (recurring run, page type: seasonal) — `/christmas/` Lighthouse mobile: 100 / 100 / 100 / 100, CLS 0, LCP 0.8 s; checked at 390px and 1440px. Fixed the awkward early line break in the season intro (A.9). Found uneven column ends on small grids (A.10); a quick fix attempt did not help and was reverted. Build passes.
 - 2026-12-05: 11.4 (recurring run) — New guide `/guides/rotate-wallpapers/` (about 800 words): how to build a matching folder, slideshow settings on Windows 11, macOS, Android (Samsung, Pixel, others) and KDE/GNOME, troubleshooting and interval advice, plus 6 4K picks. Linked from the guides index, the Windows 11 and macOS guides. Build passes.
 - 2026-12-04: 11.4 (recurring run) — New guide `/guides/smart-tv/` (about 650 words): which file suits a TV (16:9 4K, no ultrawide/quote), three ways to show it (USB stick, Chromecast ambient mode, Apple TV/AirPlay), fixing overscan cropping, OLED burn-in note, plus 6 picks (16:9 4K landscapes). Linked from the guides index and the 4K monitor guide. Build passes.
