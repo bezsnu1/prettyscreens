@@ -1,0 +1,135 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import { getWallpapers } from '../../lib/utils';
+
+// A rotation set should be consistent: 4K landscapes without text, so every picture fits the desktop the same way.
+const all = (await getWallpapers()).filter(
+  (w) => w.data.orientation === 'landscape' && !w.data.tags.includes('motivation') && w.data.width >= 3840,
+);
+const picks = all.slice(0, 6);
+
+const pageUrl = new URL('/guides/rotate-wallpapers/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Rotate wallpapers automatically', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Change Your Wallpaper Automatically: Windows, Mac, Android"
+  description="Set up a wallpaper slideshow that changes by itself on Windows 11, macOS, Android and GNOME, with tips for choosing a set that looks good together."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Rotate wallpapers automatically</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>How to change your wallpaper automatically</h1>
+    <p class="muted">
+      A single picture gets boring after a few weeks. Every major system can cycle through a folder of wallpapers on its
+      own, every few minutes, every day or each time you log in. This guide shows the settings on Windows 11, macOS,
+      Android and GNOME, and how to build a set that looks good together instead of random.
+    </p>
+
+    <h2>Step 1: Build a folder that belongs together</h2>
+    <p>
+      A slideshow only feels deliberate when the pictures share something. Create one folder and fill it with five to
+      fifteen files that match in at least one way:
+    </p>
+    <ul>
+      <li><strong>Mood and colour.</strong> All dark and calm, all warm sunset tones, or all cool blues. A bright yellow picture between dark ones is jarring.</li>
+      <li><strong>Same size and shape.</strong> Use files with the same aspect ratio as your screen, so none of them is cropped differently. The <a href="/guides/screen-resolutions/">resolution guide</a> helps you find the right one.</li>
+      <li><strong>No text.</strong> Skip quote wallpapers for a rotation, because a sentence you see for the twentieth time stops helping.</li>
+      <li><strong>Calm areas for icons.</strong> Busy detail where your desktop icons sit makes every picture harder to read.</li>
+    </ul>
+    <p>
+      A quick start is one of our <a href="/collections/">collections</a>: download six or eight pictures from the same
+      one and they already match. Keep the original files in a permanent place, for example
+      <em>Pictures/Wallpapers</em>. If you move or delete the folder, the slideshow stops.
+    </p>
+
+    <h2>Windows 11</h2>
+    <ol>
+      <li>Open <strong>Settings → Personalization → Background</strong>.</li>
+      <li>Set <strong>Personalize your background</strong> to <strong>Slideshow</strong>.</li>
+      <li>Under <strong>Choose albums for your slideshow</strong>, click <strong>Browse</strong> and select your folder.</li>
+      <li>Pick how often the picture changes, from one minute to one day, and set <strong>Choose a fit for your desktop image</strong> to <strong>Fill</strong>.</li>
+    </ol>
+    <p>
+      Turn on <strong>Shuffle the picture order</strong> if you prefer surprise over a fixed sequence. On a laptop,
+      leave <strong>Let slideshow run even if I’m on battery power</strong> off to save a little energy. With two
+      monitors, Windows shows a different picture on each one; the <a href="/guides/dual-monitor/">dual-monitor guide</a>
+      explains how to control that. More Windows basics are in the <a href="/guides/windows-11/">Windows 11 guide</a>.
+    </p>
+
+    <h2>macOS</h2>
+    <ol>
+      <li>Open <strong>System Settings → Wallpaper</strong>.</li>
+      <li>Under <strong>Add Folder or Album</strong>, choose <strong>Add Folder…</strong> and select your folder.</li>
+      <li>Click the folder in the list, then switch on <strong>Auto-rotate</strong> and choose an interval: every 5 minutes, hourly, daily or at login.</li>
+      <li>Optionally enable <strong>Shuffle</strong> for a random order.</li>
+    </ol>
+    <p>
+      Rotation applies to the desktop and, on current macOS versions, also to the lock screen picture. See the
+      <a href="/guides/macos/">macOS guide</a> for sizes on Retina displays.
+    </p>
+
+    <h2>Android</h2>
+    <p>
+      Stock Android has no built-in folder slideshow, but there are good options depending on your phone:
+    </p>
+    <ul>
+      <li><strong>Samsung Galaxy.</strong> Long-press the home screen, open <strong>Wallpaper and style → Change wallpapers</strong> and choose <strong>Gallery</strong>, then pick several pictures under <strong>Wallpaper Services → Wallpaper slideshow</strong>. The <a href="/guides/samsung/">Samsung guide</a> has the lock-screen steps.</li>
+      <li><strong>Pixel.</strong> Open <strong>Wallpaper &amp; style → More wallpapers → My photos</strong>. Pixels rotate only the built-in categories; for your own folder, use a free wallpaper-changer app from the Play Store that works with a folder in Files.</li>
+      <li><strong>Other brands.</strong> Xiaomi, OnePlus and Oppo have a lock-screen “magazine” or “wallpaper carousel” in the theme settings. It uses the vendor’s pictures, so for your own files use a changer app as well.</li>
+    </ul>
+    <p>
+      Whatever you choose, use phone-sized portrait files (our <a href="/phone/">phone wallpapers</a>), or the picture
+      will be cropped differently each time. The <a href="/guides/android/">Android guide</a> covers sizes and scrolling
+      home screens.
+    </p>
+
+    <h2>GNOME and Linux</h2>
+    <p>
+      GNOME does not rotate pictures from a folder out of the box. The easiest route is a small tool such as Variety,
+      which reads a folder and changes the wallpaper on a timer. KDE Plasma has it built in: right-click the desktop,
+      open <strong>Configure Desktop and Wallpaper</strong> and set <strong>Wallpaper type</strong> to <strong>Slideshow</strong>.
+      Details for both are in the <a href="/guides/linux/">Linux guide</a>.
+    </p>
+
+    <h2>What to do when it does not work</h2>
+    <ul>
+      <li><strong>The picture never changes.</strong> The folder may have moved, or the interval is set to a long value. Re-select the folder and test with one minute.</li>
+      <li><strong>Pictures look different sizes.</strong> The files have different shapes. Download the same size for all of them, or set the fit to <em>Fill</em>.</li>
+      <li><strong>Large files feel slow.</strong> 4K files are about 2–6 MB each. That is fine for a desktop; avoid a rotation with hundreds of huge images on an old laptop.</li>
+      <li><strong>A picture is too bright.</strong> Remove it from the folder. A set of ten you like beats thirty you tolerate.</li>
+    </ul>
+
+    <h2>How often should it change?</h2>
+    <p>
+      Every 30 minutes to an hour feels alive without being distracting. Daily or at login suits work setups where you
+      want a calm background and a small change. A one-minute interval looks lively for a demo but quickly gets
+      annoying. If you like variety but want stability while you work, pick “at login”.
+    </p>
+  </article>
+
+  {picks.length > 0 && (
+    <section aria-labelledby="rotate-heading">
+      <div class="section-head">
+        <h2 id="rotate-heading">Pictures to start your rotation folder</h2>
+        <a class="section-count" href="/4k/">All 4K wallpapers →</a>
+      </div>
+      <Grid items={picks} />
+    </section>
+  )}
+</Base>
