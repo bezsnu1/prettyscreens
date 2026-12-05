@@ -43,6 +43,7 @@ const breadcrumbJsonLd = {
     <div>
       <h1>{col.title}</h1>
       <p class="muted prose">{col.intro ?? col.description}</p>
+      <p class="muted" style="margin-top:.5rem;font-size:.9rem;">{items.length} wallpapers · {col.tagline}</p>
     </div>
     <a class="btn" href={`/discover/?collection=${col.slug}`} style="flex-shrink:0;">
       Swipe this collection →
@@ -63,6 +64,6 @@ const breadcrumbJsonLd = {
     ))}
   </ul>
 
-  <Grid items={items} filterable={true} />
+  <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />
   <Ad placement="top-banner" />
 </Base>
