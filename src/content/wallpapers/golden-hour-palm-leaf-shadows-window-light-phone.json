@@ -1,0 +1,52 @@
+{
+  "title": "Golden Hour Window Light with Palm Leaf Shadows",
+  "description": "Warm golden-hour sun falls through a window onto a rosy plaster wall, crossed by the soft shadows of palm leaves. A calm, aesthetic phone wallpaper with a quiet top for the clock.",
+  "category": "minimal",
+  "tags": [
+    "aesthetic",
+    "golden hour",
+    "shadows",
+    "palm",
+    "sunlight",
+    "warm",
+    "minimal",
+    "phone",
+    "cozy",
+    "pastel"
+  ],
+  "color": "#583838",
+  "palette": [
+    "#583838",
+    "#c07860",
+    "#f0a878",
+    "#784848",
+    "#ffd890"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 3120,
+  "thumb": "/wallpapers/golden-hour-palm-leaf-shadows-window-light-phone/thumb.webp",
+  "preview": "/wallpapers/golden-hour-palm-leaf-shadows-window-light-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/golden-hour-palm-leaf-shadows-window-light-phone/golden-hour-palm-leaf-shadows-window-light-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/golden-hour-palm-leaf-shadows-window-light-phone/golden-hour-palm-leaf-shadows-window-light-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/golden-hour-palm-leaf-shadows-window-light-phone/golden-hour-palm-leaf-shadows-window-light-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-05",
+  "story": "Late afternoon, the sun is low and the window throws a slanted square of gold onto a limewashed wall. A palm by the window adds its feathery shadow: the fronds close to the wall are crisp, the ones further back melt into soft shapes. The edges of the light glow slightly red, just like real evening sun. Rendered entirely in code: the light patch is a projected window with a penumbra that widens with distance, every leaflet is drawn and blurred by its depth, and the plaster texture only shows where the low sun grazes it."
+}

@@ -21,8 +21,9 @@ until it is re-made over a better background.
 - 2026-12-05: 78 (the worst: AMOLED line/ring/prism phone series, amoled-cyan, emerald-void, midnight-cobalt,
   porcelain-mist, slate-glacier, and the flat "two circles + line" series).
 - 2026-12-05: 4 more for 2 new code wallpapers (rain-on-window, backlit citrus): tokyo-neon-skyline-midnight-rain-4k, obsidian-violet-silk-flow-4k, obsidian-topographic-amber-contours-4k, matte-black-topographic-gold-contours.
+- 2026-12-05: 4 more for 2 aesthetic code wallpapers (golden-hour shadows, cotton-candy sunset): solar-amber-prism-pulse-phone, solar-amber-zero-horizon-phone, obsidian-violet-silk-flow-21-9, obsidian-violet-kinetic-spiral-21-9.
 
-## Queue (122) — slug | orientation | category | colour | measured contrast/saturation
+## Queue (118) — slug | orientation | category | colour | measured contrast/saturation
 - amethyst-saturn-rings-starfield-4k | landscape | space | #180838 | contrast 0.43 sat 0.77
 - aurora-emerald-curtains-night-phone | portrait | minimal | #083828 | contrast 0.45 sat 0.81
 - bauhaus-terracotta-arches-minimal-geometry | landscape | architecture | #e8d8c8 | contrast 0.78 sat 0.26
@@ -103,10 +104,8 @@ until it is re-made over a better background.
 - nordic-pine-canopy-emerald-mist-4k | landscape | minimal | #082818 | contrast 0.57 sat 0.72
 - obsidian-glass-atrium-geometry-4k | landscape | architecture | #283848 | contrast 0.42 sat 0.51
 - obsidian-violet-facet-shards-4k | landscape | abstract | #080808 | contrast 0.42 sat 0.43
-- obsidian-violet-kinetic-spiral-21-9 | landscape | abstract | #080808 | contrast 0.15 sat 0.14
 - obsidian-violet-kinetic-spiral-4k | landscape | abstract | #080808 | contrast 0.52 sat 0.42
 - obsidian-violet-kinetic-spiral-phone | portrait | abstract | #080808 | contrast 0.15 sat 0.11
-- obsidian-violet-silk-flow-21-9 | landscape | abstract | #080808 | contrast 0.01 sat 0.06
 - obsidian-violet-velvet-orbs-4k | landscape | abstract | #080808 | contrast 0.45 sat 0.31
 - obsidian-violet-velvet-orbs-phone | portrait | abstract | #080808 | contrast 0.18 sat 0.19
 - pale-birch-mist-ceramic-horizons-4k | landscape | minimal | #e8e8e8 | contrast 0.11 sat 0.03
@@ -121,11 +120,9 @@ until it is re-made over a better background.
 - scandinavian-chalk-ceramic-curves-4k | landscape | minimal | #e8e8e8 | contrast 0.11 sat 0.05
 - solar-amber-obsidian-wave-4k | landscape | dark | #982808 | contrast 0.33 sat 0.95
 - solar-amber-prism-pulse-4k | landscape | dark | #982808 | contrast 0.38 sat 0.95
-- solar-amber-prism-pulse-phone | portrait | dark | #982808 | contrast 0.24 sat 0.99
 - solar-amber-void-portal-21-9 | landscape | dark | #780808 | contrast 0.33 sat 0.97
 - solar-amber-void-portal-4k | landscape | dark | #780808 | contrast 0.34 sat 0.97
 - solar-amber-zero-horizon-4k | landscape | dark | #982808 | contrast 0.32 sat 0.95
-- solar-amber-zero-horizon-phone | portrait | dark | #881808 | contrast 0.28 sat 0.99
 - stoic-difficulties-strengthen-the-mind-aurora-quote-phone | portrait | motivation | #081808 | contrast 0.22 sat 0.94
 - stoic-you-have-power-over-your-mind-aurora-fjord-quote-phone | portrait | motivation | #081818 | contrast 0.1 sat 0.93
 - study-one-task-one-hour-concrete-stairwell-quote-phone | portrait | motivation | #282828 | contrast 0.29 sat 0.13
