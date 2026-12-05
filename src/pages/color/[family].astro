@@ -21,6 +21,11 @@ export async function getStaticPaths() {
 
 const { family, items } = Astro.props;
 const meta = COLOR_META[family];
+const clip = (text: string, max = 158) => {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:\s]+$/, '') + '…';
+};
 
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
@@ -33,7 +38,7 @@ const breadcrumbJsonLd = {
 ---
 <Base
   title={`${meta.label} Color Wallpapers – 4K & Phone`}
-  description={`Download ${items.length} free ${meta.label.toLowerCase()} color wallpapers for desktop and phone. ${meta.intro}`}
+  description={clip(`Download ${items.length} free ${meta.label.toLowerCase()} color wallpapers for desktop and phone. ${meta.intro}`)}
   jsonLd={breadcrumbJsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
