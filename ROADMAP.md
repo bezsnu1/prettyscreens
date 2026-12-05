@@ -164,8 +164,12 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.24 Quote-wallpaper colour/scene check** (done 2026-12-05: all 24 checked, 5 texts fixed) — descriptions of the `*-quote-*` pieces sometimes name colours or scenes that the image does not show (e.g. "amber horizon" on a deep red grid piece). Open each quote wallpaper preview, compare to description/story/tags, fix the texts only.
 - [x] **A.25 Best-fit hint wording** (done 2026-12-05) — the wallpaper page says "Best fit for your 800x600 screen is preselected" for tiny/odd screens; hide the hint when the detected screen is smaller than the smallest download (`src/pages/wallpaper/`).
 
+- [x] **A.26 Meta description length sweep** (done 2026-12-05) — three quote wallpapers (after the A.24 text fixes) had 177–187 char descriptions and `/resolution/1080x2400/` 173; all now ≤160.
+- [ ] **A.27 Description length check as error** — raise the `check-content.mjs` description limit warning from 170 to 160 chars so over-long snippets cannot come back unnoticed (then fix hits).
+- [ ] **A.28 Real-browser audit when available** — Lighthouse/headless screenshots are not available on the runner; when a browser exists, audit `/discover/`, `/search/` and `/create/` at 390/1440px.
+
 ## Completed Log
-- 2026-12-05: A.24 — checked all 24 quote wallpapers against their previews; fixed texts that called flat graphic scenes photos (copper hills, emerald wave, night ridge) and a wrong word count. Build passes.
+- 2026-12-05: 11.3 (static audit of all built pages: titles, descriptions, image sizes) — shortened over-long meta descriptions of three quote wallpapers and the resolution pages (A.26); added A.27, A.28. Build passes.- 2026-12-05: A.24 — checked all 24 quote wallpapers against their previews; fixed texts that called flat graphic scenes photos (copper hills, emerald wave, night ridge) and a wrong word count. Build passes.
 - 2026-12-05: A.21 wallpaper page audit (390/1440px, three orientations); fixed a description that named an amber horizon on a red grid piece. Added A.24, A.25.
 - 2026-12-05: A.22 (premium out of sitemap while disabled) and A.23 (tag intros link to top categories). Build passes.
 - 2026-12-05: 11.3 (recurring run, SEO audit of all 528 built pages) — no dead internal links, one h1 per page, all images have alt text, no duplicate titles/descriptions. Fixed six over-long color-page meta descriptions (A.20). Added A.21–A.23. Build passes.- 2026-12-05: A.17 — new guide `/guides/display-scaling/` (what Windows scaling does and does not change, five real causes of a soft 4K wallpaper, two-minute check, multi-monitor note, 6 4K picks); linked from the guides index, the blurry-fix guide and the 4K monitor guide.
