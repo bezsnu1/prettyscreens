@@ -46,7 +46,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     title: 'Calm & Minimal',
     tagline: 'Uncluttered geometry, soft gradients, and serene architectural forms.',
     description:
-      'Clean minimalist wallpapers featuring soft twilight horizons, ceramic arches, white architectural symmetry, and serene color fields for distraction-free screens.',
+      'Clean minimalist wallpapers with soft twilight horizons, ceramic arches, white architectural symmetry, and serene color fields for calm screens.',
     intro:
       'Wallpapers for people who want the screen to stay quiet: soft gradients, pale arches, plain architectural forms and wide empty areas. Nothing here competes with open windows or home-screen icons, and the low-contrast palettes are gentle on tired eyes. Choose a landscape piece for a work desktop or a portrait one for a phone that should feel uncluttered.',
     match: (wp) =>
@@ -92,7 +92,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     title: 'Pure Black AMOLED Essentials',
     tagline: 'True deep-black backgrounds crafted for maximum OLED contrast and battery efficiency.',
     description:
-      'Essential pure-black and true-dark AMOLED wallpapers engineered to let OLED pixels turn off completely while highlighting subtle neon, metallic, and lunar accents.',
+      'Pure-black and true-dark AMOLED wallpapers crafted to let OLED pixels switch off completely while highlighting subtle neon, metallic, and lunar accents.',
     intro:
       'A tighter pick for OLED owners: backgrounds that stay close to true black, with only a thin metallic edge, a small eclipse ring or a faint neon line breaking the dark. Because most of the screen is off, they save a little battery and give the strongest contrast. Best on phones with an OLED panel, and on desktop monitors used in a dark room.',
     match: (wp) =>
