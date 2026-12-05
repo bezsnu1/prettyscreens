@@ -168,9 +168,13 @@ const AD_EVERY = 8;
     }
     .feed-tabs button {
       pointer-events: auto; background: none; border: 0; padding: 0.2rem 0.25rem; min-height: 44px;
-      display: inline-flex; align-items: center; cursor: pointer;
+      display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap;
       color: rgba(255, 255, 255, 0.7); font: inherit; font-weight: 600; font-size: 0.95rem;
       border-bottom: 2px solid transparent; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+    }
+    @media (max-width: 380px) {
+      .feed-tabs { gap: 0.75rem; padding: 0.65rem 0.65rem; }
+      .feed-tabs button { font-size: 0.88rem; }
     }
     .feed-tabs button[aria-pressed='true'] { color: #fff; border-bottom-color: #fff; }
     .feed-hint {

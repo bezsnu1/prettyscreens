@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'wh-shell-v5';
+const SHELL_CACHE = 'wh-shell-v6';
 const IMG_CACHE = 'wh-img-v1';
 const MAX_IMG_ENTRIES = 60;
 const MAX_SHELL_ENTRIES = 40;
@@ -49,16 +49,21 @@ self.addEventListener('fetch', (event) => {
 
   // Stale-while-revalidate for /search-index.json
   if (url.pathname === '/search-index.json') {
+    const netPromise = fetch(request)
+      .then(async (res) => {
+        if (res.ok) {
+          const cache = await caches.open(SHELL_CACHE);
+          await cache.put(request, res.clone());
+        }
+        return res;
+      })
+      .catch(() => undefined);
+    event.waitUntil(netPromise);
     event.respondWith(
       caches.open(SHELL_CACHE).then(async (cache) => {
         const cached = await cache.match(request);
-        const netPromise = fetch(request)
-          .then((res) => {
-            if (res.ok) cache.put(request, res.clone());
-            return res;
-          })
-          .catch(() => cached);
-        return cached || netPromise;
+        if (cached) return cached;
+        return (await netPromise) || new Response('[]', { status: 503, headers: { 'Content-Type': 'application/json' } });
       }),
     );
     return;
@@ -98,20 +103,24 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // HTML navigations: network-first with 2.5s timeout fallback to cache / /offline/
+  // HTML navigations: network-first (using navigationPreload when available) with 2.5s timeout fallback
   if (request.mode === 'navigate') {
     event.respondWith(
       (async () => {
         const cache = await caches.open(SHELL_CACHE);
         const cached = await cache.match(request);
-        const netPromise = fetch(request).then((res) => {
-          if (res.ok) {
-            cache.put(request, res.clone()).then(() => trimCache(SHELL_CACHE, MAX_SHELL_ENTRIES));
-          }
-          return res;
-        });
+        const netPromise = Promise.resolve(event.preloadResponse)
+          .catch(() => undefined)
+          .then((preloaded) => preloaded || fetch(request))
+          .then((res) => {
+            if (res.ok) {
+              cache.put(request, res.clone()).then(() => trimCache(SHELL_CACHE, MAX_SHELL_ENTRIES));
+            }
+            return res;
+          });
 
         if (cached) {
+          netPromise.catch(() => {});
           const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve(cached), NAV_TIMEOUT_MS));
           try {
             return await Promise.race([netPromise, timeoutPromise]);
