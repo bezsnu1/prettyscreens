@@ -23,8 +23,9 @@ until it is re-made over a better background.
 - 2026-12-05: 4 more for 2 new code wallpapers (rain-on-window, backlit citrus): tokyo-neon-skyline-midnight-rain-4k, obsidian-violet-silk-flow-4k, obsidian-topographic-amber-contours-4k, matte-black-topographic-gold-contours.
 - 2026-12-05: 4 more for 2 aesthetic code wallpapers (golden-hour shadows, cotton-candy sunset): solar-amber-prism-pulse-phone, solar-amber-zero-horizon-phone, obsidian-violet-silk-flow-21-9, obsidian-violet-kinetic-spiral-21-9.
 - 2026-12-05: 2 more for the backlit honeycomb code wallpaper: crimson-velvet-erg-dunes-4k, crimson-velvet-canyon-echo-4k.
+- 2026-12-05: 2 more for the dew spider web code wallpaper: nordic-emerald-bauhaus-balance-phone, nordic-emerald-nordic-frame-phone.
 
-## Queue (116) — slug | orientation | category | colour | measured contrast/saturation
+## Queue (114) — slug | orientation | category | colour | measured contrast/saturation
 - amethyst-saturn-rings-starfield-4k | landscape | space | #180838 | contrast 0.43 sat 0.77
 - aurora-emerald-curtains-night-phone | portrait | minimal | #083828 | contrast 0.45 sat 0.81
 - bauhaus-terracotta-arches-minimal-geometry | landscape | architecture | #e8d8c8 | contrast 0.78 sat 0.26
@@ -88,11 +89,9 @@ until it is re-made over a better background.
 - nordic-aurora-ribbons-over-snow-ridge | landscape | minimal | #081828 | contrast 0.47 sat 0.81
 - nordic-emerald-basalt-valley-4k | landscape | minimal | #087848 | contrast 0.49 sat 0.94
 - nordic-emerald-bauhaus-balance-4k | landscape | minimal | #084828 | contrast 0.39 sat 0.97
-- nordic-emerald-bauhaus-balance-phone | portrait | minimal | #084828 | contrast 0.41 sat 0.97
 - nordic-emerald-fjord-ridge-4k | landscape | minimal | #080808 | contrast 0.44 sat 0.84
 - nordic-emerald-fjord-ridge-phone | portrait | minimal | #085838 | contrast 0.51 sat 0.92
 - nordic-emerald-nordic-frame-4k | landscape | minimal | #087848 | contrast 0.36 sat 0.9
-- nordic-emerald-nordic-frame-phone | portrait | minimal | #087848 | contrast 0.52 sat 0.93
 - nordic-emerald-pine-forest-morning-mist | landscape | minimal | #487868 | contrast 0.56 sat 0.4
 - nordic-emerald-quiet-contour-4k | landscape | minimal | #087848 | contrast 0.37 sat 0.92
 - nordic-emerald-timberline-summit-4k | landscape | minimal | #080808 | contrast 0.44 sat 0.84
