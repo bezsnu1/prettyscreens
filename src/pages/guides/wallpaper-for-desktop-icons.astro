@@ -1,0 +1,99 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import { getWallpapers } from '../../lib/utils';
+
+const picks = (await getWallpapers())
+  .filter(
+    (w) =>
+      w.data.orientation === 'landscape' &&
+      w.data.width >= 2560 &&
+      ['minimal', 'architecture'].includes(w.data.category) &&
+      !w.data.tags.includes('motivation'),
+  )
+  .slice(0, 6);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Wallpapers for a desktop full of icons', item: new URL('/guides/wallpaper-for-desktop-icons/', Astro.site).href },
+  ],
+};
+---
+<Base
+  title="Best Wallpapers for a Desktop Full of Icons"
+  description="How to choose a desktop wallpaper that keeps icon labels readable: what to look for, where icons sit on Windows and macOS, and how to tidy the layout."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Wallpapers for desktop icons</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>The best wallpaper for a desktop full of icons</h1>
+    <p class="muted">
+      A gorgeous 4K landscape can turn into a mess the moment thirty icons land on top of it. Labels disappear into
+      bright clouds, and the main subject hides behind a folder called "Misc". The fix is not fewer icons, it is a
+      picture that was built to sit behind them. Here is how to recognise one.
+    </p>
+
+    <h2>Where your icons actually sit</h2>
+    <p>
+      On Windows, icons start in a column down the left edge and fill rightward as you add more. On macOS, they start
+      at the top right, next to the display, and stack downward. In both systems the taskbar or Dock covers a strip at
+      the bottom, and the menu bar covers the top on a Mac. So the area that stays free is usually the centre and the
+      opposite side from your icons.
+    </p>
+    <p>
+      That is the whole trick: look at where your icons live and choose a picture whose busy part is somewhere else.
+    </p>
+
+    <h2>Five things to look for</h2>
+    <ol>
+      <li><strong>Calm space on the icon side.</strong> Pictures with the subject on one side and open sky, water or fog on the other give you a natural place for icons. Mirror the idea on macOS, where icons sit on the right.</li>
+      <li><strong>Even brightness.</strong> White labels need a dark background, dark labels a light one. A wallpaper with a bright sun next to a deep shadow makes some labels unreadable whatever you choose. Soft, even tones avoid this.</li>
+      <li><strong>Low detail and texture.</strong> Fine patterns, grass, city lights and noise fight with small text. Smooth gradients, mist, matte surfaces and large shapes keep labels clean.</li>
+      <li><strong>Muted colour.</strong> Strongly saturated wallpapers make coloured app icons look dirty. Dark navy, charcoal, warm sand and soft grey let the icons do the talking.</li>
+      <li><strong>A format that matches your screen.</strong> A stretched or cropped picture moves the calm area to the wrong place. Download your exact size, as explained in the <a href="/guides/screen-resolutions/">screen resolution guide</a>.</li>
+    </ol>
+
+    <h2>Quick fixes if you love a busy picture</h2>
+    <ul>
+      <li><strong>Group icons into stacks or folders.</strong> On a Mac, right-click the desktop and choose <em>Use Stacks</em> to collect files by kind. On Windows, a few folders (Work, Games, Temp) take far less room than thirty loose shortcuts.</li>
+      <li><strong>Hide the clutter you rarely use.</strong> On Windows, right-click the desktop, choose <em>View</em> and untick <em>Show desktop icons</em>. On a Mac, Stage Manager has a "Show Items on Desktop" switch in its settings.</li>
+      <li><strong>Check label shadows on Windows.</strong> <em>System Properties &rarr; Advanced &rarr; Performance</em> has a "Use drop shadows for icon labels on the desktop" option, which helps on mid-tone backgrounds.</li>
+      <li><strong>Pick a darker version.</strong> Many wallpapers here have a dark twin; browse the <a href="/dark/">dark wallpapers</a> if white labels keep getting lost.</li>
+    </ul>
+
+    <h2>Which styles work best</h2>
+    <p>
+      Dark minimal scenes, matte gradients and architectural shots with large flat surfaces are the safest choices; our
+      <a href="/minimal/">minimal wallpapers</a> and the <a href="/collections/minimal-work-desktop/">Minimal Work
+      Desktop</a> collection are built around that idea. If you want something with more atmosphere, soft
+      <a href="/category/nature/">nature scenes</a> with misty foregrounds work too, as long as the busy part is on the
+      side away from your icons. People who keep a tidy desktop can go bolder: see the <a href="/4k/">4K wallpapers</a>
+      for scenes that deserve to be seen in full.
+    </p>
+    <p>
+      Using two screens? Each monitor can have its own picture, so put the calm one behind your icons. The
+      <a href="/guides/dual-monitor/">dual-monitor guide</a> explains how, and the
+      <a href="/guides/windows-11/">Windows 11</a> and <a href="/guides/macos/">macOS</a> guides cover the settings step
+      by step.
+    </p>
+  </article>
+
+  {picks.length > 0 && (
+    <section aria-labelledby="picks-heading">
+      <div class="section-head">
+        <h2 id="picks-heading">Calm backgrounds that keep labels readable</h2>
+        <a class="section-count" href="/minimal/">All minimal wallpapers →</a>
+      </div>
+      <Grid items={picks} />
+    </section>
+  )}
+</Base>
