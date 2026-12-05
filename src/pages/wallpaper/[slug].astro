@@ -108,8 +108,21 @@ const previewAvifUrl = img(d.preview.replace(/\.webp$/, '.avif'));
 const detailRel = d.preview.replace(/preview\.webp$/, 'detail-2400.avif');
 const hasDetail =
   d.orientation === 'landscape' && fs.existsSync(path.join(process.cwd(), 'public', detailRel.replace(/^\/+/, '')));
-const mainAvifSrcset = hasDetail ? `${previewAvifUrl} ${previewW}w, ${img(detailRel)} 2400w` : undefined;
-const mainSizes = hasDetail ? '(min-width: 1500px) 1050px, (min-width: 901px) calc(100vw - 420px), 100vw' : undefined;
+// Phone wallpapers show at most ~460 css px wide, so 900/1200px AVIF variants
+// (scripts/hero-variants.mjs --avif-only) cover 2x and 3x screens at a fraction of the preview.
+const heroRel = (w: number) => d.preview.replace(/preview\.webp$/, `hero-${w}.avif`);
+const hasHero = (w: number) => fs.existsSync(path.join(process.cwd(), 'public', heroRel(w).replace(/^\/+/, '')));
+const portraitHeroes = d.orientation === 'portrait' ? [900, 1200].filter((w) => w < previewW && hasHero(w)) : [];
+const mainAvifSrcset = hasDetail
+  ? `${previewAvifUrl} ${previewW}w, ${img(detailRel)} 2400w`
+  : portraitHeroes.length
+    ? [...portraitHeroes.map((w) => `${img(heroRel(w))} ${w}w`), `${previewAvifUrl} ${previewW}w`].join(', ')
+    : undefined;
+const mainSizes = hasDetail
+  ? '(min-width: 1500px) 1050px, (min-width: 901px) calc(100vw - 420px), 100vw'
+  : portraitHeroes.length
+    ? '(min-width: 821px) 460px, 100vw'
+    : undefined;
 const fullUrl = img(d.downloads[0].file);
 const worksGreatOn = [
   ...(d.orientation === 'portrait' ? ['iPhone 16 Pro / Super Retina', 'Galaxy & Pixel OLED'] : []),

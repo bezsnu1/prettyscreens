@@ -122,6 +122,13 @@ export async function processImage(input, slug, meta = {}) {
   if (orientation === 'landscape' && width >= 2400) {
     await sharp(input).rotate().resize({ width: 2400 }).avif({ quality: 50, effort: 5 }).toFile(path.join(outDir, 'detail-2400.avif'));
   }
+  // Smaller main images for phone wallpapers on their page (same as scripts/hero-variants.mjs --avif-only).
+  if (orientation === 'portrait') {
+    for (const w of [900, 1200]) {
+      if (w >= Math.min(1600, width) || (w === 1200 && width < 1300)) continue;
+      await sharp(input).rotate().resize({ width: w }).avif({ quality: 44, effort: 6 }).toFile(path.join(outDir, `hero-${w}.avif`));
+    }
+  }
 
   const downloads = [];
   const fitting = SIZES[orientation].filter((s) => s.width <= width && s.height <= height);

@@ -1,11 +1,13 @@
 // Creates phone-sized hero variants (hero-900 / hero-1200 .avif + .webp) next to preview.webp,
 // so the homepage hero does not send a 1600px image to phones.
-// Usage: node scripts/hero-variants.mjs <slug> [<slug> ...]
+// Usage: node scripts/hero-variants.mjs [--avif-only] <slug> [<slug> ...]
+// --avif-only: skip the .webp copies (wallpaper detail pages only use the AVIF source).
 import path from 'node:path';
 import sharp from 'sharp';
 import { PUBLIC_DIR, exists } from './lib.mjs';
 
-const slugs = process.argv.slice(2);
+const avifOnly = process.argv.includes('--avif-only');
+const slugs = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 if (!slugs.length) {
   console.error('Usage: node scripts/hero-variants.mjs <slug> [<slug> ...]');
   process.exit(1);
@@ -26,7 +28,7 @@ for (const slug of slugs) {
     const base = sharp(src).resize({ width: w, withoutEnlargement: true });
     // q44/effort 6: ~35% smaller than q56 with no visible difference at phone size (LCP image).
     await base.clone().avif({ quality: 44, effort: 6 }).toFile(path.join(dir, `hero-${w}.avif`));
-    await base.clone().webp({ quality: 80 }).toFile(path.join(dir, `hero-${w}.webp`));
+    if (!avifOnly) await base.clone().webp({ quality: 80 }).toFile(path.join(dir, `hero-${w}.webp`));
   }
   console.log(`✓ ${slug}`);
 }
