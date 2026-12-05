@@ -180,7 +180,7 @@ if (form && input && status && results) {
       results.innerHTML = '';
       emptyBox.hidden = false;
       if (emptyMsg) {
-        emptyMsg.innerHTML = `No wallpapers matched "${escHtml(query)}"${escHtml(noteStr)}. Try a broader tag (amoled, minimal, space, nature) or <a href="/create/">create it in 4K Studio →</a>`;
+        emptyMsg.innerHTML = `No wallpapers matched "${escHtml(query)}"${escHtml(noteStr)}. Try a broader tag (amoled, minimal, space, nature) or <a href="/create/">make your own →</a>`;
       }
       suggestedGrid.innerHTML = renderCards(all.slice(0, 6));
     } else {

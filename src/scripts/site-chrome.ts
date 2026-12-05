@@ -171,7 +171,7 @@ const cmdResults = document.getElementById('wh-cmd-results');
 let cmdIndex: SearchIndexEntry[] | null = null;
 const quickRoutes = [
   { title: 'Feed', sub: 'Full-screen vertical wallpaper feed', href: '/discover/' },
-  { title: '4K Wallpaper Studio', sub: 'Create custom 4K & phone wallpapers', href: '/create/' },
+  { title: 'Wallpaper Maker', sub: 'Add your own words to a wallpaper', href: '/create/' },
   { title: 'True 4K Wallpapers', sub: 'Native 3840×2160 UHD backgrounds', href: '/4k/' },
   { title: 'AMOLED & OLED Dark', sub: 'Pure #000000 battery-friendly picks', href: '/amoled/' },
   { title: 'Browse by Color', sub: 'Black, Blue, Purple, Red, Orange, Green, White', href: '/color/' },

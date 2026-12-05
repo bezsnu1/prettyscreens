@@ -1,0 +1,245 @@
+---
+// Wallpaper maker: pick a picture, add words, pick a look, download for your screen.
+// One simple tool for /create/ and /motivation/create/ (owner 2026-12-05: "simple for young and old").
+import type { MakerSource } from '../lib/maker-sources';
+
+interface Props {
+  sources: MakerSource[];
+  defaultText?: string;
+  defaultAuthor?: string;
+}
+const { sources, defaultText = '', defaultAuthor = '' } = Astro.props;
+const FIRST = 18;
+
+// Soft "aesthetic" colour backgrounds (drawn in the browser, any size, never pixelated).
+const GRADIENTS = [
+  { id: 'g-peach', name: 'Peach', css: 'linear-gradient(160deg,#ffd8c2,#f4a6a0 55%,#b98bb7)' },
+  { id: 'g-lilac', name: 'Lilac', css: 'linear-gradient(160deg,#e9dcff,#b9a7f2 50%,#6f6bc4)' },
+  { id: 'g-sage', name: 'Sage', css: 'linear-gradient(160deg,#eef0e2,#b9c9a7 55%,#6f8a6a)' },
+  { id: 'g-ocean', name: 'Ocean', css: 'linear-gradient(160deg,#bfe9f2,#3f9fc4 50%,#123a63)' },
+  { id: 'g-sunset', name: 'Sunset', css: 'linear-gradient(160deg,#ffcf7a,#f0725c 50%,#5a2a6e)' },
+  { id: 'g-mocha', name: 'Mocha', css: 'linear-gradient(160deg,#efe3d3,#c19a78 55%,#5e4232)' },
+  { id: 'g-night', name: 'Night', css: 'linear-gradient(160deg,#2b3a67,#121a33 55%,#05070d)' },
+  { id: 'g-rose', name: 'Rose', css: 'linear-gradient(160deg,#ffe3ea,#f2a0b5 50%,#9c4f6b)' },
+  { id: 'black', name: 'Black', css: '#000' },
+  { id: 'paper', name: 'Cream', css: '#f2eee6' },
+];
+const STYLES = [
+  { id: 'serif', name: 'Classic', cls: 'mk-s-serif' },
+  { id: 'sans', name: 'Bold', cls: 'mk-s-sans' },
+  { id: 'quiet', name: 'Quiet', cls: 'mk-s-quiet' },
+  { id: 'caps', name: 'CAPITALS', cls: 'mk-s-caps' },
+  { id: 'card', name: 'On a card', cls: 'mk-s-card' },
+];
+const SIZES = [
+  { id: 'auto', name: 'This screen', sub: 'Fits the device you are on' },
+  { id: '1290x2796', name: 'iPhone', sub: '1290×2796' },
+  { id: '1440x3200', name: 'Android', sub: '1440×3200' },
+  { id: '2048x2732', name: 'iPad / tablet', sub: '2048×2732' },
+  { id: '3840x2160', name: 'Computer 4K', sub: '3840×2160' },
+  { id: '2560x1600', name: 'Laptop / MacBook', sub: '2560×1600' },
+  { id: '3440x1440', name: 'Ultrawide', sub: '3440×1440' },
+  { id: '5120x1440', name: 'Two monitors', sub: '5120×1440' },
+];
+---
+<div class="mk" data-mk-app data-sources={JSON.stringify(sources)} data-gradients={JSON.stringify(GRADIENTS)} data-default-text={defaultText} data-default-author={defaultAuthor}>
+  <div class="mk-stage">
+    <div class="mk-canvas-wrap" id="mk-wrap">
+      <canvas id="mk-canvas" class="mk-canvas" width="1290" height="2796" aria-label="Preview of your wallpaper"></canvas>
+      <p class="mk-drag-hint" id="mk-drag-hint" hidden>Drag the picture to move it</p>
+    </div>
+    <div class="mk-main-actions">
+      <button type="button" class="btn mk-big" id="mk-download">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16" /></svg>
+        Download wallpaper
+      </button>
+      <button type="button" class="btn secondary" id="mk-share" hidden>Share</button>
+    </div>
+    <p class="muted mk-status" id="mk-status" aria-live="polite">Made in your browser. Nothing is uploaded.</p>
+  </div>
+
+  <form class="mk-steps" id="mk-form" autocomplete="off">
+    <section class="mk-step" aria-labelledby="mk-h1">
+      <h2 id="mk-h1"><span class="mk-num" aria-hidden="true">1</span> Pick a picture</h2>
+      <div class="mk-tabs" role="tablist" aria-label="Picture type">
+        <button type="button" role="tab" aria-selected="true" data-tab="photos">Photos</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="colors">Colours</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="mine">My photo</button>
+      </div>
+      <div class="mk-panel" data-panel="photos">
+        <div class="mk-bgs" role="group" aria-label="Photos">
+          {sources.map((s, i) => (
+            <button type="button" class="mk-bg" data-bg={s.slug} aria-pressed="false" title={s.title} hidden={i >= FIRST} style={`background:${s.color}`}>
+              <img src={s.thumb} alt="" width="120" height="120" loading="lazy" decoding="async" />
+              <span class="sr-only">{s.title}</span>
+            </button>
+          ))}
+        </div>
+        {sources.length > FIRST && (
+          <button type="button" class="btn secondary mk-more" id="mk-more">Show {sources.length - FIRST} more pictures</button>
+        )}
+      </div>
+      <div class="mk-panel" data-panel="colors" hidden>
+        <div class="mk-bgs" role="group" aria-label="Colours">
+          {GRADIENTS.map((g) => (
+            <button type="button" class="mk-bg mk-bg-color" data-bg={g.id} aria-pressed="false" style={`background:${g.css}`}>
+              <span class="mk-bg-name">{g.name}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="mk-panel" data-panel="mine" hidden>
+        <label class="btn secondary mk-upload">
+          <input type="file" accept="image/*" id="mk-file" class="sr-only" />
+          Choose a photo from your device
+        </label>
+        <p class="muted mk-hint">Your photo stays on your device. It is not uploaded anywhere.</p>
+      </div>
+    </section>
+
+    <section class="mk-step" aria-labelledby="mk-h2">
+      <h2 id="mk-h2"><span class="mk-num" aria-hidden="true">2</span> Add words <span class="muted mk-opt">(optional)</span></h2>
+      <label class="sr-only" for="mk-text">Your words</label>
+      <textarea id="mk-text" name="text" rows="3" maxlength="160" placeholder="Type your words here, or leave it empty for a clean wallpaper"></textarea>
+      <div class="mk-row">
+        <button type="button" class="btn secondary" id="mk-idea">Give me an idea</button>
+        <button type="button" class="btn secondary" id="mk-clear">Remove words</button>
+      </div>
+      <label class="mk-field">
+        <span>Signature or author (optional)</span>
+        <input name="author" maxlength="40" placeholder="e.g. Seneca, or your name" />
+      </label>
+    </section>
+
+    <section class="mk-step" aria-labelledby="mk-h3">
+      <h2 id="mk-h3"><span class="mk-num" aria-hidden="true">3</span> Choose a look</h2>
+      <p class="mk-label">Letter style</p>
+      <div class="mk-styles" role="group" aria-label="Letter style">
+        {STYLES.map((s, i) => (
+          <button type="button" class:list={['mk-style', s.cls]} data-font={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+            <span class="mk-style-sample" aria-hidden="true">Aa</span>
+            <span>{s.name}</span>
+          </button>
+        ))}
+      </div>
+      <div class="mk-two">
+        <div>
+          <p class="mk-label">Text size</p>
+          <div class="mk-seg" role="group" aria-label="Text size">
+            <button type="button" data-scale="s" aria-pressed="false">Small</button>
+            <button type="button" data-scale="m" aria-pressed="true">Medium</button>
+            <button type="button" data-scale="l" aria-pressed="false">Large</button>
+          </div>
+        </div>
+        <div>
+          <p class="mk-label">Where</p>
+          <div class="mk-seg" role="group" aria-label="Text position">
+            <button type="button" data-pos="top" aria-pressed="false">Top</button>
+            <button type="button" data-pos="middle" aria-pressed="true">Middle</button>
+            <button type="button" data-pos="low" aria-pressed="false">Bottom</button>
+          </div>
+        </div>
+      </div>
+      <p class="mk-label">Text colour</p>
+      <div class="mk-inks" role="group" aria-label="Text colour">
+        <button type="button" data-ink="#ffffff" aria-pressed="true" style="--ink:#ffffff"><span class="sr-only">White</span></button>
+        <button type="button" data-ink="#f3e9d8" aria-pressed="false" style="--ink:#f3e9d8"><span class="sr-only">Cream</span></button>
+        <button type="button" data-ink="#e8c27a" aria-pressed="false" style="--ink:#e8c27a"><span class="sr-only">Gold</span></button>
+        <button type="button" data-ink="#f6b8c8" aria-pressed="false" style="--ink:#f6b8c8"><span class="sr-only">Pink</span></button>
+        <button type="button" data-ink="#151515" aria-pressed="false" style="--ink:#151515"><span class="sr-only">Black</span></button>
+      </div>
+      <div class="mk-two">
+        <label class="mk-field">
+          <span>Darker picture</span>
+          <input type="range" name="dim" min="0" max="80" value="25" />
+        </label>
+        <label class="mk-field">
+          <span>Soft focus</span>
+          <input type="range" name="blur" min="0" max="24" value="0" />
+        </label>
+      </div>
+    </section>
+
+    <section class="mk-step" aria-labelledby="mk-h4">
+      <h2 id="mk-h4"><span class="mk-num" aria-hidden="true">4</span> Choose your screen</h2>
+      <div class="mk-sizes" role="group" aria-label="Screen">
+        {SIZES.map((s, i) => (
+          <button type="button" class="mk-size" data-size={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+            <strong>{s.name}</strong>
+            <span>{s.sub}</span>
+          </button>
+        ))}
+      </div>
+      <div class="mk-row">
+        <button type="button" class="btn" id="mk-download-2">Download wallpaper</button>
+        <button type="button" class="btn secondary" id="mk-copy">Copy link to this design</button>
+        <button type="button" class="btn secondary" id="mk-reset">Start over</button>
+      </div>
+    </section>
+  </form>
+</div>
+
+<script>
+  import '../scripts/maker';
+</script>
+
+<style>
+  .mk { display: grid; gap: 1.5rem; grid-template-columns: 1fr; align-items: start; }
+  .mk-stage { display: grid; gap: 0.75rem; justify-items: center; }
+  .mk-canvas-wrap { position: relative; display: flex; justify-content: center; width: 100%; }
+  .mk-canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: 58vh; border-radius: 18px; border: 1px solid var(--border-strong); background: #000; touch-action: none; box-shadow: 0 18px 50px -24px rgba(0, 0, 0, 0.45); }
+  .mk-canvas.mk-pannable { cursor: grab; }
+  .mk-canvas.mk-pannable:active { cursor: grabbing; }
+  .mk-drag-hint { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); margin: 0; padding: 0.3rem 0.75rem; border-radius: 999px; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 0.8rem; pointer-events: none; white-space: nowrap; }
+  .mk-main-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center; }
+  .mk-big { min-height: 52px; padding-inline: 1.6rem; font-size: 1.05rem; display: inline-flex; align-items: center; gap: 0.5rem; }
+  .mk-status { font-size: 0.85rem; margin: 0; text-align: center; }
+  .mk-steps { display: grid; gap: 1rem; min-width: 0; }
+  .mk-step { border: 1px solid var(--border); background: var(--surface); border-radius: 16px; padding: 1rem 1rem 1.1rem; display: grid; gap: 0.7rem; min-width: 0; }
+  .mk-step h2 { font-size: 1.1rem; margin: 0; display: flex; align-items: center; gap: 0.55rem; }
+  .mk-num { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--text); color: var(--bg); font-size: 0.9rem; font-weight: 700; flex-shrink: 0; }
+  .mk-opt { font-weight: 400; font-size: 0.9rem; }
+  .mk-label { margin: 0.2rem 0 -0.2rem; font-size: 0.85rem; color: var(--muted); }
+  .mk-tabs, .mk-seg { display: flex; gap: 0.35rem; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 4px; }
+  .mk-tabs button, .mk-seg button { flex: 1; min-height: 42px; border: 0; border-radius: 9px; background: transparent; color: var(--text); font: inherit; font-weight: 600; font-size: 0.92rem; cursor: pointer; }
+  .mk-tabs button[aria-selected='true'], .mk-seg button[aria-pressed='true'] { background: var(--text); color: var(--bg); }
+  .mk-bgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 0.45rem; }
+  .mk-bg { position: relative; aspect-ratio: 1; padding: 0; border-radius: 10px; border: 3px solid transparent; overflow: hidden; cursor: pointer; }
+  .mk-bg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mk-bg[aria-pressed='true'] { border-color: var(--text); box-shadow: 0 0 0 2px var(--bg) inset; }
+  .mk-bg-color { border-color: var(--border); }
+  .mk-bg-name { position: absolute; inset: auto 0 0; font-size: 0.7rem; font-weight: 600; padding: 0.15rem; background: rgba(255, 255, 255, 0.7); color: #111; text-align: center; }
+  .mk-more { justify-self: start; }
+  .mk-upload { justify-self: start; cursor: pointer; min-height: 48px; }
+  .mk-hint { font-size: 0.85rem; margin: 0; }
+  .mk-steps textarea, .mk-field input:not([type='range']) { width: 100%; min-height: 46px; padding: 0.65rem 0.85rem; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font: inherit; font-size: 1rem; box-sizing: border-box; }
+  .mk-steps textarea { resize: vertical; line-height: 1.4; }
+  .mk-field { display: grid; gap: 0.3rem; font-size: 0.85rem; color: var(--muted); min-width: 0; }
+  .mk-field input[type='range'] { width: 100%; min-height: 40px; accent-color: var(--text); }
+  .mk-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .mk-row .btn { min-height: 44px; }
+  .mk-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.7rem; }
+  .mk-styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 0.45rem; }
+  .mk-style { display: grid; gap: 0.15rem; justify-items: center; padding: 0.55rem 0.3rem; min-height: 76px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: 0.8rem; cursor: pointer; }
+  .mk-style[aria-pressed='true'] { border-color: var(--text); }
+  .mk-style-sample { font-size: 1.6rem; line-height: 1.1; }
+  .mk-s-serif .mk-style-sample { font-family: var(--font-display, Georgia, serif); }
+  .mk-s-sans .mk-style-sample { font-weight: 800; }
+  .mk-s-quiet .mk-style-sample { font-weight: 300; font-size: 1.25rem; }
+  .mk-s-caps .mk-style-sample { letter-spacing: 0.18em; font-size: 1.05rem; font-weight: 600; }
+  .mk-s-card .mk-style-sample { background: var(--text); color: var(--bg); border-radius: 8px; padding: 0 0.45rem; font-size: 1.15rem; font-weight: 600; }
+  .mk-inks { display: flex; gap: 0.55rem; flex-wrap: wrap; }
+  .mk-inks button { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--border-strong); background: var(--ink); cursor: pointer; }
+  .mk-inks button[aria-pressed='true'] { outline: 3px solid var(--text); outline-offset: 2px; }
+  .mk-sizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.45rem; }
+  .mk-size { display: grid; gap: 0.1rem; text-align: left; padding: 0.6rem 0.75rem; min-height: 56px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg); color: var(--text); font: inherit; cursor: pointer; }
+  .mk-size strong { font-size: 0.95rem; }
+  .mk-size span { font-size: 0.78rem; color: var(--muted); }
+  .mk-size[aria-pressed='true'] { border-color: var(--text); }
+  @media (min-width: 560px) { .mk-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  @media (min-width: 960px) {
+    .mk { grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); gap: 2rem; }
+    .mk-stage { position: sticky; top: 80px; }
+    .mk-canvas { max-height: 72vh; }
+  }
+</style>
