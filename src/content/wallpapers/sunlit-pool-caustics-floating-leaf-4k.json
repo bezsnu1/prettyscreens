@@ -1,0 +1,50 @@
+{
+  "title": "Sunlit Pool Caustics with a Floating Leaf",
+  "description": "Rippling sunlight draws a bright net over turquoise pool tiles, with one green leaf floating near a travertine edge. A fresh, summery 4K desktop wallpaper.",
+  "category": "nature",
+  "tags": [
+    "water",
+    "pool",
+    "summer",
+    "turquoise",
+    "blue",
+    "leaf",
+    "calm",
+    "4k"
+  ],
+  "color": "#2898b8",
+  "palette": [
+    "#2898b8",
+    "#30a8d8",
+    "#187890",
+    "#48a8a8",
+    "#48c0f0"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/sunlit-pool-caustics-floating-leaf-4k/thumb.webp",
+  "preview": "/wallpapers/sunlit-pool-caustics-floating-leaf-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/sunlit-pool-caustics-floating-leaf-4k/sunlit-pool-caustics-floating-leaf-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/sunlit-pool-caustics-floating-leaf-4k/sunlit-pool-caustics-floating-leaf-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/sunlit-pool-caustics-floating-leaf-4k/sunlit-pool-caustics-floating-leaf-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-05",
+  "story": "Seen from straight above, a swimming pool on a still summer afternoon: small ripples bend the sunlight into a bright, shifting net that dances over the turquoise tiles and makes the grout lines wobble. A single green leaf drifts on the surface and casts a soft blue shadow on the floor. The left side is a plain travertine edge, darker where water has splashed, so desktop icons stay easy to read. Rendered in code: millions of light rays are bent through a wave surface and collected on the pool floor, the way real caustics form."
+}
