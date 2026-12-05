@@ -1,0 +1,4 @@
+# Cloudflare Workers static-assets redirects.
+# The swipe feed is labelled "Feed" in the navigation but lives at /discover/.
+/feed /discover/ 301
+/feed/ /discover/ 301
