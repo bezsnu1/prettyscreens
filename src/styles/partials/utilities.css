@@ -125,6 +125,11 @@
     scrollbar-width: none;
     max-width: 100%;
     padding-bottom: 2px;
+    /* Fade the right edge so a cut-off chip reads as "scroll for more";
+       the end padding keeps the last chip clear of the fade. */
+    padding-right: 1.75rem;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
   }
 
   .filter-group::-webkit-scrollbar {
