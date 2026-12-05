@@ -35,6 +35,8 @@ export const COLLECTIONS: CuratedCollection[] = [
     tagline: 'Deep blacks and moody low-glare scenes built for OLED displays.',
     description:
       'Curated pitch-black, obsidian, and dark-aesthetic wallpapers designed to reduce eye strain, make desktop and phone icons pop, and look crisp on OLED screens.',
+    intro:
+      'Pitch-black wallpapers for OLED and AMOLED screens, where a truly black pixel is switched off and icons, widgets and text stand out sharply. The set mixes pure dark fields with obsidian textures and a few restrained accents, in both phone and desktop sizes. Use them on a night-mode phone, a dim bedroom desk or any dark-theme setup where a bright background would feel harsh.',
     match: (wp) =>
       wp.data.category === 'dark' ||
       hasAny(wp, ['amoled', 'oled', 'obsidian', 'matte-black', 'black-background', 'black-sand']),
@@ -45,6 +47,8 @@ export const COLLECTIONS: CuratedCollection[] = [
     tagline: 'Uncluttered geometry, soft gradients, and serene architectural forms.',
     description:
       'Clean minimalist wallpapers featuring soft twilight horizons, ceramic arches, white architectural symmetry, and serene color fields for distraction-free screens.',
+    intro:
+      'Wallpapers for people who want the screen to stay quiet: soft gradients, pale arches, plain architectural forms and wide empty areas. Nothing here competes with open windows or home-screen icons, and the low-contrast palettes are gentle on tired eyes. Choose a landscape piece for a work desktop or a portrait one for a phone that should feel uncluttered.',
     match: (wp) =>
       wp.data.category === 'minimal' ||
       wp.data.category === 'architecture' ||
@@ -56,6 +60,8 @@ export const COLLECTIONS: CuratedCollection[] = [
     tagline: 'Misty alpine lakes, aurora fjords, basalt coasts, and misty pine forests.',
     description:
       'Atmospheric nature wallpapers capturing northern lights over Norwegian fjords, misty cedar valleys, Icelandic black-sand beaches, and serene mountain lakes.',
+    intro:
+      'Northern landscapes in high resolution: aurora over cold fjords, misty pine valleys, black-sand coasts and still mountain lakes. The colours stay cool and muted, so desktop icons remain readable while the scene still feels spacious. Pick a wide piece for a monitor, or a tall one for a phone lock screen when you want a calm outdoor mood.',
     match: (wp) =>
       wp.data.category === 'nature' ||
       hasAny(wp, ['nordic', 'alpine', 'fjord', 'aurora', 'forest', 'pine', 'iceland']),
@@ -66,6 +72,8 @@ export const COLLECTIONS: CuratedCollection[] = [
     tagline: 'Sunlit dunes, terracotta sandstone, and warm sunset light.',
     description:
       'Warm-toned wallpapers bathed in golden hour light, featuring Saharan sand dunes, sandstone arches, sunlit concrete beams, and amber twilight skies.',
+    intro:
+      'Warm light in every frame: sunlit dunes, terracotta sandstone, amber skies and the soft glow just before sunset. These wallpapers suit anyone who finds blue and black themes cold, and they pair well with light-mode interfaces and wooden desks. Landscape and portrait versions are both included, so the same mood can travel from monitor to phone.',
     match: (wp) => hasAny(wp, ['golden', 'desert', 'sandstone', 'terracotta', 'amber', 'sunset', 'warm', 'peach']),
   },
   {
@@ -74,6 +82,8 @@ export const COLLECTIONS: CuratedCollection[] = [
     tagline: 'Orbital horizons, planetary rings, and luminous starfields.',
     description:
       'High-resolution space and astronomy wallpapers showcasing glowing Earth horizons from orbit, sunlit Saturn rings, and deep-space amber nebulae.',
+    intro:
+      'Space scenes for your screen: glowing Earth horizons seen from orbit, ringed planets, amber nebulae and dense starfields. Most pieces sit on dark backgrounds, so they work well on OLED displays and behind busy desktops. Choose one when you want depth and scale behind your windows rather than a flat colour.',
     match: (wp) =>
       wp.data.category === 'space' || hasAny(wp, ['space', 'nebula', 'saturn', 'orbit', 'cosmos', 'starfield', 'moon']),
   },
@@ -83,6 +93,8 @@ export const COLLECTIONS: CuratedCollection[] = [
     tagline: 'True deep-black backgrounds crafted for maximum OLED contrast and battery efficiency.',
     description:
       'Essential pure-black and true-dark AMOLED wallpapers engineered to let OLED pixels turn off completely while highlighting subtle neon, metallic, and lunar accents.',
+    intro:
+      'A tighter pick for OLED owners: backgrounds that stay close to true black, with only a thin metallic edge, a small eclipse ring or a faint neon line breaking the dark. Because most of the screen is off, they save a little battery and give the strongest contrast. Best on phones with an OLED panel, and on desktop monitors used in a dark room.',
     match: (wp) =>
       hasAny(wp, ['amoled', 'oled', 'void', 'obsidian', 'eclipse', 'matte-black']),
   },
@@ -92,6 +104,8 @@ export const COLLECTIONS: CuratedCollection[] = [
     tagline: 'Misty fjords, pale dawn horizons, and serene Scandinavian simplicity.',
     description:
       'Calm Nordic-inspired minimalist wallpapers blending misty alpine lakes, soft twilight gradients, pine silhouettes, and uncluttered architectural forms.',
+    intro:
+      'Scandinavian simplicity on a screen: pale dawn horizons, fog over still water, single pine silhouettes and soft twilight gradients. The tones are cold but gentle, and there is always some empty space for widgets, clocks and icons. A good fit for reading, writing or any day when you want less visual noise.',
     match: (wp) =>
       hasAny(wp, ['nordic', 'misty', 'alpine', 'foggy', 'calm', 'minimal', 'pine', 'twilight']),
   },
@@ -101,6 +115,8 @@ export const COLLECTIONS: CuratedCollection[] = [
     tagline: 'Bright, airy porcelain, stone, and daylight palettes for calm focus.',
     description:
       'Daylight-ready minimalist wallpapers in warm linen, alabaster, ivory, and soft pastel tones built for clean Light Mode desktops and distraction-free work.',
+    intro:
+      'Bright backgrounds for light-mode desktops and phones: linen, ivory, alabaster, pearl and soft pastel fields with very little contrast. They keep dark text and icons easy to read and make a daytime workspace feel airy. Use them with a white or light-grey interface, and switch to a darker collection for evening.',
     match: (wp) =>
       hasAny(wp, ['light', 'ivory', 'linen', 'porcelain', 'alabaster', 'pearl', 'white', 'pastel']),
   },
@@ -110,6 +126,8 @@ export const COLLECTIONS: CuratedCollection[] = [
     tagline: 'Rain-slicked Tokyo alleys, laser prisms, and glowing midnight horizons.',
     description:
       'Futuristic neon and synthwave wallpapers with electric cyan, magenta, crimson, and nocturnal city reflections built to pop on high-contrast OLED screens.',
+    intro:
+      'Neon after dark: rain-slick alleys, laser prisms, magenta and cyan glow, and city reflections on wet pavement. The black surroundings keep colours vivid on OLED and gaming monitors, and the strong accents make a dark desktop feel alive. Choose a wide piece for a gaming setup or a tall one for a high-energy lock screen.',
     match: (wp) =>
       hasAny(wp, ['cyberpunk', 'neon', 'tokyo', 'synth', 'laser', 'portal', 'magenta', 'violet']),
   },
@@ -199,6 +217,8 @@ export const COLLECTIONS: CuratedCollection[] = [
     tagline: 'Short, firm reminders set low on dark pictures, clear of the clock.',
     description:
       'Discipline lock screen wallpapers for phones: short lines about showing up and keeping promises, set in clean type on dark desert, gold and mountain scenes.',
+    intro:
+      'Phone lock screens that carry one short, firm line about showing up and keeping your word. Each piece uses a dark desert, gold or mountain scene, with the text placed low so the clock and notifications stay clear. Set one as your lock screen to see the reminder every time you pick up the phone.',
     minItems: 6,
     match: (wp) => wp.data.orientation === 'portrait' && hasTag(wp, 'discipline'),
   },
@@ -208,6 +228,8 @@ export const COLLECTIONS: CuratedCollection[] = [
     tagline: 'Seneca and Marcus Aurelius on quiet fjords, auroras and cold coasts.',
     description:
       'Stoic phone wallpapers with lines from Seneca and Marcus Aurelius, set in a calm serif on dark fjords, auroras and northern skies. Lock-screen safe layout.',
+    intro:
+      'Lines from Seneca and Marcus Aurelius set in a calm serif over cold coasts, fjords and aurora skies. The text sits in the lower part of the screen, away from the clock and the notification area. They suit a lock screen you glance at many times a day, when a short reminder to stay steady is more useful than a photo alone.',
     minItems: 6,
     match: (wp) => wp.data.orientation === 'portrait' && hasTag(wp, 'stoic'),
   },
@@ -217,6 +239,8 @@ export const COLLECTIONS: CuratedCollection[] = [
     tagline: 'Plain light, concrete and stone with one quiet line for long study sessions.',
     description:
       'Study focus desktop backgrounds in 4K: one short line about deep work on calm concrete, stone and soft light, with open space left for icons and windows.',
+    intro:
+      'Desktop backgrounds for long study sessions: plain concrete, stone and soft light with a single short line about deep work. The text sits to one side, so windows and icons are not covered. Use them on a laptop or monitor when you want a quiet nudge to start, without a busy picture pulling your eyes away from the page.',
     minItems: 6,
     match: (wp) => wp.data.orientation === 'landscape' && hasTag(wp, 'study and focus'),
   },

@@ -150,8 +150,8 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.13 Collection cover fit** (done 2026-12-05: optional `coverFilter` in `src/lib/collections.ts`) — some covers do not match their theme (e.g. "Cozy Winter Desktop" shows flat teal graphics, "Dark Mode Lock Screens" a light cover); let `src/lib/collections.ts` optionally define a preferred cover slug or colour-luminance filter per collection.
 - [x] **A.14 Collection detail pages audit** (done 2026-12-05: featured order, 48-card cap, count line; 5 collections still use the generic description as intro — see A.15) — run the 11.3 audit on `/collections/<slug>/` (390px/1440px, Lighthouse-style checks) and check intro text uniqueness per collection.
 
-- [ ] **A.15 Unique collection intros** — 10 collections in `src/lib/collections.ts` have no `intro` and show only the short description; write a 40–70-word specific intro each (what is in it, which device, when to use it).
-- [ ] **A.16 Collection pages: related guides** — add 2–3 relevant guide/section links under each collection grid (e.g. AMOLED → /amoled/ and the OLED guide) for more pages per visit.
+- [x] **A.15 Unique collection intros** (done 2026-12-05) — 10 collections in `src/lib/collections.ts` have no `intro` and show only the short description; write a 40–70-word specific intro each (what is in it, which device, when to use it).
+- [x] **A.16 Collection pages: related guides** (done 2026-12-05) — add 2–3 relevant guide/section links under each collection grid (e.g. AMOLED → /amoled/ and the OLED guide) for more pages per visit.
 
 ## Completed Log
 - 2026-12-05: A.13 — collections can define a `coverFilter`; "Cozy Winter Desktop" now shows a real aurora fjord instead of flat teal graphics and "Dark Mode Lock Screens" a dark cover (dominant-colour luminance check). Build passes.
@@ -244,3 +244,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-04**: A.7 — new code-rendered 4K wallpaper `christmas-frost-crystal-snowflake-bokeh-4k` (recursive 6-fold dendritic snowflake with glow and defocused crystals/bokeh; `scripts/render-frost-crystal.mjs`, registered, similarity gate passed). `/christmas/` reaches 6 tagged pieces.
 - **2026-12-04**: A.7 — new code-rendered 4K wallpaper `new-year-midnight-golden-clock-countdown-4k` (golden dial before midnight, fading arc-segment second-hand comet, god-rays, 3-depth confetti with depth-of-field; `scripts/render-midnight-dial.mjs`, registered, similarity gate passed). `/new-year/` now has 4 tagged pieces.
 - **2026-12-05**: A.14 — collection pages (`/collections/<slug>/`) now use the Featured curated order and render at most 48 cards server-side (HTML 180–193 KB → ~138 KB), plus a count/tagline line under the intro. Added A.15, A.16.
+- **2026-12-05**: A.15/A.16 — 12 collections got specific 45–60-word intros (every collection now has its own), and each collection page has a "Related guides and pages" chip row (3 links, map in `src/pages/collections/[slug].astro`).

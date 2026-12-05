@@ -16,6 +16,47 @@ export async function getStaticPaths() {
 
 const { col, items, live } = Astro.props;
 
+type Link = { href: string; label: string };
+const GUIDES = {
+  amoled: { href: '/amoled/', label: 'All AMOLED wallpapers' },
+  amoledGuide: { href: '/guides/amoled-battery/', label: 'Does a black wallpaper save battery?' },
+  dark: { href: '/dark/', label: 'Dark wallpapers' },
+  minimal: { href: '/minimal/', label: 'Minimal wallpapers' },
+  light: { href: '/light/', label: 'Light wallpapers' },
+  lockHome: { href: '/guides/lock-vs-home-screen/', label: 'Lock screen vs home screen tips' },
+  depth: { href: '/guides/iphone-depth-effect/', label: 'iPhone depth effect guide' },
+  monitor: { href: '/guides/best-4k-monitor-settings/', label: 'Best 4K monitor settings' },
+  dual: { href: '/guides/dual-monitor/', label: 'Dual-monitor setup guide' },
+  ultrawide: { href: '/guides/ultrawide/', label: 'Ultrawide wallpaper guide' },
+  blurry: { href: '/guides/blurry-wallpaper-fix/', label: 'Fix a blurry wallpaper' },
+  phone: { href: '/phone/', label: 'Phone wallpapers' },
+  desktop: { href: '/desktop/', label: 'Desktop wallpapers' },
+  motivation: { href: '/motivation/', label: 'Motivation wallpapers' },
+  winter: { href: '/winter/', label: 'Winter wallpapers' },
+  rotate: { href: '/guides/rotate-wallpapers/', label: 'Rotate wallpapers automatically' },
+};
+const RELATED: Record<string, Link[]> = {
+  'amoled-dark': [GUIDES.amoled, GUIDES.amoledGuide, GUIDES.dark],
+  'pure-black-amoled-essentials': [GUIDES.amoled, GUIDES.amoledGuide, GUIDES.lockHome],
+  'calm-minimal': [GUIDES.minimal, GUIDES.desktop, GUIDES.rotate],
+  'nordic-nature': [GUIDES.desktop, GUIDES.winter, GUIDES.monitor],
+  'warm-golden-hour': [GUIDES.light, GUIDES.phone, GUIDES.rotate],
+  'deep-space-cosmos': [GUIDES.dark, GUIDES.monitor, GUIDES.dual],
+  'nordic-minimalist-calm': [GUIDES.minimal, GUIDES.phone, GUIDES.rotate],
+  'clean-workspace-light': [GUIDES.light, GUIDES.minimal, GUIDES.monitor],
+  'cyberpunk-neon-nights': [GUIDES.dark, GUIDES.monitor, GUIDES.dual],
+  'aesthetic-phone-wallpapers': [GUIDES.phone, GUIDES.depth, GUIDES.lockHome],
+  'cozy-winter-desktop': [GUIDES.winter, GUIDES.desktop, GUIDES.monitor],
+  'minimal-work-desktop': [GUIDES.minimal, GUIDES.monitor, GUIDES.blurry],
+  'dark-mode-lock-screens': [GUIDES.amoled, GUIDES.lockHome, GUIDES.depth],
+  'dual-monitor-panoramas': [GUIDES.dual, GUIDES.ultrawide, GUIDES.blurry],
+  'calm-nature-for-focus': [GUIDES.desktop, GUIDES.rotate, GUIDES.monitor],
+  'discipline-lock-screens': [GUIDES.motivation, GUIDES.lockHome, GUIDES.depth],
+  'stoic-phone-wallpapers': [GUIDES.motivation, GUIDES.lockHome, GUIDES.depth],
+  'study-focus-desktops': [GUIDES.motivation, GUIDES.desktop, GUIDES.monitor],
+};
+const related = RELATED[col.slug] ?? [];
+
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -65,5 +106,13 @@ const breadcrumbJsonLd = {
   </ul>
 
   <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />
+  {related.length > 0 && (
+    <section aria-labelledby="related-heading" style="margin-top:2.5rem;">
+      <h2 id="related-heading" style="font-size:1.15rem;">Related guides and pages</h2>
+      <ul class="chips" style="margin-top:.75rem;">
+        {related.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </section>
+  )}
   <Ad placement="top-banner" />
 </Base>
