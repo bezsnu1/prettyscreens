@@ -22,12 +22,10 @@ until it is re-made over a better background.
   porcelain-mist, slate-glacier, and the flat "two circles + line" series).
 - 2026-12-05: 4 more for 2 new code wallpapers (rain-on-window, backlit citrus): tokyo-neon-skyline-midnight-rain-4k, obsidian-violet-silk-flow-4k, obsidian-topographic-amber-contours-4k, matte-black-topographic-gold-contours.
 
-## Queue (126) — slug | orientation | category | colour | measured contrast/saturation
+## Queue (122) — slug | orientation | category | colour | measured contrast/saturation
 - amethyst-saturn-rings-starfield-4k | landscape | space | #180838 | contrast 0.43 sat 0.77
 - aurora-emerald-curtains-night-phone | portrait | minimal | #083828 | contrast 0.45 sat 0.81
 - bauhaus-terracotta-arches-minimal-geometry | landscape | architecture | #e8d8c8 | contrast 0.78 sat 0.26
-- brutalist-monolith-shadow-pillars-4k | landscape | architecture | #282828 | contrast 0.41 sat 0.07
-- brutalist-sunlit-concrete-colonnade-4k | landscape | architecture | #e8e8d8 | contrast 0.24 sat 0.1
 - brutalist-terracotta-staircase-geometry-phone | portrait | architecture | #e88858 | contrast 0.44 sat 0.62
 - calm-foggy-hills-pastel-dawn-focus | landscape | minimal | #e8e8d8 | contrast 0.67 sat 0.11
 - calm-slow-is-still-moving-archipelago-mist-quote-phone | portrait | motivation | #081838 | contrast 0.16 sat 0.96
@@ -36,10 +34,8 @@ until it is re-made over a better background.
 - cosmic-violet-ringed-planet-horizon-4k | landscape | space | #281858 | contrast 0.32 sat 0.68
 - crimson-solar-eclipse-nebula-4k | landscape | space | #180818 | contrast 0.37 sat 0.78
 - crimson-velvet-canyon-echo-4k | landscape | minimal | #780808 | contrast 0.32 sat 0.86
-- crimson-velvet-canyon-echo-phone | portrait | minimal | #780808 | contrast 0.22 sat 0.9
 - crimson-velvet-erg-dunes-4k | landscape | minimal | #780808 | contrast 0.22 sat 0.89
 - crimson-velvet-glass-atrium-4k | landscape | architecture | #080808 | contrast 0.21 sat 0.51
-- crimson-velvet-glass-atrium-phone | portrait | architecture | #080808 | contrast 0.21 sat 0.54
 - crimson-velvet-metro-tower-4k | landscape | architecture | #080808 | contrast 0.26 sat 0.59
 - crimson-velvet-metro-tower-phone | portrait | architecture | #080808 | contrast 0.12 sat 0.55
 - crimson-velvet-mirage-ridge-4k | landscape | minimal | #080808 | contrast 0.26 sat 0.83
