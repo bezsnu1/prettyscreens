@@ -7,6 +7,7 @@ The site is an Astro static site deployed to **Cloudflare Workers** (`wrangler.j
 - Follow every rule in `.agent/rules/project.md`.
 - Do NOT work on tasks in `tasks/ANTIGRAVITY.md` — that list belongs to the Antigravity (Gemini) agent.
 - Pick **1–2 unchecked tasks** in priority order: **Phase 10 → Phase 9 → older phases → `tasks/02-04`**. Skip tasks that need image generation or owner accounts/decisions.
+- **Visible first (owner 2026-12-05: "almost nothing changed on the site in 3 days").** At least every second run must ship something a visitor notices on the homepage, `/motivation/` or a wallpaper page: a new wallpaper (code-rendered 4K per `docs/PROCEDURAL_ART.md`, 11.1, up to 2 per run), a new or clearly improved section, or a visual fix you can see in a 390px/1440px screenshot. Meta descriptions, audits, log entries and small guide edits do not count as visible; do at most one such task per run, and never several runs in a row of them.
 - Keep all public site copy in natural **English**.
 - Never delete existing wallpapers, change existing slugs, or hand-edit generated image metadata (`width`, `height`, `downloads`, `color`).
 - Run `npm run build` (which also runs `scripts/check-content.mjs`) before committing.
