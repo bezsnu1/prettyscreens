@@ -1,4 +1,4 @@
-# Site Improvement Roadmap
+﻿# Site Improvement Roadmap
 
 This file guides ongoing improvements to the wallpaper site (`bezsnu1/tapety`).
 The site is an Astro static site deployed to **Cloudflare Workers** (`wrangler.jsonc`) on every push to `main`.
@@ -173,6 +173,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
   (done 2026-12-05: right-edge fade mask on mobile `.filter-group`, `utilities.css`)
 
 ## Completed Log
+- 2026-12-05: Visual fix — the full-bleed homepage hero (100vw) was 8px wider than the page on desktop with a scrollbar, which showed a horizontal scrollbar under the page; `html { overflow-x: clip }` removes it (sticky header still works).
 - 2026-12-05: 11.1 — New code-rendered 4K wallpaper `sunlit-pool-caustics-floating-leaf-4k`: top-down pool floor with real photon-splatted caustics (rays refracted through a wave height field, slight RGB dispersion), refracted wobbly tile grid, floating leaf with meniscus and soft shadow, wet travertine coping as the calm left fifth; generator `scripts/render-pool-caustics.mjs`. First version had blurry blob caustics and busy mosaic; stronger focusing and larger calm tiles fixed it. Similarity gate passed (0.32).
 - 2026-12-05: 11.1 — New code-rendered phone wallpaper `echeveria-succulent-rosette-dew-drops-phone` (1440×3120): top-down echeveria with 96 phyllotaxis leaves shaded in 3D, soft inner-leaf shadows, dew drops and blurred neighbour rosettes; generator `scripts/render-succulent-rosette.mjs`. First render had round, all-pink "scale" leaves and a black hole in the centre; fixed leaf shape, blush and core. Similarity gate passed (0.24).
 - 2026-12-05: A.30 — mobile filter chip rows (search colour filter etc.) now fade at the right edge to hint horizontal scrolling.

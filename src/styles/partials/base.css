@@ -5,6 +5,9 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  /* Full-bleed sections use 100vw, which includes the desktop scrollbar; clip the few px so no
+     horizontal scrollbar appears (clip, not hidden, keeps position: sticky working). */
+  overflow-x: clip;
 }
 
 body {
