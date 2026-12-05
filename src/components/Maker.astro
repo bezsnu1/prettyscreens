@@ -57,6 +57,13 @@ const SIZES = [
     </div>
     <p class="muted mk-status" id="mk-status" aria-live="polite">Made in your browser. Nothing is uploaded.</p>
   </div>
+  <div class="mk-mini" id="mk-mini" hidden>
+    <button type="button" class="mk-mini-show" id="mk-mini-show" aria-label="Show the big preview">
+      <canvas id="mk-mini-canvas" width="52" height="112" aria-hidden="true"></canvas>
+      <span>See preview</span>
+    </button>
+    <button type="button" class="btn mk-mini-dl" id="mk-download-3">Download</button>
+  </div>
 
   <form class="mk-steps" id="mk-form" autocomplete="off">
     <section class="mk-step" aria-labelledby="mk-h1">
@@ -219,8 +226,8 @@ const SIZES = [
   .mk-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
   .mk-row .btn { min-height: 44px; }
   .mk-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.7rem; }
-  .mk-styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 0.45rem; }
-  .mk-style { display: grid; gap: 0.15rem; justify-items: center; padding: 0.55rem 0.3rem; min-height: 76px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: 0.8rem; cursor: pointer; }
+  .mk-styles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; }
+  .mk-style { display: grid; gap: 0.15rem; justify-items: center; align-content: center; padding: 0.55rem 0.15rem; min-height: 76px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: 0.74rem; line-height: 1.2; text-align: center; cursor: pointer; }
   .mk-style[aria-pressed='true'] { border-color: var(--text); }
   .mk-style-sample { font-size: 1.6rem; line-height: 1.1; }
   .mk-s-serif .mk-style-sample { font-family: var(--font-display, Georgia, serif); }
@@ -236,6 +243,13 @@ const SIZES = [
   .mk-size strong { font-size: 0.95rem; }
   .mk-size span { font-size: 0.78rem; color: var(--muted); }
   .mk-size[aria-pressed='true'] { border-color: var(--text); }
+  .mk-mini { position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 6px 6px 6px 8px; border-radius: 16px; border: 1px solid var(--border-strong); background: var(--surface); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5); }
+  .mk-mini[hidden] { display: none; }
+  .mk-mini-show { display: flex; align-items: center; gap: 0.6rem; min-height: 48px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 600; font-size: 0.95rem; cursor: pointer; }
+  .mk-mini-show canvas { height: 56px; width: auto; border-radius: 6px; border: 1px solid var(--border); background: #000; }
+  .mk-mini-dl { min-height: 48px; padding-inline: 1.3rem; }
+  @media (max-width: 959px) { .mk { padding-bottom: 76px; } }
+  @media (min-width: 960px) { .mk-mini { display: none !important; } }
   @media (min-width: 560px) { .mk-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
   @media (min-width: 960px) {
     .mk { grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); gap: 2rem; }

@@ -320,6 +320,7 @@ function init(app: HTMLElement) {
     ctx.shadowColor = 'transparent';
   };
 
+  let afterRender = () => {};
   const render = () => {
     const [w, h] = sizeOf(st.size);
     const k = Math.min(1, 1100 / Math.max(w, h));
@@ -328,6 +329,7 @@ function init(app: HTMLElement) {
       const pannable = isPhotoBg() && (lastGeom.ex > 2 || lastGeom.ey > 2);
       canvas.classList.toggle('mk-pannable', pannable);
       dragHint.hidden = !pannable || hintShown;
+      afterRender();
     });
   };
   let hintShown = false;
@@ -524,6 +526,35 @@ function init(app: HTMLElement) {
   };
   document.getElementById('mk-download')?.addEventListener('click', download);
   document.getElementById('mk-download-2')?.addEventListener('click', download);
+  document.getElementById('mk-download-3')?.addEventListener('click', download);
+
+  // ---------- phone: small live preview bar while the big preview is scrolled away
+  const mini = document.getElementById('mk-mini');
+  const miniCanvas = document.getElementById('mk-mini-canvas') as HTMLCanvasElement | null;
+  if (mini && miniCanvas && 'IntersectionObserver' in window) {
+    const copyMini = () => {
+      const r = canvas.width / canvas.height;
+      const h = 112;
+      miniCanvas.height = h;
+      miniCanvas.width = Math.max(1, Math.round(h * r));
+      miniCanvas.getContext('2d')?.drawImage(canvas, 0, 0, miniCanvas.width, miniCanvas.height);
+    };
+    let visible = true;
+    new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        mini.hidden = visible;
+        if (!visible) copyMini();
+      },
+      { threshold: 0.15 },
+    ).observe(canvas);
+    afterRender = () => {
+      if (!visible) copyMini();
+    };
+    document.getElementById('mk-mini-show')?.addEventListener('click', () => {
+      canvas.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    });
+  }
 
   const shareBtn = document.getElementById('mk-share') as HTMLButtonElement | null;
   if (shareBtn && 'canShare' in navigator) {
