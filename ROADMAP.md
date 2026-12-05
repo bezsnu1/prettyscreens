@@ -178,6 +178,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
   (done 2026-12-05: right-edge fade mask on mobile `.filter-group`, `utilities.css`)
 
 ## Completed Log
+- **2026-12-05**: 11.2 — five weakest visible wallpapers (shortest stories, 6 tags) checked against their images: two flat pieces described as "silk ribbons" now describe what is shown (amber sun over a golden wave; pale moon over cobalt waves), and all five got 2 fitting existing tags and more precise stories. Single-item tags 81 → 78.
 - **2026-12-05**: 11.4 — new guide `/guides/windows-10/` (about 900 words): three ways to set a background (Settings, right-click, Photos), which fit to choose, lock screen, two monitors, slideshow, and fixes (soft image, black background, greyed-out settings). Linked from `/guides/` (Desktop group) and the Windows 11 guide; checked at 390px (no overflow) and 1440px.
 - **2026-12-05**: 11.1 — two new code-rendered wallpapers in the owner's reference quality: a glowing jellyfish under sunbeams (phone 1440×3120) and a peacock feather eye macro (4K desktop). Gate 0.38/0.78 and 0.36/0.53, similarity OK. Retired 4 more flat ones per docs/RETIRE_QUEUE.md (86 retired, 122 queued).
 - 2026-12-05: 11.3 (feed, motivation, collections at 390px) — no overflow or broken layout. `/feed/` returned the 404 page although the nav calls the swipe feed "Feed"; added `public/_redirects` (`/feed` and `/feed/` → `/discover/`, 301), verified with `wrangler dev`.

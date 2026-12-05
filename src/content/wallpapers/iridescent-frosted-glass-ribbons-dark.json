@@ -1,7 +1,7 @@
 {
   "title": "Iridescent Frosted Glass Ribbons",
   "description": "Translucent frosted glass ribbons curving through deep charcoal space with soft cyan and violet refractions. A crisp modern 3D aesthetic for desktop monitors.",
-  "story": "Translucent frosted glass ribbons curve gracefully through a deep charcoal void, diffusing soft lavender-slate and icy blue refractions along every smooth beveled edge. Formatted at 3840x2160 for crisp desktop and notebook setups, the subtle matte blur prevents harsh specular glare during long work hours in dark mode. Glassmorphic dark docks, muted periwinkle accents, and clean white system fonts feel right at home on this backdrop.",
+  "story": "Translucent ribbons of frosted glass twist through a dark charcoal space, their edges catching faint cyan, lilac and silver light while softer, out-of-focus ribbons glow in the background. The ribbons sweep from the lower left to the upper right, so the top-left corner and the bottom edge stay calm enough for icons and the taskbar. Made at 3840×2160 for desktops and laptops; the matte glass keeps the image gentle for long sessions in dark mode, with periwinkle or white accents.",
   "category": "abstract",
   "tags": [
     "abstract",
@@ -9,6 +9,8 @@
     "3d render",
     "modern",
     "iridescent",
+    "blue",
+    "4k",
     "desktop"
   ],
   "color": "#181818",
