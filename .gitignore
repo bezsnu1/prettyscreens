@@ -10,3 +10,5 @@ inbox/.last-run.txt
 # Lighthouse CI output
 lhci-report/
 .lighthouseci/
+
+.wrangler/
