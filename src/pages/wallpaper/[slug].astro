@@ -9,11 +9,12 @@ import Palette from '../../components/wallpaper/Palette.astro';
 import DownloadPanel from '../../components/wallpaper/DownloadPanel.astro';
 import PrevNext from '../../components/wallpaper/PrevNext.astro';
 import SimilarGrid from '../../components/wallpaper/SimilarGrid.astro';
-import { COLOR_META, getColorFamily, getResolutionTier, getWallpapers, img, slugify, titleCase, type ColorFamily } from '../../lib/utils';
+import { COLOR_META, getAllWallpapers, getColorFamily, getResolutionTier, getWallpapers, img, isRetired, slugify, titleCase, type ColorFamily } from '../../lib/utils';
 import { SITE } from '../../site.config.mjs';
 
 export async function getStaticPaths() {
   const all = await getWallpapers();
+  const pages = await getAllWallpapers();
   const colorCounts = new Map<ColorFamily, number>();
   for (const w of all) {
     const f = getColorFamily(w.data.color);
@@ -35,7 +36,8 @@ export async function getStaticPaths() {
   };
   const closeColor = (a: string, b: string) => colorDist(a, b) < 85;
 
-  return all.map((wp, idx) => {
+  return pages.map((wp) => {
+    const idx = all.findIndex((o) => o.id === wp.id);
     const related = all
       .filter((o) => o.id !== wp.id)
       .map((o) => ({
@@ -56,7 +58,8 @@ export async function getStaticPaths() {
       .sort((a, b) => a.dist - b.dist)
       .slice(0, 4)
       .map((x) => x.o);
-    const prevWp = all[(idx - 1 + all.length) % all.length];
+    // Retired pages (idx -1) link forward into the listed catalog only.
+    const prevWp = idx >= 0 ? all[(idx - 1 + all.length) % all.length] : null;
     const nextWp = all[(idx + 1) % all.length];
     const fam = getColorFamily(wp.data.color);
     const colorHub = (colorCounts.get(fam) || 0) >= 4 ? fam : null;
@@ -67,6 +70,7 @@ export async function getStaticPaths() {
         related,
         colorMatches,
         colorHub,
+        retired: isRetired(wp.id),
         prevWp: all.length > 1 ? prevWp : null,
         nextWp: all.length > 1 ? nextWp : null,
       },
@@ -85,7 +89,7 @@ const formatBytes = (filePath: string): string => {
   }
 };
 
-const { wp, related, colorMatches, colorHub, prevWp, nextWp } = Astro.props;
+const { wp, related, colorMatches, colorHub, prevWp, nextWp, retired } = Astro.props;
 const d = wp.data;
 const downloadsWithSize = d.downloads.map((dl) => ({ ...dl, sizeText: formatBytes(dl.file) }));
 const previewW = Math.min(1600, d.width);
@@ -172,6 +176,7 @@ const breadcrumbJsonLd = {
   preloadSrcset={mainAvifSrcset}
   preloadSizes={mainSizes}
   type="article"
+  noindex={retired}
   jsonLd={[imageJsonLd, breadcrumbJsonLd]}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">

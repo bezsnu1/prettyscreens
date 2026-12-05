@@ -10,11 +10,15 @@ const slugify = (s) =>
   s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
 // Exclude thin tag pages (<3 wallpapers) from sitemap to protect crawl budget & SEO
+// Retired wallpapers keep their (noindex) page but stay out of the sitemap. See src/lib/utils.ts.
+const retired = new Set(JSON.parse(fs.readFileSync(path.resolve('src/data/retired.json'), 'utf8')));
+const retiredUrls = new Set([...retired].map((s) => `${SITE.url.replace(/\/$/, '')}/wallpaper/${s}/`));
 const thinTagUrls = new Set();
 try {
   const dir = path.resolve('src/content/wallpapers');
   const counts = new Map();
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
+    if (retired.has(f.replace(/\.json$/, ''))) continue;
     const data = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
     for (const t of data.tags || []) {
       const slug = slugify(t);
@@ -45,6 +49,7 @@ export default defineConfig({
       // /premium/ stays out of the sitemap until premium is enabled and has content (it is noindex until then).
       filter: (page) =>
         !thinTagUrls.has(page) &&
+        !retiredUrls.has(page) &&
         !page.endsWith('/home-more/') &&
         (SITE.premiumEnabled || !/\/premium\//.test(new URL(page).pathname)),
     }),

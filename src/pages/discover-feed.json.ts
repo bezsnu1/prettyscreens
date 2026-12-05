@@ -1,11 +1,8 @@
-import { getCollection } from 'astro:content';
-import { img, getColorFamily, getResolutionTier, titleCase } from '../lib/utils';
+import { img, getColorFamily, getResolutionTier, getWallpapers, titleCase } from '../lib/utils';
 import { liveCollections } from '../lib/collections';
 
 export async function GET() {
-  const all = (await getCollection('wallpapers')).sort(
-    (a, b) => b.data.added.valueOf() - a.data.added.valueOf(),
-  );
+  const all = await getWallpapers();
 
   const live = liveCollections(all);
   const feedItems = all.map((w) => {

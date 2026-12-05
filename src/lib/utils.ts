@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
 import { SITE } from '../site.config.mjs';
+import retiredList from '../data/retired.json';
 
 export const IMAGE_BASE: string = import.meta.env.PUBLIC_IMAGE_BASE || SITE.imageBase;
 export const ADSENSE_CLIENT: string = import.meta.env.PUBLIC_ADSENSE_CLIENT || SITE.adsenseClient;
@@ -10,9 +11,21 @@ export const slugify = (s: string) =>
 
 export const titleCase = (s: string) => s.replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replace(/-/g, ' ');
 
-export async function getWallpapers() {
+// Retired wallpapers (owner 2026-12-05: old flat code art "looks like Paint") keep their page and
+// files so no link breaks, but are left out of every listing, feed, search and sitemap, and their
+// page is noindex. Retire more in src/data/retired.json as better wallpapers replace them.
+export const RETIRED: ReadonlySet<string> = new Set(retiredList as string[]);
+export const isRetired = (slug: string) => RETIRED.has(slug);
+
+/** Every wallpaper, including retired ones — only for building their own pages. */
+export async function getAllWallpapers() {
   const all = await getCollection('wallpapers');
   return all.sort((a, b) => b.data.added.getTime() - a.data.added.getTime());
+}
+
+/** Listed wallpapers (retired ones left out). Use this everywhere except the wallpaper page paths. */
+export async function getWallpapers() {
+  return (await getAllWallpapers()).filter((w) => !RETIRED.has(w.id));
 }
 
 export function getResolutionTier(width: number, height: number): '4K' | '2K' | 'HD' | null {

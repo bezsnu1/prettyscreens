@@ -1,12 +1,11 @@
 ---
 // Vertical full-screen wallpaper feed (TikTok-style). One wallpaper per screen,
 // scroll-snap, action rail on the right, infinite & lightweight (only nearby images load).
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Ad from '../components/Ad.astro';
-import { ADSENSE_CLIENT, img, titleCase, getResolutionTier } from '../lib/utils';
+import { ADSENSE_CLIENT, img, titleCase, getResolutionTier, getWallpapers } from '../lib/utils';
 
-const all = (await getCollection('wallpapers')).sort((a, b) => b.data.added.valueOf() - a.data.added.valueOf());
+const all = await getWallpapers();
 const first = all[0];
 const firstDl = first?.data.downloads.find((d) => d.width >= 1290 && d.width <= 2560) || first?.data.downloads[0];
 const discoverUrl = new URL('/discover/', Astro.site).href;
