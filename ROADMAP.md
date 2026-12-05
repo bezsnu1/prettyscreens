@@ -173,6 +173,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
   (done 2026-12-05: right-edge fade mask on mobile `.filter-group`, `utilities.css`)
 
 ## Completed Log
+- 2026-12-05: 11.1 — New code-rendered phone wallpaper `echeveria-succulent-rosette-dew-drops-phone` (1440×3120): top-down echeveria with 96 phyllotaxis leaves shaded in 3D, soft inner-leaf shadows, dew drops and blurred neighbour rosettes; generator `scripts/render-succulent-rosette.mjs`. First render had round, all-pink "scale" leaves and a black hole in the centre; fixed leaf shape, blush and core. Similarity gate passed (0.24).
 - 2026-12-05: A.30 — mobile filter chip rows (search colour filter etc.) now fade at the right edge to hint horizontal scrolling.
 - 2026-12-05: A.28 — headless Chromium works on the runner; audited discover/search/create at 390/1440px; fixed `/search/` showing empty "Matches" and "Recent" label rows (`[hidden]` overridden by flex). Added A.29, A.30.
 - 2026-12-05: A.27 — description length warning in check-content now triggers above 160 chars (no current hits).
