@@ -9,7 +9,9 @@
     "desert",
     "dark",
     "night",
-    "desktop"
+    "desktop",
+    "stars",
+    "minimal"
   ],
   "color": "#080808",
   "palette": [

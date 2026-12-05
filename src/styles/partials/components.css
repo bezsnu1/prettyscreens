@@ -535,3 +535,4 @@
   .fbar-count { margin-left: 0; }
   .fbar-btn { min-height: 40px; }
 }
+.tag-more { margin-top: 1rem; } .tag-more > summary { cursor: pointer; font-weight: 600; padding: 0.4rem 0; }

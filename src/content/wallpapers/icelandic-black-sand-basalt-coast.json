@@ -10,7 +10,9 @@
     "minimal",
     "monochrome",
     "desktop",
-    "ocean"
+    "ocean",
+    "sunrise",
+    "desert"
   ],
   "color": "#080808",
   "palette": [

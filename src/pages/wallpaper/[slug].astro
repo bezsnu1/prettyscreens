@@ -1,4 +1,5 @@
 ---
+const GENERIC_TAGS = new Set(['desktop', 'phone', '4k', 'amoled', 'oled', 'ultrawide', 'modern', 'calm', 'light', 'dark', 'minimal']);
 import fs from 'node:fs';
 import path from 'node:path';
 import Base from '../../layouts/Base.astro';
@@ -261,7 +262,7 @@ const breadcrumbJsonLd = {
         <p class="wp-works muted">Works great on {worksGreatOn.join(', ')}.</p>
       )}
       <ul class="chips">
-        {d.tags.map((t) => <li><a href={`/tag/${slugify(t)}/`}>#{t}</a></li>)}
+        {[...d.tags].sort((x, y) => Number(GENERIC_TAGS.has(x)) - Number(GENERIC_TAGS.has(y))).map((t) => <li><a href={`/tag/${slugify(t)}/`}>#{t}</a></li>)}
       </ul>
       <details class="wp-license">
         <summary>Report / License info</summary>

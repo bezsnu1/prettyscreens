@@ -10,7 +10,9 @@
     "nordic",
     "arches",
     "dark",
-    "desktop"
+    "desktop",
+    "night",
+    "geometric"
   ],
   "color": "#080808",
   "palette": [

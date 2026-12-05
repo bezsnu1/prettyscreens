@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
-import { getWallpapers, slugify, titleCase } from '../../lib/utils';
+import { getWallpapers, slugify, titleCase, img, isMotivation, curateOrder } from '../../lib/utils';
 
 export async function getStaticPaths() {
   const all = await getWallpapers();
@@ -17,7 +17,19 @@ export async function getStaticPaths() {
   }
   return [...variants.entries()].map(([slug, v]) => {
     const t = [...v.entries()].sort((a, b) => b[1] - a[1])[0][0];
-    const items = all.filter((w) => w.data.tags.some((x) => slugify(x) === slug));
+    const tagged = all.filter((w) => w.data.tags.some((x) => slugify(x) === slug));
+    // Quote wallpapers live in Motivation (owner 2026-12-05); keep them only on tags that are mostly quotes.
+    const nonQuote = tagged.filter((w) => !isMotivation(w));
+    const pool = nonQuote.length >= Math.max(1, tagged.length / 2) ? nonQuote : tagged;
+    // Rank by relevance: the tag in the title first, then how early it sits in the wallpaper's own tags.
+    const score = (w: (typeof pool)[number]) => {
+      const words = slug.split('-');
+      const inTitle = words.every((p) => slugify(w.data.title).split('-').includes(p)) ? 0 : 1;
+      const pos = w.data.tags.findIndex((x) => slugify(x) === slug);
+      return inTitle * 100 + pos;
+    };
+    const curated = curateOrder(pool);
+    const items = [...pool].sort((a, b) => score(a) - score(b) || curated.indexOf(a) - curated.indexOf(b));
     const co = new Map<string, number>();
     for (const w of items) {
       for (const other of w.data.tags) {
@@ -37,6 +49,7 @@ export async function getStaticPaths() {
 }
 
 const { name, items, relatedTags } = Astro.props;
+const ranked = items.slice(0, 48).map((wp, rank) => ({ wp, rank }));
 const label = titleCase(name);
 const count4k = items.filter((w) => Math.max(w.data.width, w.data.height) >= 3840).length;
 const phoneCount = items.filter((w) => w.data.orientation === 'portrait').length;
@@ -56,12 +69,30 @@ const breadcrumbJsonLd = {
     { '@type': 'ListItem', position: 3, name: `#${name}`, item: new URL(`/tag/${slugify(name)}/`, Astro.site).href },
   ],
 };
+const listJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `${label} wallpapers`,
+  url: new URL(`/tag/${slugify(name)}/`, Astro.site).href,
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: items.length,
+    itemListElement: items.slice(0, 12).map((w, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
+      name: w.data.title,
+      image: new URL(img(w.data.thumb), Astro.site).href,
+    })),
+  },
+};
+const devices = desktopCount && phoneCount ? 'desktop & phone' : phoneCount ? 'phone' : 'desktop';
 ---
 <Base
-  title={`${label} Wallpapers (HD & 4K)`}
-  description={`Explore ${items.length} free ${name} wallpapers in HD, 2K and 4K resolution for desktop monitors and mobile screens — zero watermarks.`}
+  title={`${label} Wallpapers – Free ${count4k > 0 ? '4K ' : ''}${devices === 'desktop & phone' ? 'Desktop & Phone' : titleCase(devices)} Backgrounds`}
+  description={`${items.length} free ${name} wallpapers${count4k > 0 ? ` (${count4k} in true 4K)` : ''} for ${devices}. Hand-picked, sharp and watermark-free: download in the size of your screen, including two monitors.`}
   noindex={items.length < 3}
-  jsonLd={breadcrumbJsonLd}
+  jsonLd={[breadcrumbJsonLd, listJsonLd]}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
@@ -94,6 +125,6 @@ const breadcrumbJsonLd = {
     </div>
   )}
 
-  <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />
+  <Grid items={items} ranked={ranked} filterable={true} order="featured" maxSsrItems={48} />
   <Ad placement="top-banner" />
 </Base>

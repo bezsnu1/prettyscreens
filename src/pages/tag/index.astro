@@ -1,8 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getWallpapers, slugify } from '../../lib/utils';
+import { getBrowseWallpapers, slugify } from '../../lib/utils';
 
-const all = await getWallpapers();
+const all = await getBrowseWallpapers();
 const counts = new Map<string, number>();
 const seen = new Map<string, string>();
 for (const w of all) {
@@ -13,6 +13,8 @@ for (const w of all) {
   }
 }
 const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+const popular = tags.filter(([, n]) => n >= 3);
+const rare = tags.filter(([, n]) => n < 3).sort((a, b) => a[0].localeCompare(b[0]));
 
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
@@ -36,7 +38,7 @@ const breadcrumbJsonLd = {
 
   <h1>All Tags</h1>
   <p class="muted prose">
-    Browse {tags.length} descriptive tags to discover wallpapers by mood, color palette, subject, or style.
+    Pick a hashtag to see every wallpaper with that subject, mood or colour. The number shows how many wallpapers each one has.
   </p>
 
   <div class="tag-filter-wrap">
@@ -45,7 +47,7 @@ const breadcrumbJsonLd = {
   </div>
 
   <ul class="chips tag-cloud" id="tag-cloud">
-    {tags.map(([t, n]) => (
+    {popular.map(([t, n]) => (
       <li data-tag={t.toLowerCase()}>
         <a href={`/tag/${slugify(t)}/`}>
           <span>#{t}</span>
@@ -54,11 +56,25 @@ const breadcrumbJsonLd = {
       </li>
     ))}
   </ul>
+  {rare.length > 0 && (
+    <details class="tag-more">
+      <summary>More tags ({rare.length})</summary>
+      <ul class="chips tag-cloud">
+        {rare.map(([t, n]) => (
+          <li data-tag={t.toLowerCase()}>
+            <a href={`/tag/${slugify(t)}/`}><span>#{t}</span><span class="chip-count">{n}</span></a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )}
+  <p class="muted">Looking for quotes? See the <a href="/motivation/">motivational wallpapers</a>.</p>
 
   <script is:inline>
     (() => {
       const input = document.getElementById('tag-filter-input');
-      const items = document.querySelectorAll('#tag-cloud li');
+      const items = document.querySelectorAll('.tag-cloud li');
+      const more = document.querySelector('.tag-more');
       if (!input) return;
       input.addEventListener('input', () => {
         const q = input.value.trim().toLowerCase();
@@ -66,6 +82,7 @@ const breadcrumbJsonLd = {
           const tag = li.getAttribute('data-tag') || '';
           li.hidden = Boolean(q) && !tag.includes(q);
         });
+        if (more && q) more.open = true;
       });
     })();
   </script>
