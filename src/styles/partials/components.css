@@ -532,7 +532,9 @@
 @media (max-width: 640px) {
   .fbar { gap: 0.55rem; }
   .fbar-group { width: 100%; }
+  .fbar-colors { gap: 0.4rem; }
   .fbar-count { margin-left: 0; }
-  .fbar-btn { min-height: 40px; }
+  .fbar-btn { min-height: 44px; }
+  .fbar-dot { width: 36px; height: 36px; }
 }
 .tag-more { margin-top: 1rem; } .tag-more > summary { cursor: pointer; font-weight: 600; padding: 0.4rem 0; }
