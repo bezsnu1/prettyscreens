@@ -30,12 +30,42 @@ const jsonLd = {
       Whether you want one seamless panoramic scene stretching across both displays or two coordinated 4K wallpapers matched by color, setup takes less than a minute.
     </p>
 
+    <h2>First, pick one of two approaches</h2>
+    <p>
+      There are only two ways to dress up two screens, and choosing the right one saves most of the trouble people run into:
+    </p>
+    <ul>
+      <li><strong>One wide image across both screens (span).</strong> A single panorama flows from the left monitor into the right one. It looks great when both monitors have the same resolution and size, and it is the only way to get a landscape that continues across the gap.</li>
+      <li><strong>A separate image on each screen.</strong> Two wallpapers that belong together, for example the same colour family or a day and night pair. This is the safer choice when the monitors differ in size, resolution or orientation, and it is the only built-in option on macOS.</li>
+    </ul>
+
+    <h2>Which size to download for a spanned wallpaper</h2>
+    <p>
+      For a span, the image should match the combined width of your screens and the height of one screen. Add up the horizontal resolutions of both monitors:
+    </p>
+    <div class="res-table-wrap">
+      <table>
+        <thead><tr><th>Your two monitors</th><th>Spanned image size</th></tr></thead>
+        <tbody>
+          <tr><td>2 × 1920×1080 (Full HD)</td><td>3840×1080</td></tr>
+          <tr><td>2 × 2560×1440 (QHD)</td><td>5120×1440</td></tr>
+          <tr><td>2 × 3840×2160 (4K)</td><td>7680×2160</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      You rarely need a file made for that exact size. A 4K wallpaper with a wide, calm composition can be cropped to 3840×1080 or 5120×1440 without losing sharpness, and for two 4K screens a 4K image will be stretched about 2× horizontally, so pick a soft subject such as sky, fog or gradients. Our <a href="/guides/ultrawide/">ultrawide guide</a> explains how to crop a 4K wallpaper to a wide shape, and the <a href="/create/">4K Studio</a> can render abstract wallpapers at 5120×1440 directly.
+    </p>
+
     <h2>Windows 11: Span or Set Per Monitor</h2>
     <ol>
       <li>Right-click the desktop and choose <strong>Personalize → Background</strong>.</li>
       <li>For one wide 5120×1440 panoramic image, select <strong>Choose a fit → Span</strong>.</li>
       <li>For two separate 4K images, right-click a recent wallpaper thumbnail and choose <strong>Set for monitor 1</strong> or <strong>Set for monitor 2</strong>.</li>
     </ol>
+    <p>
+      If a spanned image looks shifted, open <strong>Settings → System → Display</strong> and drag the two screen boxes so their top or bottom edges line up the way the monitors stand on your desk. Windows lays the panorama out using that arrangement, so a screen placed half a step lower also moves its part of the picture.
+    </p>
 
     <h2>macOS: Independent Spaces &amp; Displays</h2>
     <ol>
@@ -43,6 +73,18 @@ const jsonLd = {
       <li>Turn off <em>Show on all Spaces</em> to assign a unique 4K wallpaper to each connected display.</li>
       <li>Match color palettes across both screens using our <strong>Match with similar color</strong> suggestions on every wallpaper page.</li>
     </ol>
+    <p>
+      macOS has no span setting. To fake one, cut a wide image into two halves (for 5120×1440, two pieces of 2560×1440), for example in Preview: draw a rectangular selection over one half (the selection size is shown while you drag), choose <em>Tools → Crop</em> and save, then repeat for the other half. Then set the left half on the left display and the right half on the right one. Do this on each Space where you want the panorama.
+    </p>
+
+    <h2>Five tips for a clean two-screen setup</h2>
+    <ul>
+      <li><strong>Keep the subject off the seam.</strong> The bezels between monitors cut straight through the middle of a spanned image. Choose scenes where the middle is calm, like an open sky or a horizon, and the interesting parts sit at the sides.</li>
+      <li><strong>Mind the icons.</strong> Desktop icons usually live on the main screen. Put the busiest part of the picture on the other one; our <a href="/guides/wallpaper-for-desktop-icons/">icon-friendly wallpaper guide</a> shows what works.</li>
+      <li><strong>Mixed resolutions? Use two images.</strong> A 4K screen next to a 1080p screen will never show one span evenly. Two matching wallpapers, each at the native size of its screen, look sharper.</li>
+      <li><strong>Watch display scaling.</strong> If one screen runs at 150% scaling, the picture can look soft at the wrong size. See <a href="/guides/display-scaling/">display scaling and blurry wallpapers</a>.</li>
+      <li><strong>One screen in portrait?</strong> Give it a phone or tall wallpaper instead of trying to span; landscape images cropped to a vertical screen lose most of the scene. Our <a href="/phone/">phone wallpapers</a> fit a rotated monitor well.</li>
+    </ul>
 
     <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
       <a href="/ultrawide/" class="btn">Browse ultrawide &amp; 4K</a>
