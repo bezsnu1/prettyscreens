@@ -42,7 +42,11 @@ export default defineConfig({
   integrations: [
     sitemap({
       // /home-more/ is a card fragment the homepage fetches, not a page.
-      filter: (page) => !thinTagUrls.has(page) && !page.endsWith('/home-more/'),
+      // /premium/ stays out of the sitemap until premium is enabled and has content (it is noindex until then).
+      filter: (page) =>
+        !thinTagUrls.has(page) &&
+        !page.endsWith('/home-more/') &&
+        (SITE.premiumEnabled || !/\/premium\//.test(new URL(page).pathname)),
     }),
   ],
 });

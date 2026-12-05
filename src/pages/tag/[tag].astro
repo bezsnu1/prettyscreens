@@ -42,6 +42,11 @@ const count4k = items.filter((w) => Math.max(w.data.width, w.data.height) >= 384
 const phoneCount = items.filter((w) => w.data.orientation === 'portrait').length;
 const desktopCount = items.filter((w) => w.data.orientation === 'landscape').length;
 
+// Top categories for this tag: a data-driven sentence that differs per tag and links to category pages.
+const catCounts = new Map<string, number>();
+for (const w of items) catCounts.set(w.data.category, (catCounts.get(w.data.category) ?? 0) + 1);
+const topCats = [...catCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => c);
+
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -69,6 +74,13 @@ const breadcrumbJsonLd = {
   <p class="muted prose">
     Browse {items.length} curated {items.length === 1 ? 'wallpaper' : 'wallpapers'} tagged <strong>#{name}</strong>
     ({desktopCount} desktop, {phoneCount} phone{count4k > 0 ? `, including ${count4k} true 4K` : ''}). Every background is prepared in sharp, watermark-free resolutions ready for instant download or color remixing in <a href="/create/">4K Studio</a>.
+    {topCats.length > 0 && (
+      <>
+        {' '}Most of them sit in {topCats.map((c, i) => (
+          <>{i > 0 && (i === topCats.length - 1 ? ' and ' : ', ')}<a href={`/category/${slugify(c)}/`}>{titleCase(c)}</a></>
+        ))}; see the <a href="/guides/">guides</a> for setup tips on your device.
+      </>
+    )}
   </p>
 
   {relatedTags.length > 0 && (

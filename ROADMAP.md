@@ -158,10 +158,11 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.20 Color page meta descriptions** (done 2026-12-05) — six `/color/<family>/` descriptions were 176–188 chars and got cut in search results; now clipped at a word boundary to ≤158 chars (`src/pages/color/[family].astro`).
 - [ ] **A.21 Wallpaper page audit (11.3 rotation)** — check 390px/1440px and Lighthouse on a wallpaper page (portrait, landscape, ultrawide) after the recent changes; fix anything below 95.
-- [ ] **A.22 Premium collection warning** — the build warns that `src/content/premium` is empty; either hide `/premium/` from the build until it has content or add an empty-safe loader, so the page is not a thin stub in the sitemap.
-- [ ] **A.23 Tag page intros** — check that tag pages with many cards have a unique short intro and links to related tags/guides (more pages per visit).
+- [x] **A.22 Premium collection warning** (done 2026-12-05: `/premium/` excluded from the sitemap while `premiumEnabled` is false; page already noindex; the empty-collection build warning is harmless and remains) — the build warns that `src/content/premium` is empty; either hide `/premium/` from the build until it has content or add an empty-safe loader, so the page is not a thin stub in the sitemap.
+- [x] **A.23 Tag page intros** (done 2026-12-05: intro now names the top categories with links) — check that tag pages with many cards have a unique short intro and links to related tags/guides (more pages per visit).
 
 ## Completed Log
+- 2026-12-05: A.22 (premium out of sitemap while disabled) and A.23 (tag intros link to top categories). Build passes.
 - 2026-12-05: 11.3 (recurring run, SEO audit of all 528 built pages) — no dead internal links, one h1 per page, all images have alt text, no duplicate titles/descriptions. Fixed six over-long color-page meta descriptions (A.20). Added A.21–A.23. Build passes.- 2026-12-05: A.17 — new guide `/guides/display-scaling/` (what Windows scaling does and does not change, five real causes of a soft 4K wallpaper, two-minute check, multi-monitor note, 6 4K picks); linked from the guides index, the blurry-fix guide and the 4K monitor guide.
 - 2026-12-05: A.18 + A.19 — `/guides/` is now grouped into Phone & tablet / Desktop & laptop / Tips & fixes (h2 sections, h3 cards); the desktop icons guide is linked from `/minimal/`, `/desktop/` and the Windows 11 and macOS guides. Build passes.
 - 2026-12-05: 11.4 — new guide `/guides/wallpaper-for-desktop-icons/` (where icons sit on Windows/macOS, five traits of a label-friendly wallpaper, quick fixes, 6 calm 4K picks); listed in the guides index and in the Minimal Work Desktop collection links. Added A.17–A.19. Build passes.
