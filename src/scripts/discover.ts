@@ -234,27 +234,46 @@ if (shell && feed) {
 
   // The server-rendered first slide (already loading, often the LCP image) stays first on the
   // initial render and keeps its image, so the feed does not download a second picture.
-  // The element itself is moved into the new slide, so the picture never blanks while it re-decodes.
-  let ssr: { slug?: string; media?: Element | null; im?: HTMLImageElement | null } | null = (() => {
+  // The slide itself stays in place and gets the rail, so the picture never blanks or repaints.
+  let ssr: { slug?: string; orient?: string; media?: Element | null; im?: HTMLImageElement | null } | null = (() => {
     const el = feed.querySelector<HTMLElement>('[data-ssr]');
     const im = el?.querySelector<HTMLImageElement>('.feed-img');
-    return el ? { slug: el.dataset.slug, im, media: im?.closest('picture') || im } : null;
+    return el ? { slug: el.dataset.slug, orient: el.dataset.orient, im, media: im?.closest('picture') || im } : null;
   })();
 
   const reset = (startSlug?: string) => {
-    const keep = ssr && !startSlug ? ssr : null;
+    // The server renders a phone wallpaper first; on a wide screen it only loaded a tiny
+    // placeholder, so a desktop wallpaper leads there instead.
+    const fits = !ssr?.orient || (ssr.orient === 'portrait') === isPhone();
+    const keep = ssr && !startSlug && fits ? ssr : null;
     ssr = null;
     order = buildOrder(startSlug || keep?.slug);
     rendered = 0;
     current = 0;
-    feed.innerHTML = '';
+    // The kept server slide never leaves the DOM: detaching it would repaint the picture and
+    // push the page's LCP to the moment the feed data arrives.
+    const ssrEl = keep ? feed.querySelector<HTMLElement>('[data-ssr]') : null;
+    Array.from(feed.children).forEach((c) => c !== ssrEl && c.remove());
     feed.scrollTop = 0;
     appendBatch();
-    const first = feed.querySelector<HTMLImageElement>('.feed-slide .feed-img');
-    if (keep?.im && keep.media && first && first.closest<HTMLElement>('.feed-slide')?.dataset.slug === keep.slug) {
+    const gen = ssrEl ? feed.querySelector<HTMLElement>('.feed-slide:not([data-ssr])') : null;
+    if (ssrEl && keep?.im && gen && gen.dataset.slug === keep.slug) {
+      // Upgrade the server slide in place with the generated slide's meta and action rail.
       keep.im.dataset.src = keep.im.currentSrc || keep.im.getAttribute('src') || '';
       keep.im.dataset.loaded = '1';
-      first.replaceWith(keep.media);
+      const bg = ssrEl.querySelector<HTMLImageElement>('.feed-bg');
+      if (bg) {
+        bg.dataset.src = bg.currentSrc || bg.getAttribute('src') || '';
+        bg.dataset.loaded = '1';
+      }
+      ssrEl.querySelector('.feed-meta')?.remove();
+      gen.querySelectorAll('.feed-meta, .feed-rail').forEach((n) => ssrEl.appendChild(n));
+      ssrEl.removeAttribute('data-ssr');
+      io?.unobserve(gen);
+      gen.remove();
+      window.dispatchEvent(new Event('wh-saved-updated'));
+    } else {
+      ssrEl?.remove();
     }
     setImages();
   };
@@ -347,5 +366,8 @@ if (shell && feed) {
       reset(start);
       feed.setAttribute('aria-busy', 'false');
     })
-    .catch(() => feed.setAttribute('aria-busy', 'false'));
+    .catch((e) => {
+      console.error('Feed failed to start', e);
+      feed.setAttribute('aria-busy', 'false');
+    });
 }

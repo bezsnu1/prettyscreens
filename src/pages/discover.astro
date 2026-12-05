@@ -6,7 +6,11 @@ import Ad from '../components/Ad.astro';
 import { ADSENSE_CLIENT, img, titleCase, getResolutionTier, getBrowseWallpapers } from '../lib/utils';
 
 const all = await getBrowseWallpapers();
-const first = all[0];
+// Most feed visits are on phones, and "For you" leads with phone wallpapers there, so the
+// server-rendered first slide is the best portrait one. Desktops get a tiny placeholder for it
+// (see the <picture> below) and the feed script replaces it with a desktop wallpaper.
+const first = all.find((w) => w.data.orientation === 'portrait') || all[0];
+const PHONE_MQ = '(max-aspect-ratio: 1/1)';
 const firstDl = first?.data.downloads.find((d) => d.width >= 1290 && d.width <= 2560) || first?.data.downloads[0];
 const discoverUrl = new URL('/discover/', Astro.site).href;
 const jsonLd = {
@@ -24,6 +28,7 @@ const AD_EVERY = 8;
   description="Scroll through full-screen HD and 4K wallpapers for phone and desktop, one at a time. Save favourites, download the right size for your screen in one tap."
   jsonLd={jsonLd}
   preloadImage={first?.data.orientation === 'portrait' ? img(first.data.preview.replace(/\.webp$/, '.avif')) : undefined}
+  preloadMedia={first?.data.orientation === 'portrait' ? PHONE_MQ : undefined}
 >
   <h1 class="sr-only">Wallpaper feed</h1>
   <div class="feed-shell" data-feed-shell data-ad-every={ADSENSE_CLIENT ? AD_EVERY : 0}>
@@ -36,11 +41,16 @@ const AD_EVERY = 8;
 
     <div class="feed" data-feed tabindex="0" aria-label="Wallpapers, scroll for next" role="feed" aria-busy="true">
       {first && firstDl && (
-        <article class="feed-slide" data-slug={first.id} data-ssr aria-label={first.data.title} style={`--c:${first.data.color}`}>
-          <img class="feed-bg" src={img(first.data.thumb)} alt="" aria-hidden="true" width="600" height={Math.round((600 * first.data.height) / first.data.width)} />
+        <article class="feed-slide" data-slug={first.id} data-ssr data-orient={first.data.orientation} aria-label={first.data.title} style={`--c:${first.data.color}`}>
+          {/* The blurred backdrop is often the LCP element on phones (landscape wallpapers sit
+              letterboxed on top of it), so it gets the same high priority as the main image. */}
+          <img class="feed-bg" src={img(first.data.thumb)} alt="" aria-hidden="true" width="600" height={Math.round((600 * first.data.height) / first.data.width)} fetchpriority="high" />
           {/* AVIF preview (2–3× smaller) when it is sharp enough; display:contents keeps the
               img positioned against the slide. The feed script reuses whatever was loaded. */}
           <picture style="display:contents">
+            {first.data.orientation === 'portrait' && (
+              <source type="image/avif" srcset={img(first.data.thumb.replace(/\.webp$/, '.avif'))} media="(min-aspect-ratio: 1/1)" />
+            )}
             <source
               type="image/avif"
               srcset={img(first.data.preview.replace(/\.webp$/, '.avif'))}

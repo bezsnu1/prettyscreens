@@ -17,6 +17,8 @@ interface Props {
   /** Responsive preload: must match the LCP image's srcset/sizes, or the image loads twice. */
   preloadSrcset?: string;
   preloadSizes?: string;
+  /** Media query for the preload (e.g. only phones), matching the picture source that uses it. */
+  preloadMedia?: string;
   /** false on pages whose LCP is a large image, so the 47 KB UI font does not compete with it. */
   preloadFont?: boolean;
   noindex?: boolean;
@@ -35,6 +37,7 @@ const {
   preloadImage,
   preloadSrcset,
   preloadSizes,
+  preloadMedia,
   preloadFont = true,
   noindex = false,
   type = 'website',
@@ -96,6 +99,7 @@ const seasonLinks = builtSeasons(await getBrowseWallpapers()).map(({ s }) => s);
         imagesrcset={preloadSrcset}
         imagesizes={preloadSrcset ? preloadSizes : undefined}
         type={preloadImage.endsWith('.avif') ? 'image/avif' : undefined}
+        media={preloadMedia}
         fetchpriority="high"
       />
     )}
