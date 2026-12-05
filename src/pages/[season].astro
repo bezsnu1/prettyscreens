@@ -2,19 +2,19 @@
 import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
 import Ad from '../components/Ad.astro';
-import { getWallpapers, img } from '../lib/utils';
+import { getBrowseWallpapers, img } from '../lib/utils';
 import { builtSeasons, type Season } from '../lib/seasons';
 
 // Seasonal landing pages. Only seasons with enough matching wallpapers are built (see lib/seasons.ts).
 export async function getStaticPaths() {
-  const built = builtSeasons(await getWallpapers());
+  const built = builtSeasons(await getBrowseWallpapers());
   const builtList = built.map(({ s }) => ({ slug: s.slug, name: s.name }));
   return built.map(({ s, items }) => ({ params: { season: s.slug }, props: { s, items, builtList } }));
 }
 
 const { s, items, builtList } = Astro.props as {
   s: Season;
-  items: Awaited<ReturnType<typeof getWallpapers>>;
+  items: Awaited<ReturnType<typeof getBrowseWallpapers>>;
   builtList: { slug: string; name: string }[];
 };
 const pageUrl = new URL(`/${s.slug}/`, Astro.site).href;

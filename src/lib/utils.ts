@@ -28,6 +28,15 @@ export async function getWallpapers() {
   return (await getAllWallpapers()).filter((w) => !RETIRED.has(w.id));
 }
 
+/** Quote wallpapers live only in /motivation/ (owner 2026-12-05). */
+export const isMotivation = (w: { data: { tags: string[]; category: string } }) =>
+  w.data.category === 'motivation' || w.data.tags.includes('motivation');
+
+/** Listed wallpapers without quote wallpapers: for Desktop/Phone/device/colour/season browsing. */
+export async function getBrowseWallpapers() {
+  return (await getWallpapers()).filter((w) => !isMotivation(w));
+}
+
 export function getResolutionTier(width: number, height: number): '4K' | '2K' | 'HD' | null {
   const longEdge = Math.max(width, height);
   if (longEdge >= 3840) return '4K';

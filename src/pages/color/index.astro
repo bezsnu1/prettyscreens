@@ -1,8 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { COLOR_META, getColorFamily, getWallpapers, img, type ColorFamily } from '../../lib/utils';
+import { COLOR_META, getColorFamily, getBrowseWallpapers, img, type ColorFamily } from '../../lib/utils';
 
-const all = await getWallpapers();
+const all = await getBrowseWallpapers();
 const grouped = new Map<ColorFamily, typeof all>();
 for (const w of all) {
   const fam = getColorFamily(w.data.color);

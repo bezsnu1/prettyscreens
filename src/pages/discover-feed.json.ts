@@ -1,8 +1,8 @@
-import { img, getColorFamily, getResolutionTier, getWallpapers, titleCase } from '../lib/utils';
+import { img, getColorFamily, getResolutionTier, getBrowseWallpapers, titleCase } from '../lib/utils';
 import { liveCollections } from '../lib/collections';
 
 export async function GET() {
-  const all = await getWallpapers();
+  const all = await getBrowseWallpapers();
 
   const live = liveCollections(all);
   const feedItems = all.map((w) => {

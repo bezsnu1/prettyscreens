@@ -9,7 +9,7 @@ import Palette from '../../components/wallpaper/Palette.astro';
 import DownloadPanel from '../../components/wallpaper/DownloadPanel.astro';
 import PrevNext from '../../components/wallpaper/PrevNext.astro';
 import SimilarGrid from '../../components/wallpaper/SimilarGrid.astro';
-import { COLOR_META, getAllWallpapers, getColorFamily, getResolutionTier, getWallpapers, img, isRetired, slugify, titleCase, type ColorFamily } from '../../lib/utils';
+import { COLOR_META, getAllWallpapers, getColorFamily, getResolutionTier, getWallpapers, img, isMotivation, isRetired, slugify, titleCase, type ColorFamily } from '../../lib/utils';
 import { SITE } from '../../site.config.mjs';
 
 export async function getStaticPaths() {
@@ -36,9 +36,13 @@ export async function getStaticPaths() {
   };
   const closeColor = (a: string, b: string) => colorDist(a, b) < 85;
 
+  const quotes = all.filter((o) => isMotivation(o));
+  const browse = all.filter((o) => !isMotivation(o));
   return pages.map((wp) => {
-    const idx = all.findIndex((o) => o.id === wp.id);
-    const related = all
+    // Quote wallpapers link only to quote wallpapers, the rest only to the rest (owner 2026-12-05).
+    const pool = isMotivation(wp) ? quotes : browse;
+    const idx = pool.findIndex((o) => o.id === wp.id);
+    const related = pool
       .filter((o) => o.id !== wp.id)
       .map((o) => ({
         o,
@@ -52,15 +56,15 @@ export async function getStaticPaths() {
       .sort((a, b) => b.score - a.score)
       .slice(0, 6)
       .map((x) => x.o);
-    const colorMatches = all
+    const colorMatches = pool
       .filter((o) => o.id !== wp.id)
       .map((o) => ({ o, dist: colorDist(o.data.color, wp.data.color) }))
       .sort((a, b) => a.dist - b.dist)
       .slice(0, 4)
       .map((x) => x.o);
     // Retired pages (idx -1) link forward into the listed catalog only.
-    const prevWp = idx >= 0 ? all[(idx - 1 + all.length) % all.length] : null;
-    const nextWp = all[(idx + 1) % all.length];
+    const prevWp = idx >= 0 ? pool[(idx - 1 + pool.length) % pool.length] : null;
+    const nextWp = pool[(idx + 1) % pool.length];
     const fam = getColorFamily(wp.data.color);
     const colorHub = (colorCounts.get(fam) || 0) >= 4 ? fam : null;
     return {
@@ -71,8 +75,8 @@ export async function getStaticPaths() {
         colorMatches,
         colorHub,
         retired: isRetired(wp.id),
-        prevWp: all.length > 1 ? prevWp : null,
-        nextWp: all.length > 1 ? nextWp : null,
+        prevWp: pool.length > 1 ? prevWp : null,
+        nextWp: pool.length > 1 ? nextWp : null,
       },
     };
   });

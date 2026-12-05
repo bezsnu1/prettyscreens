@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
-import { getWallpapers } from '../lib/utils';
+import { getBrowseWallpapers } from '../lib/utils';
 
-const all = await getWallpapers();
+const all = await getBrowseWallpapers();
 const items = all.filter((w) => Math.max(w.data.width, w.data.height) >= 3840);
 
 const pageUrl = new URL('/4k/', Astro.site).href;

@@ -2,9 +2,9 @@
 import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
 import Ad from '../components/Ad.astro';
-import { getWallpapers, img } from '../lib/utils';
+import { getBrowseWallpapers, img } from '../lib/utils';
 
-const all = await getWallpapers();
+const all = await getBrowseWallpapers();
 const items = all.filter((w) => w.data.orientation === 'portrait');
 
 const jsonLd = [

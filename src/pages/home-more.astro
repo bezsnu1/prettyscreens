@@ -3,10 +3,10 @@
 // on demand, so the homepage HTML carries only the first page per device. Kept out of the sitemap
 // (astro.config.mjs) and marked noindex (here and in public/_headers).
 import WallpaperCard from '../components/WallpaperCard.astro';
-import { getWallpapers } from '../lib/utils';
+import { getBrowseWallpapers } from '../lib/utils';
 import { homeGallery } from '../lib/home-gallery';
 
-const { more } = homeGallery(await getWallpapers());
+const { more } = homeGallery(await getBrowseWallpapers());
 ---
 <!doctype html>
 <html lang="en" data-page-fragment>

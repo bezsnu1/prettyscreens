@@ -2,10 +2,10 @@
 import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
-import { COLOR_META, getColorFamily, getWallpapers, type ColorFamily } from '../../lib/utils';
+import { COLOR_META, getColorFamily, getBrowseWallpapers, type ColorFamily } from '../../lib/utils';
 
 export async function getStaticPaths() {
-  const all = await getWallpapers();
+  const all = await getBrowseWallpapers();
   const grouped = new Map<ColorFamily, typeof all>();
   for (const wp of all) {
     const fam = getColorFamily(wp.data.color);

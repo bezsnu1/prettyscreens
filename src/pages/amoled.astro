@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
-import { getWallpapers, getColorFamily } from '../lib/utils';
+import { getBrowseWallpapers, getColorFamily } from '../lib/utils';
 
-const all = await getWallpapers();
+const all = await getBrowseWallpapers();
 const items = all.filter(
   (w) =>
     w.data.tags.some((t) => t === 'amoled' || t === 'oled') ||

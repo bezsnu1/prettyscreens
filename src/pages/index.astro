@@ -5,11 +5,11 @@ import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
 import Ad from '../components/Ad.astro';
 import { SITE } from '../site.config.mjs';
-import { getWallpapers, img, titleCase, slugify } from '../lib/utils';
+import { getBrowseWallpapers, img, titleCase, slugify } from '../lib/utils';
 import { builtSeasons } from '../lib/seasons';
 import { homeGallery, HOME_MORE_URL } from '../lib/home-gallery';
 
-const all = await getWallpapers();
+const all = await getBrowseWallpapers();
 // In-season landing page links: the specific holiday wins over the general season (home.ts shows the
 // first one whose months include today's month, so it switches without a redeploy).
 const SEASON_PRIORITY = ['christmas', 'new-year', 'halloween', 'spring', 'winter'];

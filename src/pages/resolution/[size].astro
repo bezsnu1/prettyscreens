@@ -2,18 +2,18 @@
 import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
-import { getWallpapers, img } from '../../lib/utils';
+import { getBrowseWallpapers, img } from '../../lib/utils';
 import { builtResolutions, type Resolution } from '../../lib/resolutions';
 
 export async function getStaticPaths() {
-  const built = builtResolutions(await getWallpapers());
+  const built = builtResolutions(await getBrowseWallpapers());
   const builtList = built.map(({ r }) => r);
   return built.map(({ r, items }) => ({ params: { size: r.slug }, props: { r, items, builtList } }));
 }
 
 const { r, items, builtList } = Astro.props as {
   r: Resolution;
-  items: Awaited<ReturnType<typeof getWallpapers>>;
+  items: Awaited<ReturnType<typeof getBrowseWallpapers>>;
   builtList: Resolution[];
 };
 const dims = `${r.width}×${r.height}`;

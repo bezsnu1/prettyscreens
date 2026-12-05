@@ -1,9 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getWallpapers, img } from '../../lib/utils';
+import { getBrowseWallpapers, img } from '../../lib/utils';
 import { builtResolutions } from '../../lib/resolutions';
 
-const builtRaw = builtResolutions(await getWallpapers());
+const builtRaw = builtResolutions(await getBrowseWallpapers());
 // Give every tile its own cover: the best match not already used by an earlier tile
 const usedCovers = new Set<string>();
 const built = builtRaw.map((b) => {

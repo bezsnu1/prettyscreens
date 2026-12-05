@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
-import { getWallpapers, slugify, titleCase } from '../lib/utils';
+import { getBrowseWallpapers, slugify, titleCase } from '../lib/utils';
 
-const all = await getWallpapers();
+const all = await getBrowseWallpapers();
 const featured = all.slice(0, 4);
 const allSlugs = all.map((w) => w.id);
 const categories = [...new Set(all.map((w) => w.data.category))].sort();

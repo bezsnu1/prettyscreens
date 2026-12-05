@@ -2,7 +2,7 @@
 import { SITE } from '../site.config.mjs';
 import { ADSENSE_CLIENT } from '../lib/utils';
 import '../styles/global.css';
-import { getWallpapers } from '../lib/utils';
+import { getBrowseWallpapers } from '../lib/utils';
 import { builtSeasons } from '../lib/seasons';
 
 interface Props {
@@ -62,7 +62,7 @@ const navLinks = [
 
 const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const safeJsonLd = (schema: object) => JSON.stringify(schema).replace(/</g, '\\u003c');
-const seasonLinks = builtSeasons(await getWallpapers()).map(({ s }) => s);
+const seasonLinks = builtSeasons(await getBrowseWallpapers()).map(({ s }) => s);
 ---
 <!doctype html>
 <html lang="en" data-theme="dark">
