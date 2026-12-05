@@ -387,3 +387,11 @@
     margin: -0.6rem 0;
   }
 }
+
+/* Links inside running text must not rely on colour alone (WCAG link-in-text-block). */
+.grid-wrapper p.muted a,
+.prose p a:not(.btn),
+.prose li a:not(.btn) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
