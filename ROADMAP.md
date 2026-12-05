@@ -166,9 +166,12 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.26 Meta description length sweep** (done 2026-12-05) — three quote wallpapers (after the A.24 text fixes) had 177–187 char descriptions and `/resolution/1080x2400/` 173; all now ≤160.
 - [x] **A.27 Description length check** (done 2026-12-05, no hits) — raise the `check-content.mjs` description limit warning from 170 to 160 chars so over-long snippets cannot come back unnoticed (then fix hits).
-- [ ] **A.28 Real-browser audit when available** — Lighthouse/headless screenshots are not available on the runner; when a browser exists, audit `/discover/`, `/search/` and `/create/` at 390/1440px.
+- [x] **A.28 Real-browser audit** (done 2026-12-05: headless Chromium IS available on the runner via `chromium --headless --no-sandbox --screenshot`; `/discover/`, `/search/`, `/create/` checked at 390/1440px; fixed empty "Matches"/"Recent" rows on `/search/`) — audit `/discover/`, `/search/` and `/create/` at 390/1440px.
+- [ ] **A.29 Audit more pages with headless Chromium** — the browser works (see A.28); screenshot `/guides/` pages, `/motivation/year-progress/` and `/color/*` at 390px and fix visible flaws.
+- [ ] **A.30 Search: colour chip row affordance** — on 390px the colour filter row is cut off at the right edge with no hint; add a fade mask or wrap (`src/pages/search.astro`, `pages.css`).
 
 ## Completed Log
+- 2026-12-05: A.28 — headless Chromium works on the runner; audited discover/search/create at 390/1440px; fixed `/search/` showing empty "Matches" and "Recent" label rows (`[hidden]` overridden by flex). Added A.29, A.30.
 - 2026-12-05: A.27 — description length warning in check-content now triggers above 160 chars (no current hits).
 - 2026-12-05: 11.3 (static audit of all built pages: titles, descriptions, image sizes) — shortened over-long meta descriptions of three quote wallpapers and the resolution pages (A.26); added A.27, A.28. Build passes.- 2026-12-05: A.24 — checked all 24 quote wallpapers against their previews; fixed texts that called flat graphic scenes photos (copper hills, emerald wave, night ridge) and a wrong word count. Build passes.
 - 2026-12-05: A.21 wallpaper page audit (390/1440px, three orientations); fixed a description that named an amber horizon on a red grid piece. Added A.24, A.25.

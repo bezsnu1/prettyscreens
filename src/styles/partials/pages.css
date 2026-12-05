@@ -53,6 +53,10 @@
   margin: 0.85rem 0 1.1rem;
 }
 
+.search-suggestions[hidden] {
+  display: none;
+}
+
 .search-suggestion-chips {
   display: flex;
   flex-wrap: wrap;
