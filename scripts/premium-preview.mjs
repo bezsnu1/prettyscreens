@@ -16,7 +16,10 @@ if (!src || !slugArg) {
 }
 const slug = slugArg.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/(^-|-$)/g, '');
 const outDir = path.join(ROOT, 'public', 'premium', slug);
-if (path.resolve(src).startsWith(path.resolve(ROOT))) {
+const resolvedSrc = path.resolve(src);
+const resolvedRoot = path.resolve(ROOT);
+const relToRoot = path.relative(resolvedRoot, resolvedSrc);
+if (!relToRoot || (!relToRoot.startsWith('..') && !path.isAbsolute(relToRoot))) {
   console.error('Refusing: keep premium originals OUTSIDE the repo (e.g. C:\\Users\\opalu\\OpenBot\\Shared\\tapety-premium\\).');
   process.exit(1);
 }

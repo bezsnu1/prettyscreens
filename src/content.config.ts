@@ -30,7 +30,7 @@ const premium = defineCollection({
     title: z.string().max(70),
     description: z.string(),
     price: z.string(), // display price, e.g. "$4" — the real price is set in Lemon Squeezy
-    buyUrl: z.string().url(), // Lemon Squeezy checkout link
+    buyUrl: z.union([z.string().url(), z.literal('')]).default(''), // Lemon Squeezy checkout link (empty while unpublished)
     preview: z.string(), // watermarked preview (<= 1600 px)
     thumb: z.string(),
     width: z.number(), // resolution of the original the buyer gets

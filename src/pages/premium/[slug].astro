@@ -26,7 +26,7 @@ const jsonLd = [
       '@type': 'Offer',
       price: priceNumber || undefined,
       priceCurrency: currency,
-      availability: 'https://schema.org/InStock',
+      availability: d.buyUrl ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
       url,
     },
   },
@@ -52,7 +52,11 @@ const jsonLd = [
       <h1>{d.title}</h1>
       <p class="muted">{d.description}</p>
       <p class="pp-price">{d.price}</p>
-      <a class="btn pp-buy" href={d.buyUrl} rel="noopener">Buy &amp; download</a>
+      {d.buyUrl ? (
+        <a class="btn pp-buy" href={d.buyUrl} rel="noopener">Buy &amp; download</a>
+      ) : (
+        <span class="btn pp-buy pp-buy--soon" aria-disabled="true">Checkout opening soon</span>
+      )}
       <ul class="pp-files">
         <li>{d.width}×{d.height} original</li>
         {d.files.map((f) => <li>{f}</li>)}
@@ -71,6 +75,7 @@ const jsonLd = [
     .pp-crumb a { color: var(--muted); }
     .pp-price { font-size: 1.6rem; font-weight: 600; margin: 1.2rem 0 0.6rem; }
     .pp-buy { display: flex; justify-content: center; height: 48px; align-items: center; font-size: 1rem; }
+    .pp-buy--soon { opacity: 0.6; cursor: default; pointer-events: none; }
     .pp-files { margin: 1.2rem 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 0.9rem; }
     .pp-files li { padding: 0.45rem 0; border-top: 1px solid var(--border); }
     @media (max-width: 860px) { .pp { grid-template-columns: 1fr; } }
