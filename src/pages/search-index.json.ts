@@ -1,8 +1,9 @@
 import type { APIRoute } from 'astro';
-import { getResolutionTier, getWallpapers, img } from '../lib/utils';
+import { curateOrder, getResolutionTier, getWallpapers, img } from '../lib/utils';
 
 export const GET: APIRoute = async () => {
-  const all = await getWallpapers();
+  // Default order = the curated one used on Home/Desktop/Phone (best, most varied first; no near-twins side by side).
+  const all = curateOrder(await getWallpapers());
   const payload = all.map((wp) => {
     const d = wp.data;
     return {

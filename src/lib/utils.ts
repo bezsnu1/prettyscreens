@@ -1,6 +1,7 @@
 import { getCollection } from 'astro:content';
 import { SITE } from '../site.config.mjs';
 import retiredList from '../data/retired.json';
+import retireQueueMd from '../../docs/RETIRE_QUEUE.md?raw';
 
 export const IMAGE_BASE: string = import.meta.env.PUBLIC_IMAGE_BASE || SITE.imageBase;
 export const ADSENSE_CLIENT: string = import.meta.env.PUBLIC_ADSENSE_CLIENT || SITE.adsenseClient;
@@ -16,6 +17,8 @@ export const titleCase = (s: string) => s.replace(/(^|[-\s])\w/g, (m) => m.toUpp
 // page is noindex. Retire more in src/data/retired.json as better wallpapers replace them.
 export const RETIRED: ReadonlySet<string> = new Set(retiredList as string[]);
 export const isRetired = (slug: string) => RETIRED.has(slug);
+// Flat pieces still waiting in docs/RETIRE_QUEUE.md stay listed, but sink to the end of the curated order.
+const QUEUED: ReadonlySet<string> = new Set([...retireQueueMd.matchAll(/^- ([a-z0-9-]+) \|/gm)].map((m) => m[1]));
 
 /** Every wallpaper, including retired ones — only for building their own pages. */
 export async function getAllWallpapers() {
@@ -151,6 +154,7 @@ function qualityScore(w: WallpaperEntry): number {
   let s = long >= 3840 ? 3 : long >= 2560 ? 2 : long >= 1920 ? 1 : 0;
   if (PHOTO_CATEGORIES.has(w.data.category)) s += 1.5;
   if (w.data.tags.length >= 6) s += 0.25;
+  if (QUEUED.has(w.id)) s -= 6;
   return s;
 }
 
@@ -189,5 +193,6 @@ export function curateOrder<T extends WallpaperEntry>(items: T[]): T[] {
   for (const g of groups.values()) {
     curateGroup(g).forEach((w, i) => ranked.push({ w, pos: (i + 0.5) / g.length }));
   }
-  return ranked.sort((a, b) => a.pos - b.pos).map((r) => r.w as T);
+  const q = (w: WallpaperEntry) => (QUEUED.has(w.id) ? 1 : 0);
+  return ranked.sort((a, b) => q(a.w) - q(b.w) || a.pos - b.pos).map((r) => r.w as T);
 }
