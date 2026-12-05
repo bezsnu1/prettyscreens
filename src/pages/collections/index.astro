@@ -1,15 +1,24 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { liveCollections } from '../../lib/collections';
-import { getWallpapers, img } from '../../lib/utils';
+import { curateOrder, getWallpapers, img } from '../../lib/utils';
 import { SITE } from '../../site.config.mjs';
 
 const all = await getWallpapers();
+// Covers: best-ordered, text-free pictures, and no picture reused across collections
+// (as long as a collection has enough unused candidates).
+const used = new Set<string>();
 const cards = liveCollections(all).map((col) => {
   const items = all.filter(col.match);
-  const thumbs = items.slice(0, 3);
-  const cover = items.find((w) => w.data.orientation === 'landscape') || items[0];
-  return { ...col, count: items.length, cover, thumbs };
+  const ordered = curateOrder(items.filter((w) => !w.data.tags.includes('motivation')));
+  const pool = ordered.length >= 3 ? ordered : items;
+  const fresh = pool.filter((w) => !used.has(w.id));
+  const cand = fresh.length >= 3 ? fresh : pool;
+  const main = cand.find((w) => w.data.orientation === 'landscape') || cand[0];
+  const rest = cand.filter((w) => w !== main);
+  const thumbs = main ? [main, ...rest.slice(0, 2)] : [];
+  thumbs.forEach((w) => used.add(w.id));
+  return { ...col, count: items.length, cover: main, thumbs };
 }).filter((c) => c.count > 0);
 
 const breadcrumbJsonLd = {
