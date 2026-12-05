@@ -3,6 +3,8 @@
 // scroll-snap, action rail on the right, infinite & lightweight (only nearby images load).
 import Base from '../layouts/Base.astro';
 import Ad from '../components/Ad.astro';
+import fs from 'node:fs';
+import path from 'node:path';
 import { ADSENSE_CLIENT, img, titleCase, getResolutionTier, getBrowseWallpapers } from '../lib/utils';
 
 const all = await getBrowseWallpapers();
@@ -11,6 +13,15 @@ const all = await getBrowseWallpapers();
 // (see the <picture> below) and the feed script replaces it with a desktop wallpaper.
 const first = all.find((w) => w.data.orientation === 'portrait') || all[0];
 const PHONE_MQ = '(max-aspect-ratio: 1/1)';
+// Phone wallpapers have 900/1200px AVIF variants; the slide is about 100vw wide on phones.
+const firstAvif = first ? img(first.data.preview.replace(/\.webp$/, '.avif')) : '';
+const firstPreviewW = first ? Math.min(1600, first.data.width) : 0;
+const firstHeroes = first && first.data.orientation === 'portrait'
+  ? [900, 1200].filter((w) => w < firstPreviewW && fs.existsSync(path.join(process.cwd(), 'public', first.data.preview.replace(/^\/+/, '').replace(/preview\.webp$/, `hero-${w}.avif`))))
+  : [];
+const firstSrcset = firstHeroes.length
+  ? [...firstHeroes.map((w) => `${firstAvif.replace(/preview\.avif$/, `hero-${w}.avif`)} ${w}w`), `${firstAvif} ${firstPreviewW}w`].join(', ')
+  : undefined;
 const firstDl = first?.data.downloads.find((d) => d.width >= 1290 && d.width <= 2560) || first?.data.downloads[0];
 const discoverUrl = new URL('/discover/', Astro.site).href;
 const jsonLd = {
@@ -27,7 +38,9 @@ const AD_EVERY = 8;
   title="Wallpaper Feed – Scroll Full-Screen HD & 4K Wallpapers"
   description="Scroll through full-screen HD and 4K wallpapers for phone and desktop, one at a time. Save favourites, download the right size for your screen in one tap."
   jsonLd={jsonLd}
-  preloadImage={first?.data.orientation === 'portrait' ? img(first.data.preview.replace(/\.webp$/, '.avif')) : undefined}
+  preloadImage={first?.data.orientation === 'portrait' ? firstAvif : undefined}
+  preloadSrcset={first?.data.orientation === 'portrait' ? firstSrcset : undefined}
+  preloadSizes={firstSrcset ? '100vw' : undefined}
   preloadMedia={first?.data.orientation === 'portrait' ? PHONE_MQ : undefined}
 >
   <h1 class="sr-only">Wallpaper feed</h1>
@@ -53,7 +66,8 @@ const AD_EVERY = 8;
             )}
             <source
               type="image/avif"
-              srcset={img(first.data.preview.replace(/\.webp$/, '.avif'))}
+              srcset={firstSrcset ?? firstAvif}
+              sizes={firstSrcset ? '100vw' : undefined}
               media={first.data.orientation === 'portrait' ? undefined : '(max-width: 1600px)'}
             />
             <img

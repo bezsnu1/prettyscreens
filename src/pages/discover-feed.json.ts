@@ -1,5 +1,16 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { img, getColorFamily, getResolutionTier, getBrowseWallpapers, titleCase, isRetireQueued } from '../lib/utils';
 import { liveCollections } from '../lib/collections';
+
+const heroWidths = (w: { data: { preview: string; orientation: string; width: number } }) =>
+  w.data.orientation !== 'portrait'
+    ? []
+    : [900, 1200].filter(
+        (hw) =>
+          hw < Math.min(1600, w.data.width) &&
+          fs.existsSync(path.join(process.cwd(), 'public', w.data.preview.replace(/^\/+/, '').replace(/preview\.webp$/, `hero-${hw}.avif`))),
+      );
 
 export async function GET() {
   const all = await getBrowseWallpapers();
@@ -23,6 +34,8 @@ export async function GET() {
       id: w.id,
       previewAvif: img(w.data.preview.replace(/\.webp$/, '.avif')),
       previewLong,
+      // Widths of the smaller hero-<w>.avif files next to preview.avif (phone wallpapers).
+      ...(heroWidths(w).length ? { heroes: heroWidths(w) } : {}),
       ...(isRetireQueued(w.id) ? { flat: true } : {}),
       title: w.data.title,
       category: w.data.category,

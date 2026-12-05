@@ -36,7 +36,14 @@ if (shell && feed) {
   // (2–3× smaller than a JPG) is used whenever it covers the screen.
   const displaySrc = (item: DiscoverFeedItem) => {
     const need = Math.max(window.innerWidth, window.innerHeight) * Math.min(window.devicePixelRatio || 1, 2);
-    if (avifOk && item.previewAvif && (item.previewLong || 0) >= need) return item.previewAvif;
+    if (avifOk && item.previewAvif) {
+      // Smaller hero-<w>.avif variants (phone wallpapers) first, when they are sharp enough.
+      for (const hw of item.heroes || []) {
+        if ((hw * Math.max(item.width, item.height)) / Math.min(item.width, item.height) >= need)
+          return item.previewAvif.replace(/preview\.avif$/, `hero-${hw}.avif`);
+      }
+      if ((item.previewLong || 0) >= need) return item.previewAvif;
+    }
     const sorted = [...item.downloads].sort((a, b) => Math.max(a.width, a.height) - Math.max(b.width, b.height));
     return (sorted.find((d) => Math.max(d.width, d.height) >= need) || sorted[sorted.length - 1]).file;
   };

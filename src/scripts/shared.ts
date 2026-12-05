@@ -51,6 +51,8 @@ export interface DiscoverFeedItem {
   previewLong?: number;
   /** Flat code art queued for retirement (docs/RETIRE_QUEUE.md): shown after everything else. */
   flat?: boolean;
+  /** Widths of smaller hero-<w>.avif files next to previewAvif, ascending. */
+  heroes?: number[];
 }
 
 export function escHtml(s: unknown): string {
