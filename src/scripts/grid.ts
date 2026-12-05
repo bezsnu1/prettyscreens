@@ -184,7 +184,9 @@ function initGrid(root: HTMLElement): void {
     const visible = Array.from(container.children).filter(
       (el): el is HTMLElement => el instanceof HTMLElement && el.classList.contains('card') && !el.hidden,
     );
-    if (visible.length < 12) return;
+    // Small sets (e.g. seasonal pages) are mostly above the fold, so every card may move there.
+    const small = visible.length < 12;
+    if (visible.length < 5) return;
     const swap = (i: number, j: number) => {
       swapNodes(visible[i], visible[j]);
       [visible[i], visible[j]] = [visible[j], visible[i]];
@@ -193,7 +195,7 @@ function initGrid(root: HTMLElement): void {
     let best = columnScore(visible);
     for (let pass = 0; pass < 3 && best > 24; pass++) {
       const fold = window.innerHeight;
-      const movable = visible.map((c, i) => (c.getBoundingClientRect().top > fold ? i : -1)).filter((i) => i >= 0);
+      const movable = visible.map((c, i) => (small || c.getBoundingClientRect().top > fold ? i : -1)).filter((i) => i >= 0);
       let pick: [number, number] | null = null;
       for (let a = 0; a < movable.length; a++) {
         for (let b = a + 1; b < movable.length && movable[b] - movable[a] <= SWAP_REACH; b++) {
