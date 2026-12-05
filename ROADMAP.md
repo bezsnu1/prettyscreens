@@ -152,11 +152,12 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.15 Unique collection intros** (done 2026-12-05) — 10 collections in `src/lib/collections.ts` have no `intro` and show only the short description; write a 40–70-word specific intro each (what is in it, which device, when to use it).
 - [x] **A.16 Collection pages: related guides** (done 2026-12-05) — add 2–3 relevant guide/section links under each collection grid (e.g. AMOLED → /amoled/ and the OLED guide) for more pages per visit.
-- [ ] **A.17 Guide: wallpaper for a different-DPI / scaled display** — short guide on Windows scaling (125%/150%) and why 4K wallpapers still look soft; link from `/guides/blurry-wallpaper-fix/` and the 4K monitor guide.
+- [x] **A.17 Guide: wallpaper for a different-DPI / scaled display** — short guide on Windows scaling (125%/150%) and why 4K wallpapers still look soft; link from `/guides/blurry-wallpaper-fix/` and the 4K monitor guide.
 - [x] **A.18 Guides index: group by device** — `/guides/` now lists 20+ guides in one flat list; group them under Phone / Desktop / Tips headings (`src/pages/guides/index.astro`) for faster scanning.
 - [x] **A.19 Link the new icons guide** — add a link to `/guides/wallpaper-for-desktop-icons/` from `/minimal/`, `/desktop/` and the Windows 11 / macOS guides.
 
 ## Completed Log
+- 2026-12-05: A.17 — new guide `/guides/display-scaling/` (what Windows scaling does and does not change, five real causes of a soft 4K wallpaper, two-minute check, multi-monitor note, 6 4K picks); linked from the guides index, the blurry-fix guide and the 4K monitor guide.
 - 2026-12-05: A.18 + A.19 — `/guides/` is now grouped into Phone & tablet / Desktop & laptop / Tips & fixes (h2 sections, h3 cards); the desktop icons guide is linked from `/minimal/`, `/desktop/` and the Windows 11 and macOS guides. Build passes.
 - 2026-12-05: 11.4 — new guide `/guides/wallpaper-for-desktop-icons/` (where icons sit on Windows/macOS, five traits of a label-friendly wallpaper, quick fixes, 6 calm 4K picks); listed in the guides index and in the Minimal Work Desktop collection links. Added A.17–A.19. Build passes.
 - 2026-12-05: A.13 — collections can define a `coverFilter`; "Cozy Winter Desktop" now shows a real aurora fjord instead of flat teal graphics and "Dark Mode Lock Screens" a dark cover (dominant-colour luminance check). Build passes.

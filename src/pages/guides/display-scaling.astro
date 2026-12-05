@@ -1,0 +1,98 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import { getWallpapers } from '../../lib/utils';
+
+const picks = (await getWallpapers())
+  .filter(
+    (w) =>
+      w.data.orientation === 'landscape' &&
+      w.data.width >= 3840 &&
+      !w.data.tags.includes('motivation'),
+  )
+  .slice(0, 6);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Display scaling and wallpapers', item: new URL('/guides/display-scaling/', Astro.site).href },
+  ],
+};
+---
+<Base
+  title="Display Scaling and Wallpapers: Why 4K Looks Soft"
+  description="Windows scaling at 125% or 150% does not resize your wallpaper. Find out what really makes a 4K background look soft, and how to fix it in a few clicks."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Display scaling</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>Display scaling and wallpapers: why a 4K image can still look soft</h1>
+    <p class="muted">
+      You bought a 4K monitor, downloaded a 4K wallpaper, and the desktop still looks a little dull. Many people blame
+      the 125% or 150% scaling setting. That is almost never the cause. Here is what scaling really does, and what to
+      check instead.
+    </p>
+
+    <h2>What display scaling changes (and what it does not)</h2>
+    <p>
+      Scaling in Windows (<em>Settings &rarr; System &rarr; Display &rarr; Scale</em>) makes text, icons and windows
+      larger so they stay readable on a dense screen. It does not shrink or stretch your wallpaper. The background is
+      drawn at the full pixel size of the panel, so a 3840×2160 monitor at 150% scaling still shows a 3840×2160
+      wallpaper, pixel for pixel. The same is true on macOS, where the scaled "looks like" resolution only changes
+      the size of the interface.
+    </p>
+    <p>
+      So when a wallpaper looks soft, the reason is one of the things below, not the percentage you picked.
+    </p>
+
+    <h2>Five real reasons a 4K wallpaper looks soft</h2>
+    <ol>
+      <li><strong>The file is smaller than the screen.</strong> A 1920×1080 image on a 3840×2160 panel is enlarged by two, which always looks blurry. Check your real pixel size in the <a href="/guides/screen-resolutions/">screen resolution guide</a> and download that size or larger.</li>
+      <li><strong>The wrong fit mode.</strong> <em>Stretch</em> and <em>Tile</em> distort or repeat the picture. Choose <strong>Fill</strong> on Windows or <strong>Fill Screen</strong> on macOS, as described in the <a href="/guides/windows-11/">Windows 11 guide</a>.</li>
+      <li><strong>The screen is not running at its native resolution.</strong> If a 4K monitor is set to 2560×1440 in the display settings, everything, including the wallpaper, is resampled by the monitor and looks fuzzy. The setting marked "(Recommended)" is the native one.</li>
+      <li><strong>Windows recompresses the image.</strong> Windows saves a JPEG copy of your wallpaper at reduced quality, which can add banding to dark gradients. A PNG avoids the problem; the <a href="/create/">Studio</a> exports lossless PNG files.</li>
+      <li><strong>Scaled apps, not the wallpaper.</strong> Some older programs are stretched by Windows at 125% or 150% and their text looks blurry. If only the app windows are soft and the desktop behind them is sharp, right-click the program, open <em>Properties &rarr; Compatibility &rarr; Change high DPI settings</em> and choose application scaling.</li>
+    </ol>
+
+    <h2>A two-minute check</h2>
+    <ol>
+      <li>Open <em>Display settings</em> and confirm the resolution says "Recommended".</li>
+      <li>Press <kbd>Win</kbd> + <kbd>D</kbd> to show the bare desktop and look at a detailed area of the wallpaper from normal distance.</li>
+      <li>Open the wallpaper's own page here and zoom to 100%. If it is sharp there, the file is fine and the cause is one of the settings above.</li>
+      <li>Re-apply the picture with <strong>Fill</strong> and, if the gradient looks banded, try the PNG version.</li>
+    </ol>
+
+    <h2>Multiple monitors with different scaling</h2>
+    <p>
+      A laptop at 150% next to a 1080p monitor at 100% is common. Each screen gets its own wallpaper, drawn at that
+      screen's own pixel size, so pick the right file per monitor rather than one huge image. The
+      <a href="/guides/dual-monitor/">dual-monitor guide</a> walks through it.
+    </p>
+
+    <h2>Where to go next</h2>
+    <p>
+      If the picture itself seems blurry or stretched, start with the
+      <a href="/guides/blurry-wallpaper-fix/">blurry wallpaper fix</a>. For colour, HDR and Retina notes, see the
+      <a href="/guides/best-4k-monitor-settings/">4K monitor settings guide</a>, and browse the
+      <a href="/4k/">4K wallpapers</a> when you are ready for a fresh background.
+    </p>
+  </article>
+
+  {picks.length > 0 && (
+    <section aria-labelledby="picks-heading">
+      <div class="section-head">
+        <h2 id="picks-heading">Sharp 4K backgrounds to test with</h2>
+        <a class="section-count" href="/4k/">All 4K wallpapers →</a>
+      </div>
+      <Grid items={picks} />
+    </section>
+  )}
+</Base>
