@@ -342,7 +342,7 @@
   border-color: var(--brand);
 }
 
-.guide-card h2 {
+.guide-card h2, .guide-card h3 {
   margin: 0;
   font-size: 1.08rem;
 }
@@ -514,3 +514,7 @@
   border: 1px solid rgba(255, 255, 255, 0.28);
   flex-shrink: 0;
 }
+
+.guides-section-title { margin: 2.2rem 0 0.25rem; font-size: 1.35rem; }
+.guides-section-blurb { margin: 0; }
+.guides-section-blurb + .guides-grid { margin-top: 1rem; }

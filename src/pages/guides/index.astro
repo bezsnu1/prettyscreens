@@ -5,131 +5,158 @@ import { SITE } from '../../site.config.mjs';
 const guides = [
   {
     href: '/guides/iphone/',
+    group: 'Phone',
     badge: 'iOS',
     title: 'How to Change the Wallpaper on iPhone',
     summary: 'Step-by-step guide to setting sharp Lock Screen and Home Screen wallpapers on iPhone without blurry cropping or awkward zoom.',
   },
   {
     href: '/guides/android/',
+    group: 'Phone',
     badge: 'Android',
     title: 'How to Change the Wallpaper on Android',
     summary: 'Set crisp QHD and AMOLED wallpapers on Pixel, Samsung Galaxy, and other Android phones with clean icon readability.',
   },
   {
     href: '/guides/windows-11/',
+    group: 'Desktop',
     badge: 'Windows',
     title: 'How to Change the Wallpaper on Windows 11',
     summary: 'Apply 4K and ultrawide backgrounds on Windows 11, pick the right Fill/Fit mode, and configure dual-monitor setups cleanly.',
   },
   {
     href: '/guides/macos/',
+    group: 'Desktop',
     badge: 'macOS',
     title: 'How to Change the Wallpaper on macOS',
     summary: 'Set crisp Retina and 4K/5K desktop wallpapers on MacBook and iMac displays, including per-Space and multi-display settings.',
   },
   {
     href: '/guides/screen-resolutions/',
+    group: 'Tips',
     badge: 'Reference',
     title: 'Wallpaper Screen Resolution Guide',
     summary: 'Detect your exact display size automatically and compare HD, QHD, 4K, 5K, ultrawide, iPhone, Android, and iPad resolutions.',
   },
   {
     href: '/guides/amoled-battery/',
+    group: 'Phone',
     badge: 'OLED',
     title: 'How Pure Black AMOLED Wallpapers Save Battery',
     summary: 'Understand how #000000 black pixels turn off OLED subpixels to reduce power consumption and improve night comfort.',
   },
   {
     href: '/guides/dual-monitor/',
+    group: 'Desktop',
     badge: 'Desktop',
     title: 'Dual-Monitor 4K Wallpaper Setup Guide',
     summary: 'Span panoramic 5120×1440 scenes or match dual 4K wallpapers cleanly across two displays on Windows 11 and macOS.',
   },
   {
     href: '/guides/iphone-depth-effect/',
+    group: 'Phone',
     badge: 'iOS · 3 min',
     title: 'How to Pick Wallpapers for iPhone Depth Effect',
     summary: 'Learn how iOS Lock Screen Depth Effect layers subjects behind the clock and how to pick crisp vertical wallpapers that trigger it cleanly.',
   },
   {
     href: '/guides/best-4k-monitor-settings/',
+    group: 'Desktop',
     badge: '4K · 4 min',
     title: 'Best 4K & 5K Monitor Wallpaper Settings',
     summary: 'Stop Windows 11 and macOS from compressing or blurring 4K desktop backgrounds, with exact Fill/Fit and HiDPI tips.',
   },
   {
     href: '/guides/blurry-wallpaper-fix/',
+    group: 'Tips',
     badge: 'Fix',
     title: 'Wallpaper Looks Blurry or Stretched? How to Fix It',
     summary: 'Find your real resolution, download the right size, match the aspect ratio and stop compression on any device.',
   },
   {
     href: '/guides/samsung/',
+    group: 'Phone',
     badge: 'Samsung',
     title: 'Lock & Home Screen Wallpaper on Samsung Galaxy',
     summary: 'Set different lock and home screen wallpapers in One UI, keep them sharp on AMOLED and handle Galaxy foldables.',
   },
   {
     href: '/guides/wallpaper-for-desktop-icons/',
+    group: 'Desktop',
     badge: 'Desktop · 4 min',
     title: 'Best Wallpapers for a Desktop Full of Icons',
     summary: 'Where icons sit on Windows and macOS, five traits of a wallpaper that keeps labels readable, and quick fixes for a cluttered desktop.',
   },
   {
     href: '/guides/lock-vs-home-screen/',
+    group: 'Phone',
     badge: 'Phone · 4 min',
     title: 'Lock Screen vs Home Screen: Pick a Pair',
     summary: 'What each screen needs, three ways to build a matching pair, and how to set two different wallpapers on iPhone and Android.',
   },
   {
     href: '/guides/ipad/',
+    group: 'Phone',
     badge: 'iPadOS',
     title: 'How to Change the Wallpaper on iPad',
     summary: 'Pick images that survive rotation, download the right size for iPad Pro, Air and mini, and set a wallpaper pair.',
   },
   {
     href: '/guides/chromebook/',
+    group: 'Desktop',
     badge: 'ChromeOS',
     title: 'How to Change the Wallpaper on a Chromebook',
     summary: 'Use your own image from the desktop menu or the Files app, and match the size of 3:2 and 16:10 Chromebook screens.',
   },
   {
     href: '/guides/linux/',
+    group: 'Desktop',
     badge: 'Linux',
     title: 'How to Change the Wallpaper on Linux (GNOME & KDE)',
     summary: 'Set a wallpaper on Ubuntu, Fedora and KDE Plasma from the settings, the file manager or one gsettings command.',
   },
   {
     href: '/guides/steam-deck/',
+    group: 'Desktop',
     badge: 'Steam Deck',
     title: 'How to Change the Desktop Wallpaper on Steam Deck',
     summary: 'Switch to Desktop Mode, get the right 1280×800 size and set a sharp wallpaper on the Deck and a docked monitor.',
   },
   {
     href: '/guides/ultrawide/',
+    group: 'Desktop',
     badge: 'Ultrawide',
     title: 'Ultrawide Wallpapers: 21:9 and 32:9 Without Stretching',
     summary: 'Pick a file wide enough for 3440×1440, 2560×1080 or 5120×1440, crop a 4K wallpaper to 21:9 and set it with Fill.',
   },
   {
     href: '/guides/video-call-backgrounds/',
+    group: 'Tips',
     badge: 'Video calls',
     title: 'Wallpapers as Zoom, Teams and Meet Backgrounds',
     summary: 'Choose a calm picture, use a lighter 16:9 size and upload it in Zoom, Microsoft Teams or Google Meet.',
   },
   {
     href: '/guides/smart-tv/',
+    group: 'Tips',
     badge: 'Smart TV',
     title: 'Wallpapers on a Smart TV: USB, Chromecast, Apple TV',
     summary: 'Use a 16:9 4K wallpaper as a full-screen ambient picture, put it on the TV in three ways and fix cropped edges.',
   },
   {
     href: '/guides/rotate-wallpapers/',
+    group: 'Tips',
     badge: 'Slideshow',
     title: 'Change Your Wallpaper Automatically',
     summary: 'Set up a slideshow on Windows 11, macOS, Android or KDE and build a folder of pictures that look good together.',
   },
 ];
+
+const sections = [
+  { name: 'Phone & tablet', key: 'Phone', blurb: 'iPhone, Android, Samsung and iPad setup, lock vs home screen and OLED tips.' },
+  { name: 'Desktop & laptop', key: 'Desktop', blurb: 'Windows, macOS, Linux, Chromebook, Steam Deck, multi-monitor and ultrawide setups.' },
+  { name: 'Tips & fixes', key: 'Tips', blurb: 'Resolution reference, blurry wallpaper fixes, slideshows, video calls and TVs.' },
+].map((s) => ({ ...s, items: guides.filter((g) => g.group === s.key) }));
 
 const jsonLd = [
   {
@@ -174,14 +201,20 @@ const jsonLd = [
     Practical step-by-step instructions for setting crisp, uncropped backgrounds on every device—plus a live screen resolution checker to help you download the sharpest fit.
   </p>
 
-  <div class="guides-grid">
-    {guides.map((g) => (
-      <a class="guide-card" href={g.href}>
-        <span class="guide-badge">{g.badge}</span>
-        <h2>{g.title}</h2>
-        <p class="muted">{g.summary}</p>
-        <span class="guide-cta">Read guide →</span>
-      </a>
-    ))}
-  </div>
+  {sections.map((sec) => (
+    <section aria-labelledby={`guides-${sec.key}`}>
+      <h2 class="guides-section-title" id={`guides-${sec.key}`}>{sec.name}</h2>
+      <p class="muted guides-section-blurb">{sec.blurb}</p>
+      <div class="guides-grid">
+        {sec.items.map((g) => (
+          <a class="guide-card" href={g.href}>
+            <span class="guide-badge">{g.badge}</span>
+            <h3>{g.title}</h3>
+            <p class="muted">{g.summary}</p>
+            <span class="guide-cta">Read guide →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
 </Base>
