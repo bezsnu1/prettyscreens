@@ -1,0 +1,141 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import { getWallpapers } from '../../lib/utils';
+
+const desktopWallpapers = (await getWallpapers()).filter((w) => w.data.orientation === 'landscape').slice(0, 6);
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Windows 10', item: new URL('/guides/windows-10/', Astro.site).href },
+  ],
+};
+---
+<Base
+  title="How to Change the Desktop Wallpaper on Windows 10"
+  description="Set a sharp desktop and lock screen wallpaper on Windows 10: Settings, right-click and Photos methods, Fill vs Fit, two monitors and common fixes."
+  jsonLd={breadcrumbJsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Windows 10</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>How to change the desktop wallpaper on Windows 10</h1>
+    <p class="muted">
+      Plenty of PCs still run Windows 10, and its wallpaper settings look a little different from Windows 11. This guide
+      covers the three quickest ways to set a background, how to pick the right fit, the lock screen, two monitors, and
+      what to do when the picture looks soft or the option is greyed out.
+    </p>
+
+    <h2>Step 1: Get a file that matches your screen</h2>
+    <p>
+      Check your resolution first: right-click the desktop, choose <strong>Display settings</strong> and read
+      <strong>Display resolution</strong> (the value marked <em>Recommended</em> is your screen's native size). Most
+      laptops are 1920×1080; many monitors are 2560×1440 or 3840×2160. Then open any
+      <a href="/desktop/">desktop wallpaper</a> and click <strong>Download</strong>: the <strong>Size</strong> menu
+      preselects the best fit, or you can pick your exact screen under <strong>Crop to fit a screen</strong>. A file that
+      is the same size as the screen, or larger with the same shape, stays sharp. Save it in a folder such as
+      <code>Pictures\Wallpapers</code> rather than Downloads, so it does not get cleaned up by accident.
+    </p>
+
+    <h2>Step 2: Set it as the background</h2>
+    <h3>Method A: Settings (most control)</h3>
+    <ol>
+      <li>Right-click an empty part of the desktop and choose <strong>Personalize</strong>, or open
+        <strong>Settings → Personalization → Background</strong>.</li>
+      <li>Under <strong>Background</strong>, choose <strong>Picture</strong>.</li>
+      <li>Click <strong>Browse</strong>, select your file and confirm with <strong>Choose picture</strong>.</li>
+      <li>Under <strong>Choose a fit</strong>, pick <strong>Fill</strong>. It covers the whole screen without black bars
+        and without stretching; if the file already matches your resolution, nothing is cropped at all.</li>
+    </ol>
+    <h3>Method B: Right-click the file</h3>
+    <p>
+      In File Explorer, right-click the image and choose <strong>Set as desktop background</strong>. Windows uses the fit
+      you chose last time in Settings. This also works on a copy of Windows 10 that is not activated, where the
+      Personalization page is locked.
+    </p>
+    <h3>Method C: The Photos app</h3>
+    <p>
+      Open the picture in Photos, click the <strong>…</strong> menu and choose <strong>Set as → Set as background</strong>.
+      The same menu also has <strong>Set as lock screen</strong>.
+    </p>
+
+    <h2>Which fit to choose</h2>
+    <ul>
+      <li><strong>Fill:</strong> the best choice almost always. Covers the screen and keeps proportions, trimming the edges
+        only if the shape differs.</li>
+      <li><strong>Fit:</strong> shows the whole image, adding bars if the shape differs. Good for a picture you do not want
+        cropped.</li>
+      <li><strong>Stretch:</strong> avoid it. It distorts the picture whenever the shape is not an exact match.</li>
+      <li><strong>Center</strong> and <strong>Tile:</strong> only for small images or patterns.</li>
+      <li><strong>Span:</strong> stretches one wide image across several monitors (see below).</li>
+    </ul>
+
+    <h2>Lock screen</h2>
+    <p>
+      Go to <strong>Settings → Personalization → Lock screen</strong>, set <strong>Background</strong> to
+      <strong>Picture</strong> and click <strong>Browse</strong>. If you choose <strong>Windows spotlight</strong>,
+      Microsoft picks the image for you and changes it over time. A calm, darker wallpaper works best here, because the
+      clock and notifications sit on top of it; our <a href="/guides/lock-vs-home-screen/">lock vs home screen guide</a>
+      explains how to pick a matching pair.
+    </p>
+
+    <h2>Two monitors</h2>
+    <ul>
+      <li><strong>A different picture on each screen:</strong> add both images once in
+        <strong>Personalization → Background</strong>, then right-click a thumbnail under <em>Choose your picture</em>
+        and pick <strong>Set for monitor 1</strong> or <strong>Set for monitor 2</strong>.</li>
+      <li><strong>One picture across both:</strong> use a wide image (for two 1920×1080 screens side by side, 3840×1080)
+        and choose the <strong>Span</strong> fit. The <a href="/guides/dual-monitor/">dual-monitor guide</a> lists the
+        sizes for other setups, and the <a href="/guides/ultrawide/">ultrawide guide</a> covers 21:9 screens.</li>
+    </ul>
+
+    <h2>A new wallpaper every day</h2>
+    <p>
+      Set <strong>Background</strong> to <strong>Slideshow</strong>, choose a folder of wallpapers and set
+      <strong>Change picture every</strong> to anything from one minute to a day. Turn on <strong>Shuffle</strong> for a
+      random order. On a laptop, check <strong>Allow slideshow when on battery power</strong> if it stops changing when
+      unplugged. Tips on building a good folder are in the <a href="/guides/rotate-wallpapers/">slideshow guide</a>.
+    </p>
+
+    <h2>Fixes for common problems</h2>
+    <ul>
+      <li><strong>The wallpaper looks soft or blocky.</strong> Windows saves its own JPEG copy of the background at reduced
+        quality, which can add banding in smooth skies. The fix is explained step by step in the
+        <a href="/guides/best-4k-monitor-settings/">4K monitor settings guide</a>; also make sure the file is at least
+        as large as your screen. More causes are listed in the <a href="/guides/blurry-wallpaper-fix/">blurry wallpaper
+        fix</a> and the <a href="/guides/display-scaling/">display scaling guide</a>.</li>
+      <li><strong>The background is plain black.</strong> Open <strong>Settings → Ease of Access → Display</strong> and
+        make sure <strong>Show desktop background image</strong> is on.</li>
+      <li><strong>The settings are greyed out.</strong> Windows 10 locks Personalization until it is activated, and a
+        work or school PC may be managed by an administrator. Method B (right-click the file) usually still works on an
+        unactivated copy; on a managed PC, ask your IT team.</li>
+      <li><strong>Icons are hard to read.</strong> Pick an image with a quiet left side, where Windows places desktop
+        icons; see <a href="/guides/wallpaper-for-desktop-icons/">wallpapers for a desktop full of icons</a>.</li>
+    </ul>
+
+    <p>
+      Windows 10 stopped receiving regular updates in October 2025, but all of the steps above still work. If you have moved
+      to the newer system, follow the <a href="/guides/windows-11/">Windows 11 guide</a> instead.
+    </p>
+  </article>
+
+  {desktopWallpapers.length > 0 && (
+    <section aria-labelledby="pick-win10-heading">
+      <div class="section-head">
+        <h2 id="pick-win10-heading">Pick a wallpaper for Windows 10</h2>
+        <a class="section-count" href="/desktop/">All desktop wallpapers →</a>
+      </div>
+      <Grid items={desktopWallpapers} />
+    </section>
+  )}
+</Base>
