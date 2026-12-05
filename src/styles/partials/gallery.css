@@ -289,45 +289,7 @@
   color: var(--accent-ink);
 }
 
-.density-toggle {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  gap: 2px;
-}
-
-.density-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 26px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
-}
-
-.density-btn:hover {
-  color: var(--text);
-}
-
-.density-btn.is-active {
-  background: var(--bg-elevated);
-  color: var(--text);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-}
-
 @media (max-width: 720px) {
-  .density-toggle {
-    display: none;
-  }
-
   .filter-meta {
     margin-left: 0;
     width: 100%;

@@ -320,13 +320,6 @@
 .wh-cmd-item small { display: block; font-size: 0.74rem; color: var(--muted); }
 
 /* Minimalist Filter Drawer & Personal Taste DNA Retention Strip */
-.filter-bar-minimal { padding: 0.5rem 0.75rem; gap: 0.65rem; }
-.filter-drawer-toggle { display: inline-flex; align-items: center; gap: 0.35rem; }
-.filter-drawer {
-  width: 100%; display: flex; flex-direction: column; gap: 0.55rem;
-  padding-top: 0.6rem; border-top: 1px solid var(--border);
-}
-.filter-drawer[hidden] { display: none; }
 
 .personal-strip {
   margin-top: 1.25rem; padding: 1rem 1.1rem; border-radius: var(--radius);
@@ -358,8 +351,6 @@
   background-size: 200% 100%; animation: whShimmer 1.4s infinite linear; pointer-events: none;
 }
 @keyframes whShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-.filter-drawer:not([hidden]) { animation: whFadeIn 0.16s ease; }
-@keyframes whFadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
 .wh-cmd-item.is-selected { background: var(--surface-hover); }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 

@@ -154,15 +154,8 @@ const websiteJsonLd = {
         <button type="button" data-orient="landscape" aria-pressed="true">Desktop</button>
         <button type="button" data-orient="portrait" aria-pressed="false">Phone</button>
       </div>
-      <div class="text-tabs" id="home-quick-bar" role="group" aria-label="Quick filter">
-        <button type="button" data-quick="all" aria-pressed="true">All</button>
-        <button type="button" data-quick="4k" aria-pressed="false">4K</button>
-        <button type="button" data-quick="amoled" aria-pressed="false">AMOLED</button>
-        <button type="button" data-quick="minimal" aria-pressed="false">Minimal</button>
-        <button type="button" data-quick="space" aria-pressed="false">Space</button>
-      </div>
     </div>
-    <Grid items={all} ranked={gallery.ssr} moreSrc={HOME_MORE_URL} moreCount={gallery.more.length} filterable={true} deviceDefault={true} order="featured" />
+    <Grid items={all} ranked={gallery.ssr} moreSrc={HOME_MORE_URL} moreCount={gallery.more.length} filterable={true} deviceDefault={true} order="featured" hideDevice={true} />
     {all.length > 48 && (
       <div class="center-row">
         <a class="btn secondary" href="/search/">Browse all {all.length} wallpapers</a>

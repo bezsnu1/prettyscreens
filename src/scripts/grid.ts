@@ -33,6 +33,7 @@ function initGrid(root: HTMLElement): void {
   const colorBtns = root.querySelectorAll<HTMLElement>('[data-filter-color]');
   const densityBtns = root.querySelectorAll<HTMLElement>('[data-density]');
   const sortSelect = root.querySelector<HTMLSelectElement>('[data-filter-sort]');
+  const sortBtns = root.querySelectorAll<HTMLElement>('[data-sort-btn]');
   const randomBtn = root.querySelector<HTMLButtonElement>('[data-grid-random]');
   const resetBtn = root.querySelector<HTMLButtonElement>('[data-filter-reset]');
   const drawerToggle = root.querySelector<HTMLButtonElement>('[data-filter-drawer-toggle]');
@@ -88,6 +89,11 @@ function initGrid(root: HTMLElement): void {
       b.setAttribute('aria-pressed', String(active));
     });
     if (sortSelect) sortSelect.value = sortBy;
+    sortBtns.forEach((b) => {
+      const active = b.getAttribute('data-sort-btn') === sortBy;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
   };
 
   let matchedCards: HTMLElement[] = [];
@@ -366,6 +372,14 @@ function initGrid(root: HTMLElement): void {
       } catch {}
     });
   });
+
+  sortBtns.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      sortBy = btn.getAttribute('data-sort-btn') || defaultSort;
+      syncButtons();
+      withMore(() => apply(true));
+    }),
+  );
 
   sortSelect?.addEventListener('change', () => {
     sortBy = sortSelect.value;

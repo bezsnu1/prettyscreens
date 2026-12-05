@@ -518,3 +518,20 @@
 .guides-section-title { margin: 2.2rem 0 0.25rem; font-size: 1.35rem; }
 .guides-section-blurb { margin: 0; }
 .guides-section-blurb + .guides-grid { margin-top: 1rem; }
+
+/* Simple sort & filter bar (2026-12-05): everything visible and labelled, no drawer. */
+.fbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.1rem; margin: 0.25rem 0 1.1rem; }
+.fbar-group { display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem; }
+.fbar-label { font-size: 0.82rem; color: var(--muted); margin-right: 0.2rem; }
+.fbar-btn { min-height: 38px; padding: 0 0.85rem; border-radius: 999px; border: 1px solid var(--border-strong); background: transparent; color: var(--text); font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+.fbar-btn:hover { background: var(--surface-hover); }
+.fbar-btn[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.fbar-dot { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border-strong); background: var(--dot); cursor: pointer; padding: 0; }
+.fbar-dot[aria-pressed='true'] { outline: 2px solid var(--text); outline-offset: 2px; }
+.fbar-count { margin-left: auto; font-size: 0.85rem; color: var(--muted); }
+@media (max-width: 640px) {
+  .fbar { gap: 0.55rem; }
+  .fbar-group { width: 100%; }
+  .fbar-count { margin-left: 0; }
+  .fbar-btn { min-height: 40px; }
+}
