@@ -7,6 +7,13 @@ Every agent that adds a code-rendered wallpaper must follow this file. If a wall
 Many existing procedural wallpapers are the **same template in a different colour** (e.g. the AMOLED "prism", "laser orbit / neon waves", "horizon lines" phone series, "minimal waves" desktop series). `npm run similar` shows them. A new colour is **not** a new wallpaper.
 Owner decision 2026-12-03: **keep the existing ones as they are** — do not hide, noindex, merge or delete them. Just never add more like them.
 
+## Owner's reference style (2026-12-05) — make every new code wallpaper like these
+Owner: the new code wallpapers `echeveria-succulent-rosette-dew-drops-phone` and `sunlit-pool-caustics-floating-leaf-4k` are **the style to follow**; the older code art "looks pale". So:
+- **A real-world subject rendered like a photo** (plant, water, stone, glass, light on a surface, food, fabric macro), not an abstract gradient, neon line or flat shape.
+- **Real light physics:** caustics, specular highlights, dew/water drops, subsurface glow, soft contact shadows, depth of field.
+- **Full, rich colour and deep contrast:** true darks and bright highlights in the same image. No washed-out pastel fog, no grey haze over everything.
+- **Sharp micro-detail at 100%** (veins, ripples, droplets, grain).
+- **Measured gate before publishing** (400 px downscale, luminance 5th–95th percentile spread and mean HSV saturation): **contrast ≥ 0.35 and saturation ≥ 0.20**. References: echeveria 0.53 / 0.25, pool 0.40 / 0.62. Older pale code art scored 0.07–0.18 contrast. If an image fails the gate, rework the light and colour; do not publish it.
 ## Hard rules
 1. **New idea every time.** Each wallpaper = a new combination of *motif + technique + composition*. Before you start, read the registry below; your motif+technique pair must not be there. Changing only the palette, the seed or line count does not count.
 2. **Similarity gate.** After rendering, run `npm run similar -- path/to/image.png`. If it fails (score < 0.05 to anything in the catalog), throw the image away and change the idea — don't just tweak colours.
