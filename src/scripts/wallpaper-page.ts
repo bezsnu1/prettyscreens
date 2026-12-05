@@ -200,7 +200,12 @@ if (sizeSelect && dlPrimary) {
         best = opt;
       }
     }
-    if (best) {
+    // Tiny or odd screens (smaller than every download) get no "best fit" claim.
+    const smallestLong = Math.min(
+      ...fileOpts.map((o) => Math.max(Number(o.getAttribute('data-dl-width') || 0), Number(o.getAttribute('data-dl-height') || 0))),
+    );
+    const screenIsTiny = Math.max(screenW, screenH) < smallestLong;
+    if (best && !screenIsTiny) {
       best.selected = true;
       best.textContent = `${best.textContent} · best fit`;
       if (bestHint) {
