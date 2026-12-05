@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 // Code-rendered phone wallpaper: top-down macro of a powdery succulent rosette with dew drops.
 // Technique: phyllotaxis (golden-angle leaf placement), per-leaf analytic SDF with cylindrical
 // normal shading, painter-ordered soft contact shadows cast by inner leaves onto outer ones,

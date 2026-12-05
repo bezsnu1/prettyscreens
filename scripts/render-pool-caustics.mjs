@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 // Code-rendered 4K wallpaper: sunlit pool floor seen from above, with a floating leaf and stone coping.
 // Technique: physically inspired caustics â€” photons are refracted through an analytic wave height field
 // and splatted onto the floor (with slight per-channel dispersion); the floor mosaic is sampled through

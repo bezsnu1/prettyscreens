@@ -1,4 +1,4 @@
-﻿# Site Improvement Roadmap
+# Site Improvement Roadmap
 
 This file guides ongoing improvements to the wallpaper site (`bezsnu1/tapety`).
 The site is an Astro static site deployed to **Cloudflare Workers** (`wrangler.jsonc`) on every push to `main`.
