@@ -1,4 +1,4 @@
-import { img, getColorFamily, getResolutionTier, getBrowseWallpapers, titleCase } from '../lib/utils';
+import { img, getColorFamily, getResolutionTier, getBrowseWallpapers, titleCase, isRetireQueued } from '../lib/utils';
 import { liveCollections } from '../lib/collections';
 
 export async function GET() {
@@ -23,6 +23,7 @@ export async function GET() {
       id: w.id,
       previewAvif: img(w.data.preview.replace(/\.webp$/, '.avif')),
       previewLong,
+      ...(isRetireQueued(w.id) ? { flat: true } : {}),
       title: w.data.title,
       category: w.data.category,
       categoryLabel: titleCase(w.data.category),

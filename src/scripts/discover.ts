@@ -98,6 +98,8 @@ if (shell && feed) {
       }
       list = out;
     }
+    // Flat code art waiting for retirement goes last everywhere except the chronological tab.
+    if (mode !== 'latest') list = [...list.filter((w) => !w.flat), ...list.filter((w) => w.flat)];
     if (startSlug) {
       const hit = items.find((w) => w.id === startSlug);
       if (hit) list = [hit, ...list.filter((w) => w.id !== startSlug)];

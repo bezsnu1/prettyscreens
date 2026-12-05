@@ -49,6 +49,8 @@ export interface DiscoverFeedItem {
   /** preview.avif URL and its long side in px (used instead of a JPG when sharp enough) */
   previewAvif?: string;
   previewLong?: number;
+  /** Flat code art queued for retirement (docs/RETIRE_QUEUE.md): shown after everything else. */
+  flat?: boolean;
 }
 
 export function escHtml(s: unknown): string {

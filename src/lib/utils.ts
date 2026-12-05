@@ -19,6 +19,7 @@ export const RETIRED: ReadonlySet<string> = new Set(retiredList as string[]);
 export const isRetired = (slug: string) => RETIRED.has(slug);
 // Flat pieces still waiting in docs/RETIRE_QUEUE.md stay listed, but sink to the end of the curated order.
 const QUEUED: ReadonlySet<string> = new Set([...retireQueueMd.matchAll(/^- ([a-z0-9-]+) \|/gm)].map((m) => m[1]));
+export const isRetireQueued = (slug: string) => QUEUED.has(slug);
 
 /** Every wallpaper, including retired ones — only for building their own pages. */
 export async function getAllWallpapers() {

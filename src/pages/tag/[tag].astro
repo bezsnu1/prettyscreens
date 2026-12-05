@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
-import { getWallpapers, slugify, titleCase, img, isMotivation, curateOrder } from '../../lib/utils';
+import { getWallpapers, slugify, titleCase, img, isMotivation, curateOrder, isRetireQueued } from '../../lib/utils';
 
 export async function getStaticPaths() {
   const all = await getWallpapers();
@@ -22,11 +22,12 @@ export async function getStaticPaths() {
     const nonQuote = tagged.filter((w) => !isMotivation(w));
     const pool = nonQuote.length >= Math.max(1, tagged.length / 2) ? nonQuote : tagged;
     // Rank by relevance: the tag in the title first, then how early it sits in the wallpaper's own tags.
+    // Flat pieces waiting in docs/RETIRE_QUEUE.md always come after the rest.
     const score = (w: (typeof pool)[number]) => {
       const words = slug.split('-');
       const inTitle = words.every((p) => slugify(w.data.title).split('-').includes(p)) ? 0 : 1;
       const pos = w.data.tags.findIndex((x) => slugify(x) === slug);
-      return inTitle * 100 + pos;
+      return (isRetireQueued(w.id) ? 1000 : 0) + inTitle * 100 + pos;
     };
     const curated = curateOrder(pool);
     const items = [...pool].sort((a, b) => score(a) - score(b) || curated.indexOf(a) - curated.indexOf(b));
