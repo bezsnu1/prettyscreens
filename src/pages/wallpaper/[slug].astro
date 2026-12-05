@@ -236,6 +236,9 @@ const breadcrumbJsonLd = {
         isQuote={d.tags.includes('motivation')}
       />
 
+      <ul class="chips wp-tags" aria-label="Hashtags">
+        {[...d.tags].sort((x, y) => Number(GENERIC_TAGS.has(x)) - Number(GENERIC_TAGS.has(y))).map((t) => <li><a href={`/tag/${slugify(t)}/`}>#{t}</a></li>)}
+      </ul>
       <dl class="meta">
         <dt>Category</dt>
         <dd><a href={`/category/${slugify(d.category)}/`}>{titleCase(d.category)}</a></dd>
@@ -243,7 +246,7 @@ const breadcrumbJsonLd = {
         <dd>{d.width}×{d.height}{tier ? ` (${tier})` : ''}</dd>
         <dt>Orientation</dt>
         <dd>{titleCase(d.orientation)}</dd>
-        <dt>OLED Black</dt>
+        <dt>Black pixels</dt>
         <dd id="wp-amoled-pct">Measuring…</dd>
         <dt>Main color</dt>
         <dd class="color-dd">
@@ -261,9 +264,6 @@ const breadcrumbJsonLd = {
       {worksGreatOn.length > 0 && (
         <p class="wp-works muted">Works great on {worksGreatOn.join(', ')}.</p>
       )}
-      <ul class="chips">
-        {[...d.tags].sort((x, y) => Number(GENERIC_TAGS.has(x)) - Number(GENERIC_TAGS.has(y))).map((t) => <li><a href={`/tag/${slugify(t)}/`}>#{t}</a></li>)}
-      </ul>
       <details class="wp-license">
         <summary>Report / License info</summary>
         <p class="muted">
@@ -276,7 +276,7 @@ const breadcrumbJsonLd = {
 
   <div class="sticky-mobile-dl" id="sticky-mobile-dl" hidden>
     <span class="sticky-mobile-dl-title">{d.title}</span>
-    <a class="btn" href={fullUrl} download data-dl-trigger>Download {d.downloads[0].label}</a>
+    <a class="btn" href={fullUrl} download data-dl-trigger>Download</a>
   </div>
 
   <PrevNext prevWp={prevWp} nextWp={nextWp} />

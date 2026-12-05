@@ -32,7 +32,7 @@ const src = [...downloads].sort((x, y) => y.width * y.height - x.width * x.heigh
 const portrait = src.height > src.width;
 const isSoft = (w: number, h: number) => Math.max(w / src.width, h / src.height) > 1.15;
 const friendly = (label: string) =>
-  portrait ? `Phone · ${label}` : label === '4K' ? '4K monitor' : /2K/.test(label) ? '2K monitor' : label === 'Full HD' ? 'Full HD monitor' : label;
+  portrait ? (/phone|iphone|android/i.test(label) ? label : `Phone ${label}`) : label === '4K' ? '4K monitor' : /2K/.test(label) ? '2K monitor' : label === 'Full HD' ? 'Full HD monitor' : label;
 const CROPS_DESKTOP = [
   { v: '2880x1800', name: 'MacBook / laptop' },
   { v: '3440x1440', name: 'Ultrawide monitor' },
@@ -54,7 +54,7 @@ const groups = [
   { name: 'Your screen', opts: [{ value: 'crop:auto', name: 'Fit my screen exactly', dims: 'Cut to this device', soft: false }] },
   ...(portrait
     ? [
-        { name: 'Phone & tablet', opts: [...originals, ...CROPS_MOBILE.map(cropOpt)] },
+        { name: 'Phone & tablet', opts: [...originals, ...CROPS_MOBILE.filter((c) => !downloads.some((dl) => `${dl.width}x${dl.height}` === c.v)).map(cropOpt)] },
       ]
     : [
         { name: 'Computer', opts: [...originals, ...CROPS_DESKTOP.map(cropOpt)] },

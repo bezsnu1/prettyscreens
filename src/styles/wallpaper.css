@@ -1027,3 +1027,17 @@
 .dl-more > summary::after { content: '+'; font-size: 1.1rem; line-height: 1; color: var(--muted); }
 .dl-more[open] > summary::after { content: '–'; }
 .dl-more .dl-sizes { padding: 0 0.7rem 0.75rem; margin: 0; }
+/* Detail page refresh (owner 2026-12-05: "make it look nicer once you click a wallpaper") */
+@media (min-width: 901px) {
+  .wp-sidebar { position: static; max-height: none; overflow: visible; }
+}
+.wp-sidebar h1 { font-size: clamp(1.7rem, 2.4vw, 2.3rem); margin-bottom: 0.55rem; }
+.wp-sidebar > p.muted { font-size: 0.98rem; line-height: 1.6; margin: 0 0 1.1rem; }
+.wp-dl-primary { min-height: 56px; border-radius: 14px; font-size: 1.02rem; box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.45); }
+.dl-more { border-radius: 14px; }
+.wp-actions { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.45rem; margin: 0.85rem 0 1.2rem; }
+.wp-action { min-height: 60px; justify-content: center; border-radius: 12px; font-size: 0.76rem; white-space: nowrap; }
+.wp-tags { margin: 0 0 1rem; }
+.wp-sidebar .meta { border-radius: 14px; }
+.wp-image[data-mode='original'] { border-radius: 18px; border-color: transparent; box-shadow: 0 22px 48px -26px rgba(0, 0, 0, 0.6); }
+.wp-story { border-radius: 16px; }
