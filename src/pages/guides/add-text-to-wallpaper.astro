@@ -1,0 +1,109 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/add-text-to-wallpaper/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Add Text to a Wallpaper', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="How to Add Text to a Wallpaper (Quote or Goal)"
+  description="Put a quote, a goal or a name on a wallpaper so it stays readable: short words, the right spot under the clock, contrast tips and the right file size."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Add text to a wallpaper</span>
+  </nav>
+
+  <article class="prose">
+    <h1>How to add text to a wallpaper that still looks good</h1>
+    <p class="muted">
+      A short line on your lock screen, like a goal, a reminder or a favourite quote, is one of the simplest ways to
+      make a phone feel like yours. It is also easy to get wrong: the words end up behind the clock, vanish into a busy
+      sky or look blurry. These are the rules that make text on a wallpaper work, and the quickest way to do it.
+    </p>
+
+    <h2>1. Keep it short</h2>
+    <p>
+      You read a lock screen in about a second, many times a day. Long sentences turn into a grey block you stop seeing
+      after a week. Aim for <strong>ten words or fewer</strong>. "Small steps, every day." works. A full paragraph does
+      not. If a quote is longer, cut it to its strongest half and put the author's name underneath in small letters.
+    </p>
+    <p>
+      Good short lines are personal and specific: a number ("Run 1000 km in 2027"), a name, a single word ("Breathe"),
+      or a line from an old author such as Seneca or Marcus Aurelius. Their words are public domain and free to use.
+    </p>
+
+    <h2>2. Put the words where nothing covers them</h2>
+    <p>Phones and computers draw their own things on top of the wallpaper. Plan around them:</p>
+    <ul>
+      <li><strong>Phone lock screen:</strong> the large clock and date take the top third. Place words in the <strong>middle</strong> or just above the bottom, clear of the flashlight and camera buttons.</li>
+      <li><strong>Phone home screen:</strong> app icons cover almost everything. Text rarely survives here, so use a clean version of the same picture (see <a href="/guides/lock-vs-home-screen/">lock screen vs home screen</a>).</li>
+      <li><strong>Computer:</strong> desktop icons sit on the left on Windows and on the right on macOS, and the taskbar or dock along the bottom. The open space in the middle or upper right usually works best. The <a href="/guides/wallpaper-for-desktop-icons/">desktop icons guide</a> shows where they land.</li>
+      <li><strong>Two monitors:</strong> never put words across the middle of a spanned wallpaper, because the screen bezels cut right through it. Keep text on one half.</li>
+    </ul>
+
+    <h2>3. Make it readable on any picture</h2>
+    <p>
+      White text on a bright sky or dark text on a forest disappears. You do not need a plain background to fix this.
+      One of these is enough:
+    </p>
+    <ol>
+      <li><strong>Darken the picture slightly.</strong> A 20–35% dark layer keeps the photo but makes white letters stand out.</li>
+      <li><strong>Soften the background.</strong> A little blur behind the words turns detail into colour, so the text becomes the subject.</li>
+      <li><strong>Use a card.</strong> A soft, half-see-through panel behind the words works on even the busiest photo.</li>
+      <li><strong>Pick a quiet picture.</strong> Mist, sand dunes, calm water and soft gradients are naturally good backgrounds for words.</li>
+    </ol>
+    <p>
+      For the letters themselves, one clear font is better than two. A classic serif feels calm and timeless, a bold
+      sans feels like a coach talking, and spaced capitals look tidy for one or two words.
+    </p>
+
+    <h2>4. Make the file the right size</h2>
+    <p>
+      Text shows blur much more than a photo does. If the file is smaller than your screen, the phone stretches it and
+      the letters get soft edges. Make the file <strong>exactly the size of your screen</strong>: for example 1290×2796
+      for a recent iPhone Pro Max, 1440×3200 for many Android phones, 3840×2160 for a 4K monitor or 5120×1440 for two
+      monitors side by side. The <a href="/guides/screen-resolutions/">screen resolution guide</a> lists the common
+      sizes, and the <a href="/guides/blurry-wallpaper-fix/">blurry wallpaper fix</a> helps if it still looks soft.
+    </p>
+
+    <h2>The quick way: our free Wallpaper Maker</h2>
+    <p>
+      The <a href="/create/">Wallpaper Maker</a> follows all of the rules above for you. It works in four steps, in
+      your browser, with nothing uploaded and no sign-up:
+    </p>
+    <ol>
+      <li><strong>Pick a picture:</strong> one of our photos, a soft colour, or your own photo.</li>
+      <li><strong>Add words:</strong> type your own, or tap "Give me an idea" for a short public-domain quote. A signature line is optional.</li>
+      <li><strong>Choose a look:</strong> five letter styles including "On a card", text size, Top/Middle/Bottom, text colour, and sliders for "Darker picture" and "Soft focus".</li>
+      <li><strong>Choose your screen:</strong> "This screen" picks your device size automatically, or choose iPhone, Android, iPad, 4K, laptop, ultrawide or two monitors.</li>
+    </ol>
+    <p>
+      Then tap <strong>Download wallpaper</strong> and set it as usual: see the <a href="/guides/iphone/">iPhone</a>,
+      <a href="/guides/android/">Android</a> or <a href="/guides/windows-11/">Windows 11</a> guide. "Copy link to this
+      design" saves your design as a link, so you can come back and change one word later.
+    </p>
+
+    <h2>Ideas that people keep for months</h2>
+    <ul>
+      <li>A yearly goal with a number, refreshed in January. The <a href="/motivation/2027-goals/">2027 goals maker</a> lays out up to five.</li>
+      <li>A year-progress dot calendar, which changes every day. Try the <a href="/motivation/year-progress/">year progress wallpaper</a>.</li>
+      <li>One calm word on a misty landscape for the lock screen, the same picture without words at home.</li>
+      <li>A short Stoic line on a dark background. Browse the <a href="/motivation/">motivational wallpapers</a> for finished ones.</li>
+    </ul>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/create/" class="btn">Open the Wallpaper Maker</a>
+      <a href="/motivation/" class="btn secondary">Motivational wallpapers</a>
+    </div>
+  </article>
+</Base>
