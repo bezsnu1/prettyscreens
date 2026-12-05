@@ -1008,3 +1008,22 @@
     text-overflow: ellipsis;
   }
 }
+
+/* Size picker grouped by device (2026-12-05) */
+.dl-sizes { display: grid; gap: 0.7rem; margin-bottom: 0.75rem; }
+.dl-group { display: grid; gap: 0.35rem; }
+.dl-group-name { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.dl-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; }
+.dl-opt { display: grid; gap: 0.05rem; text-align: left; padding: 0.5rem 0.65rem; min-height: 50px; border-radius: 10px; border: 1.5px solid var(--border-strong); background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+.dl-opt strong { font-size: 0.86rem; font-weight: 600; line-height: 1.25; }
+.dl-opt span { font-size: 0.74rem; color: var(--muted); }
+.dl-opt:hover { background: var(--surface-hover); }
+.dl-opt[aria-pressed='true'] { border-color: var(--text); background: var(--surface); box-shadow: inset 0 0 0 1px var(--text); }
+.dl-best { font-style: normal; font-size: 0.68rem; font-weight: 700; padding: 0.05rem 0.35rem; border-radius: 999px; background: var(--text); color: var(--bg); margin-left: 0.2rem; vertical-align: 1px; }
+.dl-group:first-child .dl-opts { grid-template-columns: 1fr; }
+.dl-more { margin-top: 0.6rem; border: 1px solid var(--border-strong); border-radius: 12px; }
+.dl-more > summary { cursor: pointer; padding: 0.7rem 0.85rem; font-size: 0.9rem; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 0.5rem; }
+.dl-more > summary::-webkit-details-marker { display: none; }
+.dl-more > summary::after { content: '+'; font-size: 1.1rem; line-height: 1; color: var(--muted); }
+.dl-more[open] > summary::after { content: '–'; }
+.dl-more .dl-sizes { padding: 0 0.7rem 0.75rem; margin: 0; }

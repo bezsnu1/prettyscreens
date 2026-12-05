@@ -207,7 +207,7 @@ if (sizeSelect && dlPrimary) {
     const screenIsTiny = Math.max(screenW, screenH) < smallestLong;
     if (best && !screenIsTiny) {
       best.selected = true;
-      best.textContent = `${best.textContent} · best fit`;
+      document.querySelector(`[data-dl-value="${best.value}"] strong`)?.insertAdjacentHTML('beforeend', ' <em class="dl-best">Best fit</em>');
       if (bestHint) {
         bestHint.textContent = `Best fit for your ${screenW}×${screenH} screen is preselected.`;
         bestHint.hidden = false;
@@ -227,7 +227,7 @@ if (sizeSelect && dlPrimary) {
     if (opt.value.startsWith('crop:')) {
       const { w, h } = getCropDims(opt.value.slice(5));
       dlPrimary.dataset.mode = 'crop';
-      if (dlDim) dlDim.textContent = `Cropped ${w}×${h} JPG`;
+      if (dlDim) dlDim.textContent = `${(opt.textContent || '').trim()} · ${w}×${h}`;
     } else {
       dlPrimary.dataset.mode = 'file';
       const nextHref = opt.getAttribute('data-href') || dlPrimary.getAttribute('href') || '';
@@ -237,6 +237,20 @@ if (sizeSelect && dlPrimary) {
   };
   sizeSelect.addEventListener('change', syncPrimary);
   syncPrimary();
+
+  // Device buttons drive the (hidden) size list.
+  const optBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-dl-value]'));
+  const syncBtns = () => optBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dlValue === sizeSelect.value)));
+  const autoDims = document.querySelector<HTMLElement>('[data-dl-value="crop:auto"] span');
+  if (autoDims) autoDims.textContent = `${screenW}×${screenH}, cut to this device`;
+  optBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      sizeSelect.value = b.dataset.dlValue || sizeSelect.value;
+      syncPrimary();
+      syncBtns();
+    }),
+  );
+  syncBtns();
 
   let cropping = false;
   dlPrimary.addEventListener('click', (e) => {

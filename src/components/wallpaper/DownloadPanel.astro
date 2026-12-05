@@ -25,33 +25,44 @@ interface Props {
 }
 
 const { downloads, fullUrl, slug, title, color, pinterestHref, related, isQuote = false } = Astro.props;
+
+// Size picker grouped by device (owner 2026-12-05: "dual monitor and so on", simple for everyone).
+// Original files download as they are; the other sizes are cropped in the browser from the largest file.
+const src = [...downloads].sort((x, y) => y.width * y.height - x.width * x.height)[0];
+const portrait = src.height > src.width;
+const isSoft = (w: number, h: number) => Math.max(w / src.width, h / src.height) > 1.15;
+const friendly = (label: string) =>
+  portrait ? `Phone · ${label}` : label === '4K' ? '4K monitor' : /2K/.test(label) ? '2K monitor' : label === 'Full HD' ? 'Full HD monitor' : label;
+const CROPS_DESKTOP = [
+  { v: '2880x1800', name: 'MacBook / laptop' },
+  { v: '3440x1440', name: 'Ultrawide monitor' },
+  { v: '3840x1080', name: 'Two monitors (2 × Full HD)' },
+  { v: '5120x1440', name: 'Two monitors (2 × 2K)' },
+];
+const CROPS_MOBILE = [
+  { v: '1290x2796', name: 'iPhone' },
+  { v: '1440x3200', name: 'Android' },
+  { v: '2048x2732', name: 'iPad / tablet' },
+];
+const crops = portrait ? CROPS_MOBILE : [...CROPS_DESKTOP, ...CROPS_MOBILE];
+const cropOpt = (c: { v: string; name: string }) => {
+  const [w, h] = c.v.split('x').map(Number);
+  return { value: `crop:${c.v}`, name: c.name, dims: `${w}×${h}`, soft: isSoft(w, h) };
+};
+const originals = downloads.map((dl, i) => ({ value: `dl:${i}`, name: friendly(dl.label), dims: `${dl.width}×${dl.height}${dl.sizeText ? ` · ${dl.sizeText}` : ''}`, soft: false }));
+const groups = [
+  { name: 'Your screen', opts: [{ value: 'crop:auto', name: 'Fit my screen exactly', dims: 'Cut to this device', soft: false }] },
+  ...(portrait
+    ? [
+        { name: 'Phone & tablet', opts: [...originals, ...CROPS_MOBILE.map(cropOpt)] },
+      ]
+    : [
+        { name: 'Computer', opts: [...originals, ...CROPS_DESKTOP.map(cropOpt)] },
+        { name: 'Phone & tablet', opts: CROPS_MOBILE.map(cropOpt) },
+      ]),
+];
 ---
 <div class="downloads" id="wp-downloads">
-  <label class="wp-dl-label" for="wp-dl-size">Size</label>
-  <select id="wp-dl-size" class="filter-select wp-dl-select">
-    <optgroup label="Original files">
-      {downloads.map((dl, i) => (
-        <option
-          value={`dl:${i}`}
-          data-href={img(dl.file)}
-          data-dl-width={dl.width}
-          data-dl-height={dl.height}
-          data-dim={`${dl.width}×${dl.height}${dl.sizeText ? ` · ${dl.sizeText}` : ''}`}
-        >
-          {dl.label} — {dl.width}×{dl.height}{dl.sizeText ? ` (${dl.sizeText})` : ''}
-        </option>
-      ))}
-    </optgroup>
-    <optgroup label="Crop to fit a screen">
-      <option value="crop:auto">My screen (auto crop)</option>
-      <option value="crop:3840x2160">Desktop 4K — 3840×2160</option>
-      <option value="crop:2560x1440">Desktop 2K — 2560×1440</option>
-      <option value="crop:3440x1440">Ultrawide 21:9 — 3440×1440</option>
-      <option value="crop:1290x2796">iPhone — 1290×2796</option>
-      <option value="crop:1440x2560">Phone QHD — 1440×2560</option>
-      <option value="crop:2048x2732">iPad — 2048×2732</option>
-    </optgroup>
-  </select>
   <a
     class="btn wp-dl-primary"
     id="wp-dl-primary"
@@ -65,6 +76,39 @@ const { downloads, fullUrl, slug, title, color, pinterestHref, related, isQuote 
     <span class="btn-dim" id="wp-dl-dim">{downloads[0].width}×{downloads[0].height}{downloads[0].sizeText ? ` · ${downloads[0].sizeText}` : ''}</span>
   </a>
   <p class="wp-dl-hint muted" id="best-screen-hint" hidden></p>
+  <details class="dl-more" id="dl-more">
+    <summary>{portrait ? 'More sizes: iPhone, Android, tablet' : 'More sizes: two monitors, ultrawide, laptop, phone'}</summary>
+    <div class="dl-sizes" role="group" aria-label="Choose a size for your screen">
+      {groups.map((g) => (
+        <div class="dl-group">
+          <span class="dl-group-name">{g.name}</span>
+          <div class="dl-opts">
+            {g.opts.map((o) => (
+              <button type="button" class="dl-opt" data-dl-value={o.value} aria-pressed="false">
+                <strong>{o.name}</strong>
+                <span>{o.dims}{o.soft ? ' · softer' : ''}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </details>
+  <select id="wp-dl-size" class="wp-dl-select" hidden aria-hidden="true" tabindex="-1">
+    {downloads.map((dl, i) => (
+      <option
+        value={`dl:${i}`}
+        data-href={img(dl.file)}
+        data-dl-width={dl.width}
+        data-dl-height={dl.height}
+        data-dim={`${dl.width}×${dl.height}${dl.sizeText ? ` · ${dl.sizeText}` : ''}`}
+      >
+        {dl.label} — {dl.width}×{dl.height}
+      </option>
+    ))}
+    {crops.map((c) => <option value={`crop:${c.v}`}>{c.name}</option>)}
+    <option value="crop:auto">My screen</option>
+  </select>
   <noscript>
     <ul class="wp-dl-noscript">
       {downloads.map((dl) => (
