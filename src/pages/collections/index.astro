@@ -11,7 +11,8 @@ const used = new Set<string>();
 const cards = liveCollections(all).map((col) => {
   const items = all.filter(col.match);
   const ordered = curateOrder(items.filter((w) => !w.data.tags.includes('motivation')));
-  const pool = ordered.length >= 3 ? ordered : items;
+  const fitted = col.coverFilter ? ordered.filter(col.coverFilter) : ordered;
+  const pool = fitted.length >= 3 ? fitted : ordered.length >= 3 ? ordered : items;
   const fresh = pool.filter((w) => !used.has(w.id));
   const cand = fresh.length >= 3 ? fresh : pool;
   const main = cand.find((w) => w.data.orientation === 'landscape') || cand[0];

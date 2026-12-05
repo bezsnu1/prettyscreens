@@ -9,7 +9,17 @@ export interface CuratedCollection {
   /** The page is built (and linked) only once this many wallpapers match. Default 1. */
   minItems?: number;
   match: (wp: CollectionEntry<'wallpapers'>) => boolean;
+  /** Optional: only pictures passing this test may be used as the cover on /collections/. */
+  coverFilter?: (wp: CollectionEntry<'wallpapers'>) => boolean;
 }
+
+/** Perceived brightness (0-255) of a wallpaper's dominant colour. */
+export const luma = (wp: CollectionEntry<'wallpapers'>) => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(wp.data.color || '');
+  if (!m) return 128;
+  const n = parseInt(m[1], 16);
+  return 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
+};
 
 const hasTag = (wp: CollectionEntry<'wallpapers'>, tag: string) => wp.data.tags.includes(tag);
 
@@ -125,6 +135,7 @@ export const COLLECTIONS: CuratedCollection[] = [
       'Cozy winter desktop wallpapers in 4K and 2K: blue-hour alpine peaks, glowing arctic auroras, frosted glass horizons, and calm snow-covered landscapes.',
     intro:
       'Bring calm seasonal atmosphere to your workspace with widescreen winter desktop backgrounds that balance crisp cold-weather clarity with quiet visual warmth. Instead of noisy holiday clutter, this collection gathers serene alpine peaks at blue hour, icy glacial lagoons at dusk, emerald northern lights arching over snow ridges, and delicate frosted-glass horizons rendered in high resolution for 1440p and 4K monitors. The cool slate, deep cobalt, and soft silver palettes pair naturally with dark-mode code editors, browsers, and macOS or Windows taskbars without harsh white glare during long winter afternoons. Each wallpaper is composed with open sky or soft atmospheric mist so desktop folders and widgets stay easy to scan. Pick a deep aurora fjord for late-night focus or a pale misty snow ridge for bright morning light.',
+    coverFilter: (wp) => wp.data.category === 'nature' || hasAny(wp, ['photo', 'christmas']),
     match: (wp) =>
       wp.data.orientation === 'landscape' &&
       hasAny(wp, ['winter', 'snow', 'glacier', 'ice', 'frosted', 'arctic', 'aurora', 'blue-hour', 'alpine']),
@@ -151,6 +162,7 @@ export const COLLECTIONS: CuratedCollection[] = [
       'Dark mode lock screen wallpapers for OLED phones: true-black AMOLED accents, nocturnal horizons, glowing prisms, and low-glare vertical night scenes.',
     intro:
       'Checking your phone in a dim room should never feel like staring into a flashlight. These dark mode lock screen wallpapers are selected specifically for portrait OLED and AMOLED displays, combining deep near-black and pitch-black backgrounds with restrained focal accents—a thin horizon line, a moonlit silhouette, a subtle glass prism, or distant starlight. Because OLED panels switch off individual pixels in true black regions, darker lock screens look inkier, reduce nighttime glare, and help preserve battery life across always-on display modes. Each vertical frame keeps the upper portion calm and dark so white clock digits, widgets, and incoming alerts maintain effortless contrast. Whether you prefer pure minimalist obsidian geometry or nocturnal cosmic vistas, every background downloads cleanly at native smartphone resolution with zero compression artifacts.',
+    coverFilter: (wp) => luma(wp) < 70,
     match: (wp) =>
       wp.data.orientation === 'portrait' &&
       (wp.data.category === 'dark' ||
