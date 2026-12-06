@@ -1,0 +1,50 @@
+{
+  "title": "Frosted Holly Sprig With Red Berries at Night",
+  "description": "A frost-dusted holly sprig with glossy green leaves and a cluster of red berries on a deep teal night, with soft warm bokeh. A festive phone lock screen.",
+  "category": "nature",
+  "tags": [
+    "christmas",
+    "holly",
+    "red berries",
+    "winter",
+    "frost",
+    "macro",
+    "night",
+    "phone"
+  ],
+  "color": "#081828",
+  "palette": [
+    "#081828",
+    "#183048",
+    "#306048",
+    "#489078",
+    "#a83048"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 3120,
+  "thumb": "/wallpapers/frosted-holly-sprig-red-berries-night-phone/thumb.webp",
+  "preview": "/wallpapers/frosted-holly-sprig-red-berries-night-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/frosted-holly-sprig-red-berries-night-phone/frosted-holly-sprig-red-berries-night-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/frosted-holly-sprig-red-berries-night-phone/frosted-holly-sprig-red-berries-night-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/frosted-holly-sprig-red-berries-night-phone/frosted-holly-sprig-red-berries-night-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-06",
+  "story": "A single sprig of holly sits in the lower half of the frame, its spiky, glossy leaves edged with white hoarfrost that gathers in fine crystals along the margins. Five red berries hang at the middle node, each with a bright window reflection, a tiny dark calyx and a little frost on top. Behind and in front, other leaves and berries melt into soft blur, and faint amber and rose bokeh drifts across a deep teal-navy night. The top quarter stays calm for the lock-screen clock and the bottom stays quiet for the dock. Rendered entirely in code: a per-leaf height field for the gloss, procedural frost, shaded berry spheres and three depth layers."
+}

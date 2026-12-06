@@ -30,8 +30,9 @@ until it is re-made over a better background.
 - 2026-12-06: 2 more for the aurora frozen-lake code wallpaper: emerald-moss-velvet-waves-4k, deep-ocean-cobalt-wave-layers-4k.
 - 2026-12-06: 2 more for the glittering snow drifts code wallpaper: obsidian-violet-kinetic-spiral-phone, obsidian-violet-velvet-orbs-phone.
 - 2026-12-06: 2 more for the frozen lake ice code wallpaper: jade-frosted-glass-horizon-4k, indigo-cyan-wave-interference-ribbons.
+- 2026-12-06: 2 more for the frosted holly code wallpaper: crimson-velvet-metro-tower-phone, crimson-velvet-mirage-ridge-phone.
 
-## Queue (102) — slug | orientation | category | colour | measured contrast/saturation
+## Queue (100) — slug | orientation | category | colour | measured contrast/saturation
 - aurora-emerald-curtains-night-phone | portrait | minimal | #083828 | contrast 0.45 sat 0.81
 - bauhaus-terracotta-arches-minimal-geometry | landscape | architecture | #e8d8c8 | contrast 0.78 sat 0.26
 - brutalist-terracotta-staircase-geometry-phone | portrait | architecture | #e88858 | contrast 0.44 sat 0.62
@@ -40,9 +41,7 @@ until it is re-made over a better background.
 - cosmic-violet-ringed-planet-horizon-4k | landscape | space | #281858 | contrast 0.32 sat 0.68
 - crimson-solar-eclipse-nebula-4k | landscape | space | #180818 | contrast 0.37 sat 0.78
 - crimson-velvet-metro-tower-4k | landscape | architecture | #080808 | contrast 0.26 sat 0.59
-- crimson-velvet-metro-tower-phone | portrait | architecture | #080808 | contrast 0.12 sat 0.55
 - crimson-velvet-mirage-ridge-4k | landscape | minimal | #080808 | contrast 0.26 sat 0.83
-- crimson-velvet-mirage-ridge-phone | portrait | minimal | #080808 | contrast 0.22 sat 0.78
 - crimson-velvet-monolith-plaza-4k | landscape | architecture | #080808 | contrast 0.21 sat 0.59
 - crimson-velvet-redrock-mesa-21-9 | landscape | minimal | #880808 | contrast 0.33 sat 0.82
 - crimson-velvet-redrock-mesa-4k | landscape | minimal | #080808 | contrast 0.22 sat 0.88

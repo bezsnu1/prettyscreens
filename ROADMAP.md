@@ -185,6 +185,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.35 Related-guides row on wallpaper pages** — show one relevant guide link (phone → cropping/lock-vs-home, desktop → icons/4K settings) under the download panel (`src/pages/wallpaper/[slug].astro`).
 
 ## Completed Log
+- **2026-12-06**: 11.1 — new code wallpaper `frosted-holly-sprig-red-berries-night-phone` (1440×3120, contrast 0.39, similarity gate passed): frost-dusted holly sprig with red berries, per-leaf height-field shading and three depth layers (`scripts/render-frosted-holly-berries.mjs`). Retired 2 flat phone pieces (queue 100). Build and audit pass.
 - 2026-12-06: A.34 + A.35 — wallpaper pages now show a device-specific guide line under the meta list; cropping guide linked from /phone/, Samsung and iPad guides.
 - **2026-12-06**: 11.1 — new code wallpaper `frozen-lake-ice-cracks-trapped-air-bubbles-4k` (3840×2160, contrast 0.67 / saturation 0.70, similarity gate passed): clear lake ice from above with two depth layers of warped Voronoi fractures and refractive frozen-in bubbles (`scripts/render-lake-ice-trapped-bubbles.mjs`). Retired 2 flat landscape pieces (queue 102). Build passes.
 - **2026-12-06**: 11.2 + 11.4 — three more stories rewritten from their images (birch mist quote, concrete-hall quote, gold ribbons: now names the rose and silver-blue ribbons and the blurred foreground ribbon); new guide `/guides/wallpaper-zoomed-or-cropped/` linked from `/guides/`, iPhone and Android guides. Build passes.
