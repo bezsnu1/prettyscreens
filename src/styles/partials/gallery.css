@@ -51,6 +51,17 @@
   margin-bottom: var(--g);
 }
 
+.grid[data-grid-container] .card-link,
+.grid[data-grid-container] .card picture,
+.grid[data-grid-container] .card img {
+  display: block;
+  height: 100%;
+}
+
+.grid[data-grid-container] .card img {
+  object-fit: cover;
+}
+
 .grid[data-grid-container] .grid-ad {
   --r: 220;
   min-height: 0;
