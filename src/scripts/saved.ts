@@ -92,7 +92,7 @@ if (grid && status && emptyEl) {
       : '';
     return `
       <article class="card" style="background:${safeHex(item.color)}">
-        <a class="card-link" href="/wallpaper/${encodeURIComponent(item.slug)}/">
+        <a class="card-link" href="/wallpaper/${encodeURIComponent(item.slug)}/" aria-label="${escHtml(item.title)}">
           <img src="${escHtml(item.thumb)}" alt="${escHtml(item.title)}" width="600" height="${thumbH}" loading="lazy" decoding="async" />
           <span class="card-badges" aria-hidden="true">${badge}</span>
           <span class="card-overlay">
@@ -425,7 +425,22 @@ if (grid && status && emptyEl) {
         const x = 40 + i * (tileW + 16);
         ctx.fillStyle = picks[i].color || '#181818';
         ctx.fillRect(x, 100, tileW, 380);
-        if (im) ctx.drawImage(im, x, 100, tileW, 380);
+        if (im && im.naturalWidth && im.naturalHeight) {
+          const srcRatio = im.naturalWidth / im.naturalHeight;
+          const dstRatio = tileW / 380;
+          let sx = 0;
+          let sy = 0;
+          let sw = im.naturalWidth;
+          let sh = im.naturalHeight;
+          if (srcRatio > dstRatio) {
+            sw = im.naturalHeight * dstRatio;
+            sx = (im.naturalWidth - sw) / 2;
+          } else {
+            sh = im.naturalWidth / dstRatio;
+            sy = (im.naturalHeight - sh) / 2;
+          }
+          ctx.drawImage(im, sx, sy, sw, sh, x, 100, tileW, 380);
+        }
         ctx.fillStyle = picks[i].color || '#181818';
         ctx.fillRect(x, 496, 28, 28);
         ctx.fillStyle = '#d4d4d8';

@@ -463,6 +463,7 @@ function init(app: HTMLElement) {
     const url = URL.createObjectURL(f);
     const im = new Image();
     im.onload = () => {
+      URL.revokeObjectURL(url);
       myPhoto = im;
       st.bg = 'mine';
       st.ox = st.oy = 0;
@@ -471,7 +472,10 @@ function init(app: HTMLElement) {
       schedule();
       status.textContent = 'Your photo is in. Drag it to move it.';
     };
-    im.onerror = () => (status.textContent = 'Sorry, that file could not be opened. Try a JPG or PNG photo.');
+    im.onerror = () => {
+      URL.revokeObjectURL(url);
+      status.textContent = 'Sorry, that file could not be opened. Try a JPG or PNG photo.';
+    };
     im.src = url;
   });
 

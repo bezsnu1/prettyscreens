@@ -75,7 +75,7 @@ const THEMES = [
 
       <fieldset>
         <legend>Colour</legend>
-        <div class="yp-themes" role="radiogroup" aria-label="Colour">
+        <div class="yp-themes" role="group" aria-label="Colour">
           {THEMES.map((t, i) => (
             <button type="button" class="yp-theme" data-theme={t.id} aria-pressed={i === 0 ? 'true' : 'false'} title={t.name} style={`--a:${t.bg};--b:${t.done};--c:${t.today}`}>
               <span class="sr-only">{t.name}</span>
@@ -219,10 +219,11 @@ const THEMES = [
       ]).catch(() => {});
 
       // Day index of "today" within the chosen year (-1 before it starts, 366 after it ends).
-      const start = new Date(s.year, 0, 1);
-      const total = (new Date(s.year + 1, 0, 1).getTime() - start.getTime()) / 86400000;
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const dayIdx = Math.floor((today.getTime() - start.getTime()) / 86400000);
+      // Use UTC midnights so daylight saving transitions never shift the day count by 1 hour.
+      const startMs = Date.UTC(s.year, 0, 1);
+      const total = Math.round((Date.UTC(s.year + 1, 0, 1) - startMs) / 86400000);
+      const todayMs = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      const dayIdx = Math.round((todayMs - startMs) / 86400000);
       const passed = Math.max(0, Math.min(total, dayIdx));
       const pct = Math.round((passed / total) * 100);
 
@@ -324,7 +325,9 @@ const THEMES = [
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = `year-progress-${s.year}-${w}x${h}.png`;
+        document.body.appendChild(a);
         a.click();
+        a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         status.textContent =
           h >= w

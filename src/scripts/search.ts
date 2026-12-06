@@ -117,7 +117,7 @@ if (form && input && status && results) {
         const isSaved = savedSet.has(item.slug);
         return `
           <article class="card" style="background:${safeHex(item.color)}">
-            <a class="card-link" href="/wallpaper/${encodeURIComponent(item.slug)}/">
+            <a class="card-link" href="/wallpaper/${encodeURIComponent(item.slug)}/" aria-label="${escHtml(item.title)}">
               <img src="${escHtml(item.thumb)}" alt="${escHtml(item.title)}" width="600" height="${thumbH}" loading="lazy" decoding="async" />
               <span class="card-badges" aria-hidden="true">${badge}</span>
               <span class="card-overlay">
@@ -129,6 +129,8 @@ if (form && input && status && results) {
               type="button"
               class="card-preview-btn"
               data-quick-preview
+              data-qp-slug="${escHtml(item.slug)}"
+              data-qp-color="${escHtml(safeHex(item.color).slice(1))}"
               data-qp-src="${escHtml(item.thumb.replace(/thumb\.webp$/, 'preview.webp'))}"
               data-qp-title="${escHtml(item.title)}"
               data-qp-url="/wallpaper/${encodeURIComponent(item.slug)}/"

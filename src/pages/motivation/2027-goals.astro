@@ -91,7 +91,7 @@ const jsonLd = [
 
       <fieldset>
         <legend>Background</legend>
-        <div class="gl-bgs" role="radiogroup" aria-label="Background">
+        <div class="gl-bgs" role="group" aria-label="Background">
           <button type="button" class="gl-bg gl-bg-solid" data-bg="black" aria-pressed="false" title="Black (AMOLED)">
             <span class="sr-only">Black</span>
           </button>
@@ -246,13 +246,13 @@ const jsonLd = [
       if (b && (b === 'black' || b === 'paper' || backgrounds.some((x) => x.slug === b))) bg = b;
     };
 
-    const wrap = (text: string, maxW: number) => {
+    const wrap = (target: CanvasRenderingContext2D, text: string, maxW: number) => {
       const words = text.split(/\s+/);
       const lines: string[] = [];
       let line = '';
       for (const word of words) {
         const test = line ? `${line} ${word}` : word;
-        if (ctx.measureText(test).width > maxW && line) {
+        if (target.measureText(test).width > maxW && line) {
           lines.push(line);
           line = word;
         } else line = test;
@@ -263,7 +263,7 @@ const jsonLd = [
 
     let drawToken = 0;
     const draw = async (W: number, H: number, target: CanvasRenderingContext2D = ctx) => {
-      const token = ++drawToken;
+      const token = target === ctx ? ++drawToken : drawToken;
       const s = state();
       const c = target.canvas;
       c.width = W;
@@ -365,7 +365,7 @@ const jsonLd = [
         target.fillText(String(i + 1).padStart(2, '0'), x, y - gs * 0.05);
         target.font = `${serif ? 400 : 500} ${gs}px ${serif ? display : body}`;
         target.fillStyle = ink;
-        const lines = wrap(goal, maxW - gs * 1.5);
+        const lines = wrap(target, goal, maxW - gs * 1.5);
         lines.forEach((ln, k) => target.fillText(ln, x + gs * 1.5, y + k * lineH));
         y += (lines.length - 1) * lineH + gs * 0.75;
       });
@@ -415,7 +415,9 @@ const jsonLd = [
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = `2027-goals-${w}x${h}.png`;
+        document.body.appendChild(a);
         a.click();
+        a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         status.textContent =
           h >= w

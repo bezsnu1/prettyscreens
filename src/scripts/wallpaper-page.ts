@@ -101,11 +101,13 @@ if (currentSlug) {
   } catch {}
 }
 
+const hasOpenModal = () => Boolean(document.querySelector('.shortcuts-backdrop:not([hidden])'));
+
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeLightbox();
   const tag = document.activeElement?.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || hasOpenModal()) return;
   if (e.key === 'f' || e.key === 'F') {
     e.preventDefault();
     if (lightbox?.hidden) openLightbox();
@@ -179,6 +181,7 @@ const screenH = Math.max(320, Math.round(window.screen.height * dpr));
 const dlContainer = document.getElementById('wp-downloads');
 const sizeSelect = document.getElementById('wp-dl-size') as HTMLSelectElement | null;
 const dlPrimary = document.getElementById('wp-dl-primary') as HTMLAnchorElement | null;
+const stickyDlLink = document.querySelector<HTMLAnchorElement>('#sticky-mobile-dl a');
 const dlDim = document.getElementById('wp-dl-dim');
 const dlLabel = dlPrimary?.querySelector('.btn-label');
 const bestHint = document.getElementById('best-screen-hint');
@@ -228,15 +231,25 @@ if (sizeSelect && dlPrimary) {
       const { w, h } = getCropDims(opt.value.slice(5));
       dlPrimary.dataset.mode = 'crop';
       if (dlDim) dlDim.textContent = `${(opt.textContent || '').trim()} · ${w}×${h}`;
+      if (stickyDlLink) stickyDlLink.dataset.mode = 'crop';
     } else {
       dlPrimary.dataset.mode = 'file';
       const nextHref = opt.getAttribute('data-href') || dlPrimary.getAttribute('href') || '';
       dlPrimary.setAttribute('href', nextHref);
       if (dlDim) dlDim.textContent = opt.getAttribute('data-dim') || '';
+      if (stickyDlLink) {
+        stickyDlLink.dataset.mode = 'file';
+        stickyDlLink.setAttribute('href', nextHref);
+      }
     }
   };
   sizeSelect.addEventListener('change', syncPrimary);
   syncPrimary();
+  stickyDlLink?.addEventListener('click', (e) => {
+    if (dlPrimary.dataset.mode !== 'crop') return;
+    e.preventDefault();
+    dlPrimary.click();
+  });
 
   // Device buttons drive the (hidden) size list.
   const optBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-dl-value]'));
@@ -516,9 +529,15 @@ dimDlBtn?.addEventListener('click', async () => {
     canvas.height = im.naturalHeight;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('no ctx');
-    if (blurPx > 0) ctx.filter = `blur(${Math.round(blurPx * (canvas.width / 1200))}px)`;
-    ctx.drawImage(im, 0, 0);
-    ctx.filter = 'none';
+    if (blurPx > 0) {
+      const r = Math.round(blurPx * (canvas.width / 1200));
+      const pad = r * 2;
+      ctx.filter = `blur(${r}px)`;
+      ctx.drawImage(im, -pad, -pad, canvas.width + pad * 2, canvas.height + pad * 2);
+      ctx.filter = 'none';
+    } else {
+      ctx.drawImage(im, 0, 0);
+    }
     if (pct > 0) {
       ctx.fillStyle = `rgba(0,0,0,${(pct / 100).toFixed(2)})`;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -600,7 +619,7 @@ if (amoledEl && mainImg) {
 // Keyboard shortcut D = Download recommended size
 document.addEventListener('keydown', (e) => {
   const tag = document.activeElement?.tagName;
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey || hasOpenModal()) return;
   if (e.key.toLowerCase() === 'd') {
     const primaryDl = document.getElementById('wp-dl-primary') as HTMLAnchorElement | null;
     if (primaryDl) {
@@ -631,7 +650,7 @@ if (recSec && recGrid) {
             .map((w) => {
               const th = Math.round((600 * w.height) / w.width);
               return `<article class="card" style="background:${/^#[0-9a-f]{6}$/i.test(w.color) ? w.color : '#181818'}">
-                <a class="card-link" href="/wallpaper/${encodeURIComponent(w.slug)}/">
+                <a class="card-link" href="/wallpaper/${encodeURIComponent(w.slug)}/" aria-label="${esc(w.title)}">
                   <img class="card-img is-loaded" src="${esc(w.thumb)}" alt="${esc(w.title)}" width="600" height="${th}" loading="lazy" decoding="async" />
                   <span class="card-overlay"><span class="card-title">${esc(w.title)}</span><span class="card-sub">${esc(w.category)} · ${w.width}×${w.height}</span></span>
                 </a>

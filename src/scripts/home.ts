@@ -83,7 +83,7 @@ if (seeds.length && sec && pGrid) {
       pGrid.innerHTML = ranked
         .map((item) => {
           const h = Math.round((600 * item.height) / item.width);
-          return `<article class="card" style="background:${safeHex(item.color)}"><a class="card-link" href="/wallpaper/${encodeURIComponent(item.slug)}/"><img class="card-img is-loaded" src="${escHtml(item.thumb)}" alt="${escHtml(item.title)}" width="600" height="${h}" loading="lazy" decoding="async" /><span class="card-overlay"><span class="card-title">${escHtml(item.title)}</span></span></a></article>`;
+          return `<article class="card" style="background:${safeHex(item.color)}"><a class="card-link" href="/wallpaper/${encodeURIComponent(item.slug)}/" aria-label="${escHtml(item.title)}"><img class="card-img is-loaded" src="${escHtml(item.thumb)}" alt="${escHtml(item.title)}" width="600" height="${h}" loading="lazy" decoding="async" /><span class="card-overlay"><span class="card-title">${escHtml(item.title)}</span></span></a></article>`;
         })
         .join('');
       sec.hidden = false;

@@ -184,7 +184,7 @@ const websiteJsonLd = {
       {categoryMeta.map(({ cat, count, cover }) => (
         <a class="mini-cat-card" href={`/category/${slugify(cat)}/`} style={cover ? `background:${cover.data.color}` : undefined}>
           {cover && (
-            <img src={img(cover.data.thumb)} alt={`${titleCase(cat)} wallpapers`} width="320" height="200" loading="lazy" decoding="async" />
+            <img src={img(cover.data.thumb)} alt="" width="320" height="200" loading="lazy" decoding="async" />
           )}
           <span class="mini-cat-info">
             <span class="mini-cat-title">{titleCase(cat)}</span>
