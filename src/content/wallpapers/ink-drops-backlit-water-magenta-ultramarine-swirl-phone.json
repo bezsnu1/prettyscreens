@@ -1,0 +1,50 @@
+{
+  "title": "Magenta and Blue Ink Swirling in Backlit Water",
+  "description": "Magenta, ultramarine and amber ink bloom into curling plumes in glowing water, with a dark top and bottom for your clock and dock. A vivid phone wallpaper.",
+  "category": "abstract",
+  "tags": [
+    "ink in water",
+    "macro",
+    "swirl",
+    "colorful",
+    "magenta",
+    "blue",
+    "fluid",
+    "phone"
+  ],
+  "color": "#282828",
+  "palette": [
+    "#282828",
+    "#606048",
+    "#787878",
+    "#a89090",
+    "#d8c0c0"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 3120,
+  "thumb": "/wallpapers/ink-drops-backlit-water-magenta-ultramarine-swirl-phone/thumb.webp",
+  "preview": "/wallpapers/ink-drops-backlit-water-magenta-ultramarine-swirl-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/ink-drops-backlit-water-magenta-ultramarine-swirl-phone/ink-drops-backlit-water-magenta-ultramarine-swirl-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/ink-drops-backlit-water-magenta-ultramarine-swirl-phone/ink-drops-backlit-water-magenta-ultramarine-swirl-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/ink-drops-backlit-water-magenta-ultramarine-swirl-phone/ink-drops-backlit-water-magenta-ultramarine-swirl-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-06",
+  "story": "Three drops of ink fall into a tank lit from behind: a magenta plume curls into a spiral cap, an ultramarine one folds across it, and a thin amber thread curls up at the lower right. Where the inks cross they mix like real pigment, turning deep violet and near black, while fine veins and filaments trace every edge. The light fades to dark at the top and bottom, so the lock-screen clock and the dock stay readable. Rendered entirely in code: swirled, domain-warped distance fields give the plumes their shape, and each ink absorbs light per colour channel, the way dye does in water."
+}

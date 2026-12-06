@@ -26,8 +26,9 @@ until it is re-made over a better background.
 - 2026-12-05: 2 more for the dew spider web code wallpaper: nordic-emerald-bauhaus-balance-phone, nordic-emerald-nordic-frame-phone.
 - 2026-12-06: 2 more for the soap bubble code wallpaper: cobalt-midnight-3d-metallic-spheres-4k, amethyst-saturn-rings-starfield-4k.
 - 2026-12-06: 2 more for the Advent candle code wallpaper: calm-foggy-hills-pastel-dawn-focus, crimson-velvet-glass-atrium-4k.
+- 2026-12-06: 2 more for the ink-in-water code wallpaper: royal-amethyst-silk-flow-phone, royal-amethyst-facet-shards-phone.
 
-## Queue (110) — slug | orientation | category | colour | measured contrast/saturation
+## Queue (108) — slug | orientation | category | colour | measured contrast/saturation
 - aurora-emerald-curtains-night-phone | portrait | minimal | #083828 | contrast 0.45 sat 0.81
 - bauhaus-terracotta-arches-minimal-geometry | landscape | architecture | #e8d8c8 | contrast 0.78 sat 0.26
 - brutalist-terracotta-staircase-geometry-phone | portrait | architecture | #e88858 | contrast 0.44 sat 0.62
@@ -109,9 +110,7 @@ until it is re-made over a better background.
 - royal-amethyst-chroma-bloom-4k | landscape | abstract | #480898 | contrast 0.45 sat 0.87
 - royal-amethyst-chroma-bloom-phone | portrait | abstract | #480898 | contrast 0.46 sat 0.85
 - royal-amethyst-facet-shards-4k | landscape | abstract | #380888 | contrast 0.3 sat 0.94
-- royal-amethyst-facet-shards-phone | portrait | abstract | #480898 | contrast 0.41 sat 0.82
 - royal-amethyst-silk-flow-4k | landscape | abstract | #180858 | contrast 0.49 sat 0.85
-- royal-amethyst-silk-flow-phone | portrait | abstract | #480898 | contrast 0.36 sat 0.83
 - sapphire-abyss-3d-orbs-horizon-4k | landscape | space | #081838 | contrast 0.37 sat 0.85
 - scandinavian-chalk-ceramic-curves-4k | landscape | minimal | #e8e8e8 | contrast 0.11 sat 0.05
 - solar-amber-obsidian-wave-4k | landscape | dark | #982808 | contrast 0.33 sat 0.95
