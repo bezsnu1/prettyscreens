@@ -1,0 +1,87 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/wallpaper-for-focus-productivity/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Wallpapers for Focus and Productivity', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Best Wallpapers for Focus and Productivity"
+  description="Can a wallpaper help you concentrate? What to pick for a work or study desktop and a distraction-free phone: calm detail, low saturation and clear space."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Focus and productivity</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Wallpapers for focus and productivity</h1>
+    <p class="muted">
+      No picture will make you disciplined. But you look at your wallpaper dozens of times a day, and a calm one
+      removes small frictions: hunting for an icon, being pulled into a busy image, or being nudged to open the
+      phone for no reason. Here is how to choose one that quietly helps.
+    </p>
+
+    <h2>What a good focus wallpaper has</h2>
+    <ul>
+      <li><strong>Low visual noise.</strong> Large smooth areas such as sky, water, fog or soft gradients give your eyes somewhere to rest. Dense patterns and sharp, high-contrast detail compete with your work.</li>
+      <li><strong>Muted colour.</strong> Strong saturated reds and neon tones attract attention. Desaturated blues, greens, sand and grey are easier to ignore, which is exactly what you want.</li>
+      <li><strong>Empty space where your icons live.</strong> On a desktop, the area behind icons and windows should be fairly even, so text stays readable. The <a href="/guides/wallpaper-for-desktop-icons/">icon readability guide</a> explains how to check this.</li>
+      <li><strong>A clear horizon or single subject.</strong> One quiet focal point, such as a distant ridge, a lone tree or a calm shoreline, feels orderly. Crowded scenes feel like clutter.</li>
+    </ul>
+
+    <h2>Desktop: for work and study</h2>
+    <p>
+      Pick a landscape with a soft centre and calm edges, and keep it dark or mid-tone if you work in the evening.
+      Our <a href="/minimal/">minimal wallpapers</a> and <a href="/dark/">dark wallpapers</a> are good starting points,
+      and <a href="/4k/">4K wallpapers</a> stay crisp on large monitors. If you use two screens, a wide, even
+      image works better than two competing pictures (see the <a href="/guides/dual-monitor/">dual monitor guide</a>).
+    </p>
+
+    <h2>Phone: less temptation, more calm</h2>
+    <p>
+      A phone wallpaper cannot stop you from scrolling, but it can stop making the lock screen exciting. Choose a
+      dark, quiet picture without faces or bright spots so there is less reason to wake the screen. Keep the area
+      under the clock clear, and read the <a href="/guides/lock-vs-home-screen/">lock screen vs home screen guide</a>
+      to pick different images for each. <a href="/phone/">Phone wallpapers</a> and
+      <a href="/amoled/">AMOLED wallpapers</a> are a good fit.
+    </p>
+
+    <h2>Words on your wallpaper: helpful or just decoration?</h2>
+    <p>
+      A single short line, such as your current goal, can work as a reminder because you see it often. Use one line,
+      not a list, and change it when the goal changes; after a few weeks people stop seeing text that never changes.
+      Browse <a href="/motivation/">motivation wallpapers</a> or write your own with the
+      <a href="/motivation/create/">quote wallpaper maker</a>. The
+      <a href="/guides/add-text-to-wallpaper/">guide to adding text</a> covers safe areas.
+    </p>
+
+    <h2>Habits that matter more than the image</h2>
+    <ol>
+      <li><strong>Clear your desktop.</strong> Ten files on a pretty background is still clutter. Move them into one folder.</li>
+      <li><strong>Turn off non-essential notifications.</strong> They pull your attention far more than any wallpaper.</li>
+      <li><strong>Use a dedicated focus mode.</strong> Focus on iPhone and Mac, Do Not Disturb or Focus mode on Android, and Focus Assist on Windows can switch lock screens or silence apps while you work.</li>
+      <li><strong>Rotate rarely.</strong> A changing slideshow is fun but distracting while you work; keep a still image for work hours. See the <a href="/guides/rotate-wallpapers/">rotation guide</a> if you still want variety.</li>
+    </ol>
+
+    <h2>Quick answer</h2>
+    <p>
+      Choose a calm, muted wallpaper with an even area behind your icons, a single focal point and, at most, one
+      short line of text. Combine it with a tidy desktop and fewer notifications, which do most of the real work.
+    </p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/minimal/" class="btn">Browse minimal wallpapers</a>
+      <a href="/motivation/" class="btn secondary">Motivation wallpapers</a>
+    </div>
+  </article>
+</Base>
