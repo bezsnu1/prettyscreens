@@ -24,15 +24,14 @@ until it is re-made over a better background.
 - 2026-12-05: 4 more for 2 aesthetic code wallpapers (golden-hour shadows, cotton-candy sunset): solar-amber-prism-pulse-phone, solar-amber-zero-horizon-phone, obsidian-violet-silk-flow-21-9, obsidian-violet-kinetic-spiral-21-9.
 - 2026-12-05: 2 more for the backlit honeycomb code wallpaper: crimson-velvet-erg-dunes-4k, crimson-velvet-canyon-echo-4k.
 - 2026-12-05: 2 more for the dew spider web code wallpaper: nordic-emerald-bauhaus-balance-phone, nordic-emerald-nordic-frame-phone.
+- 2026-12-06: 2 more for the soap bubble code wallpaper: cobalt-midnight-3d-metallic-spheres-4k, amethyst-saturn-rings-starfield-4k.
 
-## Queue (114) — slug | orientation | category | colour | measured contrast/saturation
-- amethyst-saturn-rings-starfield-4k | landscape | space | #180838 | contrast 0.43 sat 0.77
+## Queue (112) — slug | orientation | category | colour | measured contrast/saturation
 - aurora-emerald-curtains-night-phone | portrait | minimal | #083828 | contrast 0.45 sat 0.81
 - bauhaus-terracotta-arches-minimal-geometry | landscape | architecture | #e8d8c8 | contrast 0.78 sat 0.26
 - brutalist-terracotta-staircase-geometry-phone | portrait | architecture | #e88858 | contrast 0.44 sat 0.62
 - calm-foggy-hills-pastel-dawn-focus | landscape | minimal | #e8e8d8 | contrast 0.67 sat 0.11
 - calm-slow-is-still-moving-archipelago-mist-quote-phone | portrait | motivation | #081838 | contrast 0.16 sat 0.96
-- cobalt-midnight-3d-metallic-spheres-4k | landscape | abstract | #081828 | contrast 0.42 sat 0.81
 - copper-sunset-canyon-glow-4k | landscape | minimal | #381808 | contrast 0.58 sat 0.84
 - cosmic-violet-ringed-planet-horizon-4k | landscape | space | #281858 | contrast 0.32 sat 0.68
 - crimson-solar-eclipse-nebula-4k | landscape | space | #180818 | contrast 0.37 sat 0.78
