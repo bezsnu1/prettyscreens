@@ -180,6 +180,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.31 Global CSS back under budget** (done 2026-12-06: homepage-only rules moved to `src/styles/home.css`, global CSS 37.4 KB) — since 11.5 `npm run audit` fails: "Global Base CSS (39.4 KB) exceeds 38.0 KB budget". Trim the old CSS-columns rules in `src/styles/partials/gallery.css` (only JS-built grids in `search.ts`/`saved.ts` still need them; ideally give those the same row-span grid) or move rarely used rules out of the global file.
 
 ## Completed Log
+- **2026-12-06**: 11.4 — new guide `/guides/oled-burn-in/` (what causes OLED burn-in, safe wallpapers, habits); listed in `/guides/`, linked from `/amoled/` and the AMOLED battery guide.
 
 - 2026-12-06: A.31 — moved homepage-only CSS (category strip, mini cards, personal strip) out of the global bundle into `src/styles/home.css`; `npm run audit` passes again (37.4 KB).
 - **2026-12-06**: 11.1 — new code wallpaper `iridescent-soap-bubble-thin-film-dark-macro-4k` (3840×2160, contrast 0.39 / saturation 0.53, similarity gate passed, checked at 100%): giant soap bubble with thin-film interference colours, window reflection and defocused bubbles, calm dark left third (`scripts/render-soap-bubble-thin-film.mjs`). Retired 2 flat landscape pieces (queue 112).

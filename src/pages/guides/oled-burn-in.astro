@@ -1,0 +1,90 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/oled-burn-in/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'OLED Burn-In and Wallpapers', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="OLED Burn-In and Wallpapers: What Actually Matters"
+  description="Does a static wallpaper burn into an OLED phone, TV or monitor? What really causes burn-in, which wallpapers are safe, and simple habits that prevent it."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">OLED burn-in</span>
+  </nav>
+
+  <article class="prose">
+    <h1>OLED burn-in and wallpapers: what actually matters</h1>
+    <p class="muted">
+      "Will my wallpaper burn into the screen?" is one of the most common worries after buying an OLED phone, TV or
+      monitor. The honest answer: a wallpaper is rarely the problem, but a few habits make the risk even smaller.
+    </p>
+
+    <h2>What burn-in really is</h2>
+    <p>
+      Every pixel on an OLED panel makes its own light, and organic materials slowly wear out the longer a pixel runs
+      bright. If some pixels run much brighter than their neighbours for hundreds or thousands of hours, they fade
+      faster, and you may start to see a faint ghost of the shape that was always there. That uneven wear is burn-in.
+    </p>
+    <p>
+      Two things decide whether it happens: <strong>how bright</strong> the static element is and <strong>how long</strong>
+      it stays in the same place. Brightness matters most, which is why a bright white logo or a taskbar left on for
+      years is a far bigger risk than a calm picture.
+    </p>
+
+    <h2>Why a normal wallpaper is low risk</h2>
+    <ul>
+      <li><strong>It is hardly ever on screen alone.</strong> On a phone, the screen turns off within a minute; on a computer, windows and videos cover most of the desktop.</li>
+      <li><strong>Photos and gradients have no hard edges.</strong> Burn-in shows up where a sharp, bright shape meets a dark area. Soft transitions wear evenly.</li>
+      <li><strong>Modern panels compensate.</strong> Pixel shifting, brightness limiting and refresh routines are built into current phones, TVs and OLED monitors.</li>
+    </ul>
+
+    <h2>Wallpapers that are safest</h2>
+    <ol>
+      <li><strong>Dark, low-contrast pictures.</strong> Dark pixels use little power and age slowly. Deep blues, forest scenes and night skies are ideal; see our <a href="/amoled/">AMOLED collection</a>.</li>
+      <li><strong>Busy or organic images.</strong> Clouds, fog, foliage and textures spread brightness unevenly across the panel instead of repeating one shape.</li>
+      <li><strong>No bright static graphics.</strong> A large white shape, a bright centred logo or white text on black that stays the same for months is the pattern to avoid.</li>
+    </ol>
+    <p>
+      A pure black wallpaper is safe for the panel too: black pixels are switched off, so they do not wear at all. The
+      <a href="/guides/amoled-battery/">AMOLED battery guide</a> explains the power side of the same effect.
+    </p>
+
+    <h2>Habits that matter more than the picture</h2>
+    <ul>
+      <li><strong>Rotate your wallpaper.</strong> Changing the picture every few days or weeks guarantees no single shape stays put. See <a href="/guides/rotate-wallpapers/">how to rotate wallpapers automatically</a>.</li>
+      <li><strong>Hide or auto-hide the taskbar.</strong> On an OLED monitor the Windows taskbar and the macOS menu bar are the elements that never move. Turn on auto-hide, or use dark mode so they are not bright.</li>
+      <li><strong>Use a screen saver or sleep timer.</strong> Let the display turn off after a few minutes when you step away; on a TV, set the timer instead of leaving a paused picture on screen.</li>
+      <li><strong>Do not max out brightness.</strong> Running at 100% all day wears pixels faster. Auto-brightness and a dark theme are enough for most people.</li>
+      <li><strong>Run the built-in care routines.</strong> Many TVs and monitors have a pixel refresh or panel care option. Let it finish instead of cutting power to the device.</li>
+    </ul>
+
+    <h2>What about the always-on display?</h2>
+    <p>
+      Phones with an always-on display shift the clock and dim the picture on purpose, so the risk stays small. If you
+      want to be extra careful, choose a dark wallpaper and a dim, thin clock style. The
+      <a href="/guides/lock-vs-home-screen/">lock screen vs home screen guide</a> shows how to pair a calm home screen with a more striking lock screen.
+    </p>
+
+    <h2>Quick answer</h2>
+    <p>
+      Use dark or organic wallpapers, change them now and then, auto-hide static bars on a monitor and let the screen
+      sleep. If you do that, a wallpaper will not be what wears out your OLED.
+    </p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/amoled/" class="btn">Browse AMOLED wallpapers</a>
+      <a href="/guides/amoled-battery/" class="btn secondary">AMOLED battery guide</a>
+    </div>
+  </article>
+</Base>
