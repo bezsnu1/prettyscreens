@@ -1,0 +1,50 @@
+{
+  "title": "Cinnamon, Star Anise and Orange Slice on Dark Walnut",
+  "description": "A cinnamon bundle tied with red twine, star anise, cloves and a dried orange slice on dark walnut in warm lamplight. A cosy winter phone background.",
+  "category": "nature",
+  "tags": [
+    "christmas",
+    "winter spices",
+    "cinnamon",
+    "star anise",
+    "orange slice",
+    "flat lay",
+    "cozy",
+    "phone"
+  ],
+  "color": "#180808",
+  "palette": [
+    "#180808",
+    "#483018",
+    "#a84818",
+    "#783018",
+    "#ffa818"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 3120,
+  "thumb": "/wallpapers/christmas-spice-flat-lay-cinnamon-orange-star-anise-phone/thumb.webp",
+  "preview": "/wallpapers/christmas-spice-flat-lay-cinnamon-orange-star-anise-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/christmas-spice-flat-lay-cinnamon-orange-star-anise-phone/christmas-spice-flat-lay-cinnamon-orange-star-anise-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/christmas-spice-flat-lay-cinnamon-orange-star-anise-phone/christmas-spice-flat-lay-cinnamon-orange-star-anise-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/christmas-spice-flat-lay-cinnamon-orange-star-anise-phone/christmas-spice-flat-lay-cinnamon-orange-star-anise-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-06",
+  "story": "Three cinnamon quills tied with red-and-cream baker's twine lie on a dark walnut table beside a dried orange slice that glows amber, with star anise and cloves scattered around. A low warm lamp rakes across the bark and wood grain and throws long soft shadows, while string lights melt into bokeh at the top. The clock area and the dock stay calm and dark. Rendered entirely in code: one heightfield for every object, marched soft shadows, ambient occlusion, a tilted-plane depth of field, bloom and film grain."
+}

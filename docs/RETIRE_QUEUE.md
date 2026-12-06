@@ -33,11 +33,11 @@ until it is re-made over a better background.
 - 2026-12-06: 2 more for the frosted holly code wallpaper: crimson-velvet-metro-tower-phone, crimson-velvet-mirage-ridge-phone.
 - 2026-12-06: 2 more for the backlit icicles code wallpaper: minimal-pearl-morning-mist-light-4k, minimal-alabaster-stone-arches-light-4k.
 - 2026-12-06: 2 more for the street lamp in falling snow code wallpaper: crimson-velvet-metro-tower-4k, crimson-velvet-monolith-plaza-4k.
+- 2026-12-06: 2 more for the winter spice flat lay code wallpaper: brutalist-terracotta-staircase-geometry-phone, crimson-velvet-skyline-dusk-phone.
 
-## Queue (96) — slug | orientation | category | colour | measured contrast/saturation
+## Queue (94) — slug | orientation | category | colour | measured contrast/saturation
 - aurora-emerald-curtains-night-phone | portrait | minimal | #083828 | contrast 0.45 sat 0.81
 - bauhaus-terracotta-arches-minimal-geometry | landscape | architecture | #e8d8c8 | contrast 0.78 sat 0.26
-- brutalist-terracotta-staircase-geometry-phone | portrait | architecture | #e88858 | contrast 0.44 sat 0.62
 - calm-slow-is-still-moving-archipelago-mist-quote-phone | portrait | motivation | #081838 | contrast 0.16 sat 0.96
 - copper-sunset-canyon-glow-4k | landscape | minimal | #381808 | contrast 0.58 sat 0.84
 - cosmic-violet-ringed-planet-horizon-4k | landscape | space | #281858 | contrast 0.32 sat 0.68
@@ -47,7 +47,6 @@ until it is re-made over a better background.
 - crimson-velvet-redrock-mesa-4k | landscape | minimal | #080808 | contrast 0.22 sat 0.88
 - crimson-velvet-redrock-mesa-phone | portrait | minimal | #080808 | contrast 0.34 sat 0.81
 - crimson-velvet-skyline-dusk-4k | landscape | architecture | #080808 | contrast 0.33 sat 0.59
-- crimson-velvet-skyline-dusk-phone | portrait | architecture | #080808 | contrast 0.31 sat 0.55
 - cyberpunk-tokyo-neon-tower-phone | portrait | dark | #080818 | contrast 0.17 sat 0.69
 - discipline-do-it-tired-gold-contours-quote-phone | portrait | motivation | #080808 | contrast 0.16 sat 0.44
 - discipline-keep-the-promise-timberline-quote-phone | portrait | motivation | #080808 | contrast 0.23 sat 0.31
