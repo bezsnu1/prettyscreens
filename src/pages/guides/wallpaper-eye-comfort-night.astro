@@ -1,0 +1,92 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/wallpaper-eye-comfort-night/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Wallpapers and Eye Comfort at Night', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Best Wallpapers for Eye Comfort at Night"
+  description="Dark or light wallpaper at night? What actually reduces glare and eye strain on your phone and PC: brightness, contrast, warm tones and a few simple settings."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Eye comfort at night</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Wallpapers and eye comfort at night</h1>
+    <p class="muted">
+      A bright wallpaper in a dark bedroom feels like someone switched on a lamp. The picture you choose will not
+      cure tired eyes, but it decides how much light your screen throws at you every time you unlock it. Here is what
+      helps and what is mostly myth.
+    </p>
+
+    <h2>Why a bright wallpaper feels harsh at night</h2>
+    <p>
+      Your pupils widen in a dark room. When a large, bright area suddenly fills the screen, the contrast between
+      the room and the display is what feels uncomfortable, more than any specific colour. The bigger the bright area
+      and the higher the brightness slider, the stronger the glare.
+    </p>
+
+    <h2>Choose a wallpaper for low glare</h2>
+    <ul>
+      <li><strong>Mostly dark or mid-dark tones.</strong> Night skies, deep forests and dim interiors keep the average brightness low. Start with our <a href="/dark/">dark wallpapers</a>.</li>
+      <li><strong>Soft contrast.</strong> A small bright moon on a dark sky is easier on the eyes than a large white shape. Avoid pictures with big pure-white areas for night use.</li>
+      <li><strong>Warm over icy.</strong> Amber, deep orange and muted red feel calmer in the evening than cold white or cyan. This is a matter of comfort, not proof that colour protects your eyes.</li>
+      <li><strong>Calm detail behind your icons.</strong> Busy, high-contrast patterns make small text harder to read when your eyes are tired. See <a href="/guides/wallpaper-for-desktop-icons/">which wallpapers keep icons readable</a>.</li>
+    </ul>
+
+    <h2>Is dark always better?</h2>
+    <p>
+      In dim light, yes: a dark wallpaper simply emits less light. In a bright room it can be the opposite. Many
+      people read dark text on a light background more easily in daylight, and a very dark wallpaper next to a
+      bright window creates its own contrast problem. A pair that follows the system theme solves both; the
+      <a href="/guides/light-and-dark-mode-wallpapers/">light and dark mode guide</a> shows how to set it up.
+    </p>
+
+    <h2>Settings matter more than the picture</h2>
+    <ol>
+      <li><strong>Lower the brightness in the evening.</strong> Turn on auto-brightness, or reduce it by hand once the room is dim. This is the biggest single change.</li>
+      <li><strong>Use a warm display mode.</strong> Night Shift (iPhone and Mac), Night Light (Windows) or Eye Comfort Shield (Android) shift the whole screen toward warmer tones, so any wallpaper looks softer.</li>
+      <li><strong>Switch to dark mode after sunset.</strong> Schedule it with the system theme so apps and wallpaper dim together.</li>
+      <li><strong>Reduce white point or use extra dim.</strong> iPhone has Reduce White Point, Android has Extra Dim, and both lower the brightest areas below the normal minimum.</li>
+      <li><strong>Take breaks.</strong> If your eyes feel dry or tired, a wallpaper will not fix it; looking away from the screen every 20 minutes or so does more.</li>
+    </ol>
+
+    <h2>What about blue light?</h2>
+    <p>
+      Evening light can make it harder to wind down, which is why warm display modes are popular. Evidence that blue
+      light from screens damages the eyes is weak, so do not expect a "blue-light-free" wallpaper to do anything
+      special. Keep the screen dim and the brightness low, and you get most of the benefit. If you have persistent
+      eye pain or headaches, talk to an eye-care professional.
+    </p>
+
+    <h2>OLED screens</h2>
+    <p>
+      On an OLED phone, a very dark wallpaper also lowers power draw (see the
+      <a href="/guides/amoled-battery/">AMOLED battery guide</a>), and black areas emit no light at all, which is
+      pleasant in bed. For long-term care of the panel, read the <a href="/guides/oled-burn-in/">burn-in guide</a>.
+    </p>
+
+    <h2>Quick answer</h2>
+    <p>
+      For night use choose a dark, soft-contrast wallpaper with warm accents, lower the brightness and turn on your
+      system's warm mode. In a bright room, a mid-tone picture or a light and dark pair is easier on the eyes.
+    </p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/dark/" class="btn">Browse dark wallpapers</a>
+      <a href="/amoled/" class="btn secondary">AMOLED wallpapers</a>
+    </div>
+  </article>
+</Base>

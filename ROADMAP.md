@@ -180,11 +180,12 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.31 Global CSS back under budget** (done 2026-12-06: homepage-only rules moved to `src/styles/home.css`, global CSS 37.4 KB) — since 11.5 `npm run audit` fails: "Global Base CSS (39.4 KB) exceeds 38.0 KB budget". Trim the old CSS-columns rules in `src/styles/partials/gallery.css` (only JS-built grids in `search.ts`/`saved.ts` still need them; ideally give those the same row-span grid) or move rarely used rules out of the global file.
 
 - [x] **A.32 Guide: phone wallpaper zoomed or cropped** (done 2026-12-06: `/guides/wallpaper-zoomed-or-cropped/`, listed in `/guides/`, linked from the iPhone and Android guides) — a common search problem not covered yet.
-- [ ] **A.33 Guide: wallpaper and eye comfort at night** — dark vs light wallpapers, brightness, warm tones, with links to `/dark/` and the light/dark guide (`src/pages/guides/`).
+- [x] **A.33 Guide: wallpaper and eye comfort at night** (done 2026-12-06: `/guides/wallpaper-eye-comfort-night/`) — dark vs light wallpapers, brightness, warm tones, with links to `/dark/` and the light/dark guide (`src/pages/guides/`).
 - [x] **A.34 Link the new cropping guide from `/phone/` and the Samsung/iPad guides** — more internal links to a fix-it page (`src/pages/phone.astro`, `guides/samsung.astro`, `guides/ipad.astro`).
 - [x] **A.35 Related-guides row on wallpaper pages** — show one relevant guide link (phone → cropping/lock-vs-home, desktop → icons/4K settings) under the download panel (`src/pages/wallpaper/[slug].astro`).
 
 ## Completed Log
+- **2026-12-06**: A.33 / 11.4 — new guide `/guides/wallpaper-eye-comfort-night/` (low-glare wallpaper traits, warm modes, brightness, blue-light myth, OLED); listed in `/guides/`, linked from `/dark/` and the AMOLED battery, burn-in and light/dark guides. Build passes.
 - **2026-12-06**: 11.1 — new code wallpaper `frosted-holly-sprig-red-berries-night-phone` (1440×3120, contrast 0.39, similarity gate passed): frost-dusted holly sprig with red berries, per-leaf height-field shading and three depth layers (`scripts/render-frosted-holly-berries.mjs`). Retired 2 flat phone pieces (queue 100). Build and audit pass.
 - 2026-12-06: A.34 + A.35 — wallpaper pages now show a device-specific guide line under the meta list; cropping guide linked from /phone/, Samsung and iPad guides.
 - **2026-12-06**: 11.1 — new code wallpaper `frozen-lake-ice-cracks-trapped-air-bubbles-4k` (3840×2160, contrast 0.67 / saturation 0.70, similarity gate passed): clear lake ice from above with two depth layers of warped Voronoi fractures and refractive frozen-in bubbles (`scripts/render-lake-ice-trapped-bubbles.mjs`). Retired 2 flat landscape pieces (queue 102). Build passes.
