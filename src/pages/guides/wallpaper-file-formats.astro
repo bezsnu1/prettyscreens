@@ -1,0 +1,92 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/wallpaper-file-formats/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Wallpaper File Formats', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="JPG, PNG, WebP or HEIC: Best Wallpaper Format"
+  description="Which image format is best for a wallpaper? JPG, PNG, WebP, AVIF and HEIC compared for quality, file size and compatibility on Windows, Mac, iPhone and Android."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Wallpaper file formats</span>
+  </nav>
+
+  <article class="prose">
+    <h1>JPG, PNG, WebP or HEIC: which format is best for a wallpaper?</h1>
+    <p class="muted">
+      You can usually set any common image as a wallpaper, but the format changes the file size, the
+      compatibility and, in a few cases, how clean gradients look. Here is a plain comparison and what to pick.
+    </p>
+
+    <h2>The short answer</h2>
+    <p>
+      Use <strong>JPG</strong> for photos and rendered art. It works on every phone, tablet and desktop, and a
+      high-quality JPG is visually indistinguishable from the original at wallpaper sizes. Choose
+      <strong>PNG</strong> only for flat graphics with hard edges and text. That is why our downloads are
+      high-quality JPG files at several resolutions.
+    </p>
+
+    <h2>Format by format</h2>
+    <ul>
+      <li><strong>JPG (JPEG).</strong> Small files, universal support, and no surprises. Very smooth gradients can show faint banding at low quality, so keep quality high (about 90 or more) when you re-save one.</li>
+      <li><strong>PNG.</strong> Lossless, so nothing is discarded, but a 4K photo can be 15 to 30 MB. Worth it for pixel art, logos and sharp interface mockups; wasteful for photographs.</li>
+      <li><strong>WebP.</strong> Smaller than JPG at the same quality and fine in browsers, but support as a system wallpaper is patchy. Windows and many Android launchers accept it; macOS and iOS may need conversion.</li>
+      <li><strong>AVIF.</strong> Excellent compression, great for websites, but not reliably accepted by wallpaper settings. Convert it to JPG before using it.</li>
+      <li><strong>HEIC / HEIF.</strong> What iPhones save for photos. Apple devices set it without trouble; Windows and most Android phones will not, unless you convert it.</li>
+    </ul>
+
+    <h2>Does the format change how sharp the wallpaper looks?</h2>
+    <p>
+      Far less than resolution does. A 3840×2160 JPG at high quality looks sharper than a lossless PNG
+      stretched from 1920×1080. If a wallpaper looks soft, check its pixel size against your screen first, and
+      read <a href="/guides/blurry-wallpaper-fix/">how to fix a blurry wallpaper</a> and the
+      <a href="/guides/screen-resolutions/">screen resolution guide</a>.
+    </p>
+
+    <h2>Why gradients sometimes show bands</h2>
+    <p>
+      Dark, smooth backgrounds such as night skies have few colour steps for the compression to hide. If you
+      see stripes, the cause is usually an over-compressed copy, a messenger app that re-saved the picture, or an
+      8-bit display. Download the original file again rather than a screenshot or chat copy, and avoid
+      saving a JPG repeatedly, since every re-save loses a little detail.
+    </p>
+
+    <h2>How to convert a wallpaper</h2>
+    <ol>
+      <li><strong>Windows:</strong> open the image in Paint or Photos, choose Save as, and pick JPEG or PNG.</li>
+      <li><strong>Mac:</strong> open it in Preview, choose File, then Export, and select the format and quality.</li>
+      <li><strong>iPhone:</strong> in Settings, then Camera, then Formats, "Most Compatible" saves new photos as JPG. Existing HEIC photos usually convert to JPG when you send them with AirDrop or Mail, or when you export them through the Files app.</li>
+      <li><strong>Android:</strong> most gallery apps offer Save as copy. Otherwise a free converter that runs in your browser works for a single file.</li>
+    </ol>
+
+    <h2>File size and storage</h2>
+    <p>
+      A 4K JPG is typically 1 to 5 MB, a phone-sized one under 3 MB. You do not need smaller files to save
+      space; you need to avoid keeping many duplicates. If you rotate pictures automatically, see
+      <a href="/guides/rotate-wallpapers/">how to rotate wallpapers</a> for folder tips.
+    </p>
+
+    <h2>Quick answer</h2>
+    <p>
+      Photos and art: JPG at high quality. Flat graphics and text: PNG. Anything else: convert to JPG
+      so it works on every device. Then pick the right size for your screen.
+    </p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/4k/" class="btn">Browse 4K wallpapers</a>
+      <a href="/phone/" class="btn secondary">Phone wallpapers</a>
+    </div>
+  </article>
+</Base>
