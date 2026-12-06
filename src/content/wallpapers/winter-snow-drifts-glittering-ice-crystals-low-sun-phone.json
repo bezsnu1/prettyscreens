@@ -1,0 +1,50 @@
+{
+  "title": "Glittering Snow Drifts at Low Winter Sun",
+  "description": "Wind-carved snow drifts sparkle with ice crystals as a low sun sets behind a distant spruce line. Cold blue shade, warm peach light, made for a phone lock screen.",
+  "category": "nature",
+  "tags": [
+    "snow",
+    "winter",
+    "sunset",
+    "ice crystals",
+    "glitter",
+    "spruce",
+    "drifts",
+    "bokeh"
+  ],
+  "color": "#586898",
+  "palette": [
+    "#586898",
+    "#9090a8",
+    "#c0a8a8",
+    "#d8c0c0",
+    "#787890"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 3120,
+  "thumb": "/wallpapers/winter-snow-drifts-glittering-ice-crystals-low-sun-phone/thumb.webp",
+  "preview": "/wallpapers/winter-snow-drifts-glittering-ice-crystals-low-sun-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/winter-snow-drifts-glittering-ice-crystals-low-sun-phone/winter-snow-drifts-glittering-ice-crystals-low-sun-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/winter-snow-drifts-glittering-ice-crystals-low-sun-phone/winter-snow-drifts-glittering-ice-crystals-low-sun-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/winter-snow-drifts-glittering-ice-crystals-low-sun-phone/winter-snow-drifts-glittering-ice-crystals-low-sun-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-06",
+  "story": "A flat winter field at sunset: the sun sits just above a line of far spruces, and its light skims over wind-carved drifts, warming the slopes that face it and leaving the hollows in cold blue shade. Thousands of ice crystals catch the light. Far away they are tiny sharp stars; closer to the camera they dissolve into soft round bokeh. The sky above stays open and calm for the clock, and the shaded snow at the bottom keeps the dock area quiet. Rendered entirely in code: a perspective snow heightfield with self-shadowing, grazing backlight and depth-of-field glints."
+}

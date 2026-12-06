@@ -28,8 +28,9 @@ until it is re-made over a better background.
 - 2026-12-06: 2 more for the Advent candle code wallpaper: calm-foggy-hills-pastel-dawn-focus, crimson-velvet-glass-atrium-4k.
 - 2026-12-06: 2 more for the ink-in-water code wallpaper: royal-amethyst-silk-flow-phone, royal-amethyst-facet-shards-phone.
 - 2026-12-06: 2 more for the aurora frozen-lake code wallpaper: emerald-moss-velvet-waves-4k, deep-ocean-cobalt-wave-layers-4k.
+- 2026-12-06: 2 more for the glittering snow drifts code wallpaper: obsidian-violet-kinetic-spiral-phone, obsidian-violet-velvet-orbs-phone.
 
-## Queue (106) — slug | orientation | category | colour | measured contrast/saturation
+## Queue (104) — slug | orientation | category | colour | measured contrast/saturation
 - aurora-emerald-curtains-night-phone | portrait | minimal | #083828 | contrast 0.45 sat 0.81
 - bauhaus-terracotta-arches-minimal-geometry | landscape | architecture | #e8d8c8 | contrast 0.78 sat 0.26
 - brutalist-terracotta-staircase-geometry-phone | portrait | architecture | #e88858 | contrast 0.44 sat 0.62
@@ -101,9 +102,7 @@ until it is re-made over a better background.
 - obsidian-glass-atrium-geometry-4k | landscape | architecture | #283848 | contrast 0.42 sat 0.51
 - obsidian-violet-facet-shards-4k | landscape | abstract | #080808 | contrast 0.42 sat 0.43
 - obsidian-violet-kinetic-spiral-4k | landscape | abstract | #080808 | contrast 0.52 sat 0.42
-- obsidian-violet-kinetic-spiral-phone | portrait | abstract | #080808 | contrast 0.15 sat 0.11
 - obsidian-violet-velvet-orbs-4k | landscape | abstract | #080808 | contrast 0.45 sat 0.31
-- obsidian-violet-velvet-orbs-phone | portrait | abstract | #080808 | contrast 0.18 sat 0.19
 - pale-birch-mist-ceramic-horizons-4k | landscape | minimal | #e8e8e8 | contrast 0.11 sat 0.03
 - ringed-sapphire-exoplanet-orbit-4k | landscape | space | #080828 | contrast 0.43 sat 0.78
 - royal-amethyst-chroma-bloom-4k | landscape | abstract | #480898 | contrast 0.45 sat 0.87
