@@ -1,0 +1,50 @@
+{
+  "title": "Northern Lights Over a Frozen Mountain Lake",
+  "description": "Green and teal aurora curtains glow above snowy peaks, with the whole sky mirrored in a dark frozen lake. A calm, deep winter night for a 4K desktop.",
+  "category": "nature",
+  "tags": [
+    "aurora",
+    "northern lights",
+    "frozen lake",
+    "winter",
+    "night sky",
+    "mountains",
+    "reflection",
+    "stars"
+  ],
+  "color": "#080818",
+  "palette": [
+    "#080818",
+    "#184848",
+    "#003030",
+    "#306060",
+    "#309078"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/winter-aurora-borealis-frozen-mountain-lake-reflection-4k/thumb.webp",
+  "preview": "/wallpapers/winter-aurora-borealis-frozen-mountain-lake-reflection-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/winter-aurora-borealis-frozen-mountain-lake-reflection-4k/winter-aurora-borealis-frozen-mountain-lake-reflection-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/winter-aurora-borealis-frozen-mountain-lake-reflection-4k/winter-aurora-borealis-frozen-mountain-lake-reflection-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/winter-aurora-borealis-frozen-mountain-lake-reflection-4k/winter-aurora-borealis-frozen-mountain-lake-reflection-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-06",
+  "story": "A winter night far from any town: curtains of green and teal light hang over a range of snowy peaks, their vertical rays fanning out towards the top of the sky. A few spruces stand on the right shore, and the frozen lake below repeats the aurora and the ridgeline in a rippled, darker mirror. The left third stays quiet and dark, so desktop icons keep clear space. Rendered entirely in code: each aurora curtain is a folded emission sheet with perspective-leaning rays, coloured by height from a pink fringe through green to teal, over a field of stars in two sizes."
+}

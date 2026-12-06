@@ -27,8 +27,9 @@ until it is re-made over a better background.
 - 2026-12-06: 2 more for the soap bubble code wallpaper: cobalt-midnight-3d-metallic-spheres-4k, amethyst-saturn-rings-starfield-4k.
 - 2026-12-06: 2 more for the Advent candle code wallpaper: calm-foggy-hills-pastel-dawn-focus, crimson-velvet-glass-atrium-4k.
 - 2026-12-06: 2 more for the ink-in-water code wallpaper: royal-amethyst-silk-flow-phone, royal-amethyst-facet-shards-phone.
+- 2026-12-06: 2 more for the aurora frozen-lake code wallpaper: emerald-moss-velvet-waves-4k, deep-ocean-cobalt-wave-layers-4k.
 
-## Queue (108) — slug | orientation | category | colour | measured contrast/saturation
+## Queue (106) — slug | orientation | category | colour | measured contrast/saturation
 - aurora-emerald-curtains-night-phone | portrait | minimal | #083828 | contrast 0.45 sat 0.81
 - bauhaus-terracotta-arches-minimal-geometry | landscape | architecture | #e8d8c8 | contrast 0.78 sat 0.26
 - brutalist-terracotta-staircase-geometry-phone | portrait | architecture | #e88858 | contrast 0.44 sat 0.62
@@ -47,13 +48,11 @@ until it is re-made over a better background.
 - crimson-velvet-skyline-dusk-4k | landscape | architecture | #080808 | contrast 0.33 sat 0.59
 - crimson-velvet-skyline-dusk-phone | portrait | architecture | #080808 | contrast 0.31 sat 0.55
 - cyberpunk-tokyo-neon-tower-phone | portrait | dark | #080818 | contrast 0.17 sat 0.69
-- deep-ocean-cobalt-wave-layers-4k | landscape | minimal | #184878 | contrast 0.29 sat 0.78
 - discipline-do-it-tired-gold-contours-quote-phone | portrait | motivation | #080808 | contrast 0.16 sat 0.44
 - discipline-keep-the-promise-timberline-quote-phone | portrait | motivation | #080808 | contrast 0.23 sat 0.31
 - discipline-want-most-over-want-now-copper-canyon-quote-4k | landscape | motivation | #180808 | contrast 0.24 sat 0.94
 - dual-sphere-minimal-gradient-background | portrait | minimal | #6858c8 | contrast 0.44 sat 0.63
 - ember-gold-horizon-pulse-4k | landscape | abstract | #482808 | contrast 0.58 sat 0.8
-- emerald-moss-velvet-waves-4k | landscape | abstract | #083828 | contrast 0.47 sat 0.74
 - emerald-nebula-ringed-moon-4k | landscape | space | #082818 | contrast 0.6 sat 0.86
 - emerald-rose-cosmic-nebula-starfield-4k | landscape | space | #080818 | contrast 0.22 sat 0.64
 - emerald-teal-aurora-fjord-reflections-phone | portrait | space | #082828 | contrast 0.2 sat 0.82
