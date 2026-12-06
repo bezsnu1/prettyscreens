@@ -1,0 +1,117 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/light-and-dark-mode-wallpapers/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Light and Dark Mode Wallpapers', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Wallpapers for Light and Dark Mode: What Works"
+  description="How to choose a wallpaper that looks right in both light and dark mode, and how iPhone, Android, Mac, Windows and GNOME handle the switch."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Light and dark mode wallpapers</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Wallpapers for light and dark mode: what works and how to set it up</h1>
+    <p class="muted">
+      Turning on dark mode changes your menus, apps and icon labels, but not always your wallpaper. A picture that
+      looked calm in daylight can glare at night, and a dark one can make a light theme feel heavy. Here is how to pick
+      a wallpaper that holds up in both modes, and what each system does for you automatically.
+    </p>
+
+    <h2>What changes when the theme changes</h2>
+    <p>
+      Light mode puts dark text and icons on a bright interface; dark mode flips that. The wallpaper sits underneath
+      both, so two things matter: whether labels stay readable on top of it, and whether its brightness fits the room
+      you are in. A bright wallpaper in a dark room at night is the most common complaint, and dark mode alone does not
+      fix it.
+    </p>
+
+    <h2>Four traits of a wallpaper that works in both modes</h2>
+    <ul>
+      <li><strong>Mid-range brightness.</strong> Pictures that are neither near-white nor near-black keep both white and dark labels legible. Dusk skies, muted forests and soft gradients are safe choices.</li>
+      <li><strong>Low contrast where icons sit.</strong> Even tone behind the grid matters more than the overall mood. Detail is fine at the edges and in the sky; keep it away from the icon area.</li>
+      <li><strong>A calm, cool or neutral palette.</strong> Strong yellows and whites flare in dark rooms. Blues, teals and greys age well day and night.</li>
+      <li><strong>No important subject at the very bottom or top.</strong> Docks, clocks and menu bars follow the theme and cover those zones.</li>
+    </ul>
+    <p>
+      Browse the <a href="/minimal/">minimal wallpapers</a> for quiet pictures that suit both themes, or pick a
+      deliberate side with <a href="/dark/">dark wallpapers</a> and <a href="/light/">light wallpapers</a>.
+    </p>
+
+    <h2>Two pictures, one pair</h2>
+    <p>
+      If you want the wallpaper itself to switch, choose a pair that clearly belongs together: the same scene by day and
+      by night, or the same colours in a light and a dark version. A good test is to place both at thumbnail size next
+      to each other; if they read as one set, the switch will feel natural instead of random.
+    </p>
+
+    <h2>How each system handles it</h2>
+    <h3>iPhone</h3>
+    <p>
+      In <strong>Settings → Wallpaper</strong> you can turn on <strong>Dark Appearance Dims Wallpaper</strong>. With
+      it, iOS lowers the brightness of your picture whenever dark mode is active, so one image works day and night.
+      This applies to your own photos too. Steps for setting the picture itself are in the
+      <a href="/guides/iphone/">iPhone guide</a>.
+    </p>
+    <h3>Android</h3>
+    <p>
+      On Pixel phones open <strong>Wallpaper &amp; style</strong> and look for <strong>Darken wallpaper in Dark
+      theme</strong>. Samsung Galaxy phones have a similar dimming option under the dark mode settings, covered in the
+      <a href="/guides/samsung/">Samsung guide</a>. Both keep a single picture and only lower its brightness. See also
+      the <a href="/guides/android/">Android guide</a>.
+    </p>
+    <h3>Mac</h3>
+    <p>
+      Open <strong>System Settings → Wallpaper</strong>. Apple's dynamic wallpapers shift between light and dark
+      versions with the system appearance or the time of day. Your own photos stay as they are, so choose one with the
+      mid-range traits above. The <a href="/guides/macos/">macOS guide</a> has the full steps.
+    </p>
+    <h3>Windows 11</h3>
+    <p>
+      Windows does not swap a custom picture when you change the colour mode. The built-in <strong>Windows (light)</strong>
+      and <strong>Windows (dark)</strong> themes in <strong>Settings → Personalization → Themes</strong> include a
+      matching wallpaper for each mode. For your own pair you can save two themes and switch between them, or use a
+      free third-party tool that changes the wallpaper along with the mode. Basics are in the
+      <a href="/guides/windows-11/">Windows 11 guide</a>; you can also
+      <a href="/guides/rotate-wallpapers/">rotate wallpapers automatically</a> on a schedule.
+    </p>
+    <h3>GNOME on Linux</h3>
+    <p>
+      Recent GNOME versions let you set a separate picture for the dark style, so a light and a dark wallpaper switch
+      with the system style. Other desktops vary; see the <a href="/guides/linux/">Linux guide</a>.
+    </p>
+
+    <h2>Dark mode and OLED screens</h2>
+    <p>
+      A dark wallpaper on an OLED display also lowers power draw, because black pixels are switched off (see the
+      <a href="/guides/amoled-battery/">AMOLED battery guide</a>). If you leave a static picture and bright interface
+      elements on screen for hours, the <a href="/guides/oled-burn-in/">burn-in guide</a> explains how to keep the panel
+      healthy.
+    </p>
+
+    <h2>Quick answer</h2>
+    <p>
+      Pick a mid-tone wallpaper with calm areas behind your icons, turn on your system's dimming option, and only
+      bother with a switching pair if you move between a bright office and a dark room every day.
+    </p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/dark/" class="btn">Dark wallpapers</a>
+      <a href="/light/" class="btn secondary">Light wallpapers</a>
+      <a href="/collections/dark-mode-lock-screens/" class="btn secondary">Dark mode lock screens</a>
+    </div>
+  </article>
+</Base>
