@@ -1041,3 +1041,13 @@
 .wp-sidebar .meta { border-radius: 14px; }
 .wp-image[data-mode='original'] { border-radius: 18px; border-color: transparent; box-shadow: 0 22px 48px -26px rgba(0, 0, 0, 0.6); }
 .wp-story { border-radius: 16px; }
+
+.wp-guide {
+  margin: 0.65rem 0;
+  font-size: 0.82rem;
+  text-wrap: pretty;
+}
+.wp-guide a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

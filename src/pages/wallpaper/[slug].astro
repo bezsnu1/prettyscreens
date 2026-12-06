@@ -277,6 +277,13 @@ const breadcrumbJsonLd = {
       {worksGreatOn.length > 0 && (
         <p class="wp-works muted">Works great on {worksGreatOn.join(', ')}.</p>
       )}
+      <p class="wp-guide muted">
+        {d.orientation === 'portrait' ? (
+          <>Setting it on your phone? <a href="/guides/wallpaper-zoomed-or-cropped/">Fix a zoomed or cropped wallpaper</a> or <a href="/guides/lock-vs-home-screen/">pick lock vs home screen</a>.</>
+        ) : (
+          <>Setting it on your desktop? <a href="/guides/best-4k-monitor-settings/">Get the best 4K settings</a> or <a href="/guides/wallpaper-for-desktop-icons/">keep icons readable</a>.</>
+        )}
+      </p>
       <details class="wp-license">
         <summary>Report / License info</summary>
         <p class="muted">

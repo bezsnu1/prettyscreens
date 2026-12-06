@@ -181,10 +181,11 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.32 Guide: phone wallpaper zoomed or cropped** (done 2026-12-06: `/guides/wallpaper-zoomed-or-cropped/`, listed in `/guides/`, linked from the iPhone and Android guides) — a common search problem not covered yet.
 - [ ] **A.33 Guide: wallpaper and eye comfort at night** — dark vs light wallpapers, brightness, warm tones, with links to `/dark/` and the light/dark guide (`src/pages/guides/`).
-- [ ] **A.34 Link the new cropping guide from `/phone/` and the Samsung/iPad guides** — more internal links to a fix-it page (`src/pages/phone.astro`, `guides/samsung.astro`, `guides/ipad.astro`).
-- [ ] **A.35 Related-guides row on wallpaper pages** — show one relevant guide link (phone → cropping/lock-vs-home, desktop → icons/4K settings) under the download panel (`src/pages/wallpaper/[slug].astro`).
+- [x] **A.34 Link the new cropping guide from `/phone/` and the Samsung/iPad guides** — more internal links to a fix-it page (`src/pages/phone.astro`, `guides/samsung.astro`, `guides/ipad.astro`).
+- [x] **A.35 Related-guides row on wallpaper pages** — show one relevant guide link (phone → cropping/lock-vs-home, desktop → icons/4K settings) under the download panel (`src/pages/wallpaper/[slug].astro`).
 
 ## Completed Log
+- 2026-12-06: A.34 + A.35 — wallpaper pages now show a device-specific guide line under the meta list; cropping guide linked from /phone/, Samsung and iPad guides.
 - **2026-12-06**: 11.1 — new code wallpaper `frozen-lake-ice-cracks-trapped-air-bubbles-4k` (3840×2160, contrast 0.67 / saturation 0.70, similarity gate passed): clear lake ice from above with two depth layers of warped Voronoi fractures and refractive frozen-in bubbles (`scripts/render-lake-ice-trapped-bubbles.mjs`). Retired 2 flat landscape pieces (queue 102). Build passes.
 - **2026-12-06**: 11.2 + 11.4 — three more stories rewritten from their images (birch mist quote, concrete-hall quote, gold ribbons: now names the rose and silver-blue ribbons and the blurred foreground ribbon); new guide `/guides/wallpaper-zoomed-or-cropped/` linked from `/guides/`, iPhone and Android guides. Build passes.
 - **2026-12-06**: 11.1 — new code wallpaper `winter-snow-drifts-glittering-ice-crystals-low-sun-phone` (1440×3120, contrast 0.63 / saturation 0.47, similarity gate passed, checked at 100%): wind-carved snow drifts with self-shadowing under a low sun, ice-crystal glints that turn from sharp stars into bokeh towards the camera (`scripts/render-snow-glitter-low-sun.mjs`). Retired two flat obsidian-violet phone pieces.
