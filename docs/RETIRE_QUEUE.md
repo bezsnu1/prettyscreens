@@ -29,8 +29,9 @@ until it is re-made over a better background.
 - 2026-12-06: 2 more for the ink-in-water code wallpaper: royal-amethyst-silk-flow-phone, royal-amethyst-facet-shards-phone.
 - 2026-12-06: 2 more for the aurora frozen-lake code wallpaper: emerald-moss-velvet-waves-4k, deep-ocean-cobalt-wave-layers-4k.
 - 2026-12-06: 2 more for the glittering snow drifts code wallpaper: obsidian-violet-kinetic-spiral-phone, obsidian-violet-velvet-orbs-phone.
+- 2026-12-06: 2 more for the frozen lake ice code wallpaper: jade-frosted-glass-horizon-4k, indigo-cyan-wave-interference-ribbons.
 
-## Queue (104) — slug | orientation | category | colour | measured contrast/saturation
+## Queue (102) — slug | orientation | category | colour | measured contrast/saturation
 - aurora-emerald-curtains-night-phone | portrait | minimal | #083828 | contrast 0.45 sat 0.81
 - bauhaus-terracotta-arches-minimal-geometry | landscape | architecture | #e8d8c8 | contrast 0.78 sat 0.26
 - brutalist-terracotta-staircase-geometry-phone | portrait | architecture | #e88858 | contrast 0.44 sat 0.62
@@ -61,10 +62,8 @@ until it is re-made over a better background.
 - golden-horizon-eclipse-cosmos-phone | portrait | space | #180808 | contrast 0.58 sat 0.58
 - gym-strong-is-built-one-rep-crimson-mesa-quote-4k | landscape | motivation | #480808 | contrast 0.12 sat 0.87
 - gym-sweat-now-thank-yourself-crimson-orbit-quote-phone | portrait | motivation | #080808 | contrast 0.06 sat 0.48
-- indigo-cyan-wave-interference-ribbons | landscape | abstract | #080818 | contrast 0.09 sat 0.67
 - iridescent-sapphire-fluid-waves-phone | portrait | abstract | #184898 | contrast 0.27 sat 0.77
 - ivory-plaster-gallery-curves-4k | landscape | minimal | #e8e8d8 | contrast 0.12 sat 0.08
-- jade-frosted-glass-horizon-4k | landscape | abstract | #084838 | contrast 0.5 sat 0.74
 - liquid-gold-metallic-rings-oled-phone | portrait | dark | #080808 | contrast 0.37 sat 0.15
 - liquid-tangerine-gold-ribbons-phone | portrait | abstract | #682808 | contrast 0.54 sat 0.84
 - matte-obsidian-topographic-gold-contours-phone | portrait | dark | #080808 | contrast 0.35 sat 0.34
