@@ -53,19 +53,7 @@ h1 { font-size: clamp(2.1rem, 4.2vw, 3.4rem); }
 h2 { font-weight: 600; letter-spacing: -0.015em; font-size: clamp(1.1rem, 1.6vw, 1.3rem); }
 
 /* Mono only for real code / keys */
-.nav-badge,
-.tabbar-badge,
-.section-count,
-.badge,
-.card-sub,
-.filter-count,
-.btn-dim,
-.cat-card-count,
-.chip-count,
-.mini-cat-count,
-.guide-badge,
-.screen-detector-value,
-.header-search-kbd {
+.nav-badge, .tabbar-badge, .section-count, .badge, .card-sub, .filter-count, .btn-dim, .cat-card-count, .chip-count, .guide-badge, .screen-detector-value, .header-search-kbd {
   font-family: var(--font-sans);
   letter-spacing: 0;
   text-transform: none;
@@ -104,7 +92,7 @@ h2 { font-weight: 600; letter-spacing: -0.015em; font-size: clamp(1.1rem, 1.6vw,
 .site-nav a.active, .site-nav a[aria-current='page'] { background: transparent; color: var(--text); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
 .logo-svg, .mobile-tabbar a.is-active, .guide-badge, .guide-cta { color: var(--text); }
 .logo { font-weight: 600; letter-spacing: -0.01em; }
-.guide-card:hover, .mini-cat-card:hover { border-color: var(--border-strong); }
+.guide-card:hover { border-color: var(--border-strong); }
 .screen-detector { border-color: var(--border-strong); }
 :where(a, button, input, select, summary):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
@@ -210,7 +198,6 @@ h2 { font-weight: 600; letter-spacing: -0.015em; font-size: clamp(1.1rem, 1.6vw,
 .text-links { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin-top: 1.2rem; font-size: 0.92rem; }
 .text-links a { color: var(--text); border-bottom: 1px solid var(--border-strong); }
 .center-row { text-align: center; margin-top: 1.4rem; }
-.personal-strip { margin-top: 2rem; }
 
 /* Wallpaper page: advanced tools collapsed */
 .wp-customize { margin: 0.9rem 0; border: 1px solid var(--border); border-radius: var(--radius); padding: 0 0.9rem; }

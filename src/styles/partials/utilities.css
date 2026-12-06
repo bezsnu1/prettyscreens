@@ -162,19 +162,6 @@
     border-radius: 10px;
   }
 
-  .mini-cat-card {
-    flex: 0 0 132px;
-    border-radius: 10px;
-  }
-
-  .mini-cat-title {
-    font-size: 0.8rem;
-  }
-
-  .mini-cat-count {
-    font-size: 0.66rem;
-  }
-
   /* Buttons & Chips */
   .btn {
     padding: 0.6rem 0.9rem;
@@ -234,10 +221,10 @@
 
 
 /* Fade-mask chip scrollers & mobile 1-col vs 2-col density (Items 33, 55) */
-.collection-strip, .filter-group {
+.filter-group {
   scrollbar-width: none;
 }
-.collection-strip::-webkit-scrollbar, .filter-group::-webkit-scrollbar { display: none; }
+.filter-group::-webkit-scrollbar { display: none; }
 @media (max-width: 640px) {
   .grid[data-density="large"] { grid-template-columns: 1fr !important; }
   .grid[data-density="balanced"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -320,22 +307,6 @@
 .wh-cmd-item small { display: block; font-size: 0.74rem; color: var(--muted); }
 
 /* Minimalist Filter Drawer & Personal Taste DNA Retention Strip */
-
-.personal-strip {
-  margin-top: 1.25rem; padding: 1rem 1.1rem; border-radius: var(--radius);
-  background: var(--bg-elevated); border: 1px solid var(--border);
-}
-.personal-strip[hidden] { display: none; }
-.personal-head {
-  display: flex; align-items: center; justify-content: space-between;
-  flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.85rem;
-}
-
-
-
-
-.personal-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (max-width: 720px) { .personal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Quieter, gallery-first card badges on desktop */
 @media (hover: hover) {
