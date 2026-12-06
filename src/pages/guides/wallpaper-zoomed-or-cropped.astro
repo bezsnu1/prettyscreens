@@ -1,0 +1,89 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/wallpaper-zoomed-or-cropped/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Wallpaper Zoomed or Cropped', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Phone Wallpaper Zoomed In or Cropped? How to Fix It"
+  description="Why a phone wallpaper looks zoomed in, cut off or off-centre after you set it, and how to fix it on iPhone and Android with the right size and a few taps."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Zoomed or cropped</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Phone wallpaper zoomed in or cropped? How to fix it</h1>
+    <p class="muted">
+      You pick a picture, set it as your wallpaper, and the result is a tight crop of the middle: the horizon is gone, a
+      face is cut off or the subject sits off to one side. Nothing is broken. The phone is fitting one shape into
+      another, and you can control how.
+    </p>
+
+    <h2>Why it happens</h2>
+    <p>
+      A phone screen is tall and narrow, usually about 9:19.5 or 9:20. Most photos are 3:2 or 4:3, and most
+      desktop wallpapers are 16:9. To fill the screen without black bars, the phone scales the picture until the short
+      side fits, then cuts away whatever sticks out. A wide picture loses its left and right edges, so what stays is a
+      thin slice of the centre, which looks "zoomed in".
+    </p>
+    <p>
+      Two extras make it worse. Many Android launchers let the home screen scroll sideways, so the wallpaper is made
+      wider than the screen and shifted as you swipe. And on iPhone, the Lock Screen editor adds its own pinch-to-zoom,
+      which is easy to trigger by accident.
+    </p>
+
+    <h2>Fix it in three steps</h2>
+    <ol>
+      <li><strong>Start with a vertical picture.</strong> A portrait wallpaper needs almost no cropping. Our <a href="/phone/">phone wallpapers</a> are rendered tall, so the whole composition stays on screen.</li>
+      <li><strong>Match the size.</strong> Pick the download closest to your screen, for example 1290×2796 for recent iPhones or 1440×3120 for many Android phones. Not sure? The <a href="/guides/screen-resolutions/">screen resolution guide</a> detects your display.</li>
+      <li><strong>Reset the framing when you set it.</strong> Pinch inwards on the preview to zoom out until the edges meet the screen, then drag to centre the subject. Turn off "perspective zoom" or "scrollable wallpaper" if the picture still moves.</li>
+    </ol>
+
+    <h2>iPhone specifics</h2>
+    <p>
+      In the Lock Screen editor, a two-finger pinch zooms the photo and a drag moves it. If the picture looks cropped,
+      pinch out until it stops. Tall wallpapers that already match the screen need no adjustment. If the clock covers
+      your subject, see the <a href="/guides/iphone-depth-effect/">Depth Effect guide</a> and the
+      <a href="/guides/iphone/">iPhone wallpaper guide</a>.
+    </p>
+
+    <h2>Android specifics</h2>
+    <p>
+      Samsung, Pixel and other launchers each word it differently, but look for a toggle such as "Scrollable
+      wallpaper", "Wallpaper scrolling" or "Fit to screen". Turn scrolling off to stop the extra width and the sideways
+      shift. The <a href="/guides/android/">Android guide</a> and the <a href="/guides/samsung/">Samsung guide</a> list the exact menus.
+    </p>
+
+    <h2>When the subject is still cut off</h2>
+    <p>
+      If you love a wide picture, do not fight the crop: move the subject into the centre third before you set it, or
+      add a blurred or dark frame around it. The <a href="/create/">Wallpaper Maker</a> creates a screen-sized
+      version at your exact resolution, so nothing is cropped by the phone afterwards.
+    </p>
+
+    <h2>Quick checklist</h2>
+    <ul>
+      <li>Use a portrait picture, not a landscape one.</li>
+      <li>Download the size that matches your screen.</li>
+      <li>Zoom out in the preview and centre the subject.</li>
+      <li>Switch off scrolling or perspective zoom if it still shifts.</li>
+    </ul>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/phone/" class="btn">Browse phone wallpapers</a>
+      <a href="/guides/screen-resolutions/" class="btn secondary">Find my screen size</a>
+    </div>
+  </article>
+</Base>
