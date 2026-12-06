@@ -1,0 +1,99 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/foldable-phone-wallpapers/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Foldable Phone Wallpapers', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Wallpapers for Foldable Phones: Fold and Flip Guide"
+  description="How to choose and set wallpapers on a Galaxy Z Fold, Z Flip or Pixel Fold: which size to download, how the inner and cover screens differ, and how to avoid crops."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Foldable phone wallpapers</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Wallpapers for foldable phones: Galaxy Z Fold, Z Flip and Pixel Fold</h1>
+    <p class="muted">
+      A foldable has two or more screens with very different shapes, so one ordinary phone wallpaper
+      rarely fits all of them. This guide explains what each screen needs and how to pick a picture that
+      survives being cropped.
+    </p>
+
+    <h2>The short answer</h2>
+    <p>
+      Start with a tall phone wallpaper for the <strong>cover screen</strong> or the screen of a flip phone, and a
+      <strong>landscape or square-friendly picture with its subject near the middle</strong> for the large inner
+      screen of a book-style foldable. Choose images with soft, open backgrounds such as sky, water, fog
+      or gradients. They crop gracefully, while a picture with a detail near each edge will lose it.
+    </p>
+
+    <h2>Know your screen shape</h2>
+    <p>
+      Exact pixel sizes change every generation, so check your phone's spec page, but the shapes are stable:
+    </p>
+    <ul>
+      <li><strong>Book-style inner screen</strong> (Galaxy Z Fold, Pixel Fold). Close to square, roughly 4:3 or a little taller, around 2,000 pixels on each side.</li>
+      <li><strong>Book-style cover screen.</strong> A narrow, tall display, usually between 21:9 and 24:9 when held upright. On a Pixel Fold it is wider and closer to a normal phone.</li>
+      <li><strong>Flip-style main screen</strong> (Galaxy Z Flip, Motorola Razr). Very tall, about 22:9, so it needs a long vertical picture.</li>
+      <li><strong>Flip-style cover screen.</strong> Small and nearly square or a rounded rectangle, which suits a simple centred subject far better than a busy scene.</li>
+    </ul>
+
+    <h2>Which download to pick</h2>
+    <p>
+      For the inner screen of a book-style foldable, the 4K desktop download is a good source: it is wide and
+      has plenty of pixels, so the phone can crop a square-ish area from the middle without looking soft. For
+      a flip phone or a cover screen, use a <a href="/phone/">phone wallpaper</a> at QHD, which has a tall shape
+      that matches. If a picture looks slightly zoomed, see
+      <a href="/guides/wallpaper-zoomed-or-cropped/">why wallpapers look zoomed or cropped</a>.
+    </p>
+
+    <h2>Choose a picture that crops well</h2>
+    <ul>
+      <li><strong>Keep the subject central.</strong> A moon, a lone tree or a glowing shape in the middle survives every crop. Details placed near the edges are the first to disappear.</li>
+      <li><strong>Prefer open space.</strong> Skies, gradients, fog and calm water leave room for icons and widgets, which matter more on a large inner screen.</li>
+      <li><strong>Avoid hard horizons near the fold.</strong> On the inner screen the crease runs through the middle. A strong horizontal line there is more noticeable than a soft cloud or blur.</li>
+      <li><strong>Be careful with text.</strong> Quote wallpapers are designed for one aspect ratio and may be cut off. Use them on screens close to the shape they were made for.</li>
+    </ul>
+
+    <h2>Setting different pictures for each screen</h2>
+    <ol>
+      <li><strong>Galaxy Z Fold and Z Flip:</strong> open Settings, then Wallpaper and style. You can set the main screen and the cover screen separately, and the cover screen has its own picker on recent models. The <a href="/guides/samsung/">Samsung guide</a> covers lock-screen options.</li>
+      <li><strong>Pixel Fold:</strong> long-press an empty area of the home screen, open Wallpaper and style and change the picture while the phone is open or closed. The two displays can show different images.</li>
+      <li><strong>Other brands:</strong> most Android foldables keep a separate wallpaper for each display, found under Settings, then Wallpaper. Menu names vary, so use the search box in Settings.</li>
+    </ol>
+    <p>
+      After you pick an image, use the preview and drag it into position before you confirm. More general
+      Android steps are in the <a href="/guides/android/">Android guide</a>.
+    </p>
+
+    <h2>Battery, brightness and the crease</h2>
+    <p>
+      Foldable screens are OLED, so dark wallpapers use a little less power and look deeper; the
+      <a href="/guides/amoled-battery/">AMOLED battery guide</a> explains how much. The folded crease can catch
+      light on very bright, flat colours, so a textured or softly graded picture hides it better than a solid white.
+    </p>
+
+    <h2>Quick answer</h2>
+    <p>
+      Phone wallpaper for flip and cover screens, a wide 4K picture with a central subject for the big inner
+      screen, soft backgrounds, and separate pictures for each display.
+    </p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/phone/" class="btn">Browse phone wallpapers</a>
+      <a href="/amoled/" class="btn secondary">AMOLED wallpapers</a>
+    </div>
+  </article>
+</Base>
