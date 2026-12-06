@@ -12,6 +12,8 @@ interface Props {
 const { wp, eager = false, hidden = false, rank = 0 } = Astro.props;
 const { title, thumb, preview, downloads, color, width, height, orientation, category, tags, added } = wp.data;
 const thumbH = Math.round((600 * height) / width);
+// Row span unit for the Grid.astro layout: 1/200 of a column width (see gallery.css).
+const rows = Math.ceil((200 * height) / width);
 // 2x candidate: the existing 1600px preview, so retina screens get sharp cards without new files
 const previewW = Math.min(1600, width);
 const cardSizes = '(max-width: 640px) 50vw, (max-width: 1100px) 34vw, 25vw';
@@ -32,7 +34,7 @@ const ariaLabel = `${title}${tier ? ` (${tier} ${orientationLabel})` : ` (${orie
 ---
 <article
   class="card"
-  style={`background:${color}`}
+  style={`background:${color};--r:${rows}`}
   data-orientation={orientation}
   data-resolution={tier ?? ''}
   data-color-family={colorFamily}

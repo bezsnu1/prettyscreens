@@ -27,6 +27,63 @@
   }
 }
 
+/* Row-wise masonry for Grid.astro: a CSS grid of 1/200-column-width rows. Each card spans
+   --r rows (200 x height / width, set at build time) plus --k rows for the gap, so the curated
+   order reads left to right and the best cards sit in the top row. Dense flow fills holes. */
+.grid-box {
+  container-type: inline-size;
+}
+
+.grid[data-grid-container] {
+  --c: 4;
+  --g: 14px;
+  --k: 11;
+  display: grid;
+  grid-auto-flow: row dense;
+  grid-template-columns: repeat(var(--c), minmax(0, 1fr));
+  column-gap: var(--g);
+  grid-auto-rows: calc((100cqi - (var(--c) - 1) * var(--g)) / var(--c) / 200);
+}
+
+.grid[data-grid-container] .card,
+.grid[data-grid-container] .grid-ad {
+  grid-row: span calc(var(--r, 150) + var(--k));
+  margin-bottom: var(--g);
+}
+
+.grid[data-grid-container] .grid-ad {
+  --r: 220;
+  min-height: 0;
+}
+
+@container (max-width: 1161px) { .grid[data-grid-container] { --c: 3; } }
+@container (max-width: 867px) { .grid[data-grid-container] { --c: 2; } }
+@container (max-width: 573px) { .grid[data-grid-container] { --c: 1; } }
+
+.grid[data-grid-container][data-density='compact'] { --c: 5; --g: 10px; --k: 10; }
+@container (max-width: 1139px) { .grid[data-grid-container][data-density='compact'] { --c: 4; } }
+@container (max-width: 909px) { .grid[data-grid-container][data-density='compact'] { --c: 3; } }
+@container (max-width: 679px) { .grid[data-grid-container][data-density='compact'] { --c: 2; } }
+@container (max-width: 449px) { .grid[data-grid-container][data-density='compact'] { --c: 1; } }
+
+.grid[data-grid-container][data-density='large'] { --c: 2; --g: 20px; --k: 7; }
+.grid[data-grid-container][data-density='large'] .grid-ad { --r: 90; }
+@container (max-width: 899px) { .grid[data-grid-container][data-density='large'] { --c: 1; } }
+
+@media (max-width: 640px) {
+  .grid[data-grid-container],
+  .grid[data-grid-container][data-density] {
+    --c: 2;
+    --g: 10px;
+    --k: 14;
+  }
+  .grid[data-grid-container][data-density='large'] { --c: 1; }
+  .grid[data-grid-container] .grid-ad {
+    grid-column: 1 / -1;
+    --r: 300;
+  }
+}
+
 .card {
   break-inside: avoid;
   margin-bottom: 14px;
