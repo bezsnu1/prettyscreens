@@ -40,8 +40,10 @@ const jsonLd = [
     ],
   },
 ];
+const pageTitle =
+  [`${d.title} – Premium Wallpaper`, `${d.title} – Premium`, d.title].find((t) => t.length <= 60) ?? d.title;
 ---
-<Base title={`${d.title} – Premium Wallpaper`} description={d.description} image={d.preview} noindex={!live} jsonLd={jsonLd}>
+<Base title={pageTitle} description={d.description} image={d.preview} noindex={!live} jsonLd={jsonLd}>
   <div class="pp">
     <figure class="pp-media" style={`background:${d.color}`}>
       <img src={img(d.preview)} alt={`${d.title} (watermarked preview)`} width={Math.min(1600, d.width)} height={Math.round((Math.min(1600, d.width) * d.height) / d.width)} fetchpriority="high" decoding="async" />

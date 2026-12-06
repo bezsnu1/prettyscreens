@@ -182,9 +182,18 @@ const breadcrumbJsonLd = {
     },
   ],
 };
+const has4kInTitle = /\b4k\b/i.test(d.title);
+const tierTag = tier === '4K' && !has4kInTitle ? '4K ' : '';
+const pageTitle =
+  [
+    `${d.title} – Free ${tierTag}Wallpaper`,
+    `${d.title} – ${tierTag}Wallpaper`,
+    `${d.title} Wallpaper`,
+    d.title,
+  ].find((t) => t.length <= 60) ?? d.title;
 ---
 <Base
-  title={`${d.title} – Free ${tier === '4K' ? '4K ' : ''}Wallpaper`}
+  title={pageTitle}
   description={d.description}
   image={previewUrl}
   imageWidth={previewW}

@@ -88,9 +88,19 @@ const listJsonLd = {
   },
 };
 const devices = desktopCount && phoneCount ? 'desktop & phone' : phoneCount ? 'phone' : 'desktop';
+const tagTier = count4k > 0 ? '4K ' : '';
+const tagDevices = devices === 'desktop & phone' ? 'Desktop & Phone' : titleCase(devices);
+const tagTitle =
+  [
+    `${label} Wallpapers – Free ${tagTier}${tagDevices} Backgrounds`,
+    `${label} Wallpapers – Free ${tagTier}Backgrounds`,
+    `${label} Wallpapers – Free ${tagTier}Downloads`,
+    `Free ${label} Wallpapers`,
+    `${label} Wallpapers`,
+  ].find((t) => t.length <= 60) ?? `${label} Wallpapers`;
 ---
 <Base
-  title={`${label} Wallpapers – Free ${count4k > 0 ? '4K ' : ''}${devices === 'desktop & phone' ? 'Desktop & Phone' : titleCase(devices)} Backgrounds`}
+  title={tagTitle}
   description={`${items.length} free ${name} wallpapers${count4k > 0 ? ` (${count4k} in 4K)` : ''} for ${devices}. Sharp, watermark-free downloads sized for your screen, including dual monitors.`}
   noindex={items.length < 3}
   jsonLd={[breadcrumbJsonLd, listJsonLd]}

@@ -43,10 +43,17 @@ const {
   type = 'website',
   jsonLd,
 } = Astro.props;
+const fitTitle = (t: string, max = 60) => {
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const space = cut.lastIndexOf(' ');
+  const trimmed = (space > 25 ? cut.slice(0, space) : cut).replace(/[\s–—|:,-]+$/, '');
+  return trimmed || cut.trim();
+};
 const fullTitle = title
   ? title.length + SITE.name.length + 3 <= 60
     ? `${title} | ${SITE.name}`
-    : title.slice(0, 60)
+    : fitTitle(title, 60)
   : `${SITE.name} – Free HD & 4K Wallpapers`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
