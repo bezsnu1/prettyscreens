@@ -1,0 +1,50 @@
+{
+  "title": "Backlit Icicles on a Snowy Eave at Sunset",
+  "description": "Clear icicles hanging from a snowy eave, glowing against a lilac and peach winter sunset with spruces in the distance. A calm 4K desktop background.",
+  "category": "nature",
+  "tags": [
+    "winter",
+    "icicles",
+    "ice",
+    "snow",
+    "sunset",
+    "macro",
+    "spruce forest",
+    "desktop"
+  ],
+  "color": "#081838",
+  "palette": [
+    "#081838",
+    "#787890",
+    "#a890a8",
+    "#c0a8c0",
+    "#303048"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/winter-backlit-icicles-snowy-eave-sunset-glow-4k/thumb.webp",
+  "preview": "/wallpapers/winter-backlit-icicles-snowy-eave-sunset-glow-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/winter-backlit-icicles-snowy-eave-sunset-glow-4k/winter-backlit-icicles-snowy-eave-sunset-glow-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/winter-backlit-icicles-snowy-eave-sunset-glow-4k/winter-backlit-icicles-snowy-eave-sunset-glow-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/winter-backlit-icicles-snowy-eave-sunset-glow-4k/winter-backlit-icicles-snowy-eave-sunset-glow-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-06",
+  "story": "A row of icicles hangs from a snow-covered eave, each one acting as a tiny lens: the lilac and peach sunset behind it appears upside down and stretched inside the ice, with a warm glow along the sun-facing edge and a thin bright streak where the surface ripples. A few drops cling to the tips. Two out-of-focus icicles in the foreground and a second row behind the snow add depth, while a low sun, a blurred spruce line and a snowfield dotted with soft light circles fill the distance. The left third stays quiet for desktop icons. Rendered entirely in code: per-pixel refraction through rippled ice profiles, a lit snow cornice, three depth layers, bloom and film grain."
+}

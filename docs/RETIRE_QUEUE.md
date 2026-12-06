@@ -31,8 +31,9 @@ until it is re-made over a better background.
 - 2026-12-06: 2 more for the glittering snow drifts code wallpaper: obsidian-violet-kinetic-spiral-phone, obsidian-violet-velvet-orbs-phone.
 - 2026-12-06: 2 more for the frozen lake ice code wallpaper: jade-frosted-glass-horizon-4k, indigo-cyan-wave-interference-ribbons.
 - 2026-12-06: 2 more for the frosted holly code wallpaper: crimson-velvet-metro-tower-phone, crimson-velvet-mirage-ridge-phone.
+- 2026-12-06: 2 more for the backlit icicles code wallpaper: minimal-pearl-morning-mist-light-4k, minimal-alabaster-stone-arches-light-4k.
 
-## Queue (100) — slug | orientation | category | colour | measured contrast/saturation
+## Queue (98) — slug | orientation | category | colour | measured contrast/saturation
 - aurora-emerald-curtains-night-phone | portrait | minimal | #083828 | contrast 0.45 sat 0.81
 - bauhaus-terracotta-arches-minimal-geometry | landscape | architecture | #e8d8c8 | contrast 0.78 sat 0.26
 - brutalist-terracotta-staircase-geometry-phone | portrait | architecture | #e88858 | contrast 0.44 sat 0.62
@@ -67,12 +68,10 @@ until it is re-made over a better background.
 - liquid-tangerine-gold-ribbons-phone | portrait | abstract | #682808 | contrast 0.54 sat 0.84
 - matte-obsidian-topographic-gold-contours-phone | portrait | dark | #080808 | contrast 0.35 sat 0.34
 - mediterranean-white-archway-cobalt-sky | portrait | architecture | #e8e8e8 | contrast 0.66 sat 0.46
-- minimal-alabaster-stone-arches-light-4k | landscape | minimal | #e8e8d8 | contrast 0.13 sat 0.05
 - minimal-charcoal-monolith-arch-dark-4k | landscape | minimal | #080818 | contrast 0.11 sat 0.27
 - minimal-concrete-stairwell-light-phone | portrait | architecture | #484848 | contrast 0.56 sat 0.09
 - minimal-nordic-slate-horizon-waves-4k | landscape | minimal | #181828 | contrast 0.13 sat 0.38
 - minimal-obsidian-eclipse-arch-4k | landscape | minimal | #080808 | contrast 0.12 sat 0.32
-- minimal-pearl-morning-mist-light-4k | landscape | minimal | #e8e8e8 | contrast 0.09 sat 0.03
 - minimal-porcelain-cloud-silk-light-4k | landscape | minimal | #f8f8f8 | contrast 0.07 sat 0.03
 - minimal-sage-mist-layered-hills-4k | landscape | minimal | #b8c8b8 | contrast 0.25 sat 0.07
 - minimal-warm-linen-sand-curves-4k | landscape | minimal | #e8d8c8 | contrast 0.2 sat 0.21
