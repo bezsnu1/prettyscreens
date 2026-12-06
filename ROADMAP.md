@@ -180,6 +180,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.31 Global CSS back under budget** (done 2026-12-06: homepage-only rules moved to `src/styles/home.css`, global CSS 37.4 KB) — since 11.5 `npm run audit` fails: "Global Base CSS (39.4 KB) exceeds 38.0 KB budget". Trim the old CSS-columns rules in `src/styles/partials/gallery.css` (only JS-built grids in `search.ts`/`saved.ts` still need them; ideally give those the same row-span grid) or move rarely used rules out of the global file.
 
 ## Completed Log
+- **2026-12-06**: 11.2 — three more filler texts rewritten from their images: the winter alpine peaks (flat vector ridges, no snow/forest — wrong tags removed, crescent moon with halo) and two morning quote phone wallpapers (travertine colonnade, amber cube on red grid). Build passes.
 - **2026-12-06**: 11.4 — new guide `/guides/oled-burn-in/` (what causes OLED burn-in, safe wallpapers, habits); listed in `/guides/`, linked from `/amoled/` and the AMOLED battery guide.
 
 - 2026-12-06: A.31 — moved homepage-only CSS (category strip, mini cards, personal strip) out of the global bundle into `src/styles/home.css`; `npm run audit` passes again (37.4 KB).
