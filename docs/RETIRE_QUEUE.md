@@ -35,8 +35,9 @@ until it is re-made over a better background.
 - 2026-12-06: 2 more for the street lamp in falling snow code wallpaper: crimson-velvet-metro-tower-4k, crimson-velvet-monolith-plaza-4k.
 - 2026-12-06: 2 more for the winter spice flat lay code wallpaper: brutalist-terracotta-staircase-geometry-phone, crimson-velvet-skyline-dusk-phone.
 - 2026-12-06: 2 more for the New Year mirror ball code wallpaper: copper-sunset-canyon-glow-4k, crimson-velvet-mirage-ridge-4k.
+- 2026-12-06: 2 more for the hot chocolate mug code wallpaper: crimson-velvet-redrock-mesa-phone, cyberpunk-tokyo-neon-tower-phone.
 
-## Queue (92) — slug | orientation | category | colour | measured contrast/saturation
+## Queue (90) — slug | orientation | category | colour | measured contrast/saturation
 - aurora-emerald-curtains-night-phone | portrait | minimal | #083828 | contrast 0.45 sat 0.81
 - bauhaus-terracotta-arches-minimal-geometry | landscape | architecture | #e8d8c8 | contrast 0.78 sat 0.26
 - calm-slow-is-still-moving-archipelago-mist-quote-phone | portrait | motivation | #081838 | contrast 0.16 sat 0.96
@@ -44,9 +45,7 @@ until it is re-made over a better background.
 - crimson-solar-eclipse-nebula-4k | landscape | space | #180818 | contrast 0.37 sat 0.78
 - crimson-velvet-redrock-mesa-21-9 | landscape | minimal | #880808 | contrast 0.33 sat 0.82
 - crimson-velvet-redrock-mesa-4k | landscape | minimal | #080808 | contrast 0.22 sat 0.88
-- crimson-velvet-redrock-mesa-phone | portrait | minimal | #080808 | contrast 0.34 sat 0.81
 - crimson-velvet-skyline-dusk-4k | landscape | architecture | #080808 | contrast 0.33 sat 0.59
-- cyberpunk-tokyo-neon-tower-phone | portrait | dark | #080818 | contrast 0.17 sat 0.69
 - discipline-do-it-tired-gold-contours-quote-phone | portrait | motivation | #080808 | contrast 0.16 sat 0.44
 - discipline-keep-the-promise-timberline-quote-phone | portrait | motivation | #080808 | contrast 0.23 sat 0.31
 - discipline-want-most-over-want-now-copper-canyon-quote-4k | landscape | motivation | #180808 | contrast 0.24 sat 0.94
