@@ -129,6 +129,19 @@
   display: none;
 }
 
+/* Before grid.ts runs on device-default grids, match its initial orientation filter in CSS so
+   the wrong device's cards never paint and shift the top row (CLS). */
+@media (max-aspect-ratio: 1/1) {
+  [data-device-default='1']:not([data-grid-init='1']) .card:not([data-orientation='portrait']) {
+    display: none;
+  }
+}
+@media not all and (max-aspect-ratio: 1/1) {
+  [data-device-default='1']:not([data-grid-init='1']) .card:not([data-orientation='landscape']) {
+    display: none;
+  }
+}
+
 .card:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-card-hover);

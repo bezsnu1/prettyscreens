@@ -29,6 +29,23 @@ const featured = order === 'featured';
 const entries = ranked ?? (featured ? curateOrder(rawItems) : rawItems).slice(0, maxSsrItems).map((wp, rank) => ({ wp, rank }));
 const items = entries.map((e) => e.wp);
 const shownTotal = items.length + (moreSrc ? moreCount : 0);
+const orientCounts = new Map<string, number>();
+const cardList = entries.map(({ wp, rank }, i) => {
+  let initialHidden = i >= pageSize;
+  if (deviceDefault) {
+    const o = wp.data.orientation;
+    const n = orientCounts.get(o) ?? 0;
+    orientCounts.set(o, n + 1);
+    initialHidden = n >= pageSize;
+  }
+  return { wp, rank, i, initialHidden };
+});
+const initialShown = Math.min(items.length, pageSize);
+const initialCountText = moreSrc
+  ? `Showing ${initialShown}`
+  : items.length === initialShown
+    ? `${items.length} ${items.length === 1 ? 'wallpaper' : 'wallpapers'}`
+    : `Showing ${initialShown} of ${items.length}`;
 const pathKey = Astro.url.pathname.replace(/[^a-z0-9]+/gi, '-').replace(/(^-|-$)/g, '') || 'home';
 const gridId = `grid-${pathKey}-${items.length}`;
 
@@ -119,7 +136,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
       )}
 
       <span class="fbar-count" data-filter-count aria-live="polite">
-        {Math.min(items.length, pageSize)} of {items.length}
+        {initialCountText}
       </span>
     </div>
   )}
@@ -127,7 +144,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
   <div class="grid-box">
     <div class="grid" data-grid-container data-density="balanced">
       {/* With deviceDefault the first SSR cards may be hidden for this device, so none are eager */}
-      {entries.map(({ wp, rank }, i) => <WallpaperCard wp={wp} eager={!deviceDefault && i < 4} hidden={i >= pageSize} rank={rank} />)}
+      {cardList.map(({ wp, rank, i, initialHidden }) => <WallpaperCard wp={wp} eager={!deviceDefault && i < 4} hidden={initialHidden} rank={rank} />)}
     </div>
   </div>
 
