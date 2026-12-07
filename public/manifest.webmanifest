@@ -34,8 +34,8 @@
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "4K Wallpaper Studio",
-      "short_name": "Studio",
+      "name": "Wallpaper Maker",
+      "short_name": "Maker",
       "url": "/create/",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     },

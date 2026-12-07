@@ -45,6 +45,7 @@ export interface DiscoverFeedItem {
   categoryLabel: string;
   tier: string;
   tags: string[];
+  collections?: string[];
   added: string;
   downloads: DiscoverDownload[];
   /** preview.avif URL and its long side in px (used instead of a JPG when sharp enough) */

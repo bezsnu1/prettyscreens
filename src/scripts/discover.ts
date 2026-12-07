@@ -53,7 +53,43 @@ if (shell && feed) {
   let rendered = 0; // number of wallpaper items rendered from `order`
   let mode = 'foryou';
   let current = 0;
+  let activeCollection = '';
+  const collectionTitles: Record<string, string> = (() => {
+    try {
+      const parsed = JSON.parse(shell.getAttribute('data-collections') || '{}');
+      return parsed && typeof parsed === 'object' ? (parsed as Record<string, string>) : {};
+    } catch {
+      return {};
+    }
+  })();
+  const colBar = shell.querySelector<HTMLElement>('[data-feed-col]');
+  const colNameEl = shell.querySelector<HTMLElement>('[data-feed-col-name]');
+  const colClearBtn = shell.querySelector<HTMLButtonElement>('[data-feed-col-clear]');
   const slides = () => Array.from(feed.querySelectorAll<HTMLElement>('.feed-slide'));
+
+  const syncCollectionBar = () => {
+    if (!colBar || !colNameEl) return;
+    if (activeCollection) {
+      colNameEl.textContent = collectionTitles[activeCollection] || activeCollection.replace(/-/g, ' ');
+      colBar.hidden = false;
+    } else {
+      colBar.hidden = true;
+    }
+  };
+
+  const clearCollection = () => {
+    if (!activeCollection) return;
+    activeCollection = '';
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('collection');
+      history.replaceState(null, '', url);
+    } catch {}
+    syncCollectionBar();
+    reset();
+    feed.focus({ preventScroll: true });
+  };
+  colClearBtn?.addEventListener('click', clearCollection);
 
   const seededShuffle = <T,>(arr: T[], seed: number): T[] => {
     const a = [...arr];
@@ -67,11 +103,12 @@ if (shell && feed) {
   };
 
   const buildOrder = (startSlug?: string): DiscoverFeedItem[] => {
-    let list = items;
-    if (mode === 'portrait' || mode === 'landscape') list = items.filter((w) => w.orientation === mode);
+    const pool = activeCollection ? items.filter((w) => w.collections?.includes(activeCollection)) : items;
+    let list = pool;
+    if (mode === 'portrait' || mode === 'landscape') list = pool.filter((w) => w.orientation === mode);
     if (mode === 'foryou') {
-      const fit = items.filter((w) => w.orientation === (isPhone() ? 'portrait' : 'landscape'));
-      const base = fit.length >= 10 ? fit : items;
+      const fit = pool.filter((w) => w.orientation === (isPhone() ? 'portrait' : 'landscape'));
+      const base = fit.length >= 10 ? fit : pool;
       const seeds = new Set([...readStringList(SAVED_KEY), ...readStringList(RECENT_KEY)]);
       const likedTags = new Map<string, number>();
       items
@@ -108,7 +145,7 @@ if (shell && feed) {
     // Flat code art waiting for retirement goes last everywhere except the chronological tab.
     if (mode !== 'latest') list = [...list.filter((w) => !w.flat), ...list.filter((w) => w.flat)];
     if (startSlug) {
-      const hit = items.find((w) => w.id === startSlug);
+      const hit = pool.find((w) => w.id === startSlug) || (!activeCollection ? items.find((w) => w.id === startSlug) : undefined);
       if (hit) list = [hit, ...list.filter((w) => w.id !== startSlug)];
     }
     return list;
@@ -254,7 +291,8 @@ if (shell && feed) {
     // The server renders a phone wallpaper first; on a wide screen it only loaded a tiny
     // placeholder, so a desktop wallpaper leads there instead.
     const fits = !ssr?.orient || (ssr.orient === 'portrait') === isPhone();
-    const keep = ssr && !startSlug && fits ? ssr : null;
+    const ssrInCol = !activeCollection || items.some((w) => w.id === ssr?.slug && w.collections?.includes(activeCollection));
+    const keep = ssr && !startSlug && fits && ssrInCol ? ssr : null;
     ssr = null;
     order = buildOrder(startSlug || keep?.slug);
     rendered = 0;
@@ -264,6 +302,21 @@ if (shell && feed) {
     const ssrEl = keep ? feed.querySelector<HTMLElement>('[data-ssr]') : null;
     Array.from(feed.children).forEach((c) => c !== ssrEl && c.remove());
     feed.scrollTop = 0;
+    if (!order.length) {
+      ssrEl?.remove();
+      const empty = document.createElement('div');
+      empty.className = 'feed-empty';
+      const label = mode === 'portrait' ? 'phone' : mode === 'landscape' ? 'desktop' : 'matching';
+      empty.innerHTML = `<p>No ${escHtml(label)} wallpapers in this collection.</p><div class="feed-empty-actions"><button type="button" class="feed-empty-btn" data-empty-all-in-col>Show all in collection</button><button type="button" class="feed-empty-btn" data-empty-clear-col>Show all wallpapers</button></div>`;
+      empty.querySelector('[data-empty-all-in-col]')?.addEventListener('click', () => {
+        mode = 'foryou';
+        shell.querySelectorAll<HTMLElement>('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x.getAttribute('data-mode') === 'foryou')));
+        reset();
+      });
+      empty.querySelector('[data-empty-clear-col]')?.addEventListener('click', clearCollection);
+      feed.appendChild(empty);
+      return;
+    }
     appendBatch();
     const gen = ssrEl ? feed.querySelector<HTMLElement>('.feed-slide:not([data-ssr])') : null;
     if (ssrEl && keep?.im && gen && gen.dataset.slug === keep.slug) {
@@ -379,7 +432,13 @@ if (shell && feed) {
     .then(([data]: [unknown, void]) => {
       items = Array.isArray(data) ? (data as DiscoverFeedItem[]) : [];
       if (!items.length) return;
-      const start = new URLSearchParams(window.location.search).get('w') || undefined;
+      const params = new URLSearchParams(window.location.search);
+      const colParam = params.get('collection') || '';
+      if (colParam && items.some((w) => w.collections?.includes(colParam))) {
+        activeCollection = colParam;
+        syncCollectionBar();
+      }
+      const start = params.get('w') || undefined;
       reset(start);
       feed.setAttribute('aria-busy', 'false');
     })

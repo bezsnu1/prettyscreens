@@ -25,7 +25,7 @@ import { SITE } from '../site.config.mjs';
     </div>
   </div>
 
-  <div class="device-tip-box" id="shared-list-banner" hidden style="display:none;margin:0.75rem 0 1.25rem;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
+  <div class="shared-list-banner" id="shared-list-banner" hidden style="display:none;margin:0.75rem 0 1.25rem;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
     <p style="margin:0;" id="shared-list-text">Shared collection received.</p>
     <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
       <button type="button" class="btn btn-primary" id="import-shared-btn">Import all to my Saved</button>
@@ -80,4 +80,13 @@ import { SITE } from '../site.config.mjs';
   <script>
     import '../scripts/saved';
   </script>
+
+  <style>
+    .shared-list-banner {
+      padding: 0.9rem 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+  </style>
 </Base>

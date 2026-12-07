@@ -8,7 +8,7 @@ const featured = all.slice(0, 4);
 const allSlugs = all.map((w) => w.id);
 const categories = [...new Set(all.map((w) => w.data.category))].sort();
 ---
-<Base title="Page Not Found" description="The page or wallpaper you requested could not be found. Search or browse our latest free wallpapers.">
+<Base title="Page Not Found" description="The page or wallpaper you requested could not be found. Search or browse our latest free wallpapers." noindex>
   <section class="not-found-box" aria-labelledby="not-found-heading">
     <p class="not-found-code">404</p>
     <h1 id="not-found-heading">Page not found</h1>

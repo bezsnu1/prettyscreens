@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'wh-shell-v6';
+const SHELL_CACHE = 'wh-shell-v7';
 const IMG_CACHE = 'wh-img-v1';
 const MAX_IMG_ENTRIES = 60;
 const MAX_SHELL_ENTRIES = 40;
@@ -71,56 +71,62 @@ self.addEventListener('fetch', (event) => {
 
   // Wallpaper thumbnails & previews: cache-first with LRU cap (60 files)
   if (url.pathname.startsWith('/wallpapers/') && (url.pathname.endsWith('.webp') || url.pathname.endsWith('.avif'))) {
-    event.respondWith(
-      caches.open(IMG_CACHE).then(async (cache) => {
-        const cached = await cache.match(request);
-        if (cached) return cached;
-        const res = await fetch(request);
-        if (res.ok) {
-          cache.put(request, res.clone()).then(() => trimCache(IMG_CACHE, MAX_IMG_ENTRIES));
-        }
-        return res;
-      }),
-    );
+    let cacheWrite = Promise.resolve();
+    const responsePromise = caches.open(IMG_CACHE).then(async (cache) => {
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      const res = await fetch(request);
+      if (res.ok) {
+        cacheWrite = cache.put(request, res.clone()).then(() => trimCache(IMG_CACHE, MAX_IMG_ENTRIES));
+      }
+      return res;
+    });
+    event.respondWith(responsePromise);
+    event.waitUntil(responsePromise.then(() => cacheWrite).catch(() => {}));
     return;
   }
 
   // Immutable hashed assets: cache-first
   if (url.pathname.startsWith('/_astro/')) {
-    event.respondWith(
-      caches.match(request).then(
-        (cached) =>
-          cached ||
-          fetch(request).then((res) => {
-            if (res.ok) {
-              const copy = res.clone();
-              caches.open(SHELL_CACHE).then((c) => c.put(request, copy));
-            }
-            return res;
-          }),
-      ),
+    let cacheWrite = Promise.resolve();
+    const responsePromise = caches.match(request).then(
+      (cached) =>
+        cached ||
+        fetch(request).then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            cacheWrite = caches.open(SHELL_CACHE).then((c) => c.put(request, copy));
+          }
+          return res;
+        }),
     );
+    event.respondWith(responsePromise);
+    event.waitUntil(responsePromise.then(() => cacheWrite).catch(() => {}));
     return;
   }
 
   // HTML navigations: network-first (using navigationPreload when available) with 2.5s timeout fallback
   if (request.mode === 'navigate') {
+    let cacheWrite = Promise.resolve();
+    const cachePromise = caches.open(SHELL_CACHE);
+    const netPromise = Promise.resolve(event.preloadResponse)
+      .catch(() => undefined)
+      .then((preloaded) => preloaded || fetch(request))
+      .then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          cacheWrite = cachePromise
+            .then((cache) => cache.put(request, copy))
+            .then(() => trimCache(SHELL_CACHE, MAX_SHELL_ENTRIES));
+        }
+        return res;
+      });
+    event.waitUntil(netPromise.then(() => cacheWrite).catch(() => {}));
     event.respondWith(
       (async () => {
-        const cache = await caches.open(SHELL_CACHE);
+        const cache = await cachePromise;
         const cached = await cache.match(request);
-        const netPromise = Promise.resolve(event.preloadResponse)
-          .catch(() => undefined)
-          .then((preloaded) => preloaded || fetch(request))
-          .then((res) => {
-            if (res.ok) {
-              cache.put(request, res.clone()).then(() => trimCache(SHELL_CACHE, MAX_SHELL_ENTRIES));
-            }
-            return res;
-          });
-
         if (cached) {
-          netPromise.catch(() => {});
           const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve(cached), NAV_TIMEOUT_MS));
           try {
             return await Promise.race([netPromise, timeoutPromise]);
@@ -128,7 +134,6 @@ self.addEventListener('fetch', (event) => {
             return cached;
           }
         }
-
         try {
           return await netPromise;
         } catch {
