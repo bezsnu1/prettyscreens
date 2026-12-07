@@ -1,0 +1,49 @@
+{
+  "title": "Night Earth with Aurora from Orbit",
+  "description": "From orbit, glowing city lights cover the dark curve of the Earth while green aurora ribbons dance along the edge of the atmosphere.",
+  "story": "Golden networks of light trace continents in the dark. Above the thin blue rim, green curtains glow against the stars.",
+  "category": "space",
+  "tags": [
+    "earth",
+    "orbit",
+    "aurora",
+    "city lights",
+    "space",
+    "night",
+    "desktop"
+  ],
+  "color": "#080818",
+  "palette": [
+    "#080818",
+    "#303030",
+    "#607860",
+    "#306090",
+    "#486048"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/earth-night-city-lights-green-aurora-orbit-4k/thumb.webp",
+  "preview": "/wallpapers/earth-night-city-lights-green-aurora-orbit-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/earth-night-city-lights-green-aurora-orbit-4k/earth-night-city-lights-green-aurora-orbit-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/earth-night-city-lights-green-aurora-orbit-4k/earth-night-city-lights-green-aurora-orbit-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/earth-night-city-lights-green-aurora-orbit-4k/earth-night-city-lights-green-aurora-orbit-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

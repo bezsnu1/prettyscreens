@@ -1,0 +1,49 @@
+{
+  "title": "Stone Bridge over an Autumn Gorge",
+  "description": "An old mossy stone arch bridge spans a rushing stream in a narrow gorge, framed by orange and gold autumn trees and soft morning mist.",
+  "story": "White water tumbles over rocks under a weathered stone arch. Golden leaves crowd the steep slopes and a light haze hangs over the valley.",
+  "category": "nature",
+  "tags": [
+    "autumn",
+    "bridge",
+    "stream",
+    "gorge",
+    "forest",
+    "mist",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#303018",
+    "#484830",
+    "#606048",
+    "#909090"
+  ],
+  "orientation": "portrait",
+  "width": 1561,
+  "height": 2796,
+  "thumb": "/wallpapers/stone-arch-bridge-autumn-gorge-waterfall-phone/thumb.webp",
+  "preview": "/wallpapers/stone-arch-bridge-autumn-gorge-waterfall-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/stone-arch-bridge-autumn-gorge-waterfall-phone/stone-arch-bridge-autumn-gorge-waterfall-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/stone-arch-bridge-autumn-gorge-waterfall-phone/stone-arch-bridge-autumn-gorge-waterfall-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/stone-arch-bridge-autumn-gorge-waterfall-phone/stone-arch-bridge-autumn-gorge-waterfall-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

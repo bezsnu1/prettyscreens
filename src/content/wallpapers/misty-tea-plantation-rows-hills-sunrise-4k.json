@@ -1,0 +1,49 @@
+{
+  "title": "Misty Tea Plantation at Sunrise",
+  "description": "Curving rows of bright green tea bushes cover rolling hills while soft mist fills the valleys behind in warm early morning light.",
+  "story": "Neat green lines follow the shape of the land. Far away, layers of hills fade into a pale golden haze.",
+  "category": "nature",
+  "tags": [
+    "tea plantation",
+    "hills",
+    "green",
+    "mist",
+    "sunrise",
+    "countryside",
+    "desktop"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#304818",
+    "#d8d8d8",
+    "#607830",
+    "#a8c0c0"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/misty-tea-plantation-rows-hills-sunrise-4k/thumb.webp",
+  "preview": "/wallpapers/misty-tea-plantation-rows-hills-sunrise-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/misty-tea-plantation-rows-hills-sunrise-4k/misty-tea-plantation-rows-hills-sunrise-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/misty-tea-plantation-rows-hills-sunrise-4k/misty-tea-plantation-rows-hills-sunrise-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/misty-tea-plantation-rows-hills-sunrise-4k/misty-tea-plantation-rows-hills-sunrise-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

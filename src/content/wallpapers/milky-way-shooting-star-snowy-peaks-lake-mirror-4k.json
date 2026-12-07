@@ -1,0 +1,49 @@
+{
+  "title": "Milky Way over a Snowy Mountain Lake",
+  "description": "The Milky Way and a shooting star cross a deep blue sky above snowy peaks, mirrored perfectly in a calm alpine lake at night.",
+  "story": "A bright band of stars arcs over the range while a meteor streaks past. The still water doubles the whole sky below.",
+  "category": "space",
+  "tags": [
+    "milky way",
+    "stars",
+    "mountains",
+    "lake",
+    "reflection",
+    "night",
+    "desktop"
+  ],
+  "color": "#081828",
+  "palette": [
+    "#081828",
+    "#183048",
+    "#304860",
+    "#486078",
+    "#607890"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/milky-way-shooting-star-snowy-peaks-lake-mirror-4k/thumb.webp",
+  "preview": "/wallpapers/milky-way-shooting-star-snowy-peaks-lake-mirror-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/milky-way-shooting-star-snowy-peaks-lake-mirror-4k/milky-way-shooting-star-snowy-peaks-lake-mirror-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/milky-way-shooting-star-snowy-peaks-lake-mirror-4k/milky-way-shooting-star-snowy-peaks-lake-mirror-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/milky-way-shooting-star-snowy-peaks-lake-mirror-4k/milky-way-shooting-star-snowy-peaks-lake-mirror-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

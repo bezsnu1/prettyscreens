@@ -1,0 +1,49 @@
+{
+  "title": "Winding Alpine Pass Road",
+  "description": "A thin road zigzags up a green alpine valley toward rocky snow-capped peaks under dramatic grey clouds, seen from a high viewpoint.",
+  "story": "Switchbacks trace pale lines across green slopes far below. Jagged peaks with snow patches rise under a heavy, moving sky.",
+  "category": "nature",
+  "tags": [
+    "mountains",
+    "road",
+    "alpine",
+    "valley",
+    "clouds",
+    "summer",
+    "desktop"
+  ],
+  "color": "#283808",
+  "palette": [
+    "#283808",
+    "#484818",
+    "#606048",
+    "#9090a8",
+    "#c0c0c0"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/winding-alpine-pass-road-green-valley-peaks-4k/thumb.webp",
+  "preview": "/wallpapers/winding-alpine-pass-road-green-valley-peaks-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/winding-alpine-pass-road-green-valley-peaks-4k/winding-alpine-pass-road-green-valley-peaks-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/winding-alpine-pass-road-green-valley-peaks-4k/winding-alpine-pass-road-green-valley-peaks-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/winding-alpine-pass-road-green-valley-peaks-4k/winding-alpine-pass-road-green-valley-peaks-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}
