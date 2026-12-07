@@ -38,8 +38,9 @@ until it is re-made over a better background.
 - 2026-12-06: 2 more for the hot chocolate mug code wallpaper: crimson-velvet-redrock-mesa-phone, cyberpunk-tokyo-neon-tower-phone.
 - 2026-12-06: 2 more for the backlit dandelion code wallpaper: crimson-velvet-redrock-mesa-4k, crimson-velvet-skyline-dusk-4k.
 - 2026-12-07: 2 more for the star trails over a snowy valley code wallpaper: minimalist-pine-forest-under-moonlight, minimal-nordic-slate-horizon-waves-4k.
+- 2026-12-07: 2 more for the braided glacial river code wallpaper: ultrawide-crimson-dusk-ridge-21-9, ultrawide-nordic-midnight-peaks-21-9.
 
-## Queue (90) — slug | orientation | category | colour | measured contrast/saturation
+## Queue (88) — slug | orientation | category | colour | measured contrast/saturation
 - aurora-emerald-curtains-night-phone | portrait | minimal | #083828 | contrast 0.45 sat 0.81
 - bauhaus-terracotta-arches-minimal-geometry | landscape | architecture | #e8d8c8 | contrast 0.78 sat 0.26
 - calm-slow-is-still-moving-archipelago-mist-quote-phone | portrait | motivation | #081838 | contrast 0.16 sat 0.96
@@ -118,9 +119,7 @@ until it is re-made over a better background.
 - ultraviolet-orchid-silk-waves-phone | portrait | abstract | #381878 | contrast 0.38 sat 0.76
 - ultrawide-amber-nebula-horizon-21-9 | landscape | space | #180828 | contrast 0.17 sat 0.66
 - ultrawide-cobalt-silk-waves-21-9 | landscape | abstract | #081838 | contrast 0.18 sat 0.85
-- ultrawide-crimson-dusk-ridge-21-9 | landscape | minimal | #180818 | contrast 0.09 sat 0.71
 - ultrawide-emerald-fjord-dawn-21-9 | landscape | minimal | #081818 | contrast 0.22 sat 0.75
-- ultrawide-nordic-midnight-peaks-21-9 | landscape | minimal | #081828 | contrast 0.12 sat 0.65
 - warm-amber-desert-dunes-sunset-4k | landscape | minimal | #d87848 | contrast 0.45 sat 0.66
 - warm-travertine-minimal-portal-4k | landscape | minimal | #c8b8a8 | contrast 0.16 sat 0.14
 - winter-alpine-peaks-blue-hour-mist | landscape | minimal | #081828 | contrast 0.3 sat 0.68

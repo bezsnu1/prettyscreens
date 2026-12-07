@@ -1,0 +1,51 @@
+{
+  "title": "Glacial Braided River Over Black Sand From Above",
+  "description": "Aerial view of turquoise glacier meltwater braiding through black volcanic sand. A moody 4K desktop wallpaper with calm dark banks on the left for icons.",
+  "category": "nature",
+  "tags": [
+    "aerial",
+    "river",
+    "glacier",
+    "black sand",
+    "turquoise",
+    "landscape",
+    "iceland",
+    "desktop",
+    "4k"
+  ],
+  "color": "#383838",
+  "palette": [
+    "#383838",
+    "#306060",
+    "#187890",
+    "#3090a8",
+    "#487878"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/glacial-braided-river-black-sand-aerial-4k/thumb.webp",
+  "preview": "/wallpapers/glacial-braided-river-black-sand-aerial-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/glacial-braided-river-black-sand-aerial-4k/glacial-braided-river-black-sand-aerial-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/glacial-braided-river-black-sand-aerial-4k/glacial-braided-river-black-sand-aerial-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/glacial-braided-river-black-sand-aerial-4k/glacial-braided-river-black-sand-aerial-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07",
+  "story": "Seen from a drone high above, a glacial river splits into dozens of threads and rejoins them again, as braided rivers do on the black sand plains of Iceland. Milky turquoise shallows turn deep teal in the main channel, while the wet sand along each bank turns glossy and dark. Rendered entirely in code: the channels are contours of a domain-warped noise field, water colour follows depth, and the sand bars are lit by a low sun from the upper left."
+}
