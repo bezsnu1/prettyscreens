@@ -1,0 +1,88 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/always-on-display-wallpaper/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Always-On Display Wallpapers', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Always-On Display Wallpaper: What Looks Good Dimmed"
+  description="How always-on displays dim your lock screen on iPhone, Pixel and Samsung, and which wallpapers stay readable, calm and battery-friendly when the screen is asleep."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Always-on display wallpaper</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Always-on display wallpapers: what still looks good when the screen is dimmed</h1>
+    <p class="muted">
+      Newer phones never fully switch off. They keep the clock, and often a darkened copy of your wallpaper, on screen
+      all day. A picture that is stunning at full brightness can turn into a muddy grey smear at 5% brightness. Here is
+      how the dimmed mode works and how to pick a wallpaper that survives it.
+    </p>
+
+    <h2>What actually happens to your wallpaper</h2>
+    <p>
+      The details depend on the phone and the software version, so check your own settings, but the pattern is similar
+      everywhere:
+    </p>
+    <ul>
+      <li><strong>iPhone 14 Pro and newer.</strong> The lock screen stays lit at a very low brightness and refresh rate. The wallpaper is darkened heavily, and the clock and widgets stay visible. In Settings, under <em>Display &amp; Brightness</em> &rarr; <em>Always On Display</em>, you can switch off <em>Show Wallpaper</em> and <em>Show Notifications</em> so the screen goes almost black instead.</li>
+      <li><strong>Pixel and other Android phones.</strong> Most show a black screen with a clock and notification icons; recent versions can also show a dimmed wallpaper. Look in <em>Display</em> &rarr; <em>Lock screen</em> for the always-on options.</li>
+      <li><strong>Samsung Galaxy.</strong> Always On Display has its own clock styles and can show a picture or your lock screen wallpaper, depending on One UI version. The settings live under <em>Lock screen</em> &rarr; <em>Always On Display</em>.</li>
+    </ul>
+    <p>
+      Whatever the phone does, one rule holds: when the picture is dimmed, <strong>dark areas stay dark and mid-tones
+      sink towards black</strong>. Only the brightest parts keep any colour.
+    </p>
+
+    <h2>What makes a good always-on wallpaper</h2>
+    <ol>
+      <li><strong>One clear bright subject on a dark field.</strong> A lit window, a moon, a neon sign or a single flower against shadow still reads as a shape when dimmed. A foggy forest with similar tones everywhere becomes a grey patch.</li>
+      <li><strong>A calm top third.</strong> The clock sits there, and on an always-on screen it is the main content. Keep the area behind it free of bright detail.</li>
+      <li><strong>Large true-black areas.</strong> On OLED screens black pixels are switched off, so a dark picture uses almost no power and cannot cause uneven wear. See the <a href="/guides/amoled-battery/">AMOLED battery guide</a> and the <a href="/guides/oled-burn-in/">burn-in guide</a> for the numbers.</li>
+      <li><strong>Warm or saturated colours over pale pastels.</strong> Pale, low-contrast pictures lose the most when darkened. Deep blues, ambers and reds keep their character.</li>
+    </ol>
+
+    <h2>What to avoid</h2>
+    <ul>
+      <li><strong>Bright, evenly lit pictures</strong> such as white snowfields or overcast skies. Dimmed, they turn into a flat grey rectangle.</li>
+      <li><strong>Fine detail across the whole frame.</strong> It disappears when dimmed and only makes the clock harder to read.</li>
+      <li><strong>Text placed near the clock.</strong> Quotes and goals belong in the lower half; the <a href="/guides/add-text-to-wallpaper/">add text to a wallpaper guide</a> explains the safe zones.</li>
+    </ul>
+
+    <h2>A quick test before you commit</h2>
+    <p>
+      Set the wallpaper, lock the phone and wait for the always-on mode to start. Look at it for a few seconds in a dim
+      room, which is where you will see it most. If you can still tell what the picture shows and the clock is crisp,
+      keep it. If not, try a darker one, or pair a detailed lock screen with a plain home screen as described in the
+      <a href="/guides/lock-vs-home-screen/">lock screen vs home screen guide</a>.
+    </p>
+    <p>
+      iPhone users can also give each Focus its own lock screen, for example a minimal dark one for sleep; see
+      <a href="/guides/iphone-focus-lock-screens/">a different lock screen for each Focus</a>.
+    </p>
+
+    <h2>Where to find them here</h2>
+    <p>
+      The <a href="/amoled/">AMOLED collection</a> is built for exactly this: bright subjects on deep black. The
+      <a href="/collections/dark-mode-lock-screens/">dark mode lock screens</a> are a good second stop, and every
+      wallpaper page shows its dominant colours so you can judge the contrast before downloading.
+    </p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/amoled/" class="btn">Browse AMOLED wallpapers</a>
+      <a href="/phone/" class="btn secondary">All phone wallpapers</a>
+    </div>
+  </article>
+</Base>
