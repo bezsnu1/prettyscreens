@@ -432,15 +432,60 @@ function init(app: HTMLElement) {
   };
 
   app.querySelectorAll<HTMLElement>('[data-tab]').forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab!)));
-  app.querySelectorAll<HTMLElement>('[data-bg]').forEach((b) =>
-    b.addEventListener('click', () => {
-      st.bg = b.dataset.bg!;
-      st.ox = st.oy = 0;
-      pickInk();
-      sync();
-      schedule();
-    }),
-  );
+  // Delegated, so pictures added later work too.
+  app.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('[data-bg]');
+    if (!b) return;
+    st.bg = b.dataset.bg!;
+    st.ox = st.oy = 0;
+    pickInk();
+    sync();
+    schedule();
+  });
+
+  // The page ships with the first pictures only; this adds the others (hidden until asked for).
+  let allLoaded: Promise<boolean> | null = null;
+  const loadAll = () =>
+    (allLoaded ||= fetch('/maker-sources.json')
+      .then((r) => (r.ok ? (r.json() as Promise<Src[]>) : Promise.reject()))
+      .then((list) => {
+        const grid = app.querySelector<HTMLElement>('[data-panel="photos"] .mk-bgs')!;
+        for (const s of list) {
+          if (bySlug.has(s.slug)) continue;
+          bySlug.set(s.slug, s);
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'mk-bg';
+          b.dataset.bg = s.slug;
+          b.title = s.title;
+          b.hidden = true;
+          b.style.background = s.color;
+          b.setAttribute('aria-pressed', 'false');
+          const im = new Image(120, 120);
+          im.alt = '';
+          im.loading = 'lazy';
+          im.decoding = 'async';
+          im.src = s.thumb;
+          const name = document.createElement('span');
+          name.className = 'sr-only';
+          name.textContent = s.title;
+          b.append(im, name);
+          // Astro scopes the component styles with a data attribute; copy it from a server-rendered one.
+          const model = grid.firstElementChild;
+          if (model) {
+            for (const el of [b, im, name]) {
+              for (const at of model.getAttributeNames()) if (at.startsWith('data-astro-cid')) el.setAttribute(at, '');
+            }
+          }
+          grid.appendChild(b);
+        }
+        return true;
+      })
+      .catch(() => {
+        allLoaded = null;
+        status.textContent = 'More pictures could not be loaded. Check your connection and try again.';
+        return false;
+      }));
   const bind = (attr: string, key: 'font' | 'scale' | 'pos' | 'ink' | 'size') =>
     app.querySelectorAll<HTMLElement>(`[data-${attr}]`).forEach((b) =>
       b.addEventListener('click', () => {
@@ -458,9 +503,11 @@ function init(app: HTMLElement) {
   form.addEventListener('input', schedule);
   form.addEventListener('submit', (e) => e.preventDefault());
 
-  document.getElementById('mk-more')?.addEventListener('click', (e) => {
+  document.getElementById('mk-more')?.addEventListener('click', async (e) => {
+    const more = e.currentTarget as HTMLElement;
+    if (!(await loadAll())) return;
     app.querySelectorAll<HTMLElement>('[data-panel="photos"] [data-bg]').forEach((b) => (b.hidden = false));
-    (e.currentTarget as HTMLElement).hidden = true;
+    more.hidden = true;
   });
   let ideaIdx = Math.floor(Math.random() * IDEAS.length);
   document.getElementById('mk-idea')?.addEventListener('click', () => {
@@ -637,8 +684,14 @@ function init(app: HTMLElement) {
 
   textEl.value = defaults.text;
   authorEl.value = defaults.author;
-  readState();
-  if (!bySlug.has(st.bg) && st.bg !== 'mine') showTab('colors');
-  sync();
-  render();
+  const start = () => {
+    readState();
+    if (!bySlug.has(st.bg) && st.bg !== 'mine') showTab('colors');
+    sync();
+    render();
+  };
+  // A shared or "use this picture" link may point at a picture that is not in the page yet.
+  const wanted = new URLSearchParams(location.hash.slice(1)).get('bg') || new URLSearchParams(location.search).get('bg');
+  if (wanted && !okBg(wanted)) loadAll().then(start);
+  else start();
 }

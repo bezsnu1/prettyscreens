@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { getBrowseWallpapers, img } from './utils';
+import { getBrowseWallpapers, img, isCodeArt } from './utils';
 
 // Backgrounds for the wallpaper maker (/create/ and /motivation/create/).
 // Hand-picked sharp photographic wallpapers first, then every other listed wallpaper that is not
@@ -44,6 +44,7 @@ export async function makerSources(): Promise<MakerSource[]> {
     o: w.data.orientation,
   });
   const picked = PICKS.map((id) => all.find((w) => w.id === id)).filter((w): w is (typeof all)[number] => Boolean(w));
-  const rest = all.filter((w) => !PICKS.includes(w.id));
+  // Photos before code renders.
+  const rest = all.filter((w) => !PICKS.includes(w.id)).sort((a, b) => Number(isCodeArt(a.id)) - Number(isCodeArt(b.id)));
   return [...picked, ...rest].map(toSrc);
 }

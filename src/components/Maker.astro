@@ -9,7 +9,9 @@ interface Props {
   defaultAuthor?: string;
 }
 const { sources, defaultText = '', defaultAuthor = '' } = Astro.props;
+// Only these are in the HTML; the rest comes from /maker-sources.json on demand.
 const FIRST = 18;
+const first = sources.slice(0, FIRST);
 
 // Soft "aesthetic" colour backgrounds (drawn in the browser, any size, never pixelated).
 const GRADIENTS = [
@@ -42,7 +44,7 @@ const SIZES = [
   { id: '5120x1440', name: 'Two monitors', sub: '5120×1440' },
 ];
 ---
-<div class="mk" data-mk-app data-sources={JSON.stringify(sources)} data-gradients={JSON.stringify(GRADIENTS)} data-default-text={defaultText} data-default-author={defaultAuthor}>
+<div class="mk" data-mk-app data-sources={JSON.stringify(first)} data-gradients={JSON.stringify(GRADIENTS)} data-default-text={defaultText} data-default-author={defaultAuthor}>
   <div class="mk-stage">
     <div class="mk-canvas-wrap" id="mk-wrap">
       <canvas id="mk-canvas" class="mk-canvas" width="1290" height="2796" aria-label="Preview of your wallpaper"></canvas>
@@ -75,8 +77,8 @@ const SIZES = [
       </div>
       <div class="mk-panel" data-panel="photos" role="tabpanel">
         <div class="mk-bgs" role="group" aria-label="Photos">
-          {sources.map((s, i) => (
-            <button type="button" class="mk-bg" data-bg={s.slug} aria-pressed="false" title={s.title} hidden={i >= FIRST} style={`background:${s.color}`}>
+          {first.map((s) => (
+            <button type="button" class="mk-bg" data-bg={s.slug} aria-pressed="false" title={s.title} style={`background:${s.color}`}>
               <img src={s.thumb} alt="" width="120" height="120" loading="lazy" decoding="async" />
               <span class="sr-only">{s.title}</span>
             </button>

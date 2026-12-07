@@ -60,6 +60,10 @@
   ! Cache-Control
   Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800
 
+/maker-sources.json
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800
+
 /discover-feed.json
   ! Cache-Control
   Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800
