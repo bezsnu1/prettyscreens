@@ -76,7 +76,7 @@ if (form && input && status && results) {
   const renderRecent = () => {
     if (!recentWrap || !recentChips) return;
     const list = readRecent();
-    recentWrap.hidden = list.length === 0;
+    recentWrap.hidden = list.length === 0 || Boolean(input?.value.trim());
     recentChips.innerHTML = list
       .map((term) => `<button type="button" class="filter-pill" data-recent-q="${escHtml(term)}">${escHtml(term)}</button>`)
       .join('');
@@ -174,6 +174,11 @@ if (form && input && status && results) {
     else if (activeOrientation === 'portrait') notes.push('Phone');
     if (activeColor !== 'all') notes.push(activeColor);
     const noteStr = notes.length ? ` (${notes.join(', ')})` : '';
+
+    // With a query typed, starter chips only push the results off a phone screen.
+    const popular = document.getElementById('search-popular-wrap');
+    if (popular) popular.hidden = Boolean(query) && items.length > 0;
+    if (recentWrap) recentWrap.hidden = Boolean(query) || readRecent().length === 0;
 
     if (!query) {
       status.textContent = `Showing ${items.length} ${items.length === 1 ? 'wallpaper' : 'wallpapers'}${noteStr}. Type to filter instantly.`;
