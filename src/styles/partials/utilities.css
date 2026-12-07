@@ -143,15 +143,6 @@
     flex-shrink: 0;
   }
 
-  .filter-select {
-    font-size: 0.76rem;
-    padding: 0.28rem 0.55rem;
-  }
-
-  .filter-count {
-    font-size: 0.72rem;
-  }
-
   /* Tighter Gallery Grid & Category Strip */
   .grid {
     column-gap: 8px;
@@ -328,7 +319,6 @@
 /* Touch screens: comfortable tap targets for shared controls (13.12 review). */
 @media (pointer: coarse), (max-width: 760px) {
   .filter-pill,
-  .filter-select,
   .filter-group input:not([type='checkbox']):not([type='range']) {
     min-height: 44px;
   }

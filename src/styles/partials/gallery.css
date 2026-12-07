@@ -330,13 +330,6 @@
   flex-wrap: wrap;
 }
 
-.filter-count {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
 .filter-label {
   font-size: 0.72rem;
   font-weight: 700;
@@ -368,26 +361,6 @@
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
-}
-
-@media (max-width: 720px) {
-  .filter-meta {
-    margin-left: 0;
-    width: 100%;
-    justify-content: space-between;
-  }
-}
-
-.filter-select {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 600;
-  padding: 0.34rem 0.65rem;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
 }
 
 .filter-empty,
