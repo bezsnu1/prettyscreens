@@ -1,0 +1,49 @@
+{
+  "title": "Sea Cliff Waterfall into a Turquoise Cove",
+  "description": "A tall waterfall drops straight from green sea cliffs into a turquoise ocean cove, lit gold by the setting sun.",
+  "story": "On a wild coast, a stream plunges off a green cliff straight into the sea. The cove below glows turquoise while the setting sun turns the clifftops gold. The waterfall runs down the centre of the screen.",
+  "category": "nature",
+  "tags": [
+    "waterfall",
+    "cliffs",
+    "ocean",
+    "cove",
+    "turquoise",
+    "sunset",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#303018",
+    "#484830",
+    "#786030",
+    "#a87848"
+  ],
+  "orientation": "portrait",
+  "width": 1561,
+  "height": 2796,
+  "thumb": "/wallpapers/sea-cliff-waterfall-turquoise-cove-sunset-phone/thumb.webp",
+  "preview": "/wallpapers/sea-cliff-waterfall-turquoise-cove-sunset-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/sea-cliff-waterfall-turquoise-cove-sunset-phone/sea-cliff-waterfall-turquoise-cove-sunset-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/sea-cliff-waterfall-turquoise-cove-sunset-phone/sea-cliff-waterfall-turquoise-cove-sunset-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/sea-cliff-waterfall-turquoise-cove-sunset-phone/sea-cliff-waterfall-turquoise-cove-sunset-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

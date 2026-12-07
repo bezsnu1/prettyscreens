@@ -1,0 +1,49 @@
+{
+  "title": "Binary Stars Inside a Swirling Nebula",
+  "description": "A blue and an orange star orbit each other inside a swirling gas nebula, lighting it in contrasting colours against black space.",
+  "story": "Two suns, one hot blue and one orange, sit at the heart of a glowing cloud of gas and dust that swirls around them. Each lights the nebula in its own colour. The pair sits on the right, leaving the left side dark for icons.",
+  "category": "space",
+  "tags": [
+    "space",
+    "binary stars",
+    "nebula",
+    "stars",
+    "blue",
+    "orange",
+    "desktop"
+  ],
+  "color": "#080818",
+  "palette": [
+    "#080818",
+    "#303030",
+    "#484848",
+    "#907878",
+    "#d8f0ff"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/binary-stars-blue-orange-nebula-deep-space-4k/thumb.webp",
+  "preview": "/wallpapers/binary-stars-blue-orange-nebula-deep-space-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/binary-stars-blue-orange-nebula-deep-space-4k/binary-stars-blue-orange-nebula-deep-space-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/binary-stars-blue-orange-nebula-deep-space-4k/binary-stars-blue-orange-nebula-deep-space-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/binary-stars-blue-orange-nebula-deep-space-4k/binary-stars-blue-orange-nebula-deep-space-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

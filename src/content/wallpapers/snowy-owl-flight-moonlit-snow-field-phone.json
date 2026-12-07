@@ -1,0 +1,49 @@
+{
+  "title": "Snowy Owl in Flight Under the Moon",
+  "description": "A snowy owl glides silently over a moonlit snowy field at night, wings spread wide under a full moon and a starry sky.",
+  "story": "On a bright moonlit night, a snowy owl sweeps low over a frozen field on wide white wings. The full moon and the Milky Way shine above, and the snow glows soft blue below. The owl flies through the middle of the screen.",
+  "category": "nature",
+  "tags": [
+    "winter",
+    "snowy owl",
+    "birds",
+    "night",
+    "moon",
+    "snow",
+    "phone"
+  ],
+  "color": "#081828",
+  "palette": [
+    "#081828",
+    "#304860",
+    "#183048",
+    "#486078",
+    "#607890"
+  ],
+  "orientation": "portrait",
+  "width": 1561,
+  "height": 2796,
+  "thumb": "/wallpapers/snowy-owl-flight-moonlit-snow-field-phone/thumb.webp",
+  "preview": "/wallpapers/snowy-owl-flight-moonlit-snow-field-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/snowy-owl-flight-moonlit-snow-field-phone/snowy-owl-flight-moonlit-snow-field-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/snowy-owl-flight-moonlit-snow-field-phone/snowy-owl-flight-moonlit-snow-field-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/snowy-owl-flight-moonlit-snow-field-phone/snowy-owl-flight-moonlit-snow-field-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

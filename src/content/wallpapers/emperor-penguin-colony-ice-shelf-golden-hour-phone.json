@@ -1,0 +1,49 @@
+{
+  "title": "Emperor Penguins on an Ice Shelf",
+  "description": "A colony of emperor penguins stands on a snowy Antarctic ice shelf at golden hour, with blue icebergs and a low warm sun behind.",
+  "story": "At the edge of Antarctica, a large colony of emperor penguins gathers on the ice. Blue icebergs rise behind them and the low sun warms the snow. The colony fills the lower half, under a soft glowing sky.",
+  "category": "nature",
+  "tags": [
+    "antarctica",
+    "penguins",
+    "animals",
+    "ice",
+    "icebergs",
+    "golden hour",
+    "phone"
+  ],
+  "color": "#f8e8c8",
+  "palette": [
+    "#f8e8c8",
+    "#606060",
+    "#484848",
+    "#7890a8",
+    "#303030"
+  ],
+  "orientation": "portrait",
+  "width": 1561,
+  "height": 2796,
+  "thumb": "/wallpapers/emperor-penguin-colony-ice-shelf-golden-hour-phone/thumb.webp",
+  "preview": "/wallpapers/emperor-penguin-colony-ice-shelf-golden-hour-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/emperor-penguin-colony-ice-shelf-golden-hour-phone/emperor-penguin-colony-ice-shelf-golden-hour-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/emperor-penguin-colony-ice-shelf-golden-hour-phone/emperor-penguin-colony-ice-shelf-golden-hour-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/emperor-penguin-colony-ice-shelf-golden-hour-phone/emperor-penguin-colony-ice-shelf-golden-hour-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}
