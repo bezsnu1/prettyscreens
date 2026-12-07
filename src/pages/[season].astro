@@ -65,7 +65,7 @@ const jsonLd = [
     {s.intro.map((p) => <p class="muted prose">{p}</p>)}
   </div>
 
-  <Grid items={items} filterable={true} />
+  <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />
 
   <section class="season-more" aria-labelledby="season-more-heading">
     <h2 id="season-more-heading">Keep browsing</h2>

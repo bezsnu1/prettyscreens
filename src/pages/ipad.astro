@@ -51,6 +51,6 @@ const jsonLd = [
     {items.length} high-resolution wallpapers that stay razor-sharp on iPad Pro Tandem OLED and iPad Air screens across both portrait and landscape orientations. Need an exact 2048×2732 canvas? Make your own in the <a href="/create/">Wallpaper Maker</a> (iPad / tablet size), or read <a href="/guides/ipad/">how to set an iPad wallpaper</a>.
   </p>
 
-  <Grid items={items} filterable={true} />
+  <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />
   <Ad placement="top-banner" />
 </Base>

@@ -203,6 +203,7 @@ export function curateOrder<T extends WallpaperEntry>(items: T[]): T[] {
   for (const g of groups.values()) {
     curateGroup(g).forEach((w, i) => ranked.push({ w, pos: (i + 0.5) / g.length }));
   }
-  const q = (w: WallpaperEntry) => (QUEUED.has(w.id) ? 1 : 0);
+  // Photos, then code renders, then flat pieces: the variety rule above must not pull renders forward.
+  const q = (w: WallpaperEntry) => (QUEUED.has(w.id) ? 2 : CODE_ART.has(w.id) ? 1 : 0);
   return ranked.sort((a, b) => q(a.w) - q(b.w) || a.pos - b.pos).map((r) => r.w as T);
 }
