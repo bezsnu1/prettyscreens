@@ -192,7 +192,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.40 Newest page: group by week** (done 2026-12-07: "Latest drops" per-day counts line) — `/new/` is one undifferentiated grid of 24; add small "This week / Earlier" dividers so returning visitors see what is new (`src/pages/new.astro`).
 - [x] **A.41 Guide: aspect ratios explained (16:9 vs 16:10 vs 21:9)** (done 2026-12-07) — check `screen-resolutions` first; if ratios are only touched briefly, add a focused guide on picking a file for each ratio, linked from `/ultrawide/` and `/desktop/`.
 
+- [x] **A.42 Guide: Windows lock screen wallpaper** (done 2026-12-07: `/guides/windows-lock-screen-wallpaper/`, listed in `/guides/`, linked from the Windows 10/11 guides) — sign-in screen, Spotlight, clock-safe images.
+
 ## Completed Log
+- **2026-12-07**: 11.4 — new guide `/guides/windows-lock-screen-wallpaper/` (Windows 11/10 steps, Spotlight, sign-in screen, clock-safe pictures); listed on `/guides/`, linked from the Windows 10 and 11 guides. Build passes.
 - **2026-12-07**: Audit of home, `/new/` and `/motivation/` at 390/1440px (no visible flaws). 11.4 — new guide `/guides/wallpaper-per-virtual-desktop/` (Windows 11 Task View, macOS Spaces, Windows 10/Linux limits, phone equivalents, matching sets); listed in `/guides/` and linked from three guides. Build passes.
 - **2026-12-07**: 11.1 — new code wallpaper `winter-star-trails-snowy-valley-glowing-tent-night-4k` (3840×2160, contrast 0.76 / saturation 0.75, similarity gate passed): long-exposure star trails around the pole over a snowy spruce valley with a lit tent (`scripts/render-star-trails-tent.mjs`). First flat-vector foreground was rejected and redone as a near-black photographic one. Retired 2 flat pieces. Build passes.
 - **2026-12-06**: 11.1 — new code wallpaper `backlit-dandelion-seed-head-drifting-seeds-golden-sun-4k` (3840×2160, contrast 0.69 / saturation 0.59, similarity gate passed, checked at 100%): backlit dandelion with ~400 seeds as filament fans in three depth layers over meadow bokeh and a low sun (`scripts/render-dandelion-seed-head.mjs`). Retired 2 flat landscape pieces. Build and audit pass.

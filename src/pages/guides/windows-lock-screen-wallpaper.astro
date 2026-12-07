@@ -1,0 +1,88 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/windows-lock-screen-wallpaper/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Windows Lock Screen Wallpaper', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Set a Custom Lock Screen Wallpaper on Windows"
+  description="Change the Windows 11 and Windows 10 lock screen and sign-in background to your own picture, turn off Spotlight tips and choose an image that keeps the clock readable."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Windows lock screen</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Set a custom lock screen wallpaper on Windows</h1>
+    <p class="muted">
+      The desktop background and the lock screen are two separate settings on Windows. This guide shows where the lock
+      screen picture lives, how to make the sign-in screen match it, and what kind of image looks good behind the clock.
+    </p>
+
+    <h2>Windows 11</h2>
+    <ol>
+      <li>Download the picture to a folder you will not move, for example <em>Pictures</em>.</li>
+      <li>Open <strong>Settings → Personalization → Lock screen</strong>.</li>
+      <li>Next to <strong>Personalize your lock screen</strong>, change <em>Windows Spotlight</em> to <strong>Picture</strong>.</li>
+      <li>Choose <strong>Browse photos</strong>, pick your file and confirm.</li>
+      <li>Leave <strong>Show the lock screen background picture on the sign-in screen</strong> switched on so the picture also sits behind the password box.</li>
+    </ol>
+    <p>
+      Press <kbd>Win</kbd> + <kbd>L</kbd> to lock the PC and check the result straight away.
+    </p>
+
+    <h2>Windows 10</h2>
+    <ol>
+      <li>Open <strong>Settings → Personalization → Lock screen</strong>.</li>
+      <li>Under <strong>Background</strong> choose <strong>Picture</strong> (or <strong>Slideshow</strong> for a rotating set).</li>
+      <li>Click <strong>Browse</strong> and select the file.</li>
+      <li>Scroll down and switch on <strong>Show lock screen background picture on the sign-in screen</strong>.</li>
+    </ol>
+
+    <h2>Why Spotlight keeps coming back</h2>
+    <p>
+      Windows Spotlight downloads a new Microsoft picture every day and adds small tips on top. If you want only your own
+      images, switch the lock screen to <strong>Picture</strong> or <strong>Slideshow</strong>. The same page has a toggle for
+      lock screen status and tips, which you can turn off if you dislike the extra widgets.
+    </p>
+
+    <h2>Which picture works behind the clock</h2>
+    <ul>
+      <li><strong>Calm space near the top.</strong> The clock and date sit in the upper half. A busy sky or a bright sun right there makes the white text hard to read.</li>
+      <li><strong>Darker or mid-tone images.</strong> Lock screen text is white, so deep blues, forests and night scenes need no extra effort. Very bright pictures fade the clock.</li>
+      <li><strong>Keep the sign-in box in mind.</strong> The user picture and password field are centred near the bottom half, so avoid important details exactly in the middle.</li>
+      <li><strong>Use the native size.</strong> A 16:9 or 16:10 file at your screen's resolution is cropped least. See <a href="/guides/aspect-ratios/">aspect ratios explained</a>.</li>
+    </ul>
+
+    <h2>A matching set</h2>
+    <p>
+      For a tidy look, use one picture on the lock screen and a quieter variant of the same palette on the desktop, where
+      <a href="/guides/wallpaper-for-desktop-icons/">icons need calm areas</a>. Dark pictures also help with
+      <a href="/guides/wallpaper-eye-comfort-night/">eye comfort at night</a>.
+    </p>
+
+    <h2>If it does not change</h2>
+    <ul>
+      <li>The file was moved or deleted after you picked it. Select it again from a permanent folder.</li>
+      <li>A work or school PC may be managed by an administrator and lock this setting.</li>
+      <li>The picture looks soft: the file is smaller than your screen. Pick a larger one, see the <a href="/guides/blurry-wallpaper-fix/">blurry wallpaper fix</a>.</li>
+    </ul>
+    <p>Setting the normal desktop background instead? Follow the <a href="/guides/windows-11/">Windows 11</a> or <a href="/guides/windows-10/">Windows 10</a> guide.</p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/dark/" class="btn">Browse dark wallpapers</a>
+      <a href="/desktop/" class="btn secondary">Browse desktop</a>
+    </div>
+  </article>
+</Base>
