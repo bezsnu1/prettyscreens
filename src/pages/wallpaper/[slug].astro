@@ -36,7 +36,14 @@ export async function getStaticPaths() {
     const [r2, g2, b2] = hexToRgb(b);
     return Math.hypot(r1 - r2, g1 - g2, b1 - b2);
   };
-  const closeColor = (a: string, b: string) => colorDist(a, b) < 85;
+  // Dominant colours are near-black for most darker photos, so compare whole palettes instead.
+  type Wp = (typeof pages)[number];
+  const swatches = (w: Wp) => w.data.palette ?? [w.data.color];
+  const paletteDist = (a: Wp, b: Wp) => {
+    const other = swatches(b);
+    const own = swatches(a);
+    return own.reduce((sum, c) => sum + Math.min(...other.map((o) => colorDist(c, o))), 0) / own.length;
+  };
 
   const quotes = all.filter((o) => isMotivation(o));
   const browse = all.filter((o) => !isMotivation(o));
@@ -54,7 +61,7 @@ export async function getStaticPaths() {
           o.data.tags.filter((t) => wp.data.tags.includes(t)).length * 2 +
           (o.data.category === wp.data.category ? 1 : 0) +
           (o.data.orientation === wp.data.orientation ? 1 : 0) +
-          (closeColor(o.data.color, wp.data.color) ? 1 : 0) -
+          (familyOf(o) === familyOf(wp) ? 1 : 0) -
           renderPenalty(o.id),
       }))
       .filter((x) => x.score > 0)
@@ -62,8 +69,8 @@ export async function getStaticPaths() {
       .slice(0, 6)
       .map((x) => x.o);
     const colorMatches = pool
-      .filter((o) => o.id !== wp.id)
-      .map((o) => ({ o, dist: colorDist(o.data.color, wp.data.color) + renderPenalty(o.id) * 20 }))
+      .filter((o) => o.id !== wp.id && familyOf(o) === familyOf(wp) && !related.includes(o))
+      .map((o) => ({ o, dist: paletteDist(wp, o) + renderPenalty(o.id) * 20 }))
       .sort((a, b) => a.dist - b.dist)
       .slice(0, 4)
       .map((x) => x.o);

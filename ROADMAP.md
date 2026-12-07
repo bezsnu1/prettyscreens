@@ -405,3 +405,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-08**: The search page colour filter uses the same `family` field (it still guessed from the near-black dominant colour; Purple showed almost nothing).
 - **2026-12-08**: 11.2: 13 photo descriptions that were under 120 characters now meet the 120–160 rule.
 - **2026-12-08**: Thumbnail weight cap in `lib.mjs` (`writeThumbs`: webp ~90 KB, AVIF ~70 KB, stepping quality down); the 52 heaviest regenerated, about 2 MB lighter in total, largest webp 204 -> 175 KB.
+- **2026-12-08**: "Match with similar color" on wallpaper pages now compares whole palettes within the same colour family (dark photos used to match any other dark file) and no longer repeats the pictures already under similar wallpapers.

@@ -24,7 +24,7 @@ const { slug, related, colorMatches } = Astro.props;
   <section aria-labelledby="color-match-heading" style="margin-top:2rem;">
     <div class="section-head">
       <h2 id="color-match-heading">Match with similar color</h2>
-      <span class="section-count">{colorMatches.length} closest tones</span>
+      <span class="section-count">{colorMatches.length} in close tones</span>
     </div>
     <Grid items={colorMatches} />
   </section>
