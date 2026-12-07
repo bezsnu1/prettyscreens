@@ -1,0 +1,49 @@
+{
+  "title": "Earth Rising Over the Lunar Horizon",
+  "description": "The blue and white Earth rises over the grey cratered surface of the Moon against black space, with sharp lunar detail.",
+  "story": "Standing on the Moon, you watch the Earth climb above a horizon of grey dust and craters. Blue oceans and white clouds glow against black space. The planet sits on the right third, the dark sky on the left stays calm.",
+  "category": "space",
+  "tags": [
+    "space",
+    "earth",
+    "moon",
+    "planet",
+    "blue",
+    "grey",
+    "desktop"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#303030",
+    "#787878",
+    "#484848",
+    "#606060"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/earth-rising-over-lunar-horizon-4k/thumb.webp",
+  "preview": "/wallpapers/earth-rising-over-lunar-horizon-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/earth-rising-over-lunar-horizon-4k/earth-rising-over-lunar-horizon-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/earth-rising-over-lunar-horizon-4k/earth-rising-over-lunar-horizon-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/earth-rising-over-lunar-horizon-4k/earth-rising-over-lunar-horizon-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}
