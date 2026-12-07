@@ -42,8 +42,9 @@ until it is re-made over a better background.
 - 2026-12-08: 2 more for the Fair Isle knit code wallpaper: iridescent-sapphire-fluid-waves-phone, liquid-tangerine-gold-ribbons-phone.
 - 2026-12-09: 2 more for the alpenglow cloud-sea code wallpaper: nordic-emerald-timberline-summit-4k, nordic-emerald-fjord-ridge-4k.
 - 2026-12-07: 2 more for the frosty pine forest sunbeams code wallpaper: nordic-emerald-fjord-ridge-phone, twilight-lavender-peach-mist-horizon.
+- 2026-12-07: 2 more for the golden-hour dunes code wallpaper: warm-amber-desert-dunes-sunset-4k, terracotta-solstice-minimal-dunes-4k.
 
-## Queue (82) — slug | orientation | category | colour | measured contrast/saturation
+## Queue (80) — slug | orientation | category | colour | measured contrast/saturation
 - aurora-emerald-curtains-night-phone | portrait | minimal | #083828 | contrast 0.45 sat 0.81
 - bauhaus-terracotta-arches-minimal-geometry | landscape | architecture | #e8d8c8 | contrast 0.78 sat 0.26
 - calm-slow-is-still-moving-archipelago-mist-quote-phone | portrait | motivation | #081838 | contrast 0.16 sat 0.96
@@ -112,12 +113,10 @@ until it is re-made over a better background.
 - study-open-the-book-terracotta-stairs-quote-phone | portrait | motivation | #582818 | contrast 0.25 sat 0.69
 - sunlit-sandstone-colonnade-minimal-4k | landscape | architecture | #d8c8b8 | contrast 0.29 sat 0.13
 - sunset-coral-indigo-mesh-spheres | portrait | abstract | #281848 | contrast 0.38 sat 0.54
-- terracotta-solstice-minimal-dunes-4k | landscape | minimal | #481808 | contrast 0.6 sat 0.91
 - ultraviolet-orchid-silk-waves-phone | portrait | abstract | #381878 | contrast 0.38 sat 0.76
 - ultrawide-amber-nebula-horizon-21-9 | landscape | space | #180828 | contrast 0.17 sat 0.66
 - ultrawide-cobalt-silk-waves-21-9 | landscape | abstract | #081838 | contrast 0.18 sat 0.85
 - ultrawide-emerald-fjord-dawn-21-9 | landscape | minimal | #081818 | contrast 0.22 sat 0.75
-- warm-amber-desert-dunes-sunset-4k | landscape | minimal | #d87848 | contrast 0.45 sat 0.66
 - warm-travertine-minimal-portal-4k | landscape | minimal | #c8b8a8 | contrast 0.16 sat 0.14
 - winter-alpine-peaks-blue-hour-mist | landscape | minimal | #081828 | contrast 0.3 sat 0.68
 - work-ship-it-then-make-it-better-timberline-quote-4k | landscape | motivation | #081808 | contrast 0.23 sat 0.83
