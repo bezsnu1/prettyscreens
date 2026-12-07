@@ -200,6 +200,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.46 Guide: Android home-screen wallpaper scrolling and launcher quirks** (done 2026-12-07: `/guides/android-wallpaper-scrolling/`, listed in `/guides/`, linked from the Android and Samsung guides) — Pixel/Samsung/Nova behaviour with wide wallpapers (`src/pages/guides/android.astro` link).
 
 ## Completed Log
+- **2026-12-07**: Wallpaper pages: similar and same-colour suggestions next to a photo now favour photos over code renders.
 - **2026-12-07**: Season and device pages (christmas, winter, new-year, iphone, android, ipad, mac, dark, light, minimal, 4k, ultrawide) now use the Best order and 48 cards (heaviest HTML 207 KB -> 147 KB). Best order keeps code renders behind all photos (the colour-variety rule was pulling them forward). Checked /christmas/ at 1440px.
 - **2026-12-07**: Wallpaper maker pages: HTML 304 KB -> 51 KB (audit budget 320 KB). Only 18 pictures are inline; the rest load from /maker-sources.json on "Show more" or a ?bg= link; photos listed before code renders. Checked at 390px and 1440px.
 - **2026-12-07**: Feed: opens on an in-season photo that rotates daily (was a code render), code art now follows all photos in For you, the rail button reads Download and a one-time hint points to set-up steps. Checked at 390px; build, check, tests, audit pass.

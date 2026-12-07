@@ -10,7 +10,7 @@ import Palette from '../../components/wallpaper/Palette.astro';
 import DownloadPanel from '../../components/wallpaper/DownloadPanel.astro';
 import PrevNext from '../../components/wallpaper/PrevNext.astro';
 import SimilarGrid from '../../components/wallpaper/SimilarGrid.astro';
-import { COLOR_META, getAllWallpapers, getColorFamily, getResolutionTier, getWallpapers, img, isMotivation, isRetired, slugify, titleCase, type ColorFamily } from '../../lib/utils';
+import { COLOR_META, getAllWallpapers, getColorFamily, getResolutionTier, getWallpapers, img, isMotivation, isRetired, slugify, titleCase, type ColorFamily, isCodeArt } from '../../lib/utils';
 import { SITE } from '../../site.config.mjs';
 
 export async function getStaticPaths() {
@@ -44,6 +44,8 @@ export async function getStaticPaths() {
     // Quote wallpapers link only to quote wallpapers, the rest only to the rest (owner 2026-12-05).
     const pool = isMotivation(wp) ? quotes : browse;
     const idx = pool.findIndex((o) => o.id === wp.id);
+    // Next to a photo, suggest photos rather than code renders.
+    const renderPenalty = (id: string) => (isCodeArt(id) && !isCodeArt(wp.id) ? 3 : 0);
     const related = pool
       .filter((o) => o.id !== wp.id)
       .map((o) => ({
@@ -52,7 +54,8 @@ export async function getStaticPaths() {
           o.data.tags.filter((t) => wp.data.tags.includes(t)).length * 2 +
           (o.data.category === wp.data.category ? 1 : 0) +
           (o.data.orientation === wp.data.orientation ? 1 : 0) +
-          (closeColor(o.data.color, wp.data.color) ? 1 : 0),
+          (closeColor(o.data.color, wp.data.color) ? 1 : 0) -
+          renderPenalty(o.id),
       }))
       .filter((x) => x.score > 0)
       .sort((a, b) => b.score - a.score)
@@ -60,7 +63,7 @@ export async function getStaticPaths() {
       .map((x) => x.o);
     const colorMatches = pool
       .filter((o) => o.id !== wp.id)
-      .map((o) => ({ o, dist: colorDist(o.data.color, wp.data.color) }))
+      .map((o) => ({ o, dist: colorDist(o.data.color, wp.data.color) + renderPenalty(o.id) * 20 }))
       .sort((a, b) => a.dist - b.dist)
       .slice(0, 4)
       .map((x) => x.o);
