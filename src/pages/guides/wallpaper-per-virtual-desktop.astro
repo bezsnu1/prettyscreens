@@ -1,0 +1,102 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/wallpaper-per-virtual-desktop/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Wallpaper per Virtual Desktop', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Different Wallpaper on Each Virtual Desktop"
+  description="Set a separate wallpaper for every virtual desktop on Windows 11 or every Space on a Mac, and see what to do on Windows 10 and Linux. Step by step, with ideas."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Wallpaper per virtual desktop</span>
+  </nav>
+
+  <article class="prose">
+    <h1>How to set a different wallpaper on each virtual desktop</h1>
+    <p class="muted">
+      If you keep work, study and personal windows on separate virtual desktops, a different background for
+      each one tells you where you are before you read a single title bar. Windows 11 and macOS both support
+      it; here is how, and what to do elsewhere.
+    </p>
+
+    <h2>Windows 11</h2>
+    <ol>
+      <li>Press <strong>Win + Tab</strong> to open Task View.</li>
+      <li>Right-click the thumbnail of the desktop you want to change in the bar at the top.</li>
+      <li>Choose <strong>Choose background</strong>. Settings opens for that desktop only.</li>
+      <li>Pick a picture or browse to a file you downloaded, and repeat for the other desktops.</li>
+    </ol>
+    <p>
+      This option arrived in Windows 11 version 22H2, so on an older build, run Windows Update first. If the
+      menu entry is missing, you are on a version that does not have it yet.
+    </p>
+
+    <h2>Windows 10</h2>
+    <p>
+      Windows 10 uses one wallpaper for all virtual desktops, and there is no setting to change that. The
+      usual workaround is a small third-party tool that swaps the picture when you switch desktops, but we
+      cannot vouch for any of them, so read reviews and prefer ones that are open source. If you only need
+      different pictures per screen, not per desktop, see the
+      <a href="/guides/windows-10/">Windows 10 wallpaper guide</a>.
+    </p>
+
+    <h2>Mac: Spaces</h2>
+    <ol>
+      <li>Open Mission Control (swipe up with three or four fingers, or press F3) and switch to the Space you want to change.</li>
+      <li>Open <strong>System Settings, then Wallpaper</strong> and choose a picture while you are on that Space.</li>
+      <li>Repeat on each Space. With several displays, click the display name first, because each screen keeps its own choice.</li>
+    </ol>
+    <p>
+      Per-Space wallpapers work when "Displays have separate Spaces" is on, which is the default. If a
+      picture jumps to every Space, check that the wallpaper is not set to appear on all Spaces. Details on
+      sizes and settings are in the <a href="/guides/macos/">macOS wallpaper guide</a>.
+    </p>
+
+    <h2>Linux</h2>
+    <p>
+      GNOME and most other desktops share one wallpaper across workspaces by default. A few extensions and
+      scripts can change it per workspace, but they depend on your desktop version, so check that one still
+      supports it before you rely on it. See the <a href="/guides/linux/">Linux wallpaper guide</a> for the
+      basics.
+    </p>
+
+    <h2>Phones have a version of this too</h2>
+    <p>
+      On iPhone, Lock Screens can be linked to Focus modes, so your Work Focus can show a calmer picture
+      than your personal one. Android launchers vary, but many let you pick one picture per home screen
+      page. The <a href="/guides/lock-vs-home-screen/">lock screen vs home screen guide</a> explains how to
+      choose a pair that works together.
+    </p>
+
+    <h2>Picking a set that works together</h2>
+    <ul>
+      <li><strong>Keep the brightness family close.</strong> Four very different images feel jarring when you flick through them, so choose pictures with a similar light level and vary the colour or subject instead.</li>
+      <li><strong>Use colour as a label.</strong> Cool blue for focused work, warm amber for evening, green for reading. You recognise the desktop in a glance.</li>
+      <li><strong>Choose calm detail for the busy desktop.</strong> The desktop where icons and windows pile up works best with a quiet picture; see <a href="/guides/wallpaper-for-desktop-icons/">wallpapers that work behind desktop icons</a>.</li>
+      <li><strong>Match the size.</strong> Each desktop needs a file that fits your screen. If the picture looks soft, read the <a href="/guides/blurry-wallpaper-fix/">blurry wallpaper fix</a>.</li>
+    </ul>
+
+    <h2>Quick answer</h2>
+    <p>
+      Windows 11: Task View, right-click a desktop, Choose background. Mac: switch to a Space, then set the
+      wallpaper in System Settings. Windows 10 and most Linux desktops share one picture across desktops.
+    </p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/desktop/" class="btn">Browse desktop wallpapers</a>
+      <a href="/minimal/" class="btn secondary">Minimal wallpapers</a>
+    </div>
+  </article>
+</Base>
