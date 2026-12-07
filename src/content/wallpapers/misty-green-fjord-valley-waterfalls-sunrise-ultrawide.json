@@ -1,0 +1,49 @@
+{
+  "title": "Misty Green Fjord Valley at Sunrise",
+  "description": "A 21:9 ultrawide panorama of a misty fjord valley at sunrise, with mossy green cliffs, thin waterfalls and calm water mirroring the sky.",
+  "story": "Low mist drifts between the steep green walls. Thin waterfalls spill into still water that holds the soft dawn light.",
+  "category": "nature",
+  "tags": [
+    "ultrawide",
+    "fjord",
+    "green",
+    "mountains",
+    "sunrise",
+    "mist",
+    "desktop"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#f0d8c0",
+    "#789090",
+    "#606078",
+    "#90a8a8"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 1600,
+  "thumb": "/wallpapers/misty-green-fjord-valley-waterfalls-sunrise-ultrawide/thumb.webp",
+  "preview": "/wallpapers/misty-green-fjord-valley-waterfalls-sunrise-ultrawide/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 3840,
+      "height": 1600,
+      "file": "/wallpapers/misty-green-fjord-valley-waterfalls-sunrise-ultrawide/misty-green-fjord-valley-waterfalls-sunrise-ultrawide-original.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/misty-green-fjord-valley-waterfalls-sunrise-ultrawide/misty-green-fjord-valley-waterfalls-sunrise-ultrawide-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/misty-green-fjord-valley-waterfalls-sunrise-ultrawide/misty-green-fjord-valley-waterfalls-sunrise-ultrawide-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

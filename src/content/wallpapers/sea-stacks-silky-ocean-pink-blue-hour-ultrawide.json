@@ -1,0 +1,49 @@
+{
+  "title": "Sea Stacks at Pink Blue Hour",
+  "description": "A 21:9 ultrawide seascape of rugged sea stacks off a rocky coast at blue hour, with silky long exposure water and a soft pink and blue sky.",
+  "story": "The waves blur into smooth mist around the dark rocks. A thin pink glow lingers low over the sea.",
+  "category": "nature",
+  "tags": [
+    "ultrawide",
+    "ocean",
+    "sea stacks",
+    "coast",
+    "blue hour",
+    "long exposure",
+    "desktop"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#486078",
+    "#181830",
+    "#90a8c0",
+    "#303048"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 1600,
+  "thumb": "/wallpapers/sea-stacks-silky-ocean-pink-blue-hour-ultrawide/thumb.webp",
+  "preview": "/wallpapers/sea-stacks-silky-ocean-pink-blue-hour-ultrawide/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 3840,
+      "height": 1600,
+      "file": "/wallpapers/sea-stacks-silky-ocean-pink-blue-hour-ultrawide/sea-stacks-silky-ocean-pink-blue-hour-ultrawide-original.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/sea-stacks-silky-ocean-pink-blue-hour-ultrawide/sea-stacks-silky-ocean-pink-blue-hour-ultrawide-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/sea-stacks-silky-ocean-pink-blue-hour-ultrawide/sea-stacks-silky-ocean-pink-blue-hour-ultrawide-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

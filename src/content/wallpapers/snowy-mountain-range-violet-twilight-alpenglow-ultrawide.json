@@ -1,0 +1,49 @@
+{
+  "title": "Snowy Range in Violet Twilight",
+  "description": "A 21:9 ultrawide panorama of a long snowy mountain range under a violet and lavender twilight sky, with purple alpenglow on every peak.",
+  "story": "The sun is gone, but the peaks still hold a faint purple glow. Blue shadows fill the deep valleys between them.",
+  "category": "nature",
+  "tags": [
+    "ultrawide",
+    "mountains",
+    "snow",
+    "purple",
+    "winter",
+    "twilight",
+    "desktop"
+  ],
+  "color": "#586898",
+  "palette": [
+    "#586898",
+    "#7878a8",
+    "#9090c0",
+    "#484878",
+    "#a8a8d8"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 1600,
+  "thumb": "/wallpapers/snowy-mountain-range-violet-twilight-alpenglow-ultrawide/thumb.webp",
+  "preview": "/wallpapers/snowy-mountain-range-violet-twilight-alpenglow-ultrawide/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 3840,
+      "height": 1600,
+      "file": "/wallpapers/snowy-mountain-range-violet-twilight-alpenglow-ultrawide/snowy-mountain-range-violet-twilight-alpenglow-ultrawide-original.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/snowy-mountain-range-violet-twilight-alpenglow-ultrawide/snowy-mountain-range-violet-twilight-alpenglow-ultrawide-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/snowy-mountain-range-violet-twilight-alpenglow-ultrawide/snowy-mountain-range-violet-twilight-alpenglow-ultrawide-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

@@ -1,0 +1,49 @@
+{
+  "title": "Milky Way over a Jagged Ridge",
+  "description": "A 21:9 ultrawide night panorama of the Milky Way arching across a purple sky above a jagged mountain ridge, mirrored in a still alpine lake.",
+  "story": "The galaxy rises in a wide arc over sharp black peaks. The calm lake below doubles every star.",
+  "category": "space",
+  "tags": [
+    "ultrawide",
+    "milky way",
+    "stars",
+    "night",
+    "purple",
+    "mountains",
+    "desktop"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#303048",
+    "#181830",
+    "#484860",
+    "#786078"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 1600,
+  "thumb": "/wallpapers/milky-way-purple-sky-jagged-ridge-alpine-tarn-ultrawide/thumb.webp",
+  "preview": "/wallpapers/milky-way-purple-sky-jagged-ridge-alpine-tarn-ultrawide/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 3840,
+      "height": 1600,
+      "file": "/wallpapers/milky-way-purple-sky-jagged-ridge-alpine-tarn-ultrawide/milky-way-purple-sky-jagged-ridge-alpine-tarn-ultrawide-original.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/milky-way-purple-sky-jagged-ridge-alpine-tarn-ultrawide/milky-way-purple-sky-jagged-ridge-alpine-tarn-ultrawide-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/milky-way-purple-sky-jagged-ridge-alpine-tarn-ultrawide/milky-way-purple-sky-jagged-ridge-alpine-tarn-ultrawide-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

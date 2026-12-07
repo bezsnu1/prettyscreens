@@ -1,0 +1,49 @@
+{
+  "title": "Lone Tree on a White Snowfield",
+  "description": "A 21:9 ultrawide minimal panorama of one bare tree on a vast white snowfield in soft morning fog, with faint pale hills on the horizon.",
+  "story": "Almost everything is white: the snow, the fog, the sky. One small tree stands alone in the middle of it.",
+  "category": "minimal",
+  "tags": [
+    "ultrawide",
+    "minimal",
+    "white",
+    "snow",
+    "winter",
+    "fog",
+    "desktop"
+  ],
+  "color": "#d8d8e8",
+  "palette": [
+    "#d8d8e8",
+    "#f0f0ff",
+    "#a8a8a8",
+    "#c0c0d8",
+    "#d8f0f0"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 1600,
+  "thumb": "/wallpapers/lone-tree-white-snowfield-morning-fog-ultrawide/thumb.webp",
+  "preview": "/wallpapers/lone-tree-white-snowfield-morning-fog-ultrawide/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 3840,
+      "height": 1600,
+      "file": "/wallpapers/lone-tree-white-snowfield-morning-fog-ultrawide/lone-tree-white-snowfield-morning-fog-ultrawide-original.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/lone-tree-white-snowfield-morning-fog-ultrawide/lone-tree-white-snowfield-morning-fog-ultrawide-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/lone-tree-white-snowfield-morning-fog-ultrawide/lone-tree-white-snowfield-morning-fog-ultrawide-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}
