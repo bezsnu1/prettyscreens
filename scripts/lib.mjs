@@ -90,6 +90,23 @@ export async function extractPalette(input, dominantHex) {
   return out.slice(0, 5);
 }
 
+// Listing thumbnails have a weight cap: very detailed photos are encoded harder, step by step.
+const THUMBS = [
+  { file: 'thumb.webp', maxBytes: 90 * 1024, qualities: [72, 64, 56, 50], encode: (s, quality) => s.webp({ quality }) },
+  { file: 'thumb.avif', maxBytes: 70 * 1024, qualities: [52, 46, 40], encode: (s, quality) => s.avif({ quality, effort: 3 }) },
+];
+
+export async function writeThumbs(input, outDir) {
+  for (const t of THUMBS) {
+    let buf;
+    for (const quality of t.qualities) {
+      buf = await t.encode(sharp(input).rotate().resize({ width: 600 }), quality).toBuffer();
+      if (buf.length <= t.maxBytes) break;
+    }
+    await fs.writeFile(path.join(outDir, t.file), buf);
+  }
+}
+
 /**
  * Creates all image sizes in public/wallpapers/<slug>/ and writes/updates
  * src/content/wallpapers/<slug>.json. Text fields (title, description, ...) are
@@ -115,8 +132,7 @@ export async function processImage(input, slug, meta = {}) {
   const dominantHex = toHex(dominant);
   const palette = await extractPalette(input, dominantHex);
 
-  await sharp(input).rotate().resize({ width: 600 }).webp({ quality: 72 }).toFile(path.join(outDir, 'thumb.webp'));
-  await sharp(input).rotate().resize({ width: 600 }).avif({ quality: 52, effort: 3 }).toFile(path.join(outDir, 'thumb.avif'));
+  await writeThumbs(input, outDir);
   await sharp(input).rotate().resize({ width: Math.min(1600, width) }).webp({ quality: 80 }).toFile(path.join(outDir, 'preview.webp'));
   await sharp(input).rotate().resize({ width: Math.min(1600, width) }).avif({ quality: 54, effort: 3 }).toFile(path.join(outDir, 'preview.avif'));
   // Sharper main image for large retina screens on the wallpaper page (see scripts/detail-variants.mjs).

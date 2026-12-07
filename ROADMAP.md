@@ -404,3 +404,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-08**: Phone visitors on a wide wallpaper now get an upright crop of exactly their screen from the main Download button (before: a sideways 2560×1440 file labelled "best fit"); only on touch phones and only when the 4K file stays sharp. The wide originals remain under More sizes.
 - **2026-12-08**: The search page colour filter uses the same `family` field (it still guessed from the near-black dominant colour; Purple showed almost nothing).
 - **2026-12-08**: 11.2: 13 photo descriptions that were under 120 characters now meet the 120–160 rule.
+- **2026-12-08**: Thumbnail weight cap in `lib.mjs` (`writeThumbs`: webp ~90 KB, AVIF ~70 KB, stepping quality down); the 52 heaviest regenerated, about 2 MB lighter in total, largest webp 204 -> 175 KB.
