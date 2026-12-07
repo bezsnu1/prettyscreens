@@ -23,9 +23,11 @@ export const luma = (wp: CollectionEntry<'wallpapers'>) => {
 
 const hasTag = (wp: CollectionEntry<'wallpapers'>, tag: string) => wp.data.tags.includes(tag);
 
+// Whole words only (plural "s" allowed): plain substrings put "slice" into winter ("ice")
+// and "moonlight" into the light collection.
 const hasAny = (wp: CollectionEntry<'wallpapers'>, words: string[]) => {
-  const hay = `${wp.id} ${wp.data.title} ${wp.data.category} ${wp.data.tags.join(' ')}`.toLowerCase();
-  return words.some((w) => hay.includes(w));
+  const hay = `${wp.id} ${wp.data.title} ${wp.data.category} ${wp.data.tags.join(' ')}`.toLowerCase().replace(/-/g, ' ');
+  return words.some((w) => new RegExp(`\\b${w.replace(/-/g, ' ')}s?\\b`).test(hay));
 };
 
 export const COLLECTIONS: CuratedCollection[] = [
@@ -39,7 +41,8 @@ export const COLLECTIONS: CuratedCollection[] = [
       'Pitch-black wallpapers for OLED and AMOLED screens, where a truly black pixel is switched off and icons, widgets and text stand out sharply. The set mixes pure dark fields with obsidian textures and a few restrained accents, in both phone and desktop sizes. Use them on a night-mode phone, a dim bedroom desk or any dark-theme setup where a bright background would feel harsh.',
     match: (wp) =>
       wp.data.category === 'dark' ||
-      hasAny(wp, ['amoled', 'oled', 'obsidian', 'matte-black', 'black-background', 'black-sand']),
+      hasAny(wp, ['amoled', 'oled', 'obsidian', 'matte-black', 'black-background']),
+    coverFilter: (wp) => luma(wp) < 45,
   },
   {
     slug: 'calm-minimal',
@@ -52,7 +55,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     match: (wp) =>
       wp.data.category === 'minimal' ||
       wp.data.category === 'architecture' ||
-      hasAny(wp, ['minimal', 'calm', 'pastel', 'symmetry', 'arches']),
+      hasAny(wp, ['minimal', 'minimalist', 'calm', 'pastel', 'symmetry', 'arches']),
   },
   {
     slug: 'nordic-nature',
@@ -97,6 +100,7 @@ export const COLLECTIONS: CuratedCollection[] = [
       'A tighter pick for OLED owners: backgrounds that stay close to true black, with only a thin metallic edge, a small eclipse ring or a faint neon line breaking the dark. Because most of the screen is off, they save a little battery and give the strongest contrast. Best on phones with an OLED panel, and on desktop monitors used in a dark room.',
     match: (wp) =>
       hasAny(wp, ['amoled', 'oled', 'void', 'obsidian', 'eclipse', 'matte-black']),
+    coverFilter: (wp) => luma(wp) < 45,
   },
   {
     slug: 'nordic-minimalist-calm',
@@ -107,7 +111,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     intro:
       'Scandinavian simplicity on a screen: pale dawn horizons, fog over still water, single pine silhouettes and soft twilight gradients. The tones are cold but gentle, and there is always some empty space for widgets, clocks and icons. A good fit for reading, writing or any day when you want less visual noise.',
     match: (wp) =>
-      hasAny(wp, ['nordic', 'misty', 'alpine', 'foggy', 'calm', 'minimal', 'pine', 'twilight']),
+      hasAny(wp, ['nordic', 'misty', 'alpine', 'foggy', 'calm', 'minimal', 'minimalist', 'pine', 'twilight']),
   },
   {
     slug: 'clean-workspace-light',
@@ -117,8 +121,10 @@ export const COLLECTIONS: CuratedCollection[] = [
       'Daylight-ready minimalist wallpapers in warm linen, alabaster, ivory, and soft pastel tones built for clean Light Mode desktops and distraction-free work.',
     intro:
       'Bright backgrounds for light-mode desktops and phones: linen, ivory, alabaster, pearl and soft pastel fields with very little contrast. They keep dark text and icons easy to read and make a daytime workspace feel airy. Use them with a white or light-grey interface, and switch to a darker collection for evening.',
+    // The picture itself must be bright, whatever its tags say.
     match: (wp) =>
-      hasAny(wp, ['light', 'ivory', 'linen', 'porcelain', 'alabaster', 'pearl', 'white', 'pastel']),
+      luma(wp) > 120 &&
+      hasAny(wp, ['light', 'ivory', 'linen', 'porcelain', 'alabaster', 'pearl', 'white', 'pastel', 'snow', 'minimal']),
   },
   {
     slug: 'cyberpunk-neon-nights',
@@ -129,7 +135,8 @@ export const COLLECTIONS: CuratedCollection[] = [
     intro:
       'Neon after dark: rain-slick alleys, laser prisms, magenta and cyan glow, and city reflections on wet pavement. The black surroundings keep colours vivid on OLED and gaming monitors, and the strong accents make a dark desktop feel alive. Choose a wide piece for a gaming setup or a tall one for a high-energy lock screen.',
     match: (wp) =>
-      hasAny(wp, ['cyberpunk', 'neon', 'tokyo', 'synth', 'laser', 'portal', 'magenta', 'violet']),
+      hasAny(wp, ['cyberpunk', 'neon', 'tokyo', 'synth', 'synthwave', 'laser', 'portal', 'magenta']),
+    coverFilter: (wp) => hasAny(wp, ['cyberpunk', 'neon', 'tokyo', 'synthwave', 'laser']),
   },
   {
     slug: 'aesthetic-phone-wallpapers',
@@ -156,7 +163,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     coverFilter: (wp) => wp.data.category === 'nature' || hasAny(wp, ['photo', 'christmas']),
     match: (wp) =>
       wp.data.orientation === 'landscape' &&
-      hasAny(wp, ['winter', 'snow', 'glacier', 'ice', 'frosted', 'arctic', 'aurora', 'blue-hour', 'alpine']),
+      hasAny(wp, ['winter', 'snow', 'snowy', 'snowfall', 'glacier', 'ice', 'icy', 'frost', 'frosted', 'frozen', 'arctic']),
   },
   {
     slug: 'minimal-work-desktop',
@@ -170,7 +177,7 @@ export const COLLECTIONS: CuratedCollection[] = [
       wp.data.orientation === 'landscape' &&
       (wp.data.category === 'minimal' ||
         wp.data.category === 'architecture' ||
-        hasAny(wp, ['minimal', 'calm', 'clean', 'ceramic', 'linen', 'sand', 'matte', 'contour'])),
+        hasAny(wp, ['minimal', 'minimalist', 'calm', 'clean', 'ceramic', 'linen', 'sand', 'matte', 'contour'])),
   },
   {
     slug: 'dark-mode-lock-screens',
@@ -208,7 +215,7 @@ export const COLLECTIONS: CuratedCollection[] = [
       'Studies on visual rest consistently point to soft natural horizons, muted greens, and atmospheric mist as the easiest scenes for tired eyes to settle on between deep work blocks. Calm nature for focus brings together unhurried outdoor compositions—still Nordic lakes at twilight, misty Pacific Northwest cedar valleys, rolling sage hills, and quiet ocean horizons—selected for low visual chaos and gentle tonal transitions. Unlike over-saturated travel postcards that distract from open apps, these natural backgrounds keep contrast balanced so text, terminal windows, and browser tabs remain comfortable to read over long sessions. Both widescreen desktop monitors and vertical mobile screens are covered, making it easy to carry the same peaceful outdoor mood from your morning desk setup to your phone lock screen.',
     match: (wp) =>
       wp.data.category === 'nature' ||
-      hasAny(wp, ['mist', 'fog', 'lake', 'fjord', 'forest', 'pine', 'hills', 'ocean', 'alpine']),
+      hasAny(wp, ['mist', 'misty', 'fog', 'foggy', 'lake', 'fjord', 'forest', 'pine', 'hill', 'ocean', 'alpine']),
   },
   // Motivation collections: published automatically once each has six wallpapers.
   {
