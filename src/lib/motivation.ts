@@ -50,7 +50,7 @@ export const THEMES: MotivationTheme[] = [
     ],
   },
   {
-    slug: 'stoic', name: 'Stoic', tag: 'stoic',
+    slug: 'stoic', name: 'Stoic', tag: 'stoicism',
     title: 'Stoic Quotes Wallpapers – Seneca, Marcus Aurelius & Epictetus',
     description: 'Free stoic quote wallpapers featuring Seneca, Marcus Aurelius and Epictetus in refined serif type over calm landscapes. Phone and desktop sizes.',
     h1: 'Stoic quote wallpapers',
