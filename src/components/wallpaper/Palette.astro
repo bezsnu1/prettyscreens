@@ -65,12 +65,12 @@ const { palette = [], fullUrl, slug, thumbUrl } = Astro.props;
     <label for="wp-dim-range" style="display:inline-flex;align-items:center;gap:0.45rem;font-size:0.8rem;color:var(--muted);flex:1;min-width:160px;">
       <span>Dim</span>
       <input type="range" id="wp-dim-range" min="0" max="50" step="5" value="0" style="flex:1;accent-color:var(--brand);" />
-      <output id="wp-dim-out" style="min-width:2.2rem;text-align:right;color:var(--fg);font-weight:600;">0%</output>
+      <output id="wp-dim-out" style="min-width:2.2rem;text-align:right;color:var(--text);font-weight:600;">0%</output>
     </label>
     <label for="wp-blur-range" style="display:inline-flex;align-items:center;gap:0.45rem;font-size:0.8rem;color:var(--muted);flex:1;min-width:160px;">
       <span>Frost blur</span>
       <input type="range" id="wp-blur-range" min="0" max="24" step="2" value="0" style="flex:1;accent-color:var(--brand);" />
-      <output id="wp-blur-out" style="min-width:2.2rem;text-align:right;color:var(--fg);font-weight:600;">0px</output>
+      <output id="wp-blur-out" style="min-width:2.2rem;text-align:right;color:var(--text);font-weight:600;">0px</output>
     </label>
     <button type="button" class="copy-hex-btn" id="wp-dim-dl-btn" data-src={fullUrl} data-slug={slug} hidden>
       Download Styled JPG

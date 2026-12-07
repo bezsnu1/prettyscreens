@@ -123,10 +123,10 @@ if (grid && status && emptyEl) {
     const names = Object.keys(folders);
     if (activeFolder !== 'all' && !folders[activeFolder]) activeFolder = 'all';
     folderPills.innerHTML = [
-      `<button type="button" class="filter-pill${activeFolder === 'all' ? ' is-active' : ''}" data-folder="all">All</button>`,
+      `<button type="button" class="filter-pill${activeFolder === 'all' ? ' is-active' : ''}" data-folder="all" aria-pressed="${activeFolder === 'all' ? 'true' : 'false'}">All</button>`,
       ...names.map(
         (n) =>
-          `<span style="display:inline-flex;align-items:center;gap:2px;"><button type="button" class="filter-pill${activeFolder === n ? ' is-active' : ''}" data-folder="${escHtml(n)}">${escHtml(n)} (${(folders[n] || []).length})</button><button type="button" class="copy-hex-btn" data-del-folder="${escHtml(n)}" aria-label="Delete folder ${escHtml(n)}" title="Delete folder" style="padding:0.15rem 0.38rem;">×</button></span>`,
+          `<span style="display:inline-flex;align-items:center;gap:2px;"><button type="button" class="filter-pill${activeFolder === n ? ' is-active' : ''}" data-folder="${escHtml(n)}" aria-pressed="${activeFolder === n ? 'true' : 'false'}">${escHtml(n)} (${(folders[n] || []).length})</button><button type="button" class="copy-hex-btn" data-del-folder="${escHtml(n)}" aria-label="Delete folder ${escHtml(n)}" title="Delete folder" style="padding:0.15rem 0.38rem;">×</button></span>`,
       ),
     ].join('');
   };
@@ -200,7 +200,12 @@ if (grid && status && emptyEl) {
         filtered.length === savedItems.length
           ? `${savedItems.length} saved ${savedItems.length === 1 ? 'wallpaper' : 'wallpapers'} (stored privately in your browser).`
           : `Showing ${filtered.length} of ${savedItems.length} saved wallpapers.`;
-      grid.innerHTML = filtered.map((item) => cardHtml(item, true, true)).join('');
+      if (filtered.length === 0) {
+        grid.innerHTML =
+          '<div class="filter-empty" style="grid-column:1 / -1;"><p class="muted">No saved wallpapers match these filters.</p><button type="button" class="btn secondary" data-reset-saved-filters>Reset filters</button></div>';
+      } else {
+        grid.innerHTML = filtered.map((item) => cardHtml(item, true, true)).join('');
+      }
     }
 
     const recentItems = recentSlugs.map((s) => bySlug.get(s)).filter((w): w is SearchIndexItem => Boolean(w));
@@ -265,6 +270,19 @@ if (grid && status && emptyEl) {
 
   grid.addEventListener('click', (e) => {
     const target = e.target instanceof Element ? e.target : null;
+    if (target?.closest('[data-reset-saved-filters]')) {
+      activeOrient = 'all';
+      activeFolder = 'all';
+      searchQuery = '';
+      if (searchInput) searchInput.value = '';
+      document.querySelectorAll<HTMLElement>('[data-saved-orient]').forEach((b) => {
+        const active = b.getAttribute('data-saved-orient') === 'all';
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      void render();
+      return;
+    }
     const btn = target?.closest<HTMLElement>('[data-assign-folder]');
     if (!btn) return;
     e.preventDefault();
@@ -345,9 +363,8 @@ if (grid && status && emptyEl) {
     if (savedSlugs.length === 0) return;
     const url = `${window.location.origin}/saved/#s=${savedSlugs.map(encodeURIComponent).join(',')}`;
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(url);
-      }
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(url);
       window.whToast?.('Saved list link copied — open it on any device');
     } catch {
       window.whToast?.('Could not copy link');

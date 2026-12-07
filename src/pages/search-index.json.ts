@@ -13,6 +13,7 @@ export const GET: APIRoute = async () => {
       category: d.category,
       tags: d.tags,
       thumb: img(d.thumb),
+      dl: d.downloads[0].file.split('/').pop(),
       width: d.width,
       height: d.height,
       orientation: d.orientation,

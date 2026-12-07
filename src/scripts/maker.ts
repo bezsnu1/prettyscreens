@@ -198,7 +198,7 @@ function init(app: HTMLElement) {
   let token = 0;
   let lastGeom = { W: 1, H: 1, ex: 0, ey: 0 };
   const draw = async (W: number, H: number, c: HTMLCanvasElement, full: boolean) => {
-    const my = ++token;
+    const my = full ? token : ++token;
     const ctx = c.getContext('2d')!;
     const text0 = textEl.value.trim();
     const author = authorEl.value.trim();
@@ -357,7 +357,12 @@ function init(app: HTMLElement) {
     if (st.ink !== '#ffffff') p.set('i', st.ink.slice(1));
     if (st.size !== 'auto') p.set('s', st.size);
     if (st.ox || st.oy) p.set('o', `${st.ox.toFixed(2)},${st.oy.toFixed(2)}`);
-    history.replaceState(null, '', `${location.pathname}${location.search}#${p.toString()}`);
+    const q = new URLSearchParams(location.search);
+    q.delete('bg');
+    q.delete('text');
+    q.delete('remix');
+    const qs = q.toString();
+    history.replaceState(null, '', `${location.pathname}${qs ? `?${qs}` : ''}#${p.toString()}`);
   };
   const okBg = (v: string | null) => !!v && (bySlug.has(v) || grads.some((g) => g.id === v) || v === 'remix');
   const readState = () => {
@@ -458,8 +463,10 @@ function init(app: HTMLElement) {
     schedule();
   });
   document.getElementById('mk-file')?.addEventListener('change', (e) => {
-    const f = (e.target as HTMLInputElement).files?.[0];
+    const inputEl = e.target as HTMLInputElement;
+    const f = inputEl.files?.[0];
     if (!f) return;
+    inputEl.value = '';
     const url = URL.createObjectURL(f);
     const im = new Image();
     im.onload = () => {
@@ -585,6 +592,9 @@ function init(app: HTMLElement) {
   });
   document.getElementById('mk-reset')?.addEventListener('click', () => {
     history.replaceState(null, '', location.pathname);
+    myPhoto = null;
+    const fileInput = document.getElementById('mk-file') as HTMLInputElement | null;
+    if (fileInput) fileInput.value = '';
     Object.assign(st, { bg: sources[0]?.slug || 'g-night', font: 'serif', scale: 'm', pos: 'middle', ink: '#ffffff', size: 'auto', ox: 0, oy: 0, remix: '' });
     textEl.value = defaults.text;
     authorEl.value = defaults.author;
@@ -593,7 +603,7 @@ function init(app: HTMLElement) {
     showTab('photos');
     sync();
     render();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
 
   textEl.value = defaults.text;

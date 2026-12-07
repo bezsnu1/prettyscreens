@@ -74,7 +74,7 @@ if (shell && feed) {
       const base = fit.length >= 10 ? fit : items;
       const seeds = new Set([...readStringList(SAVED_KEY), ...readStringList(RECENT_KEY)]);
       const likedTags = new Map<string, number>();
-      base
+      items
         .filter((w) => seeds.has(w.id))
         .forEach((w) => [...w.tags, w.category].forEach((t) => likedTags.set(t, (likedTags.get(t) || 0) + 1)));
       const day = Math.floor(Date.now() / 86400000);
@@ -122,7 +122,7 @@ if (shell && feed) {
       <img class="feed-img ${escHtml(orient)}" data-src="${escHtml(displaySrc(w))}" alt="${escHtml(w.title)}" width="${w.width}" height="${w.height}" decoding="async" />
       <div class="feed-meta">
         <a class="feed-title" href="${escHtml(w.url)}">${escHtml(w.title)}</a>
-        <span class="feed-sub">${escHtml(w.categoryLabel)} · ${w.width}×${w.height} · ${escHtml(w.tier)}</span>
+        <span class="feed-sub">${escHtml(w.categoryLabel)} · ${w.width}×${w.height}${w.tier ? ` · ${escHtml(w.tier)}` : ''}</span>
       </div>
       <div class="feed-rail">
         <button type="button" class="feed-act" data-quick-save="${escHtml(w.id)}" aria-pressed="false" aria-label="Save">
@@ -307,8 +307,15 @@ if (shell && feed) {
     const title = slide?.querySelector('.feed-title')?.textContent || 'Wallpaper';
     const url = new URL(`/wallpaper/${slug}/`, window.location.origin).href;
     try {
-      if (navigator.share) await navigator.share({ title, url });
-      else {
+      if (navigator.share) {
+        await navigator.share({ title, url });
+        return;
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+    }
+    try {
+      if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(url);
         window.whToast?.('Link copied');
       }
@@ -339,6 +346,7 @@ if (shell && feed) {
     next?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
   document.addEventListener('keydown', (e) => {
+    if (document.querySelector('.shortcuts-backdrop:not([hidden]), dialog[open]')) return;
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();

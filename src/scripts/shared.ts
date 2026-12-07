@@ -21,6 +21,7 @@ export interface SearchIndexItem {
   height: number;
   color: string;
   thumb: string;
+  dl?: string;
   tier?: string;
 }
 

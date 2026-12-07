@@ -1,6 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
+import { COLOR_META, type ColorFamily } from '../lib/utils';
 import { SITE } from '../site.config.mjs';
+
+const colorFilters: ColorFamily[] = ['black', 'blue', 'purple', 'green', 'orange', 'red', 'pink', 'gray', 'white'];
 ---
 <Base
   title="Search Wallpapers"
@@ -63,20 +66,15 @@ import { SITE } from '../site.config.mjs';
     <div class="filter-group" role="group" aria-label="Filter by color">
       <span class="filter-label">Color</span>
       <button type="button" class="filter-pill is-active" data-search-color="all" aria-pressed="true">All</button>
-      {[
-        { id: 'black', label: 'Black', hex: '#141418' },
-        { id: 'blue', label: 'Blue', hex: '#2f6fd6' },
-        { id: 'purple', label: 'Purple', hex: '#7e4cc9' },
-        { id: 'green', label: 'Green', hex: '#2e8b64' },
-        { id: 'orange', label: 'Orange', hex: '#e07a3b' },
-        { id: 'red', label: 'Red', hex: '#cf3c46' },
-        { id: 'gray', label: 'Gray', hex: '#7b808a' },
-      ].map((c) => (
-        <button type="button" class="filter-pill filter-pill-color" data-search-color={c.id} aria-pressed="false" title={c.label}>
-          <span class="color-pill-dot" style={`background:${c.hex}`} aria-hidden="true"></span>
-          <span>{c.label}</span>
-        </button>
-      ))}
+      {colorFilters.map((id) => {
+        const c = COLOR_META[id];
+        return (
+          <button type="button" class="filter-pill filter-pill-color" data-search-color={id} aria-pressed="false" title={c.label}>
+            <span class="color-pill-dot" style={`background:${c.swatch}`} aria-hidden="true"></span>
+            <span>{c.label}</span>
+          </button>
+        );
+      })}
     </div>
   </div>
 

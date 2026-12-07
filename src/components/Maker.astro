@@ -73,7 +73,7 @@ const SIZES = [
         <button type="button" role="tab" aria-selected="false" data-tab="colors">Colours</button>
         <button type="button" role="tab" aria-selected="false" data-tab="mine">My photo</button>
       </div>
-      <div class="mk-panel" data-panel="photos">
+      <div class="mk-panel" data-panel="photos" role="tabpanel">
         <div class="mk-bgs" role="group" aria-label="Photos">
           {sources.map((s, i) => (
             <button type="button" class="mk-bg" data-bg={s.slug} aria-pressed="false" title={s.title} hidden={i >= FIRST} style={`background:${s.color}`}>
@@ -86,7 +86,7 @@ const SIZES = [
           <button type="button" class="btn secondary mk-more" id="mk-more">Show {sources.length - FIRST} more pictures</button>
         )}
       </div>
-      <div class="mk-panel" data-panel="colors" hidden>
+      <div class="mk-panel" data-panel="colors" role="tabpanel" hidden>
         <div class="mk-bgs" role="group" aria-label="Colours">
           {GRADIENTS.map((g) => (
             <button type="button" class="mk-bg mk-bg-color" data-bg={g.id} aria-pressed="false" style={`background:${g.css}`}>
@@ -95,7 +95,7 @@ const SIZES = [
           ))}
         </div>
       </div>
-      <div class="mk-panel" data-panel="mine" hidden>
+      <div class="mk-panel" data-panel="mine" role="tabpanel" hidden>
         <label class="btn secondary mk-upload">
           <input type="file" accept="image/*" id="mk-file" class="sr-only" />
           Choose a photo from your device
@@ -218,6 +218,7 @@ const SIZES = [
   .mk-bg-name { position: absolute; inset: auto 0 0; font-size: 0.7rem; font-weight: 600; padding: 0.15rem; background: rgba(255, 255, 255, 0.7); color: #111; text-align: center; }
   .mk-more { justify-self: start; }
   .mk-upload { justify-self: start; cursor: pointer; min-height: 48px; }
+  .mk-upload:focus-within { outline: 2px solid var(--text); outline-offset: 2px; }
   .mk-hint { font-size: 0.85rem; margin: 0; }
   .mk-steps textarea, .mk-field input:not([type='range']) { width: 100%; min-height: 46px; padding: 0.65rem 0.85rem; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font: inherit; font-size: 1rem; box-sizing: border-box; }
   .mk-steps textarea { resize: vertical; line-height: 1.4; }

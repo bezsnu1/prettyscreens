@@ -52,18 +52,23 @@ if (form && input && status && results) {
     const max = Math.max(r, g, b);
     const min = Math.min(r, g, b);
     const l = (max + min) / 2;
-    if (l < 0.14) return 'black';
-    if (max - min < 0.1) return l > 0.85 ? 'white' : 'gray';
     const d = max - min;
+    const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+    if (l <= 0.14) return 'black';
+    if (l >= 0.85 && s < 0.25) return 'white';
+    if (s < 0.16) return l > 0.68 ? 'white' : 'gray';
     let h = 0;
-    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
-    else if (max === g) h = ((b - r) / d + 2) * 60;
-    else h = ((r - g) / d + 4) * 60;
-    if (h < 18 || h >= 340) return 'red';
-    if (h < 52) return 'orange';
-    if (h < 168) return 'green';
-    if (h < 252) return 'blue';
-    return 'purple';
+    if (d !== 0) {
+      if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+      else if (max === g) h = ((b - r) / d + 2) * 60;
+      else h = ((r - g) / d + 4) * 60;
+    }
+    if (h < 18 || h >= 345) return 'red';
+    if (h < 55) return 'orange';
+    if (h < 165) return 'green';
+    if (h < 245) return 'blue';
+    if (h < 295) return 'purple';
+    return 'pink';
   };
 
   const readRecent = () => readStringList(RECENT_SEARCH_KEY).slice(0, 5);
@@ -115,6 +120,7 @@ if (form && input && status && results) {
         const thumbH = Math.round((600 * item.height) / item.width);
         const badge = item.tier ? `<span class="badge badge-res">${escHtml(item.tier)}</span>` : '';
         const isSaved = savedSet.has(item.slug);
+        const dlHref = item.dl ? item.thumb.replace(/thumb\.webp$/, item.dl) : item.thumb.replace(/thumb\.webp$/, 'preview.webp');
         return `
           <article class="card" style="background:${safeHex(item.color)}">
             <a class="card-link" href="/wallpaper/${encodeURIComponent(item.slug)}/" aria-label="${escHtml(item.title)}">
@@ -134,7 +140,7 @@ if (form && input && status && results) {
               data-qp-src="${escHtml(item.thumb.replace(/thumb\.webp$/, 'preview.webp'))}"
               data-qp-title="${escHtml(item.title)}"
               data-qp-url="/wallpaper/${encodeURIComponent(item.slug)}/"
-              data-qp-dl="${escHtml(item.thumb.replace(/thumb\.webp$/, 'preview.webp'))}"
+              data-qp-dl="${escHtml(dlHref)}"
               data-qp-dim="${item.width}×${item.height}"
               aria-label="Quick preview ${escHtml(item.title)}"
               title="Quick preview"
@@ -209,20 +215,20 @@ if (form && input && status && results) {
 
   const runSearch = async (raw: string) => {
     const query = raw.trim();
-    const terms = query
+    const termGroups = query
       .toLowerCase()
       .split(/\s+/)
       .filter(Boolean)
-      .map((t) => SYNONYMS[t] || t);
+      .map((t) => (SYNONYMS[t] ? [t, SYNONYMS[t]] : [t]));
     try {
       const all = await loadIndex();
       renderAutocomplete(query);
       const matched = all.filter((item) => {
         if (activeOrientation !== 'all' && item.orientation !== activeOrientation) return false;
         if (activeColor !== 'all' && hexToFamily(item.color) !== activeColor) return false;
-        if (terms.length === 0) return true;
+        if (termGroups.length === 0) return true;
         const haystack = `${item.title} ${item.description || ''} ${item.category} ${(item.tags || []).join(' ')} ${orientAlias(item.orientation)} ${item.tier || ''}`.toLowerCase();
-        return terms.every((t) => haystack.includes(t));
+        return termGroups.every((group) => group.some((t) => haystack.includes(t)));
       });
       render(matched, query, all);
     } catch {

@@ -24,7 +24,7 @@ interface Props {
   isQuote?: boolean;
 }
 
-const { downloads, fullUrl, slug, title, color, pinterestHref, related, isQuote = false } = Astro.props;
+const { downloads, fullUrl, slug, title, pinterestHref, related, isQuote = false } = Astro.props;
 
 // Size picker grouped by device (owner 2026-12-05: "dual monitor and so on", simple for everyone).
 // Original files download as they are; the other sizes are cropped in the browser from the largest file.

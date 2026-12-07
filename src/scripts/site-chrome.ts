@@ -104,18 +104,31 @@ const qpDl = document.getElementById('wh-qp-dl');
 const qpSave = document.getElementById('wh-qp-save');
 const qpRemix = document.getElementById('wh-qp-remix');
 
-const closeQp = () => {
-  if (qpModal) qpModal.hidden = true;
+const qpClose = document.getElementById('wh-qp-close');
+let qpLastFocused: HTMLElement | null = null;
+
+const closeQp = (restoreFocus = true) => {
+  if (!qpModal || qpModal.hidden) return;
+  qpModal.hidden = true;
+  document.body.style.overflow = '';
+  if (restoreFocus && qpLastFocused && typeof qpLastFocused.focus === 'function') qpLastFocused.focus();
+  qpLastFocused = null;
 };
-document.getElementById('wh-qp-close')?.addEventListener('click', closeQp);
+qpClose?.addEventListener('click', () => closeQp(true));
 qpModal?.addEventListener('click', (e) => {
-  if (e.target === qpModal) closeQp();
+  if (e.target === qpModal) closeQp(true);
 });
 document.addEventListener('click', (e) => {
   const btn = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-quick-preview]');
   if (!btn || !qpModal) return;
   e.preventDefault();
   e.stopPropagation();
+  const wasHidden = qpModal.hidden;
+  if (wasHidden) {
+    closeShortcuts(false);
+    closeCmd(false);
+    qpLastFocused = (document.activeElement as HTMLElement | null) || btn;
+  }
   const slug = btn.getAttribute('data-qp-slug') || '';
   const col = btn.getAttribute('data-qp-color') || '';
   if (qpImg) {
@@ -135,6 +148,8 @@ document.addEventListener('click', (e) => {
   }
   syncAllSavedUi();
   qpModal.hidden = false;
+  document.body.style.overflow = 'hidden';
+  if (wasHidden) qpClose?.focus();
 });
 
 // Theme toggle
@@ -219,9 +234,15 @@ const renderCmd = (q = '') => {
   cmdResults.innerHTML = html;
 };
 
+let cmdLastFocused: HTMLElement | null = null;
+
 const openCmd = async () => {
   if (!cmdModal || !cmdInput) return;
+  closeShortcuts(false);
+  closeQp(false);
+  cmdLastFocused = document.activeElement as HTMLElement | null;
   cmdModal.hidden = false;
+  document.body.style.overflow = 'hidden';
   cmdInput.value = '';
   renderCmd('');
   cmdInput.focus();
@@ -236,13 +257,16 @@ const openCmd = async () => {
   }
 };
 
-const closeCmd = () => {
-  if (cmdModal) cmdModal.hidden = true;
+const closeCmd = (restoreFocus = true) => {
+  if (!cmdModal || cmdModal.hidden) return;
+  cmdModal.hidden = true;
   document.body.style.overflow = '';
+  if (restoreFocus && cmdLastFocused && typeof cmdLastFocused.focus === 'function') cmdLastFocused.focus();
+  cmdLastFocused = null;
 };
 
 cmdModal?.addEventListener('click', (e) => {
-  if (e.target === cmdModal) closeCmd();
+  if (e.target === cmdModal) closeCmd(true);
 });
 
 let cmdSelIdx = -1;
@@ -331,32 +355,32 @@ let lastFocused: HTMLElement | null = null;
 
 const openShortcuts = () => {
   if (!shortcutsDialog) return;
+  closeQp(false);
+  closeCmd(false);
   lastFocused = document.activeElement as HTMLElement | null;
   shortcutsDialog.hidden = false;
   document.body.style.overflow = 'hidden';
   closeShortcutsBtn?.focus();
 };
 
-const closeShortcuts = () => {
+const closeShortcuts = (restoreFocus = true) => {
   if (!shortcutsDialog || shortcutsDialog.hidden) return;
   shortcutsDialog.hidden = true;
   document.body.style.overflow = '';
-  if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+  if (restoreFocus && lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+  lastFocused = null;
 };
 
 openShortcutsBtn?.addEventListener('click', openShortcuts);
-closeShortcutsBtn?.addEventListener('click', closeShortcuts);
+closeShortcutsBtn?.addEventListener('click', () => closeShortcuts(true));
 shortcutsDialog?.addEventListener('click', (e) => {
-  if (e.target === shortcutsDialog) closeShortcuts();
+  if (e.target === shortcutsDialog) closeShortcuts(true);
 });
 
 const openQuickSearch = () => {
   const searchInput = document.getElementById('search-page-input');
   if (searchInput) searchInput.focus();
-  else {
-    document.body.style.overflow = 'hidden';
-    void openCmd();
-  }
+  else void openCmd();
 };
 
 document.addEventListener('keydown', (e) => {
@@ -413,7 +437,10 @@ if (backToTop) {
   };
   window.addEventListener('scroll', onScroll, { passive: true });
   backToTop.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
   });
   syncScrollUi();
 }
