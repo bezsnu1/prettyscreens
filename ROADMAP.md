@@ -189,7 +189,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.38 Guide: wallpaper file formats** (done 2026-12-06: `/guides/wallpaper-file-formats/`, listed in `/guides/`, linked from the blurry-fix and resolution guides) — JPG vs PNG vs WebP/AVIF/HEIC, conversion and banding.
 
 - [x] **A.39 Guide: different wallpaper per virtual desktop** (done 2026-12-07: `/guides/wallpaper-per-virtual-desktop/`, listed in `/guides/`, linked from the Windows 11, macOS and dual-monitor guides) — Windows 11 Task View / macOS Spaces / Linux and phone equivalents.
-- [ ] **A.40 Newest page: group by week** — `/new/` is one undifferentiated grid of 24; add small "This week / Earlier" dividers so returning visitors see what is new (`src/pages/new.astro`).
+- [x] **A.40 Newest page: group by week** (done 2026-12-07: "Latest drops" per-day counts line) — `/new/` is one undifferentiated grid of 24; add small "This week / Earlier" dividers so returning visitors see what is new (`src/pages/new.astro`).
 - [ ] **A.41 Guide: aspect ratios explained (16:9 vs 16:10 vs 21:9)** — check `screen-resolutions` first; if ratios are only touched briefly, add a focused guide on picking a file for each ratio, linked from `/ultrawide/` and `/desktop/`.
 
 ## Completed Log
@@ -351,3 +351,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-06**: 11.1 — new code-rendered 4K phone wallpaper `christmas-spice-flat-lay-cinnamon-orange-star-anise-phone` (heightfield renderer with marched shadows and tilted-plane depth of field; contrast 0.71, saturation 0.89); retired 2 flat pieces from the queue.
 - **2026-12-06**: 11.1 — new code-rendered 4K wallpaper `new-year-mirror-ball-party-colored-light-spots-4k` (faceted mirror ball: per-tile tilted normals reflect coloured spotlight lobes, same reflections cast as defocused square light spots across the room, bokeh, star flares; `scripts/render-mirror-ball.mjs`; contrast 0.79 / saturation 0.71, similarity OK). `/new-year/` now has 7 pieces. Retired 2 more flat landscapes (queue 92).
 - **2026-12-06**: 11.2 sweep found no weak texts left outside the retire queue (all published pieces have 125+ char descriptions, 250+ char stories, 6+ tags). 11.4 — new guide `/guides/foldable-phone-wallpapers/` (inner vs cover screens, which size to download, crop-friendly pictures, per-screen setup on Galaxy Z / Pixel Fold); listed on `/guides/` and linked from the Samsung and Android guides.
+- **2026-12-07**: A.40 — `/new/` shows a "Latest drops" line with the number of new wallpapers per release day (SSR, no layout shift); dividers inside the masonry grid were skipped because they would break row-order placement. Build/test/check/audit pass.

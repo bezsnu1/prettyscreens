@@ -7,6 +7,17 @@ import { getBrowseWallpapers, img } from '../lib/utils';
 const all = await getBrowseWallpapers();
 const items = all.slice(0, 24);
 
+// Count the shown wallpapers per release day so returning visitors see at a glance what is new.
+const dayFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const perDay = new Map<string, { label: string; n: number }>();
+for (const w of items) {
+  const d = w.data.added.toISOString().slice(0, 10);
+  const row = perDay.get(d) ?? { label: dayFmt.format(w.data.added), n: 0 };
+  row.n += 1;
+  perDay.set(d, row);
+}
+const drops = [...perDay.values()];
+
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -49,6 +60,11 @@ const jsonLd = [
   <h1>Newest wallpapers</h1>
   <p class="muted prose">
     The {items.length} most recent additions to our catalog, sorted by release date. Subscribe via <a href="/rss.xml">RSS</a> or swipe through fresh drops in the <a href="/discover/">Discover Feed</a>.
+  </p>
+
+  <p class="muted" style="font-size:0.85rem">
+    Latest drops:
+    {drops.map((d, i) => (<span>{i > 0 ? ' · ' : ' '}<strong>{d.label}</strong> ({d.n} new)</span>))}
   </p>
 
   <Grid items={items} filterable={true} />
