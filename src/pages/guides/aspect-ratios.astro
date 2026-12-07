@@ -1,0 +1,79 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/aspect-ratios/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Aspect Ratios Explained', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Wallpaper Aspect Ratios: 16:9 vs 16:10 vs 21:9"
+  description="Which wallpaper size fits your screen? Aspect ratios 16:9, 16:10, 21:9 and 32:9 explained, with the exact file size to pick and what gets cropped when it does not match."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Aspect ratios</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Wallpaper aspect ratios: 16:9 vs 16:10 vs 21:9</h1>
+    <p class="muted">
+      Resolution says how sharp a wallpaper is. The aspect ratio says what shape it is, and it decides what gets cut
+      off. Pick the file that matches your screen's ratio and nothing is cropped or stretched.
+    </p>
+
+    <h2>The ratios you will meet</h2>
+    <table>
+      <thead><tr><th>Ratio</th><th>Typical screens</th><th>Common wallpaper sizes</th></tr></thead>
+      <tbody>
+        <tr><td>16:9</td><td>Most monitors, laptops and TVs</td><td><a href="/resolution/1920x1080/">1920×1080</a>, <a href="/resolution/2560x1440/">2560×1440</a>, <a href="/resolution/3840x2160/">3840×2160</a></td></tr>
+        <tr><td>16:10</td><td>MacBooks, some Windows and Linux laptops</td><td>1920×1200, 2560×1600</td></tr>
+        <tr><td>21:9</td><td>Ultrawide monitors</td><td><a href="/resolution/2560x1080/">2560×1080</a>, <a href="/resolution/3440x1440/">3440×1440</a></td></tr>
+        <tr><td>32:9</td><td>Super-ultrawide, or two 16:9 screens side by side</td><td>3840×1080, 5120×1440</td></tr>
+        <tr><td>about 9:20</td><td>Modern phones (portrait)</td><td><a href="/resolution/1080x2400/">1080×2400</a>, <a href="/resolution/1290x2796/">1290×2796</a></td></tr>
+      </tbody>
+    </table>
+    <p>Not sure which one you have? The <a href="/guides/screen-resolutions/">screen resolution guide</a> reads it from your display.</p>
+
+    <h2>What happens when the ratio does not match</h2>
+    <p>
+      Your system has three choices. It can <strong>fill</strong> (scale up until the screen is covered and cut the
+      overflow), <strong>fit</strong> (show the whole picture and add bars) or <strong>stretch</strong> (distort it).
+      Fill is the default on most systems, so a 16:9 wallpaper on a 16:10 screen loses a thin strip at the left and
+      right, and the same wallpaper on a 21:9 ultrawide is enlarged and loses a lot at the top and bottom.
+    </p>
+    <ul>
+      <li><strong>16:9 on 16:10:</strong> about 10% of the width is cropped. Harmless for most scenes.</li>
+      <li><strong>16:9 on 21:9:</strong> about 24% of the height is cropped. Faces and horizons can be cut.</li>
+      <li><strong>21:9 on 16:9:</strong> either black bars at the top and bottom or a cropped centre.</li>
+    </ul>
+
+    <h2>How to choose</h2>
+    <ol>
+      <li><strong>Match the ratio first, then the resolution.</strong> A sharp 4K file in the wrong ratio is still cropped.</li>
+      <li><strong>Prefer a larger file over a smaller one.</strong> Downscaling is clean, upscaling is not. See the <a href="/guides/blurry-wallpaper-fix/">blurry wallpaper fix</a>.</li>
+      <li><strong>Keep the subject near the centre</strong> if you often change ratio, for example when you move between a laptop and an external monitor.</li>
+      <li><strong>Need an exact size?</strong> The <a href="/create/">Wallpaper Maker</a> exports at your own width and height, so no crop is needed.</li>
+    </ol>
+
+    <h2>Two screens or an ultrawide</h2>
+    <p>
+      A 32:9 file works well across two 16:9 monitors only if the system "spans" it. Otherwise set a separate 16:9
+      wallpaper per screen. The <a href="/guides/dual-monitor/">dual-monitor guide</a> and the
+      <a href="/guides/ultrawide/">ultrawide guide</a> have the exact steps.
+    </p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/desktop/" class="btn">Browse desktop wallpapers</a>
+      <a href="/ultrawide/" class="btn secondary">Browse ultrawide</a>
+    </div>
+  </article>
+</Base>
