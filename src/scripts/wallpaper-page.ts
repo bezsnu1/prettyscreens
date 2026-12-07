@@ -625,9 +625,13 @@ if (amoledEl && mainImg) {
         if (luma <= 18) darkPx++;
       }
       const pct = Math.round((darkPx / total) * 100);
+      // Only worth a row when the picture has real black areas; "0%" is noise.
+      if (pct < 20) return;
       amoledEl.textContent = pct >= 40 ? `${pct}% (OLED friendly)` : `${pct}%`;
+      amoledEl.hidden = false;
+      if (amoledEl.previousElementSibling) (amoledEl.previousElementSibling as HTMLElement).hidden = false;
     } catch {
-      amoledEl.textContent = '—';
+      // The row stays hidden if the picture cannot be read.
     }
   };
   if (mainImg.complete && mainImg.naturalWidth) measureBlack();

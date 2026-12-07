@@ -271,8 +271,8 @@ const pageTitle =
         <dd>{d.width}×{d.height}{tier ? ` (${tier})` : ''}</dd>
         <dt>Orientation</dt>
         <dd>{titleCase(d.orientation)}</dd>
-        <dt>Black pixels</dt>
-        <dd id="wp-amoled-pct">Measuring…</dd>
+        <dt hidden>Black pixels</dt>
+        <dd id="wp-amoled-pct" hidden></dd>
         <dt>Main color</dt>
         <dd class="color-dd">
           <span class="swatch" style={`background:${d.color}`}></span>
