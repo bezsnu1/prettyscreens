@@ -15,14 +15,19 @@ import { SITE } from '../site.config.mjs';
 
   <div class="section-head">
     <h1>Saved wallpapers</h1>
-    <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
-      <button type="button" class="btn secondary" id="taste-card-btn" hidden>Taste card (PNG)</button>
-      <button type="button" class="btn secondary" id="share-saved-btn" hidden>Share saved list</button>
-      <button type="button" class="btn secondary" id="export-saved-json" hidden>Export JSON</button>
-      <button type="button" class="btn secondary" id="import-saved-json">Import JSON</button>
-      <input type="file" id="import-saved-file" accept=".json,application/json" hidden />
-      <button type="button" class="btn secondary" id="clear-saved-btn" hidden>Clear all</button>
+    <div class="saved-actions" id="saved-actions" hidden>
+      <button type="button" class="btn secondary" id="share-saved-btn" hidden>Share list</button>
+      <details class="saved-more" id="saved-more">
+        <summary class="btn secondary">More</summary>
+        <div class="saved-more-menu">
+          <button type="button" id="taste-card-btn" hidden>Taste card (PNG)</button>
+          <button type="button" id="export-saved-json" hidden>Back up to a file</button>
+          <button type="button" id="import-saved-json">Restore from a file</button>
+          <button type="button" id="clear-saved-btn" hidden>Clear all</button>
+        </div>
+      </details>
     </div>
+    <input type="file" id="import-saved-file" accept=".json,application/json" hidden />
   </div>
 
   <div class="shared-list-banner" id="shared-list-banner" hidden style="display:none;margin:0.75rem 0 1.25rem;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
@@ -65,6 +70,7 @@ import { SITE } from '../site.config.mjs';
   <div class="filter-empty" id="saved-empty" hidden>
     <p class="muted">You haven't saved any wallpapers yet. Tap the bookmark icon on any wallpaper below to save it here.</p>
     <a class="btn" href="/">Browse all wallpapers</a>
+    <button type="button" class="saved-restore" id="import-saved-empty">Restore from a backup file</button>
     <h2 style="margin-top:1.5rem;width:100%;text-align:left;">Suggested wallpapers</h2>
     <div class="grid" id="saved-suggested" style="width:100%;text-align:left;"></div>
   </div>
@@ -88,5 +94,37 @@ import { SITE } from '../site.config.mjs';
       border-radius: var(--radius);
       background: var(--surface);
     }
+    .saved-actions { display: flex; gap: 0.45rem; }
+    .saved-actions[hidden], #saved-controls[hidden] { display: none; }
+    .saved-more { position: relative; }
+    .saved-more summary { list-style: none; cursor: pointer; }
+    .saved-more summary::-webkit-details-marker { display: none; }
+    .saved-more-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 4px);
+      z-index: 20;
+      display: grid;
+      min-width: 200px;
+      padding: 4px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+    .saved-more-menu button, .saved-restore {
+      min-height: 44px;
+      padding: 0 0.75rem;
+      border: 0;
+      background: none;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9rem;
+      text-align: left;
+      cursor: pointer;
+    }
+    .saved-more-menu button[hidden] { display: none; }
+    /* On phones the buttons wrap under the heading, at the left edge. */
+    @media (max-width: 640px) { .saved-more-menu { right: auto; left: -99px; } }
+    .saved-restore { color: var(--muted); text-decoration: underline; }
   </style>
 </Base>

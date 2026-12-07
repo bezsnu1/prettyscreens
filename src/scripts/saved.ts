@@ -21,6 +21,8 @@ const dismissSharedBtn = document.getElementById('dismiss-shared-btn');
 const recentSection = document.getElementById('recent-section');
 const recentGrid = document.getElementById('recent-grid');
 const clearRecentBtn = document.getElementById('clear-recent-btn');
+const actionsEl = document.getElementById('saved-actions');
+const moreMenu = document.getElementById('saved-more') as HTMLDetailsElement | null;
 
 if (grid && status && emptyEl) {
   let activeOrient = 'all';
@@ -174,7 +176,10 @@ if (grid && status && emptyEl) {
     if (savedItems.length === 0) {
       grid.innerHTML = '';
       status.textContent = '0 saved wallpapers (stored privately in your browser).';
+      // The empty state says this already; the line stays for screen readers only.
+      status.classList.add('sr-only');
       emptyEl.hidden = false;
+      if (actionsEl) actionsEl.hidden = true;
       if (controlsBar) controlsBar.hidden = true;
       if (clearBtn) clearBtn.hidden = true;
       if (shareBtn) shareBtn.hidden = true;
@@ -182,6 +187,8 @@ if (grid && status && emptyEl) {
       if (suggestedGrid) suggestedGrid.innerHTML = all.slice(0, 6).map((item) => cardHtml(item, false)).join('');
     } else {
       emptyEl.hidden = true;
+      status.classList.remove('sr-only');
+      if (actionsEl) actionsEl.hidden = false;
       if (controlsBar) controlsBar.hidden = false;
       if (clearBtn) clearBtn.hidden = false;
       if (shareBtn) shareBtn.hidden = false;
@@ -322,6 +329,18 @@ if (grid && status && emptyEl) {
   });
 
   importJsonBtn?.addEventListener('click', () => importFileInput?.click());
+  document.getElementById('import-saved-empty')?.addEventListener('click', () => importFileInput?.click());
+  // The "More" menu closes after a choice, on an outside click and with Escape.
+  document.addEventListener('click', (e) => {
+    if (!moreMenu?.open || !(e.target instanceof Element)) return;
+    if (!moreMenu.contains(e.target) || e.target.closest('.saved-more-menu button')) moreMenu.open = false;
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && moreMenu?.open) {
+      moreMenu.open = false;
+      moreMenu.querySelector('summary')?.focus();
+    }
+  });
   importFileInput?.addEventListener('change', async () => {
     const file = importFileInput.files?.[0];
     if (!file) return;
@@ -395,6 +414,7 @@ if (grid && status && emptyEl) {
   });
 
   clearBtn?.addEventListener('click', () => {
+    if (!window.confirm('Remove every saved wallpaper from this browser?')) return;
     localStorage.removeItem(SAVED_KEY);
     window.dispatchEvent(new Event('wh-saved-updated'));
     window.whToast?.('Cleared saved bookmarks');
