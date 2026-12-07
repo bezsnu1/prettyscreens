@@ -1,0 +1,49 @@
+{
+  "title": "Mountain Hut above a Sea of Clouds",
+  "description": "A warmly lit wooden hut sits on a steep snowy ridge high above a sea of clouds, under a fiery orange and violet sunset sky.",
+  "story": "Golden windows glow on the edge of the ridge. Far below, clouds fill the valleys while the sky burns orange.",
+  "category": "nature",
+  "tags": [
+    "mountains",
+    "cabin",
+    "winter",
+    "clouds",
+    "sunset",
+    "snow",
+    "phone"
+  ],
+  "color": "#384868",
+  "palette": [
+    "#384868",
+    "#303048",
+    "#606078",
+    "#906060",
+    "#a87878"
+  ],
+  "orientation": "portrait",
+  "width": 1561,
+  "height": 2796,
+  "thumb": "/wallpapers/mountain-hut-snowy-ridge-sea-of-clouds-sunset-phone/thumb.webp",
+  "preview": "/wallpapers/mountain-hut-snowy-ridge-sea-of-clouds-sunset-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/mountain-hut-snowy-ridge-sea-of-clouds-sunset-phone/mountain-hut-snowy-ridge-sea-of-clouds-sunset-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/mountain-hut-snowy-ridge-sea-of-clouds-sunset-phone/mountain-hut-snowy-ridge-sea-of-clouds-sunset-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/mountain-hut-snowy-ridge-sea-of-clouds-sunset-phone/mountain-hut-snowy-ridge-sea-of-clouds-sunset-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}
