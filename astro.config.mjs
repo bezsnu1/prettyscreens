@@ -35,6 +35,9 @@ export default defineConfig({
   site: SITE.url,
   trailingSlash: 'always',
   compressHTML: true,
+  // Safari up to 17 needs -webkit- prefixes (backdrop-filter). The CSS minifier adds them for these
+  // targets; do not hand-write them, a hand-written one made the minifier drop the standard property.
+  vite: { build: { cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4'] } },
   prefetch: {
     prefetchAll: true,
     defaultStrategy: 'tap',

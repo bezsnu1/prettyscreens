@@ -42,8 +42,7 @@
 }
 
 body { font-size: 15px; line-height: 1.6; font-feature-settings: 'cv11', 'ss01'; }
-h1,
-.page-title {
+h1 {
   font-family: var(--font-display);
   font-weight: 400;
   letter-spacing: -0.01em;
@@ -65,7 +64,6 @@ h2 { font-weight: 600; letter-spacing: -0.015em; font-size: clamp(1.1rem, 1.6vw,
 .filter-pill,
 .chips a,
 .btn,
-.btn-fit-badge,
 .wh-toast,
 .icon-btn,
 .back-to-top,
@@ -115,7 +113,7 @@ h2 { font-weight: 600; letter-spacing: -0.015em; font-size: clamp(1.1rem, 1.6vw,
 .card-img { opacity: 1; }
 
 /* Toolbars: fewer visible controls */
-.kbd-hints, .header-search-kbd { display: none; }
+.header-search-kbd { display: none; }
 .filter-bar { background: transparent; border: 0; padding-left: 0; padding-right: 0; }
 .wh-toast { font-weight: 500; }
 
@@ -151,7 +149,7 @@ h2 { font-weight: 600; letter-spacing: -0.015em; font-size: clamp(1.1rem, 1.6vw,
   flex: 1; min-width: 0; height: 46px; padding: 0 0.95rem;
   border-radius: var(--radius-sm); border: 1px solid rgba(255, 255, 255, 0.28);
   background: rgba(0, 0, 0, 0.35); color: #fff; font: inherit;
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 .hero-search input::placeholder { color: rgba(255, 255, 255, 0.62); }
 .hero-search .btn { height: 46px; background: #fff; color: #111; border-color: #fff; }

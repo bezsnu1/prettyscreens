@@ -612,7 +612,7 @@
   background: rgba(255, 255, 255, 0.24);
   border: 1px solid rgba(255, 255, 255, 0.26);
   backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+
 }
 
 .phone-home-dock {
@@ -625,7 +625,7 @@
   background: rgba(15, 15, 15, 0.42);
   border: 1px solid rgba(255, 255, 255, 0.18);
   backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+
 }
 
 /* About this wallpaper story (B1) */
@@ -825,7 +825,7 @@
   color: #fff;
   cursor: pointer;
   backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+
 }
 
 .wp-tool:hover,

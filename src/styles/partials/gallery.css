@@ -193,7 +193,6 @@
   background: var(--badge-bg);
   border: 1px solid rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 }
 
 
@@ -210,7 +209,6 @@
   background: rgba(10, 10, 10, 0.62);
   color: #ffffff;
   backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -322,13 +320,6 @@
   gap: 0.32rem;
 }
 
-.filter-meta {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  margin-left: auto;
-  flex-wrap: wrap;
-}
 
 .filter-label {
   font-size: 0.72rem;
@@ -410,10 +401,6 @@
   border-color: var(--border-strong);
 }
 
-.chips a.chip-ghost {
-  background: transparent;
-  color: var(--muted);
-}
 
 .btn {
   display: inline-flex;
@@ -473,16 +460,6 @@
   opacity: 0.72;
 }
 
-.btn-fit-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.1rem 0.45rem;
-  border-radius: 999px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  background: rgba(128, 128, 128, 0.24);
-  color: inherit;
-}
 
 .breadcrumbs {
   font-size: 0.84rem;
