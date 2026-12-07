@@ -37,6 +37,7 @@ until it is re-made over a better background.
 - 2026-12-06: 2 more for the New Year mirror ball code wallpaper: copper-sunset-canyon-glow-4k, crimson-velvet-mirage-ridge-4k.
 - 2026-12-06: 2 more for the hot chocolate mug code wallpaper: crimson-velvet-redrock-mesa-phone, cyberpunk-tokyo-neon-tower-phone.
 - 2026-12-06: 2 more for the backlit dandelion code wallpaper: crimson-velvet-redrock-mesa-4k, crimson-velvet-skyline-dusk-4k.
+- 2026-12-07: 2 more for the star trails over a snowy valley code wallpaper: minimalist-pine-forest-under-moonlight, minimal-nordic-slate-horizon-waves-4k.
 
 ## Queue (90) — slug | orientation | category | colour | measured contrast/saturation
 - aurora-emerald-curtains-night-phone | portrait | minimal | #083828 | contrast 0.45 sat 0.81
@@ -65,14 +66,12 @@ until it is re-made over a better background.
 - mediterranean-white-archway-cobalt-sky | portrait | architecture | #e8e8e8 | contrast 0.66 sat 0.46
 - minimal-charcoal-monolith-arch-dark-4k | landscape | minimal | #080818 | contrast 0.11 sat 0.27
 - minimal-concrete-stairwell-light-phone | portrait | architecture | #484848 | contrast 0.56 sat 0.09
-- minimal-nordic-slate-horizon-waves-4k | landscape | minimal | #181828 | contrast 0.13 sat 0.38
 - minimal-obsidian-eclipse-arch-4k | landscape | minimal | #080808 | contrast 0.12 sat 0.32
 - minimal-porcelain-cloud-silk-light-4k | landscape | minimal | #f8f8f8 | contrast 0.07 sat 0.03
 - minimal-sage-mist-layered-hills-4k | landscape | minimal | #b8c8b8 | contrast 0.25 sat 0.07
 - minimal-warm-linen-sand-curves-4k | landscape | minimal | #e8d8c8 | contrast 0.2 sat 0.21
 - minimalist-desert-canyon-twilight-layers | portrait | minimal | #280818 | contrast 0.3 sat 0.5
 - minimalist-ivory-silk-ribbons-light-4k | landscape | minimal | #e8e8d8 | contrast 0.09 sat 0.05
-- minimalist-pine-forest-under-moonlight | landscape | minimal | #081818 | contrast 0.16 sat 0.43
 - minimalist-purple-mountain-sunset-background | landscape | minimal | #180828 | contrast 0.36 sat 0.61
 - misty-nordic-ocean-horizon-twilight-4k | landscape | minimal | #385868 | contrast 0.46 sat 0.48
 - molten-amber-desert-waves-4k | landscape | minimal | #582808 | contrast 0.42 sat 0.83
