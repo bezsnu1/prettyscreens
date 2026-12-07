@@ -218,6 +218,16 @@ if (form && input && status && results) {
     bright: 'light',
   };
 
+  // Short words must start a word ("ice" is not "slice", "cat" is not "delicate");
+  // longer ones may sit inside a compound ("flower" in "wildflower").
+  const containsTerm = (text: string, term: string) => {
+    if (term.length > 4) return text.includes(term);
+    for (let i = text.indexOf(term); i !== -1; i = text.indexOf(term, i + 1)) {
+      if (i === 0 || !/[a-z0-9]/.test(text[i - 1])) return true;
+    }
+    return false;
+  };
+
   const runSearch = async (raw: string) => {
     const query = raw.trim();
     const termGroups = query
@@ -233,8 +243,15 @@ if (form && input && status && results) {
         if (activeColor !== 'all' && hexToFamily(item.color) !== activeColor) return false;
         if (termGroups.length === 0) return true;
         const haystack = `${item.title} ${item.description || ''} ${item.category} ${(item.tags || []).join(' ')} ${orientAlias(item.orientation)} ${item.tier || ''}`.toLowerCase();
-        return termGroups.every((group) => group.some((t) => haystack.includes(t)));
+        return termGroups.every((group) => group.some((t) => containsTerm(haystack, t)));
       });
+      // Pictures whose title or tags name the subject come before ones that only mention it
+      // in the description. The sort is stable, so the index order stays inside each group.
+      const named = (item: SearchIndexItem) => {
+        const head = `${item.title} ${(item.tags || []).join(' ')}`.toLowerCase();
+        return termGroups.filter((group) => group.some((t) => containsTerm(head, t))).length;
+      };
+      if (termGroups.length) matched.sort((a, b) => named(b) - named(a));
       render(matched, query, all);
     } catch {
       status.textContent = 'Could not load the wallpaper index right now. Please refresh and try again.';
