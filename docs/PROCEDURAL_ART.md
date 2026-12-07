@@ -84,5 +84,7 @@ christmas-fair-isle-snowflake-knit-wool-macro-phone | Fair Isle snowflake sweate
 
 winter-alpenglow-snow-peak-cloud-sea-dusk-4k | alpenglow snow peak rising from a cloud sea at dusk | ridged multifractal height field (3072^2 grid) + noisy cloud surface, heightfield ray marching with bisection, soft sun shadows over the combined surface (peak shades the clouds), slope/noise snow-rock split, detail normals, aerial perspective, dusk sky with stars (scripts/render-alpenglow-cloud-sea.mjs) | peak right third, calm left, horizon at 60% | indigo / amber-pink / lavender
 
+winter-frosty-pine-forest-low-sun-light-shafts-phone | frosty pine forest with the low sun behind the trunks (phone) | ~90 perspective trunks (painter's order, depth-of-field edge softness, backlit rim light, fissured bark, one-sided snow, fog tinted by sun glow) + snow plane with analytic trunk shadows (ray-vs-circle, growing penumbra) + radial-march god rays from the occlusion mask with angular streak noise + drifting ice dust (scripts/render-frosty-forest-sunbeams.mjs) | sun at 36% height right of centre, hero trunk left, calm snow in dock zone | blue shadows + golden light
+
 ## Rejected ideas (learn from them)
 - 2026-12-06 pine cone with snow (phyllotaxis scales, faceted heightfield): shading with a uniform brushed streak texture reads as copper, sign()-based facets give hard creases, and an empty blurred background is not enough. Needs organic wood variation, snow clumps in the gaps and visible fir needles before it is worth publishing.
