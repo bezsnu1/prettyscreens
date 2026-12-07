@@ -2,6 +2,7 @@ import { getCollection } from 'astro:content';
 import { SITE } from '../site.config.mjs';
 import retiredList from '../data/retired.json';
 import retireQueueMd from '../../docs/RETIRE_QUEUE.md?raw';
+import proceduralMd from '../../docs/PROCEDURAL_ART.md?raw';
 
 export const IMAGE_BASE: string = import.meta.env.PUBLIC_IMAGE_BASE || SITE.imageBase;
 export const ADSENSE_CLIENT: string = import.meta.env.PUBLIC_ADSENSE_CLIENT || SITE.adsenseClient;
@@ -20,6 +21,12 @@ export const isRetired = (slug: string) => RETIRED.has(slug);
 // Flat pieces still waiting in docs/RETIRE_QUEUE.md stay listed, but sink to the end of the curated order.
 const QUEUED: ReadonlySet<string> = new Set([...retireQueueMd.matchAll(/^- ([a-z0-9-]+) \|/gm)].map((m) => m[1]));
 export const isRetireQueued = (slug: string) => QUEUED.has(slug);
+// Code-rendered pieces (registry in docs/PROCEDURAL_ART.md) read as renders next to the photos, so the
+// "Best" order puts them behind. The two the owner named as the style to follow keep their place.
+const OWNER_PICKS = ['echeveria-succulent-rosette-dew-drops-phone', 'sunlit-pool-caustics-floating-leaf-4k'];
+const CODE_ART: ReadonlySet<string> = new Set(
+  [...proceduralMd.matchAll(/^([a-z0-9]+(?:-[a-z0-9]+)+) \|/gm)].map((m) => m[1]).filter((id) => !OWNER_PICKS.includes(id)),
+);
 
 /** Every wallpaper, including retired ones — only for building their own pages. */
 export async function getAllWallpapers() {
@@ -155,6 +162,7 @@ function qualityScore(w: WallpaperEntry): number {
   let s = long >= 3840 ? 3 : long >= 2560 ? 2 : long >= 1920 ? 1 : 0;
   if (PHOTO_CATEGORIES.has(w.data.category)) s += 1.5;
   if (w.data.tags.length >= 6) s += 0.25;
+  if (CODE_ART.has(w.id)) s -= 3;
   if (QUEUED.has(w.id)) s -= 6;
   return s;
 }
