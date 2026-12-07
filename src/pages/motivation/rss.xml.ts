@@ -26,7 +26,7 @@ export const GET: APIRoute = async ({ site }) => {
       <link>${escapeXml(link)}</link>
       <guid isPermaLink="false">${escapeXml(`${link}#${label}`)}</guid>
       <pubDate>${new Date(date.getTime() + 6 * 3600000).toUTCString()}</pubDate>
-      <description>${escapeXml(`<p><img src="${image}" alt="${d.title}" width="600" /></p><p>${d.description}</p>`)}</description>
+      <description>${escapeXml(`<p><img src="${escapeXml(image)}" alt="${escapeXml(d.title)}" width="600" /></p><p>${escapeXml(d.description)}</p>`)}</description>
       <enclosure url="${escapeXml(image)}" type="image/webp" length="0" />
     </item>`;
     })

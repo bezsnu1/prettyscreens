@@ -249,11 +249,12 @@ const SIZES = [
   .mk-size strong { font-size: 0.95rem; }
   .mk-size span { font-size: 0.78rem; color: var(--muted); }
   .mk-size[aria-pressed='true'] { border-color: var(--text); }
-  .mk-mini { position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 6px 6px 6px 8px; border-radius: 16px; border: 1px solid var(--border-strong); background: var(--surface); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5); }
+  .mk-mini { position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 6px 6px 6px 8px; border-radius: 16px; border: 1px solid var(--border-strong); background: var(--surface); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5); overflow: hidden; }
   .mk-mini[hidden] { display: none; }
-  .mk-mini-show { display: flex; align-items: center; gap: 0.6rem; min-height: 48px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 600; font-size: 0.95rem; cursor: pointer; }
-  .mk-mini-show canvas { height: 56px; width: auto; border-radius: 6px; border: 1px solid var(--border); background: #000; }
-  .mk-mini-dl { min-height: 48px; padding-inline: 1.3rem; }
+  .mk-mini-show { display: flex; align-items: center; gap: 0.6rem; min-width: 0; min-height: 48px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 600; font-size: 0.95rem; cursor: pointer; }
+  .mk-mini-show span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mk-mini-show canvas { height: 56px; max-width: 88px; width: auto; object-fit: contain; flex-shrink: 0; border-radius: 6px; border: 1px solid var(--border); background: #000; }
+  .mk-mini-dl { min-height: 48px; padding-inline: 1.3rem; flex-shrink: 0; }
   @media (max-width: 959px) { .mk { padding-bottom: 76px; } }
   @media (min-width: 821px) and (max-width: 959px) { .mk-mini { bottom: 14px; } }
   @media (min-width: 960px) { .mk-mini { display: none !important; } }

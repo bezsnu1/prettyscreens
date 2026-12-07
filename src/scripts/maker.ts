@@ -273,8 +273,25 @@ function init(app: HTMLElement) {
     const ink = st.ink;
     const inkIsDark = parseInt(ink.slice(1, 3), 16) < 90;
 
+    let authorSize = 0;
+    let authorSp = 0;
+    let authorLabel = '';
+    let authorW = 0;
+    if (author) {
+      authorLabel = `— ${author.toUpperCase()}`;
+      authorSize = Math.max(unit * (portrait ? 2.6 : 1.7), size * 0.26);
+      for (let i = 0; i < 20; i++) {
+        ctx.font = `500 ${authorSize}px "Inter Variable", system-ui, sans-serif`;
+        authorSp = authorSize * 0.16;
+        authorW = ctx.measureText(authorLabel).width + authorSp * Math.max(0, authorLabel.length - 1);
+        if (authorW <= maxW) break;
+        authorSize *= 0.92;
+      }
+      ctx.font = `${F.weight} ${size}px ${F.family}`;
+    }
+
     if (st.font === 'card') {
-      const blockW = Math.max(...fitted.lines.map((l) => fitted.width(l)), author ? maxW * 0.4 : 0);
+      const blockW = Math.max(...fitted.lines.map((l) => fitted.width(l)), authorW);
       const padX = size * 0.9, padY = size * 0.7;
       const bx = cx - blockW / 2 - padX, by = top - padY, bw = blockW + padX * 2, bh = blockH + padY * 2;
       const r = Math.min(size * 0.8, bh / 2);
@@ -307,13 +324,9 @@ function init(app: HTMLElement) {
       y += lineH;
     }
     if (author) {
-      const as = Math.max(unit * (portrait ? 2.6 : 1.7), size * 0.26);
-      ctx.font = `500 ${as}px "Inter Variable", system-ui, sans-serif`;
+      ctx.font = `500 ${authorSize}px "Inter Variable", system-ui, sans-serif`;
       ctx.globalAlpha = 0.78;
-      const label = `— ${author.toUpperCase()}`;
-      const sp = as * 0.16;
-      const w = ctx.measureText(label).width + sp * (label.length - 1);
-      drawSpaced(ctx, label, cx, y + lineH * 0.3, sp, w);
+      drawSpaced(ctx, authorLabel, cx, y + lineH * 0.3, authorSp, authorW);
       ctx.globalAlpha = 1;
     }
     ctx.shadowBlur = 0;
@@ -511,29 +524,41 @@ function init(app: HTMLElement) {
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
 
+  let exporting = false;
   const makeBlob = async (): Promise<{ blob: Blob; w: number; h: number } | null> => {
     const [w, h] = sizeOf(st.size);
     status.textContent = 'Preparing your wallpaper…';
     const off = document.createElement('canvas');
     await draw(w, h, off, true);
-    return new Promise((res) => off.toBlob((b) => res(b ? { blob: b, w, h } : null), 'image/png'));
+    return new Promise((res) =>
+      off.toBlob((b) => {
+        off.width = off.height = 0;
+        res(b ? { blob: b, w, h } : null);
+      }, 'image/png'),
+    );
   };
   const doneMsg = (w: number, h: number) =>
     (status.textContent = h >= w ? `Saved ${w}×${h}. Set it as your lock or home screen.` : `Saved ${w}×${h}. Set it as your desktop background.`);
   const download = async () => {
-    const r = await makeBlob();
-    if (!r) {
-      status.textContent = 'Sorry, your browser could not create the image.';
-      return;
+    if (exporting) return;
+    exporting = true;
+    try {
+      const r = await makeBlob();
+      if (!r) {
+        status.textContent = 'Sorry, your browser could not create the image.';
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(r.blob);
+      a.download = `my-wallpaper-${r.w}x${r.h}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      doneMsg(r.w, r.h);
+    } finally {
+      exporting = false;
     }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(r.blob);
-    a.download = `my-wallpaper-${r.w}x${r.h}.png`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    doneMsg(r.w, r.h);
   };
   document.getElementById('mk-download')?.addEventListener('click', download);
   document.getElementById('mk-download-2')?.addEventListener('click', download);
@@ -544,10 +569,13 @@ function init(app: HTMLElement) {
   const miniCanvas = document.getElementById('mk-mini-canvas') as HTMLCanvasElement | null;
   if (mini && miniCanvas && 'IntersectionObserver' in window) {
     const copyMini = () => {
-      const r = canvas.width / canvas.height;
-      const h = 112;
-      miniCanvas.height = h;
-      miniCanvas.width = Math.max(1, Math.round(h * r));
+      const maxH = 112;
+      const maxW = 176;
+      const scale = Math.min(maxH / Math.max(1, canvas.height), maxW / Math.max(1, canvas.width));
+      miniCanvas.width = Math.max(1, Math.round(canvas.width * scale));
+      miniCanvas.height = Math.max(1, Math.round(canvas.height * scale));
+      miniCanvas.style.height = `${Math.round(miniCanvas.height / 2)}px`;
+      miniCanvas.style.width = `${Math.round(miniCanvas.width / 2)}px`;
       miniCanvas.getContext('2d')?.drawImage(canvas, 0, 0, miniCanvas.width, miniCanvas.height);
     };
     let visible = true;
@@ -600,6 +628,7 @@ function init(app: HTMLElement) {
     authorEl.value = defaults.author;
     dimEl.value = '25';
     blurEl.value = '0';
+    status.textContent = 'Made in your browser. Nothing is uploaded.';
     showTab('photos');
     sync();
     render();

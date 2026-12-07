@@ -197,7 +197,8 @@ const THEMES = [
       goal.value = p.get('g') || '';
       (form.elements.namedItem('percent') as HTMLInputElement).checked = p.get('p') !== '0';
       const s = p.get('s');
-      if (s) (form.elements.namedItem('size') as HTMLSelectElement).value = s;
+      const sizeSel = form.elements.namedItem('size') as HTMLSelectElement;
+      if (s && [...sizeSel.options].some((o) => o.value === s)) sizeSel.value = s;
       const t = p.get('t');
       if (t && themes.some((x) => x.id === t)) theme = t;
     };
@@ -315,9 +316,11 @@ const THEMES = [
     document.getElementById('yp-download')?.addEventListener('click', async () => {
       const s = state();
       const [w, h] = sizeOf(s.size);
+      status.textContent = 'Preparing your wallpaper…';
       const off = document.createElement('canvas');
       await draw(w, h, off);
       off.toBlob((blob) => {
+        off.width = off.height = 0;
         if (!blob) {
           status.textContent = 'Sorry, your browser could not create the image.';
           return;

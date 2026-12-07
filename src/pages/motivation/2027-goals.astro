@@ -236,7 +236,9 @@ const jsonLd = [
       if (![...p.keys()].length) return;
       const set = (name: string, v: string | null) => {
         const el = form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null;
-        if (el && v !== null) el.value = v;
+        if (!el || v === null) return;
+        if (el instanceof HTMLSelectElement && ![...el.options].some((o) => o.value === v)) return;
+        el.value = v;
       };
       set('heading', p.get('h'));
       for (let n = 1; n <= 5; n++) set(`g${n}`, p.get(`g${n}`) ?? '');
@@ -336,11 +338,17 @@ const jsonLd = [
       target.fillText('2027', x - yearSize * 0.04, y);
 
       if (s.heading) {
-        const hs = unit * (portrait ? 3.2 : 2.4);
-        target.font = `600 ${hs}px ${body}`;
+        let hs = unit * (portrait ? 3.2 : 2.4);
+        const label = s.heading.toUpperCase();
+        for (let i = 0; i < 20; i++) {
+          target.font = `600 ${hs}px ${body}`;
+          const sp = hs * 0.18;
+          const totalW = [...label].reduce((acc, ch) => acc + target.measureText(ch).width, 0) + sp * Math.max(0, label.length - 1);
+          if (totalW <= maxW) break;
+          hs *= 0.92;
+        }
         target.fillStyle = soft;
         y += hs * 2.4;
-        const label = s.heading.toUpperCase();
         // Letter-spaced small caps, drawn per character for browsers without canvas letterSpacing.
         let cx = x;
         for (const ch of label) {
@@ -399,6 +407,7 @@ const jsonLd = [
       }),
     );
     form.addEventListener('input', schedule);
+    form.addEventListener('change', schedule);
     form.addEventListener('submit', (e) => e.preventDefault());
 
     document.getElementById('gl-download')?.addEventListener('click', async () => {
@@ -408,6 +417,7 @@ const jsonLd = [
       const octx = off.getContext('2d')!;
       await draw(w, h, octx);
       off.toBlob((blob) => {
+        off.width = off.height = 0;
         if (!blob) {
           status.textContent = 'Sorry, your browser could not create the image.';
           return;

@@ -3,16 +3,16 @@ import Base from '../../layouts/Base.astro';
 import { SITE } from '../../site.config.mjs';
 
 const resolutions = [
-  { name: 'Full HD (1080p)', dims: '1920 × 1080', ratio: '16:9', devices: 'Standard laptops & 24" monitors', link: '/desktop/' },
-  { name: '2K QHD (1440p)', dims: '2560 × 1440', ratio: '16:9', devices: '27" gaming & productivity monitors', link: '/desktop/' },
-  { name: 'MacBook Retina (14"–16")', dims: '3024 × 1964 / 3456 × 2234', ratio: '16:10', devices: 'MacBook Pro & MacBook Air', link: '/desktop/' },
-  { name: 'Ultrawide WQHD', dims: '3440 × 1440', ratio: '21:9', devices: '34" curved ultrawide displays', link: '/desktop/' },
-  { name: '4K UHD', dims: '3840 × 2160', ratio: '16:9', devices: '27"–32" 4K monitors & TVs', link: '/desktop/' },
-  { name: '5K Retina', dims: '5120 × 2880', ratio: '16:9', devices: 'Apple Studio Display & 27" iMac', link: '/desktop/' },
-  { name: 'Phone Full HD', dims: '1080 × 1920 / 1080 × 2400', ratio: '9:16 – 20:9', devices: 'Mid-range Android smartphones', link: '/phone/' },
-  { name: 'iPhone Pro / Pro Max', dims: '1179 × 2556 / 1290 × 2796', ratio: '19.5:9', devices: 'iPhone 14, 15, 16 Pro series', link: '/phone/' },
-  { name: 'Phone QHD+', dims: '1440 × 2560 / 1440 × 3120', ratio: '16:9 – 19.5:9', devices: 'Galaxy Ultra & Pixel Pro OLEDs', link: '/phone/' },
-  { name: 'iPad / Tablet', dims: '2048 × 2732', ratio: '3:4', devices: 'iPad Pro & high-DPI tablets', link: '/phone/' },
+  { name: 'Full HD (1080p)', dims: '1920 × 1080', ratio: '16:9', devices: 'Standard laptops & 24" monitors', link: '/resolution/1920x1080/' },
+  { name: '2K QHD (1440p)', dims: '2560 × 1440', ratio: '16:9', devices: '27" gaming & productivity monitors', link: '/resolution/2560x1440/' },
+  { name: 'MacBook Retina (14"–16")', dims: '3024 × 1964 / 3456 × 2234', ratio: '16:10', devices: 'MacBook Pro & MacBook Air', link: '/mac/' },
+  { name: 'Ultrawide WQHD', dims: '3440 × 1440', ratio: '21:9', devices: '34" curved ultrawide displays', link: '/resolution/3440x1440/' },
+  { name: '4K UHD', dims: '3840 × 2160', ratio: '16:9', devices: '27"–32" 4K monitors & TVs', link: '/resolution/3840x2160/' },
+  { name: '5K Retina', dims: '5120 × 2880', ratio: '16:9', devices: 'Apple Studio Display & 27" iMac', link: '/4k/' },
+  { name: 'Phone Full HD', dims: '1080 × 1920 / 1080 × 2400', ratio: '9:16 – 20:9', devices: 'Mid-range Android smartphones', link: '/resolution/1080x2400/' },
+  { name: 'iPhone Pro / Pro Max', dims: '1179 × 2556 / 1290 × 2796', ratio: '19.5:9', devices: 'iPhone 14, 15, 16 Pro series', link: '/iphone/' },
+  { name: 'Phone QHD+', dims: '1440 × 2560 / 1440 × 3120', ratio: '16:9 – 19.5:9', devices: 'Galaxy Ultra & Pixel Pro OLEDs', link: '/resolution/1440x3200/' },
+  { name: 'iPad / Tablet', dims: '2048 × 2732', ratio: '3:4', devices: 'iPad Pro & high-DPI tablets', link: '/ipad/' },
 ];
 
 const breadcrumbJsonLd = {

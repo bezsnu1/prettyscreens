@@ -54,7 +54,7 @@ export const RESOLUTIONS: Resolution[] = [
     name: 'Ultrawide 21:9',
     devices: '34-inch ultrawide monitors',
     intro:
-      '3440×1440 is the standard for 34-inch ultrawide monitors. A normal 16:9 wallpaper loses its top and bottom on these screens, so this page lists only panoramic images close to 21:9. For a 16:9 favourite, open it and use the Crop to fit option in the download menu to get an exact 3440×1440 file.',
+      '3440×1440 is the standard for 34-inch ultrawide monitors. A normal 16:9 wallpaper loses its top and bottom on these screens, so this page lists only panoramic images close to 21:9. For a 16:9 favourite, open it, expand More sizes, and pick Ultrawide monitor to get an exact 3440×1440 file.',
     guide: { href: '/ultrawide/', label: 'Browse all ultrawide wallpapers' },
   },
   {
@@ -104,7 +104,7 @@ export const RESOLUTIONS: Resolution[] = [
     name: 'iPhone Pro Max',
     devices: 'iPhone 14 Pro Max, 15 Plus, 15 Pro Max and 16 Plus',
     intro:
-      '1290×2796 is the largest iPhone screen, used by the Pro Max and Plus models. Most wallpapers here include a native 1290×2796 iPhone download, and the rest can be cropped to that exact size from the download menu. Darker images also save a little battery on these OLED panels, especially with an always-on display.',
+      '1290×2796 is the largest iPhone screen, used by the Pro Max and Plus models. Most wallpapers here include a native 1290×2796 iPhone download, and the rest can be cropped to that exact size under More sizes. Darker images also save a little battery on these OLED panels, especially with an always-on display.',
     guide: { href: '/guides/iphone/', label: 'How to set a wallpaper on iPhone' },
   },
   {
@@ -134,7 +134,7 @@ export const RESOLUTIONS: Resolution[] = [
     name: 'iPad Pro 12.9"',
     devices: 'iPad Pro 12.9-inch',
     intro:
-      '2048×2732 is the iPad Pro 12.9-inch screen in portrait. iPads use a squarer 3:4 shape and rotate, so the best wallpapers keep the subject in the centre. Open any image and choose the iPad option in Crop to fit to get an exact 2048×2732 file.',
+      '2048×2732 is the iPad Pro 12.9-inch screen in portrait. iPads use a squarer 3:4 shape and rotate, so the best wallpapers keep the subject in the centre. Open any image, expand More sizes, and pick iPad / tablet to get an exact 2048×2732 file.',
     guide: { href: '/ipad/', label: 'Browse iPad wallpapers' },
   },
 ];
