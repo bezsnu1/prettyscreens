@@ -1,0 +1,31 @@
+{
+  "title": "Spiral Galaxy over Alien Desert Spires",
+  "description": "A huge spiral galaxy rises over towering red rock spires, arches and dunes on a desert world under two small moons and a sky full of stars. Includes 4K desktop and phone files.",
+  "price": "$4",
+  "buyUrl": "",
+  "preview": "/premium/spiral-galaxy-alien-desert-spires/preview.webp",
+  "thumb": "/premium/spiral-galaxy-alien-desert-spires/thumb.webp",
+  "phonePreview": {
+    "src": "/premium/spiral-galaxy-alien-desert-spires/phone.webp",
+    "width": 462,
+    "height": 1000
+  },
+  "series": "Distant Worlds",
+  "width": 3840,
+  "height": 2160,
+  "orientation": "landscape",
+  "color": "#181828",
+  "files": [
+    "3840×2160 desktop original (PNG)",
+    "1440×3120 matching phone original (PNG)"
+  ],
+  "tags": [
+    "distant-worlds",
+    "space",
+    "galaxy",
+    "desert",
+    "red rock",
+    "cinematic"
+  ],
+  "added": "2026-12-07"
+}

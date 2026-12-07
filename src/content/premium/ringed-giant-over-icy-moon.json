@@ -1,0 +1,31 @@
+{
+  "title": "Ringed Giant over an Icy Moon",
+  "description": "A banded ringed gas giant fills the sky above blue ice cliffs and frost plains on a frozen moon, with a small distant sun on the horizon. Includes 4K desktop and phone files.",
+  "price": "$4",
+  "buyUrl": "",
+  "preview": "/premium/ringed-giant-over-icy-moon/preview.webp",
+  "thumb": "/premium/ringed-giant-over-icy-moon/thumb.webp",
+  "phonePreview": {
+    "src": "/premium/ringed-giant-over-icy-moon/phone.webp",
+    "width": 462,
+    "height": 1000
+  },
+  "series": "Distant Worlds",
+  "width": 3840,
+  "height": 2160,
+  "orientation": "landscape",
+  "color": "#080808",
+  "files": [
+    "3840×2160 desktop original (PNG)",
+    "1440×3120 matching phone original (PNG)"
+  ],
+  "tags": [
+    "distant-worlds",
+    "space",
+    "planet",
+    "ice",
+    "moon",
+    "cinematic"
+  ],
+  "added": "2026-12-07"
+}

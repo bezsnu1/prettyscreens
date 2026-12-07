@@ -1,0 +1,31 @@
+{
+  "title": "Nebula Mirror Lake with Glowing Crystals",
+  "description": "A teal and magenta nebula is mirrored in a perfectly still black lake lined with tall glowing crystals on an alien shore, under a small blue planet. Includes 4K desktop and phone files.",
+  "price": "$4",
+  "buyUrl": "",
+  "preview": "/premium/nebula-mirror-lake-glowing-crystals/preview.webp",
+  "thumb": "/premium/nebula-mirror-lake-glowing-crystals/thumb.webp",
+  "phonePreview": {
+    "src": "/premium/nebula-mirror-lake-glowing-crystals/phone.webp",
+    "width": 462,
+    "height": 1000
+  },
+  "series": "Distant Worlds",
+  "width": 3840,
+  "height": 2160,
+  "orientation": "landscape",
+  "color": "#081828",
+  "files": [
+    "3840×2160 desktop original (PNG)",
+    "1440×3120 matching phone original (PNG)"
+  ],
+  "tags": [
+    "distant-worlds",
+    "space",
+    "nebula",
+    "crystals",
+    "lake",
+    "cinematic"
+  ],
+  "added": "2026-12-07"
+}
