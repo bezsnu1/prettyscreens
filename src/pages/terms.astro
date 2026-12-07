@@ -20,13 +20,22 @@ const jsonLd = {
 
   <article class="prose">
     <h1>Terms of Use</h1>
-    <p class="muted">Last updated: {new Date().toISOString().slice(0, 10)}</p>
+    <p class="muted">Last updated: 2026-12-07</p>
 
     <h2>Personal Use License</h2>
     <p>
-      All wallpapers available on {SITE.name} are free to download and use as personal backgrounds on your own devices
+      All wallpapers {SITE.premiumEnabled ? 'outside the Premium section' : 'available on ' + SITE.name} are free to download and use as personal backgrounds on your own devices
       (desktops, laptops, tablets, and phones). No attribution is required for personal screen use.
     </p>
+
+    {SITE.premiumEnabled && (
+      <h2>Premium Wallpapers</h2>
+      <p>
+        Premium wallpapers are one-time purchases. A purchase lets you use the files on any number of your own screens.
+        You may not resell or redistribute them. Checkout, taxes, receipts and delivery are handled by Lemon Squeezy,
+        the merchant of record, and its buyer terms apply to the payment.
+      </p>
+    )}
 
     <h2>Restrictions</h2>
     <p>
