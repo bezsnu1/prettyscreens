@@ -61,11 +61,19 @@ const jsonLd = [
     <h1>{s.h1}</h1>
     <span class="section-count">{items.length} wallpapers</span>
   </div>
+  <!-- One paragraph above the pictures; the rest sits below so phones see wallpapers first. -->
   <div class="season-intro">
-    {s.intro.map((p) => <p class="muted prose">{p}</p>)}
+    <p class="muted prose">{s.intro[0]}</p>
   </div>
 
   <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />
+
+  {s.intro.length > 1 && (
+    <section class="season-intro season-more" aria-labelledby="season-about-heading">
+      <h2 id="season-about-heading">About these {s.name} wallpapers</h2>
+      {s.intro.slice(1).map((p) => <p class="muted prose">{p}</p>)}
+    </section>
+  )}
 
   <section class="season-more" aria-labelledby="season-more-heading">
     <h2 id="season-more-heading">Keep browsing</h2>

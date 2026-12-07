@@ -40,7 +40,7 @@ export const SEASONS: Season[] = [
     intro: [
       'Cold light is one of the best things that can happen to a screen. Snow reflects the sky, so winter scenes carry soft blues and clean whites that sit calmly behind icons and windows, while a night sky over a frozen fjord gives dark-mode setups a deep, quiet background with one bright accent.',
       'This page collects every wallpaper on the site with snow, ice, glaciers or the northern lights in it: alpine ridges at blue hour, icebergs drifting in a glacier lagoon, aurora curtains over the Lofoten islands. Desktop images are 16:9 and at least 2560 pixels wide, most of them native 4K; phone versions are tall 2K files that leave room for the clock on the lock screen.',
-      'Tip: bright snowy images work best on light themes and with dark text widgets, while aurora and night scenes suit OLED phones, where the black sky costs almost no battery. Use the Phone or Desktop filter below to see only the shape you need.',
+      'Tip: bright snowy images work best on light themes and with dark text widgets, while aurora and night scenes suit OLED phones, where the black sky costs almost no battery. Use the Phone or Desktop filter above the pictures to see only the shape you need.',
     ],
     tags: ['winter', 'snow', 'snowy', 'ice', 'glacier', 'aurora', 'northern lights', 'christmas'],
     keywords: /\b(winter|snow|snowy|snowfield|snow-capped|iceberg|icebergs|glacier lagoon|glacier peak|aurora|northern lights|frozen|blizzard)\b/i,
