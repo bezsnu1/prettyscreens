@@ -1,0 +1,49 @@
+{
+  "title": "Iceberg on a Mirror Sea at Midnight Sun",
+  "description": "A huge sculpted white and blue iceberg floats on a mirror-calm Arctic sea in soft pink and gold midnight sun, perfectly reflected.",
+  "story": "In the Arctic summer, the sun barely sets and paints the sky pink and gold. A giant iceberg, carved into ridges and caves, floats on water so calm it doubles perfectly. The iceberg fills the right two thirds.",
+  "category": "nature",
+  "tags": [
+    "arctic",
+    "iceberg",
+    "reflection",
+    "midnight sun",
+    "pink",
+    "blue",
+    "desktop"
+  ],
+  "color": "#f8d8c8",
+  "palette": [
+    "#f8d8c8",
+    "#787890",
+    "#f0c0a8",
+    "#c0a8a8",
+    "#606060"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/iceberg-mirror-sea-midnight-sun-4k/thumb.webp",
+  "preview": "/wallpapers/iceberg-mirror-sea-midnight-sun-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/iceberg-mirror-sea-midnight-sun-4k/iceberg-mirror-sea-midnight-sun-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/iceberg-mirror-sea-midnight-sun-4k/iceberg-mirror-sea-midnight-sun-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/iceberg-mirror-sea-midnight-sun-4k/iceberg-mirror-sea-midnight-sun-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

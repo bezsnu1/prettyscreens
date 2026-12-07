@@ -1,0 +1,49 @@
+{
+  "title": "Storm Clouds Over a Golden Wheat Field",
+  "description": "Dark storm clouds break over a vast golden wheat field as sun rays burst through on the right, with a dirt road leading into the distance.",
+  "story": "A summer storm rolls over the plains, but the sun breaks through on the right and sets the wheat glowing gold. A dirt road runs straight into the distance under the heavy sky. Strong contrast between dark clouds and bright field.",
+  "category": "nature",
+  "tags": [
+    "wheat field",
+    "storm",
+    "clouds",
+    "sun rays",
+    "gold",
+    "summer",
+    "desktop"
+  ],
+  "color": "#282838",
+  "palette": [
+    "#282838",
+    "#484848",
+    "#606060",
+    "#d89048",
+    "#a87830"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/storm-clouds-golden-wheat-field-sun-rays-4k/thumb.webp",
+  "preview": "/wallpapers/storm-clouds-golden-wheat-field-sun-rays-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/storm-clouds-golden-wheat-field-sun-rays-4k/storm-clouds-golden-wheat-field-sun-rays-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/storm-clouds-golden-wheat-field-sun-rays-4k/storm-clouds-golden-wheat-field-sun-rays-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/storm-clouds-golden-wheat-field-sun-rays-4k/storm-clouds-golden-wheat-field-sun-rays-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

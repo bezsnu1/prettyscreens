@@ -1,0 +1,50 @@
+{
+  "title": "Lighthouse Under Swirling Northern Lights",
+  "description": "A lone lighthouse on a snowy rocky island shines its beam under swirling green northern lights mirrored in a calm dark sea.",
+  "story": "On a small snowy island, a lighthouse sweeps its beam across a still sea while green aurora curls through the sky above. The water mirrors both the light and the aurora. The lighthouse sits low, leaving the sky to fill the screen.",
+  "category": "nature",
+  "tags": [
+    "winter",
+    "lighthouse",
+    "northern lights",
+    "aurora",
+    "sea",
+    "night",
+    "green",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#183030",
+    "#304848",
+    "#486060",
+    "#489090"
+  ],
+  "orientation": "portrait",
+  "width": 1561,
+  "height": 2796,
+  "thumb": "/wallpapers/lighthouse-snowy-island-northern-lights-phone/thumb.webp",
+  "preview": "/wallpapers/lighthouse-snowy-island-northern-lights-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/lighthouse-snowy-island-northern-lights-phone/lighthouse-snowy-island-northern-lights-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/lighthouse-snowy-island-northern-lights-phone/lighthouse-snowy-island-northern-lights-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/lighthouse-snowy-island-northern-lights-phone/lighthouse-snowy-island-northern-lights-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

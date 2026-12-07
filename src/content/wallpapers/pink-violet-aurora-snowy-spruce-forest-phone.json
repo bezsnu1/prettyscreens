@@ -1,0 +1,50 @@
+{
+  "title": "Pink Aurora Over a Snowy Spruce Forest",
+  "description": "A soft pink and violet aurora glows above tall snow-laden spruces at night, tinting the fresh snow on the forest path below.",
+  "story": "Deep in a snowy forest, a rare pink and violet aurora lights the sky between the spruces. The snow on the path picks up the colour. The aurora fills the top half of the screen with soft, moving light.",
+  "category": "nature",
+  "tags": [
+    "winter",
+    "aurora",
+    "forest",
+    "spruce",
+    "night",
+    "pink",
+    "violet",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#301830",
+    "#483048",
+    "#604860",
+    "#786078"
+  ],
+  "orientation": "portrait",
+  "width": 1561,
+  "height": 2796,
+  "thumb": "/wallpapers/pink-violet-aurora-snowy-spruce-forest-phone/thumb.webp",
+  "preview": "/wallpapers/pink-violet-aurora-snowy-spruce-forest-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/pink-violet-aurora-snowy-spruce-forest-phone/pink-violet-aurora-snowy-spruce-forest-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/pink-violet-aurora-snowy-spruce-forest-phone/pink-violet-aurora-snowy-spruce-forest-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/pink-violet-aurora-snowy-spruce-forest-phone/pink-violet-aurora-snowy-spruce-forest-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

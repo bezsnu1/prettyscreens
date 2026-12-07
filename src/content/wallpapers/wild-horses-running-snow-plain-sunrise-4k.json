@@ -1,0 +1,49 @@
+{
+  "title": "Wild Horses Running Through Snow",
+  "description": "A herd of wild horses gallops through fresh snow on an open plain at sunrise, snow spraying from their hooves in golden backlight.",
+  "story": "At sunrise a herd of horses races across a snowy plain, their breath steaming and snow flying up behind them. Golden light glows through the spray. The herd runs across the right two thirds of the frame.",
+  "category": "nature",
+  "tags": [
+    "winter",
+    "horses",
+    "animals",
+    "snow",
+    "sunrise",
+    "gold",
+    "desktop"
+  ],
+  "color": "#a8a8b8",
+  "palette": [
+    "#a8a8b8",
+    "#f0d8c0",
+    "#d8c0a8",
+    "#9090a8",
+    "#786060"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/wild-horses-running-snow-plain-sunrise-4k/thumb.webp",
+  "preview": "/wallpapers/wild-horses-running-snow-plain-sunrise-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/wild-horses-running-snow-plain-sunrise-4k/wild-horses-running-snow-plain-sunrise-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/wild-horses-running-snow-plain-sunrise-4k/wild-horses-running-snow-plain-sunrise-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/wild-horses-running-snow-plain-sunrise-4k/wild-horses-running-snow-plain-sunrise-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}
