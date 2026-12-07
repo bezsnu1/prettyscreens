@@ -1,0 +1,31 @@
+{
+  "title": "Aurora over an Ice Canyon World",
+  "description": "Green and violet aurora and a pale blue ringed planet light a deep frozen canyon with towering ice walls and a glassy frozen river below. Includes 4K desktop and phone files.",
+  "price": "$4",
+  "buyUrl": "",
+  "preview": "/premium/aurora-ice-canyon-blue-gas-giant/preview.webp",
+  "thumb": "/premium/aurora-ice-canyon-blue-gas-giant/thumb.webp",
+  "phonePreview": {
+    "src": "/premium/aurora-ice-canyon-blue-gas-giant/phone.webp",
+    "width": 462,
+    "height": 1000
+  },
+  "series": "Distant Worlds",
+  "width": 3840,
+  "height": 2160,
+  "orientation": "landscape",
+  "color": "#081828",
+  "files": [
+    "3840×2160 desktop original (PNG)",
+    "1440×3120 matching phone original (PNG)"
+  ],
+  "tags": [
+    "distant-worlds",
+    "space",
+    "aurora",
+    "ice",
+    "canyon",
+    "cinematic"
+  ],
+  "added": "2026-12-07"
+}

@@ -1,0 +1,31 @@
+{
+  "title": "Lava Rivers under a Red Giant Star",
+  "description": "Glowing lava rivers wind across black basalt plains on a volcanic world toward a huge red giant star on the horizon, under ash haze and a starry sky. Includes 4K desktop and phone files.",
+  "price": "$4",
+  "buyUrl": "",
+  "preview": "/premium/lava-rivers-red-giant-volcanic-world/preview.webp",
+  "thumb": "/premium/lava-rivers-red-giant-volcanic-world/thumb.webp",
+  "phonePreview": {
+    "src": "/premium/lava-rivers-red-giant-volcanic-world/phone.webp",
+    "width": 462,
+    "height": 1000
+  },
+  "series": "Distant Worlds",
+  "width": 3840,
+  "height": 2160,
+  "orientation": "landscape",
+  "color": "#080808",
+  "files": [
+    "3840×2160 desktop original (PNG)",
+    "1440×3120 matching phone original (PNG)"
+  ],
+  "tags": [
+    "distant-worlds",
+    "space",
+    "lava",
+    "volcanic",
+    "red",
+    "cinematic"
+  ],
+  "added": "2026-12-07"
+}

@@ -1,0 +1,31 @@
+{
+  "title": "Twin Suns over an Alien Ocean",
+  "description": "Two suns set over a calm alien ocean scattered with turquoise ice islands, casting golden and rose light across the water under a thin crescent planet. Includes 4K desktop and phone files.",
+  "price": "$4",
+  "buyUrl": "",
+  "preview": "/premium/twin-suns-alien-ocean-ice-islands/preview.webp",
+  "thumb": "/premium/twin-suns-alien-ocean-ice-islands/thumb.webp",
+  "phonePreview": {
+    "src": "/premium/twin-suns-alien-ocean-ice-islands/phone.webp",
+    "width": 462,
+    "height": 1000
+  },
+  "series": "Distant Worlds",
+  "width": 3840,
+  "height": 2160,
+  "orientation": "landscape",
+  "color": "#786868",
+  "files": [
+    "3840×2160 desktop original (PNG)",
+    "1440×3120 matching phone original (PNG)"
+  ],
+  "tags": [
+    "distant-worlds",
+    "space",
+    "ocean",
+    "ice",
+    "sunset",
+    "cinematic"
+  ],
+  "added": "2026-12-07"
+}
