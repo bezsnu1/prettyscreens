@@ -82,6 +82,10 @@ for (const f of files) {
     e('category must be lowercase');
   }
 
+  // A future date pins a file to the top of "Newest" and shows visitors days that have not happened.
+  // One day of slack covers timezones.
+  if (d.added && Date.parse(d.added) > Date.now() + 86_400_000) e(`"added" is in the future (${d.added})`);
+
   if (d.color && !/^#[0-9a-fA-F]{6}$/.test(d.color)) {
     e(`invalid hex color "${d.color}"`);
   }
