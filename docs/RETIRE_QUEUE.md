@@ -39,8 +39,9 @@ until it is re-made over a better background.
 - 2026-12-06: 2 more for the backlit dandelion code wallpaper: crimson-velvet-redrock-mesa-4k, crimson-velvet-skyline-dusk-4k.
 - 2026-12-07: 2 more for the star trails over a snowy valley code wallpaper: minimalist-pine-forest-under-moonlight, minimal-nordic-slate-horizon-waves-4k.
 - 2026-12-07: 2 more for the braided glacial river code wallpaper: ultrawide-crimson-dusk-ridge-21-9, ultrawide-nordic-midnight-peaks-21-9.
+- 2026-12-08: 2 more for the Fair Isle knit code wallpaper: iridescent-sapphire-fluid-waves-phone, liquid-tangerine-gold-ribbons-phone.
 
-## Queue (88) — slug | orientation | category | colour | measured contrast/saturation
+## Queue (86) — slug | orientation | category | colour | measured contrast/saturation
 - aurora-emerald-curtains-night-phone | portrait | minimal | #083828 | contrast 0.45 sat 0.81
 - bauhaus-terracotta-arches-minimal-geometry | landscape | architecture | #e8d8c8 | contrast 0.78 sat 0.26
 - calm-slow-is-still-moving-archipelago-mist-quote-phone | portrait | motivation | #081838 | contrast 0.16 sat 0.96
@@ -59,10 +60,8 @@ until it is re-made over a better background.
 - golden-horizon-eclipse-cosmos-phone | portrait | space | #180808 | contrast 0.58 sat 0.58
 - gym-strong-is-built-one-rep-crimson-mesa-quote-4k | landscape | motivation | #480808 | contrast 0.12 sat 0.87
 - gym-sweat-now-thank-yourself-crimson-orbit-quote-phone | portrait | motivation | #080808 | contrast 0.06 sat 0.48
-- iridescent-sapphire-fluid-waves-phone | portrait | abstract | #184898 | contrast 0.27 sat 0.77
 - ivory-plaster-gallery-curves-4k | landscape | minimal | #e8e8d8 | contrast 0.12 sat 0.08
 - liquid-gold-metallic-rings-oled-phone | portrait | dark | #080808 | contrast 0.37 sat 0.15
-- liquid-tangerine-gold-ribbons-phone | portrait | abstract | #682808 | contrast 0.54 sat 0.84
 - matte-obsidian-topographic-gold-contours-phone | portrait | dark | #080808 | contrast 0.35 sat 0.34
 - mediterranean-white-archway-cobalt-sky | portrait | architecture | #e8e8e8 | contrast 0.66 sat 0.46
 - minimal-charcoal-monolith-arch-dark-4k | landscape | minimal | #080818 | contrast 0.11 sat 0.27

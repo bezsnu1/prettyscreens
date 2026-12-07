@@ -80,5 +80,7 @@ winter-star-trails-snowy-valley-glowing-tent-night-4k | long-exposure star trail
 
 glacial-braided-river-black-sand-aerial-4k | aerial glacial braided river over black volcanic sand | channels as zero-contours of anisotropic domain-warped two-scale fBm (flow-stretched), depth-driven milky-turquoise to teal water, wet-sand gloss + grazing-light relief from finite-difference normals, stretched ripple noise, shoreline foam (scripts/render-braided-glacial-river.mjs) | main channel upper centre running diagonally, calm dark banks on the left | black/charcoal sand + turquoise and teal
 
+christmas-fair-isle-snowflake-knit-wool-macro-phone | Fair Isle snowflake sweater, knitted wool (macro) | stockinette V-stitches as two 2-ply yarn legs each (capsule height field, twist grooves, fibre noise, overlap with neighbour cells) coloured from a charted pattern, perspective + fold warp, finite-difference wool lighting, stray-fibre halo, tilt-shift DoF + foreground fairy-light bokeh (scripts/render-knit-fair-isle.mjs) | snowflake centred on the focus band, calm top zone | deep red / cream / forest green
+
 ## Rejected ideas (learn from them)
 - 2026-12-06 pine cone with snow (phyllotaxis scales, faceted heightfield): shading with a uniform brushed streak texture reads as copper, sign()-based facets give hard creases, and an empty blurred background is not enough. Needs organic wood variation, snow clumps in the gaps and visible fir needles before it is worth publishing.
