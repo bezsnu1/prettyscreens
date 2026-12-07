@@ -1,0 +1,49 @@
+{
+  "title": "Golden Grass Meadow at Sunset",
+  "description": "Tall golden grass and wildflowers glow backlit by a low sunset, seed heads and floating pollen catching the warm light over a quiet meadow.",
+  "story": "The sun sinks behind distant trees and lights every blade of grass. Seed heads shine in the foreground while the hills melt into soft focus.",
+  "category": "nature",
+  "tags": [
+    "meadow",
+    "grass",
+    "sunset",
+    "golden",
+    "summer",
+    "wildflowers",
+    "desktop"
+  ],
+  "color": "#282808",
+  "palette": [
+    "#282808",
+    "#906018",
+    "#c07830",
+    "#ffd8a8",
+    "#604818"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/golden-grass-wildflowers-backlit-sunset-meadow-4k/thumb.webp",
+  "preview": "/wallpapers/golden-grass-wildflowers-backlit-sunset-meadow-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/golden-grass-wildflowers-backlit-sunset-meadow-4k/golden-grass-wildflowers-backlit-sunset-meadow-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/golden-grass-wildflowers-backlit-sunset-meadow-4k/golden-grass-wildflowers-backlit-sunset-meadow-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/golden-grass-wildflowers-backlit-sunset-meadow-4k/golden-grass-wildflowers-backlit-sunset-meadow-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

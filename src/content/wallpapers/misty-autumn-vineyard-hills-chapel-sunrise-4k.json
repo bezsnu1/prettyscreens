@@ -1,0 +1,49 @@
+{
+  "title": "Misty Autumn Vineyard at Sunrise",
+  "description": "Rows of red and gold autumn vines roll over misty hills at sunrise, leading toward a small stone chapel and cypress trees on a distant hilltop.",
+  "story": "Low sun lights the vines in red and amber as fog fills the valleys behind. On the far ridge, a small chapel stands among dark cypresses.",
+  "category": "nature",
+  "tags": [
+    "autumn",
+    "vineyard",
+    "hills",
+    "mist",
+    "sunrise",
+    "countryside",
+    "desktop"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#303018",
+    "#907860",
+    "#d8c0a8",
+    "#c0a890"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/misty-autumn-vineyard-hills-chapel-sunrise-4k/thumb.webp",
+  "preview": "/wallpapers/misty-autumn-vineyard-hills-chapel-sunrise-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/misty-autumn-vineyard-hills-chapel-sunrise-4k/misty-autumn-vineyard-hills-chapel-sunrise-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/misty-autumn-vineyard-hills-chapel-sunrise-4k/misty-autumn-vineyard-hills-chapel-sunrise-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/misty-autumn-vineyard-hills-chapel-sunrise-4k/misty-autumn-vineyard-hills-chapel-sunrise-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

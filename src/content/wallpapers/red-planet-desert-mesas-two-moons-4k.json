@@ -1,0 +1,49 @@
+{
+  "title": "Red Planet Desert with Two Moons",
+  "description": "Rusty dunes and layered mesas stretch across a red planet under a butterscotch sky, with a small sun and two moons hanging above.",
+  "story": "A dusty alien plain rolls away to eroded cliffs on the horizon. The hazy sky glows amber, and two tiny moons sit high on the right.",
+  "category": "space",
+  "tags": [
+    "planet",
+    "desert",
+    "mars",
+    "space",
+    "mesas",
+    "orange",
+    "desktop"
+  ],
+  "color": "#885838",
+  "palette": [
+    "#885838",
+    "#483018",
+    "#f0c078",
+    "#a87848",
+    "#d89048"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/red-planet-desert-mesas-two-moons-4k/thumb.webp",
+  "preview": "/wallpapers/red-planet-desert-mesas-two-moons-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/red-planet-desert-mesas-two-moons-4k/red-planet-desert-mesas-two-moons-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/red-planet-desert-mesas-two-moons-4k/red-planet-desert-mesas-two-moons-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/red-planet-desert-mesas-two-moons-4k/red-planet-desert-mesas-two-moons-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

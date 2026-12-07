@@ -1,0 +1,49 @@
+{
+  "title": "Mountain Hut by a Frozen Lake at Full Moon",
+  "description": "A warmly lit mountain hut sits beside a frozen alpine lake under a bright full moon, with silver snowy peaks and a sky full of stars.",
+  "story": "Moonlight turns the snowy peaks silver while a small hut glows orange on the shore. The frozen lake reflects the warm windows and the stars above.",
+  "category": "nature",
+  "tags": [
+    "winter",
+    "cabin",
+    "frozen lake",
+    "moon",
+    "mountains",
+    "night",
+    "desktop"
+  ],
+  "color": "#283848",
+  "palette": [
+    "#283848",
+    "#607890",
+    "#486078",
+    "#9090a8",
+    "#181830"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/mountain-hut-frozen-lake-full-moon-stars-4k/thumb.webp",
+  "preview": "/wallpapers/mountain-hut-frozen-lake-full-moon-stars-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/mountain-hut-frozen-lake-full-moon-stars-4k/mountain-hut-frozen-lake-full-moon-stars-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/mountain-hut-frozen-lake-full-moon-stars-4k/mountain-hut-frozen-lake-full-moon-stars-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/mountain-hut-frozen-lake-full-moon-stars-4k/mountain-hut-frozen-lake-full-moon-stars-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

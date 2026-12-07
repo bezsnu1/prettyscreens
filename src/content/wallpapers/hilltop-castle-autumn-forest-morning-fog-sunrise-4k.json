@@ -1,0 +1,49 @@
+{
+  "title": "Hilltop Castle in Autumn Morning Fog",
+  "description": "A medieval stone castle crowns a hill above an autumn forest wrapped in morning fog, lit by a warm golden sunrise over the valleys.",
+  "story": "Mist pours through the valleys around a hill crowned by old towers and walls. Orange and red trees cover the slopes, glowing in the first light.",
+  "category": "architecture",
+  "tags": [
+    "castle",
+    "autumn",
+    "fog",
+    "sunrise",
+    "forest",
+    "medieval",
+    "desktop"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#483018",
+    "#ffd8a8",
+    "#d8a878",
+    "#301800"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/hilltop-castle-autumn-forest-morning-fog-sunrise-4k/thumb.webp",
+  "preview": "/wallpapers/hilltop-castle-autumn-forest-morning-fog-sunrise-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/hilltop-castle-autumn-forest-morning-fog-sunrise-4k/hilltop-castle-autumn-forest-morning-fog-sunrise-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/hilltop-castle-autumn-forest-morning-fog-sunrise-4k/hilltop-castle-autumn-forest-morning-fog-sunrise-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/hilltop-castle-autumn-forest-morning-fog-sunrise-4k/hilltop-castle-autumn-forest-morning-fog-sunrise-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

@@ -1,0 +1,49 @@
+{
+  "title": "Crescent Moon over Indigo Dunes",
+  "description": "A thin crescent moon hangs above rippled desert dunes in a deep indigo night with only a few bright stars. Very minimal and calm.",
+  "story": "Soft ripples cross the sand in the lower half of the screen. Above, a slim crescent moon glows in a dark blue sky with a scattering of stars.",
+  "category": "minimal",
+  "tags": [
+    "moon",
+    "desert",
+    "dunes",
+    "night",
+    "indigo",
+    "minimal",
+    "phone"
+  ],
+  "color": "#181828",
+  "palette": [
+    "#181828",
+    "#183048",
+    "#304860",
+    "#486078",
+    "#9090a8"
+  ],
+  "orientation": "portrait",
+  "width": 1561,
+  "height": 2796,
+  "thumb": "/wallpapers/crescent-moon-indigo-desert-dunes-night-phone/thumb.webp",
+  "preview": "/wallpapers/crescent-moon-indigo-desert-dunes-night-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/crescent-moon-indigo-desert-dunes-night-phone/crescent-moon-indigo-desert-dunes-night-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/crescent-moon-indigo-desert-dunes-night-phone/crescent-moon-indigo-desert-dunes-night-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/crescent-moon-indigo-desert-dunes-night-phone/crescent-moon-indigo-desert-dunes-night-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}
