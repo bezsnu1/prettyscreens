@@ -1,0 +1,49 @@
+{
+  "title": "Foggy Rolling Hills at Dawn",
+  "description": "Layers of rolling hills fade into soft mist at dawn in muted sage and pale peach, with one small tree on the nearest slope. Calm and minimal.",
+  "story": "Morning mist settles between rolling hills, so each ridge looks paler than the one in front. Muted sage greens meet a pale peach sky, and a single small tree stands on the nearest hill. A large empty sky leaves room for widgets.",
+  "category": "minimal",
+  "tags": [
+    "hills",
+    "fog",
+    "dawn",
+    "minimal",
+    "green",
+    "peach",
+    "phone"
+  ],
+  "color": "#686858",
+  "palette": [
+    "#686858",
+    "#c0c0c0",
+    "#a8a890",
+    "#f0d8c0",
+    "#787878"
+  ],
+  "orientation": "portrait",
+  "width": 1561,
+  "height": 2796,
+  "thumb": "/wallpapers/foggy-rolling-hills-dawn-lone-tree-phone/thumb.webp",
+  "preview": "/wallpapers/foggy-rolling-hills-dawn-lone-tree-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/foggy-rolling-hills-dawn-lone-tree-phone/foggy-rolling-hills-dawn-lone-tree-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/foggy-rolling-hills-dawn-lone-tree-phone/foggy-rolling-hills-dawn-lone-tree-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/foggy-rolling-hills-dawn-lone-tree-phone/foggy-rolling-hills-dawn-lone-tree-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

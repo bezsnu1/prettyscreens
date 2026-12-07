@@ -1,0 +1,49 @@
+{
+  "title": "Earth's Horizon from Orbit at Sunrise",
+  "description": "Earth's curved horizon seen from orbit at sunrise, with a thin glowing blue atmosphere, golden sun on the edge and clouds over the ocean.",
+  "story": "From orbit, the sun peeks over the edge of the Earth and lights the thin blue band of the atmosphere. Clouds and ocean spread out below, while black space and a few stars fill the top of the screen.",
+  "category": "space",
+  "tags": [
+    "space",
+    "earth",
+    "orbit",
+    "sunrise",
+    "atmosphere",
+    "blue",
+    "phone"
+  ],
+  "color": "#080818",
+  "palette": [
+    "#080818",
+    "#183048",
+    "#486078",
+    "#607890",
+    "#304860"
+  ],
+  "orientation": "portrait",
+  "width": 1561,
+  "height": 2796,
+  "thumb": "/wallpapers/earth-horizon-from-orbit-sunrise-phone/thumb.webp",
+  "preview": "/wallpapers/earth-horizon-from-orbit-sunrise-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/earth-horizon-from-orbit-sunrise-phone/earth-horizon-from-orbit-sunrise-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/earth-horizon-from-orbit-sunrise-phone/earth-horizon-from-orbit-sunrise-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/earth-horizon-from-orbit-sunrise-phone/earth-horizon-from-orbit-sunrise-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

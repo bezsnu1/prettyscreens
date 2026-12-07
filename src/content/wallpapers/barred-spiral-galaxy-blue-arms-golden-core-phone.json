@@ -1,0 +1,49 @@
+{
+  "title": "Barred Spiral Galaxy with a Golden Core",
+  "description": "A grand barred spiral galaxy seen face-on, with blue star-forming arms, a golden core and dark dust lanes in deep black space.",
+  "story": "A spiral galaxy seen from straight above, like a long-exposure telescope photo. Blue arms full of young stars wind out from a glowing golden core, crossed by thin dust lanes. Distant stars fill the black space around it.",
+  "category": "space",
+  "tags": [
+    "space",
+    "galaxy",
+    "spiral",
+    "stars",
+    "blue",
+    "gold",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#181830",
+    "#304848",
+    "#787878",
+    "#486078"
+  ],
+  "orientation": "portrait",
+  "width": 1561,
+  "height": 2796,
+  "thumb": "/wallpapers/barred-spiral-galaxy-blue-arms-golden-core-phone/thumb.webp",
+  "preview": "/wallpapers/barred-spiral-galaxy-blue-arms-golden-core-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/barred-spiral-galaxy-blue-arms-golden-core-phone/barred-spiral-galaxy-blue-arms-golden-core-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/barred-spiral-galaxy-blue-arms-golden-core-phone/barred-spiral-galaxy-blue-arms-golden-core-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/barred-spiral-galaxy-blue-arms-golden-core-phone/barred-spiral-galaxy-blue-arms-golden-core-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

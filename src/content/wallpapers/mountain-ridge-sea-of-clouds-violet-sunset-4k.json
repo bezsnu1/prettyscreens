@@ -1,0 +1,49 @@
+{
+  "title": "Mountain Ridge Above Clouds at Sunset",
+  "description": "A jagged rocky ridge rises above a sea of clouds as the sun touches the cloud tops, with layered blue ridges and an orange and violet sky.",
+  "story": "From high on a mountain, a wide sea of clouds stretches to the horizon. The sun sets right on the cloud tops, lighting the sky orange and violet, while blue ridges fade into the distance. A wide panorama for big screens.",
+  "category": "nature",
+  "tags": [
+    "mountains",
+    "sea of clouds",
+    "sunset",
+    "panorama",
+    "orange",
+    "violet",
+    "desktop"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#303030",
+    "#484848",
+    "#787890",
+    "#a87878"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/mountain-ridge-sea-of-clouds-violet-sunset-4k/thumb.webp",
+  "preview": "/wallpapers/mountain-ridge-sea-of-clouds-violet-sunset-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/mountain-ridge-sea-of-clouds-violet-sunset-4k/mountain-ridge-sea-of-clouds-violet-sunset-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/mountain-ridge-sea-of-clouds-violet-sunset-4k/mountain-ridge-sea-of-clouds-violet-sunset-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/mountain-ridge-sea-of-clouds-violet-sunset-4k/mountain-ridge-sea-of-clouds-violet-sunset-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

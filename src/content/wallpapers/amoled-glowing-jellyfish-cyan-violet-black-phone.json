@@ -1,0 +1,49 @@
+{
+  "title": "Glowing Jellyfish on Pure Black",
+  "description": "A single bioluminescent jellyfish glows cyan and violet in the middle of a true black background. An AMOLED phone screen that saves battery.",
+  "story": "One jellyfish drifts in total darkness, its bell and long tentacles glowing cyan and violet. Everything else is true black, so OLED pixels stay off and the glow looks even brighter. The jellyfish sits in the middle, clear of the clock and dock.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "jellyfish",
+    "black",
+    "cyan",
+    "violet",
+    "glow",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#001830",
+    "#184878",
+    "#183048",
+    "#3078a8"
+  ],
+  "orientation": "portrait",
+  "width": 1561,
+  "height": 2796,
+  "thumb": "/wallpapers/amoled-glowing-jellyfish-cyan-violet-black-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-glowing-jellyfish-cyan-violet-black-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-glowing-jellyfish-cyan-violet-black-phone/amoled-glowing-jellyfish-cyan-violet-black-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/amoled-glowing-jellyfish-cyan-violet-black-phone/amoled-glowing-jellyfish-cyan-violet-black-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-glowing-jellyfish-cyan-violet-black-phone/amoled-glowing-jellyfish-cyan-violet-black-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

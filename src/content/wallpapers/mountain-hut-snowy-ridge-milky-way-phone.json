@@ -1,0 +1,49 @@
+{
+  "title": "Mountain Hut Under the Milky Way",
+  "description": "A small mountain hut with glowing windows sits on a snowy ridge under a starry sky, with the Milky Way arching high above.",
+  "story": "High on a snowy ridge, a small hut glows warm against the cold blue night. Above it the Milky Way rises in a bright band of stars. The hut sits low in the frame, so the sky fills the screen behind the clock.",
+  "category": "nature",
+  "tags": [
+    "winter",
+    "milky way",
+    "cabin",
+    "stars",
+    "night sky",
+    "snow",
+    "phone"
+  ],
+  "color": "#081828",
+  "palette": [
+    "#081828",
+    "#183048",
+    "#304860",
+    "#486078",
+    "#607890"
+  ],
+  "orientation": "portrait",
+  "width": 1561,
+  "height": 2796,
+  "thumb": "/wallpapers/mountain-hut-snowy-ridge-milky-way-phone/thumb.webp",
+  "preview": "/wallpapers/mountain-hut-snowy-ridge-milky-way-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/mountain-hut-snowy-ridge-milky-way-phone/mountain-hut-snowy-ridge-milky-way-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/mountain-hut-snowy-ridge-milky-way-phone/mountain-hut-snowy-ridge-milky-way-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/mountain-hut-snowy-ridge-milky-way-phone/mountain-hut-snowy-ridge-milky-way-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

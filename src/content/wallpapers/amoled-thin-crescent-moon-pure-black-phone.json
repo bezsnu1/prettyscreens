@@ -1,0 +1,49 @@
+{
+  "title": "Thin Crescent Moon on Pure Black",
+  "description": "A thin, sharp crescent moon with faint earthshine floats above the centre of a true black screen with a few tiny stars. Minimal AMOLED.",
+  "story": "A slim crescent moon, with the rest of its disc just visible in earthshine, hangs in a black sky. A few tiny stars are the only other light. It is almost all true black, which suits OLED phones and dark lock screens.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "moon",
+    "crescent",
+    "black",
+    "minimal",
+    "night",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#484848",
+    "#606060",
+    "#303030",
+    "#909090"
+  ],
+  "orientation": "portrait",
+  "width": 1561,
+  "height": 2796,
+  "thumb": "/wallpapers/amoled-thin-crescent-moon-pure-black-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-thin-crescent-moon-pure-black-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-thin-crescent-moon-pure-black-phone/amoled-thin-crescent-moon-pure-black-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/amoled-thin-crescent-moon-pure-black-phone/amoled-thin-crescent-moon-pure-black-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-thin-crescent-moon-pure-black-phone/amoled-thin-crescent-moon-pure-black-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}
