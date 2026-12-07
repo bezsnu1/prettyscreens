@@ -200,6 +200,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [ ] **A.46 Guide: Android home-screen wallpaper scrolling and launcher quirks** — Pixel/Samsung/Nova behaviour with wide wallpapers (`src/pages/guides/android.astro` link).
 
 ## Completed Log
+- **2026-12-09**: 11.1 — new code desktop wallpaper `winter-alpenglow-snow-peak-cloud-sea-dusk-4k` (3840×2160, contrast 0.66 / saturation 0.40, similarity gate passed): ray-marched ridged-noise peak over a billowing cloud sea with real cloud shadows and dusk sky (`scripts/render-alpenglow-cloud-sea.mjs`). Retired 2 flat landscape pieces (queue now 84). Build passes.
 - **2026-12-08**: 11.1 — new code phone wallpaper `christmas-fair-isle-snowflake-knit-wool-macro-phone` (1440×3120, contrast 0.58 / saturation 0.66, similarity gate passed): macro of a Fair Isle snowflake knit sweater, stitch-level yarn height field + fairy-light bokeh (`scripts/render-knit-fair-isle.mjs`). Retired 2 flat phone pieces (queue now 86). Build passes.
 - **2026-12-07**: 11.4 — new guide `/guides/windows-lock-screen-wallpaper/` (Windows 11/10 steps, Spotlight, sign-in screen, clock-safe pictures); listed on `/guides/`, linked from the Windows 10 and 11 guides. Build passes.
 - **2026-12-07**: Audit of home, `/new/` and `/motivation/` at 390/1440px (no visible flaws). 11.4 — new guide `/guides/wallpaper-per-virtual-desktop/` (Windows 11 Task View, macOS Spaces, Windows 10/Linux limits, phone equivalents, matching sets); listed in `/guides/` and linked from three guides. Build passes.

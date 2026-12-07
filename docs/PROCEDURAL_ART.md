@@ -82,5 +82,7 @@ glacial-braided-river-black-sand-aerial-4k | aerial glacial braided river over b
 
 christmas-fair-isle-snowflake-knit-wool-macro-phone | Fair Isle snowflake sweater, knitted wool (macro) | stockinette V-stitches as two 2-ply yarn legs each (capsule height field, twist grooves, fibre noise, overlap with neighbour cells) coloured from a charted pattern, perspective + fold warp, finite-difference wool lighting, stray-fibre halo, tilt-shift DoF + foreground fairy-light bokeh (scripts/render-knit-fair-isle.mjs) | snowflake centred on the focus band, calm top zone | deep red / cream / forest green
 
+winter-alpenglow-snow-peak-cloud-sea-dusk-4k | alpenglow snow peak rising from a cloud sea at dusk | ridged multifractal height field (3072^2 grid) + noisy cloud surface, heightfield ray marching with bisection, soft sun shadows over the combined surface (peak shades the clouds), slope/noise snow-rock split, detail normals, aerial perspective, dusk sky with stars (scripts/render-alpenglow-cloud-sea.mjs) | peak right third, calm left, horizon at 60% | indigo / amber-pink / lavender
+
 ## Rejected ideas (learn from them)
 - 2026-12-06 pine cone with snow (phyllotaxis scales, faceted heightfield): shading with a uniform brushed streak texture reads as copper, sign()-based facets give hard creases, and an empty blurred background is not enough. Needs organic wood variation, snow clumps in the gaps and visible fir needles before it is worth publishing.

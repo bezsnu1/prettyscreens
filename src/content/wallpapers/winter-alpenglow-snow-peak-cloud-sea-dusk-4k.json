@@ -1,0 +1,50 @@
+{
+  "title": "Alpenglow on a Snow Peak Above the Cloud Sea",
+  "description": "A lone snow peak glowing amber in the last alpenglow, rising from a sea of pink clouds under a deep blue dusk sky with first stars. A calm 4K desktop background.",
+  "category": "nature",
+  "tags": [
+    "alpenglow",
+    "snow peak",
+    "cloud sea",
+    "mountain",
+    "dusk",
+    "winter",
+    "stars",
+    "desktop"
+  ],
+  "color": "#384878",
+  "palette": [
+    "#384878",
+    "#c090a8",
+    "#907890",
+    "#303048",
+    "#486090"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/winter-alpenglow-snow-peak-cloud-sea-dusk-4k/thumb.webp",
+  "preview": "/wallpapers/winter-alpenglow-snow-peak-cloud-sea-dusk-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/winter-alpenglow-snow-peak-cloud-sea-dusk-4k/winter-alpenglow-snow-peak-cloud-sea-dusk-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/winter-alpenglow-snow-peak-cloud-sea-dusk-4k/winter-alpenglow-snow-peak-cloud-sea-dusk-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/winter-alpenglow-snow-peak-cloud-sea-dusk-4k/winter-alpenglow-snow-peak-cloud-sea-dusk-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-09",
+  "story": "Rendered in code: a ridged-noise mountain is ray-marched together with a billowing cloud layer, so the peak casts real soft shadows across the clouds. Low sun paints the left ridge amber while snow in shade turns blue, and aerial perspective fades the far ridges into a dusk gradient with a few stars. The left side stays calm for desktop icons."
+}
