@@ -1,9 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
-import { getWallpapers } from '../../lib/utils';
+import { getPickWallpapers } from '../../lib/utils';
 
-const desktopWallpapers = (await getWallpapers()).filter((w) => w.data.orientation === 'landscape').slice(0, 6);
+const desktopWallpapers = (await getPickWallpapers()).filter((w) => w.data.orientation === 'landscape').slice(0, 6);
 
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',

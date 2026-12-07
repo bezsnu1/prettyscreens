@@ -196,6 +196,11 @@ function curateGroup(list: WallpaperEntry[]): WallpaperEntry[] {
   return out;
 }
 
+/** Picks for guides, 404 and category overviews: browse wallpapers, strongest photos first. */
+export async function getPickWallpapers() {
+  return curateOrder(await getBrowseWallpapers());
+}
+
 export function curateOrder<T extends WallpaperEntry>(items: T[]): T[] {
   const groups = new Map<string, WallpaperEntry[]>();
   for (const w of items) groups.set(w.data.orientation, [...(groups.get(w.data.orientation) ?? []), w]);

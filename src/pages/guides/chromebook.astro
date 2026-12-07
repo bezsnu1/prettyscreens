@@ -1,9 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
-import { getWallpapers } from '../../lib/utils';
+import { getPickWallpapers } from '../../lib/utils';
 
-const picks = (await getWallpapers())
+const picks = (await getPickWallpapers())
   .filter((w) => w.data.orientation === 'landscape' && w.data.width >= 3840 && !w.data.tags.includes('motivation'))
   .slice(12, 18);
 

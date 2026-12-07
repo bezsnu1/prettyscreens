@@ -2,9 +2,9 @@
 import Base from '../../layouts/Base.astro';
 import RecommendedGear from '../../components/RecommendedGear.astro';
 import Grid from '../../components/Grid.astro';
-import { getWallpapers } from '../../lib/utils';
+import { getPickWallpapers } from '../../lib/utils';
 
-const all = await getWallpapers();
+const all = await getPickWallpapers();
 const picks = all.filter((w) => w.data.orientation === 'landscape' && w.data.width >= 3840 && !w.data.tags.includes('motivation')).slice(0, 8);
 
 const jsonLd = [

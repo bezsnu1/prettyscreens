@@ -1,10 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
-import { getWallpapers } from '../../lib/utils';
+import { getPickWallpapers } from '../../lib/utils';
 
 // Steam Deck is 1280×800 (16:10): 16:9 landscape images crop only a thin strip
-const picks = (await getWallpapers())
+const picks = (await getPickWallpapers())
   .filter((w) => w.data.orientation === 'landscape' && w.data.width >= 2560 && !w.data.tags.includes('motivation'))
   .slice(24, 30);
 
