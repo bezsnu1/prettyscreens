@@ -22,8 +22,6 @@ const PICKS = [
   'mount-fuji-mirror-reflection-pastel-twilight',
 ];
 
-const MAX_SOURCES = 240;
-
 export type MakerSource = { slug: string; title: string; color: string; thumb: string; preview: string; full: string; o: string };
 
 export async function makerSources(): Promise<MakerSource[]> {
@@ -48,7 +46,6 @@ export async function makerSources(): Promise<MakerSource[]> {
   const picked = PICKS.map((id) => all.find((w) => w.id === id)).filter((w): w is (typeof all)[number] => Boolean(w));
   // Photos before code renders.
   const rest = all.filter((w) => !PICKS.includes(w.id)).sort((a, b) => Number(isCodeArt(a.id)) - Number(isCodeArt(b.id)));
-  // Every source is inlined in the page (JSON + thumbnail markup), so cap the list to keep
-  // /create/ and /motivation/create/ under the 320 KB HTML budget as the catalogue grows.
-  return [...picked, ...rest].slice(0, MAX_SOURCES).map(toSrc);
+  // No cap: the pages inline only the first few (components/Maker.astro), the rest is /maker-sources.json.
+  return [...picked, ...rest].map(toSrc);
 }
