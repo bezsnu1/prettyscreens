@@ -116,7 +116,9 @@ if (shell && feed) {
         .forEach((w) => [...w.tags, w.category].forEach((t) => likedTags.set(t, (likedTags.get(t) || 0) + 1)));
       const day = Math.floor(Date.now() / 86400000);
       const month = new Date().getMonth() + 1;
-      const shuffled = seededShuffle(base, day * 7919 + base.length);
+      // Photos first: code renders only join once the photos have had their turn.
+      const mixed = seededShuffle(base, day * 7919 + base.length);
+      const shuffled = [...mixed.filter((w) => !w.code), ...mixed.filter((w) => w.code)];
       const score = (w: DiscoverFeedItem) => {
         let s = 0;
         for (const t of [...w.tags, w.category]) s += likedTags.get(t) || 0;
@@ -124,6 +126,7 @@ if (shell && feed) {
         const ageDays = (Date.now() - Date.parse(w.added)) / 86400000;
         if (ageDays < 7) s += 1.5;
         if (w.months?.includes(month)) s += 2;
+        if (w.code) s -= 100; // after every photo
         return s;
       };
       // Interleave: ranked picks (taste, season, freshness) with random ones so the feed never gets stuck.
@@ -171,7 +174,7 @@ if (shell && feed) {
         </button>
         <a class="feed-act" href="${escHtml(dl.file)}" download data-feed-dl aria-label="Download ${escHtml(dl.label)}">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
-          <span>${escHtml(dl.label)}</span>
+          <span>Download</span>
         </a>
         <button type="button" class="feed-act" data-feed-share aria-label="Share">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>
@@ -376,6 +379,15 @@ if (shell && feed) {
         window.whToast?.('Link copied');
       }
     } catch {}
+  });
+
+  // The feed has no room for set-up steps, so say once per visit where to find them.
+  let hinted = false;
+  feed.addEventListener('click', (e) => {
+    const target = e.target instanceof Element ? e.target : null;
+    if (hinted || !target?.closest('[data-feed-dl]')) return;
+    hinted = true;
+    window.whToast?.('Downloading. Tap Details for set-up steps.');
   });
 
   // Double-tap / double-click on the image saves it.

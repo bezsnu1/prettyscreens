@@ -5,15 +5,21 @@ import Base from '../layouts/Base.astro';
 import Ad from '../components/Ad.astro';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ADSENSE_CLIENT, img, titleCase, getResolutionTier, getBrowseWallpapers } from '../lib/utils';
+import { ADSENSE_CLIENT, img, titleCase, getResolutionTier, getBrowseWallpapers, curateOrder } from '../lib/utils';
 import { liveCollections } from '../lib/collections';
+import { SEASONS, matchesSeason } from '../lib/seasons';
 
 const all = await getBrowseWallpapers();
 const collectionTitles = Object.fromEntries(liveCollections(all).map((c) => [c.slug, c.title]));
 // Most feed visits are on phones, and "For you" leads with phone wallpapers there, so the
 // server-rendered first slide is the best portrait one. Desktops get a tiny placeholder for it
 // (see the <picture> below) and the feed script replaces it with a desktop wallpaper.
-const first = all.find((w) => w.data.orientation === 'portrait') || all[0];
+// It rotates daily among the strongest in-season photos (curateOrder keeps code renders back).
+const curated = curateOrder(all).filter((w) => w.data.orientation === 'portrait');
+const month = new Date().getMonth() + 1;
+const seasonal = curated.filter((w) => SEASONS.some((s) => s.months.includes(month) && matchesSeason(s, w)));
+const pool = (seasonal.length ? seasonal : curated).slice(0, 12);
+const first = pool[Math.floor(Date.now() / 86400000) % pool.length] || all[0];
 const PHONE_MQ = '(max-aspect-ratio: 1/1)';
 // Phone wallpapers have 900/1200px AVIF variants; the slide is about 100vw wide on phones.
 const firstAvif = first ? img(first.data.preview.replace(/\.webp$/, '.avif')) : '';

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { img, getColorFamily, getResolutionTier, getBrowseWallpapers, titleCase, isRetireQueued } from '../lib/utils';
+import { img, getColorFamily, getResolutionTier, getBrowseWallpapers, titleCase, isRetireQueued, isCodeArt } from '../lib/utils';
 import { liveCollections } from '../lib/collections';
 import { SEASONS, matchesSeason } from '../lib/seasons';
 
@@ -41,6 +41,7 @@ export async function GET() {
       // Widths of the smaller hero-<w>.avif files next to preview.avif (phone wallpapers).
       ...(heroWidths(w).length ? { heroes: heroWidths(w) } : {}),
       ...(isRetireQueued(w.id) ? { flat: true } : {}),
+      ...(isCodeArt(w.id) ? { code: true } : {}),
       title: w.data.title,
       category: w.data.category,
       categoryLabel: titleCase(w.data.category),

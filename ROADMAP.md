@@ -200,6 +200,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.46 Guide: Android home-screen wallpaper scrolling and launcher quirks** (done 2026-12-07: `/guides/android-wallpaper-scrolling/`, listed in `/guides/`, linked from the Android and Samsung guides) — Pixel/Samsung/Nova behaviour with wide wallpapers (`src/pages/guides/android.astro` link).
 
 ## Completed Log
+- **2026-12-07**: Feed: opens on an in-season photo that rotates daily (was a code render), code art now follows all photos in For you, the rail button reads Download and a one-time hint points to set-up steps. Checked at 390px; build, check, tests, audit pass.
 - **2026-12-07**: 11.1 — new code desktop wallpaper `golden-hour-desert-dunes-wind-ripples-long-shadows-4k` (3840×2160, contrast 0.37 / saturation ~0.43, similarity gate passed): aerial dunes with razor crests, marched long shadows and windward-side wind ripples (`scripts/render-golden-dunes-wind-ripples.mjs`). Retired 2 flat landscape dune pieces (queue now 80). Build passes.
 - 2026-12-07: Added guide `/guides/iphone-focus-lock-screens/` (linked from iPhone, lock-vs-home guides and index) and a photo-guide link on `/create/` (A.44, A.45).
 - **2026-12-09**: 11.1 — new code desktop wallpaper `winter-alpenglow-snow-peak-cloud-sea-dusk-4k` (3840×2160, contrast 0.66 / saturation 0.40, similarity gate passed): ray-marched ridged-noise peak over a billowing cloud sea with real cloud shadows and dusk sky (`scripts/render-alpenglow-cloud-sea.mjs`). Retired 2 flat landscape pieces (queue now 84). Build passes.

@@ -21,6 +21,7 @@ export const isRetired = (slug: string) => RETIRED.has(slug);
 // Flat pieces still waiting in docs/RETIRE_QUEUE.md stay listed, but sink to the end of the curated order.
 const QUEUED: ReadonlySet<string> = new Set([...retireQueueMd.matchAll(/^- ([a-z0-9-]+) \|/gm)].map((m) => m[1]));
 export const isRetireQueued = (slug: string) => QUEUED.has(slug);
+export const isCodeArt = (slug: string) => CODE_ART.has(slug);
 // Code-rendered pieces (registry in docs/PROCEDURAL_ART.md) read as renders next to the photos, so the
 // "Best" order puts them behind. The two the owner named as the style to follow keep their place.
 const OWNER_PICKS = ['echeveria-succulent-rosette-dew-drops-phone', 'sunlit-pool-caustics-floating-leaf-4k'];
