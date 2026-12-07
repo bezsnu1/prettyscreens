@@ -16,8 +16,8 @@ const jsonLd = {
 };
 ---
 <Base
-  title="Premium Wallpapers – Showpiece 4K & 8K Art"
-  description="Hand-picked showpiece wallpapers in full original resolution. Each one is a one-time purchase that supports the free collection."
+  title="Premium Wallpapers – 4K Desktop and Phone Sets"
+  description="Showpiece wallpapers sold as one-time purchases: a 4K desktop file and a matching phone version, without watermarks. Sales support the free gallery."
   noindex={!live}
   jsonLd={jsonLd}
 >
@@ -25,7 +25,7 @@ const jsonLd = {
     <p class="premium-eyebrow">Premium</p>
     <h1>Showpiece wallpapers.</h1>
     <p class="premium-lead">
-      A small, carefully made collection in full original resolution — the most detailed work on the site.
+      A small, carefully made collection: each picture comes as a 4K desktop file and a matching phone version.
       Every purchase keeps the rest of {SITE.name} free.
     </p>
   </header>
@@ -41,7 +41,7 @@ const jsonLd = {
           <img src={img(p.data.thumb)} alt="" width="600" height={Math.round((600 * p.data.height) / p.data.width)} loading="lazy" decoding="async" />
           <span class="premium-card-info">
             <span class="premium-card-title">{p.data.title}</span>
-            <span class="premium-card-meta">{p.data.width}×{p.data.height} · {p.data.price}</span>
+            <span class="premium-card-meta">{p.data.phonePreview ? '4K + phone' : `${p.data.width}×${p.data.height}`} · {p.data.price}</span>
           </span>
         </a>
       ))}
@@ -52,7 +52,7 @@ const jsonLd = {
     <h2>How it works</h2>
     <dl>
       <dt>What do I get?</dt>
-      <dd>The original file in full resolution, without the watermark you see in the preview, delivered instantly by our payment partner Lemon Squeezy.</dd>
+      <dd>The files listed on the product page, in full resolution and without the watermark you see in the preview, delivered instantly by our payment partner Lemon Squeezy.</dd>
       <dt>Can I use it on all my devices?</dt>
       <dd>Yes — personal use on any number of your own screens. Resale or redistribution is not allowed. See <a href="/terms/">Terms</a>.</dd>
       <dt>Payments and taxes</dt>
@@ -72,7 +72,7 @@ const jsonLd = {
     .premium-card:hover img { transform: scale(1.02); }
     .premium-card:hover { opacity: 1; }
     .premium-card-info { position: absolute; left: 0; right: 0; bottom: 0; padding: 2rem 0.9rem 0.8rem; background: linear-gradient(to top, rgba(0,0,0,.7), transparent); color: #fff; display: flex; justify-content: space-between; gap: 0.5rem; align-items: baseline; }
-    .premium-card-title { font-weight: 600; }
+    .premium-card-title { font-weight: 600; min-width: 0; }
     .premium-card-meta { font-size: 0.8rem; opacity: 0.85; white-space: nowrap; }
     .premium-faq { max-width: 720px; margin: 3rem 0; }
     .premium-faq dt { font-weight: 600; margin-top: 1rem; }

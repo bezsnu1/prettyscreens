@@ -33,6 +33,8 @@ const premium = defineCollection({
     buyUrl: z.union([z.string().url(), z.literal('')]).default(''), // Lemon Squeezy checkout link (empty while unpublished)
     preview: z.string(), // watermarked preview (<= 1600 px)
     thumb: z.string(),
+    phonePreview: z.object({ src: z.string(), width: z.number(), height: z.number() }).optional(), // matching phone version
+    series: z.string().optional(), // e.g. "Light on Water"
     width: z.number(), // resolution of the original the buyer gets
     height: z.number(),
     orientation: z.enum(['landscape', 'portrait', 'square']),

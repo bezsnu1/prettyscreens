@@ -5,14 +5,19 @@
   "buyUrl": "",
   "preview": "/premium/cobalt-ocean-swell-sunbeams/preview.webp",
   "thumb": "/premium/cobalt-ocean-swell-sunbeams/thumb.webp",
+  "phonePreview": {
+    "src": "/premium/cobalt-ocean-swell-sunbeams/phone.webp",
+    "width": 462,
+    "height": 1000
+  },
+  "series": "Light on Water",
   "width": 3840,
   "height": 2160,
   "orientation": "landscape",
   "color": "#080818",
   "files": [
     "3840×2160 desktop original (PNG)",
-    "1440×3120 matching phone original (PNG)",
-    "Light on Water premium series"
+    "1440×3120 matching phone original (PNG)"
   ],
   "tags": [
     "light-on-water",

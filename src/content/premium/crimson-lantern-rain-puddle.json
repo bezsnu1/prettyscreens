@@ -5,14 +5,19 @@
   "buyUrl": "",
   "preview": "/premium/crimson-lantern-rain-puddle/preview.webp",
   "thumb": "/premium/crimson-lantern-rain-puddle/thumb.webp",
+  "phonePreview": {
+    "src": "/premium/crimson-lantern-rain-puddle/phone.webp",
+    "width": 462,
+    "height": 1000
+  },
+  "series": "Light on Water",
   "width": 3840,
   "height": 2160,
   "orientation": "landscape",
   "color": "#080808",
   "files": [
     "3840×2160 desktop original (PNG)",
-    "1440×3120 matching phone original (PNG)",
-    "Light on Water premium series"
+    "1440×3120 matching phone original (PNG)"
   ],
   "tags": [
     "light-on-water",

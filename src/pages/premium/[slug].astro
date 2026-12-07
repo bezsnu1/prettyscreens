@@ -45,12 +45,20 @@ const pageTitle =
 ---
 <Base title={pageTitle} description={d.description} image={d.preview} noindex={!live} jsonLd={jsonLd}>
   <div class="pp">
-    <figure class="pp-media" style={`background:${d.color}`}>
-      <img src={img(d.preview)} alt={`${d.title} (watermarked preview)`} width={Math.min(1600, d.width)} height={Math.round((Math.min(1600, d.width) * d.height) / d.width)} fetchpriority="high" decoding="async" />
+    <div class="pp-previews">
+    <figure class="pp-media">
+      <img src={img(d.preview)} style={`background:${d.color}`} alt={`${d.title} (watermarked preview)`} width={Math.min(1600, d.width)} height={Math.round((Math.min(1600, d.width) * d.height) / d.width)} fetchpriority="high" decoding="async" />
       <figcaption class="muted">Watermarked preview. You receive the clean original.</figcaption>
     </figure>
+      {d.phonePreview && (
+        <figure class="pp-media pp-phone">
+          <img src={img(d.phonePreview.src)} alt={`${d.title}, phone version (watermarked preview)`} width={d.phonePreview.width} height={d.phonePreview.height} loading="lazy" decoding="async" />
+          <figcaption class="muted">Matching phone version, included.</figcaption>
+        </figure>
+      )}
+    </div>
     <aside class="pp-side">
-      <p class="pp-crumb"><a href="/premium/">Premium</a></p>
+      <p class="pp-crumb"><a href="/premium/">Premium</a>{d.series && <span class="muted"> · {d.series} series</span>}</p>
       <h1>{d.title}</h1>
       <p class="muted">{d.description}</p>
       <p class="pp-price">{d.price}</p>
@@ -60,8 +68,7 @@ const pageTitle =
         <span class="btn pp-buy pp-buy--soon" aria-disabled="true">Checkout opening soon</span>
       )}
       <ul class="pp-files">
-        <li>{d.width}×{d.height} original</li>
-        {d.files.map((f) => <li>{f}</li>)}
+        {d.files.length > 0 ? d.files.map((f) => <li>{f}</li>) : <li>{d.width}×{d.height} original</li>}
         <li>Instant delivery via Lemon Squeezy</li>
         <li>Personal use on all your devices</li>
       </ul>
@@ -69,9 +76,12 @@ const pageTitle =
   </div>
   <style>
     .pp { display: grid; grid-template-columns: minmax(0, 7fr) minmax(280px, 3fr); gap: 2rem; margin: 2rem 0 3rem; align-items: start; }
-    .pp-media { margin: 0; border-radius: var(--radius); overflow: hidden; }
-    .pp-media img { width: 100%; height: auto; display: block; }
-    .pp-media figcaption { font-size: 0.8rem; padding: 0.5rem 0; background: var(--bg); }
+    .pp-media { margin: 0; min-width: 0; }
+    .pp-media img { width: 100%; height: auto; display: block; border-radius: var(--radius); }
+    .pp-previews { display: grid; gap: 1.5rem; min-width: 0; }
+    .pp-phone { width: min(300px, 70%); justify-self: center; }
+    .pp-phone figcaption { text-align: center; }
+    .pp-media figcaption { font-size: 0.8rem; padding: 0.5rem 0; }
     .pp-side h1 { margin: 0.2rem 0 0.6rem; font-size: clamp(1.8rem, 3vw, 2.6rem); }
     .pp-crumb { margin: 0; font-size: 0.85rem; }
     .pp-crumb a { color: var(--muted); }
@@ -80,6 +90,10 @@ const pageTitle =
     .pp-buy--soon { opacity: 0.6; cursor: default; pointer-events: none; }
     .pp-files { margin: 1.2rem 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 0.9rem; }
     .pp-files li { padding: 0.45rem 0; border-top: 1px solid var(--border); }
-    @media (max-width: 860px) { .pp { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) {
+      .pp { grid-template-columns: 1fr; }
+      .pp-previews { display: contents; }
+      .pp-phone { order: 2; }
+    }
   </style>
 </Base>

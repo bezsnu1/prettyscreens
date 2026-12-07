@@ -8,7 +8,7 @@ Na stronie są tylko **podglądy ze znakiem wodnym**. Oryginały trzymasz poza r
 
 ## Każda nowa tapeta premium
 1. Oryginał zapisz w `C:\Users\opalu\OpenBot\Shared\tapety-premium\` (NIE w repo).
-2. Zrób podgląd: `npm run premium:preview -- "C:\Users\opalu\OpenBot\Shared\tapety-premium\plik.png" nazwa-tapety`
+2. Zrób podgląd: `npm run premium:preview -- "C:\Users\opalu\OpenBot\Shared\tapety-premium\plik.png" nazwa-tapety "ścieżka-do-wersji-na-telefon.png"` (trzeci argument jest opcjonalny)
    – skrypt zapisze `public/premium/nazwa-tapety/preview.webp` i `thumb.webp` (ze znakiem wodnym) i wypisze JSON.
 3. W Lemon Squeezy: **Products → New product**, nazwa, cena, w **Files** wgraj oryginał. Zapisz i skopiuj **link do checkoutu** (Share → Checkout link).
 4. Zapisz wypisany JSON jako `src/content/premium/nazwa-tapety.json`, uzupełnij `title`, `description`, `price` i wklej link do `buyUrl`.
