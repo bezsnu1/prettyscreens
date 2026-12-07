@@ -5,11 +5,13 @@ import { getColorFamily, getResolutionTier, img, titleCase } from '../lib/utils'
 interface Props {
   wp: CollectionEntry<'wallpapers'>;
   eager?: boolean;
+  /** Below the first screen: fetched after text, fonts and the visible cards. */
+  lowPriority?: boolean;
   hidden?: boolean;
   rank?: number;
 }
 
-const { wp, eager = false, hidden = false, rank = 0 } = Astro.props;
+const { wp, eager = false, lowPriority = false, hidden = false, rank = 0 } = Astro.props;
 const { title, thumb, preview, downloads, color, width, height, orientation, category, tags, added } = wp.data;
 const thumbH = Math.round((600 * height) / width);
 // Row span unit for the Grid.astro layout: 1/200 of a column width (see gallery.css).
@@ -62,6 +64,7 @@ const ariaLabel = `${title}${tier ? ` (${tier} ${orientationLabel})` : ` (${orie
         width="600"
         height={thumbH}
         loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={lowPriority ? 'low' : undefined}
         decoding="async"
       />
     </picture>
