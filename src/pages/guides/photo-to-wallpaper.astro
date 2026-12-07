@@ -1,0 +1,81 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/photo-to-wallpaper/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Turn a Photo Into a Wallpaper', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Turn Your Own Photo Into a Wallpaper"
+  description="Which photos make good wallpapers, how to crop them to your phone or monitor without blur, and free ways to resize and set them in a few minutes."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Photo to wallpaper</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Turn your own photo into a wallpaper</h1>
+    <p class="muted">
+      A holiday photo or a picture of your pet can make the best wallpaper you own, as long as it is the right shape and
+      sharp enough. Here is how to pick the photo, crop it and avoid the usual surprises.
+    </p>
+
+    <h2>1. Pick a photo that survives being a background</h2>
+    <ul>
+      <li><strong>Large enough.</strong> Aim for at least the width of your screen in pixels. A 12-megapixel phone photo (about 4000 × 3000) is plenty for a phone or a 1440p monitor; for 4K you need roughly 3840 pixels on the long side.</li>
+      <li><strong>One clear subject, calm surroundings.</strong> Icons, widgets and the clock sit on top, so a face or a landmark in the very middle gets covered. Open sky, water, walls and out-of-focus backgrounds are forgiving.</li>
+      <li><strong>Sharp at full size.</strong> Zoom to 100% before you commit. Motion blur and noise that look fine on a small preview become obvious when stretched across a screen.</li>
+      <li><strong>Avoid heavy filters and baked-in text.</strong> Dates stamped by the camera or a messaging app's compression look worse every time you crop and resave.</li>
+    </ul>
+
+    <h2>2. Crop to your screen's shape</h2>
+    <p>
+      Phones are tall (about 9:19.5), monitors wide (16:9 or 16:10), ultrawides wider still. A photo taken in landscape needs
+      a tall crop for a phone, so you only keep a vertical slice. Frame that slice around your subject and leave extra room
+      at the top for the clock. The <a href="/guides/aspect-ratios/">aspect ratios guide</a> lists how much each ratio trims,
+      and <a href="/guides/screen-resolutions/">screen resolutions</a> has the pixel sizes.
+    </p>
+    <p>
+      If your phone offers a crop preview when you set a wallpaper, use it, but cropping first in a photo editor gives you
+      control over exactly what stays. When the result looks zoomed in, see
+      <a href="/guides/wallpaper-zoomed-or-cropped/">why wallpapers get cropped</a>.
+    </p>
+
+    <h2>3. Free ways to do it</h2>
+    <ul>
+      <li><strong>Our <a href="/create/">Wallpaper Maker</a></strong> works in your browser: choose your picture, pick a size for phone, tablet, 4K or two monitors, optionally add a line of text and download it. The photo is processed on your device.</li>
+      <li><strong>Your phone's Photos app.</strong> iPhone and Android both have a crop tool with fixed ratios, enough for most pictures.</li>
+      <li><strong>Windows Photos or macOS Preview.</strong> Both can crop and export a JPEG or PNG without installing anything.</li>
+    </ul>
+
+    <h2>4. Make it easier to live with</h2>
+    <ul>
+      <li>Slightly darken or soften the area behind the clock and icons. See <a href="/guides/wallpaper-for-desktop-icons/">wallpapers and desktop icons</a>.</li>
+      <li>For OLED phones, a darker edit also saves a little battery: <a href="/guides/amoled-battery/">AMOLED battery guide</a>.</li>
+      <li>Keep the original. Save the wallpaper crop as a separate file so you can make a different crop later.</li>
+      <li>Export at high quality (JPEG 90% or PNG) to avoid banding in skies, more in the <a href="/guides/wallpaper-file-formats/">file formats guide</a>.</li>
+    </ul>
+
+    <h2>5. Set it</h2>
+    <p>
+      Follow the steps for your device: <a href="/guides/iphone/">iPhone</a>, <a href="/guides/android/">Android</a>,
+      <a href="/guides/windows-11/">Windows 11</a> or <a href="/guides/macos/">macOS</a>. If your photo is too small for
+      the screen, a sharp ready-made picture is the better choice.
+    </p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/create/" class="btn">Open the Wallpaper Maker</a>
+      <a href="/phone/" class="btn secondary">Browse phone wallpapers</a>
+    </div>
+  </article>
+</Base>

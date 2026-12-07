@@ -194,6 +194,11 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.42 Guide: Windows lock screen wallpaper** (done 2026-12-07: `/guides/windows-lock-screen-wallpaper/`, listed in `/guides/`, linked from the Windows 10/11 guides) — sign-in screen, Spotlight, clock-safe images.
 
+- [x] **A.43 Guide: turn your own photo into a wallpaper** (done 2026-12-07: `/guides/photo-to-wallpaper/`, listed in `/guides/`, linked from the cropping guide) — photo choice, cropping per ratio, free tools, linking to `/create/`.
+- [ ] **A.44 Guide: wallpaper for iPhone Focus modes and lock screen sets** — how to pair a different lock screen with each Focus, which pictures suit each (`src/pages/guides/`, link from the iPhone and lock-vs-home guides).
+- [ ] **A.45 Link the photo guide from `/create/`** — add a one-line "Tips for your own photos" link under the maker (`src/pages/create.astro`) for more pages per visit.
+- [ ] **A.46 Guide: Android home-screen wallpaper scrolling and launcher quirks** — Pixel/Samsung/Nova behaviour with wide wallpapers (`src/pages/guides/android.astro` link).
+
 ## Completed Log
 - **2026-12-08**: 11.1 — new code phone wallpaper `christmas-fair-isle-snowflake-knit-wool-macro-phone` (1440×3120, contrast 0.58 / saturation 0.66, similarity gate passed): macro of a Fair Isle snowflake knit sweater, stitch-level yarn height field + fairy-light bokeh (`scripts/render-knit-fair-isle.mjs`). Retired 2 flat phone pieces (queue now 86). Build passes.
 - **2026-12-07**: 11.4 — new guide `/guides/windows-lock-screen-wallpaper/` (Windows 11/10 steps, Spotlight, sign-in screen, clock-safe pictures); listed on `/guides/`, linked from the Windows 10 and 11 guides. Build passes.
@@ -358,3 +363,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-07**: A.40 — `/new/` shows a "Latest drops" line with the number of new wallpapers per release day (SSR, no layout shift); dividers inside the masonry grid were skipped because they would break row-order placement. Build/test/check/audit pass.
 - **2026-12-07**: A.41 — new guide `/guides/aspect-ratios/` (ratio table with size links, crop percentages, how to choose), listed in the guides index and linked from `/desktop/` and `/ultrawide/`. Build/test/check/audit pass; no overflow at 390px.
 - **2026-12-07**: 11.1 — new code-rendered 4K wallpaper `glacial-braided-river-black-sand-aerial-4k` (aerial braided river: channels as contours of flow-stretched domain-warped noise, depth-coloured glacial water, wet-sand gloss, low-sun relief; `scripts/render-braided-glacial-river.mjs`; contrast 0.48 / saturation 0.26, similarity OK). Retired 2 more flat ultrawide pieces (queue 88).
+- **2026-12-07**: 11.4 / A.43 — new guide `/guides/photo-to-wallpaper/` (choosing a photo, cropping per screen ratio, free tools, setting it), listed in `/guides/` and linked from the zoomed-or-cropped guide. Added A.44–A.46.
