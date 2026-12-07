@@ -200,6 +200,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.46 Guide: Android home-screen wallpaper scrolling and launcher quirks** (done 2026-12-07: `/guides/android-wallpaper-scrolling/`, listed in `/guides/`, linked from the Android and Samsung guides) — Pixel/Samsung/Nova behaviour with wide wallpapers (`src/pages/guides/android.astro` link).
 
 ## Completed Log
+- **2026-12-07**: Collection pages: wallpapers start much higher on phones (1278px -> 572px); the long intro moved under the grid as About this collection, and the collection chips are one swipeable row with the current one first (11.3 audit).
 - **2026-12-07**: Removed the 240-picture cap in the maker: the list is no longer inlined, so every wallpaper works as a maker background (including ?bg= links).
 - **2026-12-07**: Search: popular and recent chips hide once a query is typed, so results show on the first phone screen. Checked at 390px.
 - **2026-12-07**: Wallpaper pages: similar and same-colour suggestions next to a photo now favour photos over code renders.

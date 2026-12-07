@@ -447,6 +447,8 @@
   .fbar-group { flex-wrap: nowrap; }
   .fbar > *, .fbar-group > * { flex: none; white-space: nowrap; }
   .fbar-count { margin-left: 0; }
+  .chips.chips-scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 4px; mask-image: linear-gradient(90deg, #000 90%, #0000); }
+  .chips-scroll > li { flex: none; white-space: nowrap; }
   .fbar-btn { min-height: 44px; }
   .fbar-dot { width: 36px; height: 36px; }
 }

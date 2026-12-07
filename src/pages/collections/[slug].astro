@@ -84,7 +84,7 @@ const breadcrumbJsonLd = {
   <div class="section-head" style="align-items:flex-end;">
     <div>
       <h1>{col.title}</h1>
-      <p class="muted prose">{col.intro ?? col.description}</p>
+      <p class="muted prose">{col.description}</p>
       <p class="muted" style="margin-top:.5rem;font-size:.9rem;">{items.length} wallpapers · {col.tagline}</p>
     </div>
     <a class="btn" href={`/discover/?collection=${col.slug}`} style="flex-shrink:0;">
@@ -92,8 +92,8 @@ const breadcrumbJsonLd = {
     </a>
   </div>
 
-  <ul class="chips" style="margin-top:1rem;">
-    {live.map((other) => (
+  <ul class="chips chips-scroll" style="margin-top:1rem;">
+    {[col, ...live.filter((c) => c.slug !== col.slug)].map((other) => (
       <li>
         <a
           href={`/collections/${other.slug}/`}
@@ -107,6 +107,12 @@ const breadcrumbJsonLd = {
   </ul>
 
   <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />
+  {col.intro && (
+    <section aria-labelledby="about-heading" style="margin-top:2.5rem;">
+      <h2 id="about-heading" style="font-size:1.15rem;">About this collection</h2>
+      <p class="muted prose">{col.intro}</p>
+    </section>
+  )}
   {related.length > 0 && (
     <section aria-labelledby="related-heading" style="margin-top:2.5rem;">
       <h2 id="related-heading" style="font-size:1.15rem;">Related guides and pages</h2>
