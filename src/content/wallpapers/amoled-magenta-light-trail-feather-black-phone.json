@@ -1,0 +1,50 @@
+{
+  "title": "Magenta Light Trail Feather on Black",
+  "description": "A single glowing magenta and orange light trail curves like a feather through a pure black background, made for OLED and AMOLED phone screens.",
+  "story": "A long exposure turns a moving light into one soft, feathered stroke. Everything around it stays truly black.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "black",
+    "light painting",
+    "magenta",
+    "minimal",
+    "oled",
+    "phone"
+  ],
+  "color": "#080808",
+  "family": "black",
+  "palette": [
+    "#080808",
+    "#301818",
+    "#a84830",
+    "#903060",
+    "#781848"
+  ],
+  "orientation": "portrait",
+  "width": 1573,
+  "height": 2796,
+  "thumb": "/wallpapers/amoled-magenta-light-trail-feather-black-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-magenta-light-trail-feather-black-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-magenta-light-trail-feather-black-phone/amoled-magenta-light-trail-feather-black-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/amoled-magenta-light-trail-feather-black-phone/amoled-magenta-light-trail-feather-black-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-magenta-light-trail-feather-black-phone/amoled-magenta-light-trail-feather-black-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

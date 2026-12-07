@@ -1,0 +1,50 @@
+{
+  "title": "Total Solar Eclipse Diamond Ring",
+  "description": "A total solar eclipse shows a bright golden diamond ring and soft corona around the dark moon, set in a pure black sky for AMOLED phones.",
+  "story": "For a moment the sun is only a bright bead of light on the edge of the moon. Faint corona rays fan out into the black.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "black",
+    "eclipse",
+    "sun",
+    "space",
+    "oled",
+    "phone"
+  ],
+  "color": "#080808",
+  "family": "black",
+  "palette": [
+    "#080808",
+    "#303018",
+    "#606048",
+    "#907860",
+    "#a89078"
+  ],
+  "orientation": "portrait",
+  "width": 1573,
+  "height": 2796,
+  "thumb": "/wallpapers/amoled-total-solar-eclipse-diamond-ring-black-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-total-solar-eclipse-diamond-ring-black-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-total-solar-eclipse-diamond-ring-black-phone/amoled-total-solar-eclipse-diamond-ring-black-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/amoled-total-solar-eclipse-diamond-ring-black-phone/amoled-total-solar-eclipse-diamond-ring-black-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-total-solar-eclipse-diamond-ring-black-phone/amoled-total-solar-eclipse-diamond-ring-black-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}
