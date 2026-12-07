@@ -194,7 +194,24 @@ const bestHint = document.getElementById('best-screen-hint');
 
 if (sizeSelect && dlPrimary) {
   const fileOpts = Array.from(sizeSelect.querySelectorAll<HTMLOptionElement>('option[data-href]'));
-  if (fileOpts.length > 1) {
+  // A phone looking at a desktop picture gets an upright crop for its screen, not a sideways file,
+  // as long as the largest file is tall enough to stay sharp. The full picture stays under "More sizes".
+  const dims = (o: HTMLOptionElement) => [Number(o.dataset.dlWidth || 0), Number(o.dataset.dlHeight || 0)];
+  const tallest = Math.max(0, ...fileOpts.map((o) => dims(o)[1]));
+  const cropForPhone =
+    window.matchMedia('(pointer: coarse)').matches &&
+    screenH > screenW * 1.5 &&
+    fileOpts.every((o) => dims(o)[0] > dims(o)[1]) &&
+    screenH <= tallest * 1.35;
+
+  if (cropForPhone) {
+    sizeSelect.value = 'crop:auto';
+    document.querySelector('[data-dl-value="crop:auto"] strong')?.insertAdjacentHTML('beforeend', ' <em class="dl-best">Best fit</em>');
+    if (bestHint) {
+      bestHint.textContent = 'Cut upright for your phone. The full wide picture is in More sizes.';
+      bestHint.hidden = false;
+    }
+  } else if (fileOpts.length > 1) {
     let best: HTMLOptionElement | null = null;
     let bestScore = Infinity;
     for (const opt of fileOpts) {
