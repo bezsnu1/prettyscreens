@@ -115,6 +115,7 @@ if (shell && feed) {
         .filter((w) => seeds.has(w.id))
         .forEach((w) => [...w.tags, w.category].forEach((t) => likedTags.set(t, (likedTags.get(t) || 0) + 1)));
       const day = Math.floor(Date.now() / 86400000);
+      const month = new Date().getMonth() + 1;
       const shuffled = seededShuffle(base, day * 7919 + base.length);
       const score = (w: DiscoverFeedItem) => {
         let s = 0;
@@ -122,10 +123,12 @@ if (shell && feed) {
         if (seeds.has(w.id)) s -= 50; // don't lead with what you already saved
         const ageDays = (Date.now() - Date.parse(w.added)) / 86400000;
         if (ageDays < 7) s += 1.5;
+        if (w.months?.includes(month)) s += 2;
         return s;
       };
-      // Interleave: affinity-ranked picks with fresh random ones so the feed never gets stuck.
-      const ranked = likedTags.size ? [...shuffled].sort((a, b) => score(b) - score(a)) : shuffled;
+      // Interleave: ranked picks (taste, season, freshness) with random ones so the feed never gets stuck.
+      // The sort is stable, so equal scores keep the daily shuffle.
+      const ranked = [...shuffled].sort((a, b) => score(b) - score(a));
       const out: DiscoverFeedItem[] = [];
       const used = new Set<string>();
       let r = 0;

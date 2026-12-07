@@ -53,6 +53,8 @@ export interface DiscoverFeedItem {
   previewLong?: number;
   /** Flat code art queued for retirement (docs/RETIRE_QUEUE.md): shown after everything else. */
   flat?: boolean;
+  /** Months (1–12) in which the picture is in season. */
+  months?: number[];
   /** Widths of smaller hero-<w>.avif files next to previewAvif, ascending. */
   heroes?: number[];
 }

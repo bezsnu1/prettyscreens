@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { img, getColorFamily, getResolutionTier, getBrowseWallpapers, titleCase, isRetireQueued } from '../lib/utils';
 import { liveCollections } from '../lib/collections';
+import { SEASONS, matchesSeason } from '../lib/seasons';
 
 const heroWidths = (w: { data: { preview: string; orientation: string; width: number } }) =>
   w.data.orientation !== 'portrait'
@@ -30,8 +31,11 @@ export async function GET() {
     // sharp enough to replace a JPG download in the feed.
     const pw = Math.min(1600, w.data.width);
     const previewLong = Math.max(pw, Math.round((pw * w.data.height) / w.data.width));
+    // Months in which this picture is in season (see lib/seasons.ts); "For you" favours it then.
+    const months = [...new Set(SEASONS.filter((s) => matchesSeason(s, w)).flatMap((s) => s.months))];
     return {
       id: w.id,
+      ...(months.length ? { months } : {}),
       previewAvif: img(w.data.preview.replace(/\.webp$/, '.avif')),
       previewLong,
       // Widths of the smaller hero-<w>.avif files next to preview.avif (phone wallpapers).
