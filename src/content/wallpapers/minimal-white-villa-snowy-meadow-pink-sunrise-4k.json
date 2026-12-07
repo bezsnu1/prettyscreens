@@ -1,0 +1,49 @@
+{
+  "title": "Minimal White Villa in a Snowy Meadow",
+  "description": "A flat-roofed white villa with long horizontal windows sits in a snowy meadow at sunrise, with pines and mountains in soft pink light.",
+  "story": "The low sun rises just behind the clean white house. Untouched snow stretches across the foreground toward the pines.",
+  "category": "architecture",
+  "tags": [
+    "architecture",
+    "modern house",
+    "winter",
+    "snow",
+    "sunrise",
+    "minimal",
+    "desktop"
+  ],
+  "color": "#c8c8d8",
+  "palette": [
+    "#c8c8d8",
+    "#f0d8d8",
+    "#a8c0c0",
+    "#9090a8",
+    "#fff0f0"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/minimal-white-villa-snowy-meadow-pink-sunrise-4k/thumb.webp",
+  "preview": "/wallpapers/minimal-white-villa-snowy-meadow-pink-sunrise-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/minimal-white-villa-snowy-meadow-pink-sunrise-4k/minimal-white-villa-snowy-meadow-pink-sunrise-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/minimal-white-villa-snowy-meadow-pink-sunrise-4k/minimal-white-villa-snowy-meadow-pink-sunrise-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/minimal-white-villa-snowy-meadow-pink-sunrise-4k/minimal-white-villa-snowy-meadow-pink-sunrise-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

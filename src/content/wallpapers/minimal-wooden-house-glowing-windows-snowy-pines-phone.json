@@ -1,0 +1,49 @@
+{
+  "title": "Glowing Wooden House in Snowy Pines",
+  "description": "A minimal wooden house with tall glass walls glows warm at blue hour on a snowy hillside, surrounded by pines heavy with fresh snow.",
+  "story": "Golden light spills from the windows onto the snow. A small path of steps leads down through the quiet forest.",
+  "category": "architecture",
+  "tags": [
+    "house",
+    "cabin",
+    "winter",
+    "snow",
+    "blue hour",
+    "modern",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#304860",
+    "#486078",
+    "#90a8c0",
+    "#183048"
+  ],
+  "orientation": "portrait",
+  "width": 1561,
+  "height": 2796,
+  "thumb": "/wallpapers/minimal-wooden-house-glowing-windows-snowy-pines-phone/thumb.webp",
+  "preview": "/wallpapers/minimal-wooden-house-glowing-windows-snowy-pines-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/minimal-wooden-house-glowing-windows-snowy-pines-phone/minimal-wooden-house-glowing-windows-snowy-pines-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/minimal-wooden-house-glowing-windows-snowy-pines-phone/minimal-wooden-house-glowing-windows-snowy-pines-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/minimal-wooden-house-glowing-windows-snowy-pines-phone/minimal-wooden-house-glowing-windows-snowy-pines-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

@@ -1,0 +1,49 @@
+{
+  "title": "Golden Ringed Planet in Black Space",
+  "description": "A ringed planet glows in soft gold light against pure black space with only a few faint stars, leaving lots of dark room for icons.",
+  "story": "Sunlight catches one side of the planet and its thin rings. Everything else stays deep black, ideal for OLED screens.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "planet",
+    "rings",
+    "space",
+    "black",
+    "minimal",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#786048",
+    "#483030",
+    "#301818",
+    "#a89060"
+  ],
+  "orientation": "portrait",
+  "width": 1561,
+  "height": 2796,
+  "thumb": "/wallpapers/amoled-ringed-planet-golden-light-black-space-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-ringed-planet-golden-light-black-space-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-ringed-planet-golden-light-black-space-phone/amoled-ringed-planet-golden-light-black-space-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/amoled-ringed-planet-golden-light-black-space-phone/amoled-ringed-planet-golden-light-black-space-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-ringed-planet-golden-light-black-space-phone/amoled-ringed-planet-golden-light-black-space-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}
