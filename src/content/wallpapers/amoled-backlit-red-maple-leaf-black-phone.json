@@ -1,0 +1,49 @@
+{
+  "title": "Backlit Maple Leaf on Pure Black",
+  "description": "A single red-orange maple leaf glows backlit with every vein visible, floating on a true black background. A minimal AMOLED phone screen.",
+  "story": "Light shines through one autumn maple leaf so its veins show like a map. Around it the screen is true black, which keeps OLED pixels off and makes the red and orange glow. The leaf floats in the middle of the screen.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "maple leaf",
+    "autumn",
+    "black",
+    "red",
+    "macro",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#d83018",
+    "#481800",
+    "#781800",
+    "#a83018"
+  ],
+  "orientation": "portrait",
+  "width": 1561,
+  "height": 2796,
+  "thumb": "/wallpapers/amoled-backlit-red-maple-leaf-black-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-backlit-red-maple-leaf-black-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-backlit-red-maple-leaf-black-phone/amoled-backlit-red-maple-leaf-black-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/amoled-backlit-red-maple-leaf-black-phone/amoled-backlit-red-maple-leaf-black-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-backlit-red-maple-leaf-black-phone/amoled-backlit-red-maple-leaf-black-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

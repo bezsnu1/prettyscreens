@@ -1,0 +1,49 @@
+{
+  "title": "Aurora Seen from Orbit Over Night Earth",
+  "description": "Green and violet aurora curtains glow above the night side of the Earth, seen from orbit, with faint city lights and a thin blue atmosphere.",
+  "story": "From orbit, the aurora looks like glowing curtains hanging over the curve of the planet. Faint city lights dot the dark land below, and a thin blue line of atmosphere separates Earth from black space. The aurora fills the right two thirds.",
+  "category": "space",
+  "tags": [
+    "space",
+    "aurora",
+    "earth",
+    "orbit",
+    "night",
+    "green",
+    "desktop"
+  ],
+  "color": "#080818",
+  "palette": [
+    "#080818",
+    "#303048",
+    "#3078a8",
+    "#787890",
+    "#90a8a8"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/aurora-from-orbit-night-earth-city-lights-4k/thumb.webp",
+  "preview": "/wallpapers/aurora-from-orbit-night-earth-city-lights-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/aurora-from-orbit-night-earth-city-lights-4k/aurora-from-orbit-night-earth-city-lights-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/aurora-from-orbit-night-earth-city-lights-4k/aurora-from-orbit-night-earth-city-lights-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/aurora-from-orbit-night-earth-city-lights-4k/aurora-from-orbit-night-earth-city-lights-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}
