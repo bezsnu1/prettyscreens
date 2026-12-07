@@ -1,0 +1,77 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/iphone-focus-lock-screens/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'iPhone Focus Lock Screens', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="iPhone Focus Modes: A Different Lock Screen for Each"
+  description="Pair a lock screen with Work, Sleep or Personal Focus on iPhone, learn which pictures suit each mode and fix a Focus that will not switch wallpapers."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">iPhone Focus lock screens</span>
+  </nav>
+
+  <article class="prose">
+    <h1>A different iPhone lock screen for each Focus</h1>
+    <p class="muted">
+      On iOS 16 and newer, a lock screen can be linked to a Focus mode. When you turn on Work, your phone shows a calm,
+      tidy picture; at bedtime it switches to something dark. This guide shows how to set it up and which pictures suit
+      each mode.
+    </p>
+
+    <h2>Link a lock screen to a Focus</h2>
+    <ol>
+      <li>Save your wallpapers to Photos first. Our wallpaper pages have a download button for iPhone sizes.</li>
+      <li>Wake the phone, then press and hold the lock screen until the gallery appears.</li>
+      <li>Tap <strong>+</strong> to add a new wallpaper, choose <strong>Photos</strong> and pick the picture.</li>
+      <li>Swipe to the style you like, then tap <strong>Add</strong> and choose <strong>Set as Wallpaper Pair</strong>, so the home screen matches.</li>
+      <li>In the gallery, tap the <strong>Focus</strong> button at the bottom of the lock screen you want to link and choose Work, Sleep, Personal or any other mode.</li>
+    </ol>
+    <p>
+      From now on, turning that Focus on, by schedule, location, app or from Control Center, swaps the lock screen and
+      the linked home screen automatically. Turning it off returns you to your default.
+    </p>
+
+    <h2>Which pictures suit which mode</h2>
+    <ul>
+      <li><strong>Work:</strong> quiet and low-contrast. Soft gradients, minimal shapes and muted colours keep attention on the notifications you allowed. See <a href="/minimal/">minimal wallpapers</a> and the <a href="/guides/wallpaper-for-focus-productivity/">focus and productivity guide</a>.</li>
+      <li><strong>Sleep:</strong> very dark with no bright spots. Near-black pictures are easy on the eyes at night and on OLED screens they use little power. Browse <a href="/dark/">dark wallpapers</a> and read about <a href="/guides/wallpaper-eye-comfort-night/">eye comfort at night</a>.</li>
+      <li><strong>Personal and free time:</strong> your favourite scene, such as mountains, coast or forest, with more colour and depth.</li>
+      <li><strong>Driving or fitness:</strong> simple, high-contrast pictures read at a glance and avoid clutter behind the clock.</li>
+    </ul>
+
+    <h2>Keep the clock readable in every set</h2>
+    <p>
+      The time sits at the top and widgets can sit under it. Choose pictures with calm space in the upper third, and
+      check each lock screen once with the <a href="/guides/iphone-depth-effect/">depth effect</a> on, because a subject
+      overlapping the clock can look odd. For general advice on pairing the two screens, read
+      <a href="/guides/lock-vs-home-screen/">lock screen vs home screen</a>.
+    </p>
+
+    <h2>If a Focus does not switch the wallpaper</h2>
+    <ul>
+      <li>The lock screen was never linked: open the gallery and check the Focus button under it.</li>
+      <li>The Focus has no schedule or trigger. Add a time, place or app in <strong>Settings → Focus</strong>.</li>
+      <li>You edited the lock screen after linking. Open the gallery, tap <strong>Customize</strong> and confirm the Focus is still shown.</li>
+      <li>The picture looks cropped: use a file matching your model, see <a href="/guides/wallpaper-zoomed-or-cropped/">zoomed or cropped wallpapers</a>.</li>
+    </ul>
+    <p>Need the basics first? Start with the <a href="/guides/iphone/">iPhone wallpaper guide</a>.</p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/phone/" class="btn">Browse phone wallpapers</a>
+      <a href="/dark/" class="btn secondary">Browse dark</a>
+    </div>
+  </article>
+</Base>
