@@ -163,7 +163,11 @@ const jsonLd = [
         pic.src = item.preview;
         pic.alt = item.title;
         pic.height = Math.round((320 * item.h) / item.w);
-        (document.getElementById('mot-today-link') as HTMLAnchorElement).href = `/wallpaper/${item.slug}/`;
+        const link = document.getElementById('mot-today-link') as HTMLAnchorElement | null;
+        if (link) {
+          link.href = `/wallpaper/${item.slug}/`;
+          if (item.color) link.style.background = item.color;
+        }
         document.getElementById('mot-today-title')!.textContent = item.title;
         (document.getElementById('mot-today-dl') as HTMLAnchorElement).href = item.file;
         document.getElementById('mot-today-size')!.textContent = item.size;

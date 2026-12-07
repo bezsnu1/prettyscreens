@@ -73,8 +73,31 @@ const syncAllSavedUi = () => {
     const active = Boolean(slug && savedSet.has(slug));
     btn.classList.toggle('is-saved', active);
     btn.setAttribute('aria-pressed', String(active));
-    btn.setAttribute('aria-label', active ? 'Remove from saved' : 'Save wallpaper');
-    if (btn.id === 'wh-qp-save') btn.textContent = active ? 'Saved ✓' : 'Save';
+    if (btn.id === 'wh-qp-save') {
+      const qpTitleText = qpTitle?.textContent?.trim();
+      btn.textContent = active ? 'Saved ✓' : 'Save';
+      btn.setAttribute(
+        'aria-label',
+        qpTitleText
+          ? active
+            ? `Remove ${qpTitleText} from saved`
+            : `Save ${qpTitleText}`
+          : active
+            ? 'Remove from saved'
+            : 'Save wallpaper',
+      );
+      return;
+    }
+    if (!btn.dataset.saveTitle) {
+      const orig = btn.getAttribute('aria-label') || '';
+      const stripped = orig.replace(/^(Save|Remove)\s+/i, '').replace(/\s+from saved$/i, '').trim();
+      if (stripped && !/^wallpaper$/i.test(stripped)) btn.dataset.saveTitle = stripped;
+    }
+    const labelName = btn.dataset.saveTitle;
+    btn.setAttribute(
+      'aria-label',
+      labelName ? (active ? `Remove ${labelName} from saved` : `Save ${labelName}`) : active ? 'Remove from saved' : 'Save wallpaper',
+    );
   });
 };
 
@@ -88,7 +111,12 @@ document.addEventListener('click', (e) => {
   const list = readSaved();
   const wasSaved = list.includes(slug);
   const next = wasSaved ? list.filter((s) => s !== slug) : [slug, ...list];
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    win.whToast?.('Could not update saved wallpapers');
+    return;
+  }
   syncAllSavedUi();
   window.dispatchEvent(new Event('wh-saved-updated'));
   win.whToast?.(wasSaved ? 'Removed from saved' : 'Saved to bookmarks');
@@ -127,6 +155,7 @@ document.addEventListener('click', (e) => {
   if (wasHidden) {
     closeShortcuts(false);
     closeCmd(false);
+    window.dispatchEvent(new CustomEvent('wh-close-lightbox'));
     qpLastFocused = (document.activeElement as HTMLElement | null) || btn;
   }
   const slug = btn.getAttribute('data-qp-slug') || '';
@@ -163,7 +192,8 @@ const applyTheme = (next: 'light' | 'dark') => {
     } catch {}
   };
   const docWithVT = document as Document & { startViewTransition?: (cb: () => void) => void };
-  if (docWithVT.startViewTransition) {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (docWithVT.startViewTransition && !reduceMotion) {
     try {
       docWithVT.startViewTransition(commit);
       return;
@@ -240,6 +270,7 @@ const openCmd = async () => {
   if (!cmdModal || !cmdInput) return;
   closeShortcuts(false);
   closeQp(false);
+  window.dispatchEvent(new CustomEvent('wh-close-lightbox'));
   cmdLastFocused = document.activeElement as HTMLElement | null;
   cmdModal.hidden = false;
   document.body.style.overflow = 'hidden';
@@ -357,6 +388,7 @@ const openShortcuts = () => {
   if (!shortcutsDialog) return;
   closeQp(false);
   closeCmd(false);
+  window.dispatchEvent(new CustomEvent('wh-close-lightbox'));
   lastFocused = document.activeElement as HTMLElement | null;
   shortcutsDialog.hidden = false;
   document.body.style.overflow = 'hidden';
@@ -383,7 +415,38 @@ const openQuickSearch = () => {
   else void openCmd();
 };
 
+const FOCUSABLE_SEL = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const getActiveModal = (): HTMLElement | null => {
+  const candidates = [shortcutsDialog, qpModal, cmdModal, document.getElementById('wp-lightbox')];
+  return candidates.find((el): el is HTMLElement => Boolean(el && !el.hidden)) ?? null;
+};
+
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab') {
+    const modal = getActiveModal();
+    if (modal) {
+      const focusable = Array.from(modal.querySelectorAll<HTMLElement>(FOCUSABLE_SEL)).filter(
+        (el) => !el.hidden && el.offsetParent !== null,
+      );
+      if (focusable.length) {
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+        if (!active || !modal.contains(active)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        } else if (e.shiftKey && active === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && active === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+      return;
+    }
+  }
   if (e.key === 'Escape') {
     closeShortcuts();
     closeQp();

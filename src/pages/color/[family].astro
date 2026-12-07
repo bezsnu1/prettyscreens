@@ -32,7 +32,8 @@ const breadcrumbJsonLd = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
-    { '@type': 'ListItem', position: 2, name: `${meta.label} Wallpapers`, item: new URL(`/color/${family}/`, Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Colors', item: new URL('/color/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: `${meta.label} Wallpapers`, item: new URL(`/color/${family}/`, Astro.site).href },
   ],
 };
 ---
@@ -43,6 +44,8 @@ const breadcrumbJsonLd = {
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/color/">Colors</a>
     <span aria-hidden="true">›</span>
     <span aria-current="page">{meta.label} Wallpapers</span>
   </nav>

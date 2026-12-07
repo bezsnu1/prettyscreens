@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import WallpaperCard from '../../components/WallpaperCard.astro';
+import Grid from '../../components/Grid.astro';
 import { getWallpapers, img, slugify, titleCase } from '../../lib/utils';
 
 const all = await getWallpapers();
@@ -51,7 +51,7 @@ const breadcrumbJsonLd = {
           {cover && (
             <img
               src={img(cover.data.thumb)}
-              alt={`${titleCase(c)} category preview`}
+              alt=""
               width="600"
               height={Math.round((600 * cover.data.height) / cover.data.width)}
               loading="lazy"
@@ -79,7 +79,7 @@ const breadcrumbJsonLd = {
             View all {items.length} →
           </a>
         </div>
-        <div class="grid">{items.slice(0, 4).map((wp) => <WallpaperCard wp={wp} />)}</div>
+        <Grid items={items.slice(0, 4)} />
       </section>
     );
   })}

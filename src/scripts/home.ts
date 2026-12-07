@@ -33,6 +33,10 @@ if (dev) {
       window.dispatchEvent(new CustomEvent('wh-grid-orient', { detail: { orient: o } }));
     }),
   );
+  window.addEventListener('wh-grid-reset', (e) => {
+    const detail = (e as CustomEvent<{ orient?: string }>).detail;
+    setDev(detail?.orient || (window.matchMedia('(max-aspect-ratio: 1/1)').matches ? 'portrait' : 'landscape'));
+  });
 }
 
 // Quick filter tabs drive the Grid below.

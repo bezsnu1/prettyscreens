@@ -62,7 +62,7 @@ function initGrid(root: HTMLElement): void {
       if (v && v !== def) next.set(k, v);
       else next.delete(k);
     };
-    setOrDel('orient', orientation, 'all');
+    setOrDel('orient', orientation, deviceDefault ? deviceOrient() : 'all');
     setOrDel('res', resolution, 'all');
     setOrDel('color', colorFamily, 'all');
     setOrDel('quick', quickTag, 'all');
@@ -116,11 +116,11 @@ function initGrid(root: HTMLElement): void {
           container.appendChild(node);
           cards.push(node);
         });
+        moreSrc = '';
         window.dispatchEvent(new CustomEvent('wh-saved-updated'));
       })
-      .catch(() => {})
-      .finally(() => {
-        moreSrc = '';
+      .catch(() => {
+        morePromise = null;
       });
     return morePromise;
   };
@@ -187,6 +187,7 @@ function initGrid(root: HTMLElement): void {
     mark.replaceWith(b);
   };
   const balanceTail = () => {
+    if (getComputedStyle(container).display === 'grid') return;
     const visible = Array.from(container.children).filter(
       (el): el is HTMLElement => el instanceof HTMLElement && el.classList.contains('card') && !el.hidden,
     );
@@ -407,14 +408,14 @@ function initGrid(root: HTMLElement): void {
   });
 
   resetBtn?.addEventListener('click', () => {
-    orientation = 'all';
+    orientation = deviceDefault ? deviceOrient() : 'all';
     resolution = 'all';
     colorFamily = 'all';
     quickTag = 'all';
     sortBy = defaultSort;
     visibleLimit = pageSize;
     syncButtons();
-    window.dispatchEvent(new CustomEvent('wh-grid-reset'));
+    window.dispatchEvent(new CustomEvent('wh-grid-reset', { detail: { orient: orientation } }));
     withMore(() => apply(true));
   });
 

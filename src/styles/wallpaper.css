@@ -485,8 +485,8 @@
   position: absolute;
   top: 16px;
   right: 16px;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   background: rgba(20, 20, 20, 0.9);
@@ -1050,4 +1050,31 @@
 .wp-guide a {
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+/* Theme-aware pinned header backdrop */
+.site-header.is-backdrop-pinned {
+  background-image: linear-gradient(180deg, rgba(11, 11, 12, 0.72), rgba(11, 11, 12, 0.88)), var(--header-backdrop);
+  background-size: cover;
+  background-position: center;
+}
+[data-theme='light'] .site-header.is-backdrop-pinned {
+  background-image: linear-gradient(180deg, rgba(244, 243, 238, 0.84), rgba(244, 243, 238, 0.94)), var(--header-backdrop);
+}
+
+/* Recently viewed strip: 4-up CSS Grid so mixed portrait/landscape cards never bunch into 2 columns */
+#wp-recent-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+#wp-recent-grid .card {
+  margin-bottom: 0;
+}
+@media (max-width: 720px) {
+  #wp-recent-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
 }

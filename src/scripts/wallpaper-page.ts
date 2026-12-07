@@ -66,26 +66,32 @@ const openBtn = document.getElementById('open-lightbox');
 const imgTrigger = document.getElementById('wp-image-trigger');
 const closeBtn = document.getElementById('close-lightbox');
 
+let lbLastFocus: HTMLElement | null = null;
+
 const openLightbox = () => {
   if (!lightbox) return;
+  lbLastFocus = document.activeElement as HTMLElement | null;
   lightbox.hidden = false;
   document.body.style.overflow = 'hidden';
   closeBtn?.focus();
 };
 
-const closeLightbox = () => {
+const closeLightbox = (restoreFocus = true) => {
   if (!lightbox || lightbox.hidden) return;
   lightbox.hidden = true;
   document.body.style.overflow = '';
-  openBtn?.focus();
+  const target = lbLastFocus && document.contains(lbLastFocus) ? lbLastFocus : openBtn;
+  lbLastFocus = null;
+  if (restoreFocus && target && typeof target.focus === 'function') target.focus();
 };
 
 openBtn?.addEventListener('click', openLightbox);
 imgTrigger?.addEventListener('click', openLightbox);
-closeBtn?.addEventListener('click', closeLightbox);
+closeBtn?.addEventListener('click', () => closeLightbox(true));
 lightbox?.addEventListener('click', (e) => {
-  if (e.target === lightbox) closeLightbox();
+  if (e.target === lightbox) closeLightbox(true);
 });
+window.addEventListener('wh-close-lightbox', () => closeLightbox(false));
 
 const saveBtn = document.getElementById('save-wallpaper-btn');
 
@@ -284,6 +290,7 @@ if (sizeSelect && dlPrimary) {
     };
 
     const image = new Image();
+    image.crossOrigin = 'anonymous';
     image.onload = () => {
       try {
         const canvas = document.createElement('canvas');
@@ -317,6 +324,8 @@ if (sizeSelect && dlPrimary) {
               a.remove();
               setTimeout(() => URL.revokeObjectURL(url), 4000);
               win.whToast?.(`Downloaded ${targetW}×${targetH} crop`);
+            } else {
+              win.whToast?.('Could not prepare crop');
             }
             canvas.width = 0;
             canvas.height = 0;
@@ -326,10 +335,14 @@ if (sizeSelect && dlPrimary) {
           0.92,
         );
       } catch {
+        win.whToast?.('Could not prepare crop');
         done();
       }
     };
-    image.onerror = done;
+    image.onerror = () => {
+      win.whToast?.('Could not prepare crop');
+      done();
+    };
     image.src = src;
   });
 }
@@ -456,13 +469,20 @@ if (saveBtn) {
     const list = readSaved();
     const wasSaved = list.includes(slug);
     const next = wasSaved ? list.filter((s) => s !== slug) : [slug, ...list];
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      win.whToast?.('Could not update saved wallpapers');
+      return;
+    }
     syncSaveUi();
     window.dispatchEvent(new Event('wh-saved-updated'));
     win.whToast?.(wasSaved ? 'Removed from saved' : 'Saved to bookmarks');
   });
 
   syncSaveUi();
+  window.addEventListener('wh-saved-updated', syncSaveUi);
+  window.addEventListener('storage', syncSaveUi);
 }
 
 // Post-download inline "More like this" panel
@@ -580,11 +600,9 @@ pinBgBtn?.addEventListener('click', () => {
   const active = pinBgBtn.getAttribute('aria-pressed') !== 'true';
   pinBgBtn.setAttribute('aria-pressed', String(active));
   pinBgBtn.classList.toggle('is-saved', active);
-  header.style.backgroundImage = active
-    ? `linear-gradient(180deg, rgba(11,11,12,0.72), rgba(11,11,12,0.88)), url("${thumb}")`
-    : '';
-  header.style.backgroundSize = active ? 'cover' : '';
-  header.style.backgroundPosition = active ? 'center' : '';
+  header.classList.toggle('is-backdrop-pinned', active);
+  if (active) header.style.setProperty('--header-backdrop', `url("${thumb}")`);
+  else header.style.removeProperty('--header-backdrop');
   win.whToast?.(active ? 'Pinned as header backdrop' : 'Header backdrop cleared');
 });
 

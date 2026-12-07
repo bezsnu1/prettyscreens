@@ -68,6 +68,7 @@ const breadcrumbJsonLd = {
       </ul>
     </details>
   )}
+  <p class="muted" id="tag-filter-empty" role="status" aria-live="polite" hidden>No matching tags.</p>
   <p class="muted">Looking for quotes? See the <a href="/motivation/">motivational wallpapers</a>.</p>
 
   <script is:inline>
@@ -75,14 +76,19 @@ const breadcrumbJsonLd = {
       const input = document.getElementById('tag-filter-input');
       const items = document.querySelectorAll('.tag-cloud li');
       const more = document.querySelector('.tag-more');
+      const empty = document.getElementById('tag-filter-empty');
       if (!input) return;
       input.addEventListener('input', () => {
         const q = input.value.trim().toLowerCase();
+        let shown = 0;
         items.forEach((li) => {
           const tag = li.getAttribute('data-tag') || '';
-          li.hidden = Boolean(q) && !tag.includes(q);
+          const hide = Boolean(q) && !tag.includes(q);
+          li.hidden = hide;
+          if (!hide) shown += 1;
         });
         if (more && q) more.open = true;
+        if (empty) empty.hidden = !q || shown > 0;
       });
     })();
   </script>
