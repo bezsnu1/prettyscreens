@@ -44,3 +44,12 @@ W `src/site.config.mjs`, puste = ukryte:
 - `premiumEnabled` – płatne paczki tapet przez Lemon Squeezy (instrukcja: `docs/PREMIUM.md`).
 
 Opis przełączników jest też w `README.md` (sekcja „Monetyzacja – przełączniki”).
+
+## 9. Pinterest – darmowy ruch bez ręcznego wrzucania
+Strona ma gotowy kanał `/pinterest.xml` (pionowe obrazy 1000×1500 najnowszych tapet). Pinterest może sam robić z niego Piny, do 200 dziennie.
+1. Załóż darmowe **konto firmowe** na Pinterest.
+2. W ustawieniach konta zweryfikuj („claim”) swoją stronę. Linki w kanale muszą prowadzić do zweryfikowanej domeny, więc zrób to po punktach 1–3 (własna domena).
+3. W ustawieniach włącz automatyczne publikowanie z RSS, wklej `https://TWOJA-DOMENA/pinterest.xml` i wybierz publiczną tablicę.
+4. Pierwsze Piny pojawiają się zwykle w ciągu 24–48 godzin.
+
+Pomoc Pinterest: https://help.pinterest.com/en-gb/node/1616
