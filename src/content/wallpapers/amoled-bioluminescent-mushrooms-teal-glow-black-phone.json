@@ -1,0 +1,43 @@
+{
+  "title": "Bioluminescent Mushrooms Glowing on Pure Black",
+  "description": "A small cluster of mushrooms glows soft teal on a mossy log, with tiny drifting spores in the light and everything else fading into pure black.",
+  "story": "A macro view of glowing mushrooms on a damp, mossy log deep in a night forest. Their caps give off a cool teal light that catches a few drifting spores, while the rest of the frame falls away to black. On OLED screens the dark areas switch off, so the glow looks like it floats.",
+  "category": "dark",
+  "tags": [
+    "amoled",
+    "mushrooms",
+    "bioluminescence",
+    "teal",
+    "black",
+    "macro",
+    "phone"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#003030",
+    "#186060",
+    "#307878",
+    "#48a8a8"
+  ],
+  "orientation": "portrait",
+  "width": 1295,
+  "height": 2796,
+  "thumb": "/wallpapers/amoled-bioluminescent-mushrooms-teal-glow-black-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-bioluminescent-mushrooms-teal-glow-black-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/amoled-bioluminescent-mushrooms-teal-glow-black-phone/amoled-bioluminescent-mushrooms-teal-glow-black-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-bioluminescent-mushrooms-teal-glow-black-phone/amoled-bioluminescent-mushrooms-teal-glow-black-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

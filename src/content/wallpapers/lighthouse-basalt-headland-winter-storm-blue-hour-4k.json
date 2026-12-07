@@ -1,0 +1,50 @@
+{
+  "title": "Lighthouse on a Stormy Headland at Blue Hour",
+  "description": "A white lighthouse shines from a snowy basalt headland as heavy waves break into spray below and a band of pink light opens under clearing storm clouds.",
+  "story": "Winter on a rugged coast, just after a storm. Heavy swells still break against dark basalt and throw white spray into the air, while the lighthouse beam sweeps over the water. A narrow band of pink and gold light opens on the horizon, and the cool open sky on the left leaves room for desktop icons.",
+  "category": "nature",
+  "tags": [
+    "lighthouse",
+    "sea",
+    "storm",
+    "waves",
+    "winter",
+    "blue hour",
+    "blue",
+    "desktop"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#486090",
+    "#183048",
+    "#7890c0",
+    "#6078a8"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/lighthouse-basalt-headland-winter-storm-blue-hour-4k/thumb.webp",
+  "preview": "/wallpapers/lighthouse-basalt-headland-winter-storm-blue-hour-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/lighthouse-basalt-headland-winter-storm-blue-hour-4k/lighthouse-basalt-headland-winter-storm-blue-hour-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/lighthouse-basalt-headland-winter-storm-blue-hour-4k/lighthouse-basalt-headland-winter-storm-blue-hour-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/lighthouse-basalt-headland-winter-storm-blue-hour-4k/lighthouse-basalt-headland-winter-storm-blue-hour-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}
