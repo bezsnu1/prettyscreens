@@ -1,0 +1,49 @@
+{
+  "title": "Glowing Blue Jellyfish in the Deep",
+  "description": "A softly glowing blue jellyfish drifts through deep dark ocean water, long tentacles trailing below among tiny floating particles. Great on OLED.",
+  "story": "Far below the surface, a translucent jellyfish pulses with cool blue light. Its fine tentacles stream downward through black water dotted with drifting specks.",
+  "category": "dark",
+  "tags": [
+    "jellyfish",
+    "ocean",
+    "underwater",
+    "blue",
+    "glow",
+    "amoled",
+    "phone"
+  ],
+  "color": "#080818",
+  "palette": [
+    "#080818",
+    "#184860",
+    "#307890",
+    "#003048",
+    "#78c0d8"
+  ],
+  "orientation": "portrait",
+  "width": 1561,
+  "height": 2796,
+  "thumb": "/wallpapers/glowing-blue-jellyfish-deep-dark-ocean-phone/thumb.webp",
+  "preview": "/wallpapers/glowing-blue-jellyfish-deep-dark-ocean-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/glowing-blue-jellyfish-deep-dark-ocean-phone/glowing-blue-jellyfish-deep-dark-ocean-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/glowing-blue-jellyfish-deep-dark-ocean-phone/glowing-blue-jellyfish-deep-dark-ocean-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/glowing-blue-jellyfish-deep-dark-ocean-phone/glowing-blue-jellyfish-deep-dark-ocean-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

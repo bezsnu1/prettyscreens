@@ -1,0 +1,49 @@
+{
+  "title": "Winding Road and Lone Oak at Sunrise",
+  "description": "A dirt road winds over rolling green hills toward a lone oak tree as morning fog fills the valleys under a soft spring sunrise.",
+  "story": "Fresh green grass covers gentle hills, and a curving track leads to a single oak on the crest. Fog rests in the valleys while the sun rises on the right.",
+  "category": "nature",
+  "tags": [
+    "hills",
+    "spring",
+    "oak",
+    "road",
+    "sunrise",
+    "fog",
+    "desktop"
+  ],
+  "color": "#e8d8c8",
+  "palette": [
+    "#e8d8c8",
+    "#d8c0a8",
+    "#606048",
+    "#484830",
+    "#606018"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/green-hills-winding-road-lone-oak-spring-sunrise-4k/thumb.webp",
+  "preview": "/wallpapers/green-hills-winding-road-lone-oak-spring-sunrise-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/green-hills-winding-road-lone-oak-spring-sunrise-4k/green-hills-winding-road-lone-oak-spring-sunrise-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/green-hills-winding-road-lone-oak-spring-sunrise-4k/green-hills-winding-road-lone-oak-spring-sunrise-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/green-hills-winding-road-lone-oak-spring-sunrise-4k/green-hills-winding-road-lone-oak-spring-sunrise-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

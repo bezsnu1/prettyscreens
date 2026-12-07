@@ -1,0 +1,49 @@
+{
+  "title": "Golden Larch Forest Above a Blue Lake",
+  "description": "Golden autumn larches cover a mountainside above a deep blue lake, while the first snow dusts the jagged peaks in crisp morning light.",
+  "story": "Larch trees turn bright yellow along the slopes of an alpine valley. The lake below mirrors the gold, and the peaks wear their first thin layer of snow.",
+  "category": "nature",
+  "tags": [
+    "autumn",
+    "larch",
+    "lake",
+    "mountains",
+    "snow",
+    "golden",
+    "desktop"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#303018",
+    "#60a8d8",
+    "#604830",
+    "#786018"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/golden-larch-forest-blue-lake-first-snow-4k/thumb.webp",
+  "preview": "/wallpapers/golden-larch-forest-blue-lake-first-snow-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/golden-larch-forest-blue-lake-first-snow-4k/golden-larch-forest-blue-lake-first-snow-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/golden-larch-forest-blue-lake-first-snow-4k/golden-larch-forest-blue-lake-first-snow-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/golden-larch-forest-blue-lake-first-snow-4k/golden-larch-forest-blue-lake-first-snow-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

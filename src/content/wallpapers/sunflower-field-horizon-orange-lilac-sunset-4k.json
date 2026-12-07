@@ -1,0 +1,49 @@
+{
+  "title": "Sunflower Field at an Orange Sunset",
+  "description": "A field of sunflowers stretches to the horizon at sunset, backlit petals glowing gold under scattered clouds in an orange and lilac sky.",
+  "story": "Thousands of sunflowers face the low sun across rolling farmland. The sky shifts from bright orange near the horizon to soft lilac clouds above.",
+  "category": "nature",
+  "tags": [
+    "sunflowers",
+    "field",
+    "summer",
+    "sunset",
+    "golden",
+    "clouds",
+    "desktop"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#604818",
+    "#a86000",
+    "#ffc060",
+    "#303018"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/sunflower-field-horizon-orange-lilac-sunset-4k/thumb.webp",
+  "preview": "/wallpapers/sunflower-field-horizon-orange-lilac-sunset-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/sunflower-field-horizon-orange-lilac-sunset-4k/sunflower-field-horizon-orange-lilac-sunset-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/sunflower-field-horizon-orange-lilac-sunset-4k/sunflower-field-horizon-orange-lilac-sunset-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/sunflower-field-horizon-orange-lilac-sunset-4k/sunflower-field-horizon-orange-lilac-sunset-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

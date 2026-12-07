@@ -1,0 +1,49 @@
+{
+  "title": "Face-On Spiral Galaxy with a Golden Core",
+  "description": "A spiral galaxy seen face-on, with bright blue star-forming arms, dark dust lanes and a glowing golden core set against deep black space.",
+  "story": "Billions of stars swirl around a warm golden center. Blue clusters trace the spiral arms, and faint distant galaxies dot the black space around it.",
+  "category": "space",
+  "tags": [
+    "galaxy",
+    "spiral",
+    "space",
+    "stars",
+    "blue",
+    "gold",
+    "desktop"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#303048",
+    "#606078",
+    "#181830",
+    "#484860"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/face-on-spiral-galaxy-blue-arms-golden-core-4k/thumb.webp",
+  "preview": "/wallpapers/face-on-spiral-galaxy-blue-arms-golden-core-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/face-on-spiral-galaxy-blue-arms-golden-core-4k/face-on-spiral-galaxy-blue-arms-golden-core-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/face-on-spiral-galaxy-blue-arms-golden-core-4k/face-on-spiral-galaxy-blue-arms-golden-core-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/face-on-spiral-galaxy-blue-arms-golden-core-4k/face-on-spiral-galaxy-blue-arms-golden-core-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}

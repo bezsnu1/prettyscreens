@@ -1,0 +1,49 @@
+{
+  "title": "Frosted Lavender Field at Dawn",
+  "description": "Rows of frost-covered lavender lead toward a distant stone farmhouse under a pink and gold dawn sky, with soft mist drifting over the land.",
+  "story": "Winter frost has turned a lavender field silver. The rows run toward a stone farmhouse on a low rise, while the sky warms from pink to gold above a thin layer of mist.",
+  "category": "nature",
+  "tags": [
+    "lavender",
+    "frost",
+    "field",
+    "dawn",
+    "farmhouse",
+    "pastel",
+    "desktop"
+  ],
+  "color": "#080808",
+  "palette": [
+    "#080808",
+    "#d8c0c0",
+    "#606078",
+    "#909090",
+    "#a8a8a8"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/frosted-lavender-field-stone-farmhouse-dawn-4k/thumb.webp",
+  "preview": "/wallpapers/frosted-lavender-field-stone-farmhouse-dawn-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/frosted-lavender-field-stone-farmhouse-dawn-4k/frosted-lavender-field-stone-farmhouse-dawn-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/frosted-lavender-field-stone-farmhouse-dawn-4k/frosted-lavender-field-stone-farmhouse-dawn-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/frosted-lavender-field-stone-farmhouse-dawn-4k/frosted-lavender-field-stone-farmhouse-dawn-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-07"
+}
