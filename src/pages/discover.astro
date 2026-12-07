@@ -174,7 +174,9 @@ const AD_EVERY = 8;
       background: none; border: 0; color: #fff; cursor: pointer; font: inherit; font-size: 0.7rem; font-weight: 500;
       filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.6));
     }
-    .feed-act svg { width: 28px; height: 28px; }
+    /* A dark tile and text shadow keep the actions readable over snow, sky and city lights. */
+    .feed-act { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
+    .feed-act svg { width: 44px; height: 44px; padding: 9px; border-radius: 12px; background: rgba(0, 0, 0, 0.42); }
     .feed-act:hover { opacity: 0.85; }
     .feed-act.is-saved svg { fill: #fff; }
     .feed-tabs {

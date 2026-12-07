@@ -398,3 +398,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-07**: `/new/` showed drops dated 8 and 9 December: two code renders had future `added` dates. Dates corrected and `check-content` now fails on a future date. (Both renders look artificial next to the photos; retiring them would drop 5 tag pages, so they stay listed.)
 - **2026-12-07**: Season pages show one intro paragraph above the grid and the rest under it, so phones see wallpapers much sooner (first card at 390px: winter 805px -> 445px, christmas 661px -> 445px). No text removed.
 - **2026-12-07**: `/motivation/` on wide screens: the picture of the day is 240px tall instead of a 160px stamp, so its quote is readable (checked 16:9 ratio at 1440px).
+- **2026-12-07**: Feed actions (Save, Download, Share, Details) sit on dark tiles with a text shadow, so they stay readable over snow and city lights.
