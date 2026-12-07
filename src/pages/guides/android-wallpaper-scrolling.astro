@@ -1,0 +1,71 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/android-wallpaper-scrolling/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Android Wallpaper Scrolling', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Android Wallpaper Scrolling and Launcher Quirks Fixed"
+  description="Why Android wallpapers look zoomed or slide between home pages on Pixel, Samsung and Nova launchers, and how to pick the right file size and scroll setting."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Android wallpaper scrolling</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Android wallpaper scrolling and launcher quirks</h1>
+    <p class="muted">
+      On many Android phones the wallpaper is wider than the screen so it can slide a little as you swipe between home
+      pages. That is handy for panoramas and annoying for everything else. Here is how the main launchers behave and
+      how to get a sharp, steady picture.
+    </p>
+
+    <h2>Why the picture looks zoomed in</h2>
+    <p>
+      A scrolling launcher stretches the wallpaper to roughly twice the screen width, so the image can move across
+      several home pages. If you apply a normal portrait file, the launcher enlarges it to fill that wider canvas and
+      you see only the middle part. Turning scrolling off, or using a file that already matches the screen ratio,
+      removes the extra zoom.
+    </p>
+
+    <h2>Launcher by launcher</h2>
+    <ul>
+      <li><strong>Google Pixel launcher:</strong> the wallpaper stays still on the home screen and only shifts slightly with the page swipe. Pick the file for your exact resolution (for example 1080×2400) and choose <strong>Home screen</strong> or <strong>Lock and home screens</strong> in the preview.</li>
+      <li><strong>Samsung One UI Home:</strong> open <strong>Settings → Wallpaper and style → Change wallpapers</strong>. Under <strong>Gallery</strong>, the preview has a <strong>Wallpaper scrolling</strong> toggle for the home screen. Switch it off for a fixed picture; the crop in the preview is what you get.</li>
+      <li><strong>Nova Launcher:</strong> in <strong>Nova Settings → Home screen → Wallpaper scrolling</strong> choose <strong>Off</strong> for a fixed image, or keep it on and select <strong>Wallpaper scroll with page count</strong> for a smooth slide.</li>
+      <li><strong>Lawnchair, Niagara and other launchers:</strong> look for a <em>wallpaper scrolling</em> or <em>parallax</em> switch in the launcher's home screen settings. The name changes, the effect is the same.</li>
+    </ul>
+
+    <h2>Which file to download</h2>
+    <ul>
+      <li><strong>Scrolling off:</strong> use the size that matches your screen, such as 1080×2400 or 1440×3200. Our <a href="/resolution/">resolution pages</a> list every common phone size.</li>
+      <li><strong>Scrolling on:</strong> choose a wide picture or one with calm, even areas at the left and right edges. A busy subject near the border can slide out of view or get cut.</li>
+      <li><strong>Panoramas:</strong> they are designed for scrolling. Mountains, coasts and city skylines work best, because the horizon stays level while the view moves.</li>
+    </ul>
+
+    <h2>Common problems</h2>
+    <ul>
+      <li><strong>The wallpaper is blurry after setting it:</strong> the launcher scaled a small file up. Download the largest option and read <a href="/guides/blurry-wallpaper-fix/">how to fix a blurry wallpaper</a>.</li>
+      <li><strong>The lock screen and home screen crop differently:</strong> the lock screen never scrolls, so it can look tighter or wider. Set them separately and see <a href="/guides/lock-vs-home-screen/">lock screen vs home screen</a>.</li>
+      <li><strong>Subject cut off:</strong> use the pinch gesture in the preview to move it back, or follow the steps in <a href="/guides/wallpaper-zoomed-or-cropped/">zoomed or cropped wallpapers</a>.</li>
+      <li><strong>Folding phone:</strong> the inner screen is nearly square and the cover screen is narrow, so each needs its own picture. See <a href="/guides/foldable-phone-wallpapers/">foldable phone wallpapers</a>.</li>
+    </ul>
+    <p>New to this? The <a href="/guides/android/">Android wallpaper guide</a> covers the basic steps, and the <a href="/guides/samsung/">Samsung guide</a> goes deeper on One UI.</p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/phone/" class="btn">Browse phone wallpapers</a>
+      <a href="/amoled/" class="btn secondary">Browse AMOLED</a>
+    </div>
+  </article>
+</Base>
