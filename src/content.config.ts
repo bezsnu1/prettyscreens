@@ -11,6 +11,7 @@ const wallpapers = defineCollection({
     category: z.string(),
     tags: z.array(z.string()).default([]),
     color: z.string(), // dominant color, hex
+    family: z.enum(['black', 'gray', 'white', 'red', 'orange', 'green', 'blue', 'purple', 'pink']).optional(), // named colour (scripts/color-family.mjs)
     palette: z.array(z.string()).optional(),
     orientation: z.enum(['landscape', 'portrait', 'square']),
     width: z.number(),

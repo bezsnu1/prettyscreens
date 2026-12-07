@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { colorFamily } from './color-family.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const CONTENT_DIR = path.join(ROOT, 'src/content/wallpapers');
@@ -157,6 +158,7 @@ export async function processImage(input, slug, meta = {}) {
     category: meta.category ?? prev.category ?? 'TODO',
     tags: meta.tags ?? prev.tags ?? ['TODO'],
     color: dominantHex,
+    family: await colorFamily(input),
     palette,
     orientation,
     width,

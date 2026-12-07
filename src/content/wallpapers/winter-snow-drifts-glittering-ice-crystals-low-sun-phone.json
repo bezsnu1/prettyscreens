@@ -13,6 +13,7 @@
     "bokeh"
   ],
   "color": "#586898",
+  "family": "blue",
   "palette": [
     "#586898",
     "#9090a8",

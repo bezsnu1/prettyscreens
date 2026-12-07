@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { getColorFamily, getResolutionTier, img, titleCase } from '../lib/utils';
+import { familyOf, getResolutionTier, img, titleCase } from '../lib/utils';
 
 interface Props {
   wp: CollectionEntry<'wallpapers'>;
@@ -20,7 +20,7 @@ const rows = Math.ceil((200 * height) / width);
 const previewW = Math.min(1600, width);
 const cardSizes = '(max-width: 640px) 50vw, (max-width: 1100px) 34vw, 25vw';
 const tier = getResolutionTier(width, height);
-const colorFamily = getColorFamily(color);
+const colorFamily = familyOf(wp);
 const hex = color.replace('#', '');
 const luma =
   hex.length === 6

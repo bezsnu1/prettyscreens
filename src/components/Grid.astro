@@ -2,7 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import WallpaperCard from './WallpaperCard.astro';
 import Ad from './Ad.astro';
-import { ADSENSE_CLIENT, COLOR_META, curateOrder, getColorFamily, type ColorFamily } from '../lib/utils';
+import { ADSENSE_CLIENT, COLOR_META, curateOrder, familyOf, type ColorFamily } from '../lib/utils';
 
 interface Props {
   items: CollectionEntry<'wallpapers'>[];
@@ -73,7 +73,7 @@ const availableResolutions = resolutionDefs.filter((tier) =>
 
 const colorOrder: ColorFamily[] = ['black', 'blue', 'purple', 'green', 'orange', 'red', 'pink', 'gray', 'white'];
 const availableColors = colorOrder.filter((fam) =>
-  items.some((wp) => getColorFamily(wp.data.color) === fam)
+  items.some((wp) => familyOf(wp) === fam)
 );
 
 const showOrientFilter = availableOrientations.length > 1;

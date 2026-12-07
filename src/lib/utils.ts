@@ -107,6 +107,10 @@ export const COLOR_META: Record<ColorFamily, { label: string; swatch: string; in
   },
 };
 
+/** The colour family of a wallpaper: measured from its pixels, else guessed from the dominant hex. */
+export const familyOf = (wp: { data: { family?: ColorFamily; color: string } }): ColorFamily =>
+  wp.data.family ?? getColorFamily(wp.data.color);
+
 export function getColorFamily(hex: string): ColorFamily {
   const clean = (hex || '').replace('#', '').trim();
   if (!/^[0-9a-f]{6}$/i.test(clean)) return 'black';

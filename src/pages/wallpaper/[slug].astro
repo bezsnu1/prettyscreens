@@ -10,7 +10,7 @@ import Palette from '../../components/wallpaper/Palette.astro';
 import DownloadPanel from '../../components/wallpaper/DownloadPanel.astro';
 import PrevNext from '../../components/wallpaper/PrevNext.astro';
 import SimilarGrid from '../../components/wallpaper/SimilarGrid.astro';
-import { COLOR_META, getAllWallpapers, getColorFamily, getResolutionTier, getWallpapers, img, isMotivation, isRetired, slugify, titleCase, type ColorFamily, isCodeArt } from '../../lib/utils';
+import { COLOR_META, getAllWallpapers, familyOf, getResolutionTier, getWallpapers, img, isMotivation, isRetired, slugify, titleCase, type ColorFamily, isCodeArt } from '../../lib/utils';
 import { SITE } from '../../site.config.mjs';
 
 export async function getStaticPaths() {
@@ -19,7 +19,7 @@ export async function getStaticPaths() {
   const colorCounts = new Map<ColorFamily, number>();
   // Colour pages are built from the browse list (no quote wallpapers), so count the same list.
   for (const w of all.filter((x) => !isMotivation(x))) {
-    const f = getColorFamily(w.data.color);
+    const f = familyOf(w);
     colorCounts.set(f, (colorCounts.get(f) || 0) + 1);
   }
   const hexToRgb = (hex: string): [number, number, number] => {
@@ -70,7 +70,7 @@ export async function getStaticPaths() {
     // Retired pages (idx -1) link forward into the listed catalog only.
     const prevWp = idx >= 0 ? pool[(idx - 1 + pool.length) % pool.length] : null;
     const nextWp = pool[(idx + 1) % pool.length];
-    const fam = getColorFamily(wp.data.color);
+    const fam = familyOf(wp);
     const colorHub = (colorCounts.get(fam) || 0) >= 4 ? fam : null;
     return {
       params: { slug: wp.id },

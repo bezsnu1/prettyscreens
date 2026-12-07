@@ -400,3 +400,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-07**: `/motivation/` on wide screens: the picture of the day is 240px tall instead of a 160px stamp, so its quote is readable (checked 16:9 ratio at 1440px).
 - **2026-12-07**: Feed actions (Save, Download, Share, Details) sit on dark tiles with a text shadow, so they stay readable over snow and city lights.
 - **2026-12-07**: Removed the leftover monospace font from the previous/next labels, homepage category counts and the 404 code (docs/DESIGN.md: no tech-mono labels).
+- **2026-12-08**: Colour pages and filter fixed: dark photos were all counted as black (sharp's dominant bin). New generated `family` field (`scripts/color-family.mjs`, written by `lib.mjs`, backfilled for all wallpapers; `color` untouched) names the colour from the pixels — black 241 -> 117, purple/blue/white pages now hold the photos they should; same 8 colour URLs.

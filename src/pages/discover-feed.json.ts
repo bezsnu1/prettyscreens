@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { img, getColorFamily, getResolutionTier, getBrowseWallpapers, titleCase, isRetireQueued, isCodeArt } from '../lib/utils';
+import { img, familyOf, getResolutionTier, getBrowseWallpapers, titleCase, isRetireQueued, isCodeArt } from '../lib/utils';
 import { liveCollections } from '../lib/collections';
 import { SEASONS, matchesSeason } from '../lib/seasons';
 
@@ -49,7 +49,7 @@ export async function GET() {
       collections: live.filter((c) => c.match(w)).map((c) => c.slug),
       color: w.data.color,
       palette: (w.data.palette || [w.data.color]).slice(0, 4),
-      colorFamily: getColorFamily(w.data.color),
+      colorFamily: familyOf(w),
       orientation: w.data.orientation,
       width: w.data.width,
       height: w.data.height,
