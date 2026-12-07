@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { curateOrder, getResolutionTier, getWallpapers, img } from '../lib/utils';
+import { curateOrder, familyOf, getResolutionTier, getWallpapers, img } from '../lib/utils';
 
 export const GET: APIRoute = async () => {
   // Default order = the curated one used on Home/Desktop/Phone (best, most varied first; no near-twins side by side).
@@ -18,6 +18,7 @@ export const GET: APIRoute = async () => {
       height: d.height,
       orientation: d.orientation,
       color: d.color,
+      family: familyOf(wp),
       tier: getResolutionTier(d.width, d.height),
     };
   });

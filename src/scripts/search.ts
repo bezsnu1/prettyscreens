@@ -44,33 +44,6 @@ if (form && input && status && results) {
     return indexPromise;
   };
 
-  const hexToFamily = (hex: string): string => {
-    const clean = safeHex(hex).slice(1);
-    const r = parseInt(clean.slice(0, 2), 16) / 255;
-    const g = parseInt(clean.slice(2, 4), 16) / 255;
-    const b = parseInt(clean.slice(4, 6), 16) / 255;
-    const max = Math.max(r, g, b);
-    const min = Math.min(r, g, b);
-    const l = (max + min) / 2;
-    const d = max - min;
-    const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
-    if (l <= 0.14) return 'black';
-    if (l >= 0.85 && s < 0.25) return 'white';
-    if (s < 0.16) return l > 0.68 ? 'white' : 'gray';
-    let h = 0;
-    if (d !== 0) {
-      if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
-      else if (max === g) h = ((b - r) / d + 2) * 60;
-      else h = ((r - g) / d + 4) * 60;
-    }
-    if (h < 18 || h >= 345) return 'red';
-    if (h < 55) return 'orange';
-    if (h < 165) return 'green';
-    if (h < 245) return 'blue';
-    if (h < 295) return 'purple';
-    return 'pink';
-  };
-
   const readRecent = () => readStringList(RECENT_SEARCH_KEY).slice(0, 5);
 
   const renderRecent = () => {
@@ -240,7 +213,7 @@ if (form && input && status && results) {
       renderAutocomplete(query);
       const matched = all.filter((item) => {
         if (activeOrientation !== 'all' && item.orientation !== activeOrientation) return false;
-        if (activeColor !== 'all' && hexToFamily(item.color) !== activeColor) return false;
+        if (activeColor !== 'all' && item.family !== activeColor) return false;
         if (termGroups.length === 0) return true;
         const haystack = `${item.title} ${item.description || ''} ${item.category} ${(item.tags || []).join(' ')} ${orientAlias(item.orientation)} ${item.tier || ''}`.toLowerCase();
         return termGroups.every((group) => group.some((t) => containsTerm(haystack, t)));

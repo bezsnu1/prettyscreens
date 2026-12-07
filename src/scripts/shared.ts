@@ -20,6 +20,7 @@ export interface SearchIndexItem {
   width: number;
   height: number;
   color: string;
+  family?: string;
   thumb: string;
   dl?: string;
   tier?: string;
