@@ -1,0 +1,90 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/android-tablet-wallpaper/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Android Tablet Wallpaper', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Android Tablet Wallpaper: Landscape vs Portrait Sizes"
+  description="Pick the right wallpaper size for an Android tablet, stop it from cropping when you rotate the screen, and set separate pictures for lock and home screens."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Android tablet wallpaper</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Android tablet wallpaper: landscape vs portrait</h1>
+    <p class="muted">
+      A tablet turns in your hands, so its wallpaper has to work in two shapes. Some tablets keep one picture and crop
+      it differently in each orientation; others let you set a separate image for each. This guide explains what
+      happens and which file to download.
+    </p>
+
+    <h2>How Android crops a wallpaper when you rotate</h2>
+    <p>
+      Most Android tablets are close to 16:10 in landscape, which becomes 10:16 in portrait. When the system has a
+      single image, it scales it to cover the screen and trims whatever sticks out. A landscape picture on a portrait
+      screen loses its left and right sides; a tall picture on a landscape screen loses its top and bottom. The centre
+      always survives, so keep the subject near the middle.
+    </p>
+
+    <h2>Common tablet sizes</h2>
+    <ul>
+      <li><strong>Samsung Galaxy Tab S9 and S10 (11 in):</strong> 2560×1600, ratio 16:10.</li>
+      <li><strong>Samsung Galaxy Tab S9 Ultra (14.6 in):</strong> 2960×1848, ratio 16:10.</li>
+      <li><strong>Google Pixel Tablet:</strong> 2560×1600, ratio 16:10.</li>
+      <li><strong>Lenovo and Xiaomi tablets:</strong> often 2560×1600 or 2800×1840; check the spec sheet of your model.</li>
+      <li><strong>Budget 10-inch tablets:</strong> usually 1920×1200 or 1280×800.</li>
+    </ul>
+    <p>
+      When in doubt, choose a file at least as large as the long side of your screen. Our
+      <a href="/resolution/">resolution pages</a> list common sizes, and the <a href="/ipad/">iPad page</a> has many
+      pictures that also suit 16:10 and 4:3 tablets.
+    </p>
+
+    <h2>Which orientation to design for</h2>
+    <ul>
+      <li><strong>You mostly hold it in landscape</strong> (keyboard case, video, stand): download a landscape file and keep the focal point centred, so a rotation to portrait still shows it.</li>
+      <li><strong>You mostly hold it in portrait</strong> (reading, drawing, a tablet used like a big phone): pick a portrait file from the <a href="/phone/">phone collection</a> at the highest resolution, or crop a landscape picture yourself.</li>
+      <li><strong>Both equally:</strong> choose symmetrical images such as soft gradients, abstract textures, a centred moon or a calm horizon. They look right however you turn the tablet.</li>
+    </ul>
+
+    <h2>Setting separate pictures for lock and home screens</h2>
+    <ol>
+      <li>Long-press an empty spot on the home screen and open <strong>Wallpaper &amp; style</strong> (Pixel) or <strong>Wallpaper and style</strong> (Samsung).</li>
+      <li>Pick the downloaded image from Photos or Gallery.</li>
+      <li>In the preview, drag and pinch to move the crop. Check it carefully, because this is the part you will see most.</li>
+      <li>Choose <strong>Home screen</strong>, <strong>Lock screen</strong> or both. Repeat with another image for the other screen.</li>
+    </ol>
+    <p>
+      On Samsung tablets with One UI, the preview often shows the crop for the current orientation only. Rotate the
+      tablet before you confirm, then rotate back and look again. If the picture sits wrong in the other orientation,
+      redo it with the subject closer to the centre.
+    </p>
+
+    <h2>Quick fixes</h2>
+    <ul>
+      <li><strong>The picture looks blurry:</strong> the file was smaller than the screen. Download the biggest size and read <a href="/guides/blurry-wallpaper-fix/">how to fix a blurry wallpaper</a>.</li>
+      <li><strong>The subject is cut off after rotating:</strong> move it toward the centre with the pinch gesture, or follow <a href="/guides/wallpaper-zoomed-or-cropped/">the zoomed or cropped wallpaper guide</a>.</li>
+      <li><strong>Icons are hard to read on the larger grid:</strong> choose a calmer, darker picture; see <a href="/guides/android/">the Android guide</a> for contrast tips.</li>
+      <li><strong>A foldable or split screen behaves differently:</strong> read <a href="/guides/foldable-phone-wallpapers/">foldable phone wallpapers</a>.</li>
+      <li><strong>The home screen slides when you swipe:</strong> that is launcher scrolling, covered in <a href="/guides/android-wallpaper-scrolling/">Android wallpaper scrolling</a>.</li>
+    </ul>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/desktop/" class="btn">Browse landscape wallpapers</a>
+      <a href="/android/" class="btn secondary">Browse Android</a>
+    </div>
+  </article>
+</Base>
