@@ -42,20 +42,19 @@ until it is re-made over a better background.
 - 2026-12-08: 2 more for the Fair Isle knit code wallpaper: iridescent-sapphire-fluid-waves-phone, liquid-tangerine-gold-ribbons-phone.
 - 2026-12-09: 2 more for the alpenglow cloud-sea code wallpaper: nordic-emerald-timberline-summit-4k, nordic-emerald-fjord-ridge-4k.
 - 2026-12-07: 2 more for the frosty pine forest sunbeams code wallpaper: nordic-emerald-fjord-ridge-phone, twilight-lavender-peach-mist-horizon.
+- 2026-12-08: 2 more for the koi pond code wallpaper: dual-sphere-minimal-gradient-background, sunset-coral-indigo-mesh-spheres.
 - 2026-12-07: 2 more for the golden-hour dunes code wallpaper: warm-amber-desert-dunes-sunset-4k, terracotta-solstice-minimal-dunes-4k.
 - 2026-12-07: 51 more at once — the backlog owed for the ~100 new Gemini photos of 2026-12-06/07: all remaining non-quote pieces except 12 that keep the ultrawide (21:9) size pages, the green/purple/white colour pages and two tags alive until photo replacements exist. Quote wallpapers also stay (retiring them would empty Motivation themes).
 - 2026-12-07: 13 flat-background quote wallpapers, each re-made over a sharp photo (`scripts/motivation-wallpapers.mjs`, new slugs ending in the photo's subject).
 
-## Queue (12) — slug | orientation | category | colour | measured contrast/saturation
+## Queue (10) — slug | orientation | category | colour | measured contrast/saturation
 - cosmic-violet-ringed-planet-horizon-4k | landscape | space | #281858 | contrast 0.32 sat 0.68
 - crimson-velvet-redrock-mesa-21-9 | landscape | minimal | #880808 | contrast 0.33 sat 0.82
-- dual-sphere-minimal-gradient-background | portrait | minimal | #6858c8 | contrast 0.44 sat 0.63
 - mediterranean-white-archway-cobalt-sky | portrait | architecture | #e8e8e8 | contrast 0.66 sat 0.46
 - nordic-emerald-pine-forest-morning-mist | landscape | minimal | #487868 | contrast 0.56 sat 0.4
 - nordic-emerald-tundra-horizon-21-9 | landscape | minimal | #087848 | contrast 0.44 sat 0.93
 - royal-amethyst-facet-shards-4k | landscape | abstract | #380888 | contrast 0.3 sat 0.94
 - solar-amber-void-portal-21-9 | landscape | dark | #780808 | contrast 0.33 sat 0.97
-- sunset-coral-indigo-mesh-spheres | portrait | abstract | #281848 | contrast 0.38 sat 0.54
 - ultrawide-amber-nebula-horizon-21-9 | landscape | space | #180828 | contrast 0.17 sat 0.66
 - ultrawide-cobalt-silk-waves-21-9 | landscape | abstract | #081838 | contrast 0.18 sat 0.85
 - ultrawide-emerald-fjord-dawn-21-9 | landscape | minimal | #081818 | contrast 0.22 sat 0.75

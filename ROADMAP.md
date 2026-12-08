@@ -200,6 +200,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.46 Guide: Android home-screen wallpaper scrolling and launcher quirks** (done 2026-12-07: `/guides/android-wallpaper-scrolling/`, listed in `/guides/`, linked from the Android and Samsung guides) — Pixel/Samsung/Nova behaviour with wide wallpapers (`src/pages/guides/android.astro` link).
 
 ## Completed Log
+- **2026-12-08**: 11.1 — new code phone wallpaper `koi-pond-lotus-lily-pads-rippled-water-phone` (1440×3120, contrast 0.47 / saturation 0.47, similarity gate passed): koi pond from above, refracted koi and pebble bed under ring ripples, sun glints, lily pads and a layered-petal lotus (`scripts/render-koi-pond-lotus-ripples.mjs`). Retired 2 flat portrait pieces (queue now 10). Build and audit pass.
 - **2026-12-08**: 11.4: new guide `/guides/live-vs-static-wallpaper/` (battery and performance cost of animated wallpapers on phones and PCs, when to choose static); listed in `/guides/`, linked from the AMOLED battery and rotate guides.
 - **2026-12-07**: Collection pages: wallpapers start much higher on phones (1278px -> 572px); the long intro moved under the grid as About this collection, and the collection chips are one swipeable row with the current one first (11.3 audit).
 - **2026-12-07**: Removed the 240-picture cap in the maker: the list is no longer inlined, so every wallpaper works as a maker background (including ?bg= links).
