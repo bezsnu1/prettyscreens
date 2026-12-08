@@ -437,3 +437,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-08**: GitHub Actions moved off deprecated Node 20 versions (checkout v7, setup-node v6, upload-artifact v7, as proposed by Dependabot). TypeScript 7 bump left open.
 - **2026-12-08**: Phone filter bar: nothing hides behind a sideways swipe any more (the colour dots get their own row; "4K only" taps on and off), and "4K only" is hidden where it could only give an empty grid (phone wallpapers stop short of 4K). Checked at 390px.
 - **2026-12-08**: Search page on phones: tag suggestions take one swipeable row (was three) and the filters match the gallery (colour dots in one row), so results start on the first screen. Checked at 390px.
+- **2026-12-08**: Matching sets grew from 17 to 27 pairs (ice cave, fjord cabins, New Year fireworks, mountain hut, violet snow, cherry blossom, bamboo, lighthouse, frozen waterfall, emerald silk), each pair compared by eye.
