@@ -86,6 +86,7 @@ const seasonLinks = builtSeasons(await getBrowseWallpapers()).map(({ s }) => s);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {Astro.url.pathname === '/' && <meta name="google-site-verification" content="CAuxRnpURbNJmxIbzvG2YzZBbQinnH1yZQNJBZGHtNc" />}
     <meta name="theme-color" content="#0b0b0c" id="meta-theme-color" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
