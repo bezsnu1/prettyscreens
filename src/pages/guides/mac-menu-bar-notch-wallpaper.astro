@@ -1,0 +1,83 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/mac-menu-bar-notch-wallpaper/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Mac Menu Bar and Notch Wallpapers', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Mac Menu Bar and Notch Wallpapers: What Works"
+  description="Which wallpaper keeps the MacBook menu bar readable around the notch? Tone, top-edge detail, image sizes and the settings that make the top of the screen look clean."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Mac menu bar and notch</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Mac menu bar and notch wallpapers</h1>
+    <p class="muted">
+      The top strip of a Mac screen decides whether a wallpaper looks polished or messy. The menu bar sits right over
+      the picture, and on newer MacBooks the camera notch cuts into it. A few simple rules in choosing the image keep
+      menu text readable and the notch almost invisible.
+    </p>
+
+    <h2>What actually sits on top of your wallpaper</h2>
+    <p>
+      macOS draws the menu bar as a translucent layer, so the part of the picture behind it tints the text and icons.
+      On MacBook Pro and MacBook Air models with a notch, the menu bar is taller and the camera housing is black, so
+      the screen looks as if it has a dark tab at the top centre. Menu items stay on the left and status icons on the
+      right; the notch itself holds nothing of yours.
+    </p>
+
+    <h2>Pick an image with a calm top edge</h2>
+    <ul>
+      <li><strong>Dark or even tone at the top.</strong> Night skies, deep forests, dark gradients and out-of-focus backgrounds keep white menu text crisp. A pure white sky makes it hard to read in Dark Appearance.</li>
+      <li><strong>No bright details near the top-centre.</strong> A moon, a lamp or a sun right above the notch looks cut off by the black tab. Keep bright subjects lower or off-centre.</li>
+      <li><strong>Avoid busy detail across the whole top.</strong> Fine patterns, text or sharp edges behind the menu items make icons fuzzy. Soft gradients and smooth landscapes work best.</li>
+      <li><strong>A black top band is a safe trick.</strong> An image that fades to black at the very top makes the notch blend in, which is why many <a href="/amoled/">AMOLED-style wallpapers</a> look so clean on a MacBook.</li>
+    </ul>
+
+    <h2>Match the image to your screen</h2>
+    <p>
+      Macs use high pixel densities, and the full pixel size of the panel is bigger than the "looks like" resolution
+      in System Settings. Typical native sizes are 3024 × 1964 on the 14-inch MacBook Pro, 3456 × 2234 on the 16-inch
+      model, and about 2560 × 1664 or 2880 × 1864 on the 13- and 15-inch MacBook Air. A 4K file (3840 × 2160) covers
+      all of them without upscaling, though the 16:10 shape of a MacBook crops a little off the sides of a 16:9
+      picture. Our <a href="/mac/">MacBook wallpaper page</a> lists images that frame well, and the
+      <a href="/guides/aspect-ratios/">aspect ratio guide</a> explains the cropping.
+    </p>
+
+    <h2>Settings that help</h2>
+    <ol>
+      <li><strong>Choose "Fill Screen".</strong> In System Settings → Wallpaper, this scales the picture to cover the whole display, including the area behind the menu bar.</li>
+      <li><strong>Try Light and Dark Appearance.</strong> The menu bar text colour follows the picture and the system theme, so check both. A <a href="/guides/light-and-dark-mode-wallpapers/">light and dark pair</a> can solve any conflict.</li>
+      <li><strong>Hide the menu bar if you prefer.</strong> In Control Center settings you can set the menu bar to hide automatically. Then the full picture is visible, and the notch matters less.</li>
+      <li><strong>Check external displays separately.</strong> Monitors without a notch show the full image; set a different wallpaper for each in the Wallpaper pane. More in the <a href="/guides/dual-monitor/">dual-monitor guide</a>.</li>
+    </ol>
+
+    <h2>Quick check before you commit</h2>
+    <p>
+      Set the picture, then look at the top of the screen at normal viewing distance. If you can read every menu item
+      without squinting and the notch does not cut through a bright shape, the wallpaper works. If not, choose a
+      version with a darker top edge, or move to a different image from our
+      <a href="/desktop/">desktop collection</a>. For the Dock and desktop icons, see
+      <a href="/guides/wallpaper-for-desktop-icons/">which wallpapers keep icons readable</a>, and the full
+      <a href="/guides/macos/">macOS wallpaper guide</a> covers the rest of the setup.
+    </p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/mac/" class="btn">MacBook 4K wallpapers</a>
+      <a href="/dark/" class="btn secondary">Dark wallpapers</a>
+    </div>
+  </article>
+</Base>
