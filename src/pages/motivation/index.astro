@@ -206,6 +206,15 @@ const jsonLd = [
   .mot-phone img { display: block; width: 100%; height: auto; border-radius: 27px; aspect-ratio: 9 / 16; object-fit: cover; }
   .mot-make { margin: 1.1rem 0 0; font-size: 0.95rem; display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; }
   .mot-make a { color: var(--text); border-bottom: 1px solid var(--border-strong); text-decoration: none; }
+  /* Phones: themes and tools take one swipeable row each, so a wallpaper shows on the first screen. */
+  @media (max-width: 640px) {
+    .mot-hero { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+    .mot-sub { margin-bottom: 0.9rem; }
+    .mot-themes, .mot-make { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 3px; mask-image: linear-gradient(90deg, #000 88%, #0000); }
+    .mot-themes li, .mot-make a { flex: none; white-space: nowrap; }
+    .mot-make { margin-top: 0.75rem; }
+    .mot-make a { line-height: 2; }
+  }
   .mot-about { max-width: 68ch; margin-top: 2.5rem; }
   .mot-about h2 { font-size: 1.1rem; margin: 0 0 0.6rem; }
   .mot-about p { margin: 0 0 0.75rem; color: var(--muted); }
