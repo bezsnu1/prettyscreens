@@ -1,0 +1,19 @@
+---
+// Not a page: grid.ts fetches these cards when a visitor filters or sorts a long list
+// (lib/card-index.ts). Kept out of the sitemap (astro.config.mjs) and noindex (here and _headers).
+import WallpaperCard from '../components/WallpaperCard.astro';
+import { cardIndex } from '../lib/card-index';
+
+const cards = await cardIndex();
+---
+<!doctype html>
+<html lang="en" data-page-fragment>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, follow" />
+    <title>All wallpaper cards</title>
+  </head>
+  <body>
+    {cards.map((wp, i) => <WallpaperCard wp={wp} hidden={true} rank={10000 + i} />)}
+  </body>
+</html>

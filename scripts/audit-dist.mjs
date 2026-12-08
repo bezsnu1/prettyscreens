@@ -2,6 +2,7 @@
 // Comprehensive post-build audit for dist/: links, A11y, JSON-LD, security, CSS/JS/HTML/image weight budgets.
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { ROOT } from './lib.mjs';
 
 const DIST = path.join(ROOT, 'dist');
@@ -53,6 +54,7 @@ let iconBtnsMissingLabel = 0;
 let titleOutOfRange = 0;
 let descOutOfRange = 0;
 let heaviestHtml = { file: '', size: 0 };
+let cardsAllKB = 0;
 
 const SECRET_RE = /\b(sk-[A-Za-z0-9]{24,}|AIza[0-9A-Za-z\-_]{35}|ghp_[A-Za-z0-9]{36})\b/;
 
@@ -65,9 +67,11 @@ let dupDescs = 0;
 for (const file of htmlFiles) {
   const rel = path.relative(ROOT, file);
   const size = fs.statSync(file).size;
-  if (size > heaviestHtml.size) heaviestHtml = { file: rel, size };
-
   const html = fs.readFileSync(file, 'utf8');
+  // The full card list is not a page and is fetched only when a visitor filters or sorts, so it has
+  // its own budget on the compressed (transferred) size; every other file counts as a page.
+  if (path.basename(path.dirname(file)) === 'cards-all') cardsAllKB = zlib.brotliCompressSync(html).length / 1024;
+  else if (size > heaviestHtml.size) heaviestHtml = { file: rel, size };
 
   // Check JSON-LD validity (Item 88)
   for (const m of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
@@ -190,6 +194,7 @@ if (badH1Pages > 0) warnings.push(`${badH1Pages} page(s) do not have exactly one
 if (iconBtnsMissingLabel > 0) warnings.push(`${iconBtnsMissingLabel} icon-only button(s) missing aria-label/title`);
 if (titleOutOfRange > 0) warnings.push(`${titleOutOfRange} page(s) have <title> outside 15-80 chars`);
 if (descOutOfRange > 0) warnings.push(`${descOutOfRange} page(s) have meta description outside 80-200 chars`);
+if (cardsAllKB > 150) errors.push(`/cards-all/ is ${cardsAllKB.toFixed(1)} KB compressed, over its 150 KB budget`);
 if (heaviestHtml.size > 320 * 1024) errors.push(`Heaviest HTML (${heaviestHtml.file}: ${(heaviestHtml.size / 1024).toFixed(1)} KB) exceeds 320 KB hard budget`);
 
 // CSS & JS budgets (Items 77, 100)

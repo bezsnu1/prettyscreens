@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import WallpaperCard from './WallpaperCard.astro';
 import Ad from './Ad.astro';
 import { ADSENSE_CLIENT, COLOR_META, curateOrder, familyOf, type ColorFamily } from '../lib/utils';
+import { cardScope } from '../lib/card-index';
 
 interface Props {
   items: CollectionEntry<'wallpapers'>[];
@@ -29,6 +30,8 @@ const featured = order === 'featured';
 const entries = ranked ?? (featured ? curateOrder(rawItems) : rawItems).slice(0, maxSsrItems).map((wp, rank) => ({ wp, rank }));
 const items = entries.map((e) => e.wp);
 const shownTotal = items.length + (moreSrc ? moreCount : 0);
+// Long lists: filters and sorting fetch the rest, so they search everything on this page, not a slice.
+const scope = filterable && totalCount > shownTotal ? await cardScope(new Set(rawItems.map((w) => w.id))) : undefined;
 const orientCounts = new Map<string, number>();
 const cardList = entries.map(({ wp, rank }, i) => {
   let initialHidden = i >= pageSize;
@@ -56,7 +59,7 @@ const orientationDefs = [
 ] as const;
 
 const availableOrientations = orientationDefs.filter((o) =>
-  items.some((wp) => wp.data.orientation === o.value)
+  rawItems.some((wp) => wp.data.orientation === o.value)
 );
 
 const resolutionDefs = ['4K', '2K', 'HD'] as const;
@@ -68,12 +71,12 @@ const getTier = (w: number, h: number) => {
   return '';
 };
 const availableResolutions = resolutionDefs.filter((tier) =>
-  items.some((wp) => getTier(wp.data.width, wp.data.height) === tier)
+  rawItems.some((wp) => getTier(wp.data.width, wp.data.height) === tier)
 );
 
 const colorOrder: ColorFamily[] = ['black', 'blue', 'purple', 'green', 'orange', 'red', 'pink', 'gray', 'white'];
 const availableColors = colorOrder.filter((fam) =>
-  items.some((wp) => familyOf(wp) === fam)
+  rawItems.some((wp) => familyOf(wp) === fam)
 );
 
 const showOrientFilter = availableOrientations.length > 1;
@@ -96,6 +99,8 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
   data-default-sort={featured ? 'featured' : 'newest'}
   data-grid-interactive={interactive ? '1' : undefined}
   data-more-src={moreSrc && moreCount > 0 ? moreSrc : undefined}
+  data-all-src={scope?.src}
+  data-all-mask={scope?.mask}
 >
   {filterable && items.length > 0 && (
     <div class="fbar" role="region" aria-label="Sort and filter wallpapers">
@@ -128,7 +133,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
           <span class="fbar-label">Colour</span>
           <button type="button" class="fbar-btn is-active" data-filter-color="all" aria-pressed="true">All</button>
           {availableColors.map((fam) => (
-            <button type="button" class="fbar-dot" data-filter-color={fam} aria-pressed="false" title={COLOR_META[fam].label} style={`--dot:${COLOR_META[fam].swatch}`}>
+            <button type="button" class="fbar-dot" data-filter-color={fam} data-orients={[...new Set(rawItems.filter((w) => familyOf(w) === fam).map((w) => w.data.orientation))].join(' ')} aria-pressed="false" title={COLOR_META[fam].label} style={`--dot:${COLOR_META[fam].swatch}`}>
               <span class="sr-only">{COLOR_META[fam].label}</span>
             </button>
           ))}
@@ -168,7 +173,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
   )}
 
   {totalCount > shownTotal && (
-    <p class="muted" style="text-align:center;margin-top:0.85rem;font-size:0.84rem;">
+    <p class="muted" data-partial-note style="text-align:center;margin-top:0.85rem;font-size:0.84rem;">
       Showing {featured ? 'featured' : 'newest'} {shownTotal} of {totalCount} — <a href="/search/">browse all in Search →</a>
     </p>
   )}

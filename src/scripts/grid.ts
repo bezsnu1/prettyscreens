@@ -87,6 +87,9 @@ function initGrid(root: HTMLElement): void {
       const active = (b.getAttribute('data-filter-color') || 'all') === colorFamily;
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-pressed', String(active));
+      // A colour that no wallpaper of the chosen device has would only lead to an empty grid.
+      const orients = b.getAttribute('data-orients');
+      b.hidden = !active && orientation !== 'all' && orients !== null && !orients.split(' ').includes(orientation);
     });
     if (sortSelect) sortSelect.value = sortBy;
     sortBtns.forEach((b) => {
@@ -124,9 +127,46 @@ function initGrid(root: HTMLElement): void {
       });
     return morePromise;
   };
+  // The whole list of this page (see lib/card-index.ts), fetched the first time a filter or sort is used.
+  let allSrc = root.getAttribute('data-all-src') || '';
+  let allPromise: Promise<void> | null = null;
+  const fetchAll = (): Promise<void> => {
+    if (!allSrc) return Promise.resolve();
+    allPromise ??= fetch(allSrc, { credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
+      .then((html) => {
+        const mask = atob(root.getAttribute('data-all-mask') || '');
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const known = new Set(cards.map((c) => c.querySelector('.card-link')?.getAttribute('href')));
+        doc.querySelectorAll<HTMLElement>('article.card').forEach((card, i) => {
+          if (!(mask.charCodeAt(i >> 3) & (1 << (i & 7)))) return;
+          if (known.has(card.querySelector('.card-link')?.getAttribute('href'))) return;
+          const node = document.importNode(card, true) as HTMLElement;
+          node.hidden = true;
+          container.appendChild(node);
+          cards.push(node);
+        });
+        allSrc = '';
+        moreSrc = '';
+        root.querySelector('[data-partial-note]')?.remove();
+        window.dispatchEvent(new CustomEvent('wh-saved-updated'));
+      })
+      .catch(() => {
+        allPromise = null;
+      });
+    return allPromise;
+  };
+  const isFiltered = () =>
+    resolution !== 'all' || colorFamily !== 'all' || quickTag !== 'all' || sortBy !== defaultSort ||
+    orientation !== (deviceDefault ? deviceOrient() : 'all');
   const withMore = (fn: () => void) => {
     fn();
-    if (moreSrc) void fetchMore().then(fn);
+    if (allSrc && isFiltered()) {
+      // Don't flash "no matches" or a partial count while the full list is on its way.
+      if (emptyEl) emptyEl.hidden = true;
+      if (countEl) countEl.textContent = 'Searching all wallpapers…';
+      void fetchAll().then(fn);
+    } else if (moreSrc) void fetchMore().then(fn);
   };
 
   // In-feed ad tiles. Each tile is created once and only moved when the card
@@ -435,7 +475,8 @@ function initGrid(root: HTMLElement): void {
   });
 
   syncButtons();
-  apply(false);
+  if (allSrc && isFiltered()) withMore(() => apply(false));
+  else apply(false);
 
   // Fetch the extra cards a little before the visitor reaches "Load more", so it feels instant.
   if (moreSrc && loadMoreWrap && 'IntersectionObserver' in window) {

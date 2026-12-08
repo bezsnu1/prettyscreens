@@ -54,6 +54,7 @@ export default defineConfig({
         !thinTagUrls.has(page) &&
         !retiredUrls.has(page) &&
         !page.endsWith('/home-more/') &&
+        !page.endsWith('/cards-all/') &&
         (SITE.premiumEnabled || !/\/premium\//.test(new URL(page).pathname)),
     }),
   ],
