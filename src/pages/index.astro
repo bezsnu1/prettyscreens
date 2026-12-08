@@ -129,6 +129,7 @@ const websiteJsonLd = {
         <a href="/discover/">Feed</a>
         <a href="/create/">Make your own</a>
         <a href="/motivation/">Motivation</a>
+        <a href="/matching/">Matching sets</a>
         {seasonLinks.map((s) => (
           <a href={`/${s.slug}/`} data-season-months={s.months.join(',')} hidden={s !== buildSeason}>{s.name}</a>
         ))}

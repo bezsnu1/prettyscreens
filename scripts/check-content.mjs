@@ -116,6 +116,16 @@ for (const f of files) {
 
 if (missingStory > 0) warnings.push(`${missingStory} wallpaper(s) missing optional "story" field`);
 
+// Matching sets (src/data/pairs.json) must stay [landscape slug, portrait slug].
+for (const pair of JSON.parse(await fs.readFile(path.join(ROOT, 'src/data/pairs.json'), 'utf8'))) {
+  for (const [i, slug] of pair.entries()) {
+    const file = path.join(CONTENT_DIR, `${slug}.json`);
+    if (!(await exists(file))) errors.push(`pairs.json: unknown wallpaper "${slug}"`);
+    else if (JSON.parse(await fs.readFile(file, 'utf8')).orientation !== (i ? 'portrait' : 'landscape'))
+      errors.push(`pairs.json: "${slug}" is in the wrong position (desktop first, phone second)`);
+  }
+}
+
 warnings.forEach((msg) => console.warn('⚠', msg));
 if (errors.length) {
   errors.forEach((x) => console.error('✗', x));

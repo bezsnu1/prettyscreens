@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import { getMatchingSets } from '../lib/pairs';
+import { img } from '../lib/utils';
+
+const sets = await getMatchingSets();
+const abs = (p: string) => new URL(p, Astro.site).href;
+const avif = (thumb: string) => img(thumb.replace(/\.webp$/, '.avif'));
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: abs('/') },
+      { '@type': 'ListItem', position: 2, name: 'Matching sets', item: abs('/matching/') },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Matching desktop and phone wallpapers',
+    url: abs('/matching/'),
+    hasPart: sets.flatMap(({ desktop, phone }) =>
+      [desktop, phone].map((w) => ({ '@type': 'ImageObject', name: w.data.title, url: abs(`/wallpaper/${w.id}/`) })),
+    ),
+  },
+];
+---
+<Base
+  title="Matching Desktop and Phone Wallpapers – Free Sets"
+  description={`${sets.length} free matching wallpaper sets: the same scene composed twice, once for your computer and once for your phone. Download both, no sign-up.`}
+  image={img(sets[0].desktop.data.preview)}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Matching sets</span>
+  </nav>
+
+  <header class="match-head">
+    <h1>Matching desktop and phone wallpapers</h1>
+    <p class="muted">{sets.length} scenes, each composed twice. Not a crop: the phone version is framed for an upright screen.</p>
+  </header>
+
+  <ul class="match-list">
+    {sets.map(({ desktop, phone }, i) => (
+      <li class="match-set">
+        <div class="match-pair">
+          {[desktop, phone].map((w) => (
+            <a
+              class={w === phone ? 'match-img match-img--phone' : 'match-img'}
+              href={`/wallpaper/${w.id}/`}
+              style={`--ar:${w.data.width / w.data.height};background:${w.data.color}`}
+            >
+              <picture>
+                <source type="image/avif" srcset={`${avif(w.data.thumb)} 600w, ${img(w.data.preview.replace(/\.webp$/, '.avif'))} 1600w`} sizes={w === phone ? '(max-width: 700px) 28vw, 150px' : '(max-width: 700px) 70vw, 460px'} />
+                <img src={img(w.data.thumb)} alt={w.data.title} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" width={w.data.width} height={w.data.height} />
+              </picture>
+            </a>
+          ))}
+        </div>
+        <h2>{desktop.data.title}</h2>
+        <p class="match-links">
+          <a href={`/wallpaper/${desktop.id}/`}>Desktop {desktop.data.width}×{desktop.data.height}</a>
+          <a href={`/wallpaper/${phone.id}/`}>Phone {phone.data.width}×{phone.data.height}</a>
+        </p>
+      </li>
+    ))}
+  </ul>
+
+  <section class="match-about">
+    <h2>Why use a matching set?</h2>
+    <p>
+      A desktop picture rarely survives being cut down to a phone: the mountain you liked ends up half outside the frame, or hidden behind the clock. Each set here shows one subject and one mood in two separate compositions, so your computer and your phone look like they belong together.
+    </p>
+    <p>
+      Open either picture to choose a size. The wide file goes on your computer, the upright one on your phone. If the phone zooms in, see <a href="/guides/wallpaper-zoomed-or-cropped/">how to fix a zoomed or cropped wallpaper</a>; for the two phone screens, see <a href="/guides/lock-vs-home-screen/">lock screen vs home screen</a>.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .match-head { margin-bottom: 1.5rem; }
+  .match-head h1 { margin-bottom: 0.4rem; text-wrap: balance; }
+  .match-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 2.5rem 1.5rem; }
+  /* Both pictures share one height: widths follow their aspect ratios. */
+  .match-pair { display: flex; gap: 8px; align-items: flex-start; }
+  .match-img { display: block; flex: var(--ar) 1 0; aspect-ratio: var(--ar); min-width: 0; border-radius: 12px; overflow: hidden; }
+  .match-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .match-set h2 { font-size: 1.05rem; margin: 0.75rem 0 0.25rem; }
+  .match-links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: 0; font-size: 0.9rem; }
+  .match-links a { display: inline-block; padding: 0.6rem 0; text-decoration: underline; text-underline-offset: 3px; }
+  .match-about { max-width: 65ch; margin-top: 3.5rem; }
+</style>

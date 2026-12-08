@@ -11,6 +11,7 @@ import DownloadPanel from '../../components/wallpaper/DownloadPanel.astro';
 import PrevNext from '../../components/wallpaper/PrevNext.astro';
 import SimilarGrid from '../../components/wallpaper/SimilarGrid.astro';
 import { COLOR_META, getAllWallpapers, familyOf, getResolutionTier, getWallpapers, img, isMotivation, isRetired, slugify, titleCase, type ColorFamily, isCodeArt } from '../../lib/utils';
+import { getMatchingSets } from '../../lib/pairs';
 import { SITE } from '../../site.config.mjs';
 
 export async function getStaticPaths() {
@@ -45,6 +46,11 @@ export async function getStaticPaths() {
     return own.reduce((sum, c) => sum + Math.min(...other.map((o) => colorDist(c, o))), 0) / own.length;
   };
 
+  const partners = new Map<string, Wp>();
+  for (const { desktop, phone } of await getMatchingSets()) {
+    partners.set(desktop.id, phone);
+    partners.set(phone.id, desktop);
+  }
   const quotes = all.filter((o) => isMotivation(o));
   const browse = all.filter((o) => !isMotivation(o));
   return pages.map((wp) => {
@@ -83,6 +89,7 @@ export async function getStaticPaths() {
       params: { slug: wp.id },
       props: {
         wp,
+        partner: partners.get(wp.id),
         related,
         colorMatches,
         colorHub,
@@ -105,7 +112,7 @@ const formatBytes = (filePath: string): string => {
   }
 };
 
-const { wp, related, colorMatches, colorHub, prevWp, nextWp, retired } = Astro.props;
+const { wp, partner, related, colorMatches, colorHub, prevWp, nextWp, retired } = Astro.props;
 const d = wp.data;
 const downloadsWithSize = d.downloads.map((dl) => ({ ...dl, sizeText: formatBytes(dl.file) }));
 const previewW = Math.min(1600, d.width);
@@ -267,6 +274,16 @@ const pageTitle =
         related={related}
         isQuote={d.tags.includes('motivation')}
       />
+
+      {partner && (
+        <a class="wp-match" href={`/wallpaper/${partner.id}/`}>
+          <img src={img(partner.data.thumb)} alt="" loading="lazy" decoding="async" width={partner.data.width} height={partner.data.height} />
+          <span>
+            <strong>{partner.data.orientation === 'portrait' ? 'Matching phone wallpaper' : 'Matching desktop wallpaper'}</strong>
+            <span class="muted">Same scene, framed for your {partner.data.orientation === 'portrait' ? 'phone' : 'computer'} →</span>
+          </span>
+        </a>
+      )}
 
       <ul class="chips wp-tags" aria-label="Hashtags">
         {[...d.tags].sort((x, y) => Number(GENERIC_TAGS.has(x)) - Number(GENERIC_TAGS.has(y))).map((t) => <li><a href={`/tag/${slugify(t)}/`}>#{t}</a></li>)}
