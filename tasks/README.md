@@ -1,4 +1,4 @@
-# Site Audit & Task Hub (`bezsnu1/tapety`)
+# Site Audit & Task Hub (`bezsnu1/prettyscreens`)
 
 **Audit Date:** 2026-11-30  
 **Stack:** Astro 7 static site deployed on **Cloudflare Workers** (`wrangler.jsonc`)  

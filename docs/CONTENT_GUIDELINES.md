@@ -1,6 +1,6 @@
 # Content & Wallpaper Catalog Guidelines
 
-This guide defines quality, licensing, and SEO standards for growing the wallpaper catalog (`bezsnu1/tapety`).
+This guide defines quality, licensing, and SEO standards for growing the PrettyScreens wallpaper catalog (`bezsnu1/prettyscreens`).
 
 ## 1. Licensing & Safety (Mandatory)
 - Only publish images that are:

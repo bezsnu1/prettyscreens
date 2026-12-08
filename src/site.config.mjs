@@ -1,7 +1,7 @@
 // Main site settings – change these first.
 export const SITE = {
   name: 'PrettyScreens',
-  url: 'https://tapety.stenoblockt4.workers.dev', // your final domain, e.g. https://yourdomain.com
+  url: 'https://prettyscreens.com',
   tagline: 'Free high-quality wallpapers for desktop and phone',
   description:
     'Download free HD, 2K and 4K wallpapers for desktop and mobile. Minimal, nature, dark, abstract and more – new wallpapers added every day.',

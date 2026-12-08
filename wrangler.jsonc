@@ -1,6 +1,7 @@
 {
   // Cloudflare Worker serving the static Astro build from dist/
-  "name": "tapety",
+  "name": "prettyscreens",
+  "workers_dev": false,
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist",
