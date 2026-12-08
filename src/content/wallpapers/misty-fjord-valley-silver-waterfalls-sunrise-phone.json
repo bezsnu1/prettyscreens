@@ -1,0 +1,50 @@
+{
+  "title": "Misty Fjord Valley with Silver Waterfalls",
+  "description": "Steep emerald cliffs with thin silver waterfalls drop into a misty fjord valley at sunrise. A matching set phone version of our green fjord.",
+  "story": "Mist fills the valley from wall to wall. Thin waterfalls run down the cliffs into the calm dark water below.",
+  "category": "nature",
+  "tags": [
+    "fjord",
+    "waterfalls",
+    "mist",
+    "green",
+    "norway",
+    "sunrise",
+    "phone"
+  ],
+  "color": "#080808",
+  "family": "gray",
+  "palette": [
+    "#080808",
+    "#304848",
+    "#486060",
+    "#183030",
+    "#607878"
+  ],
+  "orientation": "portrait",
+  "width": 1573,
+  "height": 2796,
+  "thumb": "/wallpapers/misty-fjord-valley-silver-waterfalls-sunrise-phone/thumb.webp",
+  "preview": "/wallpapers/misty-fjord-valley-silver-waterfalls-sunrise-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/misty-fjord-valley-silver-waterfalls-sunrise-phone/misty-fjord-valley-silver-waterfalls-sunrise-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/misty-fjord-valley-silver-waterfalls-sunrise-phone/misty-fjord-valley-silver-waterfalls-sunrise-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/misty-fjord-valley-silver-waterfalls-sunrise-phone/misty-fjord-valley-silver-waterfalls-sunrise-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-08"
+}
