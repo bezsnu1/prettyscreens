@@ -176,6 +176,10 @@ if (shell && feed) {
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
           <span>Download</span>
         </a>
+        <button type="button" class="feed-act" data-feed-preview aria-pressed="${shell.classList.contains('is-preview')}" aria-label="Lock screen preview">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9.5 7.5h5"/><path d="M11 18.5h2"/></svg>
+          <span>Preview</span>
+        </button>
         <button type="button" class="feed-act" data-feed-share aria-label="Share">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>
           <span>Share</span>
@@ -356,6 +360,32 @@ if (shell && feed) {
     }),
   );
 
+  // Lock screen preview: a clock over the picture, cropped the way a phone would, and the
+  // feed chrome out of the way. It stays on while you swipe, so you can try one after another.
+  const lock = shell.querySelector<HTMLElement>('[data-feed-lock]');
+  let clockTimer = 0;
+  const tick = () => {
+    const now = new Date();
+    const time = lock?.querySelector('[data-lock-time]');
+    const date = lock?.querySelector('[data-lock-date]');
+    if (time) time.textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/[AP]M/i, '').trim();
+    if (date) date.textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  };
+  const setPreview = (on: boolean) => {
+    shell.classList.toggle('is-preview', on);
+    if (lock) lock.hidden = !on;
+    feed.querySelectorAll('[data-feed-preview]').forEach((b) => b.setAttribute('aria-pressed', String(on)));
+    window.clearInterval(clockTimer);
+    if (on) {
+      tick();
+      clockTimer = window.setInterval(tick, 15000);
+    }
+  };
+  feed.addEventListener('click', (e) => {
+    const target = e.target instanceof Element ? e.target : null;
+    if (target?.closest('[data-feed-preview]')) setPreview(!shell.classList.contains('is-preview'));
+  });
+
   // Share
   feed.addEventListener('click', async (e) => {
     const target = e.target instanceof Element ? e.target : null;
@@ -426,6 +456,10 @@ if (shell && feed) {
       go(-1);
     } else if (k === 's') {
       slides()[current]?.querySelector<HTMLButtonElement>('[data-quick-save]')?.click();
+    } else if (k === 'p') {
+      setPreview(!shell.classList.contains('is-preview'));
+    } else if (k === 'escape') {
+      setPreview(false);
     } else if (k === 'd') {
       slides()[current]?.querySelector<HTMLAnchorElement>('[data-feed-dl]')?.click();
     }

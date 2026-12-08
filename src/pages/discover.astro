@@ -105,6 +105,11 @@ const AD_EVERY = 8;
       )}
     </div>
 
+    <div class="feed-lock" data-feed-lock hidden aria-hidden="true">
+      <span class="feed-lock-date" data-lock-date></span>
+      <span class="feed-lock-time" data-lock-time></span>
+    </div>
+
     <p class="feed-hint" data-feed-hint hidden>Scroll or swipe up for the next one</p>
 
     {ADSENSE_CLIENT && (
@@ -235,6 +240,21 @@ const AD_EVERY = 8;
       animation: feedPulse 0.6s ease-out forwards; pointer-events: none;
     }
     @keyframes feedPulse { from { transform: scale(0.4); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+    .feed-lock {
+      position: absolute; top: 7%; left: 0; right: 0; z-index: 3; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; color: #fff;
+      text-shadow: 0 1px 14px rgba(0, 0, 0, 0.45);
+    }
+    .feed-lock[hidden] { display: none; }
+    .feed-lock-date { font-size: 1.05rem; font-weight: 600; }
+    .feed-lock-time { font-size: clamp(4.5rem, 22vw, 7rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .is-preview .feed-tabs, .is-preview .feed-col-bar, .is-preview .feed-meta,
+    .is-preview [data-feed-share], .is-preview .feed-rail a:not([data-feed-dl]) { visibility: hidden; }
+    .is-preview .feed-img { object-fit: cover; }
+    /* On wide screens an upright picture is letterboxed, so a screen preview would mislead. */
+    @media (min-aspect-ratio: 1/1) {
+      .is-preview .feed-img.portrait { object-fit: contain; }
+    }
     .feed-ad { background: #0c0c0b; padding: 2rem; }
     .feed-ad .ad { width: min(100%, 420px); }
     .feed-noscript { color: #fff; padding: 2rem; }
