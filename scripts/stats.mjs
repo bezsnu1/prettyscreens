@@ -29,7 +29,7 @@ for (const w of items) {
 
 const thinTags = [...byTag.entries()].filter(([, c]) => c < 3).map(([t, c]) => `${t}(${c})`);
 
-console.log(`=== Wallpaper Haven Catalog Stats ===`);
+console.log(`=== PrettyScreens Catalog Stats ===`);
 console.log(`Total wallpapers : ${items.length}`);
 console.log(`Orientation      : Desktop ${byOrient.landscape} | Phone ${byOrient.portrait} | Square ${byOrient.square}`);
 console.log(`Quality / Style  : True 4K ${count4k} | AMOLED/OLED ${countAmoled}`);

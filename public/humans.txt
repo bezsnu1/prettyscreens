@@ -1,7 +1,7 @@
 /* TEAM */
-Site: Wallpaper Haven
-URL: https://tapety.bezsnu1.workers.dev/
-Contact: hello@wallpaperhaven.example
+Site: PrettyScreens
+URL: https://prettyscreens.com/
+Contact: contact@prettyscreens.com
 
 /* THANKS */
 Built with Astro, Sharp, and Cloudflare Workers.

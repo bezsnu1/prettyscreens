@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
 import Ad from '../components/Ad.astro';
 import { getBrowseWallpapers, img } from '../lib/utils';
+import { SITE } from '../site.config.mjs';
 
 const all = await getBrowseWallpapers();
 const items = all.slice(0, 24);
@@ -48,7 +49,7 @@ const jsonLd = [
 ---
 <Base
   title="Newest Wallpapers – Fresh 4K & Phone Releases"
-  description={`Explore the ${items.length} latest HD, 2K, and 4K wallpapers added to Wallpaper Haven. Fresh AMOLED, minimal, space, and nature drops.`}
+  description={`Explore the ${items.length} latest HD, 2K, and 4K wallpapers added to ${SITE.name}. Fresh AMOLED, minimal, space, and nature drops.`}
   jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">

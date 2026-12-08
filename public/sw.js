@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'wh-shell-v8';
-const IMG_CACHE = 'wh-img-v1';
+const SHELL_CACHE = 'ps-shell-v9';
+const IMG_CACHE = 'ps-img-v1';
 const MAX_IMG_ENTRIES = 60;
 const MAX_SHELL_ENTRIES = 40;
 const NAV_TIMEOUT_MS = 2500;

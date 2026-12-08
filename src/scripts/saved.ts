@@ -320,7 +320,7 @@ if (grid && status && emptyEl) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'wallpaper-haven-saved.json';
+    a.download = 'prettyscreens-saved.json';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -486,16 +486,16 @@ if (grid && status && emptyEl) {
       });
       ctx.fillStyle = '#ffffff';
       ctx.font = '700 32px system-ui, sans-serif';
-      ctx.fillText('My Wallpaper Haven Taste Card', 40, 62);
+      ctx.fillText('My PrettyScreens Taste Card', 40, 62);
       ctx.fillStyle = '#a1a1aa';
       ctx.font = '500 18px system-ui, sans-serif';
-      ctx.fillText(`${readStringList(SAVED_KEY).length} saved wallpapers · wallpaperhaven`, 40, 585);
+      ctx.fillText(`${readStringList(SAVED_KEY).length} saved wallpapers · prettyscreens.com`, 40, 585);
       const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/png'));
       if (blob) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'wallpaper-haven-taste-card.png';
+        a.download = 'prettyscreens-taste-card.png';
         document.body.appendChild(a);
         a.click();
         a.remove();
