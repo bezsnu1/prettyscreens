@@ -434,3 +434,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-08**: Feed: new "Preview" button (key P) shows the current slide as a lock screen with live clock and date, cropped as a phone would; feed chrome hides and the mode stays on while swiping. Checked at 390px.
 - **2026-12-08**: New `/calendar/` monthly calendar wallpaper maker (month, week start, phone/desktop sizes, 8 matching-set photos + black/paper, PNG in the browser, shareable hash). Linked from the homepage hero (replaced the duplicate Feed / Make your own links), footer, Motivation and the season pages. Checked at 390px and 1440px.
 - **2026-12-08**: Linked `/matching/` from `/collections/` and `/calendar/` from the Wallpaper Maker tips.
+- **2026-12-08**: GitHub Actions moved off deprecated Node 20 versions (checkout v7, setup-node v6, upload-artifact v7, as proposed by Dependabot). TypeScript 7 bump left open.
