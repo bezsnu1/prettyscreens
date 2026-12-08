@@ -203,8 +203,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.49 Guide: wallpapers for tablets in landscape vs portrait (Android tablets)** — rotation, cropping and picking a size; link from `/android/` and the cropping guide. (done 2026-12-08: `/guides/android-tablet-wallpaper/`)
 
 - [x] **A.50 Guides index: compact on mobile + jump links** (done 2026-12-08) — 40+ guides made a very long page at 390px; cards are tighter, the redundant "Read guide" line is hidden on phones and a chip row jumps to each group (`src/pages/guides/index.astro`, `components.css`).
+- [ ] **A.50 Global CSS over budget** — `npm run audit` reports Base CSS 38.3 KB vs the 38.0 KB budget (`src/styles/global.css`): remove dead rules or move page-specific blocks into the pages that use them, without changing the look.
 
 ## Completed Log
+- **2026-12-08**: 11.1 — new code phone wallpaper `winter-campfire-snow-birch-forest-rising-embers-phone` (1440×3120, contrast 0.37 / saturation 0.35, similarity gate passed): night campfire in a snowy birch forest with tapering flame tongues, glowing coal bed, stone ring, short-tailed embers and fire-lit falling snow (`scripts/render-campfire-snow-forest-embers.mjs`). Retired 2 queue slugs; build passes.
 - **2026-12-08**: A.49: new guide `/guides/android-tablet-wallpaper/` (tablet sizes, rotation cropping, lock/home setup); listed in `/guides/`, linked from `/android/`, the Android and cropping guides.
 - **2026-12-08**: A.48: new guide `/guides/iphone-dynamic-island-widgets-wallpaper/` (clock, widget and Dynamic Island safe areas, tones, depth effect, quick test); listed in `/guides/`, linked from the iPhone and Focus guides.
 - **2026-12-08**: 11.1 — new code phone wallpaper `koi-pond-lotus-lily-pads-rippled-water-phone` (1440×3120, contrast 0.47 / saturation 0.47, similarity gate passed): koi pond from above, refracted koi and pebble bed under ring ripples, sun glints, lily pads and a layered-petal lotus (`scripts/render-koi-pond-lotus-ripples.mjs`). Retired 2 flat portrait pieces (queue now 10). Build and audit pass.
