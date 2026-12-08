@@ -205,7 +205,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.50 Guides index: compact on mobile + jump links** (done 2026-12-08) — 40+ guides made a very long page at 390px; cards are tighter, the redundant "Read guide" line is hidden on phones and a chip row jumps to each group (`src/pages/guides/index.astro`, `components.css`).
 - [x] **A.51 Global CSS over budget** (done 2026-12-08: guides-index rules moved to `src/styles/guides-index.css`, Base CSS 38.3 -> 36.9 KB) — `npm run audit` reports Base CSS 38.3 KB vs the 38.0 KB budget (`src/styles/global.css`): remove dead rules or move page-specific blocks into the pages that use them, without changing the look.
 
+- [x] **A.52 Guide: wallpaper won't change or keeps resetting** (done 2026-12-08: `/guides/wallpaper-wont-change/`, listed in `/guides/`, linked from the Windows 11, iPhone, Android and macOS guides) — slideshow/Spotlight, Focus, themes, managed PCs.
+
 ## Completed Log
+- **2026-12-08**: 11.4 / A.52: new guide `/guides/wallpaper-wont-change/` (fixes for a wallpaper that will not change or resets on Windows, Mac, iPhone, Android); listed in `/guides/`, linked from four device guides. 11.1 skipped: past the 400-wallpaper cap.
 - **2026-12-08**: 11.4: new guide `/guides/save-wallpaper-to-device/` (where downloads land on iPhone, Android, Windows, Mac; fixes when a file will not save); listed in `/guides/`, linked from the iPhone, Android and Windows 11 guides. 11.1 skipped: catalogue is already past the 400-wallpaper cap.
 - **2026-12-08**: 11.2 quality sweep: stories of five snowy/night/still-life wallpapers extended with device-use hints (lock-screen clock, OLED, icon room, 21:9 taskbar). Only `story` text changed.
 - **2026-12-08**: A.51: moved the guides-index styles out of the global stylesheet into `src/styles/guides-index.css` (imported only by `/guides/`); Base CSS is 36.9 KB, under the 38 KB budget. Build and audit pass.

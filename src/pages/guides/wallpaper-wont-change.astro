@@ -1,0 +1,84 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/wallpaper-wont-change/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Wallpaper will not change', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Wallpaper Won't Change or Keeps Resetting? Fixes by Device"
+  description="Fix a wallpaper that will not change, is greyed out or switches back on Windows, Mac, iPhone and Android, with the usual causes and quick checks for each."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Wallpaper will not change</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Wallpaper won't change or keeps switching back</h1>
+    <p class="muted">
+      You pick a new wallpaper, and either nothing happens, the option is greyed out, or the old picture returns after a
+      restart. Almost every case comes from one of a few settings. Find your device below and work through the checks in
+      order; each takes under a minute.
+    </p>
+
+    <h2>Windows 10 and 11</h2>
+    <ul>
+      <li><strong>Slideshow or Spotlight is active.</strong> In <strong>Settings → Personalisation → Background</strong>, check the "Personalise your background" menu. If it says Slideshow or Windows Spotlight, Windows replaces your picture on its own. Switch it to <strong>Picture</strong>.</li>
+      <li><strong>The setting is greyed out.</strong> Windows that is not activated, or a work or school PC managed by an administrator, can lock personalisation. Activate Windows if that is the cause; on a managed PC only the administrator can change it.</li>
+      <li><strong>Battery saver or sync.</strong> Windows can sync themes between PCs signed into the same Microsoft account, so another computer may overwrite your choice. Turn off <strong>Accounts → Windows backup → Remember my preferences → Themes</strong> if it keeps happening.</li>
+      <li><strong>The picture sits in a protected or cloud-only folder.</strong> Copy the file to <strong>Pictures</strong> on the local drive and choose it from there. A file that lives only in OneDrive or on a disconnected drive can fail to load after a restart.</li>
+    </ul>
+    <p>
+      For the normal steps, see the <a href="/guides/windows-11/">Windows 11 guide</a> or the
+      <a href="/guides/windows-10/">Windows 10 guide</a>.
+    </p>
+
+    <h2>Mac</h2>
+    <ul>
+      <li><strong>A dynamic or automatic option is selected.</strong> In <strong>System Settings → Wallpaper</strong>, a "Change picture" switch or a Dynamic or Light/Dark option swaps the image on a schedule. Turn it off to keep one fixed picture.</li>
+      <li><strong>Each Space or display has its own wallpaper.</strong> macOS remembers a wallpaper per display, and in some versions per Space. If another screen looks wrong, set it there too; see <a href="/guides/wallpaper-per-virtual-desktop/">different wallpaper per virtual desktop</a>.</li>
+      <li><strong>The source file moved.</strong> If you chose a picture from a folder and later renamed or deleted that folder, macOS falls back to a default. Keep wallpapers in a folder that stays put.</li>
+    </ul>
+
+    <h2>iPhone</h2>
+    <ul>
+      <li><strong>A Focus is linked to a different lock screen.</strong> A Focus mode can switch the lock screen when it turns on, so your wallpaper seems to change at work or at night. Open <strong>Settings → Focus</strong> and check the linked screen. See <a href="/guides/iphone-focus-lock-screens/">Focus and lock screen sets</a>.</li>
+      <li><strong>Only one screen was updated.</strong> The lock screen and the Home Screen are set separately. After saving, choose <strong>Set as Wallpaper Pair</strong> or customise the other screen too; the <a href="/guides/lock-vs-home-screen/">lock vs home screen guide</a> explains the difference.</li>
+      <li><strong>Photo Shuffle is on.</strong> It rotates pictures through the day. Open the lock screen editor and pick a single photo instead.</li>
+    </ul>
+
+    <h2>Android and Samsung</h2>
+    <ul>
+      <li><strong>A rotating or "daily" source is enabled.</strong> Apps such as Google Wallpapers, Samsung's Dynamic Lock Screen and wallpaper-changer apps replace the picture on a timer. Turn the daily change off in the app or in <strong>Settings → Wallpaper and style</strong>.</li>
+      <li><strong>A theme overrides it.</strong> On Samsung, applying a theme from Galaxy Themes also sets the wallpaper. Set your picture after the theme, not before.</li>
+      <li><strong>Power saving or a launcher reset.</strong> Clearing the launcher's data or switching launchers can restore the default. Set the picture again and check the <a href="/guides/android-wallpaper-scrolling/">launcher scrolling quirks</a> if it looks shifted.</li>
+    </ul>
+    <p>
+      Step-by-step setup is in the <a href="/guides/android/">Android guide</a> and the
+      <a href="/guides/samsung/">Samsung guide</a>.
+    </p>
+
+    <h2>If it still will not change</h2>
+    <ol>
+      <li>Restart the device once, then set the picture again.</li>
+      <li>Try a different file, ideally a JPG. If that works, the first file may be an unsupported format; see <a href="/guides/wallpaper-file-formats/">wallpaper file formats</a>.</li>
+      <li>Check that the download finished completely and is not a zero-byte file; <a href="/guides/save-wallpaper-to-device/">saving a wallpaper to your device</a> shows where the files go.</li>
+      <li>Update the operating system. Personalisation bugs are fixed in updates fairly often.</li>
+    </ol>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/new/" class="btn">See the newest wallpapers</a>
+      <a href="/guides/" class="btn secondary">All guides</a>
+    </div>
+  </article>
+</Base>
