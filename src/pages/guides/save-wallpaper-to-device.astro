@@ -1,0 +1,107 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/save-wallpaper-to-device/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Save a Wallpaper to Your Device', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="How to Save a Wallpaper to Your Phone or Computer"
+  description="Step-by-step ways to download a wallpaper to iPhone Photos, Android Gallery, Windows and Mac, find the file afterwards and fix a download that will not save."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Save a wallpaper</span>
+  </nav>
+
+  <article class="prose">
+    <h1>How to save a wallpaper to your phone or computer</h1>
+    <p class="muted">
+      Downloading a wallpaper should take a few seconds, yet the file often seems to vanish: it lands in a folder you
+      never open, or the browser shows the picture instead of saving it. Here is where each device puts the file and
+      how to get it into your wallpaper settings.
+    </p>
+
+    <h2>Before you save: pick the right size</h2>
+    <p>
+      Every wallpaper page offers several sizes. Choose the one that matches your screen, or the largest one if you
+      are unsure, because a big file can be scaled down cleanly but a small one cannot be stretched without turning
+      soft. If you do not know your screen size, the <a href="/guides/screen-resolutions/">screen resolution guide</a>
+      lists the common ones.
+    </p>
+
+    <h2>iPhone and iPad</h2>
+    <ol>
+      <li>Tap the download button for your size. Safari asks whether to download the file; confirm.</li>
+      <li>Open the download arrow in the Safari address bar and tap the file. If the full image opens, touch and hold it and choose <strong>Add to Photos</strong>.</li>
+      <li>Open <strong>Photos</strong>, find the picture at the top of Recents, tap the share icon and choose <strong>Use as Wallpaper</strong>.</li>
+    </ol>
+    <p>
+      A file saved from Safari without choosing Photos lands in the Files app under <strong>Downloads</strong>. You can
+      open it there, tap share and pick <strong>Save Image</strong> to move it into Photos. For the crop and depth
+      effect afterwards, see the <a href="/guides/iphone/">iPhone guide</a>.
+    </p>
+
+    <h2>Android phones and tablets</h2>
+    <ol>
+      <li>Tap download in Chrome or your default browser. A notification confirms when it finishes.</li>
+      <li>Open the <strong>Files</strong> or <strong>My Files</strong> app and look in <strong>Downloads</strong>; images also appear in Google Photos or Gallery, usually in a <strong>Download</strong> album.</li>
+      <li>Open the picture, tap the three-dot menu and choose <strong>Set as wallpaper</strong>, or use <strong>Wallpaper &amp; style</strong> from a long press on the home screen.</li>
+    </ol>
+    <p>
+      If the image does not show in Gallery, wait a minute for the media scan or open it once from Files. Setup
+      differences between brands are covered in the <a href="/guides/android/">Android guide</a> and the
+      <a href="/guides/samsung/">Samsung guide</a>.
+    </p>
+
+    <h2>Windows</h2>
+    <ol>
+      <li>Click download; Edge, Chrome and Firefox save into <strong>Downloads</strong> by default.</li>
+      <li>Open the file from the browser download list, or press <strong>Win + E</strong> and open <strong>Downloads</strong>.</li>
+      <li>Right-click the picture and choose <strong>Set as desktop background</strong>.</li>
+    </ol>
+    <p>
+      To keep your wallpapers tidy, move them into <strong>Pictures</strong> in a folder of their own. The
+      <a href="/guides/windows-11/">Windows 11 guide</a> shows how to turn that folder into a slideshow.
+    </p>
+
+    <h2>Mac</h2>
+    <ol>
+      <li>Click download. Safari saves to <strong>Downloads</strong> and shows the file in its toolbar.</li>
+      <li>Control-click the picture in Finder and choose <strong>Set Desktop Picture</strong>, or open <strong>System Settings → Wallpaper</strong> and add the folder.</li>
+    </ol>
+    <p>
+      Adding a folder rather than a single file makes the new wallpapers appear in the picker for good. More options,
+      including the menu bar, are in the <a href="/guides/macos/">macOS guide</a>.
+    </p>
+
+    <h2>When the download will not save</h2>
+    <ul>
+      <li><strong>The browser opens the image instead of saving it:</strong> touch and hold (phone) or right-click (computer) and choose <strong>Save image as</strong> or <strong>Download image</strong>.</li>
+      <li><strong>It saves as a WebP or HEIC file that an app rejects:</strong> some older tools do not read those formats; see <a href="/guides/wallpaper-file-formats/">wallpaper file formats</a> for conversion.</li>
+      <li><strong>Private browsing or a storage warning blocks it:</strong> free some space, or switch to a normal tab and try again.</li>
+      <li><strong>The picture looks blurry after setting it:</strong> you probably saved a smaller size. Download again and read <a href="/guides/blurry-wallpaper-fix/">the blurry wallpaper fix</a>.</li>
+      <li><strong>It looks zoomed or cut off:</strong> that is cropping during setup, not the download; see <a href="/guides/wallpaper-zoomed-or-cropped/">the cropping guide</a>.</li>
+    </ul>
+
+    <h2>Keep the ones you like</h2>
+    <p>
+      Use the bookmark button on any card to collect favourites on the <a href="/saved/">Saved page</a>, so you can
+      come back and download them later on another screen without searching again.
+    </p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/phone/" class="btn">Browse phone wallpapers</a>
+      <a href="/desktop/" class="btn secondary">Browse desktop</a>
+    </div>
+  </article>
+</Base>

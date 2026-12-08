@@ -206,6 +206,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.51 Global CSS over budget** (done 2026-12-08: guides-index rules moved to `src/styles/guides-index.css`, Base CSS 38.3 -> 36.9 KB) — `npm run audit` reports Base CSS 38.3 KB vs the 38.0 KB budget (`src/styles/global.css`): remove dead rules or move page-specific blocks into the pages that use them, without changing the look.
 
 ## Completed Log
+- **2026-12-08**: 11.4: new guide `/guides/save-wallpaper-to-device/` (where downloads land on iPhone, Android, Windows, Mac; fixes when a file will not save); listed in `/guides/`, linked from the iPhone, Android and Windows 11 guides. 11.1 skipped: catalogue is already past the 400-wallpaper cap.
 - **2026-12-08**: 11.2 quality sweep: stories of five snowy/night/still-life wallpapers extended with device-use hints (lock-screen clock, OLED, icon room, 21:9 taskbar). Only `story` text changed.
 - **2026-12-08**: A.51: moved the guides-index styles out of the global stylesheet into `src/styles/guides-index.css` (imported only by `/guides/`); Base CSS is 36.9 KB, under the 38 KB budget. Build and audit pass.
 - **2026-12-08**: 11.1 — new code phone wallpaper `winter-campfire-snow-birch-forest-rising-embers-phone` (1440×3120, contrast 0.37 / saturation 0.35, similarity gate passed): night campfire in a snowy birch forest with tapering flame tongues, glowing coal bed, stone ring, short-tailed embers and fire-lit falling snow (`scripts/render-campfire-snow-forest-embers.mjs`). Retired 2 queue slugs; build passes.
