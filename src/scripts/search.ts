@@ -1,3 +1,4 @@
+import { correctWord, matchesGroup, termGroups, wordCounts } from '../lib/search-match.mjs';
 import { SAVED_KEY, escHtml, readStringList, safeHex, type SearchIndexItem } from './shared';
 
 const RECENT_SEARCH_KEY = 'wh_recent_searches_v1';
@@ -22,6 +23,7 @@ if (form && input && status && results) {
   let activeOrientation = 'all';
   let activeColor = 'all';
   let vocab: string[] = [];
+  let words = new Map<string, number>();
   let indexPromise: Promise<SearchIndexItem[]> | null = null;
 
   const fetchIndex = () =>
@@ -42,6 +44,7 @@ if (form && input && status && results) {
             (item.tags || []).forEach((t) => set.add(String(t).toLowerCase()));
           });
           vocab = [...set].sort();
+          words = wordCounts(data.map((item) => `${item.title} ${(item.tags || []).join(' ')}`));
           return data;
         });
       indexPromise.catch(() => (indexPromise = null));
@@ -171,7 +174,7 @@ if (form && input && status && results) {
       results.innerHTML = '';
       emptyBox.hidden = false;
       if (emptyMsg) {
-        emptyMsg.innerHTML = `No wallpapers matched "${escHtml(query)}"${escHtml(noteStr)}. Try a broader tag (amoled, minimal, space, nature) or <a href="/create/">make your own →</a>`;
+        emptyMsg.innerHTML = `Try a broader word (mountain, space, minimal, forest) or <a href="/create/">make your own →</a>`;
       }
       suggestedGrid.innerHTML = renderCards(all.slice(0, 6));
     } else {
@@ -180,57 +183,49 @@ if (form && input && status && results) {
     }
   };
 
-  const SYNONYMS: Record<string, string> = {
-    iphone: 'portrait',
-    ios: 'portrait',
-    android: 'portrait',
-    samsung: 'portrait',
-    pixel: 'portrait',
-    pc: 'landscape',
-    monitor: 'landscape',
-    mac: 'landscape',
-    macbook: 'landscape',
-    windows: 'landscape',
-    oled: 'amoled',
-    black: 'dark',
-    bright: 'light',
-  };
+  const haystackOf = (item: SearchIndexItem) =>
+    `${item.title} ${item.description || ''} ${item.category} ${(item.tags || []).join(' ')} ${orientAlias(item.orientation)} ${item.tier || ''}`.toLowerCase();
 
-  // Short words must start a word ("ice" is not "slice", "cat" is not "delicate");
-  // longer ones may sit inside a compound ("flower" in "wildflower").
-  const containsTerm = (text: string, term: string) => {
-    if (term.length > 4) return text.includes(term);
-    for (let i = text.indexOf(term); i !== -1; i = text.indexOf(term, i + 1)) {
-      if (i === 0 || !/[a-z0-9]/.test(text[i - 1])) return true;
-    }
-    return false;
+  const findMatches = (all: SearchIndexItem[], query: string) => {
+    const groups = termGroups(query);
+    const matched = all.filter((item) => {
+      if (activeOrientation !== 'all' && item.orientation !== activeOrientation) return false;
+      if (activeColor !== 'all' && item.family !== activeColor) return false;
+      if (groups.length === 0) return true;
+      const haystack = haystackOf(item);
+      return groups.every((group) => matchesGroup(haystack, group));
+    });
+    // Pictures whose title or tags name the subject come before ones that only mention it
+    // in the description. The sort is stable, so the index order stays inside each group.
+    const named = (item: SearchIndexItem) => {
+      const head = `${item.title} ${(item.tags || []).join(' ')}`.toLowerCase();
+      return groups.filter((group) => matchesGroup(head, group)).length;
+    };
+    if (groups.length) matched.sort((a, b) => named(b) - named(a));
+    return matched;
   };
 
   const runSearch = async (raw: string) => {
     const query = raw.trim();
-    const termGroups = query
-      .toLowerCase()
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((t) => (SYNONYMS[t] ? [t, SYNONYMS[t]] : [t]));
     try {
       const all = await loadIndex();
       renderAutocomplete(query);
-      const matched = all.filter((item) => {
-        if (activeOrientation !== 'all' && item.orientation !== activeOrientation) return false;
-        if (activeColor !== 'all' && item.family !== activeColor) return false;
-        if (termGroups.length === 0) return true;
-        const haystack = `${item.title} ${item.description || ''} ${item.category} ${(item.tags || []).join(' ')} ${orientAlias(item.orientation)} ${item.tier || ''}`.toLowerCase();
-        return termGroups.every((group) => group.some((t) => containsTerm(haystack, t)));
-      });
-      // Pictures whose title or tags name the subject come before ones that only mention it
-      // in the description. The sort is stable, so the index order stays inside each group.
-      const named = (item: SearchIndexItem) => {
-        const head = `${item.title} ${(item.tags || []).join(' ')}`.toLowerCase();
-        return termGroups.filter((group) => group.some((t) => containsTerm(head, t))).length;
-      };
-      if (termGroups.length) matched.sort((a, b) => named(b) - named(a));
-      render(matched, query, all);
+      let matched = findMatches(all, query);
+      // Nothing found: try the catalog words the mistyped ones most likely meant.
+      let corrected = '';
+      if (query && matched.length === 0) {
+        const fixed = query
+          .toLowerCase()
+          .split(/\s+/)
+          .map((term) => correctWord(term, words) || term)
+          .join(' ');
+        if (fixed !== query.toLowerCase()) {
+          matched = findMatches(all, fixed);
+          if (matched.length) corrected = fixed;
+        }
+      }
+      render(matched, corrected || query, all);
+      if (corrected) status.textContent = `No match for "${query}". ${status.textContent}`;
     } catch {
       status.textContent = 'Search could not load. Check your connection and press Search to try again.';
       results.innerHTML = '';
