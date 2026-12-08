@@ -196,9 +196,11 @@ if (portrait) {
 {related.length > 0 && (
   <div class="post-dl-panel" id="post-dl-panel" aria-live="polite" hidden>
     <div class="post-dl-head">
-      <strong>Download started · More like this</strong>
+      <strong>Download started</strong>
       <button type="button" class="post-dl-close" id="post-dl-close" aria-label="Dismiss suggestions">×</button>
     </div>
+    <p class="post-dl-howto" id="post-dl-howto" hidden></p>
+    <p class="post-dl-more">More like this</p>
     <div class="post-dl-grid">
       {related.slice(0, 4).map((item) => (
         <a class="post-dl-thumb" href={`/wallpaper/${item.id}/`} title={item.data.title}>

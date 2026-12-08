@@ -1112,3 +1112,19 @@
 .wp-match:hover, .wp-match:focus-visible { border-color: var(--text); }
 .wp-match img { flex: none; width: auto; height: 72px; max-width: 108px; object-fit: cover; border-radius: 6px; }
 .wp-match strong, .wp-match span span { display: block; font-size: 0.9rem; line-height: 1.4; }
+
+.post-dl-howto {
+  margin: 0.5rem 0 0;
+  font-size: 0.86rem;
+}
+
+.post-dl-more {
+  margin: 0.75rem 0 0.4rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.post-dl-howto a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

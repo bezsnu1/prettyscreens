@@ -509,7 +509,34 @@ if (saveBtn) {
   window.addEventListener('storage', syncSaveUi);
 }
 
-// Post-download inline "More like this" panel
+// After a download: one line on how to set the picture on this device (decided here, nothing is sent).
+const setupHint = (): [string, string] | null => {
+  const ua = navigator.userAgent;
+  const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (ipad || /iPhone|iPod/.test(ua)) {
+    return [
+      'The file is in Files › Downloads. Open it, tap Share › Save Image, then in Photos tap Share › Use as Wallpaper.',
+      ipad ? '/guides/ipad/' : '/guides/iphone/',
+    ];
+  }
+  if (/Android/.test(ua)) return ['Open it in your Gallery or Photos app and choose Set as wallpaper from the menu.', '/guides/android/'];
+  if (document.querySelector('.dl-qr')) return ['This one is made for phones: scan the code above to get it on yours.', '/guides/lock-vs-home-screen/'];
+  if (/Windows/.test(ua)) return ['In your Downloads folder, right-click the picture and choose Set as desktop background.', '/guides/windows-11/'];
+  if (/Macintosh/.test(ua)) return ['In Finder, Control-click the file and choose Set Desktop Picture.', '/guides/macos/'];
+  if (/CrOS/.test(ua)) return ['Chromebooks can use any picture from your Downloads folder.', '/guides/chromebook/'];
+  return null;
+};
+const howto = document.getElementById('post-dl-howto');
+const hint = howto && setupHint();
+if (howto && hint) {
+  const link = document.createElement('a');
+  link.href = hint[1];
+  link.textContent = 'Full steps';
+  howto.append(`${hint[0]} `, link);
+  howto.hidden = false;
+}
+
+// Post-download panel: setup line and "More like this"
 const postDlPanel = document.getElementById('post-dl-panel');
 const postDlClose = document.getElementById('post-dl-close');
 document.querySelectorAll('[data-dl-trigger]').forEach((el) => {
