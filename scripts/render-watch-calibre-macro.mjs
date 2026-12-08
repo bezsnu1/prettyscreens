@@ -1,5 +1,7 @@
-// Mechanical Swiss watch calibre macro — Côtes de Genève bridges, brass gear train,
-// balance wheel with hairspring, ruby jewel bearings in gold chatons & heat-blued screws.
+// Precision Swiss mechanical watch calibre macro — 3D tilted camera, HDR studio softbox reflections,
+// dark ruthenium Cotes de Geneve bridges with mirror-polished 45-deg anglage, sunray-brushed ratchet,
+// involute brass gear train, balance wheel with razor-thin Breguet hairspring, ruby chatons,
+// heat-blued screws, real cast shadows & shallow depth of field.
 // Desktop 3840x2160 native renderer using sharp only.
 // Usage: node scripts/render-watch-calibre-macro.mjs out.png [scale]
 import sharp from 'sharp';
@@ -10,13 +12,14 @@ const W = Math.round(3840 * S);
 const H = Math.round(2160 * S);
 const AR = W / H; // 1.7778
 
-// ---------- math & noise helpers ----------
+// ---------- math & noise ----------
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const sstep = (a, b, x) => {
   const t = clamp((x - a) / (b - a), 0, 1);
   return t * t * (3 - 2 * t);
 };
 const mix = (a, b, t) => a + (b - a) * t;
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const norm3 = (x, y, z) => {
   const l = Math.hypot(x, y, z) || 1;
   return [x / l, y / l, z / l];
@@ -49,12 +52,12 @@ function fbm(x, y, oct = 4) {
   return s;
 }
 
-// Smooth boolean SDF ops
+// ---------- SDF primitives ----------
 const sdCircle = (px, py, cx, cy, r) => Math.hypot(px - cx, py - cy) - r;
-const sdBox = (px, py, cx, cy, hx, hy, r = 0) => {
-  const dx = Math.abs(px - cx) - hx + r;
-  const dy = Math.abs(py - cy) - hy + r;
-  return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r;
+const sdSeg = (px, py, ax, ay, bx, by, r) => {
+  const abx = bx - ax, aby = by - ay;
+  const t = clamp(((px - ax) * abx + (py - ay) * aby) / (abx * abx + aby * aby), 0, 1);
+  return Math.hypot(px - (ax + abx * t), py - (ay + aby * t)) - r;
 };
 const smin = (a, b, k) => {
   const h = clamp(0.5 + 0.5 * (b - a) / k, 0, 1);
@@ -62,186 +65,151 @@ const smin = (a, b, k) => {
 };
 const smax = (a, b, k) => -smin(-a, -b, k);
 
-// ---------- movement geometry in [0..AR, 0..1] ----------
-// Shift focal cluster into right two-thirds; keep left third dark & calm for desktop icons.
-const CAL_CX = 0.65 * AR; // ~1.155
-const CAL_CY = 0.51;
+// ---------- Movement layout (centered in right two-thirds, radius 0.62) ----------
+// In calibre local coords (cx, cy) around (0, 0), radius ~0.64
+const CAL_R = 0.63;
+const BAL_X = -0.02, BAL_Y = 0.14, BAL_R = 0.275;
+const ESC_X = 0.30,  ESC_Y = -0.22, ESC_R = 0.145;
+const THD_X = 0.32,  THD_Y = 0.25,  THD_R = 0.165;
+const CTR_X = 0.00,  CTR_Y = -0.27, CTR_R = 0.145;
+const BAR_X = -0.34, BAR_Y = -0.14, BAR_R = 0.235;
+const SEC_X = -0.29, SEC_Y = 0.26,  SEC_R = 0.135;
 
-// Major component centers
-const BAL_X = 0.61 * AR;  // Balance wheel (lower-center-right)
-const BAL_Y = 0.57;
-const BAL_R = 0.255;
-
-const ESC_X = 0.85 * AR;  // Escape / fourth wheel (upper right)
-const ESC_Y = 0.30;
-const ESC_R = 0.145;
-
-const THD_X = 0.83 * AR;  // Third wheel (lower right)
-const THD_Y = 0.77;
-const THD_R = 0.165;
-
-const BAR_X = 0.43 * AR;  // Ratchet / barrel wheel (center-left of calibre)
-const BAR_Y = 0.32;
-const BAR_R = 0.215;
-
-const CTR_X = 0.64 * AR;  // Center wheel
-const CTR_Y = 0.25;
-const CTR_R = 0.135;
-
-// Gear SDF: toothed rim + spoked cut-outs + central hub
+// Gear SDF: crisp involute-like teeth, bevelled spokes, hub
 function evalGear(px, py, cx, cy, r, teeth, spokes, rot, rimW, hubR) {
-  const dx = px - cx;
-  const dy = py - cy;
+  const dx = px - cx, dy = py - cy;
   const rad = Math.hypot(dx, dy);
-  if (rad > r + 0.04) return 1.0; // fast bounding reject
+  if (rad > r + 0.025) return 1.0;
   const ang = Math.atan2(dy, dx) + rot;
 
-  // Trapezoidal gear teeth profile
   const toothPhase = (ang / (Math.PI * 2)) * teeth;
   const frac = toothPhase - Math.floor(toothPhase);
-  const toothEnv = sstep(0.06, 0.22, frac) * (1 - sstep(0.50, 0.66, frac));
-  const toothH = (r * 0.085) * toothEnv;
-  const outerD = rad - (r - r * 0.04 + toothH);
+  const toothEnv = sstep(0.08, 0.22, frac) * (1 - sstep(0.48, 0.62, frac));
+  const toothH = (r * 0.082) * toothEnv;
+  const outerD = rad - (r - r * 0.042 + toothH);
 
-  // Inner ring cutout leaving spokes
   const innerRimR = r - rimW;
   let spokeD = 1e6;
-  if (rad < innerRimR + 0.01 && rad > hubR - 0.01) {
+  if (rad < innerRimR + 0.008 && rad > hubR - 0.008) {
     const stepA = (Math.PI * 2) / spokes;
     const aMod = ((ang % stepA) + stepA) % stepA - stepA * 0.5;
-    const spokeHalfW = 0.011 + 0.004 * (1 - rad / r);
+    const spokeHalfW = 0.0095 + 0.0035 * (1 - rad / r);
     const arcDist = Math.abs(Math.sin(aMod)) * rad - spokeHalfW;
-    spokeD = Math.max(arcDist, rad - innerRimR - 0.004);
+    spokeD = Math.max(arcDist, rad - innerRimR - 0.003);
   }
   const ringD = Math.max(outerD, -(rad - innerRimR));
   const hubD = rad - hubR;
   return Math.min(ringD, Math.min(spokeD, hubD));
 }
 
-// Balance wheel SDF with rim poise screws & 4 slender spokes
+// Balance wheel SDF with 16 tiny gold timing screws & 4 bevelled spokes
 function evalBalanceWheel(px, py) {
-  const dx = px - BAL_X;
-  const dy = py - BAL_Y;
+  const dx = px - BAL_X, dy = py - BAL_Y;
   const rad = Math.hypot(dx, dy);
-  if (rad > BAL_R + 0.03) return { d: 1.0, isScrew: false, rad, ang: 0 };
-  const ang = Math.atan2(dy, dx) + 0.35;
+  if (rad > BAL_R + 0.022) return { d: 1.0, isScrew: false, rad };
+  const ang = Math.atan2(dy, dx) + 0.42;
 
-  // Rim ring
-  const rimMid = BAL_R - 0.016;
-  const rimD = Math.abs(rad - rimMid) - 0.014;
+  const rimMid = BAL_R - 0.015;
+  const rimD = Math.abs(rad - rimMid) - 0.013;
 
-  // 4 spokes
   const stepA = Math.PI * 0.5;
   const aMod = ((ang % stepA) + stepA) % stepA - stepA * 0.5;
-  const spokeD = Math.max(Math.abs(Math.sin(aMod)) * rad - 0.0085, rad - rimMid);
-  const hubD = rad - 0.044;
+  const spokeD = Math.max(Math.abs(Math.sin(aMod)) * rad - 0.0075, rad - rimMid);
+  const hubD = rad - 0.040;
 
-  // 12 radial poise screws around outer rim
-  const screwPhase = (ang / (Math.PI * 2)) * 12;
-  const sIdx = Math.round(screwPhase);
-  const sAng = (sIdx / 12) * Math.PI * 2;
-  const sx = Math.cos(sAng) * (BAL_R + 0.003);
-  const sy = Math.sin(sAng) * (BAL_R + 0.003);
-  const rx = dx * Math.cos(-0.35) - dy * Math.sin(-0.35);
-  const ry = dx * Math.sin(-0.35) + dy * Math.cos(-0.35);
-  const screwD = Math.hypot(rx - sx, ry - sy) - 0.0095;
+  // 16 fine timing screws around rim (protruding clearly on outer circumference)
+  const sIdx = Math.round((ang / (Math.PI * 2)) * 16);
+  const sAng = (sIdx / 16) * Math.PI * 2 - 0.42;
+  const screwD = Math.hypot(dx - Math.cos(sAng) * (BAL_R + 0.004), dy - Math.sin(sAng) * (BAL_R + 0.004)) - 0.0082;
 
   const wheelD = Math.min(rimD, Math.min(spokeD, hubD));
-  return {
-    d: Math.min(wheelD, screwD),
-    isScrew: screwD < wheelD,
-    rad,
-    ang,
-  };
+  return { d: Math.min(wheelD, screwD), isScrew: screwD < wheelD, rad };
 }
 
-// Breguet spiral hairspring (Archimedean spiral inside balance wheel)
+// Razor-thin Breguet spiral hairspring (13 turns)
 function evalHairspring(px, py) {
-  const dx = px - BAL_X;
-  const dy = py - BAL_Y;
+  const dx = px - BAL_X, dy = py - BAL_Y;
   const rad = Math.hypot(dx, dy);
-  if (rad < 0.025 || rad > 0.165) return 1.0;
+  if (rad < 0.030 || rad > 0.175) return 1.0;
   const ang = Math.atan2(dy, dx);
-  const spacing = 0.0115;
-  const turns = (rad - 0.028) / spacing;
+  const spacing = 0.0105;
+  const turns = (rad - 0.032) / spacing;
   const normAng = ((ang / (Math.PI * 2)) + 1) % 1;
-  // Nearest winding index
   const k = Math.round(turns - normAng);
-  const rTarget = 0.028 + (k + normAng) * spacing;
-  if (rTarget < 0.030 || rTarget > 0.158) return 1.0;
-  return Math.abs(rad - rTarget) - 0.0018;
+  const rTarget = 0.032 + (k + normAng) * spacing;
+  if (rTarget < 0.033 || rTarget > 0.168) return 1.0;
+  return Math.abs(rad - rTarget) - 0.0014;
 }
 
-// Sculpted Bridges SDF (exposing balance wheel & gear apertures)
+// Precision architectural calibre bridges (clipped cleanly inside calibre boundary)
 function evalBridges(px, py) {
-  // 1. Main sweeping upper-right barrel & train bridge
-  const b1 = sdCircle(px, py, 0.66 * AR, 0.25, 0.31);
-  const b1b = sdCircle(px, py, 0.88 * AR, 0.44, 0.25);
-  const b1c = sdCircle(px, py, 0.45 * AR, 0.28, 0.19);
-  let upperBridge = smin(b1, b1b, 0.09);
-  upperBridge = smin(upperBridge, b1c, 0.08);
-  // Carve dramatic scalloped viewing apertures for gears
-  const cutBal = sdCircle(px, py, BAL_X, BAL_Y, BAL_R + 0.026);
-  const cutEsc = sdCircle(px, py, ESC_X + 0.02, ESC_Y + 0.01, 0.105);
-  const cutBar = sdCircle(px, py, BAR_X - 0.03, BAR_Y + 0.04, 0.115);
-  upperBridge = smax(upperBridge, -cutBal, 0.022);
-  upperBridge = smax(upperBridge, -cutEsc, 0.018);
-  upperBridge = smax(upperBridge, -cutBar, 0.018);
+  const calInner = sdCircle(px, py, 0, 0, CAL_R - 0.055);
+  const calBezelCut = sdCircle(px, py, 0, 0, CAL_R - 0.068);
 
-  // 2. Balance Cock (graceful swan-neck bridge crossing over the balance wheel center)
-  // Rotated capsule arm from right anchor (0.86*AR, 0.56) into balance center (BAL_X, BAL_Y)
-  const ax = 0.85 * AR, ay = 0.59;
+  // 1. Upper Three-Quarter / Train Bridge: sweeping concentric outer rim with crisp cutout arcs
+  const halfUpper = py + 0.05 - px * 0.16; // angled split line across calibre
+  let upper = Math.max(calInner, halfUpper);
+  // Cut dramatic viewing windows for balance wheel, barrel ratchet, and escape wheel
+  upper = smax(upper, -sdCircle(px, py, BAL_X, BAL_Y, BAL_R + 0.025), 0.018);
+  upper = smax(upper, -sdCircle(px, py, BAR_X - 0.03, BAR_Y + 0.04, 0.155), 0.018);
+  upper = smax(upper, -sdCircle(px, py, ESC_X + 0.04, ESC_Y + 0.02, 0.102), 0.016);
+  // Small bridge tongue reaching to center wheel jewel
+  const ctrTab = sdSeg(px, py, 0.05, -0.38, CTR_X, CTR_Y, 0.062);
+  upper = smin(upper, ctrTab, 0.022);
+
+  // 2. Balance Cock (graceful tapered swan-neck bridge from right perimeter to balance jewel)
+  const ax = 0.44, ay = 0.06;
   const bx = BAL_X, by = BAL_Y;
   const abx = bx - ax, aby = by - ay;
   const t = clamp(((px - ax) * abx + (py - ay) * aby) / (abx * abx + aby * aby), 0, 1);
-  const armW = mix(0.068, 0.028, sstep(0.1, 0.85, t));
+  const armW = mix(0.062, 0.028, sstep(0.15, 0.85, t));
   const cockArm = Math.hypot(px - (ax + abx * t), py - (ay + aby * t)) - armW;
-  const cockHead = sdCircle(px, py, BAL_X, BAL_Y, 0.056);
-  const cockFoot = sdCircle(px, py, 0.86 * AR, 0.60, 0.095);
-  const balanceCock = smin(smin(cockArm, cockHead, 0.02), cockFoot, 0.035);
+  const cockHead = sdCircle(px, py, BAL_X, BAL_Y, 0.054);
+  const cockFoot = Math.max(calInner, sdCircle(px, py, 0.47, 0.04, 0.16));
+  const balanceCock = smin(smin(cockArm, cockHead, 0.016), cockFoot, 0.025);
 
-  // 3. Lower-center curved train bridge (framing lower balance & third wheel)
-  const l1 = sdCircle(px, py, 0.48 * AR, 0.82, 0.16);
-  const l2 = sdCircle(px, py, 0.68 * AR, 0.89, 0.14);
-  let lowerBridge = smin(l1, l2, 0.07);
-  lowerBridge = smax(lowerBridge, -sdCircle(px, py, BAL_X, BAL_Y, BAL_R + 0.022), 0.02);
-  lowerBridge = smax(lowerBridge, -sdCircle(px, py, THD_X, THD_Y, 0.115), 0.02);
+  // 3. Lower Escapement / Third Wheel Bridge (clean arc framing bottom-right & bottom-left)
+  const lowerArc = Math.max(calInner, -(py - 0.16 - px * 0.22));
+  let lower = smax(lowerArc, -sdCircle(px, py, BAL_X, BAL_Y, BAL_R + 0.025), 0.016);
+  lower = smax(lower, -sdCircle(px, py, THD_X, THD_Y, 0.110), 0.015);
+  lower = smax(lower, -sdCircle(px, py, SEC_X, SEC_Y, 0.088), 0.015);
+  // Keep within movement perimeter
+  lower = Math.max(lower, calBezelCut);
 
-  // Separate bridge IDs so bevel shadows & Côtes de Genève phase look crisp between plates
-  let d = upperBridge, id = 1;
+  let d = upper, id = 1;
   if (balanceCock < d) { d = balanceCock; id = 2; }
-  if (lowerBridge < d) { d = lowerBridge; id = 3; }
+  if (lower < d) { d = lower; id = 3; }
   return { d, id };
 }
 
-// Ruby jewel bearings (in gold chatons) & Heat-blued screws
+// Ruby jewels in gold chatons & Heat-blued screws
 const JEWELS = [
-  { x: BAL_X, y: BAL_Y, r: 0.026, chaton: 0.038, onBridge: true },
-  { x: CTR_X, y: CTR_Y, r: 0.023, chaton: 0.035, onBridge: true },
-  { x: ESC_X, y: ESC_Y, r: 0.020, chaton: 0.031, onBridge: false },
-  { x: THD_X, y: THD_Y, r: 0.022, chaton: 0.033, onBridge: false },
-  { x: 0.72 * AR, y: 0.36, r: 0.019, chaton: 0.029, onBridge: true },
+  { x: BAL_X, y: BAL_Y, r: 0.024, chaton: 0.036, onBridge: true },
+  { x: CTR_X, y: CTR_Y, r: 0.021, chaton: 0.032, onBridge: true },
+  { x: ESC_X, y: ESC_Y, r: 0.019, chaton: 0.029, onBridge: false },
+  { x: THD_X, y: THD_Y, r: 0.021, chaton: 0.031, onBridge: false },
+  { x: SEC_X, y: SEC_Y, r: 0.019, chaton: 0.028, onBridge: false },
+  { x: 0.16,  y: -0.14, r: 0.018, chaton: 0.027, onBridge: true },
 ];
 
 const SCREWS = [
-  { x: 0.86 * AR, y: 0.59, r: 0.026, ang: 0.55 },
-  { x: 0.56 * AR, y: 0.17, r: 0.024, ang: -0.40 },
-  { x: 0.79 * AR, y: 0.19, r: 0.022, ang: 1.15 },
-  { x: 0.42 * AR, y: 0.19, r: 0.021, ang: 0.18 },
-  { x: 0.52 * AR, y: 0.84, r: 0.024, ang: -0.95 },
-  { x: 0.72 * AR, y: 0.90, r: 0.021, ang: 0.75 },
-  { x: 0.92 * AR, y: 0.43, r: 0.022, ang: 1.45 },
+  { x: 0.43,  y: 0.05,  r: 0.025, ang: 0.62 },
+  { x: 0.49,  y: -0.05, r: 0.020, ang: -0.35 },
+  { x: -0.08, y: -0.44, r: 0.023, ang: 1.10 },
+  { x: 0.20,  y: -0.40, r: 0.022, ang: -0.82 },
+  { x: 0.42,  y: -0.31, r: 0.021, ang: 0.25 },
+  { x: -0.14, y: 0.47,  r: 0.022, ang: 0.90 },
+  { x: 0.14,  y: 0.48,  r: 0.022, ang: -0.50 },
+  { x: -0.36, y: 0.41,  r: 0.020, ang: 1.35 },
 ];
 
-// ---------- Perlage (circular graining) on mainplate ----------
+// ---------- Perlage (circular graining on baseplate) ----------
 function evalPerlage(px, py) {
-  const spacing = 0.052;
-  const rDisc = 0.038;
+  const spacing = 0.048;
+  const rDisc = 0.035;
   const row0 = Math.floor(py / (spacing * 0.866));
   const col0 = Math.floor(px / spacing);
-  let bestT = 0;
-  let graining = 0;
-  let gx = 0, gy = 0;
+  let bestT = 0, graining = 0, gx = 0, gy = 0;
 
   for (let dr = -1; dr <= 1; dr++) {
     const r = row0 + dr;
@@ -250,18 +218,15 @@ function evalPerlage(px, py) {
       const c = col0 + dc;
       const cx = c * spacing + off;
       const cy = r * spacing * 0.866;
-      const dx = px - cx;
-      const dy = py - cy;
+      const dx = px - cx, dy = py - cy;
       const rad = Math.hypot(dx, dy);
       if (rad < rDisc) {
         const order = hash2(c * 19 + 3, r * 37 + 7);
         if (order > bestT) {
           bestT = order;
-          // Concentric abrasive swirl inside the perlage disc
-          graining = Math.sin(rad * 1450.0 + order * 6.28) * 0.5
-                   + Math.sin(rad * 3100.0) * 0.25;
+          graining = Math.sin(rad * 1650.0 + order * 6.28) * 0.55
+                   + Math.sin(rad * 3300.0) * 0.25;
           const len = rad || 1;
-          // Tangent direction of circular polish
           gx = -dy / len;
           gy = dx / len;
         }
@@ -271,52 +236,128 @@ function evalPerlage(px, py) {
   return { graining, gx, gy, hasPerlage: bestT > 0 };
 }
 
-// ---------- Lighting & Metallic BRDF ----------
-// Warm golden studio softbox key from upper-right, cool sapphire fill from upper-left
-const KEY_L = norm3(0.56, -0.44, 0.70);
-const FILL_L = norm3(-0.74, -0.32, 0.59);
-const VIEW = [0, 0, 1];
-const HK = norm3(KEY_L[0] + VIEW[0], KEY_L[1] + VIEW[1], KEY_L[2] + VIEW[2]);
-const HF = norm3(FILL_L[0] + VIEW[0], FILL_L[1] + VIEW[1], FILL_L[2] + VIEW[2]);
+// ---------- Analytic Heightfield (for crisp directional cast shadows & AO) ----------
+function sampleLayerHeight(px, py) {
+  const calD = sdCircle(px, py, 0, 0, CAL_R);
+  if (calD > 0) return 0.055; // outer brushed steel case ring
+  const br = evalBridges(px, py);
+  if (br.d < 0) return 0.048;
+  const bal = evalBalanceWheel(px, py);
+  if (bal.d < 0) return 0.022;
+  const dG = Math.min(
+    evalGear(px, py, ESC_X, ESC_Y, ESC_R, 20, 5, 0.22, 0.020, 0.034),
+    evalGear(px, py, THD_X, THD_Y, THD_R, 28, 5, 0.65, 0.022, 0.038),
+    evalGear(px, py, CTR_X, CTR_Y, CTR_R, 24, 6, 0.40, 0.019, 0.033),
+    evalGear(px, py, SEC_X, SEC_Y, SEC_R, 22, 5, 0.12, 0.018, 0.032),
+    sdCircle(px, py, BAR_X, BAR_Y, BAR_R)
+  );
+  if (dG < 0) return 0.012;
+  return 0.0;
+}
 
-function shadeMetal(N, T, B, f0, roughU, roughV, shadow = 1.0) {
-  const ndlKey = Math.max(0, N[0] * KEY_L[0] + N[1] * KEY_L[1] + N[2] * KEY_L[2]);
-  const ndlFill = Math.max(0, N[0] * FILL_L[0] + N[1] * FILL_L[1] + N[2] * FILL_L[2]);
+// ---------- HDR Studio Environment Map (creates real metallic contrast!) ----------
+const KEY_DIR = norm3(0.55, -0.45, 0.70);
+const FILL_DIR = norm3(-0.72, -0.35, 0.60);
 
-  // Anisotropic Ward-like lobe along tangent T and bitangent B
-  const ndhK = Math.max(1e-4, N[0] * HK[0] + N[1] * HK[1] + N[2] * HK[2]);
-  const hdtK = HK[0] * T[0] + HK[1] * T[1] + HK[2] * T[2];
-  const hdbK = HK[0] * B[0] + HK[1] * B[1] + HK[2] * B[2];
-  const expoK = ((hdtK / roughU) ** 2 + (hdbK / roughV) ** 2) / (ndhK * ndhK);
-  const specK = Math.exp(-expoK) / (4 * Math.PI * roughU * roughV * Math.sqrt(Math.max(0.05, ndlKey)));
+function sampleStudioEnv(rx, ry, rz) {
+  // Base deep midnight-navy dark studio room
+  let r = 0.012, g = 0.020, b = 0.040;
 
-  const ndhF = Math.max(1e-4, N[0] * HF[0] + N[1] * HF[1] + N[2] * HF[2]);
-  const hdtF = HF[0] * T[0] + HF[1] * T[1] + HF[2] * T[2];
-  const hdbF = HF[0] * B[0] + HF[1] * B[1] + HF[2] * B[2];
-  const expoF = ((hdtF / (roughU * 1.4)) ** 2 + (hdbF / (roughV * 1.4)) ** 2) / (ndhF * ndhF);
-  const specF = Math.exp(-expoF) / (4 * Math.PI * roughU * roughV * 1.8);
+  // Overhead-right warm golden-cream softbox
+  const sbU = rx * 0.85 - ry * 0.35;
+  const sbV = rz - 0.45;
+  const warmBox = sstep(0.18, 0.48, sbU) * (1 - sstep(0.78, 0.96, sbU))
+                * sstep(-0.10, 0.15, sbV) * (1 - sstep(0.45, 0.65, sbV));
+  r += warmBox * 3.0;
+  g += warmBox * 2.40;
+  b += warmBox * 1.65;
 
-  // Fresnel Schlick
-  const ndv = clamp(N[2], 0, 1);
-  const fresBase = Math.pow(1 - ndv, 5);
+  // Secondary sharp warm amber rim strip on far right
+  const rimStrip = Math.exp(-(((rx - 0.78) / 0.14) ** 2)) * sstep(0.05, 0.45, rz);
+  r += rimStrip * 1.45;
+  g += rimStrip * 0.96;
+  b += rimStrip * 0.46;
 
-  // Studio softbox environment reflection on polished surfaces
-  const rx = -2 * ndv * N[0];
-  const ry = -2 * ndv * N[1];
-  const softbox = sstep(0.15, 0.85, rx * 0.7 - ry * 0.6 + 0.35) * 0.16;
+  // Cool sapphire-blue softbox fill on upper left
+  const coolBox = sstep(0.20, 0.60, -rx * 0.85 - ry * 0.30) * sstep(0.10, 0.55, rz);
+  r += coolBox * 0.32;
+  g += coolBox * 0.64;
+  b += coolBox * 1.35;
+
+  // Crisp bright overhead highlight spot
+  const dotK = Math.max(0, rx * KEY_DIR[0] + ry * KEY_DIR[1] + rz * KEY_DIR[2]);
+  const hot = Math.pow(dotK, 36) * 2.5;
+  r += hot * 1.10;
+  g += hot * 0.95;
+  b += hot * 0.74;
+
+  return [r, g, b];
+}
+
+// Anisotropic conductor BRDF using multi-sample studio env reflection along tangent T
+function shadeConductor(N, T, B, V, f0, roughU, roughV, shadow = 1.0, ao = 1.0) {
+  const ndv = Math.max(0.04, dot3(N, V));
+  // Reflect view vector across normal
+  const R0 = norm3(2 * ndv * N[0] - V[0], 2 * ndv * N[1] - V[1], 2 * ndv * N[2] - V[2]);
+
+  // Sample anisotropic streak across studio env (5 taps along brushed tangent spread)
+  let envR = 0, envG = 0, envB = 0;
+  const spreadT = roughU * 1.8;
+  const spreadB = roughV * 1.8;
+  const offsets = [-1.0, -0.45, 0.0, 0.45, 1.0];
+  const weights = [0.12, 0.22, 0.32, 0.22, 0.12];
+  for (let k = 0; k < 5; k++) {
+    const o = offsets[k];
+    const rx = R0[0] + T[0] * o * spreadT + B[0] * (o * 0.35) * spreadB;
+    const ry = R0[1] + T[1] * o * spreadT + B[1] * (o * 0.35) * spreadB;
+    const rz = Math.max(0.02, R0[2] + T[2] * o * spreadT);
+    const rn = norm3(rx, ry, rz);
+    const e = sampleStudioEnv(rn[0], rn[1], rn[2]);
+    envR += e[0] * weights[k];
+    envG += e[1] * weights[k];
+    envB += e[2] * weights[k];
+  }
+
+  // Sharp micro-highlight lobe from key light
+  const H = norm3(KEY_DIR[0] + V[0], KEY_DIR[1] + V[1], KEY_DIR[2] + V[2]);
+  const ndh = Math.max(1e-4, dot3(N, H));
+  const hdt = dot3(H, T), hdb = dot3(H, B);
+  const expo = ((hdt / Math.max(0.03, roughU)) ** 2 + (hdb / Math.max(0.03, roughV)) ** 2) / (ndh * ndh);
+  const specPeak = Math.exp(-expo) * (0.45 / Math.max(0.04, Math.sqrt(roughU * roughV))) * shadow;
+
+  const fres = Math.pow(1 - ndv, 5);
+  const ndlK = Math.max(0, dot3(N, KEY_DIR));
+  const ndlF = Math.max(0, dot3(N, FILL_DIR));
 
   const out = [0, 0, 0];
-  const keyTint = [1.05, 0.96, 0.84];
-  const fillTint = [0.46, 0.66, 1.05];
   for (let c = 0; c < 3; c++) {
-    const F = f0[c] + (1 - f0[c]) * fresBase;
-    const diff = f0[c] * 0.22 * (0.28 + 0.95 * ndlKey * shadow + 0.50 * ndlFill);
-    const spK = F * specK * 0.42 * keyTint[c] * shadow;
-    const spF = F * specF * 0.24 * fillTint[c];
-    const env = F * softbox * (c === 2 ? 0.95 : 1.0);
-    out[c] = diff + spK + spF + env;
+    const F = f0[c] + (1 - f0[c]) * fres;
+    const baseDiff = f0[c] * 0.08 * (0.25 + 0.90 * ndlK * shadow + 0.45 * ndlF) * ao;
+    const envCol = [envR, envG, envB][c];
+    const specCol = specPeak * [1.05, 0.95, 0.80][c];
+    out[c] = baseDiff + F * (envCol * (0.30 + 0.70 * shadow) * ao + specCol);
   }
   return out;
+}
+
+// ---------- 3D Tilted Camera Setup ----------
+// Calibre lies in z=0 plane; camera looks down at ~20-deg tilt so left third is deeper/softer
+const TILT = 0.32; // ~18 degrees
+const cosT = Math.cos(TILT), sinT = Math.sin(TILT);
+// View vector in calibre local space
+const VIEW_LOCAL = norm3(0.14, -sinT, cosT);
+
+// Map pixel (x, y) to calibre local coords (px, py) with perspective foreshortening
+function screenToCalibre(x, y) {
+  const sx = x / H - 0.65 * AR; // center calibre around x = 65% width
+  const sy = y / H - 0.51;
+  // Perspective plane intersection
+  const camD = 2.6;
+  const denom = camD - sy * sinT;
+  const px = (sx * camD) / denom;
+  const py = (sy * cosT * camD) / denom;
+  const depth = (sy * sinT); // negative at top (farther), positive at bottom (nearer)
+  return { px, py, depth };
 }
 
 // ---------- Main render loop ----------
@@ -324,256 +365,249 @@ const buf = new Float32Array(W * H * 3);
 const cocMap = new Float32Array(W * H);
 
 for (let y = 0; y < H; y++) {
-  const py = y / H;
   for (let x = 0; x < W; x++) {
-    const px = x / H; // [0..AR]
+    const { px, py } = screenToCalibre(x, y);
 
-    // Subtle global calibre tilt + focal plane distance for shallow DoF
-    // Focus plane centered around (BAL_X, 0.48)
-    const fdx = px - 0.66 * AR;
-    const fdy = py - 0.47;
-    const coc = clamp((Math.hypot(fdx * 0.65, fdy) - 0.22) * 1.45, 0, 1);
+    // Shallow macro DoF centered around the balance wheel / swan-neck cock
+    const focusDist = Math.hypot((px - 0.06) * 0.72, py - 0.04);
+    const coc = clamp((focusDist - 0.24) * 1.45, 0, 1);
     cocMap[y * W + x] = coc;
 
-    // Micro grain
-    const fineNoise = (hash2(x, y) - 0.5) * 0.014;
-
-    // 1. Evaluate layers
-    const bridge = evalBridges(px, py);
-    const bal = evalBalanceWheel(px, py);
-    const hairD = evalHairspring(px, py);
-
-    const dEsc = evalGear(px, py, ESC_X, ESC_Y, ESC_R, 20, 5, 0.18, 0.022, 0.036);
-    const dThd = evalGear(px, py, THD_X, THD_Y, THD_R, 28, 5, 0.62, 0.024, 0.042);
-    const dCtr = evalGear(px, py, CTR_X, CTR_Y, CTR_R, 24, 6, 0.40, 0.020, 0.035);
-    const dBar = sdCircle(px, py, BAR_X, BAR_Y, BAR_R); // Solid sunray-brushed ratchet wheel
-
-    // Check jewel bearings & screws
-    let hitJewel = null;
-    for (let i = 0; i < JEWELS.length; i++) {
-      const j = JEWELS[i];
-      const d = Math.hypot(px - j.x, py - j.y);
-      if (d < j.chaton + 0.008) {
-        hitJewel = { ...j, dist: d };
-        break;
-      }
-    }
-    let hitScrew = null;
-    for (let i = 0; i < SCREWS.length; i++) {
-      const sc = SCREWS[i];
-      const d = Math.hypot(px - sc.x, py - sc.y);
-      if (d < sc.r + 0.006) {
-        hitScrew = { ...sc, dist: d };
-        break;
-      }
-    }
-
-    // Shadow occlusion cast onto lower layers by bridges & wheels
-    const bridgeShadow = sstep(-0.002, 0.022, bridge.d); // 0 right under bridge edge, 1 away
-    const cockShadow = sstep(-0.002, 0.018, Math.hypot(px - BAL_X, py - BAL_Y) - 0.056);
+    const fineNoise = (hash2(x, y) - 0.5) * 0.008;
+    const calD = sdCircle(px, py, 0, 0, CAL_R);
 
     let col = [0, 0, 0];
 
-    // ---------- Layer decision (top-down) ----------
-    // A. Jewel bearing + gold chaton
-    if (hitJewel && (hitJewel.onBridge || bridge.d > 0.002)) {
-      const { x: jx, y: jy, r: jr, chaton, dist } = hitJewel;
-      const dx = px - jx, dy = py - jy;
-      const nx = dx / Math.max(1e-5, dist);
-      const ny = dy / Math.max(1e-5, dist);
-
-      if (dist < jr) {
-        // Polished synthetic ruby dome (refractive + internal crimson glow + bright specular)
-        const u = dist / jr;
-        const domeZ = Math.sqrt(Math.max(0.05, 1 - u * u * 0.72));
-        const RN = norm3(nx * u * 0.75, ny * u * 0.75, domeZ);
-        const ndlK = Math.max(0, RN[0] * KEY_L[0] + RN[1] * KEY_L[1] + RN[2] * KEY_L[2]);
-        const ndhK = Math.max(0, RN[0] * HK[0] + RN[1] * HK[1] + RN[2] * HK[2]);
-        const spec = Math.pow(ndhK, 140) * 2.8 + Math.pow(ndhK, 28) * 0.45;
-        // Internal ruby depth glow (brighter near opposite rim from key light, classic gem caustic)
-        const caustic = Math.pow(clamp(-nx * KEY_L[0] - ny * KEY_L[1], 0, 1), 2.2) * (0.45 + 0.55 * u);
-        const coreSink = 1 - 0.55 * Math.exp(-((u * 3.4) ** 2)); // central pivot hole
-        const rubyR = (0.28 + 0.95 * ndlK + 1.35 * caustic) * coreSink + spec * 1.1;
-        const rubyG = (0.015 + 0.05 * ndlK + 0.14 * caustic) * coreSink + spec * 0.78;
-        const rubyB = (0.08 + 0.16 * ndlK + 0.36 * caustic) * coreSink + spec * 0.92;
-        col = [rubyR, rubyG, rubyB];
-      } else if (dist < chaton) {
-        // 18k Gold bevelled chaton setting
-        const t = (dist - jr) / (chaton - jr);
-        const bevel = Math.sin(t * Math.PI);
-        const N = norm3(nx * (t - 0.5) * 1.1, ny * (t - 0.5) * 1.1, 0.85);
-        const T = norm3(-ny, nx, 0);
-        const B = norm3(nx, ny, 0);
-        col = shadeMetal(N, T, B, [1.0, 0.74, 0.24], 0.14, 0.36, 1.0);
-        col[0] *= 0.85 + 0.35 * bevel;
-        col[1] *= 0.85 + 0.35 * bevel;
-        col[2] *= 0.85 + 0.35 * bevel;
-      } else {
-        // Countersunk polished rhodium jewel sink bevel
-        const N = norm3(-nx * 0.55, -ny * 0.55, 0.83);
-        const T = norm3(-ny, nx, 0);
-        const B = norm3(nx, ny, 0);
-        col = shadeMetal(N, T, B, [0.76, 0.80, 0.86], 0.10, 0.28, 0.78);
-      }
+    // Outside movement case (rich deep midnight-navy brushed slate studio backdrop)
+    if (calD > 0.045) {
+      const nSlate = (fbm(px * 16, py * 16, 3) - 0.5) * 0.018;
+      const brush = (fbm(px * 30 - py * 20, py * 140 + px * 80, 2) - 0.5) * 0.025;
+      const N = norm3(nSlate + brush, nSlate * 0.7, 1.0);
+      col = shadeConductor(N, [0.8, -0.6, 0], [0.6, 0.8, 0], VIEW_LOCAL, [0.014, 0.022, 0.046], 0.34, 0.48, 0.65, 0.70);
     }
-    // B. Heat-blued steel screw (on bridge)
-    else if (hitScrew && bridge.d < 0.002) {
-      const { x: sx, y: sy, r: sr, ang: sAng, dist } = hitScrew;
-      const dx = px - sx, dy = py - sy;
-      const u = dist / sr;
-      if (dist < sr) {
-        // Rotate into screw slot frame
-        const ca = Math.cos(sAng), sa = Math.sin(sAng);
-        const lx = dx * ca + dy * sa;
-        const ly = -dx * sa + dy * ca;
-        const inSlot = Math.abs(ly) < sr * 0.15;
-        const chamferRim = sstep(0.82, 0.98, u);
-        const nx = (dx / Math.max(1e-5, dist)) * chamferRim * 0.45;
-        const ny = (dy / Math.max(1e-5, dist)) * chamferRim * 0.45;
-        const N = norm3(nx, ny, 1.0);
-        const T = [ca, sa, 0];
-        const B = [-sa, ca, 0];
-        if (inSlot) {
-          // Dark chamfered screw slot
-          const slotDepth = 0.22 + 0.35 * (Math.abs(ly) / (sr * 0.15));
-          col = shadeMetal(N, T, B, [0.06, 0.16, 0.52], 0.18, 0.32, slotDepth);
-        } else {
-          // Glossy cobalt heat-blued steel head
-          col = shadeMetal(N, T, B, [0.14, 0.40, 0.96], 0.10, 0.16, 1.0);
-        }
-      } else {
-        // Countersunk bevel pocket
-        const nx = -(dx / Math.max(1e-5, dist)) * 0.55;
-        const ny = -(dy / Math.max(1e-5, dist)) * 0.55;
-        const N = norm3(nx, ny, 0.84);
-        col = shadeMetal(N, [-ny, nx, 0], [nx, ny, 0], [0.72, 0.76, 0.82], 0.12, 0.28, 0.72);
-      }
+    // Outer brushed steel & warm champagne-bronze movement bezel / case ring
+    else if (calD > -0.055) {
+      const rad = Math.hypot(px, py) || 1;
+      const uRing = clamp((calD + 0.055) / 0.10, 0, 1);
+      const rimProfile = Math.sin(uRing * Math.PI);
+      const outerDrop = sstep(0.015, 0.045, calD);
+      const ringGrad = Math.cos(uRing * Math.PI) * 0.45;
+      const brush = (fbm(Math.atan2(py, px) * 18.0, rad * 420.0, 2) - 0.5) * 0.035;
+      const N = norm3((px / rad) * (ringGrad + brush), (py / rad) * (ringGrad + brush), 1.0);
+      const T = norm3(-py / rad, px / rad, 0);
+      const B = norm3(px / rad, py / rad, 0);
+      const isInnerBevel = uRing < 0.22;
+      const f0Ring = isInnerBevel ? [0.85, 0.87, 0.92] : [0.46, 0.49, 0.56];
+      col = shadeConductor(N, T, B, VIEW_LOCAL, f0Ring, 0.12, 0.34, 1 - 0.60 * outerDrop, 0.78 + 0.22 * rimProfile);
     }
-    // C. Sculpted Bridges with Côtes de Genève & 45° Anglage bevels
-    else if (bridge.d < 0.0025) {
-      const eps = 0.0012;
-      const gx = evalBridges(px + eps, py).d - evalBridges(px - eps, py).d;
-      const gy = evalBridges(px, py + eps).d - evalBridges(px, py - eps).d;
-      const gl = Math.hypot(gx, gy) || 1;
-      const ex = gx / gl, ey = gy / gl;
-
-      // Anglage bevel along bridge edges (width ~0.0075)
-      const bevelBand = 1 - sstep(0.0, 0.0075, -bridge.d);
-      const aa = 1 - sstep(-0.0012, 0.0018, bridge.d);
-
-      // Côtes de Genève vertical bands with curved abrasive arc striation
-      const stripeW = 0.058;
-      const stripeCoord = (px + py * 0.22 + bridge.id * 0.017) / stripeW;
-      const stripeIdx = Math.floor(stripeCoord);
-      const stripeU = stripeCoord - stripeIdx - 0.5; // [-0.5..0.5]
-      // Curved abrasive sweep inside each Geneva stripe
-      const arcPhase = Math.hypot(stripeU * stripeW, (py % 0.08) - 0.04) * 2600.0;
-      const stripeMicro = Math.sin(arcPhase) * 0.045 + (fbm(px * 180, py * 180, 2) - 0.5) * 0.025;
-      // Subtle alternating phase tilt per stripe makes the bands shimmer distinctly
-      const bandTilt = (stripeIdx & 1 ? 1 : -1) * 0.05 + stripeU * 0.11;
-
-      const nx = mix(bandTilt + stripeMicro, ex * 0.68, bevelBand);
-      const ny = mix(stripeMicro * 0.5, ey * 0.68, bevelBand);
-      const N = norm3(nx, ny, 1.0);
-      const T = norm3(-ey * bevelBand + (1 - bevelBand) * 0.92, ex * bevelBand + (1 - bevelBand) * 0.38, 0);
-      const B = norm3(-T[1], T[0], 0);
-
-      // Dark anthracite-rhodium bridge with bright mirror anglage bevel
-      const f0Bridge = bevelBand > 0.3
-        ? [0.88, 0.90, 0.95] // mirror polished steel bevel
-        : [0.28 + 0.04 * (stripeIdx & 1), 0.31 + 0.04 * (stripeIdx & 1), 0.36 + 0.05 * (stripeIdx & 1)];
-      const roughU = mix(0.14, 0.06, bevelBand);
-      const roughV = mix(0.42, 0.09, bevelBand);
-      col = shadeMetal(N, T, B, f0Bridge, roughU, roughV, 1.0);
-
-      // Anti-aliased transition at outer edge
-      if (aa < 0.99) {
-        const bgShade = [0.03, 0.035, 0.045];
-        col[0] = mix(bgShade[0], col[0], aa);
-        col[1] = mix(bgShade[1], col[1], aa);
-        col[2] = mix(bgShade[2], col[2], aa);
-      }
-    }
-    // D. Balance Wheel & Hairspring
-    else if (bal.d < 0.002) {
-      const eps = 0.001;
-      const gx = evalBalanceWheel(px + eps, py).d - evalBalanceWheel(px - eps, py).d;
-      const gy = evalBalanceWheel(px, py + eps).d - evalBalanceWheel(px, py - eps).d;
-      const gl = Math.hypot(gx, gy) || 1;
-      const bevel = 1 - sstep(0.0, 0.004, -bal.d);
-      const N = norm3((gx / gl) * bevel * 0.55, (gy / gl) * bevel * 0.55, 1.0);
-      const dx = px - BAL_X, dy = py - BAL_Y;
-      const rad = Math.hypot(dx, dy) || 1;
-      const T = norm3(-dy / rad, dx / rad, 0);
-      const B = norm3(dx / rad, dy / rad, 0);
-      const f0 = bal.isScrew ? [1.0, 0.78, 0.36] : [0.98, 0.72, 0.24];
-      const sh = 0.40 + 0.60 * Math.min(bridgeShadow, cockShadow);
-      col = shadeMetal(N, T, B, f0, 0.12, 0.28, sh);
-    }
-    else if (hairD < 0.0012 && Math.hypot(px - BAL_X, py - BAL_Y) < 0.165) {
-      const dx = px - BAL_X, dy = py - BAL_Y;
-      const rad = Math.hypot(dx, dy) || 1;
-      const N = norm3((dx / rad) * 0.35, (dy / rad) * 0.35, 0.93);
-      const T = norm3(-dy / rad, dx / rad, 0);
-      const B = norm3(dx / rad, dy / rad, 0);
-      // Gleaming blued-steel Breguet hairspring
-      col = shadeMetal(N, T, B, [0.22, 0.52, 0.98], 0.10, 0.22, 0.45 + 0.55 * bridgeShadow);
-    }
-    // E. Brass & Rhodium Gear Train + Sunray Ratchet Wheel
-    else if (dEsc < 0.002 || dThd < 0.002 || dCtr < 0.002) {
-      let cx = ESC_X, cy = ESC_Y, gd = dEsc, isGold = true;
-      if (dThd < gd) { cx = THD_X; cy = THD_Y; gd = dThd; isGold = true; }
-      if (dCtr < gd) { cx = CTR_X; cy = CTR_Y; gd = dCtr; isGold = false; }
-      const dx = px - cx, dy = py - cy;
-      const rad = Math.hypot(dx, dy) || 1;
-      const brush = Math.sin(rad * 1900.0) * 0.03;
-      const bevel = 1 - sstep(0.0, 0.0035, -gd);
-      const N = norm3((dx / rad) * (brush + bevel * 0.4), (dy / rad) * (brush + bevel * 0.4), 1.0);
-      const T = norm3(-dy / rad, dx / rad, 0);
-      const B = norm3(dx / rad, dy / rad, 0);
-      const f0 = isGold ? [0.96, 0.68, 0.22] : [0.78, 0.80, 0.85];
-      col = shadeMetal(N, T, B, f0, 0.14, 0.34, 0.38 + 0.62 * bridgeShadow);
-    }
-    else if (dBar < 0.002) {
-      // Sunray spiral-brushed ratchet wheel
-      const dx = px - BAR_X, dy = py - BAR_Y;
-      const rad = Math.hypot(dx, dy) || 1;
-      const ang = Math.atan2(dy, dx);
-      const snail = Math.sin(rad * 220.0 + ang * 8.0) * 0.06;
-      const teethRim = sstep(BAR_R - 0.015, BAR_R, rad);
-      const N = norm3((dx / rad) * (snail + teethRim * 0.45), (dy / rad) * (snail + teethRim * 0.45), 1.0);
-      const T = norm3(-dy / rad, dx / rad, 0);
-      const B = norm3(dx / rad, dy / rad, 0);
-      col = shadeMetal(N, T, B, [0.58, 0.61, 0.66], 0.14, 0.42, 0.42 + 0.58 * bridgeShadow);
-    }
-    // F. Recessed Rhodium Mainplate with Perlage & Calm Left Third
+    // Inside the mechanical watch movement
     else {
-      // Circular aperture cut for the dark matte balance recess
-      const balRecess = 1 - sstep(BAL_R - 0.02, BAL_R + 0.03, Math.hypot(px - BAL_X, py - BAL_Y));
-      const { graining, gx, gy, hasPerlage } = evalPerlage(px, py);
-      const microBead = (fbm(px * 220, py * 220, 3) - 0.5) * 0.06;
+      const bridge = evalBridges(px, py);
+      const bal = evalBalanceWheel(px, py);
+      const hairD = evalHairspring(px, py);
 
-      // Calm fade on the far-left third so desktop icons stay crisp and uncluttered
-      const leftCalm = sstep(0.18 * AR, 0.44 * AR, px);
-      const pStrength = (hasPerlage ? (1 - balRecess * 0.85) : 0) * mix(0.25, 1.0, leftCalm);
+      const dEsc = evalGear(px, py, ESC_X, ESC_Y, ESC_R, 20, 5, 0.22, 0.020, 0.034);
+      const dThd = evalGear(px, py, THD_X, THD_Y, THD_R, 28, 5, 0.65, 0.022, 0.038);
+      const dCtr = evalGear(px, py, CTR_X, CTR_Y, CTR_R, 24, 6, 0.40, 0.019, 0.033);
+      const dSec = evalGear(px, py, SEC_X, SEC_Y, SEC_R, 22, 5, 0.12, 0.018, 0.032);
+      const dBar = sdCircle(px, py, BAR_X, BAR_Y, BAR_R);
 
-      const nx = gx * graining * 0.08 * pStrength + microBead;
-      const ny = gy * graining * 0.08 * pStrength + microBead * 0.8;
-      const N = norm3(nx, ny, 1.0);
-      const T = hasPerlage ? norm3(gx, gy, 0) : [1, 0, 0];
-      const B = [-T[1], T[0], 0];
+      let hitJewel = null;
+      for (let i = 0; i < JEWELS.length; i++) {
+        const j = JEWELS[i];
+        const d = Math.hypot(px - j.x, py - j.y);
+        if (d < j.chaton + 0.008) { hitJewel = { ...j, dist: d }; break; }
+      }
+      let hitScrew = null;
+      for (let i = 0; i < SCREWS.length; i++) {
+        const sc = SCREWS[i];
+        const d = Math.hypot(px - sc.x, py - sc.y);
+        if (d < sc.r + 0.006) { hitScrew = { ...sc, dist: d }; break; }
+      }
 
-      // Deep gunmetal obsidian mainplate
-      const f0Plate = mix(0.06, 0.14, (1 - balRecess) * leftCalm);
-      const sh = 0.25 + 0.75 * bridgeShadow;
-      col = shadeMetal(N, T, B, [f0Plate, f0Plate * 1.06, f0Plate * 1.18], 0.26, 0.42, sh);
+      // Compute cast shadow from higher layers along KEY_DIR
+      const myH = (bridge.d < 0) ? 0.048 : (bal.d < 0 ? 0.022 : (Math.min(dEsc, dThd, dCtr, dSec, dBar) < 0 ? 0.012 : 0.0));
+      let shadow = 1.0;
+      if (myH < 0.045) {
+        for (let st = 1; st <= 4; st++) {
+          const dStep = st * 0.011;
+          const occH = sampleLayerHeight(px + KEY_DIR[0] * dStep, py + KEY_DIR[1] * dStep);
+          if (occH > myH + dStep * 0.45) {
+            shadow -= 0.22;
+          }
+        }
+        shadow = clamp(shadow, 0.14, 1.0);
+      }
+
+      // Crevice AO near bridge edges
+      const bridgeEdgeAO = bridge.d > 0 ? sstep(0.0, 0.024, bridge.d) * 0.72 + 0.28 : 1.0;
+
+      // A. Ruby Jewel Bearing in 18k Gold Chaton
+      if (hitJewel && (hitJewel.onBridge || bridge.d > 0.002)) {
+        const { x: jx, y: jy, r: jr, chaton, dist } = hitJewel;
+        const dx = px - jx, dy = py - jy;
+        const nx = dx / Math.max(1e-5, dist), ny = dy / Math.max(1e-5, dist);
+
+        if (dist < jr) {
+          // Deep pigeon-blood synthetic ruby dome
+          const u = dist / jr;
+          const domeZ = Math.sqrt(Math.max(0.05, 1 - u * u * 0.78));
+          const RN = norm3(nx * u * 0.85, ny * u * 0.85, domeZ);
+          const ndv = Math.max(0.05, dot3(RN, VIEW_LOCAL));
+          const R = norm3(2 * ndv * RN[0] - VIEW_LOCAL[0], 2 * ndv * RN[1] - VIEW_LOCAL[1], 2 * ndv * RN[2] - VIEW_LOCAL[2]);
+          const env = sampleStudioEnv(R[0], R[1], R[2]);
+          const fres = 0.07 + 0.93 * Math.pow(1 - ndv, 5);
+          // Rich crimson internal refraction crescent on opposite side of light
+          const internalGlow = Math.pow(clamp(-nx * KEY_DIR[0] - ny * KEY_DIR[1] + 0.15, 0, 1), 1.9) * (0.35 + 0.65 * u);
+          const pivotDark = 1 - 0.62 * Math.exp(-((u * 3.5) ** 2));
+          col = [
+            (0.18 + 1.65 * internalGlow) * pivotDark + env[0] * fres * 0.95,
+            (0.005 + 0.04 * internalGlow) * pivotDark + env[1] * fres * 0.90,
+            (0.035 + 0.22 * internalGlow) * pivotDark + env[2] * fres * 0.95,
+          ];
+        } else if (dist < chaton) {
+          const t = (dist - jr) / (chaton - jr);
+          const N = norm3(nx * (t - 0.45) * 1.15, ny * (t - 0.45) * 1.15, 0.86);
+          const T = norm3(-ny, nx, 0), B = norm3(nx, ny, 0);
+          col = shadeConductor(N, T, B, VIEW_LOCAL, [1.0, 0.74, 0.26], 0.08, 0.22, 1.0, 0.95);
+        } else {
+          // Mirror-chamfered rhodium jewel sink
+          const N = norm3(-nx * 0.68, -ny * 0.68, 0.73);
+          const T = norm3(-ny, nx, 0), B = norm3(nx, ny, 0);
+          col = shadeConductor(N, T, B, VIEW_LOCAL, [0.80, 0.84, 0.90], 0.07, 0.16, 0.85, 0.78);
+        }
+      }
+      // B. Heat-blued steel screw
+      else if (hitScrew && bridge.d < 0.002) {
+        const { x: sx, y: sy, r: sr, ang: sAng, dist } = hitScrew;
+        const dx = px - sx, dy = py - sy;
+        const u = dist / sr;
+        if (dist < sr) {
+          const ca = Math.cos(sAng), sa = Math.sin(sAng);
+          const ly = -dx * sa + dy * ca;
+          const inSlot = Math.abs(ly) < sr * 0.14;
+          const rimTilt = sstep(0.78, 0.98, u) * 0.55;
+          const nx = (dx / Math.max(1e-5, dist)) * rimTilt;
+          const ny = (dy / Math.max(1e-5, dist)) * rimTilt;
+          const N = norm3(nx, ny, 1.0);
+          if (inSlot) {
+            const slotAO = 0.15 + 0.30 * (Math.abs(ly) / (sr * 0.14));
+            col = shadeConductor(N, [ca, sa, 0], [-sa, ca, 0], VIEW_LOCAL, [0.05, 0.14, 0.48], 0.18, 0.28, slotAO, slotAO);
+          } else {
+            col = shadeConductor(N, [ca, sa, 0], [-sa, ca, 0], VIEW_LOCAL, [0.12, 0.38, 0.96], 0.07, 0.12, 1.0, 0.95);
+          }
+        } else {
+          const nx = -(dx / Math.max(1e-5, dist)) * 0.62;
+          const ny = -(dy / Math.max(1e-5, dist)) * 0.62;
+          col = shadeConductor(norm3(nx, ny, 0.78), [-ny, nx, 0], [nx, ny, 0], VIEW_LOCAL, [0.76, 0.80, 0.86], 0.08, 0.18, 0.75, 0.72);
+        }
+      }
+      // C. Dark Ruthenium Bridges with Cotes de Geneve & 45-deg Anglage
+      else if (bridge.d < 0.002) {
+        const eps = 0.0012;
+        const gx = evalBridges(px + eps, py).d - evalBridges(px - eps, py).d;
+        const gy = evalBridges(px, py + eps).d - evalBridges(px, py - eps).d;
+        const gl = Math.hypot(gx, gy) || 1;
+        const ex = gx / gl, ey = gy / gl;
+
+        const bevelBand = 1 - sstep(0.0, 0.0075, -bridge.d);
+
+        // Cotes de Geneve vertical bands with smooth sweeping satin arc shading (no aliasing moire)
+        const stripeW = 0.056;
+        const stripeCoord = (px + py * 0.16 + bridge.id * 0.02) / stripeW;
+        const stripeIdx = Math.floor(stripeCoord);
+        const stripeU = stripeCoord - stripeIdx - 0.5;
+        // Smooth curved satin sweep per stripe + fine directional grain
+        const arcY = (py + stripeIdx * 0.037) * 14.0;
+        const arcSweep = Math.sin(arcY * Math.PI * 2 + stripeU * 2.2) * 0.032;
+        const fineGrain = (fbm(px * 95 + stripeIdx * 7.1, py * 320, 2) - 0.5) * 0.038;
+        const bandPhase = (stripeIdx & 1 ? 0.055 : -0.055) + stripeU * 0.22;
+
+        const nx = mix(bandPhase + arcSweep + fineGrain, ex * 0.74, bevelBand);
+        const ny = mix(arcSweep * 0.6 + fineGrain * 0.4, ey * 0.74, bevelBand);
+        const N = norm3(nx, ny, 1.0);
+        const T = norm3(-ey * bevelBand + (1 - bevelBand) * 0.94, ex * bevelBand + (1 - bevelBand) * 0.34, 0);
+        const B = norm3(-T[1], T[0], 0);
+
+        // Mirror-bright silver anglage edge vs deep indigo-ruthenium Cotes de Geneve
+        const f0 = bevelBand > 0.25
+          ? [0.92, 0.93, 0.97]
+          : (stripeIdx & 1 ? [0.20, 0.24, 0.32] : [0.14, 0.17, 0.24]);
+        const rU = mix(0.11, 0.05, bevelBand);
+        const rV = mix(0.38, 0.07, bevelBand);
+        col = shadeConductor(N, T, B, VIEW_LOCAL, f0, rU, rV, 1.0, 0.95);
+      }
+      // D. Balance Wheel & Razor-Thin Breguet Hairspring
+      else if (bal.d < 0.0018) {
+        const eps = 0.001;
+        const gx = evalBalanceWheel(px + eps, py).d - evalBalanceWheel(px - eps, py).d;
+        const gy = evalBalanceWheel(px, py + eps).d - evalBalanceWheel(px, py - eps).d;
+        const gl = Math.hypot(gx, gy) || 1;
+        const bevel = 1 - sstep(0.0, 0.0038, -bal.d);
+        const dx = px - BAL_X, dy = py - BAL_Y;
+        const rad = Math.hypot(dx, dy) || 1;
+        const N = norm3((gx / gl) * bevel * 0.58, (gy / gl) * bevel * 0.58, 1.0);
+        const T = norm3(-dy / rad, dx / rad, 0);
+        const B = norm3(dx / rad, dy / rad, 0);
+        const f0 = bal.isScrew ? [1.0, 0.78, 0.34] : [0.98, 0.70, 0.22];
+        col = shadeConductor(N, T, B, VIEW_LOCAL, f0, 0.09, 0.24, shadow, bridgeEdgeAO);
+      }
+      else if (hairD < 0.0010 && Math.hypot(px - BAL_X, py - BAL_Y) < 0.175) {
+        const dx = px - BAL_X, dy = py - BAL_Y;
+        const rad = Math.hypot(dx, dy) || 1;
+        const N = norm3((dx / rad) * 0.38, (dy / rad) * 0.38, 0.92);
+        const T = norm3(-dy / rad, dx / rad, 0);
+        const B = norm3(dx / rad, dy / rad, 0);
+        col = shadeConductor(N, T, B, VIEW_LOCAL, [0.22, 0.54, 1.0], 0.08, 0.18, shadow, bridgeEdgeAO);
+      }
+      // E. Brass & Rhodium Gear Train + Sunray Ratchet Wheel
+      else if (dEsc < 0.0018 || dThd < 0.0018 || dCtr < 0.0018 || dSec < 0.0018) {
+        let cx = ESC_X, cy = ESC_Y, gd = dEsc, isGold = true;
+        if (dThd < gd) { cx = THD_X; cy = THD_Y; gd = dThd; isGold = true; }
+        if (dCtr < gd) { cx = CTR_X; cy = CTR_Y; gd = dCtr; isGold = false; }
+        if (dSec < gd) { cx = SEC_X; cy = SEC_Y; gd = dSec; isGold = true; }
+        const dx = px - cx, dy = py - cy;
+        const rad = Math.hypot(dx, dy) || 1;
+        const brush = Math.sin(rad * 2100.0) * 0.045;
+        const bevel = 1 - sstep(0.0, 0.0032, -gd);
+        const N = norm3((dx / rad) * (brush + bevel * 0.45), (dy / rad) * (brush + bevel * 0.45), 1.0);
+        const T = norm3(-dy / rad, dx / rad, 0);
+        const B = norm3(dx / rad, dy / rad, 0);
+        const f0 = isGold ? [0.98, 0.68, 0.20] : [0.74, 0.78, 0.84];
+        col = shadeConductor(N, T, B, VIEW_LOCAL, f0, 0.11, 0.32, shadow, bridgeEdgeAO);
+      }
+      else if (dBar < 0.0018) {
+        // Sunray spiral-brushed ratchet wheel with fine radial snailing
+        const dx = px - BAR_X, dy = py - BAR_Y;
+        const rad = Math.hypot(dx, dy) || 1;
+        const ang = Math.atan2(dy, dx);
+        const snail = Math.sin(rad * 140.0 + ang * 12.0) * 0.075 + (fbm(ang * 14, rad * 180, 2) - 0.5) * 0.04;
+        const bevel = sstep(BAR_R - 0.012, BAR_R, rad);
+        const N = norm3((dx / rad) * (snail + bevel * 0.50), (dy / rad) * (snail + bevel * 0.50), 1.0);
+        const T = norm3(-dy / rad, dx / rad, 0);
+        const B = norm3(dx / rad, dy / rad, 0);
+        col = shadeConductor(N, T, B, VIEW_LOCAL, [0.72, 0.66, 0.58], 0.10, 0.36, shadow, bridgeEdgeAO);
+      }
+      // F. Dark Recessed Rhodium Mainplate with Perlage
+      else {
+        const balPocket = 1 - sstep(BAL_R - 0.01, BAL_R + 0.03, Math.hypot(px - BAL_X, py - BAL_Y));
+        const { graining, gx, gy, hasPerlage } = evalPerlage(px, py);
+        const microBead = (fbm(px * 260, py * 260, 3) - 0.5) * 0.08;
+        const pStr = hasPerlage ? (1 - balPocket * 0.85) : 0;
+        const N = norm3(gx * graining * 0.11 * pStr + microBead, gy * graining * 0.11 * pStr + microBead * 0.7, 1.0);
+        const T = hasPerlage ? norm3(gx, gy, 0) : [1, 0, 0];
+        const B = [-T[1], T[0], 0];
+        const f0P = mix(0.08, 0.03, balPocket);
+        col = shadeConductor(N, T, B, VIEW_LOCAL, [f0P, f0P * 1.06, f0P * 1.18], 0.18, 0.34, shadow, bridgeEdgeAO);
+      }
     }
 
-    // Studio spotlight vignette keeping left third & outer corners atmospheric and dark
-    const spotDist = Math.hypot((px - CAL_CX) * 0.72, py - CAL_CY);
-    const spotlight = 0.30 + 0.92 * Math.exp(-(spotDist * spotDist) / 0.44);
-    const leftEdgeFade = mix(0.32, 1.0, sstep(0.02 * AR, 0.46 * AR, px));
-    const vig = spotlight * leftEdgeFade;
+    // Calm dark gradient on the left third for desktop icons
+    const pxScreen = x / H;
+    const leftCalm = mix(0.24, 1.0, sstep(0.05 * AR, 0.44 * AR, pxScreen));
+    const vigDist = Math.hypot((pxScreen - 0.65 * AR) * 0.68, y / H - 0.50);
+    const spotVig = 0.25 + 0.85 * Math.exp(-(vigDist * vigDist) / 0.55);
+    const vig = leftCalm * spotVig;
 
     const idx = (y * W + x) * 3;
     buf[idx]     = Math.max(0, col[0] * vig + fineNoise);
@@ -582,19 +616,18 @@ for (let y = 0; y < H; y++) {
   }
 }
 
-// Filmic ACES tone-mapping + sRGB gamma
+// ACES filmic tone map + sRGB
 const rgb8 = Buffer.alloc(W * H * 3);
 for (let i = 0; i < W * H * 3; i++) {
-  const x = buf[i] * 1.12;
+  const x = buf[i] * 1.25;
   const mapped = (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14);
   const srgb = Math.pow(clamp(mapped, 0, 1), 1 / 2.2);
   rgb8[i] = Math.round(srgb * 255);
 }
 
-// Shallow depth-of-field blend (using sharp Gaussian blur for out-of-focus regions)
+// Shallow depth-of-field blend
 const sharpBase = sharp(rgb8, { raw: { width: W, height: H, channels: 3 } });
-const blurRadius = Math.max(1.2, 11.0 * S);
-const blurredRaw = await sharpBase.clone().blur(blurRadius).raw().toBuffer();
+const blurredRaw = await sharpBase.clone().blur(Math.max(1.2, 9.5 * S)).raw().toBuffer();
 
 for (let p = 0; p < W * H; p++) {
   const t = cocMap[p];
@@ -606,12 +639,12 @@ for (let p = 0; p < W * H; p++) {
   }
 }
 
-// Subtle optical bloom on specular highlights & ruby jewels
+// Subtle optical bloom on specular bevels & ruby highlights
 const dofImg = sharp(rgb8, { raw: { width: W, height: H, channels: 3 } });
 const bloomBuf = await dofImg
   .clone()
   .threshold(205)
-  .blur(Math.max(2, Math.round(16 * S)))
+  .blur(Math.max(2, Math.round(14 * S)))
   .png()
   .toBuffer();
 
