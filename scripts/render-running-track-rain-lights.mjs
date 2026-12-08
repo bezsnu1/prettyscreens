@@ -87,7 +87,7 @@ function pixelRay(u, v) {
 const HORIZON_PY = 0.5 - FOCAL * Math.tan(PITCH);
 
 // Track circular bend curving gracefully to the right
-const R_CURVE = 23.5;
+const R_CURVE = 27.5;
 const LANE_W = 1.22; // 1.22m official lane width
 const LINE_W = 0.055; // 5.5cm painted white lane line
 
@@ -96,16 +96,16 @@ const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294
 
 // Pre-seeded raindrop ripple rings in world (wx, wz)
 const ripples = [];
-for (let i = 0; i < 45; i++) {
-  const rz = 1.6 + Math.pow(rnd(), 1.3) * 14.0;
-  const rx = (rnd() - 0.32) * (rz * 0.72 + 1.4);
+for (let i = 0; i < 72; i++) {
+  const rz = 1.3 + Math.pow(rnd(), 1.45) * 14.0;
+  const rx = (rnd() - 0.30) * (rz * 0.72 + 1.5);
   ripples.push({
     x: rx,
     z: rz,
-    r0: 0.05 + rnd() * 0.22,
-    amp: 0.022 + rnd() * 0.032,
-    freq: 38 + rnd() * 24,
-    maxR: 0.44 + rnd() * 0.26,
+    r0: 0.02 + rnd() * 0.16,
+    amp: 0.015 + rnd() * 0.022,
+    freq: 72 + rnd() * 55,
+    maxR: 0.22 + rnd() * 0.22,
   });
 }
 
@@ -122,27 +122,27 @@ const FLOOD_DIR = pixelRay((BANK1_X - 0.5) * (16 / 9), 0.5 - BANK1_Y);
 const BANK2_DIR = pixelRay((BANK2_X - 0.5) * (16 / 9), 0.5 - BANK2_Y);
 const FILL_DIR = norm3(-0.35, 0.55, 0.75);
 
-// Distinct crisp-rimmed floodlight lamp bokeh discs (spaced so they don't merge into one blob)
+// Distinct crisp-rimmed floodlight lamp bokeh discs (softly defocused f/2.0 stadium bank)
 const bokehDiscs = [];
 for (let row = 0; row < 2; row++) {
   for (let col = 0; col < 5; col++) {
     bokehDiscs.push({
-      x: BANK1_X + (col - 2) * 0.022,
-      y: BANK1_Y + (row - 0.5) * 0.022,
-      rad: 0.0085,
-      col: row === 0 ? [2.1, 2.25, 2.45] : [2.35, 1.95, 1.45],
-      ring: 0.55,
+      x: BANK1_X + (col - 2) * 0.021 + (rnd() - 0.5) * 0.002,
+      y: BANK1_Y + (row - 0.5) * 0.021 + (rnd() - 0.5) * 0.002,
+      rad: 0.0105,
+      col: row === 0 ? [2.0, 2.2, 2.4] : [2.3, 1.85, 1.35],
+      ring: 0.35,
     });
   }
 }
 for (let row = 0; row < 2; row++) {
   for (let col = 0; col < 4; col++) {
     bokehDiscs.push({
-      x: BANK2_X + (col - 1.5) * 0.015,
+      x: BANK2_X + (col - 1.5) * 0.014,
       y: BANK2_Y + (row - 0.5) * 0.015,
-      rad: 0.0055,
-      col: [1.8, 1.55, 1.15],
-      ring: 0.45,
+      rad: 0.0068,
+      col: [1.75, 1.5, 1.1],
+      ring: 0.32,
     });
   }
 }
@@ -157,6 +157,22 @@ for (let i = 0; i < 34; i++) {
     rad: 0.003 + rnd() * 0.0055,
     col: warm ? [1.6, 1.0, 0.42] : [0.55, 1.25, 1.85],
     ring: 0.3,
+  });
+}
+
+// Thin backlit rain streaks (short crisp line segments inside the floodlight glow)
+const rainStreaks = [];
+for (let i = 0; i < 160; i++) {
+  const sx = 0.34 + rnd() * 0.62;
+  const sy = 0.14 + rnd() * 0.56;
+  const len = 0.020 + rnd() * 0.038;
+  rainStreaks.push({
+    x: sx,
+    y: sy,
+    dx: -0.11 * len,
+    dy: len,
+    w: 0.00045 + rnd() * 0.00055,
+    bright: (0.12 + rnd() * 0.32) * Math.exp(-Math.pow((sx - BANK1_X) / 0.30, 2) - Math.pow((sy - 0.32) / 0.28, 2)),
   });
 }
 
@@ -218,43 +234,44 @@ function evalSky(px, py, ry) {
     b = mix(b, bowlB + rail * 1.1, edge);
   }
 
-  // Dark housing frame behind primary & secondary floodlight towers
-  const inBox1 = Math.abs(px - BANK1_X) < 0.062 && Math.abs(py - BANK1_Y) < 0.028;
-  const inBox2 = Math.abs(px - BANK2_X) < 0.038 && Math.abs(py - BANK2_Y) < 0.019;
-  if (inBox1 || inBox2) {
-    r *= 0.35; g *= 0.35; b *= 0.38;
-  }
+  // Slim steel floodlight mast pylons connecting light banks down into the stadium roof
+  const mast1 = Math.exp(-Math.pow((px - BANK1_X) / 0.0032, 2)) * sstep(BANK1_Y + 0.01, BANK1_Y + 0.03, py);
+  const mast2 = Math.exp(-Math.pow((px - BANK2_X) / 0.0022, 2)) * sstep(BANK2_Y + 0.01, BANK2_Y + 0.025, py);
+  const mastMask = clamp(mast1 + mast2, 0, 1);
+  r = mix(r, 0.012, mastMask * 0.75);
+  g = mix(g, 0.016, mastMask * 0.75);
+  b = mix(b, 0.026, mastMask * 0.75);
 
   // Volumetric mist beams fanning down from BANK1
   const vx = (px - BANK1_X) * AR;
   const vy = py - BANK1_Y;
   const dist1 = Math.hypot(vx, vy);
-  if (vy > -0.01 && dist1 < 0.70) {
+  if (vy > -0.01 && dist1 < 0.75) {
     const ang = Math.atan2(vy, vx);
-    const inFan = Math.exp(-Math.pow((ang - 1.96) / 0.56, 2));
+    const inFan = Math.exp(-Math.pow((ang - 1.96) / 0.58, 2));
     const streak = 0.65 + 0.35 * fbm(ang * 16.0 + 1.2, dist1 * 5.0, 3);
-    const beam = inFan * streak * Math.exp(-dist1 * 3.8) * 0.24;
+    const beam = inFan * streak * Math.exp(-dist1 * 3.6) * 0.25;
     r += beam * 1.05;
     g += beam * 0.96;
     b += beam * 0.84;
   }
 
   // Soft atmospheric halo around floodlight banks
-  const halo1 = Math.exp(-dist1 * dist1 * 38.0) * 0.36;
+  const halo1 = Math.exp(-dist1 * dist1 * 32.0) * 0.34;
   const dist2 = Math.hypot((px - BANK2_X) * AR, py - BANK2_Y);
-  const halo2 = Math.exp(-dist2 * dist2 * 65.0) * 0.20;
+  const halo2 = Math.exp(-dist2 * dist2 * 58.0) * 0.18;
   r += halo1 * 1.12 + halo2 * 1.10;
   g += halo1 * 1.02 + halo2 * 0.95;
   b += halo1 * 0.90 + halo2 * 0.72;
 
-  // Bokeh discs
+  // Bokeh discs (soft defocused circle-of-confusion edges)
   for (let i = 0; i < bokehDiscs.length; i++) {
     const bd = bokehDiscs[i];
     const d = Math.hypot((px - bd.x) * AR, py - bd.y);
-    if (d < bd.rad * 1.35) {
-      const core = 1 - sstep(bd.rad * 0.70, bd.rad, d);
-      const rim = Math.exp(-Math.pow((d - bd.rad * 0.84) / (bd.rad * 0.14), 2)) * bd.ring;
-      const w = (core * 0.68 + rim) * 0.95;
+    if (d < bd.rad * 1.45) {
+      const core = 1 - sstep(bd.rad * 0.55, bd.rad * 1.15, d);
+      const rim = Math.exp(-Math.pow((d - bd.rad * 0.78) / (bd.rad * 0.18), 2)) * bd.ring;
+      const w = (core * 0.65 + rim) * 0.90;
       r += bd.col[0] * w;
       g += bd.col[1] * w;
       b += bd.col[2] * w;
@@ -357,10 +374,10 @@ for (let y = 0; y < H; y++) {
       // Rainwater puddles with Beer-Lambert shallow transparency
       const pRaw = evalPuddle(wx, wz);
       const waterDepth = Math.max(0, pRaw);
-      // Smooth depth curve: shallow edges still let red tartan & white lines show through!
-      const puddleMask = sstep(0.0, 0.025, waterDepth);
+      const puddleMask = sstep(0.004, 0.042, waterDepth);
+      const normBlend = sstep(-0.012, 0.032, pRaw);
       const deepWater = sstep(0.01, 0.14, waterDepth);
-      const dampMask = sstep(-0.075, 0.015, pRaw);
+      const dampMask = sstep(-0.085, 0.015, pRaw);
 
       // Raindrop concentric ripple rings in puddles
       let ripX = 0, ripZ = 0;
@@ -371,7 +388,7 @@ for (let y = 0; y < H; y++) {
           const rdz = wz - rp.z;
           const rDist = Math.hypot(rdx, rdz);
           if (rDist < rp.maxR && rDist > 0.004) {
-            const env = Math.exp(-Math.pow((rDist - rp.r0) / 0.12, 2)) * (1 - sstep(rp.maxR * 0.55, rp.maxR, rDist));
+            const env = Math.exp(-Math.pow((rDist - rp.r0) / 0.065, 2)) * (1 - sstep(rp.maxR * 0.45, rp.maxR, rDist));
             const slope = Math.cos((rDist - rp.r0) * rp.freq) * rp.amp * env;
             ripX += (rdx / rDist) * slope;
             ripZ += (rdz / rDist) * slope;
@@ -381,8 +398,8 @@ for (let y = 0; y < H; y++) {
 
       const windNx = (fbm(wx * 4.5, wz * 3.0, 3) - 0.5) * 0.014 + ripX * 1.45;
       const windNz = (fbm(wx * 4.5 + 8.2, wz * 3.0 + 3.9, 3) - 0.5) * 0.014 + ripZ * 1.45;
-      nx = mix(nx, windNx, puddleMask);
-      nz = mix(nz, windNz, puddleMask);
+      nx = mix(nx, windNx, normBlend);
+      nz = mix(nz, windNz, normBlend);
       const N = norm3(nx, ny, nz);
 
       // Albedo: rich crimson-terracotta EPDM tartan + crisp painted white lines
@@ -447,6 +464,32 @@ for (let y = 0; y < H; y++) {
       r = mix(r, skyHR * 0.85, fog);
       g = mix(g, skyHG * 0.85, fog);
       b = mix(b, skyHB * 0.85, fog);
+    }
+
+    // Crisp hair-thin backlit rain streaks inside the floodlight cones
+    if (px > 0.30 && py > 0.12 && py < 0.74) {
+      let streakSum = 0;
+      for (let i = 0; i < rainStreaks.length; i++) {
+        const rs = rainStreaks[i];
+        if (Math.abs(px - rs.x) > 0.015 || Math.abs(py - rs.y) > rs.dy + 0.01) continue;
+        const apx = (px - rs.x) * AR;
+        const apy = py - rs.y;
+        const abx = rs.dx * AR;
+        const aby = rs.dy;
+        const abLen2 = abx * abx + aby * aby;
+        const t = clamp((apx * abx + apy * aby) / abLen2, 0, 1);
+        const distSeg = Math.hypot(apx - abx * t, apy - aby * t);
+        if (distSeg < rs.w * 2.2) {
+          const endFade = Math.sin(t * Math.PI);
+          const profile = 1 - sstep(rs.w * 0.3, rs.w * 2.0, distSeg);
+          streakSum += profile * endFade * rs.bright;
+        }
+      }
+      if (streakSum > 0) {
+        r += streakSum * 1.05;
+        g += streakSum * 0.98;
+        b += streakSum * 0.88;
+      }
     }
 
     // Calm dark left third for desktop icons + subtle vignette
