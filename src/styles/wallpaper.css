@@ -894,6 +894,35 @@
   font-size: 0.76rem;
 }
 
+.dl-qr {
+  display: none;
+}
+
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .dl-qr {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+}
+
+.dl-qr svg {
+  flex: none;
+  border-radius: 6px;
+}
+
+.dl-qr p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.dl-qr strong {
+  display: block;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
 .wp-dl-noscript {
   margin: 0.25rem 0 0;
   padding-left: 1.1rem;

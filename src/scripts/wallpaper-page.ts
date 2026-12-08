@@ -204,6 +204,9 @@ if (sizeSelect && dlPrimary) {
     fileOpts.every((o) => dims(o)[0] > dims(o)[1]) &&
     screenH <= tallest * 1.35;
 
+  // A sideways file never "fits": a phone picture seen on a computer (or the reverse) gets the largest file.
+  const sideways = fileOpts.every((o) => dims(o)[0] > dims(o)[1] !== screenW > screenH);
+
   if (cropForPhone) {
     sizeSelect.value = 'crop:auto';
     document.querySelector('[data-dl-value="crop:auto"] strong')?.insertAdjacentHTML('beforeend', ' <em class="dl-best">Best fit</em>');
@@ -211,6 +214,10 @@ if (sizeSelect && dlPrimary) {
       bestHint.textContent = 'Cut upright for your phone. The full wide picture is in More sizes.';
       bestHint.hidden = false;
     }
+  } else if (sideways) {
+    const area = (o: HTMLOptionElement) => dims(o)[0] * dims(o)[1];
+    const largest = [...fileOpts].sort((a, b) => area(b) - area(a))[0];
+    if (largest) largest.selected = true;
   } else if (fileOpts.length > 1) {
     let best: HTMLOptionElement | null = null;
     let bestScore = Infinity;

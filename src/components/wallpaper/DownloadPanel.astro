@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import qrcode from 'qrcode-generator';
 import Ad from '../Ad.astro';
 import { img } from '../../lib/utils';
 import { SITE } from '../../site.config.mjs';
@@ -61,6 +62,22 @@ const groups = [
         { name: 'Phone & tablet', opts: CROPS_MOBILE.map(cropOpt) },
       ]),
 ];
+
+// Phone pictures seen on a computer: a QR code drawn at build time opens this page on the phone.
+let qrPath = '';
+let qrSize = 0;
+if (portrait) {
+  const qr = qrcode(0, 'M');
+  qr.addData(new URL(`/wallpaper/${slug}/`, SITE.url).href);
+  qr.make();
+  const n = qr.getModuleCount();
+  qrSize = n + 4;
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      if (qr.isDark(y, x)) qrPath += `M${x + 2} ${y + 2}h1v1h-1z`;
+    }
+  }
+}
 ---
 <div class="downloads" id="wp-downloads">
   <a
@@ -94,6 +111,15 @@ const groups = [
       ))}
     </div>
   </details>
+  {portrait && (
+    <div class="dl-qr">
+      <svg viewBox={`0 0 ${qrSize} ${qrSize}`} width="108" height="108" role="img" aria-label="QR code that opens this wallpaper on your phone" shape-rendering="crispEdges">
+        <rect width={qrSize} height={qrSize} fill="#fff" />
+        <path d={qrPath} fill="#000" />
+      </svg>
+      <p><strong>Get it on your phone</strong> Point your phone camera at the code to open this wallpaper there.</p>
+    </div>
+  )}
   <select id="wp-dl-size" class="wp-dl-select" hidden aria-hidden="true" tabindex="-1">
     {downloads.map((dl, i) => (
       <option
