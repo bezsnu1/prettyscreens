@@ -208,6 +208,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.52 Guide: wallpaper won't change or keeps resetting** (done 2026-12-08: `/guides/wallpaper-wont-change/`, listed in `/guides/`, linked from the Windows 11, iPhone, Android and macOS guides) — slideshow/Spotlight, Focus, themes, managed PCs.
 
 ## Completed Log
+- **2026-12-08**: 11.2 quality sweep: stories of five more short-story wallpapers (maple canopy, sea stacks, hoarfrost, lavender lake, violet snowy plain) extended with device-use hints. Only `story` text changed. 11.1 skipped: past the 400-wallpaper cap.
 - **2026-12-08**: 11.4 / A.52: new guide `/guides/wallpaper-wont-change/` (fixes for a wallpaper that will not change or resets on Windows, Mac, iPhone, Android); listed in `/guides/`, linked from four device guides. 11.1 skipped: past the 400-wallpaper cap.
 - **2026-12-08**: 11.4: new guide `/guides/save-wallpaper-to-device/` (where downloads land on iPhone, Android, Windows, Mac; fixes when a file will not save); listed in `/guides/`, linked from the iPhone, Android and Windows 11 guides. 11.1 skipped: catalogue is already past the 400-wallpaper cap.
 - **2026-12-08**: 11.2 quality sweep: stories of five snowy/night/still-life wallpapers extended with device-use hints (lock-screen clock, OLED, icon room, 21:9 taskbar). Only `story` text changed.
