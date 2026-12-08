@@ -409,3 +409,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-08**: Thumbnail weight cap in `lib.mjs` (`writeThumbs`: webp ~90 KB, AVIF ~70 KB, stepping quality down); the 52 heaviest regenerated, about 2 MB lighter in total, largest webp 204 -> 175 KB.
 - **2026-12-08**: "Match with similar color" on wallpaper pages now compares whole palettes within the same colour family (dark photos used to match any other dark file) and no longer repeats the pictures already under similar wallpapers.
 - **2026-12-08**: 11.4: new guide `/guides/material-you-wallpaper-colors/` (how Android builds accent colours from a wallpaper, what gives clean or muddy themes, fixes); linked from the guides index and the Android guide.
+- **2026-12-08**: 11.2: stories of the 5 shortest wallpaper stories (ring, fern, tree farm, tea plantation, mountain hut) expanded to ~200–240 characters from facts already in their descriptions.

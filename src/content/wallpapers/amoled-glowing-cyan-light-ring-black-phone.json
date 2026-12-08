@@ -1,7 +1,7 @@
 {
   "title": "Glowing Cyan Light Ring on Black",
   "description": "One thin glowing cyan ring of light floats in the middle of a pure black background, a calm minimal design for OLED and AMOLED phones.",
-  "story": "A single clean circle of light and nothing else. Its soft glow fades fast into true black.",
+  "story": "A single clean circle of light and nothing else. Its soft cyan glow fades quickly into true black, so on an OLED or AMOLED phone the pixels around the ring stay switched off. Icons and widgets sit calmly around the empty centre.",
   "category": "dark",
   "tags": [
     "amoled",
