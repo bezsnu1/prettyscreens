@@ -1,4 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
+import { curateOrder } from './utils';
 
 type Wp = CollectionEntry<'wallpapers'>;
 
@@ -156,7 +157,7 @@ const maxSize = (w: Wp) => {
  * Wallpapers whose aspect ratio fits the target: ±8% for desktop sizes, ±16% for portrait
  * screens (phones always crop the sides of a 9:16–9:17.5 image on a 19.5:9/20:9 display, and
  * our portrait sources are ~0.515, i.e. 11–14% wider than modern phones). Images at least as
- * large as the target come first (largest first), then the best smaller ones.
+ * large as the target come first, then the best smaller ones.
  */
 export function matchResolution(all: Wp[], r: Resolution): Wp[] {
   const target = r.width / r.height;
@@ -166,11 +167,8 @@ export function matchResolution(all: Wp[], r: Resolution): Wp[] {
     const s = maxSize(w);
     return s.width >= r.width && s.height >= r.height;
   };
-  const px = (w: Wp) => {
-    const s = maxSize(w);
-    return s.width * s.height;
-  };
-  return [...fits].sort((a, b) => Number(big(b)) - Number(big(a)) || px(b) - px(a));
+  // Sharp-enough files first; inside each half, the curated order (the sort is stable).
+  return curateOrder(fits).sort((a, b) => Number(big(b)) - Number(big(a)));
 }
 
 export const MIN_MATCHES = 6;

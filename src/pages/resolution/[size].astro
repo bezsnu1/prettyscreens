@@ -73,7 +73,7 @@ const jsonLd = [
     <a href={r.guide.href}>{r.guide.label} →</a>
   </p>
 
-  <Grid items={items} filterable={true} maxSsrItems={48} />
+  <Grid items={items} ranked={items.slice(0, 48).map((wp, rank) => ({ wp, rank }))} filterable={true} order="featured" />
 
   <section class="res-more" aria-labelledby="res-more-heading">
     <h2 id="res-more-heading">Other sizes</h2>

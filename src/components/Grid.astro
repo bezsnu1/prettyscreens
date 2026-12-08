@@ -99,6 +99,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
   data-default-sort={featured ? 'featured' : 'newest'}
   data-grid-interactive={interactive ? '1' : undefined}
   data-more-src={moreSrc && moreCount > 0 ? moreSrc : undefined}
+  data-total={scope ? totalCount : undefined}
   data-all-src={scope?.src}
   data-all-mask={scope?.mask}
 >
@@ -166,7 +167,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
     <button type="button" class="btn secondary" data-filter-reset>Reset filters</button>
   </div>
 
-  {shownTotal > pageSize && (
+  {(shownTotal > pageSize || scope) && (
     <div class="load-more-wrap" data-load-more-wrap>
       <button type="button" class="btn secondary" data-load-more>Load more wallpapers</button>
     </div>
@@ -174,7 +175,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
 
   {totalCount > shownTotal && (
     <p class="muted" data-partial-note style="text-align:center;margin-top:0.85rem;font-size:0.84rem;">
-      Showing {featured ? 'featured' : 'newest'} {shownTotal} of {totalCount} — <a href="/search/">browse all in Search →</a>
+      {scope ? 'Looking for something specific?' : `Showing ${featured ? 'featured' : 'newest'} ${shownTotal} of ${totalCount}.`} <a href="/search/">Search all wallpapers →</a>
     </p>
   )}
 </div>

@@ -10,6 +10,7 @@ function initGrid(root: HTMLElement): void {
   if (!container) return;
 
   const pageSize = Number(root.getAttribute('data-page-size')) || 24;
+  const total = Number(root.getAttribute('data-total')) || 0;
   const adEvery = Number(root.getAttribute('data-ad-every')) || 0;
   const deviceDefault = root.getAttribute('data-device-default') === '1';
 
@@ -354,8 +355,11 @@ function initGrid(root: HTMLElement): void {
     }
     if (emptyEl) emptyEl.hidden = matchedCount > 0;
     // While more cards wait on the server, keep the button: the next fetch may add matches.
-    if (loadMoreWrap) loadMoreWrap.hidden = matchedCount <= visibleLimit && !moreSrc;
-    if (countEl && moreSrc) countEl.textContent = `Showing ${shownCount}`;
+    if (loadMoreWrap) loadMoreWrap.hidden = matchedCount <= visibleLimit && !moreSrc && !allSrc;
+    // Until the whole list is here, count against the page's real total (unknown per device on Home).
+    if (countEl && (moreSrc || allSrc)) {
+      countEl.textContent = deviceDefault || !allSrc ? `Showing ${shownCount}` : `Showing ${shownCount} of ${total}`;
+    }
     balanceTail();
     placeAds();
     requestAnimationFrame(() => {
@@ -446,9 +450,11 @@ function initGrid(root: HTMLElement): void {
 
   loadMoreBtn?.addEventListener('click', () => {
     visibleLimit += pageSize;
-    if (moreSrc) {
+    // The cards in the HTML (and the first extra batch) run out: fetch the page's whole list.
+    const needsAll = !moreSrc && Boolean(allSrc) && visibleLimit > matchedCards.length;
+    if (moreSrc || needsAll) {
       loadMoreBtn.disabled = true;
-      void fetchMore().then(() => {
+      void (needsAll ? fetchAll() : fetchMore()).then(() => {
         loadMoreBtn.disabled = false;
         apply(false);
       });
