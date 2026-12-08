@@ -84,6 +84,7 @@ const colorFilters: ColorFamily[] = ['black', 'blue', 'purple', 'green', 'orange
     <h2 style="margin-top:1.5rem;width:100%;text-align:left;">Suggested wallpapers</h2>
     <div class="grid" id="search-suggested" style="width:100%;text-align:left;"></div>
   </div>
+  <div class="grid-box">
   <div class="grid" id="search-results">
     <div class="wh-skel" aria-hidden="true"></div>
     <div class="wh-skel" aria-hidden="true"></div>
@@ -91,6 +92,10 @@ const colorFilters: ColorFamily[] = ['black', 'blue', 'purple', 'green', 'orange
     <div class="wh-skel" aria-hidden="true"></div>
     <div class="wh-skel" aria-hidden="true"></div>
     <div class="wh-skel" aria-hidden="true"></div>
+  </div>
+  </div>
+  <div class="load-more-wrap" id="search-more-wrap" hidden>
+    <button type="button" class="btn secondary" id="search-more">Load more wallpapers</button>
   </div>
 
   <script>

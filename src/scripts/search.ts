@@ -18,6 +18,11 @@ const acChips = document.getElementById('search-ac-chips');
 const recentWrap = document.getElementById('search-recent-wrap');
 const recentChips = document.getElementById('search-recent-chips');
 const recentClearBtn = document.getElementById('search-recent-clear');
+const moreWrap = document.getElementById('search-more-wrap');
+const moreBtn = document.getElementById('search-more');
+
+// Results arrive in batches: hundreds of cards at once make typing and scrolling crawl on phones.
+const BATCH = 48;
 
 if (form && input && status && results) {
   let activeOrientation = 'all';
@@ -103,7 +108,7 @@ if (form && input && status && results) {
         const isSaved = savedSet.has(item.slug);
         const dlHref = item.dl ? item.thumb.replace(/thumb\.webp$/, item.dl) : item.thumb.replace(/thumb\.webp$/, 'preview.webp');
         return `
-          <article class="card" style="background:${safeHex(item.color)}">
+          <article class="card" style="background:${safeHex(item.color)};--r:${Math.ceil((200 * item.height) / item.width)}">
             <a class="card-link" href="/wallpaper/${encodeURIComponent(item.slug)}/" aria-label="${escHtml(item.title)}">
               <img src="${escHtml(item.thumb)}" alt="${escHtml(item.title)}" width="600" height="${thumbH}" loading="lazy" decoding="async" />
               <span class="card-badges" aria-hidden="true">${badge}</span>
@@ -149,6 +154,15 @@ if (form && input && status && results) {
       .join('');
   };
 
+  let pending: SearchIndexItem[] = [];
+  const showBatch = () => {
+    results.setAttribute('data-grid-container', '');
+    results.insertAdjacentHTML('beforeend', renderCards(pending.slice(0, BATCH)));
+    pending = pending.slice(BATCH);
+    if (moreWrap) moreWrap.hidden = pending.length === 0;
+  };
+  moreBtn?.addEventListener('click', showBatch);
+
   const render = (items: SearchIndexItem[], query: string, all: SearchIndexItem[]) => {
     const notes: string[] = [];
     if (activeOrientation === 'landscape') notes.push('Desktop');
@@ -172,6 +186,8 @@ if (form && input && status && results) {
 
     if (items.length === 0 && emptyBox && suggestedGrid) {
       results.innerHTML = '';
+      pending = [];
+      if (moreWrap) moreWrap.hidden = true;
       emptyBox.hidden = false;
       if (emptyMsg) {
         emptyMsg.innerHTML = `Try a broader word (mountain, space, minimal, forest) or <a href="/create/">make your own →</a>`;
@@ -179,7 +195,9 @@ if (form && input && status && results) {
       suggestedGrid.innerHTML = renderCards(all.slice(0, 6));
     } else {
       if (emptyBox) emptyBox.hidden = true;
-      results.innerHTML = renderCards(items);
+      results.innerHTML = '';
+      pending = items;
+      showBatch();
     }
   };
 
