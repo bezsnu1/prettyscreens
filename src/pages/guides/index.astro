@@ -340,6 +340,12 @@ const jsonLd = [
     Practical step-by-step instructions for setting crisp, uncropped backgrounds on every device—plus a live screen resolution checker to help you download the sharpest fit.
   </p>
 
+  <nav class="guides-jump" aria-label="Jump to a guide group">
+    {sections.map((sec) => (
+      <a href={`#guides-${sec.key}`}>{sec.name} <span class="muted">({sec.items.length})</span></a>
+    ))}
+  </nav>
+
   {sections.map((sec) => (
     <section aria-labelledby={`guides-${sec.key}`}>
       <h2 class="guides-section-title" id={`guides-${sec.key}`}>{sec.name}</h2>

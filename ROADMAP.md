@@ -202,6 +202,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [ ] **A.48 Guide: wallpapers for iPhone Dynamic Island and lock-screen widgets** — which pictures keep the clock, widgets and island readable (`src/pages/guides/`, link from the iPhone and Focus guides).
 - [ ] **A.49 Guide: wallpapers for tablets in landscape vs portrait (Android tablets)** — rotation, cropping and picking a size; link from `/android/` and the cropping guide.
 
+- [x] **A.50 Guides index: compact on mobile + jump links** (done 2026-12-08) — 40+ guides made a very long page at 390px; cards are tighter, the redundant "Read guide" line is hidden on phones and a chip row jumps to each group (`src/pages/guides/index.astro`, `components.css`).
 
 ## Completed Log
 - **2026-12-08**: 11.1 — new code phone wallpaper `koi-pond-lotus-lily-pads-rippled-water-phone` (1440×3120, contrast 0.47 / saturation 0.47, similarity gate passed): koi pond from above, refracted koi and pebble bed under ring ripples, sun glints, lily pads and a layered-petal lotus (`scripts/render-koi-pond-lotus-ripples.mjs`). Retired 2 flat portrait pieces (queue now 10). Build and audit pass.
@@ -415,3 +416,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-08**: 11.4: new guide `/guides/material-you-wallpaper-colors/` (how Android builds accent colours from a wallpaper, what gives clean or muddy themes, fixes); linked from the guides index and the Android guide.
 - **2026-12-08**: 11.2: stories of the 5 shortest wallpaper stories (ring, fern, tree farm, tea plantation, mountain hut) expanded to ~200–240 characters from facts already in their descriptions.
 - **2026-12-08**: A.47: new guide `/guides/mac-menu-bar-notch-wallpaper/` (menu bar legibility, notch, MacBook native sizes, settings); linked from the guides index, the macOS guide and `/mac/`. Catalog is past the 400 cap, so no new wallpapers.
+- **2026-12-08**: A.50: `/guides/` is more compact on phones (smaller cards) and has jump chips to Phone / Desktop / Tips groups.

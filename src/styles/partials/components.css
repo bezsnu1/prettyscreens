@@ -284,6 +284,30 @@
   color: var(--brand);
 }
 
+@media (max-width: 639px) {
+  .guides-grid { gap: 10px; }
+  .guide-card { padding: 0.9rem 1rem; gap: 0.35rem; }
+  .guide-card h3 { font-size: 1rem; }
+  .guide-card p { font-size: 0.86rem; }
+  .guide-cta { display: none; }
+}
+
+.guides-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 1.1rem 0 0;
+}
+
+.guides-jump a {
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
 .guide-article ol,
 .guide-article ul {
   padding-left: 1.35rem;
@@ -427,7 +451,7 @@
   flex-shrink: 0;
 }
 
-.guides-section-title { margin: 2.2rem 0 0.25rem; font-size: 1.35rem; }
+.guides-section-title { margin: 2.2rem 0 0.25rem; font-size: 1.35rem; scroll-margin-top: 5rem; }
 .guides-section-blurb { margin: 0; }
 .guides-section-blurb + .guides-grid { margin-top: 1rem; }
 
