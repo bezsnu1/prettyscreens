@@ -31,7 +31,7 @@ await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const { port } = server.address();
 const routes = ['/', '/discover/', '/create/', '/search/', '/search-index.json'];
 
-console.log(`=== Wallpaper Haven Local Benchmark (dist/) ===`);
+console.log(`=== Pretty Screens Local Benchmark (dist/) ===`);
 for (const route of routes) {
   const t0 = performance.now();
   const r = await fetch(`http://127.0.0.1:${port}${route}`);

@@ -1,4 +1,4 @@
-Contact: mailto:hello@wallpaperhaven.example
+Contact: mailto:contact@prettyscreens.com
 Preferred-Languages: en, pl
 Canonical: https://tapety.bezsnu1.workers.dev/.well-known/security.txt
 Expires: 2028-01-01T00:00:00.000Z

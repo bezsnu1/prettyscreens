@@ -42,8 +42,11 @@ const jsonLd = [
 ];
 const pageTitle =
   [`${d.title} – Premium Wallpaper`, `${d.title} – Premium`, d.title].find((t) => t.length <= 60) ?? d.title;
+// Google cuts descriptions at ~160 characters: drop the closing "Includes…" sentence when it would not fit.
+const metaDescription =
+  d.description.length <= 158 ? d.description : d.description.replace(/\s*Includes [^.]*\.\s*$/, '');
 ---
-<Base title={pageTitle} description={d.description} image={d.preview} noindex={!live} jsonLd={jsonLd}>
+<Base title={pageTitle} description={metaDescription} image={d.preview} noindex={!live} jsonLd={jsonLd}>
   <div class="pp">
     <div class="pp-previews">
     <figure class="pp-media">

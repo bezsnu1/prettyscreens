@@ -201,8 +201,16 @@ const breadcrumbJsonLd = {
 };
 const has4kInTitle = /\b4k\b/i.test(d.title);
 const tierTag = tier === '4K' && !has4kInTitle ? '4K ' : '';
+// Phone wallpapers: people search "… iphone wallpaper" / "… phone wallpaper",
+// so name the device in the title when it fits.
+const hasDeviceInTitle = /\b(iphone|phone|android|mobile)\b/i.test(d.title);
+const phoneTitles =
+  d.orientation === 'portrait' && !hasDeviceInTitle
+    ? [`${d.title} – Free iPhone Wallpaper`, `${d.title} – Free Phone Wallpaper`, `${d.title} – Phone Wallpaper`]
+    : [];
 const pageTitle =
   [
+    ...phoneTitles,
     `${d.title} – Free ${tierTag}Wallpaper`,
     `${d.title} – ${tierTag}Wallpaper`,
     `${d.title} Wallpaper`,

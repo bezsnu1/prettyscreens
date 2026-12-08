@@ -1,6 +1,6 @@
 // Main site settings – change these first.
 export const SITE = {
-  name: 'Wallpaper Haven',
+  name: 'Pretty Screens',
   url: 'https://tapety.stenoblockt4.workers.dev', // your final domain, e.g. https://yourdomain.com
   tagline: 'Free high-quality wallpapers for desktop and phone',
   description:
@@ -11,7 +11,7 @@ export const SITE = {
   adsenseClient: '', // can also be set via env PUBLIC_ADSENSE_CLIENT
   // Optional Cloudflare Web Analytics token (cookieless). Empty = disabled.
   cfAnalyticsToken: '', // can also be set via env PUBLIC_CF_ANALYTICS_TOKEN
-  contactEmail: 'contact@example.com',
+  contactEmail: 'contact@prettyscreens.com',
   // Premium wallpapers sold via Lemon Squeezy (see docs/PREMIUM.md). false = /premium/ is not linked.
   premiumEnabled: false,
   // Optional monetization switches (README → "Monetyzacja"). Empty = hidden everywhere.

@@ -98,10 +98,16 @@ const tagTitle =
     `Free ${label} Wallpapers`,
     `${label} Wallpapers`,
   ].find((t) => t.length <= 60) ?? `${label} Wallpapers`;
+const tagNoun = items.length === 1 ? 'wallpaper' : 'wallpapers';
+const tagDescription =
+  `${items.length} free ${name} ${tagNoun}${count4k > 0 ? ` (${count4k} in 4K)` : ''} for ${devices}. ` +
+  (desktopCount
+    ? 'Sharp, watermark-free downloads sized for your screen, including dual monitors.'
+    : 'Sharp, watermark-free downloads sized for iPhone and Android screens.');
 ---
 <Base
   title={tagTitle}
-  description={`${items.length} free ${name} wallpapers${count4k > 0 ? ` (${count4k} in 4K)` : ''} for ${devices}. Sharp, watermark-free downloads sized for your screen, including dual monitors.`}
+  description={tagDescription}
   noindex={items.length < 3}
   jsonLd={[breadcrumbJsonLd, listJsonLd]}
 >
