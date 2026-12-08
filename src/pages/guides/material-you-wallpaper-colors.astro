@@ -1,0 +1,92 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/material-you-wallpaper-colors/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Material You Wallpaper Colors', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Material You Wallpaper Colors: Choose a Theme-Friendly Pick"
+  description="How Android builds its Material You accent colours from your wallpaper, which pictures give clean themes, and how to fix muddy or wrong colours."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Material You colours</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Material You wallpaper colors: how to pick a picture that themes your phone well</h1>
+    <p class="muted">
+      On Android 12 and later, the wallpaper does more than sit behind your icons. The system reads its colours and
+      repaints quick settings, buttons, widgets and, on Pixel phones, supported app icons. A good pick gives a clean,
+      matching theme. A poor one gives a muddy grey-brown or an accent you never wanted. Here is how it works and how to
+      choose.
+    </p>
+
+    <h2>How Android picks the colours</h2>
+    <p>
+      When you set a wallpaper, Android samples its pixels and finds the dominant hues. It then builds a full palette
+      around one of them: a main accent, a softer secondary accent and neutral surface tones tinted with the same hue.
+      Several candidate palettes are offered, usually under <strong>Wallpaper &amp; style</strong> and then
+      <strong>Wallpaper colors</strong>, so you can switch between a colour taken from the picture and a more muted
+      alternative.
+    </p>
+    <p>
+      The key point: the system favours colours that cover a lot of the picture and are reasonably saturated. A tiny
+      bright detail rarely wins against a large area of another colour.
+    </p>
+
+    <h2>What gives a clean theme</h2>
+    <ul>
+      <li><strong>One clear dominant hue.</strong> A deep blue ocean, a green forest or a warm orange sunset gives Android an obvious choice. Pictures with five equal colours force a compromise.</li>
+      <li><strong>Moderate saturation.</strong> Colours that are rich but not neon produce balanced accents. Pale pastels give soft themes, and very vivid ones can look loud on buttons.</li>
+      <li><strong>A large area of the colour.</strong> A purple nebula that fills the frame themes the phone purple; a small purple flower on grey leaves does not.</li>
+      <li><strong>Not too dark.</strong> Near-black pictures leave little colour to read, so the result leans grey or falls back on a default blue. A dark wallpaper with one glowing colour still works well.</li>
+    </ul>
+
+    <h2>What gives muddy or surprising results</h2>
+    <ul>
+      <li><strong>Photos with lots of beige, grey or brown.</strong> Neutral scenes produce low-chroma palettes that feel flat.</li>
+      <li><strong>Busy multicolour patterns.</strong> The system averages them, and the result is often a dull in-between tone.</li>
+      <li><strong>Skin tones and food.</strong> Large orange-pink areas push the theme towards salmon or peach, which is rarely what people want.</li>
+      <li><strong>Heavy vignettes.</strong> A dark frame around a bright centre shrinks the usable colour area.</li>
+    </ul>
+
+    <h2>Fixing a theme you do not like</h2>
+    <ol>
+      <li><strong>Try the other palettes.</strong> Open <strong>Wallpaper &amp; style</strong> and tap each colour option. Android usually offers four to six choices from the same picture.</li>
+      <li><strong>Re-set the wallpaper.</strong> The palette is built when you apply the picture, so apply it again after changing crop or position. A different crop can change which colour dominates.</li>
+      <li><strong>Pick a calmer partner for the home screen.</strong> The theme follows the home screen picture on most phones, so a lock screen with a different mood does not need to match. See <a href="/guides/lock-vs-home-screen/">lock screen vs home screen</a>.</li>
+      <li><strong>Make your own crop.</strong> In the <a href="/create/">Wallpaper Maker</a> you can tint or darken a picture so one colour stands out.</li>
+    </ol>
+
+    <h2>Colour pages that make this easy</h2>
+    <p>
+      Each wallpaper here is sorted by its measured colour, so you can browse by the theme you want:
+      <a href="/color/blue/">blue</a>, <a href="/color/green/">green</a>, <a href="/color/purple/">purple</a>,
+      <a href="/color/red/">red</a> and the other <a href="/color/">colour pages</a>. Add the
+      <a href="/android/">Android collection</a> for sizes that fit Pixel and Galaxy screens, and the
+      <a href="/amoled/">AMOLED wallpapers</a> if you want deep blacks with a single coloured glow.
+    </p>
+    <p>
+      Samsung phones with One UI 5 or later have a similar Color palette option (see the
+      <a href="/guides/samsung/">Samsung guide</a> for the basics). The general steps for setting any picture are in the
+      <a href="/guides/android/">Android guide</a>, and if the dark theme turns out too bright, see
+      <a href="/guides/light-and-dark-mode-wallpapers/">wallpapers for light and dark mode</a>.
+    </p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/android/" class="btn">Browse Android wallpapers</a>
+      <a href="/color/" class="btn secondary">Browse by colour</a>
+    </div>
+  </article>
+</Base>
