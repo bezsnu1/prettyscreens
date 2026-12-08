@@ -66,6 +66,12 @@
 .search-filter-bar {
   margin-top: 0.4rem;
 }
+@media (max-width: 640px) {
+  /* One swipeable row of suggestions, so results start on the first screen. */
+  .search-suggestions { flex-wrap: nowrap; margin: 0.6rem 0; }
+  .search-suggestion-chips { flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 3px; mask-image: linear-gradient(90deg, #000 88%, #0000); }
+  .search-suggestion-chips > * { flex: none; white-space: nowrap; }
+}
 
 .cat-cards {
   display: grid;

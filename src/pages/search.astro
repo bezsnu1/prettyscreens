@@ -54,27 +54,22 @@ const colorFilters: ColorFamily[] = ['black', 'blue', 'purple', 'green', 'orange
     </div>
   </div>
 
-  <div class="filter-bar search-filter-bar" role="region" aria-label="Filter search results">
-    <div class="filter-group" role="group" aria-label="Filter by orientation">
-      <span class="filter-label">Device</span>
-      <button type="button" class="filter-pill is-active" data-search-orientation="all" aria-pressed="true">All</button>
-      <button type="button" class="filter-pill" data-search-orientation="landscape" aria-pressed="false">Desktop</button>
-      <button type="button" class="filter-pill" data-search-orientation="portrait" aria-pressed="false">Phone</button>
+  <div class="fbar search-filter-bar" role="region" aria-label="Filter search results">
+    <div class="fbar-group" role="group" aria-label="Filter by orientation">
+      <span class="fbar-label">Device</span>
+      <button type="button" class="fbar-btn is-active" data-search-orientation="all" aria-pressed="true">All</button>
+      <button type="button" class="fbar-btn" data-search-orientation="landscape" aria-pressed="false">Desktop</button>
+      <button type="button" class="fbar-btn" data-search-orientation="portrait" aria-pressed="false">Phone</button>
     </div>
 
-    <!-- Clickable Color Dots Filter (Item 44) -->
-    <div class="filter-group" role="group" aria-label="Filter by color">
-      <span class="filter-label">Color</span>
-      <button type="button" class="filter-pill is-active" data-search-color="all" aria-pressed="true">All</button>
-      {colorFilters.map((id) => {
-        const c = COLOR_META[id];
-        return (
-          <button type="button" class="filter-pill filter-pill-color" data-search-color={id} aria-pressed="false" title={c.label}>
-            <span class="color-pill-dot" style={`background:${c.swatch}`} aria-hidden="true"></span>
-            <span>{c.label}</span>
-          </button>
-        );
-      })}
+    <div class="fbar-group fbar-colors" role="group" aria-label="Filter by color">
+      <span class="fbar-label">Colour</span>
+      <button type="button" class="fbar-btn is-active" data-search-color="all" aria-pressed="true">All</button>
+      {colorFilters.map((id) => (
+        <button type="button" class="fbar-dot" data-search-color={id} aria-pressed="false" title={COLOR_META[id].label} style={`--dot:${COLOR_META[id].swatch}`}>
+          <span class="sr-only">{COLOR_META[id].label}</span>
+        </button>
+      ))}
     </div>
   </div>
 

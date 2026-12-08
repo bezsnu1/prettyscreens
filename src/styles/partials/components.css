@@ -360,12 +360,6 @@
   margin: 1rem 0;
 }
 
-.filter-pill-color {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.38rem;
-}
-
 .color-pill-dot {
   width: 10px;
   height: 10px;
