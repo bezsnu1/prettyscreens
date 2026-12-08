@@ -439,3 +439,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-08**: Search page on phones: tag suggestions take one swipeable row (was three) and the filters match the gallery (colour dots in one row), so results start on the first screen. Checked at 390px.
 - **2026-12-08**: Matching sets grew from 17 to 27 pairs (ice cave, fjord cabins, New Year fireworks, mountain hut, violet snow, cherry blossom, bamboo, lighthouse, frozen waterfall, emerald silk), each pair compared by eye.
 - **2026-12-08**: `/motivation/` on phones: themes and tool links take one swipeable row each, so the first quote wallpaper is on the first screen (was below the fold). Checked at 390px.
+- **2026-12-08**: Search no longer stays broken after one failed index download: it retries once and the next keystroke or Search tries again (before, only a page refresh helped).

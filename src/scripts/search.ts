@@ -24,13 +24,17 @@ if (form && input && status && results) {
   let vocab: string[] = [];
   let indexPromise: Promise<SearchIndexItem[]> | null = null;
 
+  const fetchIndex = () =>
+    fetch('/search-index.json').then((r) => {
+      if (!r.ok) throw new Error('Failed to load index');
+      return r.json() as Promise<SearchIndexItem[]>;
+    });
+
   const loadIndex = () => {
     if (!indexPromise) {
-      indexPromise = fetch('/search-index.json')
-        .then((r) => {
-          if (!r.ok) throw new Error('Failed to load index');
-          return r.json() as Promise<SearchIndexItem[]>;
-        })
+      // One retry for a dropped connection; a failure is not cached, so the next keystroke tries again.
+      indexPromise = fetchIndex()
+        .catch(() => new Promise((resolve) => setTimeout(resolve, 800)).then(fetchIndex))
         .then((data) => {
           const set = new Set<string>();
           data.forEach((item) => {
@@ -40,6 +44,7 @@ if (form && input && status && results) {
           vocab = [...set].sort();
           return data;
         });
+      indexPromise.catch(() => (indexPromise = null));
     }
     return indexPromise;
   };
@@ -227,7 +232,7 @@ if (form && input && status && results) {
       if (termGroups.length) matched.sort((a, b) => named(b) - named(a));
       render(matched, query, all);
     } catch {
-      status.textContent = 'Could not load the wallpaper index right now. Please refresh and try again.';
+      status.textContent = 'Search could not load. Check your connection and press Search to try again.';
       results.innerHTML = '';
     }
   };
