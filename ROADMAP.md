@@ -423,3 +423,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-08**: 11.2: stories of the 5 shortest wallpaper stories (ring, fern, tree farm, tea plantation, mountain hut) expanded to ~200–240 characters from facts already in their descriptions.
 - **2026-12-08**: A.47: new guide `/guides/mac-menu-bar-notch-wallpaper/` (menu bar legibility, notch, MacBook native sizes, settings); linked from the guides index, the macOS guide and `/mac/`. Catalog is past the 400 cap, so no new wallpapers.
 - **2026-12-08**: A.50: `/guides/` is more compact on phones (smaller cards) and has jump chips to Phone / Desktop / Tips groups.
+- **2026-12-08**: 11.1 — new code-rendered 4K wallpaper `lighthouse-beam-sweeping-sea-fog-night-4k` (volumetric beam through sea fog, wave-field sea, lamp-lit rock; contrast 0.41, saturation 0.37, `npm run similar` passed); retired 2 old ultrawide slugs per `docs/RETIRE_QUEUE.md`.
