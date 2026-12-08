@@ -189,7 +189,7 @@ export async function processImage(input, slug, meta = {}) {
     thumb: `${base}/thumb.webp`,
     preview: `${base}/preview.webp`,
     downloads,
-    added: prev.added ?? new Date().toISOString().slice(0, 10),
+    added: prev.added ?? new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
   };
   await fs.writeFile(jsonPath, JSON.stringify(data, null, 2) + '\n');
   // Pinterest pin image (1000×1500) for the "Pin" link on the wallpaper page

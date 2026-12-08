@@ -471,7 +471,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       title: existingMeta.title || it.meta.title,
       description: existingMeta.description || it.meta.description,
       story: existingMeta.story || it.meta.story,
-      added: existingMeta.added || new Date().toISOString().slice(0, 10),
+      added: existingMeta.added || new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
     });
     await fs.unlink(tmp).catch(() => {});
     console.log('published', it.slug);

@@ -81,7 +81,7 @@ console.log(
       color: hex,
       files: [`${width}×${height} original (${(meta.format || 'image').toUpperCase()})`],
       tags: [],
-      added: new Date().toISOString().slice(0, 10),
+      added: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
     },
     null,
     2,
