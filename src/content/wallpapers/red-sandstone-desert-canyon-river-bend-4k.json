@@ -1,0 +1,50 @@
+{
+  "title": "Red Sandstone Canyon and River Bend",
+  "description": "Towering terracotta sandstone cliffs wrap around an emerald-blue river horseshoe bend glowing in warm golden hour desert light.",
+  "story": "Late afternoon sun ignites sheer layered cliffs of burnt orange and red sandstone carved around a sweeping emerald river loop far below. Crisp rock strata and calm reflective water give the panorama dramatic depth across wide widescreen monitors. Its bold interplay of warm terracotta and cool turquoise pairs naturally with copper, dark slate, or deep teal UI palettes.",
+  "category": "nature",
+  "tags": [
+    "nature",
+    "canyon",
+    "desert",
+    "river",
+    "sunset",
+    "sandstone",
+    "desktop"
+  ],
+  "color": "#784838",
+  "family": "orange",
+  "palette": [
+    "#784838",
+    "#906048",
+    "#90a8c0",
+    "#c0d8d8",
+    "#d87830"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/red-sandstone-desert-canyon-river-bend-4k/thumb.webp",
+  "preview": "/wallpapers/red-sandstone-desert-canyon-river-bend-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/red-sandstone-desert-canyon-river-bend-4k/red-sandstone-desert-canyon-river-bend-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/red-sandstone-desert-canyon-river-bend-4k/red-sandstone-desert-canyon-river-bend-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/red-sandstone-desert-canyon-river-bend-4k/red-sandstone-desert-canyon-river-bend-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-08"
+}

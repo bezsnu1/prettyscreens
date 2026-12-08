@@ -1,0 +1,50 @@
+{
+  "title": "Misty Blue Hour Rolling Hills and Pines",
+  "description": "Fog drifts between layered blue-hour mountain ridges framed by dark spruce silhouettes on the right, a tranquil desktop background.",
+  "story": "Soft valley fog weaves through gentle overlapping hills as cool blue twilight lingers above a pale amber line along the distant horizon. Dark spruce crowns anchor the right side while the smooth foggy slopes on the left keep desktop icons easy to scan. This serene cool-toned landscape pairs comfortably with deep navy, muted steel blue, or soft white UI themes.",
+  "category": "nature",
+  "tags": [
+    "nature",
+    "mountains",
+    "mist",
+    "blue hour",
+    "hills",
+    "calm",
+    "desktop"
+  ],
+  "color": "#182838",
+  "family": "blue",
+  "palette": [
+    "#182838",
+    "#7890a8",
+    "#90a8c0",
+    "#486078",
+    "#607890"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/misty-blue-hour-rolling-hills-spruces-desktop/thumb.webp",
+  "preview": "/wallpapers/misty-blue-hour-rolling-hills-spruces-desktop/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/misty-blue-hour-rolling-hills-spruces-desktop/misty-blue-hour-rolling-hills-spruces-desktop-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/misty-blue-hour-rolling-hills-spruces-desktop/misty-blue-hour-rolling-hills-spruces-desktop-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/misty-blue-hour-rolling-hills-spruces-desktop/misty-blue-hour-rolling-hills-spruces-desktop-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-08"
+}
