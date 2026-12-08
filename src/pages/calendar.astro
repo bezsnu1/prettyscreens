@@ -1,0 +1,336 @@
+---
+import Base from '../layouts/Base.astro';
+import { getMatchingSets } from '../lib/pairs';
+import { img } from '../lib/utils';
+
+// Backgrounds come from matching sets, so a phone calendar uses the picture composed for phones
+// and a desktop calendar the wide one. Nothing is stretched or badly cropped.
+const PICKS = [
+  'snowy-limestone-peaks-alpenglow-wooden-fence-4k',
+  'rime-frosted-trees-ridge-sea-of-clouds-sunrise-4k',
+  'icy-snowy-coast-rocks-silky-waves-pastel-sunrise-4k',
+  'misty-green-fjord-valley-waterfalls-sunrise-ultrawide',
+  'golden-hour-saharan-desert-dunes',
+  'italian-dolomites-golden-larch-autumn-peaks',
+  'ancient-california-redwood-forest-sunbeams',
+  'lavender-field-rows-golden-sunset-farmhouse-4k',
+];
+const largest = (w: Awaited<ReturnType<typeof getMatchingSets>>[number]['desktop']) =>
+  img([...w.data.downloads].sort((a, b) => b.width * b.height - a.width * a.height)[0].file);
+const sets = await getMatchingSets();
+const backgrounds = PICKS.flatMap((id) => sets.filter((s) => s.desktop.id === id)).map(({ desktop, phone }) => ({
+  slug: desktop.id,
+  title: desktop.data.title,
+  thumb: img(desktop.data.thumb),
+  wide: largest(desktop),
+  tall: largest(phone),
+  color: desktop.data.color,
+}));
+
+const pageUrl = new URL('/calendar/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Calendar wallpaper', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Calendar Wallpaper Maker',
+    url: pageUrl,
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any (web browser)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+<Base
+  title="2027 Calendar Wallpaper Maker – Free Phone & Desktop"
+  description="Make a monthly calendar wallpaper for 2027: pick a month and a photo, then download it for your phone or desktop. Free, in your browser, no sign-up."
+  image={img('/wallpapers/golden-hour-saharan-desert-dunes/pin.jpg')}
+  imageWidth={1000}
+  imageHeight={1500}
+  imageAlt="Golden sand dunes at sunset"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Calendar wallpaper</span>
+  </nav>
+
+  <header class="cal-head">
+    <h1>Calendar wallpaper for any month</h1>
+    <p>Pick a month and a photo, download, done. Come back next month for a fresh one.</p>
+  </header>
+
+  <div class="cal" data-calendar-app data-backgrounds={JSON.stringify(backgrounds)}>
+    <form class="cal-controls" id="cal-form" autocomplete="off">
+      <div class="cal-row">
+        <label><span>Month</span><select name="month"></select></label>
+        <label><span>Week starts</span>
+          <select name="start"><option value="1">Monday</option><option value="0">Sunday</option></select>
+        </label>
+      </div>
+      <label><span>Size</span>
+        <select name="size">
+          <option value="auto">This screen</option>
+          <option value="1290x2796">iPhone (1290×2796)</option>
+          <option value="1080x2400">Android (1080×2400)</option>
+          <option value="1920x1080">Desktop Full HD (1920×1080)</option>
+          <option value="2560x1440">Desktop QHD (2560×1440)</option>
+          <option value="3840x2160">Desktop 4K (3840×2160)</option>
+        </select>
+      </label>
+      <div class="cal-bgs" role="group" aria-label="Background">
+        {backgrounds.map((b) => (
+          <button type="button" class="cal-bg" data-bg={b.slug} aria-pressed="false" title={b.title} style={`background:${b.color}`}>
+            <img src={b.thumb} alt="" width="96" height="96" loading="lazy" decoding="async" />
+            <span class="sr-only">{b.title}</span>
+          </button>
+        ))}
+        <button type="button" class="cal-bg cal-black" data-bg="black" aria-pressed="false" title="Black (AMOLED)"><span class="sr-only">Black</span></button>
+        <button type="button" class="cal-bg cal-paper" data-bg="paper" aria-pressed="false" title="Paper"><span class="sr-only">Paper</span></button>
+      </div>
+      <button type="button" class="btn" id="cal-download">Download PNG</button>
+      <p class="muted cal-note" id="cal-status" aria-live="polite">Made in your browser. Nothing is uploaded.</p>
+    </form>
+    <div class="cal-preview-wrap">
+      <canvas id="cal-canvas" class="cal-preview" width="1290" height="2796" role="img" aria-label="Calendar wallpaper preview"></canvas>
+    </div>
+  </div>
+
+  <section class="cal-about">
+    <h2>A calendar you see without opening an app</h2>
+    <p>
+      On a phone the month sits in the lower half, below the clock and above the flashlight and camera buttons. On a desktop it sits on the right, because Windows and many Linux setups keep icons on the left. If you use a Mac with icons on the right, choose the black or paper background and move the icons, or use the phone version only.
+    </p>
+    <h2>How to use it</h2>
+    <ol>
+      <li>Choose the month. Near the end of a month the next one is selected for you.</li>
+      <li>Pick a photo. Phone and desktop files each get the composition made for that shape.</li>
+      <li>Download the PNG and set it as your wallpaper. Repeat when the month changes.</li>
+    </ol>
+    <p>
+      For a view of the whole year, try the <a href="/motivation/year-progress/">year progress wallpaper</a>, or put your <a href="/motivation/2027-goals/">2027 goals</a> on your lock screen. Setup help: <a href="/guides/iphone/">iPhone</a>, <a href="/guides/android/">Android</a>, <a href="/guides/windows-11/">Windows 11</a>.
+    </p>
+  </section>
+</Base>
+
+<script>
+  type Bg = { slug: string; title: string; thumb: string; wide: string; tall: string; color: string };
+  const app = document.querySelector<HTMLElement>('[data-calendar-app]');
+  if (app) {
+    const backgrounds: Bg[] = JSON.parse(app.dataset.backgrounds || '[]');
+    const form = document.getElementById('cal-form') as HTMLFormElement;
+    const canvas = document.getElementById('cal-canvas') as HTMLCanvasElement;
+    const status = document.getElementById('cal-status')!;
+    const field = (n: string) => form.elements.namedItem(n) as HTMLSelectElement;
+    const cache = new Map<string, Promise<HTMLImageElement>>();
+    let bg = backgrounds[0]?.slug || 'black';
+
+    // Month list from today, so the page never goes stale between deploys.
+    const today = new Date();
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(today.getFullYear(), today.getMonth() + i, 1);
+      const value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      field('month').add(new Option(d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }), value));
+    }
+    if (today.getDate() >= 24) field('month').selectedIndex = 1;
+    if (/^(en-US|en-CA|pt-BR|ja|he)/i.test(navigator.language)) field('start').value = '0';
+
+    const size = (): [number, number] => {
+      const v = field('size').value;
+      if (v !== 'auto') return v.split('x').map(Number) as [number, number];
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const k = Math.min(1, 3840 / (Math.max(screen.width, screen.height) * dpr)) * dpr;
+      const w = Math.round(screen.width * k);
+      const h = Math.round(screen.height * k);
+      return w >= 640 && h >= 640 ? [w, h] : [1290, 2796];
+    };
+
+    const load = (src: string) => {
+      if (!cache.has(src)) {
+        cache.set(src, new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = (e) => { cache.delete(src); reject(e); };
+          im.src = src;
+        }));
+      }
+      return cache.get(src)!;
+    };
+
+    // Returns false when a newer preview replaced this one or the photo did not load.
+    let token = 0;
+    const draw = async (target: HTMLCanvasElement, W: number, H: number): Promise<boolean> => {
+      const mine = target === canvas ? ++token : token;
+      const portrait = H >= W;
+      const light = bg === 'paper';
+      const photo = backgrounds.find((b) => b.slug === bg);
+      let image: HTMLImageElement | null = null;
+      let ok = true;
+      if (photo) {
+        try {
+          image = await load(portrait ? photo.tall : photo.wide);
+        } catch {
+          ok = false;
+        }
+      }
+      await Promise.all([
+        document.fonts.load('400 100px "Instrument Serif"'),
+        document.fonts.load('600 40px "Inter Variable"'),
+      ]).catch(() => {});
+      if (target === canvas && mine !== token) return false;
+
+      target.width = W;
+      target.height = H;
+      const c = target.getContext('2d')!;
+      c.fillStyle = light ? '#f2eee6' : bg === 'black' ? '#000' : photo?.color || '#111';
+      c.fillRect(0, 0, W, H);
+      if (image) {
+        const s = Math.max(W / image.naturalWidth, H / image.naturalHeight);
+        c.drawImage(image, (W - image.naturalWidth * s) / 2, (H - image.naturalHeight * s) / 2, image.naturalWidth * s, image.naturalHeight * s);
+        const g = portrait ? c.createLinearGradient(0, H * 0.34, 0, H) : c.createLinearGradient(W, 0, W * 0.35, 0);
+        g.addColorStop(0, portrait ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,0.68)');
+        g.addColorStop(portrait ? 0.35 : 0.55, 'rgba(0,0,0,0.5)');
+        g.addColorStop(1, portrait ? 'rgba(0,0,0,0.65)' : 'rgba(0,0,0,0)');
+        c.fillStyle = g;
+        c.fillRect(0, 0, W, H);
+      }
+
+      const ink = light ? '#1b1a17' : '#fff';
+      const soft = light ? 'rgba(27,26,23,0.55)' : 'rgba(255,255,255,0.66)';
+      const [year, month] = field('month').value.split('-').map(Number);
+      const weekStart = Number(field('start').value);
+      const first = (new Date(year, month - 1, 1).getDay() - weekStart + 7) % 7;
+      const days = new Date(year, month, 0).getDate();
+
+      const boxW = portrait ? W * 0.8 : Math.min(W * 0.28, H * 0.56);
+      const x = portrait ? (W - boxW) / 2 : W - boxW - W * 0.06;
+      const cell = boxW / 7;
+      const row = cell * 0.86;
+      let y = portrait ? H * 0.52 : H * 0.28;
+
+      c.textBaseline = 'alphabetic';
+      c.textAlign = 'left';
+      c.fillStyle = ink;
+      c.font = `400 ${cell * 1.5}px "Instrument Serif", Georgia, serif`;
+      c.fillText(new Date(year, month - 1, 1).toLocaleDateString('en-US', { month: 'long' }), x + cell * 0.18, y);
+      c.textAlign = 'right';
+      c.fillStyle = soft;
+      c.font = `600 ${cell * 0.32}px "Inter Variable", system-ui, sans-serif`;
+      c.fillText(String(year), x + boxW - cell * 0.18, y);
+
+      c.textAlign = 'center';
+      y += row * 1.1;
+      const names = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+      for (let i = 0; i < 7; i++) c.fillText(names[(i + weekStart) % 7], x + cell * (i + 0.5), y);
+      y += row;
+      c.font = `500 ${cell * 0.4}px "Inter Variable", system-ui, sans-serif`;
+      for (let day = 1; day <= days; day++) {
+        const slot = first + day - 1;
+        const weekday = (slot + weekStart) % 7;
+        c.fillStyle = weekday === 0 || weekday === 6 ? soft : ink;
+        c.fillText(String(day), x + cell * ((slot % 7) + 0.5), y + row * Math.floor(slot / 7));
+      }
+      return ok;
+    };
+
+    const render = async () => {
+      const [w, h] = size();
+      const k = Math.min(1, 1100 / Math.max(w, h));
+      canvas.style.aspectRatio = `${w} / ${h}`;
+      await draw(canvas, Math.round(w * k), Math.round(h * k));
+    };
+
+    const buttons = app.querySelectorAll<HTMLButtonElement>('[data-bg]');
+    const sync = () => buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bg === bg)));
+    const writeHash = () => {
+      const p = new URLSearchParams({ m: field('month').value, bg });
+      if (field('size').value !== 'auto') p.set('s', field('size').value);
+      history.replaceState(null, '', `#${p}`);
+    };
+    const update = () => {
+      sync();
+      writeHash();
+      render();
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      bg = b.dataset.bg || 'black';
+      update();
+    }));
+    form.addEventListener('change', update);
+    form.addEventListener('submit', (e) => e.preventDefault());
+
+    document.getElementById('cal-download')?.addEventListener('click', async () => {
+      const [w, h] = size();
+      status.textContent = 'Preparing your wallpaper…';
+      const off = document.createElement('canvas');
+      if (!(await draw(off, w, h))) {
+        status.textContent = 'The photo did not load. Check your connection and try again.';
+        return;
+      }
+      off.toBlob((blob) => {
+        off.width = off.height = 0;
+        if (!blob) {
+          status.textContent = 'Sorry, your browser could not create the image.';
+          return;
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `calendar-${field('month').value}-${w}x${h}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        status.textContent = `Downloaded ${w}×${h}.`;
+      }, 'image/png');
+    });
+
+    // Restore a shared or bookmarked design.
+    const p = new URLSearchParams(location.hash.slice(1));
+    for (const [key, name] of [['m', 'month'], ['s', 'size']]) {
+      const v = p.get(key);
+      if (v && [...field(name).options].some((o) => o.value === v)) field(name).value = v;
+    }
+    const wanted = p.get('bg');
+    if (wanted && [...buttons].some((b) => b.dataset.bg === wanted)) bg = wanted;
+    sync();
+    render();
+  }
+</script>
+
+<style>
+  .cal-head { margin: 0.5rem 0 1.25rem; max-width: 60ch; }
+  .cal-head h1 { font-family: var(--font-display, Georgia, serif); font-weight: 400; font-size: clamp(2rem, 4.5vw, 3.2rem); line-height: 1.05; margin: 0 0 0.6rem; text-wrap: balance; }
+  .cal-head p { margin: 0; color: var(--muted); text-wrap: pretty; }
+  .cal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+  .cal-controls { display: grid; gap: 0.9rem; }
+  .cal-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0.5rem; }
+  .cal-controls label { display: grid; gap: 0.3rem; font-size: 0.85rem; color: var(--muted); min-width: 0; }
+  .cal-controls select { width: 100%; min-width: 0; height: 44px; padding: 0 0.7rem; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font: inherit; font-size: 0.95rem; }
+  .cal-bgs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .cal-bg { width: 54px; height: 54px; padding: 0; border-radius: var(--radius-sm); border: 2px solid transparent; overflow: hidden; cursor: pointer; outline-offset: 2px; }
+  .cal-bg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cal-black { background: #000; border-color: var(--border-strong); }
+  .cal-paper { background: #f2eee6; border-color: var(--border-strong); }
+  .cal-bg[aria-pressed='true'] { border-color: var(--text); box-shadow: 0 0 0 2px var(--text); }
+  .cal-controls .btn { min-height: 48px; }
+  .cal-note { margin: 0; font-size: 0.85rem; }
+  .cal-preview-wrap { display: flex; justify-content: center; min-width: 0; }
+  .cal-preview { display: block; width: auto; height: auto; max-width: 100%; max-height: 62vh; border-radius: 12px; border: 1px solid var(--border-strong); background: #111; }
+  .cal-about { max-width: 68ch; margin-top: 2.5rem; }
+  .cal-about h2 { font-size: 1.1rem; margin: 1.4rem 0 0.6rem; }
+  .cal-about p, .cal-about li { color: var(--muted); }
+  @media (max-width: 899px) { .cal-preview-wrap { order: -1; } .cal-preview { max-height: 52vh; } }
+  @media (min-width: 900px) {
+    .cal { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 2.5rem; }
+    .cal-preview-wrap { position: sticky; top: 84px; }
+    .cal-preview { max-height: 76vh; }
+  }
+</style>

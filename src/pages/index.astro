@@ -126,10 +126,9 @@ const websiteJsonLd = {
       <nav class="hero-links" aria-label="Browse">
         <a href="/desktop/">Desktop <span>{desktopItems.length}</span></a>
         <a href="/phone/">Phone <span>{phoneItems.length}</span></a>
-        <a href="/discover/">Feed</a>
-        <a href="/create/">Make your own</a>
         <a href="/motivation/">Motivation</a>
         <a href="/matching/">Matching sets</a>
+        <a href="/calendar/">Calendar</a>
         {seasonLinks.map((s) => (
           <a href={`/${s.slug}/`} data-season-months={s.months.join(',')} hidden={s !== buildSeason}>{s.name}</a>
         ))}

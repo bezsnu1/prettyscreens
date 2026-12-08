@@ -70,6 +70,7 @@ export const SEASONS: Season[] = [
     related: [
       { href: '/winter/', label: 'Winter wallpapers' },
       { href: '/motivation/2027-goals/', label: 'Make a 2027 goals wallpaper' },
+      { href: '/calendar/', label: 'Make a 2027 calendar wallpaper' },
       { href: '/guides/iphone/', label: 'How to set a wallpaper on iPhone' },
     ],
   },
@@ -89,6 +90,7 @@ export const SEASONS: Season[] = [
     months: [12, 1],
     related: [
       { href: '/motivation/2027-goals/', label: 'Make a 2027 goals wallpaper' },
+      { href: '/calendar/', label: 'Make a 2027 calendar wallpaper' },
       { href: '/motivation/', label: 'Motivation wallpapers' },
       { href: '/minimal/', label: 'Minimal wallpapers' },
       { href: '/dark/', label: 'Dark wallpapers' },
