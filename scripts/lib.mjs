@@ -96,16 +96,24 @@ const THUMBS = [
   { file: 'thumb.avif', maxBytes: 70 * 1024, qualities: [52, 46, 40], encode: (s, quality) => s.avif({ quality, effort: 3 }) },
 ];
 
-export async function writeThumbs(input, outDir) {
-  for (const t of THUMBS) {
+// Previews (wallpaper page, feed, quick preview) get the same treatment, with room to stay crisp.
+export const PREVIEWS = [
+  { file: 'preview.webp', maxBytes: 400 * 1024, qualities: [80, 73, 66, 60], encode: (s, quality) => s.webp({ quality }) },
+  { file: 'preview.avif', maxBytes: 280 * 1024, qualities: [54, 48, 43], encode: (s, quality) => s.avif({ quality, effort: 3 }) },
+];
+
+export async function writeCapped(input, outDir, targets, resize) {
+  for (const t of targets) {
     let buf;
     for (const quality of t.qualities) {
-      buf = await t.encode(sharp(input).rotate().resize({ width: 600 }), quality).toBuffer();
+      buf = await t.encode(sharp(input).rotate().resize(resize), quality).toBuffer();
       if (buf.length <= t.maxBytes) break;
     }
     await fs.writeFile(path.join(outDir, t.file), buf);
   }
 }
+
+export const writeThumbs = (input, outDir) => writeCapped(input, outDir, THUMBS, { width: 600 });
 
 /**
  * Creates all image sizes in public/wallpapers/<slug>/ and writes/updates
@@ -133,8 +141,7 @@ export async function processImage(input, slug, meta = {}) {
   const palette = await extractPalette(input, dominantHex);
 
   await writeThumbs(input, outDir);
-  await sharp(input).rotate().resize({ width: Math.min(1600, width) }).webp({ quality: 80 }).toFile(path.join(outDir, 'preview.webp'));
-  await sharp(input).rotate().resize({ width: Math.min(1600, width) }).avif({ quality: 54, effort: 3 }).toFile(path.join(outDir, 'preview.avif'));
+  await writeCapped(input, outDir, PREVIEWS, { width: Math.min(1600, width) });
   // Sharper main image for large retina screens on the wallpaper page (see scripts/detail-variants.mjs).
   if (orientation === 'landscape' && width >= 2400) {
     await sharp(input).rotate().resize({ width: 2400 }).avif({ quality: 50, effort: 5 }).toFile(path.join(outDir, 'detail-2400.avif'));
