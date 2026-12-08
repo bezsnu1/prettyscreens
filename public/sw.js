@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'wh-shell-v7';
+const SHELL_CACHE = 'wh-shell-v8';
 const IMG_CACHE = 'wh-img-v1';
 const MAX_IMG_ENTRIES = 60;
 const MAX_SHELL_ENTRIES = 40;
@@ -16,7 +16,8 @@ const SHELL_ASSETS = [
 
 async function trimCache(cacheName, maxEntries) {
   const cache = await caches.open(cacheName);
-  const keys = await cache.keys();
+  // The precached shell (home, offline page, …) is the oldest part of its cache and must not be trimmed away.
+  const keys = (await cache.keys()).filter((k) => !SHELL_ASSETS.includes(new URL(k.url).pathname));
   if (keys.length > maxEntries) {
     await Promise.all(keys.slice(0, keys.length - maxEntries).map((k) => cache.delete(k)));
   }
