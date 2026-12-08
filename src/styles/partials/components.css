@@ -230,83 +230,6 @@
 }
 
 /* Guides, Resolution Table & Device Copy (B2, B3, B10) */
-.guides-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 14px;
-  margin: 1.5rem 0 2.5rem;
-}
-
-.guide-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 1.25rem 1.35rem;
-  border-radius: var(--radius);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  transition: transform 0.18s var(--ease), border-color 0.18s var(--ease);
-}
-
-.guide-card:hover {
-  opacity: 1;
-  transform: translateY(-2px);
-  border-color: var(--brand);
-}
-
-.guide-card h2, .guide-card h3 {
-  margin: 0;
-  font-size: 1.08rem;
-}
-
-.guide-card p {
-  margin: 0;
-  font-size: 0.9rem;
-}
-
-.guide-badge {
-  align-self: flex-start;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  padding: 0.16rem 0.5rem;
-  border-radius: 6px;
-  background: var(--brand-soft);
-  color: var(--brand);
-}
-
-.guide-cta {
-  margin-top: auto;
-  padding-top: 0.5rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--brand);
-}
-
-@media (max-width: 639px) {
-  .guides-grid { gap: 10px; }
-  .guide-card { padding: 0.9rem 1rem; gap: 0.35rem; }
-  .guide-card h3 { font-size: 1rem; }
-  .guide-card p { font-size: 0.86rem; }
-  .guide-cta { display: none; }
-}
-
-.guides-jump {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 1.1rem 0 0;
-}
-
-.guides-jump a {
-  padding: 0.4rem 0.85rem;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-elevated);
-  font-size: 0.85rem;
-  font-weight: 600;
-}
 
 .guide-article ol,
 .guide-article ul {
@@ -451,9 +374,6 @@
   flex-shrink: 0;
 }
 
-.guides-section-title { margin: 2.2rem 0 0.25rem; font-size: 1.35rem; scroll-margin-top: 5rem; }
-.guides-section-blurb { margin: 0; }
-.guides-section-blurb + .guides-grid { margin-top: 1rem; }
 
 /* Simple sort & filter bar (2026-12-05): everything visible and labelled, no drawer. */
 .fbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.1rem; margin: 0.25rem 0 1.1rem; }
