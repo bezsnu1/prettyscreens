@@ -124,7 +124,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
       {show4kOnly && (
         <div class="fbar-group" role="group" aria-label="Quality">
           <button type="button" class="fbar-btn is-active" data-filter-resolution="all" aria-pressed="true">All sizes</button>
-          <button type="button" class="fbar-btn" data-filter-resolution="4K" aria-pressed="false">4K only</button>
+          <button type="button" class="fbar-btn" data-filter-resolution="4K" data-orients={[...new Set(rawItems.filter((w) => getTier(w.data.width, w.data.height) === '4K').map((w) => w.data.orientation))].join(' ')} aria-pressed="false">4K only</button>
         </div>
       )}
 

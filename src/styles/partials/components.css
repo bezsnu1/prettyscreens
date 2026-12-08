@@ -378,6 +378,7 @@
 /* Simple sort & filter bar (2026-12-05): everything visible and labelled, no drawer. */
 .fbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.1rem; margin: 0.25rem 0 1.1rem; }
 .fbar-group { display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem; }
+.fbar-group[hidden] { display: none; }
 .fbar-label { font-size: 0.82rem; color: var(--muted); margin-right: 0.2rem; }
 .fbar-btn { min-height: 38px; padding: 0 0.85rem; border-radius: 999px; border: 1px solid var(--border-strong); background: transparent; color: var(--text); font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
 .fbar-btn:hover { background: var(--surface-hover); }
@@ -386,14 +387,14 @@
 .fbar-dot[aria-pressed='true'] { outline: 2px solid var(--text); outline-offset: 2px; }
 .fbar-count { margin-left: auto; font-size: 0.85rem; color: var(--muted); }
 @media (max-width: 640px) {
-  /* One swipeable row, so photos start near the top of the screen. */
-  .fbar { position: relative; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 4px 2rem 4px 4px; mask-image: linear-gradient(90deg, #000 90%, #0000); }
-  .fbar-group { flex-wrap: nowrap; }
-  .fbar > *, .fbar-group > * { flex: none; white-space: nowrap; }
-  .fbar-count { margin-left: 0; }
+  /* Everything on screen, no sideways swiping: the colours get their own row. */
+  .fbar { position: relative; gap: 0.5rem; }
+  .fbar-label, .fbar-btn[data-filter-resolution='all'] { display: none; }
+  .fbar-colors { flex: 1 0 100%; flex-wrap: nowrap; justify-content: space-between; }
+  .fbar-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .chips.chips-scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 4px; mask-image: linear-gradient(90deg, #000 90%, #0000); }
   .chips-scroll > li { flex: none; white-space: nowrap; }
-  .fbar-btn { min-height: 44px; }
-  .fbar-dot { width: 36px; height: 36px; }
+  .fbar-btn { min-height: 44px; padding: 0 0.7rem; }
+  .fbar-dot { flex: 0 1 34px; min-width: 24px; height: auto; aspect-ratio: 1; }
 }
 .tag-more { margin-top: 1rem; } .tag-more > summary { cursor: pointer; font-weight: 600; padding: 0.4rem 0; }

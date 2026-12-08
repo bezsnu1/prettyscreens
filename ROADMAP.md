@@ -435,3 +435,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-08**: New `/calendar/` monthly calendar wallpaper maker (month, week start, phone/desktop sizes, 8 matching-set photos + black/paper, PNG in the browser, shareable hash). Linked from the homepage hero (replaced the duplicate Feed / Make your own links), footer, Motivation and the season pages. Checked at 390px and 1440px.
 - **2026-12-08**: Linked `/matching/` from `/collections/` and `/calendar/` from the Wallpaper Maker tips.
 - **2026-12-08**: GitHub Actions moved off deprecated Node 20 versions (checkout v7, setup-node v6, upload-artifact v7, as proposed by Dependabot). TypeScript 7 bump left open.
+- **2026-12-08**: Phone filter bar: nothing hides behind a sideways swipe any more (the colour dots get their own row; "4K only" taps on and off), and "4K only" is hidden where it could only give an empty grid (phone wallpapers stop short of 4K). Checked at 390px.

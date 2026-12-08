@@ -78,6 +78,14 @@ function initGrid(root: HTMLElement): void {
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-pressed', String(active));
     });
+    // No 4K file for the chosen device (phone screens stop short of 4K): drop the switch, not an empty grid.
+    resBtns.forEach((b) => {
+      const orients = b.getAttribute('data-orients');
+      if (orients === null || !b.parentElement) return;
+      const none = orientation !== 'all' && !orients.split(' ').includes(orientation);
+      b.parentElement.hidden = none;
+      if (none) resolution = 'all';
+    });
     resBtns.forEach((b) => {
       const active = (b.getAttribute('data-filter-resolution') || 'all') === resolution;
       b.classList.toggle('is-active', active);
@@ -373,7 +381,9 @@ function initGrid(root: HTMLElement): void {
 
   resBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      resolution = btn.getAttribute('data-filter-resolution') || 'all';
+      // A second tap on "4K only" switches it off (phones hide the "All sizes" button).
+      const value = btn.getAttribute('data-filter-resolution') || 'all';
+      resolution = value === resolution ? 'all' : value;
       visibleLimit = pageSize;
       syncButtons();
       withMore(() => apply(true));
