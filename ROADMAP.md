@@ -199,12 +199,13 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.45 Link the photo guide from `/create/`** (done 2026-12-07) — add a one-line "Tips for your own photos" link under the maker (`src/pages/create.astro`) for more pages per visit.
 - [x] **A.46 Guide: Android home-screen wallpaper scrolling and launcher quirks** (done 2026-12-07: `/guides/android-wallpaper-scrolling/`, listed in `/guides/`, linked from the Android and Samsung guides) — Pixel/Samsung/Nova behaviour with wide wallpapers (`src/pages/guides/android.astro` link).
 - [x] **A.47 Guide: Mac menu bar and notch wallpapers** (done 2026-12-08: `/guides/mac-menu-bar-notch-wallpaper/`, listed in `/guides/`, linked from the macOS guide and `/mac/`) — top-edge tone, native MacBook sizes, settings.
-- [ ] **A.48 Guide: wallpapers for iPhone Dynamic Island and lock-screen widgets** — which pictures keep the clock, widgets and island readable (`src/pages/guides/`, link from the iPhone and Focus guides).
+- [x] **A.48 Guide: wallpapers for iPhone Dynamic Island and lock-screen widgets** (done 2026-12-08: `/guides/iphone-dynamic-island-widgets-wallpaper/`) — which pictures keep the clock, widgets and island readable (`src/pages/guides/`, link from the iPhone and Focus guides).
 - [ ] **A.49 Guide: wallpapers for tablets in landscape vs portrait (Android tablets)** — rotation, cropping and picking a size; link from `/android/` and the cropping guide.
 
 - [x] **A.50 Guides index: compact on mobile + jump links** (done 2026-12-08) — 40+ guides made a very long page at 390px; cards are tighter, the redundant "Read guide" line is hidden on phones and a chip row jumps to each group (`src/pages/guides/index.astro`, `components.css`).
 
 ## Completed Log
+- **2026-12-08**: A.48: new guide `/guides/iphone-dynamic-island-widgets-wallpaper/` (clock, widget and Dynamic Island safe areas, tones, depth effect, quick test); listed in `/guides/`, linked from the iPhone and Focus guides.
 - **2026-12-08**: 11.1 — new code phone wallpaper `koi-pond-lotus-lily-pads-rippled-water-phone` (1440×3120, contrast 0.47 / saturation 0.47, similarity gate passed): koi pond from above, refracted koi and pebble bed under ring ripples, sun glints, lily pads and a layered-petal lotus (`scripts/render-koi-pond-lotus-ripples.mjs`). Retired 2 flat portrait pieces (queue now 10). Build and audit pass.
 - **2026-12-08**: 11.4: new guide `/guides/live-vs-static-wallpaper/` (battery and performance cost of animated wallpapers on phones and PCs, when to choose static); listed in `/guides/`, linked from the AMOLED battery and rotate guides.
 - **2026-12-07**: Collection pages: wallpapers start much higher on phones (1278px -> 572px); the long intro moved under the grid as About this collection, and the collection chips are one swipeable row with the current one first (11.3 audit).
