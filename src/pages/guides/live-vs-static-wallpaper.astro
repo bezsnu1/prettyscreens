@@ -1,0 +1,100 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/live-vs-static-wallpaper/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Live vs Static Wallpapers', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Live vs Static Wallpapers: Battery and Speed"
+  description="Do live and animated wallpapers drain the battery or slow down your PC? What they really cost on phones and computers, and when a static picture is the better pick."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Live vs static</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Live vs static wallpapers: what do they really cost?</h1>
+    <p class="muted">
+      An animated wallpaper looks great for the first hour. After that you may notice a warmer phone, a fan that
+      spins up or a battery that drops faster. Here is where the cost comes from, how big it is and how to decide.
+    </p>
+
+    <h2>What counts as a live wallpaper</h2>
+    <ul>
+      <li><strong>Video loops</strong> such as an animated Lock Screen on iPhone, a Live Photo or an MP4 set through an app.</li>
+      <li><strong>Rendered scenes</strong> that draw something every frame, like particles, weather or a 3D room.</li>
+      <li><strong>Slideshows</strong> that swap pictures on a timer. These are cheap, see the <a href="/guides/rotate-wallpapers/">guide to rotating wallpapers</a>.</li>
+    </ul>
+
+    <h2>Where the battery goes</h2>
+    <p>
+      A still picture is drawn once and then costs almost nothing. An animation forces the screen to refresh with new
+      content, keeps the graphics chip awake and often the processor too. The result depends on three things:
+    </p>
+    <ul>
+      <li><strong>How long it plays.</strong> Many phones only animate the lock screen while it is on, so the cost is small. A wallpaper that runs behind a launcher all day is much more expensive.</li>
+      <li><strong>How bright the picture is.</strong> On OLED, bright animated scenes cost far more than dark ones. See the <a href="/guides/amoled-battery/">AMOLED battery guide</a>.</li>
+      <li><strong>How well it is built.</strong> A short, compressed loop is cheap. A badly optimised scene can keep the processor busy even when you do not look at it.</li>
+    </ul>
+    <p>
+      There is no single number that fits every device. Expect a small difference from a short lock-screen loop and a
+      noticeable one from an always-running scene. If you want to know for your own phone, compare the battery
+      percentage over a few identical days.
+    </p>
+
+    <h2>On a computer</h2>
+    <p>
+      Desktop animated wallpapers (such as video backgrounds or apps from Steam and the Microsoft Store) use the
+      graphics card and memory the whole time. Most pause when a full-screen app or game is in front, and that setting
+      is worth turning on. On a laptop, enable pausing on battery power, or the fans and battery will notice. For gaming
+      PCs the loss in frame rate is usually small, but on older machines it can be visible.
+    </p>
+
+    <h2>Is a static wallpaper boring?</h2>
+    <p>
+      Not if the picture itself has depth. Rich light, fine detail and a clean focal point give the feeling of life
+      without a single moving pixel. A high-resolution static image also stays sharper than a compressed video loop,
+      because nothing is squeezed to save size. If you want some variety, switch pictures on a schedule instead of
+      animating one.
+    </p>
+
+    <h2>How to choose</h2>
+    <ol>
+      <li><strong>Phone, lock screen only:</strong> an animation is fine if you enjoy it; the cost is small because it plays briefly.</li>
+      <li><strong>Phone home screen:</strong> pick static. You rarely look at the background and icons cover most of it.</li>
+      <li><strong>Laptop on battery:</strong> choose static, or set the animation to pause on battery.</li>
+      <li><strong>Desktop PC:</strong> animated is fine if it pauses in full-screen apps and you like it.</li>
+      <li><strong>Older or low-end device:</strong> static always. See the <a href="/guides/blurry-wallpaper-fix/">sharpness guide</a> to get the best from a still image.</li>
+    </ol>
+
+    <h2>Tips to keep an animated wallpaper cheap</h2>
+    <ul>
+      <li>Choose short loops at a modest frame rate instead of long high-frame-rate clips.</li>
+      <li>Prefer dark scenes on OLED screens.</li>
+      <li>Turn off battery-saver exceptions that let the wallpaper keep running.</li>
+      <li>Remove it if the device gets warm while idle.</li>
+    </ul>
+
+    <p>
+      All wallpapers on this site are still images, so they cost no extra power. Browse
+      <a href="/4k/">4K wallpapers</a> for desktop detail or <a href="/amoled/">AMOLED wallpapers</a> for dark,
+      efficient phone backgrounds.
+    </p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/4k/" class="btn">Browse 4K wallpapers</a>
+      <a href="/amoled/" class="btn secondary">AMOLED wallpapers</a>
+    </div>
+  </article>
+</Base>
