@@ -1,0 +1,81 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/wallpaper-usage-rights/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Wallpaper usage rights', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Free Wallpaper Usage Rights: What You Can and Can't Do"
+  description="Plain-English guide to using free wallpapers: personal screens, shared screenshots, video backgrounds, printing and resharing, plus how to check any image's licence."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Wallpaper usage rights</span>
+  </nav>
+
+  <article class="prose">
+    <h1>What you can and can't do with a free wallpaper</h1>
+    <p class="muted">
+      "Free to download" does not always mean "free to do anything". This guide explains in plain language how free
+      wallpapers are usually licensed, what that means for everyday situations, and how to check any image before you
+      reuse it. It is general information, not legal advice.
+    </p>
+
+    <h2>The usual case: your own screens</h2>
+    <p>
+      Setting a wallpaper as the background of your own phone, tablet, laptop or desktop is what these pictures are made
+      for. On this site that is covered by the personal-use licence in the <a href="/terms/">Terms of Use</a>, and no
+      credit is needed. This includes several devices you own and a work computer you are allowed to personalise.
+    </p>
+
+    <h2>Common situations</h2>
+    <ul>
+      <li><strong>Showing your desktop in a screenshot or screen recording.</strong> A wallpaper that is simply visible behind your windows is normally fine. Problems start when the picture itself becomes the content, such as a video that is just the wallpaper with music.</li>
+      <li><strong>Video call and stream backgrounds.</strong> Using a picture as your own virtual background for calls is personal use. For a public channel that earns money, check the licence first, or use your own images. See <a href="/guides/video-call-backgrounds/">video call backgrounds</a> for the practical side.</li>
+      <li><strong>Printing for your own wall.</strong> A single print for your home is the same kind of personal use. Selling prints, phone cases, posters or stickers is not covered by a personal licence.</li>
+      <li><strong>Sharing with friends.</strong> Send them the page link instead of the file. That way they get the right size and the original source stays visible.</li>
+      <li><strong>Uploading to another wallpaper site, app or stock gallery.</strong> Not allowed under the terms of this site. Re-uploads also tend to drop quality and remove the information about where an image came from.</li>
+      <li><strong>Using it in an app, game, website or product.</strong> That is commercial or public use and needs a licence that says so, or written permission from the creator.</li>
+      <li><strong>Editing it.</strong> Cropping, resizing and adding your own text for a personal screen is fine. Tools such as the <a href="/create/">wallpaper maker</a> are built for this.</li>
+    </ul>
+
+    <h2>How free images are usually licensed</h2>
+    <ul>
+      <li><strong>Personal-use licence.</strong> Free for your own screens, but no reselling or redistribution. This is how the wallpapers here are offered.</li>
+      <li><strong>Public domain or CC0.</strong> The creator gave up their rights, so you may copy, edit and use the image for almost anything, with or without credit.</li>
+      <li><strong>Creative Commons with conditions.</strong> Variants may require credit, forbid commercial use or require that changes be shared under the same terms. Read which letters apply.</li>
+      <li><strong>No licence stated.</strong> Treat the image as protected. A picture being easy to find on a search engine says nothing about permission to use it.</li>
+    </ul>
+
+    <h2>How to check an image before you reuse it</h2>
+    <ol>
+      <li>Open the page the image came from and look for a licence or terms link, not only the image file.</li>
+      <li>Check who made it. Fan art, game screenshots, film stills and artwork of famous characters usually belong to a studio, even if a site hosts them for free.</li>
+      <li>Look for people, logos and recognisable buildings or artworks, which can carry extra rights that the photographer's licence does not cover.</li>
+      <li>If you cannot tell, either ask the creator or choose a different picture.</li>
+    </ol>
+
+    <h2>The safest options for public or paid use</h2>
+    <p>
+      Use your own photos and artwork, since you hold the rights; the <a href="/guides/photo-to-wallpaper/">photo to wallpaper
+      guide</a> shows how to prepare them. Or pick material that is clearly marked public domain or CC0 and keep a note of
+      where you found it. If a project of yours needs a specific wallpaper from this site, contact us through the
+      <a href="/contact/">contact page</a> and describe the use.
+    </p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/new/" class="btn">See the newest wallpapers</a>
+      <a href="/guides/" class="btn secondary">All guides</a>
+    </div>
+  </article>
+</Base>
