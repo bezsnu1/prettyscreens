@@ -212,10 +212,11 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.54 Nordic collection cover fit** (done 2026-12-09, `src/lib/collections.ts`) — the "Nordic & Wild Nature" card on `/collections/` showed desert Horseshoe Bend; a `coverFilter` now requires a northern tag.
 
 - [x] **A.55 Guide: free wallpaper usage rights** (done 2026-12-09: `/guides/wallpaper-usage-rights/`, listed in `/guides/`, linked from Terms, the photo and video-call guides) — personal use vs CC0/CC, screenshots, prints, apps.
-- [ ] **A.56 Link the usage-rights guide from the wallpaper download panel footer** — one muted "How can I use this?" link on `/wallpaper/<slug>/` (`src/pages/wallpaper/[slug].astro`) for more pages per visit.
+- [x] **A.56 Link the usage-rights guide from the wallpaper download panel footer** — one muted "How can I use this?" link on `/wallpaper/<slug>/` (`src/pages/wallpaper/[slug].astro`) for more pages per visit.
 - [ ] **A.57 Guide: wallpapers for smartwatches and e-ink readers** — check demand and sizes first (round vs square watch faces, Kindle greyscale); only add if genuinely useful, not thin.
 
 ## Completed Log
+- 2026-12-09: A.56 — wallpaper pages now link "How can I use this?" to the usage-rights guide under the download panel. Build passes; 11.1 skipped (past 400 cap).
 - 2026-12-09: 11.4 — new guide `/guides/wallpaper-usage-rights/` (personal-use vs CC0/Creative Commons, screenshots, prints, apps, how to check a licence); listed on `/guides/` and linked from Terms, photo and video-call guides.
 - 2026-12-09: Quality sweep (11.2): rewrote stories of five thin wallpapers (ice bubbles, frozen waterfall, pine path, mossy stream, red fox) from checked images.
 - **2026-12-09**: 11.4 — new guide `/guides/match-accent-color-to-wallpaper/` (Windows 11 automatic accent, macOS accent/tinting, what makes a wallpaper give a clean accent); listed in `/guides/`, linked from the Windows 11 and macOS guides. Build passes; 11.1 skipped: past the 400 cap.
