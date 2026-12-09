@@ -215,7 +215,12 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.56 Link the usage-rights guide from the wallpaper download panel footer** — one muted "How can I use this?" link on `/wallpaper/<slug>/` (`src/pages/wallpaper/[slug].astro`) for more pages per visit.
 - [ ] **A.57 Guide: wallpapers for smartwatches and e-ink readers** — check demand and sizes first (round vs square watch faces, Kindle greyscale); only add if genuinely useful, not thin.
 
+- [x] **A.58 Filter chips: no orphan "4K only" on phones** (done 2026-12-09, `components.css`) — on `/new/` and similar pages the sort/device/quality chips wrapped as 4+1+... with "4K only" alone; mobile order is now sort + 4K, then device, then colours.
+- [ ] **A.59 Audit `/guides/<slug>/` long pages at 390px for table/code overflow** — check the guides with tables (screen-resolutions, aspect-ratios, file-formats) for horizontal scroll and fix with a scroll wrapper.
+- [ ] **A.60 Lighthouse-style check of `/new/` and `/motivation/`** — LCP image priority and layout shift on the first card row (`Grid.astro`).
+
 ## Completed Log
+- 2026-12-09: A.58 — mobile filter chips on grid pages are reordered so "4K only" no longer sits alone on a row (checked `/new/` and home at 390px). Build passes; 11.1 skipped (past 400 cap). A.57 left open: smartwatch/e-ink demand is thin.
 - 2026-12-09: A.56 — wallpaper pages now link "How can I use this?" to the usage-rights guide under the download panel. Build passes; 11.1 skipped (past 400 cap).
 - 2026-12-09: 11.4 — new guide `/guides/wallpaper-usage-rights/` (personal-use vs CC0/Creative Commons, screenshots, prints, apps, how to check a licence); listed on `/guides/` and linked from Terms, photo and video-call guides.
 - 2026-12-09: Quality sweep (11.2): rewrote stories of five thin wallpapers (ice bubbles, frozen waterfall, pine path, mossy stream, red fox) from checked images.
