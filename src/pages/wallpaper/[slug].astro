@@ -53,6 +53,9 @@ export async function getStaticPaths() {
   }
   const quotes = all.filter((o) => isMotivation(o));
   const browse = all.filter((o) => !isMotivation(o));
+  // Retired pages may carry tags or a category no listed wallpaper has any more: those pages do not exist.
+  const liveTags = new Set(all.flatMap((o) => o.data.tags.map((t) => slugify(t))));
+  const liveCats = new Set(all.map((o) => slugify(o.data.category)));
   return pages.map((wp) => {
     // Quote wallpapers link only to quote wallpapers, the rest only to the rest (owner 2026-12-05).
     const pool = isMotivation(wp) ? quotes : browse;
@@ -94,6 +97,8 @@ export async function getStaticPaths() {
         colorMatches,
         colorHub,
         retired: isRetired(wp.id),
+        liveTags,
+        liveCats,
         prevWp: pool.length > 1 ? prevWp : null,
         nextWp: pool.length > 1 ? nextWp : null,
       },
@@ -112,7 +117,8 @@ const formatBytes = (filePath: string): string => {
   }
 };
 
-const { wp, partner, related, colorMatches, colorHub, prevWp, nextWp, retired } = Astro.props;
+const { wp, partner, related, colorMatches, colorHub, prevWp, nextWp, retired, liveTags, liveCats } = Astro.props;
+const catLive = liveCats.has(slugify(wp.data.category));
 const d = wp.data;
 const downloadsWithSize = d.downloads.map((dl) => ({ ...dl, sizeText: formatBytes(dl.file) }));
 const previewW = Math.min(1600, d.width);
@@ -227,7 +233,7 @@ const pageTitle =
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
     <span aria-hidden="true">›</span>
-    <a href={`/category/${slugify(d.category)}/`}>{titleCase(d.category)}</a>
+    {catLive ? <a href={`/category/${slugify(d.category)}/`}>{titleCase(d.category)}</a> : <span>{titleCase(d.category)}</span>}
     <span aria-hidden="true">›</span>
     <span aria-current="page">{d.title}</span>
   </nav>
@@ -286,11 +292,11 @@ const pageTitle =
       )}
 
       <ul class="chips wp-tags" aria-label="Hashtags">
-        {[...d.tags].sort((x, y) => Number(GENERIC_TAGS.has(x)) - Number(GENERIC_TAGS.has(y))).map((t) => <li><a href={`/tag/${slugify(t)}/`}>#{t}</a></li>)}
+        {[...d.tags].sort((x, y) => Number(GENERIC_TAGS.has(x)) - Number(GENERIC_TAGS.has(y))).map((t) => <li>{liveTags.has(slugify(t)) ? <a href={`/tag/${slugify(t)}/`}>#{t}</a> : <span>#{t}</span>}</li>)}
       </ul>
       <dl class="meta">
         <dt>Category</dt>
-        <dd><a href={`/category/${slugify(d.category)}/`}>{titleCase(d.category)}</a></dd>
+        <dd>{catLive ? <a href={`/category/${slugify(d.category)}/`}>{titleCase(d.category)}</a> : titleCase(d.category)}</dd>
         <dt>Resolution</dt>
         <dd>{d.width}×{d.height}{tier ? ` (${tier})` : ''}</dd>
         <dt>Orientation</dt>
