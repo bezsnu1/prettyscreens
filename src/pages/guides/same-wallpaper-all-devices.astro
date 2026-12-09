@@ -1,0 +1,82 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/same-wallpaper-all-devices/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Same wallpaper on all devices', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Same Wallpaper on Phone, Tablet and PC: Sync and Match"
+  description="How to use one wallpaper across your phone, tablet and computer: what syncs by itself on iCloud, Windows and Google, and how to match crops for each screen."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Same wallpaper on all devices</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Use the same wallpaper on your phone, tablet and computer</h1>
+    <p class="muted">
+      A matching look across your devices is easy to want and surprisingly hard to get. Wallpapers are not synced
+      between brands, and one image rarely fits a tall phone and a wide monitor. Here is what really syncs, what does
+      not, and the simplest way to get a set that belongs together.
+    </p>
+
+    <h2>What syncs automatically (and what does not)</h2>
+    <ul>
+      <li><strong>Apple devices.</strong> An iPhone and iPad signed into the same Apple ID do not share a lock screen by default. Each device keeps its own wallpaper. A Mac can also differ. You always set it once per device.</li>
+      <li><strong>Windows.</strong> Themes can sync between PCs on the same Microsoft account (Accounts → Windows backup → Remember my preferences). This only covers Windows PCs, and it is also why a wallpaper sometimes changes by itself; see <a href="/guides/wallpaper-wont-change/">why a wallpaper will not change</a>.</li>
+      <li><strong>Android and Google.</strong> The wallpaper is stored per device. A new phone restored from a Google backup often brings the old picture back, but not on a tablet or a computer.</li>
+      <li><strong>Across brands.</strong> iPhone to Windows, or Pixel to Mac, never syncs. Plan to set each device by hand.</li>
+    </ul>
+
+    <h2>One image will not fit every screen</h2>
+    <p>
+      A phone is about 9:19.5, a laptop 16:10, a monitor 16:9 and an ultrawide 21:9. Stretching one file to all of them
+      crops away the subject or leaves a thin strip. The aspect ratios differ so much that even a cropped copy of the
+      same photo looks different on each device. The <a href="/guides/aspect-ratios/">aspect ratios guide</a> explains
+      the numbers.
+    </p>
+    <p>
+      The better approach is to choose one <em>scene</em> and use a version made for each shape. Look for pictures with
+      the subject near the middle and calm space around it, because those survive different crops best.
+    </p>
+
+    <h2>Three ways to get a matching set</h2>
+    <ol>
+      <li><strong>Pick by device, not by file.</strong> Browse <a href="/phone/">phone</a> and <a href="/desktop/">desktop</a> wallpapers from the same category or tag, and download the size that suits each screen. See <a href="/guides/screen-resolutions/">which resolution to pick</a>.</li>
+      <li><strong>One photo, one crop per device.</strong> Use <a href="/create/">the wallpaper maker</a> or any photo editor to crop the same scene for each screen, which keeps the subject in a similar place everywhere. For your own pictures, see <a href="/guides/photo-to-wallpaper/">turn a photo into a wallpaper</a>.</li>
+      <li><strong>One colour or mood.</strong> If the exact image cannot match, match the palette: for instance all deep blue, or all warm sunset. Browse by <a href="/color/">colour</a> and pick a phone and a desktop picture in the same family.</li>
+    </ol>
+
+    <h2>Tips for a set that looks consistent</h2>
+    <ul>
+      <li>Keep the same <strong>light or dark tone</strong> on every device. A bright phone beside a dark monitor looks like two different themes. See <a href="/guides/light-and-dark-mode-wallpapers/">light and dark mode wallpapers</a>.</li>
+      <li>Use a <strong>quieter version for the home screen</strong> than for the lock screen, so icons stay readable. The <a href="/guides/lock-vs-home-screen/">lock vs home screen guide</a> covers this.</li>
+      <li>Put all downloads in one folder named by device, for example "Wallpapers/phone" and "Wallpapers/desktop", and keep the folder in cloud storage so you can reach it from a new device. Where files land on each system is in <a href="/guides/save-wallpaper-to-device/">saving a wallpaper to your device</a>.</li>
+      <li>Re-set the wallpaper after a big system update or when you restore a device; some updates reset it to the default.</li>
+    </ul>
+
+    <h2>Quick checklist</h2>
+    <ol>
+      <li>Choose a scene with the subject near the centre.</li>
+      <li>Download the right size for each device.</li>
+      <li>Check the light or dark tone matches.</li>
+      <li>Set lock screen and home screen separately if you want both to match.</li>
+    </ol>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/new/" class="btn">See the newest wallpapers</a>
+      <a href="/guides/" class="btn secondary">All guides</a>
+    </div>
+  </article>
+</Base>
