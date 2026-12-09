@@ -1,0 +1,89 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/match-accent-color-to-wallpaper/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Match accent colour to wallpaper', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Match Windows and Mac Accent Colors to Your Wallpaper"
+  description="How to make the taskbar, Start menu, buttons and highlights follow your wallpaper on Windows 11 and macOS, and which pictures give clean, readable accent colors."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Match accent colour to wallpaper</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Match your accent color to your wallpaper</h1>
+    <p class="muted">
+      A good wallpaper looks even better when the taskbar, selected items and buttons pick up its colors. Windows and
+      macOS can do this for you, but the result depends heavily on the picture. This guide shows the settings and how
+      to choose a wallpaper that gives a clean accent.
+    </p>
+
+    <h2>Windows 11: automatic accent color</h2>
+    <ol>
+      <li>Open <strong>Settings → Personalization → Colors</strong>.</li>
+      <li>Set <strong>Accent color</strong> to <strong>Automatic</strong>. Windows now picks a color from your current wallpaper.</li>
+      <li>Turn on <strong>Show accent color on Start and taskbar</strong> to tint those areas. This works only in dark mode, because the light taskbar stays light.</li>
+      <li>Turn on <strong>Show accent color on title bars and windows borders</strong> if you also want thin colored window edges.</li>
+    </ol>
+    <p>
+      Prefer a fixed color? Choose <strong>Manual</strong> and use <strong>View colors → Custom color</strong> to type a
+      hex code. The palette on each wallpaper page gives you matching hex values to copy.
+    </p>
+
+    <h2>macOS: accent and highlight colors</h2>
+    <p>
+      Open <strong>System Settings → Appearance</strong>. Accent color there has fixed choices (blue, purple, pink, red,
+      orange, yellow, green, graphite) plus <strong>Multicolor</strong>, which follows each app. macOS does not pull an
+      accent from the wallpaper by itself, so choose the swatch closest to the dominant color of your picture.
+      Turn on <strong>Allow wallpaper tinting in windows</strong> to let the desktop color softly tint window
+      backgrounds.
+    </p>
+
+    <h2>What makes a wallpaper give a good accent</h2>
+    <ul>
+      <li><strong>One clear dominant color.</strong> A deep teal lake gives a clean teal. A rainbow gradient gives an unpredictable average, often a muddy one.</li>
+      <li><strong>Mid saturation.</strong> Very pale or near-grey pictures produce a washed-out accent. Neon pictures can produce a harsh one that is tiring on the eyes.</li>
+      <li><strong>Enough contrast with white text.</strong> A very light accent on the taskbar makes white icons hard to read. Dark or mid-tone blues, greens and purples are the safest.</li>
+      <li><strong>Calm areas.</strong> Accent extraction averages the whole image, so a small bright subject rarely changes the result, while a big colored sky does.</li>
+    </ul>
+
+    <h2>Quick recipes</h2>
+    <ul>
+      <li><strong>Cool and focused:</strong> a <a href="/color/blue/">blue</a> or deep teal landscape with dark mode on.</li>
+      <li><strong>Warm and cozy:</strong> an amber or <a href="/color/orange/">orange</a> sunset, with the accent set manually if Windows picks a dull brown.</li>
+      <li><strong>Calm and natural:</strong> a <a href="/color/green/">green</a> forest; check that the accent is not too bright against the taskbar.</li>
+      <li><strong>Strong and modern:</strong> a <a href="/color/purple/">purple</a> abstract on a <a href="/dark/">dark</a> background.</li>
+    </ul>
+
+    <h2>If the accent looks wrong</h2>
+    <ul>
+      <li>Switch to <strong>Manual</strong> and pick a color yourself; automatic mode can land on a dull average.</li>
+      <li>Change the wallpaper, then wait a few seconds. Windows updates the accent only after the new picture is applied. If the wallpaper itself will not change, see <a href="/guides/wallpaper-wont-change/">why a wallpaper will not change</a>.</li>
+      <li>On Android, accent colors come from the wallpaper through Material You; that has its own guide: <a href="/guides/material-you-wallpaper-colors/">Material You wallpaper colors</a>.</li>
+      <li>Keep a light or dark tone that matches your system theme, see <a href="/guides/light-and-dark-mode-wallpapers/">light and dark mode wallpapers</a>.</li>
+    </ul>
+
+    <p>
+      Step-by-step wallpaper setup is in the <a href="/guides/windows-11/">Windows 11 guide</a> and the
+      <a href="/guides/macos/">macOS guide</a>. You can also browse everything by <a href="/color/">color</a>.
+    </p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/desktop/" class="btn">Desktop wallpapers</a>
+      <a href="/guides/" class="btn secondary">All guides</a>
+    </div>
+  </article>
+</Base>

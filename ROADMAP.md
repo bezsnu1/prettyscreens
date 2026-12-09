@@ -212,6 +212,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.54 Nordic collection cover fit** (done 2026-12-09, `src/lib/collections.ts`) — the "Nordic & Wild Nature" card on `/collections/` showed desert Horseshoe Bend; a `coverFilter` now requires a northern tag.
 
 ## Completed Log
+- **2026-12-09**: 11.4 — new guide `/guides/match-accent-color-to-wallpaper/` (Windows 11 automatic accent, macOS accent/tinting, what makes a wallpaper give a clean accent); listed in `/guides/`, linked from the Windows 11 and macOS guides. Build passes; 11.1 skipped: past the 400 cap.
 - **2026-12-09**: 11.4 — new guide `/guides/same-wallpaper-all-devices/` (what syncs between devices, matching crops and tones); listed in `/guides/`, linked from the lock-vs-home and save-to-device guides. Build passes; 11.1 skipped: past the 400 cap.
 - **2026-12-09**: 11.3 — audited `/collections/` at 390px (no overflow); the Nordic & Wild Nature cover was a desert canyon, now an aurora over a frozen lake.
 - **2026-12-09**: Related tags on `/tag/*` pages now favour specific neighbours (on `/tag/sunset/`: field, summer, desert, ocean instead of desktop, phone, winter). Build passes; 11.1 skipped (past 400 cap).
