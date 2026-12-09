@@ -208,6 +208,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.52 Guide: wallpaper won't change or keeps resetting** (done 2026-12-08: `/guides/wallpaper-wont-change/`, listed in `/guides/`, linked from the Windows 11, iPhone, Android and macOS guides) — slideshow/Spotlight, Focus, themes, managed PCs.
 
 ## Completed Log
+- **2026-12-09**: 11.3 page audit of `/category/abstract/` at 390px and 1440px (filters, colour row, grid, bottom nav): no visible flaws. A few flat vector pieces still rank high there; they leave through the retire queue as new code renders land. 11.1 skipped: past the 400-wallpaper cap. Build passes.
 - **2026-12-08**: 11.2 quality sweep: stories of five more short-story wallpapers (spruce bokeh, alpine fireworks, champagne silk, misty bamboo, wisteria path) rewritten from the images with clock/icon placement hints. Only `story` text changed. 11.1 skipped: past the 400-wallpaper cap.
 - **2026-12-08**: 11.2 quality sweep: stories of five more short-story wallpapers (maple canopy, sea stacks, hoarfrost, lavender lake, violet snowy plain) extended with device-use hints. Only `story` text changed. 11.1 skipped: past the 400-wallpaper cap.
 - **2026-12-08**: 11.4 / A.52: new guide `/guides/wallpaper-wont-change/` (fixes for a wallpaper that will not change or resets on Windows, Mac, iPhone, Android); listed in `/guides/`, linked from four device guides. 11.1 skipped: past the 400-wallpaper cap.
