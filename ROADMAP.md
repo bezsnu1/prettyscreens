@@ -207,7 +207,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.52 Guide: wallpaper won't change or keeps resetting** (done 2026-12-08: `/guides/wallpaper-wont-change/`, listed in `/guides/`, linked from the Windows 11, iPhone, Android and macOS guides) — slideshow/Spotlight, Focus, themes, managed PCs.
 
+- [x] **A.53 Tag pages: related tags ranked by specificity** (done 2026-12-09, `src/pages/tag/[tag].astro`) — generic tags (#desktop, #phone, #winter) crowded the list; now ranked by overlap relative to each tag's size.
+
 ## Completed Log
+- **2026-12-09**: Related tags on `/tag/*` pages now favour specific neighbours (on `/tag/sunset/`: field, summer, desert, ocean instead of desktop, phone, winter). Build passes; 11.1 skipped (past 400 cap).
 - **2026-12-09**: 11.2: stories of the 5 thinnest wallpapers (Saharan dune S-curve, wild horses at mesas, blue frost crystals, icy coast sunrise, lone tree in snow) rewritten from the images with icon/clock placement hints.
 - **2026-12-09**: 11.3 — audited `/resolution/1920x1080/` and `/christmas/` at 390px and 1440px in headless Chromium (full build passes, 1558 pages): no overflow, clipped text or broken grids; nothing to fix. Next to audit: guide, collections, wallpaper pages.
 - **2026-12-09**: 11.3 page audit of `/tag/sunset/` at 390px and 1440px: layout, filters, colour row and grid fine (blank tiles in the screenshot are lazy images not yet loaded). Related tags on this page lean on generic ones (#desktop, #phone, #winter); worth ranking by overlap. 11.1 skipped: past the 400-wallpaper cap. Build passes.
