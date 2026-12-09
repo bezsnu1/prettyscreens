@@ -68,6 +68,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     match: (wp) =>
       wp.data.category === 'nature' ||
       hasAny(wp, ['nordic', 'alpine', 'fjord', 'aurora', 'forest', 'pine', 'iceland']),
+    coverFilter: (wp) => hasAny(wp, ['nordic', 'alpine', 'fjord', 'aurora', 'pine', 'iceland']),
   },
   {
     slug: 'warm-golden-hour',

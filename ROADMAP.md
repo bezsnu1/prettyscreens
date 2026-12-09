@@ -209,7 +209,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.53 Tag pages: related tags ranked by specificity** (done 2026-12-09, `src/pages/tag/[tag].astro`) — generic tags (#desktop, #phone, #winter) crowded the list; now ranked by overlap relative to each tag's size.
 
+- [x] **A.54 Nordic collection cover fit** (done 2026-12-09, `src/lib/collections.ts`) — the "Nordic & Wild Nature" card on `/collections/` showed desert Horseshoe Bend; a `coverFilter` now requires a northern tag.
+
 ## Completed Log
+- **2026-12-09**: 11.3 — audited `/collections/` at 390px (no overflow); the Nordic & Wild Nature cover was a desert canyon, now an aurora over a frozen lake.
 - **2026-12-09**: Related tags on `/tag/*` pages now favour specific neighbours (on `/tag/sunset/`: field, summer, desert, ocean instead of desktop, phone, winter). Build passes; 11.1 skipped (past 400 cap).
 - **2026-12-09**: 11.2: stories of the 5 thinnest wallpapers (Saharan dune S-curve, wild horses at mesas, blue frost crystals, icy coast sunrise, lone tree in snow) rewritten from the images with icon/clock placement hints.
 - **2026-12-09**: 11.3 — audited `/resolution/1920x1080/` and `/christmas/` at 390px and 1440px in headless Chromium (full build passes, 1558 pages): no overflow, clipped text or broken grids; nothing to fix. Next to audit: guide, collections, wallpaper pages.
