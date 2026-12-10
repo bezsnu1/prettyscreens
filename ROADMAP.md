@@ -222,7 +222,12 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.61 Motivation hero: all four tool links visible on phones** (done 2026-12-10, `src/pages/motivation/index.astro`) — the "Make" links sat in a scroll row that hid the 2027 goals, year-progress and calendar tools at 390px; now a 2-column grid.
 - [x] **A.62 (done 2026-12-10: hero phone hidden under 641px, preload limited to wider screens) Motivation page: hero phone duplicates the first grid card on mobile** — consider skipping the hero pick in the grid or hiding the hero phone under 640px to bring the grid higher.
 
+- [x] **A.63 404 page: more suggestions** (done 2026-12-10, `src/pages/404.astro`) — a lost visitor saw only 4 suggested wallpapers in an uneven grid; now 8.
+- [ ] **A.64 New Year / Christmas pages: lazy-load check** — at 390px the lower cards render as empty dark tiles until scrolled; confirm with a real scroll that images appear promptly and consider `eager` for the first 6 on short season pages (`Grid.astro`).
+- [ ] **A.65 Home mobile: category row hint** — the Categories strip on `/` is cut at the right edge with no fade (as done for search chips in A.30); add the same mask (`home.css`).
+
 ## Completed Log
+- 2026-12-10: Audit of home, `/new-year/` and 404 at 390/1440px (all fine); 404 now suggests 8 wallpapers (A.63); added A.64–A.65. 11.1 skipped (past 400 cap).
 - 2026-12-10: A.62 — `/motivation/` hides the duplicate hero phone on phones (grid starts higher); hero image preload now only for wider screens. Build passes; 11.1 skipped (past 400 cap).
 - 2026-12-10: A.61 — `/motivation/` tool links (2027 goals, year progress, calendar) were hidden in a sideways scroll row on phones; now a visible 2-column grid. Build passes; 11.1 skipped (past 400 cap).
 - 2026-12-10: A.59 — the aspect-ratios and dual-monitor guide tables got the shared styled, scrollable table (no overflow at 390px). A.60 — first 4 grid cards load eagerly (full desktop first row). Build passes; 11.1 skipped (past 400 cap).
