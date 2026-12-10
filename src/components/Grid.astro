@@ -150,7 +150,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
   <div class="grid-box">
     <div class="grid" data-grid-container data-density="balanced">
       {/* With deviceDefault the first SSR cards may be hidden for this device, so none are eager */}
-      {cardList.map(({ wp, rank, i, initialHidden }) => <WallpaperCard wp={wp} eager={!deviceDefault && i < 2} lowPriority={i >= 4} hidden={initialHidden} rank={rank} />)}
+      {cardList.map(({ wp, rank, i, initialHidden }) => <WallpaperCard wp={wp} eager={!deviceDefault && i < 4} lowPriority={i >= 4} hidden={initialHidden} rank={rank} />)}
     </div>
   </div>
 
