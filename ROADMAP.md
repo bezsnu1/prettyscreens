@@ -220,9 +220,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.60 (done 2026-12-10: card images already have width/height so no layout shift; first 4 cards now load eagerly so the whole desktop first row is prioritised) Lighthouse-style check of `/new/` and `/motivation/`** — LCP image priority and layout shift on the first card row (`Grid.astro`).
 
 - [x] **A.61 Motivation hero: all four tool links visible on phones** (done 2026-12-10, `src/pages/motivation/index.astro`) — the "Make" links sat in a scroll row that hid the 2027 goals, year-progress and calendar tools at 390px; now a 2-column grid.
-- [ ] **A.62 Motivation page: hero phone duplicates the first grid card on mobile** — consider skipping the hero pick in the grid or hiding the hero phone under 640px to bring the grid higher.
+- [x] **A.62 (done 2026-12-10: hero phone hidden under 641px, preload limited to wider screens) Motivation page: hero phone duplicates the first grid card on mobile** — consider skipping the hero pick in the grid or hiding the hero phone under 640px to bring the grid higher.
 
 ## Completed Log
+- 2026-12-10: A.62 — `/motivation/` hides the duplicate hero phone on phones (grid starts higher); hero image preload now only for wider screens. Build passes; 11.1 skipped (past 400 cap).
 - 2026-12-10: A.61 — `/motivation/` tool links (2027 goals, year progress, calendar) were hidden in a sideways scroll row on phones; now a visible 2-column grid. Build passes; 11.1 skipped (past 400 cap).
 - 2026-12-10: A.59 — the aspect-ratios and dual-monitor guide tables got the shared styled, scrollable table (no overflow at 390px). A.60 — first 4 grid cards load eagerly (full desktop first row). Build passes; 11.1 skipped (past 400 cap).
 - 2026-12-09: A.58 — mobile filter chips on grid pages are reordered so "4K only" no longer sits alone on a row (checked `/new/` and home at 390px). Build passes; 11.1 skipped (past 400 cap). A.57 left open: smartwatch/e-ink demand is thin.

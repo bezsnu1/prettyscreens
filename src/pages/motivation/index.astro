@@ -64,6 +64,7 @@ const jsonLd = [
   description="Free motivational wallpapers with short, readable quotes in elegant type: discipline, stoic, study and calm. Lock screens and 4K desktops, no watermarks."
   image={hero ? img(hero.data.preview) : undefined}
   preloadImage={hero ? img(hero.data.thumb.replace(/\.webp$/, '.avif')) : undefined}
+  preloadMedia="(min-width: 641px)"
   jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -209,6 +210,7 @@ const jsonLd = [
   /* Phones: themes and tools take one swipeable row each, so a wallpaper shows on the first screen. */
   @media (max-width: 640px) {
     .mot-hero { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+    .mot-phone { display: none; }
     .mot-sub { margin-bottom: 0.9rem; }
     .mot-themes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 3px; mask-image: linear-gradient(90deg, #000 88%, #0000); }
     .mot-themes li { flex: none; white-space: nowrap; }
