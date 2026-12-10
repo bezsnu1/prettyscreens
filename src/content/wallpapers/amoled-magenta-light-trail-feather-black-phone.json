@@ -1,7 +1,7 @@
 {
   "title": "Magenta Light Trail Feather on Black",
   "description": "A single glowing magenta and orange light trail curves like a feather through a pure black background, made for OLED and AMOLED phone screens.",
-  "story": "A long exposure turns a moving light into one soft, feathered stroke. Everything around it stays truly black.",
+  "story": "A long exposure turns a moving light into one soft, feathered stroke. Everything around it stays truly black. Because the black is pure, OLED pixels around the trail switch off, so the stroke seems to float and the screen uses very little power.",
   "category": "dark",
   "tags": [
     "amoled",

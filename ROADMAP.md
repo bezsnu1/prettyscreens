@@ -230,8 +230,12 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.67 (done 2026-12-10) Category pages: link the matching hub** — add one "Related" link per category (e.g. motivation → `/motivation/`, space → a space collection) in the "Explore more hubs" row so each category points to its closest section.
 - [x] **A.68 (done 2026-12-10: pages with <5 wallpapers get noindex,follow) Sports category (2 wallpapers)** — check whether `/category/sports/` is a thin page; if so, noindex it or fold the two into another category without changing slugs.
 
+- [x] **A.69 (done 2026-12-10) Quality sweep of 5 thin phone/ultrawide stories** — fjord, magenta trail, moon+spruce, aurora ice, Christmas berries now say where a lock-screen clock fits (11.2).
+- [ ] **A.70 More story sweeps** — next shortest stories (~110 chars): violet crocus field, cozy reading nook, snowy ultrawide range, bauble village, redwood fern trail, glass conservatory; view each image before writing.
+- [ ] **A.71 Tag page audit (11.3 rotation)** — check 390/1440px of `/tag/winter/` and one mid-size tag; thin tags are already noindex and out of the sitemap.
+
 ## Completed Log
-- 2026-12-10: A.67 — each category page now links its closest hub/collection in "Explore more hubs"; A.68 — thin category pages (<5 wallpapers, i.e. sports) are noindex. 11.1 skipped (past 400 cap).
+- 2026-12-10: A.69 — quality sweep (11.2): five thin stories extended with checked lock-screen/desktop use notes; audited tag noindex handling (already fine). 11.1 skipped (past 400 cap).- 2026-12-10: A.67 — each category page now links its closest hub/collection in "Explore more hubs"; A.68 — thin category pages (<5 wallpapers, i.e. sports) are noindex. 11.1 skipped (past 400 cap).
 - 2026-12-10: Audit of `/category/abstract/` at 390/1440px (fine; solid tiles are lazy-load placeholders); `/category/motivation/` got a specific intro (A.66); added A.67–A.68. 11.1 skipped (past 400 cap).
 - 2026-12-10: A.65 — the Categories/collection strip on the home page now fades at the right edge on phones. Build passes; 11.1 skipped (past 400 cap).
 - 2026-12-10: Audit of home, `/new-year/` and 404 at 390/1440px (all fine); 404 now suggests 8 wallpapers (A.63); added A.64–A.65. 11.1 skipped (past 400 cap).
