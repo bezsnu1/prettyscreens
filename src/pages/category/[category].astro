@@ -39,6 +39,19 @@ const intro =
   categoryIntros[name.toLowerCase()] ??
   `Browse ${items.length} curated ${label.toLowerCase()} wallpapers in HD, 2K, and 4K resolution for desktop monitors and phones. Every image is free for personal use with direct one-click downloads.`;
 
+const closestHub: Record<string, { href: string; label: string }> = {
+  motivation: { href: '/motivation/', label: 'Motivation Hub' },
+  space: { href: '/collections/deep-space-cosmos/', label: 'Deep Space Collection' },
+  nature: { href: '/collections/nordic-nature/', label: 'Nordic & Wild Nature' },
+  minimal: { href: '/collections/calm-minimal/', label: 'Calm Minimal Collection' },
+  dark: { href: '/amoled/', label: 'AMOLED Dark' },
+  abstract: { href: '/discover/', label: 'Discover Feed' },
+  architecture: { href: '/collections/clean-workspace-light/', label: 'Clean Workspace Light' },
+};
+const hub = closestHub[name.toLowerCase()];
+// Thin category pages (fewer than 5 items) stay out of the search index.
+const thin = items.length < 5;
+
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -53,6 +66,7 @@ const breadcrumbJsonLd = {
   title={`${label} Wallpapers – Free HD & 4K Downloads`}
   description={`Browse ${items.length} free ${label.toLowerCase()} wallpapers in HD, 2K and 4K for desktop and phone. Download in one click.`}
   jsonLd={breadcrumbJsonLd}
+  noindex={thin}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
@@ -68,6 +82,7 @@ const breadcrumbJsonLd = {
   <section style="margin-top:2rem;" aria-label="Explore related hubs">
     <h2 style="font-size:1rem;margin-bottom:0.65rem;">Explore more hubs</h2>
     <ul class="chips">
+      {hub && <li><a href={hub.href}>{hub.label}</a></li>}
       <li><a href="/4k/">True 4K</a></li>
       <li><a href="/amoled/">AMOLED Dark</a></li>
       <li><a href="/light/">Light Minimal</a></li>
