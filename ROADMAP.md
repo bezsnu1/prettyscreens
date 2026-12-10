@@ -224,9 +224,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.63 404 page: more suggestions** (done 2026-12-10, `src/pages/404.astro`) — a lost visitor saw only 4 suggested wallpapers in an uneven grid; now 8.
 - [ ] **A.64 New Year / Christmas pages: lazy-load check** — at 390px the lower cards render as empty dark tiles until scrolled; confirm with a real scroll that images appear promptly and consider `eager` for the first 6 on short season pages (`Grid.astro`).
-- [ ] **A.65 Home mobile: category row hint** — the Categories strip on `/` is cut at the right edge with no fade (as done for search chips in A.30); add the same mask (`home.css`).
+- [x] **A.65 (done 2026-12-10, `home.css`) Home mobile: category row hint** — the Categories strip on `/` is cut at the right edge with no fade (as done for search chips in A.30); add the same mask (`home.css`).
 
 ## Completed Log
+- 2026-12-10: A.65 — the Categories/collection strip on the home page now fades at the right edge on phones. Build passes; 11.1 skipped (past 400 cap).
 - 2026-12-10: Audit of home, `/new-year/` and 404 at 390/1440px (all fine); 404 now suggests 8 wallpapers (A.63); added A.64–A.65. 11.1 skipped (past 400 cap).
 - 2026-12-10: A.62 — `/motivation/` hides the duplicate hero phone on phones (grid starts higher); hero image preload now only for wider screens. Build passes; 11.1 skipped (past 400 cap).
 - 2026-12-10: A.61 — `/motivation/` tool links (2027 goals, year progress, calendar) were hidden in a sideways scroll row on phones; now a visible 2-column grid. Build passes; 11.1 skipped (past 400 cap).

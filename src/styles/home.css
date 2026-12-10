@@ -17,6 +17,10 @@
     scrollbar-width: none;
     gap: 10px;
     padding-bottom: 4px;
+    /* Fade the right edge as a "scroll for more" hint; end padding keeps the last card clear. */
+    padding-right: 1.75rem;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
   }
 }
 @media (max-width: 640px) {
