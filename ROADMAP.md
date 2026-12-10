@@ -234,7 +234,11 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.70 (done 2026-12-10) More story sweeps** — next shortest stories (~110 chars): violet crocus field, cozy reading nook, snowy ultrawide range, bauble village, redwood fern trail, glass conservatory; view each image before writing.
 - [x] **A.71 (done 2026-12-10: intro no longer claims "most" when categories are spread; categories under 12% are dropped) Tag page audit (11.3 rotation)** — check 390/1440px of `/tag/winter/` and one mid-size tag; thin tags are already noindex and out of the sitemap.
 
+- [x] **A.72 (done 2026-12-10, `src/pages/about.astro`) About page counts match the homepage** — About said 530 wallpapers while the homepage says 502 (the 28 quote designs live only in Motivation); it now states both numbers.
+- [ ] **A.73 Audit `/saved/` suggestions grid and `/offline/` at 1440px** — the suggested grid at 390px ends unevenly (left column shorter); check `balanceTail` use in `saved.ts`.
+
 ## Completed Log
+- 2026-12-10: A.72 — audited `/matching/`, `/ultrawide/`, `/saved/`, home at 390/1440px (fine); About page now splits 502 photos from 28 quote designs so it matches the homepage count. 11.1 skipped (past 400 cap).
 - 2026-12-10: A.71 — audited `/tag/winter/` and `/tag/forest/` at 390/1440px (layout fine); tag intros now say "spread across" instead of "most of them sit in" when categories are mixed. 11.1 skipped (past 400 cap).
 - 2026-12-10: A.69 — quality sweep (11.2): five thin stories extended with checked lock-screen/desktop use notes; audited tag noindex handling (already fine). 11.1 skipped (past 400 cap).- 2026-12-10: A.67 — each category page now links its closest hub/collection in "Explore more hubs"; A.68 — thin category pages (<5 wallpapers, i.e. sports) are noindex. 11.1 skipped (past 400 cap).
 - 2026-12-10: Audit of `/category/abstract/` at 390/1440px (fine; solid tiles are lazy-load placeholders); `/category/motivation/` got a specific intro (A.66); added A.67–A.68. 11.1 skipped (past 400 cap).

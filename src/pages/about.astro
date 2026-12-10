@@ -1,10 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE } from '../site.config.mjs';
-import { getWallpapers } from '../lib/utils';
+import { getWallpapers, isMotivation } from '../lib/utils';
 
 const all = await getWallpapers();
 const count4k = all.filter((w) => Math.max(w.data.width, w.data.height) >= 3840).length;
+const countQuotes = all.filter(isMotivation).length;
+const countPhotos = all.length - countQuotes;
 const countAmoled = all.filter((w) => w.data.tags.some((t) => ['amoled', 'oled'].includes(t.toLowerCase()))).length;
 const latestDate = all[0]?.data.added ? all[0].data.added.toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
 const jsonLd = {
@@ -27,13 +29,13 @@ const jsonLd = {
     <h1>About {SITE.name}</h1>
     <p>
       {SITE.name} is an independent wallpaper library built for people who want clean, sharp backgrounds without
-      watermarks, sign-up walls, or cluttered download timers. Our growing catalog currently offers <strong>{all.length} curated wallpapers</strong> — including <strong>{count4k} true 4K downloads</strong> — prepared in multiple high-resolution sizes for desktop monitors, ultrawide displays, tablets, and smartphones.
+      watermarks, sign-up walls, or cluttered download timers. Our growing catalog currently offers <strong>{countPhotos} curated wallpapers</strong> plus {countQuotes} motivational quote designs — including <strong>{count4k} true 4K downloads</strong> — prepared in multiple high-resolution sizes for desktop monitors, ultrawide displays, tablets, and smartphones.
     </p>
 
     <h2>What's New</h2>
     <ul>
       <li><strong>Latest catalog update:</strong> {latestDate} (<a href="/new/">browse newest releases</a>)</li>
-      <li><strong>Library size:</strong> {all.length} wallpapers · {count4k} True 4K · {countAmoled} AMOLED / OLED</li>
+      <li><strong>Library size:</strong> {countPhotos} wallpapers + {countQuotes} quote designs · {count4k} True 4K · {countAmoled} AMOLED / OLED</li>
       <li><strong>Edge-cached &amp; offline-ready:</strong> AVIF + WebP previews, a private in-browser Wallpaper Maker, and zero tracking accounts.</li>
     </ul>
 
