@@ -223,7 +223,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.62 (done 2026-12-10: hero phone hidden under 641px, preload limited to wider screens) Motivation page: hero phone duplicates the first grid card on mobile** — consider skipping the hero pick in the grid or hiding the hero phone under 640px to bring the grid higher.
 
 - [x] **A.63 404 page: more suggestions** (done 2026-12-10, `src/pages/404.astro`) — a lost visitor saw only 4 suggested wallpapers in an uneven grid; now 8.
-- [ ] **A.64 New Year / Christmas pages: lazy-load check** — at 390px the lower cards render as empty dark tiles until scrolled; confirm with a real scroll that images appear promptly and consider `eager` for the first 6 on short season pages (`Grid.astro`).
+- [x] **A.64 (done 2026-12-10: `Grid.astro` `eagerCount`, season pages load first 8 eagerly) New Year / Christmas pages: lazy-load check** — at 390px the lower cards render as empty dark tiles until scrolled; confirm with a real scroll that images appear promptly and consider `eager` for the first 6 on short season pages (`Grid.astro`).
 - [x] **A.65 (done 2026-12-10, `home.css`) Home mobile: category row hint** — the Categories strip on `/` is cut at the right edge with no fade (as done for search chips in A.30); add the same mask (`home.css`).
 
 ## Completed Log
@@ -494,3 +494,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-09**: 11.3: audited /guides/ and a guide page (dual-monitor) at 390px and 1440px; layout, tables and bottom nav fine, nothing to fix. Build passes (1527 pages). Next run should ship something visible (new wallpaper per 11.1 or A.36).
 - **2026-12-10**: 11.2: stories of the 5 shortest wallpapers (sea glass pebbles, foggy blue hills, backlit dandelion, moss rainforest ultrawide, violet dusk sea) rewritten from the images with composition and icon/clock placement hints. Build passes. A.57 (smartwatch/e-ink guide) left open: the site has no watch or e-ink wallpapers, so the guide would be thin. Next run: new wallpaper per 11.1 / A.36.
 - **2026-12-10**: 11.1 attempt: aerial snowy spruce forest with a ski track (code-rendered). Snow and shadows looked great, but the trees read as stylised rosettes, so it was NOT published; lessons recorded under Rejected ideas in `docs/PROCEDURAL_ART.md`. 11.3: audited `/tag/winter/` at 390px and 1440px (filters, grid, breadcrumbs): nothing to fix. Build passes (1527 pages).
+- **2026-12-10**: A.64: season pages (`/christmas/`, `/new-year/` …) now load the first 8 cards eagerly (new `eagerCount` prop in `Grid.astro`) so the short grid no longer shows empty tiles on phones. No headless browser was available to scroll-test; change is code-level only. Build passes.

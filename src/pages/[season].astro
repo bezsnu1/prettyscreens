@@ -66,7 +66,7 @@ const jsonLd = [
     <p class="muted prose">{s.intro[0]}</p>
   </div>
 
-  <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />
+  <Grid items={items} filterable={true} order="featured" maxSsrItems={48} eagerCount={8} />
 
   {s.intro.length > 1 && (
     <section class="season-intro season-more" aria-labelledby="season-about-heading">
