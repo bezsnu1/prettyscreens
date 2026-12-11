@@ -213,7 +213,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.55 Guide: free wallpaper usage rights** (done 2026-12-09: `/guides/wallpaper-usage-rights/`, listed in `/guides/`, linked from Terms, the photo and video-call guides) — personal use vs CC0/CC, screenshots, prints, apps.
 - [x] **A.56 Link the usage-rights guide from the wallpaper download panel footer** — one muted "How can I use this?" link on `/wallpaper/<slug>/` (`src/pages/wallpaper/[slug].astro`) for more pages per visit.
-- [ ] **A.57 Guide: wallpapers for smartwatches and e-ink readers** — check demand and sizes first (round vs square watch faces, Kindle greyscale); only add if genuinely useful, not thin.
+- [x] **A.57 Guide: wallpapers for smartwatches and e-ink readers** (done 2026-12-11: `/guides/smartwatch-ereader-wallpaper/`, listed in `/guides/`, linked from the foldable and cropping guides) — crop, contrast and greyscale advice; no exact per-model sizes, which change yearly.
 
 - [x] **A.58 Filter chips: no orphan "4K only" on phones** (done 2026-12-09, `components.css`) — on `/new/` and similar pages the sort/device/quality chips wrapped as 4+1+... with "4K only" alone; mobile order is now sort + 4K, then device, then colours.
 - [x] **A.59 (done 2026-12-10: aspect-ratios and dual-monitor tables now use the scrolling `res-table-wrap` styling; checked at 390px) Audit `/guides/<slug>/` long pages at 390px for table/code overflow** — check the guides with tables (screen-resolutions, aspect-ratios, file-formats) for horizontal scroll and fix with a scroll wrapper.
@@ -249,6 +249,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.81 Wallpaper page: "Main color" row on one line at 390px** (done 2026-12-11, `src/styles/wallpaper.css`) — the colour name wrapped to two lines next to a large Copy button; now nowrap with a compact button on phones.
 
 ## Completed Log
+- 2026-12-11: A.57 — new guide `/guides/smartwatch-ereader-wallpaper/` (round/square watch crops, e-ink greyscale and contrast), added to the guides index and linked from two related guides. Build passes; 11.1 skipped (past 400 cap).
 - 2026-12-11: A.80 — `/spring/` (12 cards) ended with one column ~460px lower at 1440px. The balancer skipped grid layouts and treated only <12 cards as small; sets of up to 16 cards now get more passes and unlimited swap reach, also on the row grid. Verified in a headless 1440px screenshot: all four columns end level. Build passes.
 - 2026-12-11: A.79 — rewrote five thin stories (snow ripples, eclipse, Earth at night, gingerbread kitchen, glacier crevasse) from checked images; audited `/spring/` at 390/1440px (lazy tiles only). 11.1 skipped (past 400 cap).
 - 2026-12-11: A.78 verified (`/new/` drop dates are computed from `added`); 11.2 — rewrote five thin stories from checked images (fixed wrong details: planet rings, villa sunrise position). 11.1 skipped (past 400 cap).

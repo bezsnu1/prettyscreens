@@ -1,0 +1,100 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const pageUrl = new URL('/guides/smartwatch-ereader-wallpaper/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Smartwatch and e-reader wallpapers', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Wallpapers for Smartwatches and E-Ink Readers: Sizes and Tips"
+  description="Pick and crop a picture for a round or square watch face and for a Kindle-style e-ink screen: which shapes work, what sizes to expect and what to avoid."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Smartwatch and e-reader wallpapers</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Wallpapers for smartwatches and e-ink readers</h1>
+    <p class="muted">
+      Watches and e-readers have tiny or unusual screens, so a full-size wallpaper rarely works as it is. The trick is not
+      the file size but the crop: you choose one small part of a picture and make sure it still reads at a glance. This
+      guide covers what to look for and how to prepare an image on each kind of screen.
+    </p>
+
+    <h2>Smartwatches</h2>
+    <p>
+      Watch screens are small, between roughly 300 and 500 pixels on a side, so any modern wallpaper has far more detail
+      than needed. Exact sizes differ by model and change every year, so check your watch's spec page if you need the
+      number. In practice the shape matters more than the pixel count.
+    </p>
+    <ul>
+      <li><strong>Apple Watch.</strong> The Photos face accepts pictures from your iPhone and lets you pick the crop. Portrait pictures with a clear subject in the middle or lower half work best, because the clock sits on top. Create the face in the Watch app on the iPhone, or from a photo's share menu.</li>
+      <li><strong>Wear OS (Pixel Watch, Galaxy Watch and others).</strong> Screens are round, and many watch faces let you set a custom background photo in the companion app. The circle cuts off all four corners, so anything important in a corner is lost.</li>
+      <li><strong>Fitness bands and square watches.</strong> Square screens keep the corners but have so little room that only simple shapes survive.</li>
+    </ul>
+
+    <h3>What makes a good watch picture</h3>
+    <ul>
+      <li><strong>One clear subject.</strong> A moon, a single tree, a peak or a flower reads on a screen the size of a coin. A wide landscape turns into mush.</li>
+      <li><strong>Dark, calm edges.</strong> The numbers and complications (steps, weather) sit around the edge. A dark or quiet outer area keeps them readable, and on an OLED watch black pixels are also off, which helps battery life.</li>
+      <li><strong>Strong contrast, low busyness.</strong> Fine texture such as foliage or crowds looks like noise at this size.</li>
+      <li><strong>Keep it centred.</strong> Place the subject in the middle of a round crop; it should still look right after the corners disappear.</li>
+    </ul>
+
+    <h3>How to prepare one of our wallpapers</h3>
+    <ol>
+      <li>Download a phone or square wallpaper; portrait pictures from the <a href="/phone/">phone section</a> crop most easily.</li>
+      <li>Open it in your Photos app and crop to a square, centred on the subject. Most photo editors have a 1:1 preset.</li>
+      <li>Send the cropped picture to the watch app, or select it as the custom photo, and adjust the position there.</li>
+    </ol>
+    <p>
+      Good starting points are the <a href="/amoled/">AMOLED black wallpapers</a>, where a single bright shape sits on pure
+      black, and the <a href="/minimal/">minimal wallpapers</a>.
+    </p>
+
+    <h2>E-ink readers (Kindle and similar)</h2>
+    <p>
+      E-ink screens show only shades of grey (or limited colour on newer colour models), refresh slowly and keep the last
+      image with no power. That makes them good for a lock-screen picture, but most colour wallpapers do not translate.
+    </p>
+    <ul>
+      <li><strong>Can you change it at all?</strong> It depends on the device and account. Some Kindle models show ads or Kindle's own artwork on the lock screen, and you may be able to switch these off in the device or account settings. Other readers, such as those from Kobo or PocketBook, let you pick a picture as a sleep or screensaver image. Check your reader's manual for the exact menu.</li>
+      <li><strong>Greyscale first.</strong> Convert the picture to black and white in any editor before copying it over, so you see what the reader will show.</li>
+      <li><strong>Raise the contrast.</strong> E-ink greys are flat. Boost contrast and brightness a little; dark, low-contrast images look muddy.</li>
+      <li><strong>Prefer simple shapes.</strong> Silhouettes, moons, mountains and line-style pictures stay crisp, while gradients turn into visible banding or dither dots.</li>
+      <li><strong>Portrait orientation.</strong> Readers are held upright, so use a portrait image and crop to the screen's ratio, often about 3:4. Anything larger than the screen is simply scaled down.</li>
+    </ul>
+    <p>
+      Pictures with a bright subject on a dark field, such as the <a href="/category/space/">space wallpapers</a>, usually
+      convert best. Always keep the original; you can crop a copy.
+    </p>
+
+    <h2>Quick checklist</h2>
+    <ol>
+      <li>Choose one clear subject with calm edges.</li>
+      <li>Crop to a square (watch) or the reader's portrait ratio before sending.</li>
+      <li>Check legibility with the clock or status text in place.</li>
+      <li>On e-ink, convert to greyscale and add contrast first.</li>
+    </ol>
+    <p>
+      For bigger screens see <a href="/guides/foldable-phone-wallpapers/">foldable phones</a> and
+      <a href="/guides/android-tablet-wallpaper/">Android tablets</a>; if a picture is cut off in an odd way, read
+      <a href="/guides/wallpaper-zoomed-or-cropped/">why a wallpaper looks zoomed or cropped</a>.
+    </p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/amoled/" class="btn">AMOLED wallpapers</a>
+      <a href="/guides/" class="btn secondary">All guides</a>
+    </div>
+  </article>
+</Base>
