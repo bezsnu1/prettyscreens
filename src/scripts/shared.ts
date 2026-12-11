@@ -39,6 +39,9 @@ export interface DiscoverFeedItem {
   url: string;
   thumb: string;
   color: string;
+  palette?: string[];
+  colorFamily?: string;
+  preview?: string;
   width: number;
   height: number;
   orientation: 'landscape' | 'portrait' | 'square' | string;
