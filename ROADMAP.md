@@ -253,6 +253,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.84 Story sweep (11.2)** (done 2026-12-11) — infinity pool terrace, wooden houses by frozen river, looking-up snowy pines, red barn and snowy stone steps stories rewritten from the images; next shortest are ~122 chars: winding alpine pass, rowboat with lantern, frozen river forest.
 
 ## Completed Log
+- 2026-12-11: New guide `/guides/matching-phone-and-desktop-wallpapers/` (pairing tall phone and wide desktop screens, why single-file crops turn soft, sizes and ready-made sets), added to `/guides/` and linked from `/matching/`, `same-wallpaper-all-devices` and `lock-vs-home-screen`.
 - 2026-12-11: A.84 — rewrote five thin stories from checked images (infinity pool, wooden houses, looking-up pines, red barn, stone steps). 11.1 skipped (past 400 cap).
 - 2026-12-11: A.83 — rewrote five thin stories from checked images (orange wreath, palms, glitter forest, snowdrop, cobblestone passage). 11.1 skipped (past 400 cap).
 - 2026-12-11: A.82 — rewrote five thin stories from checked images (atrium, harbour fireworks, sea arch, sea ice, olive grove). 11.1 skipped (past 400 cap).

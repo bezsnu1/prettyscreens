@@ -1,0 +1,161 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getMatchingSets } from '../../lib/pairs';
+import { img, isMotivation } from '../../lib/utils';
+
+const sampleSets = (await getMatchingSets())
+  .filter(({ desktop, phone }) => !isMotivation(desktop) && !isMotivation(phone))
+  .slice(0, 3);
+const avif = (thumb: string) => img(thumb.replace(/\.webp$/, '.avif'));
+
+const pageUrl = new URL('/guides/matching-phone-and-desktop-wallpapers/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Matching Phone and Desktop Wallpapers', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Matching Phone and Desktop Wallpapers: How to Pair Them"
+  description="How to give your phone and laptop a matching wallpaper set: one scene cropped for both screens, colour pairs, sizes for each device and a quick checklist."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Matching phone and desktop wallpapers</span>
+  </nav>
+
+  <article class="prose">
+    <h1>How to match your phone and desktop wallpapers</h1>
+    <p class="muted">
+      A phone and a laptop with the same scene on their screens look like one setup rather than two random
+      devices. The trick is that a phone is tall and a monitor is wide, so the same file rarely works on
+      both. Here is how to build a pair that really fits each screen.
+    </p>
+
+    <h2>Three ways to make a pair</h2>
+    <ul>
+      <li>
+        <strong>One scene, two crops.</strong> The strongest match: the same photo, framed once wide and once
+        tall. The desktop shows the whole landscape, the phone keeps the part that matters, such as a peak, a
+        lighthouse or a single tree. Our <a href="/matching/">matching sets</a> are made this way, with each
+        version framed for its screen instead of cut out of the other.
+      </li>
+      <li>
+        <strong>Same place, different moment.</strong> A mountain lake at dawn on the laptop and the same kind
+        of lake at night on the phone. The subjects differ, but the mood and colours tie them together.
+      </li>
+      <li>
+        <strong>Colour pair.</strong> Two different pictures that share one or two main colours, for example
+        a blue fjord on the desktop and blue ice on the phone. Browse by colour on the
+        <a href="/color/">colour pages</a> to find candidates quickly.
+      </li>
+    </ul>
+
+    <h2>Why you should not just crop the desktop file</h2>
+    <p>
+      A 16:9 desktop picture has to lose about two thirds of its width to fill a 19.5:9 phone screen. A
+      3840 × 2160 file cropped that way leaves roughly 1000 × 2160 pixels, which is narrower than most phone
+      screens, so the phone stretches it and it turns soft. Going the other way is worse: a phone picture on
+      a monitor gets enlarged several times. Use a file made for each shape, or start from a source large
+      enough for both. The <a href="/guides/aspect-ratios/">aspect ratio guide</a> explains the numbers.
+    </p>
+
+    <h2>Sizes to download</h2>
+    <ul>
+      <li><strong>Laptop or monitor:</strong> pick the file that matches your screen, usually Full HD, QHD or 4K. Not sure? The <a href="/guides/screen-resolutions/">resolution guide</a> detects it for you.</li>
+      <li><strong>iPhone:</strong> the iPhone size (1290 × 2796) covers recent models without zooming.</li>
+      <li><strong>Android:</strong> Phone QHD (1440 × 2560) or larger works on most phones; the system crops the sides a little.</li>
+      <li><strong>Tablet:</strong> an iPad is close to 4:3, so a desktop file usually fits better than a phone one.</li>
+    </ul>
+
+    <h2>Make each half work on its own screen</h2>
+    <ul>
+      <li><strong>Phone:</strong> keep the top third calm for the lock-screen clock and the lower part not too busy for app icons. See <a href="/guides/lock-vs-home-screen/">lock screen vs home screen</a>.</li>
+      <li><strong>Desktop:</strong> leave a quiet area where your icons sit, usually the left side on Windows and the right on a Mac. See <a href="/guides/wallpaper-for-desktop-icons/">wallpapers behind desktop icons</a>.</li>
+      <li><strong>Brightness:</strong> if one device uses dark mode and the other does not, choose the darker version of the scene for both, so neither looks washed out next to the other.</li>
+    </ul>
+
+    <h2>Getting the phone half onto your phone</h2>
+    <p>
+      Open the phone version of a set on your computer and scan the QR code on its page with the phone
+      camera; the page opens on the phone and you can save the full file there. Then follow the steps in the
+      <a href="/guides/iphone/">iPhone</a> or <a href="/guides/android/">Android</a> guide. If the picture
+      looks zoomed after you set it, the <a href="/guides/wallpaper-zoomed-or-cropped/">cropping fix</a>
+      helps.
+    </p>
+
+    <h2>Make your own pair</h2>
+    <p>
+      Prefer a flat colour or a gradient? The <a href="/create/">wallpaper maker</a> can export the same
+      design as a desktop and a phone file in one click, so both match exactly. Using a photo of your own,
+      read <a href="/guides/photo-to-wallpaper/">how to turn a photo into a wallpaper</a> first.
+    </p>
+
+    <h2>Quick checklist</h2>
+    <ol>
+      <li>Pick one scene or one colour family for both devices.</li>
+      <li>Download a separate file for each screen shape, never a crop of the other.</li>
+      <li>Check the clock area on the phone and the icon area on the desktop.</li>
+      <li>Match brightness to your light or dark mode.</li>
+    </ol>
+    <p class="muted">
+      Wondering whether iCloud, Windows or Google syncs wallpapers automatically? See <a href="/guides/same-wallpaper-all-devices/">using the same wallpaper across phone, tablet and PC</a>.
+    </p>
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/matching/" class="btn">Browse all matching sets</a>
+      <a href="/create/" class="btn secondary">Make a matching pair</a>
+    </div>
+  </article>
+
+  {sampleSets.length > 0 && (
+    <section class="guide-pairs" aria-labelledby="guide-pairs-h">
+      <div class="section-head">
+        <h2 id="guide-pairs-h">Ready-made matching sets</h2>
+        <a href="/matching/" class="section-link">See all sets →</a>
+      </div>
+      <ul class="guide-pair-list">
+        {sampleSets.map(({ desktop, phone }) => (
+          <li class="guide-pair-card">
+            <div class="guide-pair-imgs">
+              {[desktop, phone].map((w) => (
+                <a
+                  class="guide-pair-img"
+                  href={`/wallpaper/${w.id}/`}
+                  style={`--ar:${w.data.width / w.data.height};background:${w.data.color}`}
+                >
+                  <picture>
+                    <source type="image/avif" srcset={avif(w.data.thumb)} />
+                    <img src={img(w.data.thumb)} alt={w.data.title} loading="lazy" decoding="async" width={w.data.width} height={w.data.height} />
+                  </picture>
+                </a>
+              ))}
+            </div>
+            <h3>{desktop.data.title}</h3>
+            <p class="guide-pair-links">
+              <a href={`/wallpaper/${desktop.id}/`}>Desktop {desktop.data.width}×{desktop.data.height}</a>
+              <a href={`/wallpaper/${phone.id}/`}>Phone {phone.data.width}×{phone.data.height}</a>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Base>
+
+<style>
+  .guide-pairs { margin-top: 2.75rem; }
+  .guide-pair-list { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.5rem; }
+  .guide-pair-imgs { display: flex; gap: 6px; align-items: flex-start; }
+  .guide-pair-img { display: block; flex: var(--ar) 1 0; aspect-ratio: var(--ar); min-width: 0; border-radius: 10px; overflow: hidden; }
+  .guide-pair-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .guide-pair-card h3 { font-size: 0.98rem; margin: 0.65rem 0 0; }
+  .guide-pair-links { display: flex; flex-wrap: wrap; gap: 0 1.1rem; margin: 0; font-size: 0.85rem; }
+  .guide-pair-links a { display: inline-block; padding: 0.45rem 0; text-decoration: underline; text-underline-offset: 3px; }
+</style>
