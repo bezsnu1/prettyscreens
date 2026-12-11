@@ -237,7 +237,12 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.72 (done 2026-12-10, `src/pages/about.astro`) About page counts match the homepage** — About said 530 wallpapers while the homepage says 502 (the 28 quote designs live only in Motivation); it now states both numbers.
 - [x] **A.73 (done 2026-12-11, `src/scripts/saved.ts`) `/saved/` suggestions end evenly** — `balancedPicks` deals the 6 suggestions into two equal-height stacks so the two columns end level (`balanceTail` only exists in `grid.ts`). Not visually checked in a browser; `/offline/` at 1440px still unaudited.
 
+- [x] **A.74 (done 2026-12-11) Story sweep: five thin stories** — tea on a frosted windowsill, snow leopard, red squirrel, waxwing and bonsai rewritten from the images (the bonsai story wrongly mentioned two tea cups).
+- [ ] **A.75 More story sweeps (11.2)** — next shortest (~115 chars): Dolomites cloud sea, frozen fjord aerial, Christmas market stall, dark green Christmas living room, mossy stream with wildflowers; view each image first.
+- [ ] **A.76 Visual check of `/saved/` empty state and `/offline/` at 390/1440px** — A.73 was never checked in a browser.
+
 ## Completed Log
+- 2026-12-11: A.74 — rewrote five thin wallpaper stories from checked images (fixed one wrong detail). Build passes; 11.1 skipped (past 400 cap).
 - 2026-12-11: A.73 — empty `/saved/` suggestions are now picked so both columns end at the same height. Build passes; 11.1 skipped (past 400 cap).
 - 2026-12-10: A.72 — audited `/matching/`, `/ultrawide/`, `/saved/`, home at 390/1440px (fine); About page now splits 502 photos from 28 quote designs so it matches the homepage count. 11.1 skipped (past 400 cap).
 - 2026-12-10: A.71 — audited `/tag/winter/` and `/tag/forest/` at 390/1440px (layout fine); tag intros now say "spread across" instead of "most of them sit in" when categories are mixed. 11.1 skipped (past 400 cap).
