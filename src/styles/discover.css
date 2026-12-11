@@ -433,7 +433,7 @@ body:has(.feed-shell) main.wrap {
 
 @media (min-width: 821px) {
   .feed-meta {
-    padding-right: 164px;
+    padding-right: 172px;
   }
 }
 
@@ -530,7 +530,7 @@ body:has(.feed-shell) main.wrap {
 
 @media (min-width: 821px) {
   .feed-rail {
-    right: 84px;
+    right: 92px;
     bottom: 28px;
     gap: 0.8rem;
   }
@@ -779,6 +779,16 @@ body:has(.feed-shell) main.wrap {
   align-items: center;
   padding: calc(36px + env(safe-area-inset-top, 0px)) 26px 22px;
   color: #fff;
+}
+
+@media (max-width: 820px) {
+  .feed-preview-layer:has(.feed-lock:not([hidden])) .feed-preview-exit {
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    right: 12px;
+  }
+  .feed-lock {
+    padding: calc(82px + env(safe-area-inset-top, 0px)) 20px 22px;
+  }
 }
 
 @media (min-width: 821px) {

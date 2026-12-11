@@ -9,9 +9,13 @@
 
 @media (max-width: 900px) {
   .wp {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
   }
+}
+
+.wp-sidebar {
+  min-width: 0;
 }
 
 .wp-stage {
@@ -320,6 +324,8 @@
 
 .downloads {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 0.6rem;
   margin: 1.2rem 0;
 }
@@ -360,6 +366,7 @@
 
 .color-dd {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.45rem;
 }
@@ -1008,6 +1015,7 @@
   .wp-stage {
     display: contents;
   }
+  .wp-stage > * { min-width: 0; }
   .wp-stage > .wp-image { order: 1; }
   .wp > .wp-sidebar { order: 2; }
   .wp-stage > .wp-customize { order: 3; margin: 0; }
@@ -1057,17 +1065,17 @@
 .dl-group { display: grid; gap: 0.35rem; }
 .dl-group-name { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .dl-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; }
-.dl-opt { display: grid; gap: 0.05rem; text-align: left; padding: 0.5rem 0.65rem; min-height: 50px; border-radius: 10px; border: 1.5px solid var(--border-strong); background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+.dl-opt { display: grid; gap: 0.05rem; min-width: 0; overflow-wrap: break-word; text-align: left; padding: 0.5rem 0.65rem; min-height: 50px; border-radius: 10px; border: 1.5px solid var(--border-strong); background: transparent; color: var(--text); font: inherit; cursor: pointer; }
 .dl-opt strong { font-size: 0.86rem; font-weight: 600; line-height: 1.25; }
 .dl-opt span { font-size: 0.74rem; color: var(--muted); }
 .dl-opt:hover { background: var(--surface-hover); }
 .dl-opt[aria-pressed='true'] { border-color: var(--text); background: var(--surface); box-shadow: inset 0 0 0 1px var(--text); }
 .dl-best { font-style: normal; font-size: 0.68rem; font-weight: 700; padding: 0.05rem 0.35rem; border-radius: 999px; background: var(--text); color: var(--bg); margin-left: 0.2rem; vertical-align: 1px; }
 .dl-group:first-child .dl-opts { grid-template-columns: 1fr; }
-.dl-more { margin-top: 0.6rem; border: 1px solid var(--border-strong); border-radius: 12px; }
-.dl-more > summary { cursor: pointer; padding: 0.7rem 0.85rem; font-size: 0.9rem; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 0.5rem; }
+.dl-more { margin-top: 0.6rem; border: 1px solid var(--border-strong); border-radius: 12px; min-width: 0; max-width: 100%; }
+.dl-more > summary { cursor: pointer; padding: 0.7rem 0.85rem; font-size: 0.9rem; font-weight: 600; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-width: 0; white-space: normal; overflow-wrap: break-word; }
 .dl-more > summary::-webkit-details-marker { display: none; }
-.dl-more > summary::after { content: '+'; font-size: 1.1rem; line-height: 1; color: var(--muted); }
+.dl-more > summary::after { content: '+'; font-size: 1.1rem; line-height: 1; color: var(--muted); flex-shrink: 0; }
 .dl-more[open] > summary::after { content: '–'; }
 .dl-more .dl-sizes { padding: 0 0.7rem 0.75rem; margin: 0; }
 /* Detail page refresh (owner 2026-12-05: "make it look nicer once you click a wallpaper") */
@@ -1080,6 +1088,10 @@
 .dl-more { border-radius: 14px; }
 .wp-actions { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.45rem; margin: 0.85rem 0 1.2rem; }
 .wp-action { min-height: 60px; justify-content: center; border-radius: 12px; font-size: 0.76rem; white-space: nowrap; }
+@media (max-width: 400px) {
+  .wp-actions { gap: 0.3rem; }
+  .wp-action { font-size: 0.72rem; }
+}
 .wp-tags { margin: 0 0 1rem; }
 .wp-sidebar .meta { border-radius: 14px; }
 .wp-image[data-mode='original'] { border-radius: 18px; border-color: transparent; box-shadow: 0 22px 48px -26px rgba(0, 0, 0, 0.6); }
