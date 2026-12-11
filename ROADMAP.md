@@ -241,10 +241,13 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.75 (done 2026-12-11) More story sweeps (11.2)** — next shortest (~115 chars): Dolomites cloud sea, frozen fjord aerial, Christmas market stall, dark green Christmas living room, mossy stream with wildflowers; view each image first.
 - [x] **A.76 (done 2026-12-11, both pages fine at 390/1440px, nothing to fix) Visual check of `/saved/` empty state and `/offline/` at 390/1440px** — A.73 was never checked in a browser.
 
+- [x] **A.79 (done 2026-12-11) Story sweep (11.2)** — wind-carved snow, eclipse diamond ring, Earth night aurora, gingerbread kitchen and glacier crevasse stories rewritten from the images; next shortest are ~118 chars: spiral atrium, New Year harbour fireworks, sea arch.
+- [ ] **A.80 Spring page: balance column ends at 1440px** — `/spring/` (12 cards) looked uneven in a screenshot, but lazy tiles hid the real heights; recheck after scrolling, and set `eagerCount` for small season pages if needed.
 - [ ] **A.77 Retry: halved pomegranate (11.1)** — see Rejected ideas in `docs/PROCEDURAL_ART.md` (2026-12-11) for what was wrong; Christmas-red, good fit for `/christmas/`.
 - [x] **A.78 `/new/` header date check** (verified 2026-12-11: derived from each item's `added` date, no change needed) — the page says "Latest drops: 8 Dec (24 new)"; verify it derives from the newest `added` date and does not go stale (`src/pages/new.astro`).
 
 ## Completed Log
+- 2026-12-11: A.79 — rewrote five thin stories (snow ripples, eclipse, Earth at night, gingerbread kitchen, glacier crevasse) from checked images; audited `/spring/` at 390/1440px (lazy tiles only). 11.1 skipped (past 400 cap).
 - 2026-12-11: A.78 verified (`/new/` drop dates are computed from `added`); 11.2 — rewrote five thin stories from checked images (fixed wrong details: planet rings, villa sunrise position). 11.1 skipped (past 400 cap).
 - 2026-12-11: A.74 — rewrote five thin wallpaper stories from checked images (fixed one wrong detail). Build passes; 11.1 skipped (past 400 cap).
 - 2026-12-11: A.73 — empty `/saved/` suggestions are now picked so both columns end at the same height. Build passes; 11.1 skipped (past 400 cap).
