@@ -1,0 +1,51 @@
+{
+  "title": "Ringed Exoplanet Crescent in Pitch Black Space",
+  "description": "Sunlit pale crescent of a ringed exoplanet floating in pure pitch-black deep space with faint stars, tailored for OLED phone screens.",
+  "story": "Sweeping bands of pale ice-and-dust rings wrap around the sunlit crescent limb of a dark giant exoplanet positioned cleanly in the lower half of the vertical frame, surrounded by subtle pinprick stars in deep space. Over half the canvas above the planet is true pitch black, letting AMOLED displays power down those pixels while providing effortless high-contrast clarity for white lock screen clocks, status bars, and notification banners.",
+  "category": "space",
+  "tags": [
+    "phone",
+    "amoled",
+    "oled",
+    "space",
+    "planet",
+    "rings",
+    "black",
+    "minimal"
+  ],
+  "color": "#080808",
+  "family": "black",
+  "palette": [
+    "#080808",
+    "#909078",
+    "#303030",
+    "#a8a890",
+    "#604848"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 3120,
+  "thumb": "/wallpapers/ringed-exoplanet-crescent-amoled-phone/thumb.webp",
+  "preview": "/wallpapers/ringed-exoplanet-crescent-amoled-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/ringed-exoplanet-crescent-amoled-phone/ringed-exoplanet-crescent-amoled-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/ringed-exoplanet-crescent-amoled-phone/ringed-exoplanet-crescent-amoled-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/ringed-exoplanet-crescent-amoled-phone/ringed-exoplanet-crescent-amoled-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-11T22:59:09Z"
+}

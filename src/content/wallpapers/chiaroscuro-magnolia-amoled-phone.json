@@ -1,0 +1,51 @@
+{
+  "title": "Ivory Magnolia Blossom on Pure Black AMOLED",
+  "description": "Chiaroscuro portrait of a single luminous ivory magnolia blossom emerging from pure pitch black, built for OLED phone lock screens.",
+  "story": "Lit with soft classical chiaroscuro, a single open ivory-white magnolia flower displays delicate petal veining and a warm golden-cream center resting on a dark twig near the bottom of the screen. The entire upper half is unbroken pure black, allowing OLED and AMOLED phone pixels to switch off completely for lower night glare and improved battery efficiency. White lock screen clocks, dates, and notification cards stay razor-sharp in the black upper space.",
+  "category": "dark",
+  "tags": [
+    "phone",
+    "amoled",
+    "oled",
+    "black",
+    "flowers",
+    "magnolia",
+    "dark",
+    "minimal"
+  ],
+  "color": "#080808",
+  "family": "black",
+  "palette": [
+    "#080808",
+    "#909078",
+    "#303030",
+    "#c0c0a8",
+    "#d8d8c0"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 3120,
+  "thumb": "/wallpapers/chiaroscuro-magnolia-amoled-phone/thumb.webp",
+  "preview": "/wallpapers/chiaroscuro-magnolia-amoled-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/chiaroscuro-magnolia-amoled-phone/chiaroscuro-magnolia-amoled-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/chiaroscuro-magnolia-amoled-phone/chiaroscuro-magnolia-amoled-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/chiaroscuro-magnolia-amoled-phone/chiaroscuro-magnolia-amoled-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-11T22:59:07Z"
+}
