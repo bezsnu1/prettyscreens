@@ -1,4 +1,4 @@
-export {};
+import { pickRandomWallpaper, type RandomOrientation } from '../lib/random-wallpaper';
 
 interface WindowWithChrome extends Window {
   whToast?: (msg: string) => void;
@@ -215,6 +215,7 @@ const cmdInput = document.getElementById('wh-cmd-input') as HTMLInputElement | n
 const cmdResults = document.getElementById('wh-cmd-results');
 let cmdIndex: SearchIndexEntry[] | null = null;
 const quickRoutes = [
+  { title: 'Random Wallpaper', sub: 'Jump to a surprise pick for your screen (R)', href: '#random-wallpaper' },
   { title: 'Feed', sub: 'Full-screen vertical wallpaper feed', href: '/discover/' },
   { title: 'Wallpaper Maker', sub: 'Add your own words to a wallpaper', href: '/create/' },
   { title: 'True 4K Wallpapers', sub: 'Native 3840×2160 UHD backgrounds', href: '/4k/' },
@@ -266,6 +267,84 @@ const renderCmd = (q = '') => {
 
 let cmdLastFocused: HTMLElement | null = null;
 
+let cmdIndexPromise: Promise<SearchIndexEntry[] | null> | null = null;
+const loadSearchIndex = async (): Promise<SearchIndexEntry[] | null> => {
+  if (cmdIndex) return cmdIndex;
+  if (!cmdIndexPromise) {
+    cmdIndexPromise = fetch('/search-index.json')
+      .then((r) => (r.ok ? (r.json() as Promise<SearchIndexEntry[]>) : null))
+      .then((data) => {
+        if (Array.isArray(data)) cmdIndex = data;
+        return cmdIndex;
+      })
+      .catch(() => null)
+      .finally(() => {
+        cmdIndexPromise = null;
+      });
+  }
+  return cmdIndexPromise;
+};
+
+const RANDOM_SEEN_KEY = 'wh_random_seen_v1';
+let randomBusy = false;
+
+const resolveRandomOrientation = (triggerEl?: HTMLElement | null): RandomOrientation => {
+  const homePressed = document.querySelector<HTMLElement>('#home-device-bar [data-orient][aria-pressed="true"]');
+  const homeOrient = homePressed?.getAttribute('data-orient');
+  if (homeOrient === 'portrait' || homeOrient === 'landscape') return homeOrient;
+
+  const gridWrap = triggerEl?.closest<HTMLElement>('[data-grid-wrapper]');
+  const gridOrient = gridWrap
+    ?.querySelector<HTMLElement>('[data-filter-orientation][aria-pressed="true"]')
+    ?.getAttribute('data-filter-orientation');
+  if (gridOrient === 'portrait' || gridOrient === 'landscape') return gridOrient;
+
+  const p = window.location.pathname;
+  if (/^\/(phone|iphone|android)\b/.test(p)) return 'portrait';
+  if (/^\/(desktop|4k|ultrawide|mac)\b/.test(p)) return 'landscape';
+  return window.matchMedia('(max-aspect-ratio: 1/1)').matches ? 'portrait' : 'landscape';
+};
+
+const openRandomWallpaper = async (triggerEl?: HTMLElement | null) => {
+  if (randomBusy) return;
+  randomBusy = true;
+  triggerEl?.classList.add('is-loading');
+  try {
+    const index = await loadSearchIndex();
+    if (!index || !index.length) {
+      win.whToast?.('Could not load wallpapers right now');
+      return;
+    }
+    let seenSlugs: string[] = [];
+    try {
+      const parsed = JSON.parse(sessionStorage.getItem(RANDOM_SEEN_KEY) || '[]');
+      if (Array.isArray(parsed)) seenSlugs = parsed.filter((s): s is string => typeof s === 'string');
+    } catch {}
+    const currentMatch = window.location.pathname.match(/^\/wallpaper\/([^/]+)\/?$/);
+    const currentSlug = currentMatch ? decodeURIComponent(currentMatch[1]) : '';
+    const orientation = resolveRandomOrientation(triggerEl);
+    const { pick, nextSeen } = pickRandomWallpaper(index, { orientation, seenSlugs, currentSlug });
+    if (!pick) {
+      win.whToast?.('No matching wallpapers found');
+      return;
+    }
+    try {
+      sessionStorage.setItem(RANDOM_SEEN_KEY, JSON.stringify(nextSeen));
+    } catch {}
+    window.location.href = `/wallpaper/${encodeURIComponent(pick.slug)}/`;
+  } finally {
+    randomBusy = false;
+    triggerEl?.classList.remove('is-loading');
+  }
+};
+
+document.addEventListener('click', (e) => {
+  const btn = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-random-wallpaper]');
+  if (!btn) return;
+  e.preventDefault();
+  void openRandomWallpaper(btn);
+});
+
 const openCmd = async () => {
   if (!cmdModal || !cmdInput) return;
   closeShortcuts(false);
@@ -278,13 +357,8 @@ const openCmd = async () => {
   renderCmd('');
   cmdInput.focus();
   if (!cmdIndex) {
-    try {
-      const r = await fetch('/search-index.json');
-      if (r.ok) {
-        cmdIndex = (await r.json()) as SearchIndexEntry[];
-        renderCmd(cmdInput.value);
-      }
-    } catch {}
+    const loaded = await loadSearchIndex();
+    if (loaded) renderCmd(cmdInput.value);
   }
 };
 
@@ -297,7 +371,16 @@ const closeCmd = (restoreFocus = true) => {
 };
 
 cmdModal?.addEventListener('click', (e) => {
-  if (e.target === cmdModal) closeCmd(true);
+  if (e.target === cmdModal) {
+    closeCmd(true);
+    return;
+  }
+  const link = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a.wh-cmd-item');
+  if (link?.getAttribute('href') === '#random-wallpaper') {
+    e.preventDefault();
+    closeCmd(false);
+    void openRandomWallpaper();
+  }
 });
 
 let cmdSelIdx = -1;
@@ -346,16 +429,21 @@ cmdInput?.addEventListener('keydown', (e) => {
         window.location.href = '/saved/';
         return;
       }
-      if (cmd === 'random' && cmdIndex?.length) {
-        const pick = cmdIndex[Math.floor(Math.random() * cmdIndex.length)];
-        window.location.href = `/wallpaper/${encodeURIComponent(pick.slug)}/`;
+      if (cmd === 'random') {
+        void openRandomWallpaper();
         return;
       }
     }
     const target = cmdSelIdx >= 0 ? items[cmdSelIdx] : items[0];
     if (target) {
       e.preventDefault();
-      window.location.href = target.getAttribute('href') || '/search/';
+      const href = target.getAttribute('href') || '/search/';
+      if (href === '#random-wallpaper') {
+        closeCmd(false);
+        void openRandomWallpaper();
+        return;
+      }
+      window.location.href = href;
     }
   }
 });
@@ -471,13 +559,19 @@ document.addEventListener('keydown', (e) => {
     openQuickSearch();
     return;
   }
-  const tag = document.activeElement?.tagName;
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  const activeEl = document.activeElement as HTMLElement | null;
+  const tag = activeEl?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || activeEl?.isContentEditable) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === '?') {
     e.preventDefault();
     if (shortcutsDialog?.hidden) openShortcuts();
     else closeShortcuts();
+    return;
+  }
+  if ((e.key === 'r' || e.key === 'R') && !getActiveModal()) {
+    e.preventDefault();
+    void openRandomWallpaper();
     return;
   }
   if (e.key !== '/') return;

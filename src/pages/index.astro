@@ -152,7 +152,7 @@ const websiteJsonLd = {
         <button type="button" data-orient="portrait" aria-pressed="false">Phone</button>
       </div>
     </div>
-    <Grid items={all} ranked={gallery.ssr} moreSrc={HOME_MORE_URL} moreCount={gallery.more.length} filterable={true} deviceDefault={true} order="featured" hideDevice={true} />
+    <Grid items={all} ranked={gallery.ssr} moreSrc={HOME_MORE_URL} moreCount={gallery.more.length} filterable={true} deviceDefault={true} order="featured" hideDevice={true} showRandom={true} />
     {all.length > 48 && (
       <div class="center-row">
         <a class="btn secondary" href="/search/">Browse all {all.length} wallpapers</a>

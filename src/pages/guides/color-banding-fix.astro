@@ -1,0 +1,170 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import { getBrowseWallpapers } from '../../lib/utils';
+
+const dark4k = (await getBrowseWallpapers())
+  .filter(
+    (w) =>
+      w.data.orientation === 'landscape' &&
+      w.data.width >= 3840 &&
+      (w.data.category === 'dark' || w.data.tags.includes('amoled') || w.data.tags.includes('dark')),
+  )
+  .slice(0, 6);
+
+const pageUrl = new URL('/guides/color-banding-fix/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'Color banding in wallpapers', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'Wallpaper Color Banding? How to Fix Stripes in Dark Gradients',
+    description:
+      'Why dark skies and smooth gradients show ugly steps or stripes on Windows, macOS, OLED phones and 8-bit monitors, and exact steps to fix wallpaper color banding.',
+    mainEntityOfPage: pageUrl,
+  },
+];
+---
+<Base
+  title="Wallpaper Color Banding? How to Fix Stripes in Dark Gradients"
+  description="Why dark skies and smooth gradients show ugly steps or stripes on Windows, macOS, OLED phones and 8-bit monitors, and exact steps to fix wallpaper color banding."
+  type="article"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Color banding in wallpapers</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>Wallpaper color banding? How to fix stripes in dark gradients</h1>
+    <p class="muted">
+      Have you ever set a smooth night sky, misty dawn, or dark minimalist wallpaper and noticed harsh steps or
+      concentric rings across the background instead of a smooth fade? That stair-stepping effect is called
+      <strong>color banding</strong>. It shows up most often in dark blues, deep grays, twilight skies, and subtle
+      gradients on both desktop monitors and OLED phones.
+    </p>
+    <p>
+      Color banding almost never means your monitor is broken. It usually comes from one of four things: heavy file
+      compression, an 8-bit display signal, a mismatched color profile, or Windows recompressing your background behind
+      the scenes. Work through the fixes below in order.
+    </p>
+
+    <h2>Step 1: Start with a clean, high-resolution file</h2>
+    <p>
+      Every extra round of JPEG compression throws away subtle brightness steps in shadows, turning a smooth sky into
+      visible blocks.
+    </p>
+    <ul>
+      <li>
+        <strong>Download the full-size image directly on the device you use.</strong> Sending a wallpaper through
+        messaging apps strips fine tonal detail.
+      </li>
+      <li>
+        <strong>Avoid double-saving or screenshots.</strong> Always use the original file from the
+        <strong>Download</strong> button or <strong>More sizes</strong> rather than saving a thumbnail. For more on how
+        compression affects clarity, see our <a href="/guides/wallpaper-file-formats/">wallpaper file formats guide</a>
+        and <a href="/guides/blurry-wallpaper-fix/">blurry wallpaper fix</a>.
+      </li>
+    </ul>
+
+    <h2>Step 2: Stop Windows from recompressing your desktop wallpaper</h2>
+    <p>
+      By default, Windows 10 and Windows 11 re-save JPEG wallpapers at roughly 85% quality in a hidden cache
+      (<code>TranscodedWallpaper</code>). On dark gradients, that extra compression pass creates obvious banding even
+      when the original photo is clean.
+    </p>
+    <ol>
+      <li>
+        <strong>Quick fix without editing settings:</strong> convert the wallpaper to a <strong>PNG</strong> file (using
+        Photos, Paint, or Preview) and set the PNG as your background. Windows applies far less aggressive lossy
+        compression to PNG sources.
+      </li>
+      <li>
+        <strong>Optional Windows registry tweak for JPEG files:</strong> open <code>regedit</code>, go to
+        <code>HKEY_CURRENT_USER\Control Panel\Desktop</code>, create a 32-bit DWORD named
+        <code>JPEGImportQuality</code>, set its decimal value to <code>100</code>, and sign out and back in.
+      </li>
+    </ol>
+
+    <h2>Step 3: Enable 10-bit color and full RGB range on your monitor</h2>
+    <p>
+      Standard 8-bit color only provides 256 shades per channel. Across a wide 27-inch or 34-inch monitor, a dark
+      gray-to-black gradient has very few brightness steps available, so transitions become visible.
+    </p>
+    <ol>
+      <li>
+        <strong>Windows (NVIDIA / AMD / Intel):</strong> open your graphics control panel, go to
+        <strong>Display → Change resolution</strong> (or <strong>Display → Color Depth</strong>), and switch
+        <strong>Output color depth</strong> from <code>8 bpc</code> to <strong>10 bpc</strong> if your display
+        supports it.
+      </li>
+      <li>
+        <strong>Set Output dynamic range to Full (0–255):</strong> HDMI connections frequently default to
+        <strong>Limited (16–235)</strong>, which crushes dark tones and makes banding much worse.
+      </li>
+      <li>
+        <strong>Check Windows HDR and Night Light:</strong> turning on HDR on a non-HDR or entry-level screen often
+        causes washed-out shadows and stepped gradients. For full monitor tuning, see our
+        <a href="/guides/best-4k-monitor-settings/">4K monitor settings guide</a>.
+      </li>
+    </ol>
+
+    <h2>Step 4: Check OLED phone brightness and display modes</h2>
+    <p>
+      Phones with OLED and AMOLED panels can show faint banding or dark gray blotches at very low screen brightness
+      (0% to 15%), especially on near-black grays (<code>#0c0c10</code> to <code>#1c1c22</code>) rather than pure black
+      (<code>#000000</code>).
+    </p>
+    <ul>
+      <li>
+        <strong>Pick true black over muddy dark gray.</strong> On OLED displays, <code>#000000</code> pixels turn off
+        completely instead of trying to render dim near-black steps. Browse our
+        <a href="/amoled/">pure black AMOLED wallpapers</a> for clean night setups, and read
+        <a href="/guides/amoled-battery/">how AMOLED wallpapers affect battery</a>.
+      </li>
+      <li>
+        <strong>Check Extra Dim and color mode on Android:</strong> turning off <strong>Extra Dim</strong> or switching
+        from a heavily boosted vivid mode to <strong>Natural</strong> often smooths out shadow transitions immediately.
+      </li>
+      <li>
+        <strong>Turn off lock screen dimming overlays when testing:</strong> iOS Focus dimming and Android dark-theme
+        wallpaper dimming compress the darkest shades into fewer steps.
+      </li>
+    </ul>
+
+    <h2>Step 5: Choose photos with subtle natural grain</h2>
+    <p>
+      Ultra-smooth synthetic gradients expose every limit of 8-bit displays. Real photography with fine natural texture
+      (like mist, snow, stone, film grain, or soft starfields) acts as built-in dithering, hiding tonal steps naturally
+      across every screen.
+    </p>
+    <p>
+      If a wallpaper still shows harsh bands when zoomed to 100% in your browser, the issue is in the source file
+      itself. <a href="/contact/">Let us know the page link</a> so we can replace it, or explore our
+      <a href="/dark/">dark wallpapers</a> and <a href="/resolution/3840x2160/">native 4K collection</a> built from
+      sharp photography.
+    </p>
+  </article>
+
+  {dark4k.length > 0 && (
+    <section aria-labelledby="clean-dark-heading">
+      <div class="section-head">
+        <h2 id="clean-dark-heading">Clean dark 4K wallpapers with smooth shadows</h2>
+        <a class="section-count" href="/dark/">All dark wallpapers →</a>
+      </div>
+      <Grid items={dark4k} />
+    </section>
+  )}
+</Base>

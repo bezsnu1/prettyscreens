@@ -225,6 +225,45 @@ export const COLLECTIONS: CuratedCollection[] = [
       wp.data.category === 'nature' ||
       hasAny(wp, ['mist', 'misty', 'fog', 'foggy', 'lake', 'fjord', 'forest', 'pine', 'hill', 'ocean', 'alpine']),
   },
+  {
+    slug: 'architectural-light-brutalism',
+    title: 'Architectural Light & Brutalism',
+    tagline: 'Sculpted concrete, travertine arches, spiral stairwells, and dramatic architectural shadows.',
+    description:
+      'Free 4K desktop and phone wallpapers showcasing brutalist concrete, sunlit travertine colonnades, spiral staircases, and minimalist architectural geometry.',
+    intro:
+      'Architecture reduced to pure light, shadow, and material: raw brutalist concrete, sunlit travertine colonnades, spiral stone staircases, and quiet modernist courtyards. Crisp lines and uncluttered planes leave natural breathing room for desktop icons, widgets, and lock-screen clocks without visual clutter. Choose a wide 4K or ultrawide frame for a clean studio monitor, or a vertical stairwell and arch composition for a calm, gallery-inspired phone screen.',
+    minItems: 8,
+    coverFilter: (wp) =>
+      [
+        'brutalist-concrete-balconies-golden-hour-4k',
+        'brutalist-concrete-gallery-sunlight-beam',
+        'blush-dawn-travertine-arches-minimal-4k',
+        'amoled-brutalist-glass-atrium-night-phone',
+        'minimalist-white-spiral-staircase-geometry',
+        'sunlit-travertine-limestone-spiral-staircase-phone',
+      ].includes(wp.id),
+    match: (wp) =>
+      (wp.data.category === 'architecture' || hasAny(wp, ['brutalist', 'travertine', 'colonnade'])) &&
+      hasAny(wp, [
+        'brutalist',
+        'concrete',
+        'travertine',
+        'limestone',
+        'spiral',
+        'atrium',
+        'arches',
+        'colonnade',
+        'monolith',
+        'modernist',
+        'modern-house',
+        'skyscrapers',
+        'stairs',
+        'curved',
+        'courtyard',
+      ]) &&
+      !hasAny(wp, ['christmas', 'village', 'castle', 'temple', 'library', 'bedroom', 'cabin', 'harbour']),
+  },
   // Motivation collections: published automatically once each has six wallpapers.
   {
     slug: 'discipline-lock-screens',

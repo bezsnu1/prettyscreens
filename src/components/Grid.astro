@@ -22,11 +22,13 @@ interface Props {
   moreCount?: number;
   /** Hide the Device row (the page has its own Desktop/Phone switch). */
   hideDevice?: boolean;
+  /** Show a quiet Random wallpaper button inside the filter bar. */
+  showRandom?: boolean;
   /** How many leading cards load eagerly (short pages where the whole grid is near the top). */
   eagerCount?: number;
 }
 
-const { items: rawItems, filterable = false, pageSize = 24, maxSsrItems = 72, deviceDefault = false, order = 'newest', ranked, moreSrc, moreCount = 0, hideDevice = false, eagerCount = 4 } = Astro.props;
+const { items: rawItems, filterable = false, pageSize = 24, maxSsrItems = 72, deviceDefault = false, order = 'newest', ranked, moreSrc, moreCount = 0, hideDevice = false, showRandom = false, eagerCount = 4 } = Astro.props;
 const totalCount = rawItems.length;
 const featured = order === 'featured';
 const entries = ranked ?? (featured ? curateOrder(rawItems) : rawItems).slice(0, maxSsrItems).map((wp, rank) => ({ wp, rank }));
@@ -141,6 +143,25 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
             </button>
           ))}
         </div>
+      )}
+
+      {showRandom && (
+        <button
+          type="button"
+          class="fbar-btn fbar-random"
+          data-random-wallpaper
+          data-random-source="grid"
+          aria-label="Open a random wallpaper"
+          title="Random wallpaper (R)"
+        >
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="17" height="17" rx="3.2" />
+            <circle cx="8.5" cy="8.5" r="1.1" fill="currentColor" stroke="none" />
+            <circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none" />
+            <circle cx="15.5" cy="15.5" r="1.1" fill="currentColor" stroke="none" />
+          </svg>
+          <span>Random</span>
+        </button>
       )}
 
       <span class="fbar-count" data-filter-count aria-live="polite">

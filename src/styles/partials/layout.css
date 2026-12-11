@@ -335,4 +335,8 @@
 .tabbar-make-dot { display: inline-grid; place-items: center; width: 34px; height: 26px; border-radius: 9px; background: var(--text); color: var(--bg); }
 .mobile-tabbar a.tabbar-make.is-active .tabbar-make-dot { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--text); }
 .nav-saved-label { display: none; }
+.nav-random { color: var(--text); }
+.nav-random-label { display: none; }
+.nav-random.is-loading { opacity: 0.6; pointer-events: none; }
 @media (min-width: 1280px) { .nav-saved { width: auto; padding: 0 0.75rem; gap: 0.4rem; font-size: 0.9rem; font-weight: 600; } .nav-saved-label { display: inline; } }
+@media (min-width: 1360px) { .nav-random { width: auto; padding: 0 0.75rem; gap: 0.4rem; font-size: 0.9rem; font-weight: 600; } .nav-random-label { display: inline; } }

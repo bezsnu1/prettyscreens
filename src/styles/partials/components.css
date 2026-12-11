@@ -304,6 +304,8 @@
 .fbar-btn { min-height: 38px; padding: 0 0.85rem; border-radius: 999px; border: 1px solid var(--border-strong); background: transparent; color: var(--text); font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
 .fbar-btn:hover { background: var(--surface-hover); }
 .fbar-btn[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.fbar-random { display: inline-flex; align-items: center; gap: 0.38rem; }
+.fbar-random.is-loading { opacity: 0.6; pointer-events: none; }
 .fbar-dot { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border-strong); background: var(--dot); cursor: pointer; padding: 0; }
 .fbar-dot[aria-pressed='true'] { outline: 2px solid var(--text); outline-offset: 2px; }
 .fbar-count { margin-left: auto; font-size: 0.85rem; color: var(--muted); }
@@ -315,6 +317,7 @@
   .fbar > [aria-label='Sort'] { order: 1; }
   .fbar > [aria-label='Quality'] { order: 2; }
   .fbar > [aria-label='Device'] { order: 3; }
+  .fbar-random { order: 3; }
   .fbar-colors { order: 4; flex: 1 0 100%; flex-wrap: nowrap; justify-content: space-between; }
   .fbar-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .chips.chips-scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 4px; mask-image: linear-gradient(90deg, #000 90%, #0000); }
