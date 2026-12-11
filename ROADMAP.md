@@ -246,6 +246,8 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [ ] **A.77 Retry: halved pomegranate (11.1)** — see Rejected ideas in `docs/PROCEDURAL_ART.md` (2026-12-11) for what was wrong; Christmas-red, good fit for `/christmas/`.
 - [x] **A.78 `/new/` header date check** (verified 2026-12-11: derived from each item's `added` date, no change needed) — the page says "Latest drops: 8 Dec (24 new)"; verify it derives from the newest `added` date and does not go stale (`src/pages/new.astro`).
 
+- [x] **A.81 Wallpaper page: "Main color" row on one line at 390px** (done 2026-12-11, `src/styles/wallpaper.css`) — the colour name wrapped to two lines next to a large Copy button; now nowrap with a compact button on phones.
+
 ## Completed Log
 - 2026-12-11: A.80 — `/spring/` (12 cards) ended with one column ~460px lower at 1440px. The balancer skipped grid layouts and treated only <12 cards as small; sets of up to 16 cards now get more passes and unlimited swap reach, also on the row grid. Verified in a headless 1440px screenshot: all four columns end level. Build passes.
 - 2026-12-11: A.79 — rewrote five thin stories (snow ripples, eclipse, Earth at night, gingerbread kitchen, glacier crevasse) from checked images; audited `/spring/` at 390/1440px (lazy tiles only). 11.1 skipped (past 400 cap).
@@ -528,3 +530,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-10**: 11.2: stories of 5 more short winter/New Year wallpapers (teahouse in snow, sparkler heart, frosted wren, ice skates on a post, sauna cabin on a frozen lake) rewritten from the images with composition and clock/icon placement hints. Build passes (1527 pages). Next run: visible work (11.1 new wallpaper / A.36).
 - **2026-12-11**: A.76: `/saved/` (balanced suggestions) and `/offline/` checked at 390px and 1440px, no fixes needed. A.75/11.2: stories of 5 more short wallpapers (Christmas market stall, dark green living room, Dolomites cloud sea, frozen fjord aerial, mossy stream) rewritten from the images with clock placement hints. Build passes. Next run: visible work (11.1 new wallpaper / A.36).
 - **2026-12-11**: 11.1 attempt: halved pomegranate with ruby arils (code-rendered) was NOT published (illustration-like, see Rejected ideas). 11.3: audited `/new/`, `/calendar/` at 390px and 1440px with headless Chromium; no layout problems. Added A.77, A.78. Next run: visible work (A.36 or A.77).
+- **2026-12-11**: A.81: wallpaper page colour row (name + Copy hex) no longer wraps at 390px; checked in headless Chromium. Home and wallpaper pages otherwise looked fine. Build passes. Next: visible work (A.77 / A.36 procedural wallpaper).
