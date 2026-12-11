@@ -1,0 +1,51 @@
+{
+  "title": "Arctic Tundra Under Emerald Northern Lights",
+  "description": "Wide snow-covered Arctic tundra and rugged dark peaks glowing under emerald aurora ribbons and a starry night sky, framed for 21:9 ultrawide desktops.",
+  "story": "Wind-sculpted snowdrifts, frost-dusted boulders, and sparse frozen shrubs stretch across a vast Arctic plain toward a jagged line of dark winter mountains. Overhead, luminous ribbons of emerald northern lights sweep across a deep starry navy sky. On wide monitors, the calm, dark starfield in the upper-left and upper-right corners gives bright desktop icon labels and menu bars crisp contrast without interfering with the glowing green aurora arching cleanly across the center.",
+  "category": "nature",
+  "tags": [
+    "ultrawide",
+    "desktop",
+    "aurora",
+    "winter",
+    "snow",
+    "night",
+    "stars",
+    "nordic"
+  ],
+  "color": "#586878",
+  "family": "blue",
+  "palette": [
+    "#586878",
+    "#304860",
+    "#787890",
+    "#183048",
+    "#489078"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 1600,
+  "thumb": "/wallpapers/arctic-tundra-aurora-night-ultrawide/thumb.webp",
+  "preview": "/wallpapers/arctic-tundra-aurora-night-ultrawide/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 3840,
+      "height": 1600,
+      "file": "/wallpapers/arctic-tundra-aurora-night-ultrawide/arctic-tundra-aurora-night-ultrawide-original.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/arctic-tundra-aurora-night-ultrawide/arctic-tundra-aurora-night-ultrawide-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/arctic-tundra-aurora-night-ultrawide/arctic-tundra-aurora-night-ultrawide-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-11T19:00:35Z"
+}

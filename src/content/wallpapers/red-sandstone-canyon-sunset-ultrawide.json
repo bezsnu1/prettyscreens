@@ -1,0 +1,51 @@
+{
+  "title": "Red Sandstone Canyon and Mesas at Dusk",
+  "description": "Panoramic red sandstone canyon, distant mesas, and a smooth peach-to-plum sunset sky. Sized for crisp 21:9 ultrawide monitors and wide desktop setups.",
+  "story": "From a high rim dotted with hardy desert scrub, layered red sandstone cliffs plunge toward a winding canyon floor far below. Distant redrock mesas and a solitary rocky spire stand silhouetted against a smooth dusk gradient shifting from warm peach at the horizon to dusky violet overhead. That uncluttered upper sky strip keeps menu bars and widgets effortless to read, while the deeper terracotta shadows along the lower left and right ledges provide steady contrast for desktop icons.",
+  "category": "nature",
+  "tags": [
+    "ultrawide",
+    "desktop",
+    "canyon",
+    "desert",
+    "sunset",
+    "red",
+    "orange",
+    "warm"
+  ],
+  "color": "#381818",
+  "family": "red",
+  "palette": [
+    "#381818",
+    "#603030",
+    "#787878",
+    "#906060",
+    "#a87878"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 1600,
+  "thumb": "/wallpapers/red-sandstone-canyon-sunset-ultrawide/thumb.webp",
+  "preview": "/wallpapers/red-sandstone-canyon-sunset-ultrawide/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 3840,
+      "height": 1600,
+      "file": "/wallpapers/red-sandstone-canyon-sunset-ultrawide/red-sandstone-canyon-sunset-ultrawide-original.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/red-sandstone-canyon-sunset-ultrawide/red-sandstone-canyon-sunset-ultrawide-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/red-sandstone-canyon-sunset-ultrawide/red-sandstone-canyon-sunset-ultrawide-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-11T19:00:56Z"
+}

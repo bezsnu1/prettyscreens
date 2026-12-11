@@ -1,0 +1,51 @@
+{
+  "title": "Emerald Norwegian Fjord in Dawn Mist",
+  "description": "Ultra-wide emerald fjord flanked by steep mossy cliffs and low dawn mist, mirrored in glassy water. Built for 21:9 ultrawide and dual-monitor desktops.",
+  "story": "Steep granite walls dressed in deep green evergreens enclose a quiet Norwegian fjord at first light. Wisps of pale morning mist hug the rocky slopes while glassy water mirrors the dark ridges and soft silver dawn sky, anchored by mossy boulders along the left shore. On 21:9 ultrawide and dual-monitor screens, the dark forested cliffs on the left and right edges keep white desktop icons sharp and easy to scan while the calm misty center breathes cleanly behind open windows.",
+  "category": "nature",
+  "tags": [
+    "ultrawide",
+    "desktop",
+    "fjord",
+    "nordic",
+    "mist",
+    "reflection",
+    "green",
+    "calm"
+  ],
+  "color": "#080808",
+  "family": "black",
+  "palette": [
+    "#080808",
+    "#486060",
+    "#183030",
+    "#304848",
+    "#a8c0c0"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 1600,
+  "thumb": "/wallpapers/emerald-fjord-dawn-mist-ultrawide/thumb.webp",
+  "preview": "/wallpapers/emerald-fjord-dawn-mist-ultrawide/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 3840,
+      "height": 1600,
+      "file": "/wallpapers/emerald-fjord-dawn-mist-ultrawide/emerald-fjord-dawn-mist-ultrawide-original.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/emerald-fjord-dawn-mist-ultrawide/emerald-fjord-dawn-mist-ultrawide-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/emerald-fjord-dawn-mist-ultrawide/emerald-fjord-dawn-mist-ultrawide-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-11T19:00:41Z"
+}

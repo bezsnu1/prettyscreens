@@ -48,11 +48,6 @@ until it is re-made over a better background.
 - 2026-12-07: 13 flat-background quote wallpapers, each re-made over a sharp photo (`scripts/motivation-wallpapers.mjs`, new slugs ending in the photo's subject).
 - 2026-12-08: 2 more for the winter campfire code wallpaper: mediterranean-white-archway-cobalt-sky, cosmic-violet-ringed-planet-horizon-4k.
 - 2026-12-08: 2 more for the lighthouse beam code wallpaper: ultrawide-amber-nebula-horizon-21-9, ultrawide-cobalt-silk-waves-21-9.
+- 2026-12-11: final 6 queued flat pieces retired alongside 8 new sharp 4K/21:9/AMOLED photographs (emerald fjord 21:9, red sandstone canyon 21:9, Arctic tundra aurora 21:9, amethyst alpine peaks 4K, emerald spruce forest 4K, golden fireworks fjord pair, AMOLED frosted pine twig): crimson-velvet-redrock-mesa-21-9, nordic-emerald-pine-forest-morning-mist, nordic-emerald-tundra-horizon-21-9, royal-amethyst-facet-shards-4k, solar-amber-void-portal-21-9, ultrawide-emerald-fjord-dawn-21-9.
 
-## Queue (6) — slug | orientation | category | colour | measured contrast/saturation
-- crimson-velvet-redrock-mesa-21-9 | landscape | minimal | #880808 | contrast 0.33 sat 0.82
-- nordic-emerald-pine-forest-morning-mist | landscape | minimal | #487868 | contrast 0.56 sat 0.4
-- nordic-emerald-tundra-horizon-21-9 | landscape | minimal | #087848 | contrast 0.44 sat 0.93
-- royal-amethyst-facet-shards-4k | landscape | abstract | #380888 | contrast 0.3 sat 0.94
-- solar-amber-void-portal-21-9 | landscape | dark | #780808 | contrast 0.33 sat 0.97
-- ultrawide-emerald-fjord-dawn-21-9 | landscape | minimal | #081818 | contrast 0.22 sat 0.75
+## Queue (0) — all old flat code art retired
