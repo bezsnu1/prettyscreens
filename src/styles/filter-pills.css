@@ -1,0 +1,110 @@
+/* Filter bar, pills & loading skeletons (used on /saved/, /search/, /tag/[tag]/, /wallpaper/[slug]/) */
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.1rem;
+  margin: 0 0 1.2rem;
+  padding: 0.65rem 0;
+  border-radius: var(--radius);
+  background: transparent;
+  border: 0;
+}
+
+.filter-group,
+.filter-sort {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.32rem;
+}
+
+.filter-group {
+  scrollbar-width: none;
+}
+
+.filter-group::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-right: 0.2rem;
+}
+
+.filter-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.81rem;
+  font-weight: 500;
+  padding: 0.3rem 0.72rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  box-shadow: none;
+  transform: none;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+
+.filter-pill:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.filter-pill.is-active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--brand-ink);
+  box-shadow: none;
+}
+
+@media (max-width: 768px) {
+  .filter-bar {
+    padding: 0.5rem 0;
+    gap: 0.45rem;
+  }
+
+  .filter-group {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 100%;
+    padding-bottom: 2px;
+    padding-right: 1.75rem;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
+  }
+
+  .filter-pill {
+    padding: 0.26rem 0.62rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}
+
+@media (pointer: coarse), (max-width: 760px) {
+  .filter-pill,
+  .filter-group input:not([type='checkbox']):not([type='range']) {
+    min-height: 44px;
+  }
+}
+
+.wh-skel {
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--bg-elevated) 25%, var(--border) 50%, var(--bg-elevated) 75%);
+  background-size: 200% 100%;
+  animation: whShimmer 1.4s infinite linear;
+}
+
+@keyframes whShimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}

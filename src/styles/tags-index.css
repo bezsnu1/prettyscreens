@@ -1,0 +1,43 @@
+/* Tag index page (/tag/) styles */
+
+.tag-filter-wrap {
+  margin: 1.2rem 0;
+  max-width: 360px;
+}
+
+.tag-filter-input {
+  width: 100%;
+  padding: 0.68rem 0.95rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.94rem;
+}
+
+.tag-cloud li[hidden] {
+  display: none;
+}
+
+.chip-count {
+  margin-left: 0.42rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--muted);
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.72rem;
+}
+
+.tag-more {
+  margin-top: 1rem;
+}
+
+.tag-more > summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.4rem 0;
+}

@@ -22,13 +22,6 @@
 
 
 
-.filter-pill.is-active {
-  background: var(--brand);
-  border-color: var(--brand);
-  color: var(--brand-ink);
-}
-
-.preview-tab.is-active,
 .save-btn.is-saved,
 .card-save-btn.is-saved {
   background: var(--brand);
@@ -240,64 +233,6 @@
   margin-bottom: 0.45rem;
 }
 
-.screen-detector {
-  margin: 1.4rem 0;
-  padding: 1.2rem 1.35rem;
-  border-radius: var(--radius);
-  background: var(--bg-elevated);
-  border: 1px solid var(--brand);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.screen-detector-value {
-  margin: 0.15rem 0 0.25rem;
-  font-family: var(--font-mono);
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.res-table-wrap {
-  overflow-x: auto;
-  margin: 1.25rem 0;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  background: var(--bg-elevated);
-}
-
-.res-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
-
-.res-table th,
-.res-table td {
-  padding: 0.72rem 0.9rem;
-  text-align: left;
-  border-bottom: 1px solid var(--border);
-}
-
-.res-table th {
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--muted);
-}
-
-.res-table tr:last-child td {
-  border-bottom: 0;
-}
-
-.res-table code {
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-}
-
 .device-guide-box {
   margin-top: 2.5rem;
   padding-top: 1.5rem;
@@ -360,14 +295,6 @@
   margin: 1rem 0;
 }
 
-.color-pill-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  flex-shrink: 0;
-}
-
 
 /* Simple sort & filter bar (2026-12-05): everything visible and labelled, no drawer. */
 .fbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.1rem; margin: 0.25rem 0 1.1rem; }
@@ -395,4 +322,3 @@
   .fbar-btn { min-height: 44px; padding: 0 0.7rem; }
   .fbar-dot { flex: 0 1 34px; min-width: 24px; height: auto; aspect-ratio: 1; }
 }
-.tag-more { margin-top: 1rem; } .tag-more > summary { cursor: pointer; font-weight: 600; padding: 0.4rem 0; }

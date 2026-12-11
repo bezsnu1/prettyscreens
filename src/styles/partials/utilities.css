@@ -2,14 +2,6 @@
    Modern Proportion & Mobile Density Refinements
    ========================================================================== */
 
-
-.filter-pill.is-active {
-  background: linear-gradient(135deg, #f1935c, var(--brand));
-  border-color: transparent;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 12px rgba(232, 132, 76, 0.26);
-  color: #ffffff;
-}
-
 .btn {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
@@ -113,36 +105,6 @@
 
   
 
-  /* Sleek single-row scrollable Filter Bar */
-  .filter-bar {
-    padding: 0.5rem 0;
-    gap: 0.45rem;
-  }
-
-  .filter-group {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    max-width: 100%;
-    padding-bottom: 2px;
-    /* Fade the right edge so a cut-off chip reads as "scroll for more";
-       the end padding keeps the last chip clear of the fade. */
-    padding-right: 1.75rem;
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
-  }
-
-  .filter-group::-webkit-scrollbar {
-    display: none;
-  }
-
-  .filter-pill {
-    padding: 0.26rem 0.62rem;
-    font-size: 0.75rem;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-
   /* Tighter Gallery Grid & Category Strip */
   .grid {
     column-gap: 8px;
@@ -211,28 +173,11 @@
 
 
 
-/* Fade-mask chip scrollers & mobile 1-col vs 2-col density (Items 33, 55) */
-.filter-group {
-  scrollbar-width: none;
-}
-.filter-group::-webkit-scrollbar { display: none; }
+/* Mobile 1-col vs 2-col density (Item 55) */
 @media (max-width: 640px) {
   .grid[data-density="large"] { grid-template-columns: 1fr !important; }
   .grid[data-density="balanced"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
-/* Discreet PWA Install Banner (Item 74) */
-
-
-
-
-/* Skeleton shimmer (Item 56) */
-.wh-skel {
-  aspect-ratio: 16 / 10; border-radius: 12px;
-  background: linear-gradient(90deg, var(--bg-elevated) 25%, var(--border) 50%, var(--bg-elevated) 75%);
-  background-size: 200% 100%; animation: whShimmer 1.2s infinite;
-}
-@keyframes whShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
 /* Unified focus ring, WCAG AA muted contrast & bookmark pop (Items 53, 58, 59, 87) */
 :where(a, button, input, select, summary):focus-visible {
@@ -305,23 +250,11 @@
   .card:hover .card-badges { opacity: 1; }
 }
 
-/* Top 2px scroll progress bar, card shimmer skeleton & crisp focus-visible */
-
-.card:has(.card-img:not(.is-loaded))::before {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.06) 50%, transparent 75%);
-  background-size: 200% 100%; animation: whShimmer 1.4s infinite linear; pointer-events: none;
-}
-@keyframes whShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 .wh-cmd-item.is-selected { background: var(--surface-hover); }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
 /* Touch screens: comfortable tap targets for shared controls (13.12 review). */
 @media (pointer: coarse), (max-width: 760px) {
-  .filter-pill,
-  .filter-group input:not([type='checkbox']):not([type='range']) {
-    min-height: 44px;
-  }
   .chips a {
     display: inline-flex;
     align-items: center;

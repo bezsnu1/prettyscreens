@@ -219,7 +219,7 @@ const quickRoutes = [
   { title: 'Wallpaper Maker', sub: 'Add your own words to a wallpaper', href: '/create/' },
   { title: 'True 4K Wallpapers', sub: 'Native 3840×2160 UHD backgrounds', href: '/4k/' },
   { title: 'AMOLED & OLED Dark', sub: 'Pure #000000 battery-friendly picks', href: '/amoled/' },
-  { title: 'Browse by Color', sub: 'Black, Blue, Purple, Red, Orange, Green, White', href: '/color/' },
+  { title: 'Browse by Color', sub: 'Black, Blue, Purple, Red, Warm & Gold, Green, White', href: '/color/' },
   { title: 'Saved Wallpapers', sub: 'Your bookmarks & custom folders', href: '/saved/' },
 ];
 const escHtml = (s: string) =>

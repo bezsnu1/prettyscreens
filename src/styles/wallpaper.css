@@ -1143,3 +1143,20 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.downloads .btn {
+  display: flex;
+  width: 100%;
+}
+
+.preview-tab.is-active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--brand-ink);
+}
+
+/* Wallpaper page: advanced tools collapsed */
+.wp-customize { margin: 0.9rem 0; border: 1px solid var(--border); border-radius: var(--radius); padding: 0 0.9rem; }
+.wp-customize > summary { cursor: pointer; padding: 0.75rem 0; color: var(--muted); font-size: 0.9rem; font-weight: 500; }
+.wp-customize[open] > summary { color: var(--text); }
+.wp-customize .palette-bar { margin-bottom: 0.8rem; }

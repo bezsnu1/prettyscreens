@@ -80,5 +80,6 @@
 .guides-section-blurb + .guides-grid { margin-top: 1rem; }
 
 /* Quiet-gallery tone overrides (kept after the base rules) */
+.guide-badge { font-family: var(--font-sans); letter-spacing: 0; text-transform: none; }
 .guide-badge, .guide-cta { color: var(--text); }
 .guide-card:hover { border-color: var(--border-strong); }

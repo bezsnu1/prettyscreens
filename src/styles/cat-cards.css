@@ -1,0 +1,71 @@
+/* Directory cards for /category/, /collections/, and /color/ */
+
+.cat-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 14px;
+  margin: 1.5rem 0 2.5rem;
+}
+
+.cat-card {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+  background-clip: padding-box !important;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.22s var(--ease), border-color 0.22s var(--ease), box-shadow 0.22s var(--ease);
+}
+
+.cat-card:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.cat-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s var(--ease);
+}
+
+.cat-card:hover img {
+  transform: scale(1.04);
+}
+
+.cat-card-info {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 2rem 1rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+  background: linear-gradient(to top, rgba(8, 8, 8, 0.88), transparent);
+}
+
+.cat-card-title {
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.02rem;
+}
+
+.cat-card-count {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.78rem;
+}
+
+.color-pill-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  flex-shrink: 0;
+}

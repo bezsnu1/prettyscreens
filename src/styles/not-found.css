@@ -1,0 +1,21 @@
+/* 404 & Offline box styles */
+
+.not-found-box {
+  margin-top: 1.5rem;
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.not-found-code {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.not-found-box h1 {
+  margin: 0.35rem 0 0.65rem;
+}

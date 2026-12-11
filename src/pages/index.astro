@@ -1,12 +1,12 @@
 ---
 import fs from 'node:fs';
 import path from 'node:path';
-import '../styles/home.css';
 import Base from '../layouts/Base.astro';
+import '../styles/home.css';
 import Grid from '../components/Grid.astro';
 import Ad from '../components/Ad.astro';
 import { SITE } from '../site.config.mjs';
-import { getBrowseWallpapers, img, titleCase, slugify } from '../lib/utils';
+import { COLOR_META, getBrowseWallpapers, img, titleCase, slugify, type ColorFamily } from '../lib/utils';
 import { builtSeasons } from '../lib/seasons';
 import { homeGallery, HOME_MORE_URL } from '../lib/home-gallery';
 
@@ -64,10 +64,8 @@ const categoryMeta = categories.map((cat) => {
   return { cat, count: inCat.length, cover };
 });
 
-const colors = [
-  ['black', 'Black'], ['blue', 'Blue'], ['purple', 'Purple'], ['red', 'Red'],
-  ['orange', 'Orange'], ['green', 'Green'], ['white', 'White'],
-];
+const colorIds: ColorFamily[] = ['black', 'blue', 'purple', 'red', 'orange', 'green', 'white'];
+const colors = colorIds.map((id) => [id, COLOR_META[id].label] as const);
 
 const websiteJsonLd = {
   '@context': 'https://schema.org',
