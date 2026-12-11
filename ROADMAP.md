@@ -241,6 +241,9 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.75 (done 2026-12-11) More story sweeps (11.2)** — next shortest (~115 chars): Dolomites cloud sea, frozen fjord aerial, Christmas market stall, dark green Christmas living room, mossy stream with wildflowers; view each image first.
 - [x] **A.76 (done 2026-12-11, both pages fine at 390/1440px, nothing to fix) Visual check of `/saved/` empty state and `/offline/` at 390/1440px** — A.73 was never checked in a browser.
 
+- [ ] **A.77 Retry: halved pomegranate (11.1)** — see Rejected ideas in `docs/PROCEDURAL_ART.md` (2026-12-11) for what was wrong; Christmas-red, good fit for `/christmas/`.
+- [ ] **A.78 `/new/` header date check** — the page says "Latest drops: 8 Dec (24 new)"; verify it derives from the newest `added` date and does not go stale (`src/pages/new.astro`).
+
 ## Completed Log
 - 2026-12-11: A.74 — rewrote five thin wallpaper stories from checked images (fixed one wrong detail). Build passes; 11.1 skipped (past 400 cap).
 - 2026-12-11: A.73 — empty `/saved/` suggestions are now picked so both columns end at the same height. Build passes; 11.1 skipped (past 400 cap).
@@ -519,3 +522,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-10**: A.70 / 11.2: stories of 6 short wallpapers (crocus field, reading nook, violet snowy range, bauble village, redwood fern trail, glass conservatory) rewritten from the images with composition and clock/icon placement hints. Build passes.
 - **2026-12-10**: 11.2: stories of 5 more short winter/New Year wallpapers (teahouse in snow, sparkler heart, frosted wren, ice skates on a post, sauna cabin on a frozen lake) rewritten from the images with composition and clock/icon placement hints. Build passes (1527 pages). Next run: visible work (11.1 new wallpaper / A.36).
 - **2026-12-11**: A.76: `/saved/` (balanced suggestions) and `/offline/` checked at 390px and 1440px, no fixes needed. A.75/11.2: stories of 5 more short wallpapers (Christmas market stall, dark green living room, Dolomites cloud sea, frozen fjord aerial, mossy stream) rewritten from the images with clock placement hints. Build passes. Next run: visible work (11.1 new wallpaper / A.36).
+- **2026-12-11**: 11.1 attempt: halved pomegranate with ruby arils (code-rendered) was NOT published (illustration-like, see Rejected ideas). 11.3: audited `/new/`, `/calendar/` at 390px and 1440px with headless Chromium; no layout problems. Added A.77, A.78. Next run: visible work (A.36 or A.77).
