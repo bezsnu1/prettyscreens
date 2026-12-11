@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { getBrowseWallpapers, img, isCodeArt } from './utils';
+import { familyOf, getBrowseWallpapers, img, isCodeArt } from './utils';
 
 // Backgrounds for the wallpaper maker (/create/ and /motivation/create/).
-// Hand-picked sharp photographic wallpapers first, then every other listed wallpaper that is not
-// queued for retirement as flat code art (docs/RETIRE_QUEUE.md), newest first.
+// Hand-picked sharp photographic wallpapers first, then every other listed browse wallpaper
+// (never /motivation/ quotes, never retired or queued flat code art).
 const PICKS = [
   'lofoten-winter-peaks-emerald-aurora-fjord',
   'italian-dolomites-golden-larch-autumn-peaks',
@@ -21,7 +21,32 @@ const PICKS = [
   'mount-fuji-mirror-reflection-pastel-twilight',
 ];
 
-export type MakerSource = { slug: string; title: string; color: string; thumb: string; preview: string; full: string; o: string };
+const DARK_TAGS = new Set(['dark', 'amoled', 'oled', 'night', 'midnight']);
+const NATURE_CATS = new Set(['nature', 'landscape', 'mountains', 'ocean', 'winter', 'forest', 'spring', 'autumn']);
+const NATURE_TAGS = new Set(['nature', 'mountains', 'forest', 'ocean', 'landscape', 'aurora', 'lake', 'fjord', 'trees', 'sea']);
+
+export type MakerSource = {
+  slug: string;
+  title: string;
+  color: string;
+  thumb: string;
+  preview: string;
+  full: string;
+  o: string;
+  cat: string;
+  k: string;
+  d?: 1;
+  n?: 1;
+};
+
+const hexLuma = (hex: string): number => {
+  const c = (hex || '').replace('#', '');
+  if (c.length !== 6) return 128;
+  const r = parseInt(c.slice(0, 2), 16) || 0;
+  const g = parseInt(c.slice(2, 4), 16) || 0;
+  const b = parseInt(c.slice(4, 6), 16) || 0;
+  return 0.299 * r + 0.587 * g + 0.114 * b;
+};
 
 export async function makerSources(): Promise<MakerSource[]> {
   let queued = new Set<string>();
@@ -33,15 +58,25 @@ export async function makerSources(): Promise<MakerSource[]> {
   }
   const all = (await getBrowseWallpapers()).filter((w) => !queued.has(w.id));
   const best = (w: (typeof all)[number]) => [...w.data.downloads].sort((a, b) => b.width * b.height - a.width * a.height)[0];
-  const toSrc = (w: (typeof all)[number]): MakerSource => ({
-    slug: w.id,
-    title: w.data.title,
-    color: w.data.color,
-    thumb: img(w.data.thumb),
-    preview: img(w.data.preview),
-    full: img(best(w).file),
-    o: w.data.orientation,
-  });
+  const toSrc = (w: (typeof all)[number]): MakerSource => {
+    const tags = w.data.tags.map((t) => t.toLowerCase());
+    const cat = w.data.category.toLowerCase();
+    const isDark = familyOf(w) === 'black' || hexLuma(w.data.color) < 42 || tags.some((t) => DARK_TAGS.has(t));
+    const isNature = NATURE_CATS.has(cat) || tags.some((t) => NATURE_TAGS.has(t));
+    return {
+      slug: w.id,
+      title: w.data.title,
+      color: w.data.color,
+      thumb: img(w.data.thumb),
+      preview: img(w.data.preview),
+      full: img(best(w).file),
+      o: w.data.orientation,
+      cat,
+      k: tags.slice(0, 6).join(' '),
+      ...(isDark ? { d: 1 as const } : {}),
+      ...(isNature ? { n: 1 as const } : {}),
+    };
+  };
   const picked = PICKS.map((id) => all.find((w) => w.id === id)).filter((w): w is (typeof all)[number] => Boolean(w));
   // Photos before code renders.
   const rest = all.filter((w) => !PICKS.includes(w.id)).sort((a, b) => Number(isCodeArt(a.id)) - Number(isCodeArt(b.id)));
