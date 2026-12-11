@@ -92,14 +92,31 @@ function init(app: HTMLElement) {
   };
 
   // ---------- sizes
+  const isPhoneViewport = () => window.innerWidth < window.innerHeight || window.matchMedia('(max-width: 820px)').matches;
   const autoSize = (): [number, number] => {
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const wantPortrait = isPhoneViewport();
     let w = Math.round(screen.width * dpr);
     let h = Math.round(screen.height * dpr);
+    if (wantPortrait && w > h) {
+      if (window.innerWidth <= 820 && screen.width > 1024) {
+        const ratio =
+          window.innerHeight > window.innerWidth
+            ? Math.min(2.3, Math.max(1.6, window.innerHeight / Math.max(1, window.innerWidth)))
+            : 2796 / 1290;
+        w = 1290;
+        h = Math.round(1290 * ratio);
+      } else {
+        [w, h] = [h, w];
+      }
+    } else if (!wantPortrait && h > w) {
+      [w, h] = [h, w];
+    }
     const k = Math.min(1, 3840 / Math.max(w, h));
     w = Math.round(w * k);
     h = Math.round(h * k);
-    return w >= 640 && h >= 640 ? [w, h] : [1290, 2796];
+    if (w < 640 || h < 640) return wantPortrait ? [1290, 2796] : [2560, 1440];
+    return [w, h];
   };
   const sizeOf = (v: string): [number, number] => (v === 'auto' ? autoSize() : (v.split('x').map(Number) as [number, number]));
 
@@ -680,6 +697,15 @@ function init(app: HTMLElement) {
     sync();
     render();
     window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+
+  let lastPortrait = isPhoneViewport();
+  window.addEventListener('resize', () => {
+    const nowPortrait = isPhoneViewport();
+    if (nowPortrait !== lastPortrait) {
+      lastPortrait = nowPortrait;
+      if (st.size === 'auto') render();
+    }
   });
 
   textEl.value = defaults.text;

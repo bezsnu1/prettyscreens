@@ -548,17 +548,20 @@ postDlClose?.addEventListener('click', () => {
   if (postDlPanel) postDlPanel.hidden = true;
 });
 
-// Sticky mobile download bar when main downloads scroll out of view
+// Sticky mobile download bar: only show once the primary download button has scrolled off the top of the viewport
 const stickyBar = document.getElementById('sticky-mobile-dl');
-if (stickyBar && dlContainer && 'IntersectionObserver' in window) {
+const stickyTarget = dlPrimary || dlContainer;
+if (stickyBar && stickyTarget && 'IntersectionObserver' in window) {
   const io = new IntersectionObserver(
     (entries) => {
-      const visible = entries[0]?.isIntersecting ?? true;
-      stickyBar.hidden = visible;
+      const e = entries[0];
+      if (!e) return;
+      const scrolledPast = !e.isIntersecting && e.boundingClientRect.top < 0;
+      stickyBar.hidden = !scrolledPast;
     },
-    { threshold: 0.05 },
+    { threshold: 0 },
   );
-  io.observe(dlContainer);
+  io.observe(stickyTarget);
 }
 
 // Dim + Frost Blur sliders & styled JPG export

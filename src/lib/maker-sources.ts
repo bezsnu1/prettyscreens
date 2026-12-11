@@ -6,16 +6,15 @@ import { getBrowseWallpapers, img, isCodeArt } from './utils';
 // Hand-picked sharp photographic wallpapers first, then every other listed wallpaper that is not
 // queued for retirement as flat code art (docs/RETIRE_QUEUE.md), newest first.
 const PICKS = [
-  'golden-hour-saharan-desert-dunes',
+  'lofoten-winter-peaks-emerald-aurora-fjord',
+  'italian-dolomites-golden-larch-autumn-peaks',
+  'ancient-california-redwood-forest-sunbeams',
   'nordic-dark-fjord-cliffs-silver-mist-phone',
   'misty-nordic-alpine-lake-twilight',
   'moonlit-silver-desert-dune-milky-way-phone',
   'kyoto-emerald-bamboo-grove-morning-mist',
-  'lofoten-winter-peaks-emerald-aurora-fjord',
   'scottish-highland-misty-loch-silver-dawn',
   'dolomites-solitary-snow-spire-cloud-sea-phone',
-  'italian-dolomites-golden-larch-autumn-peaks',
-  'ancient-california-redwood-forest-sunbeams',
   'rain-on-window-city-lights-bokeh-night-4k',
   'sunlit-pool-caustics-floating-leaf-4k',
   'emerald-aurora-norwegian-fjord-night',

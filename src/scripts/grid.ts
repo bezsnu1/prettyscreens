@@ -16,7 +16,7 @@ function initGrid(root: HTMLElement): void {
 
   const params = new URLSearchParams(window.location.search);
   let visibleLimit = pageSize;
-  const deviceOrient = () => (window.matchMedia('(max-aspect-ratio: 1/1)').matches ? 'portrait' : 'landscape');
+  const deviceOrient = () => (window.matchMedia('(max-width: 820px), (max-aspect-ratio: 1/1)').matches ? 'portrait' : 'landscape');
   let orientation = params.get('orient') || (deviceDefault ? deviceOrient() : 'all');
   let resolution = params.get('res') || 'all';
   let colorFamily = params.get('color') || 'all';

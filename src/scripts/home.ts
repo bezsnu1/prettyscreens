@@ -16,7 +16,8 @@ import { RECENT_KEY, SAVED_KEY, escHtml, readStringList, safeHex, type SearchInd
   });
 }
 
-// Device tabs: default to this screen's shape (same rule as the Grid), switchable.
+// Device tabs: default to this screen's shape (phones / <=820px -> Phone, desktop -> Desktop), switchable.
+const isPhoneView = () => window.matchMedia('(max-width: 820px), (max-aspect-ratio: 1/1)').matches;
 const dev = document.getElementById('home-device-bar');
 if (dev) {
   const dBtns = dev.querySelectorAll<HTMLElement>('[data-orient]');
@@ -24,7 +25,7 @@ if (dev) {
     dBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-orient') === val)));
   setDev(
     new URLSearchParams(window.location.search).get('orient') ||
-      (window.matchMedia('(max-aspect-ratio: 1/1)').matches ? 'portrait' : 'landscape'),
+      (isPhoneView() ? 'portrait' : 'landscape'),
   );
   dBtns.forEach((b) =>
     b.addEventListener('click', () => {
@@ -35,7 +36,7 @@ if (dev) {
   );
   window.addEventListener('wh-grid-reset', (e) => {
     const detail = (e as CustomEvent<{ orient?: string }>).detail;
-    setDev(detail?.orient || (window.matchMedia('(max-aspect-ratio: 1/1)').matches ? 'portrait' : 'landscape'));
+    setDev(detail?.orient || (isPhoneView() ? 'portrait' : 'landscape'));
   });
 }
 

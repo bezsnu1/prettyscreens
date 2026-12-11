@@ -1,4 +1,10 @@
 /* Homepage-only styles (kept out of the global bundle). */
+/* Hide duplicate header search bar on desktop homepage where the hero search sits right below. */
+@media (min-width: 821px) {
+  .site-header .header-search-link {
+    display: none;
+  }
+}
 .collection-strip {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));

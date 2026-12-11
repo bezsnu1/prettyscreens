@@ -36,17 +36,15 @@ const pick = (ids: string[], orientation: string) => {
   const pool = ids.map((id) => all.find((w) => w.id === id)).filter((w): w is Wp => Boolean(w) && w!.data.orientation === orientation);
   return pool.length ? pool[Math.floor(Date.now() / 86400000) % pool.length] : undefined;
 };
-// Only images that stay sharp at 100% on a 4K screen (checked 2026-12-04). The alpine lake and nebula were
-// upscaled from small sources and looked soft at hero size; add them back once replaced by sharp versions.
+// Only images that stay sharp at 100% on a 4K screen (checked at 100% zoom). Soft dunes stay out of hero
+// until replaced by a true sharp 4K source.
 const HERO_DESKTOP = [
-  'golden-hour-saharan-desert-dunes', // sharp source replaced 2026-12-04, checked at 100%
   'lofoten-winter-peaks-emerald-aurora-fjord',
   'italian-dolomites-golden-larch-autumn-peaks',
   'ancient-california-redwood-forest-sunbeams',
 ];
 const HERO_PHONE = ['emerald-aurora-norwegian-fjord-night'];
-// Owner's favourite (2026-12-04) is always the desktop hero; the rest of HERO_DESKTOP is the sharp fallback rotation.
-const HERO_FIXED = all.find((w) => w.id === 'golden-hour-saharan-desert-dunes' && w.data.orientation === 'landscape');
+const HERO_FIXED = all.find((w) => w.id === 'lofoten-winter-peaks-emerald-aurora-fjord' && w.data.orientation === 'landscape');
 const featured = HERO_FIXED || pick(HERO_DESKTOP, 'landscape') || desktopItems[0] || all[0];
 const featuredPhone = pick(HERO_PHONE, 'portrait');
 // Optional 900px hero variants (scripts/hero-variants.mjs) keep phones off the 1600px preview.
