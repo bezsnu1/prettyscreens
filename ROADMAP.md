@@ -250,8 +250,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.82 Story sweep (11.2)** (done 2026-12-11) — spiral atrium, New Year harbour fireworks, sea arch, cracked sea ice and olive grove stories rewritten from the images; next shortest are ~119 chars: orange slice wreath, palm silhouettes, golden glitter forest.
 - [x] **A.83 Story sweep (11.2)** (done 2026-12-11) — orange slice wreath, palm silhouettes, golden glitter forest, snowdrop and snowy cobblestone passage stories rewritten from the images; next shortest are ~121 chars: infinity pool terrace, wooden houses by frozen river, looking-up snowy pines.
+- [x] **A.84 Story sweep (11.2)** (done 2026-12-11) — infinity pool terrace, wooden houses by frozen river, looking-up snowy pines, red barn and snowy stone steps stories rewritten from the images; next shortest are ~122 chars: winding alpine pass, rowboat with lantern, frozen river forest.
 
 ## Completed Log
+- 2026-12-11: A.84 — rewrote five thin stories from checked images (infinity pool, wooden houses, looking-up pines, red barn, stone steps). 11.1 skipped (past 400 cap).
 - 2026-12-11: A.83 — rewrote five thin stories from checked images (orange wreath, palms, glitter forest, snowdrop, cobblestone passage). 11.1 skipped (past 400 cap).
 - 2026-12-11: A.82 — rewrote five thin stories from checked images (atrium, harbour fireworks, sea arch, sea ice, olive grove). 11.1 skipped (past 400 cap).
 - 2026-12-11: A.57 — new guide `/guides/smartwatch-ereader-wallpaper/` (round/square watch crops, e-ink greyscale and contrast), added to the guides index and linked from two related guides. Build passes; 11.1 skipped (past 400 cap).
