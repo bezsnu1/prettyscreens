@@ -1,0 +1,51 @@
+{
+  "title": "Brutalist Desert Monolith Below a Daylight Ringed Giant",
+  "description": "Monumental weathered concrete monolith rising from an arid desert plain beneath a pale ringed gas giant in daylight. Framed for 21:9 ultrawide screens.",
+  "story": "A towering stepped monolith of weathered sandstone-toned concrete casts crisp geometric shadows across a sun-baked desert plateau lined with distant mesas. High in the hazy teal daylight sky to the left, a pale banded gas giant and its translucent rings catch the afternoon sun. Composed in native 21:9 ultrawide proportions, the open desert sky and flat plain across the left side give desktop icons and multi-window layouts plenty of uncluttered space.",
+  "category": "space",
+  "tags": [
+    "ultrawide",
+    "desktop",
+    "space",
+    "planet",
+    "desert",
+    "architecture",
+    "brutalist",
+    "sandstone"
+  ],
+  "color": "#a8a8a8",
+  "family": "orange",
+  "palette": [
+    "#a8a8a8",
+    "#c0a878",
+    "#789090",
+    "#a89060",
+    "#d8c0c0"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 1600,
+  "thumb": "/wallpapers/desert-monolith-ringed-planet-ultrawide/thumb.webp",
+  "preview": "/wallpapers/desert-monolith-ringed-planet-ultrawide/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 3840,
+      "height": 1600,
+      "file": "/wallpapers/desert-monolith-ringed-planet-ultrawide/desert-monolith-ringed-planet-ultrawide-original.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/desert-monolith-ringed-planet-ultrawide/desert-monolith-ringed-planet-ultrawide-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/desert-monolith-ringed-planet-ultrawide/desert-monolith-ringed-planet-ultrawide-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-11T20:07:30Z"
+}

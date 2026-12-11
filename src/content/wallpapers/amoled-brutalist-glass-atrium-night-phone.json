@@ -1,0 +1,51 @@
+{
+  "title": "Brutalist Concrete Courtyard Under Pitch-Black Sky",
+  "description": "Upward view of raw board-formed concrete tiers and dark glass framing a pitch-black night sky, lit by one warm architectural strip for OLED phones.",
+  "story": "Photographed looking straight up from a quiet modern courtyard, tiered board-formed concrete balconies and dark mullioned glass wings converge in sharp V-shaped symmetry against an ink-black night sky. A single recessed warm light strip grazes the textured concrete soffit on the left, revealing subtle formwork grain and tie holes. The solid dark sky across the upper third lets OLED pixels rest and keeps lock screen clocks crystal clear.",
+  "category": "architecture",
+  "tags": [
+    "phone",
+    "amoled",
+    "architecture",
+    "brutalist",
+    "concrete",
+    "night",
+    "dark",
+    "minimal"
+  ],
+  "color": "#080808",
+  "family": "black",
+  "palette": [
+    "#080808",
+    "#484848",
+    "#606060",
+    "#303030",
+    "#907860"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 3120,
+  "thumb": "/wallpapers/amoled-brutalist-glass-atrium-night-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-brutalist-glass-atrium-night-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-brutalist-glass-atrium-night-phone/amoled-brutalist-glass-atrium-night-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/amoled-brutalist-glass-atrium-night-phone/amoled-brutalist-glass-atrium-night-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-brutalist-glass-atrium-night-phone/amoled-brutalist-glass-atrium-night-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-11T20:07:12Z"
+}
