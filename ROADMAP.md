@@ -249,8 +249,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.81 Wallpaper page: "Main color" row on one line at 390px** (done 2026-12-11, `src/styles/wallpaper.css`) — the colour name wrapped to two lines next to a large Copy button; now nowrap with a compact button on phones.
 
 - [x] **A.82 Story sweep (11.2)** (done 2026-12-11) — spiral atrium, New Year harbour fireworks, sea arch, cracked sea ice and olive grove stories rewritten from the images; next shortest are ~119 chars: orange slice wreath, palm silhouettes, golden glitter forest.
+- [x] **A.83 Story sweep (11.2)** (done 2026-12-11) — orange slice wreath, palm silhouettes, golden glitter forest, snowdrop and snowy cobblestone passage stories rewritten from the images; next shortest are ~121 chars: infinity pool terrace, wooden houses by frozen river, looking-up snowy pines.
 
 ## Completed Log
+- 2026-12-11: A.83 — rewrote five thin stories from checked images (orange wreath, palms, glitter forest, snowdrop, cobblestone passage). 11.1 skipped (past 400 cap).
 - 2026-12-11: A.82 — rewrote five thin stories from checked images (atrium, harbour fireworks, sea arch, sea ice, olive grove). 11.1 skipped (past 400 cap).
 - 2026-12-11: A.57 — new guide `/guides/smartwatch-ereader-wallpaper/` (round/square watch crops, e-ink greyscale and contrast), added to the guides index and linked from two related guides. Build passes; 11.1 skipped (past 400 cap).
 - 2026-12-11: A.80 — `/spring/` (12 cards) ended with one column ~460px lower at 1440px. The balancer skipped grid layouts and treated only <12 cards as small; sets of up to 16 cards now get more passes and unlimited swap reach, also on the row grid. Verified in a headless 1440px screenshot: all four columns end level. Build passes.
