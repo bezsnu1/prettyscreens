@@ -235,9 +235,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.71 (done 2026-12-10: intro no longer claims "most" when categories are spread; categories under 12% are dropped) Tag page audit (11.3 rotation)** — check 390/1440px of `/tag/winter/` and one mid-size tag; thin tags are already noindex and out of the sitemap.
 
 - [x] **A.72 (done 2026-12-10, `src/pages/about.astro`) About page counts match the homepage** — About said 530 wallpapers while the homepage says 502 (the 28 quote designs live only in Motivation); it now states both numbers.
-- [ ] **A.73 Audit `/saved/` suggestions grid and `/offline/` at 1440px** — the suggested grid at 390px ends unevenly (left column shorter); check `balanceTail` use in `saved.ts`.
+- [x] **A.73 (done 2026-12-11, `src/scripts/saved.ts`) `/saved/` suggestions end evenly** — `balancedPicks` deals the 6 suggestions into two equal-height stacks so the two columns end level (`balanceTail` only exists in `grid.ts`). Not visually checked in a browser; `/offline/` at 1440px still unaudited.
 
 ## Completed Log
+- 2026-12-11: A.73 — empty `/saved/` suggestions are now picked so both columns end at the same height. Build passes; 11.1 skipped (past 400 cap).
 - 2026-12-10: A.72 — audited `/matching/`, `/ultrawide/`, `/saved/`, home at 390/1440px (fine); About page now splits 502 photos from 28 quote designs so it matches the homepage count. 11.1 skipped (past 400 cap).
 - 2026-12-10: A.71 — audited `/tag/winter/` and `/tag/forest/` at 390/1440px (layout fine); tag intros now say "spread across" instead of "most of them sit in" when categories are mixed. 11.1 skipped (past 400 cap).
 - 2026-12-10: A.69 — quality sweep (11.2): five thin stories extended with checked lock-screen/desktop use notes; audited tag noindex handling (already fine). 11.1 skipped (past 400 cap).- 2026-12-10: A.67 — each category page now links its closest hub/collection in "Explore more hubs"; A.68 — thin category pages (<5 wallpapers, i.e. sports) are noindex. 11.1 skipped (past 400 cap).

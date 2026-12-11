@@ -1,5 +1,24 @@
 import { FOLDERS_KEY, RECENT_KEY, SAVED_KEY, escHtml, readStringList, safeHex, type SearchIndexItem } from './shared';
 
+// CSS columns fill top to bottom, so mixed phone/desktop shapes can leave one column far shorter.
+// Take the first candidates in order and deal them into two stacks of equal height (greedy by
+// aspect ratio); stacks are output one after the other so the two columns end at the same level.
+function balancedPicks(items: SearchIndexItem[], count: number): SearchIndexItem[] {
+  const half = Math.ceil(count / 2);
+  const stacks: { items: SearchIndexItem[]; h: number }[] = [
+    { items: [], h: 0 },
+    { items: [], h: 0 },
+  ];
+  for (const item of items.slice(0, count * 3)) {
+    const open = stacks.filter((s) => s.items.length < half);
+    if (open.length === 0) break;
+    const target = open.reduce((a, b) => (b.h < a.h ? b : a));
+    target.items.push(item);
+    target.h += item.height / Math.max(1, item.width);
+  }
+  return [...stacks[0].items, ...stacks[1].items].slice(0, count);
+}
+
 const grid = document.getElementById('saved-grid');
 const status = document.getElementById('saved-status');
 const emptyEl = document.getElementById('saved-empty');
@@ -184,7 +203,7 @@ if (grid && status && emptyEl) {
       if (clearBtn) clearBtn.hidden = true;
       if (shareBtn) shareBtn.hidden = true;
       if (exportJsonBtn) exportJsonBtn.hidden = true;
-      if (suggestedGrid) suggestedGrid.innerHTML = all.slice(0, 6).map((item) => cardHtml(item, false)).join('');
+      if (suggestedGrid) suggestedGrid.innerHTML = balancedPicks(all, 6).map((item) => cardHtml(item, false)).join('');
     } else {
       emptyEl.hidden = true;
       status.classList.remove('sr-only');
