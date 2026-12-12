@@ -374,7 +374,7 @@
 }
 
 .btn:hover {
-  opacity: 0.94;
+  opacity: 1;
   background: var(--brand-hover);
 }
 
@@ -399,7 +399,7 @@
 .btn-dim {
   font-family: var(--font-mono);
   font-size: 0.8rem;
-  opacity: 0.72;
+  opacity: 1;
 }
 
 

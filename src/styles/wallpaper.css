@@ -681,7 +681,7 @@
 }
 
 .wp-guide-link a {
-  color: var(--brand);
+  color: var(--brand-link);
   font-weight: 650;
 }
 

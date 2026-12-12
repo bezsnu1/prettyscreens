@@ -44,7 +44,7 @@ h3 { font-weight: 600; letter-spacing: -0.015em; }
   color: var(--brand-ink);
   box-shadow: none;
 }
-.btn:not(.secondary):hover { opacity: 0.96; background: var(--brand-hover); }
+.btn:not(.secondary):hover { opacity: 1; background: var(--brand-hover); }
 .site-nav a { font-weight: 500; }
 .site-nav a.active, .site-nav a[aria-current='page'] { background: var(--accent-soft); color: var(--text); text-decoration: none; }
 .logo-svg { color: var(--text); }
