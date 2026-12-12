@@ -160,3 +160,44 @@ test('buildFeedOrder and reRankForYouTail keep photos before code renders, flat 
   assert.ok(!reranked.some((w) => w.id === 'photo-nebula'), 'dismissed item removed from tail');
   assert.equal(reranked[reranked.length - 1].id, 'flat-old', 'flat render stays at very end');
 });
+
+test('For You diversity spacing avoids back-to-back same category and colorFamily while preserving quality tiers', () => {
+  const seasonalBlueNature = Array.from({ length: 6 }, (_, i) =>
+    makeItem({
+      id: `winter-blue-${i}`,
+      category: 'nature',
+      colorFamily: 'blue',
+      months: [12],
+      added: '2026-12-12',
+    }),
+  );
+  const variedPhotos = [
+    makeItem({ id: 'arch-gray', category: 'architecture', colorFamily: 'gray', added: '2026-12-01' }),
+    makeItem({ id: 'dark-black', category: 'dark', colorFamily: 'black', added: '2026-12-01' }),
+    makeItem({ id: 'space-purple', category: 'space', colorFamily: 'purple', added: '2026-12-01' }),
+    makeItem({ id: 'minimal-orange', category: 'minimal', colorFamily: 'orange', added: '2026-12-01' }),
+    makeItem({ id: 'abstract-pink', category: 'abstract', colorFamily: 'pink', added: '2026-12-01' }),
+    makeItem({ id: 'dark-red', category: 'dark', colorFamily: 'red', added: '2026-12-01' }),
+  ];
+  const codePiece = makeItem({ id: 'code-tail', code: true, category: 'minimal', colorFamily: 'white' });
+  const quotePiece = makeItem({ id: 'quote-hidden', category: 'motivation', tags: ['motivation'] });
+
+  const ordered = buildFeedOrder({
+    items: [...seasonalBlueNature, ...variedPhotos, codePiece, quotePiece],
+    mode: 'foryou',
+    filters: createDefaultFilterState(),
+    phoneViewport: false,
+    profile: createEmptyTasteProfile(),
+    nowMs: Date.parse('2026-12-12T12:00:00Z'),
+  });
+
+  assert.equal(ordered.length, 13);
+  assert.ok(!ordered.some((w) => w.id === 'quote-hidden'));
+  assert.equal(ordered[ordered.length - 1].id, 'code-tail', 'code render stays after all photos');
+
+  // Across the first 10 photos, no two consecutive slides share the same category or colorFamily
+  for (let i = 1; i < 10; i++) {
+    assert.notEqual(ordered[i].category, ordered[i - 1].category, `same category at ${i - 1}/${i}`);
+    assert.notEqual(ordered[i].colorFamily, ordered[i - 1].colorFamily, `same colorFamily at ${i - 1}/${i}`);
+  }
+});

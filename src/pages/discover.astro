@@ -78,11 +78,10 @@ const AD_EVERY = 8;
     <header class="feed-top" data-feed-top>
       <div class="feed-top-row">
         <a href="/" class="feed-top-icon feed-home-link" aria-label="Back to gallery">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M15 18l-6-6 6-6" />
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18.5 8.5 12 15 5.5" />
           </svg>
         </a>
-        <span class="feed-home-spacer" aria-hidden="true"></span>
 
         <nav class="feed-tabs" aria-label="Feed mode">
           <button type="button" data-mode="foryou" aria-pressed="true">For You</button>
@@ -100,11 +99,11 @@ const AD_EVERY = 8;
           aria-label="Filter feed by mood or category"
           title="Filter by mood"
         >
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
-            <line x1="4" y1="7" x2="20" y2="7" />
-            <circle cx="9" cy="7" r="2" fill="currentColor" />
-            <line x1="4" y1="17" x2="20" y2="17" />
-            <circle cx="15" cy="17" r="2" fill="currentColor" />
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 6.5h16M4 12h16M4 17.5h16" />
+            <circle cx="9" cy="6.5" r="1.75" fill="currentColor" />
+            <circle cx="15" cy="12" r="1.75" fill="currentColor" />
+            <circle cx="10.5" cy="17.5" r="1.75" fill="currentColor" />
           </svg>
           <span class="feed-filter-dot" data-feed-filter-dot hidden></span>
         </button>
@@ -205,14 +204,14 @@ const AD_EVERY = 8;
     {/* Desktop (> 820px) right-edge Up/Down navigation & position badge */}
     <aside class="feed-desk-nav" aria-label="Slide navigation">
       <button type="button" class="feed-nav-btn" data-feed-prev aria-label="Previous wallpaper (Up arrow)" title="Previous (↑)" disabled>
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="m18 15-6-6-6 6" />
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m18 14.75-6-6-6 6" />
         </svg>
       </button>
       <span class="feed-nav-pos" data-feed-pos aria-hidden="true">1</span>
       <button type="button" class="feed-nav-btn" data-feed-next aria-label="Next wallpaper (Down arrow)" title="Next (↓)">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="m6 9 6 6 6-6" />
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 9.25 6 6 6-6" />
         </svg>
       </button>
     </aside>
@@ -220,33 +219,32 @@ const AD_EVERY = 8;
     {/* Realistic Screen Preview Layer (Phone Lock Screen & Desktop OS Chrome) */}
     <div class="feed-preview-layer" data-feed-preview-layer hidden aria-hidden="true">
       <button type="button" class="feed-preview-exit" data-feed-preview-exit aria-label="Exit screen preview">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <line x1="6" y1="6" x2="18" y2="18" />
-          <line x1="18" y1="6" x2="6" y2="18" />
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+          <path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5" />
         </svg>
         <span>Exit preview</span>
       </button>
 
       <div class="feed-lock" data-feed-lock>
         <div class="feed-lock-top">
-          <svg class="feed-lock-padlock" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="5" y="11" width="14" height="10" rx="2.5" />
-            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          <svg class="feed-lock-padlock" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5.5" y="11" width="13" height="9.5" rx="2.5" />
+            <path d="M8.5 11V7.5a3.5 3.5 0 0 1 7 0V11" />
           </svg>
           <span class="feed-lock-date" data-lock-date></span>
           <span class="feed-lock-time" data-lock-time></span>
         </div>
         <div class="feed-lock-bottom">
           <span class="feed-lock-Quick">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 3h6l-1 5v11a2 2 0 0 1-4 0V8L9 3z" />
-              <line x1="12" y1="12" x2="12" y2="12.01" />
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 3.5h6l-1 4.8v10.7a2 2 0 0 1-4 0V8.3L9 3.5Z" />
+              <path d="M9.5 7.5h5M12 12.2v.1" />
             </svg>
           </span>
           <span class="feed-lock-bar"></span>
           <span class="feed-lock-Quick">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 8h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z" />
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.5 8h2.8l1.6-2h6.2l1.6 2h2.8A2 2 0 0 1 21.5 10v7.5a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z" />
               <circle cx="12" cy="13.5" r="3.2" />
             </svg>
           </span>
@@ -263,14 +261,14 @@ const AD_EVERY = 8;
             <span>Window</span>
           </div>
           <div class="feed-os-status">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
               <path d="M5 12.55a11 11 0 0 1 14.08 0" />
               <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
-              <line x1="12" y1="20" x2="12.01" y2="20" />
+              <circle cx="12" cy="19.5" r="0.8" fill="currentColor" stroke="none" />
             </svg>
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
-              <rect x="2" y="7" width="17" height="10" rx="2" />
-              <line x1="22" y1="11" x2="22" y2="13" />
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+              <rect x="2.5" y="7.5" width="16.5" height="9" rx="2.2" />
+              <path d="M21.5 10.5v3" />
             </svg>
             <span data-desk-datetime></span>
           </div>
@@ -278,19 +276,19 @@ const AD_EVERY = 8;
         <div class="feed-os-dock-wrap">
           <div class="feed-os-dock">
             <span class="feed-os-app">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path d="M14.5 9.5 10 11l-1.5 4.5L13 14z" /></svg>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" /><path d="m14.8 9.2-4.6 1.6-1 4.6 4.6-1.6Z" /></svg>
             </span>
             <span class="feed-os-app">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m3 7 9 6 9-6" /></svg>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.8" /><path d="m4 7.5 8 5.5 8-5.5" /></svg>
             </span>
             <span class="feed-os-app">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2.5" /><circle cx="9" cy="10" r="1.6" /><path d="m21 16-5-5-7 7" /></svg>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><circle cx="9" cy="10" r="1.5" /><path d="m20.5 16-4.8-4.8-6.7 6.8" /></svg>
             </span>
             <span class="feed-os-app">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" /><line x1="8" y1="9" x2="16" y2="9" /><line x1="8" y1="13" x2="13" y2="13" /></svg>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="16" rx="2.5" /><path d="M8.5 9h7M8.5 13h5" /></svg>
             </span>
             <span class="feed-os-app">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2.5" /><path d="m8 10 3 2.5L8 15" /><line x1="13" y1="15" x2="16" y2="15" /></svg>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><path d="m8 10 3 2.5L8 15M13 15h3" /></svg>
             </span>
           </div>
         </div>
@@ -325,9 +323,8 @@ const AD_EVERY = 8;
           </div>
         </div>
         <button type="button" class="feed-sheet-close" data-sheet-close aria-label="Close sizes and info">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <line x1="6" y1="6" x2="18" y2="18" />
-            <line x1="18" y1="6" x2="6" y2="18" />
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5" />
           </svg>
         </button>
       </div>

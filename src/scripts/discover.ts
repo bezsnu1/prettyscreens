@@ -4,6 +4,7 @@ import {
   buildFeedOrder,
   createDefaultFilterState,
   createEmptyTasteProfile,
+  DISCOVER_MOODS,
   reRankForYouTail,
   sanitizeTasteProfile,
   TASTE_STORAGE_KEY,
@@ -233,34 +234,36 @@ if (shell && feed) {
 
   const actionRailHtml = (w: DiscoverFeedItem, dl: DiscoverDownload): string => {
     const previewOn = shell.classList.contains('is-preview');
+    const previewIcon =
+      w.orientation === 'landscape'
+        ? '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12.5" rx="2.2"/><path d="M9.5 17v2.5M14.5 17v2.5M7.5 19.5h9"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.25 5.5h3.5M10.5 18.5h3"/></svg>';
     return `<div class="feed-rail">
       <button type="button" class="feed-act" data-quick-save="${escHtml(w.id)}" aria-pressed="false" aria-label="Save ${escHtml(w.title)}">
         <span class="feed-act-circle">
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4.5L5 21V5a1 1 0 0 1 1-1z"/></svg>
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v14.2l-7-4.4-7 4.4V6a1.5 1.5 0 0 1 1.5-1.5Z"/></svg>
         </span>
         <span>Save</span>
       </button>
       <a class="feed-act" href="${escHtml(dl.file)}" download data-feed-dl data-dl-variant="${dl.width}x${dl.height}" aria-label="Download ${escHtml(dl.label)} (${dl.width}×${dl.height})">
         <span class="feed-act-circle">
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v10.5"/><path d="m7.75 11.25 4.25 4.25 4.25-4.25"/><path d="M5.5 19.5h13"/></svg>
         </span>
         <span>Download</span>
       </a>
       <button type="button" class="feed-act" data-feed-info aria-haspopup="dialog" aria-controls="feed-sheet" aria-label="Sizes, palette and info for ${escHtml(w.title)}">
         <span class="feed-act-circle">
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 15h18"/><path d="M9 15v5"/></svg>
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.8"/><path d="M7.5 11.5V8.5h3M16.5 12.5v3h-3"/></svg>
         </span>
         <span>Sizes</span>
       </button>
       <button type="button" class="feed-act" data-feed-preview aria-pressed="${previewOn}" aria-label="Toggle screen preview">
-        <span class="feed-act-circle">
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9.5 7.5h5"/><path d="M11 18.5h2"/></svg>
-        </span>
+        <span class="feed-act-circle">${previewIcon}</span>
         <span>Preview</span>
       </button>
       <button type="button" class="feed-act" data-feed-share aria-label="Share ${escHtml(w.title)}">
         <span class="feed-act-circle">
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v10.75"/><path d="m8.25 7.25 3.75-3.75 3.75 3.75"/><path d="M5.5 11.5v7a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-7"/></svg>
         </span>
         <span>Share</span>
       </button>
@@ -508,6 +511,63 @@ if (shell && feed) {
   };
   previewExitBtn?.addEventListener('click', () => setPreview(false));
 
+  let pendingIndex: number | null = null;
+  let pendingTimer = 0;
+  let scrollSyncTimer = 0;
+
+  const activateSlideIndex = (idx: number, fromUserNav = false) => {
+    const list = slides();
+    if (idx < 0 || idx >= list.length) return;
+    const target = list[idx];
+    current = idx;
+    if (!fromUserNav && pendingIndex === idx) {
+      pendingIndex = null;
+      window.clearTimeout(pendingTimer);
+    }
+    const slug = target.getAttribute('data-slug') || '';
+    if (slug) {
+      syncUrlParams(slug);
+      pushRecent(slug);
+      handleSlideTransition(slug);
+    }
+    setImages();
+    syncPreviewModeForCurrentSlide();
+    syncDesktopNav();
+    if (current >= list.length - 3) appendBatch();
+  };
+
+  const syncNearestSlide = () => {
+    const list = slides();
+    if (!list.length) return;
+    const top = feed.scrollTop;
+    let bestIdx = current;
+    let bestDist = Infinity;
+    for (let i = 0; i < list.length; i++) {
+      const dist = Math.abs(list[i].offsetTop - top);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = i;
+      }
+    }
+    pendingIndex = null;
+    window.clearTimeout(pendingTimer);
+    if (bestIdx !== current) {
+      activateSlideIndex(bestIdx);
+    } else {
+      syncDesktopNav();
+    }
+  };
+
+  feed.addEventListener('scrollend', syncNearestSlide);
+  feed.addEventListener(
+    'scroll',
+    () => {
+      window.clearTimeout(scrollSyncTimer);
+      scrollSyncTimer = window.setTimeout(syncNearestSlide, 140);
+    },
+    { passive: true },
+  );
+
   const observeAll = () => {
     if (!io) {
       io = new IntersectionObserver(
@@ -519,17 +579,8 @@ if (shell && feed) {
             const list = slides();
             const idx = list.indexOf(target);
             if (idx < 0) return;
-            current = idx;
-            const slug = target.getAttribute('data-slug') || '';
-            if (slug) {
-              syncUrlParams(slug);
-              pushRecent(slug);
-              handleSlideTransition(slug);
-            }
-            setImages();
-            syncPreviewModeForCurrentSlide();
-            syncDesktopNav();
-            if (current >= list.length - 3) appendBatch();
+            if (pendingIndex !== null && idx !== pendingIndex) return;
+            activateSlideIndex(idx);
           });
         },
         { root: feed, threshold: [0.6] },
@@ -647,15 +698,23 @@ if (shell && feed) {
     syncDesktopNav();
   };
 
-  // Navigation helper (exact 1-slide step)
+  // Navigation helper (exact 1-slide step with rapid-click target tracking)
   const go = (dir: number) => {
     const list = slides();
     if (!list.length) return;
-    const nextIdx = Math.max(0, Math.min(list.length - 1, current + dir));
-    if (nextIdx === current) return;
+    const baseIdx = pendingIndex !== null ? pendingIndex : current;
+    const nextIdx = Math.max(0, Math.min(list.length - 1, baseIdx + dir));
+    if (nextIdx === baseIdx) return;
     if (nextIdx >= list.length - 2) appendBatch();
     const target = slides()[nextIdx];
-    target?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    if (!target) return;
+    pendingIndex = nextIdx;
+    window.clearTimeout(pendingTimer);
+    pendingTimer = window.setTimeout(() => {
+      pendingIndex = null;
+    }, 550);
+    activateSlideIndex(nextIdx, true);
+    feed.scrollTo({ top: target.offsetTop, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   };
 
   prevBtn?.addEventListener('click', () => go(-1));
@@ -854,11 +913,11 @@ if (shell && feed) {
     sheetBody.innerHTML = `
       <div class="feed-tune-row">
         <button type="button" class="feed-tune-btn" data-sheet-more="${escHtml(w.id)}">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>
           <span>More like this</span>
         </button>
         <button type="button" class="feed-tune-btn" data-sheet-less="${escHtml(w.id)}">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="5.7" y1="5.7" x2="18.3" y2="18.3"/></svg>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6.2 6.2 17.8 17.8"/></svg>
           <span>Not interested</span>
         </button>
       </div>
@@ -870,7 +929,7 @@ if (shell && feed) {
             <strong>Best for your screen · ${escHtml(best.label)}</strong>
             <span>${best.width}×${best.height} · Instant download</span>
           </div>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v10.5"/><path d="m7.75 11.25 4.25 4.25 4.25-4.25"/><path d="M5.5 19.5h13"/></svg>
         </a>
         ${groupsHtml}
       </div>
@@ -1311,7 +1370,7 @@ if (shell && feed) {
         filters.tag = tagParam;
       }
       const moodParam = (params.get('mood') || '').toLowerCase().trim() as DiscoverMood;
-      if (['amoled', 'dark', 'minimal', 'nature', 'space', 'architecture'].includes(moodParam)) {
+      if (DISCOVER_MOODS.some((m) => m.id === moodParam && m.id !== 'all')) {
         filters.mood = moodParam;
         toggleMoodStrip(true);
       }

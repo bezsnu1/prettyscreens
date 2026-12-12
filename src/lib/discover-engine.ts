@@ -284,6 +284,77 @@ export function scoreForYouItem(
   return s;
 }
 
+/**
+ * Diversity spacing within a single quality tier: avoids back-to-back items sharing
+ * the same category or colorFamily whenever other candidates exist nearby in rank order.
+ */
+export function diversifySlice(
+  ranked: readonly DiscoverFeedItem[],
+  prev?: Pick<DiscoverFeedItem, 'category' | 'colorFamily'> | null,
+  windowSize = 18,
+): DiscoverFeedItem[] {
+  if (ranked.length <= 1) return [...ranked];
+  const pool = [...ranked];
+  const out: DiscoverFeedItem[] = [];
+  let lastCat = (prev?.category || '').toLowerCase();
+  let lastColor = (prev?.colorFamily || '').toLowerCase();
+
+  while (pool.length) {
+    const limit = Math.min(pool.length, windowSize);
+    let pickIdx = -1;
+
+    if (lastCat || lastColor) {
+      // 1st choice: differs in BOTH category and colorFamily
+      for (let i = 0; i < limit; i++) {
+        const c = (pool[i].category || '').toLowerCase();
+        const f = (pool[i].colorFamily || '').toLowerCase();
+        if (c !== lastCat && f !== lastColor) {
+          pickIdx = i;
+          break;
+        }
+      }
+      // 2nd choice: differs in category OR colorFamily
+      if (pickIdx < 0) {
+        for (let i = 0; i < limit; i++) {
+          const c = (pool[i].category || '').toLowerCase();
+          const f = (pool[i].colorFamily || '').toLowerCase();
+          if (c !== lastCat || f !== lastColor) {
+            pickIdx = i;
+            break;
+          }
+        }
+      }
+      // 3rd choice: look across the full remaining slice if the local window was homogeneous
+      if (pickIdx < 0 && pool.length > limit) {
+        for (let i = limit; i < pool.length; i++) {
+          const c = (pool[i].category || '').toLowerCase();
+          const f = (pool[i].colorFamily || '').toLowerCase();
+          if (c !== lastCat && f !== lastColor) {
+            pickIdx = i;
+            break;
+          }
+        }
+        if (pickIdx < 0) {
+          for (let i = limit; i < pool.length; i++) {
+            const c = (pool[i].category || '').toLowerCase();
+            const f = (pool[i].colorFamily || '').toLowerCase();
+            if (c !== lastCat || f !== lastColor) {
+              pickIdx = i;
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    const chosen = pool.splice(pickIdx >= 0 ? pickIdx : 0, 1)[0];
+    out.push(chosen);
+    lastCat = (chosen.category || '').toLowerCase();
+    lastColor = (chosen.colorFamily || '').toLowerCase();
+  }
+  return out;
+}
+
 function rankTierSlice(
   tierItems: readonly DiscoverFeedItem[],
   ctx: RankContext,
@@ -319,7 +390,7 @@ function rankTierSlice(
   for (const w of ranked) {
     if (!used.has(w.id)) out.push(w);
   }
-  return out;
+  return diversifySlice(out);
 }
 
 export interface BuildFeedOrderOptions {
@@ -428,9 +499,16 @@ export function reRankForYouTail(
   const sortByScore = (arr: DiscoverFeedItem[]) =>
     [...arr].sort((a, b) => scoreForYouItem(b, ctx) - scoreForYouItem(a, ctx));
 
-  const photos = sortByScore(tailCandidates.filter((w) => qualityTierRank(w) === 0));
-  const codeRenders = sortByScore(tailCandidates.filter((w) => qualityTierRank(w) === 1));
-  const flatRenders = sortByScore(tailCandidates.filter((w) => qualityTierRank(w) === 2));
+  const headLast = head.length ? head[head.length - 1] : null;
+  const photos = diversifySlice(sortByScore(tailCandidates.filter((w) => qualityTierRank(w) === 0)), headLast);
+  const codeRenders = diversifySlice(
+    sortByScore(tailCandidates.filter((w) => qualityTierRank(w) === 1)),
+    photos.length ? photos[photos.length - 1] : headLast,
+  );
+  const flatRenders = diversifySlice(
+    sortByScore(tailCandidates.filter((w) => qualityTierRank(w) === 2)),
+    codeRenders.length ? codeRenders[codeRenders.length - 1] : photos.length ? photos[photos.length - 1] : headLast,
+  );
 
   return [...head, ...photos, ...codeRenders, ...flatRenders];
 }

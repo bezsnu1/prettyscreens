@@ -83,11 +83,10 @@ body:has(.feed-shell) main.wrap {
 
 .feed-top-row {
   width: 100%;
-  max-width: 720px;
-  display: grid;
-  grid-template-columns: 44px 1fr 44px;
+  display: flex;
   align-items: center;
-  gap: 0.35rem;
+  justify-content: center;
+  gap: 0.55rem;
 }
 
 .feed-top-icon {
@@ -96,27 +95,33 @@ body:has(.feed-shell) main.wrap {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
   border-radius: 50%;
-  background: rgba(12, 12, 12, 0.46);
+  background: rgba(20, 20, 24, 0.56);
   border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #fff;
-  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: #f5f5f7;
+  backdrop-filter: saturate(1.8) blur(20px);
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+  transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), transform 0.16s var(--ease);
 }
 
 .feed-top-icon:hover {
   opacity: 1;
-  background: rgba(24, 24, 26, 0.68);
-  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(34, 34, 38, 0.76);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.feed-top-icon:active {
+  transform: scale(0.95);
 }
 
 .feed-top-icon[aria-expanded='true'] {
-  background: rgba(255, 255, 255, 0.92);
-  color: #0b0b0c;
-  border-color: #fff;
+  background: var(--brand);
+  color: var(--brand-ink);
+  border-color: var(--brand);
 }
 
 .feed-filter-dot {
@@ -126,18 +131,12 @@ body:has(.feed-shell) main.wrap {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 2px rgba(12, 12, 12, 0.75);
+  background: var(--brand-link);
+  box-shadow: 0 0 0 2px rgba(12, 12, 14, 0.8);
 }
 
 .feed-filter-dot[hidden] {
   display: none;
-}
-
-.feed-home-spacer {
-  display: block;
-  width: 40px;
-  height: 40px;
 }
 
 .feed-home-link {
@@ -145,72 +144,71 @@ body:has(.feed-shell) main.wrap {
 }
 
 @media (max-width: 820px) {
+  .feed-top-row {
+    justify-content: space-between;
+    max-width: 480px;
+  }
   .feed-home-link {
     display: inline-flex;
-  }
-  .feed-home-spacer {
-    display: none;
   }
 }
 
 .feed-tabs {
-  display: flex;
+  pointer-events: auto;
+  display: inline-flex;
   justify-content: center;
   align-items: center;
-  gap: clamp(0.7rem, 2.6vw, 1.35rem);
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(20, 20, 24, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: saturate(1.8) blur(20px);
 }
 
 .feed-tabs button {
   pointer-events: auto;
   position: relative;
-  background: none;
+  background: transparent;
   border: 0;
-  padding: 0.35rem 0.2rem;
-  min-height: 42px;
+  border-radius: 999px;
+  padding: 0.4rem 0.92rem;
+  min-height: 34px;
   display: inline-flex;
   align-items: center;
   cursor: pointer;
   white-space: nowrap;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(245, 245, 247, 0.78);
   font: inherit;
-  font-weight: 600;
-  font-size: 0.95rem;
+  font-weight: 550;
+  font-size: 0.86rem;
   letter-spacing: -0.01em;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
-  transition: color 0.16s ease;
+  transition: background-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.14s var(--ease);
 }
 
 .feed-tabs button:hover {
   color: #fff;
 }
 
-.feed-tabs button::after {
-  content: '';
-  position: absolute;
-  left: 10%;
-  right: 10%;
-  bottom: 4px;
-  height: 2px;
-  border-radius: 2px;
-  background: #fff;
-  transform: scaleX(0);
-  transition: transform 0.18s ease;
+.feed-tabs button:active {
+  transform: scale(0.97);
 }
 
 .feed-tabs button[aria-pressed='true'] {
-  color: #fff;
+  background: rgba(255, 255, 255, 0.94);
+  color: #0a0a0c;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
 }
 
-.feed-tabs button[aria-pressed='true']::after {
-  transform: scaleX(1);
-}
-
-@media (max-width: 390px) {
+@media (max-width: 420px) {
   .feed-tabs {
-    gap: 0.55rem;
+    padding: 3px;
   }
   .feed-tabs button {
-    font-size: 0.86rem;
+    font-size: 0.78rem;
+    padding: 0.34rem 0.62rem;
   }
 }
 
@@ -257,9 +255,9 @@ body:has(.feed-shell) main.wrap {
 }
 
 .feed-mood-pill[aria-pressed='true'] {
-  background: #fff;
-  color: #0b0b0c;
-  border-color: #fff;
+  background: var(--brand);
+  color: var(--brand-ink);
+  border-color: var(--brand);
   font-weight: 600;
 }
 
@@ -565,21 +563,21 @@ body:has(.feed-shell) main.wrap {
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background: rgba(12, 12, 12, 0.48);
+  background: rgba(20, 20, 24, 0.56);
   border: 1px solid rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
-  transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+  backdrop-filter: saturate(1.8) blur(20px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: transform 0.16s var(--ease), background-color 0.16s var(--ease), border-color 0.16s var(--ease);
 }
 
 .feed-act:hover .feed-act-circle {
-  background: rgba(24, 24, 26, 0.68);
-  border-color: rgba(255, 255, 255, 0.36);
+  background: rgba(34, 34, 38, 0.76);
+  border-color: rgba(255, 255, 255, 0.34);
   transform: translateY(-1px);
 }
 
 .feed-act:active .feed-act-circle {
-  transform: scale(0.93);
+  transform: scale(0.94);
 }
 
 .feed-act svg {
@@ -589,9 +587,9 @@ body:has(.feed-shell) main.wrap {
 
 .feed-act.is-saved .feed-act-circle,
 .feed-act[aria-pressed='true'] .feed-act-circle {
-  background: rgba(255, 255, 255, 0.92);
-  color: #0b0b0c;
-  border-color: #fff;
+  background: var(--brand);
+  color: var(--brand-ink);
+  border-color: var(--brand);
 }
 
 .feed-act.is-saved svg {
@@ -599,16 +597,16 @@ body:has(.feed-shell) main.wrap {
 }
 
 .feed-act.is-pop .feed-act-circle {
-  animation: feedActPop 0.34s cubic-bezier(0.22, 1.4, 0.36, 1);
+  animation: feedActPop 0.34s var(--ease-spring);
 }
 
 @keyframes feedActPop {
-  0% { transform: scale(0.82); }
-  55% { transform: scale(1.16); }
+  0% { transform: scale(0.84); }
+  55% { transform: scale(1.14); }
   100% { transform: scale(1); }
 }
 
-/* Desktop right-edge Up/Down arrows + counter (TikTok Web style) */
+/* Desktop right-edge Up/Down arrows + counter (Apple Glass Pill) */
 .feed-desk-nav {
   display: none;
 }
@@ -616,36 +614,40 @@ body:has(.feed-shell) main.wrap {
 @media (min-width: 821px) {
   .feed-desk-nav {
     position: absolute;
-    right: 18px;
+    right: 20px;
     top: 50%;
     transform: translateY(-50%);
     z-index: 6;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.55rem;
-    transition: opacity 0.2s ease;
+    gap: 0.45rem;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgba(20, 20, 24, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    backdrop-filter: saturate(1.8) blur(20px);
+    transition: opacity 0.2s var(--ease);
   }
 }
 
 .feed-nav-btn {
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background: rgba(12, 12, 12, 0.48);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(10px);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f5f5f7;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease, opacity 0.16s ease;
+  transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), transform 0.16s var(--ease), opacity 0.16s var(--ease);
 }
 
 .feed-nav-btn:hover:not(:disabled) {
-  background: rgba(26, 26, 28, 0.72);
-  border-color: rgba(255, 255, 255, 0.38);
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.3);
   transform: scale(1.04);
 }
 
@@ -654,19 +656,15 @@ body:has(.feed-shell) main.wrap {
 }
 
 .feed-nav-btn:disabled {
-  opacity: 0.32;
+  opacity: 0.3;
   cursor: default;
 }
 
 .feed-nav-pos {
-  padding: 0.2rem 0.48rem;
-  border-radius: 999px;
-  background: rgba(12, 12, 12, 0.48);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(8px);
+  padding: 0.12rem 0.38rem;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
-  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.67rem;
+  color: rgba(245, 245, 247, 0.86);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -921,35 +919,36 @@ body:has(.feed-shell) main.wrap {
   align-items: center;
   gap: 0.55rem;
   padding: 8px 12px;
-  border-radius: 18px;
-  background: rgba(16, 16, 18, 0.48);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  border-radius: 20px;
+  background: rgba(20, 20, 24, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: saturate(1.8) blur(20px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .feed-os-app {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
   display: grid;
   place-items: center;
-  color: rgba(255, 255, 255, 0.92);
+  color: rgba(255, 255, 255, 0.94);
 }
 
 /* ==========================================================================
-   Slide-Up Sizes & Info Bottom Sheet (TikTok Drawer Style)
+   Slide-Up Sizes & Info Bottom Sheet (Apple Frosted Glass Sheet)
    ========================================================================== */
 
 .feed-sheet-backdrop {
   position: absolute;
   inset: 0;
   z-index: 12;
-  background: rgba(0, 0, 0, 0.56);
+  background: rgba(0, 0, 0, 0.52);
   opacity: 0;
-  transition: opacity 0.22s ease;
+  transition: opacity 0.22s var(--ease);
 }
 
 .feed-sheet-backdrop.is-open {
@@ -968,15 +967,16 @@ body:has(.feed-shell) main.wrap {
   max-height: min(82%, 680px);
   transform: translate(-50%, 104%);
   z-index: 13;
-  background: #121214;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(22, 22, 26, 0.8);
+  backdrop-filter: saturate(1.8) blur(28px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-bottom: 0;
-  border-radius: 20px 20px 0 0;
-  box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.65);
-  color: #f4f4f2;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -20px 56px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: #f5f5f7;
   display: flex;
   flex-direction: column;
-  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.26s var(--ease);
   user-select: text;
 }
 
@@ -1107,9 +1107,9 @@ body:has(.feed-shell) main.wrap {
 }
 
 .feed-tune-btn.is-active {
-  background: #fff;
-  color: #0b0b0c;
-  border-color: #fff;
+  background: var(--brand);
+  color: var(--brand-ink);
+  border-color: var(--brand);
 }
 
 .feed-sec-label {
@@ -1122,39 +1122,45 @@ body:has(.feed-shell) main.wrap {
   color: rgba(255, 255, 255, 0.56);
 }
 
-/* Best download primary CTA inside sheet */
+/* Best download primary CTA inside sheet (Apple Blue WCAG AA) */
 .feed-best-dl {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
   width: 100%;
-  padding: 0.75rem 0.95rem;
-  border-radius: 12px;
-  background: #f5f4ef;
-  color: #0b0b0c;
+  padding: 0.8rem 1.05rem;
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--brand-ink);
   border: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
   font: inherit;
   text-decoration: none;
   cursor: pointer;
-  transition: opacity 0.15s ease;
+  transition: background-color 0.16s var(--ease), transform 0.14s var(--ease);
 }
 
 .feed-best-dl:hover {
-  opacity: 0.92;
-  color: #0b0b0c;
+  opacity: 1;
+  background: var(--brand-hover);
+  color: var(--brand-ink);
+}
+
+.feed-best-dl:active {
+  transform: scale(0.98);
 }
 
 .feed-best-dl strong {
   display: block;
   font-size: 0.9rem;
-  font-weight: 700;
+  font-weight: 650;
 }
 
 .feed-best-dl span {
   display: block;
   font-size: 0.76rem;
-  color: rgba(11, 11, 12, 0.72);
+  color: rgba(255, 255, 255, 0.96);
 }
 
 .feed-size-group {
