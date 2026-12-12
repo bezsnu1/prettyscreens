@@ -69,6 +69,26 @@ export const RESOLUTIONS: Resolution[] = [
     guide: { href: '/ultrawide/', label: 'Browse all ultrawide wallpapers' },
   },
   {
+    slug: '3840x1080',
+    width: 3840,
+    height: 1080,
+    name: 'Dual 1080p / 32:9',
+    devices: 'two 1080p monitors side by side and 49-inch 1080p super-ultrawide displays',
+    intro:
+      '3840×1080 spans two side-by-side Full HD monitors or a 49-inch 32:9 super-ultrawide panel. Standard 16:9 images crop awkwardly across two screens, so every wallpaper on this page is composed in true 32:9 with clean horizons that cross the center bezel without splitting a subject. Set Fit to Span in Windows 11 to run one seamless panorama across both displays.',
+    guide: { href: '/guides/dual-monitor/', label: 'How to set a wallpaper across dual monitors' },
+  },
+  {
+    slug: '5120x1440',
+    width: 5120,
+    height: 1440,
+    name: 'Dual 1440p / Super Ultrawide 32:9',
+    devices: 'dual 27-inch QHD monitors and 49-inch 32:9 super-ultrawide screens',
+    intro:
+      '5120×1440 (DQHD) equals two 27-inch QHD displays placed side by side, matching 49-inch super-ultrawide monitors like the Odyssey G9. Upscaled 1080p or 16:9 files turn soft at this width, so this page lists only true 32:9 panoramas with sharp native detail and uncluttered space near the center seam. Download the full-resolution file and use Span mode so both screens share one continuous backdrop.',
+    guide: { href: '/guides/dual-monitor/', label: 'How to set a wallpaper across dual monitors' },
+  },
+  {
     slug: '1366x768',
     width: 1366,
     height: 768,
