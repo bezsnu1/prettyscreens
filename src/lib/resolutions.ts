@@ -10,6 +10,10 @@ export interface Resolution {
   height: number;
   /** Short marketing name, e.g. "Full HD" */
   name: string;
+  /** Optional SEO <title> override (30–60 chars). */
+  seoTitle?: string;
+  /** Optional meta description override (120–160 chars). */
+  seoDescription?: string;
   /** Typical devices, used in titles and intro copy */
   devices: string;
   intro: string;
@@ -43,6 +47,9 @@ export const RESOLUTIONS: Resolution[] = [
     width: 3840,
     height: 2160,
     name: '4K UHD 2160p',
+    seoTitle: '3840×2160 Wallpapers – Free True 4K UHD (No Watermarks)',
+    seoDescription:
+      'Download free native 3840×2160 (4K UHD) wallpapers checked at 100% zoom for 4K monitors, TVs, and laptops. Exact 16:9 ratio, no watermarks or sign-up.',
     devices: '4K monitors, TVs and high-end laptops',
     intro:
       '3840×2160 is four times the pixels of Full HD, so wallpapers have to be made for it: upscaled 1080p images show blurry edges and banding. Everything on this page has a true 3840×2160 download in 16:9, ready for 4K monitors, 4K TVs used as screens and high-resolution laptop panels.',
@@ -53,6 +60,9 @@ export const RESOLUTIONS: Resolution[] = [
     width: 3440,
     height: 1440,
     name: 'Ultrawide 21:9',
+    seoTitle: '3440×1440 Wallpapers – Free 21:9 Ultrawide (No Sign-Up)',
+    seoDescription:
+      'Download free 3440×1440 (21:9) ultrawide wallpapers for 34-inch curved and OLED monitors. True panoramic framing with no stretching, watermarks, or login.',
     devices: '34-inch ultrawide monitors',
     intro:
       '3440×1440 is the standard for 34-inch ultrawide monitors. A normal 16:9 wallpaper loses its top and bottom on these screens, so this page lists only panoramic images close to 21:9. For a 16:9 favourite, open it, expand More sizes, and pick Ultrawide monitor to get an exact 3440×1440 file.',
@@ -73,6 +83,9 @@ export const RESOLUTIONS: Resolution[] = [
     width: 3840,
     height: 1080,
     name: 'Dual 1080p / 32:9',
+    seoTitle: '3840×1080 Dual-Monitor Wallpapers – Free 32:9 Panoramas',
+    seoDescription:
+      'Free 3840×1080 dual-monitor (32:9) wallpapers for two 1080p screens side by side. Bezel-safe continuous horizons ready for Windows Span, no watermarks.',
     devices: 'two 1080p monitors side by side and 49-inch 1080p super-ultrawide displays',
     intro:
       '3840×1080 spans two side-by-side Full HD monitors or a 49-inch 32:9 super-ultrawide panel. Standard 16:9 images crop awkwardly across two screens, so every wallpaper on this page is composed in true 32:9 with clean horizons that cross the center bezel without splitting a subject. Set Fit to Span in Windows 11 to run one seamless panorama across both displays.',
@@ -83,6 +96,9 @@ export const RESOLUTIONS: Resolution[] = [
     width: 5120,
     height: 1440,
     name: 'Dual 1440p / Super Ultrawide 32:9',
+    seoTitle: '5120×1440 Wallpapers – Free 32:9 Dual-Monitor & G9',
+    seoDescription:
+      'Free native 5120×1440 (32:9 DQHD) wallpapers for dual 1440p monitors and 49-inch Odyssey G9 screens. Sharp bezel-safe panoramas, no watermarks or login.',
     devices: 'dual 27-inch QHD monitors and 49-inch 32:9 super-ultrawide screens',
     intro:
       '5120×1440 (DQHD) equals two 27-inch QHD displays placed side by side, matching 49-inch super-ultrawide monitors like the Odyssey G9. Upscaled 1080p or 16:9 files turn soft at this width, so this page lists only true 32:9 panoramas with sharp native detail and uncluttered space near the center seam. Download the full-resolution file and use Span mode so both screens share one continuous backdrop.',

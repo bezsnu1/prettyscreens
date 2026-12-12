@@ -98,9 +98,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'pure-black-amoled-essentials',
     title: 'Pure Black AMOLED Essentials',
+    seoTitle: 'Pure Black AMOLED Wallpapers (#000000) – OLED Essentials',
     tagline: 'True deep-black backgrounds crafted for maximum OLED contrast and battery efficiency.',
     description:
-      'Pure-black and true-dark AMOLED wallpapers crafted to let OLED pixels switch off completely while highlighting subtle neon, metallic, and lunar accents.',
+      'True #000000 pure-black AMOLED wallpapers that switch off OLED pixels for battery savings and crisp lock-screen clock contrast. Free 4K & QHD+, no sign-up.',
     intro:
       'A tighter pick for OLED owners: backgrounds that stay close to true black, with only a thin metallic edge, a small eclipse ring or a faint neon line breaking the dark. Because most of the screen is off, they save a little battery and give the strongest contrast. Best on phones with an OLED panel, and on desktop monitors used in a dark room.',
     match: (wp) =>
@@ -153,9 +154,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'aesthetic-phone-wallpapers',
     title: 'Aesthetic Phone',
+    seoTitle: 'Aesthetic Phone Wallpapers – Clock-Safe QHD+ Lock Screens',
     tagline: 'Soft palettes, glass light, and vertical compositions framed for mobile lock screens.',
     description:
-      'Download free aesthetic phone wallpapers in QHD vertical resolution: frosted glass light, soft silk gradients, pastel skies, and serene minimal textures.',
+      'Free QHD+ aesthetic phone wallpapers framed for clean iPhone & Android lock screens: matcha linen, fluted glass, and soft minimal light. No watermarks.',
     intro:
       'A great aesthetic phone wallpaper sets the tone every time you lift your screen without competing against widgets, notification cards, or the lock-screen clock. This curated vertical set focuses on quiet visual harmony: soft frosted-glass refractions, silk waves, misty dawn gradients, and tactile minimal textures cropped specifically for tall 9:16 and 9:19.5 smartphone displays. Every image leaves generous visual breathing room near the upper third so time and date typography stay legible at a glance, whether you use iOS depth effects or a clean Android home screen with minimal icon packs. Pair the lighter porcelain and lavender scenes with soft neutral widgets during the day, or choose the moody sapphire and violet pieces for evening comfort. All downloads are watermark-free and sized cleanly for modern retina and QHD phones.',
     coverFilter: (wp) =>
@@ -249,9 +251,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'dual-monitor-panoramas',
     title: 'Dual-Monitor & Super Ultrawide Panoramas',
+    seoTitle: 'Dual-Monitor Wallpapers (5120×1440 & 3840×1080) – 32:9',
     tagline: 'Continuous 21:9 and 32:9 panoramas sized for 3840x1080, 5120x1440, and dual-screen desks.',
     description:
-      'Dual monitor and super ultrawide wallpapers for 3840x1080, 5120x1440, and 3440x1440 setups: continuous 21:9 and 32:9 panoramas built to span two screens.',
+      'Free 32:9 dual-monitor (5120×1440, 3840×1080) and 21:9 ultrawide wallpapers. Bezel-safe horizons built to span two screens cleanly, zero watermarks.',
     intro:
       'Standard 16:9 images lose their framing when stretched across two side-by-side displays or a 49-inch 32:9 super ultrawide screen. This dual monitor wallpaper collection gathers expansive 21:9 and 32:9 panoramas crafted for 3840x1080, 5120x1440, and 3440x1440 setups, keeping continuous horizons clean across the center bezel gap. From rainy Kyoto lantern streets and brutalist concrete pavilions to sweeping fjords and desert monoliths, each wide composition balances open space for desktop icons with sharp native detail. Use Span mode on Windows or macOS for one seamless desk.',
     coverFilter: (wp) =>
@@ -334,9 +337,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'oled-gaming-desktop-4k',
     title: 'OLED & Dark Gaming Setups 4K',
+    seoTitle: 'OLED & Dark Gaming Wallpapers 4K (3840×2160) – Free',
     tagline: 'True-black OLED 4K scenes, nocturnal streets, dark mechanics, and atmospheric worlds built for distraction-free gaming desks.',
     description:
-      'Free 4K dark gaming and OLED desktop wallpapers: deep true-black shadows, moody rain streets, precision mechanics, and calm low-glare scenes.',
+      'Free true 4K (3840×2160) dark gaming & OLED desktop wallpapers: pitch-black shadows, moody rain streets, and icon-safe left zones. No watermarks or login.',
     intro:
       'Built for OLED monitors and dark-mode gaming desks, this curated 4K set trades noisy neon clutter for rich true-black depth and sharp photographic detail. Inside you will find rain-slicked Kyoto alleys, dark anodized mechanical macros, classic coupes in wet slate, volcanic basalt, and moody deep-space horizons. Low average brightness keeps late-night sessions comfortable on the eyes while leaving calm shadow on the left side for game launchers, taskbar icons, and widgets. Every image is watermark-free at native 4K or ultrawide resolution.',
     minItems: 8,
@@ -427,9 +431,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'cozy-aesthetic-desktop',
     title: 'Cozy & Editorial Aesthetic Desktop',
+    seoTitle: 'Cozy Aesthetic Desktop Wallpapers – Calm 4K (No Login)',
     tagline: 'Warm plaster light, tactile glass, Japanese craft, and calm interiors curated for aesthetic desktop setups.',
     description:
-      'Editorial and cozy aesthetic desktop wallpapers in 4K: warm sunlit plaster, wabi-sabi ceramics, Japanese washi, blown glass, and quiet interiors.',
+      'Free cozy & editorial aesthetic desktop wallpapers in crisp 4K: rainy Kyoto windows, sunlit plaster, wabi-sabi ceramics, and warm minimal scenes. No sign-up.',
     intro:
       'Designed for calm, editorial desktops, this collection brings together tactile surfaces and quiet interiors without over-processed AI gloss. Explore sunlit oak desks, Japanese tatami tea rooms, handmade washi paper, fluted Murano glass caustics, travertine arches, and warm rainy-window sanctuaries captured at crisp 4K resolution. Muted terracotta, linen, sage, and dusty blush tones sit comfortably behind light-mode or dark-mode toolbars while leaving breathing room for folders and widgets. Pick a daylight plaster scene for morning focus or a rainy library corner for evening reading.',
     minItems: 8,

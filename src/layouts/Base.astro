@@ -53,7 +53,7 @@ const fullTitle = title
   ? title.length + SITE.name.length + 3 <= 60
     ? `${title} | ${SITE.name}`
     : fitTitle(title, 60)
-  : `${SITE.name} – Free HD & 4K Wallpapers`;
+  : `${SITE.name} – True 4K, AMOLED & Dual-Monitor Wallpapers`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
 const pathname = Astro.url.pathname;

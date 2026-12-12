@@ -3,7 +3,6 @@ import Base from '../../layouts/Base.astro';
 import '../../styles/cat-cards.css';
 import { liveCollections } from '../../lib/collections';
 import { curateOrder, getWallpapers, img } from '../../lib/utils';
-import { SITE } from '../../site.config.mjs';
 
 const all = await getWallpapers();
 // Covers: best-ordered, text-free pictures, and no picture reused across collections
@@ -33,8 +32,8 @@ const breadcrumbJsonLd = {
 };
 ---
 <Base
-  title="Curated Wallpaper Collections"
-  description={`Explore curated mood and aesthetic wallpaper collections on ${SITE.name}: AMOLED pitch black, calm minimal, Nordic nature, golden hour, and space.`}
+  title="Curated 4K Wallpaper Collections – AMOLED, Cozy & 32:9"
+  description="Browse curated 4K and phone wallpaper collections: Pure Black AMOLED, OLED Gaming, Cozy Aesthetic, Dual-Monitor 32:9, and Brutalist Architecture. No sign-up."
   jsonLd={breadcrumbJsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -43,7 +42,7 @@ const breadcrumbJsonLd = {
     <span aria-current="page">Collections</span>
   </nav>
 
-  <h1>Curated collections</h1>
+  <h1>Curated wallpaper collections</h1>
   <p class="muted prose">
     Browse hand-picked sets grouped by mood, lighting, and screen style—from OLED pitch-black backgrounds to serene minimalist architecture and Nordic twilight landscapes.
   </p>

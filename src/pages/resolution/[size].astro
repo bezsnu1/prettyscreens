@@ -50,8 +50,8 @@ const jsonLd = [
 ];
 ---
 <Base
-  title={`${dims} Wallpapers – Free ${r.name} Backgrounds`}
-  description={`${items.length} free ${dims} (${r.name}) wallpapers for ${r.devices}. Matching aspect ratio, no watermarks.`}
+  title={r.seoTitle ?? `${dims} Wallpapers – Free ${r.name} Backgrounds`}
+  description={r.seoDescription ?? `${items.length} free ${dims} (${r.name}) wallpapers for ${r.devices}. Matching aspect ratio, no watermarks.`}
   image={items[0] ? img(items[0].data.preview) : undefined}
   jsonLd={jsonLd}
 >

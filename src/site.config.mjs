@@ -2,9 +2,9 @@
 export const SITE = {
   name: 'PrettyScreens',
   url: 'https://prettyscreens.com',
-  tagline: 'Free high-quality wallpapers for desktop and phone',
+  tagline: 'True 4K, AMOLED & Dual-Monitor Wallpapers',
   description:
-    'Download free HD, 2K and 4K wallpapers for desktop and mobile. Minimal, nature, dark, abstract and more – new wallpapers added every day.',
+    'Curated true 4K desktop, pure-black AMOLED, and 32:9 dual-monitor wallpapers. Checked at 100% zoom, zero watermarks, no sign-up, plus a free Wallpaper Maker.',
   // Base URL of images. Empty = served from /public. Later for R2: 'https://img.yourdomain.com'
   imageBase: '', // can also be set via env PUBLIC_IMAGE_BASE
   // Google AdSense publisher id, e.g. 'ca-pub-1234567890123456'. Empty = no ads.
