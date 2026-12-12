@@ -23,11 +23,40 @@ const SYNONYMS = {
   '21:9': ['ultrawide', '3440'],
   '21x9': ['ultrawide', '21:9'],
   '3440': ['ultrawide', '21:9'],
+  dual: ['dual-monitor', '32:9', '32-9', '5120x1440', '3840x1080', 'superwide', 'super-ultrawide', 'panorama'],
+  'dual-monitor': ['dual', '32:9', '32-9', '5120x1440', '3840x1080', 'superwide', 'super-ultrawide'],
+  '32:9': ['dual', 'dual-monitor', '32-9', '5120x1440', '3840x1080', 'superwide', 'super-ultrawide'],
+  '32-9': ['32:9', 'dual', 'dual-monitor', '5120x1440', '3840x1080', 'superwide'],
+  '32x9': ['32:9', 'dual', 'dual-monitor', '5120x1440', '3840x1080', 'superwide'],
+  '5120x1440': ['32:9', 'dual', 'dual-monitor', '3840x1080', 'superwide', 'super-ultrawide'],
+  '3840x1080': ['32:9', 'dual', 'dual-monitor', '5120x1440', 'superwide', 'super-ultrawide'],
+  superwide: ['32:9', 'dual', 'dual-monitor', '5120x1440', '3840x1080', 'super-ultrawide', 'ultrawide'],
+  'super-ultrawide': ['32:9', 'dual', 'dual-monitor', '5120x1440', '3840x1080', 'superwide'],
   // Quality & display
   '4k': ['uhd', '3840'],
   uhd: ['4k', '3840'],
   amoled: ['oled', 'true-black'],
   oled: ['amoled', 'true-black'],
+  // Gaming niche
+  gaming: ['gamer', 'battlestation', 'setup', 'esports', 'scifi', 'sci-fi', 'arcade', 'oled', 'cyberpunk', 'jdm'],
+  gamer: ['gaming', 'battlestation', 'setup', 'esports', 'arcade'],
+  battlestation: ['gaming', 'gamer', 'setup', 'oled', 'dual'],
+  setup: ['gaming', 'battlestation', 'desk', 'workspace', 'minimal'],
+  esports: ['gaming', 'gamer', 'battlestation', 'arcade'],
+  scifi: ['sci-fi', 'gaming', 'cyberpunk', 'futuristic', 'monolith'],
+  'sci-fi': ['scifi', 'gaming', 'cyberpunk', 'futuristic'],
+  arcade: ['gaming', 'gamer', 'neon', 'cyberpunk', 'synthwave'],
+  // Aesthetic & editorial niche
+  aesthetic: ['cozy', 'lofi', 'dreamy', 'pastel', 'vintage', 'analog', 'matcha', 'academia', 'wabi-sabi', 'editorial'],
+  cozy: ['warm', 'cosy', 'aesthetic', 'lofi', 'academia', 'autumn', 'rainy'],
+  cosy: ['cozy', 'warm', 'aesthetic'],
+  lofi: ['aesthetic', 'cozy', 'dreamy', 'rainy', 'analog', 'vintage'],
+  dreamy: ['aesthetic', 'pastel', 'soft', 'misty', 'lofi'],
+  pastel: ['aesthetic', 'dreamy', 'soft', 'blush', 'lavender'],
+  vintage: ['analog', 'aesthetic', 'retro', 'film', 'classic'],
+  analog: ['vintage', 'film', 'cinestill', 'aesthetic', 'grain'],
+  matcha: ['sage', 'green', 'ceramic', 'wabi-sabi', 'aesthetic', 'tea'],
+  academia: ['library', 'cozy', 'aesthetic', 'bookshop', 'vintage', 'dark'],
   // Style & visual themes
   minimalist: ['minimal', 'clean'],
   minimal: ['minimalist', 'clean'],
@@ -42,8 +71,6 @@ const SYNONYMS = {
   brutalist: ['brutalism', 'concrete'],
   brutalism: ['brutalist', 'concrete'],
   concrete: ['brutalist', 'brutalism'],
-  cozy: ['warm', 'cosy'],
-  cosy: ['cozy', 'warm'],
   warm: ['cozy', 'amber', 'golden'],
   botanical: ['floral', 'plant', 'flower', 'leaf'],
   floral: ['botanical', 'flower', 'blossom'],
@@ -207,6 +234,7 @@ export function correctWord(term, counts) {
  *   familyLower: string,
  *   haystack: string,
  *   isUltrawide: boolean,
+ *   isDual: boolean,
  *   is4k: boolean,
  *   isAmoled: boolean,
  *   pixels: number,
@@ -228,10 +256,13 @@ export function isGeneralSearchItem(item) {
   return true;
 }
 
-/** @param {string} orientation @param {boolean} isUltrawide */
-function orientAlias(orientation, isUltrawide) {
+/** @param {string} orientation @param {boolean} isUltrawide @param {boolean} isDual */
+function orientAlias(orientation, isUltrawide, isDual) {
   if (orientation === 'portrait') return 'portrait phone mobile vertical';
   if (orientation === 'landscape') {
+    if (isDual) {
+      return 'landscape desktop widescreen horizontal dual dual-monitor 32:9 32-9 5120x1440 3840x1080 superwide super-ultrawide ultrawide panoramic';
+    }
     return isUltrawide
       ? 'landscape desktop widescreen horizontal ultrawide 21:9 3440 panoramic'
       : 'landscape desktop widescreen horizontal';
@@ -266,7 +297,8 @@ export function prepareSearchIndex(rawItems) {
     const width = Number(item.width) || 0;
     const height = Number(item.height) || 0;
     const aspect = width / Math.max(1, height);
-    const isUltrawide = item.orientation === 'landscape' && aspect >= 2.0;
+    const isDual = item.orientation === 'landscape' && aspect >= 3.0;
+    const isUltrawide = item.orientation === 'landscape' && aspect >= 2.0 && aspect < 3.0;
     const is4k = item.tier === '4K' || Math.max(width, height) >= 3840;
     const isAmoled = tagsLower.includes('amoled') || tagsLower.includes('true-black');
     const tierLower = String(item.tier || '').toLowerCase();
@@ -277,7 +309,7 @@ export function prepareSearchIndex(rawItems) {
       tagsText,
       categoryLower,
       descLower,
-      orientAlias(item.orientation, isUltrawide),
+      orientAlias(item.orientation, isUltrawide, isDual),
       tierLower,
       familyLower,
       qualityAlias,
@@ -296,6 +328,7 @@ export function prepareSearchIndex(rawItems) {
       familyLower,
       haystack,
       isUltrawide,
+      isDual,
       is4k,
       isAmoled,
       pixels: width * height,
@@ -368,7 +401,7 @@ export function scoreItem(prepared, groups, rawQueryLower = '') {
 }
 
 /**
- * @typedef {'all' | 'desktop' | 'ultrawide' | 'phone'} DeviceFilter
+ * @typedef {'all' | 'desktop' | 'ultrawide' | 'dual' | 'phone'} DeviceFilter
  * @typedef {'best' | 'newest' | 'resolution'} SortMode
  * @typedef {{
  *   query?: string,
@@ -405,8 +438,9 @@ export function filterAndRank(preparedItems, state = {}) {
   const scored = [];
 
   for (const entry of preparedItems) {
-    if (device === 'desktop' && (entry.item.orientation !== 'landscape' || entry.isUltrawide)) continue;
+    if (device === 'desktop' && (entry.item.orientation !== 'landscape' || entry.isUltrawide || entry.isDual)) continue;
     if (device === 'ultrawide' && !entry.isUltrawide) continue;
+    if (device === 'dual' && !entry.isDual) continue;
     if (device === 'phone' && entry.item.orientation !== 'portrait') continue;
     if (color !== 'all' && entry.familyLower !== color) continue;
     if (res === '4k' && !entry.is4k) continue;

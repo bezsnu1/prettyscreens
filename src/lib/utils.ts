@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { getCollection } from 'astro:content';
 import { SITE } from '../site.config.mjs';
 import retiredList from '../data/retired.json';
@@ -47,6 +48,19 @@ export const isMotivation = (w: { data: { tags: string[]; category: string } }) 
 /** Listed wallpapers without quote wallpapers: for Desktop/Phone/device/colour/season browsing. */
 export async function getBrowseWallpapers() {
   return (await getWallpapers()).filter((w) => !isMotivation(w));
+}
+
+let cachedSearchIndexUrl: Promise<string> | null = null;
+/** Versioned URL for /search-index.json so every catalog deploy busts browser, SW, and edge cache. */
+export function getSearchIndexUrl(): Promise<string> {
+  if (!cachedSearchIndexUrl) {
+    cachedSearchIndexUrl = getWallpapers().then((all) => {
+      const fingerprint = all.map((w) => `${w.id}:${w.data.added.getTime()}`).join('|');
+      const v = createHash('sha256').update(`${all.length}:${fingerprint}`).digest('hex').slice(0, 10);
+      return `/search-index.json?v=${v}`;
+    });
+  }
+  return cachedSearchIndexUrl;
 }
 
 export function getResolutionTier(width: number, height: number): '4K' | '2K' | 'HD' | null {

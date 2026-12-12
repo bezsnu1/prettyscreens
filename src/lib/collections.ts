@@ -155,10 +155,29 @@ export const COLLECTIONS: CuratedCollection[] = [
     intro:
       'A great aesthetic phone wallpaper sets the tone every time you lift your screen without competing against widgets, notification cards, or the lock-screen clock. This curated vertical set focuses on quiet visual harmony: soft frosted-glass refractions, silk waves, misty dawn gradients, and tactile minimal textures cropped specifically for tall 9:16 and 9:19.5 smartphone displays. Every image leaves generous visual breathing room near the upper third so time and date typography stay legible at a glance, whether you use iOS depth effects or a clean Android home screen with minimal icon packs. Pair the lighter porcelain and lavender scenes with soft neutral widgets during the day, or choose the moody sapphire and violet pieces for evening comfort. All downloads are watermark-free and sized cleanly for modern retina and QHD phones.',
     match: (wp) =>
+      !hasTag(wp, 'motivation') &&
       wp.data.orientation === 'portrait' &&
       (wp.data.category === 'minimal' ||
         wp.data.category === 'abstract' ||
-        hasAny(wp, ['pastel', 'silk', 'glass', 'gradient', 'lavender', 'aurora', 'soft', 'minimal'])),
+        hasAny(wp, [
+          'aesthetic',
+          'cozy',
+          'wabi-sabi',
+          'ceramic',
+          'linen',
+          'plaster',
+          'botanical',
+          'floral',
+          'rainy-window',
+          'pastel',
+          'silk',
+          'glass',
+          'gradient',
+          'lavender',
+          'aurora',
+          'soft',
+          'minimal',
+        ])),
   },
   {
     slug: 'cozy-winter-desktop',
@@ -211,6 +230,9 @@ export const COLLECTIONS: CuratedCollection[] = [
       'Standard 16:9 images lose their framing when stretched across two side-by-side displays or a 49-inch 32:9 super ultrawide screen. This dual monitor wallpaper collection gathers expansive 21:9 and 32:9 panoramas crafted for 3840x1080, 5120x1440, and 3440x1440 setups, keeping continuous horizons clean across the center bezel gap. From rainy Kyoto lantern streets and brutalist concrete pavilions to sweeping fjords and desert monoliths, each wide composition balances open space for desktop icons with sharp native detail. Use Span mode on Windows or macOS for one seamless desk.',
     coverFilter: (wp) =>
       [
+        'basalt-sea-stacks-calm-horizon-dual-32x9',
+        'desert-concrete-pavilion-horizon-dual-32x9',
+        'dark-brushed-slate-ridges-oled-dual-32x9',
         'rainy-kyoto-lantern-alley-night-ultrawide',
         'monolithic-travertine-arches-scifi-ultrawide',
         'cantilevered-concrete-pavilion-dusk-ultrawide',

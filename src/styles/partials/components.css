@@ -296,32 +296,51 @@
 }
 
 
-/* Simple sort & filter bar (2026-12-05): everything visible and labelled, no drawer. */
-.fbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.1rem; margin: 0.25rem 0 1.1rem; }
-.fbar-group { display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem; }
-.fbar-group[hidden] { display: none; }
-.fbar-label { font-size: 0.82rem; color: var(--muted); margin-right: 0.2rem; }
-.fbar-btn { min-height: 38px; padding: 0 0.85rem; border-radius: 999px; border: 1px solid var(--border-strong); background: transparent; color: var(--text); font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+/* Minimal gallery sort bar & collapsible filter drawer */
+.fbar-wrap { margin: 0.35rem 0 1.15rem; }
+.fbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.65rem; }
+.fbar-sort { display: inline-flex; align-items: center; padding: 3px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); gap: 2px; }
+.fbar-sort .fbar-btn { min-height: 32px; padding: 0 0.8rem; border: 0; font-size: 0.84rem; color: var(--muted); }
+.fbar-sort .fbar-btn:hover { color: var(--text); }
+.fbar-sort .fbar-btn[aria-pressed='true'] { background: var(--text); color: var(--bg); }
+.fbar-btn { min-height: 38px; padding: 0 0.85rem; border-radius: 999px; border: 1px solid var(--border-strong); background: transparent; color: var(--text); font: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease), color 0.15s var(--ease); }
 .fbar-btn:hover { background: var(--surface-hover); }
 .fbar-btn[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.fbar-toggle { display: inline-flex; align-items: center; gap: 0.42rem; background: var(--surface); border-color: var(--border-strong); }
+.fbar-toggle[aria-expanded='true'], .fbar-toggle.has-filters { border-color: var(--text); }
+.fbar-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 0.72rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.fbar-badge[hidden] { display: none; }
+.fbar-clear { min-height: 36px; padding: 0 0.55rem; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.fbar-clear:hover { color: var(--text); }
+.fbar-clear[hidden] { display: none; }
 .fbar-random { display: inline-flex; align-items: center; gap: 0.38rem; }
 .fbar-random.is-loading { opacity: 0.6; pointer-events: none; }
-.fbar-dot { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border-strong); background: var(--dot); cursor: pointer; padding: 0; }
+.fbar-count { margin-left: auto; font-size: 0.84rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fbar-drawer { margin-top: 0.65rem; padding: 0.9rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.fbar-drawer[hidden] { display: none; }
+.fbar-drawer-grid { display: flex; flex-direction: column; gap: 0.75rem; }
+.fbar-drawer-row { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 0.5rem 0.75rem; }
+.fbar-drawer-row[hidden] { display: none; }
+.fbar-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.fbar-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.38rem; min-width: 0; }
+.fbar-drawer .fbar-btn { min-height: 34px; padding: 0 0.76rem; font-size: 0.83rem; font-weight: 500; border-color: var(--border); background: var(--bg-elevated); }
+.fbar-drawer .fbar-btn[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+.fbar-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border-strong); background: var(--dot); cursor: pointer; padding: 0; flex: 0 0 auto; transition: transform 0.14s var(--ease); }
+.fbar-dot:hover { transform: scale(1.08); }
 .fbar-dot[aria-pressed='true'] { outline: 2px solid var(--text); outline-offset: 2px; }
-.fbar-count { margin-left: auto; font-size: 0.85rem; color: var(--muted); }
+.fbar-drawer-foot { margin-top: 0.75rem; padding-top: 0.65rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
+.fbar-drawer-foot[hidden] { display: none; }
 @media (max-width: 640px) {
-  /* Everything on screen, no sideways swiping: the colours get their own row. */
-  .fbar { position: relative; gap: 0.5rem; }
-  .fbar-label, .fbar-btn[data-filter-resolution='all'] { display: none; }
-  /* Order: sort, quality, device, so a lone "4K only" chip never wraps on its own. */
-  .fbar > [aria-label='Sort'] { order: 1; }
-  .fbar > [aria-label='Quality'] { order: 2; }
-  .fbar > [aria-label='Device'] { order: 3; }
-  .fbar-random { order: 3; }
-  .fbar-colors { order: 4; flex: 1 0 100%; flex-wrap: nowrap; justify-content: space-between; }
-  .fbar-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .fbar { gap: 0.45rem; }
+  .fbar-sort .fbar-btn { min-height: 40px; padding: 0 0.78rem; }
+  .fbar-btn { min-height: 44px; padding: 0 0.78rem; }
+  .fbar-clear { min-height: 44px; }
+  .fbar-count { flex: 1 0 100%; margin-left: 0; font-size: 0.8rem; }
+  .fbar-drawer { padding: 0.8rem; }
+  .fbar-drawer-row { grid-template-columns: 1fr; align-items: flex-start; gap: 0.4rem; }
+  .fbar-drawer .fbar-btn { min-height: 44px; padding: 0 0.8rem; }
+  .fbar-dot { position: relative; width: 34px; height: 34px; }
+  .fbar-dot::after { content: ''; position: absolute; inset: -5px; }
   .chips.chips-scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 4px; mask-image: linear-gradient(90deg, #000 90%, #0000); }
   .chips-scroll > li { flex: none; white-space: nowrap; }
-  .fbar-btn { min-height: 44px; padding: 0 0.7rem; }
-  .fbar-dot { flex: 0 1 34px; min-width: 24px; height: auto; aspect-ratio: 1; }
 }

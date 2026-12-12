@@ -2,7 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import WallpaperCard from './WallpaperCard.astro';
 import Ad from './Ad.astro';
-import { ADSENSE_CLIENT, COLOR_META, curateOrder, familyOf, type ColorFamily } from '../lib/utils';
+import { ADSENSE_CLIENT, COLOR_META, curateOrder, familyOf, titleCase, type ColorFamily } from '../lib/utils';
 import { cardScope } from '../lib/card-index';
 
 interface Props {
@@ -83,10 +83,26 @@ const availableColors = colorOrder.filter((fam) =>
   rawItems.some((wp) => familyOf(wp) === fam)
 );
 
-const showOrientFilter = availableOrientations.length > 1;
+const categoryCounts = new Map<string, number>();
+for (const wp of rawItems) {
+  const slug = wp.data.category.toLowerCase();
+  categoryCounts.set(slug, (categoryCounts.get(slug) || 0) + 1);
+}
+const availableCategories = [...categoryCounts.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .map(([slug]) => ({
+    slug,
+    label: titleCase(slug),
+    orients: [...new Set(rawItems.filter((w) => w.data.category.toLowerCase() === slug).map((w) => w.data.orientation))].join(' '),
+  }));
+
+const showOrientFilter = availableOrientations.length > 1 && !hideDevice;
 // Only a simple "4K only" switch, and only when some (not all) wallpapers are 4K.
 const show4kOnly = availableResolutions.includes('4K') && availableResolutions.length > 1;
 const showColorFilter = availableColors.length > 1;
+const showCategoryFilter = availableCategories.length > 1;
+const hasDrawerFilters = showColorFilter || showCategoryFilter || showOrientFilter || show4kOnly;
+const drawerId = `${gridId}-drawer`;
 
 // In-feed ads: one tile after every AD_EVERY visible cards, placed client-side so
 // filtering/sorting never shows an ad as the last item or next to another ad.
@@ -108,65 +124,145 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
   data-all-mask={scope?.mask}
 >
   {filterable && items.length > 0 && (
-    <div class="fbar" role="region" aria-label="Sort and filter wallpapers">
-      <div class="fbar-group" role="group" aria-label="Sort">
-        <span class="fbar-label">Show</span>
-        {featured && <button type="button" class="fbar-btn" data-sort-btn="featured" aria-pressed="true">Best</button>}
-        <button type="button" class="fbar-btn" data-sort-btn="newest" aria-pressed={featured ? 'false' : 'true'}>Newest</button>
-        <button type="button" class="fbar-btn" data-sort-btn="darkest" aria-pressed="false">Darkest</button>
+    <div class="fbar-wrap" role="region" aria-label="Sort and filter wallpapers">
+      <div class="fbar">
+        <div class="fbar-sort" role="group" aria-label="Sort">
+          {featured && <button type="button" class="fbar-btn is-active" data-sort-btn="featured" aria-pressed="true">Popular</button>}
+          <button type="button" class={`fbar-btn${featured ? '' : ' is-active'}`} data-sort-btn="newest" aria-pressed={featured ? 'false' : 'true'}>Newest</button>
+        </div>
+
+        {hasDrawerFilters && (
+          <button
+            type="button"
+            class="fbar-btn fbar-toggle"
+            data-filter-drawer-toggle
+            aria-expanded="false"
+            aria-controls={drawerId}
+          >
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="17" y2="6" />
+              <circle cx="7" cy="6" r="2" fill="var(--bg)" />
+              <line x1="3" y1="14" x2="17" y2="14" />
+              <circle cx="13" cy="14" r="2" fill="var(--bg)" />
+            </svg>
+            <span>Filters</span>
+            <span class="fbar-badge" data-filter-badge hidden>0</span>
+          </button>
+        )}
+
+        {hasDrawerFilters && (
+          <button type="button" class="fbar-clear" data-filter-reset-inline hidden>
+            Reset
+          </button>
+        )}
+
+        {showRandom && (
+          <button
+            type="button"
+            class="fbar-btn fbar-random"
+            data-random-wallpaper
+            data-random-source="grid"
+            aria-label="Open a random wallpaper"
+            title="Random wallpaper (R)"
+          >
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3.5" y="3.5" width="17" height="17" rx="3.2" />
+              <circle cx="8.5" cy="8.5" r="1.1" fill="currentColor" stroke="none" />
+              <circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none" />
+              <circle cx="15.5" cy="15.5" r="1.1" fill="currentColor" stroke="none" />
+            </svg>
+            <span>Random</span>
+          </button>
+        )}
+
+        <span class="fbar-count" data-filter-count aria-live="polite">
+          {initialCountText}
+        </span>
       </div>
 
-      {showOrientFilter && !hideDevice && (
-        <div class="fbar-group" role="group" aria-label="Device">
-          <span class="fbar-label">Device</span>
-          <button type="button" class="fbar-btn is-active" data-filter-orientation="all" aria-pressed="true">All</button>
-          {availableOrientations.map((o) => (
-            <button type="button" class="fbar-btn" data-filter-orientation={o.value} aria-pressed="false">{o.label}</button>
-          ))}
-        </div>
-      )}
+      {hasDrawerFilters && (
+        <div class="fbar-drawer" id={drawerId} data-filter-drawer hidden>
+          <div class="fbar-drawer-grid">
+            {showColorFilter && (
+              <div class="fbar-drawer-row fbar-colors" role="group" aria-label="Colour">
+                <span class="fbar-label">Colour</span>
+                <div class="fbar-opts">
+                  <button type="button" class="fbar-btn is-active" data-filter-color="all" aria-pressed="true">All</button>
+                  {availableColors.map((fam) => (
+                    <button
+                      type="button"
+                      class="fbar-dot"
+                      data-filter-color={fam}
+                      data-orients={[...new Set(rawItems.filter((w) => familyOf(w) === fam).map((w) => w.data.orientation))].join(' ')}
+                      aria-pressed="false"
+                      title={COLOR_META[fam].label}
+                      style={`--dot:${COLOR_META[fam].swatch}`}
+                    >
+                      <span class="sr-only">{COLOR_META[fam].label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
-      {show4kOnly && (
-        <div class="fbar-group" role="group" aria-label="Quality">
-          <button type="button" class="fbar-btn is-active" data-filter-resolution="all" aria-pressed="true">All sizes</button>
-          <button type="button" class="fbar-btn" data-filter-resolution="4K" data-orients={[...new Set(rawItems.filter((w) => getTier(w.data.width, w.data.height) === '4K').map((w) => w.data.orientation))].join(' ')} aria-pressed="false">4K only</button>
-        </div>
-      )}
+            {showCategoryFilter && (
+              <div class="fbar-drawer-row" role="group" aria-label="Category">
+                <span class="fbar-label">Category</span>
+                <div class="fbar-opts">
+                  <button type="button" class="fbar-btn is-active" data-filter-category="all" aria-pressed="true">All</button>
+                  {availableCategories.map((cat) => (
+                    <button
+                      type="button"
+                      class="fbar-btn"
+                      data-filter-category={cat.slug}
+                      data-orients={cat.orients}
+                      aria-pressed="false"
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
-      {showColorFilter && (
-        <div class="fbar-group fbar-colors" role="group" aria-label="Colour">
-          <span class="fbar-label">Colour</span>
-          <button type="button" class="fbar-btn is-active" data-filter-color="all" aria-pressed="true">All</button>
-          {availableColors.map((fam) => (
-            <button type="button" class="fbar-dot" data-filter-color={fam} data-orients={[...new Set(rawItems.filter((w) => familyOf(w) === fam).map((w) => w.data.orientation))].join(' ')} aria-pressed="false" title={COLOR_META[fam].label} style={`--dot:${COLOR_META[fam].swatch}`}>
-              <span class="sr-only">{COLOR_META[fam].label}</span>
+            {showOrientFilter && (
+              <div class="fbar-drawer-row" role="group" aria-label="Device">
+                <span class="fbar-label">Device</span>
+                <div class="fbar-opts">
+                  <button type="button" class="fbar-btn is-active" data-filter-orientation="all" aria-pressed="true">All</button>
+                  {availableOrientations.map((o) => (
+                    <button type="button" class="fbar-btn" data-filter-orientation={o.value} aria-pressed="false">{o.label}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {show4kOnly && (
+              <div class="fbar-drawer-row" data-quality-group role="group" aria-label="Quality">
+                <span class="fbar-label">Quality</span>
+                <div class="fbar-opts">
+                  <button type="button" class="fbar-btn is-active" data-filter-resolution="all" aria-pressed="true">All sizes</button>
+                  <button
+                    type="button"
+                    class="fbar-btn"
+                    data-filter-resolution="4K"
+                    data-orients={[...new Set(rawItems.filter((w) => getTier(w.data.width, w.data.height) === '4K').map((w) => w.data.orientation))].join(' ')}
+                    aria-pressed="false"
+                  >
+                    4K only
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div class="fbar-drawer-foot" data-drawer-foot hidden>
+            <button type="button" class="fbar-clear" data-filter-reset-drawer>
+              Reset filters
             </button>
-          ))}
+          </div>
         </div>
       )}
-
-      {showRandom && (
-        <button
-          type="button"
-          class="fbar-btn fbar-random"
-          data-random-wallpaper
-          data-random-source="grid"
-          aria-label="Open a random wallpaper"
-          title="Random wallpaper (R)"
-        >
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3.5" y="3.5" width="17" height="17" rx="3.2" />
-            <circle cx="8.5" cy="8.5" r="1.1" fill="currentColor" stroke="none" />
-            <circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none" />
-            <circle cx="15.5" cy="15.5" r="1.1" fill="currentColor" stroke="none" />
-          </svg>
-          <span>Random</span>
-        </button>
-      )}
-
-      <span class="fbar-count" data-filter-count aria-live="polite">
-        {initialCountText}
-      </span>
     </div>
   )}
 

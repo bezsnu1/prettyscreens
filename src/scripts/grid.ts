@@ -20,9 +20,14 @@ function initGrid(root: HTMLElement): void {
   let orientation = params.get('orient') || (deviceDefault ? deviceOrient() : 'all');
   let resolution = params.get('res') || 'all';
   let colorFamily = params.get('color') || 'all';
+  let category = (params.get('cat') || 'all').toLowerCase();
   let quickTag = params.get('quick') || 'all';
   const defaultSort = root.getAttribute('data-default-sort') || 'newest';
-  let sortBy = params.get('sort') || defaultSort;
+  const rawSort = (params.get('sort') || '').toLowerCase();
+  let sortBy =
+    rawSort && rawSort !== 'darkest' && (rawSort === 'newest' || (rawSort === 'featured' && defaultSort === 'featured') || rawSort === 'resolution' || rawSort === 'title' || rawSort === 'random')
+      ? rawSort
+      : defaultSort;
 
   const cards = Array.from(container.querySelectorAll<HTMLElement>('.card'));
   const emptyEl = root.querySelector<HTMLElement>('[data-filter-empty]');
@@ -32,18 +37,22 @@ function initGrid(root: HTMLElement): void {
   const orientBtns = root.querySelectorAll<HTMLElement>('[data-filter-orientation]');
   const resBtns = root.querySelectorAll<HTMLElement>('[data-filter-resolution]');
   const colorBtns = root.querySelectorAll<HTMLElement>('[data-filter-color]');
+  const catBtns = root.querySelectorAll<HTMLElement>('[data-filter-category]');
+  const qualityGroup = root.querySelector<HTMLElement>('[data-quality-group]');
   const densityBtns = root.querySelectorAll<HTMLElement>('[data-density]');
   const sortSelect = root.querySelector<HTMLSelectElement>('[data-filter-sort]');
   const sortBtns = root.querySelectorAll<HTMLElement>('[data-sort-btn]');
   const randomBtn = root.querySelector<HTMLButtonElement>('[data-grid-random]');
-  const resetBtn = root.querySelector<HTMLButtonElement>('[data-filter-reset]');
+  const resetBtns = root.querySelectorAll<HTMLButtonElement>('[data-filter-reset], [data-filter-reset-inline], [data-filter-reset-drawer]');
+  const inlineResetBtn = root.querySelector<HTMLButtonElement>('[data-filter-reset-inline]');
+  const drawerFoot = root.querySelector<HTMLElement>('[data-drawer-foot]');
   const drawerToggle = root.querySelector<HTMLButtonElement>('[data-filter-drawer-toggle]');
+  const drawerBadge = root.querySelector<HTMLElement>('[data-filter-badge]');
   const drawerEl = root.querySelector<HTMLElement>('[data-filter-drawer]');
 
   if (drawerToggle && drawerEl) {
-    // Open only for filters the visitor chose (URL), not for the automatic device default,
-    // so phones see wallpapers right under the tabs instead of three rows of filter pills.
-    const hasUrlFilter = params.has('orient') || resolution !== 'all' || colorFamily !== 'all';
+    // Open automatically only when the URL carries an explicit filter, not for automatic deviceDefault.
+    const hasUrlFilter = params.has('orient') || resolution !== 'all' || colorFamily !== 'all' || category !== 'all';
     if (hasUrlFilter) {
       drawerEl.hidden = false;
       drawerToggle.setAttribute('aria-expanded', 'true');
@@ -66,11 +75,21 @@ function initGrid(root: HTMLElement): void {
     setOrDel('orient', orientation, deviceDefault ? deviceOrient() : 'all');
     setOrDel('res', resolution, 'all');
     setOrDel('color', colorFamily, 'all');
+    setOrDel('cat', category, 'all');
     setOrDel('quick', quickTag, 'all');
     setOrDel('sort', sortBy, defaultSort);
     const qs = next.toString();
     const url = window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash;
     history.replaceState(null, '', url);
+  };
+
+  const countActiveDrawerFilters = () => {
+    let n = 0;
+    if (colorFamily !== 'all') n += 1;
+    if (category !== 'all') n += 1;
+    if (resolution !== 'all') n += 1;
+    if (orientBtns.length > 0 && orientation !== (deviceDefault ? deviceOrient() : 'all')) n += 1;
+    return n;
   };
 
   const syncButtons = () => {
@@ -79,12 +98,13 @@ function initGrid(root: HTMLElement): void {
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-pressed', String(active));
     });
-    // No 4K file for the chosen device (phone screens stop short of 4K): drop the switch, not an empty grid.
+    // No 4K file for the chosen device (phone screens stop short of 4K): hide Quality group, not an empty grid.
     resBtns.forEach((b) => {
       const orients = b.getAttribute('data-orients');
-      if (orients === null || !b.parentElement) return;
+      if (orients === null) return;
       const none = orientation !== 'all' && !orients.split(' ').includes(orientation);
-      b.parentElement.hidden = none;
+      const groupEl = qualityGroup || b.parentElement;
+      if (groupEl) groupEl.hidden = none;
       if (none) resolution = 'all';
     });
     resBtns.forEach((b) => {
@@ -100,12 +120,30 @@ function initGrid(root: HTMLElement): void {
       const orients = b.getAttribute('data-orients');
       b.hidden = !active && orientation !== 'all' && orients !== null && !orients.split(' ').includes(orientation);
     });
+    catBtns.forEach((b) => {
+      const val = (b.getAttribute('data-filter-category') || 'all').toLowerCase();
+      const active = val === category;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+      const orients = b.getAttribute('data-orients');
+      b.hidden = !active && val !== 'all' && orientation !== 'all' && orients !== null && !orients.split(' ').includes(orientation);
+    });
     if (sortSelect) sortSelect.value = sortBy;
     sortBtns.forEach((b) => {
       const active = b.getAttribute('data-sort-btn') === sortBy;
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-pressed', String(active));
     });
+    const activeCount = countActiveDrawerFilters();
+    if (drawerBadge) {
+      drawerBadge.textContent = String(activeCount);
+      drawerBadge.hidden = activeCount === 0;
+    }
+    if (drawerToggle) {
+      drawerToggle.classList.toggle('has-filters', activeCount > 0);
+    }
+    if (inlineResetBtn) inlineResetBtn.hidden = activeCount === 0;
+    if (drawerFoot) drawerFoot.hidden = activeCount === 0;
   };
 
   let matchedCards: HTMLElement[] = [];
@@ -166,7 +204,7 @@ function initGrid(root: HTMLElement): void {
     return allPromise;
   };
   const isFiltered = () =>
-    resolution !== 'all' || colorFamily !== 'all' || quickTag !== 'all' || sortBy !== defaultSort ||
+    resolution !== 'all' || colorFamily !== 'all' || category !== 'all' || quickTag !== 'all' || sortBy !== defaultSort ||
     orientation !== (deviceDefault ? deviceOrient() : 'all');
   const withMore = (fn: () => void) => {
     fn();
@@ -300,9 +338,6 @@ function initGrid(root: HTMLElement): void {
         if (sortBy === 'resolution') {
           return Number(b.getAttribute('data-pixels') || 0) - Number(a.getAttribute('data-pixels') || 0);
         }
-        if (sortBy === 'darkest') {
-          return Number(a.getAttribute('data-luma') || 128) - Number(b.getAttribute('data-luma') || 128);
-        }
         if (sortBy === 'title') {
           const ta = a.querySelector('.card-title')?.textContent || '';
           const tb = b.querySelector('.card-title')?.textContent || '';
@@ -332,6 +367,7 @@ function initGrid(root: HTMLElement): void {
       const matchesOrient = orientation === 'all' || cOrient === orientation;
       const matchesRes = resolution === 'all' || cRes === resolution;
       const matchesCol = colorFamily === 'all' || cCol === colorFamily;
+      const matchesCat = category === 'all' || cCat === category;
       let matchesQuick = true;
       if (quickTag === '4k') matchesQuick = cRes === '4K';
       else if (quickTag === 'amoled') matchesQuick = cTags.includes('amoled') || cTags.includes('oled') || cLuma < 24;
@@ -339,7 +375,7 @@ function initGrid(root: HTMLElement): void {
       else if (quickTag === 'minimal') matchesQuick = cCat === 'minimal' || cTags.includes('minimal');
       else if (quickTag === 'space') matchesQuick = cCat === 'space' || cTags.includes('space');
 
-      if (matchesOrient && matchesRes && matchesCol && matchesQuick) {
+      if (matchesOrient && matchesRes && matchesCol && matchesCat && matchesQuick) {
         matchedCards.push(card);
         matchedCount += 1;
         const visible = matchedCount <= visibleLimit;
@@ -399,7 +435,18 @@ function initGrid(root: HTMLElement): void {
 
   colorBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      colorFamily = btn.getAttribute('data-filter-color') || 'all';
+      const next = btn.getAttribute('data-filter-color') || 'all';
+      colorFamily = next === colorFamily && next !== 'all' ? 'all' : next;
+      visibleLimit = pageSize;
+      syncButtons();
+      withMore(() => apply(true));
+    });
+  });
+
+  catBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = (btn.getAttribute('data-filter-category') || 'all').toLowerCase();
+      category = next === category && next !== 'all' ? 'all' : next;
       visibleLimit = pageSize;
       syncButtons();
       withMore(() => apply(true));
@@ -466,16 +513,19 @@ function initGrid(root: HTMLElement): void {
     apply(false);
   });
 
-  resetBtn?.addEventListener('click', () => {
-    orientation = deviceDefault ? deviceOrient() : 'all';
-    resolution = 'all';
-    colorFamily = 'all';
-    quickTag = 'all';
-    sortBy = defaultSort;
-    visibleLimit = pageSize;
-    syncButtons();
-    window.dispatchEvent(new CustomEvent('wh-grid-reset', { detail: { orient: orientation } }));
-    withMore(() => apply(true));
+  resetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      orientation = deviceDefault ? deviceOrient() : 'all';
+      resolution = 'all';
+      colorFamily = 'all';
+      category = 'all';
+      quickTag = 'all';
+      sortBy = defaultSort;
+      visibleLimit = pageSize;
+      syncButtons();
+      window.dispatchEvent(new CustomEvent('wh-grid-reset', { detail: { orient: orientation } }));
+      withMore(() => apply(true));
+    });
   });
 
   window.addEventListener('wh-grid-orient', (e) => {

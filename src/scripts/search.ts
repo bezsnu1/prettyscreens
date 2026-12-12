@@ -8,7 +8,7 @@ import {
   type SortMode,
   type VocabEntry,
 } from '../lib/search-match.mjs';
-import { SAVED_KEY, escHtml, readStringList, safeHex, type SearchIndexItem } from './shared';
+import { SAVED_KEY, escHtml, getSearchIndexUrl, readStringList, safeHex, type SearchIndexItem } from './shared';
 
 const RECENT_SEARCH_KEY = 'wh_recent_searches_v1';
 const DEBOUNCE_MS = 90;
@@ -50,6 +50,7 @@ const DEVICE_LABELS: Record<DeviceFilter, string> = {
   all: 'All',
   desktop: 'Desktop',
   ultrawide: 'Ultrawide 21:9',
+  dual: 'Dual 32:9',
   phone: 'Phone',
 };
 
@@ -59,7 +60,7 @@ const SORT_LABELS: Record<SortMode, string> = {
   resolution: 'Highest resolution',
 };
 
-const VALID_DEVICES = new Set<string>(['all', 'desktop', 'ultrawide', 'phone']);
+const VALID_DEVICES = new Set<string>(['all', 'desktop', 'ultrawide', 'dual', 'phone']);
 const VALID_SORTS = new Set<string>(['best', 'newest', 'resolution']);
 
 if (form && input && status && results) {
@@ -91,8 +92,9 @@ if (form && input && status && results) {
     colorLabels.set(id, b.getAttribute('data-color-label') || id);
   });
 
+  const indexUrl = form.getAttribute('data-index-url') || getSearchIndexUrl();
   const fetchIndex = () =>
-    fetch('/search-index.json').then((r) => {
+    fetch(indexUrl).then((r) => {
       if (!r.ok) throw new Error('Failed to load index');
       return r.json() as Promise<SearchIndexItem[]>;
     });
@@ -239,6 +241,7 @@ if (form && input && status && results) {
     const rawDevice = (params.get('device') || 'all').toLowerCase();
     if (rawDevice === 'landscape') activeDevice = 'desktop';
     else if (rawDevice === 'portrait') activeDevice = 'phone';
+    else if (['32:9', '32-9', '32x9', 'dual-monitor', 'superwide'].includes(rawDevice)) activeDevice = 'dual';
     else activeDevice = VALID_DEVICES.has(rawDevice) ? (rawDevice as DeviceFilter) : 'all';
 
     const rawCat = (params.get('category') || 'all').toLowerCase();

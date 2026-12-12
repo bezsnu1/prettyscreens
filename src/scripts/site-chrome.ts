@@ -1,5 +1,5 @@
 import { pickRandomWallpaper, type RandomOrientation } from '../lib/random-wallpaper';
-import { trackHit } from './shared';
+import { getSearchIndexUrl, trackHit } from './shared';
 
 interface WindowWithChrome extends Window {
   whToast?: (msg: string) => void;
@@ -281,7 +281,7 @@ let cmdIndexPromise: Promise<SearchIndexEntry[] | null> | null = null;
 const loadSearchIndex = async (): Promise<SearchIndexEntry[] | null> => {
   if (cmdIndex) return cmdIndex;
   if (!cmdIndexPromise) {
-    cmdIndexPromise = fetch('/search-index.json')
+    cmdIndexPromise = fetch(getSearchIndexUrl())
       .then((r) => (r.ok ? (r.json() as Promise<SearchIndexEntry[]>) : null))
       .then((data) => {
         if (Array.isArray(data)) cmdIndex = data;

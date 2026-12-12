@@ -1,4 +1,4 @@
-import { trackHit } from './shared';
+import { getSearchIndexUrl, trackHit } from './shared';
 
 interface WindowWithToast extends Window {
   whToast?: (msg: string) => void;
@@ -736,7 +736,7 @@ if (recSec && recGrid) {
     const raw = JSON.parse(localStorage.getItem('wh_recent_wallpapers_v1') || '[]');
     const others: string[] = (Array.isArray(raw) ? raw : []).filter((s: unknown) => typeof s === 'string' && s && s !== curSlug).slice(0, 4);
     if (others.length > 0) {
-      fetch('/search-index.json')
+      fetch(getSearchIndexUrl())
         .then((r) => (r.ok ? r.json() : []))
         .then((all: SearchIndexItem[]) => {
           const bySlug = new Map(all.map((w) => [w.slug, w]));

@@ -1,8 +1,7 @@
 ---
 import { SITE } from '../site.config.mjs';
-import { ADSENSE_CLIENT } from '../lib/utils';
 import '../styles/global.css';
-import { getBrowseWallpapers } from '../lib/utils';
+import { ADSENSE_CLIENT, getBrowseWallpapers, getSearchIndexUrl } from '../lib/utils';
 import { builtSeasons } from '../lib/seasons';
 
 interface Props {
@@ -80,9 +79,10 @@ const onCreate = pathname.startsWith('/create/') || pathname.startsWith('/motiva
 const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const safeJsonLd = (schema: object) => JSON.stringify(schema).replace(/</g, '\\u003c');
 const seasonLinks = builtSeasons(await getBrowseWallpapers()).map(({ s }) => s);
+const searchIndexUrl = await getSearchIndexUrl();
 ---
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-search-index={searchIndexUrl}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

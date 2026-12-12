@@ -1,4 +1,4 @@
-import { RECENT_KEY, SAVED_KEY, escHtml, readStringList, safeHex, type SearchIndexItem } from './shared';
+import { RECENT_KEY, SAVED_KEY, escHtml, getSearchIndexUrl, readStringList, safeHex, type SearchIndexItem } from './shared';
 
 // Seasonal hero link: show the first in-season page (links are pre-sorted by priority).
 {
@@ -63,7 +63,7 @@ const sec = document.getElementById('home-personal');
 const pGrid = document.getElementById('personal-grid');
 
 if (seeds.length && sec && pGrid) {
-  fetch('/search-index.json')
+  fetch(getSearchIndexUrl())
     .then((r) => (r.ok ? r.json() : []))
     .then((all: unknown) => {
       if (!Array.isArray(all) || !all.length) return;

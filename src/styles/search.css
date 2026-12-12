@@ -121,6 +121,7 @@
   padding: 0 0.78rem;
   font-size: 0.84rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .search-sort-wrap {

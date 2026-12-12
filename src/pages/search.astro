@@ -2,11 +2,12 @@
 import Base from '../layouts/Base.astro';
 import '../styles/search.css';
 import '../styles/filter-pills.css';
-import { COLOR_META, getBrowseWallpapers, titleCase, type ColorFamily } from '../lib/utils';
+import { COLOR_META, getBrowseWallpapers, getSearchIndexUrl, titleCase, type ColorFamily } from '../lib/utils';
 import { SITE } from '../site.config.mjs';
 
 const colorFilters: ColorFamily[] = ['black', 'blue', 'purple', 'green', 'orange', 'red', 'pink', 'gray', 'white'];
 const browseAll = await getBrowseWallpapers();
+const searchIndexUrl = await getSearchIndexUrl();
 const catCounts = new Map<string, number>();
 for (const wp of browseAll) {
   const c = wp.data.category.toLowerCase();
@@ -20,7 +21,7 @@ const categoryFilters = [...catCounts.entries()]
   title="Search Wallpapers"
   description={`Search free HD, 2K and 4K wallpapers on ${SITE.name} by subject, category, proportions, resolution, colour, or tag.`}
 >
-  <link slot="head" rel="preload" href="/search-index.json" as="fetch" crossorigin="anonymous" />
+  <link slot="head" rel="preload" href={searchIndexUrl} as="fetch" crossorigin="anonymous" />
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
     <span aria-hidden="true">›</span>
@@ -30,13 +31,13 @@ const categoryFilters = [...catCounts.entries()]
   <h1>Search wallpapers</h1>
   <p class="muted">Find wallpapers by subject, category, screen proportions, 4K resolution, AMOLED, colour, or tag.</p>
 
-  <form class="search-page-form" id="search-page-form" role="search">
+  <form class="search-page-form" id="search-page-form" role="search" data-index-url={searchIndexUrl}>
     <label class="sr-only" for="search-page-input">Search wallpapers</label>
     <input
       id="search-page-input"
       type="search"
       name="q"
-      placeholder="Try &quot;forest&quot;, &quot;ultrawide&quot;, &quot;minimal&quot;, &quot;kyoto&quot;, &quot;amoled&quot;..."
+      placeholder="Try &quot;gaming&quot;, &quot;aesthetic&quot;, &quot;dual monitor&quot;, &quot;amoled&quot;, &quot;minimal&quot;..."
       autocomplete="off"
       autofocus
     />
@@ -59,7 +60,7 @@ const categoryFilters = [...catCounts.entries()]
   <div class="search-suggestions" id="search-popular-wrap" aria-label="Suggested searches">
     <span class="filter-label">Popular</span>
     <div class="search-suggestion-chips">
-      {['4k', 'ultrawide', 'amoled', 'nature', 'minimal', 'space', 'architecture', 'japanese', 'cozy'].map((term) => (
+      {['4k', 'amoled', 'gaming', 'aesthetic', 'dual monitor', 'ultrawide', 'minimal', 'nature', 'phone'].map((term) => (
         <button type="button" class="filter-pill" data-suggest={term}>{term}</button>
       ))}
     </div>
@@ -72,6 +73,7 @@ const categoryFilters = [...catCounts.entries()]
         <button type="button" class="fbar-btn is-active" data-search-device="all" aria-pressed="true">All</button>
         <button type="button" class="fbar-btn" data-search-device="desktop" aria-pressed="false">Desktop</button>
         <button type="button" class="fbar-btn" data-search-device="ultrawide" aria-pressed="false">Ultrawide</button>
+        <button type="button" class="fbar-btn" data-search-device="dual" aria-pressed="false">Dual 32:9</button>
         <button type="button" class="fbar-btn" data-search-device="phone" aria-pressed="false">Phone</button>
       </div>
 

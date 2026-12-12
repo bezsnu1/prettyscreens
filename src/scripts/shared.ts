@@ -87,6 +87,14 @@ export function readStringList(key: string): string[] {
   }
 }
 
+export function getSearchIndexUrl(): string {
+  return (
+    document.getElementById('search-page-form')?.getAttribute('data-index-url') ||
+    document.documentElement.getAttribute('data-search-index') ||
+    '/search-index.json'
+  );
+}
+
 export type HitEvent = 'download' | 'save';
 
 export function trackHit(slug: string, event: HitEvent, variant = ''): void {

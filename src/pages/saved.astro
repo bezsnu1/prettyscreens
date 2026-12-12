@@ -1,13 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
 import '../styles/filter-pills.css';
+import { getSearchIndexUrl } from '../lib/utils';
 import { SITE } from '../site.config.mjs';
+const searchIndexUrl = await getSearchIndexUrl();
 ---
 <Base
   title="Saved Wallpapers"
   description={`View your bookmarked and recently viewed desktop and phone wallpapers saved privately on ${SITE.name}.`}
 >
-  <link slot="head" rel="preload" href="/search-index.json" as="fetch" crossorigin="anonymous" />
+  <link slot="head" rel="preload" href={searchIndexUrl} as="fetch" crossorigin="anonymous" />
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
     <span aria-hidden="true">›</span>

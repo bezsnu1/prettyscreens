@@ -12,6 +12,7 @@ import {
   termGroups,
   wordCounts,
 } from '../src/lib/search-match.mjs';
+import { selectDownloadPresets } from '../scripts/lib.mjs';
 
 const finds = (query, text) => termGroups(query).every((g) => matchesGroup(text, g));
 
@@ -43,6 +44,24 @@ test('synonyms count as the same subject across expanded dictionary', () => {
   assert.ok(finds('cozy', 'warm autumn cabin glow'));
   assert.ok(finds('botanical', 'floral macro petals'));
   assert.ok(finds('glass', 'matte ceramic vessel'));
+  // Gaming niche synonyms
+  assert.ok(finds('gaming', 'dark battlestation oled desk'));
+  assert.ok(finds('gamer', 'minimalist esports setup'));
+  assert.ok(finds('battlestation', 'oled gaming monitor'));
+  assert.ok(finds('scifi', 'monolith sci-fi corridor'));
+  assert.ok(finds('arcade', 'neon cyberpunk night'));
+  // Aesthetic niche synonyms
+  assert.ok(finds('aesthetic', 'cozy wabi-sabi plaster'));
+  assert.ok(finds('lofi', 'rainy vintage analog window'));
+  assert.ok(finds('dreamy', 'soft pastel blush sky'));
+  assert.ok(finds('matcha', 'sage ceramic tea bowl'));
+  assert.ok(finds('academia', 'cozy dark library corner'));
+  // Dual monitor 32:9 synonyms
+  assert.ok(finds('dual', '32:9 superwide desert panorama'));
+  assert.ok(finds('dual-monitor', '5120x1440 basalt horizon'));
+  assert.ok(finds('32:9', '3840x1080 dual monitor landscape'));
+  assert.ok(finds('5120x1440', 'super-ultrawide slate ridges'));
+  assert.ok(finds('superwide', '32:9 panorama'));
 });
 
 test('typos are corrected to the most common catalog word', () => {
@@ -131,6 +150,21 @@ const SAMPLE_CATALOG = [
     date: '2026-12-11',
   },
   {
+    slug: 'basalt-dual-32x9',
+    title: 'Basalt Sea Stacks Panorama in 32:9',
+    description: 'Continuous ocean horizon for two monitors.',
+    category: 'nature',
+    tags: ['dual-monitor', '32-9', '5120x1440', 'ocean'],
+    orientation: 'landscape',
+    width: 5120,
+    height: 1440,
+    color: '#222428',
+    family: 'white',
+    thumb: '/wallpapers/basalt-dual-32x9/thumb.webp',
+    tier: '4K',
+    date: '2026-12-12',
+  },
+  {
     slug: 'motivation-keep-going-quote',
     title: 'Minimal Keep Going Quote',
     description: 'Daily typography quote.',
@@ -148,9 +182,9 @@ const SAMPLE_CATALOG = [
 ];
 
 test('prepareSearchIndex strictly isolates /motivation/ wallpapers', () => {
-  assert.equal(isGeneralSearchItem(SAMPLE_CATALOG[5]), false);
+  assert.equal(isGeneralSearchItem(SAMPLE_CATALOG[6]), false);
   const bundle = prepareSearchIndex(SAMPLE_CATALOG);
-  assert.equal(bundle.items.length, 5);
+  assert.equal(bundle.items.length, 6);
   assert.equal(
     bundle.items.some((p) => p.item.slug === 'motivation-keep-going-quote'),
     false,
@@ -183,12 +217,22 @@ test('multi-level scoring ranks title match > tag match > description match with
 test('faceted filters, dynamic category counts, and sort modes work together', () => {
   const bundle = prepareSearchIndex(SAMPLE_CATALOG);
 
-  // Ultrawide vs Desktop vs Phone
+  // Ultrawide (21:9) vs Dual (32:9) vs Desktop vs Phone
   const uw = filterAndRank(bundle.items, { device: 'ultrawide' });
   assert.deepEqual(
     uw.items.map((w) => w.slug),
     ['kyoto-rain-ultrawide'],
   );
+
+  const dual = filterAndRank(bundle.items, { device: 'dual' });
+  assert.deepEqual(
+    dual.items.map((w) => w.slug),
+    ['basalt-dual-32x9'],
+  );
+
+  // Text search for "dual monitor" and "5120x1440" surfaces 32:9 wallpapers
+  const dualQuery = filterAndRank(bundle.items, { query: 'dual monitor' });
+  assert.equal(dualQuery.items[0].slug, 'basalt-dual-32x9');
 
   const desk = filterAndRank(bundle.items, { device: 'desktop' });
   assert.deepEqual(
@@ -206,7 +250,7 @@ test('faceted filters, dynamic category counts, and sort modes work together', (
   const only4k = filterAndRank(bundle.items, { res: '4k' });
   assert.deepEqual(
     only4k.items.map((w) => w.slug),
-    ['kyoto-rain-ultrawide', 'minimal-concrete-arch'],
+    ['kyoto-rain-ultrawide', 'minimal-concrete-arch', 'basalt-dual-32x9'],
   );
 
   const onlyAmoled = filterAndRank(bundle.items, { amoled: true });
@@ -232,12 +276,47 @@ test('faceted filters, dynamic category counts, and sort modes work together', (
   assert.equal(newest.items[0].slug, 'alpine-lake-desc-minimal');
   assert.equal(newest.items[newest.items.length - 1].slug, 'minimal-dune-title');
 
-  // Sort: highest resolution (3840x2160 = 8.29M > 3840x1600 = 6.14M > 1440x3120 = 4.49M > 2560x1440 = 3.69M)
+  // Sort: highest resolution (3840x2160 = 8.29M > 5120x1440 = 7.37M > 3840x1600 = 6.14M > 1440x3120 = 4.49M > 2560x1440 = 3.69M)
   const hiRes = filterAndRank(bundle.items, { sort: 'resolution' });
   assert.deepEqual(
     hiRes.items.map((w) => w.slug),
-    ['minimal-concrete-arch', 'kyoto-rain-ultrawide', 'minimal-dune-title', 'amoled-lunar-phone', 'alpine-lake-desc-minimal'],
+    ['minimal-concrete-arch', 'basalt-dual-32x9', 'kyoto-rain-ultrawide', 'minimal-dune-title', 'amoled-lunar-phone', 'alpine-lake-desc-minimal'],
   );
+});
+
+test('selectDownloadPresets handles native 32:9 (5120x1440, 3840x1080) and 21:9 sources cleanly', () => {
+  const dual1440 = selectDownloadPresets(5120, 1440);
+  assert.equal(dual1440.bucket, 'dual');
+  assert.equal(dual1440.includeOriginal, false);
+  assert.deepEqual(
+    dual1440.fitting.map((s) => `${s.label}:${s.width}x${s.height}`),
+    [
+      'Dual 1440p:5120x1440',
+      'Dual 1080p:3840x1080',
+      'Ultrawide:3440x1440',
+      'Ultrawide 1080p:2560x1080',
+      '2K QHD:2560x1440',
+      'Full HD:1920x1080',
+    ],
+  );
+
+  const dual1080 = selectDownloadPresets(3840, 1080);
+  assert.equal(dual1080.bucket, 'dual');
+  assert.equal(dual1080.includeOriginal, false);
+  assert.deepEqual(
+    dual1080.fitting.map((s) => `${s.label}:${s.width}x${s.height}`),
+    ['Dual 1080p:3840x1080', 'Ultrawide 1080p:2560x1080', 'Full HD:1920x1080'],
+  );
+
+  const uw = selectDownloadPresets(3840, 1600);
+  assert.equal(uw.bucket, 'ultrawide');
+  assert.equal(uw.includeOriginal, true);
+  assert.equal(uw.fitting[0].label, 'Ultrawide');
+
+  const std4k = selectDownloadPresets(3840, 2160);
+  assert.equal(std4k.bucket, 'landscape');
+  assert.equal(std4k.includeOriginal, false);
+  assert.equal(std4k.fitting[0].label, '4K');
 });
 
 test('matchAutocomplete returns prefix matches with wallpaper counts', () => {

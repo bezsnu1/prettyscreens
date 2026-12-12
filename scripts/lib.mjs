@@ -17,6 +17,20 @@ const SIZES = {
     { label: '2K QHD', width: 2560, height: 1440 },
     { label: 'Full HD', width: 1920, height: 1080 },
   ],
+  ultrawide: [
+    { label: 'Ultrawide', width: 3440, height: 1440 },
+    { label: 'Ultrawide 1080p', width: 2560, height: 1080 },
+    { label: '2K QHD', width: 2560, height: 1440 },
+    { label: 'Full HD', width: 1920, height: 1080 },
+  ],
+  dual: [
+    { label: 'Dual 1440p', width: 5120, height: 1440 },
+    { label: 'Dual 1080p', width: 3840, height: 1080 },
+    { label: 'Ultrawide', width: 3440, height: 1440 },
+    { label: 'Ultrawide 1080p', width: 2560, height: 1080 },
+    { label: '2K QHD', width: 2560, height: 1440 },
+    { label: 'Full HD', width: 1920, height: 1080 },
+  ],
   portrait: [
     { label: 'Phone QHD', width: 1440, height: 2560 },
     { label: 'iPhone', width: 1290, height: 2796 },
@@ -24,6 +38,30 @@ const SIZES = {
   ],
   square: [{ label: '2048', width: 2048, height: 2048 }],
 };
+
+/**
+ * Selects native + downscaled download presets for a source image.
+ * Native 32:9 (5120x1440, 3840x1080) and 21:9 (3840x1600, 3440x1440) sources receive
+ * matching super-ultrawide / ultrawide presets instead of falling back to 16:9-only crops.
+ */
+export function selectDownloadPresets(width, height) {
+  const ratio = width / Math.max(1, height);
+  const orientation = ratio > 1.15 ? 'landscape' : ratio < 0.87 ? 'portrait' : 'square';
+  const bucket =
+    orientation === 'landscape'
+      ? ratio >= 3.0
+        ? 'dual'
+        : ratio >= 2.0
+          ? 'ultrawide'
+          : 'landscape'
+      : orientation;
+  const fitting = SIZES[bucket].filter((s) => s.width <= width && s.height <= height);
+  const biggest = fitting[0];
+  const exactMatch = Boolean(biggest && biggest.width === width && biggest.height === height);
+  const includeOriginal =
+    !exactMatch && (!biggest || width > biggest.width * 1.1 || height > biggest.height * 1.1);
+  return { orientation, bucket, includeOriginal, fitting };
+}
 
 export const slugify = (s) =>
   s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 80);
@@ -155,19 +193,22 @@ export async function processImage(input, slug, meta = {}) {
   }
 
   const downloads = [];
-  const fitting = SIZES[orientation].filter((s) => s.width <= width && s.height <= height);
-  const biggest = fitting[0];
-  if (!biggest || width > biggest.width * 1.1) {
+  const { includeOriginal, fitting } = selectDownloadPresets(width, height);
+  if (includeOriginal) {
     const file = `${slug}-original.jpg`;
     await sharp(input).rotate().jpeg({ quality: 92, mozjpeg: true }).toFile(path.join(outDir, file));
     downloads.push({ label: 'Original', width, height, file: `${base}/${file}` });
   }
   for (const s of fitting) {
     const file = `${slug}-${s.width}x${s.height}.jpg`;
-    await sharp(input).rotate()
-      .resize({ width: s.width, height: s.height, fit: 'cover', position: sharp.strategy.attention })
-      .jpeg({ quality: 90, mozjpeg: true })
-      .toFile(path.join(outDir, file));
+    const isExact = s.width === width && s.height === height;
+    const pipeline = isExact
+      ? sharp(input).rotate().jpeg({ quality: 92, mozjpeg: true })
+      : sharp(input)
+          .rotate()
+          .resize({ width: s.width, height: s.height, fit: 'cover', position: sharp.strategy.attention })
+          .jpeg({ quality: 90, mozjpeg: true });
+    await pipeline.toFile(path.join(outDir, file));
     downloads.push({ label: s.label, width: s.width, height: s.height, file: `${base}/${file}` });
   }
 

@@ -1,4 +1,4 @@
-import { FOLDERS_KEY, RECENT_KEY, SAVED_KEY, escHtml, readStringList, safeHex, type SearchIndexItem } from './shared';
+import { FOLDERS_KEY, RECENT_KEY, SAVED_KEY, escHtml, getSearchIndexUrl, readStringList, safeHex, type SearchIndexItem } from './shared';
 
 // CSS columns fill top to bottom, so mixed phone/desktop shapes can leave one column far shorter.
 // Take the first candidates in order and deal them into two stacks of equal height (greedy by
@@ -97,7 +97,7 @@ if (grid && status && emptyEl) {
   let indexPromise: Promise<SearchIndexItem[]> | null = null;
   const loadIndex = () => {
     if (!indexPromise) {
-      indexPromise = fetch('/search-index.json').then((r) => {
+      indexPromise = fetch(getSearchIndexUrl()).then((r) => {
         if (!r.ok) throw new Error('Failed to load index');
         return r.json() as Promise<SearchIndexItem[]>;
       });

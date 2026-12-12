@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'ps-shell-v9';
+const SHELL_CACHE = 'ps-shell-v10';
 const IMG_CACHE = 'ps-img-v1';
 const MAX_IMG_ENTRIES = 60;
 const MAX_SHELL_ENTRIES = 40;
@@ -48,12 +48,21 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Stale-while-revalidate for /search-index.json
+  // Versioned /search-index.json?v=<hash>: cache per version and prune stale index snapshots.
   if (url.pathname === '/search-index.json') {
     const netPromise = fetch(request)
       .then(async (res) => {
         if (res.ok) {
           const cache = await caches.open(SHELL_CACHE);
+          const keys = await cache.keys();
+          await Promise.all(
+            keys
+              .filter((k) => {
+                const ku = new URL(k.url);
+                return ku.pathname === '/search-index.json' && ku.href !== url.href;
+              })
+              .map((k) => cache.delete(k)),
+          );
           await cache.put(request, res.clone());
         }
         return res;
