@@ -47,6 +47,9 @@ export async function getStaticPaths() {
     return own.reduce((sum, c) => sum + Math.min(...other.map((o) => colorDist(c, o))), 0) / own.length;
   };
 
+  // Rough scene hint: an indoor still life should not list dunes next to a cosy room.
+  const INDOOR = /\b(interior|living room|bedroom|kitchen|reading nook|fireplace|desk|workspace|study|library|conservatory|attic|sauna|cafe|café|studio|lounge|atrium|indoor)\b/;
+  const isIndoor = (w: Wp) => INDOOR.test(`${w.data.title} ${w.data.tags.join(' ')}`.toLowerCase());
   const partners = new Map<string, Wp>();
   for (const { desktop, phone } of await getMatchingSets()) {
     partners.set(desktop.id, phone);
@@ -71,7 +74,8 @@ export async function getStaticPaths() {
           o.data.tags.filter((t) => wp.data.tags.includes(t)).length * 2 +
           (o.data.category === wp.data.category ? 1 : 0) +
           (o.data.orientation === wp.data.orientation ? 1 : 0) +
-          (familyOf(o) === familyOf(wp) ? 1 : 0) -
+          (familyOf(o) === familyOf(wp) ? 1 : 0) +
+          (isIndoor(o) === isIndoor(wp) ? 1 : -2) -
           renderPenalty(o.id),
         // Equal scores: prefer the picture whose palette is closest, so neighbours look alike.
         dist: paletteDist(wp, o),

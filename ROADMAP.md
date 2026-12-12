@@ -255,9 +255,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.84 Story sweep (11.2)** (done 2026-12-11) — infinity pool terrace, wooden houses by frozen river, looking-up snowy pines, red barn and snowy stone steps stories rewritten from the images; next shortest are ~122 chars: winding alpine pass, rowboat with lantern, frozen river forest.
 
 - [x] **A.87 Similar wallpapers: palette tie-break** (done 2026-12-12, `src/pages/wallpaper/[slug].astro`) — equal-score related picks followed catalog order; they now go by closest palette.
-- [ ] **A.88 Similar wallpapers: weight scene type** — related picks still rely on tags only; consider a `scene` hint (interior/landscape/space) from category so an indoor desk does not list dunes.
+- [x] **A.88 Similar wallpapers: weight scene type** (done 2026-12-12, `src/pages/wallpaper/[slug].astro`) — indoor/outdoor hint from title+tags (+1 same scene, −2 different) in related scoring.
 - [x] **A.89 Guides index length** (done 2026-12-12, `src/pages/guides/index.astro`, `guides-index.css`) — added a type-to-filter box (tiny inline script, hides non-matching cards and empty groups).
 - [x] **A.90 Story sweep (11.2)** (done 2026-12-12) — arctic fox, humpback whale and redwood canopy stories rewritten from the images; next shortest (~134 chars): red maple leaf ripples, reindeer herd, two cardinals.
+- [x] **A.91 Story sweep (11.2)** (done 2026-12-12) — red maple leaf ripples, reindeer herd and two cardinals stories rewritten; next shortest are ~135 chars, re-sort by story length.
 
 ## Completed Log
 - 2026-12-12: A.89 — `/guides/` got a filter box so visitors find a guide among 51 cards. 11.1 skipped (past 400 cap).
@@ -556,3 +557,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-11**: A.76: `/saved/` (balanced suggestions) and `/offline/` checked at 390px and 1440px, no fixes needed. A.75/11.2: stories of 5 more short wallpapers (Christmas market stall, dark green living room, Dolomites cloud sea, frozen fjord aerial, mossy stream) rewritten from the images with clock placement hints. Build passes. Next run: visible work (11.1 new wallpaper / A.36).
 - **2026-12-11**: 11.1 attempt: halved pomegranate with ruby arils (code-rendered) was NOT published (illustration-like, see Rejected ideas). 11.3: audited `/new/`, `/calendar/` at 390px and 1440px with headless Chromium; no layout problems. Added A.77, A.78. Next run: visible work (A.36 or A.77).
 - **2026-12-11**: A.81: wallpaper page colour row (name + Copy hex) no longer wraps at 390px; checked in headless Chromium. Home and wallpaper pages otherwise looked fine. Build passes. Next: visible work (A.77 / A.36 procedural wallpaper).
+- **2026-12-12**: A.88: related wallpapers now weigh an indoor/outdoor scene hint. A.91/11.2: three more stories rewritten from the images. Build passes.
