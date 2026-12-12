@@ -1,7 +1,19 @@
-import { correctWord, matchesGroup, termGroups, wordCounts } from '../lib/search-match.mjs';
+import {
+  correctWord,
+  filterAndRank,
+  matchAutocomplete,
+  prepareSearchIndex,
+  type DeviceFilter,
+  type PreparedSearchItem,
+  type SortMode,
+  type VocabEntry,
+} from '../lib/search-match.mjs';
 import { SAVED_KEY, escHtml, readStringList, safeHex, type SearchIndexItem } from './shared';
 
 const RECENT_SEARCH_KEY = 'wh_recent_searches_v1';
+const DEBOUNCE_MS = 90;
+const BATCH = 48;
+
 const form = document.getElementById('search-page-form');
 const input = document.getElementById('search-page-input') as HTMLInputElement | null;
 const status = document.getElementById('search-status');
@@ -10,8 +22,15 @@ const emptyBox = document.getElementById('search-empty');
 const emptyMsg = document.getElementById('search-empty-msg');
 const clearBtn = document.getElementById('search-clear-btn');
 const suggestedGrid = document.getElementById('search-suggested');
-const orientBtns = document.querySelectorAll<HTMLElement>('[data-search-orientation]');
-const colorBtns = document.querySelectorAll<HTMLElement>('[data-search-color]');
+const deviceBtns = document.querySelectorAll<HTMLButtonElement>('[data-search-device]');
+const categoryBtns = document.querySelectorAll<HTMLButtonElement>('[data-search-category]');
+const colorBtns = document.querySelectorAll<HTMLButtonElement>('[data-search-color]');
+const toggle4kBtn = document.getElementById('search-toggle-4k') as HTMLButtonElement | null;
+const toggleAmoledBtn = document.getElementById('search-toggle-amoled') as HTMLButtonElement | null;
+const sortSelect = document.getElementById('search-sort') as HTMLSelectElement | null;
+const activeWrap = document.getElementById('search-active-wrap');
+const activeChips = document.getElementById('search-active-chips');
+const clearAllBtn = document.getElementById('search-clear-all');
 const suggestBtns = document.querySelectorAll<HTMLElement>('[data-suggest]');
 const acWrap = document.getElementById('search-ac-wrap');
 const acChips = document.getElementById('search-ac-chips');
@@ -21,15 +40,56 @@ const recentClearBtn = document.getElementById('search-recent-clear');
 const moreWrap = document.getElementById('search-more-wrap');
 const moreBtn = document.getElementById('search-more');
 
-// Results arrive in batches: hundreds of cards at once make typing and scrolling crawl on phones.
-const BATCH = 48;
+interface PreparedBundle {
+  items: PreparedSearchItem[];
+  vocab: VocabEntry[];
+  words: Map<string, number>;
+}
+
+const DEVICE_LABELS: Record<DeviceFilter, string> = {
+  all: 'All',
+  desktop: 'Desktop',
+  ultrawide: 'Ultrawide 21:9',
+  phone: 'Phone',
+};
+
+const SORT_LABELS: Record<SortMode, string> = {
+  best: 'Best match',
+  newest: 'Newest',
+  resolution: 'Highest resolution',
+};
+
+const VALID_DEVICES = new Set<string>(['all', 'desktop', 'ultrawide', 'phone']);
+const VALID_SORTS = new Set<string>(['best', 'newest', 'resolution']);
 
 if (form && input && status && results) {
-  let activeOrientation = 'all';
+  let activeDevice: DeviceFilter = 'all';
+  let activeCategory = 'all';
   let activeColor = 'all';
-  let vocab: string[] = [];
-  let words = new Map<string, number>();
-  let indexPromise: Promise<SearchIndexItem[]> | null = null;
+  let activeRes: 'all' | '4k' = 'all';
+  let activeAmoled = false;
+  let activeSort: SortMode = 'best';
+
+  let indexPromise: Promise<PreparedBundle> | null = null;
+  let inputDebounce: ReturnType<typeof setTimeout> | undefined;
+
+  const validCategories = new Set<string>(['all']);
+  const categoryLabels = new Map<string, string>();
+  categoryBtns.forEach((b) => {
+    const slug = (b.getAttribute('data-search-category') || '').toLowerCase();
+    if (!slug) return;
+    validCategories.add(slug);
+    categoryLabels.set(slug, b.getAttribute('data-cat-label') || slug);
+  });
+
+  const validColors = new Set<string>(['all']);
+  const colorLabels = new Map<string, string>();
+  colorBtns.forEach((b) => {
+    const id = (b.getAttribute('data-search-color') || '').toLowerCase();
+    if (!id) return;
+    validColors.add(id);
+    colorLabels.set(id, b.getAttribute('data-color-label') || id);
+  });
 
   const fetchIndex = () =>
     fetch('/search-index.json').then((r) => {
@@ -37,21 +97,12 @@ if (form && input && status && results) {
       return r.json() as Promise<SearchIndexItem[]>;
     });
 
-  const loadIndex = () => {
+  const loadIndex = (): Promise<PreparedBundle> => {
     if (!indexPromise) {
-      // One retry for a dropped connection; a failure is not cached, so the next keystroke tries again.
+      // One retry for a dropped connection; failures are not cached so the next action retries.
       indexPromise = fetchIndex()
         .catch(() => new Promise((resolve) => setTimeout(resolve, 800)).then(fetchIndex))
-        .then((data) => {
-          const set = new Set<string>();
-          data.forEach((item) => {
-            if (item.category) set.add(String(item.category).toLowerCase());
-            (item.tags || []).forEach((t) => set.add(String(t).toLowerCase()));
-          });
-          vocab = [...set].sort();
-          words = wordCounts(data.map((item) => `${item.title} ${(item.tags || []).join(' ')}`));
-          return data;
-        });
+        .then((data) => prepareSearchIndex(data));
       indexPromise.catch(() => (indexPromise = null));
     }
     return indexPromise;
@@ -62,7 +113,7 @@ if (form && input && status && results) {
   const renderRecent = () => {
     if (!recentWrap || !recentChips) return;
     const list = readRecent();
-    recentWrap.hidden = list.length === 0 || Boolean(input?.value.trim());
+    recentWrap.hidden = list.length === 0 || Boolean(input.value.trim());
     recentChips.innerHTML = list
       .map((term) => `<button type="button" class="filter-pill" data-recent-q="${escHtml(term)}">${escHtml(term)}</button>`)
       .join('');
@@ -78,26 +129,135 @@ if (form && input && status && results) {
     renderRecent();
   };
 
-  const renderAutocomplete = (raw: string) => {
+  const renderAutocomplete = (vocab: VocabEntry[], raw: string) => {
     if (!acWrap || !acChips) return;
-    const q = raw.trim().toLowerCase();
-    if (!q || vocab.length === 0) {
-      acWrap.hidden = true;
-      return;
-    }
-    const matches = vocab.filter((v) => v.includes(q) && v !== q).slice(0, 8);
+    const matches = matchAutocomplete(vocab, raw, 8);
     acWrap.hidden = matches.length === 0;
     acChips.innerHTML = matches
-      .map((m) => `<button type="button" class="filter-pill" data-ac-term="${escHtml(m)}">#${escHtml(m)}</button>`)
+      .map(
+        (m) =>
+          `<button type="button" class="filter-pill search-ac-pill" data-ac-term="${escHtml(m.term)}"><span>#${escHtml(m.term)}</span><span class="search-ac-count">(${m.count})</span></button>`,
+      )
       .join('');
   };
 
-  const orientAlias = (o: string) =>
-    o === 'portrait'
-      ? 'portrait phone mobile vertical'
-      : o === 'landscape'
-        ? 'landscape desktop widescreen horizontal'
-        : 'square';
+  const syncControlUi = () => {
+    deviceBtns.forEach((b) => {
+      const active = (b.getAttribute('data-search-device') || 'all') === activeDevice;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    categoryBtns.forEach((b) => {
+      const active = (b.getAttribute('data-search-category') || 'all') === activeCategory;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    colorBtns.forEach((b) => {
+      const active = (b.getAttribute('data-search-color') || 'all') === activeColor;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    if (toggle4kBtn) {
+      const active = activeRes === '4k';
+      toggle4kBtn.classList.toggle('is-active', active);
+      toggle4kBtn.setAttribute('aria-pressed', String(active));
+    }
+    if (toggleAmoledBtn) {
+      toggleAmoledBtn.classList.toggle('is-active', activeAmoled);
+      toggleAmoledBtn.setAttribute('aria-pressed', String(activeAmoled));
+    }
+    if (sortSelect) {
+      sortSelect.value = activeSort;
+    }
+  };
+
+  const renderActiveFilters = (query: string) => {
+    if (!activeWrap || !activeChips) return;
+    const pills: { key: string; label: string }[] = [];
+    if (query) pills.push({ key: 'q', label: `Search: "${query}"` });
+    if (activeDevice !== 'all') pills.push({ key: 'device', label: `Device: ${DEVICE_LABELS[activeDevice]}` });
+    if (activeCategory !== 'all') {
+      pills.push({ key: 'category', label: `Category: ${categoryLabels.get(activeCategory) || activeCategory}` });
+    }
+    if (activeRes === '4k') pills.push({ key: 'res', label: 'Quality: 4K+' });
+    if (activeAmoled) pills.push({ key: 'amoled', label: 'AMOLED' });
+    if (activeColor !== 'all') {
+      pills.push({ key: 'color', label: `Colour: ${colorLabels.get(activeColor) || activeColor}` });
+    }
+    if (activeSort !== 'best') pills.push({ key: 'sort', label: `Sort: ${SORT_LABELS[activeSort]}` });
+
+    activeWrap.hidden = pills.length === 0;
+    activeChips.innerHTML = pills
+      .map(
+        (p) =>
+          `<button type="button" class="search-active-chip" data-remove-filter="${escHtml(p.key)}" aria-label="Remove ${escHtml(p.label)}"><span>${escHtml(p.label)}</span><span class="search-active-x" aria-hidden="true">×</span></button>`,
+      )
+      .join('');
+  };
+
+  const updateCategoryCounts = (counts: Map<string, number>, total: number) => {
+    categoryBtns.forEach((btn) => {
+      const slug = (btn.getAttribute('data-search-category') || 'all').toLowerCase();
+      const countEl = btn.querySelector<HTMLElement>('.search-facet-count');
+      const n = slug === 'all' ? total : counts.get(slug) || 0;
+      if (countEl) countEl.textContent = String(n);
+      btn.classList.toggle('is-empty', slug !== 'all' && n === 0);
+    });
+  };
+
+  const syncUrl = () => {
+    const url = new URL(window.location.href);
+    const q = input.value.trim();
+    if (q) url.searchParams.set('q', q);
+    else url.searchParams.delete('q');
+
+    if (activeDevice !== 'all') url.searchParams.set('device', activeDevice);
+    else url.searchParams.delete('device');
+
+    if (activeCategory !== 'all') url.searchParams.set('category', activeCategory);
+    else url.searchParams.delete('category');
+
+    if (activeColor !== 'all') url.searchParams.set('color', activeColor);
+    else url.searchParams.delete('color');
+
+    if (activeRes === '4k') url.searchParams.set('res', '4k');
+    else url.searchParams.delete('res');
+
+    if (activeAmoled) url.searchParams.set('amoled', '1');
+    else url.searchParams.delete('amoled');
+
+    if (activeSort !== 'best') url.searchParams.set('sort', activeSort);
+    else url.searchParams.delete('sort');
+
+    window.history.replaceState({}, '', url);
+  };
+
+  const readStateFromUrl = () => {
+    const params = new URLSearchParams(window.location.search);
+    input.value = params.get('q') || '';
+
+    const rawDevice = (params.get('device') || 'all').toLowerCase();
+    if (rawDevice === 'landscape') activeDevice = 'desktop';
+    else if (rawDevice === 'portrait') activeDevice = 'phone';
+    else activeDevice = VALID_DEVICES.has(rawDevice) ? (rawDevice as DeviceFilter) : 'all';
+
+    const rawCat = (params.get('category') || 'all').toLowerCase();
+    activeCategory = validCategories.has(rawCat) ? rawCat : 'all';
+
+    const rawColor = (params.get('color') || 'all').toLowerCase();
+    activeColor = validColors.has(rawColor) ? rawColor : 'all';
+
+    const rawRes = (params.get('res') || 'all').toLowerCase();
+    activeRes = rawRes === '4k' ? '4k' : 'all';
+
+    const rawAmoled = (params.get('amoled') || '').toLowerCase();
+    activeAmoled = rawAmoled === '1' || rawAmoled === 'true';
+
+    const rawSort = (params.get('sort') || 'best').toLowerCase();
+    activeSort = VALID_SORTS.has(rawSort) ? (rawSort as SortMode) : 'best';
+
+    syncControlUi();
+  };
 
   const renderCards = (items: SearchIndexItem[]) => {
     const savedSet = new Set(readStringList(SAVED_KEY));
@@ -163,14 +323,16 @@ if (form && input && status && results) {
   };
   moreBtn?.addEventListener('click', showBatch);
 
-  const render = (items: SearchIndexItem[], query: string, all: SearchIndexItem[]) => {
+  const render = (items: SearchIndexItem[], query: string, allPrepared: PreparedSearchItem[]) => {
     const notes: string[] = [];
-    if (activeOrientation === 'landscape') notes.push('Desktop');
-    else if (activeOrientation === 'portrait') notes.push('Phone');
-    if (activeColor !== 'all') notes.push(activeColor);
+    if (activeDevice !== 'all') notes.push(DEVICE_LABELS[activeDevice]);
+    if (activeCategory !== 'all') notes.push(categoryLabels.get(activeCategory) || activeCategory);
+    if (activeRes === '4k') notes.push('4K+');
+    if (activeAmoled) notes.push('AMOLED');
+    if (activeColor !== 'all') notes.push(colorLabels.get(activeColor) || activeColor);
     const noteStr = notes.length ? ` (${notes.join(', ')})` : '';
 
-    // With a query typed, starter chips only push the results off a phone screen.
+    // With a query typed and results shown, starter chips stay out of the way on phones.
     const popular = document.getElementById('search-popular-wrap');
     if (popular) popular.hidden = Boolean(query) && items.length > 0;
     if (recentWrap) recentWrap.hidden = Boolean(query) || readRecent().length === 0;
@@ -190,9 +352,9 @@ if (form && input && status && results) {
       if (moreWrap) moreWrap.hidden = true;
       emptyBox.hidden = false;
       if (emptyMsg) {
-        emptyMsg.innerHTML = `Try a broader word (mountain, space, minimal, forest) or <a href="/create/">make your own →</a>`;
+        emptyMsg.innerHTML = `Try loosening a filter, using a broader word (mountain, space, minimal, forest), or <a href="/create/">make your own →</a>`;
       }
-      suggestedGrid.innerHTML = renderCards(all.slice(0, 6));
+      suggestedGrid.innerHTML = renderCards(allPrepared.slice(0, 6).map((p) => p.item));
     } else {
       if (emptyBox) emptyBox.hidden = true;
       results.innerHTML = '';
@@ -201,48 +363,48 @@ if (form && input && status && results) {
     }
   };
 
-  const haystackOf = (item: SearchIndexItem) =>
-    `${item.title} ${item.description || ''} ${item.category} ${(item.tags || []).join(' ')} ${orientAlias(item.orientation)} ${item.tier || ''}`.toLowerCase();
+  let runCounter = 0;
+  const runSearch = async () => {
+    const seq = ++runCounter;
+    const query = input.value.trim();
+    renderActiveFilters(query);
 
-  const findMatches = (all: SearchIndexItem[], query: string) => {
-    const groups = termGroups(query);
-    const matched = all.filter((item) => {
-      if (activeOrientation !== 'all' && item.orientation !== activeOrientation) return false;
-      if (activeColor !== 'all' && item.family !== activeColor) return false;
-      if (groups.length === 0) return true;
-      const haystack = haystackOf(item);
-      return groups.every((group) => matchesGroup(haystack, group));
-    });
-    // Pictures whose title or tags name the subject come before ones that only mention it
-    // in the description. The sort is stable, so the index order stays inside each group.
-    const named = (item: SearchIndexItem) => {
-      const head = `${item.title} ${(item.tags || []).join(' ')}`.toLowerCase();
-      return groups.filter((group) => matchesGroup(head, group)).length;
-    };
-    if (groups.length) matched.sort((a, b) => named(b) - named(a));
-    return matched;
-  };
-
-  const runSearch = async (raw: string) => {
-    const query = raw.trim();
     try {
-      const all = await loadIndex();
-      renderAutocomplete(query);
-      let matched = findMatches(all, query);
-      // Nothing found: try the catalog words the mistyped ones most likely meant.
+      const bundle = await loadIndex();
+      if (seq !== runCounter) return;
+
+      renderAutocomplete(bundle.vocab, query);
+
+      const baseState = {
+        device: activeDevice,
+        category: activeCategory,
+        color: activeColor,
+        res: activeRes,
+        amoled: activeAmoled,
+        sort: activeSort,
+      };
+
+      let ranked = filterAndRank(bundle.items, { ...baseState, query });
       let corrected = '';
-      if (query && matched.length === 0) {
+
+      // Nothing found: try catalog words the mistyped query most likely meant.
+      if (query && ranked.items.length === 0) {
         const fixed = query
           .toLowerCase()
           .split(/\s+/)
-          .map((term) => correctWord(term, words) || term)
+          .map((term) => correctWord(term, bundle.words) || term)
           .join(' ');
         if (fixed !== query.toLowerCase()) {
-          matched = findMatches(all, fixed);
-          if (matched.length) corrected = fixed;
+          const retry = filterAndRank(bundle.items, { ...baseState, query: fixed });
+          if (retry.items.length > 0) {
+            ranked = retry;
+            corrected = fixed;
+          }
         }
       }
-      render(matched, corrected || query, all);
+
+      updateCategoryCounts(ranked.categoryCounts, ranked.totalBeforeCategory);
+      render(ranked.items, corrected || query, bundle.items);
       if (corrected) status.textContent = `No match for "${query}". ${status.textContent}`;
     } catch {
       status.textContent = 'Search could not load. Check your connection and press Search to try again.';
@@ -250,68 +412,73 @@ if (form && input && status && results) {
     }
   };
 
-  const syncUrl = (val: string) => {
-    const url = new URL(window.location.href);
-    if (val.trim()) url.searchParams.set('q', val.trim());
-    else url.searchParams.delete('q');
-    window.history.replaceState({}, '', url);
+  const clearAllFilters = (focusInput = false) => {
+    if (inputDebounce) clearTimeout(inputDebounce);
+    input.value = '';
+    activeDevice = 'all';
+    activeCategory = 'all';
+    activeColor = 'all';
+    activeRes = 'all';
+    activeAmoled = false;
+    activeSort = 'best';
+    syncControlUi();
+    syncUrl();
+    void runSearch();
+    if (focusInput) input.focus();
   };
 
-  clearBtn?.addEventListener('click', () => {
-    input.value = '';
-    activeOrientation = 'all';
-    activeColor = 'all';
-    orientBtns.forEach((b) => {
-      const active = b.getAttribute('data-search-orientation') === 'all';
-      b.classList.toggle('is-active', active);
-      b.setAttribute('aria-pressed', String(active));
-    });
-    colorBtns.forEach((b) => {
-      const active = b.getAttribute('data-search-color') === 'all';
-      b.classList.toggle('is-active', active);
-      b.setAttribute('aria-pressed', String(active));
-    });
-    syncUrl('');
-    void runSearch('');
-    input.focus();
+  clearBtn?.addEventListener('click', () => clearAllFilters(true));
+  clearAllBtn?.addEventListener('click', () => clearAllFilters(false));
+
+  activeChips?.addEventListener('click', (e) => {
+    const btn = (e.target instanceof Element ? e.target : null)?.closest<HTMLElement>('[data-remove-filter]');
+    if (!btn) return;
+    const key = btn.getAttribute('data-remove-filter');
+    if (key === 'q') input.value = '';
+    else if (key === 'device') activeDevice = 'all';
+    else if (key === 'category') activeCategory = 'all';
+    else if (key === 'color') activeColor = 'all';
+    else if (key === 'res') activeRes = 'all';
+    else if (key === 'amoled') activeAmoled = false;
+    else if (key === 'sort') activeSort = 'best';
+    syncControlUi();
+    syncUrl();
+    void runSearch();
   });
 
-  const params = new URLSearchParams(window.location.search);
-  const initialQ = params.get('q') || '';
-  input.value = initialQ;
-  renderRecent();
-  void runSearch(initialQ);
-
   input.addEventListener('input', () => {
-    syncUrl(input.value);
-    void runSearch(input.value);
+    if (inputDebounce) clearTimeout(inputDebounce);
+    inputDebounce = setTimeout(() => {
+      syncUrl();
+      void runSearch();
+    }, DEBOUNCE_MS);
   });
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (inputDebounce) clearTimeout(inputDebounce);
     saveRecent(input.value);
-    void runSearch(input.value);
+    syncUrl();
+    void runSearch();
   });
 
   acChips?.addEventListener('click', (e) => {
-    const target = e.target instanceof Element ? e.target : null;
-    const btn = target?.closest<HTMLElement>('[data-ac-term]');
+    const btn = (e.target instanceof Element ? e.target : null)?.closest<HTMLElement>('[data-ac-term]');
     if (!btn) return;
     const term = btn.getAttribute('data-ac-term') || '';
     input.value = term;
     saveRecent(term);
-    syncUrl(term);
-    void runSearch(term);
+    syncUrl();
+    void runSearch();
   });
 
   recentChips?.addEventListener('click', (e) => {
-    const target = e.target instanceof Element ? e.target : null;
-    const btn = target?.closest<HTMLElement>('[data-recent-q]');
+    const btn = (e.target instanceof Element ? e.target : null)?.closest<HTMLElement>('[data-recent-q]');
     if (!btn) return;
     const term = btn.getAttribute('data-recent-q') || '';
     input.value = term;
-    syncUrl(term);
-    void runSearch(term);
+    syncUrl();
+    void runSearch();
   });
 
   recentClearBtn?.addEventListener('click', () => {
@@ -321,28 +488,56 @@ if (form && input && status && results) {
     renderRecent();
   });
 
-  orientBtns.forEach((btn) => {
+  deviceBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      activeOrientation = btn.getAttribute('data-search-orientation') || 'all';
-      orientBtns.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-pressed', String(active));
-      });
-      void runSearch(input.value);
+      const next = (btn.getAttribute('data-search-device') || 'all') as DeviceFilter;
+      activeDevice = VALID_DEVICES.has(next) ? next : 'all';
+      syncControlUi();
+      syncUrl();
+      void runSearch();
+    });
+  });
+
+  categoryBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = (btn.getAttribute('data-search-category') || 'all').toLowerCase();
+      activeCategory = activeCategory === next && next !== 'all' ? 'all' : next;
+      syncControlUi();
+      syncUrl();
+      void runSearch();
     });
   });
 
   colorBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      activeColor = btn.getAttribute('data-search-color') || 'all';
-      colorBtns.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-pressed', String(active));
-      });
-      void runSearch(input.value);
+      const next = (btn.getAttribute('data-search-color') || 'all').toLowerCase();
+      activeColor = activeColor === next && next !== 'all' ? 'all' : next;
+      syncControlUi();
+      syncUrl();
+      void runSearch();
     });
+  });
+
+  toggle4kBtn?.addEventListener('click', () => {
+    activeRes = activeRes === '4k' ? 'all' : '4k';
+    syncControlUi();
+    syncUrl();
+    void runSearch();
+  });
+
+  toggleAmoledBtn?.addEventListener('click', () => {
+    activeAmoled = !activeAmoled;
+    syncControlUi();
+    syncUrl();
+    void runSearch();
+  });
+
+  sortSelect?.addEventListener('change', () => {
+    const next = sortSelect.value as SortMode;
+    activeSort = VALID_SORTS.has(next) ? next : 'best';
+    syncControlUi();
+    syncUrl();
+    void runSearch();
   });
 
   suggestBtns.forEach((btn) => {
@@ -350,9 +545,18 @@ if (form && input && status && results) {
       const term = btn.getAttribute('data-suggest') || '';
       input.value = term;
       saveRecent(term);
-      syncUrl(term);
-      void runSearch(term);
+      syncUrl();
+      void runSearch();
       input.focus();
     });
   });
+
+  window.addEventListener('popstate', () => {
+    readStateFromUrl();
+    void runSearch();
+  });
+
+  readStateFromUrl();
+  renderRecent();
+  void runSearch();
 }

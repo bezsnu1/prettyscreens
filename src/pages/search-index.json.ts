@@ -20,6 +20,7 @@ export const GET: APIRoute = async () => {
       color: d.color,
       family: familyOf(wp),
       tier: getResolutionTier(d.width, d.height),
+      date: d.added.toISOString().slice(0, 10),
     };
   });
 

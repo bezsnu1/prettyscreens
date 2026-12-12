@@ -2,14 +2,23 @@
 import Base from '../layouts/Base.astro';
 import '../styles/search.css';
 import '../styles/filter-pills.css';
-import { COLOR_META, type ColorFamily } from '../lib/utils';
+import { COLOR_META, getBrowseWallpapers, titleCase, type ColorFamily } from '../lib/utils';
 import { SITE } from '../site.config.mjs';
 
 const colorFilters: ColorFamily[] = ['black', 'blue', 'purple', 'green', 'orange', 'red', 'pink', 'gray', 'white'];
+const browseAll = await getBrowseWallpapers();
+const catCounts = new Map<string, number>();
+for (const wp of browseAll) {
+  const c = wp.data.category.toLowerCase();
+  catCounts.set(c, (catCounts.get(c) || 0) + 1);
+}
+const categoryFilters = [...catCounts.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .map(([slug, count]) => ({ slug, label: titleCase(slug), count }));
 ---
 <Base
   title="Search Wallpapers"
-  description={`Search free HD, 2K and 4K wallpapers on ${SITE.name} by title, category, mood, or tag.`}
+  description={`Search free HD, 2K and 4K wallpapers on ${SITE.name} by subject, category, proportions, resolution, colour, or tag.`}
 >
   <link slot="head" rel="preload" href="/search-index.json" as="fetch" crossorigin="anonymous" />
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -19,7 +28,7 @@ const colorFilters: ColorFamily[] = ['black', 'blue', 'purple', 'green', 'orange
   </nav>
 
   <h1>Search wallpapers</h1>
-  <p class="muted">Find wallpapers by subject, mood, color, category, or tag.</p>
+  <p class="muted">Find wallpapers by subject, category, screen proportions, 4K resolution, AMOLED, colour, or tag.</p>
 
   <form class="search-page-form" id="search-page-form" role="search">
     <label class="sr-only" for="search-page-input">Search wallpapers</label>
@@ -27,20 +36,20 @@ const colorFilters: ColorFamily[] = ['black', 'blue', 'purple', 'green', 'orange
       id="search-page-input"
       type="search"
       name="q"
-      placeholder="Try &quot;forest&quot;, &quot;minimal&quot;, &quot;amoled&quot;, &quot;space&quot;..."
+      placeholder="Try &quot;forest&quot;, &quot;ultrawide&quot;, &quot;minimal&quot;, &quot;kyoto&quot;, &quot;amoled&quot;..."
       autocomplete="off"
       autofocus
     />
     <button type="submit" class="btn">Search</button>
   </form>
 
-  <!-- Live Autocomplete suggestions (Item 41) -->
+  <!-- Live Autocomplete suggestions with counts -->
   <div class="search-suggestions" id="search-ac-wrap" hidden aria-label="Autocomplete suggestions">
     <span class="filter-label">Matches</span>
     <div class="search-suggestion-chips" id="search-ac-chips"></div>
   </div>
 
-  <!-- Recent 5 searches (Item 43) -->
+  <!-- Recent 5 searches -->
   <div class="search-suggestions" id="search-recent-wrap" hidden aria-label="Recent searches">
     <span class="filter-label">Recent</span>
     <div class="search-suggestion-chips" id="search-recent-chips"></div>
@@ -50,36 +59,95 @@ const colorFilters: ColorFamily[] = ['black', 'blue', 'purple', 'green', 'orange
   <div class="search-suggestions" id="search-popular-wrap" aria-label="Suggested searches">
     <span class="filter-label">Popular</span>
     <div class="search-suggestion-chips">
-      {['4k', 'dark', 'amoled', 'nature', 'minimal', 'space', 'architecture', 'phone', 'desktop'].map((term) => (
+      {['4k', 'ultrawide', 'amoled', 'nature', 'minimal', 'space', 'architecture', 'japanese', 'cozy'].map((term) => (
         <button type="button" class="filter-pill" data-suggest={term}>{term}</button>
       ))}
     </div>
   </div>
 
-  <div class="fbar search-filter-bar" role="region" aria-label="Filter search results">
-    <div class="fbar-group" role="group" aria-label="Filter by orientation">
-      <span class="fbar-label">Device</span>
-      <button type="button" class="fbar-btn is-active" data-search-orientation="all" aria-pressed="true">All</button>
-      <button type="button" class="fbar-btn" data-search-orientation="landscape" aria-pressed="false">Desktop</button>
-      <button type="button" class="fbar-btn" data-search-orientation="portrait" aria-pressed="false">Phone</button>
+  <section class="search-facets" aria-label="Filter and sort search results">
+    <div class="search-facets-row search-facets-top">
+      <div class="search-facet-group" role="group" aria-label="Filter by device and proportions">
+        <span class="search-facet-label">Device</span>
+        <button type="button" class="fbar-btn is-active" data-search-device="all" aria-pressed="true">All</button>
+        <button type="button" class="fbar-btn" data-search-device="desktop" aria-pressed="false">Desktop</button>
+        <button type="button" class="fbar-btn" data-search-device="ultrawide" aria-pressed="false">Ultrawide</button>
+        <button type="button" class="fbar-btn" data-search-device="phone" aria-pressed="false">Phone</button>
+      </div>
+
+      <div class="search-facet-group" role="group" aria-label="Filter by quality and display">
+        <span class="search-facet-label">Quality</span>
+        <button type="button" class="fbar-btn" id="search-toggle-4k" data-search-res="4k" aria-pressed="false">4K+</button>
+        <button type="button" class="fbar-btn" id="search-toggle-amoled" data-search-amoled="1" aria-pressed="false">AMOLED</button>
+      </div>
+
+      <div class="search-sort-wrap">
+        <label class="search-facet-label" for="search-sort">Sort</label>
+        <select id="search-sort" class="search-sort-select" aria-label="Sort search results">
+          <option value="best">Best match</option>
+          <option value="newest">Newest</option>
+          <option value="resolution">Highest resolution</option>
+        </select>
+      </div>
     </div>
 
-    <div class="fbar-group fbar-colors" role="group" aria-label="Filter by color">
-      <span class="fbar-label">Colour</span>
-      <button type="button" class="fbar-btn is-active" data-search-color="all" aria-pressed="true">All</button>
-      {colorFilters.map((id) => (
-        <button type="button" class="fbar-dot" data-search-color={id} aria-pressed="false" title={COLOR_META[id].label} style={`--dot:${COLOR_META[id].swatch}`}>
-          <span class="sr-only">{COLOR_META[id].label}</span>
+    <div class="search-facets-row search-cats-row">
+      <span class="search-facet-label">Category</span>
+      <div class="search-cats-strip" role="group" aria-label="Filter by category">
+        <button type="button" class="search-cat-btn is-active" data-search-category="all" data-cat-label="All" aria-pressed="true">
+          <span>All</span>
+          <span class="search-facet-count" data-cat-count="all">{browseAll.length}</span>
         </button>
-      ))}
+        {categoryFilters.map((cat) => (
+          <button
+            type="button"
+            class="search-cat-btn"
+            data-search-category={cat.slug}
+            data-cat-label={cat.label}
+            aria-pressed="false"
+          >
+            <span>{cat.label}</span>
+            <span class="search-facet-count" data-cat-count={cat.slug}>{cat.count}</span>
+          </button>
+        ))}
+      </div>
     </div>
+
+    <div class="search-facets-row search-colors-row">
+      <div class="search-facet-group search-color-group" role="group" aria-label="Filter by color">
+        <span class="search-facet-label">Colour</span>
+        <button type="button" class="fbar-btn is-active" data-search-color="all" data-color-label="All" aria-pressed="true">All</button>
+        <div class="search-color-dots">
+          {colorFilters.map((id) => (
+            <button
+              type="button"
+              class="fbar-dot"
+              data-search-color={id}
+              data-color-label={COLOR_META[id].label}
+              aria-pressed="false"
+              title={COLOR_META[id].label}
+              style={`--dot:${COLOR_META[id].swatch}`}
+            >
+              <span class="sr-only">{COLOR_META[id].label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Active filter pills + Clear all -->
+  <div class="search-active-bar" id="search-active-wrap" hidden role="region" aria-label="Active filters">
+    <span class="search-facet-label">Active</span>
+    <div class="search-active-chips" id="search-active-chips"></div>
+    <button type="button" class="search-clear-all" id="search-clear-all">Clear all</button>
   </div>
 
-  <p class="muted" id="search-status" aria-live="polite">Loading wallpapers…</p>
+  <p class="muted search-status" id="search-status" aria-live="polite">Loading wallpapers…</p>
   <div class="filter-empty" id="search-empty" hidden>
     <p class="muted" id="search-empty-msg">No wallpapers matched your search.</p>
     <div style="display:flex;flex-wrap:wrap;gap:0.5rem;justify-content:center;">
-      <button type="button" class="btn secondary" id="search-clear-btn">Clear search</button>
+      <button type="button" class="btn secondary" id="search-clear-btn">Clear all filters</button>
       <a href="/discover/" class="btn secondary">Try the swipe feed</a>
       <a href="/create/" class="btn">Make your own wallpaper</a>
     </div>
@@ -87,14 +155,14 @@ const colorFilters: ColorFamily[] = ['black', 'blue', 'purple', 'green', 'orange
     <div class="grid" id="search-suggested" style="width:100%;text-align:left;"></div>
   </div>
   <div class="grid-box">
-  <div class="grid" id="search-results">
-    <div class="wh-skel" aria-hidden="true"></div>
-    <div class="wh-skel" aria-hidden="true"></div>
-    <div class="wh-skel" aria-hidden="true"></div>
-    <div class="wh-skel" aria-hidden="true"></div>
-    <div class="wh-skel" aria-hidden="true"></div>
-    <div class="wh-skel" aria-hidden="true"></div>
-  </div>
+    <div class="grid" id="search-results">
+      <div class="wh-skel" aria-hidden="true"></div>
+      <div class="wh-skel" aria-hidden="true"></div>
+      <div class="wh-skel" aria-hidden="true"></div>
+      <div class="wh-skel" aria-hidden="true"></div>
+      <div class="wh-skel" aria-hidden="true"></div>
+      <div class="wh-skel" aria-hidden="true"></div>
+    </div>
   </div>
   <div class="load-more-wrap" id="search-more-wrap" hidden>
     <button type="button" class="btn secondary" id="search-more">Load more wallpapers</button>

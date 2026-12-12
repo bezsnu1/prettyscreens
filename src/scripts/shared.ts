@@ -23,7 +23,8 @@ export interface SearchIndexItem {
   family?: string;
   thumb: string;
   dl?: string;
-  tier?: string;
+  tier?: string | null;
+  date?: string;
 }
 
 export interface DiscoverDownload {
