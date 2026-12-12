@@ -1,5 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+
+const quickAnswer =
+  'Tap Download in full resolution, then locate the file in iPhone Files/Photos, Android Gallery (Download album), or your Windows and Mac Downloads folder. Avoid saving screenshots or sending wallpapers through chat apps, which compress fine detail.';
 
 const pageUrl = new URL('/guides/save-wallpaper-to-device/', Astro.site).href;
 const jsonLd = {
@@ -13,8 +17,8 @@ const jsonLd = {
 };
 ---
 <Base
-  title="How to Save a Wallpaper to Your Phone or Computer"
-  description="Step-by-step ways to download a wallpaper to iPhone Photos, Android Gallery, Windows and Mac, find the file afterwards and fix a download that will not save."
+  title="How to Save a Wallpaper on iPhone, Android, Windows & Mac"
+  description="Quick steps to save any wallpaper to iPhone Photos, Android Gallery, Windows, or Mac, find missing Downloads files, and fix images that will not save."
   jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -30,6 +34,8 @@ const jsonLd = {
       never open, or the browser shows the picture instead of saving it. Here is where each device puts the file and
       how to get it into your wallpaper settings.
     </p>
+
+    <GuideQuickAnswer text={quickAnswer} />
 
     <h2>Before you save: pick the right size</h2>
     <p>
@@ -102,8 +108,10 @@ const jsonLd = {
     <p class="muted">Want the same look on every device? See <a href="/guides/same-wallpaper-all-devices/">one wallpaper on phone, tablet and PC</a>.</p>
 
     <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
-      <a href="/phone/" class="btn">Browse phone wallpapers</a>
-      <a href="/desktop/" class="btn secondary">Browse desktop</a>
+      <a href="/collections/pure-black-amoled-essentials/" class="btn">AMOLED phone &amp; OLED sets</a>
+      <a href="/collections/cozy-aesthetic-desktop/" class="btn secondary">Cozy aesthetic desktop</a>
+      <a href="/resolution/3840x2160/" class="btn secondary">Native 4K (3840×2160)</a>
+      <a href="/phone/" class="btn secondary">Browse phone wallpapers</a>
     </div>
   </article>
 </Base>

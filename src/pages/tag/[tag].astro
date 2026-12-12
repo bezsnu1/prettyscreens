@@ -97,21 +97,45 @@ const listJsonLd = {
     })),
   },
 };
+const slug = slugify(name);
+type TagOverride = {
+  title?: string;
+  description?: (count: number, count4k: number) => string;
+  collections?: { href: string; label: string }[];
+};
+const TAG_OVERRIDES: Record<string, TagOverride> = {
+  cozy: {
+    title: 'Cozy Wallpapers – Free 4K Desktop & Phone (No Sign-Up)',
+    description: (n, n4k) =>
+      `Browse ${n} free cozy wallpapers${n4k > 0 ? ` (${n4k} in true 4K)` : ''} for desktop and phone: warm lamp light, rainy windows, and calm interiors. No watermarks, no sign-up.`,
+    collections: [
+      { href: '/collections/cozy-aesthetic-desktop/', label: 'Cozy & Editorial Aesthetic Desktop' },
+      { href: '/collections/cozy-winter-desktop/', label: 'Cozy Winter Desktop' },
+      { href: '/collections/warm-golden-hour/', label: 'Warm & Golden Hour' },
+    ],
+  },
+};
+const override = TAG_OVERRIDES[slug];
+
 const devices = desktopCount && phoneCount ? 'desktop & phone' : phoneCount ? 'phone' : 'desktop';
 const tagTier = count4k > 0 ? '4K ' : '';
 const tagDevices = devices === 'desktop & phone' ? 'Desktop & Phone' : titleCase(devices);
 const tagTitle =
-  [
+  override?.title ??
+  ([
     `${label} Wallpapers – Free ${tagTier}${tagDevices} Backgrounds`,
     `${label} Wallpapers – Free ${tagTier}Backgrounds`,
     `${label} Wallpapers – Free ${tagTier}Downloads`,
     `Free ${label} Wallpapers`,
     `${label} Wallpapers`,
-  ].find((t) => t.length <= 60) ?? `${label} Wallpapers`;
+  ].find((t) => t.length <= 60) ?? `${label} Wallpapers`);
+const tagDescription = override?.description
+  ? override.description(items.length, count4k)
+  : `${items.length} free ${name} wallpapers${count4k > 0 ? ` (${count4k} in 4K)` : ''} for ${devices}. Sharp, full-resolution downloads sized for your screen, no watermarks or sign-up.`;
 ---
 <Base
   title={tagTitle}
-  description={`${items.length} free ${name} wallpapers${count4k > 0 ? ` (${count4k} in 4K)` : ''} for ${devices}. Sharp, watermark-free downloads sized for your screen, including dual monitors.`}
+  description={tagDescription}
   noindex={items.length < 3}
   jsonLd={[breadcrumbJsonLd, listJsonLd]}
 >
@@ -134,6 +158,17 @@ const tagTitle =
       </>
     )}
   </p>
+
+  {override?.collections && override.collections.length > 0 && (
+    <div style="margin:0.85rem 0 1rem;">
+      <span class="filter-label" style="display:block;margin-bottom:0.35rem;">Featured collections</span>
+      <ul class="chips" style="margin:0;">
+        {override.collections.map((c) => (
+          <li><a href={c.href}>{c.label}</a></li>
+        ))}
+      </ul>
+    </div>
+  )}
 
   {relatedTags.length > 0 && (
     <div style="margin:0.85rem 0 1rem;">

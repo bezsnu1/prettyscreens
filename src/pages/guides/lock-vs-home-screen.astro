@@ -1,5 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+
+const quickAnswer =
+  'Your lock screen greets you behind the clock and notifications, while your home screen sits permanently behind app icons and widgets. Use a striking, clock-safe photo on the lock screen and a calmer, blurred or dark-toned match on the home screen so icons stay easy to scan on iPhone and Android.';
 
 const pageUrl = new URL('/guides/lock-vs-home-screen/', Astro.site).href;
 const jsonLd = {
@@ -13,8 +17,8 @@ const jsonLd = {
 };
 ---
 <Base
-  title="Lock Screen vs Home Screen Wallpaper: Pick a Pair"
-  description="Why one picture rarely works on both screens, what each screen needs, and how to choose a matching lock and home screen pair on iPhone and Android."
+  title="Lock Screen vs Home Screen: Differences & Setup (2026)"
+  description="Learn the difference between lock screen and home screen wallpapers, why one image rarely fits both, and how to set a clean pair on iPhone or Android."
   jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -30,6 +34,8 @@ const jsonLd = {
       apps. The two screens do different jobs, so they want slightly different pictures. Here is what each one needs and
       how to set a matching pair.
     </p>
+
+    <GuideQuickAnswer text={quickAnswer} />
 
     <h2>What the lock screen needs</h2>
     <p>
@@ -92,11 +98,13 @@ const jsonLd = {
       <a href="/guides/blurry-wallpaper-fix/">blurry wallpaper fix</a> covers the usual causes.
     </p>
 
-    <p class="muted">Want your computer to match too? See <a href="/guides/matching-phone-and-desktop-wallpapers/">matching phone and desktop wallpapers</a> or <a href="/guides/same-wallpaper-all-devices/">one wallpaper on phone, tablet and PC</a>.</p>
+    <p class="muted">Want your computer to match too? Browse our <a href="/matching/">matching phone and desktop sets</a>, or read <a href="/guides/matching-phone-and-desktop-wallpapers/">matching phone and desktop wallpapers</a> and <a href="/guides/same-wallpaper-all-devices/">one wallpaper on phone, tablet and PC</a>.</p>
 
     <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
-      <a href="/phone/" class="btn">Browse phone wallpapers</a>
+      <a href="/collections/aesthetic-phone-wallpapers/" class="btn">Aesthetic phone wallpapers</a>
+      <a href="/collections/pure-black-amoled-essentials/" class="btn secondary">Pure black AMOLED sets</a>
       <a href="/collections/dark-mode-lock-screens/" class="btn secondary">Dark mode lock screens</a>
+      <a href="/phone/" class="btn secondary">All phone wallpapers</a>
     </div>
   </article>
 </Base>

@@ -116,6 +116,27 @@ export const SEASONS: Season[] = [
     ],
   },
   {
+    slug: 'summer',
+    name: 'Summer',
+    title: 'Summer Wallpapers – Sunlit Coast, Meadows & Warm 4K',
+    description:
+      'Free summer wallpapers for desktop and phone: turquoise lagoons, sunlit meadows, lavender fields and warm coastal sunsets in 4K. No watermarks.',
+    h1: 'Summer wallpapers',
+    intro: [
+      'Warm daylight and open horizons bring instant energy to a screen without turning it into a crowded travel poster. This summer collection gathers sunlit wildflower meadows, turquoise lagoons, Mediterranean olive groves and golden-hour lavender fields shot with clean framing so icons and widgets stay easy to scan.',
+      'Desktop images are 16:9 and up to true 4K, ready for laptops and external monitors; phone versions are tall portrait files with calm sky near the top for your lock-screen clock. Every download is free, full resolution, and watermark-free.',
+      'Bright coastal and meadow scenes pair naturally with Light Mode setups, while warm sunset silhouettes and twilight water tones keep evening screens easy on the eyes.',
+    ],
+    tags: ['summer', 'tropical', 'meadow', 'sunlit', 'sunflowers'],
+    months: [6, 7, 8],
+    related: [
+      { href: '/collections/warm-golden-hour/', label: 'Warm & Golden Hour collection' },
+      { href: '/category/nature/', label: 'Nature wallpapers' },
+      { href: '/light/', label: 'Bright & light mode wallpapers' },
+      { href: '/4k/', label: 'True 4K wallpapers' },
+    ],
+  },
+  {
     slug: 'halloween',
     name: 'Halloween',
     title: 'Halloween Wallpapers – Moody Autumn Nights in 4K',

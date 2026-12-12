@@ -1,8 +1,20 @@
 ---
 import Base from '../../layouts/Base.astro';
+import HubFaq from '../../components/HubFaq.astro';
+
+const faqs = [
+  {
+    q: 'Why does iPhone automatically zoom in on my wallpaper?',
+    a: 'iOS scales non-19.5:9 photos to fill the tall screen and leaves extra margin if Perspective Zoom or an accidental pinch is active. Pinch out in the Lock Screen editor or use a native 1290×2796 vertical file.',
+  },
+  {
+    q: 'How do I turn off wallpaper zooming on Android?',
+    a: 'Switch off "Scrollable wallpaper" or "Wallpaper scrolling" in your launcher settings, and pick a tall 20:9 portrait image (1080×2400 or 1440×3120) so the phone does not crop wide edges.',
+  },
+];
 
 const pageUrl = new URL('/guides/wallpaper-zoomed-or-cropped/', Astro.site).href;
-const jsonLd = {
+const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
@@ -11,11 +23,20 @@ const jsonLd = {
     { '@type': 'ListItem', position: 3, name: 'Wallpaper Zoomed or Cropped', item: pageUrl },
   ],
 };
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
 ---
 <Base
-  title="Phone Wallpaper Zoomed In or Cropped? How to Fix It"
-  description="Why a phone wallpaper looks zoomed in, cut off or off-centre after you set it, and how to fix it on iPhone and Android with the right size and a few taps."
-  jsonLd={jsonLd}
+  title="Phone Wallpaper Zoomed In or Cropped? Fix iPhone/Android"
+  description="Stop iPhone and Android from zooming in or cutting off your wallpaper. Match 19.5:9 or 20:9 vertical sizes, turn off scrolling, and frame it cleanly."
+  jsonLd={[breadcrumbJsonLd, faqJsonLd]}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a><span aria-hidden="true">›</span>
@@ -83,9 +104,13 @@ const jsonLd = {
     </ul>
     <p>On a tablet that rotates? See <a href="/guides/android-tablet-wallpaper/">Android tablet wallpaper: landscape vs portrait</a>.</p>
 
+    <HubFaq items={faqs} id="zoomed-faq-heading" />
+
     <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
-      <a href="/phone/" class="btn">Browse phone wallpapers</a>
-      <a href="/guides/screen-resolutions/" class="btn secondary">Find my screen size</a>
+      <a href="/collections/aesthetic-phone-wallpapers/" class="btn">Aesthetic phone wallpapers</a>
+      <a href="/collections/dark-mode-lock-screens/" class="btn secondary">Dark mode lock screens</a>
+      <a href="/resolution/1290x2796/" class="btn secondary">iPhone 1290×2796 size</a>
+      <a href="/phone/" class="btn secondary">All phone wallpapers</a>
     </div>
     <p class="muted">Setting a picture on a watch or e-reader? See <a href="/guides/smartwatch-ereader-wallpaper/">wallpapers for smartwatches and e-ink readers</a>.</p>
   </article>

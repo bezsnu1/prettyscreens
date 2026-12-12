@@ -3,6 +3,8 @@ import type { CollectionEntry } from 'astro:content';
 export interface CuratedCollection {
   slug: string;
   title: string;
+  /** Optional SEO <title> override (30–60 chars). Falls back to `${title} Wallpapers`. */
+  seoTitle?: string;
   tagline: string;
   description: string;
   intro?: string;
@@ -73,6 +75,7 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'warm-golden-hour',
     title: 'Warm & Golden Hour',
+    seoTitle: 'Warm Wallpapers – Golden Hour, Amber & Desert in 4K',
     tagline: 'Sunlit dunes, terracotta sandstone, and warm sunset light.',
     description:
       'Warm-toned wallpapers bathed in golden hour light, featuring Saharan sand dunes, sandstone arches, sunlit concrete beams, and amber twilight skies.',
@@ -83,6 +86,7 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'deep-space-cosmos',
     title: 'Deep Space & Cosmos',
+    seoTitle: 'Space Wallpapers – 4K Planets, Nebulae & Cosmos (Free)',
     tagline: 'Orbital horizons, planetary rings, and luminous starfields.',
     description:
       'High-resolution space and astronomy wallpapers showcasing glowing Earth horizons from orbit, sunlit Saturn rings, and deep-space amber nebulae.',
@@ -196,11 +200,12 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'cozy-winter-desktop',
     title: 'Cozy Winter Desktop',
+    seoTitle: 'Cozy Winter Desktop Wallpapers – Calm 4K & Snow Scenes',
     tagline: 'Snow-dusted peaks, blue-hour glaciers, frosted glass, and northern lights for widescreen displays.',
     description:
-      'Cozy winter desktop wallpapers in 4K and 2K: blue-hour alpine peaks, glowing arctic auroras, frosted glass horizons, and calm snow-covered landscapes.',
+      'Download free cozy winter desktop wallpapers in crisp 4K: snowy alpine cabins, soft blue-hour peaks, glowing auroras, and calm frosted scenes. No login.',
     intro:
-      'Bring calm seasonal atmosphere to your workspace with widescreen winter desktop backgrounds that balance crisp cold-weather clarity with quiet visual warmth. Instead of noisy holiday clutter, this collection gathers serene alpine peaks at blue hour, icy glacial lagoons at dusk, emerald northern lights arching over snow ridges, and delicate frosted-glass horizons rendered in high resolution for 1440p and 4K monitors. The cool slate, deep cobalt, and soft silver palettes pair naturally with dark-mode code editors, browsers, and macOS or Windows taskbars without harsh white glare during long winter afternoons. Each wallpaper is composed with open sky or soft atmospheric mist so desktop folders and widgets stay easy to scan. Pick a deep aurora fjord for late-night focus or a pale misty snow ridge for bright morning light.',
+      'Looking for a calm, cozy winter desktop wallpaper without noisy holiday clutter? This curated 4K widescreen set pairs warm twilight snow cabins, soft frosted horizons, and blue-hour alpine peaks that keep desktop icons easy to read. Bring calm seasonal atmosphere to your workspace with widescreen winter desktop backgrounds that balance crisp cold-weather clarity with quiet visual warmth. Instead of noisy holiday clutter, this collection gathers serene alpine peaks at blue hour, icy glacial lagoons at dusk, emerald northern lights arching over snow ridges, and delicate frosted-glass horizons rendered in high resolution for 1440p and 4K monitors. The cool slate, deep cobalt, and soft silver palettes pair naturally with dark-mode code editors, browsers, and macOS or Windows taskbars without harsh white glare during long winter afternoons. Each wallpaper is composed with open sky or soft atmospheric mist so desktop folders and widgets stay easy to scan. Pick a deep aurora fjord for late-night focus or a pale misty snow ridge for bright morning light.',
     coverFilter: (wp) => wp.data.category === 'nature' || hasAny(wp, ['photo', 'christmas']),
     match: (wp) =>
       wp.data.orientation === 'landscape' &&

@@ -39,6 +39,9 @@ const GUIDES = {
   handheld: { href: '/guides/gaming-handheld-wallpapers/', label: 'Gaming handheld wallpapers guide' },
   focus: { href: '/guides/wallpaper-for-focus-productivity/', label: 'Wallpapers for focus and productivity' },
   res4k: { href: '/resolution/3840x2160/', label: '4K UHD 3840×2160 wallpapers' },
+  cozyAesthetic: { href: '/collections/cozy-aesthetic-desktop/', label: 'Cozy & Editorial Aesthetic Desktop' },
+  cozyTag: { href: '/tag/cozy/', label: 'All #cozy wallpapers' },
+  warmGolden: { href: '/collections/warm-golden-hour/', label: 'Warm & Golden Hour collection' },
 };
 const RELATED: Record<string, Link[]> = {
   'amoled-dark': [GUIDES.amoled, GUIDES.amoledGuide, GUIDES.dark],
@@ -51,14 +54,14 @@ const RELATED: Record<string, Link[]> = {
   'clean-workspace-light': [GUIDES.light, GUIDES.minimal, GUIDES.monitor],
   'cyberpunk-neon-nights': [GUIDES.dark, GUIDES.monitor, GUIDES.dual],
   'aesthetic-phone-wallpapers': [GUIDES.phone, GUIDES.depth, GUIDES.lockHome],
-  'cozy-winter-desktop': [GUIDES.winter, GUIDES.desktop, GUIDES.monitor],
+  'cozy-winter-desktop': [GUIDES.cozyAesthetic, GUIDES.cozyTag, GUIDES.winter, GUIDES.icons, GUIDES.monitor],
   'minimal-work-desktop': [GUIDES.minimal, GUIDES.icons, GUIDES.monitor],
   'dark-mode-lock-screens': [GUIDES.amoled, GUIDES.lockHome, GUIDES.depth],
   'dual-monitor-panoramas': [GUIDES.dual, GUIDES.ultrawide, GUIDES.blurry],
   'calm-nature-for-focus': [GUIDES.desktop, GUIDES.rotate, GUIDES.monitor],
   'architectural-light-brutalism': [GUIDES.minimal, GUIDES.monitor, GUIDES.icons],
   'oled-gaming-desktop-4k': [GUIDES.dark, GUIDES.oledBurnIn, GUIDES.monitor, GUIDES.handheld, GUIDES.res4k],
-  'cozy-aesthetic-desktop': [GUIDES.minimal, GUIDES.icons, GUIDES.focus],
+  'cozy-aesthetic-desktop': [GUIDES.warmGolden, GUIDES.minimal, GUIDES.icons, GUIDES.focus],
   'discipline-lock-screens': [GUIDES.motivation, GUIDES.lockHome, GUIDES.depth],
   'stoic-phone-wallpapers': [GUIDES.motivation, GUIDES.lockHome, GUIDES.depth],
   'study-focus-desktops': [GUIDES.motivation, GUIDES.desktop, GUIDES.monitor],
@@ -76,7 +79,7 @@ const breadcrumbJsonLd = {
 };
 ---
 <Base
-  title={`${col.title} Wallpapers`}
+  title={col.seoTitle ?? `${col.title} Wallpapers`}
   description={col.description}
   jsonLd={breadcrumbJsonLd}
 >
