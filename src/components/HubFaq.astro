@@ -1,0 +1,77 @@
+---
+export interface FaqItem {
+  q: string;
+  a: string;
+}
+
+interface Props {
+  items: FaqItem[];
+  heading?: string;
+  id?: string;
+}
+
+const { items, heading = 'Frequently asked questions', id = 'hub-faq-heading' } = Astro.props;
+---
+<section class="hub-faq prose" aria-labelledby={id}>
+  <h2 id={id}>{heading}</h2>
+  <div class="hub-faq-list">
+    {items.map((item) => (
+      <details class="hub-faq-item">
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  .hub-faq {
+    margin-top: 2rem;
+    max-width: 72ch;
+  }
+  .hub-faq h2 {
+    font-size: 1.15rem;
+    margin: 0 0 0.75rem;
+  }
+  .hub-faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .hub-faq-item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    padding: 0 1rem;
+  }
+  .hub-faq-item summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding: 0.7rem 0;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .hub-faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+  .hub-faq-item summary::after {
+    content: '+';
+    flex-shrink: 0;
+    font-size: 1.1rem;
+    line-height: 1;
+    color: var(--muted);
+  }
+  .hub-faq-item[open] summary::after {
+    content: '−';
+  }
+  .hub-faq-item p {
+    margin: 0 0 0.85rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+</style>

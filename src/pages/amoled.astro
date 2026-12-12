@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
+import HubFaq from '../components/HubFaq.astro';
 import { getBrowseWallpapers, getColorFamily } from '../lib/utils';
 
 const all = await getBrowseWallpapers();
@@ -9,6 +10,21 @@ const items = all.filter(
     w.data.tags.some((t) => t === 'amoled' || t === 'oled') ||
     (w.data.category === 'dark' && getColorFamily(w.data.color) === 'black'),
 );
+
+const faqs = [
+  {
+    q: 'Do pure black AMOLED wallpapers really save battery?',
+    a: 'Yes. On OLED and AMOLED displays, pure #000000 pixels switch off individually, lowering screen power draw compared to bright or white backgrounds.',
+  },
+  {
+    q: 'Will these AMOLED wallpapers work on iPhone, Samsung Galaxy, and Pixel?',
+    a: 'Yes. Portrait QHD and 4K desktop downloads are sized for modern OLED smartphones (iPhone Pro, Galaxy S/Ultra, Pixel Pro) as well as OLED monitors.',
+  },
+  {
+    q: 'Can I make my own custom pure-black OLED wallpaper?',
+    a: 'Yes. Open the Wallpaper Maker, pick Black under Colours, add your words if you like and download it at your exact screen resolution.',
+  },
+];
 
 const pageUrl = new URL('/amoled/', Astro.site).href;
 const jsonLd = [
@@ -39,32 +55,11 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: 'Do pure black AMOLED wallpapers really save battery?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Yes. On OLED and AMOLED displays, pure #000000 pixels switch off individually, lowering screen power draw compared to bright or white backgrounds.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Will these AMOLED wallpapers work on iPhone, Samsung Galaxy, and Pixel?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Yes. Portrait QHD and 4K desktop downloads are sized for modern OLED smartphones (iPhone Pro, Galaxy S/Ultra, Pixel Pro) as well as OLED monitors.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Can I make my own custom pure-black OLED wallpaper?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Yes. Open the Wallpaper Maker, pick Black under Colours, add your words if you like and download it at your exact screen resolution.',
-        },
-      },
-    ],
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
   },
 ];
 ---
@@ -98,4 +93,6 @@ const jsonLd = [
       Unlike LCD panels with an always-on backlight, OLED and AMOLED displays illuminate each pixel individually. Choosing a deep black backdrop with crisp neon, gold, or cobalt accents lowers power draw and keeps your Lock Screen clock razor sharp. Want a pure black screen with your own words? Pick <em>Black</em> in the <a href="/create/">Wallpaper Maker</a>. Concerned about wear? See <a href="/guides/oled-burn-in/">what really causes OLED burn-in</a>.
     </p>
   </section>
+
+  <HubFaq items={faqs} id="amoled-faq-heading" />
 </Base>

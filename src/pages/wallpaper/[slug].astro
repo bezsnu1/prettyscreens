@@ -171,16 +171,32 @@ const pinMediaUrl = fs.existsSync(path.join(process.cwd(), 'public', pinFile.sli
   : fullAbsUrl;
 const pinterestHref = `https://www.pinterest.com/pin/create/button/?url=${encodeURIComponent(pageAbsUrl)}&media=${encodeURIComponent(pinMediaUrl)}&description=${encodeURIComponent(`${d.title} – Free wallpaper from ${SITE.name}`)}`;
 
+const primaryExt = d.downloads[0].file.split('.').pop()?.toLowerCase();
+const encodingFormat =
+  primaryExt === 'webp'
+    ? 'image/webp'
+    : primaryExt === 'png'
+      ? 'image/png'
+      : primaryExt === 'avif'
+        ? 'image/avif'
+        : 'image/jpeg';
+const publishedDate = d.added.toISOString().slice(0, 10);
+
 const imageJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ImageObject',
   name: d.title,
   description: d.description,
+  url: pageAbsUrl,
   contentUrl: fullAbsUrl,
   thumbnailUrl: new URL(img(d.thumb), Astro.site).href,
+  representativeOfPage: true,
+  isAccessibleForFree: true,
+  encodingFormat,
   width: d.width,
   height: d.height,
-  uploadDate: d.added.toISOString().slice(0, 10),
+  datePublished: publishedDate,
+  uploadDate: publishedDate,
   keywords: d.tags.join(', '),
   license: termsUrl,
   acquireLicensePage: termsUrl,

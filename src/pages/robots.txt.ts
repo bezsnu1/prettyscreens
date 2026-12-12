@@ -1,8 +1,24 @@
 import type { APIRoute } from 'astro';
-export const GET: APIRoute = ({ site }) =>
-  new Response(
-    `User-agent: *\nAllow: /\n\nSitemap: ${new URL('/sitemap-index.xml', site).href}\nSitemap: ${new URL('/sitemap-images.xml', site).href}\n`,
-    {
-      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-    }
-  );
+
+const AI_SEARCH_BOTS = [
+  'OAI-SearchBot',
+  'GPTBot',
+  'ChatGPT-User',
+  'PerplexityBot',
+  'ClaudeBot',
+  'Claude-SearchBot',
+  'Google-Extended',
+  'Applebot-Extended',
+];
+
+export const GET: APIRoute = ({ site }) => {
+  const aiRules = AI_SEARCH_BOTS.map((bot) => `User-agent: ${bot}\nAllow: /`).join('\n\n');
+  const body =
+    `User-agent: *\nAllow: /\n\n${aiRules}\n\n` +
+    `Sitemap: ${new URL('/sitemap-index.xml', site).href}\n` +
+    `Sitemap: ${new URL('/sitemap-images.xml', site).href}\n`;
+
+  return new Response(body, {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+};

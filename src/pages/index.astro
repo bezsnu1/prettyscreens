@@ -67,12 +67,34 @@ const categoryMeta = categories.map((cat) => {
 const colorIds: ColorFamily[] = ['black', 'blue', 'purple', 'red', 'pink', 'orange', 'green', 'white'];
 const colors = colorIds.map((id) => [id, COLOR_META[id].label] as const);
 
+const siteHomeUrl = new URL('/', Astro.site).href;
+const organizationJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': `${siteHomeUrl}#organization`,
+  name: SITE.name,
+  url: siteHomeUrl,
+  logo: new URL('/icon-512.png', Astro.site).href,
+  email: SITE.contactEmail,
+  description:
+    'Independent curated gallery of sharp 4K desktop and phone wallpapers plus a free in-browser Wallpaper Maker, with zero watermarks and zero sign-up.',
+  knowsAbout: [
+    '4K Wallpapers',
+    'AMOLED Wallpapers',
+    'Desktop Backgrounds',
+    'Phone Wallpapers',
+    'Ultrawide Wallpapers',
+    'Wallpaper Maker',
+    'Display Resolution',
+  ],
+};
 const websiteJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: SITE.name,
-  url: new URL('/', Astro.site).href,
+  url: siteHomeUrl,
   description: SITE.description,
+  publisher: { '@id': `${siteHomeUrl}#organization` },
   potentialAction: {
     '@type': 'SearchAction',
     target: {
@@ -83,7 +105,7 @@ const websiteJsonLd = {
   },
 };
 ---
-<Base jsonLd={websiteJsonLd} preloadFont={false}>
+<Base jsonLd={[organizationJsonLd, websiteJsonLd]} preloadFont={false}>
   <section class="hero" aria-labelledby="hero-heading">
     {featured && (
       <picture>

@@ -1,0 +1,80 @@
+import type { APIRoute } from 'astro';
+import { SITE } from '../site.config.mjs';
+import { getColorFamily, getWallpapers, isMotivation } from '../lib/utils';
+
+export const GET: APIRoute = async ({ site }) => {
+  const base = site ?? new URL(SITE.url);
+  const abs = (p: string) => new URL(p, base).href;
+
+  const all = await getWallpapers();
+  const quotes = all.filter(isMotivation);
+  const browse = all.filter((w) => !isMotivation(w));
+  const count4k = browse.filter((w) => Math.max(w.data.width, w.data.height) >= 3840).length;
+  const countDesktop = browse.filter((w) => w.data.orientation === 'landscape').length;
+  const countPhone = browse.filter((w) => w.data.orientation === 'portrait').length;
+  const countUltrawide = browse.filter((w) => w.data.orientation === 'landscape' && w.data.width / w.data.height >= 2.0).length;
+  const countDual32x9 = browse.filter((w) => w.data.orientation === 'landscape' && w.data.width / w.data.height >= 3.0).length;
+  const countAmoled = browse.filter(
+    (w) =>
+      w.data.tags.some((t) => t === 'amoled' || t === 'oled') ||
+      (w.data.category === 'dark' && getColorFamily(w.data.color) === 'black'),
+  ).length;
+  const updated = all[0]?.data.added ? all[0].data.added.toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
+
+  const lines = [
+    `# ${SITE.name}`,
+    '',
+    `> ${SITE.name} is an independent curated gallery of sharp 4K desktop and phone wallpapers plus a free in-browser Wallpaper Maker, with zero watermarks and zero sign-up.`,
+    '',
+    '## Catalog Snapshot',
+    '',
+    `- Active general wallpapers: ${browse.length} (all free for personal use, watermark-free)`,
+    `- Motivational quote wallpapers (/motivation/): ${quotes.length} (kept isolated from general browse hubs)`,
+    `- True 4K UHD (3840x2160+): ${count4k}`,
+    `- AMOLED & OLED dark: ${countAmoled}`,
+    `- Desktop (landscape): ${countDesktop}`,
+    `- Phone (portrait QHD / iPhone / Android): ${countPhone}`,
+    `- Ultrawide (21:9 & 32:9): ${countUltrawide} (including ${countDual32x9} native 5120x1440 dual-monitor 32:9 panoramas)`,
+    `- Latest catalog update: ${updated}`,
+    '',
+    '## Main Hubs',
+    '',
+    `- [True 4K UHD Wallpapers](${abs('/4k/')}): Native 3840x2160+ desktop backgrounds with zero upscaling`,
+    `- [Desktop Wallpapers](${abs('/desktop/')}): Widescreen 4K, 2K QHD, and Full HD wallpapers for Windows, macOS, and Linux`,
+    `- [Phone Wallpapers](${abs('/phone/')}): Vertical QHD and Full HD lock-screen and home-screen backgrounds for iPhone and Android`,
+    `- [AMOLED & OLED Dark Wallpapers](${abs('/amoled/')}): True-black and low-glare scenes built for OLED displays`,
+    `- [Ultrawide & Dual-Monitor Wallpapers](${abs('/ultrawide/')}): Continuous 21:9 (3440x1440) and 32:9 (5120x1440 / 3840x1080) panoramas`,
+    `- [Wallpaper Maker](${abs('/create/')}): Free private in-browser tool to add text or crop photos for any screen size`,
+    `- [Calendar Wallpaper Maker](${abs('/calendar/')}): Create monthly calendar wallpapers sized for desktop or phone`,
+    `- [Matching Desktop & Phone Sets](${abs('/matching/')}): Coordinated desktop and mobile pairs from the same visual theme`,
+    `- [Curated Collections](${abs('/collections/')}): Hand-picked mood sets including OLED Gaming 4K, Cozy Aesthetic, Dual-Monitor Panoramas, and Calm Minimal`,
+    `- [Wallpaper Guides](${abs('/guides/')}): Practical technical guides on screen resolutions, OLED care, scaling, and device setup`,
+    '',
+    '## Technical Guides',
+    '',
+    `- [How to Fix Blurry Wallpapers](${abs('/guides/blurry-wallpaper-fix/')}): Diagnosing resolution mismatch, JPEG recompression, and OS scaling`,
+    `- [Screen Resolutions Guide](${abs('/guides/screen-resolutions/')}): Exact pixel dimensions for 4K, QHD, ultrawide, iPhone, Android, and iPad screens`,
+    `- [AMOLED Wallpapers & Battery Life](${abs('/guides/amoled-battery/')}): How true-black #000000 pixels reduce power draw on OLED displays`,
+    `- [OLED Burn-In & Wallpapers](${abs('/guides/oled-burn-in/')}): Practical wallpaper and taskbar habits for OLED monitors and phones`,
+    `- [Dual Monitor Wallpaper Setup](${abs('/guides/dual-monitor/')}): Spanning 3840x1080 and 5120x1440 panoramas cleanly across two screens`,
+    `- [Ultrawide Wallpaper Guide](${abs('/guides/ultrawide/')}): Choosing and fitting 21:9 (3440x1440) and 32:9 wallpapers without awkward crops`,
+    `- [Best 4K Monitor Wallpaper Settings](${abs('/guides/best-4k-monitor-settings/')}): Preventing compression and banding on Windows 11 and macOS HiDPI screens`,
+    `- [iPhone Depth Effect Wallpapers](${abs('/guides/iphone-depth-effect/')}): Framing vertical lock screens so the iOS clock layers cleanly behind subjects`,
+    `- [How to Set a Wallpaper on Windows 11](${abs('/guides/windows-11/')}): Fill, Span, per-monitor backgrounds, and sharpness tips`,
+    `- [How to Set a Wallpaper on macOS](${abs('/guides/macos/')}): Retina HiDPI display settings, Spaces, and multi-monitor backgrounds`,
+    `- [Color Banding Fix](${abs('/guides/color-banding-fix/')}): Eliminating gradient stepping on dark 4K and OLED wallpapers`,
+    `- [Gaming Handheld Wallpapers](${abs('/guides/gaming-handheld-wallpapers/')}): 16:9 and 16:10 backgrounds for Steam Deck, ROG Ally, Legion Go, and Switch OLED`,
+    '',
+    '## Site Information & Sitemaps',
+    '',
+    `- [About ${SITE.name}](${abs('/about/')}): Editorial standards, curation process, and catalog stats`,
+    `- [Terms of Use & Licensing](${abs('/terms/')}): Free personal use license and attribution rules`,
+    `- [XML Sitemap Index](${abs('/sitemap-index.xml')}): Full list of indexable pages`,
+    `- [Image Sitemap](${abs('/sitemap-images.xml')}): Direct high-resolution wallpaper image URLs and metadata`,
+    '',
+  ];
+
+  return new Response(lines.join('\n'), {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+};

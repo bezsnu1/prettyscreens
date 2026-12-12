@@ -2,10 +2,26 @@
 import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
 import Ad from '../components/Ad.astro';
+import HubFaq from '../components/HubFaq.astro';
 import { getBrowseWallpapers } from '../lib/utils';
 
 const all = await getBrowseWallpapers();
 const items = all.filter((w) => w.data.orientation === 'portrait');
+
+const faqs = [
+  {
+    q: 'What resolution are the phone wallpapers?',
+    a: 'Vertical phone wallpapers are provided in QHD (1440×2560 / 1290×2796) and Full HD (1080×1920) so they stay razor-sharp on Retina and OLED displays.',
+  },
+  {
+    q: 'Can I preview how a wallpaper looks on my Lock Screen before downloading?',
+    a: 'Yes. Every wallpaper page includes interactive Lock Screen and Home Screen icon previews, and you can also toggle UI preview inside the Discover Swipe Feed.',
+  },
+  {
+    q: 'How do I avoid blurry cropping on iPhone or Android?',
+    a: 'Download the native vertical QHD file or pick Crop to fit → My screen (auto crop) in the Size menu on the wallpaper page.',
+  },
+];
 
 const jsonLd = [
   {
@@ -19,32 +35,11 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: 'What resolution are the phone wallpapers?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Vertical phone wallpapers are provided in QHD (1440×2560 / 1290×2796) and Full HD (1080×1920) so they stay razor-sharp on Retina and OLED displays.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Can I preview how a wallpaper looks on my Lock Screen before downloading?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Yes. Every wallpaper page includes interactive Lock Screen and Home Screen icon previews, and you can also toggle UI preview inside the Discover Swipe Feed.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'How do I avoid blurry cropping on iPhone or Android?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Download the native vertical QHD file or pick Crop to fit → My screen (auto crop) in the Size menu on the wallpaper page.',
-        },
-      },
-    ],
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
   },
 ];
 ---
@@ -88,4 +83,6 @@ const jsonLd = [
       check your phone's exact pixel size in the <a href="/guides/screen-resolutions/">Screen Resolution Guide</a>. If a wallpaper looks zoomed in or cut off after you set it, read <a href="/guides/wallpaper-zoomed-or-cropped/">how to fix a zoomed or cropped wallpaper</a>.
     </p>
   </section>
+
+  <HubFaq items={faqs} id="phone-faq-heading" />
 </Base>

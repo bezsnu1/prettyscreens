@@ -1,10 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
+import HubFaq from '../components/HubFaq.astro';
 import { getBrowseWallpapers } from '../lib/utils';
 
 const all = await getBrowseWallpapers();
 const items = all.filter((w) => Math.max(w.data.width, w.data.height) >= 3840);
+
+const faqs = [
+  {
+    q: 'Are these wallpapers native 4K (3840×2160) without upscaling?',
+    a: 'Yes. Every wallpaper listed on the /4k/ hub is natively rendered at 3840×2160 or higher, with crisp 2K QHD and 1080p tiers also provided.',
+  },
+  {
+    q: 'Can I download 4K wallpapers for free without an account?',
+    a: 'Yes. All downloads are completely free for personal desktop and mobile use, with no sign-up wall or watermarks.',
+  },
+  {
+    q: 'How do I fit a 4K wallpaper to an ultrawide 3440×1440 monitor?',
+    a: 'Open any wallpaper page, expand More sizes and pick Ultrawide monitor (3440×1440) or Fit my screen exactly to export an exact crop, or make your own ultrawide wallpaper in the Wallpaper Maker.',
+  },
+];
 
 const pageUrl = new URL('/4k/', Astro.site).href;
 const jsonLd = [
@@ -35,32 +51,11 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: 'Are these wallpapers native 4K (3840×2160) without upscaling?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Yes. Every wallpaper listed on the /4k/ hub is natively rendered at 3840×2160 or higher, with crisp 2K QHD and 1080p tiers also provided.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Can I download 4K wallpapers for free without an account?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Yes. All downloads are completely free for personal desktop and mobile use, with no sign-up wall or watermarks.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'How do I fit a 4K wallpaper to an ultrawide 3440×1440 monitor?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Open any wallpaper page, expand More sizes and pick Ultrawide monitor (3440×1440) or Fit my screen exactly to export an exact crop, or make your own ultrawide wallpaper in the Wallpaper Maker.',
-        },
-      },
-    ],
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
   },
 ];
 ---
@@ -94,4 +89,6 @@ const jsonLd = [
       Always download the 3840×2160 tier for 27–32″ UHD monitors, or use our <a href="/create/">Wallpaper Maker</a> to export your own 3440×1440, 5120×1440 or exact-screen PNG. Need setup tips? Read our <a href="/guides/windows-11/">Windows 11</a> or <a href="/guides/macos/">macOS</a> wallpaper guides.
     </p>
   </section>
+
+  <HubFaq items={faqs} id="fourk-faq-heading" />
 </Base>

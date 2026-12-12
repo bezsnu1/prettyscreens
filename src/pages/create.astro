@@ -15,7 +15,13 @@ const jsonLd = {
   url: pageUrl,
   applicationCategory: 'DesignApplication',
   operatingSystem: 'Any (web browser)',
+  isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: new URL('/', Astro.site).href,
+  },
   description:
     'Make your own wallpaper: pick a photo, a soft colour or your own picture, add words in a clean style and download it sized for your phone, tablet, 4K monitor, ultrawide or two monitors.',
 };

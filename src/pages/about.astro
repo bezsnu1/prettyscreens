@@ -9,14 +9,37 @@ const countQuotes = all.filter(isMotivation).length;
 const countPhotos = all.length - countQuotes;
 const countAmoled = all.filter((w) => w.data.tags.some((t) => ['amoled', 'oled'].includes(t.toLowerCase()))).length;
 const latestDate = all[0]?.data.added ? all[0].data.added.toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
-    { '@type': 'ListItem', position: 2, name: 'About', item: new URL('/about/', Astro.site).href },
-  ],
-};
+const siteHomeUrl = new URL('/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: siteHomeUrl },
+      { '@type': 'ListItem', position: 2, name: 'About', item: new URL('/about/', Astro.site).href },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': `${siteHomeUrl}#organization`,
+    name: SITE.name,
+    url: siteHomeUrl,
+    logo: new URL('/icon-512.png', Astro.site).href,
+    email: SITE.contactEmail,
+    description:
+      'Independent curated gallery of sharp 4K desktop and phone wallpapers plus a free in-browser Wallpaper Maker, with zero watermarks and zero sign-up.',
+    knowsAbout: [
+      '4K Wallpapers',
+      'AMOLED Wallpapers',
+      'Desktop Backgrounds',
+      'Phone Wallpapers',
+      'Ultrawide Wallpapers',
+      'Wallpaper Maker',
+      'Display Resolution',
+    ],
+  },
+];
 ---
 <Base title={`About ${SITE.name} – 4K Wallpapers & Wallpaper Maker`} description={`Learn about ${SITE.name} – ${all.length} curated HD, 2K, and ${count4k} true 4K wallpapers plus a simple wallpaper maker, free for personal use.`} jsonLd={jsonLd}>
   <nav class="breadcrumbs" aria-label="Breadcrumb">

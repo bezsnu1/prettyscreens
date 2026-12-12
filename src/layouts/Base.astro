@@ -76,7 +76,40 @@ const navLinks = [
 const onSaved = pathname.startsWith('/saved/');
 const onCreate = pathname.startsWith('/create/') || pathname.startsWith('/motivation/create/');
 
-const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const rawJsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const isGuidePage = pathname.startsWith('/guides/') && pathname !== '/guides/';
+const hasArticleSchema = rawJsonLdList.some((item) => {
+  const t = (item as { '@type'?: string | string[] })?.['@type'];
+  return Array.isArray(t) ? t.includes('Article') || t.includes('TechArticle') : t === 'Article' || t === 'TechArticle';
+});
+const siteHomeUrl = new URL('/', Astro.site).href;
+const orgRef = {
+  '@type': 'Organization',
+  '@id': `${siteHomeUrl}#organization`,
+  name: SITE.name,
+  url: siteHomeUrl,
+  logo: {
+    '@type': 'ImageObject',
+    url: new URL('/icon-512.png', Astro.site).href,
+  },
+};
+const guideArticleSchema =
+  isGuidePage && !hasArticleSchema
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: title || fullTitle,
+        description,
+        url: canonical,
+        mainEntityOfPage: canonical,
+        inLanguage: 'en',
+        isAccessibleForFree: true,
+        dateModified: new Date().toISOString().slice(0, 10),
+        author: orgRef,
+        publisher: orgRef,
+      }
+    : null;
+const jsonLdList = guideArticleSchema ? [...rawJsonLdList, guideArticleSchema] : rawJsonLdList;
 const safeJsonLd = (schema: object) => JSON.stringify(schema).replace(/</g, '\\u003c');
 const seasonLinks = builtSeasons(await getBrowseWallpapers()).map(({ s }) => s);
 const searchIndexUrl = await getSearchIndexUrl();
@@ -91,7 +124,10 @@ const searchIndexUrl = await getSearchIndexUrl();
     <meta name="theme-color" content="#0b0b0c" id="meta-theme-color" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta
+      name="robots"
+      content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}
+    />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
