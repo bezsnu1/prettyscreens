@@ -10,10 +10,16 @@ export interface CuratedCollection {
   intro?: string;
   /** The page is built (and linked) only once this many wallpapers match. Default 1. */
   minItems?: number;
+  /** Only dedicated motivation collections may include quote wallpapers (all other collections exclude /motivation/). */
+  includeMotivation?: boolean;
   match: (wp: CollectionEntry<'wallpapers'>) => boolean;
   /** Optional: only pictures passing this test may be used as the cover on /collections/. */
   coverFilter?: (wp: CollectionEntry<'wallpapers'>) => boolean;
 }
+
+/** Quote wallpapers live exclusively in /motivation/ and dedicated motivation collections. */
+export const isMotivationWallpaper = (wp: { data: { category: string; tags: string[] } }) =>
+  wp.data.category === 'motivation' || wp.data.tags.includes('motivation');
 
 /** Perceived brightness (0-255) of a wallpaper's dominant colour. */
 export const luma = (wp: CollectionEntry<'wallpapers'>) => {
@@ -763,6 +769,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     intro:
       'Phone lock screens that carry one short, firm line about showing up and keeping your word. Each piece uses a dark desert, gold or mountain scene, with the text placed low so the clock and notifications stay clear. Set one as your lock screen to see the reminder every time you pick up the phone.',
     minItems: 6,
+    includeMotivation: true,
     match: (wp) => wp.data.orientation === 'portrait' && hasTag(wp, 'discipline'),
   },
   {
@@ -774,6 +781,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     intro:
       'Lines from Seneca and Marcus Aurelius set in a calm serif over cold coasts, fjords and aurora skies. The text sits in the lower part of the screen, away from the clock and the notification area. They suit a lock screen you glance at many times a day, when a short reminder to stay steady is more useful than a photo alone.',
     minItems: 6,
+    includeMotivation: true,
     match: (wp) => wp.data.orientation === 'portrait' && hasTag(wp, 'stoic'),
   },
   {
@@ -785,10 +793,21 @@ export const COLLECTIONS: CuratedCollection[] = [
     intro:
       'Desktop backgrounds for long study sessions: plain concrete, stone and soft light with a single short line about deep work. The text sits to one side, so windows and icons are not covered. Use them on a laptop or monitor when you want a quiet nudge to start, without a busy picture pulling your eyes away from the page.',
     minItems: 6,
+    includeMotivation: true,
     match: (wp) => wp.data.orientation === 'landscape' && hasTag(wp, 'study and focus'),
   },
 ];
 
+/** Match helper enforcing strict /motivation/ isolation for all general collections. */
+export const matchesCollection = (col: CuratedCollection, wp: CollectionEntry<'wallpapers'>): boolean =>
+  (col.includeMotivation ? true : !isMotivationWallpaper(wp)) && col.match(wp);
+
+/** Return wallpapers belonging to a collection while blocking /motivation/ leaks in general collections. */
+export const filterCollectionWallpapers = <T extends CollectionEntry<'wallpapers'>>(
+  col: CuratedCollection,
+  all: T[],
+): T[] => all.filter((wp) => matchesCollection(col, wp));
+
 /** Collections with enough wallpapers to publish (see `minItems`). */
 export const liveCollections = (all: CollectionEntry<'wallpapers'>[]) =>
-  COLLECTIONS.filter((c) => all.filter(c.match).length >= (c.minItems ?? 1));
+  COLLECTIONS.filter((c) => filterCollectionWallpapers(c, all).length >= (c.minItems ?? 1));

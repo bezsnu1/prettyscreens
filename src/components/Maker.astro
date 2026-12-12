@@ -899,7 +899,11 @@ const SIZES = [
     .mk-pos-layout { grid-template-columns: 1fr; }
     .mk-pos-grid { max-width: 150px; }
     .mk-styles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .mk-step-nav button { font-size: 0.74rem; padding: 0 0.2rem; }
+    .mk-step-nav { grid-template-columns: 1.48fr 0.84fr 0.84fr 0.96fr; gap: 2px; padding: 3px; }
+    .mk-step-nav button { font-size: 0.72rem; padding: 0 0.2rem; }
+  }
+  @media (max-width: 400px) {
+    .mk-step-nav button { font-size: 0.7rem; padding: 0 0.14rem; }
   }
   @media (max-width: 959px) { .mk { padding-bottom: 76px; } }
   @media (min-width: 821px) and (max-width: 959px) { .mk-mini { bottom: 14px; } }

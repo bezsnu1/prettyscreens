@@ -196,16 +196,27 @@ const applyTheme = (next: 'light' | 'dark') => {
   const commit = () => {
     document.documentElement.setAttribute('data-theme', next);
     const meta = document.getElementById('meta-theme-color');
-    if (meta) meta.setAttribute('content', next === 'light' ? '#f6f5f0' : '#0b0b0c');
+    if (meta) meta.setAttribute('content', next === 'light' ? '#fbfbfd' : '#000000');
     try {
       localStorage.setItem('wh_theme_v1', next);
     } catch {}
   };
-  const docWithVT = document as Document & { startViewTransition?: (cb: () => void) => void };
+  const docWithVT = document as Document & {
+    startViewTransition?: (cb: () => void) => {
+      ready?: Promise<unknown>;
+      finished?: Promise<unknown>;
+      updateCallbackDone?: Promise<unknown>;
+    } | void;
+  };
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (docWithVT.startViewTransition && !reduceMotion) {
     try {
-      docWithVT.startViewTransition(commit);
+      const vt = docWithVT.startViewTransition(commit);
+      if (vt) {
+        vt.ready?.catch(() => {});
+        vt.finished?.catch(() => {});
+        vt.updateCallbackDone?.catch(() => {});
+      }
       return;
     } catch {}
   }

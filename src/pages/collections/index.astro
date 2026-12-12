@@ -1,16 +1,16 @@
 ---
 import Base from '../../layouts/Base.astro';
 import '../../styles/cat-cards.css';
-import { liveCollections } from '../../lib/collections';
-import { curateOrder, getWallpapers, img } from '../../lib/utils';
+import { filterCollectionWallpapers, liveCollections } from '../../lib/collections';
+import { curateOrder, getBrowseWallpapers, img } from '../../lib/utils';
 
-const all = await getWallpapers();
+const all = await getBrowseWallpapers();
 // Covers: best-ordered, text-free pictures, and no picture reused across collections
 // (as long as a collection has enough unused candidates).
 const used = new Set<string>();
 const cards = liveCollections(all).map((col) => {
-  const items = all.filter(col.match);
-  const ordered = curateOrder(items.filter((w) => !w.data.tags.includes('motivation')));
+  const items = filterCollectionWallpapers(col, all);
+  const ordered = curateOrder(items);
   const fitted = col.coverFilter ? ordered.filter(col.coverFilter) : ordered;
   const pool = fitted.length >= 3 ? fitted : ordered.length >= 3 ? ordered : items;
   const fresh = pool.filter((w) => !used.has(w.id));

@@ -20,7 +20,6 @@ import {
   type MakerGradType,
   type MakerPhotoFilter,
   type MakerScale,
-  type MakerTextBack,
 } from '../lib/maker-state';
 
 type Src = {
