@@ -108,11 +108,6 @@
   }
 }
 
-/* Native CSS Cross-Document View Transitions (C4) */
-@view-transition {
-  navigation: auto;
-}
-
 /* New badge on cards (C8) */
 
 
