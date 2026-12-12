@@ -206,8 +206,15 @@ export const COLLECTIONS: CuratedCollection[] = [
       'Download free cozy winter desktop wallpapers in crisp 4K: snowy alpine cabins, soft blue-hour peaks, glowing auroras, and calm frosted scenes. No login.',
     intro:
       'Looking for a calm, cozy winter desktop wallpaper without noisy holiday clutter? This curated 4K widescreen set pairs warm twilight snow cabins, soft frosted horizons, and blue-hour alpine peaks that keep desktop icons easy to read. Bring calm seasonal atmosphere to your workspace with widescreen winter desktop backgrounds that balance crisp cold-weather clarity with quiet visual warmth. Instead of noisy holiday clutter, this collection gathers serene alpine peaks at blue hour, icy glacial lagoons at dusk, emerald northern lights arching over snow ridges, and delicate frosted-glass horizons rendered in high resolution for 1440p and 4K monitors. The cool slate, deep cobalt, and soft silver palettes pair naturally with dark-mode code editors, browsers, and macOS or Windows taskbars without harsh white glare during long winter afternoons. Each wallpaper is composed with open sky or soft atmospheric mist so desktop folders and widgets stay easy to scan. Pick a deep aurora fjord for late-night focus or a pale misty snow ridge for bright morning light.',
-    coverFilter: (wp) => wp.data.category === 'nature' || hasAny(wp, ['photo', 'christmas']),
+    coverFilter: (wp) =>
+      [
+        'cozy-winter-frosted-window-ceramic-mug-4k',
+        'cozy-winter-hearth-linen-books-lamp-4k',
+      ].includes(wp.id) ||
+      wp.data.category === 'nature' ||
+      hasAny(wp, ['photo', 'christmas']),
     match: (wp) =>
+      !hasTag(wp, 'motivation') &&
       wp.data.orientation === 'landscape' &&
       hasAny(wp, ['winter', 'snow', 'snowy', 'snowfall', 'glacier', 'ice', 'icy', 'frost', 'frosted', 'frozen', 'arctic']),
   },
