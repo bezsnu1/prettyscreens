@@ -1,0 +1,31 @@
+{
+  "title": "Obsidian Ripple & Gold Reflection",
+  "description": "Still black water broken by a delicate concentric ripple catching a single warm brushed-gold light streak in deep OLED shadow. Includes 4K desktop and native phone originals.",
+  "price": "$4",
+  "buyUrl": "",
+  "preview": "/premium/obsidian-ripple-gold-reflection/preview.webp",
+  "thumb": "/premium/obsidian-ripple-gold-reflection/thumb.webp",
+  "phonePreview": {
+    "src": "/premium/obsidian-ripple-gold-reflection/phone.webp",
+    "width": 462,
+    "height": 1000
+  },
+  "series": "Obsidian Minimal",
+  "width": 3840,
+  "height": 2160,
+  "orientation": "landscape",
+  "color": "#080808",
+  "files": [
+    "3840×2160 desktop original (PNG)",
+    "1440×3120 matching phone original (PNG)"
+  ],
+  "tags": [
+    "obsidian-minimal",
+    "dark",
+    "amoled",
+    "water",
+    "gold",
+    "minimal"
+  ],
+  "added": "2026-12-12T15:44:02Z"
+}

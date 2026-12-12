@@ -1,0 +1,31 @@
+{
+  "title": "Volcanic Black Sand Silver Ridge",
+  "description": "Wind-sculpted Icelandic black volcanic sand dune caught in twilight with a crisp silver-pewter crest against velvety matte shadows. Includes 4K desktop and native phone originals.",
+  "price": "$4",
+  "buyUrl": "",
+  "preview": "/premium/volcanic-black-sand-silver-ridge/preview.webp",
+  "thumb": "/premium/volcanic-black-sand-silver-ridge/thumb.webp",
+  "phonePreview": {
+    "src": "/premium/volcanic-black-sand-silver-ridge/phone.webp",
+    "width": 462,
+    "height": 1000
+  },
+  "series": "Obsidian Minimal",
+  "width": 3840,
+  "height": 2160,
+  "orientation": "landscape",
+  "color": "#080808",
+  "files": [
+    "3840×2160 desktop original (PNG)",
+    "1440×3120 matching phone original (PNG)"
+  ],
+  "tags": [
+    "obsidian-minimal",
+    "dark",
+    "minimal",
+    "volcanic",
+    "sand",
+    "nature"
+  ],
+  "added": "2026-12-12T15:44:03Z"
+}

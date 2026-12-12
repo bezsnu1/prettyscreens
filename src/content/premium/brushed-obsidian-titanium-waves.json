@@ -1,0 +1,31 @@
+{
+  "title": "Brushed Obsidian Titanium Waves",
+  "description": "Sculpted matte obsidian-titanium ridges catch a single muted cool reflection across deep charcoal shadows. Includes 4K desktop and native phone originals.",
+  "price": "$4",
+  "buyUrl": "",
+  "preview": "/premium/brushed-obsidian-titanium-waves/preview.webp",
+  "thumb": "/premium/brushed-obsidian-titanium-waves/thumb.webp",
+  "phonePreview": {
+    "src": "/premium/brushed-obsidian-titanium-waves/phone.webp",
+    "width": 462,
+    "height": 1000
+  },
+  "series": "Obsidian Minimal",
+  "width": 3840,
+  "height": 2160,
+  "orientation": "landscape",
+  "color": "#080808",
+  "files": [
+    "3840×2160 desktop original (PNG)",
+    "1440×3120 matching phone original (PNG)"
+  ],
+  "tags": [
+    "obsidian-minimal",
+    "dark",
+    "minimal",
+    "metal",
+    "titanium",
+    "abstract"
+  ],
+  "added": "2026-12-12T15:44:00Z"
+}

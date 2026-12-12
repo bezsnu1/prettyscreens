@@ -1,0 +1,201 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import { getBrowseWallpapers } from '../../lib/utils';
+import '../../styles/guide-tables.css';
+
+const dark4k = (await getBrowseWallpapers())
+  .filter(
+    (w) =>
+      w.data.orientation === 'landscape' &&
+      w.data.width >= 3840 &&
+      (w.data.category === 'dark' || w.data.tags.includes('amoled') || w.data.tags.includes('dark')),
+  )
+  .slice(0, 6);
+
+const pageUrl = new URL('/guides/gaming-handheld-wallpapers/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'Gaming handheld wallpapers', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'Gaming Handheld Wallpapers: Sizes, Contrast & Battery Guide',
+    description:
+      'Pick and set sharp wallpapers on ASUS ROG Ally, Lenovo Legion Go, and Steam Deck. Covers 16:9 vs 16:10 sizes, launcher legibility, OLED battery, and docking.',
+    mainEntityOfPage: pageUrl,
+  },
+];
+---
+<Base
+  title="Gaming Handheld Wallpapers: Sizes, Contrast & Battery Guide"
+  description="Pick and set sharp wallpapers on ASUS ROG Ally, Lenovo Legion Go, and Steam Deck. Covers 16:9 vs 16:10 sizes, launcher legibility, OLED battery, and docking."
+  type="article"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Gaming handheld wallpapers</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>Gaming handheld wallpapers: sizes, contrast, and battery tips</h1>
+    <p class="muted">
+      Portable gaming PCs pack high-density screens into 7-inch to 8.8-inch displays that sit close to your eyes and get
+      docked to living-room TVs or desktop monitors. A background that looks fine on a 27-inch desk screen can feel busy
+      behind game tiles or blur badly when you plug into a 4K display. Here is how to choose and set clean, sharp
+      wallpapers on Windows and Linux handhelds without hurting legibility or battery life.
+    </p>
+
+    <h2>Step 1: Match your handheld's screen shape and resolution</h2>
+    <p>Most modern gaming handhelds use either <strong>16:9</strong> or <strong>16:10</strong> landscape panels:</p>
+    <div class="res-table-wrap">
+      <table class="res-table">
+        <thead>
+          <tr>
+            <th>Handheld</th>
+            <th>Native resolution</th>
+            <th>Aspect ratio</th>
+            <th>Panel type</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>ASUS ROG Ally / Ally X</td>
+            <td>1920 × 1080</td>
+            <td>16:9</td>
+            <td>IPS LCD</td>
+          </tr>
+          <tr>
+            <td>MSI Claw (7-inch)</td>
+            <td>1920 × 1080</td>
+            <td>16:9</td>
+            <td>IPS LCD</td>
+          </tr>
+          <tr>
+            <td>Lenovo Legion Go</td>
+            <td>2560 × 1600</td>
+            <td>16:10</td>
+            <td>IPS LCD</td>
+          </tr>
+          <tr>
+            <td>Steam Deck / Steam Deck OLED</td>
+            <td>1280 × 800</td>
+            <td>16:10</td>
+            <td>LCD / OLED</td>
+          </tr>
+          <tr>
+            <td>Nintendo Switch OLED</td>
+            <td>1280 × 720</td>
+            <td>16:9</td>
+            <td>OLED (fixed OS themes)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Because <strong>16:10</strong> is only slightly taller than <strong>16:9</strong>, standard 16:9 landscape
+      wallpapers crop only a slim strip from the left and right edges. Always download the full
+      <a href="/4k/">4K desktop file</a> instead of a small 720p or 1080p crop. A high-resolution source downscales
+      cleanly on an 8-inch display and stays razor-sharp when you dock the handheld to a 1440p monitor or 4K TV. For a
+      full breakdown of aspect ratios, see our <a href="/guides/aspect-ratios/">aspect ratios guide</a>.
+    </p>
+
+    <h2>Step 2: Set the wallpaper on your handheld</h2>
+    <ul>
+      <li>
+        <strong>ASUS ROG Ally, Legion Go, and MSI Claw (Windows 11):</strong> open your browser, click
+        <strong>Download</strong> on the wallpaper page, save the image inside <strong>Pictures</strong>, then
+        right-click (or long-press on the touchscreen) and choose <strong>Set as desktop background</strong>. In
+        <strong>Settings → Personalization → Background</strong>, keep <strong>Choose a fit</strong> on
+        <strong>Fill</strong> so nothing stretches. More Windows shortcuts are in our
+        <a href="/guides/windows-11/">Windows 11 wallpaper guide</a>.
+      </li>
+      <li>
+        <strong>Steam Deck (Desktop Mode):</strong> switch to Desktop Mode (KDE Plasma), save the file to
+        <strong>Pictures</strong>, right-click the desktop, and select <strong>Configure Desktop and Wallpaper</strong>.
+        Follow our step-by-step <a href="/guides/steam-deck/">Steam Deck wallpaper guide</a> for dual-screen docking and
+        slideshow settings.
+      </li>
+      <li>
+        <strong>Playnite or custom Windows launchers:</strong> if you boot straight into a fullscreen game library like
+        Playnite, point the theme background to the same calm landscape file so switching between Windows and your
+        library feels cohesive.
+      </li>
+      <li>
+        <strong>Nintendo Switch OLED:</strong> Nintendo's stock home menu only offers <strong>Basic White</strong> and
+        <strong>Basic Black</strong> themes rather than custom image uploads. Choosing <strong>Basic Black</strong>
+        gives the deepest contrast and lowest OLED power draw between games.
+      </li>
+    </ul>
+
+    <h2>Step 3: Keep game tiles and small icons readable</h2>
+    <p>
+      On a 7-inch touchscreen running Windows at 150% scaling, desktop shortcuts, taskbar icons, and translucent
+      launcher cards cover much more of the frame than on a desktop monitor.
+    </p>
+    <ul>
+      <li>
+        <strong>Favor quiet left and top edges.</strong> Wallpapers with open dark stone, mist, or deep space on the
+        left keep Windows desktop icons readable without heavy drop shadows.
+      </li>
+      <li>
+        <strong>Avoid high-frequency visual noise.</strong> Busy city skylines or bright white grids compete with small
+        white font labels in Armoury Crate, Legion Space, and Steam overlays.
+      </li>
+      <li>
+        <strong>Pick calm <a href="/dark/">dark wallpapers</a> for night sessions.</strong> Low-glare backgrounds reduce
+        eye strain when you play in bed or on a dark flight.
+      </li>
+    </ul>
+
+    <h2>Step 4: Protect battery life and OLED panels</h2>
+    <p>
+      Every watt counts on a handheld battery. Bright white backgrounds push IPS backlights harder and draw noticeably
+      more power on OLED displays.
+    </p>
+    <ul>
+      <li>
+        <strong>Use true black on OLED screens.</strong> On OLED handhelds, <code>#000000</code> pixels turn completely
+        off, cutting screen power draw and preventing gray glow in dark rooms. Browse our
+        <a href="/amoled/">AMOLED wallpapers</a> and read how
+        <a href="/guides/amoled-battery/">AMOLED backgrounds affect battery life</a>.
+      </li>
+      <li>
+        <strong>Skip animated live wallpapers on battery.</strong> Video and shader backgrounds keep the GPU awake even
+        on the desktop, trimming idle runtime and raising fan noise.
+      </li>
+      <li>
+        <strong>Rotate occasionally on OLED.</strong> If you leave the desktop open while downloading large games,
+        switching wallpapers every few weeks helps avoid uneven pixel wear. See our
+        <a href="/guides/oled-burn-in/">OLED burn-in guide</a> and
+        <a href="/guides/blurry-wallpaper-fix/">blurry wallpaper fix</a> if an image ever looks soft after docking.
+      </li>
+    </ul>
+
+    <p>
+      Ready to refresh your portable setup? Start with our sharp <a href="/desktop/">desktop wallpapers</a> or dark
+      <a href="/amoled/">AMOLED collection</a> built for crisp scaling on handhelds and docked monitors alike.
+    </p>
+  </article>
+
+  {dark4k.length > 0 && (
+    <section aria-labelledby="handheld-dark-heading">
+      <div class="section-head">
+        <h2 id="handheld-dark-heading">Calm dark 4K wallpapers for gaming handhelds</h2>
+        <a class="section-count" href="/dark/">All dark wallpapers →</a>
+      </div>
+      <Grid items={dark4k} />
+    </section>
+  )}
+</Base>

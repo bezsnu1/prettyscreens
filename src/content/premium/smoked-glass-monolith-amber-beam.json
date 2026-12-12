@@ -1,0 +1,31 @@
+{
+  "title": "Smoked Glass Monolith & Amber Beam",
+  "description": "A dark smoked architectural glass monolith refracts a narrow late-afternoon amber beam across quiet matte charcoal stone. Includes 4K desktop and native phone originals.",
+  "price": "$4",
+  "buyUrl": "",
+  "preview": "/premium/smoked-glass-monolith-amber-beam/preview.webp",
+  "thumb": "/premium/smoked-glass-monolith-amber-beam/thumb.webp",
+  "phonePreview": {
+    "src": "/premium/smoked-glass-monolith-amber-beam/phone.webp",
+    "width": 462,
+    "height": 1000
+  },
+  "series": "Obsidian Minimal",
+  "width": 3840,
+  "height": 2160,
+  "orientation": "landscape",
+  "color": "#080808",
+  "files": [
+    "3840×2160 desktop original (PNG)",
+    "1440×3120 matching phone original (PNG)"
+  ],
+  "tags": [
+    "obsidian-minimal",
+    "dark",
+    "minimal",
+    "glass",
+    "amber",
+    "architecture"
+  ],
+  "added": "2026-12-12T15:44:03Z"
+}

@@ -1,0 +1,31 @@
+{
+  "title": "Matte Black Fluted Ceramic Vessel",
+  "description": "Editorial still-life of a hand-fluted matte black raku ceramic vessel in restrained side light against quiet deep charcoal shadows. Includes 4K desktop and native phone originals.",
+  "price": "$4",
+  "buyUrl": "",
+  "preview": "/premium/matte-black-ceramic-fluted-vessel/preview.webp",
+  "thumb": "/premium/matte-black-ceramic-fluted-vessel/thumb.webp",
+  "phonePreview": {
+    "src": "/premium/matte-black-ceramic-fluted-vessel/phone.webp",
+    "width": 462,
+    "height": 1000
+  },
+  "series": "Obsidian Minimal",
+  "width": 3840,
+  "height": 2160,
+  "orientation": "landscape",
+  "color": "#080808",
+  "files": [
+    "3840×2160 desktop original (PNG)",
+    "1440×3120 matching phone original (PNG)"
+  ],
+  "tags": [
+    "obsidian-minimal",
+    "dark",
+    "minimal",
+    "ceramic",
+    "craft",
+    "matte"
+  ],
+  "added": "2026-12-12T15:44:02Z"
+}

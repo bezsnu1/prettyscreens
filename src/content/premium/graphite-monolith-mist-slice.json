@@ -1,0 +1,31 @@
+{
+  "title": "Graphite Monolith in Charcoal Mist",
+  "description": "A honed dark-graphite basalt monolith rises from a still obsidian reflecting pool veiled in soft mist with one silver grazing edge highlight. Includes 4K desktop and native phone originals.",
+  "price": "$4",
+  "buyUrl": "",
+  "preview": "/premium/graphite-monolith-mist-slice/preview.webp",
+  "thumb": "/premium/graphite-monolith-mist-slice/thumb.webp",
+  "phonePreview": {
+    "src": "/premium/graphite-monolith-mist-slice/phone.webp",
+    "width": 462,
+    "height": 1000
+  },
+  "series": "Obsidian Minimal",
+  "width": 3840,
+  "height": 2160,
+  "orientation": "landscape",
+  "color": "#282828",
+  "files": [
+    "3840×2160 desktop original (PNG)",
+    "1440×3120 matching phone original (PNG)"
+  ],
+  "tags": [
+    "obsidian-minimal",
+    "dark",
+    "minimal",
+    "monolith",
+    "architecture",
+    "mist"
+  ],
+  "added": "2026-12-12T15:44:01Z"
+}
