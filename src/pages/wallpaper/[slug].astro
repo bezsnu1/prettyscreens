@@ -263,13 +263,21 @@ const pageTitle =
 
       {d.story && (
         <section class="wp-story" aria-labelledby="about-wp-heading">
-          <h2 id="about-wp-heading">About this wallpaper</h2>
-          <p>{d.story}</p>
-          <p class="wp-guide-link">
-            <a href={d.orientation === 'portrait' ? '/guides/iphone/' : '/guides/windows-11/'}>
-              How to set this as your wallpaper →
-            </a>
-          </p>
+          <div class="wp-story-text">
+            <h2 id="about-wp-heading">About this wallpaper</h2>
+            <p>{d.story}</p>
+            <p class="wp-guide-link">
+              <a href={d.orientation === 'portrait' ? '/guides/iphone/' : '/guides/windows-11/'}>
+                How to set this as your wallpaper →
+              </a>
+            </p>
+          </div>
+          {worksGreatOn.length > 0 && (
+            <div class="wp-story-fits">
+              <h3>Looks great on</h3>
+              <ul>{worksGreatOn.map((x) => <li>{x}</li>)}</ul>
+            </div>
+          )}
         </section>
       )}
     </div>
@@ -323,9 +331,6 @@ const pageTitle =
           </button>
         </dd>
       </dl>
-      {worksGreatOn.length > 0 && (
-        <p class="wp-works muted">Works great on {worksGreatOn.join(', ')}.</p>
-      )}
       <p class="wp-guide muted">
         {d.orientation === 'portrait' ? (
           <>Setting it on your phone? <a href="/guides/wallpaper-zoomed-or-cropped/">Fix a zoomed or cropped wallpaper</a> or <a href="/guides/lock-vs-home-screen/">pick lock vs home screen</a>.</>
