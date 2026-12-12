@@ -63,6 +63,7 @@ export const GET: APIRoute = async ({ site }) => {
     `- [How to Set a Wallpaper on Windows 11](${abs('/guides/windows-11/')}): Fill, Span, per-monitor backgrounds, and sharpness tips`,
     `- [How to Set a Wallpaper on macOS](${abs('/guides/macos/')}): Retina HiDPI display settings, Spaces, and multi-monitor backgrounds`,
     `- [Color Banding Fix](${abs('/guides/color-banding-fix/')}): Eliminating gradient stepping on dark 4K and OLED wallpapers`,
+    `- [Washed-Out Wallpaper Colors Fix](${abs('/guides/wallpaper-colors-look-washed-out/')}): HDR, colour profile, RGB range and display mode fixes for pale or over-saturated wallpapers`,
     `- [Gaming Handheld Wallpapers](${abs('/guides/gaming-handheld-wallpapers/')}): 16:9 and 16:10 backgrounds for Steam Deck, ROG Ally, Legion Go, and Switch OLED`,
     '',
     '## Site Information & Sitemaps',
