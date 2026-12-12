@@ -10,8 +10,8 @@
   padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
   border-bottom: 1px solid var(--border);
   background: var(--header-bg);
-  backdrop-filter: blur(16px);
-
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
 }
 
 .header-inner {
@@ -149,7 +149,7 @@
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
-  transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease);
+  transition: transform 0.16s var(--ease), background-color 0.16s var(--ease), border-color 0.16s var(--ease);
 }
 
 .icon-btn:hover {
@@ -206,8 +206,8 @@
     padding: 6px max(6px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
     background: var(--tabbar-bg);
     border-top: 1px solid var(--border);
-    backdrop-filter: blur(18px);
-
+    -webkit-backdrop-filter: saturate(180%) blur(22px);
+    backdrop-filter: saturate(180%) blur(22px);
   }
 
   .mobile-tabbar a {
@@ -322,8 +322,9 @@
 /* Header actions (2026-12-05): one clear "Make your own" button, Saved as an icon with its count. */
 .site-nav a svg { flex-shrink: 0; opacity: 0.85; }
 .nav-cta {
-  display: inline-flex; align-items: center; gap: 0.4rem; height: 38px; padding: 0 0.95rem; margin-left: 0.35rem;
-  border-radius: 999px; background: var(--text); color: var(--bg); font-size: 0.9rem; font-weight: 600; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 0.4rem; height: 38px; padding: 0 1rem; margin-left: 0.35rem;
+  border-radius: 999px; background: var(--text); color: var(--bg); font-size: 0.88rem; font-weight: 600; white-space: nowrap;
+  transition: transform 0.16s var(--ease), opacity 0.16s var(--ease);
 }
 .nav-cta:hover { opacity: 0.88; color: var(--bg); }
 .nav-cta.is-current { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }

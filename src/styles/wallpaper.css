@@ -38,10 +38,10 @@
   flex-wrap: wrap;
   max-width: 100%;
   padding: 3px;
-  border-radius: 10px;
-  background: var(--bg-elevated);
+  border-radius: 999px;
+  background: var(--surface);
   border: 1px solid var(--border);
-  gap: 3px;
+  gap: 2px;
 }
 
 .preview-tab {
@@ -50,11 +50,17 @@
   color: var(--muted);
   font: inherit;
   font-size: 0.83rem;
-  font-weight: 600;
-  padding: 0.36rem 0.82rem;
-  border-radius: 7px;
+  font-weight: 550;
+  padding: 0.36rem 0.9rem;
+  border-radius: 999px;
   cursor: pointer;
-  transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
+  transition: transform 0.16s var(--ease), background-color 0.16s var(--ease), color 0.16s var(--ease);
+}
+
+.preview-tab:active,
+.dl-opt:active,
+.wp-action:active {
+  transform: scale(0.97);
 }
 
 .preview-tab:hover {
@@ -1084,10 +1090,10 @@
 }
 .wp-sidebar h1 { font-size: clamp(1.7rem, 2.4vw, 2.3rem); margin-bottom: 0.55rem; }
 .wp-sidebar > p.muted { font-size: 0.98rem; line-height: 1.6; margin: 0 0 1.1rem; }
-.wp-dl-primary { min-height: 56px; border-radius: 14px; font-size: 1.02rem; box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.45); }
-.dl-more { border-radius: 14px; }
+.wp-dl-primary { min-height: 54px; border-radius: 999px; padding: 0.8rem 1.35rem; font-size: 1rem; box-shadow: none; }
+.dl-more { border-radius: var(--radius); background: var(--bg-elevated); }
 .wp-actions { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.45rem; margin: 0.85rem 0 1.2rem; }
-.wp-action { min-height: 60px; justify-content: center; border-radius: 12px; font-size: 0.76rem; white-space: nowrap; }
+.wp-action { min-height: 60px; justify-content: center; border-radius: 14px; font-size: 0.76rem; white-space: nowrap; transition: transform 0.16s var(--ease), border-color 0.16s var(--ease), background-color 0.16s var(--ease); }
 @media (max-width: 400px) {
   .wp-actions { gap: 0.3rem; }
   .wp-action { font-size: 0.72rem; }
@@ -1109,12 +1115,12 @@
 
 /* Theme-aware pinned header backdrop */
 .site-header.is-backdrop-pinned {
-  background-image: linear-gradient(180deg, rgba(11, 11, 12, 0.72), rgba(11, 11, 12, 0.88)), var(--header-backdrop);
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.68), rgba(0, 0, 0, 0.84)), var(--header-backdrop);
   background-size: cover;
   background-position: center;
 }
 [data-theme='light'] .site-header.is-backdrop-pinned {
-  background-image: linear-gradient(180deg, rgba(244, 243, 238, 0.84), rgba(244, 243, 238, 0.94)), var(--header-backdrop);
+  background-image: linear-gradient(180deg, rgba(251, 251, 253, 0.8), rgba(251, 251, 253, 0.92)), var(--header-backdrop);
 }
 
 /* Recently viewed strip: 4-up CSS Grid so mixed portrait/landscape cards never bunch into 2 columns */

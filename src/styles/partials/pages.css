@@ -89,11 +89,13 @@
   justify-content: center;
   border-radius: 999px;
   border: 1px solid var(--border-strong);
-  background: var(--bg-elevated);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
   color: var(--text);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-glass);
   cursor: pointer;
-  transition: transform 0.16s var(--ease), border-color 0.16s var(--ease);
+  transition: transform 0.18s var(--ease), border-color 0.18s var(--ease), background-color 0.18s var(--ease);
 }
 
 @media (max-width: 820px) {

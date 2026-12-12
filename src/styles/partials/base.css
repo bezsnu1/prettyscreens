@@ -14,10 +14,12 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 15.5px/1.6 var(--font-sans);
+  font: 15px/1.6 var(--font-sans);
+  letter-spacing: -0.011em;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+  transition: background-color 0.22s var(--ease), color 0.22s var(--ease);
 }
 
 a {
@@ -45,9 +47,9 @@ img {
 }
 
 h1, h2, h3 {
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
   color: var(--text);
-  font-weight: 700;
+  font-weight: 650;
   /* No lone words on the last line of a heading. */
   text-wrap: balance;
 }

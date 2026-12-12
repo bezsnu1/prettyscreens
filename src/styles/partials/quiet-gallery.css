@@ -1,64 +1,28 @@
 /* ==========================================================================
-   Design reset 2026-12 — "quiet gallery" (see docs/DESIGN.md)
-   The wallpapers are the design. One neutral palette, the primary action is
-   the only filled control, no orange glow, no pill soup, no tech-mono labels.
+   Quiet Gallery Refinements (Apple Hardware Minimalism)
+   The wallpapers are the hero. Crisp typography, pill controls, frosted glass,
+   image-first cards with subtle hover zoom and zero layout shift.
    ========================================================================== */
-:root,
-[data-theme='dark'] {
-  --bg: #0c0c0b;
-  --bg-elevated: #131312;
-  --surface: #191918;
-  --surface-hover: #222220;
-  --border: rgba(255, 255, 255, 0.07);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --text: #ecebe6;
-  --muted: #8f8e88;
-  --brand: #ecebe6;
-  --brand-ink: #0c0c0b;
-  --brand-soft: rgba(236, 235, 230, 0.08);
-  --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 12px;
-  --shadow-card: none;
-  --shadow-card-hover: 0 10px 30px rgba(0, 0, 0, 0.35);
-  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  /* The fallback face matches Instrument Serif's width and line metrics, so the swap does not move the layout. */
-  --font-display: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, 'Times New Roman', serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-[data-theme='light'] {
-  --bg: #f4f3ee;
-  --bg-elevated: #fbfaf7;
-  --surface: #ebe9e2;
-  --surface-hover: #e2e0d8;
-  --border: rgba(20, 20, 18, 0.09);
-  --border-strong: rgba(20, 20, 18, 0.2);
-  --text: #161614;
-  --muted: #5f5e58;
-  --brand: #161614;
-  --brand-ink: #fbfaf7;
-  --brand-soft: rgba(22, 22, 20, 0.07);
-  --shadow-card-hover: 0 10px 28px rgba(20, 20, 18, 0.12);
-}
 
-body { font-size: 15px; line-height: 1.6; font-feature-settings: 'cv11', 'ss01'; }
+body { font-size: 15px; line-height: 1.58; font-feature-settings: 'cv11', 'ss01'; }
 h1 {
   font-family: var(--font-display);
   font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.04;
+  letter-spacing: -0.018em;
+  line-height: 1.05;
+  font-size: clamp(2.15rem, 4.2vw, 3.35rem);
 }
-h1 { font-size: clamp(2.1rem, 4.2vw, 3.4rem); }
-h2 { font-weight: 600; letter-spacing: -0.015em; font-size: clamp(1.1rem, 1.6vw, 1.3rem); }
+h2 { font-weight: 600; letter-spacing: -0.022em; font-size: clamp(1.15rem, 1.65vw, 1.35rem); }
+h3 { font-weight: 600; letter-spacing: -0.015em; }
 
-/* Mono only for real code / keys */
+/* Sans UI labels; mono only for real code / keys */
 .nav-badge, .tabbar-badge, .section-count, .badge, .card-sub, .filter-count, .btn-dim, .header-search-kbd {
   font-family: var(--font-sans);
   letter-spacing: 0;
   text-transform: none;
 }
 
-/* Controls: squared, quiet. Only the primary action is filled. */
+/* Pill buttons & clean hairline controls */
 .header-search-link,
 .site-nav a,
 .chips a,
@@ -68,8 +32,9 @@ h2 { font-weight: 600; letter-spacing: -0.015em; font-size: clamp(1.1rem, 1.6vw,
 .back-to-top,
 .card-save-btn,
 .card-preview-btn {
-  border-radius: var(--radius-sm);
+  border-radius: 999px;
 }
+
 .btn-primary,
 .btn:not(.secondary),
 .chips a.is-current-chip,
@@ -79,35 +44,34 @@ h2 { font-weight: 600; letter-spacing: -0.015em; font-size: clamp(1.1rem, 1.6vw,
   color: var(--brand-ink);
   box-shadow: none;
 }
-.btn,
-.btn:hover { box-shadow: none; transform: none; }
-.btn:not(.secondary):hover { opacity: 0.88; }
+.btn:not(.secondary):hover { opacity: 0.96; background: var(--brand-hover); }
 .site-nav a { font-weight: 500; }
-.site-nav a.active, .site-nav a[aria-current='page'] { background: transparent; color: var(--text); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
-.logo-svg, .mobile-tabbar a.is-active { color: var(--text); }
-.logo { font-weight: 600; letter-spacing: -0.01em; }
-:where(a, button, input, select, summary):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.site-nav a.active, .site-nav a[aria-current='page'] { background: var(--accent-soft); color: var(--text); text-decoration: none; }
+.logo-svg { color: var(--text); }
+.mobile-tabbar a.is-active { color: var(--brand-link); }
+.logo { font-weight: 650; letter-spacing: -0.02em; }
+:where(a, button, input, select, summary):focus-visible { outline: 2px solid var(--brand-link); outline-offset: 2px; }
 
-/* Cards: image first. Badges and actions appear on hover / focus only. */
-.card { border-radius: var(--radius); box-shadow: none; }
-.card:hover { transform: none; }
-.card-badges, .card-save-btn, .card-preview-btn, .card-overlay { opacity: 0; transition: opacity 0.18s var(--ease); }
+/* Cards: image first, soft shadow & subtle zoom on hover without shifting layout */
+.card { border-radius: var(--radius); box-shadow: var(--shadow-card); }
+.card:hover { transform: none; box-shadow: var(--shadow-card-hover); }
+.card-badges, .card-save-btn, .card-preview-btn, .card-overlay { opacity: 0; transition: opacity 0.2s var(--ease), transform 0.2s var(--ease); }
 .card:hover .card-badges, .card:hover .card-save-btn, .card:hover .card-preview-btn, .card:hover .card-overlay,
 .card:focus-within .card-badges, .card:focus-within .card-save-btn, .card:focus-within .card-preview-btn, .card:focus-within .card-overlay,
 .card-save-btn.is-saved { opacity: 1; }
-.badge { background: rgba(0, 0, 0, 0.55); color: #fff; border: 0; font-weight: 600; font-size: 0.68rem; }
-.card-sub { font-size: 0.74rem; opacity: 0.8; }
+.badge { background: var(--badge-bg); color: var(--badge-text); border: 1px solid rgba(255, 255, 255, 0.14); font-weight: 600; font-size: 0.68rem; }
+.card-sub { font-size: 0.74rem; opacity: 0.82; }
 @media (hover: none) {
   .card-badges, .card-overlay, .card-preview-btn { display: none; }
   /* Bottom-right sits in the phone dock zone, clear of centred quote text. */
-  .card .card-save-btn { opacity: 0.8; top: auto; left: auto; right: 6px; bottom: 6px; width: 36px; height: 36px; min-width: 36px; min-height: 36px; }
+  .card .card-save-btn { opacity: 0.86; top: auto; left: auto; right: 8px; bottom: 8px; width: 36px; height: 36px; min-width: 36px; min-height: 36px; }
   .card .card-save-btn.is-saved { opacity: 1; }
 }
 .card-img { opacity: 1; }
 
-/* Toolbars: fewer visible controls */
+/* Toolbars: clean, uncluttered */
 .header-search-kbd { display: none; }
 .wh-toast { font-weight: 500; }
 
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-.section-link { color: var(--muted); font-size: 0.9rem; }
+.section-link { color: var(--brand-link); font-size: 0.9rem; font-weight: 500; }

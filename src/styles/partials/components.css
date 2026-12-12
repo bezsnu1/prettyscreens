@@ -1,15 +1,15 @@
-/* Warm photographic brand accents */
+/* Clean Apple accent highlights */
 .logo-svg {
-  color: var(--brand);
+  color: var(--text);
 }
 
 .site-nav a.active {
   color: var(--text);
-  background: var(--brand-soft);
+  background: var(--accent-soft);
 }
 
 .mobile-tabbar a.is-active {
-  color: var(--brand);
+  color: var(--brand-link);
 }
 
 .nav-badge,
@@ -77,16 +77,19 @@
   bottom: 24px;
   z-index: 110;
   transform: translate(-50%, 10px);
-  padding: 0.62rem 1.05rem;
+  padding: 0.62rem 1.1rem;
   border-radius: 999px;
-  background: var(--text);
-  color: var(--bg);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
   font-size: 0.85rem;
-  font-weight: 650;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  font-weight: 550;
+  box-shadow: var(--shadow-glass);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.18s var(--ease), transform 0.18s var(--ease);
+  transition: opacity 0.2s var(--ease), transform 0.22s var(--ease);
   white-space: nowrap;
 }
 
@@ -156,8 +159,9 @@
   position: fixed;
   inset: 0;
   z-index: 120;
-  background: rgba(6, 6, 8, 0.75);
-  backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.56);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  backdrop-filter: saturate(160%) blur(14px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -169,9 +173,12 @@
   max-width: 440px;
   padding: 1.3rem 1.4rem;
   border-radius: var(--radius-lg);
-  background: var(--bg-elevated);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
   border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-card-hover);
+  box-shadow: var(--shadow-glass);
+  animation: appleReveal 0.22s var(--ease);
 }
 
 .shortcuts-head {
@@ -303,12 +310,12 @@
 .fbar-sort .fbar-btn { min-height: 32px; padding: 0 0.8rem; border: 0; font-size: 0.84rem; color: var(--muted); }
 .fbar-sort .fbar-btn:hover { color: var(--text); }
 .fbar-sort .fbar-btn[aria-pressed='true'] { background: var(--text); color: var(--bg); }
-.fbar-btn { min-height: 38px; padding: 0 0.85rem; border-radius: 999px; border: 1px solid var(--border-strong); background: transparent; color: var(--text); font: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease), color 0.15s var(--ease); }
+.fbar-btn { min-height: 38px; padding: 0 0.9rem; border-radius: 999px; border: 1px solid var(--border-strong); background: transparent; color: var(--text); font: inherit; font-size: 0.85rem; font-weight: 550; cursor: pointer; white-space: nowrap; transition: transform 0.16s var(--ease), background-color 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease); }
 .fbar-btn:hover { background: var(--surface-hover); }
 .fbar-btn[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
 .fbar-toggle { display: inline-flex; align-items: center; gap: 0.42rem; background: var(--surface); border-color: var(--border-strong); }
 .fbar-toggle[aria-expanded='true'], .fbar-toggle.has-filters { border-color: var(--text); }
-.fbar-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 0.72rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.fbar-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--brand); color: var(--brand-ink); font-size: 0.72rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
 .fbar-badge[hidden] { display: none; }
 .fbar-clear { min-height: 36px; padding: 0 0.55rem; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .fbar-clear:hover { color: var(--text); }
@@ -316,7 +323,7 @@
 .fbar-random { display: inline-flex; align-items: center; gap: 0.38rem; }
 .fbar-random.is-loading { opacity: 0.6; pointer-events: none; }
 .fbar-count { margin-left: auto; font-size: 0.84rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.fbar-drawer { margin-top: 0.65rem; padding: 0.9rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.fbar-drawer { margin-top: 0.7rem; padding: 0.95rem 1.05rem; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--glass-bg); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: var(--shadow-glass); animation: appleReveal 0.22s var(--ease); }
 .fbar-drawer[hidden] { display: none; }
 .fbar-drawer-grid { display: flex; flex-direction: column; gap: 0.75rem; }
 .fbar-drawer-row { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 0.5rem 0.75rem; }
