@@ -49,5 +49,6 @@ until it is re-made over a better background.
 - 2026-12-08: 2 more for the winter campfire code wallpaper: mediterranean-white-archway-cobalt-sky, cosmic-violet-ringed-planet-horizon-4k.
 - 2026-12-08: 2 more for the lighthouse beam code wallpaper: ultrawide-amber-nebula-horizon-21-9, ultrawide-cobalt-silk-waves-21-9.
 - 2026-12-11: final 6 queued flat pieces retired alongside 8 new sharp 4K/21:9/AMOLED photographs (emerald fjord 21:9, red sandstone canyon 21:9, Arctic tundra aurora 21:9, amethyst alpine peaks 4K, emerald spruce forest 4K, golden fireworks fjord pair, AMOLED frosted pine twig): crimson-velvet-redrock-mesa-21-9, nordic-emerald-pine-forest-morning-mist, nordic-emerald-tundra-horizon-21-9, royal-amethyst-facet-shards-4k, solar-amber-void-portal-21-9, ultrawide-emerald-fjord-dawn-21-9.
+- 2026-12-12: 60 lowest-quality active wallpapers retired per QA sharpness audit (`wycofanie-najgorszych-2026-12-12.md`, Section A: 42 flat/procedural code renders + 18 soft/plastic AI 3D renders and empty gradients). Section B (12 items protecting `pink`/`purple`, `cyberpunk-neon-nights`, active `/matching/` pairs, or hardcoded `src/` refs) remains active pending 4K photographic replacements. All 28 `/motivation/` wallpapers and all 29 active pairs stay intact.
 
 ## Queue (0) — all old flat code art retired
