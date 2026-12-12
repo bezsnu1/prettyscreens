@@ -266,7 +266,12 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.93 Wallpaper page: wide "About" text block** (done 2026-12-12, two columns ≥1100px, "Looks great on" moved into the card) — at 1440px the About story is capped at ~560px and leaves the right half of the card empty; consider a two-column layout (story + palette/placement hints) in `src/pages/wallpaper/[slug].astro` and `pages.css`.
 - [x] **A.94 Eye-check Similar grid weight** (done 2026-12-12) — wallpaper pages are ~87 KB HTML; 1440px screenshot confirms 2 full rows of 4 similar cards and the two-column About card (A.93) renders cleanly.
 
+- [x] **A.95 Story sweep (11.2)** (done 2026-12-12) — turquoise beach, tree frog, autumn vineyard, monstera and dandelion stories rewritten from checked images; next shortest are ~136-139 chars: wooden pier chairs, stone arch bridge, liquid gold marble, peacock feather.
+- [ ] **A.96 Audit `/category/*` pages at 390px** — check intro uniqueness and the first-row layout of the three biggest categories (`src/pages/category/[category].astro`).
+- [ ] **A.97 Story sweep (11.2)** — wooden pier two chairs, stone arch bridge autumn gorge, liquid gold marble, peacock feather, basalt sea stacks; view each image first.
+
 ## Completed Log
+- 2026-12-12: A.95 — rewrote five thin stories from checked images. 11.1 skipped (past 400 cap).
 - 2026-12-12: A.94 — verified wallpaper page weight (~87 KB) and eye-checked A.93 About card plus 8-card Similar grid at 1440px; no fixes needed. 11.1 skipped (past 400 cap).
 - 2026-12-12: A.93 — wallpaper page About card is two-column on wide screens with a "Looks great on" chip list (moved from sidebar). Not eye-checked in a browser. 11.1 skipped (past 400 cap).
 - 2026-12-12: A.92 — new guide on setting a custom wallpaper on the browser new tab page (11.4). 11.1 skipped (past 400 cap).
