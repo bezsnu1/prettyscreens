@@ -73,9 +73,11 @@ export async function getStaticPaths() {
           (o.data.orientation === wp.data.orientation ? 1 : 0) +
           (familyOf(o) === familyOf(wp) ? 1 : 0) -
           renderPenalty(o.id),
+        // Equal scores: prefer the picture whose palette is closest, so neighbours look alike.
+        dist: paletteDist(wp, o),
       }))
       .filter((x) => x.score > 0)
-      .sort((a, b) => b.score - a.score)
+      .sort((a, b) => b.score - a.score || a.dist - b.dist)
       .slice(0, 6)
       .map((x) => x.o);
     const colorMatches = pool

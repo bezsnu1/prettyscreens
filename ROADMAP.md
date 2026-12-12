@@ -254,7 +254,13 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.83 Story sweep (11.2)** (done 2026-12-11) — orange slice wreath, palm silhouettes, golden glitter forest, snowdrop and snowy cobblestone passage stories rewritten from the images; next shortest are ~121 chars: infinity pool terrace, wooden houses by frozen river, looking-up snowy pines.
 - [x] **A.84 Story sweep (11.2)** (done 2026-12-11) — infinity pool terrace, wooden houses by frozen river, looking-up snowy pines, red barn and snowy stone steps stories rewritten from the images; next shortest are ~122 chars: winding alpine pass, rowboat with lantern, frozen river forest.
 
+- [x] **A.87 Similar wallpapers: palette tie-break** (done 2026-12-12, `src/pages/wallpaper/[slug].astro`) — equal-score related picks followed catalog order; they now go by closest palette.
+- [ ] **A.88 Similar wallpapers: weight scene type** — related picks still rely on tags only; consider a `scene` hint (interior/landscape/space) from category so an indoor desk does not list dunes.
+- [ ] **A.89 Guides index length** — `/guides/` has 51 cards (long on 390px); add a small in-page filter or collapse older groups, keep JS minimal.
+- [ ] **A.90 Story sweep (11.2)** — next shortest: arctic fox, humpback whale, redwood canopy.
+
 ## Completed Log
+- 2026-12-12: A.87 — related wallpapers on wallpaper pages now break score ties by palette closeness. Audited home, /new/, /guides/ and a wallpaper page at 390px (fine). 11.1 skipped (past 400 cap).
 - 2026-12-11: A.86 — rewrote five thin stories (126–131 chars → ~350) from checked images; 11.1 skipped (past 400 cap).
 - 2026-12-11: A.85 — rewrote five thin stories from checked images (rowboat lantern, blood moon, attic bedroom, cherry pond, aurora island). 11.1 skipped (past 400 cap).
 - 2026-12-11: Evening catalog release — verified at 100% zoom and published 16 diverse 4K, 21:9 ultrawide, and AMOLED phone wallpapers from `inbox-tapety/` (alpine winter cabin 4K + phone pair linked in `pairs.json`, amethyst alpine tarn 21:9, brutalist desert monolith under ringed giant 21:9, rainy Kyoto lantern alley 21:9, Cinestill coastal vintage coupe 4K, fluted Murano glass caustics 4K, Nihonga washi indigo crane & gold leaf 4K, blush dawn travertine colonnade 4K, rain-slicked black basalt 4K, molten volcanic fissure 4K, Bauhaus terracotta/cobalt paper relief phone, rose-quartz cloud-sea ridge phone, brutalist concrete courtyard AMOLED phone, chiaroscuro crimson dahlia AMOLED phone, lunar crescent horizon 91% pure-black AMOLED phone). Catalog reaches 520 active general wallpapers + 28 Motivation designs (1553 built pages, Base CSS 37.3 KB / 38.0 KB).
