@@ -360,21 +360,22 @@ const THEMES = [
   .yp-head h1 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.035em; font-size: clamp(2rem, 4.2vw, 3.1rem); line-height: 1.05; margin: 0 0 0.75rem; text-wrap: balance; }
   .yp-lead { font-size: 1.05rem; line-height: 1.55; margin: 0; color: var(--muted); text-wrap: pretty; }
   .yp { display: grid; gap: 1.5rem; grid-template-columns: 1fr; align-items: start; }
-  .yp-controls { display: grid; gap: 1.1rem; }
+  .yp-controls { display: grid; gap: 1.15rem; padding: 1.15rem; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); }
   .yp-controls fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 0.6rem; min-width: 0; }
-  .yp-controls legend { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
+  .yp-controls legend { font-size: 0.76rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
   .yp-field { display: grid; gap: 0.3rem; font-size: 0.85rem; color: var(--muted); }
-  .yp-field input, .yp-field select { height: 44px; padding: 0 0.8rem; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font: inherit; font-size: 0.95rem; }
+  .yp-field input, .yp-field select { height: 44px; padding: 0 0.85rem; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: 0.95rem; transition: border-color 0.18s var(--ease); }
+  .yp-field input:focus, .yp-field select:focus { border-color: var(--brand, #0071e3); outline: none; }
   .yp-check { display: flex; align-items: center; gap: 0.55rem; min-height: 44px; font-size: 0.95rem; }
-  .yp-check input { width: 20px; height: 20px; }
+  .yp-check input { width: 20px; height: 20px; accent-color: var(--brand, #0071e3); }
   .yp-themes { display: flex; gap: 0.6rem; flex-wrap: wrap; }
-  .yp-theme { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--border-strong); cursor: pointer; background: radial-gradient(circle at 50% 50%, var(--c) 0 18%, transparent 19%), linear-gradient(135deg, var(--a) 0 55%, var(--b) 55%); }
-  .yp-theme[aria-pressed='true'] { border-color: var(--text); box-shadow: 0 0 0 2px var(--bg); }
+  .yp-theme { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--border-strong); cursor: pointer; background: radial-gradient(circle at 50% 50%, var(--c) 0 18%, transparent 19%), linear-gradient(135deg, var(--a) 0 55%, var(--b) 55%); transition: border-color 0.18s var(--ease); }
+  .yp-theme[aria-pressed='true'] { border-color: var(--brand, #0071e3); box-shadow: 0 0 0 2px var(--bg); }
   .yp-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
-  .yp-actions .btn { min-height: 46px; }
+  .yp-actions .btn { min-height: 46px; border-radius: 999px; padding-inline: 1.25rem; }
   .yp-note { font-size: 0.85rem; margin: 0; }
   .yp-preview-wrap { display: flex; justify-content: center; order: -1; }
-  .yp-preview { display: block; width: auto; height: auto; max-width: 100%; max-height: 62vh; border-radius: 18px; border: 1px solid var(--border-strong); }
+  .yp-preview { display: block; width: auto; height: auto; max-width: 100%; max-height: 62vh; border-radius: 20px; border: 1px solid var(--border); box-shadow: 0 18px 46px -22px rgba(0, 0, 0, 0.45); }
   .yp-about { max-width: 68ch; margin-top: 2.5rem; }
   .yp-about h2 { font-size: 1.1rem; margin: 1.4rem 0 0.6rem; }
   .yp-about p { color: var(--muted); }

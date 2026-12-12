@@ -1,6 +1,6 @@
 ---
-// Wallpaper Maker 2.0: pick a picture, add words, fine-tune photographic tone, preview on real screens,
-// and export single files or matching Phone + Desktop pairs locally in the browser.
+// Wallpaper Maker 3.0: Apple-minimalist 4-tab inspector, drag-to-place text with 3×3 anchor grid,
+// photographic toning, real-screen mockups, safe-zone guides, and 100% local browser export.
 import type { MakerSource } from '../lib/maker-sources';
 
 interface Props {
@@ -9,30 +9,29 @@ interface Props {
   defaultAuthor?: string;
 }
 const { sources, defaultText = '', defaultAuthor = '' } = Astro.props;
-// Only the first curated sharp backgrounds ship inline; the full catalogue loads from /maker-sources.json on demand.
 const FIRST = 18;
 const first = sources.slice(0, FIRST);
 
 const GRADIENTS = [
-  { id: 'g-peach', name: 'Peach', css: 'linear-gradient(160deg,#ffd8c2,#f4a6a0 55%,#b98bb7)' },
-  { id: 'g-lilac', name: 'Lilac', css: 'linear-gradient(160deg,#e9dcff,#b9a7f2 50%,#6f6bc4)' },
+  { id: 'g-linen', name: 'Linen', css: 'linear-gradient(160deg,#f5efe6,#ddd1c0 55%,#b8a68e)' },
   { id: 'g-sage', name: 'Sage', css: 'linear-gradient(160deg,#eef0e2,#b9c9a7 55%,#6f8a6a)' },
-  { id: 'g-ocean', name: 'Ocean', css: 'linear-gradient(160deg,#bfe9f2,#3f9fc4 50%,#123a63)' },
-  { id: 'g-sunset', name: 'Sunset', css: 'linear-gradient(160deg,#ffcf7a,#f0725c 50%,#5a2a6e)' },
+  { id: 'g-peach', name: 'Dawn', css: 'linear-gradient(160deg,#ffe0cc,#ebb09d 55%,#b8857d)' },
+  { id: 'g-ocean', name: 'Ocean', css: 'linear-gradient(160deg,#bfe4ee,#4d95b8 52%,#163a5f)' },
+  { id: 'g-slate', name: 'Slate', css: 'linear-gradient(160deg,#485569,#232b38 55%,#0e1218)' },
   { id: 'g-mocha', name: 'Mocha', css: 'linear-gradient(160deg,#efe3d3,#c19a78 55%,#5e4232)' },
-  { id: 'g-night', name: 'Night', css: 'linear-gradient(160deg,#2b3a67,#121a33 55%,#05070d)' },
-  { id: 'g-rose', name: 'Rose', css: 'linear-gradient(160deg,#ffe3ea,#f2a0b5 50%,#9c4f6b)' },
-  { id: 'black', name: 'Black', css: '#000' },
+  { id: 'g-night', name: 'Night', css: 'linear-gradient(160deg,#263759,#111a30 55%,#05070d)' },
+  { id: 'g-rose', name: 'Blush', css: 'linear-gradient(160deg,#fae2e7,#df9db0 52%,#8d4c63)' },
+  { id: 'black', name: 'OLED', css: '#000000' },
   { id: 'paper', name: 'Cream', css: '#f2eee6' },
 ];
 
 const PRESETS = [
-  { id: 'clean', name: 'Clean Photo' },
-  { id: 'stoic', name: 'Stoic Quote' },
-  { id: 'lock', name: 'Minimal Lock' },
-  { id: 'editorial', name: 'Editorial Card' },
+  { id: 'dopamine', name: 'Morning Dopamine' },
+  { id: 'quietfocus', name: 'Quiet Focus' },
+  { id: 'editorial', name: 'Editorial Calm' },
+  { id: 'stoic', name: 'Stoic Lock' },
   { id: 'amoled', name: 'AMOLED Pure' },
-  { id: 'focus2027', name: '2027 Focus' },
+  { id: 'clean', name: 'Clean Photo' },
 ];
 
 const PHOTO_FILTERS = [
@@ -43,12 +42,35 @@ const PHOTO_FILTERS = [
   { id: 'nature', name: 'Nature' },
 ];
 
+const MOODS = [
+  { id: 'all', name: 'All' },
+  { id: 'dopamine', name: 'Dopamine' },
+  { id: 'focus', name: 'Focus' },
+  { id: 'stoic', name: 'Stoic' },
+  { id: 'calm', name: 'Calm' },
+  { id: 'gym', name: 'Gym' },
+];
+
+const POS_GRID = [
+  { id: 'tl', label: 'Top left', tx: '0.22', ty: '0.32', align: 'left' },
+  { id: 'tc', label: 'Top center', tx: '0.50', ty: '0.32', align: 'center' },
+  { id: 'tr', label: 'Top right', tx: '0.78', ty: '0.32', align: 'right' },
+  { id: 'ml', label: 'Middle left', tx: '0.22', ty: '0.50', align: 'left' },
+  { id: 'mc', label: 'Center', tx: '0.50', ty: '0.50', align: 'center' },
+  { id: 'mr', label: 'Middle right', tx: '0.78', ty: '0.50', align: 'right' },
+  { id: 'bl', label: 'Bottom left', tx: '0.22', ty: '0.72', align: 'left' },
+  { id: 'bc', label: 'Bottom center', tx: '0.50', ty: '0.72', align: 'center' },
+  { id: 'br', label: 'Bottom right', tx: '0.78', ty: '0.72', align: 'right' },
+];
+
 const STYLES = [
   { id: 'serif', name: 'Classic', cls: 'mk-s-serif' },
+  { id: 'italic', name: 'Editorial', cls: 'mk-s-italic' },
   { id: 'sans', name: 'Bold', cls: 'mk-s-sans' },
   { id: 'quiet', name: 'Quiet', cls: 'mk-s-quiet' },
   { id: 'caps', name: 'CAPS', cls: 'mk-s-caps' },
-  { id: 'card', name: 'On a card', cls: 'mk-s-card' },
+  { id: 'mono', name: 'System', cls: 'mk-s-mono' },
+  { id: 'card', name: 'Frosted', cls: 'mk-s-card' },
 ];
 
 const GRADES = [
@@ -57,10 +79,11 @@ const GRADES = [
   { id: 'warm', name: 'Warm Film' },
   { id: 'cool', name: 'Cool Dusk' },
   { id: 'moody', name: 'Deep Moody' },
+  { id: 'matte', name: 'Matte Fade' },
 ];
 
 const SIZES = [
-  { id: 'auto', name: 'This screen', sub: 'Fits the device you are on' },
+  { id: 'auto', name: 'This screen', sub: 'Auto-fit' },
   { id: '1290x2796', name: 'iPhone', sub: '1290×2796' },
   { id: '1440x3200', name: 'Android', sub: '1440×3200' },
   { id: '2048x2732', name: 'iPad / tablet', sub: '2048×2732' },
@@ -87,21 +110,32 @@ const SIZES = [
         <button type="button" data-mockup="lock" aria-pressed="false">Lock screen</button>
         <button type="button" data-mockup="desktop" aria-pressed="false">Desktop</button>
       </div>
-      <div class="mk-history" role="group" aria-label="Edit history">
-        <button type="button" class="mk-hist-btn" id="mk-undo" aria-label="Undo last change" title="Undo (Ctrl+Z)" disabled>
-          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5 3 9l4 4" /><path d="M3 9h8.5a4.5 4.5 0 1 1 0 9H9" /></svg>
-          <span>Undo</span>
+      <div class="mk-tool-right">
+        <button type="button" class="mk-pill-btn" id="mk-safe-toggle" aria-pressed="false" title="Show iOS clock & dock safe-zone guides">
+          <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3" stroke-dasharray="2.5 2.5" /><line x1="3" y1="7.5" x2="17" y2="7.5" /><line x1="3" y1="14" x2="17" y2="14" /></svg>
+          <span>Safe zone</span>
         </button>
-        <button type="button" class="mk-hist-btn" id="mk-redo" aria-label="Redo change" title="Redo (Ctrl+Y)" disabled>
-          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 5 4 4-4 4" /><path d="M17 9H8.5a4.5 4.5 0 1 0 0 9H11" /></svg>
-          <span>Redo</span>
-        </button>
+        <div class="mk-history" role="group" aria-label="Edit history">
+          <button type="button" class="mk-icon-btn" id="mk-undo" aria-label="Undo last change" title="Undo (Ctrl+Z)" disabled>
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5 3 9l4 4" /><path d="M3 9h8.5a4.5 4.5 0 1 1 0 9H9" /></svg>
+          </button>
+          <button type="button" class="mk-icon-btn" id="mk-redo" aria-label="Redo change" title="Redo (Ctrl+Y)" disabled>
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 5 4 4-4 4" /><path d="M17 9H8.5a4.5 4.5 0 1 0 0 9H11" /></svg>
+          </button>
+        </div>
+        <span class="mk-out-badge" id="mk-out-badge" aria-live="polite">1290 × 2796 · PNG</span>
       </div>
     </div>
 
     <div class="mk-canvas-wrap" id="mk-wrap">
       <div class="mk-screen" id="mk-screen">
         <canvas id="mk-canvas" class="mk-canvas" width="1290" height="2796" aria-label="Preview of your wallpaper"></canvas>
+
+        <div class="mk-safe-guides" id="mk-safe-guides" hidden aria-hidden="true">
+          <span class="mk-safe-line mk-safe-top"><em>Clock zone (34%)</em></span>
+          <span class="mk-safe-line mk-safe-bot"><em>Dock &amp; shortcuts (84%)</em></span>
+        </div>
+
         <div class="mk-overlay" id="mk-overlay" data-mockup="clean" data-orient="portrait" aria-hidden="true">
           <div class="mk-ov-lock">
             <div class="mk-ov-status">
@@ -111,7 +145,7 @@ const SIZES = [
               </span>
             </div>
             <div class="mk-ov-clock">
-              <span class="mk-ov-date">Friday, December 11</span>
+              <span class="mk-ov-date" id="mk-ov-date">Saturday, December 12</span>
               <strong class="mk-ov-time">09:41</strong>
             </div>
             <div class="mk-ov-lock-foot">
@@ -140,18 +174,18 @@ const SIZES = [
             </div>
           </div>
         </div>
-        <p class="mk-drag-hint" id="mk-drag-hint" hidden>Drag the picture to move it</p>
+        <p class="mk-drag-hint" id="mk-drag-hint" hidden>Drag text to place · Drag photo to frame</p>
       </div>
     </div>
 
     <div class="mk-main-actions">
-      <button type="button" class="btn mk-big" id="mk-download">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16" /></svg>
-        Download wallpaper
+      <button type="button" class="btn mk-primary-btn" id="mk-download">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16" /></svg>
+        <span>Download wallpaper</span>
       </button>
-      <button type="button" class="btn secondary" id="mk-share" hidden>Share</button>
+      <button type="button" class="btn secondary mk-share-btn" id="mk-share" hidden>Share</button>
     </div>
-    <p class="muted mk-status" id="mk-status" aria-live="polite">Made in your browser. Nothing is uploaded.</p>
+    <p class="muted mk-status" id="mk-status" aria-live="polite">Made locally in your browser. Nothing is uploaded.</p>
   </div>
 
   <div class="mk-mini" id="mk-mini" hidden>
@@ -162,37 +196,41 @@ const SIZES = [
     <button type="button" class="btn mk-mini-dl" id="mk-download-3">Download</button>
   </div>
 
-  <div class="mk-controls-col">
-    <div class="mk-presets-box">
-      <span class="mk-presets-label">Quick start</span>
-      <div class="mk-presets" role="group" aria-label="Quick presets">
-        {PRESETS.map((p) => (
-          <button type="button" class="mk-preset-chip" data-preset={p.id}>{p.name}</button>
-        ))}
-      </div>
+  <div class="mk-inspector">
+    <div class="mk-presets-strip" role="group" aria-label="Quick start presets">
+      {PRESETS.map((p) => (
+        <button type="button" class="mk-preset-pill" data-preset={p.id} aria-pressed="false">{p.name}</button>
+      ))}
     </div>
 
-    <form class="mk-steps" id="mk-form" autocomplete="off">
-      <section class="mk-step" aria-labelledby="mk-h1">
-        <h2 id="mk-h1"><span class="mk-num" aria-hidden="true">1</span> Pick a picture</h2>
-        <div class="mk-tabs" role="tablist" aria-label="Picture type">
+    <div class="mk-step-nav" role="tablist" aria-label="Editor sections">
+      <button type="button" role="tab" aria-selected="true" data-step-tab="bg" id="mk-tab-bg">1. Background</button>
+      <button type="button" role="tab" aria-selected="false" data-step-tab="text" id="mk-tab-text">2. Text</button>
+      <button type="button" role="tab" aria-selected="false" data-step-tab="look" id="mk-tab-look">3. Look</button>
+      <button type="button" role="tab" aria-selected="false" data-step-tab="export" id="mk-tab-export">4. Export</button>
+    </div>
+
+    <form class="mk-card" id="mk-form" autocomplete="off">
+      <!-- TAB 1: BACKGROUND -->
+      <section class="mk-pane" data-step-panel="bg" role="tabpanel" aria-labelledby="mk-tab-bg">
+        <div class="mk-tabs" role="tablist" aria-label="Background source">
           <button type="button" role="tab" aria-selected="true" data-tab="photos">Photos</button>
           <button type="button" role="tab" aria-selected="false" data-tab="colors">Colours</button>
           <button type="button" role="tab" aria-selected="false" data-tab="mine">My photo</button>
         </div>
 
-        <div class="mk-panel" data-panel="photos" role="tabpanel">
+        <div class="mk-subpanel" data-panel="photos" role="tabpanel">
           <div class="mk-photo-tools">
             <input
               type="search"
               id="mk-photo-q"
               class="mk-search"
-              placeholder="Search photos (aurora, forest, dark, ocean…)"
+              placeholder="Search photos (linen, sage, aurora, dark…)"
               aria-label="Search background photos"
             />
-            <div class="mk-filter-chips" role="group" aria-label="Filter photos">
+            <div class="mk-chip-row" role="group" aria-label="Filter photos">
               {PHOTO_FILTERS.map((f, i) => (
-                <button type="button" class="mk-fchip" data-pfilter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <button type="button" class="mk-chip" data-pfilter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>
                   {f.name}
                 </button>
               ))}
@@ -223,7 +261,7 @@ const SIZES = [
           )}
         </div>
 
-        <div class="mk-panel" data-panel="colors" role="tabpanel" hidden>
+        <div class="mk-subpanel" data-panel="colors" role="tabpanel" hidden>
           <div class="mk-bgs" role="group" aria-label="Colours">
             {GRADIENTS.map((g) => (
               <button type="button" class="mk-bg mk-bg-color" data-bg={g.id} aria-pressed="false" style={`background:${g.css}`}>
@@ -235,29 +273,39 @@ const SIZES = [
             </button>
           </div>
           <div class="mk-custom-grad">
-            <div class="mk-color-pair">
-              <label class="mk-color-pick">
-                <span>Colour A</span>
-                <input type="color" id="mk-c1" value="#1b2a4a" />
-              </label>
-              <label class="mk-color-pick">
-                <span>Colour B</span>
-                <input type="color" id="mk-c2" value="#090d16" />
-              </label>
+            <div class="mk-grad-top">
+              <div class="mk-color-pair">
+                <label class="mk-color-pick">
+                  <span>Colour A</span>
+                  <input type="color" id="mk-c1" value="#1b2a4a" />
+                </label>
+                <label class="mk-color-pick">
+                  <span>Colour B</span>
+                  <input type="color" id="mk-c2" value="#090d16" />
+                </label>
+              </div>
+              <div class="mk-seg mk-gtype-seg" role="group" aria-label="Gradient style">
+                <button type="button" data-gtype="linear" aria-pressed="true">Linear</button>
+                <button type="button" data-gtype="radial" aria-pressed="false">Radial</button>
+              </div>
             </div>
-            <label class="mk-field">
+            <label class="mk-field" id="mk-angle-wrap">
               <span class="mk-slider-head"><span>Light angle</span><output id="mk-angle-out">150°</output></span>
               <input type="range" id="mk-angle" min="0" max="360" value="150" />
             </label>
           </div>
         </div>
 
-        <div class="mk-panel" data-panel="mine" role="tabpanel" hidden>
-          <label class="btn secondary mk-upload">
+        <div class="mk-subpanel" data-panel="mine" role="tabpanel" hidden>
+          <label class="mk-dropzone" id="mk-dropzone">
             <input type="file" accept="image/*" id="mk-file" class="sr-only" />
-            Choose a photo from your device
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 15V4m0 0-4 4m4-4 4 4" />
+              <path d="M4 15v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2" />
+            </svg>
+            <strong>Choose a photo or drop it here</strong>
+            <span>JPG, PNG or WebP · stays 100% on your device</span>
           </label>
-          <p class="muted mk-hint">Your photo stays on your device. It is not uploaded anywhere.</p>
         </div>
 
         <div class="mk-crop-bar" id="mk-crop-bar">
@@ -265,82 +313,168 @@ const SIZES = [
             <span class="mk-slider-head"><span>Zoom</span><output id="mk-zoom-out">100%</output></span>
             <input type="range" id="mk-zoom" min="100" max="200" step="1" value="100" />
           </label>
-          <button type="button" class="btn secondary mk-center-btn" id="mk-center-crop">Center crop</button>
+          <button type="button" class="btn secondary mk-sm-btn" id="mk-center-crop">Center crop</button>
         </div>
       </section>
 
-      <section class="mk-step" aria-labelledby="mk-h2">
-        <h2 id="mk-h2"><span class="mk-num" aria-hidden="true">2</span> Add words <span class="muted mk-opt">(optional)</span></h2>
-        <label class="sr-only" for="mk-text">Your words</label>
-        <textarea id="mk-text" name="text" rows="3" maxlength="160" placeholder="Type your words here, or leave it empty for a clean wallpaper"></textarea>
-        <div class="mk-row">
-          <button type="button" class="btn secondary" id="mk-idea">Give me an idea</button>
-          <button type="button" class="btn secondary" id="mk-clear">Remove words</button>
+      <!-- TAB 2: TEXT -->
+      <section class="mk-pane" data-step-panel="text" role="tabpanel" aria-labelledby="mk-tab-text" hidden>
+        <div class="mk-group">
+          <label class="sr-only" for="mk-text">Your words</label>
+          <textarea id="mk-text" name="text" rows="2" maxlength="160" placeholder="Type a quote or reminder, or leave empty for a clean photo"></textarea>
+          <label class="mk-field">
+            <span>Signature or author (optional)</span>
+            <input name="author" maxlength="40" placeholder="e.g. Seneca, Marcus Aurelius, or your name" />
+          </label>
+          <div class="mk-mood-bar">
+            <div class="mk-chip-row" role="group" aria-label="Quote mood filter">
+              {MOODS.map((m, i) => (
+                <button type="button" class="mk-chip" data-mood={m.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+                  {m.name}
+                </button>
+              ))}
+            </div>
+            <div class="mk-row">
+              <button type="button" class="btn secondary mk-sm-btn" id="mk-idea">Give me an idea</button>
+              <button type="button" class="btn secondary mk-sm-btn" id="mk-clear">Clear</button>
+            </div>
+          </div>
         </div>
-        <label class="mk-field">
-          <span>Signature or author (optional)</span>
-          <input name="author" maxlength="40" placeholder="e.g. Seneca, or your name" />
-        </label>
-      </section>
 
-      <section class="mk-step" aria-labelledby="mk-h3">
-        <h2 id="mk-h3"><span class="mk-num" aria-hidden="true">3</span> Choose a look</h2>
-        <p class="mk-label">Letter style</p>
-        <div class="mk-styles" role="group" aria-label="Letter style">
-          {STYLES.map((s, i) => (
-            <button type="button" class:list={['mk-style', s.cls]} data-font={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>
-              <span class="mk-style-sample" aria-hidden="true">Aa</span>
-              <span>{s.name}</span>
-            </button>
-          ))}
-        </div>
-        <div class="mk-two">
-          <div>
-            <p class="mk-label">Text size</p>
+        <div class="mk-pos-layout">
+          <div class="mk-pos-col">
+            <div class="mk-label-row">
+              <span class="mk-label">Position</span>
+              <button type="button" class="mk-link-btn" id="mk-center-text">Center</button>
+            </div>
+            <div class="mk-pos-grid" role="group" aria-label="Text placement grid">
+              {POS_GRID.map((cell) => (
+                <button
+                  type="button"
+                  class="mk-pos-cell"
+                  data-grid-pos={cell.id}
+                  data-tx={cell.tx}
+                  data-ty={cell.ty}
+                  data-grid-align={cell.align}
+                  aria-pressed={cell.id === 'mc' ? 'true' : 'false'}
+                  title={cell.label}
+                  aria-label={cell.label}
+                >
+                  <span class="mk-pos-dot" aria-hidden="true"></span>
+                </button>
+              ))}
+            </div>
+            <p class="muted mk-micro">Or drag text directly on the preview.</p>
+          </div>
+
+          <div class="mk-align-col">
+            <span class="mk-label">Alignment</span>
+            <div class="mk-seg" role="group" aria-label="Text alignment">
+              <button type="button" data-align="left" aria-pressed="false" aria-label="Align left" title="Left">Left</button>
+              <button type="button" data-align="center" aria-pressed="true" aria-label="Align center" title="Center">Center</button>
+              <button type="button" data-align="right" aria-pressed="false" aria-label="Align right" title="Right">Right</button>
+            </div>
+
+            <span class="mk-label">Size</span>
             <div class="mk-seg" role="group" aria-label="Text size">
-              <button type="button" data-scale="s" aria-pressed="false">Small</button>
-              <button type="button" data-scale="m" aria-pressed="true">Medium</button>
-              <button type="button" data-scale="l" aria-pressed="false">Large</button>
+              <button type="button" data-scale="s" aria-pressed="false">S</button>
+              <button type="button" data-scale="m" aria-pressed="true">M</button>
+              <button type="button" data-scale="l" aria-pressed="false">L</button>
+              <button type="button" data-scale="xl" aria-pressed="false">XL</button>
             </div>
+            <label class="mk-field mk-compact-slider">
+              <span class="mk-slider-head"><span>Fine scale</span><output id="mk-fsize-out">100%</output></span>
+              <input type="range" id="mk-fsize" min="60" max="160" step="2" value="100" />
+            </label>
           </div>
-          <div>
-            <p class="mk-label">Where</p>
-            <div class="mk-seg" role="group" aria-label="Text position">
-              <button type="button" data-pos="top" aria-pressed="false">Top</button>
-              <button type="button" data-pos="middle" aria-pressed="true">Middle</button>
-              <button type="button" data-pos="low" aria-pressed="false">Bottom</button>
-            </div>
-          </div>
-        </div>
-        <p class="mk-label">Text colour</p>
-        <div class="mk-inks" role="group" aria-label="Text colour">
-          <button type="button" data-ink="#ffffff" aria-pressed="true" style="--ink:#ffffff"><span class="sr-only">White</span></button>
-          <button type="button" data-ink="#f3e9d8" aria-pressed="false" style="--ink:#f3e9d8"><span class="sr-only">Cream</span></button>
-          <button type="button" data-ink="#e8c27a" aria-pressed="false" style="--ink:#e8c27a"><span class="sr-only">Gold</span></button>
-          <button type="button" data-ink="#f6b8c8" aria-pressed="false" style="--ink:#f6b8c8"><span class="sr-only">Pink</span></button>
-          <button type="button" data-ink="#151515" aria-pressed="false" style="--ink:#151515"><span class="sr-only">Black</span></button>
         </div>
 
-        <p class="mk-label">Photo tone</p>
-        <div class="mk-grades" role="group" aria-label="Photographic colour profile">
-          {GRADES.map((g, i) => (
-            <button type="button" class="mk-fchip" data-grade={g.id} aria-pressed={i === 0 ? 'true' : 'false'}>
-              {g.name}
-            </button>
-          ))}
+        <div class="mk-group">
+          <span class="mk-label">Letter style</span>
+          <div class="mk-styles" role="group" aria-label="Letter style">
+            {STYLES.map((s, i) => (
+              <button type="button" class:list={['mk-style', s.cls]} data-font={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <span class="mk-style-sample" aria-hidden="true">Aa</span>
+                <span>{s.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="mk-group">
+          <span class="mk-label">Text colour</span>
+          <div class="mk-inks" role="group" aria-label="Text colour">
+            <button type="button" data-ink="#ffffff" aria-pressed="true" style="--ink:#ffffff" title="White"><span class="sr-only">White</span></button>
+            <button type="button" data-ink="#f3e9d8" aria-pressed="false" style="--ink:#f3e9d8" title="Warm Cream"><span class="sr-only">Warm Cream</span></button>
+            <button type="button" data-ink="#e8c27a" aria-pressed="false" style="--ink:#e8c27a" title="Soft Gold"><span class="sr-only">Soft Gold</span></button>
+            <button type="button" data-ink="#f6b8c8" aria-pressed="false" style="--ink:#f6b8c8" title="Blush Rose"><span class="sr-only">Blush Rose</span></button>
+            <button type="button" data-ink="#a8d4ff" aria-pressed="false" style="--ink:#a8d4ff" title="Ice Blue"><span class="sr-only">Ice Blue</span></button>
+            <button type="button" data-ink="#151515" aria-pressed="false" style="--ink:#151515" title="Charcoal Black"><span class="sr-only">Charcoal Black</span></button>
+            <label class="mk-ink-custom" id="mk-ink-custom-wrap" title="Custom text colour">
+              <input type="color" id="mk-ink-custom" value="#ffffff" aria-label="Custom text colour" />
+              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg>
+            </label>
+          </div>
         </div>
 
         <details class="mk-finetune">
-          <summary>Fine-tune light &amp; texture</summary>
-          <div class="mk-two mk-finetune-grid">
-            <label class="mk-field">
-              <span class="mk-slider-head"><span>Darker picture</span><output id="mk-dim-out">25%</output></span>
-              <input type="range" name="dim" min="0" max="80" value="25" />
-            </label>
-            <label class="mk-field">
-              <span class="mk-slider-head"><span>Soft focus</span><output id="mk-blur-out">0</output></span>
-              <input type="range" name="blur" min="0" max="24" value="0" />
-            </label>
+          <summary>
+            <span>Fine-tune text</span>
+            <svg class="mk-chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 6 8 10 12 6" /></svg>
+          </summary>
+          <div class="mk-finetune-body">
+            <div>
+              <span class="mk-label">Text backdrop</span>
+              <div class="mk-seg" role="group" aria-label="Text backdrop">
+                <button type="button" data-tback="none" aria-pressed="false">None</button>
+                <button type="button" data-tback="shadow" aria-pressed="true">Soft shadow</button>
+                <button type="button" data-tback="pill" aria-pressed="false">Frosted pill</button>
+              </div>
+            </div>
+            <div class="mk-two">
+              <label class="mk-field">
+                <span class="mk-slider-head"><span>Opacity</span><output id="mk-topacity-out">100%</output></span>
+                <input type="range" id="mk-topacity" min="30" max="100" step="2" value="100" />
+              </label>
+              <label class="mk-field">
+                <span class="mk-slider-head"><span>Block width</span><output id="mk-twidth-out">76%</output></span>
+                <input type="range" id="mk-twidth" min="40" max="92" step="2" value="76" />
+              </label>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- TAB 3: LOOK -->
+      <section class="mk-pane" data-step-panel="look" role="tabpanel" aria-labelledby="mk-tab-look" hidden>
+        <div class="mk-group">
+          <span class="mk-label">Photo tone</span>
+          <div class="mk-chip-row" role="group" aria-label="Photographic colour profile">
+            {GRADES.map((g, i) => (
+              <button type="button" class="mk-chip" data-grade={g.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+                {g.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="mk-two">
+          <label class="mk-field">
+            <span class="mk-slider-head"><span>Darker picture</span><output id="mk-dim-out">25%</output></span>
+            <input type="range" name="dim" min="0" max="80" value="25" />
+          </label>
+          <label class="mk-field">
+            <span class="mk-slider-head"><span>Soft focus</span><output id="mk-blur-out">0</output></span>
+            <input type="range" name="blur" min="0" max="24" value="0" />
+          </label>
+        </div>
+
+        <details class="mk-finetune">
+          <summary>
+            <span>Light &amp; Texture</span>
+            <svg class="mk-chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 6 8 10 12 6" /></svg>
+          </summary>
+          <div class="mk-two mk-finetune-body">
             <label class="mk-field">
               <span class="mk-slider-head"><span>Vignette</span><output id="mk-vig-out">0%</output></span>
               <input type="range" name="vig" min="0" max="80" value="0" />
@@ -349,19 +483,30 @@ const SIZES = [
               <span class="mk-slider-head"><span>Film grain</span><output id="mk-grain-out">0%</output></span>
               <input type="range" name="grain" min="0" max="60" value="0" />
             </label>
+            <label class="mk-field">
+              <span class="mk-slider-head"><span>Contrast</span><output id="mk-contrast-out">100%</output></span>
+              <input type="range" id="mk-contrast" min="70" max="140" step="2" value="100" />
+            </label>
+            <label class="mk-field">
+              <span class="mk-slider-head"><span>Saturation</span><output id="mk-sat-out">100%</output></span>
+              <input type="range" id="mk-sat" min="0" max="160" step="2" value="100" />
+            </label>
           </div>
         </details>
       </section>
 
-      <section class="mk-step" aria-labelledby="mk-h4">
-        <h2 id="mk-h4"><span class="mk-num" aria-hidden="true">4</span> Choose your screen</h2>
-        <div class="mk-sizes" role="group" aria-label="Screen">
-          {SIZES.map((s, i) => (
-            <button type="button" class="mk-size" data-size={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>
-              <strong>{s.name}</strong>
-              <span>{s.sub}</span>
-            </button>
-          ))}
+      <!-- TAB 4: EXPORT -->
+      <section class="mk-pane" data-step-panel="export" role="tabpanel" aria-labelledby="mk-tab-export" hidden>
+        <div class="mk-group">
+          <span class="mk-label">Screen size</span>
+          <div class="mk-sizes" role="group" aria-label="Screen size">
+            {SIZES.map((s, i) => (
+              <button type="button" class="mk-size" data-size={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <strong>{s.name}</strong>
+                <span>{s.sub}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
         <div class="mk-custom-dims" id="mk-custom-dims" hidden>
@@ -375,8 +520,8 @@ const SIZES = [
           </label>
         </div>
 
-        <div>
-          <p class="mk-label">File format</p>
+        <div class="mk-group">
+          <span class="mk-label">File format</span>
           <div class="mk-seg mk-fmt-seg" role="group" aria-label="File format">
             <button type="button" data-fmt="png" aria-pressed="true">PNG</button>
             <button type="button" data-fmt="jpg" aria-pressed="false">JPG</button>
@@ -384,25 +529,25 @@ const SIZES = [
           </div>
         </div>
 
-        <div class="mk-row">
-          <button type="button" class="btn" id="mk-download-2">Download wallpaper</button>
-          <button type="button" class="btn secondary" id="mk-download-pair">Download matching pair (Phone + Desktop)</button>
+        <div class="mk-export-actions">
+          <button type="button" class="btn mk-primary-btn" id="mk-download-2">Download wallpaper</button>
+          <button type="button" class="btn secondary mk-pill-action" id="mk-download-pair">Download matching pair (Phone + Desktop)</button>
         </div>
         <div class="mk-row">
-          <button type="button" class="btn secondary" id="mk-save-design">Save design</button>
-          <button type="button" class="btn secondary" id="mk-copy">Copy link to this design</button>
-          <button type="button" class="btn secondary" id="mk-reset">Start over</button>
+          <button type="button" class="btn secondary mk-sm-btn" id="mk-save-design">Save design</button>
+          <button type="button" class="btn secondary mk-sm-btn" id="mk-copy">Copy link</button>
+          <button type="button" class="btn secondary mk-sm-btn" id="mk-reset">Start over</button>
         </div>
+
+        <section class="mk-saved" id="mk-saved-wrap" aria-labelledby="mk-saved-h" hidden>
+          <div class="mk-saved-head">
+            <h2 id="mk-saved-h">My designs</h2>
+            <span class="muted mk-saved-count" id="mk-saved-count">0 / 12</span>
+          </div>
+          <div class="mk-saved-list" id="mk-saved-list"></div>
+        </section>
       </section>
     </form>
-
-    <section class="mk-step mk-saved" id="mk-saved-wrap" aria-labelledby="mk-saved-h" hidden>
-      <div class="mk-saved-head">
-        <h2 id="mk-saved-h">My designs</h2>
-        <span class="muted mk-saved-count" id="mk-saved-count">0 / 12</span>
-      </div>
-      <div class="mk-saved-list" id="mk-saved-list"></div>
-    </section>
   </div>
 </div>
 
@@ -412,28 +557,73 @@ const SIZES = [
 
 <style>
   .mk { display: grid; gap: 1.5rem; grid-template-columns: 1fr; align-items: start; }
-  .mk-controls-col { display: grid; gap: 1rem; min-width: 0; }
-  .mk-stage { display: grid; gap: 0.75rem; justify-items: center; }
-  .mk-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; }
-  .mk-mockup-seg { flex: 0 1 auto; }
-  .mk-mockup-seg button { padding-inline: 0.7rem; min-height: 36px; font-size: 0.84rem; white-space: nowrap; }
-  .mk-history { display: inline-flex; gap: 0.35rem; }
-  .mk-hist-btn { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 38px; padding: 0 0.7rem; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
-  .mk-hist-btn:hover:not(:disabled) { border-color: var(--border-strong); }
-  .mk-hist-btn:disabled { opacity: 0.38; cursor: default; }
+  .mk-stage { display: grid; gap: 0.8rem; justify-items: center; min-width: 0; }
+  .mk-inspector { display: grid; gap: 0.75rem; min-width: 0; }
 
+  /* Frosted Apple toolbar above preview */
+  .mk-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.45rem 0.6rem;
+    width: 100%; padding: 0.35rem 0.45rem; border-radius: 16px;
+    border: 1px solid var(--border); background: var(--glass-bg, var(--surface));
+    backdrop-filter: saturate(1.8) blur(18px); -webkit-backdrop-filter: saturate(1.8) blur(18px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .mk-tool-right { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-left: auto; }
+  .mk-mockup-seg { flex: 0 1 auto; }
+  .mk-mockup-seg button { padding-inline: 0.72rem; min-height: 34px; font-size: 0.8rem; white-space: nowrap; }
+  .mk-pill-btn {
+    display: inline-flex; align-items: center; gap: 0.32rem; min-height: 34px; padding: 0 0.72rem;
+    border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    font: inherit; font-size: 0.78rem; font-weight: 550; cursor: pointer;
+    transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease);
+  }
+  .mk-pill-btn:hover { border-color: var(--border-strong); }
+  .mk-pill-btn[aria-pressed='true'] { background: var(--brand, #0071e3); border-color: var(--brand, #0071e3); color: #fff; }
+  .mk-history { display: inline-flex; gap: 0.25rem; }
+  .mk-icon-btn {
+    display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0;
+    border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    cursor: pointer; transition: border-color 0.16s var(--ease), opacity 0.16s var(--ease);
+  }
+  .mk-icon-btn:hover:not(:disabled) { border-color: var(--border-strong); }
+  .mk-icon-btn:disabled { opacity: 0.35; cursor: default; }
+  .mk-out-badge {
+    font-size: 0.74rem; font-weight: 550; font-variant-numeric: tabular-nums;
+    color: var(--muted); padding: 0 0.55rem; white-space: nowrap;
+  }
+
+  /* Preview frame */
   .mk-canvas-wrap { position: relative; display: flex; justify-content: center; width: 100%; }
-  .mk-screen { position: relative; display: inline-flex; max-width: 100%; border-radius: 18px; border: 1px solid var(--border-strong); background: #000; overflow: hidden; box-shadow: 0 18px 50px -24px rgba(0, 0, 0, 0.45); }
+  .mk-screen {
+    position: relative; display: inline-flex; max-width: 100%;
+    border-radius: 22px; border: 1px solid var(--border-strong); background: #000;
+    overflow: hidden; box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.55);
+  }
   .mk-canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: 58vh; background: #000; touch-action: none; }
   .mk-canvas.mk-pannable { cursor: grab; }
-  .mk-canvas.mk-pannable:active { cursor: grabbing; }
+  .mk-canvas.mk-pannable:active, .mk-canvas.mk-text-dragging { cursor: grabbing; }
+  .mk-canvas.mk-text-hover { cursor: move; }
 
-  /* Real screen preview overlay (never rendered into exported image) */
+  /* Safe-zone guides (preview only) */
+  .mk-safe-guides { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  .mk-safe-guides[hidden] { display: none; }
+  .mk-safe-line {
+    position: absolute; left: 0; right: 0; border-top: 1.5px dashed rgba(41, 151, 255, 0.85);
+    display: flex; justify-content: flex-end; padding: 3px 8px;
+  }
+  .mk-safe-line em {
+    font-style: normal; font-size: 0.64rem; font-weight: 600; letter-spacing: 0.02em;
+    color: #fff; background: rgba(0, 113, 227, 0.82); padding: 2px 7px; border-radius: 999px;
+  }
+  .mk-safe-top { top: 34%; }
+  .mk-safe-bot { top: 84%; }
+
+  /* Real screen preview overlay (never exported) */
   .mk-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 2; color: rgba(255, 255, 255, 0.92); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55); font-family: var(--font-sans, system-ui, sans-serif); }
   .mk-ov-lock, .mk-ov-desk { display: none; position: absolute; inset: 0; }
   .mk-overlay[data-mockup='lock'] .mk-ov-lock { display: flex; flex-direction: column; justify-content: space-between; padding: 4.5% 6% 4%; }
   .mk-overlay[data-mockup='desktop'] .mk-ov-desk { display: flex; flex-direction: column; justify-content: space-between; padding: 3.5% 3.5% 2.5%; }
-  .mk-ov-status { display: flex; align-items: center; justify-content: space-between; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.01em; opacity: 0.9; }
+  .mk-ov-status { display: flex; align-items: center; justify-content: space-between; font-size: 0.72rem; font-weight: 600; opacity: 0.9; }
   .mk-ov-sig { display: inline-flex; align-items: center; }
   .mk-ov-clock { display: grid; justify-items: center; margin-top: 4%; margin-bottom: auto; text-align: center; }
   .mk-ov-date { font-size: clamp(0.68rem, 1.5vw, 0.84rem); font-weight: 500; opacity: 0.88; }
@@ -444,128 +634,285 @@ const SIZES = [
   .mk-ov-homebar { width: 34%; max-width: 110px; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.78); margin-bottom: 2px; }
   .mk-ov-icons { display: grid; gap: 0.65rem; justify-items: center; width: 54px; }
   .mk-ov-ic { display: grid; gap: 0.18rem; justify-items: center; text-align: center; }
-  .mk-ov-ic span { display: block; width: 26px; height: 21px; border-radius: 5px; background: rgba(255, 255, 255, 0.24); border: 1px solid rgba(255, 255, 255, 0.34); backdrop-filter: blur(4px); }
+  .mk-ov-ic span { display: block; width: 26px; height: 21px; border-radius: 6px; background: rgba(255, 255, 255, 0.24); border: 1px solid rgba(255, 255, 255, 0.34); backdrop-filter: blur(4px); }
   .mk-ov-ic em { font-style: normal; font-size: 0.58rem; line-height: 1.1; opacity: 0.92; }
-  .mk-ov-dock { align-self: stretch; display: flex; align-items: center; justify-content: space-between; padding: 5px 10px; border-radius: 10px; background: rgba(15, 16, 20, 0.52); border: 1px solid rgba(255, 255, 255, 0.18); backdrop-filter: blur(10px); }
+  .mk-ov-dock { align-self: stretch; display: flex; align-items: center; justify-content: space-between; padding: 5px 10px; border-radius: 12px; background: rgba(15, 16, 20, 0.52); border: 1px solid rgba(255, 255, 255, 0.18); backdrop-filter: blur(12px); }
   .mk-ov-dock-apps { display: flex; gap: 6px; margin-inline: auto; }
   .mk-ov-dock-apps span { width: 15px; height: 15px; border-radius: 4px; background: rgba(255, 255, 255, 0.34); border: 1px solid rgba(255, 255, 255, 0.28); }
   .mk-ov-dock-clock { font-size: 0.64rem; font-weight: 600; opacity: 0.88; }
 
-  .mk-drag-hint { position: absolute; z-index: 3; bottom: 10px; left: 50%; transform: translateX(-50%); margin: 0; padding: 0.3rem 0.75rem; border-radius: 999px; background: rgba(0, 0, 0, 0.62); color: #fff; font-size: 0.8rem; pointer-events: none; white-space: nowrap; }
-  .mk-main-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center; }
-  .mk-big { min-height: 52px; padding-inline: 1.6rem; font-size: 1.05rem; display: inline-flex; align-items: center; gap: 0.5rem; }
-  .mk-status { font-size: 0.85rem; margin: 0; text-align: center; }
+  .mk-drag-hint {
+    position: absolute; z-index: 4; bottom: 10px; left: 50%; transform: translateX(-50%); margin: 0;
+    padding: 0.32rem 0.85rem; border-radius: 999px; background: rgba(12, 12, 16, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.16); backdrop-filter: blur(12px);
+    color: #fff; font-size: 0.76rem; font-weight: 500; pointer-events: none; white-space: nowrap;
+  }
 
-  /* Quick starter presets */
-  .mk-presets-box { display: grid; gap: 0.4rem; padding: 0.75rem 0.9rem; border: 1px solid var(--border); background: var(--surface); border-radius: 14px; }
-  .mk-presets-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-  .mk-presets { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .mk-preset-chip, .mk-fchip { min-height: 36px; padding: 0 0.75rem; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font: inherit; font-size: 0.83rem; font-weight: 550; cursor: pointer; transition: background-color 0.15s, border-color 0.15s; }
-  .mk-preset-chip:hover, .mk-fchip:hover { border-color: var(--text); }
-  .mk-preset-chip[aria-pressed='true'], .mk-fchip[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .mk-main-actions { display: flex; gap: 0.55rem; flex-wrap: wrap; justify-content: center; }
+  .mk-primary-btn {
+    min-height: 48px; padding: 0 1.45rem; border-radius: 999px;
+    background: var(--brand, #0071e3); color: #fff; border: 0;
+    font-size: 0.96rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 0.48rem;
+    transition: background-color 0.18s var(--ease), transform 0.18s var(--ease);
+  }
+  .mk-primary-btn:hover { background: var(--brand-hover, #0066cc); opacity: 1; }
+  .mk-share-btn, .mk-pill-action { min-height: 46px; border-radius: 999px; padding-inline: 1.2rem; }
+  .mk-sm-btn { min-height: 38px; border-radius: 999px; padding: 0 0.95rem; font-size: 0.84rem; }
+  .mk-status { font-size: 0.82rem; margin: 0; text-align: center; }
 
-  .mk-steps { display: grid; gap: 1rem; min-width: 0; }
-  .mk-step { border: 1px solid var(--border); background: var(--surface); border-radius: 16px; padding: 1rem 1rem 1.1rem; display: grid; gap: 0.7rem; min-width: 0; }
-  .mk-step h2 { font-size: 1.1rem; margin: 0; display: flex; align-items: center; gap: 0.55rem; }
-  .mk-num { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--text); color: var(--bg); font-size: 0.9rem; font-weight: 700; flex-shrink: 0; }
-  .mk-opt { font-weight: 400; font-size: 0.9rem; }
-  .mk-label { margin: 0.2rem 0 -0.2rem; font-size: 0.85rem; color: var(--muted); }
-  .mk-tabs, .mk-seg { display: flex; gap: 0.3rem; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 4px; }
-  .mk-tabs button, .mk-seg button { flex: 1; min-height: 40px; border: 0; border-radius: 8px; background: transparent; color: var(--text); font: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+  /* Quick starter presets pill strip */
+  .mk-presets-strip { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 0.4rem; padding: 2px 0; mask-image: linear-gradient(90deg, #000 90%, #0000); }
+  @media (min-width: 560px) {
+    .mk-presets-strip { flex-wrap: wrap; overflow: visible; mask-image: none; }
+  }
+  .mk-preset-pill {
+    flex: none; min-height: 34px; padding: 0 0.85rem; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font: inherit; font-size: 0.8rem; font-weight: 550; cursor: pointer; white-space: nowrap;
+    transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease);
+  }
+  .mk-preset-pill:hover { border-color: var(--border-strong); }
+  .mk-preset-pill[aria-pressed='true'] { background: var(--brand, #0071e3); border-color: var(--brand, #0071e3); color: #fff; }
+
+  /* 4-tab Apple Segmented Control */
+  .mk-step-nav {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; padding: 4px;
+    border-radius: 14px; border: 1px solid var(--border); background: var(--surface);
+  }
+  .mk-step-nav button {
+    min-height: 40px; padding: 0 0.35rem; border: 0; border-radius: 10px; background: transparent;
+    color: var(--muted); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: background-color 0.16s var(--ease), color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+  }
+  .mk-step-nav button:hover { color: var(--text); }
+  .mk-step-nav button[aria-selected='true'] {
+    background: var(--bg); color: var(--text);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22), 0 0 0 1px var(--border);
+  }
+
+  /* Inspector panel card */
+  .mk-card {
+    border: 1px solid var(--border); background: var(--surface); border-radius: 20px;
+    padding: 1.05rem; display: grid; gap: 0.9rem; min-width: 0;
+  }
+  .mk-pane { display: grid; gap: 0.9rem; min-width: 0; }
+  .mk-pane[hidden], .mk-subpanel[hidden] { display: none; }
+  .mk-group { display: grid; gap: 0.45rem; min-width: 0; }
+  .mk-label { display: block; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em; color: var(--muted); }
+  .mk-label-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .mk-link-btn {
+    border: 0; background: none; padding: 0; color: var(--brand-link, var(--brand, #0071e3));
+    font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  }
+  .mk-link-btn:hover { text-decoration: underline; }
+  .mk-micro { font-size: 0.74rem; margin: 0.15rem 0 0; }
+
+  /* Inner segmented controls */
+  .mk-tabs, .mk-seg {
+    display: flex; gap: 3px; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 11px; padding: 3px;
+  }
+  .mk-tabs button, .mk-seg button {
+    flex: 1; min-height: 36px; border: 0; border-radius: 8px; background: transparent;
+    color: var(--muted); font: inherit; font-weight: 600; font-size: 0.82rem; cursor: pointer;
+    transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+  }
+  .mk-tabs button:hover, .mk-seg button:hover { color: var(--text); }
   .mk-tabs button[aria-selected='true'], .mk-seg button[aria-pressed='true'] { background: var(--text); color: var(--bg); }
 
-  .mk-photo-tools { display: grid; gap: 0.45rem; margin-bottom: 0.25rem; }
-  .mk-search { width: 100%; min-height: 42px; padding: 0.5rem 0.8rem; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font: inherit; font-size: 0.92rem; box-sizing: border-box; }
-  .mk-filter-chips, .mk-grades { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  /* Background tab */
+  .mk-photo-tools { display: grid; gap: 0.5rem; }
+  .mk-search {
+    width: 100%; min-height: 40px; padding: 0.45rem 0.85rem; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    font: inherit; font-size: 0.88rem; box-sizing: border-box;
+  }
+  .mk-search:focus { border-color: var(--brand, #0071e3); outline: none; }
+  .mk-chip-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .mk-chip {
+    min-height: 32px; padding: 0 0.75rem; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    font: inherit; font-size: 0.79rem; font-weight: 550; cursor: pointer;
+    transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease), color 0.15s var(--ease);
+  }
+  .mk-chip:hover { border-color: var(--border-strong); }
+  .mk-chip[aria-pressed='true'] { background: var(--brand, #0071e3); border-color: var(--brand, #0071e3); color: #fff; }
 
   .mk-bgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 0.45rem; }
-  .mk-bg { position: relative; aspect-ratio: 1; padding: 0; border-radius: 10px; border: 3px solid transparent; overflow: hidden; cursor: pointer; }
+  .mk-bg { position: relative; aspect-ratio: 1; padding: 0; border-radius: 12px; border: 2px solid transparent; overflow: hidden; cursor: pointer; transition: border-color 0.15s var(--ease); }
   .mk-bg img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .mk-bg[aria-pressed='true'] { border-color: var(--text); box-shadow: 0 0 0 2px var(--bg) inset; }
+  .mk-bg[aria-pressed='true'] { border-color: var(--brand, #0071e3); box-shadow: 0 0 0 2px var(--bg) inset; }
   .mk-bg-color { border-color: var(--border); }
-  .mk-bg-name { position: absolute; inset: auto 0 0; font-size: 0.7rem; font-weight: 600; padding: 0.15rem; background: rgba(255, 255, 255, 0.75); color: #111; text-align: center; }
-  .mk-more { justify-self: start; margin-top: 0.55rem; }
-  .mk-upload { justify-self: start; cursor: pointer; min-height: 48px; }
-  .mk-upload:focus-within { outline: 2px solid var(--text); outline-offset: 2px; }
-  .mk-hint { font-size: 0.85rem; margin: 0.35rem 0 0; }
+  .mk-bg-name { position: absolute; inset: auto 0 0; font-size: 0.68rem; font-weight: 600; padding: 0.16rem; background: rgba(255, 255, 255, 0.8); color: #111; text-align: center; }
+  .mk-more { justify-self: start; margin-top: 0.35rem; border-radius: 999px; min-height: 38px; font-size: 0.84rem; }
+  .mk-hint { font-size: 0.83rem; margin: 0.25rem 0 0; }
 
-  .mk-custom-grad { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px solid var(--border); display: grid; gap: 0.6rem; }
-  .mk-color-pair { display: flex; gap: 0.75rem; flex-wrap: wrap; }
-  .mk-color-pick { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; color: var(--muted); cursor: pointer; }
-  .mk-color-pick input[type='color'] { width: 38px; height: 34px; padding: 2px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg); cursor: pointer; }
+  .mk-custom-grad { margin-top: 0.65rem; padding-top: 0.75rem; border-top: 1px solid var(--border); display: grid; gap: 0.65rem; }
+  .mk-grad-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+  .mk-color-pair { display: flex; gap: 0.7rem; flex-wrap: wrap; }
+  .mk-color-pick { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: var(--muted); cursor: pointer; }
+  .mk-color-pick input[type='color'] { width: 34px; height: 30px; padding: 2px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg); cursor: pointer; }
+  .mk-gtype-seg { min-width: 146px; }
+  #mk-angle-wrap[hidden] { display: none; }
 
-  .mk-crop-bar { display: flex; align-items: flex-end; gap: 0.65rem; flex-wrap: wrap; padding-top: 0.55rem; border-top: 1px solid var(--border); }
+  .mk-dropzone {
+    display: grid; justify-items: center; gap: 0.35rem; padding: 1.65rem 1rem; text-align: center;
+    border-radius: 16px; border: 1.5px dashed var(--border-strong); background: var(--bg);
+    color: var(--text); cursor: pointer; transition: border-color 0.18s var(--ease), background-color 0.18s var(--ease);
+  }
+  .mk-dropzone:hover, .mk-dropzone.mk-drop-over { border-color: var(--brand, #0071e3); background: var(--brand-soft, rgba(0, 113, 227, 0.08)); }
+  .mk-dropzone strong { font-size: 0.92rem; font-weight: 600; }
+  .mk-dropzone span { font-size: 0.78rem; color: var(--muted); }
+
+  .mk-crop-bar { display: flex; align-items: flex-end; gap: 0.6rem; flex-wrap: wrap; padding-top: 0.65rem; border-top: 1px solid var(--border); }
   .mk-crop-bar[hidden] { display: none; }
   .mk-zoom-field { flex: 1 1 160px; }
-  .mk-center-btn { min-height: 40px; padding-inline: 0.85rem; font-size: 0.85rem; }
-  .mk-slider-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.4rem; }
-  .mk-slider-head output { font-variant-numeric: tabular-nums; font-size: 0.8rem; color: var(--text); }
 
-  .mk-steps textarea, .mk-field input:not([type='range']):not([type='color']) { width: 100%; min-height: 44px; padding: 0.6rem 0.8rem; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font: inherit; font-size: 0.96rem; box-sizing: border-box; }
-  .mk-steps textarea { resize: vertical; line-height: 1.4; }
-  .mk-field { display: grid; gap: 0.28rem; font-size: 0.85rem; color: var(--muted); min-width: 0; }
-  .mk-field input[type='range'] { width: 100%; min-height: 36px; accent-color: var(--text); margin: 0; }
-  .mk-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-  .mk-row .btn { min-height: 44px; }
-  .mk-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.7rem; }
-
-  .mk-styles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; }
-  .mk-style { display: grid; gap: 0.15rem; justify-items: center; align-content: center; min-width: 0; overflow: hidden; padding: 0.55rem 0.15rem; min-height: 76px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: 0.74rem; line-height: 1.2; text-align: center; cursor: pointer; }
-  @media (max-width: 440px) {
-    .mk-styles { gap: 0.25rem; }
-    .mk-style { font-size: 0.68rem; padding: 0.45rem 0.1rem; }
-    .mk-style-sample { font-size: 1.35rem; }
+  /* Inputs & sliders */
+  .mk-card textarea, .mk-field input:not([type='range']):not([type='color']) {
+    width: 100%; min-height: 42px; padding: 0.55rem 0.8rem; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    font: inherit; font-size: 0.92rem; box-sizing: border-box;
+    transition: border-color 0.16s var(--ease);
   }
-  .mk-style[aria-pressed='true'] { border-color: var(--text); }
-  .mk-style-sample { font-size: 1.6rem; line-height: 1.1; }
+  .mk-card textarea:focus, .mk-field input:not([type='range']):not([type='color']):focus { border-color: var(--brand, #0071e3); outline: none; }
+  .mk-card textarea { resize: vertical; line-height: 1.4; }
+  .mk-field { display: grid; gap: 0.24rem; font-size: 0.82rem; color: var(--muted); min-width: 0; }
+  .mk-field input[type='range'] { width: 100%; min-height: 32px; accent-color: var(--brand, #0071e3); margin: 0; }
+  .mk-slider-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.4rem; }
+  .mk-slider-head output { font-variant-numeric: tabular-nums; font-size: 0.78rem; color: var(--text); }
+  .mk-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .mk-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.65rem; }
+  .mk-mood-bar { display: grid; gap: 0.5rem; }
+
+  /* 3×3 Position grid + Align/Size side by side */
+  .mk-pos-layout { display: grid; grid-template-columns: 126px minmax(0, 1fr); gap: 0.85rem; align-items: start; }
+  .mk-pos-col, .mk-align-col { display: grid; gap: 0.4rem; min-width: 0; }
+  .mk-pos-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 6px;
+    border-radius: 14px; border: 1px solid var(--border); background: var(--bg); aspect-ratio: 1;
+  }
+  .mk-pos-cell {
+    display: grid; place-items: center; padding: 0; border-radius: 8px;
+    border: 1px solid transparent; background: var(--surface); cursor: pointer;
+    transition: background-color 0.14s var(--ease), border-color 0.14s var(--ease);
+  }
+  .mk-pos-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); opacity: 0.55; transition: transform 0.14s var(--ease), background-color 0.14s var(--ease); }
+  .mk-pos-cell:hover { border-color: var(--border-strong); }
+  .mk-pos-cell:hover .mk-pos-dot { opacity: 0.9; }
+  .mk-pos-cell[aria-pressed='true'] { background: var(--brand, #0071e3); border-color: var(--brand, #0071e3); }
+  .mk-pos-cell[aria-pressed='true'] .mk-pos-dot { background: #fff; opacity: 1; transform: scale(1.25); }
+  .mk-compact-slider { margin-top: 0.1rem; }
+
+  /* 7 Letter styles */
+  .mk-styles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
+  .mk-style {
+    display: grid; gap: 0.14rem; justify-items: center; align-content: center; min-width: 0;
+    padding: 0.48rem 0.15rem; min-height: 66px; border-radius: 12px;
+    border: 1.5px solid var(--border); background: var(--bg); color: var(--text);
+    font: inherit; font-size: 0.72rem; line-height: 1.2; text-align: center; cursor: pointer;
+    transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease);
+  }
+  .mk-style:hover { border-color: var(--border-strong); }
+  .mk-style[aria-pressed='true'] { border-color: var(--brand, #0071e3); background: var(--brand-soft, rgba(0, 113, 227, 0.1)); }
+  .mk-style-sample { font-size: 1.38rem; line-height: 1.1; }
   .mk-s-serif .mk-style-sample { font-family: var(--font-serif, 'Instrument Serif', Georgia, serif); }
-  .mk-s-sans .mk-style-sample { font-weight: 800; }
-  .mk-s-quiet .mk-style-sample { font-weight: 300; font-size: 1.25rem; }
-  .mk-s-caps .mk-style-sample { letter-spacing: 0.18em; font-size: 1.05rem; font-weight: 600; }
-  .mk-s-card .mk-style-sample { background: var(--text); color: var(--bg); border-radius: 8px; padding: 0 0.45rem; font-size: 1.15rem; font-weight: 600; }
+  .mk-s-italic .mk-style-sample { font-family: var(--font-serif, 'Instrument Serif', Georgia, serif); font-style: italic; }
+  .mk-s-sans .mk-style-sample { font-weight: 750; letter-spacing: -0.02em; }
+  .mk-s-quiet .mk-style-sample { font-weight: 350; font-size: 1.18rem; }
+  .mk-s-caps .mk-style-sample { letter-spacing: 0.16em; font-size: 0.98rem; font-weight: 600; }
+  .mk-s-mono .mk-style-sample { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 1.12rem; }
+  .mk-s-card .mk-style-sample { background: var(--text); color: var(--bg); border-radius: 7px; padding: 0.05rem 0.42rem; font-size: 1rem; font-weight: 600; }
 
-  .mk-inks { display: flex; gap: 0.55rem; flex-wrap: wrap; }
-  .mk-inks button { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--border-strong); background: var(--ink); cursor: pointer; }
-  .mk-inks button[aria-pressed='true'] { outline: 3px solid var(--text); outline-offset: 2px; }
+  /* Ink swatches + custom color wheel */
+  .mk-inks { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+  .mk-inks button {
+    width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border-strong);
+    background: var(--ink); cursor: pointer; transition: transform 0.14s var(--ease);
+  }
+  .mk-inks button[aria-pressed='true'] { outline: 2.5px solid var(--brand, #0071e3); outline-offset: 2px; }
+  .mk-ink-custom {
+    position: relative; width: 36px; height: 36px; border-radius: 50%;
+    border: 1.5px dashed var(--border-strong); background: var(--bg); color: var(--text);
+    display: grid; place-items: center; cursor: pointer; overflow: hidden;
+  }
+  .mk-ink-custom.mk-ink-active { outline: 2.5px solid var(--brand, #0071e3); outline-offset: 2px; border-style: solid; }
+  .mk-ink-custom input[type='color'] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 
-  .mk-finetune { border-top: 1px solid var(--border); padding-top: 0.6rem; }
-  .mk-finetune summary { cursor: pointer; font-size: 0.88rem; font-weight: 600; color: var(--text); padding: 0.25rem 0; user-select: none; }
-  .mk-finetune-grid { margin-top: 0.6rem; }
+  /* Progressive disclosure details */
+  .mk-finetune { border-top: 1px solid var(--border); padding-top: 0.65rem; }
+  .mk-finetune summary {
+    list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    cursor: pointer; font-size: 0.84rem; font-weight: 600; color: var(--text); padding: 0.2rem 0; user-select: none;
+  }
+  .mk-finetune summary::-webkit-details-marker { display: none; }
+  .mk-chev { color: var(--muted); transition: transform 0.2s var(--ease); }
+  .mk-finetune[open] .mk-chev { transform: rotate(180deg); }
+  .mk-finetune-body { margin-top: 0.65rem; display: grid; gap: 0.7rem; }
 
-  .mk-sizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 0.45rem; }
-  .mk-size { display: grid; gap: 0.1rem; text-align: left; padding: 0.6rem 0.75rem; min-height: 56px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg); color: var(--text); font: inherit; cursor: pointer; }
-  .mk-size strong { font-size: 0.94rem; }
-  .mk-size span { font-size: 0.77rem; color: var(--muted); }
-  .mk-size[aria-pressed='true'] { border-color: var(--text); }
+  /* Export sizes & saved designs */
+  .mk-sizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); gap: 0.45rem; }
+  .mk-size {
+    display: grid; gap: 0.1rem; text-align: left; padding: 0.55rem 0.72rem; min-height: 54px;
+    border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text);
+    font: inherit; cursor: pointer; transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease);
+  }
+  .mk-size:hover { border-color: var(--border-strong); }
+  .mk-size strong { font-size: 0.86rem; font-weight: 600; }
+  .mk-size span { font-size: 0.74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .mk-size[aria-pressed='true'] { border-color: var(--brand, #0071e3); background: var(--brand-soft, rgba(0, 113, 227, 0.1)); }
   .mk-custom-dims { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
   .mk-custom-dims[hidden] { display: none; }
-  .mk-fmt-seg { max-width: 260px; margin-top: 0.35rem; }
+  .mk-fmt-seg { max-width: 240px; }
+  .mk-export-actions { display: grid; gap: 0.5rem; }
 
-  /* Saved designs shelf */
+  .mk-saved { border-top: 1px solid var(--border); padding-top: 0.85rem; display: grid; gap: 0.55rem; }
   .mk-saved[hidden] { display: none; }
   .mk-saved-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
-  .mk-saved-count { font-size: 0.82rem; font-variant-numeric: tabular-nums; }
-  .mk-saved-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 0.55rem; }
-  .mk-saved-item { position: relative; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg); overflow: hidden; }
+  .mk-saved-head h2 { font-size: 0.92rem; margin: 0; }
+  .mk-saved-count { font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+  .mk-saved-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 0.5rem; }
+  .mk-saved-item { position: relative; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); overflow: hidden; }
   .mk-saved-load { display: grid; width: 100%; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
   .mk-saved-load img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #111; }
-  .mk-saved-load span { display: block; padding: 0.3rem 0.4rem; font-size: 0.74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mk-saved-del { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(0, 0, 0, 0.65); color: #fff; font: inherit; font-size: 0.9rem; line-height: 1; display: grid; place-items: center; cursor: pointer; }
+  .mk-saved-load span { display: block; padding: 0.3rem 0.4rem; font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mk-saved-del { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(0, 0, 0, 0.65); color: #fff; font: inherit; font-size: 0.86rem; line-height: 1; display: grid; place-items: center; cursor: pointer; }
   .mk-saved-del:hover { background: rgba(0, 0, 0, 0.88); }
 
-  .mk-mini { position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 6px 6px 6px 8px; border-radius: 16px; border: 1px solid var(--border-strong); background: var(--surface); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5); overflow: hidden; }
+  /* Mobile frosted floating preview bar */
+  .mk-mini {
+    position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+    display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+    padding: 6px 8px; border-radius: 18px; border: 1px solid var(--border-strong);
+    background: var(--glass-bg, var(--surface));
+    backdrop-filter: saturate(1.8) blur(18px); -webkit-backdrop-filter: saturate(1.8) blur(18px);
+    box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.45); overflow: hidden;
+  }
   .mk-mini[hidden] { display: none; }
-  .mk-mini-show { display: flex; align-items: center; gap: 0.6rem; min-width: 0; min-height: 48px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 600; font-size: 0.95rem; cursor: pointer; }
+  .mk-mini-show { display: flex; align-items: center; gap: 0.6rem; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
   .mk-mini-show span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mk-mini-show canvas { height: 56px; max-width: 88px; width: auto; object-fit: contain; flex-shrink: 0; border-radius: 6px; border: 1px solid var(--border); background: #000; }
-  .mk-mini-dl { min-height: 48px; padding-inline: 1.3rem; flex-shrink: 0; }
+  .mk-mini-show canvas { height: 50px; max-width: 82px; width: auto; object-fit: contain; flex-shrink: 0; border-radius: 8px; border: 1px solid var(--border); background: #000; }
+  .mk-mini-dl { min-height: 44px; padding-inline: 1.2rem; border-radius: 999px; background: var(--brand, #0071e3); color: #fff; border: 0; flex-shrink: 0; }
+
+  @media (max-width: 440px) {
+    .mk-pos-layout { grid-template-columns: 1fr; }
+    .mk-pos-grid { max-width: 150px; }
+    .mk-styles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .mk-step-nav button { font-size: 0.74rem; padding: 0 0.2rem; }
+  }
   @media (max-width: 959px) { .mk { padding-bottom: 76px; } }
   @media (min-width: 821px) and (max-width: 959px) { .mk-mini { bottom: 14px; } }
   @media (min-width: 960px) { .mk-mini { display: none !important; } }
   @media (min-width: 560px) { .mk-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
   @media (min-width: 960px) {
-    .mk { grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); gap: 2rem; }
-    .mk-stage { position: sticky; top: 80px; }
+    .mk { grid-template-columns: minmax(0, 1fr) minmax(390px, 450px); gap: 2rem; }
+    .mk-stage { position: sticky; top: 76px; }
     .mk-canvas { max-height: 70vh; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mk-pill-btn, .mk-icon-btn, .mk-primary-btn, .mk-preset-pill, .mk-step-nav button, .mk-tabs button, .mk-seg button, .mk-chip, .mk-bg, .mk-dropzone, .mk-pos-cell, .mk-pos-dot, .mk-style, .mk-inks button, .mk-chev, .mk-size {
+      transition: none;
+    }
   }
 </style>

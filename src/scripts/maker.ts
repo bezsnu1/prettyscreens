@@ -1,6 +1,7 @@
-// Wallpaper Maker 2.0 (components/Maker.astro). Everything runs locally in the browser; nothing is uploaded.
+// Wallpaper Maker 3.0 (components/Maker.astro). Everything runs locally in the browser; nothing is uploaded.
 import {
   clampCustomDim,
+  clampFloat,
   clampInt,
   clampZoom,
   createDefaultMakerState,
@@ -8,12 +9,18 @@ import {
   MakerHistory,
   parseMakerState,
   sanitizeHex,
+  SCALE_TO_FSIZE,
   serializeMakerHash,
+  tyToPos,
+  type MakerAlign,
   type MakerDesignState,
   type MakerFont,
   type MakerFormat,
   type MakerGrade,
+  type MakerGradType,
   type MakerPhotoFilter,
+  type MakerScale,
+  type MakerTextBack,
 } from '../lib/maker-state';
 
 type Src = {
@@ -30,41 +37,43 @@ type Src = {
   n?: 1;
 };
 type Grad = { id: string; name: string; css: string };
-type SavedDesign = { id: string; savedAt: number; label: string; thumb: string; state: MakerDesignState };
+type SavedDesign = { id: string; savedAt: number; label: string; thumb: string; state: Partial<MakerDesignState> };
+type IdeaMood = 'all' | 'dopamine' | 'focus' | 'stoic' | 'calm' | 'gym';
 
 const DESIGNS_KEY = 'wh_maker_designs_v1';
 const MAX_SAVED_DESIGNS = 12;
 const PHOTO_BATCH = 24;
 
-const IDEAS: [string, string][] = [
-  ['Small steps, every day.', ''],
-  ['Slow progress is still progress.', ''],
-  ['Be gentle with yourself. You are doing your best.', ''],
-  ['Do it tired. Do it anyway.', ''],
-  ['The obstacle is the way.', 'Marcus Aurelius'],
-  ['We suffer more in imagination than in reality.', 'Seneca'],
-  ['A journey of a thousand miles begins with a single step.', 'Lao Tzu'],
-  ['Nothing great was ever achieved without enthusiasm.', 'Ralph Waldo Emerson'],
-  ['Breathe. You are exactly where you need to be.', ''],
-  ['Less scrolling, more living.', ''],
-  ['Today is a clean page.', ''],
-  ['Done is better than perfect.', ''],
-  ['Stay curious.', ''],
-  ['Rest is part of the work.', ''],
-  ['Be the energy you want to attract.', ''],
-  ['Good things take time.', ''],
-  ['You are allowed to start again.', ''],
-  ['Focus on what you can control.', ''],
-  ['Make it simple, but significant.', ''],
-  ['Your future self is watching.', ''],
-  ['Well done is better than well said.', 'Benjamin Franklin'],
-  ['It does not matter how slowly you go as long as you do not stop.', 'Confucius'],
-  ['Discipline is choosing what you want most over what you want now.', ''],
-  ['Kindness is never wasted.', ''],
-  ['Drink water. Go outside. Call someone you love.', ''],
-  ['One task. One hour. Phone away.', ''],
-  ['Keep the promise you made to yourself.', ''],
-  ['Calm mind, brave heart.', ''],
+const IDEAS: { text: string; author: string; mood: Exclude<IdeaMood, 'all'> }[] = [
+  { text: 'Direction over speed.', author: '', mood: 'dopamine' },
+  { text: 'Start before you feel ready.', author: '', mood: 'dopamine' },
+  { text: 'Today is a clean page.', author: '', mood: 'dopamine' },
+  { text: 'Small steps compound.', author: '', mood: 'dopamine' },
+  { text: 'Nothing great was ever achieved without enthusiasm.', author: 'Ralph Waldo Emerson', mood: 'dopamine' },
+  { text: 'Good things take time.', author: '', mood: 'dopamine' },
+  { text: 'One honest hour.', author: '', mood: 'focus' },
+  { text: 'One task. One hour. Phone away.', author: '', mood: 'focus' },
+  { text: 'Less noise.\nMore focus.', author: '', mood: 'focus' },
+  { text: 'Done is better than perfect.', author: '', mood: 'focus' },
+  { text: 'Your future self is watching.', author: '', mood: 'focus' },
+  { text: 'Quietly unstoppable.', author: '', mood: 'focus' },
+  { text: 'The obstacle is the way.', author: 'Marcus Aurelius', mood: 'stoic' },
+  { text: 'We suffer more in imagination than in reality.', author: 'Seneca', mood: 'stoic' },
+  { text: 'No great thing is created suddenly.', author: 'Epictetus', mood: 'stoic' },
+  { text: 'A journey of a thousand miles begins with a single step.', author: 'Lao Tzu', mood: 'stoic' },
+  { text: 'You have power over your mind, not outside events.', author: 'Marcus Aurelius', mood: 'stoic' },
+  { text: 'Now put the foundations under your castles.', author: 'Henry David Thoreau', mood: 'stoic' },
+  { text: 'Protect your peace.', author: '', mood: 'calm' },
+  { text: 'Softly, keep going.', author: '', mood: 'calm' },
+  { text: 'Where attention goes, energy flows.', author: '', mood: 'calm' },
+  { text: 'Be gentle. Keep going.', author: '', mood: 'calm' },
+  { text: 'Rest is part of the work.', author: '', mood: 'calm' },
+  { text: 'Slow is still moving.', author: '', mood: 'calm' },
+  { text: 'Earned, not given.', author: '', mood: 'gym' },
+  { text: 'Show up. Lift. Repeat.', author: '', mood: 'gym' },
+  { text: 'Do it tired. Do it anyway.', author: '', mood: 'gym' },
+  { text: 'Strong is built one rep at a time.', author: '', mood: 'gym' },
+  { text: 'Keep the promise you made yourself.', author: '', mood: 'gym' },
 ];
 
 const GRADE_SPEC: Record<MakerGrade, { filter: string; tint?: string }> = {
@@ -73,7 +82,10 @@ const GRADE_SPEC: Record<MakerGrade, { filter: string; tint?: string }> = {
   warm: { filter: 'sepia(0.18) saturate(1.12) contrast(1.03)', tint: 'rgba(255,196,132,0.08)' },
   cool: { filter: 'saturate(0.92) contrast(1.05) hue-rotate(-6deg)', tint: 'rgba(92,148,216,0.10)' },
   moody: { filter: 'saturate(0.84) contrast(1.14) brightness(0.92)', tint: 'rgba(12,18,28,0.15)' },
+  matte: { filter: 'contrast(0.91) brightness(1.05) saturate(0.86)', tint: 'rgba(242,235,224,0.08)' },
 };
+
+const PRESET_INKS = new Set(['#ffffff', '#f3e9d8', '#e8c27a', '#f6b8c8', '#a8d4ff', '#151515']);
 
 const app = document.querySelector<HTMLElement>('[data-mk-app]');
 if (app) init(app);
@@ -88,23 +100,48 @@ function init(app: HTMLElement) {
   const form = document.getElementById('mk-form') as HTMLFormElement;
   const canvas = document.getElementById('mk-canvas') as HTMLCanvasElement;
   const overlay = document.getElementById('mk-overlay')!;
+  const safeGuides = document.getElementById('mk-safe-guides')!;
+  const safeToggle = document.getElementById('mk-safe-toggle') as HTMLButtonElement;
+  const outBadge = document.getElementById('mk-out-badge')!;
   const status = document.getElementById('mk-status')!;
   const dragHint = document.getElementById('mk-drag-hint')!;
+  const dateEl = document.getElementById('mk-ov-date');
+  if (dateEl) {
+    try {
+      dateEl.textContent = new Intl.DateTimeFormat('en-US', {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+      }).format(new Date());
+    } catch {
+      /* keep server fallback */
+    }
+  }
+
   const textEl = document.getElementById('mk-text') as HTMLTextAreaElement;
   const authorEl = form.elements.namedItem('author') as HTMLInputElement;
   const dimEl = form.elements.namedItem('dim') as HTMLInputElement;
   const blurEl = form.elements.namedItem('blur') as HTMLInputElement;
   const vigEl = form.elements.namedItem('vig') as HTMLInputElement;
   const grainEl = form.elements.namedItem('grain') as HTMLInputElement;
+  const contrastEl = document.getElementById('mk-contrast') as HTMLInputElement;
+  const satEl = document.getElementById('mk-sat') as HTMLInputElement;
+  const fsizeEl = document.getElementById('mk-fsize') as HTMLInputElement;
+  const topacityEl = document.getElementById('mk-topacity') as HTMLInputElement;
+  const twidthEl = document.getElementById('mk-twidth') as HTMLInputElement;
+  const inkCustomEl = document.getElementById('mk-ink-custom') as HTMLInputElement;
+  const inkCustomWrap = document.getElementById('mk-ink-custom-wrap')!;
   const zoomEl = document.getElementById('mk-zoom') as HTMLInputElement;
   const c1El = document.getElementById('mk-c1') as HTMLInputElement;
   const c2El = document.getElementById('mk-c2') as HTMLInputElement;
   const angleEl = document.getElementById('mk-angle') as HTMLInputElement;
+  const angleWrap = document.getElementById('mk-angle-wrap')!;
   const cwEl = document.getElementById('mk-cw') as HTMLInputElement;
   const chEl = document.getElementById('mk-ch') as HTMLInputElement;
   const customDimsWrap = document.getElementById('mk-custom-dims')!;
   const customSwatch = document.getElementById('mk-custom-swatch') as HTMLButtonElement | null;
   const cropBar = document.getElementById('mk-crop-bar')!;
+  const dropzone = document.getElementById('mk-dropzone');
   const photoGrid = document.getElementById('mk-photo-grid')!;
   const photoSearchEl = document.getElementById('mk-photo-q') as HTMLInputElement;
   const photoEmptyEl = document.getElementById('mk-photo-empty')!;
@@ -119,6 +156,11 @@ function init(app: HTMLElement) {
   const blurOut = document.getElementById('mk-blur-out')!;
   const vigOut = document.getElementById('mk-vig-out')!;
   const grainOut = document.getElementById('mk-grain-out')!;
+  const contrastOut = document.getElementById('mk-contrast-out')!;
+  const satOut = document.getElementById('mk-sat-out')!;
+  const fsizeOut = document.getElementById('mk-fsize-out')!;
+  const topacityOut = document.getElementById('mk-topacity-out')!;
+  const twidthOut = document.getElementById('mk-twidth-out')!;
   const zoomOut = document.getElementById('mk-zoom-out')!;
   const angleOut = document.getElementById('mk-angle-out')!;
 
@@ -129,12 +171,14 @@ function init(app: HTMLElement) {
   let myPhoto: HTMLImageElement | null = null;
   let activePreset = '';
   let mockupMode = 'clean';
+  let showSafeZones = false;
+  let activeMood: IdeaMood = 'all';
   let photoFilter: MakerPhotoFilter = 'all';
   let photoQuery = '';
   let photoLimit = inlineSources.length;
   let catalogueComplete = allSources.length >= totalCatalogue;
 
-  // Capture Astro scoped CSS attribute once from a server-rendered button so dynamically created tiles/cards inherit scoping.
+  // Capture Astro scoped CSS attribute once so dynamically created tiles/cards inherit scoping.
   const astroCid = (() => {
     const sample = photoGrid.firstElementChild;
     return sample ? sample.getAttributeNames().filter((a) => a.startsWith('data-astro-cid')) : [];
@@ -159,7 +203,7 @@ function init(app: HTMLElement) {
   };
   const scheduleHistory = () => {
     clearTimeout(historyTimer);
-    historyTimer = window.setTimeout(commitHistoryNow, 280);
+    historyTimer = window.setTimeout(commitHistoryNow, 260);
   };
 
   // ---------- images
@@ -243,7 +287,6 @@ function init(app: HTMLElement) {
     grain.width = grain.height = 180;
     const g = grain.getContext('2d')!;
     const d = g.createImageData(180, 180);
-    // Deterministic PRNG so film grain never flickers wildly while typing
     let seed = 0x9e3779b9;
     for (let i = 0; i < d.data.length; i += 4) {
       seed ^= seed << 13;
@@ -264,19 +307,27 @@ function init(app: HTMLElement) {
       return;
     }
     if (st.bg === 'custom') {
-      const rad = ((st.ang - 90) * Math.PI) / 180;
-      const cx = W / 2, cy = H / 2;
-      const len = (Math.abs(W * Math.cos(rad)) + Math.abs(H * Math.sin(rad))) / 2;
-      const g = ctx.createLinearGradient(
-        cx - Math.cos(rad) * len,
-        cy - Math.sin(rad) * len,
-        cx + Math.cos(rad) * len,
-        cy + Math.sin(rad) * len,
-      );
-      g.addColorStop(0, st.c1);
-      g.addColorStop(1, st.c2);
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
+      if (st.gtype === 'radial') {
+        const g = ctx.createRadialGradient(W * 0.5, H * 0.42, 0, W * 0.5, H * 0.48, Math.max(W, H) * 0.78);
+        g.addColorStop(0, st.c1);
+        g.addColorStop(1, st.c2);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      } else {
+        const rad = ((st.ang - 90) * Math.PI) / 180;
+        const cx = W / 2, cy = H / 2;
+        const len = (Math.abs(W * Math.cos(rad)) + Math.abs(H * Math.sin(rad))) / 2;
+        const g = ctx.createLinearGradient(
+          cx - Math.cos(rad) * len,
+          cy - Math.sin(rad) * len,
+          cx + Math.cos(rad) * len,
+          cy + Math.sin(rad) * len,
+        );
+        g.addColorStop(0, st.c1);
+        g.addColorStop(1, st.c2);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      }
     } else {
       const stops = gradStops(st.bg);
       const g = ctx.createLinearGradient(W * 0.2, 0, W * 0.8, H);
@@ -284,7 +335,7 @@ function init(app: HTMLElement) {
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
       const r = ctx.createRadialGradient(W * 0.3, H * 0.25, 0, W * 0.3, H * 0.25, Math.max(W, H) * 0.7);
-      r.addColorStop(0, 'rgba(255,255,255,0.26)');
+      r.addColorStop(0, 'rgba(255,255,255,0.22)');
       r.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = r;
       ctx.fillRect(0, 0, W, H);
@@ -326,7 +377,7 @@ function init(app: HTMLElement) {
 
   const isPhotoBg = () => st.bg === 'mine' || bySlug.has(st.bg);
 
-  // ---------- text layout
+  // ---------- text layout & typography
   const wrap = (ctx: CanvasRenderingContext2D, text: string, maxW: number, spacing: number) => {
     const width = (s: string) => ctx.measureText(s).width + spacing * Math.max(0, s.length - 1);
     const lines: string[] = [];
@@ -351,36 +402,60 @@ function init(app: HTMLElement) {
     }
     return { lines, width };
   };
-  const drawSpaced = (ctx: CanvasRenderingContext2D, s: string, cx: number, y: number, spacing: number, w: number) => {
-    if (!spacing) return ctx.fillText(s, cx, y);
-    let x = cx - w / 2;
+
+  const drawAlignedSpaced = (
+    ctx: CanvasRenderingContext2D,
+    s: string,
+    anchorX: number,
+    y: number,
+    spacing: number,
+    w: number,
+    align: MakerAlign,
+  ) => {
+    if (!spacing) {
+      ctx.textAlign = align;
+      ctx.fillText(s, anchorX, y);
+      return;
+    }
+    let x = align === 'left' ? anchorX : align === 'right' ? anchorX - w : anchorX - w / 2;
     ctx.textAlign = 'left';
     for (const ch of s) {
       ctx.fillText(ch, x, y);
       x += ctx.measureText(ch).width + spacing;
     }
-    ctx.textAlign = 'center';
   };
-  const FONTS: Record<MakerFont, { family: string; weight: number; k: number; lh: number; caps?: boolean }> = {
+
+  const FONTS: Record<MakerFont, { family: string; weight: number; style?: string; k: number; lh: number; caps?: boolean; track?: number }> = {
     serif: { family: '"Instrument Serif", Georgia, serif', weight: 400, k: 1, lh: 1.08 },
-    sans: { family: '"Inter Variable", system-ui, sans-serif', weight: 760, k: 0.74, lh: 1.12 },
-    quiet: { family: '"Inter Variable", system-ui, sans-serif', weight: 380, k: 0.52, lh: 1.38 },
-    caps: { family: '"Inter Variable", system-ui, sans-serif', weight: 600, k: 0.5, lh: 1.3, caps: true },
-    card: { family: '"Inter Variable", system-ui, sans-serif', weight: 620, k: 0.58, lh: 1.22 },
+    italic: { family: '"Instrument Serif", Georgia, serif', weight: 400, style: 'italic', k: 1.02, lh: 1.12, track: 0.015 },
+    sans: { family: '"Inter Variable", -apple-system, BlinkMacSystemFont, system-ui, sans-serif', weight: 760, k: 0.74, lh: 1.12 },
+    quiet: { family: '"Inter Variable", -apple-system, BlinkMacSystemFont, system-ui, sans-serif', weight: 360, k: 0.54, lh: 1.36 },
+    caps: { family: '"Inter Variable", -apple-system, BlinkMacSystemFont, system-ui, sans-serif', weight: 600, k: 0.5, lh: 1.3, caps: true, track: 0.14 },
+    mono: { family: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace', weight: 500, k: 0.46, lh: 1.38, track: 0.02 },
+    card: { family: '"Inter Variable", -apple-system, BlinkMacSystemFont, system-ui, sans-serif', weight: 600, k: 0.58, lh: 1.24 },
   };
 
   // ---------- draw
   let token = 0;
   let lastGeom = { W: 1, H: 1, ex: 0, ey: 0 };
+  let lastTextBox: { x: number; y: number; w: number; h: number; cx: number; cy: number } | null = null;
+  let activeSnap = { x: false, y: false };
+
+  const buildFilter = (gradeFilter: string, blurPx: number) =>
+    [
+      gradeFilter,
+      st.contrast !== 100 ? `contrast(${(st.contrast / 100).toFixed(2)})` : '',
+      st.sat !== 100 ? `saturate(${(st.sat / 100).toFixed(2)})` : '',
+      blurPx > 0 ? `blur(${blurPx.toFixed(1)}px)` : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+
   const draw = async (W: number, H: number, c: HTMLCanvasElement, full: boolean) => {
     const my = full ? token : ++token;
     const ctx = c.getContext('2d')!;
     const text0 = st.text.trim();
     const author = st.author.trim();
-    const dim = st.dim;
-    const blur = st.blur;
-    const vig = st.vig;
-    const grainAmt = st.grain;
     const grade = GRADE_SPEC[st.grade] || GRADE_SPEC.none;
     const portrait = H >= W;
     const unit = Math.min(W, H) / 100;
@@ -390,6 +465,7 @@ function init(app: HTMLElement) {
     c.width = W;
     c.height = H;
     let drawPhoto: ((cx: CanvasRenderingContext2D, blurPx: number) => void) | null = null;
+
     if (photo) {
       const zoomK = Math.max(1, Math.min(2, st.zoom / 100));
       const k = Math.max(W / photo.naturalWidth, H / photo.naturalHeight) * zoomK;
@@ -402,8 +478,8 @@ function init(app: HTMLElement) {
       if (c === canvas) lastGeom = { W, H, ex, ey };
       drawPhoto = (cx, blurPx) => {
         const o = blurPx * 2;
-        const parts = [grade.filter, blurPx > 0 ? `blur(${blurPx.toFixed(1)}px)` : ''].filter(Boolean).join(' ');
-        cx.filter = parts || 'none';
+        const f = buildFilter(grade.filter, blurPx);
+        cx.filter = f || 'none';
         cx.drawImage(photo, x - o, y - o, dw + o * 2, dh + o * 2);
         cx.filter = 'none';
         if (grade.tint) {
@@ -413,58 +489,64 @@ function init(app: HTMLElement) {
       };
       ctx.fillStyle = bySlug.get(st.bg)?.color || '#111';
       ctx.fillRect(0, 0, W, H);
-      drawPhoto(ctx, (blur / 1000) * Math.max(W, H));
-      if (dim) {
-        ctx.fillStyle = `rgba(0,0,0,${dim / 100})`;
+      drawPhoto(ctx, (st.blur / 1000) * Math.max(W, H));
+      if (st.dim) {
+        ctx.fillStyle = `rgba(0,0,0,${st.dim / 100})`;
         ctx.fillRect(0, 0, W, H);
       }
     } else {
       if (c === canvas) lastGeom = { W, H, ex: 0, ey: 0 };
-      if (grade.filter && st.bg !== 'black') ctx.filter = grade.filter;
+      const f = st.bg !== 'black' ? buildFilter(grade.filter, 0) : '';
+      if (f) ctx.filter = f;
       paintColor(ctx, W, H);
       ctx.filter = 'none';
       if (grade.tint && st.bg !== 'black') {
         ctx.fillStyle = grade.tint;
         ctx.fillRect(0, 0, W, H);
       }
-      if (dim && st.bg !== 'paper' && st.bg !== 'black') {
-        ctx.fillStyle = `rgba(0,0,0,${dim / 160})`;
+      if (st.dim && st.bg !== 'paper' && st.bg !== 'black') {
+        ctx.fillStyle = `rgba(0,0,0,${st.dim / 160})`;
         ctx.fillRect(0, 0, W, H);
       }
     }
 
-    paintVignette(ctx, W, H, vig);
-    paintFilmGrain(ctx, W, H, grainAmt);
+    paintVignette(ctx, W, H, st.vig);
+    paintFilmGrain(ctx, W, H, st.grain);
 
-    if (!text0) return;
+    if (!text0) {
+      if (c === canvas) lastTextBox = null;
+      return;
+    }
+
     const F = FONTS[st.font] || FONTS.serif;
     await Promise.all([
-      document.fonts.load(`400 ${Math.round(unit * 8)}px "Instrument Serif"`),
+      document.fonts.load(`${F.style || 'normal'} 400 ${Math.round(unit * 8)}px "Instrument Serif"`),
       document.fonts.load(`600 ${Math.round(unit * 6)}px "Inter Variable"`),
     ]).catch(() => {});
     if (!full && my !== token) return;
 
     const text = F.caps ? text0.toUpperCase() : text0;
-    const scaleK = st.scale === 's' ? 0.72 : st.scale === 'l' ? 1.3 : 1;
+    const scaleK = Math.max(0.6, Math.min(1.6, st.fsize / 100));
     const dual = W / H >= 3;
-    const cx = dual ? W * 0.25 : W / 2;
-    const maxW = (portrait ? W * 0.8 : dual ? W * 0.3 : W * 0.56) * (st.font === 'card' ? 0.86 : 1);
+    const widthFrac = Math.max(0.4, Math.min(0.92, st.twidth / 100));
+    const baseMaxW = portrait ? W * widthFrac : dual ? W * Math.min(0.42, widthFrac * 0.5) : W * Math.min(0.84, widthFrac * 0.86);
+    const maxW = baseMaxW * (st.font === 'card' || st.tback === 'pill' ? 0.88 : 1);
+
     let size = unit * (portrait ? 11 : 8.5) * F.k * scaleK;
+    const fontStr = (px: number) => `${F.style ? `${F.style} ` : ''}${F.weight} ${px}px ${F.family}`;
     let fitted = wrap(ctx, text, maxW, 0);
     for (let i = 0; i < 40; i++) {
-      ctx.font = `${F.weight} ${size}px ${F.family}`;
-      fitted = wrap(ctx, text, maxW, F.caps ? size * 0.14 : 0);
-      if (fitted.lines.length <= 6 && fitted.lines.every((l) => fitted.width(l) <= maxW)) break;
+      ctx.font = fontStr(size);
+      const sp = F.track ? size * F.track : 0;
+      fitted = wrap(ctx, text, maxW, sp);
+      if (fitted.lines.length <= 7 && fitted.lines.every((l) => fitted.width(l) <= maxW)) break;
       size *= 0.93;
     }
-    const spacing = F.caps ? size * 0.14 : 0;
+
+    const spacing = F.track ? size * F.track : 0;
     const lineH = size * F.lh;
     const authorH = author ? lineH * 0.95 : 0;
     const blockH = fitted.lines.length * lineH + authorH;
-    const centerY = st.pos === 'top' ? H * (portrait ? 0.34 : 0.28) : st.pos === 'low' ? H * (portrait ? 0.7 : 0.72) : H * 0.5;
-    const top = centerY - blockH / 2;
-    const ink = st.ink;
-    const inkIsDark = parseInt(ink.slice(1, 3), 16) < 90;
 
     let authorSize = 0;
     let authorSp = 0;
@@ -472,7 +554,7 @@ function init(app: HTMLElement) {
     let authorW = 0;
     if (author) {
       authorLabel = `— ${author.toUpperCase()}`;
-      authorSize = Math.max(unit * (portrait ? 2.6 : 1.7), size * 0.26);
+      authorSize = Math.max(unit * (portrait ? 2.4 : 1.6), size * 0.25);
       for (let i = 0; i < 20; i++) {
         ctx.font = `500 ${authorSize}px "Inter Variable", system-ui, sans-serif`;
         authorSp = authorSize * 0.16;
@@ -480,62 +562,151 @@ function init(app: HTMLElement) {
         if (authorW <= maxW) break;
         authorSize *= 0.92;
       }
-      ctx.font = `${F.weight} ${size}px ${F.family}`;
+      ctx.font = fontStr(size);
     }
 
-    if (st.font === 'card') {
-      const blockW = Math.max(...fitted.lines.map((l) => fitted.width(l)), authorW);
-      const padX = size * 0.9, padY = size * 0.7;
-      const bx = cx - blockW / 2 - padX, by = top - padY, bw = blockW + padX * 2, bh = blockH + padY * 2;
-      const r = Math.min(size * 0.8, bh / 2);
+    const blockW = Math.max(...fitted.lines.map((l) => fitted.width(l)), authorW, unit * 8);
+    const hasGlassBox = st.font === 'card' || st.tback === 'pill';
+    const padX = hasGlassBox ? size * (st.font === 'card' ? 0.92 : 0.72) : 0;
+    const padY = hasGlassBox ? size * (st.font === 'card' ? 0.72 : 0.5) : 0;
+    const totalW = blockW + padX * 2;
+    const totalH = blockH + padY * 2;
+
+    const marginX = W * 0.065;
+    const marginY = H * 0.075;
+    const desiredCx = dual && Math.abs(st.tx - 0.5) < 0.005 ? W * 0.25 : st.tx * W;
+    const desiredCy = st.ty * H;
+    const minCx = Math.min(W / 2, marginX + totalW / 2);
+    const maxCx = Math.max(W / 2, W - marginX - totalW / 2);
+    const minCy = Math.min(H / 2, marginY + totalH / 2);
+    const maxCy = Math.max(H / 2, H - marginY - totalH / 2);
+    const boxCx = Math.max(minCx, Math.min(maxCx, desiredCx));
+    const boxCy = Math.max(minCy, Math.min(maxCy, desiredCy));
+    const top = boxCy - blockH / 2;
+    const boxLeft = boxCx - blockW / 2;
+    const boxRight = boxCx + blockW / 2;
+
+    if (c === canvas) {
+      const hitPad = Math.max(18, unit * 3);
+      lastTextBox = {
+        x: boxLeft - padX - hitPad,
+        y: top - padY - hitPad,
+        w: totalW + hitPad * 2,
+        h: totalH + hitPad * 2,
+        cx: boxCx,
+        cy: boxCy,
+      };
+    }
+
+    const ink = st.ink;
+    const inkIsDark = parseInt(ink.slice(1, 3), 16) < 90;
+    const textAlpha = Math.max(0.3, Math.min(1, st.topacity / 100));
+
+    // Apple Frosted Glass card / pill backdrop
+    if (hasGlassBox) {
+      const bx = boxLeft - padX;
+      const by = top - padY;
+      const bw = totalW;
+      const bh = totalH;
+      const r = st.font === 'card' ? Math.min(size * 0.85, bh / 2) : Math.min(size * 0.65, bh / 2);
+
       ctx.save();
+      ctx.globalAlpha = textAlpha;
       ctx.beginPath();
       ctx.roundRect(bx, by, bw, bh, r);
       ctx.clip();
-      if (drawPhoto) drawPhoto(ctx, Math.max(W, H) * 0.012);
-      ctx.fillStyle = inkIsDark ? 'rgba(255,255,255,0.66)' : 'rgba(0,0,0,0.42)';
+      if (drawPhoto) drawPhoto(ctx, Math.max(W, H) * 0.015);
+      ctx.fillStyle = inkIsDark
+        ? st.font === 'card'
+          ? 'rgba(255,255,255,0.68)'
+          : 'rgba(255,255,255,0.52)'
+        : st.font === 'card'
+          ? 'rgba(14,16,22,0.46)'
+          : 'rgba(14,16,22,0.34)';
+      ctx.fillRect(bx, by, bw, bh);
+      // Top specular glass highlight
+      const hl = ctx.createLinearGradient(0, by, 0, by + Math.min(bh * 0.45, size * 1.4));
+      hl.addColorStop(0, inkIsDark ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.18)');
+      hl.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = hl;
       ctx.fillRect(bx, by, bw, bh);
       ctx.restore();
-      ctx.strokeStyle = inkIsDark ? 'rgba(0,0,0,0.09)' : 'rgba(255,255,255,0.22)';
-      ctx.lineWidth = Math.max(1, unit * 0.15);
+
+      ctx.save();
+      ctx.globalAlpha = textAlpha;
+      ctx.strokeStyle = inkIsDark ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.24)';
+      ctx.lineWidth = Math.max(1, unit * 0.14);
       ctx.beginPath();
       ctx.roundRect(bx, by, bw, bh, r);
       ctx.stroke();
+      ctx.restore();
     }
 
+    const anchorX = st.align === 'left' ? boxLeft : st.align === 'right' ? boxRight : boxCx;
+    ctx.save();
+    ctx.globalAlpha = textAlpha;
     ctx.fillStyle = ink;
-    ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    if (!inkIsDark && st.font !== 'card' && (photo || st.bg !== 'black')) {
-      ctx.shadowColor = 'rgba(0,0,0,0.42)';
+    if (!inkIsDark && !hasGlassBox && st.tback === 'shadow' && (photo || st.bg !== 'black')) {
+      ctx.shadowColor = 'rgba(0,0,0,0.44)';
       ctx.shadowBlur = size * 0.28;
+      ctx.shadowOffsetY = size * 0.04;
     }
-    ctx.font = `${F.weight} ${size}px ${F.family}`;
+    ctx.font = fontStr(size);
     let y = top + size * 0.82;
     for (const line of fitted.lines) {
-      drawSpaced(ctx, line, cx, y, spacing, fitted.width(line));
+      drawAlignedSpaced(ctx, line, anchorX, y, spacing, fitted.width(line), st.align);
       y += lineH;
     }
     if (author) {
       ctx.font = `500 ${authorSize}px "Inter Variable", system-ui, sans-serif`;
-      ctx.globalAlpha = 0.78;
-      drawSpaced(ctx, authorLabel, cx, y + lineH * 0.3, authorSp, authorW);
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = textAlpha * 0.78;
+      drawAlignedSpaced(ctx, authorLabel, anchorX, y + lineH * 0.3, authorSp, authorW, st.align);
     }
-    ctx.shadowBlur = 0;
-    ctx.shadowColor = 'transparent';
+    ctx.restore();
+
+    // Preview-only Apple Blue snap guides during drag-to-place
+    if (!full && c === canvas && (activeSnap.x || activeSnap.y)) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(41, 151, 255, 0.88)';
+      ctx.lineWidth = Math.max(1.5, unit * 0.18);
+      ctx.setLineDash([unit * 1.1, unit * 0.9]);
+      if (activeSnap.x) {
+        ctx.beginPath();
+        ctx.moveTo(W / 2, 0);
+        ctx.lineTo(W / 2, H);
+        ctx.stroke();
+      }
+      if (activeSnap.y) {
+        ctx.beginPath();
+        ctx.moveTo(0, H / 2);
+        ctx.lineTo(W, H / 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
   };
 
   let afterRender = () => {};
+  const updateOutBadge = () => {
+    const [w, h] = sizeOf(st.size);
+    outBadge.textContent = `${w} × ${h} · ${st.fmt.toUpperCase()}`;
+  };
+
   const render = () => {
     const [w, h] = sizeOf(st.size);
     const k = Math.min(1, 1100 / Math.max(w, h));
     canvas.style.aspectRatio = `${w} / ${h}`;
     overlay.dataset.orient = h >= w ? 'portrait' : 'landscape';
+    updateOutBadge();
     return draw(Math.round(w * k), Math.round(h * k), canvas, false).then(() => {
       const pannable = isPhotoBg() && (lastGeom.ex > 2 || lastGeom.ey > 2);
+      const hasText = Boolean(st.text.trim());
       canvas.classList.toggle('mk-pannable', pannable);
-      dragHint.hidden = !pannable || hintShown;
+      if (hasText && pannable) dragHint.textContent = 'Drag text to place · Drag photo to frame';
+      else if (hasText) dragHint.textContent = 'Drag text anywhere on preview';
+      else dragHint.textContent = 'Drag photo to frame';
+      dragHint.hidden = !(pannable || hasText) || hintShown;
       afterRender();
     });
   };
@@ -547,6 +718,10 @@ function init(app: HTMLElement) {
     const q = new URLSearchParams(location.search);
     q.delete('bg');
     q.delete('text');
+    q.delete('author');
+    q.delete('tone');
+    q.delete('font');
+    q.delete('ink');
     q.delete('remix');
     const qs = q.toString();
     history.replaceState(null, '', `${location.pathname}${qs ? `?${qs}` : ''}${hashStr ? `#${hashStr}` : ''}`);
@@ -556,18 +731,43 @@ function init(app: HTMLElement) {
     timer = window.setTimeout(() => {
       render();
       writeHash();
-    }, 50);
+    }, 45);
     if (recordHistory) scheduleHistory();
   };
 
   const okBg = (v: string) => bySlug.has(v) || grads.some((g) => g.id === v) || v === 'custom' || v === 'remix';
 
-  // ---------- UI sync & controls
+  // ---------- UI sync & tabs
   const press = (sel: string, attr: string, val: string) =>
     app.querySelectorAll<HTMLElement>(sel).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(attr) === val)));
-  const showTab = (tab: string) => {
+
+  const showStepTab = (step: 'bg' | 'text' | 'look' | 'export') => {
+    app.querySelectorAll<HTMLElement>('[data-step-tab]').forEach((t) =>
+      t.setAttribute('aria-selected', String(t.dataset.stepTab === step)),
+    );
+    app.querySelectorAll<HTMLElement>('[data-step-panel]').forEach((p) => {
+      p.hidden = p.dataset.stepPanel !== step;
+    });
+  };
+
+  const showBgSubTab = (tab: string) => {
     app.querySelectorAll<HTMLElement>('[data-tab]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === tab)));
     app.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== tab));
+  };
+
+  const syncPosGrid = () => {
+    let bestId = '';
+    let bestDist = 0.085;
+    app.querySelectorAll<HTMLElement>('[data-grid-pos]').forEach((cell) => {
+      const gx = Number(cell.dataset.tx);
+      const gy = Number(cell.dataset.ty);
+      const dist = Math.hypot(st.tx - gx, st.ty - gy);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestId = cell.dataset.gridPos || '';
+      }
+    });
+    press('[data-grid-pos]', 'data-grid-pos', bestId);
   };
 
   const sync = () => {
@@ -577,6 +777,12 @@ function init(app: HTMLElement) {
     blurEl.value = String(st.blur);
     vigEl.value = String(st.vig);
     grainEl.value = String(st.grain);
+    contrastEl.value = String(st.contrast);
+    satEl.value = String(st.sat);
+    fsizeEl.value = String(st.fsize);
+    topacityEl.value = String(st.topacity);
+    twidthEl.value = String(st.twidth);
+    inkCustomEl.value = st.ink;
     zoomEl.value = String(st.zoom);
     c1El.value = st.c1;
     c2El.value = st.c2;
@@ -588,26 +794,45 @@ function init(app: HTMLElement) {
     blurOut.textContent = String(st.blur);
     vigOut.textContent = `${st.vig}%`;
     grainOut.textContent = `${st.grain}%`;
+    contrastOut.textContent = `${st.contrast}%`;
+    satOut.textContent = `${st.sat}%`;
+    fsizeOut.textContent = `${st.fsize}%`;
+    topacityOut.textContent = `${st.topacity}%`;
+    twidthOut.textContent = `${st.twidth}%`;
     zoomOut.textContent = `${st.zoom}%`;
     angleOut.textContent = `${st.ang}°`;
 
     if (customSwatch) {
-      customSwatch.style.background = `linear-gradient(${st.ang}deg,${st.c1},${st.c2})`;
+      customSwatch.style.background =
+        st.gtype === 'radial'
+          ? `radial-gradient(circle at 50% 42%,${st.c1},${st.c2})`
+          : `linear-gradient(${st.ang}deg,${st.c1},${st.c2})`;
     }
+    angleWrap.hidden = st.gtype === 'radial';
     customDimsWrap.hidden = st.size !== 'custom';
     cropBar.hidden = !isPhotoBg();
 
+    const isCustomInk = !PRESET_INKS.has(st.ink.toLowerCase());
+    inkCustomWrap.classList.toggle('mk-ink-active', isCustomInk);
+    inkCustomWrap.style.background = isCustomInk ? st.ink : '';
+    inkCustomWrap.style.color = isCustomInk ? (hexLuma(st.ink) > 140 ? '#111' : '#fff') : '';
+
     press('[data-bg]', 'data-bg', st.bg);
+    press('[data-gtype]', 'data-gtype', st.gtype);
     press('[data-font]', 'data-font', st.font);
     press('[data-scale]', 'data-scale', st.scale);
-    press('[data-pos]', 'data-pos', st.pos);
-    press('[data-ink]', 'data-ink', st.ink);
+    press('[data-align]', 'data-align', st.align);
+    press('[data-tback]', 'data-tback', st.tback);
+    press('[data-ink]', 'data-ink', st.ink.toLowerCase());
     press('[data-grade]', 'data-grade', st.grade);
     press('[data-size]', 'data-size', st.size);
     press('[data-fmt]', 'data-fmt', st.fmt);
     press('[data-preset]', 'data-preset', activePreset);
     press('[data-mockup]', 'data-mockup', mockupMode);
     press('[data-pfilter]', 'data-pfilter', photoFilter);
+    press('[data-mood]', 'data-mood', activeMood);
+    syncPosGrid();
+    updateOutBadge();
 
     const chosen = photoGrid.querySelector<HTMLElement>(`[data-bg="${CSS.escape(st.bg)}"]`);
     if (chosen?.hidden) chosen.hidden = false;
@@ -620,7 +845,7 @@ function init(app: HTMLElement) {
   };
   const pickInk = () => {
     const lightCustom = st.bg === 'custom' && (hexLuma(st.c1) + hexLuma(st.c2)) / 2 > 175;
-    if (st.bg === 'paper' || lightCustom || ['g-peach', 'g-lilac', 'g-sage', 'g-mocha', 'g-rose'].includes(st.bg)) {
+    if (st.bg === 'paper' || lightCustom || ['g-linen', 'g-sage', 'g-peach', 'g-mocha', 'g-rose'].includes(st.bg)) {
       if (st.ink === '#ffffff' || st.ink === '#f3e9d8') st.ink = '#151515';
     } else if (st.ink === '#151515') {
       st.ink = '#ffffff';
@@ -730,7 +955,7 @@ function init(app: HTMLElement) {
     refreshPhotoGrid();
   });
 
-  // ---------- screen mockup overlay
+  // ---------- screen mockup overlay & safe-zone toggle
   app.querySelectorAll<HTMLElement>('[data-mockup]').forEach((btn) => {
     btn.addEventListener('click', () => {
       mockupMode = btn.dataset.mockup || 'clean';
@@ -739,16 +964,86 @@ function init(app: HTMLElement) {
     });
   });
 
-  // ---------- 6 quick starter presets
+  safeToggle.addEventListener('click', () => {
+    showSafeZones = !showSafeZones;
+    safeToggle.setAttribute('aria-pressed', String(showSafeZones));
+    safeGuides.hidden = !showSafeZones;
+  });
+
+  // ---------- 6 quick starter presets (Dopamine, Quiet Focus, Editorial Calm, Stoic Lock, AMOLED Pure, Clean Photo)
   const applyPreset = (id: string) => {
     activePreset = id;
     const firstPhoto = isPhotoBg() && st.bg !== 'mine' ? st.bg : defaultBg;
     st.ox = 0;
     st.oy = 0;
     st.zoom = 100;
-    if (id === 'clean') {
-      Object.assign(st, { bg: firstPhoto, text: '', author: '', font: 'serif', dim: 12, blur: 0, grade: 'none', vig: 10, grain: 0 });
-      showTab('photos');
+    st.contrast = 100;
+    st.sat = 100;
+    st.topacity = 100;
+    st.twidth = 76;
+    if (id === 'dopamine') {
+      Object.assign(st, {
+        bg: 'g-peach',
+        text: 'Direction\nover speed.',
+        author: '',
+        font: 'italic',
+        scale: 'l',
+        fsize: 122,
+        pos: 'middle',
+        tx: 0.5,
+        ty: 0.48,
+        align: 'center',
+        ink: '#151515',
+        tback: 'none',
+        dim: 4,
+        blur: 0,
+        grade: 'warm',
+        vig: 8,
+        grain: 6,
+      });
+      showBgSubTab('colors');
+    } else if (id === 'quietfocus') {
+      Object.assign(st, {
+        bg: 'g-night',
+        text: 'focus mode:\none honest hour',
+        author: '',
+        font: 'mono',
+        scale: 'm',
+        fsize: 98,
+        pos: 'middle',
+        tx: 0.5,
+        ty: 0.5,
+        align: 'center',
+        ink: '#f3e9d8',
+        tback: 'none',
+        dim: 16,
+        blur: 0,
+        grade: 'none',
+        vig: 22,
+        grain: 4,
+      });
+      showBgSubTab('colors');
+    } else if (id === 'editorial') {
+      Object.assign(st, {
+        bg: 'g-linen',
+        text: 'Softly,\nkeep going.',
+        author: '',
+        font: 'italic',
+        scale: 'l',
+        fsize: 118,
+        pos: 'middle',
+        tx: 0.22,
+        ty: 0.5,
+        align: 'left',
+        ink: '#151515',
+        tback: 'none',
+        dim: 0,
+        blur: 0,
+        grade: 'matte',
+        vig: 6,
+        grain: 8,
+      });
+      showBgSubTab('colors');
     } else if (id === 'stoic') {
       Object.assign(st, {
         bg: firstPhoto,
@@ -756,47 +1051,20 @@ function init(app: HTMLElement) {
         author: 'Marcus Aurelius',
         font: 'serif',
         scale: 'm',
+        fsize: 100,
         pos: 'middle',
+        tx: 0.5,
+        ty: 0.54,
+        align: 'center',
         ink: '#f3e9d8',
+        tback: 'shadow',
         dim: 36,
         blur: 0,
         grade: 'moody',
         vig: 28,
         grain: 6,
       });
-      showTab('photos');
-    } else if (id === 'lock') {
-      Object.assign(st, {
-        bg: firstPhoto,
-        text: 'One calm step at a time.',
-        author: '',
-        font: 'quiet',
-        scale: 's',
-        pos: 'low',
-        ink: '#ffffff',
-        dim: 28,
-        blur: 0,
-        grade: 'cool',
-        vig: 24,
-        grain: 0,
-      });
-      showTab('photos');
-    } else if (id === 'editorial') {
-      Object.assign(st, {
-        bg: firstPhoto,
-        text: 'Make it simple, but significant.',
-        author: 'Studio Note',
-        font: 'card',
-        scale: 'm',
-        pos: 'middle',
-        ink: '#ffffff',
-        dim: 18,
-        blur: 2,
-        grade: 'warm',
-        vig: 16,
-        grain: 0,
-      });
-      showTab('photos');
+      showBgSubTab('photos');
     } else if (id === 'amoled') {
       Object.assign(st, {
         bg: 'black',
@@ -804,31 +1072,33 @@ function init(app: HTMLElement) {
         author: '',
         font: 'sans',
         scale: 'm',
+        fsize: 100,
         pos: 'middle',
+        tx: 0.5,
+        ty: 0.5,
+        align: 'center',
         ink: '#ffffff',
+        tback: 'none',
         dim: 0,
         blur: 0,
         grade: 'none',
         vig: 0,
         grain: 0,
       });
-      showTab('colors');
-    } else if (id === 'focus2027') {
+      showBgSubTab('colors');
+    } else if (id === 'clean') {
       Object.assign(st, {
-        bg: 'g-night',
-        text: 'Deep work.\nDaily movement.\nQuiet evenings.',
-        author: '2027 Focus',
-        font: 'caps',
-        scale: 's',
-        pos: 'middle',
-        ink: '#e8c27a',
-        dim: 20,
+        bg: firstPhoto,
+        text: '',
+        author: '',
+        font: 'serif',
+        dim: 10,
         blur: 0,
         grade: 'none',
-        vig: 22,
-        grain: 10,
+        vig: 10,
+        grain: 0,
       });
-      showTab('colors');
+      showBgSubTab('photos');
     }
     sync();
     commitHistoryNow();
@@ -839,8 +1109,13 @@ function init(app: HTMLElement) {
     btn.addEventListener('click', () => applyPreset(btn.dataset.preset || ''));
   });
 
-  // ---------- tabs, backgrounds, custom gradient, zoom & center crop
-  app.querySelectorAll<HTMLElement>('[data-tab]').forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab!)));
+  // ---------- 4-tab inspector navigation & sub-tabs
+  app.querySelectorAll<HTMLElement>('[data-step-tab]').forEach((t) =>
+    t.addEventListener('click', () => showStepTab((t.dataset.stepTab as 'bg' | 'text' | 'look' | 'export') || 'bg')),
+  );
+  app.querySelectorAll<HTMLElement>('[data-tab]').forEach((t) => t.addEventListener('click', () => showBgSubTab(t.dataset.tab!)));
+
+  // ---------- background selection, custom gradient, zoom & center crop
   app.addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-bg]');
     if (!b) return;
@@ -868,6 +1143,17 @@ function init(app: HTMLElement) {
   c2El.addEventListener('input', onCustomColor);
   angleEl.addEventListener('input', onCustomColor);
 
+  app.querySelectorAll<HTMLElement>('[data-gtype]').forEach((b) =>
+    b.addEventListener('click', () => {
+      activePreset = '';
+      st.gtype = (b.dataset.gtype as MakerGradType) || 'linear';
+      st.bg = 'custom';
+      sync();
+      commitHistoryNow();
+      schedule(false);
+    }),
+  );
+
   zoomEl.addEventListener('input', () => {
     activePreset = '';
     st.zoom = clampZoom(zoomEl.value);
@@ -883,8 +1169,34 @@ function init(app: HTMLElement) {
     schedule(false);
   });
 
-  // ---------- step 2, 3, 4 bindings
-  const bindBtn = <K extends 'font' | 'scale' | 'pos' | 'ink' | 'grade' | 'size' | 'fmt'>(attr: string, key: K) => {
+  // ---------- 3×3 text position grid & center button
+  app.querySelectorAll<HTMLElement>('[data-grid-pos]').forEach((cell) => {
+    cell.addEventListener('click', () => {
+      activePreset = '';
+      st.tx = clampFloat(cell.dataset.tx, 0.08, 0.92, 0.5);
+      st.ty = clampFloat(cell.dataset.ty, 0.12, 0.88, 0.5);
+      st.pos = tyToPos(st.ty);
+      const al = cell.dataset.gridAlign as MakerAlign | undefined;
+      if (al) st.align = al;
+      sync();
+      commitHistoryNow();
+      schedule(false);
+    });
+  });
+
+  document.getElementById('mk-center-text')?.addEventListener('click', () => {
+    activePreset = '';
+    st.tx = 0.5;
+    st.ty = 0.5;
+    st.pos = 'middle';
+    st.align = 'center';
+    sync();
+    commitHistoryNow();
+    schedule(false);
+  });
+
+  // ---------- button bindings for text, look, export
+  const bindBtn = <K extends 'font' | 'align' | 'tback' | 'ink' | 'grade' | 'size' | 'fmt'>(attr: string, key: K) => {
     app.querySelectorAll<HTMLElement>(`[data-${attr}]`).forEach((b) =>
       b.addEventListener('click', () => {
         activePreset = '';
@@ -897,16 +1209,43 @@ function init(app: HTMLElement) {
     );
   };
   bindBtn('font', 'font');
-  bindBtn('scale', 'scale');
-  bindBtn('pos', 'pos');
+  bindBtn('align', 'align');
+  bindBtn('tback', 'tback');
   bindBtn('ink', 'ink');
   bindBtn('grade', 'grade');
   bindBtn('size', 'size');
   bindBtn('fmt', 'fmt');
 
+  app.querySelectorAll<HTMLElement>('[data-scale]').forEach((b) =>
+    b.addEventListener('click', () => {
+      activePreset = '';
+      const sc = (b.dataset.scale as MakerScale) || 'm';
+      st.scale = sc;
+      st.fsize = SCALE_TO_FSIZE[sc];
+      sync();
+      commitHistoryNow();
+      schedule(false);
+    }),
+  );
+
+  inkCustomEl.addEventListener('input', () => {
+    activePreset = '';
+    st.ink = sanitizeHex(inkCustomEl.value, st.ink);
+    sync();
+    schedule(true);
+  });
+
   form.addEventListener('input', (e) => {
     const target = e.target as HTMLElement;
-    if (target === photoSearchEl || target === c1El || target === c2El || target === angleEl || target === zoomEl) return;
+    if (
+      target === photoSearchEl ||
+      target === c1El ||
+      target === c2El ||
+      target === angleEl ||
+      target === zoomEl ||
+      target === inkCustomEl
+    )
+      return;
     activePreset = '';
     st.text = textEl.value.slice(0, 160);
     st.author = authorEl.value.slice(0, 40);
@@ -914,19 +1253,35 @@ function init(app: HTMLElement) {
     st.blur = clampInt(blurEl.value, 0, 24, 0);
     st.vig = clampInt(vigEl.value, 0, 80, 0);
     st.grain = clampInt(grainEl.value, 0, 60, 0);
+    st.contrast = clampInt(contrastEl.value, 70, 140, 100);
+    st.sat = clampInt(satEl.value, 0, 160, 100);
+    st.fsize = clampInt(fsizeEl.value, 60, 160, 100);
+    st.topacity = clampInt(topacityEl.value, 30, 100, 100);
+    st.twidth = clampInt(twidthEl.value, 40, 92, 76);
+
+    if (target === fsizeEl) {
+      st.scale = st.fsize <= 85 ? 's' : st.fsize <= 112 ? 'm' : st.fsize <= 136 ? 'l' : 'xl';
+      press('[data-scale]', 'data-scale', st.scale);
+    }
     if (target === cwEl || target === chEl) {
-      // Allow typing intermediate digits; clamp cleanly when rendering/committing
       const wRaw = Number(cwEl.value);
       const hRaw = Number(chEl.value);
       if (Number.isFinite(wRaw) && wRaw >= 480) st.cw = clampCustomDim(wRaw, st.cw);
       if (Number.isFinite(hRaw) && hRaw >= 480) st.ch = clampCustomDim(hRaw, st.ch);
     }
+
     dimOut.textContent = `${st.dim}%`;
     blurOut.textContent = String(st.blur);
     vigOut.textContent = `${st.vig}%`;
     grainOut.textContent = `${st.grain}%`;
+    contrastOut.textContent = `${st.contrast}%`;
+    satOut.textContent = `${st.sat}%`;
+    fsizeOut.textContent = `${st.fsize}%`;
+    topacityOut.textContent = `${st.topacity}%`;
+    twidthOut.textContent = `${st.twidth}%`;
     schedule(true);
   });
+
   const clampCustomInputs = () => {
     st.cw = clampCustomDim(cwEl.value, 1920);
     st.ch = clampCustomDim(chEl.value, 1080);
@@ -939,13 +1294,23 @@ function init(app: HTMLElement) {
   chEl.addEventListener('change', clampCustomInputs);
   form.addEventListener('submit', (e) => e.preventDefault());
 
+  // ---------- mood-filtered quote ideas
   let ideaIdx = Math.floor(Math.random() * IDEAS.length);
+  app.querySelectorAll<HTMLElement>('[data-mood]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeMood = (btn.dataset.mood as IdeaMood) || 'all';
+      press('[data-mood]', 'data-mood', activeMood);
+    });
+  });
+
   document.getElementById('mk-idea')?.addEventListener('click', () => {
     activePreset = '';
-    ideaIdx = (ideaIdx + 1) % IDEAS.length;
-    const [t, a] = IDEAS[ideaIdx];
-    st.text = t;
-    st.author = a;
+    const pool = activeMood === 'all' ? IDEAS : IDEAS.filter((i) => i.mood === activeMood);
+    if (!pool.length) return;
+    ideaIdx = (ideaIdx + 1) % pool.length;
+    const pick = pool[ideaIdx];
+    st.text = pick.text;
+    st.author = pick.author;
     sync();
     commitHistoryNow();
     schedule(false);
@@ -959,11 +1324,12 @@ function init(app: HTMLElement) {
     schedule(false);
   });
 
-  document.getElementById('mk-file')?.addEventListener('change', (e) => {
-    const inputEl = e.target as HTMLInputElement;
-    const f = inputEl.files?.[0];
-    if (!f) return;
-    inputEl.value = '';
+  // ---------- local photo upload + drag-and-drop dropzone
+  const loadLocalFile = (f: File) => {
+    if (!f.type.startsWith('image/')) {
+      status.textContent = 'Please choose an image file (JPG, PNG, or WebP).';
+      return;
+    }
     const url = URL.createObjectURL(f);
     const im = new Image();
     im.onload = () => {
@@ -983,7 +1349,29 @@ function init(app: HTMLElement) {
       status.textContent = 'Sorry, that file could not be opened. Try a JPG or PNG photo.';
     };
     im.src = url;
+  };
+
+  document.getElementById('mk-file')?.addEventListener('change', (e) => {
+    const inputEl = e.target as HTMLInputElement;
+    const f = inputEl.files?.[0];
+    if (!f) return;
+    inputEl.value = '';
+    loadLocalFile(f);
   });
+
+  if (dropzone) {
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('mk-drop-over');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('mk-drop-over'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('mk-drop-over');
+      const f = e.dataTransfer?.files?.[0];
+      if (f) loadLocalFile(f);
+    });
+  }
 
   // ---------- Undo / Redo actions & keyboard shortcuts
   const restoreSnapshot = (snap: MakerDesignState | null) => {
@@ -991,9 +1379,9 @@ function init(app: HTMLElement) {
     activePreset = '';
     Object.assign(st, snap);
     if (st.bg === 'mine' && !myPhoto) st.bg = defaultBg;
-    if (bySlug.has(st.bg)) showTab('photos');
-    else if (st.bg === 'mine') showTab('mine');
-    else showTab('colors');
+    if (bySlug.has(st.bg)) showBgSubTab('photos');
+    else if (st.bg === 'mine') showBgSubTab('mine');
+    else showBgSubTab('colors');
     sync();
     syncHistoryBtns();
     render();
@@ -1020,30 +1408,89 @@ function init(app: HTMLElement) {
     }
   });
 
-  // ---------- drag to pan
-  let drag: { x: number; y: number; ox: number; oy: number } | null = null;
+  // ---------- Direct canvas interaction: Drag-to-place text (with snap guides) OR drag photo to pan
+  const canvasPoint = (e: PointerEvent) => {
+    const r = canvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - r.left) / Math.max(1, r.width)) * canvas.width,
+      y: ((e.clientY - r.top) / Math.max(1, r.height)) * canvas.height,
+      rect: r,
+    };
+  };
+  const hitsText = (pt: { x: number; y: number }) =>
+    Boolean(
+      lastTextBox &&
+        st.text.trim() &&
+        pt.x >= lastTextBox.x &&
+        pt.x <= lastTextBox.x + lastTextBox.w &&
+        pt.y >= lastTextBox.y &&
+        pt.y <= lastTextBox.y + lastTextBox.h,
+    );
+
+  type DragState =
+    | { mode: 'text'; startX: number; startY: number; startTx: number; startTy: number }
+    | { mode: 'photo'; startX: number; startY: number; ox: number; oy: number };
+  let drag: DragState | null = null;
+
   canvas.addEventListener('pointerdown', (e) => {
+    const pt = canvasPoint(e);
+    if (hitsText(pt)) {
+      drag = { mode: 'text', startX: e.clientX, startY: e.clientY, startTx: st.tx, startTy: st.ty };
+      canvas.classList.add('mk-text-dragging');
+      canvas.setPointerCapture(e.pointerId);
+      hintShown = true;
+      dragHint.hidden = true;
+      return;
+    }
     if (!canvas.classList.contains('mk-pannable')) return;
-    drag = { x: e.clientX, y: e.clientY, ox: st.ox, oy: st.oy };
+    drag = { mode: 'photo', startX: e.clientX, startY: e.clientY, ox: st.ox, oy: st.oy };
     canvas.setPointerCapture(e.pointerId);
     hintShown = true;
     dragHint.hidden = true;
   });
+
   canvas.addEventListener('pointermove', (e) => {
-    if (!drag) return;
+    if (!drag) {
+      canvas.classList.toggle('mk-text-hover', hitsText(canvasPoint(e)));
+      return;
+    }
     const r = canvas.getBoundingClientRect();
+    if (drag.mode === 'text') {
+      let nx = drag.startTx + (e.clientX - drag.startX) / Math.max(1, r.width);
+      let ny = drag.startTy + (e.clientY - drag.startY) / Math.max(1, r.height);
+      const snapX = Math.abs(nx - 0.5) < 0.024;
+      const snapY = Math.abs(ny - 0.5) < 0.024;
+      if (snapX) nx = 0.5;
+      if (snapY) ny = 0.5;
+      activeSnap = { x: snapX, y: snapY };
+      st.tx = clampFloat(nx, 0.08, 0.92, 0.5);
+      st.ty = clampFloat(ny, 0.12, 0.88, 0.5);
+      st.pos = tyToPos(st.ty);
+      activePreset = '';
+      syncPosGrid();
+      render();
+      return;
+    }
     const k = lastGeom.W / Math.max(1, r.width);
     const { ex, ey } = lastGeom;
-    st.ox = ex > 2 ? Math.max(-1, Math.min(1, drag.ox - (2 * (e.clientX - drag.x) * k) / ex)) : 0;
-    st.oy = ey > 2 ? Math.max(-1, Math.min(1, drag.oy - (2 * (e.clientY - drag.y) * k) / ey)) : 0;
+    st.ox = ex > 2 ? Math.max(-1, Math.min(1, drag.ox - (2 * (e.clientX - drag.startX) * k) / ex)) : 0;
+    st.oy = ey > 2 ? Math.max(-1, Math.min(1, drag.oy - (2 * (e.clientY - drag.startY) * k) / ey)) : 0;
     render();
   });
+
   const endDrag = () => {
-    if (drag) {
-      writeHash();
-      commitHistoryNow();
-    }
+    if (!drag) return;
+    const wasText = drag.mode === 'text';
     drag = null;
+    canvas.classList.remove('mk-text-dragging');
+    if (activeSnap.x || activeSnap.y) {
+      activeSnap = { x: false, y: false };
+      render();
+    } else if (wasText) {
+      syncPosGrid();
+    }
+    writeHash();
+    commitHistoryNow();
   };
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
@@ -1178,10 +1625,10 @@ function init(app: HTMLElement) {
       loadBtn.append(im, cap);
       loadBtn.addEventListener('click', async () => {
         if (item.state.bg && !okBg(item.state.bg) && !catalogueComplete) await loadAll();
-        Object.assign(st, item.state);
+        Object.assign(st, createDefaultMakerState(defaultBg), item.state);
         activePreset = '';
-        if (bySlug.has(st.bg)) showTab('photos');
-        else showTab('colors');
+        if (bySlug.has(st.bg)) showBgSubTab('photos');
+        else showBgSubTab('colors');
         sync();
         commitHistoryNow();
         render();
@@ -1234,13 +1681,13 @@ function init(app: HTMLElement) {
     }
   });
 
-  // ---------- phone: small live preview bar while the big preview is scrolled away
+  // ---------- mobile frosted floating preview bar
   const mini = document.getElementById('mk-mini');
   const miniCanvas = document.getElementById('mk-mini-canvas') as HTMLCanvasElement | null;
   if (mini && miniCanvas && 'IntersectionObserver' in window) {
     const copyMini = () => {
-      const maxH = 112;
-      const maxW = 176;
+      const maxH = 100;
+      const maxW = 164;
       const scale = Math.min(maxH / Math.max(1, canvas.height), maxW / Math.max(1, canvas.width));
       miniCanvas.width = Math.max(1, Math.round(canvas.width * scale));
       miniCanvas.height = Math.max(1, Math.round(canvas.height * scale));
@@ -1305,8 +1752,9 @@ function init(app: HTMLElement) {
     photoSearchEl.value = '';
     photoLimit = inlineSources.length;
     refreshPhotoGrid();
-    status.textContent = 'Made in your browser. Nothing is uploaded.';
-    showTab('photos');
+    status.textContent = 'Made locally in your browser. Nothing is uploaded.';
+    showStepTab('bg');
+    showBgSubTab('photos');
     sync();
     commitHistoryNow();
     render();
@@ -1323,9 +1771,14 @@ function init(app: HTMLElement) {
   });
 
   const start = () => {
+    const q = new URLSearchParams(location.search);
     const parsed = parseMakerState(location.search, location.hash, createDefaultMakerState(defaultBg, defaults.text, defaults.author), okBg);
     Object.assign(st, parsed);
-    if (!bySlug.has(st.bg) && st.bg !== 'mine') showTab('colors');
+    if (!bySlug.has(st.bg) && st.bg !== 'mine') showBgSubTab('colors');
+    // If the visitor arrived via "Edit quote" (?text=... or /motivation/create/), land right on the Text tab.
+    if (q.has('text') || q.has('author')) {
+      showStepTab('text');
+    }
     hist = new MakerHistory<MakerDesignState>(st, 40);
     syncHistoryBtns();
     refreshPhotoGrid();

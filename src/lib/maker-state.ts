@@ -1,9 +1,12 @@
-// Pure state, validation, URL hash serialization, photo filtering, and undo/redo helpers for Wallpaper Maker 2.0.
+// Pure state, validation, URL hash/query serialization, photo filtering, and undo/redo helpers for Wallpaper Maker 3.0.
 
-export type MakerFont = 'serif' | 'sans' | 'quiet' | 'caps' | 'card';
-export type MakerScale = 's' | 'm' | 'l';
+export type MakerFont = 'serif' | 'italic' | 'sans' | 'quiet' | 'caps' | 'mono' | 'card';
+export type MakerScale = 's' | 'm' | 'l' | 'xl';
 export type MakerPos = 'top' | 'middle' | 'low';
-export type MakerGrade = 'none' | 'noir' | 'warm' | 'cool' | 'moody';
+export type MakerAlign = 'left' | 'center' | 'right';
+export type MakerTextBack = 'none' | 'shadow' | 'pill';
+export type MakerGradType = 'linear' | 'radial';
+export type MakerGrade = 'none' | 'noir' | 'warm' | 'cool' | 'moody' | 'matte';
 export type MakerFormat = 'png' | 'jpg' | 'webp';
 export type MakerPhotoFilter = 'all' | 'phone' | 'desktop' | 'dark' | 'nature';
 
@@ -23,19 +26,29 @@ export interface MakerDesignState {
   author: string;
   font: MakerFont;
   scale: MakerScale;
+  fsize: number;
   pos: MakerPos;
+  tx: number;
+  ty: number;
+  align: MakerAlign;
   ink: string;
+  topacity: number;
+  tback: MakerTextBack;
+  twidth: number;
   dim: number;
   blur: number;
   grade: MakerGrade;
   vig: number;
   grain: number;
+  contrast: number;
+  sat: number;
   zoom: number;
   ox: number;
   oy: number;
   c1: string;
   c2: string;
   ang: number;
+  gtype: MakerGradType;
   size: string;
   cw: number;
   ch: number;
@@ -43,19 +56,35 @@ export interface MakerDesignState {
   remix: string;
 }
 
-export const MAKER_FONTS: readonly MakerFont[] = ['serif', 'sans', 'quiet', 'caps', 'card'];
-export const MAKER_SCALES: readonly MakerScale[] = ['s', 'm', 'l'];
+export const MAKER_FONTS: readonly MakerFont[] = ['serif', 'italic', 'sans', 'quiet', 'caps', 'mono', 'card'];
+export const MAKER_SCALES: readonly MakerScale[] = ['s', 'm', 'l', 'xl'];
 export const MAKER_POSITIONS: readonly MakerPos[] = ['top', 'middle', 'low'];
-export const MAKER_GRADES: readonly MakerGrade[] = ['none', 'noir', 'warm', 'cool', 'moody'];
+export const MAKER_ALIGNS: readonly MakerAlign[] = ['left', 'center', 'right'];
+export const MAKER_TEXT_BACKS: readonly MakerTextBack[] = ['none', 'shadow', 'pill'];
+export const MAKER_GRAD_TYPES: readonly MakerGradType[] = ['linear', 'radial'];
+export const MAKER_GRADES: readonly MakerGrade[] = ['none', 'noir', 'warm', 'cool', 'moody', 'matte'];
 export const MAKER_FORMATS: readonly MakerFormat[] = ['png', 'jpg', 'webp'];
 
 export const CUSTOM_MIN_DIM = 480;
 export const CUSTOM_MAX_DIM = 5120;
 
+export const SCALE_TO_FSIZE: Record<MakerScale, number> = {
+  s: 76,
+  m: 100,
+  l: 126,
+  xl: 148,
+};
+
 export function clampInt(val: unknown, min: number, max: number, fallback: number): number {
   const n = typeof val === 'number' ? val : Number(val);
   if (!Number.isFinite(n)) return fallback;
   return Math.max(min, Math.min(max, Math.round(n)));
+}
+
+export function clampFloat(val: unknown, min: number, max: number, fallback: number): number {
+  const n = typeof val === 'number' ? val : Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, Math.round(n * 1000) / 1000));
 }
 
 export function clampCustomDim(val: unknown, fallback = 1920): number {
@@ -71,6 +100,18 @@ export function sanitizeHex(val: unknown, fallback: string): string {
   return /^[0-9a-f]{6}$/i.test(raw) ? `#${raw.toLowerCase()}` : fallback;
 }
 
+export function posToTy(pos: MakerPos): number {
+  if (pos === 'top') return 0.34;
+  if (pos === 'low') return 0.72;
+  return 0.5;
+}
+
+export function tyToPos(ty: number): MakerPos {
+  if (ty <= 0.4) return 'top';
+  if (ty >= 0.62) return 'low';
+  return 'middle';
+}
+
 export function createDefaultMakerState(defaultBg = 'g-night', defaultText = '', defaultAuthor = ''): MakerDesignState {
   return {
     bg: defaultBg,
@@ -78,19 +119,29 @@ export function createDefaultMakerState(defaultBg = 'g-night', defaultText = '',
     author: defaultAuthor.slice(0, 40),
     font: 'serif',
     scale: 'm',
+    fsize: 100,
     pos: 'middle',
+    tx: 0.5,
+    ty: 0.5,
+    align: 'center',
     ink: '#ffffff',
+    topacity: 100,
+    tback: 'shadow',
+    twidth: 76,
     dim: 25,
     blur: 0,
     grade: 'none',
     vig: 0,
     grain: 0,
+    contrast: 100,
+    sat: 100,
     zoom: 100,
     ox: 0,
     oy: 0,
     c1: '#1b2a4a',
     c2: '#090d16',
     ang: 150,
+    gtype: 'linear',
     size: 'auto',
     cw: 1920,
     ch: 1080,
@@ -111,17 +162,27 @@ export function serializeMakerHash(st: MakerDesignState): string {
     p.set('c1', st.c1.replace(/^#/, ''));
     p.set('c2', st.c2.replace(/^#/, ''));
     if (st.ang !== 150) p.set('ag', String(clampInt(st.ang, 0, 360, 150)));
+    if (st.gtype !== 'linear') p.set('gt', st.gtype);
   }
   if (st.dim !== 25) p.set('d', String(clampInt(st.dim, 0, 80, 25)));
   if (st.blur !== 0) p.set('b', String(clampInt(st.blur, 0, 24, 0)));
   if (st.grade !== 'none') p.set('gr', st.grade);
   if (st.vig !== 0) p.set('vg', String(clampInt(st.vig, 0, 80, 0)));
   if (st.grain !== 0) p.set('gn', String(clampInt(st.grain, 0, 60, 0)));
+  if (st.contrast !== 100) p.set('ct', String(clampInt(st.contrast, 70, 140, 100)));
+  if (st.sat !== 100) p.set('sa', String(clampInt(st.sat, 0, 160, 100)));
   if (st.zoom !== 100) p.set('zm', String(clampZoom(st.zoom)));
   if (st.font !== 'serif') p.set('f', st.font);
   if (st.scale !== 'm') p.set('z', st.scale);
+  if (st.fsize !== 100) p.set('fs', String(clampInt(st.fsize, 60, 160, 100)));
   if (st.pos !== 'middle') p.set('p', st.pos);
+  if (Math.abs(st.tx - 0.5) > 0.005) p.set('tx', clampFloat(st.tx, 0.08, 0.92, 0.5).toFixed(2));
+  if (Math.abs(st.ty - 0.5) > 0.005) p.set('ty', clampFloat(st.ty, 0.12, 0.88, 0.5).toFixed(2));
+  if (st.align !== 'center') p.set('al', st.align);
   if (st.ink.toLowerCase() !== '#ffffff') p.set('i', st.ink.replace(/^#/, '').toLowerCase());
+  if (st.topacity !== 100) p.set('op', String(clampInt(st.topacity, 30, 100, 100)));
+  if (st.tback !== 'shadow') p.set('tb', st.tback);
+  if (st.twidth !== 76) p.set('tw', String(clampInt(st.twidth, 40, 92, 76)));
   if (st.size !== 'auto') {
     p.set('s', st.size);
     if (st.size === 'custom') {
@@ -151,7 +212,23 @@ export function parseMakerState(
   }
   const qBg = q.get('bg');
   if (qBg && (isValidBg(qBg) || qBg === 'custom' || qBg === 'remix')) out.bg = qBg;
-  if (q.get('text')) out.text = q.get('text')!.slice(0, 160);
+  if (q.has('text')) out.text = (q.get('text') || '').slice(0, 160);
+  if (q.has('author')) out.author = (q.get('author') || '').slice(0, 40);
+
+  const qTone = q.get('tone');
+  if (qTone === 'light') {
+    out.ink = '#151515';
+    out.dim = 8;
+    out.tback = 'none';
+  } else if (qTone === 'dark') {
+    out.ink = '#f3e9d8';
+    out.dim = 28;
+    out.tback = 'shadow';
+  }
+
+  const qFont = q.get('font') as MakerFont | null;
+  if (qFont && (MAKER_FONTS as readonly string[]).includes(qFont)) out.font = qFont;
+  if (q.has('ink')) out.ink = sanitizeHex(q.get('ink'), out.ink);
 
   const rawHash = hash.startsWith('#') ? hash.slice(1) : hash;
   const p = new URLSearchParams(rawHash);
@@ -167,6 +244,8 @@ export function parseMakerState(
   if (p.has('c1')) out.c1 = sanitizeHex(p.get('c1'), out.c1);
   if (p.has('c2')) out.c2 = sanitizeHex(p.get('c2'), out.c2);
   if (p.has('ag')) out.ang = clampInt(p.get('ag'), 0, 360, out.ang);
+  const gt = p.get('gt') as MakerGradType | null;
+  if (gt && (MAKER_GRAD_TYPES as readonly string[]).includes(gt)) out.gtype = gt;
 
   if (p.has('d')) out.dim = clampInt(p.get('d'), 0, 80, out.dim);
   if (p.has('b')) out.blur = clampInt(p.get('b'), 0, 24, out.blur);
@@ -174,15 +253,38 @@ export function parseMakerState(
   if (gr && (MAKER_GRADES as readonly string[]).includes(gr)) out.grade = gr;
   if (p.has('vg')) out.vig = clampInt(p.get('vg'), 0, 80, out.vig);
   if (p.has('gn')) out.grain = clampInt(p.get('gn'), 0, 60, out.grain);
+  if (p.has('ct')) out.contrast = clampInt(p.get('ct'), 70, 140, out.contrast);
+  if (p.has('sa')) out.sat = clampInt(p.get('sa'), 0, 160, out.sat);
   if (p.has('zm')) out.zoom = clampZoom(p.get('zm'));
 
   const f = p.get('f') as MakerFont | null;
   if (f && (MAKER_FONTS as readonly string[]).includes(f)) out.font = f;
   const z = p.get('z') as MakerScale | null;
-  if (z && (MAKER_SCALES as readonly string[]).includes(z)) out.scale = z;
+  if (z && (MAKER_SCALES as readonly string[]).includes(z)) {
+    out.scale = z;
+    if (!p.has('fs')) out.fsize = SCALE_TO_FSIZE[z];
+  }
+  if (p.has('fs')) out.fsize = clampInt(p.get('fs'), 60, 160, out.fsize);
+
   const pos = p.get('p') as MakerPos | null;
-  if (pos && (MAKER_POSITIONS as readonly string[]).includes(pos)) out.pos = pos;
+  if (pos && (MAKER_POSITIONS as readonly string[]).includes(pos)) {
+    out.pos = pos;
+    if (!p.has('tx')) out.tx = 0.5;
+    if (!p.has('ty')) out.ty = posToTy(pos);
+  }
+  if (p.has('tx')) out.tx = clampFloat(p.get('tx'), 0.08, 0.92, out.tx);
+  if (p.has('ty')) {
+    out.ty = clampFloat(p.get('ty'), 0.12, 0.88, out.ty);
+    out.pos = tyToPos(out.ty);
+  }
+
+  const al = p.get('al') as MakerAlign | null;
+  if (al && (MAKER_ALIGNS as readonly string[]).includes(al)) out.align = al;
   if (p.has('i')) out.ink = sanitizeHex(p.get('i'), out.ink);
+  if (p.has('op')) out.topacity = clampInt(p.get('op'), 30, 100, out.topacity);
+  const tb = p.get('tb') as MakerTextBack | null;
+  if (tb && (MAKER_TEXT_BACKS as readonly string[]).includes(tb)) out.tback = tb;
+  if (p.has('tw')) out.twidth = clampInt(p.get('tw'), 40, 92, out.twidth);
 
   const s = p.get('s');
   if (s) {

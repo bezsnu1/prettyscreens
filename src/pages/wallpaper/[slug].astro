@@ -13,6 +13,7 @@ import PrevNext from '../../components/wallpaper/PrevNext.astro';
 import SimilarGrid from '../../components/wallpaper/SimilarGrid.astro';
 import { COLOR_META, getAllWallpapers, familyOf, getResolutionTier, getWallpapers, img, isMotivation, isRetired, slugify, titleCase, type ColorFamily, isCodeArt } from '../../lib/utils';
 import { getMatchingSets } from '../../lib/pairs';
+import { buildEditQuoteHref } from '../../lib/motivation-sources';
 import { SITE } from '../../site.config.mjs';
 
 export async function getStaticPaths() {
@@ -302,6 +303,7 @@ const pageTitle =
         pinterestHref={pinterestHref}
         related={related}
         isQuote={d.tags.includes('motivation')}
+        editQuoteHref={d.tags.includes('motivation') ? buildEditQuoteHref(wp.id) : undefined}
       />
 
       {partner && (

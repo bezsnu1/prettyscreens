@@ -4,6 +4,7 @@ import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
 import { getWallpapers, img, slugify } from '../../lib/utils';
 import { THEMES, builtThemes, motivationItems, dailyOrder, dailyIndex, epochDay } from '../../lib/motivation';
+import { buildEditQuoteHref } from '../../lib/motivation-sources';
 
 const all = await getWallpapers();
 const items = motivationItems(all);
@@ -28,6 +29,7 @@ const daily = dailyOrder(items).map((w) => {
     file: img(best.file),
     size: `${best.width}×${best.height}`,
     color: w.data.color,
+    editHref: buildEditQuoteHref(w.id),
   };
 });
 const todayPick = daily[dailyIndex(epochDay(new Date()), daily.length)];
@@ -87,12 +89,24 @@ const jsonLd = [
       <ul class="mot-themes" aria-label="Motivation themes">
         {themes.map((t) => <li><a href={t.href}>{t.name}</a></li>)}
       </ul>
-      <p class="mot-make">
-        <a href="/motivation/create/">Write your own quote →</a>
-        <a href="/motivation/2027-goals/">Make a 2027 goals wallpaper →</a>
-        <a href="/motivation/year-progress/">Year progress wallpaper →</a>
-        <a href="/calendar/">Calendar wallpaper →</a>
-      </p>
+      <div class="mot-tools" aria-label="Motivation tools">
+        <a class="mot-tool" href="/motivation/create/">
+          <strong>Quote Editor</strong>
+          <span>Write your own quote</span>
+        </a>
+        <a class="mot-tool" href="/motivation/2027-goals/">
+          <strong>2027 Goals</strong>
+          <span>Up to five lock-screen goals</span>
+        </a>
+        <a class="mot-tool" href="/motivation/year-progress/">
+          <strong>Year Progress</strong>
+          <span>One dot for every day</span>
+        </a>
+        <a class="mot-tool" href="/calendar/">
+          <strong>Calendar</strong>
+          <span>Monthly photo wallpaper</span>
+        </a>
+      </div>
     </div>
     {hero && (
       <a class="mot-phone" href={`/wallpaper/${hero.id}/`} aria-label={`Open ${hero.data.title}`}>
@@ -138,7 +152,10 @@ const jsonLd = [
         <h2 id="mot-today-h">Today's motivation</h2>
         <p class="mot-today-title" id="mot-today-title">{todayPick.title}</p>
         <p class="muted mot-today-sub">A new one every day. <a href="/motivation/rss.xml">Follow by RSS</a></p>
-        <a class="btn" id="mot-today-dl" href={todayPick.file} download>Download <span id="mot-today-size">{todayPick.size}</span></a>
+        <div class="mot-today-actions">
+          <a class="btn" id="mot-today-dl" href={todayPick.file} download>Download <span id="mot-today-size">{todayPick.size}</span></a>
+          <a class="btn secondary" id="mot-today-edit" href={todayPick.editHref}>Edit quote</a>
+        </div>
       </div>
     </section>
   )}
@@ -187,6 +204,8 @@ const jsonLd = [
           link.href = `/wallpaper/${item.slug}/`;
           if (item.color) link.style.background = item.color;
         }
+        const editEl = document.getElementById('mot-today-edit') as HTMLAnchorElement | null;
+        if (editEl && item.editHref) editEl.href = item.editHref;
         if (pic && !pic.src.endsWith(item.preview)) {
           pic.src = item.preview;
           pic.alt = item.title;
@@ -202,47 +221,52 @@ const jsonLd = [
 </script>
 
 <style>
-  .mot-today { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 1.1rem; align-items: center; margin: 0 0 2.25rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); }
+  .mot-today { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 1.1rem; align-items: center; margin: 0 0 2.25rem; padding: 1.05rem; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-lg, 18px); }
   .mot-today[data-orient='landscape'] { grid-template-columns: minmax(0, 1fr); }
   .mot-today-copy { min-width: 0; }
   .mot-today-img { display: block; aspect-ratio: var(--ar, 9 / 16); border-radius: var(--radius-sm); overflow: hidden; }
   .mot-today[data-orient='landscape'] .mot-today-img { aspect-ratio: var(--ar, 16 / 9); }
   .mot-today-img img { display: block; width: 100%; height: 100%; object-fit: contain; }
-  .mot-today h2 { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.35rem; }
-  .mot-today-title { font-family: var(--font-serif, 'Instrument Serif', Georgia, serif); font-size: clamp(1.2rem, 3.2vw, 1.6rem); line-height: 1.15; margin: 0 0 0.4rem; text-wrap: balance; }
-  .mot-today-sub { font-size: 0.85rem; margin: 0 0 0.8rem; }
+  .mot-today h2 { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.35rem; }
+  .mot-today-title { font-family: var(--font-serif, 'Instrument Serif', Georgia, serif); font-size: clamp(1.25rem, 3.2vw, 1.65rem); line-height: 1.15; margin: 0 0 0.4rem; text-wrap: balance; }
+  .mot-today-sub { font-size: 0.85rem; margin: 0 0 0.85rem; }
   .mot-today-sub a { color: inherit; }
-  .mot-today .btn { min-height: 44px; max-width: 100%; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.2rem 0.35rem; }
-  .mot-today .btn span { opacity: 0.7; font-weight: 400; }
-  @media (max-width: 380px) {
-    .mot-today:not([data-orient='landscape']) { grid-template-columns: 92px minmax(0, 1fr); gap: 0.85rem; padding: 0.85rem; }
+  .mot-today-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .mot-today .btn { min-height: 44px; max-width: 100%; border-radius: 999px; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.2rem 0.35rem; padding-inline: 1.15rem; }
+  .mot-today .btn span { opacity: 0.78; font-weight: 400; font-size: 0.86rem; }
+  @media (max-width: 480px) {
+    .mot-today:not([data-orient='landscape']) { grid-template-columns: 92px minmax(0, 1fr); gap: 0.85rem; padding: 0.9rem; }
+    .mot-today-actions .btn { padding-inline: 0.95rem; font-size: 0.88rem; }
   }
   @media (min-width: 720px) {
-    .mot-today[data-orient='landscape'] { grid-template-columns: minmax(260px, 384px) minmax(0, 1fr); gap: 1.75rem; padding: 1.25rem; }
+    .mot-today[data-orient='landscape'] { grid-template-columns: minmax(260px, 384px) minmax(0, 1fr); gap: 1.75rem; padding: 1.3rem; }
   }
   @media (min-width: 820px) {
-    .mot-today:not([data-orient='landscape']) { grid-template-columns: 152px minmax(0, 1fr); gap: 1.75rem; padding: 1.25rem; }
+    .mot-today:not([data-orient='landscape']) { grid-template-columns: 152px minmax(0, 1fr); gap: 1.75rem; padding: 1.3rem; }
   }
   .mot-hero { display: grid; grid-template-columns: 1fr; gap: 1.75rem; align-items: center; margin: 0.5rem 0 2.25rem; }
   .mot-hero h1 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.035em; font-size: clamp(2rem, 4.2vw, 3.1rem); line-height: 1.05; margin: 0 0 0.9rem; text-wrap: balance; }
   .mot-lead { font-size: clamp(1.05rem, 2.6vw, 1.25rem); line-height: 1.5; margin: 0 0 0.75rem; max-width: 34ch; text-wrap: pretty; }
   .mot-sub { font-size: 0.9rem; margin: 0 0 1.25rem; max-width: 48ch; }
-  .mot-themes { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .mot-themes a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.95rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 0.9rem; color: var(--text); text-decoration: none; transition: background 0.2s var(--ease), border-color 0.2s var(--ease); }
-  .mot-themes a:hover { background: var(--surface); }
+  .mot-themes { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .mot-themes a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 1rem; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; font-size: 0.88rem; font-weight: 500; color: var(--text); text-decoration: none; transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease); }
+  .mot-themes a:hover { background: var(--bg-elevated, var(--surface)); border-color: var(--border-strong); transform: translateY(-1px); }
+  .mot-tools { margin: 1.15rem 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; max-width: 560px; }
+  .mot-tool { display: grid; gap: 0.14rem; padding: 0.72rem 0.9rem; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); text-decoration: none; transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease), transform 0.2s var(--ease); }
+  .mot-tool strong { font-size: 0.9rem; font-weight: 600; letter-spacing: -0.01em; }
+  .mot-tool span { font-size: 0.78rem; color: var(--muted); line-height: 1.3; }
+  .mot-tool:hover { border-color: var(--border-strong); background: var(--bg-elevated, var(--surface)); transform: translateY(-1px); }
   .mot-phone { justify-self: center; width: min(46vw, 200px); border-radius: 30px; padding: 8px; background: #050506; border: 1px solid var(--border-strong); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); }
   .mot-phone img { display: block; width: 100%; height: auto; border-radius: 27px; aspect-ratio: 9 / 16; object-fit: cover; }
-  .mot-make { margin: 1.1rem 0 0; font-size: 0.95rem; display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; }
-  .mot-make a { color: var(--text); border-bottom: 1px solid var(--border-strong); text-decoration: none; }
-  /* Phones: themes and tools take one swipeable row each, so a wallpaper shows on the first screen. */
+  /* Phones: themes stay swipeable on one row and tool cards stay compact in a 2x2 grid. */
   @media (max-width: 640px) {
     .mot-hero { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
     .mot-phone { display: none; }
     .mot-sub { margin-bottom: 0.9rem; }
-    .mot-themes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 3px; mask-image: linear-gradient(90deg, #000 88%, #0000); }
+    .mot-themes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 3px 0; mask-image: linear-gradient(90deg, #000 88%, #0000); }
     .mot-themes li { flex: none; white-space: nowrap; }
-    .mot-make { margin-top: 0.9rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem 1rem; }
-    .mot-make a { line-height: 1.35; padding: 0.55rem 0; border-bottom: 0; min-height: 44px; display: flex; align-items: center; border-top: 1px solid var(--border-strong); }
+    .mot-tools { margin-top: 0.9rem; gap: 0.5rem; }
+    .mot-tool { padding: 0.65rem 0.75rem; min-height: 58px; align-content: center; }
   }
   .mot-about { max-width: 68ch; margin-top: 2.5rem; }
   .mot-about h2 { font-size: 1.1rem; margin: 0 0 0.6rem; }
@@ -251,5 +275,5 @@ const jsonLd = [
     .mot-hero { grid-template-columns: 1.2fr 0.8fr; gap: 3rem; margin-bottom: 3rem; }
     .mot-phone { width: min(100%, 290px); justify-self: end; margin-right: 4rem; }
   }
-  @media (prefers-reduced-motion: reduce) { .mot-themes a { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .mot-themes a, .mot-tool { transition: none; transform: none; } }
 </style>

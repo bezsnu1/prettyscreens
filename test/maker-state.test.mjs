@@ -10,6 +10,7 @@ import {
   sanitizeHex,
   serializeMakerHash,
 } from '../src/lib/maker-state.ts';
+import { buildEditQuoteHref } from '../src/lib/motivation-sources.ts';
 
 test('clampCustomDim and clampZoom enforce safe bounds cleanly', () => {
   assert.equal(clampCustomDim(120, 1920), 480);
@@ -24,7 +25,7 @@ test('clampCustomDim and clampZoom enforce safe bounds cleanly', () => {
   assert.equal(sanitizeHex('javascript:alert(1)', '#ffffff'), '#ffffff');
 });
 
-test('serializeMakerHash and parseMakerState round-trip Maker 2.0 fields and preserve legacy links', () => {
+test('serializeMakerHash and parseMakerState round-trip Maker 3.0 fields and preserve legacy links', () => {
   const validBgs = new Set(['lofoten-winter-peaks-emerald-aurora-fjord', 'g-night', 'black']);
   const isOk = (id) => validBgs.has(id);
   const base = createDefaultMakerState('lofoten-winter-peaks-emerald-aurora-fjord');
@@ -35,17 +36,27 @@ test('serializeMakerHash and parseMakerState round-trip Maker 2.0 fields and pre
     c1: '#112233',
     c2: '#445566',
     ang: 215,
+    gtype: 'radial',
     text: 'The obstacle is the way.',
     author: 'Marcus Aurelius',
-    font: 'card',
-    scale: 'l',
+    font: 'italic',
+    scale: 'xl',
+    fsize: 148,
     pos: 'low',
-    ink: '#e8c27a',
+    tx: 0.22,
+    ty: 0.72,
+    align: 'left',
+    ink: '#3a7bd5',
+    topacity: 84,
+    tback: 'pill',
+    twidth: 64,
     dim: 40,
     blur: 6,
-    grade: 'moody',
+    grade: 'matte',
     vig: 35,
     grain: 18,
+    contrast: 118,
+    sat: 82,
     zoom: 155,
     ox: 0.25,
     oy: -0.4,
@@ -61,17 +72,27 @@ test('serializeMakerHash and parseMakerState round-trip Maker 2.0 fields and pre
   assert.equal(restored.c1, '#112233');
   assert.equal(restored.c2, '#445566');
   assert.equal(restored.ang, 215);
+  assert.equal(restored.gtype, 'radial');
   assert.equal(restored.text, 'The obstacle is the way.');
   assert.equal(restored.author, 'Marcus Aurelius');
-  assert.equal(restored.font, 'card');
-  assert.equal(restored.scale, 'l');
+  assert.equal(restored.font, 'italic');
+  assert.equal(restored.scale, 'xl');
+  assert.equal(restored.fsize, 148);
   assert.equal(restored.pos, 'low');
-  assert.equal(restored.ink, '#e8c27a');
+  assert.equal(restored.tx, 0.22);
+  assert.equal(restored.ty, 0.72);
+  assert.equal(restored.align, 'left');
+  assert.equal(restored.ink, '#3a7bd5');
+  assert.equal(restored.topacity, 84);
+  assert.equal(restored.tback, 'pill');
+  assert.equal(restored.twidth, 64);
   assert.equal(restored.dim, 40);
   assert.equal(restored.blur, 6);
-  assert.equal(restored.grade, 'moody');
+  assert.equal(restored.grade, 'matte');
   assert.equal(restored.vig, 35);
   assert.equal(restored.grain, 18);
+  assert.equal(restored.contrast, 118);
+  assert.equal(restored.sat, 82);
   assert.equal(restored.zoom, 155);
   assert.equal(restored.size, 'custom');
   assert.equal(restored.cw, 3200);
@@ -80,10 +101,21 @@ test('serializeMakerHash and parseMakerState round-trip Maker 2.0 fields and pre
   assert.equal(restored.ox, 0.25);
   assert.equal(restored.oy, -0.4);
 
+  // Legacy #p=top|middle|low links map cleanly to normalized tx/ty coordinates
+  const legacyTop = parseMakerState('', '#t=Hello&p=top', base, isOk);
+  assert.equal(legacyTop.pos, 'top');
+  assert.equal(legacyTop.tx, 0.5);
+  assert.equal(legacyTop.ty, 0.34);
+
+  const legacyLow = parseMakerState('', '#t=Hello&p=low', base, isOk);
+  assert.equal(legacyLow.pos, 'low');
+  assert.equal(legacyLow.tx, 0.5);
+  assert.equal(legacyLow.ty, 0.72);
+
   // Legacy 1.0 hash links and untrusted out-of-range values
   const legacy = parseMakerState(
     '?remix=a878f0',
-    '#t=Stay+curious.&bg=black&d=999&zm=900&s=3840x2160&gr=evil&fmt=exe&cw=99999&ch=10&o=4,-9',
+    '#t=Stay+curious.&bg=black&d=999&zm=900&s=3840x2160&gr=evil&fmt=exe&cw=99999&ch=10&o=4,-9&tx=2&ty=-1&ct=999&sa=-5&op=5&tw=999',
     base,
     isOk,
   );
@@ -99,10 +131,45 @@ test('serializeMakerHash and parseMakerState round-trip Maker 2.0 fields and pre
   assert.equal(legacy.ch, 480);
   assert.equal(legacy.ox, 1);
   assert.equal(legacy.oy, -1);
+  assert.equal(legacy.tx, 0.92);
+  assert.equal(legacy.ty, 0.12);
+  assert.equal(legacy.contrast, 140);
+  assert.equal(legacy.sat, 0);
+  assert.equal(legacy.topacity, 30);
+  assert.equal(legacy.twidth, 92);
 
   // Private uploaded photos ("mine") never leak into shareable URL hashes
   const mineHash = serializeMakerHash({ ...base, bg: 'mine' });
   assert.ok(!mineHash.includes('bg=mine'));
+});
+
+test('parseMakerState handles 1-click Edit Quote query parameters (author, tone, font, ink)', () => {
+  const validBgs = new Set(['warm-linen-sunlit-plaster-shadows-phone', 'black']);
+  const isOk = (id) => validBgs.has(id);
+  const base = createDefaultMakerState('black');
+
+  const lightQuote = parseMakerState(
+    '?bg=warm-linen-sunlit-plaster-shadows-phone&text=Direction+over+speed.&author=Seneca&tone=light&font=mono',
+    '',
+    base,
+    isOk,
+  );
+  assert.equal(lightQuote.bg, 'warm-linen-sunlit-plaster-shadows-phone');
+  assert.equal(lightQuote.text, 'Direction over speed.');
+  assert.equal(lightQuote.author, 'Seneca');
+  assert.equal(lightQuote.ink, '#151515');
+  assert.equal(lightQuote.dim, 8);
+  assert.equal(lightQuote.tback, 'none');
+  assert.equal(lightQuote.font, 'mono');
+
+  const explicitInk = parseMakerState('?tone=light&ink=0071e3', '', base, isOk);
+  assert.equal(explicitInk.ink, '#0071e3');
+
+  const editHref = buildEditQuoteHref('morning-direction-over-speed-warm-plaster-quote-phone');
+  assert.ok(editHref.startsWith('/motivation/create/?'));
+  assert.ok(editHref.includes('bg=warm-linen-sunlit-plaster-shadows-phone'));
+  assert.ok(editHref.includes('tone=light'));
+  assert.equal(buildEditQuoteHref('unknown-slug'), '/motivation/create/');
 });
 
 test('filterMakerSources matches search queries and device/dark/nature chips accurately', () => {
