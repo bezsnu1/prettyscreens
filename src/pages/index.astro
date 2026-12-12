@@ -36,16 +36,19 @@ const pick = (ids: string[], orientation: string) => {
   const pool = ids.map((id) => all.find((w) => w.id === id)).filter((w): w is Wp => Boolean(w) && w!.data.orientation === orientation);
   return pool.length ? pool[Math.floor(Date.now() / 86400000) % pool.length] : undefined;
 };
-// Only images that stay sharp at 100% on a 4K screen (checked at 100% zoom). Soft dunes stay out of hero
-// until replaced by a true sharp 4K source.
+// Only images that stay sharp at 100% on a 4K screen (checked at 100% zoom), matching the
+// Apple-inspired dark minimal / frosted-glass look across desktop and mobile.
 const HERO_DESKTOP = [
-  'lofoten-winter-peaks-emerald-aurora-fjord',
-  'italian-dolomites-golden-larch-autumn-peaks',
-  'ancient-california-redwood-forest-sunbeams',
+  'dark-brushed-titanium-metallic-curves',
+  'iridescent-frosted-glass-ribbons-dark',
+  'glowing-blue-earth-horizon-orbit',
 ];
-const HERO_PHONE = ['emerald-aurora-norwegian-fjord-night'];
-const HERO_FIXED = all.find((w) => w.id === 'lofoten-winter-peaks-emerald-aurora-fjord' && w.data.orientation === 'landscape');
-const featured = HERO_FIXED || pick(HERO_DESKTOP, 'landscape') || desktopItems[0] || all[0];
+const HERO_PHONE = [
+  'amoled-crescent-earthrise-deep-space-phone',
+  'ringed-exoplanet-crescent-amoled-phone',
+  'chiaroscuro-magnolia-amoled-phone',
+];
+const featured = pick(HERO_DESKTOP, 'landscape') || desktopItems[0] || all[0];
 const featuredPhone = pick(HERO_PHONE, 'portrait');
 // Optional 900px hero variants (scripts/hero-variants.mjs) keep phones off the 1600px preview.
 const heroDir = (w: Wp) => w.data.preview.replace(/\/preview\.webp$/, '');
