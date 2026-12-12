@@ -154,6 +154,15 @@ export const COLLECTIONS: CuratedCollection[] = [
       'Download free aesthetic phone wallpapers in QHD vertical resolution: frosted glass light, soft silk gradients, pastel skies, and serene minimal textures.',
     intro:
       'A great aesthetic phone wallpaper sets the tone every time you lift your screen without competing against widgets, notification cards, or the lock-screen clock. This curated vertical set focuses on quiet visual harmony: soft frosted-glass refractions, silk waves, misty dawn gradients, and tactile minimal textures cropped specifically for tall 9:16 and 9:19.5 smartphone displays. Every image leaves generous visual breathing room near the upper third so time and date typography stay legible at a glance, whether you use iOS depth effects or a clean Android home screen with minimal icon packs. Pair the lighter porcelain and lavender scenes with soft neutral widgets during the day, or choose the moody sapphire and violet pieces for evening comfort. All downloads are watermark-free and sized cleanly for modern retina and QHD phones.',
+    coverFilter: (wp) =>
+      [
+        'matcha-ceramic-cup-sunlit-linen-phone',
+        'plum-orchid-reeded-glass-phone',
+        'rainy-window-warm-interior-aesthetic-phone',
+        'wabi-sabi-sunlit-plaster-arch-phone',
+        'rose-magenta-ceramic-minimal-phone',
+        'velvet-rose-peony-dew-phone',
+      ].includes(wp.id),
     match: (wp) =>
       !hasTag(wp, 'motivation') &&
       wp.data.orientation === 'portrait' &&
@@ -163,12 +172,17 @@ export const COLLECTIONS: CuratedCollection[] = [
           'aesthetic',
           'cozy',
           'wabi-sabi',
+          'matcha',
           'ceramic',
           'linen',
           'plaster',
+          'terracotta',
+          'reeded-glass',
           'botanical',
           'floral',
           'rainy-window',
+          'rain',
+          'window',
           'pastel',
           'silk',
           'glass',
@@ -229,18 +243,14 @@ export const COLLECTIONS: CuratedCollection[] = [
     intro:
       'Standard 16:9 images lose their framing when stretched across two side-by-side displays or a 49-inch 32:9 super ultrawide screen. This dual monitor wallpaper collection gathers expansive 21:9 and 32:9 panoramas crafted for 3840x1080, 5120x1440, and 3440x1440 setups, keeping continuous horizons clean across the center bezel gap. From rainy Kyoto lantern streets and brutalist concrete pavilions to sweeping fjords and desert monoliths, each wide composition balances open space for desktop icons with sharp native detail. Use Span mode on Windows or macOS for one seamless desk.',
     coverFilter: (wp) =>
+      (wp.data.width >= 5120 && wp.data.width / wp.data.height >= 3.0) ||
       [
+        'dark-cedar-pavilion-still-lake-dual-32x9',
+        'orbital-planet-crescent-moon-void-dual-32x9',
+        'brutalist-concrete-gallery-twin-beams-dual-32x9',
         'basalt-sea-stacks-calm-horizon-dual-32x9',
         'desert-concrete-pavilion-horizon-dual-32x9',
         'dark-brushed-slate-ridges-oled-dual-32x9',
-        'rainy-kyoto-lantern-alley-night-ultrawide',
-        'monolithic-travertine-arches-scifi-ultrawide',
-        'cantilevered-concrete-pavilion-dusk-ultrawide',
-        'kyoto-moss-garden-stepping-stones-ultrawide',
-        'terracotta-brutalist-courtyard-shadow-ultrawide',
-        'emerald-fjord-dawn-mist-ultrawide',
-        'red-sandstone-canyon-sunset-ultrawide',
-        'arctic-tundra-aurora-night-ultrawide',
       ].includes(wp.id),
     match: (wp) =>
       !hasTag(wp, 'motivation') &&
@@ -320,6 +330,12 @@ export const COLLECTIONS: CuratedCollection[] = [
     minItems: 8,
     coverFilter: (wp) =>
       [
+        'vacuum-tube-amp-amber-glow-oled-4k',
+        'dark-brutalist-observatory-slit-sky-4k',
+        'anodized-carbon-titanium-macro-oled-4k',
+        'rainy-night-jdm-coupe-cinestill-4k',
+        'misty-northern-stone-ruins-dusk-4k',
+        'dark-brushed-slate-ridges-oled-dual-32x9',
         'haute-horlogerie-calibre-macro-4k',
         'vintage-red-italian-gt-headlight-rain-4k',
         'british-racing-green-vintage-coupe-rain-slate-4k',
@@ -367,6 +383,12 @@ export const COLLECTIONS: CuratedCollection[] = [
           'anodized',
           'carbon-fiber',
           'dark-rpg',
+          'dark-fantasy',
+          'tube-amp',
+          'hifi',
+          'hi-fi',
+          'observatory',
+          'brutalist',
         ])) &&
       !hasAny(wp, [
         'christmas',
@@ -382,7 +404,7 @@ export const COLLECTIONS: CuratedCollection[] = [
         'tea-room',
         'nautilus',
         'veranda',
-        'moss',
+        'moss-garden',
         'garden',
         'blossom',
         'camellia',
@@ -401,6 +423,8 @@ export const COLLECTIONS: CuratedCollection[] = [
     minItems: 8,
     coverFilter: (wp) =>
       [
+        'cozy-kyoto-kissaten-window-rain-4k',
+        'sunlit-linen-wabi-sabi-ceramic-4k',
         'minimal-oak-desk-plaster-wall-window-shadows-4k',
         'zen-bonsai-low-table-sunlit-plaster-wall-4k',
         'nihonga-sakura-gold-washi-4k',
@@ -418,6 +442,12 @@ export const COLLECTIONS: CuratedCollection[] = [
         'aesthetic',
         'wabi-sabi',
         'wabi',
+        'matcha',
+        'cafe',
+        'kissaten',
+        'coffee',
+        'sage',
+        'analog-film',
         'ceramic',
         'stoneware',
         'plaster',

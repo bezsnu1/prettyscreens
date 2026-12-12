@@ -1,0 +1,69 @@
+{
+  "title": "Dark Cedar Pavilion on Misty Night Lake Dual Panorama",
+  "description": "Expansive 32:9 night panorama of a misty dark lake framed by left pine branches and a softly lit cedar pavilion on the right shore for dual monitors.",
+  "category": "dark",
+  "tags": [
+    "dual-monitor",
+    "ultrawide",
+    "32-9",
+    "dark",
+    "oled",
+    "lake",
+    "pavilion",
+    "night"
+  ],
+  "color": "#080808",
+  "family": "black",
+  "palette": [
+    "#080808",
+    "#303030",
+    "#181818",
+    "#183030",
+    "#181830"
+  ],
+  "orientation": "landscape",
+  "width": 5120,
+  "height": 1440,
+  "thumb": "/wallpapers/dark-cedar-pavilion-still-lake-dual-32x9/thumb.webp",
+  "preview": "/wallpapers/dark-cedar-pavilion-still-lake-dual-32x9/preview.webp",
+  "downloads": [
+    {
+      "label": "Dual 1440p",
+      "width": 5120,
+      "height": 1440,
+      "file": "/wallpapers/dark-cedar-pavilion-still-lake-dual-32x9/dark-cedar-pavilion-still-lake-dual-32x9-5120x1440.jpg"
+    },
+    {
+      "label": "Dual 1080p",
+      "width": 3840,
+      "height": 1080,
+      "file": "/wallpapers/dark-cedar-pavilion-still-lake-dual-32x9/dark-cedar-pavilion-still-lake-dual-32x9-3840x1080.jpg"
+    },
+    {
+      "label": "Ultrawide",
+      "width": 3440,
+      "height": 1440,
+      "file": "/wallpapers/dark-cedar-pavilion-still-lake-dual-32x9/dark-cedar-pavilion-still-lake-dual-32x9-3440x1440.jpg"
+    },
+    {
+      "label": "Ultrawide 1080p",
+      "width": 2560,
+      "height": 1080,
+      "file": "/wallpapers/dark-cedar-pavilion-still-lake-dual-32x9/dark-cedar-pavilion-still-lake-dual-32x9-2560x1080.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/dark-cedar-pavilion-still-lake-dual-32x9/dark-cedar-pavilion-still-lake-dual-32x9-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/dark-cedar-pavilion-still-lake-dual-32x9/dark-cedar-pavilion-still-lake-dual-32x9-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-12T17:56:52Z",
+  "story": "Low mist drifts over a mirror-still nocturnal mountain lake framed on the far left by dark evergreen branches and a shoreline boulder. Across the distant right bank, a small cedar pavilion tucked under conifer silhouettes glows through a single warm shoji window, sending a soft amber reflection down the glassy dark water. Because the wide middle third stays open mist and calm water, the center bezel between two 16:9 monitors disappears naturally while desktop icons remain sharp across 5120x1440 or 3840x1080 OLED desks."
+}
