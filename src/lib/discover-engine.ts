@@ -304,7 +304,7 @@ export function diversifySlice(
     let pickIdx = -1;
 
     if (lastCat || lastColor) {
-      // 1st choice: differs in BOTH category and colorFamily
+      // 1st choice (local window): differs in BOTH category and colorFamily
       for (let i = 0; i < limit; i++) {
         const c = (pool[i].category || '').toLowerCase();
         const f = (pool[i].colorFamily || '').toLowerCase();
@@ -313,18 +313,17 @@ export function diversifySlice(
           break;
         }
       }
-      // 2nd choice: differs in category OR colorFamily
-      if (pickIdx < 0) {
+      // 2nd choice (local window): differs in category (avoid back-to-back same category even with different colors)
+      if (pickIdx < 0 && lastCat) {
         for (let i = 0; i < limit; i++) {
           const c = (pool[i].category || '').toLowerCase();
-          const f = (pool[i].colorFamily || '').toLowerCase();
-          if (c !== lastCat || f !== lastColor) {
+          if (c !== lastCat) {
             pickIdx = i;
             break;
           }
         }
       }
-      // 3rd choice: look across the full remaining slice if the local window was homogeneous
+      // 3rd choice (full remaining slice): differs in BOTH category and colorFamily
       if (pickIdx < 0 && pool.length > limit) {
         for (let i = limit; i < pool.length; i++) {
           const c = (pool[i].category || '').toLowerCase();
@@ -334,14 +333,24 @@ export function diversifySlice(
             break;
           }
         }
-        if (pickIdx < 0) {
-          for (let i = limit; i < pool.length; i++) {
-            const c = (pool[i].category || '').toLowerCase();
-            const f = (pool[i].colorFamily || '').toLowerCase();
-            if (c !== lastCat || f !== lastColor) {
-              pickIdx = i;
-              break;
-            }
+      }
+      // 4th choice (full remaining slice): differs in category before ever repeating the same category
+      if (pickIdx < 0 && lastCat && pool.length > limit) {
+        for (let i = limit; i < pool.length; i++) {
+          const c = (pool[i].category || '').toLowerCase();
+          if (c !== lastCat) {
+            pickIdx = i;
+            break;
+          }
+        }
+      }
+      // 5th choice (fallback when only one category remains): differ in colorFamily
+      if (pickIdx < 0 && lastColor) {
+        for (let i = 0; i < pool.length; i++) {
+          const f = (pool[i].colorFamily || '').toLowerCase();
+          if (f !== lastColor) {
+            pickIdx = i;
+            break;
           }
         }
       }
@@ -361,6 +370,7 @@ function rankTierSlice(
   historyTagCounts: ReadonlyMap<string, number>,
   seed: number,
   exploreEvery = 4,
+  prev?: Pick<DiscoverFeedItem, 'category' | 'colorFamily'> | null,
 ): DiscoverFeedItem[] {
   if (tierItems.length <= 1) return [...tierItems];
   const shuffled = seededShuffle(tierItems, seed);
@@ -390,7 +400,7 @@ function rankTierSlice(
   for (const w of ranked) {
     if (!used.has(w.id)) out.push(w);
   }
-  return diversifySlice(out);
+  return diversifySlice(out, prev);
 }
 
 export interface BuildFeedOrderOptions {
@@ -443,16 +453,37 @@ export function buildFeedOrder(opts: BuildFeedOrderOptions): DiscoverFeedItem[] 
     const daySeed = Math.floor(nowMs / 86400000) * 7919 + base.length;
     const ctx: RankContext = { profile: opts.profile, savedIds, recentIds, nowMs };
 
-    // Strict quality tiers: 0 = photos, 1 = code art, 2 = flat retire-queued art
-    const photos = base.filter((w) => qualityTierRank(w) === 0);
-    const codeRenders = base.filter((w) => qualityTierRank(w) === 1);
-    const flatRenders = base.filter((w) => qualityTierRank(w) === 2);
+    const startHit = opts.startSlug
+      ? base.find((w) => w.id === opts.startSlug) ||
+        pool.find((w) => w.id === opts.startSlug) ||
+        (!opts.filters.collection ? cleanAll.find((w) => w.id === opts.startSlug) : undefined)
+      : undefined;
+    const restBase = startHit ? base.filter((w) => w.id !== startHit.id) : base;
 
-    list = [
-      ...rankTierSlice(photos, ctx, historyTagCounts, daySeed, 4),
-      ...rankTierSlice(codeRenders, ctx, historyTagCounts, daySeed + 17, 4),
-      ...rankTierSlice(flatRenders, ctx, historyTagCounts, daySeed + 31, 0),
-    ];
+    // Strict quality tiers: 0 = photos, 1 = code art, 2 = flat retire-queued art
+    const photos = restBase.filter((w) => qualityTierRank(w) === 0);
+    const codeRenders = restBase.filter((w) => qualityTierRank(w) === 1);
+    const flatRenders = restBase.filter((w) => qualityTierRank(w) === 2);
+
+    const rankedPhotos = rankTierSlice(photos, ctx, historyTagCounts, daySeed, 4, startHit ?? null);
+    const rankedCode = rankTierSlice(
+      codeRenders,
+      ctx,
+      historyTagCounts,
+      daySeed + 17,
+      4,
+      rankedPhotos.length ? rankedPhotos[rankedPhotos.length - 1] : startHit ?? null,
+    );
+    const rankedFlat = rankTierSlice(
+      flatRenders,
+      ctx,
+      historyTagCounts,
+      daySeed + 31,
+      0,
+      rankedCode.length ? rankedCode[rankedCode.length - 1] : rankedPhotos[rankedPhotos.length - 1] ?? startHit ?? null,
+    );
+
+    list = [...(startHit ? [startHit] : []), ...rankedPhotos, ...rankedCode, ...rankedFlat];
   }
 
   // Enforce flat retire-queued pieces last everywhere except chronological "Latest"

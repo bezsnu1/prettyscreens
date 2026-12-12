@@ -1,0 +1,210 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+import HubFaq from '../../components/HubFaq.astro';
+import { getBrowseWallpapers } from '../../lib/utils';
+import '../../styles/guide-tables.css';
+
+const browse = await getBrowseWallpapers();
+const ultrawidePicks = browse.filter((w) => w.data.orientation === 'landscape' && w.data.width / w.data.height >= 2.0);
+const calm4kPicks = browse.filter(
+  (w) =>
+    w.data.orientation === 'landscape' &&
+    w.data.width >= 3840 &&
+    w.data.width / w.data.height < 2.0 &&
+    (w.data.category === 'minimal' || w.data.category === 'dark'),
+);
+const suggested = [...ultrawidePicks.slice(0, 3), ...calm4kPicks.slice(0, 3)].slice(0, 6);
+
+const quickAnswer =
+  'When pairing mismatched screens—such as a 34-inch 3440x1440 ultrawide beside a vertical 1440p monitor or a 4K display next to a 1080p laptop—skip Span mode and assign one native-resolution wallpaper per monitor. Match both screens by color palette or mood instead of forcing a single panorama, which prevents blurry scaling, clipped horizons, and awkward bezel jumps.';
+
+const faqs = [
+  {
+    q: 'Should I use Windows Span mode on a 34-inch ultrawide and a vertical side monitor?',
+    a: 'No. Span treats your entire desktop as one wide rectangle, so mixing a 21:9 horizontal display with a 9:16 vertical screen creates huge invisible dead zones and stretches or slices the photo unevenly. Assign separate native images per display using Fill mode instead.',
+  },
+  {
+    q: 'Why does the same 4K wallpaper look sharper on one monitor than the other?',
+    a: "Monitors with different pixel densities (PPI) and OS scaling percentages render the same file differently. Always download an image at or above the highest-resolution display's native pixels—such as 3840x2160 for a 4K screen and 3440x1440 for an ultrawide—rather than reusing one small 1080p file.",
+  },
+  {
+    q: 'How do I set different wallpapers on a vertical side monitor and horizontal ultrawide in Windows 11?',
+    a: 'Open Settings -> Personalization -> Background, pick Picture, browse for both files so they appear in Recent images, then right-click each thumbnail and choose Set for monitor 1 or Set for monitor 2 while keeping Choose a fit set to Fill.',
+  },
+];
+
+const pageUrl = new URL('/guides/ultrawide-dual-setup-mixed-monitors/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'Mixed ultrawide & dual monitors', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'Mixed Dual-Monitor & Ultrawide Wallpapers (Windows & Mac)',
+    description:
+      'Set sharp wallpapers across an ultrawide plus vertical or 4K plus 1080p dual setup without stretching. Exact Windows 11, macOS, and PPI alignment steps.',
+    mainEntityOfPage: pageUrl,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  },
+];
+---
+<Base
+  title="Mixed Dual-Monitor & Ultrawide Wallpapers (Windows & Mac)"
+  description="Set sharp wallpapers across an ultrawide plus vertical or 4K plus 1080p dual setup without stretching. Exact Windows 11, macOS, and PPI alignment steps."
+  type="article"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Mixed ultrawide &amp; dual monitors</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>How to set wallpapers on a mixed ultrawide and dual-monitor desk</h1>
+    <p class="muted">
+      Most real desks do not use two identical screens. You might pair a 34-inch curved ultrawide with a vertical
+      27-inch coding monitor, or plug a 14-inch laptop into a 4K display. Standard
+      <a href="/guides/dual-monitor/">dual-monitor spanning</a> breaks down quickly on mixed setups because Windows and
+      macOS have to reconcile mismatched heights, aspect ratios, and pixel densities. Here is how to make a mixed layout
+      look intentional, razor-sharp, and glare-free.
+    </p>
+
+    <GuideQuickAnswer text={quickAnswer} />
+
+    <h2>Step 1: Match each screen to its own native file</h2>
+    <p>
+      Instead of stretching one image across two different shapes, give every display a file sized for its exact
+      orientation and pixel count:
+    </p>
+    <div class="res-table-wrap">
+      <table class="res-table">
+        <thead>
+          <tr>
+            <th>Common mixed desk pairing</th>
+            <th>Primary screen file</th>
+            <th>Secondary screen file</th>
+            <th>Best OS fit mode</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>34&quot; ultrawide + vertical 27&quot; QHD</td>
+            <td><a href="/resolution/3440x1440/">3440×1440 (21:9)</a></td>
+            <td>Portrait QHD+ or 1440×2560</td>
+            <td>Fill (separate per monitor)</td>
+          </tr>
+          <tr>
+            <td>27&quot; 4K + 24&quot; 1080p horizontal</td>
+            <td><a href="/resolution/3840x2160/">3840×2160 (4K)</a></td>
+            <td><a href="/resolution/2560x1440/">2560×1440</a> or 4K downscaled</td>
+            <td>Fill (separate per monitor)</td>
+          </tr>
+          <tr>
+            <td>Laptop + 34&quot; ultrawide</td>
+            <td><a href="/resolution/3440x1440/">3440×1440 (21:9)</a></td>
+            <td>Native 16:9 or 16:10 <a href="/4k/">4K desktop</a></td>
+            <td>Fill (separate per monitor)</td>
+          </tr>
+          <tr>
+            <td>Stacked 21:9 + 16:9 above</td>
+            <td><a href="/resolution/3440x1440/">3440×1440 (21:9)</a></td>
+            <td><a href="/resolution/3840x2160/">3840×2160 (4K)</a></td>
+            <td>Fill (separate per monitor)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      For a vertical (9:16) side monitor, download a high-resolution portrait file from our
+      <a href="/phone/">phone wallpapers</a> or open any desktop scene, expand <strong>More sizes</strong>, and pick a
+      tall crop. Tall 1440×3120 images downscale cleanly onto a 1080×1920 or 1440×2560 vertical panel with zero softness.
+    </p>
+
+    <h2>Step 2: Assign separate wallpapers on Windows 11 and macOS</h2>
+    <ul>
+      <li>
+        <strong>Windows 11:</strong> open <strong>Settings → Personalization → Background</strong> and set
+        <strong>Personalize your background</strong> to <strong>Picture</strong>. Click
+        <strong>Browse photos</strong> once for each wallpaper so both appear under <strong>Recent images</strong>.
+        Right-click your ultrawide photo and select <strong>Set for monitor 1</strong>, then right-click your secondary
+        photo and pick <strong>Set for monitor 2</strong>. Keep <strong>Choose a fit for your desktop image</strong> on
+        <strong>Fill</strong> so nothing stretches or leaves black bars. Need display numbering help? See our
+        <a href="/guides/windows-11/">Windows 11 wallpaper guide</a>.
+      </li>
+      <li>
+        <strong>macOS (Sonoma &amp; Sequoia):</strong> open <strong>System Settings → Wallpaper</strong>, turn
+        <strong>off</strong> the toggle <strong>Show on all Spaces</strong>, and click each monitor preview at the top
+        of the panel to assign its own local file from <strong>Photos</strong> or a custom folder. Choose
+        <strong>Fill Screen</strong> on both displays. More Space shortcuts live in our
+        <a href="/guides/macos/">macOS wallpaper guide</a>.
+      </li>
+    </ul>
+
+    <h2>Step 3: Keep mixed monitors visually cohesive</h2>
+    <p>
+      Two mismatched resolutions feel unified when they share lighting, color temperature, and quiet negative space
+      rather than trying to line up one continuous horizon across different physical heights.
+    </p>
+    <ul>
+      <li>
+        <strong>Pair by color family, not identical crops.</strong> Browse by <a href="/color/">color</a> to pair two
+        scenes built around the same palette—such as warm terracotta, charcoal slate, or muted sage—so moving your eyes
+        from the main <a href="/ultrawide/">ultrawide</a> to the side display feels calm.
+      </li>
+      <li>
+        <strong>Account for brightness and panel differences.</strong> If your main display is an OLED and your vertical
+        side monitor is an IPS LCD, deep charcoal or
+        <a href="/collections/amoled-dark/">AMOLED dark wallpapers</a> hide the contrast gap better than bright white
+        backgrounds, which often reveal color-temperature shifts between panels.
+      </li>
+      <li>
+        <strong>Check DPI scaling and alignment.</strong> In Windows <strong>Settings → System → Display</strong>, align
+        the physical position of your vertical or laptop screen relative to the main display so the cursor glides
+        smoothly across bezels, and verify per-monitor scaling using our
+        <a href="/guides/display-scaling/">display scaling guide</a>.
+      </li>
+    </ul>
+
+    <h2>Step 4: When a single custom file still makes sense</h2>
+    <p>
+      If both monitors share the exact same physical height and vertical pixel count (for example, two side-by-side
+      1440p screens), a true <a href="/resolution/5120x1440/">5120×1440 panorama</a> works cleanly. When you want a
+      matching minimal accent or custom caption on an unusual mixed ratio, build a tailored canvas in the free
+      <a href="/create/">Wallpaper Maker</a>, or explore our <a href="/guides/ultrawide/">ultrawide guide</a> and
+      <a href="/guides/matching-phone-and-desktop-wallpapers/">matching desktop and phone setup</a> for multi-screen
+      consistency.
+    </p>
+
+    <HubFaq items={faqs} id="mixed-monitors-faq-heading" />
+  </article>
+
+  {suggested.length > 0 && (
+    <section aria-labelledby="mixed-monitors-picks-heading">
+      <div class="section-head">
+        <h2 id="mixed-monitors-picks-heading">Ultrawide &amp; calm 4K pairings for mixed desks</h2>
+        <a class="section-count" href="/ultrawide/">All ultrawide wallpapers →</a>
+      </div>
+      <Grid items={suggested} />
+    </section>
+  )}
+</Base>

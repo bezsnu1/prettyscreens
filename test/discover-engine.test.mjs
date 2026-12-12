@@ -201,3 +201,50 @@ test('For You diversity spacing avoids back-to-back same category and colorFamil
     assert.notEqual(ordered[i].colorFamily, ordered[i - 1].colorFamily, `same colorFamily at ${i - 1}/${i}`);
   }
 });
+
+test('For You avoids back-to-back same category even under strong localStorage taste profile', () => {
+  const colors = ['blue', 'green', 'white', 'gray', 'orange'];
+  const natureDominated = Array.from({ length: 24 }, (_, i) =>
+    makeItem({
+      id: `nature-${i}`,
+      category: 'nature',
+      colorFamily: colors[i % colors.length],
+      added: '2026-12-12',
+    }),
+  );
+  const otherCategories = [
+    makeItem({ id: 'dark-1', category: 'dark', colorFamily: 'black', added: '2026-12-01' }),
+    makeItem({ id: 'arch-1', category: 'architecture', colorFamily: 'gray', added: '2026-12-01' }),
+    makeItem({ id: 'space-1', category: 'space', colorFamily: 'purple', added: '2026-12-01' }),
+    makeItem({ id: 'minimal-1', category: 'minimal', colorFamily: 'white', added: '2026-12-01' }),
+    makeItem({ id: 'sports-1', category: 'sports', colorFamily: 'red', added: '2026-12-01' }),
+    makeItem({ id: 'abstract-1', category: 'abstract', colorFamily: 'pink', added: '2026-12-01' }),
+  ];
+
+  const heavyNatureProfile = sanitizeTasteProfile({
+    categories: { nature: 15 },
+    colors: { blue: 12 },
+    tags: { fjord: 10 },
+    dismissed: [],
+  });
+
+  const ordered = buildFeedOrder({
+    items: [...natureDominated, ...otherCategories],
+    mode: 'foryou',
+    filters: createDefaultFilterState(),
+    phoneViewport: false,
+    profile: heavyNatureProfile,
+    startSlug: 'nature-0',
+    nowMs: Date.parse('2026-12-12T12:00:00Z'),
+  });
+
+  assert.equal(ordered[0].id, 'nature-0');
+  // First 12 slides (including slide 0 -> slide 1 after startSlug) should not repeat the same category back-to-back
+  for (let i = 1; i < 12; i++) {
+    assert.notEqual(
+      ordered[i].category,
+      ordered[i - 1].category,
+      `repeated category ${ordered[i].category} at slides ${i - 1}/${i}`,
+    );
+  }
+});
