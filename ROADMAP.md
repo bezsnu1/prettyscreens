@@ -264,9 +264,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.92 Wallpaper page: fuller, calmer recommendation rows** (done 2026-12-12) — "Similar wallpapers" showed 6 cards (a half-empty second row at 1440px) and "Match with similar color" mixed tall phone cards under desktop wallpapers. Now 8 similar cards and colour matches prefer the same orientation (`src/pages/wallpaper/[slug].astro`).
 - [x] **A.93 Wallpaper page: wide "About" text block** (done 2026-12-12, two columns ≥1100px, "Looks great on" moved into the card) — at 1440px the About story is capped at ~560px and leaves the right half of the card empty; consider a two-column layout (story + palette/placement hints) in `src/pages/wallpaper/[slug].astro` and `pages.css`.
-- [ ] **A.94 Eye-check Similar grid weight** — after A.92 re-check HTML size of wallpaper pages (should stay well under 140 KB).
+- [x] **A.94 Eye-check Similar grid weight** (done 2026-12-12) — wallpaper pages are ~87 KB HTML; 1440px screenshot confirms 2 full rows of 4 similar cards and the two-column About card (A.93) renders cleanly.
 
 ## Completed Log
+- 2026-12-12: A.94 — verified wallpaper page weight (~87 KB) and eye-checked A.93 About card plus 8-card Similar grid at 1440px; no fixes needed. 11.1 skipped (past 400 cap).
 - 2026-12-12: A.93 — wallpaper page About card is two-column on wide screens with a "Looks great on" chip list (moved from sidebar). Not eye-checked in a browser. 11.1 skipped (past 400 cap).
 - 2026-12-12: A.92 — new guide on setting a custom wallpaper on the browser new tab page (11.4). 11.1 skipped (past 400 cap).
 - 2026-12-12: A.89 — `/guides/` got a filter box so visitors find a guide among 51 cards. 11.1 skipped (past 400 cap).
