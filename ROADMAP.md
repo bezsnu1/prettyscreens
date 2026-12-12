@@ -267,7 +267,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.94 Eye-check Similar grid weight** (done 2026-12-12) — wallpaper pages are ~87 KB HTML; 1440px screenshot confirms 2 full rows of 4 similar cards and the two-column About card (A.93) renders cleanly.
 
 - [x] **A.95 Story sweep (11.2)** (done 2026-12-12) — turquoise beach, tree frog, autumn vineyard, monstera and dandelion stories rewritten from checked images; next shortest are ~136-139 chars: wooden pier chairs, stone arch bridge, liquid gold marble, peacock feather.
-- [ ] **A.96 Audit `/category/*` pages at 390px** — check intro uniqueness and the first-row layout of the three biggest categories (`src/pages/category/[category].astro`).
+- [x] **A.96 Audit `/category/*` pages at 390px** (done 2026-12-12, no fixes needed: all 8 categories have unique intros, nature/minimal/dark first rows render cleanly) — check intro uniqueness and the first-row layout of the three biggest categories (`src/pages/category/[category].astro`).
 - [x] **A.97 Story sweep (11.2)** (done 2026-12-12) — wooden pier two chairs, stone arch bridge autumn gorge, liquid gold marble, peacock feather, basalt sea stacks rewritten from checked images.
 - [x] **A.98 Story sweep (11.2)** (done 2026-12-12) — koi pond, mulled wine, aerial beige dunes, glacial river braids, golden meadow stories rewritten from checked images.
 - [x] **A.99 Story sweep (11.2)** (done 2026-12-12) — monarch coneflower, pink-green aurora spruce, lavender rows, snowy owl and stone cairn stories rewritten from checked images; next shortest are ~141 chars: bioluminescent waves, crescent moon dunes, mossy stone stairs, fjord coastal road.
@@ -578,3 +578,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-11**: A.81: wallpaper page colour row (name + Copy hex) no longer wraps at 390px; checked in headless Chromium. Home and wallpaper pages otherwise looked fine. Build passes. Next: visible work (A.77 / A.36 procedural wallpaper).
 - **2026-12-12**: A.88: related wallpapers now weigh an indoor/outdoor scene hint. A.91/11.2: three more stories rewritten from the images. Build passes.
 - **2026-12-12**: A.92: wallpaper pages show 8 similar wallpapers (full rows) and colour matches prefer the same orientation as the page. Audited home, /christmas/ at 390px and a wallpaper page at 1440px. Build passes.
+- **2026-12-12**: A.96: audited /category/nature, minimal, dark at 390px in headless Chromium; all categories have unique intros, layout fine, no changes needed. Build passes. Next run: visible work (new 11.1 wallpaper / A.36 / A.77).
