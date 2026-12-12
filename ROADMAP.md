@@ -256,10 +256,11 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.87 Similar wallpapers: palette tie-break** (done 2026-12-12, `src/pages/wallpaper/[slug].astro`) — equal-score related picks followed catalog order; they now go by closest palette.
 - [ ] **A.88 Similar wallpapers: weight scene type** — related picks still rely on tags only; consider a `scene` hint (interior/landscape/space) from category so an indoor desk does not list dunes.
-- [ ] **A.89 Guides index length** — `/guides/` has 51 cards (long on 390px); add a small in-page filter or collapse older groups, keep JS minimal.
+- [x] **A.89 Guides index length** (done 2026-12-12, `src/pages/guides/index.astro`, `guides-index.css`) — added a type-to-filter box (tiny inline script, hides non-matching cards and empty groups).
 - [x] **A.90 Story sweep (11.2)** (done 2026-12-12) — arctic fox, humpback whale and redwood canopy stories rewritten from the images; next shortest (~134 chars): red maple leaf ripples, reindeer herd, two cardinals.
 
 ## Completed Log
+- 2026-12-12: A.89 — `/guides/` got a filter box so visitors find a guide among 51 cards. 11.1 skipped (past 400 cap).
 - 2026-12-12: A.90 — rewrote three thin stories (arctic fox, humpback whale, redwood canopy) from checked images. 11.1 skipped (past 400 cap).
 - 2026-12-12: A.87 — related wallpapers on wallpaper pages now break score ties by palette closeness. Audited home, /new/, /guides/ and a wallpaper page at 390px (fine). 11.1 skipped (past 400 cap).
 - 2026-12-11: A.86 — rewrote five thin stories (126–131 chars → ~350) from checked images; 11.1 skipped (past 400 cap).

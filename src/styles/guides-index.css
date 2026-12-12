@@ -83,3 +83,19 @@
 .guide-badge { font-family: var(--font-sans); letter-spacing: 0; text-transform: none; }
 .guide-badge, .guide-cta { color: var(--text); }
 .guide-card:hover { border-color: var(--border-strong); }
+
+.guides-filter { margin: 1.1rem 0 0; }
+.guides-filter input {
+  width: 100%;
+  max-width: 28rem;
+  padding: 0.65rem 0.95rem;
+  font: inherit;
+  font-size: 1rem;
+  color: inherit;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+}
+.guides-filter input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.guides-filter-empty { margin: 0.8rem 0 0; }
+.guide-card[hidden], .guides-section[hidden] { display: none; }

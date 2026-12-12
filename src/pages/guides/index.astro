@@ -418,8 +418,14 @@ import "../../styles/guides-index.css";
     ))}
   </nav>
 
+  <div class="guides-filter">
+    <label class="sr-only" for="guides-filter-input">Filter guides</label>
+    <input id="guides-filter-input" type="search" placeholder="Filter guides: iPhone, Windows, blurry…" autocomplete="off" />
+    <p class="muted guides-filter-empty" id="guides-filter-empty" role="status" hidden>No guide matches that. Try a device name such as "iPhone" or "Windows".</p>
+  </div>
+
   {sections.map((sec) => (
-    <section aria-labelledby={`guides-${sec.key}`}>
+    <section class="guides-section" aria-labelledby={`guides-${sec.key}`}>
       <h2 class="guides-section-title" id={`guides-${sec.key}`}>{sec.name}</h2>
       <p class="muted guides-section-blurb">{sec.blurb}</p>
       <div class="guides-grid">
@@ -434,4 +440,27 @@ import "../../styles/guides-index.css";
       </div>
     </section>
   ))}
+  <script is:inline>
+    (function () {
+      var input = document.getElementById('guides-filter-input');
+      var empty = document.getElementById('guides-filter-empty');
+      if (!input) return;
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.guide-card'));
+      var sections = Array.prototype.slice.call(document.querySelectorAll('.guides-section'));
+      input.addEventListener('input', function () {
+        var words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+        var shown = 0;
+        cards.forEach(function (c) {
+          var t = c.textContent.toLowerCase();
+          var ok = words.every(function (w) { return t.indexOf(w) !== -1; });
+          c.hidden = !ok;
+          if (ok) shown++;
+        });
+        sections.forEach(function (s) {
+          s.hidden = !s.querySelector('.guide-card:not([hidden])');
+        });
+        empty.hidden = shown !== 0;
+      });
+    })();
+  </script>
 </Base>
