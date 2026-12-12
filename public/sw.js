@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'ps-shell-v10';
+const SHELL_CACHE = 'ps-shell-v11';
 const IMG_CACHE = 'ps-img-v1';
 const MAX_IMG_ENTRIES = 60;
 const MAX_SHELL_ENTRIES = 40;

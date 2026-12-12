@@ -109,7 +109,7 @@ const websiteJsonLd = {
 };
 ---
 <Base jsonLd={[organizationJsonLd, websiteJsonLd]} preloadFont={false}>
-  <section class="hero" aria-labelledby="hero-heading">
+  <section class="hero" slot="hero" aria-labelledby="hero-heading">
     {featured && (
       <picture>
         {featuredPhone && (

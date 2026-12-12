@@ -166,7 +166,7 @@ const searchIndexUrl = await getSearchIndexUrl();
           const theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
           document.documentElement.setAttribute('data-theme', theme);
           const meta = document.getElementById('meta-theme-color');
-          if (meta) meta.setAttribute('content', theme === 'light' ? '#f6f5f0' : '#0b0b0c');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#fbfbfd' : '#000000');
         } catch {}
       })();
     </script>
@@ -285,9 +285,18 @@ const searchIndexUrl = await getSearchIndexUrl();
       </div>
     </header>
 
-    <main id="main-content" class="wrap">
-      <slot />
-    </main>
+    {Astro.slots.has('hero') ? (
+      <main id="main-content">
+        <slot name="hero" />
+        <div class="wrap">
+          <slot />
+        </div>
+      </main>
+    ) : (
+      <main id="main-content" class="wrap">
+        <slot />
+      </main>
+    )}
 
     <footer class="site-footer">
       <div class="wrap footer-inner">
