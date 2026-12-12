@@ -313,14 +313,16 @@
 .fbar-btn { min-height: 38px; padding: 0 0.9rem; border-radius: 999px; border: 1px solid var(--border-strong); background: transparent; color: var(--text); font: inherit; font-size: 0.85rem; font-weight: 550; cursor: pointer; white-space: nowrap; transition: transform 0.16s var(--ease), background-color 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease); }
 .fbar-btn:hover { background: var(--surface-hover); }
 .fbar-btn[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
-.fbar-toggle { display: inline-flex; align-items: center; gap: 0.42rem; background: var(--surface); border-color: var(--border-strong); }
+.fbar-toggle { display: inline-flex; align-items: center; gap: 0.44rem; background: var(--surface); border-color: var(--border-strong); }
 .fbar-toggle[aria-expanded='true'], .fbar-toggle.has-filters { border-color: var(--text); }
+.fbar-toggle svg, .fbar-random svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.78; transition: opacity 0.16s var(--ease); }
+.fbar-toggle:hover svg, .fbar-toggle[aria-expanded='true'] svg, .fbar-toggle.has-filters svg, .fbar-random:hover svg { opacity: 1; }
 .fbar-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--brand); color: var(--brand-ink); font-size: 0.72rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
 .fbar-badge[hidden] { display: none; }
 .fbar-clear { min-height: 36px; padding: 0 0.55rem; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .fbar-clear:hover { color: var(--text); }
 .fbar-clear[hidden] { display: none; }
-.fbar-random { display: inline-flex; align-items: center; gap: 0.38rem; }
+.fbar-random { display: inline-flex; align-items: center; gap: 0.44rem; }
 .fbar-random.is-loading { opacity: 0.6; pointer-events: none; }
 .fbar-count { margin-left: auto; font-size: 0.84rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .fbar-drawer { margin-top: 0.7rem; padding: 0.95rem 1.05rem; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--glass-bg); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: var(--shadow-glass); animation: appleReveal 0.22s var(--ease); }

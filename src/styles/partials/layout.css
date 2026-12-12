@@ -65,6 +65,11 @@
   border-color: var(--border-strong);
 }
 
+.header-search-link svg {
+  flex-shrink: 0;
+  opacity: 0.78;
+}
+
 .header-search-text {
   flex: 1;
   overflow: hidden;
@@ -97,7 +102,7 @@
 .site-nav a {
   display: inline-flex;
   align-items: center;
-  gap: 0.38rem;
+  gap: 0.42rem;
   color: var(--muted);
   font-size: 0.9rem;
   font-weight: 600;
@@ -320,12 +325,14 @@
 }
 
 /* Header actions (2026-12-05): one clear "Make your own" button, Saved as an icon with its count. */
-.site-nav a svg { flex-shrink: 0; opacity: 0.85; }
+.site-nav a svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.74; transition: opacity 0.16s var(--ease); }
+.site-nav a:hover svg, .site-nav a.active svg { opacity: 1; }
 .nav-cta {
-  display: inline-flex; align-items: center; gap: 0.4rem; height: 38px; padding: 0 1rem; margin-left: 0.35rem;
+  display: inline-flex; align-items: center; gap: 0.38rem; height: 38px; padding: 0 0.95rem; margin-left: 0.35rem;
   border-radius: 999px; background: var(--text); color: var(--bg); font-size: 0.88rem; font-weight: 600; white-space: nowrap;
   transition: transform 0.16s var(--ease), opacity 0.16s var(--ease);
 }
+.nav-cta svg { width: 15px; height: 15px; flex-shrink: 0; }
 .nav-cta:hover { opacity: 0.88; color: var(--bg); }
 .nav-cta.is-current { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
 .nav-saved { position: relative; color: var(--text); }
@@ -339,5 +346,9 @@
 .nav-random { color: var(--text); }
 .nav-random-label { display: none; }
 .nav-random.is-loading { opacity: 0.6; pointer-events: none; }
-@media (min-width: 1280px) { .nav-saved { width: auto; padding: 0 0.75rem; gap: 0.4rem; font-size: 0.9rem; font-weight: 600; } .nav-saved-label { display: inline; } }
-@media (min-width: 1360px) { .nav-random { width: auto; padding: 0 0.75rem; gap: 0.4rem; font-size: 0.9rem; font-weight: 600; } .nav-random-label { display: inline; } }
+.nav-random svg, .nav-saved svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.82; transition: opacity 0.16s var(--ease); }
+.nav-random:hover svg, .nav-saved:hover svg, .nav-saved.is-current svg { opacity: 1; }
+.theme-toggle svg { width: 17px; height: 17px; flex-shrink: 0; opacity: 0.86; transition: opacity 0.16s var(--ease); }
+.theme-toggle:hover svg { opacity: 1; }
+@media (min-width: 1280px) { .nav-saved { width: auto; padding: 0 0.78rem; gap: 0.42rem; font-size: 0.89rem; font-weight: 600; } .nav-saved-label { display: inline; } }
+@media (min-width: 1360px) { .nav-random { width: auto; padding: 0 0.78rem; gap: 0.42rem; font-size: 0.89rem; font-weight: 600; } .nav-random-label { display: inline; } }
