@@ -391,15 +391,14 @@ if (sizeSelect && dlPrimary) {
   });
 }
 
-// Palette action opens the Customize panel
-const customize = document.getElementById('wp-customize') as HTMLDetailsElement | null;
-document.getElementById('wp-open-palette')?.addEventListener('click', () => {
-  if (!customize) return;
-  customize.open = true;
-  customize.scrollIntoView({
-    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-    block: 'center',
-  });
+// Colors & Dim expandable panel toggle beneath the preview bar
+const colorsToggle = document.getElementById('wp-colors-toggle') as HTMLButtonElement | null;
+const colorsPanel = document.getElementById('wp-colors-panel');
+colorsToggle?.addEventListener('click', () => {
+  if (!colorsPanel) return;
+  const nextOpen = colorsPanel.hidden;
+  colorsPanel.hidden = !nextOpen;
+  colorsToggle.setAttribute('aria-expanded', String(nextOpen));
 });
 
 // Extract 5 harmonious colors from preview image

@@ -279,20 +279,12 @@ const pageTitle =
 
       {d.story && (
         <section class="wp-story" aria-labelledby="about-wp-heading">
-          <div class="wp-story-text">
-            <h2 id="about-wp-heading">About this wallpaper</h2>
-            <p>{d.story}</p>
-            <p class="wp-guide-link">
-              <a href={d.orientation === 'portrait' ? '/guides/iphone/' : '/guides/windows-11/'}>
-                How to set this as your wallpaper →
-              </a>
-            </p>
-          </div>
+          <h2 id="about-wp-heading">About this wallpaper</h2>
+          <p>{d.story}</p>
           {worksGreatOn.length > 0 && (
-            <div class="wp-story-fits">
-              <h3>Looks great on</h3>
-              <ul>{worksGreatOn.map((x) => <li>{x}</li>)}</ul>
-            </div>
+            <p class="wp-fits-line">
+              <span>Looks great on</span> · {worksGreatOn.join(' · ')}
+            </p>
           )}
         </section>
       )}
@@ -322,9 +314,6 @@ const pageTitle =
         </a>
       )}
 
-      <ul class="chips wp-tags" aria-label="Hashtags">
-        {[...d.tags].sort((x, y) => Number(GENERIC_TAGS.has(x)) - Number(GENERIC_TAGS.has(y))).map((t) => <li>{liveTags.has(slugify(t)) ? <a href={`/tag/${slugify(t)}/`}>#{t}</a> : <span>#{t}</span>}</li>)}
-      </ul>
       <dl class="meta">
         <dt>Category</dt>
         <dd>{catLive ? <a href={`/category/${slugify(d.category)}/`}>{titleCase(d.category)}</a> : titleCase(d.category)}</dd>
@@ -343,24 +332,31 @@ const pageTitle =
             <code>{d.color}</code>
           )}
           <button type="button" class="copy-hex-btn" data-hex={d.color} aria-label={`Copy ${d.color} color code`}>
-            Copy {d.color}
+            {d.color}
           </button>
         </dd>
       </dl>
+
+      <ul class="chips wp-tags" aria-label="Hashtags">
+        {[...d.tags].sort((x, y) => Number(GENERIC_TAGS.has(x)) - Number(GENERIC_TAGS.has(y))).map((t) => <li>{liveTags.has(slugify(t)) ? <a href={`/tag/${slugify(t)}/`}>#{t}</a> : <span>#{t}</span>}</li>)}
+      </ul>
+
       <p class="wp-guide muted">
         {d.orientation === 'portrait' ? (
-          <>Setting it on your phone? <a href="/guides/wallpaper-zoomed-or-cropped/">Fix a zoomed or cropped wallpaper</a> or <a href="/guides/lock-vs-home-screen/">pick lock vs home screen</a>.</>
+          <>Setting it up? <a href="/guides/iphone/">iPhone guide</a> · <a href="/guides/wallpaper-zoomed-or-cropped/">Fix crop</a> · <a href="/guides/lock-vs-home-screen/">Lock vs Home</a></>
         ) : (
-          <>Setting it on your desktop? <a href="/guides/best-4k-monitor-settings/">Get the best 4K settings</a> or <a href="/guides/wallpaper-for-desktop-icons/">keep icons readable</a>.</>
+          <>Setting it up? <a href="/guides/windows-11/">Desktop guide</a> · <a href="/guides/best-4k-monitor-settings/">4K settings</a> · <a href="/guides/wallpaper-for-desktop-icons/">Icon readability</a></>
         )}
       </p>
-      <p class="wp-guide muted">
-        Not sure where you can use it? <a href="/guides/wallpaper-usage-rights/">How can I use this?</a>
-      </p>
       <details class="wp-license">
-        <summary>Report / License info</summary>
+        <summary>
+          <span>License &amp; report</span>
+          <svg class="wp-chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6" />
+          </svg>
+        </summary>
         <p class="muted">
-          Free for personal desktop, phone, and tablet backgrounds with no attribution required. Redistribution as a competing wallpaper pack is not permitted. See <a href="/terms/">Terms &amp; License</a> or <a href="/contact/">report an issue</a>.
+          Free for personal desktop, phone, and tablet backgrounds with no attribution required. Redistribution as a competing wallpaper pack is not permitted. Read <a href="/guides/wallpaper-usage-rights/">usage rights</a>, <a href="/terms/">Terms &amp; License</a>, or <a href="/contact/">report an issue</a>.
         </p>
       </details>
       <Ad placement="sidebar" />
