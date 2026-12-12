@@ -1,0 +1,128 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import { getPickWallpapers } from '../../lib/utils';
+
+// New-tab pages put a search box and shortcut tiles on top, so calm, dark-ish landscapes with empty space read best.
+const all = (await getPickWallpapers()).filter(
+  (w) => w.data.orientation === 'landscape' && !w.data.tags.includes('motivation') && w.data.width / w.data.height < 2,
+);
+const picks = all.filter((w) => ['minimal', 'nature'].includes(w.data.category) && w.data.width >= 3840).slice(0, 6);
+
+const pageUrl = new URL('/guides/browser-new-tab-wallpaper/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Browser new tab wallpaper', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Set a Custom Wallpaper on the New Tab Page in Chrome, Edge, Firefox"
+  description="Put your own wallpaper behind the new tab page in Chrome, Edge, Firefox and Safari: where the setting is, the best size and how to keep shortcuts readable."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Browser new tab wallpaper</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>How to use your own wallpaper on the browser's new tab page</h1>
+    <p class="muted">
+      You open the new tab page dozens of times a day, so it is one of the places where a wallpaper is seen most. Every
+      major browser lets you replace the default background with your own picture, but each hides the setting in a
+      different place. This guide shows where to find it, which file size to use and how to keep the search box and
+      shortcut tiles readable on top of the image.
+    </p>
+
+    <h2>Step 1: Choose a picture that works under a search box</h2>
+    <p>
+      A new tab page is not a desktop. The middle of the screen holds a search field and a row of shortcut tiles, so the
+      picture needs a calm centre.
+    </p>
+    <ul>
+      <li><strong>Quiet middle, interest at the edges.</strong> Mountains, a horizon or a glow in the lower third leave room for the tiles. A bright subject in the centre disappears behind them.</li>
+      <li><strong>Darker or mid-tone images.</strong> White tile labels and the search box stay readable. Very bright pictures wash out the text.</li>
+      <li><strong>No text in the picture.</strong> Quote wallpapers collide with the page's own lettering. Keep them for your phone.</li>
+      <li><strong>Landscape, 16:9.</strong> A portrait file is cropped hard on a monitor, so pick a landscape image.</li>
+    </ul>
+
+    <h2>Step 2: Use a sensible file size</h2>
+    <p>
+      Browsers load the image on every new tab, so a heavy file can make a blank page flash before the picture appears.
+      A <strong>2560×1440</strong> copy is sharp enough for almost every laptop and monitor, and loads quickly. Use the full
+      <strong>3840×2160</strong> file only on a 4K screen. On this site, open a wallpaper and use the
+      <strong>More sizes</strong> panel below Download to get the lighter copy. If you are unsure which size your
+      display needs, see the <a href="/guides/screen-resolutions/">resolution guide</a>.
+    </p>
+
+    <h2>Step 3: Set it in your browser</h2>
+    <h3>Google Chrome</h3>
+    <ol>
+      <li>Open a new tab and click <strong>Customize Chrome</strong> at the bottom right.</li>
+      <li>Choose <strong>Change theme</strong> (or <strong>Change background</strong> in older versions).</li>
+      <li>Select <strong>Upload from device</strong> and pick your downloaded image.</li>
+    </ol>
+    <p>
+      The upload applies to the new tab page only. Your Windows or macOS desktop wallpaper stays unchanged.
+    </p>
+    <h3>Microsoft Edge</h3>
+    <ol>
+      <li>Open a new tab and click the <strong>gear icon</strong> (Page settings) at the top right.</li>
+      <li>Under <strong>Page layout</strong> choose <strong>Custom</strong> if you want fewer elements on screen.</li>
+      <li>Open the <strong>Background</strong> section, choose <strong>Your image</strong> and upload the file.</li>
+    </ol>
+    <h3>Mozilla Firefox</h3>
+    <p>
+      Firefox's new tab page does not accept an uploaded photo by itself. You have two options. Install a theme from
+      the Firefox Add-ons site that uses your picture as the toolbar and new tab background, or use the
+      <strong>Manage Themes</strong> page to try a built-in look. Both are optional and only change the browser, not your
+      desktop. Be careful with add-ons that ask for permission to read all websites: a wallpaper theme does not need that.
+    </p>
+    <h3>Safari on Mac</h3>
+    <ol>
+      <li>Open a new tab (Start Page) and click the <strong>Customise</strong> button at the bottom right.</li>
+      <li>Turn on <strong>Background</strong>.</li>
+      <li>Click the <strong>+</strong> tile and choose your image from the Finder window.</li>
+    </ol>
+    <p>
+      Safari syncs the Start Page background across your Apple devices when you use iCloud, so a landscape picture may
+      also appear on an iPad. Menu names change with updates, but look for <em>Customize</em> or <em>Background</em> on the
+      new tab page itself.
+    </p>
+
+    <h2>Step 4: Keep it readable</h2>
+    <ul>
+      <li><strong>Turn off shortcut tiles you do not need.</strong> Fewer tiles means more of the picture stays visible.</li>
+      <li><strong>Check dark mode.</strong> If the browser is set to dark mode, a very bright image makes the toolbar and picture clash. See <a href="/guides/light-and-dark-mode-wallpapers/">light and dark mode wallpapers</a>.</li>
+      <li><strong>Blurry result?</strong> The file may be scaled up because it is too small. Use a 2560×1440 or larger copy. The <a href="/guides/blurry-wallpaper-fix/">blurry wallpaper guide</a> explains why.</li>
+      <li><strong>Rotate pictures now and then.</strong> A new image every few weeks keeps the page fresh. See <a href="/guides/rotate-wallpapers/">how to rotate wallpapers</a>.</li>
+    </ul>
+
+    <h2>Matching your desktop</h2>
+    <p>
+      A nice trick is to use the same picture as your desktop, or a second image from the same collection, so the browser
+      and desktop feel like one setup. The <a href="/guides/wallpaper-for-desktop-icons/">desktop icons guide</a> shows how to
+      choose a picture that keeps icons readable, and the <a href="/minimal/">minimal collection</a> has plenty of
+      quiet options.
+    </p>
+    <p class="muted">Not sure what you may do with a downloaded picture? See <a href="/guides/wallpaper-usage-rights/">free wallpaper usage rights</a>.</p>
+  </article>
+
+  {picks.length > 0 && (
+    <section aria-labelledby="nt-heading">
+      <div class="section-head">
+        <h2 id="nt-heading">Calm wallpapers that sit well behind a search box</h2>
+        <a class="section-count" href="/category/minimal/">More minimal wallpapers →</a>
+      </div>
+      <Grid items={picks} />
+    </section>
+  )}
+</Base>

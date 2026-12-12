@@ -260,7 +260,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.90 Story sweep (11.2)** (done 2026-12-12) — arctic fox, humpback whale and redwood canopy stories rewritten from the images; next shortest (~134 chars): red maple leaf ripples, reindeer herd, two cardinals.
 - [x] **A.91 Story sweep (11.2)** (done 2026-12-12) — red maple leaf ripples, reindeer herd and two cardinals stories rewritten; next shortest are ~135 chars, re-sort by story length.
 
+- [x] **A.92 Guide: browser new tab wallpaper (11.4)** (done 2026-12-12, `src/pages/guides/browser-new-tab-wallpaper.astro`, listed in guides index) — Chrome/Edge/Firefox/Safari steps, size, readability; links to 5 related guides.
+
 ## Completed Log
+- 2026-12-12: A.92 — new guide on setting a custom wallpaper on the browser new tab page (11.4). 11.1 skipped (past 400 cap).
 - 2026-12-12: A.89 — `/guides/` got a filter box so visitors find a guide among 51 cards. 11.1 skipped (past 400 cap).
 - 2026-12-12: A.90 — rewrote three thin stories (arctic fox, humpback whale, redwood canopy) from checked images. 11.1 skipped (past 400 cap).
 - 2026-12-12: A.87 — related wallpapers on wallpaper pages now break score ties by palette closeness. Audited home, /new/, /guides/ and a wallpaper page at 390px (fine). 11.1 skipped (past 400 cap).
