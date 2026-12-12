@@ -82,11 +82,11 @@ export async function getStaticPaths() {
       }))
       .filter((x) => x.score > 0)
       .sort((a, b) => b.score - a.score || a.dist - b.dist)
-      .slice(0, 6)
+      .slice(0, 8) // two full rows in the 4-column desktop grid
       .map((x) => x.o);
     const colorMatches = pool
       .filter((o) => o.id !== wp.id && familyOf(o) === familyOf(wp) && !related.includes(o))
-      .map((o) => ({ o, dist: paletteDist(wp, o) + renderPenalty(o.id) * 20 }))
+      .map((o) => ({ o, dist: paletteDist(wp, o) + renderPenalty(o.id) * 20 + (o.data.orientation === wp.data.orientation ? 0 : 1000) }))
       .sort((a, b) => a.dist - b.dist)
       .slice(0, 4)
       .map((x) => x.o);

@@ -262,6 +262,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.92 Guide: browser new tab wallpaper (11.4)** (done 2026-12-12, `src/pages/guides/browser-new-tab-wallpaper.astro`, listed in guides index) — Chrome/Edge/Firefox/Safari steps, size, readability; links to 5 related guides.
 
+- [x] **A.92 Wallpaper page: fuller, calmer recommendation rows** (done 2026-12-12) — "Similar wallpapers" showed 6 cards (a half-empty second row at 1440px) and "Match with similar color" mixed tall phone cards under desktop wallpapers. Now 8 similar cards and colour matches prefer the same orientation (`src/pages/wallpaper/[slug].astro`).
+- [ ] **A.93 Wallpaper page: wide "About" text block** — at 1440px the About story is capped at ~560px and leaves the right half of the card empty; consider a two-column layout (story + palette/placement hints) in `src/pages/wallpaper/[slug].astro` and `pages.css`.
+- [ ] **A.94 Eye-check Similar grid weight** — after A.92 re-check HTML size of wallpaper pages (should stay well under 140 KB).
+
 ## Completed Log
 - 2026-12-12: A.92 — new guide on setting a custom wallpaper on the browser new tab page (11.4). 11.1 skipped (past 400 cap).
 - 2026-12-12: A.89 — `/guides/` got a filter box so visitors find a guide among 51 cards. 11.1 skipped (past 400 cap).
@@ -561,3 +565,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-11**: 11.1 attempt: halved pomegranate with ruby arils (code-rendered) was NOT published (illustration-like, see Rejected ideas). 11.3: audited `/new/`, `/calendar/` at 390px and 1440px with headless Chromium; no layout problems. Added A.77, A.78. Next run: visible work (A.36 or A.77).
 - **2026-12-11**: A.81: wallpaper page colour row (name + Copy hex) no longer wraps at 390px; checked in headless Chromium. Home and wallpaper pages otherwise looked fine. Build passes. Next: visible work (A.77 / A.36 procedural wallpaper).
 - **2026-12-12**: A.88: related wallpapers now weigh an indoor/outdoor scene hint. A.91/11.2: three more stories rewritten from the images. Build passes.
+- **2026-12-12**: A.92: wallpaper pages show 8 similar wallpapers (full rows) and colour matches prefer the same orientation as the page. Audited home, /christmas/ at 390px and a wallpaper page at 1440px. Build passes.
