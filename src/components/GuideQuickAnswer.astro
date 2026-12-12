@@ -1,0 +1,36 @@
+---
+interface Props {
+  text: string;
+  label?: string;
+}
+
+const { text, label = 'Quick answer' } = Astro.props;
+---
+<aside class="quick-answer" aria-label={label}>
+  <p class="quick-answer-label">{label}</p>
+  <p class="quick-answer-body">{text}</p>
+</aside>
+
+<style>
+  .quick-answer {
+    margin: 1.1rem 0 1.6rem;
+    padding: 0.95rem 1.15rem;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--text);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  .quick-answer-label {
+    margin: 0 0 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .quick-answer-body {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+</style>

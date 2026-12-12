@@ -2,6 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import '../../styles/guide-tables.css';
 import '../../styles/contact-card.css';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+import HubFaq from '../../components/HubFaq.astro';
 import { SITE } from '../../site.config.mjs';
 
 const resolutions = [
@@ -17,6 +19,24 @@ const resolutions = [
   { name: 'iPad / Tablet', dims: '2048 × 2732', ratio: '3:4', devices: 'iPad Pro & high-DPI tablets', link: '/ipad/' },
 ];
 
+const quickAnswer =
+  "Match your wallpaper to your screen's physical pixel resolution, not its scaled workspace size. Standard monitors use 1920x1080 (Full HD), 2560x1440 (QHD), 3440x1440 (21:9 ultrawide), or 3840x2160 (4K UHD). Modern phones need 1179x2556 to 1290x2796 for iPhone Pro models, or 1440x3120 for QHD+ Android OLED displays.";
+
+const faqs = [
+  {
+    q: 'What is the difference between logical resolution and physical pixel resolution?',
+    a: 'High-DPI displays like MacBook Retina panels and modern smartphones group 2x2 or 3x3 physical pixels into one logical point so text stays crisp. A MacBook showing a 1440x900 workspace actually has 2880x1800 physical pixels, so your wallpaper must match the higher physical pixel count.',
+  },
+  {
+    q: 'Is it better to download a wallpaper larger than my screen resolution?',
+    a: 'Yes, as long as the aspect ratio matches your display. Downscaling a native 3840x2160 image onto a 2560x1440 or 1920x1080 screen preserves crisp edges and fine textures, whereas upscaling a smaller image forces your operating system to interpolate missing pixels and creates visible softness.',
+  },
+  {
+    q: 'What wallpaper size fits an iPhone 15 Pro, iPhone 16 Pro, or Samsung Galaxy Ultra?',
+    a: 'iPhone 15 Pro and 16 Pro models use roughly 1179x2556 to 1320x2868 pixels in a 19.5:9 ratio, while Galaxy S Ultra and Pixel Pro phones reach 1440x3120 pixels. Downloading a crisp 1440x3120 vertical wallpaper covers both platforms cleanly with room for lock-screen clock framing.',
+  },
+];
+
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -26,11 +46,21 @@ const breadcrumbJsonLd = {
     { '@type': 'ListItem', position: 3, name: 'Screen Resolutions', item: new URL('/guides/screen-resolutions/', Astro.site).href },
   ],
 };
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
 ---
 <Base
   title="Wallpaper Screen Resolution Guide"
   description={`Detect your exact screen resolution automatically and compare HD, QHD, 4K, 5K, ultrawide, iPhone, Android, and iPad wallpaper dimensions on ${SITE.name}.`}
-  jsonLd={breadcrumbJsonLd}
+  jsonLd={[breadcrumbJsonLd, faqJsonLd]}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
@@ -45,6 +75,8 @@ const breadcrumbJsonLd = {
     <p class="muted">
       Choosing a wallpaper that matches or exceeds your display's physical pixel resolution keeps edges sharp and prevents awkward stretching. Check your live screen readout below, then browse matching desktop or phone wallpapers.
     </p>
+
+    <GuideQuickAnswer text={quickAnswer} />
 
     <div class="screen-detector" id="screen-detector">
       <div>
@@ -86,6 +118,8 @@ const breadcrumbJsonLd = {
       Modern laptops and phones report a smaller logical viewport (for example, <code>1440×900</code> at <code>@2x</code>) while rendering physically at <code>2880×1800</code> pixels. Always multiply logical width and height by your device pixel ratio (DPR)—or expand <strong>More sizes</strong> on any wallpaper page and pick <strong>Fit my screen exactly</strong> to let your browser calculate it automatically.
     </p>
       <p>Not sure which file type to use? Read <a href="/guides/wallpaper-file-formats/">JPG, PNG, WebP or HEIC: the best wallpaper format</a>.</p>
+
+    <HubFaq items={faqs} id="resolutions-faq-heading" />
   </article>
 
   <script is:inline>

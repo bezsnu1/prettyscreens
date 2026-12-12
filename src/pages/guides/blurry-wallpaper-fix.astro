@@ -1,11 +1,31 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+import HubFaq from '../../components/HubFaq.astro';
 import { getPickWallpapers } from '../../lib/utils';
 
 const sharp4k = (await getPickWallpapers())
   .filter((w) => w.data.orientation === 'landscape' && w.data.width >= 3840 && !w.data.tags.includes('motivation'))
   .slice(0, 6);
+
+const quickAnswer =
+  "A blurry or stretched wallpaper almost always happens when an image is smaller than your display's physical pixel resolution, uses the wrong aspect ratio, or gets compressed by chat apps. Download a native 4K (3840x2160) or QHD+ phone file, select Fill instead of Stretch, and disable iPhone Perspective Zoom or Android wallpaper scrolling.";
+
+const faqs = [
+  {
+    q: 'Why does a 4K wallpaper still look blurry on Windows 11?',
+    a: "Windows 11 compresses desktop JPEG wallpapers to roughly 85% quality by default and softens images when Display fit is set to Stretch instead of Fill. Save your wallpaper as a lossless PNG in a permanent folder, or use a native 3840x2160 file matching your display's exact aspect ratio.",
+  },
+  {
+    q: 'Does 125% or 150% Windows display scaling make my wallpaper blurry?',
+    a: "No. Display scaling enlarges text, icons, and interface elements, while Windows still renders your desktop wallpaper at the monitor's full native pixel resolution. A 4K screen set to 150% scaling still needs a 3840x2160 image; using a 1080p file causes upscaling blur regardless of your scaling percentage.",
+  },
+  {
+    q: 'Why do wallpapers lose sharpness after sending them to my phone via messaging apps?',
+    a: "Apps like WhatsApp, Messenger, and iMessage automatically downscale photos and apply heavy JPEG compression, stripping fine detail and creating visible sky banding. Always download the wallpaper directly in your phone's browser or transfer it as an uncompressed document file using AirDrop, USB, or cloud storage.",
+  },
+];
 
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
@@ -16,11 +36,21 @@ const breadcrumbJsonLd = {
     { '@type': 'ListItem', position: 3, name: 'Blurry or stretched wallpaper', item: new URL('/guides/blurry-wallpaper-fix/', Astro.site).href },
   ],
 };
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
 ---
 <Base
   title="Wallpaper Looks Blurry or Stretched? How to Fix It"
   description="Why desktop and phone wallpapers turn blurry, pixelated or stretched, and the exact steps to fix it on Windows, macOS, iPhone and Android."
-  jsonLd={breadcrumbJsonLd}
+  jsonLd={[breadcrumbJsonLd, faqJsonLd]}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
@@ -37,6 +67,8 @@ const breadcrumbJsonLd = {
       always the cause is one of four things: the file is smaller than your display, its shape does not match your
       screen, the system scales or compresses it, or the phone adds a zoom effect. Work through the steps below in order.
     </p>
+
+    <GuideQuickAnswer text={quickAnswer} />
 
     <h2>Step 1: Find your real screen resolution</h2>
     <ol>
@@ -122,6 +154,8 @@ const breadcrumbJsonLd = {
       replace or remove it. For monitors, our <a href="/guides/best-4k-monitor-settings/">4K monitor settings guide</a>
       covers scaling and HDR quirks that can dull an otherwise sharp image. Using Windows scaling at 125% or 150%? Read <a href="/guides/display-scaling/">why scaling does not blur wallpapers</a>.
     </p>
+
+    <HubFaq items={faqs} id="blurry-faq-heading" />
   </article>
 
   {sharp4k.length > 0 && (

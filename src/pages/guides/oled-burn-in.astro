@@ -1,8 +1,28 @@
 ---
 import Base from '../../layouts/Base.astro';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+import HubFaq from '../../components/HubFaq.astro';
+
+const quickAnswer =
+  'A static wallpaper rarely causes OLED burn-in on modern phones, monitors, or TVs. Burn-in requires high-brightness static elements left on the exact same pixels for hundreds or thousands of hours. Using dark or organic wallpapers, enabling taskbar auto-hide, avoiding 100% brightness, and rotating images every few weeks virtually eliminates wallpaper wear.';
+
+const faqs = [
+  {
+    q: 'Does a pure black wallpaper cause uneven OLED burn-in?',
+    a: 'Pure black pixels stay switched off and experience zero organic wear. Uneven wear only appears if a bright static icon, white logo, or bright taskbar stays lit against that black background for thousands of hours. Pairing pure black with auto-hidden bars and moderate brightness is completely safe.',
+  },
+  {
+    q: 'How often should I change my wallpaper on an OLED monitor?',
+    a: 'Rotating your desktop wallpaper every one to two weeks, or enabling a built-in daily slideshow folder on Windows 11 or macOS, is more than enough. Combined with a three-to-five-minute screen sleep timer and built-in pixel refresh routines, rotating backgrounds ensures even pixel aging over years.',
+  },
+  {
+    q: 'Are OLED monitors more prone to wallpaper burn-in than OLED smartphones?',
+    a: 'Yes, slightly, because desktop monitors stay awake for eight or more hours daily with static taskbars, menu bars, and desktop icons. Phones lock automatically after 30 to 60 seconds and shift Always-On Display clocks continuously. On OLED monitors, auto-hiding the taskbar and using dark backgrounds matters most.',
+  },
+];
 
 const pageUrl = new URL('/guides/oled-burn-in/', Astro.site).href;
-const jsonLd = {
+const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
@@ -11,11 +31,21 @@ const jsonLd = {
     { '@type': 'ListItem', position: 3, name: 'OLED Burn-In and Wallpapers', item: pageUrl },
   ],
 };
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
 ---
 <Base
   title="OLED Burn-In and Wallpapers: What Actually Matters"
   description="Does a static wallpaper burn into an OLED phone, TV or monitor? What really causes burn-in, which wallpapers are safe, and simple habits that prevent it."
-  jsonLd={jsonLd}
+  jsonLd={[breadcrumbJsonLd, faqJsonLd]}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a><span aria-hidden="true">›</span>
@@ -29,6 +59,8 @@ const jsonLd = {
       "Will my wallpaper burn into the screen?" is one of the most common worries after buying an OLED phone, TV or
       monitor. The honest answer: a wallpaper is rarely the problem, but a few habits make the risk even smaller.
     </p>
+
+    <GuideQuickAnswer text={quickAnswer} />
 
     <h2>What burn-in really is</h2>
     <p>
@@ -79,11 +111,7 @@ const jsonLd = {
 
     <p>Using your phone in a dark room? See <a href="/guides/wallpaper-eye-comfort-night/">wallpapers and eye comfort at night</a>.</p>
 
-    <h2>Quick answer</h2>
-    <p>
-      Use dark or organic wallpapers, change them now and then, auto-hide static bars on a monitor and let the screen
-      sleep. If you do that, a wallpaper will not be what wears out your OLED.
-    </p>
+    <HubFaq items={faqs} id="oled-burn-in-faq-heading" />
 
     <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
       <a href="/amoled/" class="btn">Browse AMOLED wallpapers</a>
