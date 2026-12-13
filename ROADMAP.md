@@ -288,9 +288,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.109 `/motivation/` “Today’s motivation” thumbnail** (done 2026-12-13: it already had a real `<img>` with width/height and a colour placeholder; switched to `loading="eager"` so the thumbnail is not a blank block while lazy-loading) — flat beige block in a headless 390px shot (likely lazy-load); verify it has a real `<img>` with dimensions and no layout flash (`src/pages/motivation/index.astro`).
 
 - [x] **A.97 Featured order colour spread** — `curateOrder` merged orientation groups without a colour check, so `/ipad/` opened with five pink flowers in a row. Added `spreadColours` in `src/lib/utils.ts` (re-spreads the merged list: window of 12, same quality tier, no same colour family in the last two picks). Checked `/ipad/` at 1440px.
-- [ ] **A.98 Check the colour spread on other mixed-orientation pages** — `/4k/`, `/dark/`, `/minimal/`, tag and category pages at 390px: look for runs of the same hue in the first 12 cards and tune `spreadColours` if needed.
+- [x] **A.98 Check the colour spread on other mixed-orientation pages** (done 2026-12-13: measured the first 12 cards of 84 category/tag pages; the clumped ones — amoled, black, astronomy, dark — are pools that are nearly all black, so there is nothing to spread; widening the window to 24 and checking the last 5 changed almost nothing, so `spreadColours` was left as is) — `/4k/`, `/dark/`, `/minimal/`, tag and category pages at 390px: look for runs of the same hue in the first 12 cards and tune `spreadColours` if needed.
 
 ## Completed Log
+- 2026-12-13: A.98 — measured the colour spread on 84 category/tag pages; remaining runs are pools with one dominant hue (black/AMOLED), tuning `spreadColours` gave no real gain, no code change. 11.1 skipped (past 400 cap).
 - 2026-12-13: A.109 — `/motivation/` Today's motivation thumbnail now loads eagerly (was a flat colour block until lazy-load fired). 11.1 skipped (past 400 cap).
 - 2026-12-13: A.108 — search page input placeholder no longer truncated on phones (390px check). 11.1 skipped (past 400 cap).
 - 2026-12-13: 11.3 — audited /iphone/ (device page type) at 390px and 1440px; layout fine, blank tiles are lazy-load placeholders in the headless screenshot only. No code changes. 11.1 skipped (past 400 cap).
