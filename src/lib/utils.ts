@@ -228,5 +228,35 @@ export function curateOrder<T extends WallpaperEntry>(items: T[]): T[] {
   }
   // Photos, then code renders, then flat pieces: the variety rule above must not pull renders forward.
   const q = (w: WallpaperEntry) => (QUEUED.has(w.id) ? 2 : CODE_ART.has(w.id) ? 1 : 0);
-  return ranked.sort((a, b) => q(a.w) - q(b.w) || a.pos - b.pos).map((r) => r.w as T);
+  const merged = ranked.sort((a, b) => q(a.w) - q(b.w) || a.pos - b.pos).map((r) => r.w as T);
+  return spreadColours(merged, q);
+}
+
+/**
+ * Interleaving the orientation groups can put several look-alikes in a row (e.g. five pink flowers
+ * in the first row of a mixed-orientation page). Re-spread the merged list: within a short window
+ * and the same quality tier, prefer an item whose colour family differs from the last two picks.
+ */
+function spreadColours<T extends WallpaperEntry>(list: T[], tier: (w: WallpaperEntry) => number): T[] {
+  const pool = [...list];
+  const out: T[] = [];
+  while (pool.length) {
+    const recent = out.slice(-3);
+    const first = pool[0];
+    let pick = 0;
+    for (let i = 0; i < Math.min(pool.length, 12) && tier(pool[i]) === tier(first); i++) {
+      const c = pool[i];
+      const clash = recent.some(
+        (r, k) =>
+          seriesKey(r.id) === seriesKey(c.id) ||
+          (k >= recent.length - 2 && (familyOf(r) === familyOf(c) || colorDistance(r.data.color, c.data.color) < 60))
+      );
+      if (!clash) {
+        pick = i;
+        break;
+      }
+    }
+    out.push(pool.splice(pick, 1)[0]);
+  }
+  return out;
 }
