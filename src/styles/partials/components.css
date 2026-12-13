@@ -319,6 +319,7 @@
 .fbar-clear[hidden] { display: none; }
 .fbar-random { display: inline-flex; align-items: center; gap: 0.44rem; }
 .fbar-random.is-loading { opacity: 0.6; pointer-events: none; }
+@media (max-width: 640px) { .fbar-random { display: none; } } /* header already has a shuffle button; avoids an orphan chip row */
 .fbar-count { margin-left: auto; font-size: 0.84rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .fbar-drawer { margin-top: 0.7rem; padding: 0.95rem 1.05rem; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--glass-bg); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: var(--shadow-glass); animation: appleReveal 0.22s var(--ease); }
 .fbar-drawer[hidden] { display: none; }
