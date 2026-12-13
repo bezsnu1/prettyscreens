@@ -285,9 +285,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.107 Guide: find the current wallpaper file (11.4)** (done 2026-12-13, `src/pages/guides/find-current-wallpaper-file.astro`) — Windows TranscodedWallpaper, built-in and Spotlight folders, Mac and phone notes; listed in guides index and llms.txt.
 
 - [x] **A.108 Search page placeholder fits phones** (done 2026-12-13, `src/pages/search.astro`) — placeholder was cut mid-text at 390px; shortened to “Try gaming, amoled, 4k dark”.
-- [ ] **A.109 `/motivation/` “Today’s motivation” thumbnail** — flat beige block in a headless 390px shot (likely lazy-load); verify it has a real `<img>` with dimensions and no layout flash (`src/pages/motivation/index.astro`).
+- [x] **A.109 `/motivation/` “Today’s motivation” thumbnail** (done 2026-12-13: it already had a real `<img>` with width/height and a colour placeholder; switched to `loading="eager"` so the thumbnail is not a blank block while lazy-loading) — flat beige block in a headless 390px shot (likely lazy-load); verify it has a real `<img>` with dimensions and no layout flash (`src/pages/motivation/index.astro`).
 
 ## Completed Log
+- 2026-12-13: A.109 — `/motivation/` Today's motivation thumbnail now loads eagerly (was a flat colour block until lazy-load fired). 11.1 skipped (past 400 cap).
 - 2026-12-13: A.108 — search page input placeholder no longer truncated on phones (390px check). 11.1 skipped (past 400 cap).
 - 2026-12-13: 11.3 — audited /iphone/ (device page type) at 390px and 1440px; layout fine, blank tiles are lazy-load placeholders in the headless screenshot only. No code changes. 11.1 skipped (past 400 cap).
 - 2026-12-13: 11.4 — new guide `/guides/find-current-wallpaper-file/` (where Windows/macOS keep the current, built-in and Spotlight wallpapers); linked from guides index and llms.txt. Build passes (1646 pages). 11.1 skipped (past 400 cap).
