@@ -272,7 +272,11 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.98 Story sweep (11.2)** (done 2026-12-12) — koi pond, mulled wine, aerial beige dunes, glacial river braids, golden meadow stories rewritten from checked images.
 - [x] **A.99 Story sweep (11.2)** (done 2026-12-12) — monarch coneflower, pink-green aurora spruce, lavender rows, snowy owl and stone cairn stories rewritten from checked images; next shortest are ~141 chars: bioluminescent waves, crescent moon dunes, mossy stone stairs, fjord coastal road.
 
+- [x] **A.100 `/color/` cover images match their colour** (done 2026-12-13, `src/pages/color/index.astro`) — cards used the first item per family (Blue showed a green car, Green a murky dark tile); each now uses the landscape wallpaper closest to the family swatch.
+- [ ] **A.101 Same cover check for `/category/` and `/collections/`** — verify at 390px that each card's cover represents its label; the Deep Space & Cosmos collection shows near-black tiles that look empty.
+
 ## Completed Log
+- 2026-12-13: A.100 — `/color/` cards now show a representative cover per colour (page audit 11.3 of collections/colors at 390/1440px). 11.1 skipped (past 400 cap).
 - 2026-12-12: A.99 — rewrote five thin stories (monarch coneflower, aurora spruces, lavender rows, snowy owl, stone cairn) from checked images. 11.1 skipped (past 400 cap).
 - 2026-12-12: A.98 — rewrote five thin stories (koi pond, mulled wine, aerial dunes, glacial river, golden meadow) from checked images. 11.1 skipped (past 400 cap).
 - 2026-12-12: A.97 — rewrote five thin stories (wooden pier, stone arch bridge, liquid gold marble, peacock feather, basalt sea stacks) from checked images. 11.1 skipped (past 400 cap).
