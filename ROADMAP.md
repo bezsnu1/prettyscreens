@@ -285,6 +285,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.107 Guide: find the current wallpaper file (11.4)** (done 2026-12-13, `src/pages/guides/find-current-wallpaper-file.astro`) — Windows TranscodedWallpaper, built-in and Spotlight folders, Mac and phone notes; listed in guides index and llms.txt.
 
 ## Completed Log
+- 2026-12-13: 11.3 — audited /iphone/ (device page type) at 390px and 1440px; layout fine, blank tiles are lazy-load placeholders in the headless screenshot only. No code changes. 11.1 skipped (past 400 cap).
 - 2026-12-13: 11.4 — new guide `/guides/find-current-wallpaper-file/` (where Windows/macOS keep the current, built-in and Spotlight wallpapers); linked from guides index and llms.txt. Build passes (1646 pages). 11.1 skipped (past 400 cap).
 - 2026-12-13: 11.3 — audited /christmas/ at 390px and 1440px (seasonal page type); layout fine, blank tiles were lazy-load placeholders in the screenshot only. No code changes. 11.1 skipped (past 400 cap).
 - 2026-12-13: A.106 — removed the orphan "Random" chip row in the homepage gallery bar on phones (checked at 390px). 11.1 skipped (past 400 cap).
