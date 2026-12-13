@@ -29,6 +29,15 @@ export const luma = (wp: CollectionEntry<'wallpapers'>) => {
   return 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
 };
 
+/** Spread between the strongest and weakest channel of the dominant colour (0-255): near 0 = grey/black. */
+const chroma = (wp: CollectionEntry<'wallpapers'>) => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(wp.data.color || '');
+  if (!m) return 0;
+  const n = parseInt(m[1], 16);
+  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  return Math.max(...ch) - Math.min(...ch);
+};
+
 const hasTag = (wp: CollectionEntry<'wallpapers'>, tag: string) => wp.data.tags.includes(tag);
 
 // Whole words only (plural "s" allowed): plain substrings put "slice" into winter ("ice")
@@ -100,6 +109,8 @@ export const COLLECTIONS: CuratedCollection[] = [
       'Space scenes for your screen: glowing Earth horizons seen from orbit, ringed planets, amber nebulae and dense starfields. Most pieces sit on dark backgrounds, so they work well on OLED displays and behind busy desktops. Choose one when you want depth and scale behind your windows rather than a flat colour.',
     match: (wp) =>
       wp.data.category === 'space' || hasAny(wp, ['space', 'nebula', 'saturn', 'orbit', 'cosmos', 'starfield', 'moon']),
+    // Grey/black dominant colours make empty-looking tiles: cover must be a real space scene with visible colour.
+    coverFilter: (wp) => wp.data.category === 'space' && chroma(wp) >= 24,
   },
   {
     slug: 'pure-black-amoled-essentials',

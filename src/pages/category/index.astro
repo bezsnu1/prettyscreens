@@ -47,7 +47,16 @@ const breadcrumbJsonLd = {
   <div class="cat-cards">
     {cats.map((c) => {
       const items = all.filter((w) => w.data.category === c);
-      const cover = items[0];
+      // Prefer a landscape picture with visible colour, so the card is not a near-black or grey tile.
+      const chroma = (w: (typeof items)[number]) => {
+        const n = parseInt((w.data.color || '#000000').slice(1), 16) || 0;
+        const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+        return Math.max(...ch) - Math.min(...ch);
+      };
+      const cover =
+        items.find((w) => w.data.orientation === 'landscape' && chroma(w) >= 40) ||
+        items.find((w) => w.data.orientation === 'landscape') ||
+        items[0];
       return (
         <a class="cat-card" href={`/category/${slugify(c)}/`}>
           {cover && (
