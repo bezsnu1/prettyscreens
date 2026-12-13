@@ -59,7 +59,8 @@ export const COLLECTIONS: CuratedCollection[] = [
     match: (wp) =>
       wp.data.category === 'dark' ||
       hasAny(wp, ['amoled', 'oled', 'obsidian', 'matte-black', 'black-background']),
-    coverFilter: (wp) => luma(wp) < 45,
+    // Near-black dominant colours give an empty-looking tile: the cover needs a visible lit subject.
+    coverFilter: (wp) => luma(wp) < 45 && luma(wp) >= 14 && chroma(wp) >= 14,
   },
   {
     slug: 'calm-minimal',
