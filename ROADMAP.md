@@ -272,11 +272,16 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.98 Story sweep (11.2)** (done 2026-12-12) — koi pond, mulled wine, aerial beige dunes, glacial river braids, golden meadow stories rewritten from checked images.
 - [x] **A.99 Story sweep (11.2)** (done 2026-12-12) — monarch coneflower, pink-green aurora spruce, lavender rows, snowy owl and stone cairn stories rewritten from checked images; next shortest are ~141 chars: bioluminescent waves, crescent moon dunes, mossy stone stairs, fjord coastal road.
 
+- [x] **A.103 Hero search placeholder fits phones** (done 2026-12-13, `src/pages/index.astro`) — placeholder was cut mid-word at 390px; shortened to “amoled” / “4k dark”.
+- [ ] **A.104 Audit `/new/` and `/guides/` at 390px** — screenshots taken 2026-12-13, not yet reviewed.
+- [ ] **A.105 Story sweep (11.2)** — next shortest ~144 chars: rainy cobblestone alley, sunflower field, modern glass house.
+
 - [x] **A.100 `/color/` cover images match their colour** (done 2026-12-13, `src/pages/color/index.astro`) — cards used the first item per family (Blue showed a green car, Green a murky dark tile); each now uses the landscape wallpaper closest to the family swatch.
 - [x] **A.101 Same cover check for `/category/` and `/collections/`** (done 2026-12-13, `src/pages/category/index.astro`, `src/lib/collections.ts`) — category cards prefer a coloured landscape cover; Deep Space & Cosmos collection no longer uses near-black tiles (cover filter on colourful space scenes).
 - [x] **A.102 Story sweep (11.2)** (done 2026-12-13) — bioluminescent waves, crescent moon dunes, mossy stone stairs, fjord coastal road and hilltop castle stories rewritten from checked images; next shortest are ~144 chars: rainy cobblestone alley, sunflower field, modern glass house, snowy pine cone, soap bubble.
 
 ## Completed Log
+- 2026-12-13: A.103 — hero search placeholder no longer truncated on phones. 11.1 skipped (past 400 cap).
 - 2026-12-13: A.102 — rewrote five thin stories from checked images. 11.1 skipped (past 400 cap).
 - 2026-12-13: A.101 — category and Deep Space collection covers now show coloured, representative pictures instead of near-black tiles. 11.1 skipped (past 400 cap).
 - 2026-12-13: A.100 — `/color/` cards now show a representative cover per colour (page audit 11.3 of collections/colors at 390/1440px). 11.1 skipped (past 400 cap).
