@@ -291,6 +291,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.98 Check the colour spread on other mixed-orientation pages** (done 2026-12-13: measured the first 12 cards of 84 category/tag pages; the clumped ones — amoled, black, astronomy, dark — are pools that are nearly all black, so there is nothing to spread; widening the window to 24 and checking the last 5 changed almost nothing, so `spreadColours` was left as is) — `/4k/`, `/dark/`, `/minimal/`, tag and category pages at 390px: look for runs of the same hue in the first 12 cards and tune `spreadColours` if needed.
 
 ## Completed Log
+- 2026-12-13: 11.3 — audited /resolution/3440x1440/ (resolution page type) at 390px and 1440px; grid, intro and Other sizes list render cleanly. No code changes. 11.1 skipped (past 400 cap).
 - 2026-12-13: A.98 — measured the colour spread on 84 category/tag pages; remaining runs are pools with one dominant hue (black/AMOLED), tuning `spreadColours` gave no real gain, no code change. 11.1 skipped (past 400 cap).
 - 2026-12-13: A.109 — `/motivation/` Today's motivation thumbnail now loads eagerly (was a flat colour block until lazy-load fired). 11.1 skipped (past 400 cap).
 - 2026-12-13: A.108 — search page input placeholder no longer truncated on phones (390px check). 11.1 skipped (past 400 cap).
