@@ -64,6 +64,7 @@ export const GET: APIRoute = async ({ site }) => {
     `- [How to Set a Wallpaper on macOS](${abs('/guides/macos/')}): Retina HiDPI display settings, Spaces, and multi-monitor backgrounds`,
     `- [Color Banding Fix](${abs('/guides/color-banding-fix/')}): Eliminating gradient stepping on dark 4K and OLED wallpapers`,
     `- [Washed-Out Wallpaper Colors Fix](${abs('/guides/wallpaper-colors-look-washed-out/')}): HDR, colour profile, RGB range and display mode fixes for pale or over-saturated wallpapers`,
+    `- [Find Your Current Wallpaper File](${abs('/guides/find-current-wallpaper-file/')}): Where Windows and macOS store the current, built-in and Spotlight wallpapers`,
     `- [Xbox Custom Background](${abs('/guides/xbox-custom-background/')}): Set your own 4K picture on the Xbox Series X|S home screen via USB`,
     `- [Gaming Handheld Wallpapers](${abs('/guides/gaming-handheld-wallpapers/')}): 16:9 and 16:10 backgrounds for Steam Deck, ROG Ally, Legion Go, and Switch OLED`,
     '',
