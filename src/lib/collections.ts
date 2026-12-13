@@ -771,6 +771,62 @@ export const COLLECTIONS: CuratedCollection[] = [
         'new-year',
       ]),
   },
+  {
+    slug: 'tactile-craft-glass-paper',
+    title: 'Tactile Craft, Glass & Paper',
+    seoTitle: 'Tactile Craft, Fluted Glass & Washi Wallpapers 4K',
+    tagline: 'Fluted Murano glass, handmade washi paper, raku ceramics, and sculpted plaster reliefs.',
+    description:
+      'Free 4K tactile craft wallpapers: fluted Murano glass, handmade Japanese washi paper, raku ceramics, and sunlit plaster reliefs. Zero watermarks.',
+    intro:
+      'Physical material detail brings calm depth to high-DPI displays without loud color noise. This curated studio collection gathers fluted and reeded glass caustics, hand-blown Murano ribbons, Japanese washi paper, black raku ceramics, tadelakt plaster, and Bauhaus paper reliefs shot at crisp 4K and phone resolutions. Natural surface grain and quiet shadow zones keep desktop icons, toolbars, and lock-screen clocks legible all day, with clean watermark-free downloads.',
+    minItems: 8,
+    coverFilter: (wp) =>
+      [
+        'coral-camellia-fluted-glass-4k',
+        'brushed-titanium-ribbed-glass-prism-y2k-4k',
+        'black-raku-ceramic-slate-shadow-4k',
+        'smoked-fluted-glass-amber-light-4k',
+        'raw-limestone-niche-dried-poppy-shadow-4k',
+        'rose-murano-glass-ribbons-stone-4k',
+        'emerald-botanical-fluted-glass-ultrawide',
+        'plum-orchid-reeded-glass-phone',
+      ].includes(wp.id),
+    match: (wp) =>
+      !hasTag(wp, 'motivation') &&
+      wp.data.category !== 'motivation' &&
+      hasAny(wp, [
+        'murano',
+        'fluted-glass',
+        'reeded-glass',
+        'ribbed-glass',
+        'glass-block',
+        'glass-folds',
+        'washi',
+        'raku',
+        'stoneware',
+        'paper-relief',
+        'tadelakt',
+        'bauhaus',
+        'nihonga',
+        'ceramic',
+      ]) &&
+      !hasAny(wp, [
+        'christmas',
+        'bauble',
+        'santa',
+        'cyberpunk',
+        'neon',
+        'sci-fi',
+        'space',
+        'cafe',
+        'coffee',
+        'cappuccino',
+        'mug',
+        'matcha',
+        'tea-room',
+      ]),
+  },
   // Motivation collections: published automatically once each has six wallpapers.
   {
     slug: 'discipline-lock-screens',

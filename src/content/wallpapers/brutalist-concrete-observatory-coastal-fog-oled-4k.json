@@ -1,0 +1,51 @@
+{
+  "title": "Brutalist Concrete Observatory on Foggy Basalt Cliff 4K",
+  "description": "Faceted dark concrete observatory with a glass dome and warm slit window above misty black coastal cliffs. Moody architectural 4K OLED desktop.",
+  "category": "architecture",
+  "tags": [
+    "desktop",
+    "4k",
+    "architecture",
+    "brutalist",
+    "concrete",
+    "dark",
+    "oled",
+    "fog"
+  ],
+  "color": "#080808",
+  "family": "black",
+  "palette": [
+    "#080808",
+    "#303030",
+    "#a8a8c0",
+    "#9090a8",
+    "#c0c0d8"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/brutalist-concrete-observatory-coastal-fog-oled-4k/thumb.webp",
+  "preview": "/wallpapers/brutalist-concrete-observatory-coastal-fog-oled-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/brutalist-concrete-observatory-coastal-fog-oled-4k/brutalist-concrete-observatory-coastal-fog-oled-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/brutalist-concrete-observatory-coastal-fog-oled-4k/brutalist-concrete-observatory-coastal-fog-oled-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/brutalist-concrete-observatory-coastal-fog-oled-4k/brutalist-concrete-observatory-coastal-fog-oled-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-13T11:48:24Z",
+  "story": "An angular, board-formed dark concrete observatory rises from wet black basalt cliffs overlooking a choppy North Atlantic coastline wrapped in pale sea fog. A faceted dark glass astronomical dome crowns the rain-streaked concrete facade, punctuated by a single recessed horizontal slit window glowing softly with warm amber interior light. Across the entire left half, misty ocean horizons and faint distant headlands create a calm, low-contrast zone that keeps desktop shortcut labels, game launchers, and status widgets clearly readable on 4K and OLED monitors."
+}
