@@ -283,6 +283,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.106 Home gallery: no orphan "Random" chip on phones** (done 2026-12-13, `partials/components.css`) — the filter bar wrapped "Random" onto its own row at 390px although the header has a shuffle button; hidden under 641px.
 
 ## Completed Log
+- 2026-12-13: 11.3 — audited /christmas/ at 390px and 1440px (seasonal page type); layout fine, blank tiles were lazy-load placeholders in the screenshot only. No code changes. 11.1 skipped (past 400 cap).
 - 2026-12-13: A.106 — removed the orphan "Random" chip row in the homepage gallery bar on phones (checked at 390px). 11.1 skipped (past 400 cap).
 - 2026-12-13: A.104/A.105 — audited /new/ and /guides/ at 390px (fine); rewrote five thin stories from checked images. 11.1 skipped (past 400 cap).
 - 2026-12-13: A.103 — hero search placeholder no longer truncated on phones. 11.1 skipped (past 400 cap).
