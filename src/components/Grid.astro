@@ -4,6 +4,7 @@ import WallpaperCard from './WallpaperCard.astro';
 import Ad from './Ad.astro';
 import { ADSENSE_CLIENT, COLOR_META, curateOrder, familyOf, titleCase, type ColorFamily } from '../lib/utils';
 import { cardScope } from '../lib/card-index';
+import { SEASONS, matchesSeason } from '../lib/seasons';
 
 interface Props {
   items: CollectionEntry<'wallpapers'>[];
@@ -96,12 +97,80 @@ const availableCategories = [...categoryCounts.entries()]
     orients: [...new Set(rawItems.filter((w) => w.data.category.toLowerCase() === slug).map((w) => w.data.orientation))].join(' '),
   }));
 
+const getAspect = (w: number, h: number) => {
+  const r = w / h;
+  if (r >= 3.0) return '32-9';
+  if (r >= 2.0) return '21-9';
+  return '';
+};
+const aspectDefs = [
+  { value: '21-9', label: 'Ultrawide 21:9' },
+  { value: '32-9', label: 'Dual 32:9' },
+] as const;
+const availableAspects = aspectDefs
+  .map((a) => {
+    const matched = rawItems.filter((wp) => getAspect(wp.data.width, wp.data.height) === a.value);
+    return {
+      ...a,
+      count: matched.length,
+      orients: [...new Set(matched.map((w) => w.data.orientation))].join(' '),
+    };
+  })
+  .filter((a) => a.count > 0 && a.count < rawItems.length);
+
+const getLuma = (hexStr: string) => {
+  const hex = hexStr.replace('#', '');
+  return hex.length === 6
+    ? Math.round(
+        0.299 * parseInt(hex.slice(0, 2), 16) +
+          0.587 * parseInt(hex.slice(2, 4), 16) +
+          0.114 * parseInt(hex.slice(4, 6), 16),
+      )
+    : 128;
+};
+const matchesTone = (wp: CollectionEntry<'wallpapers'>, tone: 'dark' | 'light') => {
+  const luma = getLuma(wp.data.color);
+  const tags = wp.data.tags.map((t) => t.toLowerCase());
+  if (tone === 'dark') {
+    return luma < 60 || wp.data.category === 'dark' || tags.includes('amoled') || tags.includes('oled');
+  }
+  return luma >= 120 || familyOf(wp) === 'white';
+};
+const toneDefs = [
+  { value: 'dark' as const, label: 'AMOLED / Dark' },
+  { value: 'light' as const, label: 'Light & Airy' },
+];
+const availableTones = toneDefs
+  .map((t) => {
+    const matched = rawItems.filter((wp) => matchesTone(wp, t.value));
+    return {
+      ...t,
+      count: matched.length,
+      orients: [...new Set(matched.map((w) => w.data.orientation))].join(' '),
+    };
+  })
+  .filter((t) => t.count > 0 && t.count < rawItems.length);
+
+const availableSeasons = SEASONS.map((s) => {
+  const matched = rawItems.filter((wp) => matchesSeason(s, wp));
+  return {
+    slug: s.slug,
+    label: s.name,
+    count: matched.length,
+    orients: [...new Set(matched.map((w) => w.data.orientation))].join(' '),
+  };
+}).filter((s) => s.count >= 3 && s.count < rawItems.length);
+
 const showOrientFilter = availableOrientations.length > 1 && !hideDevice;
 // Only a simple "4K only" switch, and only when some (not all) wallpapers are 4K.
 const show4kOnly = availableResolutions.includes('4K') && availableResolutions.length > 1;
 const showColorFilter = availableColors.length > 1;
 const showCategoryFilter = availableCategories.length > 1;
-const hasDrawerFilters = showColorFilter || showCategoryFilter || showOrientFilter || show4kOnly;
+const showAspectFilter = availableAspects.length > 0;
+const showToneFilter = availableTones.length === 2;
+const showSeasonFilter = availableSeasons.length >= 2;
+const hasDrawerFilters =
+  showColorFilter || showCategoryFilter || showOrientFilter || showAspectFilter || showToneFilter || showSeasonFilter || show4kOnly;
 const drawerId = `${gridId}-drawer`;
 
 // In-feed ads: one tile after every AD_EVERY visible cards, placed client-side so
@@ -235,6 +304,66 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
                   <button type="button" class="fbar-btn is-active" data-filter-orientation="all" aria-pressed="true">All</button>
                   {availableOrientations.map((o) => (
                     <button type="button" class="fbar-btn" data-filter-orientation={o.value} aria-pressed="false">{o.label}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {showAspectFilter && (
+              <div class="fbar-drawer-row" data-aspect-group role="group" aria-label="Screen ratio">
+                <span class="fbar-label">Format</span>
+                <div class="fbar-opts">
+                  <button type="button" class="fbar-btn is-active" data-filter-aspect="all" aria-pressed="true">All ratios</button>
+                  {availableAspects.map((a) => (
+                    <button
+                      type="button"
+                      class="fbar-btn"
+                      data-filter-aspect={a.value}
+                      data-orients={a.orients}
+                      aria-pressed="false"
+                    >
+                      {a.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {showToneFilter && (
+              <div class="fbar-drawer-row" data-tone-group role="group" aria-label="Brightness mode">
+                <span class="fbar-label">Tone</span>
+                <div class="fbar-opts">
+                  <button type="button" class="fbar-btn is-active" data-filter-tone="all" aria-pressed="true">All</button>
+                  {availableTones.map((t) => (
+                    <button
+                      type="button"
+                      class="fbar-btn"
+                      data-filter-tone={t.value}
+                      data-orients={t.orients}
+                      aria-pressed="false"
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {showSeasonFilter && (
+              <div class="fbar-drawer-row" data-season-group role="group" aria-label="Season">
+                <span class="fbar-label">Season</span>
+                <div class="fbar-opts">
+                  <button type="button" class="fbar-btn is-active" data-filter-season="all" aria-pressed="true">All</button>
+                  {availableSeasons.map((s) => (
+                    <button
+                      type="button"
+                      class="fbar-btn"
+                      data-filter-season={s.slug}
+                      data-orients={s.orients}
+                      aria-pressed="false"
+                    >
+                      {s.label}
+                    </button>
                   ))}
                 </div>
               </div>

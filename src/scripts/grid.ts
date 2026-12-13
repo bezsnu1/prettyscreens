@@ -18,6 +18,9 @@ function initGrid(root: HTMLElement): void {
   let visibleLimit = pageSize;
   const deviceOrient = () => (window.matchMedia('(max-width: 820px), (max-aspect-ratio: 1/1)').matches ? 'portrait' : 'landscape');
   let orientation = params.get('orient') || (deviceDefault ? deviceOrient() : 'all');
+  let aspect = params.get('aspect') || 'all';
+  let tone = params.get('tone') || 'all';
+  let season = (params.get('season') || 'all').toLowerCase();
   let resolution = params.get('res') || 'all';
   let colorFamily = params.get('color') || 'all';
   let category = (params.get('cat') || 'all').toLowerCase();
@@ -35,6 +38,12 @@ function initGrid(root: HTMLElement): void {
   const loadMoreWrap = root.querySelector<HTMLElement>('[data-load-more-wrap]');
   const loadMoreBtn = root.querySelector<HTMLButtonElement>('[data-load-more]');
   const orientBtns = root.querySelectorAll<HTMLElement>('[data-filter-orientation]');
+  const aspectBtns = root.querySelectorAll<HTMLElement>('[data-filter-aspect]');
+  const aspectGroup = root.querySelector<HTMLElement>('[data-aspect-group]');
+  const toneBtns = root.querySelectorAll<HTMLElement>('[data-filter-tone]');
+  const toneGroup = root.querySelector<HTMLElement>('[data-tone-group]');
+  const seasonBtns = root.querySelectorAll<HTMLElement>('[data-filter-season]');
+  const seasonGroup = root.querySelector<HTMLElement>('[data-season-group]');
   const resBtns = root.querySelectorAll<HTMLElement>('[data-filter-resolution]');
   const colorBtns = root.querySelectorAll<HTMLElement>('[data-filter-color]');
   const catBtns = root.querySelectorAll<HTMLElement>('[data-filter-category]');
@@ -52,7 +61,14 @@ function initGrid(root: HTMLElement): void {
 
   if (drawerToggle && drawerEl) {
     // Open automatically only when the URL carries an explicit filter, not for automatic deviceDefault.
-    const hasUrlFilter = params.has('orient') || resolution !== 'all' || colorFamily !== 'all' || category !== 'all';
+    const hasUrlFilter =
+      params.has('orient') ||
+      aspect !== 'all' ||
+      tone !== 'all' ||
+      season !== 'all' ||
+      resolution !== 'all' ||
+      colorFamily !== 'all' ||
+      category !== 'all';
     if (hasUrlFilter) {
       drawerEl.hidden = false;
       drawerToggle.setAttribute('aria-expanded', 'true');
@@ -73,6 +89,9 @@ function initGrid(root: HTMLElement): void {
       else next.delete(k);
     };
     setOrDel('orient', orientation, deviceDefault ? deviceOrient() : 'all');
+    setOrDel('aspect', aspect, 'all');
+    setOrDel('tone', tone, 'all');
+    setOrDel('season', season, 'all');
     setOrDel('res', resolution, 'all');
     setOrDel('color', colorFamily, 'all');
     setOrDel('cat', category, 'all');
@@ -87,6 +106,9 @@ function initGrid(root: HTMLElement): void {
     let n = 0;
     if (colorFamily !== 'all') n += 1;
     if (category !== 'all') n += 1;
+    if (aspect !== 'all') n += 1;
+    if (tone !== 'all') n += 1;
+    if (season !== 'all') n += 1;
     if (resolution !== 'all') n += 1;
     if (orientBtns.length > 0 && orientation !== (deviceDefault ? deviceOrient() : 'all')) n += 1;
     return n;
@@ -95,6 +117,50 @@ function initGrid(root: HTMLElement): void {
   const syncButtons = () => {
     orientBtns.forEach((b) => {
       const active = (b.getAttribute('data-filter-orientation') || 'all') === orientation;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    const syncOrientGroup = (
+      btns: NodeListOf<HTMLElement>,
+      groupEl: HTMLElement | null,
+      attr: string,
+      current: string,
+      clear: () => void,
+    ) => {
+      let visibleOptions = 0;
+      btns.forEach((b) => {
+        const val = (b.getAttribute(attr) || 'all').toLowerCase();
+        if (val === 'all') return;
+        const orients = b.getAttribute('data-orients');
+        const disallowed = orientation !== 'all' && orients !== null && !orients.split(' ').includes(orientation);
+        b.hidden = disallowed;
+        if (disallowed && val === current) clear();
+        if (!disallowed) visibleOptions += 1;
+      });
+      if (groupEl) groupEl.hidden = visibleOptions === 0;
+      if (visibleOptions === 0) clear();
+    };
+    syncOrientGroup(aspectBtns, aspectGroup, 'data-filter-aspect', aspect, () => {
+      aspect = 'all';
+    });
+    aspectBtns.forEach((b) => {
+      const active = (b.getAttribute('data-filter-aspect') || 'all') === aspect;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    syncOrientGroup(toneBtns, toneGroup, 'data-filter-tone', tone, () => {
+      tone = 'all';
+    });
+    toneBtns.forEach((b) => {
+      const active = (b.getAttribute('data-filter-tone') || 'all') === tone;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    syncOrientGroup(seasonBtns, seasonGroup, 'data-filter-season', season, () => {
+      season = 'all';
+    });
+    seasonBtns.forEach((b) => {
+      const active = (b.getAttribute('data-filter-season') || 'all').toLowerCase() === season;
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-pressed', String(active));
     });
@@ -204,7 +270,14 @@ function initGrid(root: HTMLElement): void {
     return allPromise;
   };
   const isFiltered = () =>
-    resolution !== 'all' || colorFamily !== 'all' || category !== 'all' || quickTag !== 'all' || sortBy !== defaultSort ||
+    aspect !== 'all' ||
+    tone !== 'all' ||
+    season !== 'all' ||
+    resolution !== 'all' ||
+    colorFamily !== 'all' ||
+    category !== 'all' ||
+    quickTag !== 'all' ||
+    sortBy !== defaultSort ||
     orientation !== (deviceDefault ? deviceOrient() : 'all');
   const withMore = (fn: () => void) => {
     fn();
@@ -358,13 +431,23 @@ function initGrid(root: HTMLElement): void {
     let shownCount = 0;
     sorted.forEach((card) => {
       const cOrient = card.getAttribute('data-orientation') || '';
+      const cAspect = card.getAttribute('data-aspect') || '';
       const cRes = card.getAttribute('data-resolution') || '';
       const cCol = card.getAttribute('data-color-family') || '';
       const cCat = (card.getAttribute('data-category') || '').toLowerCase();
       const cTags = (card.getAttribute('data-tags') || '').toLowerCase();
+      const cTagList = cTags ? cTags.split(',') : [];
+      const cSeasons = card.getAttribute('data-seasons') || '';
       const cLuma = Number(card.getAttribute('data-luma') || 128);
 
       const matchesOrient = orientation === 'all' || cOrient === orientation;
+      const matchesAspect = aspect === 'all' || cAspect === aspect;
+      const matchesTone =
+        tone === 'all' ||
+        (tone === 'dark'
+          ? cLuma < 60 || cCat === 'dark' || cTagList.includes('amoled') || cTagList.includes('oled')
+          : cLuma >= 120 || cCol === 'white');
+      const matchesSeason = season === 'all' || cSeasons.split(' ').includes(season);
       const matchesRes = resolution === 'all' || cRes === resolution;
       const matchesCol = colorFamily === 'all' || cCol === colorFamily;
       const matchesCat = category === 'all' || cCat === category;
@@ -375,7 +458,7 @@ function initGrid(root: HTMLElement): void {
       else if (quickTag === 'minimal') matchesQuick = cCat === 'minimal' || cTags.includes('minimal');
       else if (quickTag === 'space') matchesQuick = cCat === 'space' || cTags.includes('space');
 
-      if (matchesOrient && matchesRes && matchesCol && matchesCat && matchesQuick) {
+      if (matchesOrient && matchesAspect && matchesTone && matchesSeason && matchesRes && matchesCol && matchesCat && matchesQuick) {
         matchedCards.push(card);
         matchedCount += 1;
         const visible = matchedCount <= visibleLimit;
@@ -416,6 +499,36 @@ function initGrid(root: HTMLElement): void {
   orientBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       orientation = btn.getAttribute('data-filter-orientation') || 'all';
+      visibleLimit = pageSize;
+      syncButtons();
+      withMore(() => apply(true));
+    });
+  });
+
+  aspectBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.getAttribute('data-filter-aspect') || 'all';
+      aspect = next === aspect && next !== 'all' ? 'all' : next;
+      visibleLimit = pageSize;
+      syncButtons();
+      withMore(() => apply(true));
+    });
+  });
+
+  toneBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.getAttribute('data-filter-tone') || 'all';
+      tone = next === tone && next !== 'all' ? 'all' : next;
+      visibleLimit = pageSize;
+      syncButtons();
+      withMore(() => apply(true));
+    });
+  });
+
+  seasonBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = (btn.getAttribute('data-filter-season') || 'all').toLowerCase();
+      season = next === season && next !== 'all' ? 'all' : next;
       visibleLimit = pageSize;
       syncButtons();
       withMore(() => apply(true));
@@ -516,6 +629,9 @@ function initGrid(root: HTMLElement): void {
   resetBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       orientation = deviceDefault ? deviceOrient() : 'all';
+      aspect = 'all';
+      tone = 'all';
+      season = 'all';
       resolution = 'all';
       colorFamily = 'all';
       category = 'all';
