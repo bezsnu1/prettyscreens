@@ -1,0 +1,130 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+import { getBrowseWallpapers } from '../../lib/utils';
+
+const quickAnswer =
+  'On Xbox Series X|S you can use your own picture as the home screen background: copy a 3840 × 2160 PNG or JPG to a USB drive, then open Settings → General → Personalization → My background and choose it from the drive. PlayStation consoles do not accept your own images as a background, so there the choice is limited to built-in themes. Pick a dark, calm picture with an empty left side, because tiles and text cover the middle.';
+
+const picks = (await getBrowseWallpapers())
+  .filter(
+    (w) =>
+      w.data.orientation === 'landscape' &&
+      w.data.width >= 3840 &&
+      w.data.width / w.data.height < 1.85 &&
+      (w.data.tags.includes('gaming') || w.data.tags.includes('neon') || w.data.tags.includes('cyberpunk')),
+  )
+  .slice(0, 6);
+
+const pageUrl = new URL('/guides/xbox-custom-background/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'Xbox custom background', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'How to Set a Custom Background on Xbox Series X|S',
+    description:
+      'Use your own 4K picture as the Xbox home screen background: the right file, the USB steps, what to choose, and why PlayStation is different.',
+    mainEntityOfPage: pageUrl,
+  },
+];
+---
+<Base
+  title="Xbox Custom Background: Set Your Own 4K Picture"
+  description="How to use your own 4K picture as the Xbox Series X|S home screen background, which files work, what to pick, and what PlayStation allows."
+  type="article"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Xbox custom background</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>How to set a custom background on Xbox Series X|S</h1>
+    <p class="muted">
+      The Xbox home screen is the first thing you see every time you play, and it can show your own picture instead
+      of a stock theme. Setting one takes about two minutes and a USB stick. The trick is choosing a picture that
+      still looks good behind rows of game tiles.
+    </p>
+
+    <GuideQuickAnswer text={quickAnswer} />
+
+    <h2>What you need</h2>
+    <ul>
+      <li>An Xbox Series X or Series S. Menu names can change slightly between system updates, so if a label differs, look for the same step nearby.</li>
+      <li>A USB flash drive or external drive. Format it as FAT32 or exFAT; most drives already are.</li>
+      <li>A wallpaper saved as PNG or JPG. For a 4K TV, download a 3840 × 2160 file; for a 1080p TV, any 16:9 picture of at least 1920 × 1080 is enough.</li>
+    </ul>
+
+    <h2>Step by step</h2>
+    <ol>
+      <li>Download the wallpaper on your phone or computer. Our <a href="/4k/">4K wallpapers</a> are 16:9 or close to it, which matches a TV.</li>
+      <li>Copy the file to the <strong>main folder</strong> of the USB drive. A file buried in a folder is easy to miss.</li>
+      <li>Plug the drive into the console.</li>
+      <li>Press the Xbox button and open <strong>Profile &amp; system → Settings → General → Personalization → My background</strong>.</li>
+      <li>Choose <strong>Custom image</strong>, then <strong>USB storage</strong>, and select your picture.</li>
+      <li>Confirm. The new background appears on the home screen straight away.</li>
+    </ol>
+    <p>
+      If the picture is not listed, check that it is a standard PNG or JPG, that the drive is readable and that the file
+      is not very large. A heavily compressed 3 to 8 MB file is plenty.
+    </p>
+
+    <h2>Which picture works best behind game tiles</h2>
+    <p>
+      The home screen puts a large tile for your last game in the middle and rows of smaller ones below. Busy pictures
+      turn into noise behind them. These rules help:
+    </p>
+    <ul>
+      <li><strong>Dark and calm wins.</strong> A deep, low-contrast picture keeps the white text readable. See our <a href="/dark/">dark wallpapers</a>.</li>
+      <li><strong>Keep the interesting part to one side.</strong> A skyline or a glowing shape on the right, with empty space on the left, stays visible between the tiles.</li>
+      <li><strong>Avoid fine detail and text.</strong> Quote wallpapers and small patterns get cut by tiles.</li>
+      <li><strong>Think about OLED TVs.</strong> A very bright, static picture left on screen for hours is not ideal. Our <a href="/guides/oled-burn-in/">burn-in guide</a> explains what is safe.</li>
+    </ul>
+
+    <h2>A TV is not a monitor</h2>
+    <p>
+      TVs often add sharpening, motion smoothing and colour boosts that make a wallpaper look harsh. Switch the TV
+      to <strong>Game</strong> mode so these effects are off and the picture looks as it should. If colours still look
+      pale or too vivid, see <a href="/guides/wallpaper-colors-look-washed-out/">our colour troubleshooting guide</a>.
+      For other screens in the living room, the <a href="/guides/smart-tv/">smart TV guide</a> covers the same ideas.
+    </p>
+
+    <h2>What about PlayStation?</h2>
+    <p>
+      At the time of writing, PlayStation 5 does not let you pick your own image for the home screen. You can choose
+      from built-in themes, and some games change the backdrop. If that changes in a future update, the same rules
+      for choosing a picture apply. A PC or handheld is more flexible: see the
+      <a href="/guides/steam-deck/">Steam Deck guide</a> and the
+      <a href="/guides/gaming-handheld-wallpapers/">handheld wallpaper guide</a>.
+    </p>
+
+    <h2>Going back</h2>
+    <p>
+      To return to a stock look, open the same <strong>My background</strong> menu and choose one of the built-in
+      options. Your image stays on the USB drive, so you can switch back later or rotate between a few favourites
+      whenever you change games.
+    </p>
+  </article>
+
+  {picks.length > 0 && (
+    <section aria-labelledby="picks-heading">
+      <div class="section-head">
+        <h2 id="picks-heading">4K picks for a console home screen</h2>
+        <a class="section-count" href="/4k/">All 4K wallpapers →</a>
+      </div>
+      <Grid items={picks} />
+    </section>
+  )}
+</Base>
