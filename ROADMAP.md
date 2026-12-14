@@ -301,6 +301,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.117 New Christmas code wallpaper: kraft gift with twine bow (11.1)** (done 2026-12-14, `scripts/render-gift-bow-fir-flat-lay.mjs`) — fills the `/christmas/` set with a flat-lay gift on green felt; the satin-ribbon first attempt was rejected (see `docs/PROCEDURAL_ART.md`).
 
 ## Completed Log
+- 2026-12-14: 11.2 — stories and descriptions of 5 more thin wallpapers (tatami tea room, ringed planet over icy moon, glacier ice cave, Milky Way over desert arch, rainy green-lamp library) rewritten from the images with icon-placement hints. Build passes (1701 pages). 11.1 skipped (past 400 cap). Next: 11.3 page audit or a visible improvement.
 - 2026-12-14: A.115 — checked the one-row collection chip strip at 390px (current chip first, scrollable, grid above the fold); no code change. 11.1 skipped (past 400 cap).
 - 2026-12-14: A.114 — collection pages show sibling collections in one scrollable row instead of 4 wrapped rows, so wallpapers start higher; `/search/` audited at 390px. 11.1 skipped (past 400 cap).
 - 2026-12-14: A.112/A.113 — discover feed at 1440px: more space between the action rail and the pager pill; `/collections/` audited at 390px/1440px, no code issues. 11.1 skipped (past 400 cap).
