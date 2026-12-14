@@ -290,8 +290,13 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.97 Featured order colour spread** — `curateOrder` merged orientation groups without a colour check, so `/ipad/` opened with five pink flowers in a row. Added `spreadColours` in `src/lib/utils.ts` (re-spreads the merged list: window of 12, same quality tier, no same colour family in the last two picks). Checked `/ipad/` at 1440px.
 - [x] **A.98 Check the colour spread on other mixed-orientation pages** (done 2026-12-13: measured the first 12 cards of 84 category/tag pages; the clumped ones — amoled, black, astronomy, dark — are pools that are nearly all black, so there is nothing to spread; widening the window to 24 and checking the last 5 changed almost nothing, so `spreadColours` was left as is) — `/4k/`, `/dark/`, `/minimal/`, tag and category pages at 390px: look for runs of the same hue in the first 12 cards and tune `spreadColours` if needed.
 
+- [x] **A.110 `/create/` heading breathing room** (done 2026-12-14, `src/pages/create.astro`) — the H1 sat ~15px under the sticky header at 1440px; top margin is now 1.25–2rem.
+- [x] **A.111 Audit `/discover/` feed at 390px** (done 2026-12-14: fine at a real 390×844 viewport; a tall headless window shows a blurred first slide that is only a screenshot artifact).
+- [ ] **A.112 Discover feed: check the first slide at 1440px** — verify desktop layout of the feed (side actions, meta, filters) in a screenshot and fix any overlap (`src/styles/discover.css`).
+- [ ] **A.113 Audit `/collections/` index and one collection page at 390px/1440px** (11.3 rotation: collections, search not yet done this cycle).
+
 ## Completed Log
-- 2026-12-13: 11.3 — audited /resolution/3440x1440/ (resolution page type) at 390px and 1440px; grid, intro and Other sizes list render cleanly. No code changes. 11.1 skipped (past 400 cap).
+- 2026-12-14: A.110/A.111 — audited `/create/` and `/discover/` at 390px and 1440px; added breathing room above the `/create/` H1. Build passes (1646 pages). 11.1 skipped (past 400 cap).- 2026-12-13: 11.3 — audited /resolution/3440x1440/ (resolution page type) at 390px and 1440px; grid, intro and Other sizes list render cleanly. No code changes. 11.1 skipped (past 400 cap).
 - 2026-12-13: A.98 — measured the colour spread on 84 category/tag pages; remaining runs are pools with one dominant hue (black/AMOLED), tuning `spreadColours` gave no real gain, no code change. 11.1 skipped (past 400 cap).
 - 2026-12-13: A.109 — `/motivation/` Today's motivation thumbnail now loads eagerly (was a flat colour block until lazy-load fired). 11.1 skipped (past 400 cap).
 - 2026-12-13: A.108 — search page input placeholder no longer truncated on phones (390px check). 11.1 skipped (past 400 cap).
