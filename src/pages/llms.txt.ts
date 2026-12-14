@@ -66,6 +66,7 @@ export const GET: APIRoute = async ({ site }) => {
     `- [Washed-Out Wallpaper Colors Fix](${abs('/guides/wallpaper-colors-look-washed-out/')}): HDR, colour profile, RGB range and display mode fixes for pale or over-saturated wallpapers`,
     `- [Find Your Current Wallpaper File](${abs('/guides/find-current-wallpaper-file/')}): Where Windows and macOS store the current, built-in and Spotlight wallpapers`,
     `- [iPhone StandBy Wallpaper](${abs('/guides/iphone-standby-wallpaper/')}): How StandBy picks pictures and how to add dark landscape wallpapers to its Photos view`,
+    `- [Mac Desktop Widgets Wallpaper](${abs('/guides/mac-desktop-widgets-wallpaper/')}): Sonoma desktop widgets, wallpaper tinting and Stage Manager, and which wallpapers keep widget text readable`,
     `- [Xbox Custom Background](${abs('/guides/xbox-custom-background/')}): Set your own 4K picture on the Xbox Series X|S home screen via USB`,
     `- [Apple CarPlay & Android Auto Wallpapers](${abs('/guides/carplay-android-auto-wallpaper/')}): Mirror custom home-screen backgrounds in Android Auto, understand Apple CarPlay limits, and choose low-glare dark scenes for night driving`,
     `- [Vertical Monitor Wallpapers](${abs('/guides/vertical-portrait-monitor-wallpapers/')}): Portrait 1080x1920, 1440x2560, and 4K monitor wallpapers plus Windows 11 and macOS per-monitor setup steps`,

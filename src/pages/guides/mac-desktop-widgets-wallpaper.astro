@@ -1,0 +1,119 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+import { getBrowseWallpapers } from '../../lib/utils';
+
+const quickAnswer =
+  'On macOS Sonoma and later, desktop widgets sit directly on your wallpaper, and windows can pick up its colour. Choose a calm picture with a quiet area where widgets will go, keep contrast moderate, and use Settings → Desktop & Dock to pick the widget style and whether clicking the wallpaper reveals the desktop. Busy or very bright pictures make small widget text hard to read.';
+
+const picks = (await getBrowseWallpapers())
+  .filter(
+    (w) =>
+      w.data.orientation === 'landscape' &&
+      w.data.width / w.data.height >= 1.5 &&
+      w.data.width / w.data.height <= 1.8 &&
+      (w.data.tags.includes('minimal') || w.data.tags.includes('dark') || w.data.tags.includes('aesthetic')) &&
+      !w.data.tags.includes('motivation'),
+  )
+  .slice(0, 6);
+
+const pageUrl = new URL('/guides/mac-desktop-widgets-wallpaper/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'Mac desktop widgets wallpaper', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'Mac Desktop Widgets and Wallpapers: Keep Everything Readable',
+    description:
+      'How macOS desktop widgets, wallpaper tinting and Stage Manager interact with your wallpaper, and what to pick so widget text stays readable.',
+    mainEntityOfPage: pageUrl,
+  },
+];
+---
+<Base
+  title="Mac Desktop Widgets Wallpaper: Keep Widgets Readable"
+  description="How macOS desktop widgets, wallpaper tinting and Stage Manager work with your wallpaper, and what to pick so widget text and icons stay readable."
+  type="article"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Mac desktop widgets wallpaper</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>Mac desktop widgets and wallpapers: keep everything readable</h1>
+    <p class="muted">
+      Since macOS Sonoma, widgets can live on the desktop itself. That makes the wallpaper a real background for
+      text, calendars and charts, not just a picture behind icons. A few choices decide whether the result looks tidy
+      or cluttered.
+    </p>
+
+    <GuideQuickAnswer text={quickAnswer} />
+
+    <h2>What changed with desktop widgets</h2>
+    <p>
+      Widgets used to hide in Notification Centre. On Sonoma and later you can drag them onto the desktop, where they
+      sit over your wallpaper. When another window is in front, they can fade to a flat, monochrome look so they do not
+      compete with your work. Menu names shift a little between macOS versions, so if a label differs from what we
+      write here, look for the same option nearby.
+    </p>
+
+    <h2>Settings worth checking</h2>
+    <p>Open <strong>System Settings → Desktop &amp; Dock</strong> and look at these:</p>
+    <ul>
+      <li><strong>Widget style.</strong> Automatic, monochrome or full colour. Full colour looks lively on a quiet dark wallpaper; monochrome is calmer over detailed pictures.</li>
+      <li><strong>Show widgets on the desktop.</strong> You can turn this off if you prefer a clean picture, or keep widgets only in Stage Manager.</li>
+      <li><strong>Click wallpaper to reveal desktop.</strong> If you often click empty wallpaper by accident, windows suddenly slide away. Setting it to Stage Manager only avoids that.</li>
+    </ul>
+    <p>
+      Under <strong>Appearance</strong> there is also an option for wallpaper tinting in windows. It gives window
+      backgrounds a faint colour from your picture, so a very saturated wallpaper tints everything. A neutral or dark
+      picture keeps windows looking normal; see our <a href="/guides/match-accent-color-to-wallpaper/">accent colour guide</a>
+      if you want the tint to match on purpose.
+    </p>
+
+    <h2>Choosing a wallpaper that works behind widgets</h2>
+    <ul>
+      <li><strong>Leave quiet space.</strong> Widgets are often stacked in a column on the right. Pictures with a calm sky, wall or soft gradient on that side work best.</li>
+      <li><strong>Moderate contrast.</strong> Bright highlights right behind small widget text cause glare. A dark or mid-tone image is gentler. Try our <a href="/dark/">dark</a> and <a href="/minimal/">minimal</a> collections.</li>
+      <li><strong>Avoid fine patterns on the widget side.</strong> Grass, city lights and busy textures break up numbers.</li>
+      <li><strong>Mind the top edge.</strong> The menu bar and the notch on MacBooks cover part of the picture, covered in the <a href="/guides/mac-menu-bar-notch-wallpaper/">menu bar and notch guide</a>.</li>
+    </ul>
+
+    <h2>Stage Manager and icons</h2>
+    <p>
+      Stage Manager moves your open windows into a strip on the left, which leaves the centre of the desktop empty
+      and makes the wallpaper more visible. Desktop icons stay on the right, so a picture with space on that side keeps
+      files readable; the <a href="/guides/wallpaper-for-desktop-icons/">desktop icons guide</a> has more on this.
+    </p>
+
+    <h2>Getting the picture sharp</h2>
+    <p>
+      Widgets make small flaws easier to notice, so use a wallpaper at your display’s native resolution. Retina Macs
+      need more pixels than the number in the specs suggests; the <a href="/guides/macos/">macOS guide</a> explains
+      HiDPI sizes and how to set the picture per Space, and the <a href="/guides/blurry-wallpaper-fix/">blurry wallpaper fix</a>
+      helps if the result looks soft.
+    </p>
+  </article>
+
+  {picks.length > 0 && (
+    <section aria-labelledby="picks-heading">
+      <div class="section-head">
+        <h2 id="picks-heading">Calm picks for a widget desktop</h2>
+        <a class="section-count" href="/minimal/">All minimal wallpapers →</a>
+      </div>
+      <Grid items={picks} />
+    </section>
+  )}
+</Base>
