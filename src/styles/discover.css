@@ -458,7 +458,7 @@ body:has(.feed-shell) main.wrap {
 
 @media (min-width: 821px) {
   .feed-meta {
-    padding-right: 172px;
+    padding-right: 188px;
   }
 }
 
@@ -555,7 +555,7 @@ body:has(.feed-shell) main.wrap {
 
 @media (min-width: 821px) {
   .feed-rail {
-    right: 92px;
+    right: 108px;
     bottom: 28px;
     gap: 0.8rem;
   }

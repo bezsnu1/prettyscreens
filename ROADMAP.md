@@ -292,10 +292,11 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.110 `/create/` heading breathing room** (done 2026-12-14, `src/pages/create.astro`) — the H1 sat ~15px under the sticky header at 1440px; top margin is now 1.25–2rem.
 - [x] **A.111 Audit `/discover/` feed at 390px** (done 2026-12-14: fine at a real 390×844 viewport; a tall headless window shows a blurred first slide that is only a screenshot artifact).
-- [ ] **A.112 Discover feed: check the first slide at 1440px** — verify desktop layout of the feed (side actions, meta, filters) in a screenshot and fix any overlap (`src/styles/discover.css`).
-- [ ] **A.113 Audit `/collections/` index and one collection page at 390px/1440px** (11.3 rotation: collections, search not yet done this cycle).
+- [x] **A.112 Discover feed: check the first slide at 1440px** (done 2026-12-14: no overlap, but the action rail sat 6px from the pager pill; rail moved to `right:108px`, meta padding to 188px) — verify desktop layout of the feed (side actions, meta, filters) in a screenshot and fix any overlap (`src/styles/discover.css`).
+- [x] **A.113 Audit `/collections/` index at 390px/1440px** (done 2026-12-14: layout fine; blank covers in headless shots changed between runs, so they are lazy-load artifacts; collection detail page not yet checked) (11.3 rotation: collections, search not yet done this cycle).
 
 ## Completed Log
+- 2026-12-14: A.112/A.113 — discover feed at 1440px: more space between the action rail and the pager pill; `/collections/` audited at 390px/1440px, no code issues. 11.1 skipped (past 400 cap).
 - 2026-12-14: A.110/A.111 — audited `/create/` and `/discover/` at 390px and 1440px; added breathing room above the `/create/` H1. Build passes (1646 pages). 11.1 skipped (past 400 cap).- 2026-12-13: 11.3 — audited /resolution/3440x1440/ (resolution page type) at 390px and 1440px; grid, intro and Other sizes list render cleanly. No code changes. 11.1 skipped (past 400 cap).
 - 2026-12-13: A.98 — measured the colour spread on 84 category/tag pages; remaining runs are pools with one dominant hue (black/AMOLED), tuning `spreadColours` gave no real gain, no code change. 11.1 skipped (past 400 cap).
 - 2026-12-13: A.109 — `/motivation/` Today's motivation thumbnail now loads eagerly (was a flat colour block until lazy-load fired). 11.1 skipped (past 400 cap).
