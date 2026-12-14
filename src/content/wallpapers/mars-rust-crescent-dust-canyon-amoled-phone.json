@@ -1,0 +1,57 @@
+{
+  "title": "Rust-Red Mars Crescent and Deep Canyons on Pure Black",
+  "description": "Sharp telescopic crescent of Mars showing rust dust plains, impact craters, and jagged canyon rifts suspended in pure #000000 black. OLED phone.",
+  "category": "space",
+  "tags": [
+    "phone",
+    "space",
+    "mars",
+    "planet",
+    "amoled",
+    "oled",
+    "astronomy",
+    "dark"
+  ],
+  "color": "#080808",
+  "family": "black",
+  "palette": [
+    "#080808",
+    "#301818",
+    "#604830",
+    "#906048",
+    "#c07860"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 3120,
+  "thumb": "/wallpapers/mars-rust-crescent-dust-canyon-amoled-phone/thumb.webp",
+  "preview": "/wallpapers/mars-rust-crescent-dust-canyon-amoled-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 1440,
+      "height": 3120,
+      "file": "/wallpapers/mars-rust-crescent-dust-canyon-amoled-phone/mars-rust-crescent-dust-canyon-amoled-phone-original.jpg"
+    },
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/mars-rust-crescent-dust-canyon-amoled-phone/mars-rust-crescent-dust-canyon-amoled-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/mars-rust-crescent-dust-canyon-amoled-phone/mars-rust-crescent-dust-canyon-amoled-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/mars-rust-crescent-dust-canyon-amoled-phone/mars-rust-crescent-dust-canyon-amoled-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-14T07:04:54Z",
+  "story": "Suspended low in an absolute pure-black cosmic void, a razor-sharp sunlit crescent of Mars reveals dusty rust-ochre highlands, pitted impact craters, and a dramatic dark canyon rift carved cleanly across its lower hemisphere before fading into night along the terminator. Because the entire upper half consists of true #000000 black pixels, OLED and AMOLED phone panels stay completely switched off around your lock-screen clock, delivering maximum nighttime contrast and subtle battery savings."
+}

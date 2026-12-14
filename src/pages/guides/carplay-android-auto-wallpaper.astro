@@ -1,0 +1,228 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/guide-tables.css';
+import Grid from '../../components/Grid.astro';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+import HubFaq from '../../components/HubFaq.astro';
+import { getBrowseWallpapers } from '../../lib/utils';
+
+const quickAnswer =
+  "Android Auto lets you mirror your phone's home-screen wallpaper directly onto your car display through Settings → Use phone wallpaper, while Apple CarPlay restricts dashboard backgrounds to Apple's built-in wallpapers without modifying iOS. For either system, low-contrast dark or matte minimal backgrounds keep navigation icons readable at a glance and reduce windshield glare during night drives.";
+
+const faqs = [
+  {
+    q: 'Can I use a custom photo as my Apple CarPlay wallpaper?',
+    a: "Not natively. Standard Apple CarPlay only lets you choose from Apple's built-in wallpaper library inside CarPlay Settings → Appearance → Wallpaper. You can still pair CarPlay's Always Dark appearance with a matching dark Driving Focus lock screen on your mounted iPhone.",
+  },
+  {
+    q: 'How do I turn on custom wallpapers in Android Auto?',
+    a: "Set a dark, uncluttered image as your phone's home-screen wallpaper first, then open Android Auto Settings on your phone and toggle on Use phone wallpaper. Android Auto automatically crops the image to fit your horizontal dashboard screen and applies a subtle dim layer behind app icons.",
+  },
+  {
+    q: 'Why does my phone wallpaper look awkwardly cropped on my car display?',
+    a: 'Phone screens are tall and vertical while car infotainment screens are wide and horizontal—often 16:9 or ultra-wide 8:3. Android Auto crops a horizontal band from the center of your phone wallpaper, so busy portraits or centered subjects get sliced off. Minimal dark textures or calm landscapes crop much more cleanly.',
+  },
+];
+
+const picks = (await getBrowseWallpapers())
+  .filter(
+    (w) =>
+      w.data.orientation === 'landscape' &&
+      w.data.width >= 3840 &&
+      w.data.width / w.data.height < 1.85 &&
+      (w.data.category === 'dark' || w.data.category === 'minimal'),
+  )
+  .slice(0, 6);
+
+const pageUrl = new URL('/guides/carplay-android-auto-wallpaper/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'CarPlay & Android Auto wallpapers', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'Custom Wallpapers for Apple CarPlay and Android Auto',
+    description:
+      'Learn how to use custom wallpapers in Android Auto, what Apple CarPlay allows, and how to pick low-glare dark backgrounds for safe night driving.',
+    mainEntityOfPage: pageUrl,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  },
+];
+---
+<Base
+  title="Apple CarPlay & Android Auto Wallpapers: Setup Guide"
+  description="Learn how to use custom wallpapers in Android Auto, what Apple CarPlay allows, and how to pick low-glare dark backgrounds for safe night driving."
+  type="article"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">CarPlay &amp; Android Auto wallpapers</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>Custom wallpapers for Apple CarPlay and Android Auto</h1>
+    <p class="muted">
+      Your car's infotainment screen is one of the brightest surfaces inside the cabin after sunset. A cluttered or
+      overly bright background makes navigation buttons harder to scan and throws distracting reflections onto the
+      windshield. Because <strong>Android Auto</strong> and <strong>Apple CarPlay</strong> handle custom backgrounds
+      very differently, knowing what each platform actually supports saves a lot of trial and error.
+    </p>
+
+    <GuideQuickAnswer text={quickAnswer} />
+
+    <h2>CarPlay vs. Android Auto: what is supported</h2>
+    <div class="res-table-wrap">
+      <table class="res-table">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Android Auto</th>
+            <th>Apple CarPlay</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Custom photo from phone</td>
+            <td>Yes, via <strong>Use phone wallpaper</strong></td>
+            <td>No (built-in Apple wallpapers only)</td>
+          </tr>
+          <tr>
+            <td>Automatic dark dimming</td>
+            <td>Yes, dims slightly behind icons</td>
+            <td>Yes, automatic Light/Dark pairs</td>
+          </tr>
+          <tr>
+            <td>Best background style</td>
+            <td>Calm dark or matte minimal</td>
+            <td>Built-in dark + <strong>Always Dark</strong> mode</td>
+          </tr>
+          <tr>
+            <td>Screen shape</td>
+            <td>16:9, 21:9, or wide 8:3 dash</td>
+            <td>16:9, square, or ultra-wide dash</td>
+          </tr>
+          <tr>
+            <td>Night driving safety tip</td>
+            <td>Avoid pure white or neon edges</td>
+            <td>Switch Appearance to <strong>Always Dark</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Step 1: Set a custom wallpaper on Android Auto</h2>
+    <p>
+      Android Auto does not store a separate wallpaper library of its own—instead, it mirrors your phone's current
+      home-screen background onto the car display.
+    </p>
+    <ol>
+      <li>
+        Download a calm, low-contrast image from our <a href="/dark/">dark wallpapers</a> or
+        <a href="/minimal/">minimal collection</a> and apply it to your phone's <strong>Home screen</strong> (see our
+        <a href="/guides/android/">Android wallpaper guide</a> if your launcher zooms or scrolls the crop).
+      </li>
+      <li>On your phone, open <strong>Settings</strong>, search for <strong>Android Auto</strong>, and open its settings panel.</li>
+      <li>Scroll to <strong>Display</strong> (or <strong>Customize</strong>) and turn on <strong>Use phone wallpaper</strong>.</li>
+      <li>
+        Reconnect to your car via USB or wireless Android Auto. The dashboard launcher automatically crops a horizontal
+        strip from the image and applies a soft dark overlay so white app labels stay legible.
+      </li>
+    </ol>
+    <p>
+      If you want a bolder photo on your phone's lock screen while keeping your dashboard calm, set the bright photo on
+      <strong>Lock screen only</strong> and keep a quiet matte dark scene on your <strong>Home screen</strong>
+      exclusively for Android Auto.
+    </p>
+
+    <h2>Step 2: Get the cleanest look on Apple CarPlay</h2>
+    <p>
+      Apple locks CarPlay wallpapers to its built-in gallery for legibility and driver-safety consistency, so no
+      official setting lets you upload a personal image from the Photos app. You can still optimize CarPlay for low
+      glare and match your phone setup cleanly:
+    </p>
+    <ul>
+      <li>
+        <strong>Pick the calmest built-in dark theme:</strong> while connected to your vehicle, open
+        <strong>Settings → Wallpaper</strong> on the CarPlay screen and select the darkest, lowest-contrast geometric
+        option.
+      </li>
+      <li>
+        <strong>Lock in night comfort:</strong> go to <strong>CarPlay Settings → Appearance</strong> and select
+        <strong>Always Dark</strong> if your car's light sensor switches back to bright white mode under streetlights
+        or in tunnels.
+      </li>
+      <li>
+        <strong>Match your mounted iPhone:</strong> create a dedicated <strong>Driving Focus</strong> paired with a
+        subtle true-black or matte background from our <a href="/collections/amoled-dark/">AMOLED dark collection</a>
+        using our <a href="/guides/iphone-focus-lock-screens/">iPhone Focus Lock Screens guide</a>. That way, both the
+        car display and your phone stay dim and cohesive on evening drives.
+      </li>
+    </ul>
+
+    <h2>Step 3: Choose dashboard-safe backgrounds that survive wide crops</h2>
+    <p>
+      Modern cars ship with dramatically wider screens than smartphones—ranging from classic 16:9 touchscreens to
+      panoramic 12-inch and 15-inch dash panels. A tall vertical photo that looks balanced in your hand often turns into
+      an awkward zoomed stripe once Android Auto slices a horizontal band out of the middle.
+    </p>
+    <ul>
+      <li>
+        <strong>Favor uniform texture over a single centered subject.</strong> Subtle brushed slate, dark ceramic, muted
+        mist, or quiet <a href="/collections/calm-minimal/">calm minimal scenes</a> look intentional no matter how wide
+        your dashboard screen is.
+      </li>
+      <li>
+        <strong>Keep brightness low for night driving.</strong> Bright skies and pastel walls act like a cabin lamp on
+        dark highways and wash out white icon text. Deep charcoal or <a href="/amoled/">AMOLED backgrounds</a> cut
+        screen glare—read more in our <a href="/guides/wallpaper-eye-comfort-night/">night eye-comfort wallpaper guide</a>
+        and <a href="/guides/light-and-dark-mode-wallpapers/">light and dark mode guide</a>.
+      </li>
+      <li>
+        <strong>Avoid embedded text, grids, or busy skylines.</strong> High-contrast fine lines fight directly with
+        CarPlay and Android Auto app grids, slowing down quick glances at maps and media controls.
+      </li>
+      <li>
+        <strong>Need a clean solid or subtle gradient for your phone and dash?</strong> You can build a zero-clutter
+        dark tone matched to your car's interior trim in seconds inside our free <a href="/create/">Wallpaper Maker</a>,
+        or explore wide compositions in our <a href="/guides/ultrawide/">ultrawide guide</a> and
+        <a href="/phone/">phone gallery</a>.
+      </li>
+    </ul>
+
+    <HubFaq items={faqs} id="carplay-android-auto-faq-heading" />
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/dark/" class="btn">Browse dark wallpapers</a>
+      <a href="/collections/amoled-dark/" class="btn secondary">AMOLED dark collection</a>
+      <a href="/collections/calm-minimal/" class="btn secondary">Calm minimal collection</a>
+      <a href="/create/" class="btn secondary">Open Wallpaper Maker</a>
+    </div>
+  </article>
+
+  {picks.length > 0 && (
+    <section aria-labelledby="picks-heading">
+      <div class="section-head">
+        <h2 id="picks-heading">Low-glare dark &amp; minimal picks for car displays</h2>
+        <a class="section-count" href="/dark/">All dark wallpapers →</a>
+      </div>
+      <Grid items={picks} />
+    </section>
+  )}
+</Base>
