@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { SITE } from '../site.config.mjs';
 import { getWallpapers, img } from '../lib/utils';
+import { buildImageSeoTitle } from '../lib/image-seo';
 
 const escapeXml = (str: string) =>
   str
@@ -23,7 +24,7 @@ export const GET: APIRoute = async ({ site }) => {
     <loc>${escapeXml(pageUrl)}</loc>
     <image:image>
       <image:loc>${escapeXml(fullImgUrl)}</image:loc>
-      <image:title>${escapeXml(d.title)}</image:title>
+      <image:title>${escapeXml(buildImageSeoTitle(d))}</image:title>
       <image:caption>${escapeXml(d.description)}</image:caption>
     </image:image>
   </url>`;

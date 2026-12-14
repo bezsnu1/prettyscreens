@@ -184,7 +184,7 @@ if (form && input && status && results) {
     if (activeRes === '4k') pills.push({ key: 'res', label: 'Quality: 4K+' });
     if (activeAmoled) pills.push({ key: 'amoled', label: 'AMOLED' });
     if (activeColor !== 'all') {
-      pills.push({ key: 'color', label: `Colour: ${colorLabels.get(activeColor) || activeColor}` });
+      pills.push({ key: 'color', label: `Color: ${colorLabels.get(activeColor) || activeColor}` });
     }
     if (activeSort !== 'best') pills.push({ key: 'sort', label: `Sort: ${SORT_LABELS[activeSort]}` });
 
@@ -294,10 +294,7 @@ if (form && input && status && results) {
               aria-label="Quick preview ${escHtml(item.title)}"
               title="Quick preview"
             >
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" />
-                <circle cx="12" cy="12" r="2.6" />
-              </svg>
+              <svg width="15" height="15" aria-hidden="true"><use href="#ic-eye" /></svg>
             </button>
             <button
               type="button"
@@ -307,9 +304,7 @@ if (form && input && status && results) {
               aria-label="${isSaved ? 'Remove from saved' : 'Save wallpaper'}"
               title="Save to bookmarks"
             >
-              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 3.5h10a1 1 0 0 1 1 1v12.5l-6-3.8-6 3.8V4.5a1 1 0 0 1 1-1z" />
-              </svg>
+              <svg width="15" height="15" fill="none" aria-hidden="true"><use href="#ic-bookmark" /></svg>
             </button>
           </article>
         `;

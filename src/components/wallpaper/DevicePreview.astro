@@ -1,6 +1,7 @@
 ---
 interface Props {
   title: string;
+  alt?: string;
   orientation: 'landscape' | 'portrait' | 'square';
   color: string;
   previewUrl: string;
@@ -12,7 +13,7 @@ interface Props {
   previewH: number;
 }
 
-const { title, orientation, color, previewUrl, previewAvifUrl, avifSrcset, sizes, previewW, previewH } = Astro.props;
+const { title, alt, orientation, color, previewUrl, previewAvifUrl, avifSrcset, sizes, previewW, previewH } = Astro.props;
 ---
 <div class={`wp-image ${orientation}`} id="wp-preview-frame" data-mode="original" data-phone-view="lock" style={`background:${color}`}>
   <div class="device-chrome device-desktop-bar" aria-hidden="true">
@@ -41,7 +42,7 @@ const { title, orientation, color, previewUrl, previewAvifUrl, avifSrcset, sizes
       <img
         id="wp-main-img"
         src={previewUrl}
-        alt={title}
+        alt={alt ?? title}
         width={previewW}
         height={previewH}
         fetchpriority="high"

@@ -15,6 +15,7 @@ import { COLOR_META, getAllWallpapers, familyOf, getResolutionTier, getWallpaper
 import { getMatchingSets } from '../../lib/pairs';
 import { buildEditQuoteHref } from '../../lib/motivation-sources';
 import { getIndexableTagSlugs } from '../../lib/tags';
+import { buildImageSeoTitle } from '../../lib/image-seo';
 import { SITE } from '../../site.config.mjs';
 
 export async function getStaticPaths() {
@@ -184,11 +185,13 @@ const encodingFormat =
         ? 'image/avif'
         : 'image/jpeg';
 const publishedDate = d.added.toISOString().slice(0, 10);
+const imageSeoTitle = buildImageSeoTitle(d);
 
 const imageJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ImageObject',
-  name: d.title,
+  name: imageSeoTitle,
+  caption: d.description,
   description: d.description,
   url: pageAbsUrl,
   contentUrl: fullAbsUrl,
@@ -247,7 +250,7 @@ const pageTitle =
   image={previewUrl}
   imageWidth={previewW}
   imageHeight={previewH}
-  imageAlt={d.title}
+  imageAlt={imageSeoTitle}
   publishedTime={d.added.toISOString()}
   preloadImage={previewAvifUrl}
   preloadSrcset={mainAvifSrcset}
@@ -268,6 +271,7 @@ const pageTitle =
     <div class="wp-stage">
       <DevicePreview
         title={d.title}
+        alt={imageSeoTitle}
         orientation={d.orientation}
         color={d.color}
         previewUrl={previewUrl}
@@ -355,9 +359,7 @@ const pageTitle =
       <details class="wp-license">
         <summary>
           <span>License &amp; report</span>
-          <svg class="wp-chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="4 6 8 10 12 6" />
-          </svg>
+          <svg class="wp-chev" width="14" height="14" aria-hidden="true"><use href="#ic-chev" /></svg>
         </summary>
         <p class="muted">
           Free for personal desktop, phone, and tablet backgrounds with no attribution required. Redistribution as a competing wallpaper pack is not permitted. Read <a href="/guides/wallpaper-usage-rights/">usage rights</a>, <a href="/terms/">Terms &amp; License</a>, or <a href="/contact/">report an issue</a>.
@@ -378,12 +380,9 @@ const pageTitle =
 
   <div class="lightbox" id="wp-lightbox" role="dialog" aria-modal="true" aria-label={`Fullscreen preview of ${d.title}`} hidden>
     <button type="button" class="lightbox-close" id="close-lightbox" aria-label="Close fullscreen preview">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <line x1="6" y1="6" x2="18" y2="18" />
-        <line x1="18" y1="6" x2="6" y2="18" />
-      </svg>
+      <svg width="22" height="22" aria-hidden="true"><use href="#ic-close" /></svg>
     </button>
-    <img src={previewUrl} alt={d.title} width={previewW} height={previewH} loading="lazy" decoding="async" />
+    <img src={previewUrl} alt={imageSeoTitle} width={previewW} height={previewH} loading="lazy" decoding="async" />
     <div class="lightbox-bar">
       <span>{d.title} · {d.width}×{d.height}</span>
       <a class="btn" href={fullUrl} download data-dl-variant={`${d.downloads[0].width}x${d.downloads[0].height}`}>Download {d.downloads[0].label}</a>

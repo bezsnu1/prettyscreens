@@ -236,13 +236,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
             aria-label="Open a random wallpaper"
             title="Random wallpaper (R)"
           >
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3.75 7.5h2.45c2.2 0 3.3 1.5 5.3 4.5s3.1 4.5 5.3 4.5H20" />
-              <path d="M3.75 16.5h2.45c1.55 0 2.65-.8 3.9-2.4" />
-              <path d="M12.9 9.9c1.25-1.6 2.35-2.4 3.9-2.4H20" />
-              <path d="M17.25 4.75 20 7.5l-2.75 2.75" />
-              <path d="M17.25 13.75 20 16.5l-2.75 2.75" />
-            </svg>
+            <svg width="16" height="16" aria-hidden="true"><use href="#ic-random" /></svg>
             <span>Random</span>
           </button>
         )}
@@ -256,8 +250,8 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
         <div class="fbar-drawer" id={drawerId} data-filter-drawer hidden>
           <div class="fbar-drawer-grid">
             {showColorFilter && (
-              <div class="fbar-drawer-row fbar-colors" role="group" aria-label="Colour">
-                <span class="fbar-label">Colour</span>
+              <div class="fbar-drawer-row fbar-colors" role="group" aria-label="Color">
+                <span class="fbar-label">Color</span>
                 <div class="fbar-opts">
                   <button type="button" class="fbar-btn is-active" data-filter-color="all" aria-pressed="true">All</button>
                   {availableColors.map((fam) => (
@@ -401,7 +395,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
   <div class="grid-box">
     <div class="grid" data-grid-container data-density="balanced">
       {/* With deviceDefault the first SSR cards may be hidden for this device, so none are eager */}
-      {cardList.map(({ wp, rank, i, initialHidden }) => <WallpaperCard wp={wp} eager={!deviceDefault && i < eagerCount} lowPriority={i >= eagerCount} hidden={initialHidden} rank={rank} />)}
+      {cardList.map(({ wp, rank, i, initialHidden }) => <WallpaperCard wp={wp} eager={!deviceDefault && i < eagerCount} lowPriority={i >= eagerCount} hidden={initialHidden} rank={rank} filterMeta={interactive} />)}
     </div>
   </div>
 

@@ -66,6 +66,10 @@
   font-weight: 500;
 }
 
+.footer-links-featured a {
+  color: var(--text);
+}
+
 .footer-links a:hover {
   color: var(--text);
   opacity: 1;

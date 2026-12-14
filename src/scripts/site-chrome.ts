@@ -90,8 +90,9 @@ const syncAllSavedUi = () => {
       return;
     }
     if (!btn.dataset.saveTitle) {
+      const cardTitle = btn.closest('.card')?.querySelector('.card-title')?.textContent?.trim() || '';
       const orig = btn.getAttribute('aria-label') || '';
-      const stripped = orig.replace(/^(Save|Remove)\s+/i, '').replace(/\s+from saved$/i, '').trim();
+      const stripped = cardTitle || orig.replace(/^(Save|Remove)\s+/i, '').replace(/\s+from saved$/i, '').trim();
       if (stripped && !/^wallpaper$/i.test(stripped)) btn.dataset.saveTitle = stripped;
     }
     const labelName = btn.dataset.saveTitle;
@@ -152,6 +153,33 @@ qpDl?.addEventListener('click', () => {
 qpModal?.addEventListener('click', (e) => {
   if (e.target === qpModal) closeQp(true);
 });
+const resolveQpData = (btn: HTMLElement) => {
+  const card = btn.closest<HTMLElement>('.card');
+  const slug =
+    btn.getAttribute('data-qp-slug') ||
+    card?.querySelector<HTMLElement>('[data-quick-save]')?.getAttribute('data-quick-save') ||
+    '';
+  const col =
+    btn.getAttribute('data-qp-color') ||
+    card?.getAttribute('style')?.match(/#([0-9a-f]{6})/i)?.[1] ||
+    '';
+  const thumbSrc = card?.querySelector<HTMLImageElement>('img.card-img')?.getAttribute('src') || '';
+  const src = btn.getAttribute('data-qp-src') || thumbSrc.replace(/thumb\.webp$/, 'preview.webp');
+  const title = btn.getAttribute('data-qp-title') || card?.querySelector('.card-title')?.textContent?.trim() || 'Preview';
+  const url = btn.getAttribute('data-qp-url') || card?.querySelector<HTMLAnchorElement>('.card-link')?.getAttribute('href') || '/';
+  const rawDl = btn.getAttribute('data-qp-dl') || '';
+  const dl = !rawDl
+    ? '/'
+    : rawDl.startsWith('/') || /^https?:\/\//i.test(rawDl)
+      ? rawDl
+      : thumbSrc
+        ? thumbSrc.replace(/thumb\.webp$/, rawDl)
+        : `/wallpapers/${encodeURIComponent(slug)}/${rawDl}`;
+  const sub = card?.querySelector('.card-sub')?.textContent || '';
+  const dim = btn.getAttribute('data-qp-dim') || (sub.includes('·') ? sub.split('·').pop()?.trim() || '' : '');
+  return { slug, col, src, title, url, dl, dim };
+};
+
 document.addEventListener('click', (e) => {
   const btn = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-quick-preview]');
   if (!btn || !qpModal) return;
@@ -164,19 +192,18 @@ document.addEventListener('click', (e) => {
     window.dispatchEvent(new CustomEvent('wh-close-lightbox'));
     qpLastFocused = (document.activeElement as HTMLElement | null) || btn;
   }
-  const slug = btn.getAttribute('data-qp-slug') || '';
-  const col = btn.getAttribute('data-qp-color') || '';
+  const { slug, col, src, title, url, dl, dim } = resolveQpData(btn);
   if (qpImg) {
-    qpImg.setAttribute('src', btn.getAttribute('data-qp-src') || '');
-    qpImg.setAttribute('alt', btn.getAttribute('data-qp-title') || '');
+    qpImg.setAttribute('src', src);
+    qpImg.setAttribute('alt', title);
   }
-  if (qpTitle) qpTitle.textContent = btn.getAttribute('data-qp-title') || 'Preview';
-  if (qpDim) qpDim.textContent = btn.getAttribute('data-qp-dim') || '';
-  if (qpOpen) qpOpen.setAttribute('href', btn.getAttribute('data-qp-url') || '/');
+  if (qpTitle) qpTitle.textContent = title;
+  if (qpDim) qpDim.textContent = dim;
+  if (qpOpen) qpOpen.setAttribute('href', url);
   if (qpDl) {
-    qpDl.setAttribute('href', btn.getAttribute('data-qp-dl') || '/');
+    qpDl.setAttribute('href', dl);
     qpDl.dataset.slug = slug;
-    qpDl.dataset.variant = (btn.getAttribute('data-qp-dim') || '').replace(/×/g, 'x');
+    qpDl.dataset.variant = dim.replace(/×/g, 'x');
   }
   if (qpSave) {
     qpSave.setAttribute('data-quick-save', slug);
@@ -476,7 +503,7 @@ const stepQp = (dir: number) => {
   );
   if (!btns.length || !qpSave) return;
   const curSlug = qpSave.getAttribute('data-quick-save') || '';
-  const idx = btns.findIndex((b) => b.getAttribute('data-qp-slug') === curSlug);
+  const idx = btns.findIndex((b) => resolveQpData(b).slug === curSlug);
   const nextBtn = btns[(idx + dir + btns.length) % btns.length];
   nextBtn?.click();
 };

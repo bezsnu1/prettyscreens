@@ -10,9 +10,12 @@ interface Props {
   lowPriority?: boolean;
   hidden?: boolean;
   rank?: number;
+  /** Emit filter/sort data-* attributes (omit on static non-filterable grids to slim HTML). */
+  filterMeta?: boolean;
 }
 
-const { wp, eager = false, lowPriority = false, hidden = false, rank = 0 } = Astro.props;
+const FILTER_TAGS = new Set(['amoled', 'oled', 'minimal', 'space']);
+const { wp, eager = false, lowPriority = false, hidden = false, rank = 0, filterMeta = true } = Astro.props;
 const { title, thumb, preview, downloads, color, width, height, orientation, category, tags, added } = wp.data;
 const thumbH = Math.round((600 * height) / width);
 // Row span unit for the Grid.astro layout: 1/200 of a column width (see gallery.css).
@@ -22,39 +25,38 @@ const previewW = Math.min(1600, width);
 const cardSizes = '(max-width: 640px) 50vw, (max-width: 1100px) 34vw, 25vw';
 const tier = getResolutionTier(width, height);
 const ratio = width / height;
-const aspect = ratio >= 3.0 ? '32-9' : ratio >= 2.0 ? '21-9' : '';
-const cardSeasons = SEASONS.filter((s) => matchesSeason(s, wp)).map((s) => s.slug).join(' ');
-const colorFamily = familyOf(wp);
+const aspect = filterMeta ? (ratio >= 3.0 ? '32-9' : ratio >= 2.0 ? '21-9' : '') : '';
+const cardSeasons = filterMeta ? SEASONS.filter((s) => matchesSeason(s, wp)).map((s) => s.slug).join(' ') : '';
+const filterTags = filterMeta ? tags.map((t) => t.toLowerCase()).filter((t) => FILTER_TAGS.has(t)).join(',') : '';
+const colorFamily = filterMeta ? familyOf(wp) : undefined;
 const hex = color.replace('#', '');
 const luma =
-  hex.length === 6
+  filterMeta && hex.length === 6
     ? Math.round(
         0.299 * parseInt(hex.slice(0, 2), 16) +
           0.587 * parseInt(hex.slice(2, 4), 16) +
           0.114 * parseInt(hex.slice(4, 6), 16),
       )
-    : 128;
-const orientationLabel =
-  orientation === 'portrait' ? 'Phone' : orientation === 'square' ? 'Square' : 'Desktop';
-const ariaLabel = `${title}${tier ? ` (${tier} ${orientationLabel})` : ` (${orientationLabel})`}`;
+    : undefined;
+const dlFile = downloads[0].file.split('/').pop() || downloads[0].file;
 ---
 <article
   class="card"
   style={`background:${color};--r:${rows}`}
-  data-orientation={orientation}
+  data-orientation={filterMeta ? orientation : undefined}
   data-aspect={aspect || undefined}
-  data-resolution={tier ?? ''}
+  data-resolution={filterMeta ? (tier ?? '') : undefined}
   data-color-family={colorFamily}
-  data-category={category}
-  data-tags={tags.join(',')}
+  data-category={filterMeta ? category : undefined}
+  data-tags={filterTags || undefined}
   data-seasons={cardSeasons || undefined}
   data-luma={luma}
-  data-added={added.getTime()}
-  data-rank={rank}
-  data-pixels={width * height}
+  data-added={filterMeta ? added.getTime() : undefined}
+  data-rank={filterMeta ? rank : undefined}
+  data-pixels={filterMeta ? width * height : undefined}
   hidden={hidden || undefined}
 >
-  <a class="card-link" href={`/wallpaper/${wp.id}/`} aria-label={ariaLabel}>
+  <a class="card-link" href={`/wallpaper/${wp.id}/`}>
     <picture>
       <source
         srcset={`${img(thumb.replace(/\.webp$/, '.avif'))} 600w, ${img(preview.replace(/\.webp$/, '.avif'))} ${previewW}w`}
@@ -89,17 +91,11 @@ const ariaLabel = `${title}${tier ? ` (${tier} ${orientationLabel})` : ` (${orie
     type="button"
     class="card-preview-btn"
     data-quick-preview
-    data-qp-slug={wp.id}
-    data-qp-color={color.replace('#', '')}
-    data-qp-src={img(preview)}
-    data-qp-title={title}
-    data-qp-url={`/wallpaper/${wp.id}/`}
-    data-qp-dl={img(downloads[0].file)}
-    data-qp-dim={`${width}×${height}`}
-    aria-label={`Quick preview ${title}`}
+    data-qp-dl={dlFile}
+    aria-label="Quick preview"
     title="Quick preview"
   >
-    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><use href="#ic-eye" /></svg>
+    <svg width="15" height="15" aria-hidden="true"><use href="#ic-eye" /></svg>
   </button>
 
   <button
@@ -107,9 +103,9 @@ const ariaLabel = `${title}${tier ? ` (${tier} ${orientationLabel})` : ` (${orie
     class="card-save-btn"
     data-quick-save={wp.id}
     aria-pressed="false"
-    aria-label={`Save ${title}`}
+    aria-label="Save wallpaper"
     title="Save to bookmarks"
   >
-    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true"><use href="#ic-bookmark" /></svg>
+    <svg width="15" height="15" fill="none" aria-hidden="true"><use href="#ic-bookmark" /></svg>
   </button>
 </article>
