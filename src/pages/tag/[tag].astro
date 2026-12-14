@@ -3,10 +3,12 @@ import Base from '../../layouts/Base.astro';
 import '../../styles/filter-pills.css';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
-import { getWallpapers, slugify, titleCase, img, isMotivation, curateOrder, isRetireQueued } from '../../lib/utils';
+import { getWallpapers, slugify, titleCase, img, curateOrder, isRetireQueued } from '../../lib/utils';
+import { getIndexableTagSlugs, getTagPool, MIN_INDEXABLE_TAG_COUNT } from '../../lib/tags';
 
 export async function getStaticPaths() {
   const all = await getWallpapers();
+  const indexableTags = getIndexableTagSlugs(all, MIN_INDEXABLE_TAG_COUNT);
   // Tags that differ only in spelling ("3d render" / "3d-render") share one slug: merge them into one page.
   const variants = new Map<string, Map<string, number>>();
   for (const w of all) {
@@ -21,10 +23,8 @@ export async function getStaticPaths() {
   for (const [s, v] of variants) globalCount.set(s, [...v.values()].reduce((a, b) => a + b, 0));
   return [...variants.entries()].map(([slug, v]) => {
     const t = [...v.entries()].sort((a, b) => b[1] - a[1])[0][0];
-    const tagged = all.filter((w) => w.data.tags.some((x) => slugify(x) === slug));
     // Quote wallpapers live in Motivation (owner 2026-12-05); keep them only on tags that are mostly quotes.
-    const nonQuote = tagged.filter((w) => !isMotivation(w));
-    const pool = nonQuote.length >= Math.max(1, tagged.length / 2) ? nonQuote : tagged;
+    const pool = getTagPool(all, slug);
     // Rank by relevance: the tag in the title first, then how early it sits in the wallpaper's own tags.
     // Flat pieces waiting in docs/RETIRE_QUEUE.md always come after the rest.
     const score = (w: (typeof pool)[number]) => {
@@ -42,14 +42,15 @@ export async function getStaticPaths() {
       }
     }
     // Rank by overlap relative to the other tag's overall size (Jaccard-like), so specific neighbours win.
+    // Link only to indexable tags (>= 3 wallpapers) so Googlebot never crawls thin noindex tag pages.
     const affinity = ([tag, n]: [string, number]) =>
       n / (items.length + (globalCount.get(slugify(tag)) ?? n) - n);
     const relatedTags = [...co.entries()]
-      .filter(([, n]) => n >= Math.min(2, items.length))
+      .filter(([tag, n]) => n >= Math.min(2, items.length) && indexableTags.has(slugify(tag)))
       .sort((a, b) => affinity(b) - affinity(a) || b[1] - a[1])
-      .slice(0, 8)
       .map(([tag]) => tag)
-      .filter((tag, i, a) => a.findIndex((x) => slugify(x) === slugify(tag)) === i);
+      .filter((tag, i, a) => a.findIndex((x) => slugify(x) === slugify(tag)) === i)
+      .slice(0, 8);
     return {
       params: { tag: slug },
       props: { name: t, items, relatedTags },

@@ -14,7 +14,7 @@ const AI_SEARCH_BOTS = [
 export const GET: APIRoute = ({ site }) => {
   const aiRules = AI_SEARCH_BOTS.map((bot) => `User-agent: ${bot}\nAllow: /`).join('\n\n');
   const body =
-    `User-agent: *\nAllow: /\n\n${aiRules}\n\n` +
+    `User-agent: *\nAllow: /\nDisallow: /create/?*\nDisallow: /motivation/create/?*\n\n${aiRules}\n\n` +
     `Sitemap: ${new URL('/sitemap-index.xml', site).href}\n` +
     `Sitemap: ${new URL('/sitemap-images.xml', site).href}\n`;
 

@@ -20,14 +20,22 @@ try {
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
     if (retired.has(f.replace(/\.json$/, ''))) continue;
     const data = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    const mot = data.category === 'motivation' || (data.tags || []).includes('motivation');
+    const seen = new Set();
     for (const t of data.tags || []) {
       const slug = slugify(t);
-      counts.set(slug, (counts.get(slug) || 0) + 1);
+      if (!slug || seen.has(slug)) continue;
+      seen.add(slug);
+      const entry = counts.get(slug) || { total: 0, nonQuote: 0 };
+      entry.total += 1;
+      if (!mot) entry.nonQuote += 1;
+      counts.set(slug, entry);
     }
   }
   const base = SITE.url.replace(/\/$/, '');
-  for (const [slug, count] of counts.entries()) {
-    if (count < 3) thinTagUrls.add(`${base}/tag/${slug}/`);
+  for (const [slug, { total, nonQuote }] of counts.entries()) {
+    const poolSize = nonQuote >= Math.max(1, total / 2) ? nonQuote : total;
+    if (poolSize < 3) thinTagUrls.add(`${base}/tag/${slug}/`);
   }
 } catch {}
 

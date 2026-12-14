@@ -14,6 +14,7 @@ import SimilarGrid from '../../components/wallpaper/SimilarGrid.astro';
 import { COLOR_META, getAllWallpapers, familyOf, getResolutionTier, getWallpapers, img, isMotivation, isRetired, slugify, titleCase, type ColorFamily, isCodeArt } from '../../lib/utils';
 import { getMatchingSets } from '../../lib/pairs';
 import { buildEditQuoteHref } from '../../lib/motivation-sources';
+import { getIndexableTagSlugs } from '../../lib/tags';
 import { SITE } from '../../site.config.mjs';
 
 export async function getStaticPaths() {
@@ -58,8 +59,9 @@ export async function getStaticPaths() {
   }
   const quotes = all.filter((o) => isMotivation(o));
   const browse = all.filter((o) => !isMotivation(o));
-  // Retired pages may carry tags or a category no listed wallpaper has any more: those pages do not exist.
-  const liveTags = new Set(all.flatMap((o) => o.data.tags.map((t) => slugify(t))));
+  // Link only to indexable tag pages (>= 3 wallpapers) to avoid crawling thin noindex tag pages;
+  // rare or retired-only tags render as plain <span> chips.
+  const liveTags = getIndexableTagSlugs(all);
   const liveCats = new Set(all.map((o) => slugify(o.data.category)));
   return pages.map((wp) => {
     // Quote wallpapers link only to quote wallpapers, the rest only to the rest (owner 2026-12-05).

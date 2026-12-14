@@ -154,7 +154,12 @@ const jsonLd = [
         <p class="muted mot-today-sub">A new one every day. <a href="/motivation/rss.xml">Follow by RSS</a></p>
         <div class="mot-today-actions">
           <a class="btn" id="mot-today-dl" href={todayPick.file} download>Download <span id="mot-today-size">{todayPick.size}</span></a>
-          <a class="btn secondary" id="mot-today-edit" href={todayPick.editHref}>Edit quote</a>
+          <a
+            class="btn secondary"
+            id="mot-today-edit"
+            href={todayPick.editHref}
+            rel={todayPick.editHref.includes('?') ? 'nofollow' : undefined}
+          >Edit quote</a>
         </div>
       </div>
     </section>

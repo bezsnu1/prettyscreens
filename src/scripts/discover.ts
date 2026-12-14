@@ -943,7 +943,7 @@ if (shell && feed) {
 
       <div class="feed-sheet-links">
         <a class="feed-sheet-link" href="${escHtml(w.url)}">Full page</a>
-        <a class="feed-sheet-link" href="/create/?bg=${encodeURIComponent(w.id)}">Add text in Maker</a>
+        <a class="feed-sheet-link" href="/create/?bg=${encodeURIComponent(w.id)}" rel="nofollow">Add text in Maker</a>
       </div>
     `;
   };

@@ -28,6 +28,8 @@ interface Props {
 }
 
 const { downloads, fullUrl, slug, title, pinterestHref, related, isQuote = false, editQuoteHref } = Astro.props;
+const makerHref = isQuote ? (editQuoteHref || '/motivation/create/') : `/create/?bg=${slug}`;
+const makerRel = makerHref.includes('?') ? 'nofollow' : undefined;
 
 // Size picker grouped by device (owner 2026-12-05: "dual monitor and so on", simple for everyone).
 // Original files download as they are; the other sizes are cropped in the browser from the largest file.
@@ -191,7 +193,8 @@ if (portrait) {
   </button>
   <a
     class="wp-action"
-    href={isQuote ? (editQuoteHref || '/motivation/create/') : `/create/?bg=${slug}`}
+    href={makerHref}
+    rel={makerRel}
     aria-label={isQuote ? `Edit quote for ${title}` : `Add text to ${title}`}
   >
     <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
