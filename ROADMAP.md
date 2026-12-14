@@ -295,9 +295,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.112 Discover feed: check the first slide at 1440px** (done 2026-12-14: no overlap, but the action rail sat 6px from the pager pill; rail moved to `right:108px`, meta padding to 188px) — verify desktop layout of the feed (side actions, meta, filters) in a screenshot and fix any overlap (`src/styles/discover.css`).
 - [x] **A.113 Audit `/collections/` index at 390px/1440px** (done 2026-12-14: layout fine; blank covers in headless shots changed between runs, so they are lazy-load artifacts; collection detail page not yet checked) (11.3 rotation: collections, search not yet done this cycle).
 - [x] **A.114 Collection pages: one-row sibling chips** (done 2026-12-14, `src/styles/partials/components.css`) — 22 chips wrapped into 4 rows and pushed the grid below the fold at 1440px; now a single scrollable row with an edge fade (grid ~116px higher). `/search/` audited at 390px, fine.
-- [ ] **A.115 Check collection chip row on touch + 390px** — confirm the one-row scroll works on a phone and the current chip stays first.
+- [x] **A.115 Check collection chip row on touch + 390px** (done 2026-12-14: screenshot at 390px shows the current chip first, next chips clipped with the edge fade, grid above the fold; no change needed) — confirm the one-row scroll works on a phone and the current chip stays first.
 
 ## Completed Log
+- 2026-12-14: A.115 — checked the one-row collection chip strip at 390px (current chip first, scrollable, grid above the fold); no code change. 11.1 skipped (past 400 cap).
 - 2026-12-14: A.114 — collection pages show sibling collections in one scrollable row instead of 4 wrapped rows, so wallpapers start higher; `/search/` audited at 390px. 11.1 skipped (past 400 cap).
 - 2026-12-14: A.112/A.113 — discover feed at 1440px: more space between the action rail and the pager pill; `/collections/` audited at 390px/1440px, no code issues. 11.1 skipped (past 400 cap).
 - 2026-12-14: A.110/A.111 — audited `/create/` and `/discover/` at 390px and 1440px; added breathing room above the `/create/` H1. Build passes (1646 pages). 11.1 skipped (past 400 cap).- 2026-12-13: 11.3 — audited /resolution/3440x1440/ (resolution page type) at 390px and 1440px; grid, intro and Other sizes list render cleanly. No code changes. 11.1 skipped (past 400 cap).
