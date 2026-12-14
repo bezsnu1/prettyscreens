@@ -303,8 +303,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.118 Story sweep (11.2)** (done 2026-12-14) — supercell storm, lakeshore campfire canoe, sea turtle reef, dark still life fruit and frosted lavender farmhouse stories and descriptions rewritten from checked images; next shortest are ~170 chars: green moss stream, snowy fir baubles, rice terraces, lone sailboat.
 
 - [x] **A.119 Guide: iPhone Photo Shuffle lock screen (11.4)** (done 2026-12-14, `src/pages/guides/iphone-photo-shuffle-lock-screen.astro`, listed in guides index and llms.txt) — setup steps, choosing a coherent set, depth effect, Focus interplay.
+- [x] **A.120 Guide: Android lock screen clock wallpapers (11.4)** (done 2026-12-14, `src/pages/guides/android-lock-screen-clock-wallpaper.astro`, listed in guides index and llms.txt) — clock placement, calm-top rule, fixes when digits blend in, always-on display.
 
 ## Completed Log
+- 2026-12-14: A.120 / 11.4 — new guide `/guides/android-lock-screen-clock-wallpaper/`; linked from guides index, Android guide and llms.txt. Build passes (1703 pages). 11.1 skipped (past 400 cap).
 - 2026-12-14: A.119 / 11.4 — new guide `/guides/iphone-photo-shuffle-lock-screen/`; build passes (1702 pages). 11.1 skipped (past 400 cap).
 - 2026-12-14: 11.2 — stories and descriptions of 5 more thin wallpapers (mountain goat above clouds, mossy forest stream, snowy fir branch with baubles, sunset rice terraces, lone sailboat) rewritten from the images. 11.1 skipped (past 400 cap).
 - 2026-12-14: 11.2 — stories and descriptions of 5 thin wallpapers (supercell storm, lakeshore campfire, sea turtle reef, dark still life, frosted lavender farmhouse) rewritten from the images. 11.1 skipped (past 400 cap).

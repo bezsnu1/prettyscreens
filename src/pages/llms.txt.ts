@@ -65,6 +65,7 @@ export const GET: APIRoute = async ({ site }) => {
     `- [Color Banding Fix](${abs('/guides/color-banding-fix/')}): Eliminating gradient stepping on dark 4K and OLED wallpapers`,
     `- [Washed-Out Wallpaper Colors Fix](${abs('/guides/wallpaper-colors-look-washed-out/')}): HDR, colour profile, RGB range and display mode fixes for pale or over-saturated wallpapers`,
     `- [Find Your Current Wallpaper File](${abs('/guides/find-current-wallpaper-file/')}): Where Windows and macOS store the current, built-in and Spotlight wallpapers`,
+    `- [Android Lock Screen Clock Wallpaper](${abs('/guides/android-lock-screen-clock-wallpaper/')}): Choosing wallpapers that keep the clock and notifications readable, plus fixes when they blend in`,
     `- [iPhone Photo Shuffle Lock Screen](${abs('/guides/iphone-photo-shuffle-lock-screen/')}): Set up a rotating lock screen and choose phone wallpapers that work under one clock`,
     `- [iPhone StandBy Wallpaper](${abs('/guides/iphone-standby-wallpaper/')}): How StandBy picks pictures and how to add dark landscape wallpapers to its Photos view`,
     `- [Mac Desktop Widgets Wallpaper](${abs('/guides/mac-desktop-widgets-wallpaper/')}): Sonoma desktop widgets, wallpaper tinting and Stage Manager, and which wallpapers keep widget text readable`,
