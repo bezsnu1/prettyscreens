@@ -1,0 +1,115 @@
+---
+import Base from '../../layouts/Base.astro';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+import GuidePicks from '../../components/GuidePicks.astro';
+
+const quickAnswer =
+  'You can turn your wallpapers into a screen saver without extra software. On Windows, pick the Photos screen saver and point it at a folder of wallpapers; on a Mac, choose a folder under Screen Saver in System Settings. Use a small set of calm landscape pictures at your screen’s native size, keep the wait time at 5–10 minutes and let the display turn off afterwards, especially on OLED.';
+
+const pageUrl = new URL('/guides/wallpaper-as-screensaver/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'Wallpaper as screen saver', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'Use Your Wallpapers as a Screen Saver on Windows and Mac',
+    description:
+      'Turn a folder of wallpapers into a slideshow screen saver on Windows 10, Windows 11 and macOS, and choose pictures that look good and are safe for your display.',
+    mainEntityOfPage: pageUrl,
+  },
+];
+---
+<Base
+  title="Wallpaper as Screen Saver on Windows and Mac"
+  description="Turn a folder of wallpapers into a slideshow screen saver on Windows and macOS, and learn which pictures and timings are kind to LCD and OLED screens."
+  type="article"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Wallpaper as screen saver</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>Use your wallpapers as a screen saver on Windows and Mac</h1>
+    <p class="muted">
+      A screen saver is a good second use for wallpapers you already like. It needs no extra app, and a slideshow of
+      a few matching pictures makes an idle desk look intentional. Here is how to set it up and what to pick.
+    </p>
+
+    <GuideQuickAnswer text={quickAnswer} />
+
+    <h2>Prepare a folder first</h2>
+    <p>
+      Both systems play pictures from a folder, so start by saving the wallpapers you want into one new folder, for
+      example “Screensaver”. Our <a href="/guides/save-wallpaper-to-device/">save guide</a> explains how to download
+      the original files. Six to twelve pictures is plenty: enough variety to avoid repetition, small enough that the
+      set feels consistent. Menu names change slightly between system versions, so look for the same option nearby if a
+      label differs.
+    </p>
+
+    <h2>Windows 10 and Windows 11</h2>
+    <ol>
+      <li>Open <strong>Settings → Personalization → Lock screen</strong> and choose <strong>Screen saver</strong> (on some builds it is under Related settings).</li>
+      <li>In the drop-down pick <strong>Photos</strong>, then press <strong>Settings…</strong>.</li>
+      <li>Choose <strong>Browse…</strong> and select your folder. Set the slide show speed to slow and tick <strong>Shuffle pictures</strong> if you like a random order.</li>
+      <li>Set <strong>Wait</strong> to the idle time you want and decide whether <strong>On resume, display logon screen</strong> should be ticked. Keeping it ticked locks the PC when the saver ends.</li>
+    </ol>
+    <p>
+      The Photos screen saver fits each picture to the screen, so a 16:9 wallpaper on a 16:9 monitor fills it
+      completely. On an ultrawide, wallpapers of the same shape look best; see the
+      <a href="/guides/ultrawide/">ultrawide guide</a>.
+    </p>
+
+    <h2>macOS</h2>
+    <ol>
+      <li>Open <strong>System Settings → Screen Saver</strong>.</li>
+      <li>Pick a slideshow style such as Photos or Shifting Tiles, then choose the source: your Photos library or a folder you add yourself.</li>
+      <li>Select your wallpaper folder and use the options button to adjust the look, if it offers any.</li>
+      <li>Under <strong>Lock Screen</strong> settings choose how soon the screen saver starts and when a password is required.</li>
+    </ol>
+    <p>
+      Recent versions also offer wallpapers that animate and then settle into your desktop picture. If you only want
+      your own wallpaper to show, the folder method gives you more control. The Mac side of the setup is covered in our
+      <a href="/guides/macos/">macOS guide</a>.
+    </p>
+
+    <h2>Which pictures work well</h2>
+    <ul>
+      <li><strong>Native size.</strong> A picture smaller than the screen is stretched and looks soft. Pick the resolution that matches your display; the <a href="/guides/screen-resolutions/">resolution guide</a> lists the common ones.</li>
+      <li><strong>One mood per set.</strong> Mixing a neon city with a pastel flower makes the slideshow jarring. Choose one palette, for example all dark blues or all warm autumn tones.</li>
+      <li><strong>Calm over busy.</strong> You glance at a screen saver from across the room, so large shapes and gentle light read better than tiny detail.</li>
+      <li><strong>Few bright whites.</strong> A very bright picture is glaring in a dim room. See the <a href="/guides/wallpaper-eye-comfort-night/">eye-comfort guide</a>.</li>
+    </ul>
+
+    <h2>Timing and display health</h2>
+    <p>
+      A screen saver is not needed to protect a modern screen. LCD panels do not suffer from burn-in in everyday use,
+      and on OLED the safest idle state is a screen that turns off. Set the screen saver to start after about 5 to
+      10 minutes, and set <strong>Turn off display</strong> to a few minutes after that in the power settings. The
+      <a href="/guides/oled-burn-in/">OLED burn-in guide</a> explains the details, and the
+      <a href="/guides/wallpaper-for-focus-productivity/">focus guide</a> suggests quieter pictures if your desk is
+      also your workplace.
+    </p>
+
+    <h2>If it does not start</h2>
+    <p>
+      Videos, presentations and some meeting apps tell the system to stay awake, which blocks the screen saver on
+      purpose. A screen saver also waits for the idle timer to reach zero, so moving the mouse or a USB device that
+      wakes the PC can reset it. If your slideshow shows an empty screen, check that the folder contains
+      JPG or PNG files directly and not only subfolders; our <a href="/guides/wallpaper-file-formats/">file format
+      guide</a> covers what each type is good for.
+    </p>
+  </article>
+
+  <GuidePicks device="desktop" heading="Calm desktop picks for a slideshow" href="/desktop/" linkText="All desktop wallpapers →" count={4} />
+</Base>
