@@ -277,7 +277,7 @@ if (shell && feed) {
       .map((t) => `<button type="button" class="feed-tag-chip" data-feed-tag="${escHtml(t)}">#${escHtml(t)}</button>`)
       .join('');
     const dotsHtml = pal.length
-      ? `<button type="button" class="feed-pal-dots" data-feed-info aria-label="Open colour palette and sizes">${pal
+      ? `<button type="button" class="feed-pal-dots" data-feed-info aria-label="Open color palette and sizes">${pal
           .map((hex) => `<span class="feed-pal-dot" style="background:${safeHex(hex, '#222222')}"></span>`)
           .join('')}</button>`
       : '';
@@ -898,12 +898,12 @@ if (shell && feed) {
     const swatchesHtml = pal
       .map((hex) => {
         const clean = safeHex(hex, '#222222');
-        return `<button type="button" class="feed-swatch-btn" data-copy-hex="${escHtml(clean)}" aria-label="Copy colour ${escHtml(clean)}"><span class="feed-swatch-chip" style="background:${clean}"></span><span>${escHtml(clean.toUpperCase())}</span></button>`;
+        return `<button type="button" class="feed-swatch-btn" data-copy-hex="${escHtml(clean)}" aria-label="Copy color ${escHtml(clean)}"><span class="feed-swatch-chip" style="background:${clean}"></span><span>${escHtml(clean.toUpperCase())}</span></button>`;
       })
       .join('');
 
     const famFilterBtn = fam
-      ? `<button type="button" class="feed-swatch-btn" data-sheet-color="${escHtml(fam)}" aria-label="Filter feed by ${escHtml(famLabel)} colour"><span>Filter: ${escHtml(famLabel)}</span></button>`
+      ? `<button type="button" class="feed-swatch-btn" data-sheet-color="${escHtml(fam)}" aria-label="Filter feed by ${escHtml(famLabel)} color"><span>Filter: ${escHtml(famLabel)}</span></button>`
       : '';
 
     const tagsHtml = (w.tags || [])
@@ -935,7 +935,7 @@ if (shell && feed) {
       </div>
 
       <div>
-        <span class="feed-sec-label">Colour palette</span>
+        <span class="feed-sec-label">Color palette</span>
         <div class="feed-pal-list">${swatchesHtml}${famFilterBtn}</div>
       </div>
 
