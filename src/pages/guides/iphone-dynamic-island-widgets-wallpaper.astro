@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import GuidePicks from '../../components/GuidePicks.astro';
 
 const pageUrl = new URL('/guides/iphone-dynamic-island-widgets-wallpaper/', Astro.site).href;
 const jsonLd = {
@@ -83,4 +84,5 @@ const jsonLd = {
       <a href="/minimal/" class="btn secondary">Minimal wallpapers</a>
     </div>
   </article>
+  <GuidePicks device="phone" />
 </Base>

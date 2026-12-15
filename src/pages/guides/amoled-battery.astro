@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import GuidePicks from '../../components/GuidePicks.astro';
 import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
 import HubFaq from '../../components/HubFaq.astro';
 import RecommendedGear from '../../components/RecommendedGear.astro';
@@ -91,4 +92,5 @@ const faqJsonLd = {
   </article>
 
   <RecommendedGear items={[{ label: 'OLED monitors', query: 'OLED monitor' }, { label: 'Phone screen protectors', query: 'tempered glass screen protector' }]} />
+  <GuidePicks device="phone" />
 </Base>

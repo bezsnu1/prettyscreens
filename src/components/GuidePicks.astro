@@ -1,0 +1,31 @@
+---
+import Grid from './Grid.astro';
+import { getPickWallpapers } from '../lib/utils';
+
+interface Props {
+  /** Which screens the guide is about. */
+  device: 'phone' | 'desktop';
+  heading?: string;
+  /** "See all" link shown next to the heading. */
+  href?: string;
+  linkText?: string;
+  count?: number;
+}
+
+const { device, heading, href, linkText, count = 4 } = Astro.props;
+const wanted = device === 'phone' ? 'portrait' : 'landscape';
+const picks = (await getPickWallpapers()).filter((w) => w.data.orientation === wanted).slice(0, count);
+const title = heading ?? (device === 'phone' ? 'Try it with a phone wallpaper' : 'Try it with a desktop wallpaper');
+const link = href ?? (device === 'phone' ? '/phone/' : '/desktop/');
+const text = linkText ?? (device === 'phone' ? 'All phone wallpapers →' : 'All desktop wallpapers →');
+const id = `guide-picks-${device}`;
+---
+{picks.length > 0 && (
+  <section aria-labelledby={id}>
+    <div class="section-head">
+      <h2 id={id}>{title}</h2>
+      <a class="section-count" href={link}>{text}</a>
+    </div>
+    <Grid items={picks} eagerCount={0} />
+  </section>
+)}

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import GuidePicks from '../../components/GuidePicks.astro';
 
 const pageUrl = new URL('/guides/material-you-wallpaper-colors/', Astro.site).href;
 const jsonLd = {
@@ -89,4 +90,5 @@ const jsonLd = {
       <a href="/color/" class="btn secondary">Browse by colour</a>
     </div>
   </article>
+  <GuidePicks device="phone" />
 </Base>

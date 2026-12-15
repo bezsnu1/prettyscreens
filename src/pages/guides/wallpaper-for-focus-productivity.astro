@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import GuidePicks from '../../components/GuidePicks.astro';
 
 const pageUrl = new URL('/guides/wallpaper-for-focus-productivity/', Astro.site).href;
 const jsonLd = {
@@ -85,4 +86,5 @@ const jsonLd = {
       <a href="/motivation/" class="btn secondary">Motivation wallpapers</a>
     </div>
   </article>
+  <GuidePicks device="desktop" />
 </Base>

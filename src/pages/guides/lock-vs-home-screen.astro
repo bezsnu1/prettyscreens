@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import GuidePicks from '../../components/GuidePicks.astro';
 import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
 
 const quickAnswer =
@@ -107,4 +108,5 @@ const jsonLd = {
       <a href="/phone/" class="btn secondary">All phone wallpapers</a>
     </div>
   </article>
+  <GuidePicks device="phone" />
 </Base>

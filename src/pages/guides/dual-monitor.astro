@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import GuidePicks from '../../components/GuidePicks.astro';
 import '../../styles/guide-tables.css';
 import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
 import HubFaq from '../../components/HubFaq.astro';
@@ -132,4 +133,5 @@ const faqJsonLd = {
   </article>
 
   <RecommendedGear items={[{ label: 'Dual monitor arms', query: 'dual monitor arm desk mount' }, { label: '34-inch ultrawide monitors', query: '34 inch ultrawide monitor 3440x1440' }, { label: 'USB-C docks for two displays', query: 'usb c dock dual monitor' }]} />
+  <GuidePicks device="desktop" />
 </Base>

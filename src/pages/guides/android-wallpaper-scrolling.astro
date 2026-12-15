@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import GuidePicks from '../../components/GuidePicks.astro';
 
 const pageUrl = new URL('/guides/android-wallpaper-scrolling/', Astro.site).href;
 const jsonLd = {
@@ -68,4 +69,5 @@ const jsonLd = {
       <a href="/amoled/" class="btn secondary">Browse AMOLED</a>
     </div>
   </article>
+  <GuidePicks device="phone" />
 </Base>

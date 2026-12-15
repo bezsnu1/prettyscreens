@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import GuidePicks from '../../components/GuidePicks.astro';
 
 const pageUrl = new URL('/guides/foldable-phone-wallpapers/', Astro.site).href;
 const jsonLd = {
@@ -97,4 +98,5 @@ const jsonLd = {
     </div>
     <p class="muted">Setting a picture on a watch or e-reader? See <a href="/guides/smartwatch-ereader-wallpaper/">wallpapers for smartwatches and e-ink readers</a>.</p>
   </article>
+  <GuidePicks device="phone" />
 </Base>

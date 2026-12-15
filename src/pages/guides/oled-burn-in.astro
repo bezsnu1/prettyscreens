@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import GuidePicks from '../../components/GuidePicks.astro';
 import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
 import HubFaq from '../../components/HubFaq.astro';
 
@@ -119,4 +120,5 @@ const faqJsonLd = {
       <a href="/guides/amoled-battery/" class="btn secondary">AMOLED battery guide</a>
     </div>
   </article>
+  <GuidePicks device="phone" />
 </Base>
