@@ -307,6 +307,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.121 Story sweep (11.2)** (done 2026-12-15) — red tulip, lone tree snowstorm, snowy pine path, looking-up bamboo and Milky Way tarn ultrawide stories and descriptions rewritten from checked images.
 
 ## Completed Log
+- **2026-12-15**: 11.2: stories and descriptions of 5 more thin wallpapers (stacked ice bubbles, turquoise frozen waterfall, frosted oak leaf macro, red fox in birch forest, frosty country lane) rewritten from the images. 11.1 skipped (past 400 cap).
 - **2026-12-15**: 11.2: stories of 5 more thin wallpapers (snowy old-town Christmas tree, cherry blossom canal, frozen puddle ice feathers, lighthouse storm wave, emerald silk) rewritten from the images with clock/icon placement hints. Build passes (1703 pages).
 - 2026-12-15: A.121 / 11.2 — stories and descriptions of 5 more thin wallpapers (red tulip, lone tree snowstorm, snowy pine path, bamboo looking up, Milky Way tarn ultrawide) rewritten from the images. Build passes (1703 pages). 11.1 skipped (past 400 cap).
 - 2026-12-14: A.120 / 11.4 — new guide `/guides/android-lock-screen-clock-wallpaper/`; linked from guides index, Android guide and llms.txt. Build passes (1703 pages). 11.1 skipped (past 400 cap).
