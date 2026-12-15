@@ -72,6 +72,7 @@ export const GET: APIRoute = async ({ site }) => {
     `- [Xbox Custom Background](${abs('/guides/xbox-custom-background/')}): Set your own 4K picture on the Xbox Series X|S home screen via USB`,
     `- [Apple CarPlay & Android Auto Wallpapers](${abs('/guides/carplay-android-auto-wallpaper/')}): Mirror custom home-screen backgrounds in Android Auto, understand Apple CarPlay limits, and choose low-glare dark scenes for night driving`,
     `- [Vertical Monitor Wallpapers](${abs('/guides/vertical-portrait-monitor-wallpapers/')}): Portrait 1080x1920, 1440x2560, and 4K monitor wallpapers plus Windows 11 and macOS per-monitor setup steps`,
+    `- [Home Screen Widget Wallpapers](${abs('/guides/home-screen-widget-spacing/')}): Negative-space zones, dock contrast, iOS blur, and Android Material You tips for clean phone widget grids`,
     `- [Gaming Handheld Wallpapers](${abs('/guides/gaming-handheld-wallpapers/')}): 16:9 and 16:10 backgrounds for Steam Deck, ROG Ally, Legion Go, and Switch OLED`,
     '',
     '## Site Information & Sitemaps',
