@@ -2,14 +2,11 @@
 import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
 import HubFaq from '../components/HubFaq.astro';
-import { getBrowseWallpapers, getColorFamily } from '../lib/utils';
+import { getBrowseWallpapers } from '../lib/utils';
+import { isAmoledWallpaper } from '../lib/wallpaper-predicates.mjs';
 
 const all = await getBrowseWallpapers();
-const items = all.filter(
-  (w) =>
-    w.data.tags.some((t) => t === 'amoled' || t === 'oled') ||
-    (w.data.category === 'dark' && getColorFamily(w.data.color) === 'black'),
-);
+const items = all.filter((w) => isAmoledWallpaper(w));
 
 const faqs = [
   {
@@ -22,7 +19,7 @@ const faqs = [
   },
   {
     q: 'Can I make my own custom pure-black OLED wallpaper?',
-    a: 'Yes. Open the Wallpaper Maker, pick Black under Colours, add your words if you like and download it at your exact screen resolution.',
+    a: 'Yes. Open the Wallpaper Maker, pick Black under Colors, add your words if you like and download it at your exact screen resolution.',
   },
 ];
 
@@ -64,8 +61,8 @@ const jsonLd = [
 ];
 ---
 <Base
-  title="Pure Black AMOLED Wallpapers (#000000) – 4K & Phone"
-  description={`Download ${items.length} pure black (#000000) AMOLED & OLED wallpapers in 4K & QHD+. Battery-friendly contrast, clock-safe lock screens, no watermarks or login.`}
+  title="Dark AMOLED Wallpapers for Phones & OLED Monitors"
+  description={`Browse ${items.length} dark AMOLED wallpapers for phone lock screens and OLED monitors. Preview each design, compare sizes and download free without a watermark.`}
   image="/og-amoled.png"
   jsonLd={jsonLd}
 >
@@ -79,18 +76,18 @@ const jsonLd = [
     <div>
       <h1>AMOLED &amp; OLED Dark Wallpapers</h1>
       <p class="muted prose">
-        Deep obsidian and true-black artwork engineered for OLED smartphones and monitors. Pure dark pixels switch off completely for infinite contrast, reduced night glare, and longer battery life.
+        {items.length} deep obsidian and true-black backgrounds curated for OLED smartphones and monitors. Pure dark pixels switch off completely for infinite contrast, reduced night glare, and lower display power draw.
       </p>
     </div>
     <a class="btn secondary" href="/discover/?collection=pure-black-amoled-essentials" style="flex-shrink:0;">Swipe AMOLED Feed →</a>
   </div>
 
-  <Grid items={items} filterable order="featured" />
+  <Grid items={items} filterable order="featured" maxSsrItems={Math.max(items.length, 96)} />
 
   <section class="device-guide-box prose" aria-labelledby="amoled-tip-heading">
-    <h2 id="amoled-tip-heading">Why true-black wallpapers shine on OLED screens</h2>
+    <h2 id="amoled-tip-heading">Why dark wallpapers shine on OLED screens</h2>
     <p>
-      Unlike LCD panels with an always-on backlight, OLED and AMOLED displays illuminate each pixel individually. Choosing a deep black backdrop with crisp neon, gold, or cobalt accents lowers power draw and keeps your Lock Screen clock razor sharp. For orbital and planetary scenes on true black, explore our <a href="/collections/deep-space-cosmos/">Deep Space &amp; Cosmos</a> collection. Want a pure black screen with your own words? Pick <em>Black</em> in the <a href="/create/">Wallpaper Maker</a>. Concerned about wear? See <a href="/guides/oled-burn-in/">what really causes OLED burn-in</a>.
+      Unlike LCD panels with an always-on backlight, OLED and AMOLED displays illuminate each pixel individually. Choosing a deep black backdrop with crisp accents lowers power draw and keeps your Lock Screen clock sharp. Using a flagship Samsung or iPhone? Browse <a href="/devices/samsung-galaxy-ultra/">Samsung Galaxy S25 &amp; S26 Ultra</a>, <a href="/devices/iphone-pro-max/">iPhone 16 &amp; 17 Pro Max</a>, or <a href="/collections/deep-space-cosmos/">Deep Space &amp; Cosmos</a>. Want a pure black screen with your own words? Pick <em>OLED</em> in the <a href="/create/">Wallpaper Maker</a>. Concerned about wear? See <a href="/guides/oled-burn-in/">what really causes OLED burn-in</a>.
     </p>
   </section>
 

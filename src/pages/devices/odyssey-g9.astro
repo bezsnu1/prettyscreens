@@ -1,0 +1,86 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import Ad from '../../components/Ad.astro';
+import { curateOrder, getBrowseWallpapers, img } from '../../lib/utils';
+import { luma } from '../../lib/collections';
+import { isAmoledWallpaper } from '../../lib/wallpaper-predicates.mjs';
+
+const all = await getBrowseWallpapers();
+const native32x9 = all.filter((w) => w.data.width >= 5120 && w.data.width / w.data.height >= 3.0);
+const darkOled = curateOrder(native32x9.filter((w) => isAmoledWallpaper(w) || luma(w) < 60));
+const darkIds = new Set(darkOled.map((w) => w.id));
+const other32x9 = curateOrder(native32x9.filter((w) => !darkIds.has(w.id)));
+const items = [...darkOled, ...other32x9];
+
+const pageUrl = new URL('/devices/odyssey-g9/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Ultrawide Wallpapers', item: new URL('/ultrawide/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'Samsung Odyssey G9 49"', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Samsung Odyssey G9 49" Wallpapers (5120×1440)',
+    url: pageUrl,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items.slice(0, 20).map((w, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
+        name: w.data.title,
+        image: new URL(img(w.data.thumb), Astro.site).href,
+      })),
+    },
+  },
+];
+---
+<Base
+  title='Samsung Odyssey G9 49" Wallpapers – 5120×1440 OLED 32:9'
+  description="Free native 5120×1440 wallpapers for Samsung Odyssey G9 and OLED G9 49-inch monitors. True 32:9 bezel-safe panoramas checked at 100% zoom, no login."
+  image={items[0] ? img(items[0].data.preview) : undefined}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/ultrawide/">Ultrawide</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Samsung Odyssey G9 49&quot;</span>
+  </nav>
+
+  <div class="section-head" style="align-items:flex-end;">
+    <div>
+      <h1>Samsung Odyssey G9 49&quot; Wallpapers (5120×1440)</h1>
+      <p class="muted prose">
+        Stretching a standard 16:9 image across a 49-inch Samsung Odyssey G9 or Odyssey OLED G9 destroys sharpness and crops away half the scene. Every panorama on this page is composed natively in true 32:9 at 5120×1440 with quiet negative space along the left icon zone and balanced low-glare tones suited to curved QD-OLED panels. Download directly at full width, or frame your own photo at 5120×1440 in our Wallpaper Maker.
+      </p>
+    </div>
+    <span class="section-count" style="flex-shrink:0;">{items.length} native 32:9</span>
+  </div>
+
+  <Grid items={items} ranked={items.map((wp, rank) => ({ wp, rank }))} filterable={true} order="featured" />
+
+  <section class="device-guide-box prose" aria-labelledby="odyssey-g9-links-heading">
+    <h2 id="odyssey-g9-links-heading">More 32:9 panoramas, setup tips &amp; custom framing</h2>
+    <p>
+      Explore the full <a href="/collections/dual-monitor-panoramas/">Dual-Monitor &amp; 32:9 Panoramas</a> collection or browse by exact <a href="/resolution/5120x1440/">5120×1440 resolution</a>. Need help with Windows Span mode or OLED care? Read our <a href="/guides/dual-monitor/">Dual-Monitor setup guide</a> and <a href="/guides/oled-burn-in/">OLED burn-in guide</a>, or build a custom 5120×1440 background in the <a href="/create/">Wallpaper Maker</a>.
+    </p>
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:0.85rem;">
+      <a href="/create/" class="btn">Make a 5120×1440 wallpaper</a>
+      <a href="/collections/dual-monitor-panoramas/" class="btn secondary">Dual-Monitor Panoramas</a>
+      <a href="/resolution/5120x1440/" class="btn secondary">5120×1440 Resolution</a>
+      <a href="/guides/dual-monitor/" class="btn secondary">Dual-Monitor Guide</a>
+    </div>
+  </section>
+
+  <Ad placement="top-banner" />
+</Base>

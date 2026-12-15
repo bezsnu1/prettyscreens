@@ -2,6 +2,7 @@
 interface Props {
   title: string;
   alt?: string;
+  figcaption?: string;
   orientation: 'landscape' | 'portrait' | 'square';
   color: string;
   previewUrl: string;
@@ -13,8 +14,9 @@ interface Props {
   previewH: number;
 }
 
-const { title, alt, orientation, color, previewUrl, previewAvifUrl, avifSrcset, sizes, previewW, previewH } = Astro.props;
+const { title, alt, figcaption, orientation, color, previewUrl, previewAvifUrl, avifSrcset, sizes, previewW, previewH } = Astro.props;
 ---
+<figure class="wp-figure">
 <div class={`wp-image ${orientation}`} id="wp-preview-frame" data-mode="original" data-phone-view="lock" style={`background:${color}`}>
   <div class="device-chrome device-desktop-bar" aria-hidden="true">
     <span class="device-dots"><i></i><i></i><i></i></span>
@@ -69,3 +71,5 @@ const { title, alt, orientation, color, previewUrl, previewAvifUrl, avifSrcset, 
     </button>
   </div>
 </div>
+{figcaption && <figcaption class="wp-figcaption muted">{figcaption}</figcaption>}
+</figure>

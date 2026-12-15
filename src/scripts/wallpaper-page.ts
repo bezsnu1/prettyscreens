@@ -568,7 +568,8 @@ postDlClose?.addEventListener('click', () => {
   if (postDlPanel) postDlPanel.hidden = true;
 });
 
-// Sticky mobile download bar: only show once the primary download button has scrolled off the top of the viewport
+// Sticky mobile download bar: visible whenever the primary download button is outside the viewport
+// (either below the fold on short phones or scrolled past the top).
 const stickyBar = document.getElementById('sticky-mobile-dl');
 const stickyTarget = dlPrimary || dlContainer;
 if (stickyBar && stickyTarget && 'IntersectionObserver' in window) {
@@ -576,10 +577,9 @@ if (stickyBar && stickyTarget && 'IntersectionObserver' in window) {
     (entries) => {
       const e = entries[0];
       if (!e) return;
-      const scrolledPast = !e.isIntersecting && e.boundingClientRect.top < 0;
-      stickyBar.hidden = !scrolledPast;
+      stickyBar.hidden = e.isIntersecting;
     },
-    { threshold: 0 },
+    { threshold: 0.1 },
   );
   io.observe(stickyTarget);
 }
@@ -700,9 +700,9 @@ if (amoledEl && mainImg) {
         if (luma <= 18) darkPx++;
       }
       const pct = Math.round((darkPx / total) * 100);
-      // Only worth a row when the picture has real black areas; "0%" is noise.
+      // Only worth a row when the picture has real dark OLED areas; "0%" is noise.
       if (pct < 20) return;
-      amoledEl.textContent = pct >= 40 ? `${pct}% (OLED friendly)` : `${pct}%`;
+      amoledEl.textContent = pct >= 40 ? `${pct}% near-black (OLED friendly)` : `${pct}% near-black`;
       amoledEl.hidden = false;
       if (amoledEl.previousElementSibling) (amoledEl.previousElementSibling as HTMLElement).hidden = false;
     } catch {

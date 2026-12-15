@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { SITE } from '../site.config.mjs';
 import { getWallpapers, img } from '../lib/utils';
-import { buildImageSeoTitle } from '../lib/image-seo';
+import { pickPrimaryImageDownload } from '../lib/image-seo';
 
 const escapeXml = (str: string) =>
   str
@@ -15,18 +15,26 @@ export const GET: APIRoute = async ({ site }) => {
   const baseUrl = site ? site.href.replace(/\/$/, '') : SITE.url.replace(/\/$/, '');
   const wallpapers = await getWallpapers();
 
+  // Emit clean <image:loc> entries for both the primary full download and rendered preview.webp
+  // (Google deprecated <image:title> and <image:caption> in XML sitemaps in Aug 2022; titles/alts live in HTML & ImageObject).
   const urlsXml = wallpapers
     .map((wp) => {
       const d = wp.data;
       const pageUrl = `${baseUrl}/wallpaper/${wp.id}/`;
-      const fullImgUrl = new URL(img(d.downloads[0]?.file || d.preview), `${baseUrl}/`).href;
+      const primaryDl = pickPrimaryImageDownload(d) ?? d.downloads[0];
+      const locs = [...new Set([primaryDl?.file, d.preview].filter(Boolean))].map(
+        (file) => new URL(img(file as string), `${baseUrl}/`).href,
+      );
+      const imgBlocks = locs
+        .map(
+          (loc) => `    <image:image>
+      <image:loc>${escapeXml(loc)}</image:loc>
+    </image:image>`,
+        )
+        .join('\n');
       return `  <url>
     <loc>${escapeXml(pageUrl)}</loc>
-    <image:image>
-      <image:loc>${escapeXml(fullImgUrl)}</image:loc>
-      <image:title>${escapeXml(buildImageSeoTitle(d))}</image:title>
-      <image:caption>${escapeXml(d.description)}</image:caption>
-    </image:image>
+${imgBlocks}
   </url>`;
     })
     .join('\n');

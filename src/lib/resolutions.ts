@@ -109,6 +109,9 @@ export const RESOLUTIONS: Resolution[] = [
     width: 1366,
     height: 768,
     name: 'HD 768p',
+    seoTitle: '1366×768 Laptop Wallpapers – Free HD 768p (No Sign-Up)',
+    seoDescription:
+      'Download free 1366×768 (HD 768p) widescreen wallpapers for 14-inch and 15.6-inch laptops. Crisp downscaled detail with no stretching or watermarks.',
     devices: 'older and budget laptops',
     intro:
       '1366×768 remains common on older and budget laptops and small office PCs. It is close to 16:9, so every widescreen wallpaper here fits after a light downscale. Choose the Full HD download: it is small enough to load fast and still sharper than a file made at exactly 1366×768.',
@@ -141,14 +144,30 @@ export const RESOLUTIONS: Resolution[] = [
     name: 'iPhone Pro Max',
     devices: 'iPhone 14 Pro Max, 15 Plus, 15 Pro Max and 16 Plus',
     intro:
-      '1290×2796 is the largest iPhone screen, used by the Pro Max and Plus models. Most wallpapers here include a native 1290×2796 iPhone download, and the rest can be cropped to that exact size under More sizes. Darker images also save a little battery on these OLED panels, especially with an always-on display.',
+      '1290×2796 is the screen used by the iPhone 14 Pro Max, 15 Pro Max, 15 Plus, and 16 Plus. Most wallpapers here include a native 1290×2796 iPhone download, and the rest can be cropped to that exact size under More sizes. Darker images also save battery on these OLED panels, especially with an always-on display.',
     guide: { href: '/guides/iphone/', label: 'How to set a wallpaper on iPhone' },
+  },
+  {
+    slug: '1320x2868',
+    width: 1320,
+    height: 2868,
+    name: 'iPhone 16 / 17 Pro Max',
+    seoTitle: '1320×2868 Wallpapers – iPhone 16 & 17 Pro Max OLED',
+    seoDescription:
+      'Download free sharp 1320×2868 wallpapers for iPhone 16 Pro Max and 17 Pro Max Super Retina OLED screens. Clock-safe upper framing, zero watermarks.',
+    devices: 'iPhone 16 Pro Max and iPhone 17 Pro Max',
+    intro:
+      '1320×2868 is the 6.9-inch Super Retina XDR OLED resolution of the iPhone 16 Pro Max and iPhone 17 Pro Max. Every vertical pick below comes from a sharp 1440×3120 or high-density portrait file so fine texture stays crisp after iOS scaling, with clean space at the top for the Dynamic Island, clock, and Depth Effect.',
+    guide: { href: '/devices/iphone-pro-max/', label: 'Browse iPhone 16 & 17 Pro Max wallpapers' },
   },
   {
     slug: '1080x2400',
     width: 1080,
     height: 2400,
     name: 'Android FHD+ 20:9',
+    seoTitle: '1080×2400 Android Wallpapers – Free FHD+ 20:9 Lock Screens',
+    seoDescription:
+      'Download free 1080×2400 (20:9 FHD+) vertical phone wallpapers for Samsung Galaxy, Pixel, and Android lock screens. Full-screen fit with no watermarks.',
     devices: 'Samsung Galaxy A-series, Pixel and most mid-range Android phones',
     intro:
       '1080×2400 (FHD+, 20:9) is the most common Android resolution, used by Galaxy A-series, many Pixel models and most mid-range phones. The wallpapers below are tall portrait images close to 20:9, so they fill the screen on both the lock and home screen without black bars.',

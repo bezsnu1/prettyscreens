@@ -39,6 +39,9 @@ const recentChips = document.getElementById('search-recent-chips');
 const recentClearBtn = document.getElementById('search-recent-clear');
 const moreWrap = document.getElementById('search-more-wrap');
 const moreBtn = document.getElementById('search-more');
+const filtersToggle = document.getElementById('search-filters-toggle') as HTMLButtonElement | null;
+const filtersBadge = document.getElementById('search-filters-badge');
+const facetsPanel = document.getElementById('search-facets');
 
 interface PreparedBundle {
   items: PreparedSearchItem[];
@@ -171,7 +174,30 @@ if (form && input && status && results) {
     if (sortSelect) {
       sortSelect.value = activeSort;
     }
+    const activeFacetCount =
+      (activeDevice !== 'all' ? 1 : 0) +
+      (activeCategory !== 'all' ? 1 : 0) +
+      (activeColor !== 'all' ? 1 : 0) +
+      (activeRes === '4k' ? 1 : 0) +
+      (activeAmoled ? 1 : 0) +
+      (activeSort !== 'best' ? 1 : 0);
+    if (filtersBadge) {
+      filtersBadge.textContent = String(activeFacetCount);
+      filtersBadge.hidden = activeFacetCount === 0;
+    }
+    if (filtersToggle) {
+      filtersToggle.classList.toggle('has-filters', activeFacetCount > 0);
+    }
   };
+
+  if (filtersToggle && facetsPanel) {
+    filtersToggle.addEventListener('click', () => {
+      const nextOpen = facetsPanel.getAttribute('data-open') !== 'true';
+      facetsPanel.setAttribute('data-open', String(nextOpen));
+      filtersToggle.setAttribute('aria-expanded', String(nextOpen));
+      filtersToggle.classList.toggle('is-active', nextOpen);
+    });
+  }
 
   const renderActiveFilters = (query: string) => {
     if (!activeWrap || !activeChips) return;
@@ -352,7 +378,19 @@ if (form && input && status && results) {
       if (emptyMsg) {
         emptyMsg.innerHTML = `Try loosening a filter, using a broader word (mountain, space, minimal, forest), or <a href="/create/">make your own →</a>`;
       }
-      suggestedGrid.innerHTML = renderCards(allPrepared.slice(0, 6).map((p) => p.item));
+      const ql = query.toLowerCase();
+      const wantPhone = activeDevice === 'phone' || /\b(phone|iphone|android|samsung|galaxy|pixel|mobile|vertical)\b/.test(ql);
+      const wantDesk = activeDevice === 'desktop' || activeDevice === 'ultrawide' || activeDevice === 'dual' || /\b(desktop|4k|ultrawide|dual|mac|monitor|g9)\b/.test(ql);
+      const wantDark = activeAmoled || activeColor === 'black' || /\b(dark|black|amoled|oled|night)\b/.test(ql);
+      let pool = allPrepared;
+      if (wantPhone) pool = pool.filter((p) => p.item.orientation === 'portrait');
+      else if (wantDesk) pool = pool.filter((p) => p.item.orientation === 'landscape');
+      if (wantDark) {
+        const darkPool = pool.filter((p) => p.isAmoled || p.familyLower === 'black' || p.categoryLower === 'dark');
+        if (darkPool.length >= 3) pool = darkPool;
+      }
+      if (pool.length < 3) pool = allPrepared;
+      suggestedGrid.innerHTML = renderCards(pool.slice(0, 6).map((p) => p.item));
     } else {
       if (emptyBox) emptyBox.hidden = true;
       results.innerHTML = '';

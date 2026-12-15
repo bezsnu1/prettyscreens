@@ -100,7 +100,11 @@ export type HitEvent = 'download' | 'save';
 export function trackHit(slug: string, event: HitEvent, variant = ''): void {
   try {
     if (!slug || !/^[a-z0-9-]{2,120}$/.test(slug)) return;
-    const cleanVariant = variant.trim().slice(0, 40);
+    const devPrefix =
+      typeof window !== 'undefined' && window.matchMedia?.('(max-width: 820px), (pointer: coarse)').matches ? 'm' : 'd';
+    const rawVar = variant.trim().toLowerCase();
+    const tagged = event === 'download' ? `${devPrefix}:${rawVar || 'original'}` : rawVar;
+    const cleanVariant = tagged.slice(0, 40);
     const payload = cleanVariant ? JSON.stringify({ slug, event, variant: cleanVariant }) : JSON.stringify({ slug, event });
     if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
       const ok = navigator.sendBeacon('/api/hit', new Blob([payload], { type: 'application/json' }));

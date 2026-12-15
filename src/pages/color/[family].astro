@@ -51,7 +51,12 @@ const breadcrumbJsonLd = {
   </nav>
 
   <h1>{meta.label} wallpapers</h1>
-  <p class="muted prose">{meta.intro}</p>
+  <p class="muted prose">
+    {meta.intro}
+    {family === 'green' && (
+      <> Looking specifically for widescreen monitor backgrounds? Explore our dedicated <a href="/4k/green/">Green 4K Desktop Wallpapers (3840×2160)</a> hub.</>
+    )}
+  </p>
 
   <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />
   <Ad placement="top-banner" />

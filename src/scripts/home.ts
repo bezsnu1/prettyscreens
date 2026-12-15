@@ -17,24 +17,35 @@ import { RECENT_KEY, SAVED_KEY, escHtml, getSearchIndexUrl, readStringList, safe
 }
 
 // Device tabs: default to this screen's shape (phones / <=820px -> Phone, desktop -> Desktop), switchable.
-const isPhoneView = () => window.matchMedia('(max-width: 820px), (max-aspect-ratio: 1/1)').matches;
+const phoneMq = window.matchMedia('(max-width: 820px), (max-aspect-ratio: 1/1)');
+const isPhoneView = () => phoneMq.matches;
 const dev = document.getElementById('home-device-bar');
 if (dev) {
   const dBtns = dev.querySelectorAll<HTMLElement>('[data-orient]');
   const setDev = (val: string) =>
     dBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-orient') === val)));
-  setDev(
-    new URLSearchParams(window.location.search).get('orient') ||
-      (isPhoneView() ? 'portrait' : 'landscape'),
-  );
+  let userPicked = new URLSearchParams(window.location.search).has('orient');
+  const syncFromViewport = () => {
+    const orient = new URLSearchParams(window.location.search).get('orient') || (isPhoneView() ? 'portrait' : 'landscape');
+    setDev(orient);
+    return orient;
+  };
+  syncFromViewport();
+  phoneMq.addEventListener('change', () => {
+    if (userPicked) return;
+    const o = syncFromViewport();
+    window.dispatchEvent(new CustomEvent('wh-grid-orient', { detail: { orient: o } }));
+  });
   dBtns.forEach((b) =>
     b.addEventListener('click', () => {
+      userPicked = true;
       const o = b.getAttribute('data-orient') || 'landscape';
       setDev(o);
       window.dispatchEvent(new CustomEvent('wh-grid-orient', { detail: { orient: o } }));
     }),
   );
   window.addEventListener('wh-grid-reset', (e) => {
+    userPicked = false;
     const detail = (e as CustomEvent<{ orient?: string }>).detail;
     setDev(detail?.orient || (isPhoneView() ? 'portrait' : 'landscape'));
   });

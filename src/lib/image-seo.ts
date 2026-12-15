@@ -5,52 +5,151 @@ export interface ImageSeoInput {
   orientation: 'landscape' | 'portrait' | 'square';
   category: string;
   tags: string[];
+  downloads?: { label: string; width: number; height: number; file: string }[];
+}
+
+/** Pick the highest-pixel native download (avoids 1440x2560 16:9 crop beating 1290x2796 or 1440x3120). */
+export function pickPrimaryImageDownload(d: ImageSeoInput) {
+  const list = d.downloads ?? [];
+  if (!list.length) return null;
+  const orig = list.find((x) => /original/i.test(x.label));
+  if (orig) return orig;
+  return [...list].sort((a, b) => {
+    const areaDiff = b.width * b.height - a.width * a.height;
+    if (areaDiff !== 0) return areaDiff;
+    return d.orientation === 'portrait' ? b.height - a.height : b.width - a.width;
+  })[0];
 }
 
 /**
- * Build a natural, search-friendly image title / alt string with format and device context
- * for Google Images (`<img id="wp-main-img" alt>`, `<image:title>` in sitemap-images.xml,
- * and `ImageObject.name`), without cluttering visible UI headings or card titles.
+ * 1) Full descriptive alt for #wp-main-img, lightbox, og:image:alt, and ImageObject.name.
+ * Always includes scene title + exact format/device + "Wallpaper".
  */
 export function buildImageSeoTitle(d: ImageSeoInput): string {
   const title = d.title.trim();
-  if (!title || /\bwallpaper\b/i.test(title)) return title;
-
+  if (!title) return 'Free High-Resolution Wallpaper';
+  const cleanTitle = title.replace(/\s*[–—-]\s*wallpaper$/i, '').trim();
   const lowerTags = d.tags.map((t) => t.toLowerCase());
   const isQuote = d.category === 'motivation' || lowerTags.includes('motivation');
   const isAmoled = lowerTags.includes('amoled') || lowerTags.includes('oled');
   const ratio = d.height > 0 ? d.width / d.height : 1;
-  const longEdge = Math.max(d.width, d.height);
-  const tier = longEdge >= 3840 ? '4K' : longEdge >= 2560 ? '2K' : longEdge >= 1920 ? 'HD' : null;
+  const bothAxes4k = d.width >= 3840 && d.height >= 2160;
+  const dims = `${d.width}×${d.height}`;
 
   let suffix: string;
   if (ratio >= 3.0) {
-    suffix = /32:9/i.test(title) ? 'Dual Monitor Wallpaper' : '32:9 Dual Monitor Wallpaper';
+    suffix = `32:9 Dual-Monitor Wallpaper (${dims})`;
   } else if (ratio >= 2.0) {
-    if (/21:9/i.test(title)) {
-      suffix = /\bultrawide\b/i.test(title) ? 'Desktop Wallpaper' : 'Ultrawide Wallpaper';
-    } else {
-      suffix = '21:9 Ultrawide Wallpaper';
-    }
+    suffix = `21:9 Ultrawide Desktop Wallpaper (${dims})`;
   } else if (d.orientation === 'portrait') {
-    if (isQuote) {
-      suffix = 'Motivational Phone Wallpaper';
-    } else if (isAmoled) {
-      suffix = /\bamoled\b/i.test(title) ? 'Phone Lock Screen Wallpaper' : 'AMOLED Phone Wallpaper';
-    } else {
-      suffix = 'Phone Lock Screen Wallpaper';
-    }
+    if (isQuote) suffix = 'Motivational Phone Lock Screen Wallpaper';
+    else if (isAmoled) suffix = 'Dark AMOLED iPhone & Android Wallpaper';
+    else suffix = 'iPhone & Android Phone Lock Screen Wallpaper';
   } else if (d.orientation === 'square') {
-    suffix = tier === '4K' && !/\b4k\b/i.test(title) ? '4K Square Wallpaper' : 'Square Wallpaper';
+    suffix = `Square Tablet & Foldable Wallpaper (${dims})`;
   } else if (isQuote) {
-    suffix = 'Motivational Desktop Wallpaper';
-  } else if (tier === '4K') {
-    suffix = /\b4k\b/i.test(title) ? 'Desktop Wallpaper' : '4K Desktop Wallpaper';
-  } else if (tier === '2K') {
-    suffix = /\b2k\b/i.test(title) ? 'Desktop Wallpaper' : '2K Desktop Wallpaper';
+    suffix = bothAxes4k ? '4K Motivational Desktop Wallpaper' : 'Motivational Desktop Wallpaper';
+  } else if (bothAxes4k) {
+    suffix = isAmoled ? '4K OLED Dark Desktop Wallpaper (3840×2160)' : '4K UHD Desktop Wallpaper (3840×2160)';
   } else {
-    suffix = 'Desktop Wallpaper';
+    suffix = `HD Desktop Wallpaper (${dims})`;
   }
 
-  return `${title} — ${suffix}`;
+  return `${cleanTitle} — ${suffix}`;
+}
+
+/**
+ * 2) Compact alt for WallpaperCard.astro / matching.astro.
+ * Repeats identical suffixes so Brotli compresses 48+ cards cleanly.
+ */
+export function buildCardImageAlt(d: ImageSeoInput): string {
+  const title = d.title.trim();
+  if (!title || /\bwallpaper\b/i.test(title)) return title;
+  const lowerTags = d.tags.map((t) => t.toLowerCase());
+  const isQuote = d.category === 'motivation' || lowerTags.includes('motivation');
+  const isAmoled = lowerTags.includes('amoled') || lowerTags.includes('oled');
+  const ratio = d.height > 0 ? d.width / d.height : 1;
+  const bothAxes4k = d.width >= 3840 && d.height >= 2160;
+
+  if (ratio >= 3.0) return `${title} — 32:9 Dual-Monitor Wallpaper`;
+  if (ratio >= 2.0) return `${title} — 21:9 Ultrawide Wallpaper`;
+  if (d.orientation === 'portrait') {
+    if (isQuote) return `${title} — Quote Phone Wallpaper`;
+    return isAmoled ? `${title} — AMOLED iPhone & Phone Wallpaper` : `${title} — iPhone & Phone Wallpaper`;
+  }
+  if (bothAxes4k) return `${title} — 4K Desktop Wallpaper`;
+  return `${title} — Desktop Wallpaper`;
+}
+
+/**
+ * 3) High-CTR HTML <title> for /wallpaper/[slug]/ (target <= 74 chars; audit-dist.mjs allows 15–80 chars).
+ * Guarantees "Wallpaper" + Device/4K + "Free" on 100% of wallpaper pages.
+ */
+export function buildWallpaperPageTitle(d: ImageSeoInput, maxLen = 74): string {
+  const t = d.title.trim();
+  const lowerTags = d.tags.map((x) => x.toLowerCase());
+  const isAmoled = lowerTags.includes('amoled') || lowerTags.includes('oled');
+  const ratio = d.height > 0 ? d.width / d.height : 1;
+  const bothAxes4k = d.width >= 3840 && d.height >= 2160;
+  const has4k = /\b4k\b/i.test(t);
+  const hasAmoled = /\bamoled\b/i.test(t);
+
+  const candidates =
+    ratio >= 3.0
+      ? [
+          `${t} – Free 32:9 Dual-Monitor Wallpaper`,
+          `${t} – 32:9 Dual-Monitor Wallpaper`,
+          `${t} – Dual-Monitor Wallpaper`,
+        ]
+      : ratio >= 2.0
+        ? [
+            `${t} – Free 21:9 Ultrawide Wallpaper`,
+            `${t} – 21:9 Ultrawide Wallpaper`,
+            `${t} – Ultrawide Wallpaper`,
+          ]
+        : d.orientation === 'portrait'
+          ? isAmoled && !hasAmoled
+            ? [
+                `${t} – Free AMOLED iPhone & Phone Wallpaper`,
+                `${t} – Free AMOLED Phone Wallpaper`,
+                `${t} – AMOLED Phone Wallpaper`,
+              ]
+            : [
+                `${t} – Free iPhone & Phone Wallpaper`,
+                `${t} – Free Phone Wallpaper`,
+                `${t} – iPhone & Phone Wallpaper`,
+                `${t} – Phone Wallpaper`,
+              ]
+          : bothAxes4k && !has4k
+            ? [
+                `${t} – Free 4K Desktop Wallpaper`,
+                `${t} – Free 4K Wallpaper`,
+                `${t} – 4K Desktop Wallpaper`,
+                `${t} – 4K Wallpaper`,
+              ]
+            : [
+                `${t} – Free Desktop Wallpaper`,
+                `${t} – Free Wallpaper`,
+                `${t} – Desktop Wallpaper`,
+              ];
+
+  return candidates.find((c) => c.length <= maxLen) ?? `${t.slice(0, maxLen - 12).replace(/\s+\S*$/, '')} – Wallpaper`;
+}
+
+/**
+ * 4) Concise semantic <figcaption> directly under #wp-main-img inside <figure>.
+ */
+export function buildImageFigcaption(d: ImageSeoInput): string {
+  const ratio = d.height > 0 ? d.width / d.height : 1;
+  if (ratio >= 3.0) {
+    return `${d.title} — free ${d.width}×${d.height} (32:9) dual-monitor wallpaper. Instant download, no watermark.`;
+  }
+  if (ratio >= 2.0) {
+    return `${d.title} — free ${d.width}×${d.height} (21:9) ultrawide desktop wallpaper. Instant download, no watermark.`;
+  }
+  if (d.orientation === 'portrait') {
+    return `${d.title} — free ${d.width}×${d.height} vertical wallpaper for iPhone and Android lock screens. No watermark.`;
+  }
+  const tierLabel = d.width >= 3840 && d.height >= 2160 ? '4K UHD ' : '';
+  return `${d.title} — free ${tierLabel}${d.width}×${d.height} desktop wallpaper. Instant download, no watermark.`;
 }

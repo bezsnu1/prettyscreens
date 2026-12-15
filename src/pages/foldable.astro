@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import Grid from '../components/Grid.astro';
+import Ad from '../components/Ad.astro';
+import { curateOrder, getBrowseWallpapers, img } from '../lib/utils';
+import { isAmoledWallpaper } from '../lib/wallpaper-predicates.mjs';
+
+const all = await getBrowseWallpapers();
+const INNER_CATS = new Set(['minimal', 'architecture', 'dark', 'nature', 'space']);
+
+const innerItems = curateOrder(
+  all.filter(
+    (w) =>
+      w.data.orientation === 'landscape' &&
+      w.data.width >= 3840 &&
+      w.data.height >= 2160 &&
+      INNER_CATS.has(w.data.category),
+  ),
+);
+
+const coverRaw = all.filter((w) => w.data.orientation === 'portrait' && w.data.width >= 1440);
+const coverPriority = (w: (typeof coverRaw)[number]) =>
+  isAmoledWallpaper(w) || w.data.tags.includes('aesthetic') ? 1 : 0;
+const coverItems = curateOrder(coverRaw).sort((a, b) => coverPriority(b) - coverPriority(a));
+
+const combinedForSchema = [...innerItems.slice(0, 10), ...coverItems.slice(0, 10)];
+const pageUrl = new URL('/foldable/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Foldable Phone Wallpapers', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Foldable Phone Wallpapers',
+    url: pageUrl,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: innerItems.length + coverItems.length,
+      itemListElement: combinedForSchema.map((w, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
+        name: w.data.title,
+        image: new URL(img(w.data.thumb), Astro.site).href,
+      })),
+    },
+  },
+];
+---
+<Base
+  title="Foldable Phone Wallpapers – Galaxy Z Fold, Flip & Pixel"
+  description="Free crisp wallpapers for Galaxy Z Fold, Z Flip, and Pixel Fold inner and cover screens. High-resolution 4K and AMOLED frames with zero watermarks."
+  image={innerItems[0] ? img(innerItems[0].data.preview) : undefined}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Foldable Phones</span>
+  </nav>
+
+  <h1>Foldable Phone Wallpapers</h1>
+  <p class="muted prose">
+    Foldable screens ask for two very different compositions: a near-square inner canvas that stays clean across the center hinge, and a tall cover screen that keeps the clock legible at a glance. This curated selection pairs high-resolution 4K scenes with calm center geometry for Galaxy Z Fold and Pixel Fold inner displays alongside sharp QHD+ vertical frames for outer cover screens and Galaxy Z Flip panels—all free and watermark-free.
+  </p>
+
+  <ul class="chips" aria-label="Jump to foldable screen section" style="margin:1rem 0 1.4rem;">
+    <li><a href="#inner-display">Inner Display · 4K ({innerItems.length})</a></li>
+    <li><a href="#cover-screen">Cover &amp; Flip Screen · QHD+ ({coverItems.length})</a></li>
+    <li><a href="/guides/foldable-phone-wallpapers/">Foldable Setup Guide</a></li>
+    <li><a href="/create/">Crop Custom Size</a></li>
+  </ul>
+
+  <section id="inner-display" aria-labelledby="inner-display-heading">
+    <div class="section-head">
+      <h2 id="inner-display-heading">Inner Display (4K Calm-Center for Z Fold &amp; Pixel Fold)</h2>
+      <span class="section-count">{innerItems.length} 4K scenes</span>
+    </div>
+    <p class="muted prose" style="margin-bottom:1rem;">
+      Full 3840×2160 widescreen scenes with open skies, soft shadows, and balanced composition that crop cleanly to near-square inner OLED panels without splitting the focal point on the crease.
+    </p>
+    <Grid items={innerItems} filterable={true} order="featured" pageSize={12} maxSsrItems={36} />
+  </section>
+
+  <section id="cover-screen" aria-labelledby="cover-screen-heading" style="margin-top:2.75rem;">
+    <div class="section-head">
+      <h2 id="cover-screen-heading">Cover &amp; Flip Screen (QHD+ AMOLED &amp; Aesthetic)</h2>
+      <span class="section-count">{coverItems.length} vertical frames</span>
+    </div>
+    <p class="muted prose" style="margin-bottom:1rem;">
+      Tall 1440px+ vertical photographs with clean headroom for outer cover clocks and Galaxy Z Flip lock screens, with deep AMOLED dark tones leading the list.
+    </p>
+    <Grid items={coverItems} filterable={true} order="featured" pageSize={12} maxSsrItems={36} eagerCount={0} />
+  </section>
+
+  <section class="device-guide-box prose" aria-labelledby="foldable-tips-heading">
+    <h2 id="foldable-tips-heading">Setting separate wallpapers on each foldable screen</h2>
+    <p>
+      Want exact dimensions for your outer and inner panels? Read our <a href="/guides/foldable-phone-wallpapers/">Foldable Phone Wallpapers guide</a> for Galaxy Z Fold, Z Flip, and Pixel Fold step-by-step setup, or browse <a href="/devices/samsung-galaxy-ultra/">Samsung Galaxy Ultra</a>, <a href="/android/">Android AMOLED</a>, and <a href="/create/">Wallpaper Maker</a> for custom crops.
+    </p>
+  </section>
+
+  <Ad placement="top-banner" />
+</Base>

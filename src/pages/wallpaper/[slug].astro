@@ -15,7 +15,7 @@ import { COLOR_META, getAllWallpapers, familyOf, getResolutionTier, getWallpaper
 import { getMatchingSets } from '../../lib/pairs';
 import { buildEditQuoteHref } from '../../lib/motivation-sources';
 import { getIndexableTagSlugs } from '../../lib/tags';
-import { buildImageSeoTitle } from '../../lib/image-seo';
+import { buildImageFigcaption, buildImageSeoTitle, buildWallpaperPageTitle, pickPrimaryImageDownload } from '../../lib/image-seo';
 import { SITE } from '../../site.config.mjs';
 
 export async function getStaticPaths() {
@@ -157,7 +157,8 @@ const mainSizes = hasDetail
   : portraitHeroes.length
     ? '(min-width: 821px) 460px, 100vw'
     : undefined;
-const fullUrl = img(d.downloads[0].file);
+const primaryDl = pickPrimaryImageDownload(d) ?? d.downloads[0];
+const fullUrl = img(primaryDl.file);
 const worksGreatOn = [
   ...(d.orientation === 'portrait' ? ['iPhone 16 Pro / Super Retina', 'Galaxy & Pixel OLED'] : []),
   ...(d.orientation === 'landscape' ? ['MacBook 4K Retina', 'Windows 11 Desktop'] : []),
@@ -167,7 +168,8 @@ const worksGreatOn = [
 ].slice(0, 4);
 const pageAbsUrl = new URL(`/wallpaper/${wp.id}/`, Astro.site).href;
 const fullAbsUrl = new URL(fullUrl, Astro.site).href;
-const termsUrl = new URL('/terms/', Astro.site).href;
+const previewAbsUrl = new URL(previewUrl, Astro.site).href;
+const licenseUrl = new URL('/terms/#personal-use-license', Astro.site).href;
 // 2:3 pin image from scripts/pin-images.mjs when present, else the full-size file
 const pinFile = `/wallpapers/${wp.id}/pin.jpg`;
 const pinMediaUrl = fs.existsSync(path.join(process.cwd(), 'public', pinFile.slice(1)))
@@ -175,7 +177,7 @@ const pinMediaUrl = fs.existsSync(path.join(process.cwd(), 'public', pinFile.sli
   : fullAbsUrl;
 const pinterestHref = `https://www.pinterest.com/pin/create/button/?url=${encodeURIComponent(pageAbsUrl)}&media=${encodeURIComponent(pinMediaUrl)}&description=${encodeURIComponent(`${d.title} – Free wallpaper from ${SITE.name}`)}`;
 
-const primaryExt = d.downloads[0].file.split('.').pop()?.toLowerCase();
+const primaryExt = primaryDl.file.split('.').pop()?.toLowerCase();
 const encodingFormat =
   primaryExt === 'webp'
     ? 'image/webp'
@@ -186,30 +188,34 @@ const encodingFormat =
         : 'image/jpeg';
 const publishedDate = d.added.toISOString().slice(0, 10);
 const imageSeoTitle = buildImageSeoTitle(d);
+const figcaptionText = buildImageFigcaption(d);
 
 const imageJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ImageObject',
+  '@id': `${pageAbsUrl}#primaryimage`,
   name: imageSeoTitle,
-  caption: d.description,
+  alternateName: d.title,
+  caption: figcaptionText,
   description: d.description,
   url: pageAbsUrl,
   contentUrl: fullAbsUrl,
-  thumbnailUrl: new URL(img(d.thumb), Astro.site).href,
+  thumbnailUrl: previewAbsUrl,
   representativeOfPage: true,
   isAccessibleForFree: true,
   encodingFormat,
-  width: d.width,
-  height: d.height,
+  width: primaryDl.width,
+  height: primaryDl.height,
   datePublished: publishedDate,
   uploadDate: publishedDate,
   keywords: d.tags.join(', '),
-  license: termsUrl,
-  acquireLicensePage: termsUrl,
-  creditText: SITE.name,
-  copyrightNotice: SITE.name,
+  license: licenseUrl,
+  acquireLicensePage: pageAbsUrl,
+  creditText: `${SITE.name} (prettyscreens.com)`,
+  copyrightNotice: `© ${d.added.getUTCFullYear()} ${SITE.name} — Free for personal screen use`,
   creator: {
     '@type': 'Organization',
+    '@id': `${new URL('/', Astro.site).href}#organization`,
     name: SITE.name,
     url: new URL('/', Astro.site).href,
   },
@@ -234,18 +240,11 @@ const breadcrumbJsonLd = {
     },
   ],
 };
-const has4kInTitle = /\b4k\b/i.test(d.title);
-const tierTag = tier === '4K' && !has4kInTitle ? '4K ' : '';
-const pageTitle =
-  [
-    `${d.title} – Free ${tierTag}Wallpaper`,
-    `${d.title} – ${tierTag}Wallpaper`,
-    `${d.title} Wallpaper`,
-    d.title,
-  ].find((t) => t.length <= 60) ?? d.title;
+const pageTitle = buildWallpaperPageTitle(d, 74);
 ---
 <Base
   title={pageTitle}
+  maxTitleLength={74}
   description={d.description}
   image={previewUrl}
   imageWidth={previewW}
@@ -272,6 +271,7 @@ const pageTitle =
       <DevicePreview
         title={d.title}
         alt={imageSeoTitle}
+        figcaption={figcaptionText}
         orientation={d.orientation}
         color={d.color}
         previewUrl={previewUrl}
@@ -314,7 +314,7 @@ const pageTitle =
 
       {partner && (
         <a class="wp-match" href={`/wallpaper/${partner.id}/`}>
-          <img src={img(partner.data.thumb)} alt="" loading="lazy" decoding="async" width={partner.data.width} height={partner.data.height} />
+          <img src={img(partner.data.thumb)} alt="" loading="lazy" decoding="async" width="120" height={Math.round((120 * partner.data.height) / partner.data.width)} />
           <span>
             <strong>{partner.data.orientation === 'portrait' ? 'Matching phone wallpaper' : 'Matching desktop wallpaper'}</strong>
             <span class="muted">Same scene, framed for your {partner.data.orientation === 'portrait' ? 'phone' : 'computer'} →</span>
@@ -329,7 +329,7 @@ const pageTitle =
         <dd>{d.width}×{d.height}{tier ? ` (${tier})` : ''}</dd>
         <dt>Orientation</dt>
         <dd>{titleCase(d.orientation)}</dd>
-        <dt hidden>Black pixels</dt>
+        <dt hidden>Dark OLED area</dt>
         <dd id="wp-amoled-pct" hidden></dd>
         <dt>Main color</dt>
         <dd class="color-dd">

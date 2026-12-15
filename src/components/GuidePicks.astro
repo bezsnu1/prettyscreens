@@ -1,10 +1,14 @@
 ---
 import Grid from './Grid.astro';
 import { getPickWallpapers } from '../lib/utils';
+import { luma } from '../lib/collections';
+import { isAmoledWallpaper } from '../lib/wallpaper-predicates.mjs';
 
 interface Props {
   /** Which screens the guide is about. */
   device: 'phone' | 'desktop';
+  /** Optional tone filter so dark/AMOLED guides show genuinely dark/AMOLED picks. */
+  tone?: 'amoled' | 'dark';
   heading?: string;
   /** "See all" link shown next to the heading. */
   href?: string;
@@ -12,13 +16,32 @@ interface Props {
   count?: number;
 }
 
-const { device, heading, href, linkText, count = 4 } = Astro.props;
+const { device, tone, heading, href, linkText, count = 4 } = Astro.props;
 const wanted = device === 'phone' ? 'portrait' : 'landscape';
-const picks = (await getPickWallpapers()).filter((w) => w.data.orientation === wanted).slice(0, count);
-const title = heading ?? (device === 'phone' ? 'Try it with a phone wallpaper' : 'Try it with a desktop wallpaper');
-const link = href ?? (device === 'phone' ? '/phone/' : '/desktop/');
-const text = linkText ?? (device === 'phone' ? 'All phone wallpapers →' : 'All desktop wallpapers →');
-const id = `guide-picks-${device}`;
+const pool = (await getPickWallpapers()).filter((w) => w.data.orientation === wanted);
+const filtered =
+  tone === 'amoled'
+    ? pool.filter((w) => isAmoledWallpaper(w) && luma(w) < 40)
+    : tone === 'dark'
+      ? pool.filter((w) => isAmoledWallpaper(w) || luma(w) < 55)
+      : pool;
+const picks = (filtered.length >= count ? filtered : pool).slice(0, count);
+const title =
+  heading ??
+  (tone === 'amoled'
+    ? 'Try it with an AMOLED wallpaper'
+    : device === 'phone'
+      ? 'Try it with a phone wallpaper'
+      : 'Try it with a desktop wallpaper');
+const link = href ?? (tone === 'amoled' ? '/amoled/' : device === 'phone' ? '/phone/' : '/desktop/');
+const text =
+  linkText ??
+  (tone === 'amoled'
+    ? 'All AMOLED wallpapers →'
+    : device === 'phone'
+      ? 'All phone wallpapers →'
+      : 'All desktop wallpapers →');
+const id = `guide-picks-${device}${tone ? `-${tone}` : ''}`;
 ---
 {picks.length > 0 && (
   <section aria-labelledby={id}>

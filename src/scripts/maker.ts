@@ -1,4 +1,5 @@
 // Wallpaper Maker 3.0 (components/Maker.astro). Everything runs locally in the browser; nothing is uploaded.
+import { trackHit } from './shared';
 import {
   clampCustomDim,
   clampFloat,
@@ -1540,6 +1541,7 @@ function init(app: HTMLElement) {
         return;
       }
       triggerDownload(r.blob, `my-wallpaper-${r.w}x${r.h}.${r.ext}`);
+      trackHit('wallpaper-maker', 'download', `${r.w}x${r.h}`);
       status.textContent =
         r.h >= r.w
           ? `Saved ${r.w}×${r.h} (${r.ext.toUpperCase()}). Set it as your lock or home screen.`
@@ -1563,6 +1565,7 @@ function init(app: HTMLElement) {
       triggerDownload(desk.blob, `my-wallpaper-desktop-${desk.w}x${desk.h}.${desk.ext}`);
       await new Promise((r) => setTimeout(r, 360));
       triggerDownload(phone.blob, `my-wallpaper-phone-${phone.w}x${phone.h}.${phone.ext}`);
+      trackHit('wallpaper-maker', 'download', 'pair');
       status.textContent = `Saved matching pair: Desktop 3840×2160 and Phone 1290×2796 (${desk.ext.toUpperCase()}).`;
     } finally {
       exporting = false;

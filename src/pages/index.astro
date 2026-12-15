@@ -9,8 +9,11 @@ import { SITE } from '../site.config.mjs';
 import { COLOR_META, getBrowseWallpapers, img, titleCase, slugify, type ColorFamily } from '../lib/utils';
 import { builtSeasons } from '../lib/seasons';
 import { homeGallery, HOME_MORE_URL } from '../lib/home-gallery';
+import { getMatchingSets } from '../lib/pairs';
 
 const all = await getBrowseWallpapers();
+const matchingSets = await getMatchingSets();
+const featuredPairs = [...matchingSets].reverse().slice(0, 3);
 // In-season landing page links: the specific holiday wins over the general season (home.ts shows the
 // first one whose months include today's month, so it switches without a redeploy).
 const SEASON_PRIORITY = ['christmas', 'new-year', 'halloween', 'spring', 'winter'];
@@ -22,7 +25,6 @@ const buildMonth = new Date().getMonth() + 1;
 const buildSeason = seasonLinks.find((s) => s.months.includes(buildMonth));
 const categories = [...new Set(all.map((w) => w.data.category))].sort();
 const desktopItems = all.filter((w) => w.data.orientation === 'landscape');
-const phoneItems = all.filter((w) => w.data.orientation === 'portrait');
 
 // Homepage gallery: computers see desktop wallpapers, phones see phone wallpapers (Grid picks by
 // screen shape), in the curated "Featured" order. Only the first page per device is in this HTML;
@@ -108,7 +110,12 @@ const websiteJsonLd = {
   },
 };
 ---
-<Base jsonLd={[organizationJsonLd, websiteJsonLd]} preloadFont={false}>
+<Base
+  title="Free Desktop & Phone Wallpapers"
+  description="Find a wallpaper for your phone, desktop or ultrawide monitor. Choose matching sets, preview the crop and download for free without signing up."
+  jsonLd={[organizationJsonLd, websiteJsonLd]}
+  preloadFont={false}
+>
   <section class="hero" slot="hero" aria-labelledby="hero-heading">
     {featured && (
       <picture>
@@ -135,20 +142,21 @@ const websiteJsonLd = {
     )}
     <div class="hero-scrim" aria-hidden="true"></div>
     <div class="hero-inner">
-      <h1 id="hero-heading">Wallpapers worth looking at.</h1>
+      <h1 id="hero-heading">Wallpapers for your phone and desktop.</h1>
       <p class="hero-lead">
-        {all.length} true 4K desktop, AMOLED phone, and 32:9 dual-monitor wallpapers. Checked at 100% zoom—no watermarks, no sign-up.
+        {all.length} curated 4K, AMOLED, and 32:9 wallpapers. Free downloads, checked at 100% zoom—no account or watermark.
       </p>
       <form class="hero-search" action="/search/" method="get" role="search">
         <label class="sr-only" for="hero-search-input">Search wallpapers</label>
-        <input id="hero-search-input" type="search" name="q" placeholder="Try “amoled” or “4k dark”" autocomplete="off" />
+        <input id="hero-search-input" type="search" name="q" placeholder="Try “green 4K” or “black AMOLED”" autocomplete="off" />
         <button type="submit" class="btn">Search</button>
       </form>
-      <nav class="hero-links" aria-label="Browse">
-        <a href="/desktop/">Desktop <span>{desktopItems.length}</span></a>
-        <a href="/phone/">Phone <span>{phoneItems.length}</span></a>
-        <a href="/motivation/">Motivation</a>
-        <a href="/matching/">Matching sets</a>
+      <nav class="hero-links" aria-label="Featured hubs">
+        <a href="/4k/">4K UHD</a>
+        <a href="/amoled/">AMOLED</a>
+        <a href="/matching/">Matching sets <span>{matchingSets.length}</span></a>
+        <a href="/foldable/">Foldable</a>
+        <a href="/devices/odyssey-g9/">Dual 32:9</a>
         <a href="/calendar/">Calendar</a>
         {seasonLinks.map((s) => (
           <a href={`/${s.slug}/`} data-season-months={s.months.join(',')} hidden={s !== buildSeason}>{s.name}</a>
@@ -193,6 +201,38 @@ const websiteJsonLd = {
     </div>
     <div class="grid personal-grid" id="personal-grid"></div>
   </section>
+
+  {featuredPairs.length > 0 && (
+    <section aria-labelledby="matching-heading" class="home-matching">
+      <div class="section-head">
+        <div>
+          <h2 id="matching-heading">Matching desktop &amp; phone sets</h2>
+          <p class="muted home-matching-sub">
+            {matchingSets.length} coordinated pairs composed twice—once in 4K widescreen, once upright for your lock screen.
+          </p>
+        </div>
+        <a class="section-link" href="/matching/">All {matchingSets.length} sets →</a>
+      </div>
+      <div class="home-pair-grid">
+        {featuredPairs.map(({ desktop, phone }) => (
+          <article class="home-pair-card">
+            <div class="home-pair-media">
+              <a class="home-pair-desk" href={`/wallpaper/${desktop.id}/`} aria-label={`${desktop.data.title} (Desktop 4K)`} style={`background:${desktop.data.color}`}>
+                <img src={img(desktop.data.thumb)} alt={desktop.data.title} width="600" height="338" loading="lazy" decoding="async" />
+              </a>
+              <a class="home-pair-phone" href={`/wallpaper/${phone.id}/`} aria-label={`${phone.data.title} (Phone)`} style={`background:${phone.data.color}`}>
+                <img src={img(phone.data.thumb)} alt={phone.data.title} width="260" height="563" loading="lazy" decoding="async" />
+              </a>
+            </div>
+            <div class="home-pair-meta">
+              <a class="home-pair-title" href={`/wallpaper/${desktop.id}/`}>{desktop.data.title}</a>
+              <span class="home-pair-dims muted">4K Desktop + QHD+ Phone</span>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
 
   <Ad placement="top-banner" />
 

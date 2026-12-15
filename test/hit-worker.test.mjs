@@ -28,6 +28,12 @@ test('parseHitPayload accepts valid download and save payloads', () => {
   const crop = parseHitPayload(JSON.stringify({ slug: 'alpine-cabin-4k', event: 'download', variant: 'crop:1290x2796' }));
   assert.deepEqual(crop, { ok: true, slug: 'alpine-cabin-4k', event: 'download', variant: 'crop:1290x2796' });
 
+  const mobileSplit = parseHitPayload(JSON.stringify({ slug: 'alpine-cabin-4k', event: 'download', variant: 'm:crop:1290x2796' }));
+  assert.deepEqual(mobileSplit, { ok: true, slug: 'alpine-cabin-4k', event: 'download', variant: 'm:crop:1290x2796' });
+
+  const desktopSplit = parseHitPayload(JSON.stringify({ slug: 'alpine-cabin-4k', event: 'download', variant: 'd:3840x2160' }));
+  assert.deepEqual(desktopSplit, { ok: true, slug: 'alpine-cabin-4k', event: 'download', variant: 'd:3840x2160' });
+
   const save = parseHitPayload(JSON.stringify({ slug: 'alpine-cabin-4k', event: 'save' }));
   assert.deepEqual(save, { ok: true, slug: 'alpine-cabin-4k', event: 'save', variant: '' });
 });

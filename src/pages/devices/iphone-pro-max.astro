@@ -1,0 +1,80 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import Ad from '../../components/Ad.astro';
+import { curateOrder, getBrowseWallpapers, img } from '../../lib/utils';
+import { isAmoledWallpaper } from '../../lib/wallpaper-predicates.mjs';
+
+const all = await getBrowseWallpapers();
+const nativeProMax = all.filter(
+  (w) => w.data.orientation === 'portrait' && w.data.width >= 1440 && w.data.height >= 2868,
+);
+const priority = (w: (typeof nativeProMax)[number]) =>
+  w.data.tags.includes('aesthetic') || isAmoledWallpaper(w) || w.data.category === 'nature' ? 1 : 0;
+const items = curateOrder(nativeProMax).sort((a, b) => priority(b) - priority(a));
+
+const pageUrl = new URL('/devices/iphone-pro-max/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'iPhone Wallpapers', item: new URL('/iphone/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'iPhone 16 & 17 Pro Max', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'iPhone 16 & 17 Pro Max Wallpapers (1320×2868)',
+    url: pageUrl,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items.slice(0, 20).map((w, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
+        name: w.data.title,
+        image: new URL(img(w.data.thumb), Astro.site).href,
+      })),
+    },
+  },
+];
+---
+<Base
+  title="iPhone 16 & 17 Pro Max Wallpapers – 1320×2868 Depth OLED"
+  description="Download free sharp 1320×2868 wallpapers for iPhone 16 Pro Max and 17 Pro Max Super Retina OLED displays. Clock-safe upper framing, zero watermarks."
+  image={items[0] ? img(items[0].data.preview) : undefined}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/iphone/">iPhone</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">iPhone 16 &amp; 17 Pro Max</span>
+  </nav>
+
+  <div class="section-head" style="align-items:flex-end;">
+    <div>
+      <h1>iPhone 16 &amp; 17 Pro Max Wallpapers (1320×2868)</h1>
+      <p class="muted prose">
+        Sized for the 6.9-inch 1320×2868 Super Retina XDR OLED display on iPhone 16 Pro Max and iPhone 17 Pro Max. Every vertical photograph starts at 1440×3120 or larger so fine texture stays crisp after iOS scaling, with clean sky, plaster, or pure <code>#000000</code> black kept across the top third to leave clear room for the Dynamic Island, lock-screen clock, widgets, and iOS Depth Effect layering.
+      </p>
+    </div>
+    <span class="section-count" style="flex-shrink:0;">{items.length} native picks</span>
+  </div>
+
+  <Grid items={items} ranked={items.slice(0, 48).map((wp, rank) => ({ wp, rank }))} filterable={true} order="featured" />
+
+  <section class="device-guide-box prose" aria-labelledby="iphone-promax-tips-heading">
+    <h2 id="iphone-promax-tips-heading">Depth Effect &amp; Dynamic Island tips for 6.9-inch iPhones</h2>
+    <p>
+      Browse exact <a href="/resolution/1320x2868/">1320×2868 resolution downloads</a>, explore all <a href="/iphone/">iPhone wallpapers</a>, or frame your own photo in the <a href="/create/">Wallpaper Maker</a>. Setting up Lock Screen layering? Read our <a href="/guides/iphone-depth-effect/">iPhone Depth Effect guide</a>, <a href="/guides/home-screen-widget-spacing/">Home Screen widget spacing guide</a>, and <a href="/guides/iphone/">iPhone setup guide</a>.
+    </p>
+  </section>
+
+  <Ad placement="top-banner" />
+</Base>

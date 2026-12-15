@@ -2,12 +2,14 @@
 import Base from '../layouts/Base.astro';
 import { SITE } from '../site.config.mjs';
 import { getWallpapers, isMotivation } from '../lib/utils';
+import { isAmoledWallpaper, isTrue4kWallpaper } from '../lib/wallpaper-predicates.mjs';
 
 const all = await getWallpapers();
-const count4k = all.filter((w) => Math.max(w.data.width, w.data.height) >= 3840).length;
-const countQuotes = all.filter(isMotivation).length;
-const countPhotos = all.length - countQuotes;
-const countAmoled = all.filter((w) => w.data.tags.some((t) => ['amoled', 'oled'].includes(t.toLowerCase()))).length;
+const browse = all.filter((w) => !isMotivation(w));
+const count4k = browse.filter((w) => isTrue4kWallpaper(w)).length;
+const countQuotes = all.length - browse.length;
+const countPhotos = browse.length;
+const countAmoled = browse.filter((w) => isAmoledWallpaper(w)).length;
 const latestDate = all[0]?.data.added ? all[0].data.added.toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
 const siteHomeUrl = new URL('/', Astro.site).href;
 const jsonLd = [
@@ -64,7 +66,7 @@ const jsonLd = [
 
     <h2>Make your own wallpaper</h2>
     <p>
-      Want your own words on a wallpaper? The free <a href="/create/">Wallpaper Maker</a> lets you pick one of our photos, a soft colour or your own picture, add a few words and download it sized for your phone, tablet, 4K monitor, ultrawide or two monitors. It all happens in your browser; nothing is uploaded.
+      Want your own words on a wallpaper? The free <a href="/create/">Wallpaper Maker</a> lets you pick one of our photos, a soft color or your own picture, add a few words and download it sized for your phone, tablet, 4K monitor, ultrawide or two monitors. It all happens in your browser; nothing is uploaded.
     </p>
 
     <h2>Original &amp; Curated Artwork</h2>

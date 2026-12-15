@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { getMatchingSets } from '../lib/pairs';
 import { img } from '../lib/utils';
+import { buildCardImageAlt } from '../lib/image-seo';
 
 const sets = await getMatchingSets();
 const abs = (p: string) => new URL(p, Astro.site).href;
@@ -47,18 +48,32 @@ const jsonLd = [
     {sets.map(({ desktop, phone }, i) => (
       <li class="match-set">
         <div class="match-pair">
-          {[desktop, phone].map((w) => (
-            <a
-              class={w === phone ? 'match-img match-img--phone' : 'match-img'}
-              href={`/wallpaper/${w.id}/`}
-              style={`--ar:${w.data.width / w.data.height};background:${w.data.color}`}
-            >
-              <picture>
-                <source type="image/avif" srcset={`${avif(w.data.thumb)} 600w, ${img(w.data.preview.replace(/\.webp$/, '.avif'))} 1600w`} sizes={w === phone ? '(max-width: 700px) 28vw, 150px' : '(max-width: 700px) 70vw, 460px'} />
-                <img src={img(w.data.thumb)} alt={w.data.title} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" width={w.data.width} height={w.data.height} />
-              </picture>
-            </a>
-          ))}
+          {[desktop, phone].map((w) => {
+            const pW = Math.min(1600, w.data.width);
+            const pH = Math.round((pW * w.data.height) / w.data.width);
+            const sz = w === phone ? '(max-width: 700px) 28vw, 150px' : '(max-width: 700px) 70vw, 460px';
+            return (
+              <a
+                class={w === phone ? 'match-img match-img--phone' : 'match-img'}
+                href={`/wallpaper/${w.id}/`}
+                style={`--ar:${w.data.width / w.data.height};background:${w.data.color}`}
+              >
+                <picture>
+                  <source type="image/avif" srcset={`${avif(w.data.thumb)} 600w, ${img(w.data.preview.replace(/\.webp$/, '.avif'))} ${pW}w`} sizes={sz} />
+                  <img
+                    src={img(w.data.preview)}
+                    srcset={`${img(w.data.thumb)} 600w, ${img(w.data.preview)} ${pW}w`}
+                    sizes={sz}
+                    alt={buildCardImageAlt(w.data)}
+                    loading={i < 2 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    width={pW}
+                    height={pH}
+                  />
+                </picture>
+              </a>
+            );
+          })}
         </div>
         <h2>{desktop.data.title}</h2>
         <p class="match-links">

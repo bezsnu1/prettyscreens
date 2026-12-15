@@ -29,15 +29,16 @@ const jsonLd = [
         position: i + 1,
         url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
         name: w.data.title,
-        image: new URL(img(w.data.thumb), Astro.site).href,
+        image: new URL(img(w.data.preview), Astro.site).href,
       })),
     },
   },
 ];
 ---
 <Base
-  title="iPhone 4K Wallpapers – Depth Effect & OLED Lock Screen"
-  description={`Download ${items.length} free iPhone 4K wallpapers for Super Retina OLED screens. Clock-safe headroom for iOS Lock Screen Depth Effect, no watermarks or login.`}
+  title="Free iPhone 4K Wallpapers – Pro Max & OLED Lock Screens"
+  description={`Download ${items.length} free iPhone wallpapers for Pro, Pro Max, and Super Retina OLED lock screens. Clock-safe framing for Depth Effect, no watermarks.`}
+  image={items[0] ? img(items[0].data.preview) : undefined}
   jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -48,7 +49,7 @@ const jsonLd = [
 
   <h1>iPhone 4K wallpapers</h1>
   <p class="muted prose">
-    {items.length} vertical wallpapers tailored for iPhone 16 Pro, iPhone 15, and Super Retina XDR displays. Every image leaves clean headroom for the iOS Lock Screen clock and widgets. See our <a href="/guides/iphone-depth-effect/">iPhone Depth Effect guide</a> or explore <a href="/amoled/">Pure AMOLED</a>.
+    {items.length} vertical wallpapers tailored for iPhone 16 Pro, iPhone 15, and Super Retina XDR displays. Every image leaves clean headroom for the iOS Lock Screen clock and widgets. Using a 6.9-inch display? Explore <a href="/devices/iphone-pro-max/">iPhone 16 &amp; 17 Pro Max (1320×2868) wallpapers</a>, read our <a href="/guides/iphone-depth-effect/">iPhone Depth Effect guide</a>, or browse <a href="/amoled/">Dark AMOLED</a>.
   </p>
 
   <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />

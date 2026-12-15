@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { SITE } from '../site.config.mjs';
-import { getColorFamily, getWallpapers, isMotivation } from '../lib/utils';
+import { getWallpapers, isMotivation } from '../lib/utils';
+import { isAmoledWallpaper, isTrue4kWallpaper } from '../lib/wallpaper-predicates.mjs';
 
 export const GET: APIRoute = async ({ site }) => {
   const base = site ?? new URL(SITE.url);
@@ -9,16 +10,12 @@ export const GET: APIRoute = async ({ site }) => {
   const all = await getWallpapers();
   const quotes = all.filter(isMotivation);
   const browse = all.filter((w) => !isMotivation(w));
-  const count4k = browse.filter((w) => Math.max(w.data.width, w.data.height) >= 3840).length;
+  const count4k = browse.filter((w) => isTrue4kWallpaper(w)).length;
   const countDesktop = browse.filter((w) => w.data.orientation === 'landscape').length;
   const countPhone = browse.filter((w) => w.data.orientation === 'portrait').length;
   const countUltrawide = browse.filter((w) => w.data.orientation === 'landscape' && w.data.width / w.data.height >= 2.0).length;
   const countDual32x9 = browse.filter((w) => w.data.orientation === 'landscape' && w.data.width / w.data.height >= 3.0).length;
-  const countAmoled = browse.filter(
-    (w) =>
-      w.data.tags.some((t) => t === 'amoled' || t === 'oled') ||
-      (w.data.category === 'dark' && getColorFamily(w.data.color) === 'black'),
-  ).length;
+  const countAmoled = browse.filter((w) => isAmoledWallpaper(w)).length;
   const updated = all[0]?.data.added ? all[0].data.added.toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
 
   const lines = [
@@ -39,10 +36,15 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     '## Main Hubs',
     '',
-    `- [True 4K UHD Wallpapers](${abs('/4k/')}): Native 3840x2160+ desktop backgrounds with zero upscaling`,
+    `- [4K UHD Wallpapers (3840x2160)](${abs('/4k/')}): Verified 3840x2160+ widescreen backgrounds checked at 100% zoom`,
+    `- [Green 4K Desktop Wallpapers](${abs('/4k/green/')}): Natural forest, moss, jade, and sage green 4K widescreen backgrounds`,
     `- [Desktop Wallpapers](${abs('/desktop/')}): Widescreen 4K, 2K QHD, and Full HD wallpapers for Windows, macOS, and Linux`,
     `- [Phone Wallpapers](${abs('/phone/')}): Vertical QHD and Full HD lock-screen and home-screen backgrounds for iPhone and Android`,
-    `- [AMOLED & OLED Dark Wallpapers](${abs('/amoled/')}): True-black and low-glare scenes built for OLED displays`,
+    `- [Foldable Phone Wallpapers](${abs('/foldable/')}): 4K inner-display and QHD+ cover-screen wallpapers for Galaxy Z Fold, Z Flip, and Pixel Fold`,
+    `- [Samsung Galaxy S25 & S26 Ultra Wallpapers](${abs('/devices/samsung-galaxy-ultra/')}): QHD+ AMOLED vertical frames with clock-safe upper headroom`,
+    `- [iPhone 16 & 17 Pro Max Wallpapers](${abs('/devices/iphone-pro-max/')}): Sharp 1320x2868 Depth Effect OLED backgrounds`,
+    `- [Samsung Odyssey G9 49" Wallpapers](${abs('/devices/odyssey-g9/')}): Native 5120x1440 32:9 QD-OLED panoramas`,
+    `- [AMOLED & OLED Dark Wallpapers](${abs('/amoled/')}): Dark and true-black scenes built for OLED displays`,
     `- [Ultrawide & Dual-Monitor Wallpapers](${abs('/ultrawide/')}): Continuous 21:9 (3440x1440) and 32:9 (5120x1440 / 3840x1080) panoramas`,
     `- [Wallpaper Maker](${abs('/create/')}): Free private in-browser tool to add text or crop photos for any screen size`,
     `- [Calendar Wallpaper Maker](${abs('/calendar/')}): Create monthly calendar wallpapers sized for desktop or phone`,

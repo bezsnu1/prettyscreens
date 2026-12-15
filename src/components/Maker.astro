@@ -215,7 +215,7 @@ const SIZES = [
       <section class="mk-pane" data-step-panel="bg" role="tabpanel" aria-labelledby="mk-tab-bg">
         <div class="mk-tabs" role="tablist" aria-label="Background source">
           <button type="button" role="tab" aria-selected="true" data-tab="photos">Photos</button>
-          <button type="button" role="tab" aria-selected="false" data-tab="colors">Colours</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="colors">Colors</button>
           <button type="button" role="tab" aria-selected="false" data-tab="mine">My photo</button>
         </div>
 
@@ -262,7 +262,7 @@ const SIZES = [
         </div>
 
         <div class="mk-subpanel" data-panel="colors" role="tabpanel" hidden>
-          <div class="mk-bgs" role="group" aria-label="Colours">
+          <div class="mk-bgs" role="group" aria-label="Colors">
             {GRADIENTS.map((g) => (
               <button type="button" class="mk-bg mk-bg-color" data-bg={g.id} aria-pressed="false" style={`background:${g.css}`}>
                 <span class="mk-bg-name">{g.name}</span>
@@ -276,11 +276,11 @@ const SIZES = [
             <div class="mk-grad-top">
               <div class="mk-color-pair">
                 <label class="mk-color-pick">
-                  <span>Colour A</span>
+                  <span>Color A</span>
                   <input type="color" id="mk-c1" value="#1b2a4a" />
                 </label>
                 <label class="mk-color-pick">
-                  <span>Colour B</span>
+                  <span>Color B</span>
                   <input type="color" id="mk-c2" value="#090d16" />
                 </label>
               </div>
@@ -402,16 +402,16 @@ const SIZES = [
         </div>
 
         <div class="mk-group">
-          <span class="mk-label">Text colour</span>
-          <div class="mk-inks" role="group" aria-label="Text colour">
+          <span class="mk-label">Text color</span>
+          <div class="mk-inks" role="group" aria-label="Text color">
             <button type="button" data-ink="#ffffff" aria-pressed="true" style="--ink:#ffffff" title="White"><span class="sr-only">White</span></button>
             <button type="button" data-ink="#f3e9d8" aria-pressed="false" style="--ink:#f3e9d8" title="Warm Cream"><span class="sr-only">Warm Cream</span></button>
             <button type="button" data-ink="#e8c27a" aria-pressed="false" style="--ink:#e8c27a" title="Soft Gold"><span class="sr-only">Soft Gold</span></button>
             <button type="button" data-ink="#f6b8c8" aria-pressed="false" style="--ink:#f6b8c8" title="Blush Rose"><span class="sr-only">Blush Rose</span></button>
             <button type="button" data-ink="#a8d4ff" aria-pressed="false" style="--ink:#a8d4ff" title="Ice Blue"><span class="sr-only">Ice Blue</span></button>
             <button type="button" data-ink="#151515" aria-pressed="false" style="--ink:#151515" title="Charcoal Black"><span class="sr-only">Charcoal Black</span></button>
-            <label class="mk-ink-custom" id="mk-ink-custom-wrap" title="Custom text colour">
-              <input type="color" id="mk-ink-custom" value="#ffffff" aria-label="Custom text colour" />
+            <label class="mk-ink-custom" id="mk-ink-custom-wrap" title="Custom text color">
+              <input type="color" id="mk-ink-custom" value="#ffffff" aria-label="Custom text color" />
               <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg>
             </label>
           </div>
@@ -449,7 +449,7 @@ const SIZES = [
       <section class="mk-pane" data-step-panel="look" role="tabpanel" aria-labelledby="mk-tab-look" hidden>
         <div class="mk-group">
           <span class="mk-label">Photo tone</span>
-          <div class="mk-chip-row" role="group" aria-label="Photographic colour profile">
+          <div class="mk-chip-row" role="group" aria-label="Photographic color profile">
             {GRADES.map((g, i) => (
               <button type="button" class="mk-chip" data-grade={g.id} aria-pressed={i === 0 ? 'true' : 'false'}>
                 {g.name}

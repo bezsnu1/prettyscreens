@@ -17,8 +17,8 @@ const breadcrumbJsonLd = {
 };
 ---
 <Base
-  title="Free 4K Desktop Wallpapers (3840×2160) – No Watermarks"
-  description={`Download ${items.length} true 4K (3840×2160) & QHD desktop wallpapers checked at 100% zoom. Icon-safe framing for Windows, Mac & OLED monitors. No sign-up.`}
+  title="Desktop Wallpapers for 16:9, Ultrawide & Dual Monitors"
+  description="Choose a desktop wallpaper for a 16:9 display, 21:9 ultrawide or 32:9 dual monitor setup. Preview the framing and download the size that fits."
   jsonLd={breadcrumbJsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -27,10 +27,9 @@ const breadcrumbJsonLd = {
     <span aria-current="page">Desktop Wallpapers</span>
   </nav>
 
-  <h1>True 4K Desktop Wallpapers</h1>
+  <h1>Desktop Wallpapers</h1>
   <p class="muted prose">
-    Browse {items.length} widescreen {items.length === 1 ? 'wallpaper' : 'wallpapers'} formatted for desktop monitors
-    and laptops in Full HD, 2K QHD, and 4K UHD resolution—free for personal use with zero watermarks.
+    Browse {items.length} widescreen {items.length === 1 ? 'wallpaper' : 'wallpapers'} formatted for 16:9 4K monitors, 21:9 ultrawides, and 32:9 dual-monitor setups—free for personal use with zero watermarks. Looking for specific formats? Jump to <a href="/4k/">4K UHD (3840×2160)</a>, <a href="/4k/green/">Green 4K Desktop</a>, <a href="/ultrawide/">Ultrawide 21:9</a>, or <a href="/devices/odyssey-g9/">Odyssey G9 49&quot; (5120×1440)</a>.
   </p>
 
   <Grid items={items} filterable={true} order="featured" pageSize={12} maxSsrItems={36} />

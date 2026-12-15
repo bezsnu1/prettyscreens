@@ -1,8 +1,7 @@
 ---
 import { SITE } from '../site.config.mjs';
 import '../styles/global.css';
-import { ADSENSE_CLIENT, getBrowseWallpapers, getSearchIndexUrl } from '../lib/utils';
-import { builtSeasons } from '../lib/seasons';
+import { ADSENSE_CLIENT, getSearchIndexUrl } from '../lib/utils';
 
 interface Props {
   title?: string;
@@ -23,6 +22,8 @@ interface Props {
   noindex?: boolean;
   type?: 'website' | 'article';
   jsonLd?: object | object[];
+  /** Optional max HTML <title> length override (default 60; wallpaper detail pages allow up to 74). */
+  maxTitleLength?: number;
 }
 
 const {
@@ -41,6 +42,7 @@ const {
   noindex = false,
   type = 'website',
   jsonLd,
+  maxTitleLength = 60,
 } = Astro.props;
 const fitTitle = (t: string, max = 60) => {
   if (t.length <= max) return t;
@@ -50,9 +52,9 @@ const fitTitle = (t: string, max = 60) => {
   return trimmed || cut.trim();
 };
 const fullTitle = title
-  ? title.length + SITE.name.length + 3 <= 60
+  ? title.length + SITE.name.length + 3 <= maxTitleLength
     ? `${title} | ${SITE.name}`
-    : fitTitle(title, 60)
+    : fitTitle(title, maxTitleLength)
   : `${SITE.name} – True 4K, AMOLED & Dual-Monitor Wallpapers`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
@@ -109,7 +111,6 @@ const guideArticleSchema =
     : null;
 const jsonLdList = guideArticleSchema ? [...rawJsonLdList, guideArticleSchema] : rawJsonLdList;
 const safeJsonLd = (schema: object) => JSON.stringify(schema).replace(/</g, '\\u003c');
-const seasonLinks = builtSeasons(await getBrowseWallpapers()).map(({ s }) => s);
 const searchIndexUrl = await getSearchIndexUrl();
 ---
 <!doctype html>
@@ -297,36 +298,28 @@ const searchIndexUrl = await getSearchIndexUrl();
         </div>
         <div class="footer-navs">
           <p class="footer-links footer-links-featured" aria-label="Popular hubs">
-            <a href="/create/">Wallpaper Maker</a>
-            <a href="/collections/">Collections</a>
-            <a href="/matching/">Matching sets</a>
-            <a href="/resolution/3840x2160/">4K (3840×2160)</a>
-            <a href="/resolution/5120x1440/">Dual Monitor (5120×1440)</a>
-            <a href="/4k/">True 4K</a>
+            <a href="/4k/">4K UHD</a>
             <a href="/amoled/">AMOLED</a>
             <a href="/ultrawide/">Ultrawide</a>
+            <a href="/devices/odyssey-g9/">Dual 32:9</a>
+            <a href="/matching/">Matching sets</a>
+            <a href="/collections/">Collections</a>
+            <a href="/create/">Wallpaper Maker</a>
+            <a href="/calendar/">Calendar</a>
           </p>
-          <p class="footer-links" aria-label="Explore">
-            <a href="/new/">Newest</a>
-            <a href="/desktop/">Desktop 4K</a>
+          <p class="footer-links" aria-label="Devices and browse">
+            <a href="/desktop/">Desktop</a>
             <a href="/phone/">Phone</a>
             <a href="/iphone/">iPhone</a>
             <a href="/android/">Android</a>
+            <a href="/foldable/">Foldable</a>
             <a href="/mac/">MacBook</a>
             <a href="/ipad/">iPad</a>
-            <a href="/dark/">Dark</a>
-            <a href="/light/">Light</a>
-            <a href="/minimal/">Minimal</a>
             <a href="/color/">Colors</a>
             <a href="/category/">Categories</a>
-            <a href="/resolution/">By resolution</a>
-            {seasonLinks.map((s) => <a href={`/${s.slug}/`}>{s.name}</a>)}
-            <a href="/calendar/">Calendar wallpaper</a>
+            <a href="/resolution/">Resolutions</a>
             <a href="/motivation/">Motivation</a>
-            <a href="/discover/">Discover</a>
             <a href="/guides/">Guides</a>
-            <a href="/search/">Search</a>
-            <a href="/saved/">Saved</a>
           </p>
           <p class="footer-links" aria-label="Information">
             <a href="/about/">About</a>

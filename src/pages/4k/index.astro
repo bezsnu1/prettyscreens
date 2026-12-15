@@ -1,0 +1,103 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import HubFaq from '../../components/HubFaq.astro';
+import { getBrowseWallpapers } from '../../lib/utils';
+import { isTrue4kWallpaper } from '../../lib/wallpaper-predicates.mjs';
+
+const all = await getBrowseWallpapers();
+const items = all.filter((w) => isTrue4kWallpaper(w));
+
+const faqs = [
+  {
+    q: 'Are all wallpapers here full 4K UHD (3840×2160) on both axes?',
+    a: 'Yes. Every wallpaper listed on the /4k/ hub is at least 3840 pixels wide and 2160 pixels tall (16:9 4K UHD), inspected at 100% zoom for crisp fine detail. Wider 21:9 (3840×1600) and 32:9 (5120×1440) panoramas live in their own Ultrawide and Dual-Monitor hubs.',
+  },
+  {
+    q: 'Can I download 4K wallpapers for free without an account?',
+    a: 'Yes. All downloads are completely free for personal desktop and mobile use, with no sign-up wall or watermarks.',
+  },
+  {
+    q: 'Where do I find 21:9 ultrawide or 32:9 dual-monitor panoramas?',
+    a: 'Visit our Ultrawide (21:9) hub, the 5120×1440 Dual-Monitor page, or the Samsung Odyssey G9 49" hub for true panoramic compositions, or open any 4K wallpaper and expand More sizes to export an exact crop.',
+  },
+];
+
+const pageUrl = new URL('/4k/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: '4K UHD Wallpapers', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '4K UHD Wallpapers (3840×2160)',
+    url: pageUrl,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items.slice(0, 12).map((w, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: w.data.title,
+        url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
+      })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base
+  title="4K UHD Wallpapers for 3840×2160 Screens"
+  description={`Find ${items.length} free 3840×2160 wallpapers for 16:9 monitors and TVs. Checked at 100% zoom, preview sizes and download without a watermark or account.`}
+  image="/og-4k.png"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">4K UHD Wallpapers</span>
+  </nav>
+
+  <div class="section-head" style="align-items:flex-end;">
+    <div>
+      <h1>4K UHD Wallpapers (3840×2160)</h1>
+      <p class="muted prose">
+        {items.length} verified 4K UHD backgrounds measuring at least 3840×2160 pixels on both axes. Every frame is checked at 100% zoom for crisp detail, with matching 2K QHD and 1080p tiers included—no watermarks, no sign-up.
+      </p>
+    </div>
+    <a class="btn secondary" href="/discover/" style="flex-shrink:0;">Open in Swipe Feed →</a>
+  </div>
+
+  <ul class="chips" aria-label="Related 4K and panoramic hubs" style="margin-bottom:1.1rem;">
+    <li><a href="/4k/green/">Green 4K Desktop</a></li>
+    <li><a href="/resolution/3840x2160/">3840×2160 Exact Size</a></li>
+    <li><a href="/ultrawide/">Ultrawide 21:9</a></li>
+    <li><a href="/resolution/5120x1440/">Dual Monitor 5120×1440</a></li>
+    <li><a href="/devices/odyssey-g9/">Odyssey G9 49&quot;</a></li>
+  </ul>
+
+  <Grid items={items} filterable order="featured" maxSsrItems={48} />
+
+  <section class="device-guide-box prose" aria-labelledby="fourk-tip-heading">
+    <h2 id="fourk-tip-heading">Getting the sharpest look on 4K &amp; panoramic displays</h2>
+    <p>
+      Always download the 3840×2160 tier for 27–32″ UHD monitors, browse our curated <a href="/4k/green/">Green 4K Desktop Wallpapers</a>, or jump to <a href="/ultrawide/">21:9 ultrawide</a> and <a href="/devices/odyssey-g9/">5120×1440 Odyssey G9 32:9 panoramas</a> for super-wide screens. You can also use our <a href="/create/">Wallpaper Maker</a> to frame your own photo at any exact resolution, or read our <a href="/guides/best-4k-monitor-settings/">4K monitor settings</a>, <a href="/guides/windows-11/">Windows 11</a>, and <a href="/guides/macos/">macOS</a> setup guides.
+    </p>
+  </section>
+
+  <HubFaq items={faqs} id="fourk-faq-heading" />
+</Base>

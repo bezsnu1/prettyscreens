@@ -7,11 +7,13 @@ import {
   isGeneralSearchItem,
   matchAutocomplete,
   matchesGroup,
+  normalizeSearchQuery,
   prepareSearchIndex,
   scoreItem,
   termGroups,
   wordCounts,
 } from '../src/lib/search-match.mjs';
+import { isAmoledWallpaper, isTrue4kWallpaper } from '../src/lib/wallpaper-predicates.mjs';
 import { selectDownloadPresets } from '../scripts/lib.mjs';
 
 const finds = (query, text) => termGroups(query).every((g) => matchesGroup(text, g));
@@ -246,11 +248,11 @@ test('faceted filters, dynamic category counts, and sort modes work together', (
     ['minimal-dune-title', 'amoled-lunar-phone'],
   );
 
-  // 4K+ and AMOLED toggles
+  // 4K+ (true 4K UHD >= 3840x2160 on both axes) and AMOLED toggles
   const only4k = filterAndRank(bundle.items, { res: '4k' });
   assert.deepEqual(
     only4k.items.map((w) => w.slug),
-    ['kyoto-rain-ultrawide', 'minimal-concrete-arch', 'basalt-dual-32x9'],
+    ['minimal-concrete-arch'],
   );
 
   const onlyAmoled = filterAndRank(bundle.items, { amoled: true });
@@ -324,4 +326,95 @@ test('matchAutocomplete returns prefix matches with wallpaper counts', () => {
   const matches = matchAutocomplete(bundle.vocab, 'min');
   assert.equal(matches[0].term, 'minimal');
   assert.equal(matches[0].count, 3);
+});
+
+test('stop-word stripping and device model aliases keep natural user queries returning relevant matches', () => {
+  const EXTENDED = [
+    ...SAMPLE_CATALOG,
+    {
+      slug: 'emerald-moss-forest-4k',
+      title: 'Emerald Moss Forest Valley',
+      description: 'Misty cedar pines and moss floor in 4K.',
+      category: 'nature',
+      tags: ['green', 'forest', 'moss', '4k', 'desktop'],
+      orientation: 'landscape',
+      width: 3840,
+      height: 2160,
+      color: '#182808',
+      family: 'green',
+      thumb: '/wallpapers/emerald-moss-forest-4k/thumb.webp',
+      tier: '4K',
+      date: '2026-12-15',
+    },
+    {
+      slug: 'pink-washi-silk-phone',
+      title: 'Magenta Washi Paper Folds',
+      description: 'Soft pink Japanese paper texture for phone lock screens.',
+      category: 'minimal',
+      tags: ['pink', 'phone', 'aesthetic', 'minimal'],
+      orientation: 'portrait',
+      width: 1440,
+      height: 3120,
+      color: '#c86888',
+      family: 'pink',
+      thumb: '/wallpapers/pink-washi-silk-phone/thumb.webp',
+      tier: '2K',
+      date: '2026-12-15',
+    },
+  ];
+  const bundle = prepareSearchIndex(EXTENDED);
+
+  // Stop-word equivalence pairs from the owner audit
+  assert.deepEqual(
+    filterAndRank(bundle.items, { query: 'green wallpaper 4k' }).items.map((w) => w.slug),
+    filterAndRank(bundle.items, { query: 'green 4k' }).items.map((w) => w.slug),
+  );
+  assert.ok(filterAndRank(bundle.items, { query: 'green wallpaper 4k' }).items.some((w) => w.slug === 'emerald-moss-forest-4k'));
+
+  assert.deepEqual(
+    filterAndRank(bundle.items, { query: 'pink phone wallpaper' }).items.map((w) => w.slug),
+    filterAndRank(bundle.items, { query: 'pink phone' }).items.map((w) => w.slug),
+  );
+  assert.ok(filterAndRank(bundle.items, { query: 'pink phone wallpaper' }).items.some((w) => w.slug === 'pink-washi-silk-phone'));
+
+  assert.deepEqual(
+    filterAndRank(bundle.items, { query: 'dual monitor wallpaper' }).items.map((w) => w.slug),
+    filterAndRank(bundle.items, { query: 'dual monitor' }).items.map((w) => w.slug),
+  );
+  assert.equal(filterAndRank(bundle.items, { query: 'dual monitor wallpaper' }).items[0].slug, 'basalt-dual-32x9');
+
+  assert.deepEqual(
+    filterAndRank(bundle.items, { query: 'black amoled iphone wallpaper' }).items.map((w) => w.slug),
+    filterAndRank(bundle.items, { query: 'black amoled iphone' }).items.map((w) => w.slug),
+  );
+  assert.equal(filterAndRank(bundle.items, { query: 'black amoled iphone wallpaper' }).items[0].slug, 'amoled-lunar-phone');
+
+  // Stop-word-only query returns full gallery instead of 0
+  assert.equal(normalizeSearchQuery('free wallpapers'), '');
+  assert.equal(filterAndRank(bundle.items, { query: 'wallpaper' }).items.length, bundle.items.length);
+
+  // "aesthetic" is NOT stripped as a stop-word
+  assert.equal(normalizeSearchQuery('aesthetic phone wallpaper'), 'aesthetic phone');
+  assert.equal(filterAndRank(bundle.items, { query: 'aesthetic phone wallpaper' }).items[0].slug, 'pink-washi-silk-phone');
+
+  // Device model aliases
+  assert.ok(filterAndRank(bundle.items, { query: 'iPhone 16 Pro' }).items.every((w) => w.orientation === 'portrait'));
+  assert.ok(filterAndRank(bundle.items, { query: 'iPhone 16 Pro Max' }).items.length >= 3);
+  assert.ok(filterAndRank(bundle.items, { query: 'Galaxy S25 Ultra' }).items.every((w) => w.orientation === 'portrait'));
+  assert.ok(filterAndRank(bundle.items, { query: 'Pixel 9' }).items.every((w) => w.orientation === 'portrait'));
+  assert.equal(filterAndRank(bundle.items, { query: 'Odyssey G9' }).items[0].slug, 'basalt-dual-32x9');
+  assert.ok(filterAndRank(bundle.items, { query: 'MacBook Pro' }).items.every((w) => w.orientation === 'landscape'));
+  assert.ok(filterAndRank(bundle.items, { query: 'iPad Pro' }).items.length >= 4);
+});
+
+test('shared predicates enforce true 4K UHD (both axes >= 3840x2160) and unified AMOLED with /motivation/ isolation', () => {
+  assert.equal(isTrue4kWallpaper({ width: 3840, height: 2160, category: 'nature', tags: [] }), true);
+  assert.equal(isTrue4kWallpaper({ width: 3840, height: 1600, category: 'nature', tags: ['ultrawide'] }), false);
+  assert.equal(isTrue4kWallpaper({ width: 5120, height: 1440, category: 'nature', tags: ['32-9'] }), false);
+  assert.equal(isTrue4kWallpaper({ width: 3840, height: 2160, category: 'motivation', tags: ['motivation'] }), false);
+
+  assert.equal(isAmoledWallpaper({ category: 'space', tags: ['amoled'], family: 'black' }), true);
+  assert.equal(isAmoledWallpaper({ category: 'dark', tags: [], family: 'black' }), true);
+  assert.equal(isAmoledWallpaper({ category: 'dark', tags: ['oled'], family: 'blue' }), true);
+  assert.equal(isAmoledWallpaper({ category: 'motivation', tags: ['motivation', 'amoled'], family: 'black' }), false);
 });

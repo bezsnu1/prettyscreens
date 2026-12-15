@@ -33,7 +33,7 @@ export const SEASONS: Season[] = [
   {
     slug: 'winter',
     name: 'Winter',
-    title: 'Winter Wallpapers – Snow, Aurora & Ice in 4K',
+    title: 'Free Winter Wallpapers – 4K Desktop & iPhone Lock Screen',
     description:
       'Free winter wallpapers for desktop and phone: snowy peaks, glacier lagoons, northern lights over frozen fjords. Sharp 4K and phone sizes, no watermarks.',
     h1: 'Winter wallpapers',
@@ -56,7 +56,7 @@ export const SEASONS: Season[] = [
   {
     slug: 'christmas',
     name: 'Christmas',
-    title: 'Christmas Wallpapers – Calm Festive Backgrounds in 4K',
+    title: 'Free Christmas Wallpapers – Cozy 4K Desktop & Phone',
     description:
       'Free Christmas wallpapers for desktop and phone: warm lights, snowy evenings and quiet festive scenes. 4K and phone sizes, no watermarks, no sign-up.',
     h1: 'Christmas wallpapers',

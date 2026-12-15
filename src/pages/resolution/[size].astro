@@ -20,6 +20,12 @@ const dims = `${r.width}×${r.height}`;
 const pageUrl = new URL(`/resolution/${r.slug}/`, Astro.site).href;
 const hubUrl = new URL('/resolution/', Astro.site).href;
 const others = builtList.filter((o) => o.slug !== r.slug && (o.height > o.width) === (r.height > r.width));
+const DEVICE_HUBS: Record<string, { href: string; label: string }> = {
+  '1440x3200': { href: '/devices/samsung-galaxy-ultra/', label: 'Samsung Galaxy S25 & S26 Ultra hub' },
+  '1320x2868': { href: '/devices/iphone-pro-max/', label: 'iPhone 16 & 17 Pro Max hub' },
+  '5120x1440': { href: '/devices/odyssey-g9/', label: 'Samsung Odyssey G9 49" hub' },
+};
+const deviceHub = DEVICE_HUBS[r.slug];
 
 const jsonLd = [
   {
@@ -71,6 +77,9 @@ const jsonLd = [
   <p class="muted prose">
     Need a different shape? Open any wallpaper, expand <strong>More sizes</strong>, and pick <strong>Fit my screen exactly</strong>.
     <a href={r.guide.href}>{r.guide.label} →</a>
+    {deviceHub && deviceHub.href !== r.guide.href && (
+      <> · <a href={deviceHub.href}>{deviceHub.label} →</a></>
+    )}
   </p>
 
   <Grid items={items} ranked={items.slice(0, 48).map((wp, rank) => ({ wp, rank }))} filterable={true} order="featured" />

@@ -196,7 +196,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
     <div class="fbar-wrap" role="region" aria-label="Sort and filter wallpapers">
       <div class="fbar">
         <div class="fbar-sort" role="group" aria-label="Sort">
-          {featured && <button type="button" class="fbar-btn is-active" data-sort-btn="featured" aria-pressed="true">Popular</button>}
+          {featured && <button type="button" class="fbar-btn is-active" data-sort-btn="featured" aria-pressed="true">Featured</button>}
           <button type="button" class={`fbar-btn${featured ? '' : ' is-active'}`} data-sort-btn="newest" aria-pressed={featured ? 'false' : 'true'}>Newest</button>
         </div>
 

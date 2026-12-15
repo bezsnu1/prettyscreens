@@ -1,6 +1,92 @@
-// Search engine for /search/: synonyms, plurals, typo correction, pre-indexing,
-// multi-level relevance scoring, faceted filtering, and autocomplete counts.
+// Search engine for /search/: stop-word & device-model normalization, synonyms, plurals,
+// typo correction, pre-indexing, multi-level relevance scoring, faceted filtering, and autocomplete counts.
 // Pure ES module so node --test covers it directly.
+import { isAmoledWallpaper, isTrue4kWallpaper } from './wallpaper-predicates.mjs';
+
+// Generic intent words stripped during search matching so "green wallpaper 4k" matches "green 4k".
+// Note: "aesthetic" is intentionally NOT a stop-word because it is a curated catalog tag; "uhd" stays a 4K synonym.
+const STOP_WORDS = new Set([
+  'wallpaper',
+  'wallpapers',
+  'background',
+  'backgrounds',
+  'photo',
+  'photos',
+  'picture',
+  'pictures',
+  'image',
+  'images',
+  'free',
+  'download',
+  'downloads',
+  'best',
+  'hd',
+  'for',
+  'the',
+  'a',
+  'an',
+  'on',
+  'my',
+  'screen',
+  'screens',
+]);
+
+/** @type {[RegExp, string][]} Multi-word device, model, and resolution aliases rewritten before tokenization. */
+const PHRASE_ALIASES = [
+  [/\b(?:samsung\s+)?odyssey\s+(?:oled\s+)?g9\b/g, 'dual-monitor'],
+  [/\b49[\s-]*(?:inch|in|")\b/g, 'dual-monitor'],
+  [/\b(?:dual|two)\s+monitors?\b/g, 'dual-monitor'],
+  [/\bsuper[\s-]+ultrawide\b/g, 'dual-monitor'],
+  [/\b(?:samsung\s+)?galaxy\s+s2[3-9](?:\s*(?:ultra|plus|\+))?\b/g, 'portrait'],
+  [/\bs2[3-9]\s*ultra\b/g, 'portrait'],
+  [/\bgalaxy\s+ultra\b/g, 'portrait'],
+  [/\b(?:samsung\s+)?galaxy\s+z\s*flip(?:\s*\d+)?\b/g, 'portrait'],
+  [/\bz\s*flip(?:\s*\d+)?\b/g, 'portrait'],
+  [/\b(?:samsung\s+)?galaxy\s+z\s*fold(?:\s*\d+)?\b/g, 'foldable'],
+  [/\bz\s*fold(?:\s*\d+)?\b/g, 'foldable'],
+  [/\bpixel\s+fold(?:\s*\d+)?\b/g, 'foldable'],
+  [/\bfoldable\s+phones?\b/g, 'foldable'],
+  [/\biphone\s+(?:1[2-9]|se)(?:\s*(?:pro\s*max|pro|plus|mini|air))?\b/g, 'portrait'],
+  [/\biphone\s+pro(?:\s*max)?\b/g, 'portrait'],
+  [/\b(?:google\s+)?pixel\s+(?:[7-9]|10)(?:\s*(?:pro\s*xl|pro|a))?\b/g, 'portrait'],
+  [/\boneplus\s*\d*\b/g, 'portrait'],
+  [/\bmacbook\s+(?:pro|air)\b/g, 'landscape'],
+  [/\bstudio\s+display\b/g, 'landscape'],
+  [/\bwindows\s+(?:10|11)\b/g, 'landscape'],
+  [/\bipad\s+(?:pro|air|mini)\b/g, 'tablet'],
+  [/\b(?:pure|true|pitch)\s+black\b/g, 'amoled'],
+  [/\b(?:1320x2868|1290x2796|1440x3200|1440x3120|1179x2556|1170x2532|1080x2400)\b/g, 'portrait'],
+  [/\b3840x2160\b/g, '4k landscape'],
+  [/\b(?:2560x1440|1920x1080|2880x1800|3024x1964|5120x2880)\b/g, 'landscape'],
+  [/\b(?:3440x1440|3840x1600|2560x1080)\b/g, 'ultrawide'],
+  [/\b(?:5120x1440|3840x1080)\b/g, 'dual-monitor'],
+];
+
+/**
+ * Normalize a user search query: expand device/resolution model phrases and strip generic stop-words.
+ * Returns empty string when only stop-words were entered (so the full gallery shows instead of 0 matches).
+ * @param {string} rawQuery
+ */
+export function normalizeSearchQuery(rawQuery) {
+  let q = String(rawQuery || '')
+    .toLowerCase()
+    .replace(/["""'']/g, ' ')
+    .replace(/[,;!?()]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!q) return '';
+  for (const [re, replacement] of PHRASE_ALIASES) {
+    q = q.replace(re, replacement);
+  }
+  const tokens = [];
+  const seen = new Set();
+  for (const token of q.split(/\s+/)) {
+    if (!token || STOP_WORDS.has(token) || seen.has(token)) continue;
+    seen.add(token);
+    tokens.push(token);
+  }
+  return tokens.join(' ');
+}
 
 /** @type {Record<string, string | string[]>} */
 const SYNONYMS = {
@@ -9,16 +95,24 @@ const SYNONYMS = {
   ios: 'portrait',
   android: 'portrait',
   samsung: 'portrait',
+  galaxy: 'portrait',
   pixel: 'portrait',
   mobile: 'portrait',
   vertical: 'portrait',
+  foldable: ['portrait', '4k'],
+  ipad: 'tablet',
+  tablet: ['ipad', '2k', '4k'],
   pc: 'landscape',
+  laptop: 'landscape',
   monitor: 'landscape',
   mac: 'landscape',
   macbook: 'landscape',
+  imac: 'landscape',
   windows: 'landscape',
   widescreen: 'landscape',
   horizontal: 'landscape',
+  g9: ['dual-monitor', '32:9', '5120x1440'],
+  odyssey: ['dual-monitor', '32:9', '5120x1440'],
   ultrawide: ['21:9', '3440', 'panoramic'],
   '21:9': ['ultrawide', '3440'],
   '21x9': ['ultrawide', '21:9'],
@@ -126,8 +220,9 @@ function synonymList(key) {
 
 /** @param {string} query lowercase words, each with the other spellings that also count @returns {TermVariant[][]} */
 export function termGroups(query) {
-  return query
-    .toLowerCase()
+  const normalized = normalizeSearchQuery(query);
+  if (!normalized) return [];
+  return normalized
     .split(/\s+/)
     .filter(Boolean)
     .map((term) => {
@@ -256,18 +351,20 @@ export function isGeneralSearchItem(item) {
   return true;
 }
 
-/** @param {string} orientation @param {boolean} isUltrawide @param {boolean} isDual */
-function orientAlias(orientation, isUltrawide, isDual) {
-  if (orientation === 'portrait') return 'portrait phone mobile vertical';
+/** @param {string} orientation @param {boolean} isUltrawide @param {boolean} isDual @param {number} width @param {number} height */
+function orientAlias(orientation, isUltrawide, isDual, width, height) {
+  const tabletTag = Math.max(width, height) >= 2560 ? ' tablet ipad' : '';
+  const foldableTag = (orientation === 'portrait' && width >= 1440) || (width >= 3840 && height >= 2160) ? ' foldable' : '';
+  if (orientation === 'portrait') return `portrait phone mobile vertical${tabletTag}${foldableTag}`;
   if (orientation === 'landscape') {
     if (isDual) {
-      return 'landscape desktop widescreen horizontal dual dual-monitor 32:9 32-9 5120x1440 3840x1080 superwide super-ultrawide ultrawide panoramic';
+      return `landscape desktop widescreen horizontal dual dual-monitor 32:9 32-9 5120x1440 3840x1080 superwide super-ultrawide ultrawide panoramic odyssey g9${tabletTag}`;
     }
     return isUltrawide
-      ? 'landscape desktop widescreen horizontal ultrawide 21:9 3440 panoramic'
-      : 'landscape desktop widescreen horizontal';
+      ? `landscape desktop widescreen horizontal ultrawide 21:9 3440 panoramic${tabletTag}`
+      : `landscape desktop widescreen horizontal${tabletTag}${foldableTag}`;
   }
-  return 'square';
+  return `square${tabletTag}${foldableTag}`;
 }
 
 /**
@@ -299,8 +396,8 @@ export function prepareSearchIndex(rawItems) {
     const aspect = width / Math.max(1, height);
     const isDual = item.orientation === 'landscape' && aspect >= 3.0;
     const isUltrawide = item.orientation === 'landscape' && aspect >= 2.0 && aspect < 3.0;
-    const is4k = item.tier === '4K' || Math.max(width, height) >= 3840;
-    const isAmoled = tagsLower.includes('amoled') || tagsLower.includes('true-black');
+    const is4k = isTrue4kWallpaper(item);
+    const isAmoled = isAmoledWallpaper(item);
     const tierLower = String(item.tier || '').toLowerCase();
     const qualityAlias = `${is4k ? '4k uhd 3840' : ''} ${isAmoled ? 'amoled oled true-black' : ''}`.trim();
 
@@ -309,7 +406,7 @@ export function prepareSearchIndex(rawItems) {
       tagsText,
       categoryLower,
       descLower,
-      orientAlias(item.orientation, isUltrawide, isDual),
+      orientAlias(item.orientation, isUltrawide, isDual, width, height),
       tierLower,
       familyLower,
       qualityAlias,
@@ -423,6 +520,7 @@ export function scoreItem(prepared, groups, rawQueryLower = '') {
  */
 export function filterAndRank(preparedItems, state = {}) {
   const rawQuery = String(state.query || '').trim().toLowerCase();
+  const normalizedQuery = normalizeSearchQuery(rawQuery);
   const device = state.device || 'all';
   const category = String(state.category || 'all').toLowerCase();
   const color = String(state.color || 'all').toLowerCase();
@@ -446,7 +544,7 @@ export function filterAndRank(preparedItems, state = {}) {
     if (res === '4k' && !entry.is4k) continue;
     if (amoled && !entry.isAmoled) continue;
 
-    const score = groups.length ? scoreItem(entry, groups, rawQuery) : 1;
+    const score = groups.length ? scoreItem(entry, groups, normalizedQuery) : 1;
     if (score <= 0) continue;
 
     totalBeforeCategory++;
