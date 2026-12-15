@@ -309,6 +309,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.122 Guide: wallpaper as screen saver (11.4)** (done 2026-12-15, `src/pages/guides/wallpaper-as-screensaver.astro`, listed in guides index, llms.txt and linked from the rotate guide) — Windows Photos saver, macOS folder, picture and timing tips.
 
 ## Completed Log
+- **2026-12-15**: 11.3 home-page audit (390px and 1440px): hero, search, chips and grid fine, no code change. 11.2: stories of 5 more thin wallpapers (Japanese garden red bridge, burning match, sand dunes dusty rose, navy gold marble ink, Earth horizon sunrise) rewritten from the images. 11.1 skipped (past 400 cap).
 - **2026-12-15**: A.122 / 11.4 — new guide `/guides/wallpaper-as-screensaver/`. 11.1 skipped (past 400 cap).
 - **2026-12-15**: 11.2: stories and descriptions of 5 more thin wallpapers (turquoise ice alpine lake, golden firework over snowy peak, fireworks through frosted window, curved white building, autumn maple path) rewritten from the images. 11.1 skipped (past 400 cap).
 - **2026-12-15**: 11.3 wallpaper-page audit (390px and 1440px): the "Similar wallpapers" grid mixed in portrait tiles on landscape pages (and vice versa), leaving holes. Related ranking now penalises a different orientation, so the grid is a clean rectangle. Build passes (1707 pages). 11.1 skipped (past 400 cap).
