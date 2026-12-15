@@ -77,7 +77,7 @@ export async function getStaticPaths() {
         score:
           o.data.tags.filter((t) => wp.data.tags.includes(t)).length * 2 +
           (o.data.category === wp.data.category ? 1 : 0) +
-          (o.data.orientation === wp.data.orientation ? 1 : 0) +
+          (o.data.orientation === wp.data.orientation ? 1 : -4) + // mixed shapes leave holes in the grid
           (familyOf(o) === familyOf(wp) ? 1 : 0) +
           (isIndoor(o) === isIndoor(wp) ? 1 : -2) -
           renderPenalty(o.id),
