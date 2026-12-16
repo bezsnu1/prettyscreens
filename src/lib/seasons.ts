@@ -16,6 +16,8 @@ export interface Season {
   h1: string;
   /** 2–3 paragraphs, 150–250 words in total */
   intro: string[];
+  /** 3 short practical tips (lock screen vs home screen, dark UI, scheduling) shown as a list */
+  tips: string[];
   /** Exact tags that put a wallpaper on the page */
   tags: string[];
   /** Optional keyword match on title/description/tags (after `ignore` phrases are removed) */
@@ -42,6 +44,11 @@ export const SEASONS: Season[] = [
       'This page collects every wallpaper on the site with snow, ice, glaciers or the northern lights in it: alpine ridges at blue hour, icebergs drifting in a glacier lagoon, aurora curtains over the Lofoten islands. Desktop images are 16:9 and at least 2560 pixels wide, most of them native 4K; phone versions are tall 2K files that leave room for the clock on the lock screen.',
       'Tip: bright snowy images work best on light themes and with dark text widgets, while aurora and night scenes suit OLED phones, where the black sky costs almost no battery. Use the Phone or Desktop filter above the pictures to see only the shape you need.',
     ],
+    tips: [
+      'Lock screen: pick a tall image with calm sky or snow at the top, so the clock stays readable.',
+      'Home screen: choose darker winter scenes, because white icon labels disappear on bright snow.',
+      'Dark mode: aurora and night shots match dark UI and save battery on OLED screens.',
+    ],
     tags: ['winter', 'snow', 'snowy', 'ice', 'glacier', 'aurora', 'northern lights', 'christmas'],
     keywords: /\b(winter|snow|snowy|snowfield|snow-capped|iceberg|icebergs|glacier lagoon|glacier peak|aurora|northern lights|frozen|blizzard)\b/i,
     ignore: /\b(slate glacier|frosted glass|ice blue)\b/gi,
@@ -65,6 +72,11 @@ export const SEASONS: Season[] = [
       'Every image is made for real screens: 16:9 desktop files up to 4K, and tall phone versions with empty space at the top for the lock-screen clock. Colours stay dark or muted, so icons and widgets remain easy to read.',
       'When the holidays are over, the winter collection keeps the cold, clear mood without the decorations.',
     ],
+    tips: [
+      'Lock screen: warm-light scenes with an empty top third let the clock and notifications sit on a clean area.',
+      'Home screen: dark red and green scenes keep icon labels readable; skip bright, busy ones.',
+      'Set it in the first week of December and swap to the winter page after the holidays.',
+    ],
     tags: ['christmas', 'xmas', 'holiday', 'festive', 'christmas lights'],
     months: [11, 12],
     related: [
@@ -85,6 +97,11 @@ export const SEASONS: Season[] = [
       'A new year is a good excuse to change the one picture you look at most often. This collection mixes celebration and calm: fireworks over a dark skyline, golden sparks on black, and clean minimal designs that feel like an empty page.',
       'Desktop files are 16:9 and up to 4K; phone versions are tall 2K images with space for the clock. Dark, high-contrast scenes look especially good on OLED phones.',
       'Looking for something that lasts past January? Try the minimal and dark collections linked below.',
+    ],
+    tips: [
+      'Lock screen: fireworks on black look best here, because the bright sparks stay away from the clock.',
+      'Home screen: pick a minimal, quiet design for icons; save the busy fireworks for the lock screen.',
+      'Starting a goals list for 2027? Turn it into your wallpaper with the goals maker linked below.',
     ],
     tags: ['new-year', 'new year', 'fireworks', 'celebration'],
     months: [12, 1],
@@ -108,6 +125,11 @@ export const SEASONS: Season[] = [
       'Desktop images are 16:9 and up to 4K; phone versions are tall 2K files with room for the lock-screen clock. Light scenes pair well with light themes and dark widget text.',
       'For darker setups, the nature category has the same landscapes at dusk and at night.',
     ],
+    tips: [
+      'Lock screen: light blossom scenes work well, but switch the clock to a dark colour if it gets lost.',
+      'Home screen: choose images with one calm area, so pink branches do not fight with icons.',
+      'Dark mode: use the evening or dusk versions from the nature category instead of bright daylight.',
+    ],
     tags: ['spring', 'blossom', 'cherry blossom', 'sakura'],
     months: [3, 4, 5],
     related: [
@@ -126,6 +148,11 @@ export const SEASONS: Season[] = [
       'Warm daylight and open horizons bring instant energy to a screen without turning it into a crowded travel poster. This summer collection gathers sunlit wildflower meadows, turquoise lagoons, Mediterranean olive groves and golden-hour lavender fields shot with clean framing so icons and widgets stay easy to scan.',
       'Desktop images are 16:9 and up to true 4K, ready for laptops and external monitors; phone versions are tall portrait files with calm sky near the top for your lock-screen clock. Every download is free, full resolution, and watermark-free.',
       'Bright coastal and meadow scenes pair naturally with Light Mode setups, while warm sunset silhouettes and twilight water tones keep evening screens easy on the eyes.',
+    ],
+    tips: [
+      'Lock screen: bright coastal skies leave a clean area for the clock; check it in direct sun, where glare hides pale text.',
+      'Home screen: darker sunset and twilight scenes keep icon labels readable all day.',
+      'Light mode setups suit the bright meadow and lagoon images; dark mode suits the sunset ones.',
     ],
     tags: ['summer', 'tropical', 'meadow', 'sunlit', 'sunflowers'],
     months: [6, 7, 8],
@@ -147,6 +174,11 @@ export const SEASONS: Season[] = [
       'Halloween backgrounds do not need cartoon ghosts. The ones collected here rely on mood instead: fog between dark trees, an orange moon over a silent field, candle-warm light against deep black.',
       'Desktop files are 16:9 and up to 4K; phone versions are tall 2K images. The dark palettes suit dark mode and OLED screens.',
       'After October, the dark collection keeps the same atmosphere all year.',
+    ],
+    tips: [
+      'Lock screen: fog and moon scenes give a clean dark area for the clock and notifications.',
+      'Home screen: very dark images keep icon labels readable and look best in dark mode.',
+      'On OLED phones the deep black areas switch pixels off, so moody scenes also save battery.',
     ],
     tags: ['halloween', 'spooky', 'pumpkin'],
     months: [10],

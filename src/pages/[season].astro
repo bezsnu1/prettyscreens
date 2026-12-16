@@ -74,6 +74,13 @@ const jsonLd = [
     </section>
   )}
 
+  <section class="season-intro season-more" aria-labelledby="season-tips-heading">
+    <h2 id="season-tips-heading">How to use {s.name} wallpapers</h2>
+    <ul class="season-tips muted prose">
+      {s.tips.map((t) => <li>{t}</li>)}
+    </ul>
+  </section>
+
   <section class="season-more" aria-labelledby="season-more-heading">
     <h2 id="season-more-heading">Keep browsing</h2>
     <ul class="season-links">
@@ -89,6 +96,7 @@ const jsonLd = [
   .season-intro p { margin: 0 0 0.75rem; text-wrap: wrap; }
   .season-more { margin-top: 2.5rem; }
   .season-more h2 { font-size: 1.1rem; margin: 0 0 0.75rem; }
+  .season-tips { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.4rem; }
   .season-links { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
   .season-links a { font-size: 0.9rem; }
 </style>
