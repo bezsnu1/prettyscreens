@@ -20,6 +20,7 @@
     "auto": "node --env-file-if-exists=.env scripts/auto-inbox.mjs",
     "upscale": "node scripts/upscale-lowres.mjs",
     "premium:preview": "node scripts/premium-preview.mjs",
+    "qa:wallpaper": "node scripts/qa-wallpaper.mjs",
     "similar": "node scripts/similar-check.mjs"
   },
   "dependencies": {
