@@ -38,6 +38,14 @@ const chroma = (wp: CollectionEntry<'wallpapers'>) => {
   return Math.max(...ch) - Math.min(...ch);
 };
 
+/** True when the dominant colour leans warm (red clearly above blue). */
+const isWarm = (wp: CollectionEntry<'wallpapers'>) => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(wp.data.color || '');
+  if (!m) return false;
+  const n = parseInt(m[1], 16);
+  return ((n >> 16) & 255) - (n & 255) >= 40;
+};
+
 const hasTag = (wp: CollectionEntry<'wallpapers'>, tag: string) => wp.data.tags.includes(tag);
 
 // Whole words only (plural "s" allowed): plain substrings put "slice" into winter ("ice")
@@ -74,6 +82,8 @@ export const COLLECTIONS: CuratedCollection[] = [
       wp.data.category === 'minimal' ||
       wp.data.category === 'architecture' ||
       hasAny(wp, ['minimal', 'minimalist', 'calm', 'pastel', 'symmetry', 'arches']),
+    // Cover: a quiet, light, low-saturation scene, not a vivid aerial pattern.
+    coverFilter: (wp) => luma(wp) >= 120 && chroma(wp) <= 70 && (wp.data.category === 'minimal' || wp.data.category === 'architecture'),
   },
   {
     slug: 'nordic-nature',
@@ -98,6 +108,8 @@ export const COLLECTIONS: CuratedCollection[] = [
     intro:
       'Warm light in every frame: sunlit dunes, terracotta sandstone, amber skies and the soft glow just before sunset. These wallpapers suit anyone who finds blue and black themes cold, and they pair well with light-mode interfaces and wooden desks. Landscape and portrait versions are both included, so the same mood can travel from monitor to phone.',
     match: (wp) => hasAny(wp, ['golden', 'desert', 'sandstone', 'terracotta', 'amber', 'sunset', 'warm', 'peach']),
+    // A near-black "warm" tile (e.g. a Milky Way) is a poor cover: show a visibly sunlit, warm-coloured scene.
+    coverFilter: (wp) => luma(wp) >= 95 && isWarm(wp) && hasAny(wp, ['golden', 'sunset', 'sandstone', 'terracotta', 'amber', 'peach']),
   },
   {
     slug: 'deep-space-cosmos',
