@@ -314,6 +314,8 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 ## Completed Log
 
+- **2026-12-16**: 11.3 wallpaper-page audit (`/wallpaper/emerald-moss-sage-fern-wet-basalt-phone/` at 390px and 1440px): hero, download panel, details, story, prev/next and similar grid are clean; related-picks ranking already handles orientation, code-art and palette; no code change. Build passes (1792 pages). 11.1 skipped (past 400 cap).
+
 - **2026-12-16**: 11.2: stories of 5 more thin wallpapers (blue reflection nebula, frozen ice waves, New Year sparkler in champagne, old windmill at sunrise, snowy fishing harbor) rewritten from the images with icon/clock placement hints. 11.1 skipped (past 400 cap).
 
 - **2026-12-16**: 11.3 collections / search / discover audit (390px and 1440px): search and the feed are clean. On `/collections/` the "Pure Black AMOLED Essentials" and "Dark Mode Lock Screens" covers were near-black and looked empty, so their `coverFilter` now needs a visible lit subject (`src/lib/collections.ts`). Build passes (1792 pages). 11.1 skipped (past 400 cap).
