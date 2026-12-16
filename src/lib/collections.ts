@@ -827,6 +827,45 @@ export const COLLECTIONS: CuratedCollection[] = [
         'tea-room',
       ]),
   },
+  {
+    slug: 'moody-sports-photography-4k',
+    title: 'Moody Sports Photography',
+    seoTitle: 'Moody Sports Wallpapers – 4K Clay Courts, Track & Boxing',
+    tagline: 'Empty clay courts, misty rowing docks, chalk-dusted rings, and quiet stadiums.',
+    description:
+      'Editorial sports wallpapers in 4K and phone sizes: sunlit red-clay tennis courts, misty alpine cyclists, vintage boxing rings, and quiet dawn tracks.',
+    intro:
+      'Editorial sports scenes built around atmosphere rather than loud logos: freshly brushed red-clay tennis courts, empty dawn running tracks, misty alpine climbs, wooden velodromes, and vintage boxing rings. Each frame leaves quiet negative space along the edges so desktop icons and phone lock-screen clocks stay clear. Pick a wide 4K or 21:9 view for a focused workstation, or a vertical frame for an understated athletic lock screen.',
+    minItems: 8,
+    match: (wp) =>
+      !hasTag(wp, 'motivation') &&
+      wp.data.category !== 'motivation' &&
+      (wp.data.category === 'sports' ||
+        hasAny(wp, ['tennis', 'velodrome', 'rowing', 'boxing', 'skatebowl', 'running-track'])),
+    coverFilter: (wp) =>
+      wp.data.category === 'sports' && wp.data.orientation === 'landscape' && luma(wp) >= 35,
+  },
+  {
+    slug: 'cinematic-night-cars-4k',
+    title: 'Night Cars After Rain',
+    seoTitle: 'Night Car Wallpapers – 4K Rainy Coupes & Dark Automotive',
+    tagline: 'Classic sports coupes on rain-slicked rooftops under warm sodium lamps.',
+    description:
+      'Dark automotive wallpapers in 4K, 21:9 ultrawide, and phone formats: classic 1980s and 1990s sports coupes on wet rooftops under warm night streetlamps.',
+    intro:
+      'Classic 1980s and 1990s sports coupes and grand tourers photographed alone on rain-washed rooftops, alpine passes, and wet city concrete after dark. Warm amber streetlamps reflect across damp pavement while deep overcast skies keep glare low on OLED monitors and phone screens. Unbadged bodywork and generous empty space on the left or upper frame keep desktop shortcuts and lock-screen clocks crisp without neon clutter.',
+    minItems: 10,
+    match: (wp) =>
+      !hasTag(wp, 'motivation') &&
+      wp.data.category !== 'motivation' &&
+      (hasTag(wp, 'cars') ||
+        hasTag(wp, 'automotive') ||
+        hasAny(wp, ['coupe', 'grand-tourer', 'roadster', 'sports-car', 'fastback'])),
+    coverFilter: (wp) =>
+      (hasTag(wp, 'cars') || hasTag(wp, 'automotive')) &&
+      wp.data.orientation === 'landscape' &&
+      hasAny(wp, ['night', 'rain', 'rooftop', 'dusk']),
+  },
   // Motivation collections: published automatically once each has six wallpapers.
   {
     slug: 'discipline-lock-screens',
