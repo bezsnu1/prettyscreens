@@ -72,6 +72,7 @@ export const GET: APIRoute = async ({ site }) => {
     `- [Wallpaper as Screen Saver](${abs('/guides/wallpaper-as-screensaver/')}): Use a folder of wallpapers as a slideshow screen saver on Windows and macOS, with picture and timing tips`,
     `- [iPhone StandBy Wallpaper](${abs('/guides/iphone-standby-wallpaper/')}): How StandBy picks pictures and how to add dark landscape wallpapers to its Photos view`,
     `- [Mac Desktop Widgets Wallpaper](${abs('/guides/mac-desktop-widgets-wallpaper/')}): Sonoma desktop widgets, wallpaper tinting and Stage Manager, and which wallpapers keep widget text readable`,
+    `- [5K and 6K Mac Display Wallpapers](${abs('/guides/mac-5k-6k-display-wallpaper/')}): Studio Display, iMac and Pro Display XDR pixel sizes, 4K upscaling and the sharpest fit`,
     `- [Windows Spotlight Desktop Wallpaper](${abs('/guides/windows-spotlight-desktop-wallpaper/')}): Switch off Spotlight on the desktop, hide its icon or keep it, and pick a picture that suits icons`,
     `- [Xbox Custom Background](${abs('/guides/xbox-custom-background/')}): Set your own 4K picture on the Xbox Series X|S home screen via USB`,
     `- [Apple CarPlay & Android Auto Wallpapers](${abs('/guides/carplay-android-auto-wallpaper/')}): Mirror custom home-screen backgrounds in Android Auto, understand Apple CarPlay limits, and choose low-glare dark scenes for night driving`,

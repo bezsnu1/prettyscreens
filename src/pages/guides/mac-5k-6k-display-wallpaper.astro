@@ -1,0 +1,99 @@
+---
+import Base from '../../layouts/Base.astro';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+import GuidePicks from '../../components/GuidePicks.astro';
+
+const pageUrl = new URL('/guides/mac-5k-6k-display-wallpaper/', Astro.site).href;
+const quickAnswer =
+  'A 4K wallpaper (3840 × 2160) works on a 5K Studio Display or iMac, but macOS stretches it by about 33%. Smooth, soft-focus pictures stay clean; fine textures soften a little. For the sharpest result, use the "Fit my screen exactly" size on a wallpaper page, then set it to Fill Screen.';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Wallpapers for 5K and 6K Mac displays', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="5K and 6K Mac Display Wallpapers: Studio Display Guide"
+  description="Which wallpaper size fits a 5K Studio Display, 27-inch iMac, 24-inch iMac or 6K Pro Display XDR, and how to keep a 4K picture looking clean."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">5K and 6K Mac displays</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>Wallpapers for 5K and 6K Mac displays</h1>
+    <p class="muted">
+      Apple's big screens pack far more pixels than a normal 4K monitor, so a wallpaper that looks perfect on a
+      laptop can look slightly soft on a Studio Display. This guide explains the real pixel sizes, what happens when a
+      4K picture is stretched to fit, and how to pick images that hold up.
+    </p>
+
+    <GuideQuickAnswer text={quickAnswer} />
+
+    <h2>The pixel sizes you are dealing with</h2>
+    <ul>
+      <li><strong>Apple Studio Display and 27-inch 5K iMac:</strong> 5120 × 2880, which is 16:9.</li>
+      <li><strong>24-inch iMac:</strong> 4480 × 2520, also 16:9, often called 4.5K.</li>
+      <li><strong>Pro Display XDR (32-inch):</strong> 6016 × 3384, again 16:9.</li>
+      <li><strong>Ordinary 4K monitor:</strong> 3840 × 2160, for comparison.</li>
+    </ul>
+    <p>
+      All of these are 16:9, so a standard widescreen wallpaper fits without cropping. Only the pixel count differs.
+      You can check any display with the <a href="/guides/screen-resolutions/">screen resolution guide</a>.
+    </p>
+
+    <h2>What happens with a 4K picture</h2>
+    <p>
+      A 4K image has 3840 pixels across. A 5K screen has 5120, so macOS enlarges the picture by roughly 1.33 times. On
+      a 24-inch iMac the factor is about 1.17, and on a 6K Pro Display XDR it is about 1.57. Smooth content such as
+      gradients, fog, out-of-focus backgrounds, night skies and soft light survives this almost unchanged. Hard edges
+      and fine texture, like foliage, brickwork or city lights, lose some bite, and you will notice it only if you look
+      closely from a normal desk distance.
+    </p>
+    <p>
+      The <a href="/guides/blurry-wallpaper-fix/">blurry wallpaper fix</a> covers the other common causes of a soft
+      desktop, such as a low-resolution file or the wrong fit mode.
+    </p>
+
+    <h2>How to get the sharpest result</h2>
+    <ol>
+      <li><strong>Download the exact size.</strong> On a wallpaper page, open <em>More sizes</em> and choose <em>Fit my screen exactly</em>. The file is made for your display's pixel dimensions, so macOS has less to scale.</li>
+      <li><strong>Save it in a permanent folder.</strong> Something like <code>Pictures/Wallpapers</code> keeps the reference from breaking if you tidy your Downloads folder.</li>
+      <li><strong>Open System Settings &rarr; Wallpaper</strong> and add the folder or drag the file in.</li>
+      <li><strong>Choose Fill Screen.</strong> It covers the whole display without stretching the proportions. Avoid Stretch to Fill Screen, which distorts a picture that is not exactly 16:9.</li>
+      <li><strong>Set each display separately</strong> if you also use a MacBook next to it; the two have different shapes, as the <a href="/guides/dual-monitor/">dual-monitor guide</a> explains.</li>
+    </ol>
+
+    <h2>Choose pictures that look good large</h2>
+    <p>
+      A 27-inch screen at close range shows a lot of wallpaper at once, so composition matters more than on a laptop.
+      Pictures with one clear subject and generous empty space look more expensive than crowded scenes. Calm skies,
+      mountains, dunes, deep gradients and dark minimal scenes scale well and keep Dock and menu bar text readable.
+      Browse the <a href="/4k/">4K wallpapers</a> and the <a href="/mac/">Mac wallpapers</a>, or the
+      <a href="/minimal/">minimal collection</a> for the cleanest look.
+    </p>
+    <p>
+      If you keep many files on the desktop, see which wallpapers
+      <a href="/guides/wallpaper-for-desktop-icons/">keep icons readable</a>, and for widgets and the top bar read the
+      <a href="/guides/mac-desktop-widgets-wallpaper/">desktop widgets guide</a> and the
+      <a href="/guides/mac-menu-bar-notch-wallpaper/">menu bar guide</a>. The general
+      <a href="/guides/macos/">macOS wallpaper guide</a> covers the basic setup.
+    </p>
+
+    <h2>Ultrawide next to a Mac?</h2>
+    <p>
+      Many people run a Studio Display next to a wide monitor. A 32:9 picture suits that second screen, but the two
+      pictures should share a mood so the desk feels like one setup. Our
+      <a href="/guides/ultrawide-dual-setup-mixed-monitors/">mixed monitor guide</a> shows how to match them.
+    </p>
+  </article>
+
+  <GuidePicks device="desktop" heading="Large, calm pictures for a 5K screen" href="/4k/" linkText="All 4K wallpapers →" />
+</Base>
