@@ -314,6 +314,8 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 ## Completed Log
 
+- **2026-12-16**: 11.3 resolution-index audit (390px and 1440px): tile labels were hard to read on pale covers (1290×2796, 1320×2868, 5120×1440); the tile gradient is now taller and darker with a text shadow (`src/pages/resolution/index.astro`). Build passes (1784 pages). 11.1 skipped (past 400 cap).
+
 - **2026-12-16**: Collections index covers fixed (`src/lib/collections.ts`): "Calm & Minimal" now shows a pale quiet scene instead of pink salt pans, and "Warm & Golden Hour" a sunlit warm scene instead of a near-black Milky Way (new `coverFilter` + `isWarm`). Checked at 390px; build passes (1797 pages). Next: A.36 / A.77 / A.126 are blocked by the 400 cap; do 11.2 or 11.3 (resolution / guide pages).
 
 - **2026-12-16**: 11.3 `/motivation/` audit (390px and 1440px): hero, chips, tools, today's pick and grid are clean (blank tiles at 390px are lazy-loaded images); no code change. 11.4 — new guide `/guides/old-tablet-photo-frame/` (linked from the guides index, the screen saver guide and llms.txt). Build passes (1797 pages). 11.1 skipped (past 400 cap).
