@@ -308,8 +308,12 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.122 Guide: wallpaper as screen saver (11.4)** (done 2026-12-15, `src/pages/guides/wallpaper-as-screensaver.astro`, listed in guides index, llms.txt and linked from the rotate guide) — Windows Photos saver, macOS folder, picture and timing tips.
 - [x] **A.123 Guide: seasonal wallpaper refresh (11.4)** (done 2026-12-16, `src/pages/guides/seasonal-wallpaper-refresh.astro`, listed in guides index and llms.txt) — switch to holiday wallpapers and back, phone/computer routine, switch dates.
+- [x] **A.124 Seasonal pages: duplicate count** (done 2026-12-16: `/christmas/`, `/new-year/` etc. showed "N wallpapers" in the header and again in the filter bar; the header one is removed, the filter-bar count stays live) — `src/pages/[season].astro`.
+- [ ] **A.125 Seasonal intro depth** — `/new-year/` and other seasons show a single generic intro paragraph above the grid; add a short "how to use" line per season (lock screen vs home screen, dark UI) in `src/lib/seasons.ts` so the pages carry more unique, useful text.
+- [ ] **A.126 Retry: Christmas walnuts on burgundy wool (11.1)** — see Rejected ideas in `docs/PROCEDURAL_ART.md` (2026-12-16).
 
 ## Completed Log
+- **2026-12-16**: 11.1 attempt (walnuts, gold-painted walnuts, cracked halves, hazelnuts, holly on burgundy wool) rejected after review — kernels read as plaster plates, gold walnuts as loaves; nothing published, script removed. A.124: seasonal pages no longer show the wallpaper count twice. Build passes. Next: A.125 or A.36 / A.77.
 - **2026-12-16**: 11.3 tag-page audit (`/tag/abstract/` at 390px and 1440px): breadcrumbs, intro, related tags, sort/filter bar and masonry grid are clean (blank tiles in the 390px shot are only lazy-loaded images not yet fetched); no code change. 11.1 skipped (past 400 cap). Build passes (1772 pages).
 - **2026-12-16**: 11.2: stories and descriptions of 5 more thin wallpapers (red maple leaf on moss, white stairs on pink wall, silver ornaments on frosted fir, log cabin fireplace window, dark Christmas candle still life) rewritten from the images with icon-placement hints. 11.1 skipped (past 400 cap).
 - **2026-12-16**: A.123 / 11.4 — new guide `/guides/seasonal-wallpaper-refresh/` (linked to Christmas/winter/spring/summer pages and six guides; guides index and llms.txt updated). Build passes (1759 pages). 11.1 skipped (past 400 cap).
