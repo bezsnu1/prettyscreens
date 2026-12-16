@@ -878,6 +878,63 @@ export const COLLECTIONS: CuratedCollection[] = [
       wp.data.orientation === 'landscape' &&
       hasAny(wp, ['night', 'rain', 'rooftop', 'dusk']),
   },
+  {
+    slug: 'moody-rain-night-reflections',
+    title: 'Rain & Night Reflections',
+    seoTitle: 'Rain & Night Reflection Wallpapers – 4K Windows & Kyoto',
+    tagline: 'Rain-streaked cafe glass, lantern-lit Kyoto alleys, and wet basalt after dark.',
+    description:
+      'Atmospheric rain and night reflection wallpapers in 4K, ultrawide, and phone sizes: rainy Kyoto alleys, wet basalt, steaming tea windows, and city bokeh.',
+    intro:
+      'Quiet rainy evenings captured on glass, stone, and wet pavement: lantern-lit Kyoto backstreets, rain-beaded cafe and tea-room windows, dark volcanic basalt, and warm amber reflections after dusk. Deep shadows reduce nighttime monitor glare while soft bokeh across the left margin or upper third keeps desktop icons and phone lock-screen clocks effortless to read. Download crisp 4K, 21:9, 32:9, and portrait QHD+ sizes with zero watermarks.',
+    minItems: 10,
+    coverFilter: (wp) =>
+      [
+        'cozy-kyoto-kissaten-window-rain-4k',
+        'rainy-kyoto-lantern-alley-night-ultrawide',
+        'rain-on-window-city-lights-bokeh-night-4k',
+        'rainy-night-kyoto-concrete-courtyard-4k',
+        'cozy-library-green-lamp-rainy-arched-window-4k',
+        'minimal-japanese-cedar-eaves-rain-garden-dual-32x9',
+        'obsidian-basalt-rain-dark-4k',
+        'celadon-tea-bowl-rainy-cedar-forest-window-4k',
+      ].includes(wp.id),
+    match: (wp) =>
+      !hasTag(wp, 'motivation') &&
+      wp.data.category !== 'motivation' &&
+      hasAny(wp, [
+        'rain',
+        'rainy',
+        'raindrops',
+        'puddle',
+        'wet-slate',
+        'wet-urban',
+        'wet-cobbles',
+      ]) &&
+      hasAny(wp, [
+        'night',
+        'dusk',
+        'lantern',
+        'window',
+        'reflection',
+        'alley',
+        'kissaten',
+        'bokeh',
+        'basalt',
+        'slate',
+        'rooftop',
+        'courtyard',
+        'eaves',
+      ]) &&
+      !hasAny(wp, [
+        'christmas',
+        'santa',
+        'bauble',
+        'snow-globe',
+        'frog',
+        'butterfly',
+      ]),
+  },
   // Motivation collections: published automatically once each has six wallpapers.
   {
     slug: 'discipline-lock-screens',

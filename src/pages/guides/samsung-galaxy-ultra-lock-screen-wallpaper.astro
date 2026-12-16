@@ -1,0 +1,209 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/guide-tables.css';
+import Grid from '../../components/Grid.astro';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+import HubFaq from '../../components/HubFaq.astro';
+import { getBrowseWallpapers } from '../../lib/utils';
+
+const quickAnswer =
+  'For razor-sharp wallpapers on Samsung Galaxy S24 Ultra, S25 Ultra, and S26 Ultra, download portrait files at 1440×3120 or 1440×3200 QHD+ and switch Display → Screen resolution to QHD+. Keep the upper 34% of the frame calm for the One UI lock-screen clock, and choose 70%+ pure #000000 AMOLED backgrounds if you use full-screen Always-On Display.';
+
+const faqs = [
+  {
+    q: 'What is the exact wallpaper resolution for Samsung Galaxy S24, S25, and S26 Ultra?',
+    a: 'Recent Galaxy Ultra flagships use a 3120×1440 (19.5:9) Dynamic AMOLED 2X panel, so 1440×3120 pixels is an exact 1:1 portrait fit. Standard 1440×3200 (20:9) QHD+ files also fit cleanly, trimming only 40 pixels top and bottom without upscaling blur.',
+  },
+  {
+    q: 'Why does my QHD+ wallpaper still look slightly soft on my Galaxy Ultra?',
+    a: 'Galaxy Ultra phones ship set to FHD+ (2340×1080) by default. Open Settings → Display → Screen resolution, select QHD+ (3120×1440), and apply the original downloaded file from Samsung Gallery rather than a compressed chat preview.',
+  },
+  {
+    q: 'Does One UI full-screen Always-On Display drain battery or risk burn-in?',
+    a: 'One UI dims full-screen Always-On Display images and shifts pixels subtly, yet bright daylight photos still keep millions of subpixels lit. Choosing a pure #000000 AMOLED background with 70–85% true black turns most pixels completely off.',
+  },
+];
+
+const picks = (await getBrowseWallpapers())
+  .filter(
+    (w) =>
+      w.data.orientation === 'portrait' &&
+      w.data.width >= 1440 &&
+      (w.data.category === 'dark' || w.data.category === 'minimal'),
+  )
+  .slice(0, 6);
+
+const pageUrl = new URL('/guides/samsung-galaxy-ultra-lock-screen-wallpaper/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'Samsung Galaxy Ultra lock screen', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'Samsung Galaxy S24, S25 & S26 Ultra Wallpaper Guide: Native QHD+ Resolution, Always-On Display & Clock Zones',
+    description:
+      'Optimize wallpapers for Samsung Galaxy S24, S25 & S26 Ultra: native 1440×3120 QHD+ sizing, One UI Always-On Display dimming, and top-34% clock spacing.',
+    mainEntityOfPage: pageUrl,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  },
+];
+---
+<Base
+  title="Samsung Galaxy Ultra Wallpaper Guide: QHD+, AOD & Clocks"
+  description="Optimize wallpapers for Samsung Galaxy S24, S25 & S26 Ultra: native 1440×3120 QHD+ sizing, One UI Always-On Display dimming, and top-34% clock spacing."
+  type="article"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Samsung Galaxy Ultra lock screen</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>Samsung Galaxy S24, S25 &amp; S26 Ultra wallpaper guide: native QHD+ resolution, Always-On Display &amp; clock zones</h1>
+    <p class="muted">
+      Samsung's Ultra flagships pair a Dynamic AMOLED 2X screen with anti-reflective Gorilla Armor glass that makes deep
+      blacks look ink-printed even in bright rooms. That clarity exposes soft files immediately: a 1080p image or
+      cropped 16:9 desktop photo shows blurry edges right beside crisp lock-screen digits. Getting a razor-sharp setup
+      means matching native QHD+ pixel density, framing around One UI's clock band, and picking true blacks for
+      Always-On Display from our <a href="/devices/samsung-galaxy-ultra/">Samsung Galaxy Ultra wallpapers</a> hub.
+    </p>
+
+    <GuideQuickAnswer text={quickAnswer} />
+
+    <h2>Match native 1440×3120 QHD+ density first</h2>
+    <p>
+      Out of the box, One UI defaults the screen to FHD+ (<code>1080×2340</code>). Once you switch to QHD+
+      (<code>1440×3120</code>), applying a <a href="/resolution/1080x2400/">1080×2400 wallpaper</a> stretches every
+      edge by 33%, softening fine ceramic grain, dewdrops, and starfields.
+    </p>
+    <div class="res-table-wrap">
+      <table class="res-table">
+        <thead>
+          <tr>
+            <th>Galaxy setting / file</th>
+            <th>Dimensions</th>
+            <th>Aspect ratio</th>
+            <th>Fit on Galaxy S24 / S25 / S26 Ultra</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Native Ultra QHD+</strong></td>
+            <td><code>1440 × 3120</code></td>
+            <td><code>19.5 : 9</code></td>
+            <td>Exact 1:1 pixel fit with zero scaling</td>
+          </tr>
+          <tr>
+            <td><strong>Standard Android QHD+</strong></td>
+            <td><code>1440 × 3200</code></td>
+            <td><code>20 : 9</code></td>
+            <td>Native sharpness; trims 40 px top and bottom</td>
+          </tr>
+          <tr>
+            <td><strong>Default FHD+ mode</strong></td>
+            <td><code>1080 × 2340</code></td>
+            <td><code>19.5 : 9</code></td>
+            <td>Softer micro-detail on 500+ PPI glass</td>
+          </tr>
+          <tr>
+            <td><strong>Classic 9:16 vertical</strong></td>
+            <td><code>1440 × 2560</code></td>
+            <td><code>16 : 9</code></td>
+            <td>Zooms in and crops ~18% off left and right</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Open <strong>Settings → Display → Screen resolution</strong>, switch to <strong>QHD+ (3120×1440)</strong>, and
+      download either a native <code>1440×3120</code> portrait file from our
+      <a href="/devices/samsung-galaxy-ultra/">Galaxy Ultra QHD+ hub</a> or a
+      <a href="/resolution/1440x3200/">1440×3200 QHD+ wallpaper</a>. Need exact Gallery menu steps? Check our
+      <a href="/guides/samsung/">Samsung Galaxy One UI setup guide</a>.
+    </p>
+
+    <h2>Frame around One UI's top-34% clock and LockStar zones</h2>
+    <p>
+      Between the punch-hole camera, status icons, oversized One UI clock faces, and mini-widgets, the top third of a
+      Galaxy Ultra lock screen carries dense text. At the bottom, the ultrasonic fingerprint target and Now Bar occupy
+      the lower 16%.
+    </p>
+    <ol>
+      <li>
+        <strong>Keep the upper 0–34% quiet and low-contrast.</strong> Shaded plaster, smooth forest bokeh, misty sky,
+        or <code>#000000</code> black keeps clock digits legible without heavy shadows. Every pick in our
+        <a href="/collections/aesthetic-phone-wallpapers/">aesthetic phone collection</a> and
+        <a href="/collections/dark-mode-lock-screens/">dark mode lock screens</a> protects that band.
+      </li>
+      <li>
+        <strong>Place the main subject in the 38–78% zone.</strong> Framing a tea bowl, sunlit basalt step, or
+        planetary crescent slightly below middle keeps it clear between clock widgets and the fingerprint icon.
+      </li>
+      <li>
+        <strong>Move the clock instead of pinch-zooming.</strong> Magnifying a photo throws away native QHD+ detail
+        (<a href="/guides/wallpaper-zoomed-or-cropped/">zoomed wallpaper fix</a>). Long-press the lock screen or use
+        LockStar to shift the clock higher.
+      </li>
+      <li>
+        <strong>Steer Material You accents.</strong> Two-tone green, slate, linen, or obsidian backgrounds produce
+        cleaner button colors than neon mixes (<a href="/guides/material-you-wallpaper-colors/">Material You colors guide</a>).
+      </li>
+    </ol>
+
+    <h2>Tune dark backgrounds for full-screen Always-On Display</h2>
+    <p>
+      One UI can keep a dimmed lock-screen photo visible on Always-On Display
+      (<strong>Settings → Lock screen and AOD → Always On Display → Show Lock screen wallpaper</strong>). Bright
+      daylight photos leave a grey glow at night and draw extra power.
+    </p>
+    <ul>
+      <li>
+        <strong>Pick 70–85% pure <code>#000000</code> black for AOD.</strong> True black pixels turn off completely on
+        Dynamic AMOLED 2X. Browse our <a href="/amoled/">AMOLED dark wallpapers</a>, plus power tips in our
+        <a href="/guides/always-on-display-wallpaper/">Always-On Display guide</a> and
+        <a href="/guides/oled-burn-in/">OLED burn-in guide</a>.
+      </li>
+      <li>
+        <strong>Export a calmer home-screen twin.</strong> Pair a bold lock screen with a matching desk scene from
+        <a href="/matching/">matching phone &amp; desktop wallpapers</a>, or use our free
+        <a href="/create/">Wallpaper Maker</a> (<code>Android 1440×3200</code>) for a dimmed home-screen copy.
+      </li>
+    </ul>
+
+    <HubFaq items={faqs} id="galaxy-ultra-faq-heading" />
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/devices/samsung-galaxy-ultra/" class="btn">Galaxy Ultra QHD+ wallpapers</a>
+      <a href="/amoled/" class="btn secondary">Pure black AMOLED picks</a>
+      <a href="/collections/dark-mode-lock-screens/" class="btn secondary">Dark mode lock screens</a>
+      <a href="/create/" class="btn secondary">Open Wallpaper Maker</a>
+    </div>
+  </article>
+
+  {picks.length > 0 && (
+    <section aria-labelledby="picks-heading">
+      <div class="section-head">
+        <h2 id="picks-heading">Native QHD+ dark &amp; minimal picks for Galaxy Ultra</h2>
+        <a class="section-count" href="/devices/samsung-galaxy-ultra/">All Galaxy Ultra wallpapers →</a>
+      </div>
+      <Grid items={picks} />
+    </section>
+  )}
+</Base>
