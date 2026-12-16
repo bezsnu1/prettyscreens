@@ -71,6 +71,7 @@ export const GET: APIRoute = async ({ site }) => {
     `- [iPhone Photo Shuffle Lock Screen](${abs('/guides/iphone-photo-shuffle-lock-screen/')}): Set up a rotating lock screen and choose phone wallpapers that work under one clock`,
     `- [Seasonal Wallpaper Refresh](${abs('/guides/seasonal-wallpaper-refresh/')}): A routine for switching to Christmas, winter or summer wallpapers and back to your everyday picture`,
     `- [Wallpaper as Screen Saver](${abs('/guides/wallpaper-as-screensaver/')}): Use a folder of wallpapers as a slideshow screen saver on Windows and macOS, with picture and timing tips`,
+    `- [Old Tablet as Photo Frame](${abs('/guides/old-tablet-photo-frame/')}): Reuse a spare tablet or phone as a wallpaper slideshow frame, with picture, brightness and power tips`,
     `- [iPhone StandBy Wallpaper](${abs('/guides/iphone-standby-wallpaper/')}): How StandBy picks pictures and how to add dark landscape wallpapers to its Photos view`,
     `- [Mac Desktop Widgets Wallpaper](${abs('/guides/mac-desktop-widgets-wallpaper/')}): Sonoma desktop widgets, wallpaper tinting and Stage Manager, and which wallpapers keep widget text readable`,
     `- [5K and 6K Mac Display Wallpapers](${abs('/guides/mac-5k-6k-display-wallpaper/')}): Studio Display, iMac and Pro Display XDR pixel sizes, 4K upscaling and the sharpest fit`,

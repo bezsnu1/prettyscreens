@@ -314,6 +314,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 ## Completed Log
 
+- **2026-12-16**: 11.3 `/motivation/` audit (390px and 1440px): hero, chips, tools, today's pick and grid are clean (blank tiles at 390px are lazy-loaded images); no code change. 11.4 — new guide `/guides/old-tablet-photo-frame/` (linked from the guides index, the screen saver guide and llms.txt). Build passes (1797 pages). 11.1 skipped (past 400 cap).
 - 2026-12-16: A.125 — added a "How to use" tips list (lock screen / home screen / dark mode) to every seasonal page via `tips` in `src/lib/seasons.ts`.
 - **2026-12-16**: 11.1 attempt (walnuts, gold-painted walnuts, cracked halves, hazelnuts, holly on burgundy wool) rejected after review — kernels read as plaster plates, gold walnuts as loaves; nothing published, script removed. A.124: seasonal pages no longer show the wallpaper count twice. Build passes. Next: A.125 or A.36 / A.77.
 - **2026-12-16**: 11.3 tag-page audit (`/tag/abstract/` at 390px and 1440px): breadcrumbs, intro, related tags, sort/filter bar and masonry grid are clean (blank tiles in the 390px shot are only lazy-loaded images not yet fetched); no code change. 11.1 skipped (past 400 cap). Build passes (1772 pages).
