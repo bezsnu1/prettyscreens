@@ -136,7 +136,8 @@ export const COLLECTIONS: CuratedCollection[] = [
       'A tighter pick for OLED owners: backgrounds that stay close to true black, with only a thin metallic edge, a small eclipse ring or a faint neon line breaking the dark. Because most of the screen is off, they save a little battery and give the strongest contrast. Best on phones with an OLED panel, and on desktop monitors used in a dark room.',
     match: (wp) =>
       hasAny(wp, ['amoled', 'oled', 'void', 'obsidian', 'eclipse', 'matte-black']),
-    coverFilter: (wp) => luma(wp) < 45,
+    // Near-black dominant colours give an empty-looking tile: the cover needs a visible lit subject.
+    coverFilter: (wp) => luma(wp) < 45 && luma(wp) >= 14 && chroma(wp) >= 14,
   },
   {
     slug: 'nordic-minimalist-calm',
@@ -310,7 +311,8 @@ export const COLLECTIONS: CuratedCollection[] = [
       'Dark mode lock screen wallpapers for OLED phones: true-black AMOLED accents, nocturnal horizons, glowing prisms, and low-glare vertical night scenes.',
     intro:
       'Checking your phone in a dim room should never feel like staring into a flashlight. These dark mode lock screen wallpapers are selected specifically for portrait OLED and AMOLED displays, combining deep near-black and pitch-black backgrounds with restrained focal accents—a thin horizon line, a moonlit silhouette, a subtle glass prism, or distant starlight. Because OLED panels switch off individual pixels in true black regions, darker lock screens look inkier, reduce nighttime glare, and help preserve battery life across always-on display modes. Each vertical frame keeps the upper portion calm and dark so white clock digits, widgets, and incoming alerts maintain effortless contrast. Whether you prefer pure minimalist obsidian geometry or nocturnal cosmic vistas, every background downloads cleanly at native smartphone resolution with zero compression artifacts.',
-    coverFilter: (wp) => luma(wp) < 70,
+    // Dark but not empty: the tile needs a visible lit subject.
+    coverFilter: (wp) => luma(wp) < 70 && luma(wp) >= 14 && chroma(wp) >= 14,
     match: (wp) =>
       wp.data.orientation === 'portrait' &&
       (wp.data.category === 'dark' ||
