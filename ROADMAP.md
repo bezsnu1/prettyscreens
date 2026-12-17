@@ -314,8 +314,12 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.128 Guide: macOS Dock and menu bar wallpaper readability (11.4)** (done 2026-12-17, `src/pages/guides/mac-dock-menu-bar-wallpaper.astro`) — mirror of A.127 for Mac (Dock size/auto-hide, menu bar tint); link from `macos.astro` and `mac-menu-bar-notch-wallpaper.astro`.
 - [x] **A.129 Audit guides index (11.3)** (done 2026-12-17: filter input already existed; added quick topic chips, moved two misfiled guides to Desktop, removed duplicate CSS import) — the index now has 70+ guides; check grouping, scanning speed and whether a search/filter chip row is needed (`src/pages/guides/index.astro`).
 - [ ] **A.126 Retry: Christmas walnuts on burgundy wool (11.1)** — see Rejected ideas in `docs/PROCEDURAL_ART.md` (2026-12-16).
+- [x] **A.130 Mobile hero scrim (11.3 home audit)** (done 2026-12-17, `src/styles/home.css`) — the phone hero photo was almost hidden under a heavy scrim; scrim lightened and text shadow added. Desktop hero is fine.
+- [ ] **A.131 Brighter phone hero picks** — all three `HERO_PHONE` images in `src/pages/index.astro` are near-black AMOLED, so the ~260px mobile hero band shows little; add 1–2 lit portrait photos (checked sharp at 100%) or a per-image `object-position`.
 
 ## Completed Log
+
+- **2026-12-17**: 11.3 home audit (390px and 1440px): desktop hero is clean; on phones the hero photo was nearly hidden, so the scrim is lighter with a soft text shadow (`src/styles/home.css`). A tried crop change made it worse and was reverted. Added A.131 (brighter phone hero picks). 11.1 skipped (past 400 cap).
 
 - **2026-12-17**: 11.3 `/discover/` feed audit at 390px and 1440px (headless Chromium): top tabs, action rail, title/tags and bottom nav are clean, nothing to fix. 11.2: expanded the stories of 5 thin wallpapers (snowy birch grove, snowy owl in flight, backlit agate slice, spiral galaxy, Japanese zen garden in snow) from the images. 11.1 skipped (past 400 cap).
 
