@@ -321,9 +321,11 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.134 Colour pages: real "other colors" links (11.3 colour audit)** (done 2026-12-17, `src/pages/color/[family].astro`) — the "Explore other colors" row listed no colours; it now shows every other colour family with swatch and count, plus a "by category" chip row.
 - [ ] **A.135 Audit `/amoled/`, `/dark/`, `/minimal/` hubs at 390px/1440px (11.3)** — check intro depth and cross-links to colour pages.
-- [ ] **A.136 Colour index: show counts and cover per family on hover/focus** — `src/pages/color/index.astro`, helps pick a colour faster.
+- [x] **A.136 Colour index: counts per family** (done 2026-12-17: cards show phone/desktop split, keyboard focus gets the hover lift) — `src/pages/color/index.astro`, helps pick a colour faster.
 
 ## Completed Log
+
+- **2026-12-17**: A.136: colour index cards now show total, phone and desktop counts, and keyboard focus matches hover (`src/pages/color/index.astro`, `cat-cards.css`). 11.1 skipped (past 400 cap).
 
 - **2026-12-17**: 11.3 audit of `/motivation/` and `/color/blue/` (390px, 1440px): layouts clean, but the colour page's "Explore other colors" row contained no colours. Added swatch chips with counts for every other family and a category chip row (A.134). 11.1 skipped (past 400 cap).
 

@@ -89,7 +89,9 @@ const jsonLd = [
               <span class="color-pill-dot" style={`background:${meta.swatch}`} aria-hidden="true"></span>
               {meta.label}
             </span>
-            <span class="cat-card-count">{list.length} {list.length === 1 ? 'item' : 'items'}</span>
+            <span class="cat-card-count">
+              {list.length} wallpapers · {list.filter((w) => w.data.height > w.data.width).length} phone · {list.filter((w) => w.data.width >= w.data.height).length} desktop
+            </span>
           </span>
         </a>
       );
