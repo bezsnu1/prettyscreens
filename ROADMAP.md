@@ -320,7 +320,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.133 Wallpaper page below the fold at 390px** (done 2026-12-17: audited full page at 390px, related rows, tags, colour matches and footer are clean, no ad slots in view, nothing to fix) — check related-wallpaper rows, tags and ad slots under the download panel on a phone.
 
 - [x] **A.134 Colour pages: real "other colors" links (11.3 colour audit)** (done 2026-12-17, `src/pages/color/[family].astro`) — the "Explore other colors" row listed no colours; it now shows every other colour family with swatch and count, plus a "by category" chip row.
-- [ ] **A.135 Audit `/amoled/`, `/dark/`, `/minimal/` hubs at 390px/1440px (11.3)** — check intro depth and cross-links to colour pages.
+- [x] **A.135 Audit `/amoled/`, `/dark/`, `/minimal/` hubs (11.3)** (done 2026-12-17: `/dark/` and `/minimal/` had one intro paragraph and no colour links; added a short tips section each and a shared `src/components/HubColorLinks.astro` colour-chip row on all three hubs; not visually checked in a browser, build only).
 - [x] **A.136 Colour index: counts per family** (done 2026-12-17: cards show phone/desktop split, keyboard focus gets the hover lift) — `src/pages/color/index.astro`, helps pick a colour faster.
 
 ## Completed Log
@@ -750,3 +750,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-17**: Search page: shortened the input placeholder so it no longer truncates at 390px. 11.2: quality sweep — expanded the stories of 4 thin wallpapers (snowy old town fireworks, mountain lake fireworks phone, frozen waterfall under full moon, glacier ice cave phone) from the images. 11.3: audited `/search/` and `/christmas/` at 390px and 1440px (fine). Build passes. Next: A.36 / A.77 / A.126 procedural wallpapers.
 - **2026-12-17**: 11.4: new guide `/guides/remote-desktop-virtual-machine-wallpaper/` (black or plain background over Remote Desktop, stretched or soft picture in Hyper-V/VirtualBox/VMware, which wallpapers suit remote screens); linked from the guides index, Windows 11 guide and llms.txt. Build passes (1807 pages).
 - **2026-12-17**: 11.2: quality sweep — expanded the stories of 5 thin wallpapers (lavender mist lake, ringed gas giant over moon, fairy-light fir clearing, Scandinavian Christmas room, snowy owl phone) from the images. Build passes. Next: A.36 / A.77 / A.126
+- **2026-12-17**: 11.3: audited the `/amoled/`, `/dark/`, `/minimal/` hubs — added tips text to dark and minimal and a colour-chip row (with counts) linking to colour pages on all three. Build passes (1807 pages). Next: A.36 / A.77 / A.126

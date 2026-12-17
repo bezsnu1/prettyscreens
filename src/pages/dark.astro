@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
+import HubColorLinks from '../components/HubColorLinks.astro';
 import Ad from '../components/Ad.astro';
 import { getBrowseWallpapers, img } from '../lib/utils';
 
@@ -69,5 +70,14 @@ const jsonLd = [
   </p>
 
   <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />
+
+  <section class="device-guide-box prose" aria-labelledby="dark-tip-heading">
+    <h2 id="dark-tip-heading">Choosing a dark wallpaper that stays readable</h2>
+    <p>
+      Dark does not have to mean black. Charcoal and midnight blue keep a little shape in the shadows, so icons and widgets still separate from the background, while pure black suits OLED phones and a dark lock-screen clock. On a desktop, pick a picture with the brightest area away from your icon columns. On a phone, keep the top third calm so the clock stays sharp. Prefer a flat look? Try <a href="/minimal/">minimalist wallpapers</a>, or make your own in the <a href="/create/">Wallpaper Maker</a>.
+    </p>
+  </section>
+
+  <HubColorLinks families={['black', 'gray', 'blue', 'purple', 'green']} links={[{ href: '/amoled/', label: 'AMOLED' }, { href: '/light/', label: 'Light' }, { href: '/minimal/', label: 'Minimalist' }]} />
   <Ad placement="top-banner" />
 </Base>

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
+import HubColorLinks from '../components/HubColorLinks.astro';
 import Ad from '../components/Ad.astro';
 import { getBrowseWallpapers, img } from '../lib/utils';
 
@@ -60,5 +61,14 @@ const jsonLd = [
   </p>
 
   <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />
+
+  <section class="device-guide-box prose" aria-labelledby="minimal-tip-heading">
+    <h2 id="minimal-tip-heading">What makes a minimalist wallpaper work</h2>
+    <p>
+      A good minimal background has one clear subject, a restrained palette and plenty of empty space. That empty space is what keeps icons, widgets and the lock-screen clock easy to read. Soft gradients and quiet horizons are the safest picks for a busy desktop, while a single bold shape works well on a phone with few apps on the home screen. Need a darker mood? See <a href="/dark/">dark wallpapers</a> and <a href="/amoled/">AMOLED picks</a>, or browse brighter ones on the <a href="/light/">light page</a>.
+    </p>
+  </section>
+
+  <HubColorLinks families={['white', 'gray', 'black', 'blue', 'green']} links={[{ href: '/light/', label: 'Light' }, { href: '/dark/', label: 'Dark mode' }, { href: '/amoled/', label: 'AMOLED' }]} />
   <Ad placement="top-banner" />
 </Base>

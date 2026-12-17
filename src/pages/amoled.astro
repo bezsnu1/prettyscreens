@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
 import HubFaq from '../components/HubFaq.astro';
+import HubColorLinks from '../components/HubColorLinks.astro';
 import { getBrowseWallpapers } from '../lib/utils';
 import { isAmoledWallpaper } from '../lib/wallpaper-predicates.mjs';
 
@@ -90,6 +91,8 @@ const jsonLd = [
       Unlike LCD panels with an always-on backlight, OLED and AMOLED displays illuminate each pixel individually. Choosing a deep black backdrop with crisp accents lowers power draw and keeps your Lock Screen clock sharp. Using a flagship Samsung or iPhone? Browse <a href="/devices/samsung-galaxy-ultra/">Samsung Galaxy S25 &amp; S26 Ultra</a>, <a href="/devices/iphone-pro-max/">iPhone 16 &amp; 17 Pro Max</a>, or <a href="/collections/deep-space-cosmos/">Deep Space &amp; Cosmos</a>. Want a pure black screen with your own words? Pick <em>OLED</em> in the <a href="/create/">Wallpaper Maker</a>. Concerned about wear? See <a href="/guides/oled-burn-in/">what really causes OLED burn-in</a>.
     </p>
   </section>
+
+  <HubColorLinks families={['black', 'gray', 'blue', 'purple']} links={[{ href: '/dark/', label: 'Dark mode' }, { href: '/minimal/', label: 'Minimalist' }, { href: '/phone/', label: 'Phone' }]} />
 
   <HubFaq items={faqs} id="amoled-faq-heading" />
 </Base>
