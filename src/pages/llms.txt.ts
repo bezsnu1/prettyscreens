@@ -86,6 +86,7 @@ export const GET: APIRoute = async ({ site }) => {
     `- [Gaming Handheld Wallpapers](${abs('/guides/gaming-handheld-wallpapers/')}): 16:9 and 16:10 backgrounds for Steam Deck, ROG Ally, Legion Go, and Switch OLED`,
     `- [Samsung Galaxy Ultra Wallpaper Guide](${abs('/guides/samsung-galaxy-ultra-lock-screen-wallpaper/')}): Native 1440x3120 QHD+ screen settings, One UI top-34% clock spacing, and AMOLED Always-On Display tips for S24, S25, and S26 Ultra`,
     `- [HDR Wallpapers on Windows 11 & macOS](${abs('/guides/hdr-wallpaper-windows-11-macos/')}): Fix washed-out SDR wallpapers under Windows 11 HDR and macOS XDR with calibration settings and dark 4K OLED picks`,
+    `- [Samsung Odyssey G9 5120x1440 Wallpaper Guide](${abs('/guides/odyssey-g9-5120x1440-super-ultrawide-wallpaper/')}): Native 32:9 Dual QHD setup, Picture-by-Picture split sizing, no-center framing, and QD-OLED care for 49-inch Odyssey G9 monitors`,
     '',
     '## Site Information & Sitemaps',
     '',
