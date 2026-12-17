@@ -317,9 +317,11 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.130 Mobile hero scrim (11.3 home audit)** (done 2026-12-17, `src/styles/home.css`) — the phone hero photo was almost hidden under a heavy scrim; scrim lightened and text shadow added. Desktop hero is fine.
 - [x] **A.131 Brighter phone hero picks** (done 2026-12-17: added cypress road, Dolomites cloud sea and coral camellia with hero-900/1200 variants) — all three `HERO_PHONE` images in `src/pages/index.astro` are near-black AMOLED, so the ~260px mobile hero band shows little; add 1–2 lit portrait photos (checked sharp at 100%) or a per-image `object-position`.
 - [x] **A.132 Wallpaper page: colour swatch matched the label (11.3 wallpaper audit)** (done 2026-12-17, `src/pages/wallpaper/[slug].astro`, `wallpaper.css`) — the "Main color" row showed a near-black swatch next to "Warm & Gold"; it now shows the 5-colour palette strip.
-- [ ] **A.133 Wallpaper page below the fold at 390px** — check related-wallpaper rows, tags and ad slots under the download panel on a phone.
+- [x] **A.133 Wallpaper page below the fold at 390px** (done 2026-12-17: audited full page at 390px, related rows, tags, colour matches and footer are clean, no ad slots in view, nothing to fix) — check related-wallpaper rows, tags and ad slots under the download panel on a phone.
 
 ## Completed Log
+
+- **2026-12-17**: A.133 wallpaper page below-the-fold audit at 390px: clean, no changes. 11.2: stories of 3 thin wallpapers (violet sunset ridge, rime-frosted pine phone, frozen river sunrise phone) rewritten from the images. 11.1 skipped (past 400 cap).
 
 - **2026-12-17**: 11.3 wallpaper-page audit (390px and 1440px): layout clean; the colour row showed a single near-black swatch beside the label "Warm & Gold", now a palette strip (A.132). Added A.133. 11.1 skipped (past 400 cap).
 
