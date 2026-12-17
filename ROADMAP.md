@@ -321,6 +321,8 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 ## Completed Log
 
+- **2026-12-17**: 11.2: quality sweep — expanded the stories of 5 thin wallpapers (snowy pier on misty lake, oak shelf with eucalyptus, gold confetti on velvet, glowing oil droplets, binary stars nebula) from the images, incl. a missed detail (fairy lights in the vase). Build passes (1800 pages). 11.1 skipped (past 400 cap).
+
 - **2026-12-17**: A.133 wallpaper page below-the-fold audit at 390px: clean, no changes. 11.2: stories of 3 thin wallpapers (violet sunset ridge, rime-frosted pine phone, frozen river sunrise phone) rewritten from the images. 11.1 skipped (past 400 cap).
 
 - **2026-12-17**: 11.3 wallpaper-page audit (390px and 1440px): layout clean; the colour row showed a single near-black swatch beside the label "Warm & Gold", now a palette strip (A.132). Added A.133. 11.1 skipped (past 400 cap).
