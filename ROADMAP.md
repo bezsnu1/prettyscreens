@@ -316,8 +316,12 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [ ] **A.126 Retry: Christmas walnuts on burgundy wool (11.1)** — see Rejected ideas in `docs/PROCEDURAL_ART.md` (2026-12-16).
 - [x] **A.130 Mobile hero scrim (11.3 home audit)** (done 2026-12-17, `src/styles/home.css`) — the phone hero photo was almost hidden under a heavy scrim; scrim lightened and text shadow added. Desktop hero is fine.
 - [x] **A.131 Brighter phone hero picks** (done 2026-12-17: added cypress road, Dolomites cloud sea and coral camellia with hero-900/1200 variants) — all three `HERO_PHONE` images in `src/pages/index.astro` are near-black AMOLED, so the ~260px mobile hero band shows little; add 1–2 lit portrait photos (checked sharp at 100%) or a per-image `object-position`.
+- [x] **A.132 Wallpaper page: colour swatch matched the label (11.3 wallpaper audit)** (done 2026-12-17, `src/pages/wallpaper/[slug].astro`, `wallpaper.css`) — the "Main color" row showed a near-black swatch next to "Warm & Gold"; it now shows the 5-colour palette strip.
+- [ ] **A.133 Wallpaper page below the fold at 390px** — check related-wallpaper rows, tags and ad slots under the download panel on a phone.
 
 ## Completed Log
+
+- **2026-12-17**: 11.3 wallpaper-page audit (390px and 1440px): layout clean; the colour row showed a single near-black swatch beside the label "Warm & Gold", now a palette strip (A.132). Added A.133. 11.1 skipped (past 400 cap).
 
 - **2026-12-17**: A.131: the phone hero rotation now includes three lit, colourful portraits (cypress road at dawn, Dolomites cloud sea, coral camellia) next to the AMOLED ones; hero-900/1200 variants generated (`src/pages/index.astro`). 11.1 skipped (past 400 cap).
 

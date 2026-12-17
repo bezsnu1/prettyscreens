@@ -362,6 +362,17 @@
   flex-shrink: 0;
 }
 
+.swatch-strip {
+  display: inline-flex;
+  gap: 2px;
+  vertical-align: -2px;
+}
+
+.swatch-strip .swatch {
+  width: 12px;
+  border-radius: 3px;
+}
+
 .kbd-hints {
   margin-top: 1.1rem;
   font-size: 0.78rem;
