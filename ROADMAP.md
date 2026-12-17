@@ -310,9 +310,14 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.123 Guide: seasonal wallpaper refresh (11.4)** (done 2026-12-16, `src/pages/guides/seasonal-wallpaper-refresh.astro`, listed in guides index and llms.txt) — switch to holiday wallpapers and back, phone/computer routine, switch dates.
 - [x] **A.124 Seasonal pages: duplicate count** (done 2026-12-16: `/christmas/`, `/new-year/` etc. showed "N wallpapers" in the header and again in the filter bar; the header one is removed, the filter-bar count stays live) — `src/pages/[season].astro`.
 - [x] **A.125 Seasonal intro depth** — `/new-year/` and other seasons show a single generic intro paragraph above the grid; add a short "how to use" line per season (lock screen vs home screen, dark UI) in `src/lib/seasons.ts` so the pages carry more unique, useful text.
+- [x] **A.127 Guide: Windows taskbar and Start menu wallpapers (11.4)** (done 2026-12-17, `src/pages/guides/windows-taskbar-start-menu-wallpaper.astro`, listed in guides index and llms.txt, linked from the Windows 11 guide) — bottom-strip rule, transparency and accent settings, taskbar alignment.
+- [ ] **A.128 Guide: macOS Dock and menu bar wallpaper readability (11.4)** — mirror of A.127 for Mac (Dock size/auto-hide, menu bar tint); link from `macos.astro` and `mac-menu-bar-notch-wallpaper.astro`.
+- [ ] **A.129 Audit guides index at 390px/1440px (11.3)** — the index now has 70+ guides; check grouping, scanning speed and whether a search/filter chip row is needed (`src/pages/guides/index.astro`).
 - [ ] **A.126 Retry: Christmas walnuts on burgundy wool (11.1)** — see Rejected ideas in `docs/PROCEDURAL_ART.md` (2026-12-16).
 
 ## Completed Log
+
+- **2026-12-17**: 11.4 new guide "Wallpapers for the Windows Taskbar and Start Menu" (`/guides/windows-taskbar-start-menu-wallpaper/`), listed in the guides index and llms.txt, linked from the Windows 11 guide. Added A.128/A.129. Build passes (1799 pages). 11.1 skipped (past 400 cap).
 
 - **2026-12-16**: 11.2: stories of 5 more thin wallpapers (amoled moon, mountain lake dock, snowy cobblestone street, Earth over lunar horizon, grey wolf) rewritten from the images. The amoled moon was a half moon, not a thin crescent: title, description and a tag corrected (slug unchanged). Build passes. 11.1 skipped (past 400 cap).
 

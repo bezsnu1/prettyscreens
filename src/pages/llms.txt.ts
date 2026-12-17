@@ -70,6 +70,7 @@ export const GET: APIRoute = async ({ site }) => {
     `- [Android Lock Screen Clock Wallpaper](${abs('/guides/android-lock-screen-clock-wallpaper/')}): Choosing wallpapers that keep the clock and notifications readable, plus fixes when they blend in`,
     `- [iPhone Photo Shuffle Lock Screen](${abs('/guides/iphone-photo-shuffle-lock-screen/')}): Set up a rotating lock screen and choose phone wallpapers that work under one clock`,
     `- [Seasonal Wallpaper Refresh](${abs('/guides/seasonal-wallpaper-refresh/')}): A routine for switching to Christmas, winter or summer wallpapers and back to your everyday picture`,
+    `- [Windows Taskbar and Start Menu Wallpapers](${abs('/guides/windows-taskbar-start-menu-wallpaper/')}): How the taskbar, Start menu and transparency sit on a wallpaper and which pictures keep them readable`,
     `- [Wallpaper as Screen Saver](${abs('/guides/wallpaper-as-screensaver/')}): Use a folder of wallpapers as a slideshow screen saver on Windows and macOS, with picture and timing tips`,
     `- [Old Tablet as Photo Frame](${abs('/guides/old-tablet-photo-frame/')}): Reuse a spare tablet or phone as a wallpaper slideshow frame, with picture, brightness and power tips`,
     `- [iPhone StandBy Wallpaper](${abs('/guides/iphone-standby-wallpaper/')}): How StandBy picks pictures and how to add dark landscape wallpapers to its Photos view`,
