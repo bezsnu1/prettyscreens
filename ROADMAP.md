@@ -317,6 +317,8 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 ## Completed Log
 
+- **2026-12-17**: 11.3 `/discover/` feed audit at 390px and 1440px (headless Chromium): top tabs, action rail, title/tags and bottom nav are clean, nothing to fix. 11.2: expanded the stories of 5 thin wallpapers (snowy birch grove, snowy owl in flight, backlit agate slice, spiral galaxy, Japanese zen garden in snow) from the images. 11.1 skipped (past 400 cap).
+
 - **2026-12-17**: 11.3 guides-index audit (A.129): added quick topic chips (iPhone, Android, Windows, Mac, Fix…) that drive the existing filter, regrouped the Dock/menu bar and taskbar guides under Desktop, removed a duplicate CSS import (`src/pages/guides/index.astro`, `guides-index.css`). Build passes (1800 pages). 11.1 skipped (past 400 cap). Not verified in a headless browser.
 
 - **2026-12-17**: 11.4 new guide "Mac Wallpapers for the Dock and Menu Bar" (`/guides/mac-dock-menu-bar-wallpaper/`), listed in the guides index and llms.txt, linked from the macOS and menu bar/notch guides (A.128). 11.1 skipped (past 400 cap).
