@@ -2,11 +2,11 @@
 import Base from '../layouts/Base.astro';
 import '../styles/search.css';
 import '../styles/filter-pills.css';
-import { COLOR_META, getBrowseWallpapers, getSearchIndexUrl, titleCase, type ColorFamily } from '../lib/utils';
+import { COLOR_META, getWallpapers, getSearchIndexUrl, titleCase, type ColorFamily } from '../lib/utils';
 import { SITE } from '../site.config.mjs';
 
 const colorFilters: ColorFamily[] = ['black', 'blue', 'purple', 'green', 'orange', 'red', 'pink', 'gray', 'white'];
-const browseAll = await getBrowseWallpapers();
+const browseAll = await getWallpapers();
 const searchIndexUrl = await getSearchIndexUrl();
 const catCounts = new Map<string, number>();
 for (const wp of browseAll) {
