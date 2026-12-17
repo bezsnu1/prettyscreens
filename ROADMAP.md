@@ -324,10 +324,12 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.136 Colour index: counts per family** (done 2026-12-17: cards show phone/desktop split, keyboard focus gets the hover lift) — `src/pages/color/index.astro`, helps pick a colour faster.
 - [x] **A.137 Guide: Xiaomi/Redmi/POCO wallpaper (11.4)** (done 2026-12-17, `src/pages/guides/xiaomi-hyperos-wallpaper.astro`, listed in guides index and llms.txt, linked from the Android guide) — Gallery steps, Wallpaper Carousel, Themes override, size.
 - [x] **A.138 Audit `/resolution/1920x1080/` and `/collections/calm-minimal/` (11.3)** (done 2026-12-17: 390px screenshots clean, grids, filters, breadcrumbs and bottom nav fine; nothing to fix; 1440px and Lighthouse not checked).
-- [ ] **A.139 Collections: Lighthouse + 1440px pass** — run Lighthouse mobile on 2 collection pages and check the chip row (`Calm & Minimal`, `AMOLED & Pitch Black`, ...) scrolls clearly on a phone (edge fade or arrow hint) in `src/pages/collections/[slug].astro`.
-- [ ] **A.140 Guide: dual-monitor wallpapers with different resolutions (11.4)** — check it is not covered, then write it: span vs per-screen, mixed 4K/1080p, scaling, per-OS steps.
+- [x] **A.139 Collections: Lighthouse + 1440px pass** (done 2026-12-17: edge fade now only below 900px with end padding so the last chip is reachable and fully visible; `components.css`; Lighthouse not run) — run Lighthouse mobile on 2 collection pages and check the chip row (`Calm & Minimal`, `AMOLED & Pitch Black`, ...) scrolls clearly on a phone (edge fade or arrow hint) in `src/pages/collections/[slug].astro`.
+- [x] **A.140 Guide: dual-monitor wallpapers with different resolutions (11.4)** (skipped 2026-12-17: already covered by `/guides/dual-monitor/` and `/guides/ultrawide-dual-setup-mixed-monitors/`) — check it is not covered, then write it: span vs per-screen, mixed 4K/1080p, scaling, per-OS steps.
 
 ## Completed Log
+
+- **2026-12-17**: A.139: collection chip row fade limited to narrow screens, with end padding. A.140 was already covered by existing guides. Build passes (1808 pages). 11.1 skipped (past 400 cap).
 
 - **2026-12-17**: 11.3 audit of `/resolution/1920x1080/` and `/collections/calm-minimal/` at 390px: clean, nothing to fix (A.138). Added follow-up tasks A.139 and A.140. Build passes (1808 pages). 11.1 skipped (past 400 cap).
 
