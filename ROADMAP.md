@@ -319,7 +319,13 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.132 Wallpaper page: colour swatch matched the label (11.3 wallpaper audit)** (done 2026-12-17, `src/pages/wallpaper/[slug].astro`, `wallpaper.css`) — the "Main color" row showed a near-black swatch next to "Warm & Gold"; it now shows the 5-colour palette strip.
 - [x] **A.133 Wallpaper page below the fold at 390px** (done 2026-12-17: audited full page at 390px, related rows, tags, colour matches and footer are clean, no ad slots in view, nothing to fix) — check related-wallpaper rows, tags and ad slots under the download panel on a phone.
 
+- [x] **A.134 Colour pages: real "other colors" links (11.3 colour audit)** (done 2026-12-17, `src/pages/color/[family].astro`) — the "Explore other colors" row listed no colours; it now shows every other colour family with swatch and count, plus a "by category" chip row.
+- [ ] **A.135 Audit `/amoled/`, `/dark/`, `/minimal/` hubs at 390px/1440px (11.3)** — check intro depth and cross-links to colour pages.
+- [ ] **A.136 Colour index: show counts and cover per family on hover/focus** — `src/pages/color/index.astro`, helps pick a colour faster.
+
 ## Completed Log
+
+- **2026-12-17**: 11.3 audit of `/motivation/` and `/color/blue/` (390px, 1440px): layouts clean, but the colour page's "Explore other colors" row contained no colours. Added swatch chips with counts for every other family and a category chip row (A.134). 11.1 skipped (past 400 cap).
 
 - **2026-12-17**: 11.3 tag-page audit (`/tag/snow/` at 390px and 1440px): grid, related tags, filters fine, nothing to fix. 11.2: expanded the stories of 5 thin wallpapers (violet snowy plain phone, cyan light ring AMOLED, red barn with wreath, sled with kraft gifts and lantern, foggy hills with lone tree) from the images. 11.1 skipped (past 400 cap).
 

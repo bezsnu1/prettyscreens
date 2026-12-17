@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
-import { COLOR_META, familyOf, getBrowseWallpapers, type ColorFamily } from '../../lib/utils';
+import { COLOR_META, familyOf, getBrowseWallpapers, slugify, titleCase, type ColorFamily } from '../../lib/utils';
 
 export async function getStaticPaths() {
   const all = await getBrowseWallpapers();
@@ -15,11 +15,21 @@ export async function getStaticPaths() {
     .filter(([, items]) => items.length >= 4)
     .map(([family, items]) => ({
       params: { family },
-      props: { family, items },
+      props: {
+        family,
+        items,
+        siblings: [...grouped.entries()]
+          .filter(([f, list]) => f !== family && list.length >= 4)
+          .sort((a, b) => b[1].length - a[1].length)
+          .map(([f, list]) => ({ family: f, count: list.length })),
+      },
     }));
 }
 
-const { family, items } = Astro.props;
+const { family, items, siblings } = Astro.props;
+const catCounts = new Map<string, number>();
+for (const wp of items) catCounts.set(wp.data.category, (catCounts.get(wp.data.category) || 0) + 1);
+const topCategories = [...catCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
 const meta = COLOR_META[family];
 const clip = (text: string, max = 158) => {
   if (text.length <= max) return text;
@@ -60,9 +70,24 @@ const breadcrumbJsonLd = {
 
   <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />
   <Ad placement="top-banner" />
+  {topCategories.length > 1 && (
+    <section style="margin-top:2rem;" aria-label={`${meta.label} wallpapers by category`}>
+      <h2 style="font-size:1rem;margin-bottom:0.65rem;">{meta.label} wallpapers by category</h2>
+      <ul class="chips">
+        {topCategories.map(([c]) => (
+          <li><a href={`/category/${slugify(c)}/`}>{titleCase(c)}</a></li>
+        ))}
+      </ul>
+    </section>
+  )}
   <section style="margin-top:2rem;" aria-label="Related colors">
     <h2 style="font-size:1rem;margin-bottom:0.65rem;">Explore other colors</h2>
     <ul class="chips">
+      {siblings.map((s) => (
+        <li><a href={`/color/${s.family}/`}>
+          <span aria-hidden="true" style={`display:inline-block;width:0.7em;height:0.7em;border-radius:50%;margin-right:0.45em;background:${COLOR_META[s.family].swatch};box-shadow:0 0 0 1px rgba(128,128,128,0.45)`}></span>{COLOR_META[s.family].label} <span class="muted">({s.count})</span>
+        </a></li>
+      ))}
       <li><a href="/color/">All Colors</a></li>
       <li><a href="/amoled/">Pure AMOLED</a></li>
       <li><a href="/light/">Light Minimal</a></li>
