@@ -6,6 +6,38 @@ import { curateOrder, getBrowseWallpapers, img, slugify, titleCase } from '../..
 
 // General photography categories only; quote wallpapers remain strictly isolated in /motivation/.
 const all = curateOrder(await getBrowseWallpapers());
+
+// Greedy pick of n cards that differ from each other in tags and colour, keeping curated order as tie-break.
+const rgb = (w: any) => {
+  const n = parseInt((w.data.color || '#000000').slice(1), 16) || 0;
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+function pickVaried<T extends { data: any }>(pool: T[], n: number): T[] {
+  const cand = pool.slice(0, 60);
+  if (cand.length <= n) return cand;
+  const chosen: T[] = [cand[0]];
+  while (chosen.length < n) {
+    let best: T | null = null;
+    let bestScore = -1;
+    for (const w of cand) {
+      if (chosen.includes(w)) continue;
+      const tags = new Set<string>(w.data.tags || []);
+      const c = rgb(w);
+      let score = Infinity;
+      for (const o of chosen) {
+        const shared = (o.data.tags || []).filter((t: string) => tags.has(t)).length;
+        const union = new Set([...(o.data.tags || []), ...tags]).size || 1;
+        const tagDist = 1 - shared / union;
+        const oc = rgb(o);
+        const colDist = Math.hypot(c[0] - oc[0], c[1] - oc[1], c[2] - oc[2]) / 441;
+        score = Math.min(score, tagDist + colDist);
+      }
+      if (score > bestScore) { bestScore = score; best = w; }
+    }
+    chosen.push(best as T);
+  }
+  return chosen;
+}
 const cats = [...new Set(all.map((w) => w.data.category))].sort();
 
 const breadcrumbJsonLd = {
@@ -84,7 +116,8 @@ const breadcrumbJsonLd = {
     // stretches the row and leaves a large empty gap on desktop.
     const wide = items.filter((w) => w.data.width >= w.data.height);
     const tall = items.filter((w) => w.data.width < w.data.height);
-    const preview = (wide.length >= 4 ? wide : tall.length >= 4 && tall.length > wide.length ? tall : items).slice(0, 4);
+    const pool = wide.length >= 4 ? wide : tall.length >= 4 && tall.length > wide.length ? tall : items;
+    const preview = pickVaried(pool, 4);
     return (
       <section aria-labelledby={`cat-${slugify(c)}`}>
         <div class="section-head">
