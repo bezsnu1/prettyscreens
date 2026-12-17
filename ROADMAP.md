@@ -321,6 +321,8 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 ## Completed Log
 
+- **2026-12-17**: 11.3 tag-page audit (`/tag/snow/` at 390px and 1440px): grid, related tags, filters fine, nothing to fix. 11.2: expanded the stories of 5 thin wallpapers (violet snowy plain phone, cyan light ring AMOLED, red barn with wreath, sled with kraft gifts and lantern, foggy hills with lone tree) from the images. 11.1 skipped (past 400 cap).
+
 - **2026-12-17**: 11.3 category-page audit (`/category/abstract/` at 390px): clean, nothing to fix. 11.2: expanded the stories of 5 thin wallpapers (underwater sunbeams, frosted pine cone with fairy lights, sky lanterns over a snowy valley, Iceland black sand ice, misty green fjord ultrawide) from the images. 11.1 skipped (past 400 cap). Next: 11.4 guide or tag-page audit.
 
 - **2026-12-17**: 11.2: quality sweep — expanded the stories of 5 thin wallpapers (lava river under the Milky Way, mountain hut above clouds, water droplet on pine needle, candle jars on snowy wall, glass blocks on peach/teal) from the images. Build passes (1806 pages). Next: visible work (A.36 / A.77 / A.126) or 11.3 / 11.4.
