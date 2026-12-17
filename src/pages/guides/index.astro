@@ -159,7 +159,7 @@ const guides = [
   },
   {
     href: '/guides/mac-dock-menu-bar-wallpaper/',
-    group: 'Tips',
+    group: 'Desktop',
     badge: 'Mac',
     title: 'Mac Wallpapers for the Dock and Menu Bar',
     summary: 'See what the Dock and menu bar cover, which System Settings keep them readable, and how to choose a picture with calm top and bottom edges.',
@@ -376,7 +376,7 @@ const guides = [
   },
   {
     href: '/guides/windows-taskbar-start-menu-wallpaper/',
-    group: 'Tips',
+    group: 'Desktop',
     badge: 'Windows',
     title: 'Wallpapers for the Windows Taskbar and Start Menu',
     summary: 'See what the taskbar and Start menu cover, why the bottom edge matters, and which transparency and colour settings keep icons readable.',
@@ -555,7 +555,6 @@ const jsonLd = [
     },
   },
 ];
-import "../../styles/guides-index.css";
 ---
 <Base
   title="Wallpaper Setup & Resolution Guides"
@@ -582,6 +581,11 @@ import "../../styles/guides-index.css";
   <div class="guides-filter">
     <label class="sr-only" for="guides-filter-input">Filter guides</label>
     <input id="guides-filter-input" type="search" placeholder="Filter guides: iPhone, Windows, blurry…" autocomplete="off" />
+    <div class="guides-chips" role="group" aria-label="Quick topics">
+      {['iPhone','Android','Windows','Mac','Fix','OLED','Monitor','Lock screen'].map((c) => (
+        <button type="button" class="guides-chip" data-q={c.toLowerCase()}>{c}</button>
+      ))}
+    </div>
     <p class="muted guides-filter-empty" id="guides-filter-empty" role="status" hidden>No guide matches that. Try a device name such as "iPhone" or "Windows".</p>
   </div>
 
@@ -608,6 +612,15 @@ import "../../styles/guides-index.css";
       if (!input) return;
       var cards = Array.prototype.slice.call(document.querySelectorAll('.guide-card'));
       var sections = Array.prototype.slice.call(document.querySelectorAll('.guides-section'));
+      Array.prototype.forEach.call(document.querySelectorAll('.guides-chip'), function (b) {
+        b.addEventListener('click', function () {
+          var on = b.getAttribute('aria-pressed') === 'true';
+          Array.prototype.forEach.call(document.querySelectorAll('.guides-chip'), function (o) { o.setAttribute('aria-pressed', 'false'); });
+          input.value = on ? '' : b.getAttribute('data-q');
+          if (!on) b.setAttribute('aria-pressed', 'true');
+          input.dispatchEvent(new Event('input'));
+        });
+      });
       input.addEventListener('input', function () {
         var words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
         var shown = 0;

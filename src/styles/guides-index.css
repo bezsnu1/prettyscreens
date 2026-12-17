@@ -99,3 +99,20 @@
 .guides-filter input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .guides-filter-empty { margin: 0.8rem 0 0; }
 .guide-card[hidden], .guides-section[hidden] { display: none; }
+
+.guides-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0.7rem; }
+.guides-chip {
+  padding: 0.35rem 0.8rem;
+  min-height: 36px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+}
+.guides-chip:hover { background: var(--bg-elevated); }
+.guides-chip[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.guides-chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
