@@ -1,0 +1,120 @@
+---
+import Base from '../../layouts/Base.astro';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+import GuidePicks from '../../components/GuidePicks.astro';
+
+const quickAnswer =
+  'On a Mac the menu bar covers the top edge and the Dock covers the bottom, so choose a wallpaper with a calm, mid-to-dark top and bottom band and the subject in the middle. In System Settings, a smaller Dock, magnification off or auto-hide on, and the menu bar background setting let you fine-tune readability without changing the picture.';
+
+const pageUrl = new URL('/guides/mac-dock-menu-bar-wallpaper/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'Mac Dock and menu bar wallpapers', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'Mac Wallpapers That Keep the Dock and Menu Bar Readable',
+    description:
+      'How the macOS Dock and menu bar sit over your wallpaper, which Dock and menu bar settings help, and how to choose a picture with calm top and bottom edges.',
+    mainEntityOfPage: pageUrl,
+  },
+];
+---
+<Base
+  title="Mac Wallpapers for the Dock and Menu Bar"
+  description="See how the macOS Dock and menu bar sit over your wallpaper, which System Settings keep them readable, and how to choose a picture with calm top and bottom edges."
+  type="article"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Mac Dock and menu bar</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>Mac wallpapers that keep the Dock and menu bar readable</h1>
+    <p class="muted">
+      On a Mac the wallpaper is framed by two strips of interface: the menu bar along the top and the Dock along the
+      bottom. Both are translucent, so whatever sits behind them changes how clear the text and icons look. This guide
+      explains what covers the picture and how to choose, and set up, a wallpaper that stays tidy.
+    </p>
+
+    <GuideQuickAnswer text={quickAnswer} />
+
+    <h2>What covers your wallpaper</h2>
+    <p>
+      The menu bar is a thin strip across the top; on notched MacBooks it is taller and the camera housing cuts into
+      it. The Dock floats near the bottom, usually centred, with a blurred, rounded background that is wider the more
+      apps you keep in it. Between them you have the desktop itself: files on the right, widgets on newer versions of
+      macOS, and open windows. Read the <a href="/guides/mac-menu-bar-notch-wallpaper/">menu bar and notch guide</a>
+      for the top edge, and <a href="/guides/mac-desktop-widgets-wallpaper/">desktop widgets</a> for the middle.
+    </p>
+
+    <h2>Choose calm top and bottom bands</h2>
+    <ul>
+      <li><strong>Avoid very bright edges.</strong> A white sky or pale sand under the Dock makes light icon labels and the Dock background wash out.</li>
+      <li><strong>Avoid fine detail along the strips.</strong> Foliage, city lights and sharp stripes turn into visual noise behind the blur.</li>
+      <li><strong>Soft gradients work best.</strong> A dark foreground, a blurred horizon or a gently shaded sky gives both bars a quiet base.</li>
+      <li><strong>Keep the subject in the middle.</strong> A planet, a peak or a flower in the centre stays visible even when windows and the Dock are on screen.</li>
+    </ul>
+
+    <h2>Dock settings that help</h2>
+    <p>
+      Open <strong>System Settings → Desktop &amp; Dock</strong>. Four options matter most:
+    </p>
+    <ul>
+      <li><strong>Size.</strong> A smaller Dock hides less of the picture. If a bright subject sits low in the frame, shrink the Dock a few notches.</li>
+      <li><strong>Magnification.</strong> It enlarges icons under the pointer and makes the Dock briefly cover more of the wallpaper; turn it off for a calmer look.</li>
+      <li><strong>Position on screen.</strong> Moving the Dock to the left or right keeps the bottom edge fully visible, which suits wide landscape pictures.</li>
+      <li><strong>Automatically hide and show the Dock.</strong> The whole picture is visible until you move the pointer to the edge. This is the easiest fix for a wallpaper you love but cannot reframe.</li>
+    </ul>
+
+    <h2>Menu bar settings that help</h2>
+    <p>
+      In recent macOS versions the menu bar can be nearly transparent, so the text colour follows the picture beneath.
+      In <strong>System Settings → Menu Bar</strong> (or <strong>Control Center</strong> on older versions) you can
+      choose whether the menu bar hides automatically. In <strong>Accessibility → Display</strong>, turning on
+      <strong>Reduce transparency</strong> gives the menu bar and Dock a more solid look, which helps if your favourite
+      picture is bright or busy at the top. Check both Light and Dark appearance, since the menu bar text switches
+      between them; the <a href="/guides/light-and-dark-mode-wallpapers/">light and dark mode guide</a> shows how to
+      use a pair of wallpapers for this.
+    </p>
+    <p>
+      Menu items may look different between macOS versions, so if you cannot find a setting, use the search field at
+      the top of System Settings.
+    </p>
+
+    <h2>Fit, scaling and multiple displays</h2>
+    <p>
+      Under <strong>System Settings → Wallpaper</strong> choose <strong>Fill Screen</strong> so the picture reaches
+      behind both bars with no gaps. A wrong fit can crop the subject or leave coloured edges; see the
+      <a href="/guides/wallpaper-zoomed-or-cropped/">crop guide</a>. Each display has its own wallpaper setting, and the
+      Dock appears on whichever screen you move the pointer to the bottom edge of, so a monitor without a notch can
+      carry a different picture; the <a href="/guides/dual-monitor/">dual monitor guide</a> has the details. For Retina
+      screens, our <a href="/guides/screen-resolutions/">resolution guide</a> lists the pixel sizes to download.
+    </p>
+
+    <h2>A quick test before you commit</h2>
+    <ol>
+      <li>Set the wallpaper and look at the menu bar clock and icons from your usual seating distance.</li>
+      <li>Check the Dock labels and the small dots under open apps; they should not disappear into a bright patch.</li>
+      <li>Switch between Light and Dark appearance and repeat.</li>
+      <li>If one strip is unreadable, adjust the Dock or menu bar setting above before you give up on the picture, or pick a version with a darker edge.</li>
+    </ol>
+    <p>
+      The full <a href="/guides/macos/">macOS wallpaper guide</a> covers downloading and setting a picture. For icons
+      scattered across the desktop, read <a href="/guides/wallpaper-for-desktop-icons/">which wallpapers keep icons
+      readable</a>, and browse the <a href="/mac/">MacBook wallpapers</a> for calm, dark-edged choices.
+    </p>
+  </article>
+
+  <GuidePicks device="desktop" heading="Desktop picks with calm top and bottom edges" href="/mac/" linkText="All Mac wallpapers →" count={4} />
+</Base>
