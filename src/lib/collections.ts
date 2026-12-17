@@ -937,6 +937,56 @@ export const COLLECTIONS: CuratedCollection[] = [
         'butterfly',
       ]),
   },
+  {
+    slug: 'brutalist-dark-architecture-4k',
+    title: 'Brutalist & Concrete Architecture',
+    seoTitle: 'Brutalist Architecture Wallpapers: 4K Concrete & Monoliths',
+    tagline: 'Board-formed concrete, foggy basalt portals, and quiet monolithic courtyards.',
+    description:
+      'Brutalist concrete and monolithic architecture wallpapers in 4K, 21:9, 32:9, and phone formats: raw formwork, foggy observatories, and shadowed courtyards.',
+    intro:
+      'Raw architectural studies in board-formed concrete, dark volcanic basalt, travertine colonnades, and monolithic courtyards photographed in coastal fog, dusk shadow, and raking geometry. Low-glare stone surfaces and deep structural recesses keep OLED and 4K monitors calm after dark, while clean shaded margins leave desktop icons and lock-screen clocks effortless to read. Download native 16:9 4K, 21:9 ultrawide, 32:9 dual-monitor, and QHD+ portrait sizes free.',
+    minItems: 10,
+    coverFilter: (wp) =>
+      [
+        'brutalist-dark-basalt-hangar-portal-fog-ultrawide',
+        'brutalist-concrete-observatory-coastal-fog-oled-4k',
+        'dark-brutalist-observatory-slit-sky-4k',
+        'rainy-night-kyoto-concrete-courtyard-4k',
+        'cantilevered-concrete-pavilion-dusk-ultrawide',
+        'brutalist-concrete-gallery-twin-beams-dual-32x9',
+      ].includes(wp.id),
+    match: (wp) =>
+      !hasTag(wp, 'motivation') &&
+      wp.data.category !== 'motivation' &&
+      !['sports', 'space', 'nature'].includes(wp.data.category) &&
+      !hasAny(wp, [
+        'car',
+        'automotive',
+        'coupe',
+        'fastback',
+        'roadster',
+        'carbon-fiber',
+        'tourbillon',
+        'christmas',
+        'fireworks',
+        'castle',
+      ]) &&
+      (hasAny(wp, [
+        'brutalist',
+        'concrete',
+        'bunker',
+        'hangar',
+        'colonnade',
+        'observatory',
+        'tadelakt',
+      ]) ||
+        (wp.id.includes('monolith') &&
+          (wp.data.category === 'architecture' || wp.data.category === 'dark'))) &&
+      (wp.data.category === 'dark' ||
+        luma(wp) <= 120 ||
+        hasAny(wp, ['dark', 'night', 'dusk', 'fog', 'rain', 'shadow', 'amoled', 'oled'])),
+  },
   // Motivation collections: published automatically once each has six wallpapers.
   {
     slug: 'discipline-lock-screens',
