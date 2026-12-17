@@ -322,8 +322,11 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.134 Colour pages: real "other colors" links (11.3 colour audit)** (done 2026-12-17, `src/pages/color/[family].astro`) — the "Explore other colors" row listed no colours; it now shows every other colour family with swatch and count, plus a "by category" chip row.
 - [x] **A.135 Audit `/amoled/`, `/dark/`, `/minimal/` hubs (11.3)** (done 2026-12-17: `/dark/` and `/minimal/` had one intro paragraph and no colour links; added a short tips section each and a shared `src/components/HubColorLinks.astro` colour-chip row on all three hubs; not visually checked in a browser, build only).
 - [x] **A.136 Colour index: counts per family** (done 2026-12-17: cards show phone/desktop split, keyboard focus gets the hover lift) — `src/pages/color/index.astro`, helps pick a colour faster.
+- [x] **A.137 Guide: Xiaomi/Redmi/POCO wallpaper (11.4)** (done 2026-12-17, `src/pages/guides/xiaomi-hyperos-wallpaper.astro`, listed in guides index and llms.txt, linked from the Android guide) — Gallery steps, Wallpaper Carousel, Themes override, size.
 
 ## Completed Log
+
+- **2026-12-17**: 11.3 audit of `/create/` and `/discover/` at 390px and 1440px: clean, nothing to fix. 11.4: new guide `/guides/xiaomi-hyperos-wallpaper/` (A.137). Build passes (1808 pages). 11.1 skipped (past 400 cap).
 
 - **2026-12-17**: A.136: colour index cards now show total, phone and desktop counts, and keyboard focus matches hover (`src/pages/color/index.astro`, `cat-cards.css`). 11.1 skipped (past 400 cap).
 
