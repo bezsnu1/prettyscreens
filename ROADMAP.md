@@ -332,7 +332,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.143 Category index: preview rows with huge gaps (11.3 audit)** (done 2026-12-17, `src/pages/category/index.astro`: a single tall phone card stretched each 4-card preview row at 1440px, leaving ~700px of empty space; previews now prefer same-orientation cards, verified at 1440px).
 - [x] **A.144 Category index: variety in preview rows** (done 2026-12-17: greedy `pickVaried` by tag and colour distance; Dark row now shows four different subjects) — `/category/` Dark preview shows four near-identical rainy parking-lot car shots; pick previews with distinct `tags`/colour so each row shows range (`src/pages/category/index.astro`).
-- [ ] **A.145 `/ipad/` mobile grid: Lighthouse and placeholder check** — run Lighthouse mobile on `/ipad/` and check the flat colour placeholders below the first rows load without layout shift (`src/pages/ipad.astro`).
+- [x] **A.145 `/ipad/` mobile grid: Lighthouse and placeholder check** (done 2026-12-17: 100/100/100/100 on reruns, LCP 0.8-0.9 s, CLS 0, TBT 0 after one-off 2.3 s spike; card images carry width/height so no shift; nothing to fix) — run Lighthouse mobile on `/ipad/` and check the flat colour placeholders below the first rows load without layout shift (`src/pages/ipad.astro`).
 
 ## Completed Log
 
@@ -777,3 +777,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-17**: 11.2: quality sweep — expanded the stories of 5 thin wallpapers (lavender mist lake, ringed gas giant over moon, fairy-light fir clearing, Scandinavian Christmas room, snowy owl phone) from the images. Build passes. Next: A.36 / A.77 / A.126
 - **2026-12-17**: 11.3: audited the `/amoled/`, `/dark/`, `/minimal/` hubs — added tips text to dark and minimal and a colour-chip row (with counts) linking to colour pages on all three. Build passes (1807 pages). Next: A.36 / A.77 / A.126
 - **2026-12-17**: 11.1: new code-rendered 4K desktop wallpaper `new-year-gold-sequin-fabric-glitter-gunmetal-macro-4k` (reversible gold/gunmetal sequin macro, ~9k individually tilted discs reflecting a procedural studio environment; contrast 0.70, saturation 0.80, similarity check passes; script `scripts/render-sequin-fabric-gold.mjs`). Retire queue is empty, so nothing retired. Build passes (1810 pages). Next: A.36 / A.77 / A.126 retries or another new motif.
+- **2026-12-17**: A.145: Lighthouse mobile on `/ipad/` (100 on reruns, CLS 0; one outlier run had a TBT spike, not reproducible), grid placeholders reserve space via width/height. No code change. Build passes (1810 pages). Next: A.36 / A.77 / A.126 retries or another new motif.
