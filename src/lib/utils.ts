@@ -237,16 +237,26 @@ export function curateOrder<T extends WallpaperEntry>(items: T[]): T[] {
  * in the first row of a mixed-orientation page). Re-spread the merged list: within a short window
  * and the same quality tier, prefer an item whose colour family differs from the last two picks.
  */
+const GENERIC_TAGS = new Set([
+  'desktop', 'phone', '4k', '2k', 'hd', 'amoled', 'oled', 'dark', 'black', 'white', 'gray', 'blue', 'green', 'red', 'pink',
+  'purple', 'orange', 'yellow', 'gold', 'aesthetic', 'minimal', 'calm', 'cozy', 'nature', 'macro', 'botanical', 'flowers',
+  'rain', 'winter', 'snow', 'ultrawide', 'dual-monitor', '32-9', 'abstract', 'cinematic', 'moody', 'bokeh',
+]);
+const subjectTags = (w: WallpaperEntry) => (w.data.tags || []).filter((t: string) => !GENERIC_TAGS.has(t.toLowerCase()));
+
 function spreadColours<T extends WallpaperEntry>(list: T[], tier: (w: WallpaperEntry) => number): T[] {
   const pool = [...list];
   const out: T[] = [];
   while (pool.length) {
     const recent = out.slice(-3);
+    const wide = out.slice(-6);
     const first = pool[0];
     let pick = 0;
     for (let i = 0; i < Math.min(pool.length, 12) && tier(pool[i]) === tier(first); i++) {
       const c = pool[i];
-      const clash = recent.some(
+      const subj = subjectTags(c);
+      const sameSubject = wide.some((r) => subjectTags(r).some((t: string) => subj.includes(t)));
+      const clash = sameSubject || recent.some(
         (r, k) =>
           seriesKey(r.id) === seriesKey(c.id) ||
           (k >= recent.length - 2 && (familyOf(r) === familyOf(c) || colorDistance(r.data.color, c.data.color) < 60))

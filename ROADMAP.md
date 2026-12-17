@@ -334,7 +334,13 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.144 Category index: variety in preview rows** (done 2026-12-17: greedy `pickVaried` by tag and colour distance; Dark row now shows four different subjects) — `/category/` Dark preview shows four near-identical rainy parking-lot car shots; pick previews with distinct `tags`/colour so each row shows range (`src/pages/category/index.astro`).
 - [x] **A.145 `/ipad/` mobile grid: Lighthouse and placeholder check** (done 2026-12-17: 100/100/100/100 on reruns, LCP 0.8-0.9 s, CLS 0, TBT 0 after one-off 2.3 s spike; card images carry width/height so no shift; nothing to fix) — run Lighthouse mobile on `/ipad/` and check the flat colour placeholders below the first rows load without layout shift (`src/pages/ipad.astro`).
 
+- [x] **A.146 Search/home default order: no same-subject twins close together (11.3 search audit)** (done 2026-12-17, `src/lib/utils.ts` `spreadColours`: skips candidates that share a specific subject tag, e.g. moss, peony, with any of the last 6 items; before, the first 8 results on `/search/` had three moss shots and three camellia/peony shots; checked in the search index order, build passes; not re-screenshotted).
+- [ ] **A.147 Search: result count vs catalog** — `/search/` says "Showing 657 wallpapers" while the content folder holds far more files (retired slugs hidden); check this matches what other pages show and that the number is explained or consistent (`src/pages/search.astro`, `src/scripts/search.ts`).
+- [ ] **A.148 Audit `/create/` at 390px and 1440px (11.3)** — screenshots were taken 2026-12-17 but not reviewed yet.
+
 ## Completed Log
+
+- **2026-12-17**: A.146: curated default order (home, search, category lists) now keeps same-subject wallpapers (same moss, peony, etc. tag) at least 6 positions apart. Added A.147, A.148. Build passes (1810 pages). 11.1 skipped (past 400 cap).
 
 - **2026-12-17**: A.144: category index preview rows now pick cards that differ in tags and colour (Dark no longer shows four near-identical car shots). Build passes (1810 pages). 11.1 skipped (past 400 cap).
 
