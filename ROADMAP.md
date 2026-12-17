@@ -330,7 +330,13 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.141 Audit `/new-year/` and `/christmas/` (11.3)** (done 2026-12-17: 390px and 1440px layouts clean, nothing to fix; Lighthouse not run).
 - [x] **A.142 Seasonal pages: Lighthouse mobile** (done 2026-12-17: `/christmas/` 100/100/100/100, `/new-year/` 99-100 performance on reruns after a one-off TBT spike; LCP 1.7-1.8 s, CLS 0; nothing to fix) — run on `/new-year/` and `/christmas/`, check LCP of the first card and the unloaded dark placeholders in the grid below the fold.
 
+- [x] **A.143 Category index: preview rows with huge gaps (11.3 audit)** (done 2026-12-17, `src/pages/category/index.astro`: a single tall phone card stretched each 4-card preview row at 1440px, leaving ~700px of empty space; previews now prefer same-orientation cards, verified at 1440px).
+- [ ] **A.144 Category index: variety in preview rows** — `/category/` Dark preview shows four near-identical rainy parking-lot car shots; pick previews with distinct `tags`/colour so each row shows range (`src/pages/category/index.astro`).
+- [ ] **A.145 `/ipad/` mobile grid: Lighthouse and placeholder check** — run Lighthouse mobile on `/ipad/` and check the flat colour placeholders below the first rows load without layout shift (`src/pages/ipad.astro`).
+
 ## Completed Log
+
+- **2026-12-17**: 11.3 audit of `/category/` and `/ipad/`: fixed huge empty gaps in category preview rows at 1440px (A.143); added A.144 and A.145. Build passes (1810 pages). 11.1 skipped (past 400 cap).
 
 - **2026-12-17**: A.142: Lighthouse mobile on `/new-year/` and `/christmas/`: performance 99-100, accessibility/best practices/SEO 100, LCP ~1.8 s, CLS 0 (one noisy TBT run did not reproduce). Nothing to fix. Build passes (1810 pages). 11.1 skipped (past 400 cap).
 

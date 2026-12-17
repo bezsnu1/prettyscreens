@@ -80,6 +80,11 @@ const breadcrumbJsonLd = {
 
   {cats.map((c) => {
     const items = all.filter((w) => w.data.category === c);
+    // Preview row: same orientation for all 4 cards, otherwise one tall phone card
+    // stretches the row and leaves a large empty gap on desktop.
+    const wide = items.filter((w) => w.data.width >= w.data.height);
+    const tall = items.filter((w) => w.data.width < w.data.height);
+    const preview = (wide.length >= 4 ? wide : tall.length >= 4 && tall.length > wide.length ? tall : items).slice(0, 4);
     return (
       <section aria-labelledby={`cat-${slugify(c)}`}>
         <div class="section-head">
@@ -90,7 +95,7 @@ const breadcrumbJsonLd = {
             View all {items.length} →
           </a>
         </div>
-        <Grid items={items.slice(0, 4)} />
+        <Grid items={preview} />
       </section>
     );
   })}
