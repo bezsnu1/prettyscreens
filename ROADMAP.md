@@ -321,6 +321,8 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 ## Completed Log
 
+- **2026-12-17**: 11.2: quality sweep — expanded the stories of 5 thin wallpapers (lava river under the Milky Way, mountain hut above clouds, water droplet on pine needle, candle jars on snowy wall, glass blocks on peach/teal) from the images. Build passes (1806 pages). Next: visible work (A.36 / A.77 / A.126) or 11.3 / 11.4.
+
 - **2026-12-17**: 11.2: quality sweep — expanded the stories of 5 thin wallpapers (snowy pier on misty lake, oak shelf with eucalyptus, gold confetti on velvet, glowing oil droplets, binary stars nebula) from the images, incl. a missed detail (fairy lights in the vase). Build passes (1800 pages). 11.1 skipped (past 400 cap).
 
 - **2026-12-17**: A.133 wallpaper page below-the-fold audit at 390px: clean, no changes. 11.2: stories of 3 thin wallpapers (violet sunset ridge, rime-frosted pine phone, frozen river sunrise phone) rewritten from the images. 11.1 skipped (past 400 cap).
