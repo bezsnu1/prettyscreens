@@ -4,6 +4,9 @@ import { SITE } from '../site.config.mjs';
 import retiredList from '../data/retired.json';
 import retireQueueMd from '../../docs/RETIRE_QUEUE.md?raw';
 import proceduralMd from '../../docs/PROCEDURAL_ART.md?raw';
+import { curateOrderPure, familyOf, getColorFamily, type ColorFamily } from './curate';
+
+export { familyOf, getColorFamily, type ColorFamily };
 
 export const IMAGE_BASE: string = import.meta.env.PUBLIC_IMAGE_BASE || SITE.imageBase;
 export const ADSENSE_CLIENT: string = import.meta.env.PUBLIC_ADSENSE_CLIENT || SITE.adsenseClient;
@@ -71,8 +74,6 @@ export function getResolutionTier(width: number, height: number): '4K' | '2K' | 
   return null;
 }
 
-export type ColorFamily = 'black' | 'white' | 'gray' | 'blue' | 'purple' | 'green' | 'orange' | 'red' | 'pink';
-
 export const COLOR_META: Record<ColorFamily, { label: string; swatch: string; intro: string }> = {
   black: {
     label: 'Black',
@@ -121,98 +122,11 @@ export const COLOR_META: Record<ColorFamily, { label: string; swatch: string; in
   },
 };
 
-/** The colour family of a wallpaper: measured from its pixels, else guessed from the dominant hex. */
-export const familyOf = (wp: { data: { family?: ColorFamily; color: string } }): ColorFamily =>
-  wp.data.family ?? getColorFamily(wp.data.color);
-
-export function getColorFamily(hex: string): ColorFamily {
-  const clean = (hex || '').replace('#', '').trim();
-  if (!/^[0-9a-f]{6}$/i.test(clean)) return 'black';
-  const r = parseInt(clean.slice(0, 2), 16) / 255;
-  const g = parseInt(clean.slice(2, 4), 16) / 255;
-  const b = parseInt(clean.slice(4, 6), 16) / 255;
-
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const l = (max + min) / 2;
-  const d = max - min;
-  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
-
-  if (l <= 0.14) return 'black';
-  if (l >= 0.85 && s < 0.25) return 'white';
-  if (s < 0.16) return l > 0.68 ? 'white' : 'gray';
-
-  let h = 0;
-  if (d !== 0) {
-    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
-    else if (max === g) h = ((b - r) / d + 2) * 60;
-    else h = ((r - g) / d + 4) * 60;
-  }
-
-  if (h < 18 || h >= 345) return 'red';
-  if (h < 55) return 'orange';
-  if (h < 165) return 'green';
-  if (h < 245) return 'blue';
-  if (h < 295) return 'purple';
-  return 'pink';
-}
-
 // ---- Curated "Featured" order -------------------------------------------------------------
-// Build-time ordering for the default grid sort: the best-looking, most varied wallpapers first
-// (higher resolution, photographic categories) and never two look-alikes next to each other.
-// Nothing is hidden – this only changes the order. Orientation groups are curated separately
-// and then interleaved proportionally, so filtering to one device still gives a varied run.
-const PHOTO_CATEGORIES = new Set(['nature', 'landscape', 'space', 'city', 'ocean', 'mountains', 'winter']);
-const seriesKey = (id: string) => id.split('-').slice(0, 2).join('-');
-const hexToRgb = (hex: string) => {
-  const c = (hex || '#000000').replace('#', '');
-  return [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16) || 0);
-};
-const colorDistance = (a: string, b: string) => {
-  const [r1, g1, b1] = hexToRgb(a);
-  const [r2, g2, b2] = hexToRgb(b);
-  return Math.hypot(r1 - r2, g1 - g2, b1 - b2);
-};
-
+// Build-time ordering for the default grid sort: strong sharp photos first, with decoupled
+// theme/category/series and colour penalties so even monochrome hubs (AMOLED, Black, Green)
+// spread topics cleanly from the very first row. See src/lib/curate.ts for full scoring logic.
 export type WallpaperEntry = Awaited<ReturnType<typeof getWallpapers>>[number];
-
-function qualityScore(w: WallpaperEntry): number {
-  const long = Math.max(w.data.width, w.data.height);
-  let s = long >= 3840 ? 3 : long >= 2560 ? 2 : long >= 1920 ? 1 : 0;
-  if (PHOTO_CATEGORIES.has(w.data.category)) s += 1.5;
-  if (w.data.tags.length >= 6) s += 0.25;
-  if (CODE_ART.has(w.id)) s -= 3;
-  if (QUEUED.has(w.id)) s -= 6;
-  return s;
-}
-
-function curateGroup(list: WallpaperEntry[]): WallpaperEntry[] {
-  // Stable base order: quality first, newest as the tie-break.
-  const pool = [...list].sort(
-    (a, b) => qualityScore(b) - qualityScore(a) || b.data.added.getTime() - a.data.added.getTime()
-  );
-  const out: WallpaperEntry[] = [];
-  while (pool.length) {
-    const recent = out.slice(-4);
-    // First candidate (within the best 40) that differs in series and colour from the recent ones.
-    const window = Math.min(pool.length, 40);
-    let pickIdx = -1;
-    for (let i = 0; i < window; i++) {
-      const c = pool[i];
-      const clash = recent.some(
-        (r, k) =>
-          seriesKey(r.id) === seriesKey(c.id) ||
-          (k >= recent.length - 2 && colorDistance(r.data.color, c.data.color) < 60)
-      );
-      if (!clash) {
-        pickIdx = i;
-        break;
-      }
-    }
-    out.push(pool.splice(pickIdx === -1 ? 0 : pickIdx, 1)[0]);
-  }
-  return out;
-}
 
 /** Picks for guides, 404 and category overviews: browse wallpapers, strongest photos first. */
 export async function getPickWallpapers() {
@@ -220,53 +134,5 @@ export async function getPickWallpapers() {
 }
 
 export function curateOrder<T extends WallpaperEntry>(items: T[]): T[] {
-  const groups = new Map<string, WallpaperEntry[]>();
-  for (const w of items) groups.set(w.data.orientation, [...(groups.get(w.data.orientation) ?? []), w]);
-  const ranked: { w: WallpaperEntry; pos: number }[] = [];
-  for (const g of groups.values()) {
-    curateGroup(g).forEach((w, i) => ranked.push({ w, pos: (i + 0.5) / g.length }));
-  }
-  // Photos, then code renders, then flat pieces: the variety rule above must not pull renders forward.
-  const q = (w: WallpaperEntry) => (QUEUED.has(w.id) ? 2 : CODE_ART.has(w.id) ? 1 : 0);
-  const merged = ranked.sort((a, b) => q(a.w) - q(b.w) || a.pos - b.pos).map((r) => r.w as T);
-  return spreadColours(merged, q);
-}
-
-/**
- * Interleaving the orientation groups can put several look-alikes in a row (e.g. five pink flowers
- * in the first row of a mixed-orientation page). Re-spread the merged list: within a short window
- * and the same quality tier, prefer an item whose colour family differs from the last two picks.
- */
-const GENERIC_TAGS = new Set([
-  'desktop', 'phone', '4k', '2k', 'hd', 'amoled', 'oled', 'dark', 'black', 'white', 'gray', 'blue', 'green', 'red', 'pink',
-  'purple', 'orange', 'yellow', 'gold', 'aesthetic', 'minimal', 'calm', 'cozy', 'nature', 'macro', 'botanical', 'flowers',
-  'rain', 'winter', 'snow', 'ultrawide', 'dual-monitor', '32-9', 'abstract', 'cinematic', 'moody', 'bokeh',
-]);
-const subjectTags = (w: WallpaperEntry) => (w.data.tags || []).filter((t: string) => !GENERIC_TAGS.has(t.toLowerCase()));
-
-function spreadColours<T extends WallpaperEntry>(list: T[], tier: (w: WallpaperEntry) => number): T[] {
-  const pool = [...list];
-  const out: T[] = [];
-  while (pool.length) {
-    const recent = out.slice(-3);
-    const wide = out.slice(-6);
-    const first = pool[0];
-    let pick = 0;
-    for (let i = 0; i < Math.min(pool.length, 12) && tier(pool[i]) === tier(first); i++) {
-      const c = pool[i];
-      const subj = subjectTags(c);
-      const sameSubject = wide.some((r) => subjectTags(r).some((t: string) => subj.includes(t)));
-      const clash = sameSubject || recent.some(
-        (r, k) =>
-          seriesKey(r.id) === seriesKey(c.id) ||
-          (k >= recent.length - 2 && (familyOf(r) === familyOf(c) || colorDistance(r.data.color, c.data.color) < 60))
-      );
-      if (!clash) {
-        pick = i;
-        break;
-      }
-    }
-    out.push(pool.splice(pick, 1)[0]);
-  }
-  return out;
+  return curateOrderPure(items, { codeArt: CODE_ART, queued: QUEUED });
 }
