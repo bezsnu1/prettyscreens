@@ -82,6 +82,7 @@ export const GET: APIRoute = async ({ site }) => {
     `- [Google Pixel Wallpaper](${abs('/guides/google-pixel-wallpaper/')}): Set a wallpaper on a Pixel, use different lock and home pictures, Material You colors and the right portrait size`,
     `- [Samsung DeX Wallpaper](${abs('/guides/samsung-dex-wallpaper/')}): Change the separate DeX desktop wallpaper on a monitor or TV and pick a sharp landscape size`,
     `- [Photo and Video Editing Wallpaper](${abs('/guides/photo-video-editing-wallpaper/')}): Choose a neutral, dim desktop picture for colour work and set up monitors and room light around it`,
+    `- [PowerPoint and Google Slides Background](${abs('/guides/powerpoint-google-slides-background/')}): Use a wallpaper as a slide background on the master, keep text readable, plan for projectors and keep the file small`,
     `- [Remote Desktop and VM Wallpaper](${abs('/guides/remote-desktop-virtual-machine-wallpaper/')}): Fix a black or plain background over Remote Desktop and a stretched picture in Hyper-V, VirtualBox or VMware`,
     `- [Windows Spotlight Desktop Wallpaper](${abs('/guides/windows-spotlight-desktop-wallpaper/')}): Switch off Spotlight on the desktop, hide its icon or keep it, and pick a picture that suits icons`,
     `- [Xbox Custom Background](${abs('/guides/xbox-custom-background/')}): Set your own 4K picture on the Xbox Series X|S home screen via USB`,

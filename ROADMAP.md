@@ -368,7 +368,11 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [ ] **A.173 VISIBLE: retry A.77 pomegranate or A.126 walnuts as a code-rendered Christmas wallpaper (11.1)** — read the Rejected ideas in `docs/PROCEDURAL_ART.md` first; needs a full run on its own.
 - [x] **A.174 Audit the guides index at 390px (11.3)** (done 2026-12-18: layout, badges, topic chips and the Creative card are clean, no overflow; only fixed "Colours" to "Colors" in the card title) — check the new "Creative" badge card and the topic chips still read cleanly (`src/pages/guides/index.astro`).
 
+- [x] **A.175 Guide: wallpaper as PowerPoint / Google Slides background (11.4)** (done 2026-12-18, `src/pages/guides/powerpoint-google-slides-background.astro`, listed in guides index and llms.txt, linked from the photo/video editing guide).
+- [ ] **A.176 Audit the new slides guide at 390px and Lighthouse where available (11.3)** — check numbered lists, picks row and no overflow.
+
 ## Completed Log
+- 2026-12-18: A.175: new guide `/guides/powerpoint-google-slides-background/` (master slide setup, text readability, projectors, file size); linked from guides index, llms.txt and the editing guide. No roadmap tasks were actionable (Lighthouse missing, art retries blocked by the 400 cap). Build passes (1828 pages).
 - 2026-12-18: A.174: audited the guides index at 390px (all cards, badges and chips clean); aligned one card title to US spelling. Build passes.
 - 2026-12-18: A.170: tag pages now end with a "by category" chip row (counts) linking to category pages; related tags were already present. Build passes.
 - 2026-12-18: A.169: category pages now show popular subject chips and links to other categories (audited `/category/abstract/` at 390px first). Added A.170-A.171. Build passes (1826 pages).
