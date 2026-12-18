@@ -1,6 +1,6 @@
 ---
-title: "How to Change the Wallpaper on macOS"
-description: "Step-by-step guide to setting crisp 4K and Retina desktop wallpapers on MacBook, iMac, and external displays in macOS with zero watermarks."
+title: "Set Crisp Retina & 4K Wallpapers on Mac (Sonoma/M4)"
+description: "Set native Retina, 4K, and 5K wallpapers on MacBook Air, MacBook Pro, and iMac in macOS: Fill Screen, Mission Control Spaces, and external monitor tips."
 h1: "How to change the wallpaper on macOS"
 lead: "MacBook Retina screens and 4K/5K external displays reward crisp, high-resolution photography and clean minimal backgrounds. Follow these steps to apply a wallpaper cleanly across single or multi-display macOS setups."
 breadcrumb: "macOS"

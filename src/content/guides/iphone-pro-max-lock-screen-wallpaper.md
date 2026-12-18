@@ -1,6 +1,6 @@
 ---
-title: "iPhone 16 & 17 Pro Max Wallpaper Guide: 1320×2868 & AOD"
-description: "Set up crisp 1320×2868 wallpapers on iPhone 16 Pro Max and 17 Pro Max: top-34% clock spacing, Depth Effect rules, Always-On OLED battery care, and zoom fixes."
+title: "iPhone 16 & 17 Pro Max Setup: 1320x2868, Depth & AOD"
+description: "Fit native 1320x2868 wallpapers on iPhone 16 Pro Max and 17 Pro Max without top blur: clock spacing, Depth Effect rules, and Always-On OLED battery care."
 h1: "iPhone 16 & 17 Pro Max lock screen wallpaper guide: exact 1320×2868 resolution, Always-On & Depth Effect"
 lead: "Apple&apos;s 6.9-inch Super Retina XDR panel on iPhone 16 Pro Max and iPhone 17 Pro Max packs <code>1320×2868</code> pixels (<code>460 PPI</code>) behind slim titanium bezels. That clarity exposes <code>1080p</code> social saves, chat previews, or screenshots right beside crisp Lock Screen digits. Starting from tall <code>19.5:9</code> masters in our <a href=\"/devices/iphone-pro-max/\">iPhone 16 &amp; 17 Pro Max wallpapers hub</a> keeps Lock Screen, Always-On Display, and Home Screen pairs sharp."
 breadcrumb: "iPhone 16 & 17 Pro Max lock screen"

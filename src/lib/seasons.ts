@@ -35,9 +35,9 @@ export const SEASONS: Season[] = [
   {
     slug: 'winter',
     name: 'Winter',
-    title: 'Free Winter Wallpapers – 4K Desktop & iPhone Lock Screen',
+    title: 'Free Winter 4K Wallpapers: Snowy Peaks & Lock Screens',
     description:
-      'Free winter wallpapers for desktop and phone: snowy peaks, glacier lagoons, northern lights over frozen fjords. Sharp 4K and phone sizes, no watermarks.',
+      'Download free winter wallpapers in true 4K and QHD+ phone sizes: snowy alpine villages, frozen aurora lakes, and cozy frosted cabin windows, no login.',
     h1: 'Winter wallpapers',
     intro: [
       'Cold light is one of the best things that can happen to a screen. Snow reflects the sky, so winter scenes carry soft blues and clean whites that sit calmly behind icons and windows, while a night sky over a frozen fjord gives dark-mode setups a deep, quiet background with one bright accent.',

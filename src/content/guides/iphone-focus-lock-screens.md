@@ -13,6 +13,15 @@ articleClass: "prose"
 picks:
   mode: "preset"
   device: "phone"
+quickAnswer: "Long-press your iPhone Lock Screen, tap the Focus button at the bottom of any saved wallpaper card, and link it to Work, Sleep, Fitness, or Personal Focus. Whenever that Focus activates manually, on a schedule, or by location, iOS automatically switches both your Lock Screen and paired Home Screen."
+faqs:
+  - q: "Can switching an iPhone Focus mode change my Home Screen wallpaper and app pages at the same time?"
+    a: "Yes. Open Settings -> Focus, select your mode (such as Work), and under Customize Screens choose both your dedicated Lock Screen wallpaper pair and the specific Home Screen app pages you want visible."
+  - q: "Why did my iPhone wallpaper not switch back after turning off a Focus mode?"
+    a: "iOS returns to the last unlinked Lock Screen you used before the Focus started. Keep at least one everyday Lock Screen in your gallery with no Focus badge assigned so iOS always has a default wallpaper to restore."
+  - q: "What wallpaper combinations work best across Work, Personal, and Sleep Focus modes?"
+    a: "Pair a calm warm-neutral or sage minimal frame for daytime Work Focus, a richer landscape or matching desktop pair for Personal hours, and a pure-black AMOLED night scene for Sleep and bedtime wind-down."
+faqId: "iphone-focus-faq-heading"
 ---
 
 ## Link a lock screen to a Focus

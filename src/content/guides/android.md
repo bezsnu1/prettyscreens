@@ -1,6 +1,6 @@
 ---
-title: "How to Change the Wallpaper on Android"
-description: "Learn how to download and set crisp QHD and AMOLED wallpapers on Google Pixel, Samsung Galaxy, and other Android smartphones."
+title: "Set Sharp Android Wallpapers: Lock, Home & QHD+ Fit"
+description: "Download and set razor-sharp 20:9 QHD+ and AMOLED wallpapers on Samsung Galaxy, Google Pixel, and Android phones without blurry crops or chat compression."
 h1: "How to change the wallpaper on Android"
 lead: "Android gives you full control over Lock Screen and Home Screen backgrounds—and even adapts system accent colors automatically with Material You. Here is how to apply high-resolution wallpapers cleanly on Pixel, Samsung Galaxy, and other Android phones."
 breadcrumb: "Android"

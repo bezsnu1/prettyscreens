@@ -13,6 +13,15 @@ articleClass: "prose"
 llmsTitle: "Remote Desktop and VM Wallpaper"
 llmsSummary: "Fix a black or plain background over Remote Desktop and a stretched picture in Hyper-V, VirtualBox or VMware"
 llmsOrder: 30
+quickAnswer: "Remote Desktop hides your wallpaper to save bandwidth unless you open Remote Desktop Connection -> Show Options -> Experience and check Desktop background (or switch speed to LAN 10 Mbps+). In VirtualBox, VMware, or Hyper-V, install Guest Additions / VMware Tools / Enhanced Session Mode so the VM matches your host's native 4K or QHD resolution."
+faqs:
+  - q: "Why does my Remote Desktop wallpaper stay black even after checking 'Desktop background' in Experience?"
+    a: "The remote Windows host may enforce a Group Policy blocking backgrounds over RDP. On the host PC, check `gpedit.msc` under Computer Configuration -> Administrative Templates -> Windows Components -> Remote Desktop Services -> Remote Desktop Session Host -> Remote Session Environment and ensure 'Enforce Removal of Remote Desktop Wallpaper' is Disabled or Not Configured."
+  - q: "How do I fix a stretched or low-resolution wallpaper inside VirtualBox or VMware?"
+    a: "Install VirtualBox Guest Additions (`Devices -> Insert Guest Additions CD image`) or VMware Tools, enable Auto-resize Guest Display, and then download a wallpaper matching the full-screen guest resolution."
+  - q: "Which wallpaper style uses the least bandwidth and causes zero lag over Remote Desktop?"
+    a: "Calm minimalist scenes, smooth architectural plaster, and dark AMOLED wallpapers with large uniform shadow zones compress far more efficiently over RDP than noisy high-frequency forest foliage."
+faqId: "rdp-vm-wallpaper-faq-heading"
 ---
 
 ## Remote Desktop shows a plain or black background

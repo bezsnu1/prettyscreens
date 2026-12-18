@@ -1,6 +1,6 @@
 ---
-title: "Mixed Dual-Monitor & Ultrawide Wallpapers (Windows & Mac)"
-description: "Set sharp wallpapers across an ultrawide plus vertical or 4K plus 1080p dual setup without stretching. Exact Windows 11, macOS, and PPI alignment steps."
+title: "Fit Mixed Dual & Ultrawide Monitors (PC & Mac)"
+description: "Align sharp wallpapers across mixed monitor sizes (ultrawide + vertical or 4K + 1440p) on Windows 11 and macOS without blurry stretch or horizon jumps."
 h1: "How to set wallpapers on a mixed ultrawide and dual-monitor desk"
 lead: "Most real desks do not use two identical screens. You might pair a 34-inch curved ultrawide with a vertical 27-inch coding monitor, or plug a 14-inch laptop into a 4K display. Standard <a href=\"/guides/dual-monitor/\">dual-monitor spanning</a> breaks down quickly on mixed setups because Windows and macOS have to reconcile mismatched heights, aspect ratios, and pixel densities. Here is how to make a mixed layout look intentional, razor-sharp, and glare-free."
 breadcrumb: "Mixed ultrawide & dual monitors"

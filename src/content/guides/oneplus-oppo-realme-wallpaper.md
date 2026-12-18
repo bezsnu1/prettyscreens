@@ -19,6 +19,14 @@ picks:
 llmsTitle: "OnePlus, Oppo and Realme Wallpaper"
 llmsSummary: "Set a wallpaper on OxygenOS, ColorOS or Realme UI and stop lock screen magazines and themes from overriding it"
 llmsOrder: 25
+faqs:
+  - q: "How do I stop Lock Screen Magazine from replacing my custom wallpaper on OxygenOS, ColorOS, or Realme UI?"
+    a: "Open Settings -> Home screen & Lock screen -> Lock Screen Magazine (or Glance for Realme) and toggle it completely Off so your chosen lock-screen photo never rotates back to promotional images."
+  - q: "What wallpaper resolution fits OnePlus 12, 13, Oppo Find X, and Realme GT flagship screens?"
+    a: "Recent flagship models use QHD+ panels around 1440x3168 (roughly 19.8:9), while mid-range models use 1080x2400 or 1264x2780. Downloading a 1440x3120 or 1440x3200 QHD+ portrait wallpaper guarantees edge-to-edge sharpness."
+  - q: "Why did applying an icon pack or theme reset my OnePlus/Oppo wallpaper?"
+    a: "Full Theme Store packages overwrite wallpapers, icons, and fonts together. Apply the theme first, or uncheck the 'Wallpaper' box on the theme preview screen before tapping Apply."
+faqId: "oneplus-oppo-realme-faq-heading"
 ---
 
 ## Set a wallpaper from your pictures

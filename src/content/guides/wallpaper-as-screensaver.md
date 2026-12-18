@@ -23,6 +23,14 @@ picks:
 llmsTitle: "Wallpaper as Screen Saver"
 llmsSummary: "Use a folder of wallpapers as a slideshow screen saver on Windows and macOS, with picture and timing tips"
 llmsOrder: 19
+faqs:
+  - q: "Where did Windows 11 hide the classic Photos screen saver settings?"
+    a: "Open Settings -> Personalization -> Lock screen, scroll down, and click Screen saver. Pick Photos from the dropdown, click Settings -> Browse to select your 4K wallpapers folder, and check Shuffle pictures."
+  - q: "Should OLED monitor owners use a wallpaper screen saver or turn the panel off?"
+    a: "On OLED and QD-OLED monitors, a rotating dark-wallpaper screen saver after 3 to 5 minutes of idle time is fine briefly, but always set Power & battery -> Screen off to 10–15 minutes so pixels fully rest when you walk away."
+  - q: "How do I point macOS Sonoma or Sequoia at my own folder of 4K wallpapers for a screen saver?"
+    a: "Open System Settings -> Screen Saver, select one of the Photo styles (such as Classic, Ken Burns, or Origami) at the bottom, and choose your custom Pictures/Wallpapers folder from the Source dropdown."
+faqId: "screensaver-faq-heading"
 ---
 
 ## Prepare a folder first

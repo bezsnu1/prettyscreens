@@ -29,6 +29,15 @@ picks:
 llmsTitle: "Color Banding Fix"
 llmsSummary: "Eliminating gradient stepping on dark 4K and OLED wallpapers"
 llmsOrder: 11
+quickAnswer: "Color banding (visible rings or steps in dark skies and smooth gradients) comes from heavy JPEG compression, Windows 11 background re-encoding, or an 8-bit/Limited RGB monitor signal. Download the full-resolution source directly, apply a lossless PNG or set Windows JPEGImportQuality to 100, and enable 10-bit Full RGB in your GPU panel."
+faqs:
+  - q: "Why does a smooth dark wallpaper look fine in my browser but banded on my Windows desktop?"
+    a: "Windows re-encodes standard JPG wallpapers to roughly 85% JPEG quality inside TranscodedWallpaper. Saving the wallpaper as a lossless 24-bit PNG before setting it (or creating the DWORD JPEGImportQuality = 100 in HKCU\\Control Panel\\Desktop) stops that extra compression pass."
+  - q: "How do I fix gradient banding on an external monitor connected via HDMI or DisplayPort?"
+    a: "Open NVIDIA Control Panel, AMD Adrenalin, or Intel Graphics Command Center, set Output Dynamic Range to Full (0-255) instead of Limited (16-235), and switch Color Depth from 8 bpc to 10 bpc if your panel supports it."
+  - q: "Why do dark gradients show faint rings on OLED phones at very low bedtime brightness?"
+    a: "At 1% to 10% brightness in a dark bedroom, OLED panels have fewer voltage steps between pure off (#000000) and near-black grey. Choosing true pure-black AMOLED wallpapers or photographs with subtle natural film texture hides near-black transitions cleanly."
+faqId: "color-banding-faq-heading"
 ---
 
 Color banding almost never means your monitor is broken. It usually comes from one of four things: heavy file compression, an 8-bit display signal, a mismatched color profile, or Windows recompressing your background behind the scenes. Work through the fixes below in order.

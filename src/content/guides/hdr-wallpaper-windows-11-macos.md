@@ -1,6 +1,6 @@
 ---
-title: "HDR Wallpapers on Windows 11 & macOS: Fix Washed-Out Look"
-description: "Fix faded SDR wallpapers when Windows 11 HDR or macOS XDR is enabled: exact calibration steps and the best dark OLED picks for 4K and ultrawide screens."
+title: "Fix Faded HDR Wallpapers on Windows 11 & macOS"
+description: "Stop desktop wallpapers from looking grey or washed out when Windows 11 HDR or macOS XDR is active: SDR brightness calibration and best OLED 4K picks."
 h1: "HDR wallpapers on Windows 11 & macOS: why bright scenes wash out & best dark picks"
 lead: "Turning on HDR on a 4K OLED or mini-LED monitor makes games and films pop, until your desktop looks milky and shadows turn grey. Ordinary wallpapers target SDR displays while Windows 11 stretches the desktop into an HDR signal. Tuning two settings and picking dark scenes from our <a href=\"/collections/oled-gaming-desktop-4k/\">OLED &amp; Dark Gaming 4K collection</a> fixes the haze even with HDR always on."
 breadcrumb: "HDR wallpapers on Windows 11 & macOS"

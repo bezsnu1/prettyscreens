@@ -23,6 +23,14 @@ picks:
 llmsTitle: "Windows Taskbar and Start Menu Wallpapers"
 llmsSummary: "How the taskbar, Start menu and transparency sit on a wallpaper and which pictures keep them readable"
 llmsOrder: 18
+faqs:
+  - q: "Why does my Windows 11 taskbar look washed out or unevenly tinted across the bottom?"
+    a: "Windows 11 Mica/Acrylic transparency samples the bottom 48-pixel strip of your wallpaper. If a bright sun reflection or white snowbank touches the bottom edge, it bleeds behind pinned app icons; dark water, slate, or shadow along the bottom keeps the bar sleek."
+  - q: "How do I turn off Windows 11 taskbar transparency if I want a solid dark bar?"
+    a: "Open Settings -> Personalization -> Colors and toggle off Transparency effects so the taskbar and Start menu stay a crisp, uniform matte tone regardless of the wallpaper underneath."
+  - q: "Should I center or left-align the Windows 11 taskbar on a 21:9 or 32:9 ultrawide wallpaper?"
+    a: "Most ultrawide users keep the taskbar Centered so apps sit directly in front of their eyes without long head turns, making calm lower-center wallpaper compositions ideal."
+faqId: "windows-taskbar-faq-heading"
 ---
 
 ## What covers your wallpaper

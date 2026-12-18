@@ -1,6 +1,6 @@
 ---
-title: "Wallpaper Aspect Ratios: 16:9 vs 16:10 vs 21:9"
-description: "Which wallpaper size fits your screen? Aspect ratios 16:9, 16:10, 21:9, and 32:9 explained, with exact sizes to pick and how cropping works."
+title: "16:9 vs 16:10 vs 21:9 vs 32:9 Wallpaper Size Chart"
+description: "Match your screen shape before downloading: 16:9 monitors, 16:10 MacBooks, 21:9 ultrawides, 32:9 dual screens, and 19.5:9/20:9 smartphones compared."
 h1: "Wallpaper aspect ratios: 16:9 vs 16:10 vs 21:9"
 lead: "Resolution says how sharp a wallpaper is. The aspect ratio says what shape it is, and it decides what gets cut off. Pick the file that matches your screen's ratio and nothing is cropped or stretched."
 breadcrumb: "Aspect ratios"

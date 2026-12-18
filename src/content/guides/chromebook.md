@@ -1,6 +1,6 @@
 ---
-title: "How to Change the Wallpaper on a Chromebook"
-description: "Set your own wallpaper on a Chromebook from the desktop menu or the Files app, pick the right size for your screen and avoid a blurry or cropped background."
+title: "Set Custom Chromebook Wallpapers Without Blur or Crop"
+description: "Apply your own sharp 1080p, 16:10, or 4K wallpaper on ChromeOS via Set wallpaper & style, pick Center Cropped, and store files safely outside Downloads."
 h1: "How to change the wallpaper on a Chromebook"
 lead: "ChromeOS has its own wallpaper collections, but you can use any image you download. It takes under a minute from either the desktop menu or the Files app. Menu names below match recent ChromeOS versions and may differ slightly on older ones."
 breadcrumb: "Chromebook"
@@ -21,6 +21,15 @@ picks:
       minWidth: 3840
       offset: 12
       limit: 6
+quickAnswer: "Right-click an empty spot on the ChromeOS desktop, select Set wallpaper & style -> Wallpaper -> My images, and choose a downloaded JPG or PNG that matches your Chromebook's native 16:9, 16:10, or 3:2 resolution. Select Center Cropped so ChromeOS fills the screen without stretching proportions."
+faqs:
+  - q: "How do I check my Chromebook's exact screen resolution before downloading a wallpaper?"
+    a: "Open ChromeOS Settings -> Device -> Displays and look for the native pixel count (often 1920x1080, 1920x1200, 2256x1504, or 2560x1600), or open our Screen Resolution Guide to detect it automatically."
+  - q: "Should I pick Center or Center Cropped for a Chromebook wallpaper?"
+    a: "Always choose Center Cropped. It works like Fill on Windows and macOS, expanding the image proportionally to cover the entire panel without distorting circles or faces, whereas Center can leave empty borders if dimensions differ."
+  - q: "Why did my custom Chromebook wallpaper disappear after clearing Downloads?"
+    a: "If you pick a file straight from the local Downloads folder and ChromeOS later purges old files when storage runs low, the source can vanish. Move favorite wallpapers into a dedicated Wallpapers folder inside My files or Google Drive."
+faqId: "chromebook-faq-heading"
 ---
 
 ## Step 1: Check your screen size

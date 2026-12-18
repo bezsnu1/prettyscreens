@@ -1,6 +1,6 @@
 ---
-title: "Mac Menu Bar and Notch Wallpapers: What Works"
-description: "Which wallpaper keeps the MacBook menu bar readable around the notch? Tone, top-edge detail, sizing, and settings for a clean top bar."
+title: "Hide the MacBook Notch & Keep Menu Bar Text Crisp"
+description: "Choose dark-top 4K and Retina wallpapers that make the MacBook Pro and Air camera notch disappear while keeping macOS menu-bar icons effortless to read."
 h1: "Mac menu bar and notch wallpapers"
 lead: "The top strip of a Mac screen decides whether a wallpaper looks polished or messy. The menu bar sits right over the picture, and on newer MacBooks the camera notch cuts into it. A few simple rules in choosing the image keep menu text readable and the notch almost invisible."
 breadcrumb: "Mac menu bar and notch"

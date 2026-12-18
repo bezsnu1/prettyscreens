@@ -1,6 +1,6 @@
 ---
-title: "Samsung Odyssey G9 Wallpaper Guide: 5120×1440 & OLED Care"
-description: "Set up sharp native 5120×1440 wallpapers on Samsung Odyssey G9, Neo G9, and OLED G9 49-inch monitors: PBP split mode, no-center framing, and QD-OLED care."
+title: "Samsung Odyssey G9 5120x1440 Setup & OLED Care"
+description: "Set native 5120x1440 (32:9) wallpapers on 49-inch Samsung Odyssey G9, Neo G9, and OLED G9 monitors: Fill mode, PBP split screens, and QD-OLED care."
 h1: "Samsung Odyssey G9 & 32:9 super-ultrawide wallpaper guide: 5120×1440 PBP, bezels & OLED care"
 lead: "A 49-inch Samsung Odyssey G9 replaces two 27-inch displays with one continuous curve, yet most wallpapers still target a <code>16:9</code> monitor. Put a standard 4K (<code>3840×2160</code>) photo onto a <code>32:9</code> screen and your OS either stretches it soft horizontally or crops nearly half the height. Pairing native <code>5120×1440</code> scenes from our <a href=\"/devices/odyssey-g9/\">Samsung Odyssey G9 49&quot; hub</a> and <a href=\"/collections/dual-monitor-panoramas/\">Dual-Monitor &amp; 32:9 Panoramas collection</a> with the right cable, PBP mode, and QD-OLED care keeps every pixel crisp."
 breadcrumb: "Samsung Odyssey G9 & 32:9 wallpaper guide"

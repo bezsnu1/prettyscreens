@@ -59,9 +59,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'amoled-dark',
     title: 'AMOLED & Pitch Black',
+    seoTitle: 'Free Pitch-Black AMOLED Wallpapers: 4K OLED & Phone',
     tagline: 'Deep blacks and moody low-glare scenes built for OLED displays.',
     description:
-      'Curated pitch-black, obsidian, and dark-aesthetic wallpapers designed to reduce eye strain, make desktop and phone icons pop, and look crisp on OLED screens.',
+      'Download free pitch-black AMOLED and obsidian dark wallpapers for OLED phones and 4K monitors. Save battery, cut night glare, and keep icons razor sharp.',
     intro:
       'Pitch-black wallpapers for OLED and AMOLED screens, where a truly black pixel is switched off and icons, widgets and text stand out sharply. The set mixes pure dark fields with obsidian textures and a few restrained accents, in both phone and desktop sizes. Use them on a night-mode phone, a dim bedroom desk or any dark-theme setup where a bright background would feel harsh.',
     match: (wp) =>
@@ -73,9 +74,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'calm-minimal',
     title: 'Calm & Minimal',
+    seoTitle: 'Free Calm Minimalist Wallpapers: Clean 4K & Phone',
     tagline: 'Uncluttered geometry, soft gradients, and serene architectural forms.',
     description:
-      'Clean minimalist wallpapers with soft twilight horizons, ceramic arches, white architectural symmetry, and serene color fields for calm screens.',
+      'Download free calm minimalist wallpapers in native 4K and QHD+: quiet plaster arches, soft horizons, and uncluttered negative space with no watermarks.',
     intro:
       'Wallpapers for people who want the screen to stay quiet: soft gradients, pale arches, plain architectural forms and wide empty areas. Nothing here competes with open windows or home-screen icons, and the low-contrast palettes are gentle on tired eyes. Choose a landscape piece for a work desktop or a portrait one for a phone that should feel uncluttered.',
     match: (wp) =>
@@ -88,9 +90,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'nordic-nature',
     title: 'Nordic & Wild Nature',
+    seoTitle: 'Free Nordic Nature 4K Wallpapers: Fjords & Auroras',
     tagline: 'Misty alpine lakes, aurora fjords, basalt coasts, and misty pine forests.',
     description:
-      'Atmospheric nature wallpapers capturing northern lights over Norwegian fjords, misty cedar valleys, Icelandic black-sand beaches, and serene mountain lakes.',
+      'Download free Nordic nature wallpapers in true 4K and phone sizes: Norwegian fjords, emerald auroras, black-sand coasts, and misty cedar valleys.',
     intro:
       'Northern landscapes in high resolution: aurora over cold fjords, misty pine valleys, black-sand coasts and still mountain lakes. The colours stay cool and muted, so desktop icons remain readable while the scene still feels spacious. Pick a wide piece for a monitor, or a tall one for a phone lock screen when you want a calm outdoor mood.',
     match: (wp) =>
@@ -128,10 +131,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'pure-black-amoled-essentials',
     title: 'Pure Black AMOLED Essentials',
-    seoTitle: 'Pure Black AMOLED Wallpapers (#000000) – OLED Essentials',
+    seoTitle: 'Pure Black #000000 AMOLED Wallpapers: Free 4K & QHD+',
     tagline: 'True deep-black backgrounds crafted for maximum OLED contrast and battery efficiency.',
     description:
-      'True #000000 pure-black AMOLED wallpapers that switch off OLED pixels for battery savings and crisp lock-screen clock contrast. Free 4K & QHD+, no sign-up.',
+      'True #000000 pure-black AMOLED wallpapers that turn off OLED subpixels for battery savings and crisp lock-screen clock contrast. Free 4K & QHD+, no login.',
     intro:
       'A tighter pick for OLED owners: backgrounds that stay close to true black, with only a thin metallic edge, a small eclipse ring or a faint neon line breaking the dark. Because most of the screen is off, they save a little battery and give the strongest contrast. Best on phones with an OLED panel, and on desktop monitors used in a dark room.',
     match: (wp) =>
@@ -142,9 +145,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'nordic-minimalist-calm',
     title: 'Nordic Minimalist Calm',
+    seoTitle: 'Nordic Minimalist Wallpapers: Misty 4K & Lock Screens',
     tagline: 'Misty fjords, pale dawn horizons, and serene Scandinavian simplicity.',
     description:
-      'Calm Nordic-inspired minimalist wallpapers blending misty alpine lakes, soft twilight gradients, pine silhouettes, and uncluttered architectural forms.',
+      'Free Nordic minimalist wallpapers in 4K and QHD+: misty alpine lakes, soft blue-hour twilight, quiet pine silhouettes, and calm icon-safe framing.',
     intro:
       'Scandinavian simplicity on a screen: pale dawn horizons, fog over still water, single pine silhouettes and soft twilight gradients. The tones are cold but gentle, and there is always some empty space for widgets, clocks and icons. A good fit for reading, writing or any day when you want less visual noise.',
     match: (wp) =>
@@ -153,9 +157,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'clean-workspace-light',
     title: 'Clean Workspace Light',
+    seoTitle: 'Light Mode Workspace Wallpapers: Bright 4K Minimal',
     tagline: 'Bright, airy porcelain, stone, and daylight palettes for calm focus.',
     description:
-      'Daylight-ready minimalist wallpapers in warm linen, alabaster, ivory, and soft pastel tones built for clean Light Mode desktops and distraction-free work.',
+      'Free daylight minimalist wallpapers in warm linen, ivory plaster, and travertine built for clean Light Mode 4K monitors, MacBooks, and phones.',
     intro:
       'Bright backgrounds for light-mode desktops and phones: linen, ivory, alabaster, pearl and soft pastel fields with very little contrast. They keep dark text and icons easy to read and make a daytime workspace feel airy. Use them with a white or light-grey interface, and switch to a darker collection for evening.',
     // The picture itself must be bright, whatever its tags say.
@@ -166,9 +171,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'cyberpunk-neon-nights',
     title: 'Cyberpunk & Neon Nights',
+    seoTitle: 'Cyberpunk & Neon Night Wallpapers: 4K OLED & Phone',
     tagline: 'Rain-slicked Tokyo alleys, laser prisms, and glowing midnight horizons.',
     description:
-      'Futuristic neon and synthwave wallpapers with electric cyan, magenta, crimson, and nocturnal city reflections built to pop on high-contrast OLED screens.',
+      'Download free nocturnal neon and cyberpunk city wallpapers in 4K, ultrawide, and QHD+ phone sizes with rich wet-street reflections for OLED displays.',
     intro:
       'Neon after dark: rain-slick alleys, laser prisms, magenta and cyan glow, and city reflections on wet pavement. The black surroundings keep colours vivid on OLED and gaming monitors, and the strong accents make a dark desktop feel alive. Choose a wide piece for a gaming setup or a tall one for a high-energy lock screen.',
     match: (wp) =>
@@ -185,10 +191,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'aesthetic-phone-wallpapers',
     title: 'Aesthetic Phone',
-    seoTitle: 'Aesthetic Phone Wallpapers – Clock-Safe QHD+ Lock Screens',
+    seoTitle: 'Free Aesthetic Phone Wallpapers: QHD+ Lock Screens',
     tagline: 'Warm plaster, matcha linen, fluted glass, and editorial vertical scenes framed for mobile lock screens.',
     description:
-      'Free QHD+ aesthetic phone wallpapers framed for clean iPhone & Android lock screens: matcha linen, fluted glass, and soft minimal light. No watermarks.',
+      'Download free QHD+ aesthetic phone wallpapers framed with clean top headroom for iPhone and Android clocks: sage ceramic, fluted glass, and warm linen.',
     intro:
       'A calm aesthetic phone wallpaper sets the mood every time you lift your screen without fighting widgets, alerts, or the lock-screen clock. This curated vertical set focuses on warm editorial photography: sunlit limewash arches, sage matcha linen, rainy cottage windows, travertine staircases, botanical glass, and quiet reading nooks cropped for tall 9:19.5 smartphone displays. Every image keeps the upper third clean so iOS Depth Effect and Android clocks stay sharp at a glance, with zero watermarks.',
     coverFilter: (wp) =>
@@ -292,9 +298,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'minimal-work-desktop',
     title: 'Minimal Work Desktop',
+    seoTitle: 'Minimalist Work Desktop Wallpapers: Calm 4K & 21:9',
     tagline: 'Low-clutter architecture, soft horizons, and muted surfaces built for deep daily focus.',
     description:
-      'Minimal work desktop wallpapers in 4K: quiet architectural geometry, matte horizons, ceramic curves, and calm low-contrast scenes for distraction-free screens.',
+      'Download free minimalist 4K and ultrawide work desktop wallpapers: quiet architectural lines, matte ceramics, and calm left space for readable icons.',
     intro:
       'Your desktop background sits behind every spreadsheet, document, and meeting window all day, so visual restraint directly reduces screen fatigue. This minimal work desktop collection gathers uncluttered widescreen compositions with calm negative space, balanced matte tones, and crisp architectural lines that never fight with desktop icons or open toolbars. Inside you will find warm travertine portals, Scandinavian ceramic curves, muted desert contours, and soft atmospheric horizons available in clean 2K and 4K formats for laptops and external monitors. Both dark charcoal and airy daylight palettes are represented so you can match your operating system theme without straining your eyes. Use the resolution and color filters below to dial in a quiet backdrop that keeps your attention on the work in front of you rather than busy visual noise.',
     match: (wp) =>
@@ -306,9 +313,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'dark-mode-lock-screens',
     title: 'Dark Mode Lock Screens',
+    seoTitle: 'Dark Mode Lock Screen Wallpapers: Free AMOLED Phone',
     tagline: 'Deep obsidian shadows and restrained luminous accents tailored for OLED phone lock screens.',
     description:
-      'Dark mode lock screen wallpapers for OLED phones: true-black AMOLED accents, nocturnal horizons, glowing prisms, and low-glare vertical night scenes.',
+      'Download free dark-mode phone lock screens in native QHD+: pitch-black AMOLED horizons, subtle glass prisms, and calm upper space for crisp white clocks.',
     intro:
       'Checking your phone in a dim room should never feel like staring into a flashlight. These dark mode lock screen wallpapers are selected specifically for portrait OLED and AMOLED displays, combining deep near-black and pitch-black backgrounds with restrained focal accents—a thin horizon line, a moonlit silhouette, a subtle glass prism, or distant starlight. Because OLED panels switch off individual pixels in true black regions, darker lock screens look inkier, reduce nighttime glare, and help preserve battery life across always-on display modes. Each vertical frame keeps the upper portion calm and dark so white clock digits, widgets, and incoming alerts maintain effortless contrast. Whether you prefer pure minimalist obsidian geometry or nocturnal cosmic vistas, every background downloads cleanly at native smartphone resolution with zero compression artifacts.',
     // Dark but not empty: the tile needs a visible lit subject.
@@ -356,9 +364,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'calm-nature-for-focus',
     title: 'Calm Nature for Focus',
+    seoTitle: 'Calm Nature Wallpapers for Focus: Misty 4K Desktops',
     tagline: 'Misty forests, still alpine lakes, gentle hills, and quiet horizons for unhurried work.',
     description:
-      'Calm nature wallpapers for focus in 4K and QHD: misty pine forests, tranquil alpine lakes, rolling foggy hills, and serene coastal horizons.',
+      'Download free low-distraction 4K nature wallpapers for work and study: misty spruce forests, still alpine water, and soft horizons that rest your eyes.',
     intro:
       'Studies on visual rest consistently point to soft natural horizons, muted greens, and atmospheric mist as the easiest scenes for tired eyes to settle on between deep work blocks. Calm nature for focus brings together unhurried outdoor compositions—still Nordic lakes at twilight, misty Pacific Northwest cedar valleys, rolling sage hills, and quiet ocean horizons—selected for low visual chaos and gentle tonal transitions. Unlike over-saturated travel postcards that distract from open apps, these natural backgrounds keep contrast balanced so text, terminal windows, and browser tabs remain comfortable to read over long sessions. Both widescreen desktop monitors and vertical mobile screens are covered, making it easy to carry the same peaceful outdoor mood from your morning desk setup to your phone lock screen.',
     match: (wp) =>
@@ -368,9 +377,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'architectural-light-brutalism',
     title: 'Architectural Light & Brutalism',
+    seoTitle: 'Architectural Light & Concrete Wallpapers: Free 4K',
     tagline: 'Sculpted concrete, travertine arches, spiral stairwells, and dramatic architectural shadows.',
     description:
-      'Free 4K desktop and phone wallpapers showcasing brutalist concrete, sunlit travertine colonnades, spiral staircases, and minimalist architectural geometry.',
+      'Free 4K desktop and QHD+ phone architecture wallpapers: sunlit travertine arches, board-formed concrete shadows, and clean gallery geometry, no login.',
     intro:
       'Architecture reduced to pure light, shadow, and material: raw brutalist concrete, sunlit travertine colonnades, spiral stone staircases, and quiet modernist courtyards. Crisp lines and uncluttered planes leave natural breathing room for desktop icons, widgets, and lock-screen clocks without visual clutter. Choose a wide 4K or ultrawide frame for a clean studio monitor, or a vertical stairwell and arch composition for a calm, gallery-inspired phone screen.',
     minItems: 8,
@@ -737,10 +747,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'dark-academia-cozy-reading',
     title: 'Dark Academia & Cozy Reading',
-    seoTitle: 'Dark Academia & Cozy Reading Wallpapers – 4K & Phone',
+    seoTitle: 'Free Dark Academia Wallpapers: 4K Study & Lock Screen',
     tagline: 'Wood-paneled libraries, green banker lamps, vintage books, steaming tea, and rainy windows.',
     description:
-      'Free dark academia and cozy reading wallpapers in crisp 4K and QHD+: rainy arched library windows, vintage books, warm cafe lamps, and study nooks. No sign-up.',
+      'Download free dark academia wallpapers in true 4K and QHD+: rainy library windows, brass desk lamps, leather-bound books, and warm walnut study nooks.',
     intro:
       'Warm timber shelves, glowing brass reading lamps, stacked vintage books, and rain-streaked glass set an unhurried study mood across laptops, monitors, and phone lock screens. This dark academia and cozy reading collection mixes quiet oak libraries, Kyoto kissaten coffee counters, candlelit reading nooks, and steaming ceramic mugs in rich low-glare shadows. Deep walnut and amber palettes sit easily behind writing apps, note tools, and dark-mode desktops while preserving clear contrast for icons and clocks without a single watermark.',
     minItems: 8,
@@ -844,10 +854,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'moody-sports-photography-4k',
     title: 'Moody Sports Photography',
-    seoTitle: 'Moody Sports Wallpapers – 4K Clay Courts, Track & Boxing',
+    seoTitle: 'Free 4K Sports Photography Wallpapers: Track & Court',
     tagline: 'Empty clay courts, misty rowing docks, chalk-dusted rings, and quiet stadiums.',
     description:
-      'Editorial sports wallpapers in 4K and phone sizes: sunlit red-clay tennis courts, misty alpine cyclists, vintage boxing rings, and quiet dawn tracks.',
+      'Editorial sports photography wallpapers in true 4K and QHD+: sunlit red-clay tennis courts, misty alpine cyclists, dawn tracks, and quiet pools.',
     intro:
       'Editorial sports scenes built around atmosphere rather than loud logos: freshly brushed red-clay tennis courts, empty dawn running tracks, misty alpine climbs, wooden velodromes, and vintage boxing rings. Each frame leaves quiet negative space along the edges so desktop icons and phone lock-screen clocks stay clear. Pick a wide 4K or 21:9 view for a focused workstation, or a vertical frame for an understated athletic lock screen.',
     minItems: 8,
@@ -862,10 +872,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'cinematic-night-cars-4k',
     title: 'Night Cars After Rain',
-    seoTitle: 'Night Car Wallpapers – 4K Rainy Coupes & Dark Automotive',
+    seoTitle: 'Free 4K Night Car Wallpapers: Rainy Coupes & OLED',
     tagline: 'Classic sports coupes on rain-slicked rooftops under warm sodium lamps.',
     description:
-      'Dark automotive wallpapers in 4K, 21:9 ultrawide, and phone formats: classic 1980s and 1990s sports coupes on wet rooftops under warm night streetlamps.',
+      'Download free dark automotive wallpapers in 4K, 21:9 ultrawide, and QHD+ phone sizes: classic 80s and 90s coupes on wet asphalt under warm streetlights.',
     intro:
       'Classic 1980s and 1990s sports coupes and grand tourers photographed alone on rain-washed rooftops, alpine passes, and wet city concrete after dark. Warm amber streetlamps reflect across damp pavement while deep overcast skies keep glare low on OLED monitors and phone screens. Unbadged bodywork and generous empty space on the left or upper frame keep desktop shortcuts and lock-screen clocks crisp without neon clutter.',
     minItems: 10,
@@ -883,10 +893,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'moody-rain-night-reflections',
     title: 'Rain & Night Reflections',
-    seoTitle: 'Rain & Night Reflection Wallpapers – 4K Windows & Kyoto',
+    seoTitle: 'Rainy Night & Window Wallpapers: Free 4K & Phone',
     tagline: 'Rain-streaked cafe glass, lantern-lit Kyoto alleys, and wet basalt after dark.',
     description:
-      'Atmospheric rain and night reflection wallpapers in 4K, ultrawide, and phone sizes: rainy Kyoto alleys, wet basalt, steaming tea windows, and city bokeh.',
+      'Download free rainy-night wallpapers in true 4K, 21:9, and QHD+ phone formats: rain-streaked Kyoto cafe glass, wet basalt reflections, and warm bokeh.',
     intro:
       'Quiet rainy evenings captured on glass, stone, and wet pavement: lantern-lit Kyoto backstreets, rain-beaded cafe and tea-room windows, dark volcanic basalt, and warm amber reflections after dusk. Deep shadows reduce nighttime monitor glare while soft bokeh across the left margin or upper third keeps desktop icons and phone lock-screen clocks effortless to read. Download crisp 4K, 21:9, 32:9, and portrait QHD+ sizes with zero watermarks.',
     minItems: 10,
@@ -940,10 +950,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'brutalist-dark-architecture-4k',
     title: 'Brutalist & Concrete Architecture',
-    seoTitle: 'Brutalist Architecture Wallpapers: 4K Concrete & Monoliths',
+    seoTitle: 'Brutalist Concrete Wallpapers: Free 4K, 32:9 & OLED',
     tagline: 'Board-formed concrete, foggy basalt portals, and quiet monolithic courtyards.',
     description:
-      'Brutalist concrete and monolithic architecture wallpapers in 4K, 21:9, 32:9, and phone formats: raw formwork, foggy observatories, and shadowed courtyards.',
+      'Download free brutalist concrete and monolithic dark architecture wallpapers in native 4K, 21:9, 32:9 dual-monitor, and phone sizes. Zero watermarks.',
     intro:
       'Raw architectural studies in board-formed concrete, dark volcanic basalt, travertine colonnades, and monolithic courtyards photographed in coastal fog, dusk shadow, and raking geometry. Low-glare stone surfaces and deep structural recesses keep OLED and 4K monitors calm after dark, while clean shaded margins leave desktop icons and lock-screen clocks effortless to read. Download native 16:9 4K, 21:9 ultrawide, 32:9 dual-monitor, and QHD+ portrait sizes free.',
     minItems: 10,
@@ -1061,9 +1071,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'discipline-lock-screens',
     title: 'Discipline Lock Screens',
+    seoTitle: 'Free Discipline Wallpapers: Dark Lock Screen Quotes',
     tagline: 'Short, firm reminders set low on dark pictures, clear of the clock.',
     description:
-      'Discipline lock screen wallpapers for phones: short lines about showing up and keeping promises, set in clean type on dark desert, gold and mountain scenes.',
+      'Download free discipline phone wallpapers with short, clean typography placed below your lock-screen clock on dark desert, mountain, and OLED scenes.',
     intro:
       'Phone lock screens that carry one short, firm line about showing up and keeping your word. Each piece uses a dark desert, gold or mountain scene, with the text placed low so the clock and notifications stay clear. Set one as your lock screen to see the reminder every time you pick up the phone.',
     minItems: 6,
@@ -1073,9 +1084,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'stoic-phone-wallpapers',
     title: 'Stoic Phone Quotes',
+    seoTitle: 'Free Stoic Quote Wallpapers: Marcus Aurelius & Seneca',
     tagline: 'Seneca and Marcus Aurelius on quiet fjords, auroras and cold coasts.',
     description:
-      'Stoic phone wallpapers with lines from Seneca and Marcus Aurelius, set in a calm serif on dark fjords, auroras and northern skies. Lock-screen safe layout.',
+      'Download free Stoic phone lock-screen wallpapers featuring short public-domain lines by Marcus Aurelius and Seneca set cleanly below the clock.',
     intro:
       'Lines from Seneca and Marcus Aurelius set in a calm serif over cold coasts, fjords and aurora skies. The text sits in the lower part of the screen, away from the clock and the notification area. They suit a lock screen you glance at many times a day, when a short reminder to stay steady is more useful than a photo alone.',
     minItems: 6,
@@ -1085,9 +1097,10 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'study-focus-desktops',
     title: 'Study Focus Desktops',
+    seoTitle: 'Study & Deep Work 4K Wallpapers: Clean Focus Quotes',
     tagline: 'Plain light, concrete and stone with one quiet line for long study sessions.',
     description:
-      'Study focus desktop backgrounds in 4K: one short line about deep work on calm concrete, stone and soft light, with open space left for icons and windows.',
+      'Download free 4K study and deep-work desktop wallpapers pairing one quiet reminder with calm stone, mist, and dark slate that keeps desktop icons readable.',
     intro:
       'Desktop backgrounds for long study sessions: plain concrete, stone and soft light with a single short line about deep work. The text sits to one side, so windows and icons are not covered. Use them on a laptop or monitor when you want a quiet nudge to start, without a busy picture pulling your eyes away from the page.',
     minItems: 6,

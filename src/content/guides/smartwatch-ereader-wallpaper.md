@@ -10,6 +10,15 @@ indexTitle: "Wallpapers for Smartwatches and E-Ink Readers"
 summary: "How to crop a picture for a round or square watch face and for a Kindle-style e-ink screen, and which images read best."
 order: 79
 articleClass: "prose"
+quickAnswer: "For Apple Watch and Galaxy Watch, pick a high-contrast portrait or centered wallpaper with a pure-black or uncluttered upper half so watch digits pop and tiny OLED batteries last longer. For Kindle and Kobo e-ink lock screens, choose bold graphic silhouettes, architecture, or botanicals with clear tonal separation from deep black to pale cream."
+faqs:
+  - q: "Which wallpapers look sharpest on a 16-shade grayscale Kindle or Kobo e-ink lock screen?"
+    a: "E-ink displays rely entirely on brightness contrast rather than color hue. Misty mountain ridges, ink-style architecture, botanical silhouettes, and strong light-and-shadow stone textures convert cleanly to crisp grayscale."
+  - q: "How do I set a custom wallpaper on Apple Watch or Samsung Galaxy Watch?"
+    a: "Save the wallpaper to your phone first, then open the Watch app (Photos watch face on iPhone) or Galaxy Wearable app (Watch faces -> Photos on Android), crop around one clean focal detail, and position the time over the calmest area."
+  - q: "Do I need a special tiny file resolution for a smartwatch face?"
+    a: "No. Watch companion apps automatically downscale and crop standard phone wallpapers (around 400x500 px), so starting from a sharp QHD+ phone wallpaper lets you zoom into the best detail cleanly."
+faqId: "smartwatch-ereader-faq-heading"
 ---
 
 ## Smartwatches

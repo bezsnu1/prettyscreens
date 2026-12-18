@@ -22,6 +22,15 @@ picks:
       maxRatio: 1.9999
       categories: ["minimal", "nature"]
       limit: 6
+quickAnswer: "Open a new browser tab, click the Customize button (bottom-right pencil in Chrome, gear icon in Edge or Firefox, or slider icon in Safari), and upload a calm 16:9 4K or 1440p landscape image. Pick mid-dark scenes without busy center subjects so the search bar and shortcut tiles stay crisp."
+faqs:
+  - q: "Where do I upload a custom New Tab background in Google Chrome and Brave?"
+    a: "Open a new tab, click Customize Chrome in the bottom-right corner, select Change theme -> Upload an image, and pick a JPG or PNG stored on your computer. In Brave, click Customize -> Background Image -> Use your own."
+  - q: "What resolution works best for a browser New Tab background?"
+    a: "Match your display's physical size: use 1920x1080 on Full HD laptops, 2560x1440 on QHD monitors, 3840x2160 on 4K displays, or 3440x1440 on 21:9 ultrawide screens so full-screen browser windows stay sharp."
+  - q: "How do I keep New Tab shortcut names and the search bar easy to read?"
+    a: "Choose wallpapers with a quiet, mid-to-dark center (misty water, twilight horizons, matte plaster, or deep space) and keep any bright highlights near the lower corners rather than behind your pinned site tiles."
+faqId: "browser-new-tab-faq-heading"
 ---
 
 ## Step 1: Choose a picture that works under a search box

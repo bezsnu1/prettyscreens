@@ -24,6 +24,14 @@ picks:
 llmsTitle: "PowerPoint and Google Slides Background"
 llmsSummary: "Use a wallpaper as a slide background on the master, keep text readable, plan for projectors and keep the file small"
 llmsOrder: 29
+faqs:
+  - q: "Should I insert a 1080p or 4K wallpaper into PowerPoint and Google Slides?"
+    a: "Use the 1920x1080 (Full HD 16:9) download for everyday multi-slide decks so presentation files stay fast and lightweight under email limits, and reserve 3840x2160 (4K) for a hero title slide shown on a large 4K display."
+  - q: "How do I keep slide text readable from the back of a bright conference room?"
+    a: "Apply the wallpaper inside View -> Slide Master, add a 35% to 55% dark or light translucent rectangle/transparency wash in Format Background, and stick to bold sans-serif headings with high contrast."
+  - q: "Why did my dark slide wallpaper look washed out on a meeting-room projector?"
+    a: "Conference projectors struggle with subtle near-black shadow detail in sunlit rooms. Test projector decks with medium-dark slate, deep navy, or warm neutral linen backgrounds rather than subtle pitch-black gradients."
+faqId: "slides-background-faq-heading"
 ---
 
 ## Pick the right picture

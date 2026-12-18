@@ -1,6 +1,6 @@
 ---
-title: "Best 4K Monitor Wallpaper Settings – Windows 11 & macOS"
-description: "Stop Windows 11 and macOS from compressing or blurring your 4K desktop wallpapers. Exact scaling, Fill vs Fit, and HiDPI tips for crisp 4K/5K monitors."
+title: "Keep 4K Wallpapers Razor-Sharp on Windows 11 & Mac"
+description: "Stop Windows 11 JPEG compression and macOS scaling confusion: exact 3840x2160 Fill settings, 10-bit Full RGB output, and PNG sharpness tweaks."
 h1: "Best 4K & 5K monitor wallpaper settings"
 lead: "4 min read · Windows 11 &amp; macOS"
 breadcrumb: "Best 4K Monitor Settings"

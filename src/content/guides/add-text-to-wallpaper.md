@@ -1,6 +1,6 @@
 ---
-title: "How to Add Text to a Wallpaper (Quote or Goal)"
-description: "Put a quote, a goal or a name on a wallpaper so it stays readable: short words, the right spot under the clock, contrast tips and the right file size."
+title: "Add Quotes or Goals to Any Wallpaper (Clock-Safe)"
+description: "Place custom quotes, 2027 goals, or reminders in the readable middle zone below your phone clock and export full 4K or QHD+ resolution in seconds."
 h1: "How to add text to a wallpaper that still looks good"
 lead: "A short line on your lock screen, like a goal, a reminder or a favourite quote, is one of the simplest ways to make a phone feel like yours. It is also easy to get wrong: the words end up behind the clock, vanish into a busy sky or look blurry. These are the rules that make text on a wallpaper work, and the quickest way to do it."
 breadcrumb: "Add text to a wallpaper"
@@ -10,6 +10,15 @@ indexTitle: "How to Add Text to a Wallpaper"
 summary: "Short words, the right spot under the clock, contrast tricks and the right file size for a quote or goal wallpaper."
 order: 43
 articleClass: "prose"
+quickAnswer: "Keep wallpaper text under ten words, place it in the open middle zone below the top-34% lock-screen clock and above the bottom-16% dock or shortcut row, and export at your screen's native resolution so letters never blur. Use high-contrast white or pale cream type over a calm or slightly dimmed background area."
+faqs:
+  - q: "Where should I place text on a phone lock-screen wallpaper so the clock does not cover it?"
+    a: "Keep custom quotes or goals inside the middle band between 36% and 78% from the top edge. The upper third holds the iPhone and Android clock plus widgets, while the bottom 16% to 20% holds flashlight, camera, and unlock controls."
+  - q: "How do I make white text readable over a bright photo wallpaper?"
+    a: "Either position the text over a naturally dark sky, shadow, or water zone, or add a subtle 20% to 35% dark dim layer in our free Wallpaper Maker instead of adding heavy drop shadows or glowing outlines."
+  - q: "Why does text added to a wallpaper look blurry after I set it?"
+    a: "Text turns soft when an app exports a compressed low-resolution file that your phone or monitor has to stretch. Always export at native pixels (such as 1320x2868 or 1440x3120 for phones, and 3840x2160 for 4K monitors) and save directly to Photos or Pictures."
+faqId: "add-text-wallpaper-faq-heading"
 ---
 
 ## 1. Keep it short

@@ -13,6 +13,15 @@ articleClass: "prose"
 picks:
   mode: "preset"
   device: "phone"
+quickAnswer: "Android wallpapers look zoomed in on the home screen when your launcher reserves extra horizontal width to slide across multiple app pages. Either turn off Wallpaper Scrolling inside your launcher's home settings (or pinch-to-fit in Wallpaper & style) or use a wider landscape/square crop when you want smooth multi-page panning."
+faqs:
+  - q: "Why does my Android home-screen wallpaper zoom in more than my lock screen?"
+    a: "Your lock screen is a single static 20:9 frame, whereas many home launchers stretch the image across a virtual canvas up to twice as wide for page-swipe parallax. Applying a tight 9:20 portrait file to a scrolling canvas forces the launcher to crop the sides and top."
+  - q: "How do I turn off wallpaper scrolling on Samsung One UI, Google Pixel, or Nova Launcher?"
+    a: "Samsung One UI keeps static home wallpapers by default unless a wide panorama is chosen; on Pixel, pinch out slightly in the Wallpaper & style preview; in Nova Launcher or Lawnchair, long-press the home screen, tap the wallpaper picker, and toggle Wallpaper scrolling to Off."
+  - q: "What wallpaper size works best if I actually want horizontal scrolling across Android pages?"
+    a: "Download a square or 16:9 4K desktop file (3840x2160) whose vertical height is at least 2160 to 2400 pixels. That extra horizontal width lets the launcher pan smoothly across three to five home screens without upscaling blur."
+faqId: "android-scrolling-faq-heading"
 ---
 
 ## Why the picture looks zoomed in

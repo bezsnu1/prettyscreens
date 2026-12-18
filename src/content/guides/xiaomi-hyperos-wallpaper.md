@@ -19,6 +19,14 @@ picks:
 llmsTitle: "Xiaomi, Redmi and POCO Wallpaper"
 llmsSummary: "Set a wallpaper on HyperOS or MIUI, turn off Wallpaper Carousel and stop themes from overriding it"
 llmsOrder: 24
+faqs:
+  - q: "How do I permanently stop Xiaomi Wallpaper Carousel from changing my lock screen?"
+    a: "Open Settings -> Lock screen -> Wallpaper Carousel and toggle Turn on to Off (you can also uninstall or disable the Wallpaper Carousel app under Settings -> Apps -> Manage apps so swipe-left never reactivates it)."
+  - q: "What wallpaper resolution fits Xiaomi 14/15, Redmi Note Pro, and POCO F-series phones?"
+    a: "Most Redmi and POCO models run 1080x2400 or 1220x2712 (20:9), while Xiaomi Pro/Ultra flagships run 1440x3200 QHD+. Any 1440x3120 or 1440x3200 portrait download on PrettyScreens fits HyperOS screens cleanly."
+  - q: "How do I use HyperOS magazine-style depth clocks with my own downloaded wallpaper?"
+    a: "Long-press the HyperOS lock screen to open Lock Screen Customization, pick a Classic or Magazine depth template, tap Wallpaper to load your own high-contrast foreground photo from Gallery, and ensure Depth is toggled on."
+faqId: "xiaomi-hyperos-faq-heading"
 ---
 
 ## Set a wallpaper from the Gallery

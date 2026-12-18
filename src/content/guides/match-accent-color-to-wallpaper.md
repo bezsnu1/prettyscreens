@@ -10,6 +10,15 @@ indexTitle: "Match Accent Colors to Your Wallpaper"
 summary: "Make the Windows 11 taskbar and macOS highlights follow your picture, and choose wallpapers that give a clean accent."
 order: 82
 articleClass: "prose"
+quickAnswer: "On Windows 11, open Settings -> Personalization -> Colors and set Accent color to Automatic (in Dark mode if you want a tinted taskbar). On macOS, enable Allow wallpaper tinting in windows under Appearance and pick a matching Accent color, using wallpapers with one clear dominant hue rather than mixed rainbow tones."
+faqs:
+  - q: "Why is 'Show accent color on Start and taskbar' greyed out in Windows 11?"
+    a: "Windows 11 disables taskbar accent tinting whenever Choose your mode is set to Light. Switch Choose your mode to Dark (or Custom -> Default Windows mode: Dark, Default app mode: Light) to unlock taskbar tinting."
+  - q: "Which wallpapers produce the cleanest automatic accent colors on Windows and Mac?"
+    a: "Photographs anchored by one rich, unmistakable hue against dark or neutral space—such as emerald spruce mist, cobalt twilight fjords, amber desert dunes, or deep amethyst glass—prevent the OS from picking muddy brown-grey averages."
+  - q: "Can I manually pick a color directly from my wallpaper if Windows Automatic picks the wrong shade?"
+    a: "Yes. Switch Accent color to Manual -> View colors -> Custom color, or copy one of the hex swatches displayed right on every PrettyScreens wallpaper page so highlights match your background accurately."
+faqId: "match-accent-color-faq-heading"
 ---
 
 ## Windows 11: automatic accent color

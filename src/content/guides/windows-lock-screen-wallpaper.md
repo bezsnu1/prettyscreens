@@ -13,6 +13,15 @@ articleClass: "prose"
 picks:
   mode: "preset"
   device: "desktop"
+quickAnswer: "Open Settings -> Personalization -> Lock screen, switch 'Personalize your lock screen' from Windows Spotlight to Picture, browse to a permanent folder containing a native 16:9 or 4K image, and turn off 'Get fun facts, tips, tricks, and more on your lock screen' for a clean text-free view."
+faqs:
+  - q: "How do I make my custom lock-screen wallpaper also appear behind the Windows password/PIN sign-in prompt?"
+    a: "In Settings -> Personalization -> Lock screen, turn on 'Show the lock screen background picture on the sign-in screen'. Windows applies a gentle acrylic blur over that exact photo while you type your PIN."
+  - q: "How do I remove promotional 'fun facts and tips' boxes floating over my Windows 11 lock-screen photo?"
+    a: "Once you switch Personalize your lock screen from Windows Spotlight to Picture or Slideshow, uncheck the 'Get fun facts, tips, tricks, and more on your lock screen' box right underneath."
+  - q: "What wallpaper framing keeps the Windows 11 lock-screen clock clearest?"
+    a: "Windows 11 centers a bold white clock in the upper third of the display, so landscapes, twilight ridges, and dark architectural frames with calm upper skies keep the time legible from across the room."
+faqId: "windows-lock-screen-faq-heading"
 ---
 
 ## Windows 11

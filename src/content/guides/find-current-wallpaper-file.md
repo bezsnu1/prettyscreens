@@ -28,6 +28,14 @@ picks:
 llmsTitle: "Find Your Current Wallpaper File"
 llmsSummary: "Where Windows and macOS store the current, built-in and Spotlight wallpapers"
 llmsOrder: 13
+faqs:
+  - q: "Where does Windows 11 store the exact image currently shown on my desktop?"
+    a: "Press Win + R, run `%AppData%\\Microsoft\\Windows\\Themes`, and copy the extensionless `TranscodedWallpaper` file (or look inside the `CachedFiles` subfolder for the full-resolution cached `.jpg`), then rename the copy with `.jpg` at the end."
+  - q: "How do I find the original file path of my current wallpaper on macOS?"
+    a: "Open System Settings -> Wallpaper and hover over the active thumbnail, or query Finder for custom folders inside `~/Pictures`; built-in Apple aerials and stills live under `/System/Library/Desktop Pictures` and `/Library/Application Support/com.apple.idleassetsd`."
+  - q: "Can I extract my current lock-screen wallpaper file directly from an iPhone or Android phone?"
+    a: "Neither iOS nor Android exposes a plain user folder containing the active lock-screen image once deleted from Photos/Gallery. Always star or move favorite downloads into a dedicated Wallpapers album right when you save them."
+faqId: "find-current-wallpaper-faq-heading"
 ---
 
 ## Windows: the picture on the desktop now

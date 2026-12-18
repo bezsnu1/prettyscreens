@@ -1,6 +1,6 @@
 ---
-title: "Wallpaper Screen Resolution Guide"
-description: "Detect your exact screen resolution automatically and compare HD, QHD, 4K, 5K, ultrawide, iPhone, Android, and iPad wallpaper dimensions on PrettyScreens."
+title: "Detect Your Screen Resolution & Exact Wallpaper Size"
+description: "Check your exact physical display pixels automatically in one second and match 1080p, 1440p, 4K, 5K, 21:9, 32:9, iPhone, and Android wallpaper sizes."
 h1: "Wallpaper screen resolution guide"
 lead: "Choosing a wallpaper that matches or exceeds your display's physical pixel resolution keeps edges sharp and prevents awkward stretching. Check your live screen readout below, then browse matching desktop or phone wallpapers."
 breadcrumb: "Screen Resolutions"

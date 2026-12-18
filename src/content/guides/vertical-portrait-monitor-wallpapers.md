@@ -1,6 +1,6 @@
 ---
-title: "Vertical Monitor Wallpapers: Portrait & Dual Setup Guide"
-description: "Pick crisp vertical monitor wallpapers for 1080x1920, 1440x2560, and 4K portrait displays, plus Windows 11 and macOS per-monitor setup steps."
+title: "Set Vertical Monitor Wallpapers (9:16 Coding Setup)"
+description: "Download and set sharp 1080x1920, 1440x2560, and 2160x3840 portrait monitor wallpapers on rotated side displays in Windows 11 and macOS."
 h1: "Best vertical monitor wallpapers for coding and dual setups"
 lead: "Rotating a second monitor 90 degrees into portrait mode is one of the highest-value desk upgrades for coding, documentation, terminal logs, and long-form writing. The catch shows up five minutes later: standard 16:9 desktop images look severely cropped or pixelated once your screen turns tall. Setting up a clean vertical monitor wallpaper comes down to choosing a true portrait source and assigning each display its own background."
 breadcrumb: "Vertical monitor wallpapers"

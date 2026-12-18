@@ -20,6 +20,15 @@ picks:
       orientation: "landscape"
       minWidth: 3840
       limit: 6
+quickAnswer: "Put 6 to 15 wallpapers with the same aspect ratio and color mood into one dedicated folder, then select Slideshow in Windows 11 (Settings -> Personalization -> Background), Auto-Rotate in macOS (System Settings -> Wallpaper -> Add Folder), or Photo Shuffle / Dynamic Lock Screen on mobile."
+faqs:
+  - q: "Why did my Windows 11 wallpaper slideshow stop changing on my laptop?"
+    a: "Windows 11 pauses desktop slideshows on battery power by default. Open Settings -> Personalization -> Background (or Control Panel -> Power Options -> Change plan settings -> Desktop background settings -> Slide show) and enable 'Allow a slideshow when using battery power'."
+  - q: "What rotation interval works best without distracting you or draining laptop battery?"
+    a: "Every 1 hour, 6 hours, or once per day gives fresh variety with near-zero battery or CPU impact, whereas 1-minute intervals cause frequent visual flashes behind open work windows."
+  - q: "How do I stop a wallpaper slideshow from flashing bright white between dark pictures at night?"
+    a: "Keep light daytime scenes and dark OLED night wallpapers in two separate folders rather than mixing bright snow landscapes directly into a dark-mode evening rotation."
+faqId: "rotate-wallpapers-faq-heading"
 ---
 
 ## Step 1: Build a folder that belongs together

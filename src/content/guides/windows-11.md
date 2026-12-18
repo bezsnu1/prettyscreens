@@ -1,6 +1,6 @@
 ---
-title: "How to Change the Wallpaper on Windows 11"
-description: "Step-by-step guide to setting sharp 4K, QHD, and ultrawide desktop wallpapers on Windows 11, including Fit/Fill modes and multi-monitor tips."
+title: "Set Sharp 4K Wallpapers on Windows 11 (Fill & Dual)"
+description: "Set uncompressed 4K, QHD, and 32:9 dual-monitor wallpapers on Windows 11: Fill vs Span modes, per-monitor setup, and lossless PNG sharpness tips."
 h1: "How to change the wallpaper on Windows 11"
 lead: "Windows 11 supports crisp 4K UHD, QHD, and ultrawide 21:9 desktop backgrounds—as well as different wallpapers per monitor or virtual desktop. Here is the cleanest way to set a wallpaper without distortion or blur."
 breadcrumb: "Windows 11"

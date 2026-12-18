@@ -29,6 +29,14 @@ picks:
 llmsTitle: "Xbox Custom Background"
 llmsSummary: "Set your own 4K picture on the Xbox Series X|S home screen via USB"
 llmsOrder: 32
+faqs:
+  - q: "What file size limit and format does Xbox Series X|S require for custom 4K wallpapers?"
+    a: "Xbox accepts JPG and PNG files under 3 MB (up to 3840x2160 4K 16:9) from a FAT32 or exFAT USB stick via the Media Player app -> press Menu on the image -> Set as background. PrettyScreens' 4K JPG downloads sit comfortably under 3 MB."
+  - q: "Can I set a custom 4K wallpaper on PS5 the same way as Xbox Series X?"
+    a: "PS5 Welcome Hub lets you pick screenshots captured or saved inside your Media Gallery (such as via USB media preview screenshot), whereas Xbox Series X|S reads clean raw 3840x2160 JPG/PNG files directly from USB."
+  - q: "Which wallpapers look best behind the modern Xbox Series X|S dashboard layout?"
+    a: "Recent Xbox Home updates shrunk game tiles toward the lower band to showcase more art—so wide upper-two-thirds horizons, deep space nebulae, dark night coupes, and moody mountains shine unobstructed."
+faqId: "xbox-background-faq-heading"
 ---
 
 ## What you need

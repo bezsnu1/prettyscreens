@@ -30,6 +30,14 @@ picks:
 llmsTitle: "Windows Spotlight Desktop Wallpaper"
 llmsSummary: "Switch off Spotlight on the desktop, hide its icon or keep it, and pick a picture that suits icons"
 llmsOrder: 31
+faqs:
+  - q: "How do I get rid of the 'Learn about this picture' icon stuck on my Windows 11 desktop?"
+    a: "Right-click the desktop -> Personalize -> Background and change 'Personalize your background' from Windows Spotlight to Picture (or Slideshow). The Spotlight camera/compass icon vanishes immediately."
+  - q: "Why did Windows 11 switch my desktop back to Windows Spotlight after an update?"
+    a: "Windows occasionally resets theme defaults if your custom background file was deleted from `Downloads` or synced from another PC. Store your 4K wallpapers inside `Pictures\\Wallpapers` and pick Picture mode."
+  - q: "Where can I save a Windows Spotlight photo I actually liked before switching off Spotlight?"
+    a: "Press Win + R and open `%LocalAppData%\\Packages\\Microsoft.Windows.ContentDeliveryManager_cw5n1h2txyewy\\LocalState\\Assets`, sort by size (> 300 KB), copy the largest files to Pictures, and rename them with `.jpg`."
+faqId: "windows-spotlight-faq-heading"
 ---
 
 ## What Spotlight does

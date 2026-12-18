@@ -1,6 +1,6 @@
 ---
-title: "How to Change the Desktop Wallpaper on Windows 10"
-description: "Set a sharp desktop and lock screen wallpaper on Windows 10: Settings, right-click and Photos methods, Fill vs Fit, two monitors and common fixes."
+title: "Set Sharp Windows 10 Wallpapers: 4K, Lock & 2 Screens"
+description: "Change desktop and lock-screen wallpapers on Windows 10 at full 1080p, 1440p, or 4K sharpness, including per-monitor assignment and greyed-out fixes."
 h1: "How to change the desktop wallpaper on Windows 10"
 lead: "Plenty of PCs still run Windows 10, and its wallpaper settings look a little different from Windows 11. This guide covers the three quickest ways to set a background, how to pick the right fit, the lock screen, two monitors, and what to do when the picture looks soft or the option is greyed out."
 breadcrumb: "Windows 10"
@@ -19,6 +19,15 @@ picks:
     - pool: "picks"
       orientation: "landscape"
       limit: 6
+quickAnswer: "Open Settings -> Personalization -> Background, confirm Background is set to Picture, click Browse to pick a wallpaper matching your monitor's native Recommended resolution (1920x1080, 2560x1440, or 3840x2160), and set Choose a fit to Fill so Windows 10 covers the screen without stretching."
+faqs:
+  - q: "How do I set two different wallpapers on dual monitors in Windows 10?"
+    a: "Open Settings -> Personalization -> Background, add both images into your Recent images row via Browse, then right-click the first thumbnail -> Set for monitor 1 and right-click the second -> Set for monitor 2."
+  - q: "Why are the Windows 10 wallpaper settings locked or showing a message at the top?"
+    a: "Unactivated copies of Windows 10 disable Settings -> Personalization, though right-clicking an image file in File Explorer and clicking 'Set as desktop background' still applies it on standard home PCs (unless blocked by a corporate Group Policy)."
+  - q: "Which fit mode should I pick for a 32:9 dual-monitor panorama in Windows 10?"
+    a: "Select Span when applying a single wide 3840x1080 or 5120x1440 image across two side-by-side monitors of identical resolution; select Fill for all single-monitor setups."
+faqId: "windows-10-faq-heading"
 ---
 
 ## Step 1: Get a file that matches your screen

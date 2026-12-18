@@ -14,6 +14,15 @@ picks:
   mode: "preset"
   device: "phone"
   tone: "amoled"
+quickAnswer: "Pick a wallpaper with mostly true black or deep dark tones and one clear, gentle mid-tone silhouette in the lower half so your Always-On Display stays readable and saves OLED battery when dimmed to 5% brightness. Avoid busy mid-grey textures, bright white skies, and fine high-contrast patterns behind the clock."
+faqs:
+  - q: "Why does my lock-screen wallpaper look muddy or grey on Always-On Display?"
+    a: "When iPhone or Samsung Galaxy dims the lock screen for Always-On Display, bright and mid-grey photos compress into a flat, low-contrast haze. Wallpapers built around deep #000000 black with one crisp sunlit ridge, planet arc, or glass edge keep clean shape even when heavily dimmed."
+  - q: "Does showing a wallpaper on Always-On Display drain battery faster?"
+    a: "Yes, lighting every pixel on an Always-On OLED panel uses noticeably more power than pure black. Choosing a mostly pitch-black AMOLED wallpaper (or toggling off Show Wallpaper in iOS Display & Brightness -> Always On Display) keeps most subpixels powered off."
+  - q: "Can an Always-On Display wallpaper cause OLED burn-in?"
+    a: "Modern phones periodically shift the clock and dim the panel automatically to protect OLED pixels. Using low-glare dark wallpapers without harsh pure-white lines pinned behind the clock reduces uneven pixel wear even further."
+faqId: "aod-wallpaper-faq-heading"
 ---
 
 ## What actually happens to your wallpaper

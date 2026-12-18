@@ -1,0 +1,57 @@
+{
+  "title": "Silver-Lit Black Obsidian Peak",
+  "description": "Chiseled monochrome obsidian summit rimmed by silver moonlight below a clock-safe pure #000000 AMOLED void, minimalist aesthetic for OLED phones.",
+  "category": "dark",
+  "tags": [
+    "phone",
+    "amoled",
+    "oled",
+    "mountains",
+    "minimal",
+    "aesthetic",
+    "monochrome",
+    "black"
+  ],
+  "color": "#080808",
+  "family": "black",
+  "palette": [
+    "#080808",
+    "#303030",
+    "#606060",
+    "#484848",
+    "#787878"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 3120,
+  "thumb": "/wallpapers/amoled-obsidian-ridge-silver-horizon-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-obsidian-ridge-silver-horizon-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 1440,
+      "height": 3120,
+      "file": "/wallpapers/amoled-obsidian-ridge-silver-horizon-phone/amoled-obsidian-ridge-silver-horizon-phone-original.jpg"
+    },
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-obsidian-ridge-silver-horizon-phone/amoled-obsidian-ridge-silver-horizon-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/amoled-obsidian-ridge-silver-horizon-phone/amoled-obsidian-ridge-silver-horizon-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-obsidian-ridge-silver-horizon-phone/amoled-obsidian-ridge-silver-horizon-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-18T18:41:46Z",
+  "story": "Rising cleanly into the lower half of the tall portrait canvas, a jagged obsidian-and-granite summit catches grazing silver moonlight across sharp geometric rock planes while its eastern face sinks into pitch shadow. Keeping the entire upper half pure #000000 black switches off OLED subpixels to save smartphone battery and makes Dynamic Island cutouts vanish completely. White lock-screen clocks, date widgets, and Always-On Display digits float effortlessly above the crisp monochrome peak without competing highlights."
+}

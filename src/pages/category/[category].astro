@@ -5,7 +5,7 @@ import Ad from '../../components/Ad.astro';
 import { getWallpapers, getBrowseWallpapers, img, slugify, titleCase } from '../../lib/utils';
 import { getIndexableTagSlugs, MIN_INDEXABLE_TAG_COUNT } from '../../lib/tags';
 import { isTrue4kWallpaper } from '../../lib/wallpaper-predicates.mjs';
-import { buildCategoryCtrDescription, getBuilt4kHubs, getBuiltPhoneHubs } from '../../lib/seo-hubs';
+import { buildCategoryCtrDescription, CATEGORY_SEO_TITLES, getBuilt4kHubs, getBuiltPhoneHubs } from '../../lib/seo-hubs';
 
 export async function getStaticPaths() {
   const all = await getWallpapers();
@@ -117,7 +117,7 @@ const jsonLd = [
 ];
 ---
 <Base
-  title={`${label} Wallpapers – Free HD & 4K Downloads`}
+  title={CATEGORY_SEO_TITLES[name.toLowerCase()] ?? `${label} Wallpapers – Free HD & 4K Downloads`}
   description={pageDescription}
   image={items[0] ? img(items[0].data.preview) : undefined}
   jsonLd={jsonLd}

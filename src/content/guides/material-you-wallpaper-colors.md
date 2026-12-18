@@ -13,6 +13,15 @@ articleClass: "prose"
 picks:
   mode: "preset"
   device: "phone"
+quickAnswer: "Android Material You samples the largest, clearest color zones in your wallpaper to build four or more dynamic UI palettes under Wallpaper & style -> Wallpaper colors. Choose images with one dominant color family (sage green, ocean blue, warm terracotta, or deep violet) rather than opposing warm-and-cool halves that blend into muddy grey-brown."
+faqs:
+  - q: "Why does Android Material You keep giving me brown, beige, or washed-out pink UI accents?"
+    a: "Warm sunset highlights, skin-like sand tones, or red-orange embers trigger warm pastel extraction even in mostly dark photos. Open Wallpaper & style -> Wallpaper colors and swipe through the alternate palette dots, or pick a cool monochrome/duotone wallpaper."
+  - q: "Do pure-black AMOLED wallpapers work well with Material You theming?"
+    a: "Yes—in fact, a pure #000000 background with a single colored focal element (such as an emerald aurora, sapphire horizon, or copper eclipse arc) gives Android one clean accent hue without competing background noise."
+  - q: "How do I turn off wallpaper color tinting on Pixel or Samsung Galaxy if I prefer neutral grey menus?"
+    a: "Long-press the home screen, open Wallpaper & style (or Color palette on Samsung One UI), switch from Wallpaper colors to Basic colors, and pick the neutral monochrome/slate swatch (or toggle off Color palette on One UI)."
+faqId: "material-you-faq-heading"
 ---
 
 ## How Android picks the colours

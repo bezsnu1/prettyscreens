@@ -14,6 +14,14 @@ quickAnswer: "Your lock screen greets you behind the clock and notifications, wh
 picks:
   mode: "preset"
   device: "phone"
+faqs:
+  - q: "Which screen is the Lock Screen and which is the Home Screen?"
+    a: "The Lock Screen is the first screen you see when waking your phone—showing the big clock, notifications, and camera shortcut before unlocking. The Home Screen appears after unlocking and holds your rows of app icons, folders, and dock."
+  - q: "How do I set a different wallpaper on my Home Screen without changing my Lock Screen on iPhone?"
+    a: "Long-press the Lock Screen, tap Customize under your active setup, tap the Home Screen card on the right, and tap Photo (or Blur / Color) at the bottom to pick a separate quiet wallpaper just behind your apps."
+  - q: "Why does one single wallpaper rarely look right on both screens?"
+    a: "A dramatic landscape or crisp subject makes a great Lock Screen centerpiece, but four rows of colorful app icons and labels turn that same detailed photo into visual clutter unless the Home Screen uses a blurred, minimal, or dark companion."
+faqId: "lock-vs-home-faq-heading"
 ---
 
 ## What the lock screen needs

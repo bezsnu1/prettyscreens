@@ -19,6 +19,14 @@ picks:
 llmsTitle: "Samsung DeX Wallpaper"
 llmsSummary: "Change the separate DeX desktop wallpaper on a monitor or TV and pick a sharp landscape size"
 llmsOrder: 27
+faqs:
+  - q: "Does changing my Samsung DeX desktop wallpaper change my Galaxy phone's lock or home screen?"
+    a: "No. Samsung DeX maintains a completely independent desktop background profile, so setting a 16:9 or 21:9 landscape wallpaper inside DeX leaves your vertical phone wallpapers untouched."
+  - q: "Does Samsung DeX support 21:9 ultrawide (3440x1440) and 4K (3840x2160) monitor wallpapers?"
+    a: "Yes. With a compatible USB-C/HDMI hub (and MultiStar -> 'I love Samsung DeX -> High resolutions for external display' enabled in Good Lock when needed), DeX outputs native QHD, 3440x1440 ultrawide, and 4K UHD."
+  - q: "Why does my custom photo look blurry inside Samsung DeX?"
+    a: "Picking a vertical phone photo or selecting a compressed chat thumbnail forces DeX to zoom into the center strip. Download the full 16:9 4K or 21:9 ultrawide file directly into Samsung My Files -> Downloads and apply it from the DeX desktop."
+faqId: "samsung-dex-faq-heading"
 ---
 
 ## Why DeX has a separate wallpaper

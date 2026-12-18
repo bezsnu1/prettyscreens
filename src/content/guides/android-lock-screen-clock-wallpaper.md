@@ -28,6 +28,14 @@ picks:
 llmsTitle: "Android Lock Screen Clock Wallpaper"
 llmsSummary: "Choosing wallpapers that keep the clock and notifications readable, plus fixes when they blend in"
 llmsOrder: 14
+faqs:
+  - q: "Where does the Android lock-screen clock sit when notifications arrive?"
+    a: "On Google Pixel and Samsung One UI, a clear lock screen often displays a large two-line clock across the upper-to-middle zone, then shrinks it into the top-left or top-center third as soon as notifications stack underneath."
+  - q: "How do I make the Android lock-screen clock easier to read without replacing my wallpaper?"
+    a: "Long-press the lock screen (or open Wallpaper & style -> Lock screen), switch to a bolder clock font weight, and change the clock color from automatic pastel tinting to solid white or high-contrast dark slate."
+  - q: "Which wallpaper subjects leave the cleanest space for Android clocks and fingerprint sensors?"
+    a: "Tall 9:20 compositions with calm night sky, fog, or pure-black AMOLED space in the top 34% and darker ground or water along the bottom 15% keep both the top clock and the optical fingerprint icon unmistakable."
+faqId: "android-lock-clock-faq-heading"
 ---
 
 ## Know where things sit

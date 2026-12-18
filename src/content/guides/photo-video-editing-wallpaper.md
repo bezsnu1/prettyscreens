@@ -24,6 +24,14 @@ picks:
 llmsTitle: "Photo and Video Editing Wallpaper"
 llmsSummary: "Choose a neutral, dim desktop picture for colour work and set up monitors and room light around it"
 llmsOrder: 28
+faqs:
+  - q: "Why do colorists and photographers avoid bright colored desktop wallpapers?"
+    a: "Because of chromatic adaptation (simultaneous contrast), a saturated blue or warm orange desktop border tricks your eyes into shifting skin tones and white balance in the opposite direction while grading in floating windows."
+  - q: "What color values make the most accurate neutral wallpaper for Lightroom, Capture One, and DaVinci Resolve?"
+    a: "Achromatic matte charcoal, dark slate, or neutral mid-grey (#181818 to #777777 with near-zero RGB channel saturation) matches professional editing canvas surrounds without glare."
+  - q: "Can I keep an artistic wallpaper on my laptop and switch to neutral grey only while editing?"
+    a: "Yes. Put a dedicated Virtual Desktop (Windows 11 Win + Tab) or macOS Mission Control Space with a neutral monochrome slate wallpaper exclusively for your photo and video apps."
+faqId: "editing-wallpaper-faq-heading"
 ---
 
 ## Why the wallpaper matters at all

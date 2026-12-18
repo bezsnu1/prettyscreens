@@ -22,6 +22,15 @@ picks:
       minRatio: 1.7277777777777776
       maxRatio: 1.8277777777777777
       limit: 6
+quickAnswer: "Download native 3840x2160 (16:9 4K) landscape JPG wallpapers and display them via a FAT32/exFAT USB drive in your TV's Media Player, an Apple TV / Google TV shared photo album screensaver, or Samsung The Frame Art Mode. Turn off TV Overscan (set Picture Size to 16:9 / Just Scan / Screen Fit) so edges are not trimmed."
+faqs:
+  - q: "What exact wallpaper resolution fits a 55-inch, 65-inch, or 75-inch 4K Smart TV?"
+    a: "Every 4K UHD TV—regardless of physical diagonal size from 43 inches to 85 inches—uses a 3840x2160 (16:9) pixel grid. Any true 3840x2160 desktop wallpaper on PrettyScreens maps 1:1 to a 4K TV without black bars."
+  - q: "Is it safe to leave a static 4K wallpaper on an LG, Sony, or Samsung OLED TV?"
+    a: "For OLED TVs, never disable the built-in screen shift or dimming timer, and run a 3-to-5-minute slideshow folder of low-glare dark or moody 4K photographs rather than leaving one bright static image on for hours."
+  - q: "Why are the outer edges of my 4K wallpaper slightly cut off on my TV?"
+    a: "Many TVs ship with Overscan enabled on HDMI or media inputs, zooming in by roughly 3% to 5%. Open your TV Picture Settings -> Aspect Ratio / Picture Size and enable Just Scan, 1:1 Pixel Mapping, or Fit to Screen."
+faqId: "smart-tv-faq-heading"
 ---
 
 ## Step 1: Download the right file

@@ -1,6 +1,6 @@
 ---
-title: "Wallpaper Colors Look Washed Out or Too Saturated? Fix It"
-description: "Why a wallpaper looks pale, grey or over-vivid on your screen, and how to fix HDR, colour profile, RGB range and display mode settings on any device."
+title: "Fix Washed-Out or Oversaturated Wallpaper Colors"
+description: "Fix pale, grey, or neon-saturated desktop and phone wallpapers fast: calibrate Windows HDR, HDMI Full RGB (0-255), sRGB profiles, and display modes."
 h1: "Wallpaper colours look washed out or too saturated? How to fix it"
 lead: "You download a rich sunset, set it as your background, and it looks pale and flat. Or the opposite: skin-like oranges glow and greens look radioactive. The picture is usually fine. Somewhere between the file and your eyes, two parts of the chain disagree about what the colours mean. This guide helps you find which one."
 breadcrumb: "Washed-out colours"
@@ -28,6 +28,14 @@ picks:
 llmsTitle: "Washed-Out Wallpaper Colors Fix"
 llmsSummary: "HDR, colour profile, RGB range and display mode fixes for pale or over-saturated wallpapers"
 llmsOrder: 12
+faqs:
+  - q: "Why did turning on Windows 11 HDR make my desktop wallpaper look pale and grey?"
+    a: "Standard JPG/PNG wallpapers are SDR images; if Windows 11 HDR is active with an uncalibrated SDR content brightness slider (or an unsupported fake-HDR monitor), shadows lift into milky grey. Toggle HDR off with `Win + Alt + B` for normal desk work or adjust SDR brightness under Settings -> System -> Display -> HDR."
+  - q: "Why do blacks look dark grey instead of true black on my HDMI monitor?"
+    a: "GPU drivers frequently default HDMI TVs and monitors to Limited RGB (16–235), clipping true 0 black to dark grey. Switch Output Dynamic Range to Full (0–255) in NVIDIA, AMD, or Intel display settings."
+  - q: "Why do oranges and greens look neon or over-saturated on my wide-gamut monitor?"
+    a: "Wide-gamut DCI-P3 / Adobe RGB monitors stretch standard sRGB wallpapers unless color-managed. Enable 'Automatically manage color for apps' in Windows 11 Display -> Color management, or select your monitor's calibrated sRGB preset."
+faqId: "washed-out-colors-faq-heading"
 ---
 
 ## First, rule out the picture

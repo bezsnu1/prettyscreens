@@ -1,6 +1,6 @@
 ---
-title: "Display Scaling and Wallpapers: Why 4K Looks Soft"
-description: "Windows scaling at 125% or 150% does not resize your wallpaper. Find out what really makes a 4K background look soft, and how to fix it in a few clicks."
+title: "125% or 150% Display Scaling: Pick Native 4K Pixels"
+description: "See why Windows 150% scaling and macOS Retina 'Looks like' modes still render wallpapers at full physical 4K pixels, and how to fix soft backgrounds."
 h1: "Display scaling and wallpapers: why a 4K image can still look soft"
 lead: "You bought a 4K monitor, downloaded a 4K wallpaper, and the desktop still looks a little dull. Many people blame the 125% or 150% scaling setting. That is almost never the cause. Here is what scaling really does, and what to check instead."
 breadcrumb: "Display scaling"

@@ -10,6 +10,15 @@ indexTitle: "Free Wallpaper Usage Rights Explained"
 summary: "What personal-use, CC0 and Creative Commons licences allow, from screenshots and prints to videos, apps and resharing."
 order: 83
 articleClass: "prose"
+quickAnswer: "Free personal-use wallpapers (including all free downloads on PrettyScreens) can be used freely on your own phones, tablets, laptops, monitors, and incidental desktop screenshots without attribution. You may not resell, mint, print on merchandise for sale, or redistribute raw wallpaper files on competing wallpaper sites or apps."
+faqs:
+  - q: "Can I use PrettyScreens free wallpapers on my office laptop or visible in the background of a YouTube screen tutorial?"
+    a: "Yes. Setting a wallpaper on your personal or work computer—even when your desktop appears incidentally behind app windows in a video call, stream, or tutorial—is normal personal screen use."
+  - q: "Am I allowed to re-upload free wallpapers into a wallpaper pack, app, or stock site?"
+    a: "No. Redistributing, bundling, or selling the image files themselves (or printing them onto posters, phone cases, and print-on-demand products) is outside personal screen use; share a direct link to the PrettyScreens page instead."
+  - q: "Do I need to add a credit link on my screen when using a PrettyScreens wallpaper?"
+    a: "No credit or watermark ever needs to appear on your screen—every free download is delivered clean and ready for immediate personal use."
+faqId: "usage-rights-faq-heading"
 ---
 
 ## The usual case: your own screens

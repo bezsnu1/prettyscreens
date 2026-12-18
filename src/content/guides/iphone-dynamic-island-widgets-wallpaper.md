@@ -1,6 +1,6 @@
 ---
-title: "iPhone Dynamic Island and Widget Wallpapers"
-description: "Which wallpapers keep the iPhone clock, lock-screen widgets and Dynamic Island readable? Where to leave space, which tones work and how to test a picture."
+title: "Hide Dynamic Island & Fit iPhone Lock Widgets Cleanly"
+description: "Pick vertical iPhone wallpapers with dark upper edges and calm top-38% headroom so Dynamic Island blends in and lock-screen widgets stay razor sharp."
 h1: "iPhone wallpapers for the Dynamic Island and lock-screen widgets"
 lead: "A modern iPhone lock screen is crowded: a pill-shaped Dynamic Island at the top, a large clock, optional widgets under it and a row of buttons at the bottom. A wallpaper that looks great alone can turn into a mess once all of that is drawn on top. These rules help you pick a picture that stays calm and readable."
 breadcrumb: "Dynamic Island and widgets"
@@ -13,6 +13,15 @@ articleClass: "prose"
 picks:
   mode: "preset"
   device: "phone"
+quickAnswer: "Pick a native tall portrait wallpaper (1179x2556, 1290x2796, or 1320x2868) with an uncluttered, evenly toned upper third so the Dynamic Island, clock, and lock-screen widget row stay crisp. A dark or pure-black top edge makes the black Dynamic Island capsule disappear completely."
+faqs:
+  - q: "How do I hide the Dynamic Island on my iPhone Lock Screen and Home Screen?"
+    a: "Use an AMOLED or night-sky wallpaper whose top 10% is pitch black (#000000) or deep charcoal. When Live Activities are inactive, the pill-shaped cutout blends seamlessly into the dark upper border."
+  - q: "Why do my iPhone lock-screen widgets make the wallpaper subject look crowded?"
+    a: "Adding the widget row below the clock extends UI elements nearly 38% down the screen and turns off iOS Depth Effect. Choose wallpapers where the main subject sits in the middle-to-lower half between 45% and 80% height."
+  - q: "What if my lock-screen widgets are still faint over a light daylight wallpaper?"
+    a: "Press and hold the Lock Screen, tap Customize, tap the clock or widget frame, and switch the font tint from pale translucent glass to a deeper dark shade or higher-weight numerals."
+faqId: "dynamic-island-faq-heading"
 ---
 
 ## Where things sit on the screen

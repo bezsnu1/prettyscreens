@@ -5,7 +5,7 @@ import Ad from '../../components/Ad.astro';
 import { getIndexableTagSlugs, MIN_INDEXABLE_TAG_COUNT } from '../../lib/tags';
 import { COLOR_META, familyOf, getBrowseWallpapers, img, slugify, titleCase, type ColorFamily } from '../../lib/utils';
 import { isTrue4kWallpaper } from '../../lib/wallpaper-predicates.mjs';
-import { buildColorCtrDescription, getBuilt4kHubs, getBuiltPhoneHubs } from '../../lib/seo-hubs';
+import { buildColorCtrDescription, COLOR_SEO_TITLES, getBuilt4kHubs, getBuiltPhoneHubs } from '../../lib/seo-hubs';
 
 export async function getStaticPaths() {
   const all = await getBrowseWallpapers();
@@ -92,7 +92,7 @@ const jsonLd = [
 ];
 ---
 <Base
-  title={`${meta.label} Color Wallpapers – 4K & Phone`}
+  title={COLOR_SEO_TITLES[family] ?? `${meta.label} Color Wallpapers – 4K & Phone`}
   description={pageDescription}
   image={items[0] ? img(items[0].data.preview) : undefined}
   jsonLd={jsonLd}

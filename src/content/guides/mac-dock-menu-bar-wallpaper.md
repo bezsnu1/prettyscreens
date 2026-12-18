@@ -1,6 +1,6 @@
 ---
-title: "Mac Wallpapers for the Dock and Menu Bar"
-description: "See how the macOS Dock and menu bar sit over your wallpaper, which System Settings keep them readable, and how to choose a picture with calm top and bottom edges."
+title: "Keep macOS Dock & Menu Bar Readable Over Any Photo"
+description: "Stop bright wallpapers from washing out your macOS Dock and top menu bar: best top/bottom shadow framing and quick System Settings transparency tweaks."
 h1: "Mac wallpapers that keep the Dock and menu bar readable"
 lead: "On a Mac the wallpaper is framed by two strips of interface: the menu bar along the top and the Dock along the bottom. Both are translucent, so whatever sits behind them changes how clear the text and icons look. This guide explains what covers the picture and how to choose, and set up, a wallpaper that stays tidy."
 breadcrumb: "Mac Dock and menu bar"
@@ -23,6 +23,14 @@ picks:
 llmsTitle: "Mac Dock and Menu Bar Wallpapers"
 llmsSummary: "How the Dock and menu bar sit on a Mac wallpaper and which settings and pictures keep them readable"
 llmsOrder: 17
+faqs:
+  - q: "Why does the macOS Dock look muddy or glaring over certain wallpapers?"
+    a: "The Dock uses frosted translucent blurring that amplifies whatever colors sit along the bottom 8% of your image. Neon or pure-white bottom strips bleed through the glass; darker water, asphalt, slate, or forest shadows give the Dock a clean, anchored frame."
+  - q: "How can I make the top macOS menu bar easier to read over bright sky wallpapers?"
+    a: "Either pick a wallpaper with an even mid-to-dark upper strip, or open System Settings -> Accessibility -> Display and toggle Reduce transparency to place a solid, legible bar behind menu text and status icons."
+  - q: "Does moving the macOS Dock to the left side change which wallpapers work best?"
+    a: "Yes. If you dock apps vertically on the left edge (popular on 21:9 and 32:9 ultrawides), pick compositions with dark or quiet negative space along the left margin so app badges pop cleanly."
+faqId: "mac-dock-menubar-faq-heading"
 ---
 
 ## What covers your wallpaper

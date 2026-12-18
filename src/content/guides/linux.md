@@ -21,6 +21,15 @@ picks:
       minWidth: 3840
       offset: 18
       limit: 6
+quickAnswer: "Save your downloaded wallpaper into a permanent folder like ~/Pictures/Wallpapers, then open Settings -> Appearance (GNOME) or right-click the desktop -> Configure Desktop and Wallpaper (KDE Plasma) and add the file. KDE Plasma sets individual wallpapers per monitor natively, while GNOME uses Appearance or per-monitor tools like HydraPaper."
+faqs:
+  - q: "Why does GNOME ask for both Light and Dark wallpapers or revert my background when switching style?"
+    a: "GNOME stores separate background URIs (`picture-uri` and `picture-uri-dark`) for Default and Dark appearance styles. When adding a custom image in Settings -> Appearance, verify it stays active after toggling Dark Style."
+  - q: "How do I set different wallpapers on two monitors in KDE Plasma and GNOME?"
+    a: "In KDE Plasma, right-click directly on each monitor's desktop, click Configure Desktop and Wallpaper, and pick its native-resolution image with Positioning set to Scaled and Cropped. In GNOME, use HydraPaper or stitch a combined dual-monitor canvas."
+  - q: "How can I set a Linux wallpaper from the terminal on Ubuntu or Fedora GNOME?"
+    a: "Run `gsettings set org.gnome.desktop.background picture-uri \"file:///home/USER/Pictures/Wallpapers/image.jpg\"` and repeat with `picture-uri-dark` so both light and dark GNOME themes use the same sharp 4K file."
+faqId: "linux-wallpaper-faq-heading"
 ---
 
 ## Step 1: Download and keep the file

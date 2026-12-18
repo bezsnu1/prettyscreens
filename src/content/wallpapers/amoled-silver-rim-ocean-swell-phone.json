@@ -1,0 +1,57 @@
+{
+  "title": "Silver-Rimmed Dark Ocean Swell",
+  "description": "Monochrome night ocean wave traced by silver moonlight beneath a clock-safe pure #000000 AMOLED sky, a calm minimalist aesthetic phone lock screen.",
+  "category": "dark",
+  "tags": [
+    "phone",
+    "amoled",
+    "oled",
+    "ocean",
+    "minimal",
+    "aesthetic",
+    "monochrome",
+    "black"
+  ],
+  "color": "#080808",
+  "family": "black",
+  "palette": [
+    "#080808",
+    "#303030",
+    "#606060",
+    "#484848",
+    "#787878"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 3120,
+  "thumb": "/wallpapers/amoled-silver-rim-ocean-swell-phone/thumb.webp",
+  "preview": "/wallpapers/amoled-silver-rim-ocean-swell-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 1440,
+      "height": 3120,
+      "file": "/wallpapers/amoled-silver-rim-ocean-swell-phone/amoled-silver-rim-ocean-swell-phone-original.jpg"
+    },
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/amoled-silver-rim-ocean-swell-phone/amoled-silver-rim-ocean-swell-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/amoled-silver-rim-ocean-swell-phone/amoled-silver-rim-ocean-swell-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/amoled-silver-rim-ocean-swell-phone/amoled-silver-rim-ocean-swell-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-18T18:41:54Z",
+  "story": "A solitary dark ocean swell arcs diagonally across the lower half of the portrait frame, its curling crest illuminated by a fine ribbon of silver moonlight and crisp specular droplets before dissolving into deep midnight water below. Above the wave line, more than half of the 1440x3120 canvas stays pure #000000 black so OLED pixels remain completely off. That uncluttered black upper expanse keeps lock-screen clocks, notification stacks, and Always-On Displays sharp and restful at night."
+}

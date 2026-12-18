@@ -1,6 +1,6 @@
 ---
-title: "iPhone Photo Shuffle: A Lock Screen That Changes Itself"
-description: "Set up Photo Shuffle on the iPhone lock screen, choose how often it changes and pick a set of wallpapers that look good together under one clock."
+title: "Set Up iPhone Photo Shuffle Lock Screens (Auto-Swap)"
+description: "Rotate up to 50 sharp portrait wallpapers automatically on your iPhone Lock Screen (On Tap, On Lock, Hourly, or Daily) with readable clock contrast."
 h1: "iPhone Photo Shuffle: a lock screen that changes itself"
 lead: "Photo Shuffle lets one lock screen show several pictures, so the phone looks different through the day without you touching a setting. It is a good fit for a small collection of wallpapers you like equally. Menu names can shift between iOS versions, so if a label differs, look for the same option nearby."
 breadcrumb: "iPhone Photo Shuffle lock screen"
@@ -27,6 +27,14 @@ picks:
 llmsTitle: "iPhone Photo Shuffle Lock Screen"
 llmsSummary: "Set up a rotating lock screen and choose phone wallpapers that work under one clock"
 llmsOrder: 15
+faqs:
+  - q: "How many wallpapers can I add to one iPhone Photo Shuffle Lock Screen?"
+    a: "Apple lets you manually select up to 50 photos per Photo Shuffle set. Curating a tight batch of 8 to 15 native portrait wallpapers with matching brightness keeps the shared clock color readable on every single slide."
+  - q: "Does iPhone Photo Shuffle drain battery if set to 'On Lock' or 'Hourly'?"
+    a: "No. Photo Shuffle simply swaps one static image file at the chosen trigger (On Tap, On Lock, Hourly, or Daily) rather than running a continuous animation loop, so battery impact is negligible."
+  - q: "How do I add or remove pictures from an existing Photo Shuffle Lock Screen later?"
+    a: "Long-press the Lock Screen, tap Customize -> Lock Screen, tap the stacked-photos icon in the bottom-left corner to add or delete images, and tap Done."
+faqId: "photo-shuffle-faq-heading"
 ---
 
 ## Set it up

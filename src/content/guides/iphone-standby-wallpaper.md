@@ -1,6 +1,6 @@
 ---
-title: "iPhone StandBy Wallpaper: Pictures for a Charging Phone"
-description: "How iPhone StandBy chooses pictures, how to add your own landscape wallpapers to its Photos view, and what to pick so the clock stays readable."
+title: "Set Custom iPhone StandBy Wallpapers While Charging"
+description: "Add your own 4K landscape wallpapers to iPhone StandBy Photos mode on MagSafe docks, hide random suggested albums, and keep bedside clocks readable."
 h1: "iPhone StandBy wallpapers: what works on a charging phone"
 lead: "StandBy turns an iPhone on a charger into a small bedside display. People often expect it to show their lock screen wallpaper, and it does not. Knowing where its pictures come from makes it easy to get a good-looking result."
 breadcrumb: "iPhone StandBy wallpaper"
@@ -29,6 +29,14 @@ picks:
 llmsTitle: "iPhone StandBy Wallpaper"
 llmsSummary: "How StandBy picks pictures and how to add dark landscape wallpapers to its Photos view"
 llmsOrder: 21
+faqs:
+  - q: "How do I make iPhone StandBy display my own landscape wallpapers instead of random people photos?"
+    a: "Put your favorite 16:9 4K wallpapers into a dedicated album in Apple Photos, enter StandBy while charging horizontally, swipe to the middle Photos view, long-press the screen, tap + to add your custom album, and hide the default Featured albums."
+  - q: "Why does my iPhone StandBy wallpaper turn red at night?"
+    a: "StandBy Night Mode automatically shifts the entire display to a dim red monochrome glow in dark rooms to preserve your night vision. You can toggle Night Mode under Settings -> StandBy -> Display."
+  - q: "What wallpaper dimensions fit iPhone StandBy best?"
+    a: "Because a sideways iPhone is wider than 16:9 (roughly 19.5:9 landscape), any 3840x2160 4K desktop or 3440x1440 ultrawide wallpaper with calm upper-right clock space fills StandBy edge to edge with crisp detail."
+faqId: "iphone-standby-faq-heading"
 ---
 
 ## When StandBy appears

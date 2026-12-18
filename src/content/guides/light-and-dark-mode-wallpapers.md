@@ -1,6 +1,6 @@
 ---
-title: "Wallpapers for Light and Dark Mode: What Works"
-description: "How to choose a wallpaper that looks right in both light and dark mode, and how iPhone, Android, Mac, Windows and GNOME handle the switch."
+title: "Wallpapers That Fit Both Light & Dark Mode (Auto-Swap)"
+description: "Pick balanced mid-tone wallpapers that look great day and night, or automate separate Light and Dark Mode backgrounds on iPhone, Android, Mac, and PC."
 h1: "Wallpapers for light and dark mode: what works and how to set it up"
 lead: "Turning on dark mode changes your menus, apps and icon labels, but not always your wallpaper. A picture that looked calm in daylight can glare at night, and a dark one can make a light theme feel heavy. Here is how to pick a wallpaper that holds up in both modes, and what each system does for you automatically."
 breadcrumb: "Light and dark mode wallpapers"
@@ -10,6 +10,15 @@ indexTitle: "Wallpapers for Light and Dark Mode"
 summary: "Four traits of a wallpaper that works in both themes, and how iPhone, Android, Mac, Windows and GNOME dim or switch it."
 order: 39
 articleClass: "prose"
+quickAnswer: "For one wallpaper that works in both Light and Dark Mode, choose balanced mid-tone photography (misty sage forests, twilight lakes, dusk architecture, or brushed slate) avoiding pure white glares and pitch-black extremes. Alternatively, pair a warm daylight minimal wallpaper with a dark OLED scene using iPhone Focus or OS theme presets."
+faqs:
+  - q: "Does switching to Dark Mode automatically darken my custom wallpaper?"
+    a: "On iPhone and Android (Dim wallpaper in Dark theme), the OS can slightly lower wallpaper brightness, while Windows 11 and macOS only switch custom photos automatically if you assign separate themes, Focus modes, or dynamic wallpaper pairs."
+  - q: "Which single wallpaper colors look good in both Light Mode and Dark Mode?"
+    a: "Muted mid-tones such as blue-hour twilight, sage and emerald moss, weathered travertine in soft shadow, and warm dusk horizons keep white and dark UI chrome balanced without glaring in a dark room."
+  - q: "How do I automate a daylight wallpaper at 8 AM and an AMOLED dark wallpaper at sunset on iPhone?"
+    a: "Create two Lock Screen pairs and link the dark one to a scheduled Evening or Sleep Focus in Settings -> Focus -> Add Schedule -> Sunset to Sunrise so your phone flips themes hands-free."
+faqId: "light-dark-mode-faq-heading"
 ---
 
 ## What changes when the theme changes

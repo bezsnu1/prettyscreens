@@ -22,6 +22,15 @@ picks:
       maxRatio: 1.9999
       categories: ["minimal", "nature"]
       limit: 6
+quickAnswer: "Download a calm 16:9 landscape wallpaper (1920x1080 or 3840x2160) with soft, even mid-tones, no text, and an uncluttered center where your head and shoulders sit. Upload it in Zoom (Settings -> Background & Effects), Microsoft Teams (Video effects -> Add new), or Google Meet (Apply visual effects -> Upload)."
+faqs:
+  - q: "Why does hair and shoulder cutout flicker over some virtual background wallpapers?"
+    a: "Webcam segmentation struggles when the virtual background is bright white while your real room is dim, or when high-contrast tree branches sit right behind your head. Pick softly lit warm interiors, misty horizons, or muted plaster walls matching your room's brightness."
+  - q: "Should I upload a 1080p or 4K wallpaper into Zoom, Teams, and Google Meet?"
+    a: "Either 1920x1080 (Full HD) or 3840x2160 (4K) in standard 16:9 works cleanly; avoid 21:9 ultrawide or vertical 9:16 phone wallpapers, which get cropped or pillarboxed inside a 16:9 webcam feed."
+  - q: "Why does text on a virtual background appear backward during my video call?"
+    a: "Most video apps mirror your local self-preview like a bathroom mirror while sending normal unmirrored video to everyone else—still, text-free architectural or nature wallpapers always look cleaner and less distracting on camera."
+faqId: "video-call-backgrounds-faq-heading"
 ---
 
 ## Step 1: Pick a picture that suits a video call

@@ -1,6 +1,6 @@
 ---
-title: "Different Wallpaper on Each Virtual Desktop"
-description: "Set a separate wallpaper for every virtual desktop on Windows 11 or every Space on a Mac, and see what to do on Windows 10 and Linux. Step by step, with ideas."
+title: "Set Different Wallpapers Per Virtual Desktop (PC/Mac)"
+description: "Assign a unique 4K wallpaper to each Windows 11 Task View desktop or macOS Mission Control Space, plus fixes when Desktop 2 overwrites Desktop 1."
 h1: "How to set a different wallpaper on each virtual desktop"
 lead: "If you keep work, study and personal windows on separate virtual desktops, a different background for each one tells you where you are before you read a single title bar. Windows 11 and macOS both support it; here is how, and what to do elsewhere."
 breadcrumb: "Wallpaper per virtual desktop"
@@ -13,6 +13,15 @@ articleClass: "prose"
 picks:
   mode: "preset"
   device: "desktop"
+quickAnswer: "On Windows 11 (22H2+), press Win + Tab to open Task View, right-click any desktop thumbnail at the top, and select Choose background (using Picture mode, not Slideshow). On macOS, switch to each Mission Control Space, open System Settings -> Wallpaper, and toggle off 'Show on all Spaces' before picking its dedicated image."
+faqs:
+  - q: "Why does changing the wallpaper on Desktop 2 also change Desktop 1 in Windows 11?"
+    a: "Windows 11 shares one background across all virtual desktops whenever Background is set to Slideshow or Windows Spotlight. Switch Settings -> Personalization -> Background to Picture first, then right-click each desktop in Win + Tab."
+  - q: "How do I stop macOS Sonoma or Sequoia from applying my new wallpaper to every Space?"
+    a: "Open System Settings -> Wallpaper and turn off the 'Show on all Spaces' switch right below the preview before clicking another image inside a specific Mission Control Space."
+  - q: "Can Windows 10 or Linux GNOME set a different wallpaper on each virtual desktop?"
+    a: "Windows 10 and stock GNOME share a single wallpaper across workspaces natively (unlike Windows 11 and macOS Spaces), though KDE Plasma Activities allow separate per-activity desktop backgrounds and widget layouts."
+faqId: "virtual-desktop-faq-heading"
 ---
 
 ## Windows 11

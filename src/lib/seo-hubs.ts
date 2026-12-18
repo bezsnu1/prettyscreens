@@ -2171,20 +2171,43 @@ function titleLabel(slug: string): string {
   return slug.replace(/(^|-)\w/g, (m) => m.toUpperCase()).replace(/-/g, ' ');
 }
 
-// ---- Category & Color CTR Meta Descriptions (130–158 chars) -------------------------------
+// ---- Category & Color CTR Titles & Meta Descriptions (46–54 / 125–158 chars) --------------
+
+export const CATEGORY_SEO_TITLES: Record<string, string> = {
+  nature: 'Free Nature Wallpapers: 4K Landscapes & Lock Screens',
+  minimal: 'Free Minimalist Wallpapers: Clean 4K Desk & Phone',
+  dark: 'Free Dark & OLED Wallpapers: 4K Desktop & Phone',
+  abstract: 'Free Abstract 4K Wallpapers: Fluted Glass & Chrome',
+  space: 'Free 4K Space & Astronomy Wallpapers: AMOLED & PC',
+  architecture: 'Free Architecture Wallpapers: 4K Concrete & Minimal',
+  sports: 'Free 4K Sports Photography Wallpapers: PC & Phone',
+  motivation: 'Free Motivational Quote Wallpapers: 4K & Lock Screen',
+};
+
+export const COLOR_SEO_TITLES: Record<string, string> = {
+  black: 'Free Black Wallpapers: True 4K, Pure AMOLED & Phone',
+  green: 'Free Green Wallpapers: Sage, Emerald & Forest in 4K',
+  blue: 'Free Blue Wallpapers: Midnight Navy, Ocean & 4K Sky',
+  purple: 'Free Purple & Violet Wallpapers: 4K, AMOLED & Phone',
+  pink: 'Free Pink & Rose Aesthetic Wallpapers: 4K & Phone',
+  red: 'Free Red & Crimson Wallpapers: Dark 4K, OLED & Phone',
+  white: 'Free White & Cream Minimal Wallpapers: 4K & Phone',
+  gray: 'Free Gray & Matte Slate Wallpapers: 4K Work & Phone',
+  orange: 'Free Warm Amber & Terracotta Wallpapers: 4K & Phone',
+};
 
 export function buildCategoryCtrDescription(category: string, count: number, count4k: number): string {
   const key = category.toLowerCase();
   const tier = count4k > 0 ? ` (${count4k} true 4K)` : '';
   const map: Record<string, string> = {
-    nature: `Download ${count} free nature wallpapers${tier}: misty peaks, pine forests, and ocean skies for 4K desktop & phone. Checked at 100% zoom, no sign-up.`,
-    minimal: `Browse ${count} free minimalist wallpapers${tier}: calm geometry, sunlit plaster, and clutter-free backgrounds for desktop & phone. Zero watermarks.`,
-    dark: `Download ${count} free dark wallpapers${tier}: pitch-black OLED scenes, deep shadows, and low-glare desktop & phone setups. Checked at 100% zoom, no login.`,
-    abstract: `Explore ${count} free abstract wallpapers${tier}: fluted Murano glass, liquid chrome, and sculptural light for 4K monitors & OLED phones. No watermarks.`,
-    space: `Download ${count} free space wallpapers${tier}: planets, Saturn rings, eclipses, and deep nebulae for 4K monitors & AMOLED phones. Zero sign-up.`,
-    architecture: `Browse ${count} free architecture wallpapers${tier}: brutalist concrete, travertine arches, and clean geometric symmetry for desktop & phone. No login.`,
-    sports: `Download ${count} free moody sports wallpapers${tier}: rain-slicked stadium tracks, boxing canvas, and dramatic arena lighting. Zero watermarks, no sign-up.`,
-    motivation: `Download ${count} free motivational quote wallpapers for phone & desktop: crisp typography placed clear of your lock-screen clock and icons. No login.`,
+    nature: 'Download free 4K and QHD+ nature wallpapers: misty Nordic fjords, golden alpine peaks, emerald forests, and calm lakes checked at 100% zoom, no sign-up.',
+    minimal: 'Download free minimalist 4K desktop and QHD+ phone wallpapers: warm limewash plaster, wabi-sabi ceramics, and calm negative space with zero watermarks.',
+    dark: 'Download free dark aesthetic and pure-black AMOLED wallpapers in true 4K, ultrawide, and QHD+ phone sizes. Low night glare, crisp icons, no watermarks.',
+    abstract: 'Download free abstract 4K desktop and QHD+ phone wallpapers: tactile fluted Murano glass, liquid chrome waves, and dark macro textures, zero sign-up.',
+    space: 'Download free true 4K and pure-black AMOLED space wallpapers: deep-sky nebulae, ringed planets, lunar horizons, and starry skies with zero watermarks.',
+    architecture: 'Download free 4K and QHD+ architectural wallpapers: brutalist concrete monoliths, sunlit Mediterranean arches, and quiet Kyoto timber interiors.',
+    sports: 'Download free editorial 4K and phone sports wallpapers: red-clay tennis courts, misty alpine road cycling, morning pools, and stadium night lights.',
+    motivation: 'Download free motivational quote wallpapers for phone lock screens and 4K desktops: Stoic wisdom and discipline reminders placed clear of your clock.',
   };
   return (
     map[key] ??
@@ -2195,15 +2218,15 @@ export function buildCategoryCtrDescription(category: string, count: number, cou
 export function buildColorCtrDescription(family: string, label: string, count: number, count4k: number): string {
   const tier = count4k > 0 ? ` (${count4k} true 4K)` : '';
   const map: Record<string, string> = {
-    black: `Download ${count} free black wallpapers${tier}: true #000000 AMOLED voids, dark basalt, and low-glare scenes for OLED phones & 4K monitors. No sign-up.`,
-    blue: `Browse ${count} free blue wallpapers${tier}: twilight fjords, deep ocean horizons, and crisp cobalt scenes for 4K desktop & phone. Checked at 100% zoom.`,
-    green: `Download ${count} free green wallpapers${tier}: sage botanicals, misty pine forests, moss gardens, and emerald glass for desktop & phone. Zero watermarks.`,
-    white: `Explore ${count} free white wallpapers${tier}: sunlit linen, alabaster arches, and crisp minimalist snow for light-mode desktops & phones. No sign-up.`,
-    purple: `Download ${count} free purple wallpapers${tier}: amethyst crystal, violet glass, and twilight horizons for 4K OLED monitors & phones. Zero watermarks.`,
-    pink: `Browse ${count} free pink wallpapers${tier}: blush travertine, rose peonies, and Venetian glass for aesthetic 4K desktops & QHD+ phones. No login.`,
-    red: `Download ${count} free red wallpapers${tier}: deep ruby glass, classic red coupes, and dramatic crimson contrast for desktop & phone. Zero watermarks.`,
-    orange: `Explore ${count} free warm & gold wallpapers${tier}: golden-hour dunes, terracotta arches, and amber sunset light for 4K desktop & phone. No sign-up.`,
-    gray: `Download ${count} free gray & silver wallpapers${tier}: brushed titanium, foggy slate, and minimalist monochrome for clean desktops & phones. No login.`,
+    black: 'Download free black and pitch-dark #000000 AMOLED wallpapers for iPhone, Android, and 4K OLED monitors. Save battery and keep icons crisp, no sign-up.',
+    blue: 'Download free midnight navy, twilight indigo, glacier, and ocean blue wallpapers for 4K desktop monitors and QHD+ phone lock screens. Zero watermarks.',
+    green: 'Download free emerald, sage, matcha, and misty forest green wallpapers in native 4K and QHD+ phone sizes. Calm eye-friendly palettes, zero watermarks.',
+    white: 'Download free off-white, warm alabaster, sunlit linen, and snowy minimal wallpapers built for bright Light Mode 4K desktops, MacBooks, and phones.',
+    purple: 'Download free deep amethyst, royal violet, twilight alpine, and purple AMOLED wallpapers in native 4K, 21:9 ultrawide, and QHD+ phone resolutions.',
+    pink: 'Download free blush rose, pastel sunset, botanical camellia, and Murano pink glass wallpapers for QHD+ phone lock screens and 4K desktop monitors.',
+    red: 'Download free deep crimson, cherry automotive, autumn maple, and red-black AMOLED wallpapers in true 4K desktop and QHD+ phone sizes. No watermarks.',
+    orange: 'Download free golden-hour desert, warm amber, copper eclipse, and terracotta wallpapers in native 4K desktop and QHD+ smartphone sizes. No sign-up.',
+    gray: 'Download free neutral slate, brushed titanium, concrete, and monochrome gray wallpapers in native 4K and QHD+ for calm, color-accurate workspaces.',
   };
   return (
     map[family.toLowerCase()] ??

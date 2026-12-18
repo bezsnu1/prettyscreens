@@ -1,6 +1,6 @@
 ---
-title: "Samsung Galaxy Wallpaper Guide: Lock, Home & One UI Sizes"
-description: "Set sharp lock and home screen wallpapers on Samsung Galaxy (One UI): exact S Ultra and A-series sizes, separate screens, and fixes for zoomed crops."
+title: "Set Sharp Samsung Galaxy Wallpapers (One UI Guide)"
+description: "Set crisp QHD+ lock and home screen wallpapers on Samsung Galaxy S Ultra, Plus, and A-series in One UI without unwanted zoom, blur, or color shifts."
 h1: "How to set a lock screen and home screen wallpaper on Samsung Galaxy"
 lead: "Samsung's One UI lets you use one wallpaper everywhere or a different image on the lock screen and the home screen. The menus below match recent One UI versions on Galaxy S, A and Z phones; names can differ slightly between versions, but the path is the same."
 breadcrumb: "Samsung Galaxy"

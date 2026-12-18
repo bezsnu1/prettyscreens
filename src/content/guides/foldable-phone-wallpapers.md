@@ -1,6 +1,6 @@
 ---
-title: "Wallpapers for Foldable Phones: Fold and Flip Guide"
-description: "Choose and set wallpapers on Galaxy Z Fold, Z Flip, and Pixel Fold: which size to download, how inner and cover screens differ, and how to avoid bad crops."
+title: "Galaxy Z Fold, Flip & Pixel Fold Wallpaper Sizes"
+description: "Set sharp cover-screen and unfolded inner-display wallpapers on Samsung Galaxy Z Fold, Z Flip, and Google Pixel Fold without awkward rotation crops."
 h1: "Wallpapers for foldable phones: Galaxy Z Fold, Z Flip and Pixel Fold"
 lead: "A foldable has two or more screens with very different shapes, so one ordinary phone wallpaper rarely fits all of them. This guide explains what each screen needs and how to pick a picture that survives being cropped."
 breadcrumb: "Foldable phone wallpapers"
@@ -13,6 +13,15 @@ articleClass: "prose"
 picks:
   mode: "preset"
   device: "phone"
+quickAnswer: "Use two separate wallpapers on book-style foldables like Galaxy Z Fold and Pixel Fold: a tall 9:20 or 9:21 portrait file for the narrow cover screen, and a sharp 4K landscape or centered high-res scene for the nearly square unfolded inner display. On flip phones (Galaxy Z Flip, Razr), use a tall 1080x2640+ or QHD+ portrait wallpaper."
+faqs:
+  - q: "Can I set different wallpapers on the cover screen and inner screen of a Galaxy Z Fold or Pixel Fold?"
+    a: "Yes. Unfold your phone, open Wallpaper & style, set a high-resolution wide or square-friendly scene for the inner screen, then fold the phone closed and assign a dedicated tall vertical wallpaper to the cover display."
+  - q: "What wallpaper compositions survive rotating the inner screen of a foldable phone?"
+    a: "Because an unfolded inner screen is close to a 1:1 or 6:5 square, rotating 90 degrees barely shifts the crop when your main subject sits near the center surrounded by open sky, mist, water, or dark AMOLED negative space."
+  - q: "Does a dark wallpaper hide the foldable screen crease better?"
+    a: "In normal indoor viewing, mid-dark and pure-black AMOLED scenes reflect less internal light along the hinge valley than bright white backgrounds, making the center crease far less noticeable off-axis."
+faqId: "foldable-phone-faq-heading"
 ---
 
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin:1rem 0 1.25rem;">

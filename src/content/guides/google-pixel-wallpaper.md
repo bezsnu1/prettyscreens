@@ -1,6 +1,6 @@
 ---
-title: "Google Pixel Wallpaper: Set It, Match Colors, Fix Cropping"
-description: "How to set your own wallpaper on a Google Pixel, use different lock and home screen pictures, control theme colors and pick a size that stays sharp."
+title: "Set Sharp Google Pixel Wallpapers: Sizes & Colors"
+description: "Set crisp 20:9 QHD+ wallpapers on Google Pixel 8, 9, and Pro XL: separate lock and home screens, Material You color control, and zero-crop framing."
 h1: "Google Pixel wallpaper"
 lead: "Pixel phones run close to stock Android, so setting a wallpaper is quick. The part that surprises people is everything around it: the lock screen clock sits on top of your picture, the system colors can change to match it, and the preview crops the image before you confirm. This guide covers the steps and the choices that make a Pixel wallpaper look right."
 breadcrumb: "Google Pixel wallpaper"
@@ -19,6 +19,14 @@ picks:
 llmsTitle: "Google Pixel Wallpaper"
 llmsSummary: "Set a wallpaper on a Pixel, use different lock and home pictures, Material You colors and the right portrait size"
 llmsOrder: 26
+faqs:
+  - q: "What exact wallpaper resolution fits Google Pixel 8, 9, and Pro XL models?"
+    a: "Standard Pixel models use roughly 1080x2400 to 1080x2424 (20:9), while Pixel Pro and Pro XL displays reach up to 1344x2992. Downloading a native 1440x3120 or 1440x3200 QHD+ portrait wallpaper fills every Pixel OLED screen with zero upscaling."
+  - q: "How do I stop my Google Pixel from tinting app icons and menus to a color I dislike?"
+    a: "Long-press an empty home-screen spot, tap Wallpaper & style, switch from Wallpaper colors to Basic colors for neutral accents, and toggle off Themed icons if you prefer original app colors."
+  - q: "Can I set two different wallpapers for the lock screen and home screen on a Pixel?"
+    a: "Yes. When confirming a photo inside Wallpaper & style, tap Lock screen or Home screen individually rather than 'Home and lock screens' so you can pair a vivid lock photo with a dark minimal home backdrop."
+faqId: "google-pixel-faq-heading"
 ---
 
 ## How to set your own picture

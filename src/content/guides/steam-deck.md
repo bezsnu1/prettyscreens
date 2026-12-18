@@ -21,6 +21,15 @@ picks:
       minWidth: 2560
       offset: 24
       limit: 6
+quickAnswer: "Press the Steam button -> Power -> Switch to Desktop to enter KDE Plasma, download a 16:10 or 16:9 landscape wallpaper (at least 1280x800, or 3840x2160 if you use an external dock), right-click the desktop, choose Configure Desktop and Wallpaper, and add your saved image with Positioning set to Scaled and Cropped."
+faqs:
+  - q: "Can I change the background inside Steam Deck Game Mode as well as Desktop Mode?"
+    a: "Desktop Mode uses standard KDE Plasma wallpapers natively with zero extra tools, while Game Mode uses Steam's Big Picture UI by default (custom Game Mode backgrounds require third-party Decky Loader CSS themes, which are optional)."
+  - q: "Where should I store wallpapers on Steam Deck so they survive SteamOS updates?"
+    a: "Save them inside `/home/deck/Pictures/Wallpapers`. Your `/home/deck` directory is preserved across immutable SteamOS system updates."
+  - q: "Which wallpapers look best and save power on Steam Deck OLED?"
+    a: "True-black AMOLED space scenes, nocturnal rainy coupes, and dark brutalist architecture turn off unlit pixels on the 7.4-inch HDR OLED panel while keeping KDE taskbar and desktop shortcut labels crisp."
+faqId: "steam-deck-faq-heading"
 ---
 
 ## Step 1: Switch to Desktop Mode

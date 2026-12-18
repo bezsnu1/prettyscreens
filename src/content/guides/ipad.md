@@ -1,6 +1,6 @@
 ---
-title: "How to Change the Wallpaper on iPad & Keep It Sharp"
-description: "Set a Lock Screen and Home Screen wallpaper on iPad, pick the right size for iPad Pro, Air and mini, and avoid cropping when the iPad rotates."
+title: "Set Sharp iPad Wallpapers Without Rotation Cropping"
+description: "Pick and set crisp 2732x2048 and 4K wallpapers on iPad Pro OLED, iPad Air, and iPad mini that stay centered in both landscape and portrait rotation."
 h1: "How to change the wallpaper on iPad"
 lead: "An iPad wallpaper has to work in two shapes: portrait and landscape. iPadOS shows the centre of the image in both, so a picture with the subject in the middle and some empty space around it looks right however you hold the tablet. Here is how to download, set and frame one."
 breadcrumb: "iPad"

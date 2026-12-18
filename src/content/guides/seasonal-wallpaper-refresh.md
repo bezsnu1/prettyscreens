@@ -23,6 +23,14 @@ picks:
 llmsTitle: "Seasonal Wallpaper Refresh"
 llmsSummary: "A routine for switching to Christmas, winter or summer wallpapers and back to your everyday picture"
 llmsOrder: 16
+faqs:
+  - q: "What is the fastest one-tap way to switch to holiday wallpapers and switch back on January 2?"
+    a: "On iPhone, create a separate Seasonal Lock Screen card in your Lock Screen gallery—switching back takes one long-press and swipe without touching your everyday card. On Windows 11 or macOS, keep `Wallpapers/Everyday` and `Wallpapers/Winter` folders side by side."
+  - q: "How many seasonal wallpapers should I keep in a holiday slideshow folder?"
+    a: "Four to eight curated images sharing a consistent color temperature (such as warm amber cabin light and snowy blue-hour peaks) feel cohesive all month without jarring brightness jumps."
+  - q: "How do I avoid losing my favorite everyday wallpaper before trying a seasonal one?"
+    a: "Before changing anything, save the original full-resolution file into a permanent `Everyday` folder or Favorites album—or bookmark it via the Save heart button on PrettyScreens so you can re-download any size anytime."
+faqId: "seasonal-refresh-faq-heading"
 ---
 
 ## Before you change anything

@@ -19,6 +19,14 @@ picks:
 llmsTitle: "5K and 6K Mac Display Wallpapers"
 llmsSummary: "Studio Display, iMac and Pro Display XDR pixel sizes, 4K upscaling and the sharpest fit"
 llmsOrder: 23
+faqs:
+  - q: "What is the exact native wallpaper resolution of Apple Studio Display and Pro Display XDR?"
+    a: "The 27-inch Apple Studio Display and 27-inch Retina iMac run at 5120x2880 (5K, 16:9), the 24-inch iMac runs at 4480x2520 (4.5K, 16:9), and the 32-inch Pro Display XDR runs at 6016x3384 (6K, 16:9)."
+  - q: "Will a true 4K (3840x2160) wallpaper look blurry on a 5K Studio Display?"
+    a: "A clean, uncompressed 3840x2160 photograph checked at 100% zoom holds up very well on a 5K panel at normal desk viewing distance—especially atmospheric landscapes, soft mist, space, and minimal textures—whereas 1080p or 1440p images look visibly soft."
+  - q: "Should I set macOS to Fill Screen or Fit to Screen on a 5K or 6K Mac monitor?"
+    a: "Always choose Fill Screen. Because 3840x2160, 4480x2520, 5120x2880, and 6016x3384 all share the exact same 16:9 aspect ratio, Fill Screen covers the display edge to edge with zero side cropping."
+faqId: "mac-5k-6k-faq-heading"
 ---
 
 ## The pixel sizes you are dealing with

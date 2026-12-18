@@ -29,6 +29,14 @@ picks:
 llmsTitle: "Mac Desktop Widgets Wallpaper"
 llmsSummary: "Sonoma desktop widgets, wallpaper tinting and Stage Manager, and which wallpapers keep widget text readable"
 llmsOrder: 22
+faqs:
+  - q: "How do I stop macOS desktop widgets from turning faded white when I open an app window?"
+    a: "Open System Settings -> Desktop & Dock, scroll to Widgets, and change Widget style from Automatic or Monochrome to Full-color so widgets keep their crisp contrast over dark and mid-tone wallpapers."
+  - q: "Where is the cleanest place to arrange widgets on a 4K or MacBook wallpaper?"
+    a: "Group widgets in a neat column along the top-left (leaving top-right free if you keep Macintosh HD and desktop files there) over a wallpaper with calm sky, plaster, or dark shadow on that side."
+  - q: "Why did clicking my Mac wallpaper suddenly push all my open windows off the screen?"
+    a: "macOS Sonoma and Sequoia enable 'Click wallpaper to reveal desktop -> Always' by default. Switch it to 'Only in Stage Manager' under System Settings -> Desktop & Dock if accidental background clicks annoy you."
+faqId: "mac-widgets-faq-heading"
 ---
 
 ## What changed with desktop widgets

@@ -28,6 +28,15 @@ picks:
 llmsTitle: "Gaming Handheld Wallpapers"
 llmsSummary: "16:9 and 16:10 backgrounds for Steam Deck, ROG Ally, Legion Go, and Switch OLED"
 llmsOrder: 36
+quickAnswer: "Match your handheld's native panel ratio (1920x1080 16:9 on ROG Ally, 2560x1600 16:10 on Legion Go, 1280x800 16:10 on Steam Deck), or download a 4K file if you frequently dock to a TV or desk monitor. Choose dark, low-clutter backgrounds so small launcher text stays legible and Steam Deck OLED saves battery."
+faqs:
+  - q: "Should I download a 1080p or 4K wallpaper if I dock my ROG Ally, Legion Go, or Steam Deck to a 4K TV?"
+    a: "Download the 4K (3840x2160) version. It downscales cleanly on the handheld's built-in screen and stays razor sharp when you connect a USB-C dock to a 27-inch monitor or 4K living-room TV."
+  - q: "Do 16:9 wallpapers fit 16:10 gaming handhelds like Steam Deck and Lenovo Legion Go?"
+    a: "Yes. Setting a 16:9 wallpaper to Fill / Scaled & Cropped on a 16:10 handheld trims only about 5% from the left and right borders while keeping 100% vertical sharpness."
+  - q: "Which wallpaper style keeps Armoury Crate, Legion Space, and desktop icons easiest to read on a 7-inch screen?"
+    a: "Low-glare OLED dark scenes, nocturnal rain photography, and deep space frames with quiet left and bottom margins keep compact handheld shortcut labels sharp without washing out battery overlays."
+faqId: "gaming-handheld-faq-heading"
 ---
 
 ## Step 1: Match your handheld's screen shape and resolution

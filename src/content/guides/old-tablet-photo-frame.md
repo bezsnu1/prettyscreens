@@ -23,6 +23,14 @@ picks:
 llmsTitle: "Old Tablet as Photo Frame"
 llmsSummary: "Reuse a spare tablet or phone as a wallpaper slideshow frame, with picture, brightness and power tips"
 llmsOrder: 20
+faqs:
+  - q: "Is it safe to leave an old iPad or Android tablet plugged in 24/7 as a desk wallpaper frame?"
+    a: "Keep screen brightness around 25% to 40%, use a smart plug or built-in sleep schedule so the screen turns off overnight (preventing heat and battery swelling), and enable any 80% battery charge limit if your tablet offers one."
+  - q: "What wallpaper aspect ratio fits an older iPad vs an Android tablet frame?"
+    a: "iPads use a taller 4:3 screen (2048x1536 or 2732x2048 in landscape), while most Android tablets use 16:10. Standard 4K (3840x2160) wallpapers look crisp on both as long as key details are not pressed against the far left and right edges."
+  - q: "How do I start a continuous full-screen slideshow on an old iPad without installing third-party apps?"
+    a: "Put 10 to 20 wallpapers into an offline Photos album, open the first image, tap the three-dot menu -> Slideshow (or enable Guided Access + Auto-Lock: Never during daytime hours) for a clean borderless display."
+faqId: "tablet-photo-frame-faq-heading"
 ---
 
 ## Match the pictures to the screen

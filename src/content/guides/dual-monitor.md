@@ -1,6 +1,6 @@
 ---
-title: "Dual-Monitor Wallpapers: 5120×1440 Setup (Windows & Mac)"
-description: "Span one 3840×1080 or 5120×1440 panorama or set separate 4K wallpapers across two monitors on Windows 11 and macOS, with bezel-safe alignment tips."
+title: "Span Dual-Monitor Wallpapers (5120x1440, PC & Mac)"
+description: "Span one continuous 5120x1440 or 3840x1080 32:9 panorama, or assign two separate 4K images, across dual monitors on Windows 11 and macOS cleanly."
 h1: "How to Set <span class=\"nowrap\">Dual-Monitor</span> 4K Wallpapers on Windows 11 &amp; macOS"
 lead: "Whether you want one seamless panoramic scene stretching across both displays or two coordinated 4K wallpapers matched by color, setup takes less than a minute."
 breadcrumb: "Dual Monitor 4K Setup"
