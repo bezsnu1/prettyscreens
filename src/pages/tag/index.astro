@@ -89,6 +89,10 @@ const breadcrumbJsonLd = {
           li.hidden = hide;
           if (!hide) shown += 1;
         });
+        document.querySelectorAll('.tag-group-title').forEach((h) => {
+          const list = h.nextElementSibling;
+          h.hidden = !!list && !list.querySelector('li:not([hidden])');
+        });
         if (empty) empty.hidden = !q || shown > 0;
       });
     })();
