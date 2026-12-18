@@ -346,9 +346,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.155 Colour pages: popular subjects row (11.3 audit)** (done 2026-12-18, `src/pages/color/[family].astro`: `/color/<family>/` had only category and colour links; added a chip row of the top subject tags in that colour, indexable tags only).
 - [x] **A.156 Resolution pages: link to matching colour and category hubs** (done 2026-12-18, `src/pages/resolution/[size].astro`: chip row of top colours and categories with counts; links verified in dist) — `/resolution/<size>/` ends without browse paths into colours or categories; add a compact chip row (`src/pages/resolution/`).
-- [ ] **A.157 Lighthouse mobile on `/color/blue/` and `/resolution/1920x1080/`** — confirm the new chips cost nothing and the 24-card grid stays at 95+.
+- [x] **A.157 Lighthouse mobile on `/color/blue/` and `/resolution/1920x1080/`** (done 2026-12-18: resolution 100 across; colour 100 on two reruns after a one-off cold TBT spike (83); CLS 0; nothing to fix) — confirm the new chips cost nothing and the 24-card grid stays at 95+.
 
 ## Completed Log
+- 2026-12-18: A.157: Lighthouse mobile on `/color/blue/` and `/resolution/1920x1080/` — 100 on reruns, CLS 0, no code change. Build passes (1811 pages).
 - 2026-12-18: A.156: resolution pages now end with a "Browse by colour and mood" chip row linking to colour and category hubs. Build passes (1811 pages).
 - 2026-12-18: 11.3: audited `/color/blue/` and `/resolution/1920x1080/` (clean at 390/1440px); colour pages now show a "Popular subjects" tag chip row (A.155); added A.156, A.157. Build passes (1811 pages). 11.1 skipped (past 400 cap).
 - 2026-12-18: Tag index filter now hides group headings with no matching chips; confirmed related-tags row exists on tag pages (A.153, A.154).
