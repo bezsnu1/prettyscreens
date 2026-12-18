@@ -40,7 +40,7 @@ export const RESOLUTIONS: Resolution[] = [
     devices: '27-inch QHD monitors and gaming displays',
     intro:
       '2560×1440 (QHD) is the sweet spot for 27-inch monitors and high-refresh gaming screens. At this density a 1080p image looks soft, so we only list 16:9 wallpapers with a native 2560×1440 file or larger. Download the QHD size for an exact match, or the 4K file if you also use display scaling.',
-    guide: { href: '/guides/windows-11/', label: 'How to set a wallpaper on Windows 11' },
+    guide: { href: '/guides/1440p-qhd-27-inch-monitor-wallpaper/', label: '2560×1440 (QHD) 27-inch monitor wallpaper guide' },
   },
   {
     slug: '3840x2160',

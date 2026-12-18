@@ -987,6 +987,76 @@ export const COLLECTIONS: CuratedCollection[] = [
         luma(wp) <= 120 ||
         hasAny(wp, ['dark', 'night', 'dusk', 'fog', 'rain', 'shadow', 'amoled', 'oled'])),
   },
+  {
+    slug: 'liquid-chrome-glass-textures',
+    title: 'Liquid Chrome & Fluted Glass',
+    seoTitle: 'Liquid Chrome & Fluted Glass Wallpapers: 4K & Phone',
+    tagline: 'Cast fluted glass, Murano prisms, and mirror-bright liquid chrome reflections.',
+    description:
+      'Tactile liquid chrome, fluted architectural glass, and Murano prism wallpapers in 4K and phone sizes: crisp caustics, modern Y2K metal, and calm icon space.',
+    intro:
+      'Studio macro studies of cast fluted glass, translucent Murano prisms, frosted fuchsia slabs, and mirror-polished liquid chrome photographed with crisp optical refraction and natural micro-bubbles. Saturated amethyst, orchid rose, molten ruby, and smoked charcoal surfaces bring modern Y2K tactility without plastic glare, while calm shaded margins keep 4K desktop icons and phone lock-screen clocks effortless to read. Download native landscape and QHD+ portrait editions free.',
+    minItems: 10,
+    coverFilter: (wp) =>
+      [
+        'deep-amethyst-fluted-glass-liquid-chrome-wave-4k',
+        'fluted-orchid-rose-murano-prism-brushed-chrome-4k',
+        'molten-ruby-cast-glass-dark-chrome-arc-4k',
+        'brushed-titanium-ribbed-glass-prism-y2k-4k',
+        'fluted-plum-glass-architectural-refraction-4k',
+        'crimson-murano-glass-folds-shadow-red-4k',
+      ].includes(wp.id),
+    match: (wp) =>
+      !hasTag(wp, 'motivation') &&
+      wp.data.category !== 'motivation' &&
+      !['nature', 'sports', 'space'].includes(wp.data.category) &&
+      !hasAny(wp, [
+        'car',
+        'automotive',
+        'coupe',
+        'fastback',
+        'roadster',
+        'tourbillon',
+        'watch',
+        'skyscraper',
+        'house',
+        'conservatory',
+        'greenhouse',
+        'window',
+        'courtyard',
+        'atrium',
+        'tea',
+        'matcha',
+        'coffee',
+        'pitcher',
+        'floral',
+        'camellia',
+        'botanical',
+        'sailboat',
+        'frost',
+        'ice-crystal',
+      ]) &&
+      (hasAny(wp, [
+        'liquid-chrome',
+        'fluted-glass',
+        'ribbed-glass',
+        'reeded-glass',
+        'murano',
+        'y2k',
+        'caustics',
+      ]) ||
+        (hasAny(wp, ['glass', 'prism']) &&
+          (wp.data.category === 'abstract' ||
+            hasAny(wp, [
+              'chrome',
+              'titanium',
+              'smoked-glass',
+              'glass-block',
+              'glass-folds',
+              'glass-ribbon',
+              'glass-prism',
+            ])))),
+  },
   // Motivation collections: published automatically once each has six wallpapers.
   {
     slug: 'discipline-lock-screens',
