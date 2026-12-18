@@ -1152,6 +1152,100 @@ export const COLLECTIONS: CuratedCollection[] = [
         'mars',
       ]),
   },
+  {
+    slug: 'warm-architectural-minimal',
+    title: 'Warm Architectural Minimal',
+    seoTitle: 'Warm Architectural Minimal Wallpapers: 4K & Phone',
+    tagline: 'Sunlit travertine alcoves, limewash plaster shadows, limestone colonnades, and warm dawn sand.',
+    description:
+      'Download free warm architectural minimal wallpapers in 4K, 21:9, 32:9, and QHD+ phone sizes: sunlit travertine arches, limewash plaster, and soft sand.',
+    intro:
+      'Tactile daylight minimalism crafted for bright workspaces, high-DPI Retina and Studio monitors, ultrawide desks, and light-mode smartphones: sculpted Roman travertine alcoves, hand-troweled limewash plaster staircases, sunlit limestone colonnades, raw linen shadows, and soft dawn desert curves. Every frame leaves calm matte headroom across the top third on 1440x3120 phones for lock-screen clocks or shaded masonry and bezel-safe open centers on 4K, 21:9, and 5120x1440 32:9 displays. Download native files free with zero watermarks.',
+    minItems: 12,
+    includeMotivation: false,
+    faqId: 'faq-collection-warm-architectural-minimal',
+    faqs: [
+      {
+        q: 'Why do warm travertine, plaster, and sand wallpapers reduce daytime glare compared to pure white?',
+        a: 'Natural cream, oatmeal, and sand mid-tones reflect soft warmth that complements Light Mode windows on Mac Studio Display, MacBook Retina, and 4K monitors without the harsh eye strain of clinical #FFFFFF backgrounds, while shaded left or upper zones keep icons and lock-screen clocks legible.',
+      },
+      {
+        q: 'Are native 32:9 dual-monitor and 21:9 ultrawide sizes included in Warm Architectural Minimal?',
+        a: 'Yes. Alongside true 4K (3840x2160) and QHD+ vertical phone pairs (1440x3120), the collection includes native 3840x1600 21:9 courtyards and 5120x1440 32:9 panoramas framed without hard center objects, ready for Span mode or exact bezel-gap slicing in our free Dual-Monitor Wallpaper Splitter (/tools/dual-monitor-splitter/).',
+      },
+      {
+        q: 'How do I pick the sharpest architectural file for my exact monitor or phone scaling?',
+        a: "Open our free Screen Resolution & Size Finder (/tools/screen-resolution/) to check your display's physical pixel dimensions and DPR scaling, then download the matching 4K, ultrawide, 32:9, or QHD+ vertical master directly with zero watermarks.",
+      },
+    ],
+    coverFilter: (wp) =>
+      [
+        'warm-travertine-sculpted-alcove-low-sun-4k',
+        'sunlit-limestone-colonnade-terrace-dual-32x9',
+        'warm-limewash-plaster-stepped-shadow-ultrawide',
+        'warm-chalk-desert-horizon-sand-curves-dual-32x9',
+        'blush-dawn-travertine-arches-minimal-4k',
+        'sunlit-linen-wabi-sabi-ceramic-4k',
+      ].includes(wp.id),
+    match: (wp) =>
+      !hasTag(wp, 'motivation') &&
+      wp.data.category !== 'motivation' &&
+      luma(wp) >= 75 &&
+      (wp.data.category === 'architecture' || wp.data.category === 'minimal') &&
+      hasAny(wp, [
+        'travertine',
+        'limestone',
+        'limewash',
+        'plaster',
+        'stucco',
+        'tadelakt',
+        'alcove',
+        'colonnade',
+        'arches',
+        'courtyard',
+        'linen',
+        'chalk-desert',
+        'sand-dune',
+        'sand-curves',
+        'alabaster',
+      ]) &&
+      !hasAny(wp, [
+        'amoled',
+        'oled',
+        'night',
+        'rain',
+        'rainy',
+        'raindrop',
+        'monstera',
+        'paper-relief',
+        'cobalt',
+        'murano',
+        'cyberpunk',
+        'neon',
+        'sci-fi',
+        'scifi',
+        'space',
+        'christmas',
+        'new-year',
+        'winter',
+        'snow',
+        'frost',
+        'car',
+        'coupe',
+        'fastback',
+        'roadster',
+        'kissaten',
+        'cafe',
+        'coffee',
+        'matcha',
+        'library',
+        'dark-academia',
+        'bougainvillea',
+        'orchid',
+        'rose-magenta',
+        'canyon',
+      ]),
+  },
   // Motivation collections: published automatically once each has six wallpapers.
   {
     slug: 'discipline-lock-screens',
