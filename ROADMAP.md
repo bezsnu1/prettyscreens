@@ -313,6 +313,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.127 Guide: Windows taskbar and Start menu wallpapers (11.4)** (done 2026-12-17, `src/pages/guides/windows-taskbar-start-menu-wallpaper.astro`, listed in guides index and llms.txt, linked from the Windows 11 guide) — bottom-strip rule, transparency and accent settings, taskbar alignment.
 - [x] **A.128 Guide: macOS Dock and menu bar wallpaper readability (11.4)** (done 2026-12-17, `src/pages/guides/mac-dock-menu-bar-wallpaper.astro`) — mirror of A.127 for Mac (Dock size/auto-hide, menu bar tint); link from `macos.astro` and `mac-menu-bar-notch-wallpaper.astro`.
 - [x] **A.129 Audit guides index (11.3)** (done 2026-12-17: filter input already existed; added quick topic chips, moved two misfiled guides to Desktop, removed duplicate CSS import) — the index now has 70+ guides; check grouping, scanning speed and whether a search/filter chip row is needed (`src/pages/guides/index.astro`).
+- [x] **A.150 Guide: OnePlus, Oppo and Realme wallpaper (11.4)** (done 2026-12-18, `src/pages/guides/oneplus-oppo-realme-wallpaper.astro`, listed in guides index and llms.txt, linked from the Android and Xiaomi guides) — set picture, stop lock screen magazines and themes overriding it, tall-screen sizes.
 - [ ] **A.126 Retry: Christmas walnuts on burgundy wool (11.1)** — see Rejected ideas in `docs/PROCEDURAL_ART.md` (2026-12-16).
 - [x] **A.130 Mobile hero scrim (11.3 home audit)** (done 2026-12-17, `src/styles/home.css`) — the phone hero photo was almost hidden under a heavy scrim; scrim lightened and text shadow added. Desktop hero is fine.
 - [x] **A.131 Brighter phone hero picks** (done 2026-12-17: added cypress road, Dolomites cloud sea and coral camellia with hero-900/1200 variants) — all three `HERO_PHONE` images in `src/pages/index.astro` are near-black AMOLED, so the ~260px mobile hero band shows little; add 1–2 lit portrait photos (checked sharp at 100%) or a per-image `object-position`.
@@ -340,6 +341,8 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.149 `/create/` Lighthouse mobile (11.3)** (done 2026-12-17: 100/100/100/100 on rerun, LCP 1.1 s, CLS 0; first cold run had a one-off TBT spike (perf 81); picker thumbnails are lazy with width/height, canvas has intrinsic size; nothing to fix) — run it and check the 600+ photo thumbnails in the picker are lazy and the canvas causes no layout shift (`src/components/Maker.astro`).
 
 ## Completed Log
+
+- **2026-12-18**: 11.4: new guide `/guides/oneplus-oppo-realme-wallpaper/` (OxygenOS/ColorOS/Realme UI: set picture, stop lock screen magazines and themes overriding it, sizes); linked from the guides index, Android and Xiaomi guides and llms.txt. Build passes (1811 pages). 11.1 skipped (past 400 cap).
 
 - **2026-12-17**: A.149: Lighthouse on `/create/` is 100 across the board (one cold-run spike), thumbnails lazy, CLS 0. Nothing to fix. Build passes. 11.1 skipped (past 400 cap).
 

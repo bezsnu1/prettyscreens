@@ -1,0 +1,106 @@
+---
+import Base from '../../layouts/Base.astro';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+import GuidePicks from '../../components/GuidePicks.astro';
+
+const pageUrl = new URL('/guides/oneplus-oppo-realme-wallpaper/', Astro.site).href;
+const quickAnswer =
+  'On OnePlus, Oppo and Realme phones, open the picture in Photos or Gallery, tap the three-dot menu and choose Set as wallpaper, then pick lock screen, home screen or both. If a picture keeps being replaced, turn off the lock screen magazine or wallpaper subscription in Settings → Wallpapers, and check that no theme is active.';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'OnePlus, Oppo and Realme wallpaper', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="OnePlus, Oppo and Realme Wallpaper: Set It and Keep It"
+  description="Set your own wallpaper on OxygenOS, ColorOS or Realme UI, stop lock screen magazines and themes from replacing it, and choose a size for the tall screen."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">OnePlus, Oppo and Realme wallpaper</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>OnePlus, Oppo and Realme wallpaper</h1>
+    <p class="muted">
+      OnePlus, Oppo and Realme phones share a family of Android skins (OxygenOS, ColorOS and Realme UI). They add
+      their own wallpaper picker, a lock screen that can show rotating pictures, and customisation options that affect
+      how a picture looks. This guide covers how to set your own image, keep it in place and pick a size that stays
+      sharp.
+    </p>
+
+    <GuideQuickAnswer text={quickAnswer} />
+
+    <h2>Set a wallpaper from your pictures</h2>
+    <ol>
+      <li><strong>Save the picture to the phone.</strong> The <a href="/guides/save-wallpaper-to-device/">save guide</a> shows where downloads end up.</li>
+      <li><strong>Open it</strong> in Photos or Gallery, tap the three dots and choose <em>Set as wallpaper</em>. You can also long-press an empty spot on the home screen and open <em>Wallpapers</em>.</li>
+      <li><strong>Choose the target:</strong> home screen, lock screen or both. Drag and pinch to frame the picture before you confirm.</li>
+      <li><strong>Check both screens.</strong> Lock the phone, wake it and look at the clock, then go home and look at the icons.</li>
+    </ol>
+    <p>
+      Names and menu positions differ between OxygenOS, ColorOS and Realme UI versions, so use this as a map rather
+      than an exact script. If one label is missing, look for the same option next to it, usually under
+      <strong>Settings → Wallpapers</strong> or <strong>Personalisation</strong>.
+    </p>
+
+    <h2>Stop your picture from being replaced</h2>
+    <p>
+      Several of these phones can refresh the lock screen with pictures from an online service. It is convenient for
+      some people, but it is the most common reason a chosen wallpaper vanishes after a day.
+    </p>
+    <ul>
+      <li>Open the wallpaper settings and turn off any <em>lock screen magazine</em>, <em>wallpaper subscription</em> or similar feature, or choose a single picture instead of a collection.</li>
+      <li>Set your own picture again afterwards. Switching a feature off does not always bring the old image back.</li>
+      <li>If you want variety, use a folder you control; the <a href="/guides/rotate-wallpapers/">rotation guide</a> explains slideshows that stay under your control.</li>
+    </ul>
+
+    <h2>Themes, always-on display and wallpaper colours</h2>
+    <p>
+      An active theme can bring its own wallpaper, icons and fonts, and some re-apply them after a restart. If a
+      picture keeps resetting, open the theme or personalisation app, switch back to the default theme and set your
+      image again. The full checklist is in the <a href="/guides/wallpaper-wont-change/">wallpaper won’t change guide</a>.
+    </p>
+    <p>
+      These phones can also tint the system accent colour to match your picture. A calm photo with one dominant colour
+      gives clean results, while a very busy image can produce a muddy accent. The
+      <a href="/guides/material-you-wallpaper-colors/">wallpaper colours guide</a> explains how to choose a picture that
+      gives a pleasant palette. If you use an always-on display, a dark picture with a quiet top area also looks better
+      there; see the <a href="/guides/always-on-display-wallpaper/">always-on display guide</a>.
+    </p>
+
+    <h2>Which size fits</h2>
+    <p>
+      Recent models use tall AMOLED or LCD screens at about 20:9, with resolutions such as 1080 × 2400, 1240 × 2772 or
+      1440 × 3168. The home screen can scroll the wallpaper sideways, so the editor crops it to roughly the screen
+      height. A portrait picture of 1440 × 3200 or larger gives you room to reposition without blur. If the result looks
+      zoomed or cut off, read <a href="/guides/wallpaper-zoomed-or-cropped/">why wallpapers get cropped</a> and the
+      <a href="/guides/aspect-ratios/">aspect ratio guide</a>.
+    </p>
+
+    <h2>What looks good on these phones</h2>
+    <ul>
+      <li><strong>Dark pictures on OLED models.</strong> Black pixels are switched off, which saves a little power and suits the always-on display; see the <a href="/guides/amoled-battery/">AMOLED battery guide</a>.</li>
+      <li><strong>A calm top third.</strong> The clock and notifications sit there. The <a href="/guides/android-lock-screen-clock-wallpaper/">clock wallpaper guide</a> explains the rule.</li>
+      <li><strong>A quiet middle.</strong> Busy detail behind app icons hurts readability. See <a href="/guides/home-screen-widget-spacing/">widget spacing</a>.</li>
+    </ul>
+
+    <h2>Related guides</h2>
+    <p>
+      For stock Android and Pixel phones, start with the <a href="/guides/android/">Android wallpaper guide</a>. Samsung
+      owners can read the <a href="/guides/samsung/">Samsung guide</a>, Xiaomi owners the
+      <a href="/guides/xiaomi-hyperos-wallpaper/">HyperOS guide</a>, and the
+      <a href="/guides/lock-vs-home-screen/">lock screen vs home screen</a> guide explains why two different pictures
+      can work better than one.
+    </p>
+  </article>
+
+  <GuidePicks device="phone" heading="Tall phone picks for OnePlus, Oppo and Realme" href="/phone/" linkText="All phone wallpapers →" />
+</Base>
