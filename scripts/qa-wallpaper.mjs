@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Local zero-cost wallpaper quality gate for PrettyScreens.com (System Produkcji Tapet 2.0).
 // Usage:
-//   node scripts/qa-wallpaper.mjs <file-or-dir> [more-paths...] [--amoled] [--json] [--recursive] [--expect-color <family>]
-//   npm run qa:wallpaper -- <file-or-dir> [--amoled]
+//   node scripts/qa-wallpaper.mjs <file-or-dir> [more-paths...] [--amoled] [--check-similar] [--json] [--recursive] [--expect-color <family>]
+//   npm run qa:wallpaper -- <file-or-dir> [--amoled] [--check-similar]
 //
 // Exit codes:
 //   0 = all checked images are PASS or WARN (no FAIL)
@@ -13,6 +13,7 @@ import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 import { colorFamily } from './color-family.mjs';
 import { IMAGE_EXT } from './lib.mjs';
+import { checkSimilarity, loadCatalogSignatures } from './similar-check.mjs';
 
 export const STANDARD_FORMATS = Object.freeze([
   { width: 3840, height: 2160, code: '4K-16:9', label: '4K Desktop 16:9', orientation: 'landscape' },
@@ -57,6 +58,47 @@ export const THRESHOLDS = Object.freeze({
     nearBlackLumaMax: 18,
     failPct: 40.0, // required minimum when --amoled or filename contains "amoled"
     warnPct: 55.0, // recommended pure-black share for dedicated AMOLED drops
+  },
+  // Tonal depth / dynamic range (catches flat/muddy frames while respecting clean AMOLED/minimal)
+  tonal: {
+    range96Fail: 32,       // p98 - p2 < 32 on non-AMOLED = flat/washed out
+    range96Warn: 45,       // 32..45 = low dynamic range
+    stdFail: 10.0,         // luma std < 10.0 on non-AMOLED = muddy/flat
+    stdWarn: 13.5,         // 10.0..13.5 = low contrast
+    amoledRange99Fail: 32, // p99.5 - p0.5 on AMOLED (>=40% pure black)
+    amoledRange99Warn: 55,
+    amoledStdFail: 5.0,
+    amoledComboRange: 42,  // range99 < 42 AND std < 6.5 on AMOLED = dim/muddy void
+    amoledComboStd: 6.5,
+    amoledStdWarn: 8.0,
+  },
+  // Over-saturated AI slop / plastic HDR / channel clipping
+  colorQuality: {
+    neonSlopFailPct: 38.0,    // S>0.85, V>0.65, max-min>150
+    neonSlopWarnPct: 22.0,
+    extSatFailPct: 55.0,      // S>0.90, V>0.35 combined with high meanSat
+    extSatFailMeanSat: 0.85,
+    extSatWarnPct: 40.0,
+    extSatWarnMeanSat: 0.80,
+    channelClipFailPct: 8.0,  // hard neon RGB channel clipping (max>=253, min<=20)
+    channelClipWarnPct: 3.0,
+    clipHiFailPct: 35.0,      // blown pure-white pixels (R,G,B>=252)
+    clipHiWarnPct: 18.0,
+    plasticHdrHiPct: 12.0,    // simultaneous clipped highlights + crushed shadows on non-AMOLED
+    plasticHdrLoPct: 12.0,
+  },
+  // Hard edge borders / letterboxing / pillarboxing / frames
+  borders: {
+    minBandPct: 1.5,          // minimum border thickness (% of side)
+    maxBandPct: 22.0,         // above 22% is intentional negative space (sky / AMOLED void)
+    lineStdMax: 4.0,          // uniform strip max per-line RGB std
+    lineDriftMax: 6.0,        // max RGB drift from outermost line
+    stepMin: 20.0,            // average RGB jump across inner border edge
+    coverageMinPct: 65.0,     // % of edge span showing hard transition
+    pairColorDiffMax: 16.0,   // opposite bars must share a matching colour
+    singleBarStdMax: 1.2,     // single-edge hard bar must be digitally flat
+    singleBarCovMinPct: 95.0, // and razor-straight across >=95% of the edge on k=band+1
+    singleBarStepMin: 28.0,
   },
   // Minimum non-standard fallback sizes (WARN instead of FAIL)
   minLandscape: { width: 2560, height: 1080 },
@@ -394,9 +436,342 @@ export function measureAmoledBlack(rgb, opts = {}) {
 }
 
 /**
+ * Measures tonal dynamic range & contrast to reject flat / muddy frames while tolerating
+ * intentional high-key minimalism and AMOLED true-black compositions.
+ * @param {Uint8Array|Buffer} rgb
+ * @param {number} width
+ * @param {number} height
+ */
+export function analyzeTonalDepth(rgb, width, height) {
+  const total = Math.max(1, width * height);
+  const hist = new Uint32Array(256);
+  let sumL = 0;
+  let sumL2 = 0;
+  let trueBlack = 0;
+  const chMax = THRESHOLDS.amoled.channelMax;
+
+  for (let i = 0; i < rgb.length; i += 3) {
+    const r = rgb[i];
+    const g = rgb[i + 1];
+    const b = rgb[i + 2];
+    const luma = Math.round(0.2126 * r + 0.7152 * g + 0.0722 * b);
+    hist[luma]++;
+    sumL += luma;
+    sumL2 += luma * luma;
+    if (r <= chMax && g <= chMax && b <= chMax) trueBlack++;
+  }
+
+  const percentile = (p) => {
+    const target = total * p;
+    let acc = 0;
+    for (let i = 0; i < 256; i++) {
+      acc += hist[i];
+      if (acc >= target) return i;
+    }
+    return 255;
+  };
+
+  const p05 = percentile(0.005);
+  const p2 = percentile(0.02);
+  const p98 = percentile(0.98);
+  const p995 = percentile(0.995);
+  const meanLuma = +(sumL / total).toFixed(1);
+  const std = +Math.sqrt(Math.max(0, sumL2 / total - meanLuma * meanLuma)).toFixed(1);
+  const trueBlackPct = +((trueBlack / total) * 100).toFixed(1);
+  const range96 = p98 - p2;
+  const range99 = p995 - p05;
+
+  const t = THRESHOLDS.tonal;
+  let status = 'PASS';
+  let reason = null;
+
+  if (trueBlackPct >= THRESHOLDS.amoled.failPct) {
+    if (
+      range99 < t.amoledRange99Fail ||
+      std < t.amoledStdFail ||
+      (range99 < t.amoledComboRange && std < t.amoledComboStd)
+    ) {
+      status = 'FAIL';
+      reason = `flat/dim AMOLED contrast (range99 ${range99}, std ${std})`;
+    } else if (range99 < t.amoledRange99Warn || std < t.amoledStdWarn) {
+      status = 'WARN';
+      reason = `low AMOLED contrast (range99 ${range99}, std ${std})`;
+    }
+  } else {
+    if (range96 < t.range96Fail || std < t.stdFail) {
+      status = 'FAIL';
+      reason = `flat/muddy tonal range (p98-p2 ${range96} < ${t.range96Fail} or std ${std} < ${t.stdFail})`;
+    } else if (range96 < t.range96Warn || std < t.stdWarn) {
+      status = 'WARN';
+      reason = `low tonal contrast (p98-p2 ${range96}, std ${std})`;
+    }
+  }
+
+  return { status, range96, range99, std, meanLuma, trueBlackPct, reason };
+}
+
+/**
+ * Detects oversaturated AI slop, neon colour-channel clipping, and plastic HDR clipping.
+ * @param {Uint8Array|Buffer} rgb
+ * @param {number} width
+ * @param {number} height
+ */
+export function analyzeColorQuality(rgb, width, height) {
+  const total = Math.max(1, width * height);
+  const chMax = THRESHOLDS.amoled.channelMax;
+  let neonSlop = 0;
+  let extSat = 0;
+  let channelClip = 0;
+  let clipHi = 0;
+  let clipLo = 0;
+  let trueBlack = 0;
+  let satSum = 0;
+  let litCount = 0;
+
+  for (let i = 0; i < rgb.length; i += 3) {
+    const r = rgb[i];
+    const g = rgb[i + 1];
+    const b = rgb[i + 2];
+    const mx = Math.max(r, g, b);
+    const mn = Math.min(r, g, b);
+    const diff = mx - mn;
+    const sat = mx > 0 ? diff / mx : 0;
+    const val = mx / 255;
+
+    if (r <= chMax && g <= chMax && b <= chMax) {
+      trueBlack++;
+    } else {
+      litCount++;
+      satSum += sat;
+    }
+    if (sat > 0.9 && val > 0.35) extSat++;
+    if (sat > 0.85 && val > 0.65 && diff > 150) neonSlop++;
+    if (mx >= 253 && mn <= 20 && diff >= 233) channelClip++;
+    if (r >= 252 && g >= 252 && b >= 252) clipHi++;
+    if (r <= 3 && g <= 3 && b <= 3) clipLo++;
+  }
+
+  const neonSlopPct = +((neonSlop / total) * 100).toFixed(1);
+  const extSatPct = +((extSat / total) * 100).toFixed(1);
+  const channelClipPct = +((channelClip / total) * 100).toFixed(1);
+  const clipHiPct = +((clipHi / total) * 100).toFixed(1);
+  const clipLoPct = +((clipLo / total) * 100).toFixed(1);
+  const trueBlackPct = +((trueBlack / total) * 100).toFixed(1);
+  const meanSat = litCount > 0 ? +(satSum / litCount).toFixed(3) : 0;
+
+  const t = THRESHOLDS.colorQuality;
+  const failReasons = [];
+  const warnReasons = [];
+
+  if (neonSlopPct >= t.neonSlopFailPct) {
+    failReasons.push(`oversaturated neon AI slop (${neonSlopPct}% >= ${t.neonSlopFailPct}%)`);
+  } else if (neonSlopPct >= t.neonSlopWarnPct) {
+    warnReasons.push(`high neon saturation (${neonSlopPct}%)`);
+  }
+
+  if (extSatPct >= t.extSatFailPct && meanSat >= t.extSatFailMeanSat) {
+    failReasons.push(`oversaturated colour cast (extSat ${extSatPct}%, meanSat ${meanSat})`);
+  } else if (extSatPct >= t.extSatWarnPct && meanSat >= t.extSatWarnMeanSat) {
+    warnReasons.push(`heavy colour saturation (extSat ${extSatPct}%, meanSat ${meanSat})`);
+  }
+
+  if (channelClipPct >= t.channelClipFailPct) {
+    failReasons.push(`severe RGB channel clipping (${channelClipPct}% >= ${t.channelClipFailPct}%)`);
+  } else if (channelClipPct >= t.channelClipWarnPct) {
+    warnReasons.push(`elevated RGB channel clipping (${channelClipPct}%)`);
+  }
+
+  if (clipHiPct >= t.clipHiFailPct) {
+    failReasons.push(`blown-out clipped highlights (${clipHiPct}% >= ${t.clipHiFailPct}%)`);
+  } else if (trueBlackPct < THRESHOLDS.amoled.failPct && clipHiPct >= t.plasticHdrHiPct && clipLoPct >= t.plasticHdrLoPct) {
+    failReasons.push(`plastic HDR clipping (highlights ${clipHiPct}% + crushed blacks ${clipLoPct}%)`);
+  } else if (clipHiPct >= t.clipHiWarnPct) {
+    warnReasons.push(`high clipped highlights (${clipHiPct}%)`);
+  }
+
+  const status = failReasons.length ? 'FAIL' : warnReasons.length ? 'WARN' : 'PASS';
+  const reason = failReasons.length ? failReasons.join('; ') : warnReasons.length ? warnReasons.join('; ') : null;
+
+  return { status, neonSlopPct, extSatPct, meanSat, channelClipPct, clipHiPct, clipLoPct, reason };
+}
+
+/**
+ * Detects hard solid borders, letterboxing (top+bottom bars), pillarboxing (left+right bars),
+ * or full 4-sided frames without triggering on organic negative space or skies.
+ * @param {Uint8Array|Buffer} rgb
+ * @param {number} width
+ * @param {number} height
+ */
+export function analyzeBorders(rgb, width, height) {
+  const cfg = THRESHOLDS.borders;
+
+  const scanSide = (side) => {
+    const isH = side === 'top' || side === 'bottom';
+    const dim = isH ? height : width;
+    const len = isH ? width : height;
+    const minBand = Math.max(4, Math.floor(dim * (cfg.minBandPct / 100)));
+    const maxBand = Math.floor(dim * (cfg.maxBandPct / 100));
+
+    const getPx = (k, j) => {
+      const idx = isH
+        ? ((side === 'top' ? k : dim - 1 - k) * width + j) * 3
+        : (j * width + (side === 'left' ? k : dim - 1 - k)) * 3;
+      return [rgb[idx], rgb[idx + 1], rgb[idx + 2]];
+    };
+
+    const lineStats = [];
+    for (let k = 0; k < maxBand + 4 && k < dim; k++) {
+      let sr = 0;
+      let sg = 0;
+      let sb = 0;
+      let sr2 = 0;
+      let sg2 = 0;
+      let sb2 = 0;
+      for (let j = 0; j < len; j++) {
+        const [r, g, b] = getPx(k, j);
+        sr += r;
+        sg += g;
+        sb += b;
+        sr2 += r * r;
+        sg2 += g * g;
+        sb2 += b * b;
+      }
+      const mr = sr / len;
+      const mg = sg / len;
+      const mb = sb / len;
+      const std = Math.sqrt(Math.max(0, (sr2 / len - mr * mr + sg2 / len - mg * mg + sb2 / len - mb * mb) / 3));
+      lineStats.push({ mr, mg, mb, std });
+    }
+
+    const ref = lineStats[0];
+    let band = 0;
+    let stdSum = 0;
+    for (let k = 0; k < maxBand && k < lineStats.length; k++) {
+      const s = lineStats[k];
+      const d = Math.hypot(s.mr - ref.mr, s.mg - ref.mg, s.mb - ref.mb);
+      if (s.std <= cfg.lineStdMax && d <= cfg.lineDriftMax) {
+        band = k + 1;
+        stdSum += s.std;
+      } else {
+        break;
+      }
+    }
+
+    if (band < minBand || band >= maxBand) {
+      return { detected: false, band: 0, pct: 0, step: 0, coverage: 0, step1: 0, cov1: 0, avgBandStd: 0, ref };
+    }
+
+    const avgBandStd = +(stdSum / band).toFixed(2);
+    const j0 = Math.floor(len * 0.12);
+    const j1 = Math.ceil(len * 0.88);
+    const span = Math.max(1, j1 - j0);
+
+    const measureEdgeAt = (off) => {
+      const k2 = Math.min(dim - 1, band + off);
+      let changed = 0;
+      let stepSum = 0;
+      for (let j = j0; j < j1; j++) {
+        const [r, g, b] = getPx(k2, j);
+        const diff = Math.hypot(r - ref.mr, g - ref.mg, b - ref.mb);
+        stepSum += diff;
+        if (diff >= 18) changed++;
+      }
+      return {
+        cov: (changed / span) * 100,
+        step: stepSum / span,
+      };
+    };
+
+    const m1 = measureEdgeAt(1);
+    const m2 = measureEdgeAt(2);
+    const bestCov = Math.max(m1.cov, m2.cov);
+    const bestStep = Math.max(m1.step, m2.step);
+    const detected = bestCov >= cfg.coverageMinPct && bestStep >= cfg.stepMin;
+
+    return {
+      detected,
+      band,
+      pct: +((band / dim) * 100).toFixed(1),
+      step: +bestStep.toFixed(1),
+      coverage: +bestCov.toFixed(1),
+      step1: +m1.step.toFixed(1),
+      cov1: +m1.cov.toFixed(1),
+      avgBandStd,
+      ref,
+    };
+  };
+
+  const sides = {
+    top: scanSide('top'),
+    bottom: scanSide('bottom'),
+    left: scanSide('left'),
+    right: scanSide('right'),
+  };
+
+  const colorClose = (a, b) =>
+    Math.hypot(a.ref.mr - b.ref.mr, a.ref.mg - b.ref.mg, a.ref.mb - b.ref.mb) <= cfg.pairColorDiffMax;
+  const hasLetterbox = sides.top.detected && sides.bottom.detected && colorClose(sides.top, sides.bottom);
+  const hasPillarbox = sides.left.detected && sides.right.detected && colorClose(sides.left, sides.right);
+  const hasFullFrame = hasLetterbox && hasPillarbox;
+  const detectedSides = Object.entries(sides)
+    .filter(([, s]) => s.detected)
+    .map(([name]) => name);
+  const strongSingleSides = Object.entries(sides)
+    .filter(
+      ([, s]) =>
+        s.detected &&
+        s.avgBandStd <= cfg.singleBarStdMax &&
+        s.cov1 >= cfg.singleBarCovMinPct &&
+        s.step1 >= cfg.singleBarStepMin,
+    )
+    .map(([name]) => name);
+
+  let status = 'PASS';
+  let kind = 'none';
+  let reason = null;
+
+  if (hasFullFrame) {
+    status = 'FAIL';
+    kind = 'full-frame';
+    reason = `hard border frame on all 4 edges (top ${sides.top.pct}%, bottom ${sides.bottom.pct}%, left ${sides.left.pct}%, right ${sides.right.pct}%)`;
+  } else if (hasLetterbox) {
+    status = 'FAIL';
+    kind = 'letterbox';
+    reason = `letterbox bars detected (top ${sides.top.pct}%, bottom ${sides.bottom.pct}%)`;
+  } else if (hasPillarbox) {
+    status = 'FAIL';
+    kind = 'pillarbox';
+    reason = `pillarbox bars detected (left ${sides.left.pct}%, right ${sides.right.pct}%)`;
+  } else if (strongSingleSides.length > 0) {
+    status = 'FAIL';
+    kind = 'single-bar';
+    const desc = strongSingleSides.map((s) => `${s} ${sides[s].pct}%`).join(', ');
+    reason = `hard solid border bar on ${desc}`;
+  } else if (detectedSides.length > 0) {
+    status = 'WARN';
+    kind = 'single-bar';
+    const desc = detectedSides.map((s) => `${s} ${sides[s].pct}%`).join(', ');
+    reason = `possible border strip on ${desc}`;
+  }
+
+  return { status, kind, detectedSides, hasLetterbox, hasPillarbox, hasFullFrame, sides, reason };
+}
+
+/**
  * Evaluates a single image buffer or file path through all PrettyScreens 2.0 QA gates.
  * @param {string|Buffer} input
- * @param {{ name?: string, amoled?: boolean, minAmoledPct?: number, expectColor?: string }} [options]
+ * @param {{
+ *   name?: string,
+ *   amoled?: boolean,
+ *   minAmoledPct?: number,
+ *   expectColor?: string,
+ *   checkSimilar?: boolean,
+ *   similarLimit?: number,
+ *   excludeSlug?: string|null,
+ *   similarityCatalog?: Awaited<ReturnType<typeof loadCatalogSignatures>>|null,
+ *   contentDir?: string,
+ *   publicRoot?: string,
+ * }} [options]
  */
 export async function inspectWallpaperFile(input, options = {}) {
   const fileLabel = options.name || (typeof input === 'string' ? path.basename(input) : '<buffer>');
@@ -412,7 +787,7 @@ export async function inspectWallpaperFile(input, options = {}) {
   const dimensions = classifyDimensions(nativeInfo.width, nativeInfo.height);
   const sharpness = analyzeSharpness(grayBuf, nativeInfo.width, nativeInfo.height);
 
-  // Normalized max-512px sRGB decode for AMOLED black %, UI zone calmness, and consistent cross-res metrics
+  // Normalized max-512px sRGB decode for AMOLED black %, UI zone calmness, tonal depth, colour slop & borders
   const { data: smallRgb, info: smallInfo } = await sharp(input, { limitInputPixels: 300_000_000 })
     .rotate()
     .resize({ width: 512, height: 512, fit: 'inside' })
@@ -426,16 +801,49 @@ export async function inspectWallpaperFile(input, options = {}) {
     requireAmoled,
     minAmoledPct: options.minAmoledPct ?? THRESHOLDS.amoled.failPct,
   });
+  const tonal = analyzeTonalDepth(smallRgb, smallInfo.width, smallInfo.height);
+  const colorQuality = analyzeColorQuality(smallRgb, smallInfo.width, smallInfo.height);
+  const borders = analyzeBorders(smallRgb, smallInfo.width, smallInfo.height);
   const color = await colorFamily(input);
 
-  const reasons = [dimensions.reason, sharpness.reason, zone.reason, amoled.reason].filter(Boolean);
+  let similarity = null;
+  if (options.checkSimilar) {
+    similarity = await checkSimilarity(input, {
+      limit: options.similarLimit,
+      excludeSlug: options.excludeSlug,
+      catalog: options.similarityCatalog,
+      contentDir: options.contentDir,
+      publicRoot: options.publicRoot,
+    });
+  }
+
+  const reasons = [
+    dimensions.reason,
+    sharpness.reason,
+    zone.reason,
+    amoled.reason,
+    tonal.reason,
+    colorQuality.reason,
+    borders.reason,
+    similarity?.reason,
+  ].filter(Boolean);
   let colorStatus = 'PASS';
   if (options.expectColor && color !== options.expectColor.toLowerCase()) {
     colorStatus = 'WARN';
     reasons.push(`color family is "${color}" (expected "${options.expectColor.toLowerCase()}")`);
   }
 
-  const status = worstStatus(dimensions.status, sharpness.status, zone.status, amoled.status, colorStatus);
+  const status = worstStatus(
+    dimensions.status,
+    sharpness.status,
+    zone.status,
+    amoled.status,
+    tonal.status,
+    colorQuality.status,
+    borders.status,
+    colorStatus,
+    similarity?.status || 'PASS',
+  );
 
   return {
     file: typeof input === 'string' ? input : fileLabel,
@@ -445,9 +853,34 @@ export async function inspectWallpaperFile(input, options = {}) {
     sharpness,
     zone,
     amoled,
+    tonal,
+    colorQuality,
+    borders,
+    similarity,
     colorFamily: color,
     reasons,
   };
+}
+
+/**
+ * Shared hard quality + similarity gate used by process-image.mjs and auto-inbox.mjs.
+ * Rejects any image with QA FAIL or similarity < SIMILAR_LIMIT unless options.force is true.
+ * @param {string|Buffer} input
+ * @param {Parameters<typeof inspectWallpaperFile>[1] & { force?: boolean }} [options]
+ */
+export async function assertWallpaperQuality(input, options = {}) {
+  const report = await inspectWallpaperFile(input, {
+    ...options,
+    checkSimilar: options.checkSimilar ?? true,
+  });
+  if (report.status === 'FAIL' && !options.force) {
+    const err = new Error(`Quality gate rejected "${report.name}": ${report.reasons.join('; ')}`);
+    err.code = 'QA_GATE_REJECTED';
+    err.report = report;
+    err.reasons = report.reasons;
+    throw err;
+  }
+  return report;
 }
 
 /**
@@ -491,10 +924,13 @@ export function formatReport(results) {
     const dim = `${r.dimensions.width}x${r.dimensions.height} (${r.dimensions.format})`;
     const sharpStr = `Lap:${r.sharpness.topLap} HF:${r.sharpness.hfRatio}`;
     const zoneTag = r.zone.zone === 'clock-top-34%' ? `Clock34:g${r.zone.edgeGrad}/e${r.zone.strongEdgePct}%` : `Left25:g${r.zone.edgeGrad}/e${r.zone.strongEdgePct}%`;
+    const tonalStr = r.tonal ? `Dyn:${r.tonal.range96}/s${r.tonal.std}` : null;
     const amoledStr = `AMOLED:${r.amoled.trueBlackPct}%${r.amoled.required ? '*' : ''}`;
+    const simStr = r.similarity ? `Sim:${r.similarity.closest ? r.similarity.closest.distance.toFixed(3) : 'n/a'}` : null;
     const colorStr = `Color:${r.colorFamily}`;
     const reasonStr = r.reasons.length ? ` | ${r.reasons.join('; ')}` : '';
-    lines.push(`[${tag}] ${r.name} | ${dim} | ${sharpStr} | ${zoneTag} | ${amoledStr} | ${colorStr}${reasonStr}`);
+    const parts = [dim, sharpStr, zoneTag, tonalStr, amoledStr, simStr, colorStr].filter(Boolean);
+    lines.push(`[${tag}] ${r.name} | ${parts.join(' | ')}${reasonStr}`);
   }
   const pass = results.filter((r) => r.status === 'PASS').length;
   const warn = results.filter((r) => r.status === 'WARN').length;
@@ -514,6 +950,8 @@ Options:
   --amoled                 Enforce AMOLED true-black threshold (RGB<=10 >= ${THRESHOLDS.amoled.failPct}%, auto-enabled for "*amoled*" files)
   --min-amoled <percent>   Override required AMOLED true-black % threshold
   --expect-color <family>  Warn if measured color family differs (black, blue, gray, green, orange, pink, purple, red, white)
+  --check-similar          Also check perceptual similarity against existing catalog wallpapers (FAIL if < SIMILAR_LIMIT)
+  --similar-limit <score>  Override similarity distance threshold (default 0.05 or SIMILAR_LIMIT env)
   --recursive, -r          Scan subdirectories when given a folder
   --strict                 Exit with code 1 on WARN as well as FAIL
   --json                   Output machine-readable JSON
@@ -529,6 +967,8 @@ async function runCli(argv) {
   let amoled = false;
   let minAmoledPct;
   let expectColor;
+  let checkSimilar = false;
+  let similarLimit;
   let recursive = false;
   let strict = false;
   let json = false;
@@ -540,6 +980,7 @@ async function runCli(argv) {
       return 0;
     }
     if (arg === '--amoled') amoled = true;
+    else if (arg === '--check-similar') checkSimilar = true;
     else if (arg === '--recursive' || arg === '-r') recursive = true;
     else if (arg === '--strict') strict = true;
     else if (arg === '--json') json = true;
@@ -550,6 +991,13 @@ async function runCli(argv) {
         return 1;
       }
       amoled = true;
+    } else if (arg === '--similar-limit') {
+      similarLimit = Number(argv[++i]);
+      if (!Number.isFinite(similarLimit) || similarLimit <= 0 || similarLimit > 1) {
+        console.error('Invalid --similar-limit score (expected 0..1).');
+        return 1;
+      }
+      checkSimilar = true;
     } else if (arg === '--expect-color') {
       expectColor = argv[++i];
     } else if (arg.startsWith('-')) {
@@ -578,10 +1026,21 @@ async function runCli(argv) {
     return 1;
   }
 
+  const similarityCatalog = checkSimilar ? await loadCatalogSignatures() : null;
+
   const results = [];
   for (const file of files) {
     try {
-      results.push(await inspectWallpaperFile(file, { amoled, minAmoledPct, expectColor }));
+      results.push(
+        await inspectWallpaperFile(file, {
+          amoled,
+          minAmoledPct,
+          expectColor,
+          checkSimilar,
+          similarLimit,
+          similarityCatalog,
+        }),
+      );
     } catch (err) {
       results.push({
         file,
@@ -591,6 +1050,10 @@ async function runCli(argv) {
         sharpness: { status: 'FAIL', topLap: 0, medianLap: 0, hfRatio: 0, activeTiles: 0, reason: null },
         zone: { zone: 'unknown', status: 'FAIL', meanLuma: 0, stdLuma: 0, edgeGrad: 0, strongEdgePct: 0, reason: null },
         amoled: { status: 'FAIL', required: amoled, trueBlackPct: 0, nearBlackPct: 0, reason: null },
+        tonal: { status: 'FAIL', range96: 0, range99: 0, std: 0, meanLuma: 0, trueBlackPct: 0, reason: null },
+        colorQuality: { status: 'FAIL', neonSlopPct: 0, extSatPct: 0, meanSat: 0, channelClipPct: 0, clipHiPct: 0, clipLoPct: 0, reason: null },
+        borders: { status: 'FAIL', kind: 'none', detectedSides: [], hasLetterbox: false, hasPillarbox: false, hasFullFrame: false, sides: {}, reason: null },
+        similarity: null,
         colorFamily: 'unknown',
         reasons: [`failed to read image: ${err.message}`],
       });

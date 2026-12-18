@@ -1,13 +1,17 @@
 #!/usr/bin/env node
-// Fully automatic pipeline: for each image in inbox/ → Gemini writes title,
-// description, category and tags → all sizes are generated → JSON is written →
-// the source file is removed from inbox/.
+// Fully automatic pipeline: for each image in inbox/ → local QA + similarity gate →
+// Gemini writes title, description, category and tags → all sizes are generated →
+// JSON is written → the source file is removed from inbox/.
+// Rejected files stay in inbox/ and are recorded in `failed` with the exact reason.
 // Needs env GEMINI_API_KEY (free key from https://aistudio.google.com/apikey).
 // Optional: GEMINI_MODEL (default gemini-flash-latest), MAX_PER_RUN (default 20).
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 import { INBOX_DIR, IMAGE_EXT, existingCategories, processImage, uniqueSlug } from './lib.mjs';
+import { assertWallpaperQuality } from './qa-wallpaper.mjs';
+import { loadCatalogSignatures } from './similar-check.mjs';
 
 const KEY = process.env.GEMINI_API_KEY;
 const MODEL = process.env.GEMINI_MODEL || 'gemini-flash-latest';
@@ -66,31 +70,88 @@ async function describe(file, categories) {
   throw new Error('Gemini failed for ' + file);
 }
 
-const files = (await fs.readdir(INBOX_DIR)).filter((f) => IMAGE_EXT.test(f)).slice(0, MAX);
-if (!files.length) { console.log('Inbox empty – nothing to do.'); process.exit(0); }
-if (!KEY) { console.error('Missing GEMINI_API_KEY – add it in GitHub: Settings → Secrets and variables → Actions.'); process.exit(1); }
+/**
+ * Processes a batch of inbox image filenames through the strict QA + similarity gate
+ * (no --force bypass). Rejected files remain in inboxDir and are listed in `failed`.
+ */
+export async function processInboxBatch(files, opts = {}) {
+  const {
+    inboxDir = INBOX_DIR,
+    describeFn = describe,
+    processImageFn = processImage,
+    uniqueSlugFn = uniqueSlug,
+    existingCategoriesFn = existingCategories,
+    similarityLimit,
+    contentDir,
+    publicRoot,
+    logger = console,
+  } = opts;
 
-const added = [];
-const failed = [];
-for (const f of files) {
-  const full = path.join(INBOX_DIR, f);
-  console.log(`→ ${f}`);
-  try {
-    const meta = await describe(full, await existingCategories());
-    const slug = await uniqueSlug(meta.slug);
-    await processImage(full, slug, meta);
-    await fs.rm(full);
-    added.push(`${meta.title} (/wallpaper/${slug}/)`);
-    console.log(`  ✓ ${slug}`);
-  } catch (err) {
-    failed.push(`${f}: ${err.message}`);
-    console.error(`  ✗ ${err.message}`);
+  const similarityCatalog = opts.similarityCatalog
+    ? [...opts.similarityCatalog]
+    : await loadCatalogSignatures({ contentDir, publicRoot });
+
+  const added = [];
+  const failed = [];
+
+  for (const f of files) {
+    const full = path.join(inboxDir, f);
+    logger.log(`→ ${f}`);
+    try {
+      // Hard gate: no override in auto-inbox; rejects low-res, blurry, flat, slop, bordered or duplicate images
+      const qa = await assertWallpaperQuality(full, {
+        name: f,
+        checkSimilar: true,
+        similarLimit: similarityLimit,
+        similarityCatalog,
+        force: false,
+      });
+      if (qa.status === 'WARN') {
+        logger.warn(`  ⚠ QA WARN: ${qa.reasons.join('; ')}`);
+      }
+
+      const meta = await describeFn(full, await existingCategoriesFn());
+      const slug = await uniqueSlugFn(meta.slug);
+      await processImageFn(full, slug, meta);
+      await fs.rm(full);
+      if (qa.similarity?.signature) {
+        similarityCatalog.push({
+          slug,
+          orientation: qa.dimensions.orientation,
+          sig: qa.similarity.signature,
+        });
+      }
+      added.push(`${meta.title} (/wallpaper/${slug}/)`);
+      logger.log(`  ✓ ${slug}`);
+    } catch (err) {
+      failed.push(`${f}: ${err.message}`);
+      logger.error(`  ✗ ${err.message}`);
+    }
   }
+
+  return { added, failed };
 }
 
-const summary = `Added ${added.length} wallpaper(s):\n${added.map((a) => `- ${a}`).join('\n')}` +
-  (failed.length ? `\n\nFailed:\n${failed.map((a) => `- ${a}`).join('\n')}` : '');
-console.log('\n' + summary);
-await fs.writeFile(path.join(INBOX_DIR, '.last-run.txt'), summary + '\n');
-if (process.env.GITHUB_STEP_SUMMARY) await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, summary + '\n');
-if (!added.length && failed.length) process.exit(1);
+async function runCli() {
+  const files = (await fs.readdir(INBOX_DIR)).filter((f) => IMAGE_EXT.test(f)).slice(0, MAX);
+  if (!files.length) {
+    console.log('Inbox empty – nothing to do.');
+    return 0;
+  }
+  if (!KEY) {
+    console.error('Missing GEMINI_API_KEY – add it in GitHub: Settings → Secrets and variables → Actions.');
+    return 1;
+  }
+
+  const { added, failed } = await processInboxBatch(files);
+  const summary = `Added ${added.length} wallpaper(s):\n${added.map((a) => `- ${a}`).join('\n')}` +
+    (failed.length ? `\n\nFailed:\n${failed.map((a) => `- ${a}`).join('\n')}` : '');
+  console.log('\n' + summary);
+  await fs.writeFile(path.join(INBOX_DIR, '.last-run.txt'), summary + '\n');
+  if (process.env.GITHUB_STEP_SUMMARY) await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, summary + '\n');
+  return !added.length && failed.length ? 1 : 0;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  process.exitCode = await runCli();
+}
