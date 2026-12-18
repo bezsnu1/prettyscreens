@@ -372,9 +372,12 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.176 Audit the new slides guide at 390px (11.3)** (done 2026-12-18: numbered lists, bullets, quick answer box and links render cleanly at 390px, no overflow; Lighthouse still unavailable, see A.171).
 - [x] **A.177 VISIBLE: homepage "Fresh this week" row** (done 2026-12-18: "New this week" rail with 3 newest landscape + 3 newest portrait picks, New badge, link to /new/; `index.astro`, `home.css`; not screenshot-checked) — show the 6 newest wallpapers with a small "New" badge directly under the hero (`src/pages/index.astro`, `WallpaperCard.astro`) so returning visitors see change at once.
 - [x] **A.178 Guide cross-links block on wallpaper pages for phone wallpapers** (done 2026-12-18: the line already linked iPhone guide, crop fix and lock vs home; added the Android guide) — link portrait wallpapers to the matching device guide (iPhone/Android/Pixel) in `src/pages/wallpaper/[slug].astro` to raise pages per visit.
-- [ ] **A.179 Audit `/guides/google-pixel-wallpaper/` at 390px (11.3).**
+- [x] **A.179 Audit `/guides/google-pixel-wallpaper/` at 390px (11.3)** (done 2026-12-18: headings, quick answer box, numbered steps and links render cleanly, no overflow; also screenshot-checked the homepage "New this week" rail at 390px: badges and horizontal scroll fine).
+- [ ] **A.180 VISIBLE: next run should do A.173 (pomegranate or walnuts) as a full-run procedural wallpaper.**
 
 ## Completed Log
+
+- 2026-12-18: A.179: audited the Pixel guide and the homepage "New this week" rail at 390px with headless Chromium; both clean, no changes needed.
 
 - 2026-12-18: A.178: portrait wallpaper pages now also link the Android guide.
 
