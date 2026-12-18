@@ -366,9 +366,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.172 Guide: wallpaper for photo and video editing (11.4)** (done 2026-12-18, `src/pages/guides/photo-video-editing-wallpaper.astro`, listed in guides index and llms.txt, linked from the 4K monitor settings guide).
 - [ ] **A.173 VISIBLE: retry A.77 pomegranate or A.126 walnuts as a code-rendered Christmas wallpaper (11.1)** — read the Rejected ideas in `docs/PROCEDURAL_ART.md` first; needs a full run on its own.
-- [ ] **A.174 Audit the guides index at 390px (11.3)** — check the new "Creative" badge card and the topic chips still read cleanly (`src/pages/guides/index.astro`).
+- [x] **A.174 Audit the guides index at 390px (11.3)** (done 2026-12-18: layout, badges, topic chips and the Creative card are clean, no overflow; only fixed "Colours" to "Colors" in the card title) — check the new "Creative" badge card and the topic chips still read cleanly (`src/pages/guides/index.astro`).
 
 ## Completed Log
+- 2026-12-18: A.174: audited the guides index at 390px (all cards, badges and chips clean); aligned one card title to US spelling. Build passes.
 - 2026-12-18: A.170: tag pages now end with a "by category" chip row (counts) linking to category pages; related tags were already present. Build passes.
 - 2026-12-18: A.169: category pages now show popular subject chips and links to other categories (audited `/category/abstract/` at 390px first). Added A.170-A.171. Build passes (1826 pages).
 - 2026-12-18: A.168: checked the wallpaper page tools area; the described "Colors & Dim" row does not exist and the licence block is already collapsed, so no change. A.167 deferred (no Lighthouse in this runner). Build passes (1826 pages).
