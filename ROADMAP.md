@@ -360,7 +360,12 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [ ] **A.167 Lighthouse mobile on one wallpaper page and one `/category/` page (11.3)** (not run 2026-12-18: Lighthouse is not installed in this runner; retry where it is available) — fix anything below 95.
 - [x] **A.168 (done 2026-12-18: premise outdated, no change; the page has no separate "Colors & Dim" row, the colour swatches sit in the specs list and "License & report" is already a collapsed details block) Wallpaper page: collapse the "Colors & Dim" and "License & report" rows into one tidy tools section** so the first screen after the specs is shorter on mobile (`src/pages/wallpaper/[slug].astro`).
 
+- [x] **A.169 Category pages: subject chips and sibling categories (11.3 audit)** (done 2026-12-18, `src/pages/category/[category].astro`: `/category/<name>/` ended with generic hubs only; added a "Popular subjects" chip row (indexable tags, 3+ uses) and a "More categories" row with counts).
+- [ ] **A.170 Tag pages: link to the parent category and sibling tags** — check `src/pages/tag/` for dead ends the same way and add compact chip rows if missing.
+- [ ] **A.171 Lighthouse on a wallpaper page and a category page where Lighthouse is installed** — same as A.167; the runner has Chromium but no Lighthouse.
+
 ## Completed Log
+- 2026-12-18: A.169: category pages now show popular subject chips and links to other categories (audited `/category/abstract/` at 390px first). Added A.170-A.171. Build passes (1826 pages).
 - 2026-12-18: A.168: checked the wallpaper page tools area; the described "Colors & Dim" row does not exist and the licence block is already collapsed, so no change. A.167 deferred (no Lighthouse in this runner). Build passes (1826 pages).
 - 2026-12-18: A.166: Pin action icon on wallpaper pages is now an 18px outlined pushpin, same size and weight as Save, Share and Add text.
 - 2026-12-18: A.165: audited a wallpaper detail page at 390px (clean); added A.166-A.168 (next run: fix Pin icon size, a visible change). 11.1 skipped (past 400 cap).

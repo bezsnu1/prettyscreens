@@ -2,18 +2,42 @@
 import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
-import { getWallpapers, slugify, titleCase } from '../../lib/utils';
+import { getWallpapers, getBrowseWallpapers, slugify, titleCase } from '../../lib/utils';
+import { getIndexableTagSlugs, MIN_INDEXABLE_TAG_COUNT } from '../../lib/tags';
 
 export async function getStaticPaths() {
   const all = await getWallpapers();
   const cats = [...new Set(all.map((w) => w.data.category))];
   return cats.map((c) => ({
     params: { category: slugify(c) },
-    props: { name: c, items: all.filter((w) => w.data.category === c) },
+    props: {
+      name: c,
+      items: all.filter((w) => w.data.category === c),
+      otherCats: Object.entries(
+        all.reduce<Record<string, number>>((m, w) => ((m[w.data.category] = (m[w.data.category] || 0) + 1), m), {}),
+      )
+        .filter(([n, k]) => n !== c && k >= 5)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8),
+    },
   }));
 }
 
-const { name, items } = Astro.props;
+const { name, items, otherCats } = Astro.props;
+// Popular subjects in this category: tags shared by several wallpapers, linking only to indexable tag pages.
+const indexableTags = getIndexableTagSlugs(await getBrowseWallpapers(), MIN_INDEXABLE_TAG_COUNT);
+const genericTags = new Set(['desktop', 'phone', '4k', 'wallpaper', 'dark', 'minimal', slugify(name)]);
+const tagCounts = new Map<string, { label: string; n: number }>();
+for (const wp of items) {
+  const seen = new Set<string>();
+  for (const t of wp.data.tags) {
+    const slug = slugify(t);
+    if (seen.has(slug) || genericTags.has(slug) || !indexableTags.has(slug)) continue;
+    seen.add(slug);
+    tagCounts.set(slug, { label: t, n: (tagCounts.get(slug)?.n ?? 0) + 1 });
+  }
+}
+const topTags = [...tagCounts.entries()].filter(([, v]) => v.n >= 3).sort((a, b) => b[1].n - a[1].n).slice(0, 10);
 const label = titleCase(name);
 
 const categoryIntros: Record<string, string> = {
@@ -79,6 +103,26 @@ const breadcrumbJsonLd = {
   <p class="muted prose">{intro}</p>
   <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />
   <Ad placement="top-banner" />
+  {topTags.length >= 3 && (
+    <section style="margin-top:2rem;" aria-label={`Popular ${label.toLowerCase()} subjects`}>
+      <h2 style="font-size:1rem;margin-bottom:0.65rem;">Popular {label.toLowerCase()} subjects</h2>
+      <ul class="chips">
+        {topTags.map(([slug, v]) => (
+          <li><a href={`/tag/${slug}/`}>{titleCase(v.label)} <span class="muted">({v.n})</span></a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+  {otherCats.length > 0 && (
+    <section style="margin-top:2rem;" aria-label="Other categories">
+      <h2 style="font-size:1rem;margin-bottom:0.65rem;">More categories</h2>
+      <ul class="chips">
+        {otherCats.map(([n, k]) => (
+          <li><a href={`/category/${slugify(n)}/`}>{titleCase(n)} <span class="muted">({k})</span></a></li>
+        ))}
+      </ul>
+    </section>
+  )}
   <section style="margin-top:2rem;" aria-label="Explore related hubs">
     <h2 style="font-size:1rem;margin-bottom:0.65rem;">Explore more hubs</h2>
     <ul class="chips">
