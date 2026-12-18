@@ -255,6 +255,9 @@
   font-weight: 400;
   font-size: 0.82rem;
 }
+html[data-screen-profile='phone'] .hero-links [data-hero-link='phone'] { order: -3; }
+html[data-screen-profile='phone'] .hero-links [data-hero-link='amoled'] { order: -2; }
+html[data-screen-profile='phone'] .hero-links [data-hero-link='matching'] { order: -1; }
 .hero-colors {
   display: flex;
   flex-wrap: wrap;
@@ -351,22 +354,66 @@
   .text-tabs button { min-height: 36px; display: inline-flex; align-items: center; }
   .home-gallery { margin-top: 0.55rem; }
   .home-gallery .fbar-wrap.is-sticky { padding: 0.45rem 0; margin-bottom: 0.65rem; }
-  .home-gallery .text-tabs button { padding: 0.24rem 0.62rem; font-size: 0.8rem; min-height: 36px; }
+  .home-gallery .text-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .home-gallery .text-tabs::-webkit-scrollbar { display: none; }
+  .home-gallery .text-tabs button { padding: 0.24rem 0.62rem; font-size: 0.8rem; min-height: 36px; white-space: nowrap; flex: 0 0 auto; }
   .home-gallery .fbar-sort .fbar-btn { padding: 0 0.62rem; font-size: 0.8rem; min-height: 36px; }
   .home-gallery .fbar-toggle { padding: 0 0.68rem; font-size: 0.8rem; min-height: 36px; }
   .home-gallery .fbar-count { flex: 0 0 auto; margin-left: auto; font-size: 0.78rem; }
 }
 @media (max-width: 640px) {
-  /* Deterministic 2-row sticky bar on phones so webfont load never wraps Filters mid-paint (CLS = 0). */
-  .home-gallery .fbar-lead,
-  .home-gallery .fbar-sort { order: 1; }
-  .home-gallery .fbar::after { content: ''; order: 2; flex-basis: 100%; height: 0; margin-top: -0.45rem; }
+  /* Deterministic 2-row sticky bar on phones: Row 1 = 4 screen tabs, Row 2 = Sort + Filters + Count (CLS = 0). */
+  .home-gallery .fbar-lead { order: 1; flex: 1 0 100%; min-width: 0; }
+  .home-gallery .fbar-sort,
   .home-gallery .fbar-toggle,
   .home-gallery .fbar-clear,
-  .home-gallery .fbar-count { order: 3; }
+  .home-gallery .fbar-count { order: 2; }
 }
 
 .home-gallery { margin-top: 0.85rem; }
+.home-screen-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 26px;
+  height: 26px;
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--muted);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.home-screen-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.home-screen-splitter {
+  color: var(--brand-link);
+  font-weight: 550;
+  flex-shrink: 0;
+}
+.home-screen-splitter:hover {
+  text-decoration: underline;
+  opacity: 1;
+}
+html[data-screen-profile='phone'] .home-screen-splitter { display: none; }
+html[data-home-screen='phone'] #home-device-bar:not([data-tabs-init='1']) [data-screen='desktop'],
+html[data-home-screen='ultrawide'] #home-device-bar:not([data-tabs-init='1']) [data-screen='desktop'],
+html[data-home-screen='dual'] #home-device-bar:not([data-tabs-init='1']) [data-screen='desktop'] {
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+}
+html[data-home-screen='phone'] #home-device-bar:not([data-tabs-init='1']) [data-screen='phone'],
+html[data-home-screen='ultrawide'] #home-device-bar:not([data-tabs-init='1']) [data-screen='ultrawide'],
+html[data-home-screen='dual'] #home-device-bar:not([data-tabs-init='1']) [data-screen='dual'] {
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-weight: 600;
+}
 .grid-mid-break[hidden] { display: none; }
 .home-col-break {
   margin: 1.25rem 0 1.4rem;
@@ -450,7 +497,7 @@
 .home-tools { margin-top: 2.2rem; }
 .home-tools-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
 }
 .home-tool-card {
@@ -499,7 +546,10 @@
   line-height: 1.45;
   color: var(--muted);
 }
-@media (max-width: 960px) {
+@media (max-width: 1120px) {
+  .home-tools-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
   .home-tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 520px) {

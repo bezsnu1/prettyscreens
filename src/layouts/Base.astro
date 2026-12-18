@@ -169,6 +169,19 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
           const meta = document.getElementById('meta-theme-color');
           if (meta) meta.setAttribute('content', theme === 'light' ? '#fbfbfd' : '#000000');
         } catch {}
+        try {
+          const dpr = Math.max(1, Math.min(4, window.devicePixelRatio || 1));
+          const sw = Math.max(320, Math.round((window.screen?.width || window.innerWidth || 1920) * dpr));
+          const sh = Math.max(320, Math.round((window.screen?.height || window.innerHeight || 1080) * dpr));
+          const r = sw / sh;
+          const det = r < 0.95 ? 'phone' : r >= 2.85 ? 'dual' : r >= 2.05 ? 'ultrawide' : 'desktop';
+          const root = document.documentElement;
+          root.setAttribute('data-screen-profile', det);
+          const q = new URLSearchParams(location.search).get('screen');
+          const savedScreen = sessionStorage.getItem('wh_screen_profile_v1');
+          const ok = (v) => v === 'desktop' || v === 'phone' || v === 'ultrawide' || v === 'dual';
+          root.setAttribute('data-home-screen', ok(q) ? q : ok(savedScreen) ? savedScreen : det);
+        } catch {}
       })();
     </script>
     {jsonLdList.map((schema) => (

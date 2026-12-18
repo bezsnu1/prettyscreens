@@ -5,6 +5,7 @@ import Ad from './Ad.astro';
 import { ADSENSE_CLIENT, COLOR_META, curateOrder, familyOf, titleCase, type ColorFamily } from '../lib/utils';
 import { cardScope } from '../lib/card-index';
 import { SEASONS, matchesSeason } from '../lib/seasons';
+import { screenBucketOf } from '../lib/home-gallery';
 
 interface Props {
   items: CollectionEntry<'wallpapers'>[];
@@ -41,11 +42,11 @@ const items = entries.map((e) => e.wp);
 const shownTotal = items.length + (moreSrc ? moreCount : 0);
 // Long lists: filters and sorting fetch the rest, so they search everything on this page, not a slice.
 const scope = filterable && totalCount > shownTotal ? await cardScope(new Set(rawItems.map((w) => w.id))) : undefined;
-const orientCounts = new Map<string, number>();
+const bucketCounts = new Map<string, number>();
 const cardList = entries.map(({ wp, rank }, i) => {
-  const o = wp.data.orientation;
-  const n = orientCounts.get(o) ?? 0;
-  orientCounts.set(o, n + 1);
+  const b = screenBucketOf(wp);
+  const n = bucketCounts.get(b) ?? 0;
+  bucketCounts.set(b, n + 1);
   const posInDevice = deviceDefault ? n : i;
   const initialHidden = posInDevice >= pageSize;
   return { wp, rank, i, posInDevice, initialHidden };
@@ -171,7 +172,7 @@ const showOrientFilter = availableOrientations.length > 1 && !hideDevice;
 const show4kOnly = availableResolutions.includes('4K') && availableResolutions.length > 1;
 const showColorFilter = availableColors.length > 1;
 const showCategoryFilter = availableCategories.length > 1;
-const showAspectFilter = availableAspects.length > 0;
+const showAspectFilter = availableAspects.length > 0 && !deviceDefault;
 const showToneFilter = availableTones.length === 2;
 const showSeasonFilter = availableSeasons.length >= 2;
 const hasDrawerFilters =

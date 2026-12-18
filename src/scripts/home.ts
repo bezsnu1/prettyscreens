@@ -1,4 +1,9 @@
 import { RECENT_KEY, SAVED_KEY, escHtml, getSearchIndexUrl, readStringList, safeHex, type SearchIndexItem } from './shared';
+import { analyzeScreenMetrics, type ScreenProfile } from '../lib/tools-math';
+
+const SCREEN_STORAGE_KEY = 'wh_screen_profile_v1';
+const isValidScreen = (v: string | null | undefined): v is ScreenProfile =>
+  v === 'desktop' || v === 'phone' || v === 'ultrawide' || v === 'dual';
 
 // Seasonal hero link: show the first in-season page (links are pre-sorted by priority).
 {
@@ -16,38 +21,67 @@ import { RECENT_KEY, SAVED_KEY, escHtml, getSearchIndexUrl, readStringList, safe
   });
 }
 
-// Device tabs: default to this screen's shape (phones / <=820px -> Phone, desktop -> Desktop), switchable.
-const phoneMq = window.matchMedia('(max-width: 820px), (max-aspect-ratio: 1/1)');
-const isPhoneView = () => phoneMq.matches;
+// Physical display detection (consistent with analyzeScreenMetrics, never fooled by narrowed desktop windows).
+const metrics = analyzeScreenMetrics({
+  screenWidth: window.screen?.width || window.innerWidth,
+  screenHeight: window.screen?.height || window.innerHeight,
+  viewportWidth: window.innerWidth,
+  viewportHeight: window.innerHeight,
+  dpr: window.devicePixelRatio || 1,
+});
+const detectedProfile: ScreenProfile = metrics.profile;
+document.documentElement.setAttribute('data-screen-profile', detectedProfile);
+
+const screenTextEl = document.getElementById('home-screen-text');
+if (screenTextEl) {
+  screenTextEl.textContent = `Matched to your display: ${metrics.physicalW}×${metrics.physicalH} (${metrics.aspectRatio})`;
+}
+
+// 4-tab screen profile switcher (Desktop 16:9, Phone, Ultrawide 21:9, Dual 32:9).
 const dev = document.getElementById('home-device-bar');
 if (dev) {
-  const dBtns = dev.querySelectorAll<HTMLElement>('[data-orient]');
-  const setDev = (val: string) =>
-    dBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-orient') === val)));
-  let userPicked = new URLSearchParams(window.location.search).has('orient');
-  const syncFromViewport = () => {
-    const orient = new URLSearchParams(window.location.search).get('orient') || (isPhoneView() ? 'portrait' : 'landscape');
-    setDev(orient);
-    return orient;
+  const dBtns = dev.querySelectorAll<HTMLElement>('[data-screen]');
+  const setDev = (val: ScreenProfile) => {
+    dBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-screen') === val)));
+    document.documentElement.setAttribute('data-home-screen', val);
   };
-  syncFromViewport();
-  phoneMq.addEventListener('change', () => {
-    if (userPicked) return;
-    const o = syncFromViewport();
-    window.dispatchEvent(new CustomEvent('wh-grid-orient', { detail: { orient: o } }));
-  });
+  const resolveInitialScreen = (): ScreenProfile => {
+    const params = new URLSearchParams(window.location.search);
+    const qScreen = params.get('screen');
+    if (isValidScreen(qScreen)) return qScreen;
+    const qOrient = params.get('orient');
+    if (qOrient === 'portrait') return 'phone';
+    if (qOrient === 'landscape') return 'desktop';
+    try {
+      const saved = sessionStorage.getItem(SCREEN_STORAGE_KEY);
+      if (isValidScreen(saved)) return saved;
+    } catch {}
+    const attr = document.documentElement.getAttribute('data-home-screen');
+    if (isValidScreen(attr)) return attr;
+    return detectedProfile;
+  };
+  setDev(resolveInitialScreen());
+  dev.setAttribute('data-tabs-init', '1');
+
   dBtns.forEach((b) =>
     b.addEventListener('click', () => {
-      userPicked = true;
-      const o = b.getAttribute('data-orient') || 'landscape';
-      setDev(o);
-      window.dispatchEvent(new CustomEvent('wh-grid-orient', { detail: { orient: o } }));
+      const raw = b.getAttribute('data-screen');
+      const next: ScreenProfile = isValidScreen(raw) ? raw : 'desktop';
+      setDev(next);
+      try {
+        sessionStorage.setItem(SCREEN_STORAGE_KEY, next);
+      } catch {}
+      window.dispatchEvent(new CustomEvent('wh-grid-screen', { detail: { screen: next } }));
     }),
   );
+
   window.addEventListener('wh-grid-reset', (e) => {
-    userPicked = false;
-    const detail = (e as CustomEvent<{ orient?: string }>).detail;
-    setDev(detail?.orient || (isPhoneView() ? 'portrait' : 'landscape'));
+    const detail = (e as CustomEvent<{ screen?: string }>).detail;
+    const next: ScreenProfile = isValidScreen(detail?.screen) ? detail.screen : detectedProfile;
+    try {
+      sessionStorage.removeItem(SCREEN_STORAGE_KEY);
+    } catch {}
+    setDev(next);
   });
 }
 

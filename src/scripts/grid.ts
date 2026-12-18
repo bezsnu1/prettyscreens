@@ -1,6 +1,10 @@
 import './shared';
+import { classifyScreenProfile, type ScreenProfile } from '../lib/tools-math';
 
 const DENSITY_KEY = 'wh_grid_density_v1';
+const SCREEN_STORAGE_KEY = 'wh_screen_profile_v1';
+const isValidScreen = (v: string | null | undefined): v is ScreenProfile =>
+  v === 'desktop' || v === 'phone' || v === 'ultrawide' || v === 'dual';
 
 function initGrid(root: HTMLElement): void {
   if (root.dataset.gridInit === '1') return;
@@ -20,8 +24,34 @@ function initGrid(root: HTMLElement): void {
 
   const params = new URLSearchParams(window.location.search);
   let visibleLimit = pageSize;
-  const deviceOrient = () => (window.matchMedia('(max-width: 820px), (max-aspect-ratio: 1/1)').matches ? 'portrait' : 'landscape');
-  let orientation = params.get('orient') || (deviceDefault ? deviceOrient() : 'all');
+  const detectScreenProfile = (): ScreenProfile => {
+    const attr = document.documentElement.getAttribute('data-screen-profile');
+    if (isValidScreen(attr)) return attr;
+    const dpr = Math.max(1, Math.min(4, window.devicePixelRatio || 1));
+    const sw = Math.round((window.screen?.width || window.innerWidth || 1920) * dpr);
+    const sh = Math.round((window.screen?.height || window.innerHeight || 1080) * dpr);
+    return classifyScreenProfile(sw, sh);
+  };
+  const resolveInitialScreen = (): ScreenProfile => {
+    const qScreen = params.get('screen');
+    if (isValidScreen(qScreen)) return qScreen;
+    const qOrient = params.get('orient');
+    if (qOrient === 'portrait') return 'phone';
+    if (qOrient === 'landscape') return 'desktop';
+    try {
+      const saved = sessionStorage.getItem(SCREEN_STORAGE_KEY);
+      if (isValidScreen(saved)) return saved;
+    } catch {}
+    const activeAttr = document.documentElement.getAttribute('data-home-screen');
+    if (isValidScreen(activeAttr)) return activeAttr;
+    return detectScreenProfile();
+  };
+  let screenProfile: ScreenProfile = deviceDefault ? resolveInitialScreen() : 'desktop';
+  let orientation = deviceDefault
+    ? screenProfile === 'phone'
+      ? 'portrait'
+      : 'landscape'
+    : params.get('orient') || 'all';
   let aspect = params.get('aspect') || 'all';
   let tone = params.get('tone') || 'all';
   let season = (params.get('season') || 'all').toLowerCase();
@@ -92,7 +122,12 @@ function initGrid(root: HTMLElement): void {
       if (v && v !== def) next.set(k, v);
       else next.delete(k);
     };
-    setOrDel('orient', orientation, deviceDefault ? deviceOrient() : 'all');
+    if (deviceDefault) {
+      setOrDel('screen', screenProfile, detectScreenProfile());
+      next.delete('orient');
+    } else {
+      setOrDel('orient', orientation, 'all');
+    }
     setOrDel('aspect', aspect, 'all');
     setOrDel('tone', tone, 'all');
     setOrDel('season', season, 'all');
@@ -114,7 +149,7 @@ function initGrid(root: HTMLElement): void {
     if (tone !== 'all') n += 1;
     if (season !== 'all') n += 1;
     if (resolution !== 'all') n += 1;
-    if (orientBtns.length > 0 && orientation !== (deviceDefault ? deviceOrient() : 'all')) n += 1;
+    if (!deviceDefault && orientBtns.length > 0 && orientation !== 'all') n += 1;
     return n;
   };
 
@@ -282,7 +317,7 @@ function initGrid(root: HTMLElement): void {
     category !== 'all' ||
     quickTag !== 'all' ||
     sortBy !== defaultSort ||
-    orientation !== (deviceDefault ? deviceOrient() : 'all');
+    (deviceDefault ? screenProfile !== detectScreenProfile() : orientation !== 'all');
   const withMore = (fn: () => void) => {
     fn();
     if (allSrc && isFiltered()) {
@@ -438,6 +473,9 @@ function initGrid(root: HTMLElement): void {
     sorted.forEach((card) => {
       const cOrient = card.getAttribute('data-orientation') || '';
       const cAspect = card.getAttribute('data-aspect') || '';
+      const cBucket =
+        card.getAttribute('data-screen-bucket') ||
+        (cOrient === 'portrait' ? 'phone' : cAspect === '32-9' ? 'dual' : cAspect === '21-9' ? 'ultrawide' : 'desktop');
       const cRes = card.getAttribute('data-resolution') || '';
       const cCol = card.getAttribute('data-color-family') || '';
       const cCat = (card.getAttribute('data-category') || '').toLowerCase();
@@ -446,8 +484,8 @@ function initGrid(root: HTMLElement): void {
       const cSeasons = card.getAttribute('data-seasons') || '';
       const cLuma = Number(card.getAttribute('data-luma') || 128);
 
-      const matchesOrient = orientation === 'all' || cOrient === orientation;
-      const matchesAspect = aspect === 'all' || cAspect === aspect;
+      const matchesOrient = deviceDefault ? cBucket === screenProfile : orientation === 'all' || cOrient === orientation;
+      const matchesAspect = deviceDefault ? true : aspect === 'all' || cAspect === aspect;
       const matchesTone =
         tone === 'all' ||
         (tone === 'dark'
@@ -658,7 +696,8 @@ function initGrid(root: HTMLElement): void {
 
   resetBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      orientation = deviceDefault ? deviceOrient() : 'all';
+      screenProfile = deviceDefault ? detectScreenProfile() : 'desktop';
+      orientation = deviceDefault ? (screenProfile === 'phone' ? 'portrait' : 'landscape') : 'all';
       aspect = 'all';
       tone = 'all';
       season = 'all';
@@ -669,14 +708,29 @@ function initGrid(root: HTMLElement): void {
       sortBy = defaultSort;
       visibleLimit = pageSize;
       syncButtons();
-      window.dispatchEvent(new CustomEvent('wh-grid-reset', { detail: { orient: orientation } }));
+      window.dispatchEvent(new CustomEvent('wh-grid-reset', { detail: { orient: orientation, screen: screenProfile } }));
       withMore(() => apply(true));
     });
   });
 
+  window.addEventListener('wh-grid-screen', (e) => {
+    if (!deviceDefault) return;
+    const detail = (e as CustomEvent<{ screen?: string }>).detail;
+    screenProfile = isValidScreen(detail?.screen) ? detail.screen : 'desktop';
+    orientation = screenProfile === 'phone' ? 'portrait' : 'landscape';
+    visibleLimit = pageSize;
+    syncButtons();
+    withMore(() => apply(true));
+  });
+
   window.addEventListener('wh-grid-orient', (e) => {
     const detail = (e as CustomEvent<{ orient?: string }>).detail;
-    orientation = detail?.orient || 'all';
+    if (deviceDefault) {
+      screenProfile = detail?.orient === 'portrait' ? 'phone' : 'desktop';
+      orientation = screenProfile === 'phone' ? 'portrait' : 'landscape';
+    } else {
+      orientation = detail?.orient || 'all';
+    }
     visibleLimit = pageSize;
     syncButtons();
     withMore(() => apply(true));

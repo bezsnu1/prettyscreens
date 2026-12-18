@@ -35,6 +35,8 @@ const makerRel = makerHref.includes('?') ? 'nofollow' : undefined;
 // Original files download as they are; the other sizes are cropped in the browser from the largest file.
 const src = [...downloads].sort((x, y) => y.width * y.height - x.width * x.height)[0];
 const portrait = src.height > src.width;
+const canSplitMulti = !isQuote && !portrait && (src.width >= 3840 || src.width / Math.max(1, src.height) >= 2.0);
+const splitHref = `/tools/dual-monitor-splitter/?bg=${encodeURIComponent(slug)}`;
 const isSoft = (w: number, h: number) => Math.max(w / src.width, h / src.height) > 1.15;
 const friendly = (label: string) =>
   portrait
@@ -208,6 +210,23 @@ if (portrait) {
     </svg>
     <span>Pin</span>
   </a>
+  {canSplitMulti && (
+    <a
+      class="wp-action"
+      href={splitHref}
+      rel="nofollow"
+      style="grid-column:1/-1;flex-direction:row;gap:0.45rem;min-height:40px;font-size:0.8rem;"
+      aria-label={`Split ${title} for 2 to 3 monitors`}
+      title="Open this wallpaper in the Multi-Monitor Splitter (2–3 screens, bezel gap & ZIP)"
+    >
+      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="4" width="7" height="9" rx="1.4" />
+        <rect x="11" y="4" width="7" height="9" rx="1.4" />
+        <path d="M4.5 16h2M13.5 16h2" />
+      </svg>
+      <span>Split for 2–3 monitors</span>
+    </a>
+  )}
 </div>
 
 {related.length > 0 && (

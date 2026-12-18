@@ -184,12 +184,12 @@ const websiteJsonLd = {
         <button type="submit" class="btn">Search</button>
       </form>
       <nav class="hero-links" aria-label="Browse by screen and format">
-        <a href="/4k/">4K UHD</a>
-        <a href="/phone/">Phone</a>
-        <a href="/amoled/">AMOLED</a>
-        <a href="/ultrawide/">Ultrawide 21:9</a>
-        <a href="/devices/odyssey-g9/">Dual 32:9</a>
-        <a href="/matching/">Matching sets <span>{matchingSets.length}</span></a>
+        <a href="/4k/" data-hero-link="4k">4K UHD</a>
+        <a href="/phone/" data-hero-link="phone">Phone</a>
+        <a href="/amoled/" data-hero-link="amoled">AMOLED</a>
+        <a href="/ultrawide/" data-hero-link="ultrawide">Ultrawide 21:9</a>
+        <a href="/devices/odyssey-g9/" data-hero-link="dual">Dual 32:9</a>
+        <a href="/matching/" data-hero-link="matching">Matching sets <span>{matchingSets.length}</span></a>
         {seasonLinks.map((s) => (
           <a href={`/${s.slug}/`} data-season-months={s.months.join(',')} hidden={s !== buildSeason}>{s.name}</a>
         ))}
@@ -225,11 +225,17 @@ const websiteJsonLd = {
 
   <section aria-labelledby="latest-heading" class="home-gallery">
     <h2 id="latest-heading" class="sr-only">Wallpaper gallery</h2>
+    <div class="home-screen-note" id="home-screen-note">
+      <span class="home-screen-text" id="home-screen-text">Matched to your display</span>
+      <a class="home-screen-splitter" id="home-screen-splitter" href="/tools/dual-monitor-splitter/">Dual or multi-monitor? Open Splitter →</a>
+    </div>
     <Grid items={all} ranked={gallery.ssr} moreSrc={HOME_MORE_URL} moreCount={gallery.more.length} filterable={true} deviceDefault={true} order="featured" hideDevice={true} showRandom={true} stickyBar={true} midBreakAfter={12}>
       <div slot="bar-lead" class="fbar-lead">
-        <div class="text-tabs" id="home-device-bar" role="group" aria-label="Device">
-          <button type="button" data-orient="landscape" aria-pressed="true">Desktop</button>
-          <button type="button" data-orient="portrait" aria-pressed="false">Phone</button>
+        <div class="text-tabs" id="home-device-bar" role="group" aria-label="Screen format">
+          <button type="button" data-screen="desktop" data-orient="landscape" aria-pressed="true">Desktop 16:9</button>
+          <button type="button" data-screen="phone" data-orient="portrait" aria-pressed="false">Phone</button>
+          <button type="button" data-screen="ultrawide" data-orient="landscape" aria-pressed="false">Ultrawide 21:9</button>
+          <button type="button" data-screen="dual" data-orient="landscape" aria-pressed="false">Dual 32:9</button>
         </div>
       </div>
 
@@ -282,6 +288,15 @@ const websiteJsonLd = {
         <span class="home-tool-body">
           <span class="home-tool-title">Wallpaper Maker</span>
           <span class="home-tool-desc">Add text, crop, or build custom 4K and phone wallpapers right in your browser.</span>
+        </span>
+      </a>
+      <a class="home-tool-card" href="/tools/dual-monitor-splitter/">
+        <span class="home-tool-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="8.5" height="11" rx="1.8" /><rect x="13" y="5" width="8.5" height="11" rx="1.8" /><path d="M5.5 19h2.5M16 19h2.5" /></svg>
+        </span>
+        <span class="home-tool-body">
+          <span class="home-tool-title">Dual-Monitor Splitter</span>
+          <span class="home-tool-desc">Split 32:9 or wide photos across 2–3 monitors with bezel gap, PPI match, and ZIP export.</span>
         </span>
       </a>
       <a class="home-tool-card" href="/discover/">
