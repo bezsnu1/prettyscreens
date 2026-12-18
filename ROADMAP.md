@@ -346,6 +346,11 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.155 Colour pages: popular subjects row (11.3 audit)** (done 2026-12-18, `src/pages/color/[family].astro`: `/color/<family>/` had only category and colour links; added a chip row of the top subject tags in that colour, indexable tags only).
 - [x] **A.156 Resolution pages: link to matching colour and category hubs** (done 2026-12-18, `src/pages/resolution/[size].astro`: chip row of top colours and categories with counts; links verified in dist) — `/resolution/<size>/` ends without browse paths into colours or categories; add a compact chip row (`src/pages/resolution/`).
+- [x] **A.158 About page: link to guides and collections** (done 2026-12-18, `src/pages/about.astro`: audited `/guides/` and `/about/` at 390px, layouts clean; About had no path to guides or collections, added a short section).
+- [ ] **A.159 Audit `/devices/` pages at 390px and 1440px (11.3)** — check cards, headings and links under `src/pages/devices/`.
+- [ ] **A.160 Audit `/saved/` empty state (11.3)** — make sure a first-time visitor sees a helpful prompt with links to popular pages (`src/pages/saved.astro`).
+- [ ] **A.161 Lighthouse mobile on `/guides/` and one guide (11.3)** — confirm 95+ and check the filter input has a label.
+
 - [x] **A.157 Lighthouse mobile on `/color/blue/` and `/resolution/1920x1080/`** (done 2026-12-18: resolution 100 across; colour 100 on two reruns after a one-off cold TBT spike (83); CLS 0; nothing to fix) — confirm the new chips cost nothing and the 24-card grid stays at 95+.
 
 ## Completed Log
@@ -810,3 +815,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-17**: 11.3: audited the `/amoled/`, `/dark/`, `/minimal/` hubs — added tips text to dark and minimal and a colour-chip row (with counts) linking to colour pages on all three. Build passes (1807 pages). Next: A.36 / A.77 / A.126
 - **2026-12-17**: 11.1: new code-rendered 4K desktop wallpaper `new-year-gold-sequin-fabric-glitter-gunmetal-macro-4k` (reversible gold/gunmetal sequin macro, ~9k individually tilted discs reflecting a procedural studio environment; contrast 0.70, saturation 0.80, similarity check passes; script `scripts/render-sequin-fabric-gold.mjs`). Retire queue is empty, so nothing retired. Build passes (1810 pages). Next: A.36 / A.77 / A.126 retries or another new motif.
 - **2026-12-17**: A.145: Lighthouse mobile on `/ipad/` (100 on reruns, CLS 0; one outlier run had a TBT spike, not reproducible), grid placeholders reserve space via width/height. No code change. Build passes (1810 pages). Next: A.36 / A.77 / A.126 retries or another new motif.
+- **2026-12-18**: 11.3: audited `/guides/` and `/about/` at 390px (clean); About now links to guides and collections (A.158). Added A.159–A.161. Build passes. Next: A.36 / A.77 / A.126 procedural wallpapers (visible work).
