@@ -349,11 +349,15 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.158 About page: link to guides and collections** (done 2026-12-18, `src/pages/about.astro`: audited `/guides/` and `/about/` at 390px, layouts clean; About had no path to guides or collections, added a short section).
 - [x] **A.159 Audit `/devices/` pages at 390px and 1440px (11.3)** (done 2026-12-18: layouts clean at both widths; the iPhone guide had no link to the Pro Max hub, added one in `src/pages/guides/iphone.astro`) — check cards, headings and links under `src/pages/devices/`.
 - [x] **A.160 Audit `/saved/` empty state (11.3)** (done 2026-12-18: empty state had one Browse button plus suggestions; added a row of 8 hub chips) — make sure a first-time visitor sees a helpful prompt with links to popular pages (`src/pages/saved.astro`).
-- [ ] **A.161 Lighthouse mobile on `/guides/` and one guide (11.3)** — confirm 95+ and check the filter input has a label.
+- [x] **A.161 Lighthouse mobile on `/guides/` and one guide (11.3)** (done 2026-12-18: `/guides/` and `/guides/iphone/` both 100/100/100/100, LCP 0.8-0.9 s, CLS 0; filter input already has a label; nothing to fix).
+- [ ] **A.162 VISIBLE: homepage first-screen polish (next run must ship something visible)** — at 390px the hero paragraph is dense and the search placeholder is clipped ("black AMOLED…"); shorten the placeholder and tighten the hero copy in `src/pages/index.astro`.
+- [ ] **A.163 Homepage lower grid placeholders** — the cards below the first 10 show flat dark/colour blocks in a full-page screenshot; confirm they are only lazy-loading artefacts and that the avg-colour placeholders match the image (`src/pages/index.astro`, card component).
+- [ ] **A.164 Explain 657 vs 695 counts** — the home hero says 657 wallpapers while `/search/` counts 695 (includes motivation quotes); add the wording "incl. quotes" or align the numbers.
 
 - [x] **A.157 Lighthouse mobile on `/color/blue/` and `/resolution/1920x1080/`** (done 2026-12-18: resolution 100 across; colour 100 on two reruns after a one-off cold TBT spike (83); CLS 0; nothing to fix) — confirm the new chips cost nothing and the 24-card grid stays at 95+.
 
 ## Completed Log
+- 2026-12-18: A.161: Lighthouse mobile on `/guides/` and `/guides/iphone/` — 100 across, CLS 0, no code change; added A.162-A.164 (next run should ship a visible homepage fix).
 - 2026-12-18: A.159: audited the three `/devices/` pages at 390/1440px (clean); the iPhone guide now links to the iPhone Pro Max hub. 11.1 skipped (past 400 cap).
 - 2026-12-18: A.160: `/saved/` empty state now links to New, Discover, 4K, Dark, Minimal, Phone, Motivation and Collections. Build passes.
 - 2026-12-18: A.157: Lighthouse mobile on `/color/blue/` and `/resolution/1920x1080/` — 100 on reruns, CLS 0, no code change. Build passes (1811 pages).
