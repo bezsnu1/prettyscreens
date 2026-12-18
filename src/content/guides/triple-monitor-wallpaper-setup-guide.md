@@ -1,7 +1,7 @@
 ---
 title: "Set Triple-Monitor Wallpapers (5760x1080 & 1440p)"
 description: "Set one seamless wallpaper across 3 monitors (5760x1080, 7680x1440, or mixed vertical wings) on Windows 11 and macOS with dual bezel-gap alignment."
-h1: "Triple-monitor wallpaper setup guide: 5760×1080, 7680×1440 &amp; mixed 3-screen desks"
+h1: "Triple-monitor wallpaper setup guide: 5760×1080, 7680×1440 & mixed 3-screen desks"
 lead: "Stretching a normal widescreen wallpaper across three monitors either duplicates the exact same photo three times or blows up the middle 20 percent of the image into a blurry stripe. Setting up a crisp 48:9 triple-screen panorama—or a center monitor flanked by rotated vertical wings—comes down to matching your combined pixel grid and trimming both physical bezel seams."
 breadcrumb: "Triple-Monitor Wallpaper Setup"
 group: "Desktop"

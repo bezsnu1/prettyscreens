@@ -906,24 +906,38 @@ if (root) {
       const list = await loadCatalog();
       if (!pickerGrid || !list.length) return;
 
-      const filtered = list
-        .filter((w) => {
-          const r = w.width / Math.max(1, w.height);
-          const tags = (w.tags || []).map((t) => t.toLowerCase());
-          const hay = `${w.slug} ${w.title} ${tags.join(' ')}`.toLowerCase();
-          if (cat === '32-9') return r >= 2.8;
-          if (cat === '4k') return (r >= 2.0 && r < 2.8) || w.width >= 3840;
-          if (cat === 'dark') return w.category === 'dark' || tags.includes('amoled') || tags.includes('oled');
-          if (cat === 'cars') return w.category === 'cars' || /\b(car|cars|automotive|coupe|gt|roadster|fastback)\b/.test(hay);
-          return w.category === cat;
-        })
-        .sort((a, b) => {
-          // Prefer 32:9 panoramas first in thematic tabs, then sharp 21:9/4K.
-          const ra = a.width / Math.max(1, a.height) >= 2.8 ? 1 : 0;
-          const rb = b.width / Math.max(1, b.height) >= 2.8 ? 1 : 0;
-          return rb - ra || b.width - a.width;
-        })
-        .slice(0, 20);
+      const filteredRaw = list.filter((w) => {
+        const r = w.width / Math.max(1, w.height);
+        const tags = (w.tags || []).map((t) => t.toLowerCase());
+        const hay = `${w.slug} ${w.title} ${tags.join(' ')}`.toLowerCase();
+        if (cat === '32-9') return r >= 2.8;
+        if (cat === '4k') return r < 2.8 && ((r >= 2.0 && w.width >= 3440) || w.width >= 3840);
+        if (cat === 'dark') return w.category === 'dark' || tags.includes('amoled') || tags.includes('oled');
+        if (cat === 'cars') return w.category === 'cars' || /\b(car|cars|automotive|coupe|gt|roadster|fastback)\b/.test(hay);
+        return w.category === cat;
+      });
+
+      const filtered =
+        cat === '4k'
+          ? (() => {
+              const ultrawide = filteredRaw.filter((w) => w.width / Math.max(1, w.height) >= 2.0);
+              const standard4k = filteredRaw.filter((w) => w.width / Math.max(1, w.height) < 2.0);
+              const mix: SearchIndexItem[] = [];
+              const maxLen = Math.max(ultrawide.length, standard4k.length);
+              for (let i = 0; i < maxLen && mix.length < 20; i++) {
+                if (ultrawide[i]) mix.push(ultrawide[i]);
+                if (mix.length < 20 && standard4k[i]) mix.push(standard4k[i]);
+              }
+              return mix;
+            })()
+          : filteredRaw
+              .sort((a, b) => {
+                // Prefer 32:9 panoramas first in thematic tabs, then sharp 21:9/4K.
+                const ra = a.width / Math.max(1, a.height) >= 2.8 ? 1 : 0;
+                const rb = b.width / Math.max(1, b.height) >= 2.8 ? 1 : 0;
+                return rb - ra || b.width - a.width;
+              })
+              .slice(0, 20);
 
       pickerGrid.innerHTML = filtered
         .map((w) => {

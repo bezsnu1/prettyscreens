@@ -1,7 +1,7 @@
 ---
 title: "Span One Wallpaper Across Two Monitors on macOS"
 description: "Fix missing macOS Span mode in 30 seconds: split any 32:9 or 4K panorama for MacBook Retina plus external monitors and keep Spaces from resetting."
-h1: "How to span one wallpaper across two monitors on macOS (Sonoma &amp; Sequoia)"
+h1: "How to span one wallpaper across two monitors on macOS (Sonoma & Sequoia)"
 lead: "Plug an external 4K or 1440p display into a MacBook or Mac Studio and you quickly discover a classic Apple omission: macOS has no Span wallpaper button. Because Apple treats every display and Mission Control Space as an independent canvas, stretching one panoramic photo across two Mac screens requires two exact pre-cut files—a task that takes under 30 seconds in your browser with zero paid menu-bar apps."
 breadcrumb: "macOS Dual-Monitor Span Fix"
 group: "Desktop"
