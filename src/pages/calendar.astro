@@ -157,6 +157,7 @@ const jsonLd = [
       if (!cache.has(src)) {
         cache.set(src, new Promise((resolve, reject) => {
           const im = new Image();
+          im.crossOrigin = 'anonymous';
           im.onload = () => resolve(im);
           im.onerror = (e) => { cache.delete(src); reject(e); };
           im.src = src;
@@ -251,7 +252,7 @@ const jsonLd = [
     const buttons = app.querySelectorAll<HTMLButtonElement>('[data-bg]');
     const sync = () => buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bg === bg)));
     const writeHash = () => {
-      const p = new URLSearchParams({ m: field('month').value, bg });
+      const p = new URLSearchParams({ m: field('month').value, bg, ws: field('start').value });
       if (field('size').value !== 'auto') p.set('s', field('size').value);
       history.replaceState(null, '', `#${p}`);
     };
@@ -267,16 +268,21 @@ const jsonLd = [
     form.addEventListener('change', update);
     form.addEventListener('submit', (e) => e.preventDefault());
 
-    document.getElementById('cal-download')?.addEventListener('click', async () => {
+    const calDlBtn = document.getElementById('cal-download') as HTMLButtonElement | null;
+    let downloading = false;
+    calDlBtn?.addEventListener('click', async () => {
+      if (downloading) return;
+      downloading = true;
+      calDlBtn.disabled = true;
       const [w, h] = size();
       status.textContent = 'Preparing your wallpaper…';
       const off = document.createElement('canvas');
-      if (!(await draw(off, w, h))) {
-        status.textContent = 'The photo did not load. Check your connection and try again.';
-        return;
-      }
-      off.toBlob((blob) => {
-        off.width = off.height = 0;
+      try {
+        if (!(await draw(off, w, h))) {
+          status.textContent = 'The photo did not load. Check your connection and try again.';
+          return;
+        }
+        const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
         if (!blob) {
           status.textContent = 'Sorry, your browser could not create the image.';
           return;
@@ -289,12 +295,16 @@ const jsonLd = [
         a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         status.textContent = `Downloaded ${w}×${h}.`;
-      }, 'image/png');
+      } finally {
+        off.width = off.height = 0;
+        downloading = false;
+        calDlBtn.disabled = false;
+      }
     });
 
     // Restore a shared or bookmarked design.
     const p = new URLSearchParams(location.hash.slice(1));
-    for (const [key, name] of [['m', 'month'], ['s', 'size']]) {
+    for (const [key, name] of [['m', 'month'], ['s', 'size'], ['ws', 'start']]) {
       const v = p.get(key);
       if (v && [...field(name).options].some((o) => o.value === v)) field(name).value = v;
     }

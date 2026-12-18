@@ -118,11 +118,13 @@ const searchIndexUrl = await getSearchIndexUrl();
       top: calc(100% + 4px);
       z-index: 20;
       display: grid;
-      min-width: 200px;
+      min-width: 186px;
+      max-width: calc(100vw - 24px);
       padding: 4px;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       background: var(--surface);
+      box-shadow: var(--shadow-card-hover);
     }
     .saved-more-menu button, .saved-restore {
       min-height: 44px;
@@ -136,8 +138,47 @@ const searchIndexUrl = await getSearchIndexUrl();
       cursor: pointer;
     }
     .saved-more-menu button[hidden] { display: none; }
-    /* On phones the buttons wrap under the heading, at the left edge. */
-    @media (max-width: 640px) { .saved-more-menu { right: auto; left: -99px; } }
+    /* Keep the menu inside 360-640px viewports whether actions sit right or wrap below the title. */
+    @media (max-width: 640px) { .saved-more-menu { right: 0; left: auto; min-width: 176px; } }
+    :global(.card-folder-btn) {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 3;
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      background: rgba(12, 12, 14, 0.72);
+      color: #fff;
+      font: inherit;
+      font-size: 1.05rem;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      transition: opacity 0.2s var(--ease), background-color 0.16s var(--ease);
+    }
+    :global(.card:hover .card-folder-btn),
+    :global(.card:focus-within .card-folder-btn) { opacity: 1; }
+    :global(.card-folder-btn:hover) { background: rgba(12, 12, 14, 0.92); }
+    @media (hover: none) {
+      :global(.card-folder-btn) {
+        opacity: 0.9;
+        top: auto;
+        left: auto;
+        right: 52px;
+        bottom: 8px;
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        min-height: 36px;
+      }
+    }
     .saved-hubs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1rem 0 0.25rem; }
     .saved-hubs a {
       display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem;

@@ -109,7 +109,7 @@ if (grid && status && emptyEl) {
     const thumbH = Math.round((600 * item.height) / item.width);
     const badge = item.tier ? `<span class="badge badge-res">${escHtml(item.tier)}</span>` : '';
     const folderBtn = allowFolderAssign
-      ? `<button type="button" class="card-preview-btn" data-assign-folder="${escHtml(item.slug)}" aria-label="Add ${escHtml(item.title)} to folder" title="Add to folder">+</button>`
+      ? `<button type="button" class="card-folder-btn" data-assign-folder="${escHtml(item.slug)}" aria-label="Add ${escHtml(item.title)} to folder" title="Add to folder">+</button>`
       : '';
     return `
       <article class="card" style="background:${safeHex(item.color)}">
@@ -138,9 +138,22 @@ if (grid && status && emptyEl) {
     `;
   };
 
-  const renderFoldersBar = () => {
+  const pruneFolders = (savedSet: Set<string>): Record<string, string[]> => {
+    const raw = readFolders();
+    const cleaned: Record<string, string[]> = {};
+    let changed = false;
+    for (const [name, list] of Object.entries(raw)) {
+      const arr = Array.isArray(list) ? list : [];
+      const next = arr.filter((slug) => savedSet.has(slug));
+      if (next.length !== arr.length) changed = true;
+      cleaned[name] = next;
+    }
+    if (changed) saveFolders(cleaned);
+    return cleaned;
+  };
+
+  const renderFoldersBar = (folders: Record<string, string[]>) => {
     if (!folderPills) return;
-    const folders = readFolders();
     const names = Object.keys(folders);
     if (activeFolder !== 'all' && !folders[activeFolder]) activeFolder = 'all';
     folderPills.innerHTML = [
@@ -155,7 +168,6 @@ if (grid && status && emptyEl) {
   const render = async () => {
     const savedSlugs = readStringList(SAVED_KEY);
     const recentSlugs = readStringList(RECENT_KEY);
-    const folders = readFolders();
 
     let all: SearchIndexItem[] = [];
     try {
@@ -167,6 +179,7 @@ if (grid && status && emptyEl) {
 
     const bySlug = new Map(all.map((item) => [item.slug, item]));
     const savedSet = new Set(savedSlugs);
+    const folders = pruneFolders(savedSet);
     const savedItems = savedSlugs.map((s) => bySlug.get(s)).filter((w): w is SearchIndexItem => Boolean(w));
 
     // Shared list preview & one-click import from #s=slug1,slug2
@@ -190,7 +203,7 @@ if (grid && status && emptyEl) {
       }
     }
 
-    renderFoldersBar();
+    renderFoldersBar(folders);
 
     if (savedItems.length === 0) {
       grid.innerHTML = '';
@@ -435,6 +448,8 @@ if (grid && status && emptyEl) {
   clearBtn?.addEventListener('click', () => {
     if (!window.confirm('Remove every saved wallpaper from this browser?')) return;
     localStorage.removeItem(SAVED_KEY);
+    localStorage.removeItem(FOLDERS_KEY);
+    activeFolder = 'all';
     window.dispatchEvent(new Event('wh-saved-updated'));
     window.whToast?.('Cleared saved bookmarks');
     void render();

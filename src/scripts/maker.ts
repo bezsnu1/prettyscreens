@@ -1716,17 +1716,34 @@ function init(app: HTMLElement) {
 
   const shareBtn = document.getElementById('mk-share') as HTMLButtonElement | null;
   if (shareBtn && 'canShare' in navigator) {
-    const [, ext] = mimeOf(st.fmt);
-    shareBtn.hidden = !navigator.canShare({ files: [new File([''], `x.${ext}`, { type: 'image/png' })] });
+    const [initMime, initExt] = mimeOf(st.fmt);
+    shareBtn.hidden = !navigator.canShare({ files: [new File([''], `x.${initExt}`, { type: initMime })] });
     shareBtn.addEventListener('click', async () => {
-      const [w, h] = sizeOf(st.size);
-      const r = await makeBlobFor(w, h);
-      if (!r) return;
+      if (exporting) return;
+      exporting = true;
+      shareBtn.disabled = true;
       try {
-        await navigator.share({ files: [new File([r.blob], `my-wallpaper-${r.w}x${r.h}.${r.ext}`, { type: r.blob.type })] });
-        status.textContent = 'Shared.';
-      } catch {
-        status.textContent = 'Not shared. You can use Download instead.';
+        const [w, h] = sizeOf(st.size);
+        status.textContent = 'Preparing your wallpaper…';
+        const r = await makeBlobFor(w, h);
+        if (!r) {
+          status.textContent = 'Sorry, your browser could not create the image.';
+          return;
+        }
+        const file = new File([r.blob], `my-wallpaper-${r.w}x${r.h}.${r.ext}`, { type: r.blob.type || 'image/png' });
+        if (typeof navigator.canShare === 'function' && !navigator.canShare({ files: [file] })) {
+          status.textContent = 'This format cannot be shared here. Use Download instead.';
+          return;
+        }
+        try {
+          await navigator.share({ files: [file] });
+          status.textContent = 'Shared.';
+        } catch {
+          status.textContent = 'Not shared. You can use Download instead.';
+        }
+      } finally {
+        exporting = false;
+        shareBtn.disabled = false;
       }
     });
   }

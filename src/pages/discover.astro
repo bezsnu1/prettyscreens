@@ -196,7 +196,7 @@ const AD_EVERY = 8;
           if (!ssr) return;
           const q = new URLSearchParams(location.search);
           const reqSlug = q.get('w');
-          if (window.innerWidth > 820 || (reqSlug && reqSlug !== ssr.getAttribute('data-slug')) || q.get('collection') || q.get('tag')) {
+          if (window.innerWidth > 820 || (reqSlug && reqSlug !== ssr.getAttribute('data-slug')) || q.get('collection') || q.get('tag') || q.get('mood') || q.get('color')) {
             ssr.setAttribute('data-ssr-hide', '1');
           }
         } catch {}

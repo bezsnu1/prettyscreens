@@ -99,10 +99,12 @@ if (seeds.length && sec && pGrid) {
       pGrid.innerHTML = ranked
         .map((item) => {
           const h = Math.round((600 * item.height) / item.width);
-          return `<article class="card" style="background:${safeHex(item.color)}"><a class="card-link" href="/wallpaper/${encodeURIComponent(item.slug)}/" aria-label="${escHtml(item.title)}"><img class="card-img is-loaded" src="${escHtml(item.thumb)}" alt="${escHtml(item.title)}" width="600" height="${h}" loading="lazy" decoding="async" /><span class="card-overlay"><span class="card-title">${escHtml(item.title)}</span></span></a></article>`;
+          const dlAttr = item.dl ? ` data-qp-dl="${escHtml(item.dl)}"` : '';
+          return `<article class="card" style="background:${safeHex(item.color)}"><a class="card-link" href="/wallpaper/${encodeURIComponent(item.slug)}/" aria-label="${escHtml(item.title)}"><img class="card-img is-loaded" src="${escHtml(item.thumb)}" alt="${escHtml(item.title)}" width="600" height="${h}" loading="lazy" decoding="async" /><span class="card-overlay"><span class="card-title">${escHtml(item.title)}</span><span class="card-sub">${escHtml(item.category)} · ${item.width}×${item.height}</span></span></a><button type="button" class="card-preview-btn" data-quick-preview${dlAttr} aria-label="Quick preview" title="Quick preview"><svg width="15" height="15" aria-hidden="true"><use href="#ic-eye" /></svg></button><button type="button" class="card-save-btn" data-quick-save="${escHtml(item.slug)}" aria-pressed="false" aria-label="Save ${escHtml(item.title)}" title="Save to bookmarks"><svg width="15" height="15" fill="none" aria-hidden="true"><use href="#ic-bookmark" /></svg></button></article>`;
         })
         .join('');
       sec.hidden = false;
+      window.dispatchEvent(new Event('wh-saved-updated'));
     })
     .catch(() => {});
 }

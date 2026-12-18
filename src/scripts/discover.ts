@@ -130,6 +130,8 @@ if (shell && feed) {
       else url.searchParams.delete('tag');
       if (filters.mood !== 'all') url.searchParams.set('mood', filters.mood);
       else url.searchParams.delete('mood');
+      if (filters.color) url.searchParams.set('color', filters.color);
+      else url.searchParams.delete('color');
       history.replaceState(null, '', url);
     } catch {}
   };
@@ -878,7 +880,8 @@ if (shell && feed) {
       addCrop(desktopOpts, '4K UHD', 3840, 2160);
       addCrop(desktopOpts, 'MacBook / Laptop', 2880, 1800);
       addCrop(ultraOpts, 'Ultrawide 21:9', 3440, 1440);
-      addCrop(ultraOpts, 'Dual Monitor', 3840, 1080);
+      addCrop(ultraOpts, 'Dual Monitor 2×FHD', 3840, 1080);
+      addCrop(ultraOpts, 'Dual Monitor 2×2K', 5120, 1440);
     }
 
     const groupBlock = (title: string, list: string[]) =>
@@ -1373,6 +1376,10 @@ if (shell && feed) {
       if (DISCOVER_MOODS.some((m) => m.id === moodParam && m.id !== 'all')) {
         filters.mood = moodParam;
         toggleMoodStrip(true);
+      }
+      const colorParam = (params.get('color') || '').toLowerCase().trim();
+      if (colorParam && items.some((w) => (w.colorFamily || '').toLowerCase() === colorParam)) {
+        filters.color = colorParam;
       }
       syncFilterChrome();
 

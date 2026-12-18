@@ -313,14 +313,19 @@ const THEMES = [
     form.addEventListener('change', schedule);
     form.addEventListener('submit', (e) => e.preventDefault());
 
-    document.getElementById('yp-download')?.addEventListener('click', async () => {
+    const ypDlBtn = document.getElementById('yp-download') as HTMLButtonElement | null;
+    let downloading = false;
+    ypDlBtn?.addEventListener('click', async () => {
+      if (downloading) return;
+      downloading = true;
+      ypDlBtn.disabled = true;
       const s = state();
       const [w, h] = sizeOf(s.size);
       status.textContent = 'Preparing your wallpaper…';
       const off = document.createElement('canvas');
-      await draw(w, h, off);
-      off.toBlob((blob) => {
-        off.width = off.height = 0;
+      try {
+        await draw(w, h, off);
+        const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
         if (!blob) {
           status.textContent = 'Sorry, your browser could not create the image.';
           return;
@@ -336,7 +341,11 @@ const THEMES = [
           h >= w
             ? `Downloaded ${w}×${h}. Set it as your lock screen, and come back for a fresh copy next week.`
             : `Downloaded ${w}×${h}. Set it as your desktop background, and come back for a fresh copy next week.`;
-      }, 'image/png');
+      } finally {
+        off.width = off.height = 0;
+        downloading = false;
+        ypDlBtn.disabled = false;
+      }
     });
 
     document.getElementById('yp-copy')?.addEventListener('click', async () => {
