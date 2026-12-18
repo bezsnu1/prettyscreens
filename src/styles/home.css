@@ -356,6 +356,15 @@
   .home-gallery .fbar-toggle { padding: 0 0.68rem; font-size: 0.8rem; min-height: 36px; }
   .home-gallery .fbar-count { flex: 0 0 auto; margin-left: auto; font-size: 0.78rem; }
 }
+@media (max-width: 640px) {
+  /* Deterministic 2-row sticky bar on phones so webfont load never wraps Filters mid-paint (CLS = 0). */
+  .home-gallery .fbar-lead,
+  .home-gallery .fbar-sort { order: 1; }
+  .home-gallery .fbar::after { content: ''; order: 2; flex-basis: 100%; height: 0; margin-top: -0.45rem; }
+  .home-gallery .fbar-toggle,
+  .home-gallery .fbar-clear,
+  .home-gallery .fbar-count { order: 3; }
+}
 
 .home-gallery { margin-top: 0.85rem; }
 .grid-mid-break[hidden] { display: none; }
