@@ -364,6 +364,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.170 Tag pages: link to the parent category and sibling tags** (done 2026-12-18: related tags already existed; added a "by category" chip row with counts in `src/pages/tag/[tag].astro`) — check `src/pages/tag/` for dead ends the same way and add compact chip rows if missing.
 - [ ] **A.171 Lighthouse on a wallpaper page and a category page where Lighthouse is installed** — same as A.167; the runner has Chromium but no Lighthouse.
 
+- [x] **A.172 Guide: wallpaper for photo and video editing (11.4)** (done 2026-12-18, `src/pages/guides/photo-video-editing-wallpaper.astro`, listed in guides index and llms.txt, linked from the 4K monitor settings guide).
+- [ ] **A.173 VISIBLE: retry A.77 pomegranate or A.126 walnuts as a code-rendered Christmas wallpaper (11.1)** — read the Rejected ideas in `docs/PROCEDURAL_ART.md` first; needs a full run on its own.
+- [ ] **A.174 Audit the guides index at 390px (11.3)** — check the new "Creative" badge card and the topic chips still read cleanly (`src/pages/guides/index.astro`).
+
 ## Completed Log
 - 2026-12-18: A.170: tag pages now end with a "by category" chip row (counts) linking to category pages; related tags were already present. Build passes.
 - 2026-12-18: A.169: category pages now show popular subject chips and links to other categories (audited `/category/abstract/` at 390px first). Added A.170-A.171. Build passes (1826 pages).
@@ -838,3 +842,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-17**: A.145: Lighthouse mobile on `/ipad/` (100 on reruns, CLS 0; one outlier run had a TBT spike, not reproducible), grid placeholders reserve space via width/height. No code change. Build passes (1810 pages). Next: A.36 / A.77 / A.126 retries or another new motif.
 - **2026-12-18**: 11.3: audited `/guides/` and `/about/` at 390px (clean); About now links to guides and collections (A.158). Added A.159–A.161. Build passes. Next: A.36 / A.77 / A.126 procedural wallpapers (visible work).
 - **2026-12-18**: A.162/A.164: shortened homepage hero copy and search placeholder so nothing clips at 390px; checked the hero count excludes quotes. Next: A.163, then A.36 / A.77 / A.126 procedural wallpapers.
+- **2026-12-18**: 11.4: new guide `/guides/photo-video-editing-wallpaper/` (neutral dim wallpaper for colour work, two monitors, room light); listed in guides index and llms.txt, linked from the 4K monitor settings guide. Next: A.173 procedural wallpaper retry.
