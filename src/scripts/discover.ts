@@ -633,17 +633,20 @@ if (shell && feed) {
     return el ? { slug: el.dataset.slug, orient: el.dataset.orient, im } : null;
   })();
 
-  const reset = (startSlug?: string) => {
+  const reset = (startSlug?: string, excludeFirstSlug?: string) => {
     window.clearTimeout(dwellTimer);
     activeSlideSlug = '';
     activeSlideEnteredAt = 0;
 
     const fitsDevice = !ssr?.orient || (ssr.orient === 'portrait') === isPhoneViewport();
     const hasFilter = filters.mood !== 'all' || Boolean(filters.collection || filters.tag || filters.color);
-    const keep = ssr && !startSlug && fitsDevice && !hasFilter ? ssr : null;
+    const keep = ssr && !startSlug && !excludeFirstSlug && fitsDevice && !hasFilter ? ssr : null;
     ssr = null;
 
     order = computeOrder(startSlug || keep?.slug);
+    if (excludeFirstSlug && order.length > 1 && order[0]?.id === excludeFirstSlug) {
+      order.push(order.shift()!);
+    }
     rendered = 0;
     current = 0;
 
@@ -1364,6 +1367,13 @@ if (shell && feed) {
       for (const w of items) itemById.set(w.id, w);
 
       const params = new URLSearchParams(window.location.search);
+      const orientParam = (params.get('orient') || '').toLowerCase().trim();
+      if (orientParam === 'portrait' || orientParam === 'landscape') {
+        mode = orientParam;
+        shell.querySelectorAll<HTMLElement>('[data-mode]').forEach((x) => {
+          x.setAttribute('aria-pressed', String(x.getAttribute('data-mode') === mode));
+        });
+      }
       const colParam = params.get('collection') || '';
       if (colParam && items.some((w) => w.collections?.includes(colParam))) {
         filters.collection = colParam;
@@ -1377,14 +1387,44 @@ if (shell && feed) {
         filters.mood = moodParam;
         toggleMoodStrip(true);
       }
+      const catParam = (params.get('cat') || '').toLowerCase().trim() as DiscoverMood;
+      if (filters.mood === 'all' && catParam && DISCOVER_MOODS.some((m) => m.id === catParam && m.id !== 'all')) {
+        filters.mood = catParam;
+        toggleMoodStrip(true);
+      }
       const colorParam = (params.get('color') || '').toLowerCase().trim();
       if (colorParam && items.some((w) => (w.colorFamily || '').toLowerCase() === colorParam)) {
         filters.color = colorParam;
       }
+      const fromParam = (params.get('from') || '').trim();
+      const seedItem = fromParam ? itemById.get(fromParam) : undefined;
+      if (seedItem) {
+        // In-session similarity seed from a wallpaper page (does not overwrite persisted taste profile).
+        tasteProfile = applyTasteSignal(tasteProfile, seedItem, 'more');
+        if (!filters.collection && !filters.tag && !filters.color && filters.mood === 'all') {
+          const seedTags = (seedItem.tags || []).map((t) => t.toLowerCase());
+          const seedCat = (seedItem.category || '').toLowerCase() as DiscoverMood;
+          const genericSkip = new Set(['desktop', 'phone', '4k', '2k', 'hd', 'minimal', 'modern', 'calm', 'dark', 'light', 'aesthetic', 'wallpaper', 'amoled', 'oled']);
+          const specificTag = seedTags.find(
+            (t) => !genericSkip.has(t) && items.filter((w) => (w.tags || []).some((x) => x.toLowerCase() === t)).length >= 6,
+          );
+          if (seedTags.includes('amoled') || seedTags.includes('oled')) {
+            filters.mood = 'amoled';
+            toggleMoodStrip(true);
+          } else if (specificTag && !DISCOVER_MOODS.some((m) => m.id === seedCat && m.id !== 'all')) {
+            filters.tag = specificTag;
+          } else if (DISCOVER_MOODS.some((m) => m.id === seedCat && m.id !== 'all')) {
+            filters.mood = seedCat;
+            toggleMoodStrip(true);
+          } else if (seedItem.colorFamily) {
+            filters.color = seedItem.colorFamily.toLowerCase();
+          }
+        }
+      }
       syncFilterChrome();
 
       const start = params.get('w') || undefined;
-      reset(start);
+      reset(start, !start && seedItem ? seedItem.id : undefined);
       feed.setAttribute('aria-busy', 'false');
     })
     .catch((e) => {

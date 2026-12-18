@@ -25,11 +25,15 @@ interface Props {
   hideDevice?: boolean;
   /** Show a quiet Random wallpaper button inside the filter bar. */
   showRandom?: boolean;
+  /** Keep the control bar sticky below the site header while scrolling the gallery. */
+  stickyBar?: boolean;
+  /** Number of visible cards before rendering the optional `mid-break` slot. */
+  midBreakAfter?: number;
   /** How many leading cards load eagerly (short pages where the whole grid is near the top). */
   eagerCount?: number;
 }
 
-const { items: rawItems, filterable = false, pageSize = 24, maxSsrItems = 72, deviceDefault = false, order = 'newest', ranked, moreSrc, moreCount = 0, hideDevice = false, showRandom = false, eagerCount = 4 } = Astro.props;
+const { items: rawItems, filterable = false, pageSize = 24, maxSsrItems = 72, deviceDefault = false, order = 'newest', ranked, moreSrc, moreCount = 0, hideDevice = false, showRandom = false, stickyBar = false, midBreakAfter = 12, eagerCount = 4 } = Astro.props;
 const totalCount = rawItems.length;
 const featured = order === 'featured';
 const entries = ranked ?? (featured ? curateOrder(rawItems) : rawItems).slice(0, maxSsrItems).map((wp, rank) => ({ wp, rank }));
@@ -39,15 +43,16 @@ const shownTotal = items.length + (moreSrc ? moreCount : 0);
 const scope = filterable && totalCount > shownTotal ? await cardScope(new Set(rawItems.map((w) => w.id))) : undefined;
 const orientCounts = new Map<string, number>();
 const cardList = entries.map(({ wp, rank }, i) => {
-  let initialHidden = i >= pageSize;
-  if (deviceDefault) {
-    const o = wp.data.orientation;
-    const n = orientCounts.get(o) ?? 0;
-    orientCounts.set(o, n + 1);
-    initialHidden = n >= pageSize;
-  }
-  return { wp, rank, i, initialHidden };
+  const o = wp.data.orientation;
+  const n = orientCounts.get(o) ?? 0;
+  orientCounts.set(o, n + 1);
+  const posInDevice = deviceDefault ? n : i;
+  const initialHidden = posInDevice >= pageSize;
+  return { wp, rank, i, posInDevice, initialHidden };
 });
+const hasMidBreak = Astro.slots.has('mid-break');
+const headCards = hasMidBreak ? cardList.filter((c) => c.posInDevice < midBreakAfter) : [];
+const tailCards = hasMidBreak ? cardList.filter((c) => c.posInDevice >= midBreakAfter) : cardList;
 const initialShown = Math.min(items.length, pageSize);
 const initialCountText = moreSrc
   ? `Showing ${initialShown}`
@@ -193,8 +198,9 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
   data-all-mask={scope?.mask}
 >
   {filterable && items.length > 0 && (
-    <div class="fbar-wrap" role="region" aria-label="Sort and filter wallpapers">
+    <div class:list={['fbar-wrap', stickyBar && 'is-sticky']} role="region" aria-label="Sort and filter wallpapers">
       <div class="fbar">
+        <slot name="bar-lead" />
         <div class="fbar-sort" role="group" aria-label="Sort">
           {featured && <button type="button" class="fbar-btn is-active" data-sort-btn="featured" aria-pressed="true">Featured</button>}
           <button type="button" class={`fbar-btn${featured ? '' : ' is-active'}`} data-sort-btn="newest" aria-pressed={featured ? 'false' : 'true'}>Newest</button>
@@ -392,10 +398,25 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
     </div>
   )}
 
-  <div class="grid-box">
-    <div class="grid" data-grid-container data-density="balanced">
+  {hasMidBreak && (
+    <div class="grid-box" data-grid-head-box>
+      <div class="grid" data-grid-container data-grid-head data-density="balanced">
+        {/* With deviceDefault the first SSR cards may be hidden for this device, so none are eager */}
+        {headCards.map(({ wp, rank, i, initialHidden }) => <WallpaperCard wp={wp} eager={!deviceDefault && i < eagerCount} lowPriority={i >= eagerCount} hidden={initialHidden} rank={rank} filterMeta={interactive} />)}
+      </div>
+    </div>
+  )}
+
+  {hasMidBreak && (
+    <div class="grid-mid-break" data-grid-mid-break data-mid-break-after={midBreakAfter}>
+      <slot name="mid-break" />
+    </div>
+  )}
+
+  <div class="grid-box" data-grid-tail-box>
+    <div class="grid" data-grid-container data-grid-tail data-density="balanced">
       {/* With deviceDefault the first SSR cards may be hidden for this device, so none are eager */}
-      {cardList.map(({ wp, rank, i, initialHidden }) => <WallpaperCard wp={wp} eager={!deviceDefault && i < eagerCount} lowPriority={i >= eagerCount} hidden={initialHidden} rank={rank} filterMeta={interactive} />)}
+      {tailCards.map(({ wp, rank, i, initialHidden }) => <WallpaperCard wp={wp} eager={!deviceDefault && i < eagerCount} lowPriority={i >= eagerCount} hidden={initialHidden} rank={rank} filterMeta={interactive} />)}
     </div>
   </div>
 

@@ -6,7 +6,8 @@ import '../styles/home.css';
 import Grid from '../components/Grid.astro';
 import Ad from '../components/Ad.astro';
 import { SITE } from '../site.config.mjs';
-import { COLOR_META, getBrowseWallpapers, img, titleCase, slugify, type ColorFamily } from '../lib/utils';
+import { COLOR_META, curateOrder, getBrowseWallpapers, img, titleCase, slugify, type ColorFamily } from '../lib/utils';
+import { filterCollectionWallpapers, liveCollections } from '../lib/collections';
 import { builtSeasons } from '../lib/seasons';
 import { homeGallery, HOME_MORE_URL } from '../lib/home-gallery';
 import { getMatchingSets } from '../lib/pairs';
@@ -76,6 +77,32 @@ const categoryMeta = categories.map((cat) => {
 
 const colorIds: ColorFamily[] = ['black', 'blue', 'purple', 'red', 'pink', 'orange', 'green', 'white'];
 const colors = colorIds.map((id) => [id, COLOR_META[id].label] as const);
+
+// 6 curated non-motivation collections shown as a mid-gallery rhythm break after the first 12 wallpapers.
+const allLiveCollections = liveCollections(all);
+const FEATURED_COLLECTION_SLUGS = [
+  'amoled-dark',
+  'cinematic-night-cars-4k',
+  'calm-minimal',
+  'nordic-nature',
+  'warm-golden-hour',
+  'deep-space-cosmos',
+];
+const usedColCovers = new Set<string>();
+const featuredCollections = FEATURED_COLLECTION_SLUGS.map((slug) => allLiveCollections.find((c) => c.slug === slug && !c.includeMotivation))
+  .filter((c): c is NonNullable<typeof c> => Boolean(c))
+  .map((col) => {
+    const items = filterCollectionWallpapers(col, all);
+    const ordered = curateOrder(items);
+    const fitted = col.coverFilter ? ordered.filter(col.coverFilter) : ordered;
+    const pool = fitted.length ? fitted : ordered;
+    const fresh = pool.filter((w) => !usedColCovers.has(w.id));
+    const cand = fresh.length ? fresh : pool;
+    const cover = cand.find((w) => w.data.orientation === 'landscape') || cand[0];
+    if (cover) usedColCovers.add(cover.id);
+    return { slug: col.slug, title: col.title, count: items.length, cover };
+  })
+  .filter((c) => c.count > 0 && Boolean(c.cover));
 
 const siteHomeUrl = new URL('/', Astro.site).href;
 const organizationJsonLd = {
@@ -156,18 +183,32 @@ const websiteJsonLd = {
         <input id="hero-search-input" type="search" name="q" placeholder="Try “green 4K”" autocomplete="off" />
         <button type="submit" class="btn">Search</button>
       </form>
-      <nav class="hero-links" aria-label="Featured hubs">
+      <nav class="hero-links" aria-label="Browse by screen and format">
         <a href="/4k/">4K UHD</a>
+        <a href="/phone/">Phone</a>
         <a href="/amoled/">AMOLED</a>
-        <a href="/matching/">Matching sets <span>{matchingSets.length}</span></a>
-        <a href="/foldable/">Foldable</a>
+        <a href="/ultrawide/">Ultrawide 21:9</a>
         <a href="/devices/odyssey-g9/">Dual 32:9</a>
-        <a href="/calendar/">Calendar</a>
+        <a href="/matching/">Matching sets <span>{matchingSets.length}</span></a>
         {seasonLinks.map((s) => (
           <a href={`/${s.slug}/`} data-season-months={s.months.join(',')} hidden={s !== buildSeason}>{s.name}</a>
         ))}
         <a href="/motivation/2027-goals/" data-inseason-months="11,12,1" hidden={![11, 12, 1].includes(buildMonth)}>2027 goals</a>
         {SITE.premiumEnabled && <a href="/premium/">Premium</a>}
+      </nav>
+      <nav class="hero-colors" aria-label="Browse by color">
+        <span class="hero-colors-label">Color</span>
+        {colorIds.map((id) => (
+          <a
+            href={`/color/${id}/`}
+            class="hero-color-dot"
+            aria-label={`Browse ${COLOR_META[id].label} wallpapers`}
+            title={COLOR_META[id].label}
+            style={`--dot:${COLOR_META[id].swatch}`}
+          >
+            <span class="sr-only">{COLOR_META[id].label}</span>
+          </a>
+        ))}
       </nav>
     </div>
     {featured && (
@@ -183,14 +224,35 @@ const websiteJsonLd = {
   </section>
 
   <section aria-labelledby="latest-heading" class="home-gallery">
-    <div class="section-head">
-      <h2 id="latest-heading">Gallery</h2>
-      <div class="text-tabs" id="home-device-bar" role="group" aria-label="Device">
-        <button type="button" data-orient="landscape" aria-pressed="true">Desktop</button>
-        <button type="button" data-orient="portrait" aria-pressed="false">Phone</button>
+    <h2 id="latest-heading" class="sr-only">Wallpaper gallery</h2>
+    <Grid items={all} ranked={gallery.ssr} moreSrc={HOME_MORE_URL} moreCount={gallery.more.length} filterable={true} deviceDefault={true} order="featured" hideDevice={true} showRandom={true} stickyBar={true} midBreakAfter={12}>
+      <div slot="bar-lead" class="fbar-lead">
+        <div class="text-tabs" id="home-device-bar" role="group" aria-label="Device">
+          <button type="button" data-orient="landscape" aria-pressed="true">Desktop</button>
+          <button type="button" data-orient="portrait" aria-pressed="false">Phone</button>
+        </div>
       </div>
-    </div>
-    <Grid items={all} ranked={gallery.ssr} moreSrc={HOME_MORE_URL} moreCount={gallery.more.length} filterable={true} deviceDefault={true} order="featured" hideDevice={true} showRandom={true} />
+
+      {featuredCollections.length > 0 && (
+        <section slot="mid-break" class="home-col-break" aria-labelledby="home-collections-heading">
+          <div class="section-head home-col-head">
+            <h2 id="home-collections-heading">Curated collections</h2>
+            <a class="section-link" href="/collections/">All {allLiveCollections.length} collections →</a>
+          </div>
+          <div class="home-col-rail">
+            {featuredCollections.map((col) => (
+              <a class="home-col-card" href={`/collections/${col.slug}/`} style={`background:${col.cover!.data.color}`}>
+                <img src={img(col.cover!.data.thumb)} alt={col.title} width="320" height="200" loading="lazy" decoding="async" />
+                <span class="home-col-info">
+                  <span class="home-col-title">{col.title}</span>
+                  <span class="home-col-count">{col.count}</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+    </Grid>
     {all.length > 48 && (
       <div class="center-row">
         <a class="btn secondary" href="/search/">Browse all {all.length} wallpapers</a>
@@ -205,6 +267,51 @@ const websiteJsonLd = {
       <a class="section-link" href="/saved/">Your saved →</a>
     </div>
     <div class="grid personal-grid" id="personal-grid"></div>
+  </section>
+
+  <section aria-labelledby="home-tools-heading" class="home-tools">
+    <div class="section-head">
+      <h2 id="home-tools-heading">Free wallpaper tools</h2>
+      <a class="section-link" href="/tools/">All tools →</a>
+    </div>
+    <div class="home-tools-grid">
+      <a class="home-tool-card" href="/create/">
+        <span class="home-tool-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14" /></svg>
+        </span>
+        <span class="home-tool-body">
+          <span class="home-tool-title">Wallpaper Maker</span>
+          <span class="home-tool-desc">Add text, crop, or build custom 4K and phone wallpapers right in your browser.</span>
+        </span>
+      </a>
+      <a class="home-tool-card" href="/discover/">
+        <span class="home-tool-icon" aria-hidden="true">
+          <svg width="20" height="20"><use href="#ic-feed" /></svg>
+        </span>
+        <span class="home-tool-body">
+          <span class="home-tool-title">Fullscreen Feed</span>
+          <span class="home-tool-desc">Swipe full-screen 4K and OLED phone wallpapers filtered by mood or color.</span>
+        </span>
+      </a>
+      <a class="home-tool-card" href="/matching/">
+        <span class="home-tool-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="13" height="10" rx="2" /><path d="M6.5 18h5M9 14.5V18" /><rect x="15.5" y="7.5" width="6" height="12" rx="1.6" /></svg>
+        </span>
+        <span class="home-tool-body">
+          <span class="home-tool-title">Matching Sets</span>
+          <span class="home-tool-desc">Coordinated 4K desktop and upright phone lock-screen pairs from the same scene.</span>
+        </span>
+      </a>
+      <a class="home-tool-card" href="/calendar/">
+        <span class="home-tool-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.25" y="4.75" width="17.5" height="15.5" rx="2.6" /><path d="M7.5 3v3.5M16.5 3v3.5M3.25 9.5h17.5" /></svg>
+        </span>
+        <span class="home-tool-body">
+          <span class="home-tool-title">Calendar Maker</span>
+          <span class="home-tool-desc">Minimalist monthly calendar backgrounds sized for desktop monitors and phones.</span>
+        </span>
+      </a>
+    </div>
   </section>
 
   {featuredPairs.length > 0 && (

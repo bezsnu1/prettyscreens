@@ -83,6 +83,16 @@ const hasMore = totalPoolCount > quickStripSlugs.length + initialItems.length;
         <button type="button" class="wp-pill wp-pill-surprise" id="wp-surprise-btn">
           Surprise me
         </button>
+        {!isMotivation && (
+          <a
+            class="wp-pill wp-pill-feed"
+            href={`/discover/?from=${encodeURIComponent(slug)}&orient=${encodeURIComponent(orientation)}`}
+            rel="nofollow"
+          >
+            <svg width="14" height="14" aria-hidden="true"><use href="#ic-feed" /></svg>
+            <span>Swipe similar in Feed</span>
+          </a>
+        )}
       </div>
     </div>
 

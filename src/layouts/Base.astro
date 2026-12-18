@@ -60,17 +60,18 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
 const pathname = Astro.url.pathname;
 
-// Header (owner 2026-12-05: "simple for young and old"): four plain links with icons, one clear
-// "Make your own" button, then Saved and the theme switch. Collections live in the footer and homepage.
+// Header: clear primary links (Desktop, Phone, Collections, Feed, Motivation), one "Make your own" CTA, Random, Saved and theme switch.
 const NAV_ICONS: Record<string, string> = {
   desktop: '<rect x="2.75" y="4" width="18.5" height="12.5" rx="2.6"/><path d="M8.5 20h7M12 16.5V20"/>',
   phone: '<rect x="6.5" y="2.75" width="11" height="18.5" rx="2.8"/><path d="M10.25 18.25h3.5"/>',
+  collections: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>',
 };
 const navLinks = [
   { href: '/desktop/', label: 'Desktop', match: '/desktop/', icon: NAV_ICONS.desktop },
   { href: '/phone/', label: 'Phone', match: '/phone/', icon: NAV_ICONS.phone },
-  { href: '/motivation/', label: 'Motivation', match: '/motivation/', iconId: 'ic-motivation' },
+  { href: '/collections/', label: 'Collections', match: '/collections/', icon: NAV_ICONS.collections },
   { href: '/discover/', label: 'Feed', match: '/discover/', iconId: 'ic-feed' },
+  { href: '/motivation/', label: 'Motivation', match: '/motivation/', iconId: 'ic-motivation' },
   ...(SITE.premiumEnabled ? [{ href: '/premium/', label: 'Premium', match: '/premium/', iconId: 'ic-motivation' }] : []),
 ];
 const onSaved = pathname.startsWith('/saved/');
@@ -379,9 +380,9 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
         </svg>
         <span>Home</span>
       </a>
-      <a href="/discover/" class={pathname.startsWith('/discover/') ? 'is-active' : undefined} aria-current={pathname.startsWith('/discover/') ? 'page' : undefined}>
-        <svg width="20" height="20" aria-hidden="true"><use href="#ic-feed" /></svg>
-        <span>Feed</span>
+      <a href="/search/" class={pathname.startsWith('/search/') ? 'is-active' : undefined} aria-current={pathname.startsWith('/search/') ? 'page' : undefined}>
+        <svg width="20" height="20" aria-hidden="true"><use href="#ic-search" /></svg>
+        <span>Search</span>
       </a>
       <a href="/create/" class:list={['tabbar-make', onCreate && 'is-active']} aria-current={onCreate ? 'page' : undefined}>
         <span class="tabbar-make-dot">
@@ -389,9 +390,9 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
         </span>
         <span>Make</span>
       </a>
-      <a href="/motivation/" class={pathname.startsWith('/motivation/') && !onCreate ? 'is-active' : undefined} aria-current={pathname.startsWith('/motivation/') && !onCreate ? 'page' : undefined}>
-        <svg width="20" height="20" aria-hidden="true"><use href="#ic-motivation" /></svg>
-        <span>Motivation</span>
+      <a href="/discover/" class={pathname.startsWith('/discover/') ? 'is-active' : undefined} aria-current={pathname.startsWith('/discover/') ? 'page' : undefined}>
+        <svg width="20" height="20" aria-hidden="true"><use href="#ic-feed" /></svg>
+        <span>Feed</span>
       </a>
       <a href="/saved/" class={pathname.startsWith('/saved/') ? 'is-active' : undefined} aria-current={pathname.startsWith('/saved/') ? 'page' : undefined}>
         <span class="tabbar-icon-wrap">

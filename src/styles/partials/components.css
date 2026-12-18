@@ -300,7 +300,10 @@
 
 /* Minimal gallery sort bar & collapsible filter drawer */
 .fbar-wrap { margin: 0.35rem 0 1.15rem; }
+.fbar-wrap.is-sticky { position: sticky; top: calc(var(--header-h, 60px) + env(safe-area-inset-top, 0px)); z-index: 30; margin: 0 0 0.85rem; padding: 0.55rem 0; background: var(--header-bg); -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px); border-bottom: 1px solid var(--border); }
+.fbar-wrap.is-sticky .fbar-drawer { max-height: calc(100dvh - 140px); overflow-y: auto; }
 .fbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.65rem; }
+.fbar-lead { display: inline-flex; align-items: center; gap: 0.5rem; }
 .fbar-sort { display: inline-flex; align-items: center; padding: 3px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); gap: 2px; }
 .fbar-sort .fbar-btn { min-height: 32px; padding: 0 0.8rem; border: 0; font-size: 0.84rem; color: var(--muted); }
 .fbar-sort .fbar-btn:hover { color: var(--text); }

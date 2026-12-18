@@ -6,7 +6,11 @@ function initGrid(root: HTMLElement): void {
   if (root.dataset.gridInit === '1') return;
   root.dataset.gridInit = '1';
 
-  const container = root.querySelector<HTMLElement>('[data-grid-container]');
+  const headContainer = root.querySelector<HTMLElement>('[data-grid-head]');
+  const tailBox = root.querySelector<HTMLElement>('[data-grid-tail-box]');
+  const midBreakEl = root.querySelector<HTMLElement>('[data-grid-mid-break]');
+  const midBreakAfter = Number(midBreakEl?.getAttribute('data-mid-break-after')) || 12;
+  const container = root.querySelector<HTMLElement>('[data-grid-tail]') || root.querySelector<HTMLElement>('[data-grid-container]');
   if (!container) return;
 
   const pageSize = Number(root.getAttribute('data-page-size')) || 24;
@@ -32,7 +36,7 @@ function initGrid(root: HTMLElement): void {
       ? rawSort
       : defaultSort;
 
-  const cards = Array.from(container.querySelectorAll<HTMLElement>('.card'));
+  const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-grid-container] .card'));
   const emptyEl = root.querySelector<HTMLElement>('[data-filter-empty]');
   const countEl = root.querySelector<HTMLElement>('[data-filter-count]');
   const loadMoreWrap = root.querySelector<HTMLElement>('[data-load-more-wrap]');
@@ -420,10 +424,12 @@ function initGrid(root: HTMLElement): void {
       });
     }
 
-    // Re-append only when the order actually changed (keeps ad iframes in place).
-    const currentOrder = Array.from(container.querySelectorAll<HTMLElement>('.card'));
-    if (sorted.some((card, i) => currentOrder[i] !== card)) {
-      sorted.forEach((card) => container.appendChild(card));
+    // Re-append only when the order actually changed (keeps ad iframes and SSR layout in place).
+    if (!headContainer) {
+      const currentOrder = Array.from(container.querySelectorAll<HTMLElement>('.card'));
+      if (sorted.some((card, i) => currentOrder[i] !== card)) {
+        sorted.forEach((card) => container.appendChild(card));
+      }
     }
 
     matchedCards = [];
@@ -468,6 +474,29 @@ function initGrid(root: HTMLElement): void {
         card.hidden = true;
       }
     });
+
+    if (headContainer && midBreakEl) {
+      const headVisible = matchedCards.slice(0, Math.min(midBreakAfter, shownCount));
+      const headVisibleSet = new Set(headVisible);
+      const curHeadVisible = Array.from(headContainer.querySelectorAll<HTMLElement>('.card')).filter((c) => !c.hidden);
+      const headMatches =
+        curHeadVisible.length === headVisible.length && headVisible.every((c, i) => curHeadVisible[i] === c);
+      if (!headMatches) {
+        // Move any non-head cards back to tail first, then place the exact top 12 visible cards into head.
+        Array.from(headContainer.querySelectorAll<HTMLElement>('.card')).forEach((c) => {
+          if (!headVisibleSet.has(c)) container.appendChild(c);
+        });
+        headVisible.forEach((c) => headContainer.appendChild(c));
+      }
+      const tailOrdered = sorted.filter((c) => !headVisibleSet.has(c) && c.parentElement !== headContainer);
+      const curTail = Array.from(container.querySelectorAll<HTMLElement>('.card'));
+      const tailMatches = curTail.length === tailOrdered.length && tailOrdered.every((c, i) => curTail[i] === c);
+      if (!tailMatches) {
+        tailOrdered.forEach((c) => container.appendChild(c));
+      }
+      midBreakEl.hidden = matchedCount === 0;
+      if (tailBox) tailBox.hidden = shownCount <= midBreakAfter;
+    }
 
     if (countEl) {
       countEl.textContent =
@@ -568,6 +597,7 @@ function initGrid(root: HTMLElement): void {
 
   const applyDensity = (mode: string) => {
     container.setAttribute('data-density', mode);
+    headContainer?.setAttribute('data-density', mode);
     densityBtns.forEach((b) => {
       const active = (b.getAttribute('data-density') || 'balanced') === mode;
       b.classList.toggle('is-active', active);

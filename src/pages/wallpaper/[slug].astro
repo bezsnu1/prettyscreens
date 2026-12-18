@@ -3,7 +3,6 @@ const GENERIC_TAGS = new Set(['desktop', 'phone', '4k', 'amoled', 'oled', 'ultra
 import fs from 'node:fs';
 import path from 'node:path';
 import Base from '../../layouts/Base.astro';
-import '../../styles/filter-pills.css';
 import '../../styles/wallpaper.css';
 import Ad from '../../components/Ad.astro';
 import DevicePreview from '../../components/wallpaper/DevicePreview.astro';
@@ -278,31 +277,34 @@ const pageTitle = buildWallpaperPageTitle(d, 74);
     </div>
 
     <aside class="wp-sidebar">
-      <h1>{d.title}</h1>
-      <p class="muted">{d.description}</p>
-      <DownloadPanel
-        downloads={downloadsWithSize}
-        fullUrl={fullUrl}
-        slug={wp.id}
-        title={d.title}
-        color={d.color}
-        pinterestHref={pinterestHref}
-        related={quickStrip}
-        isQuote={d.tags.includes('motivation')}
-        editQuoteHref={d.tags.includes('motivation') ? buildEditQuoteHref(wp.id) : undefined}
-      />
+      <div class="wp-sidebar-primary">
+        <h1>{d.title}</h1>
+        <p class="muted wp-sidebar-lead">{d.description}</p>
+        <DownloadPanel
+          downloads={downloadsWithSize}
+          fullUrl={fullUrl}
+          slug={wp.id}
+          title={d.title}
+          color={d.color}
+          pinterestHref={pinterestHref}
+          related={quickStrip}
+          isQuote={d.tags.includes('motivation')}
+          editQuoteHref={d.tags.includes('motivation') ? buildEditQuoteHref(wp.id) : undefined}
+        />
 
-      {partner && (
-        <a class="wp-match" href={`/wallpaper/${partner.id}/`}>
-          <img src={img(partner.data.thumb)} alt="" loading="lazy" decoding="async" width="120" height={Math.round((120 * partner.data.height) / partner.data.width)} />
-          <span>
-            <strong>{partner.data.orientation === 'portrait' ? 'Matching phone wallpaper' : 'Matching desktop wallpaper'}</strong>
-            <span class="muted">Same scene, framed for your {partner.data.orientation === 'portrait' ? 'phone' : 'computer'} →</span>
-          </span>
-        </a>
-      )}
+        {partner && (
+          <a class="wp-match" href={`/wallpaper/${partner.id}/`}>
+            <img src={img(partner.data.thumb)} alt="" loading="lazy" decoding="async" width="120" height={Math.round((120 * partner.data.height) / partner.data.width)} />
+            <span>
+              <strong>{partner.data.orientation === 'portrait' ? 'Matching phone wallpaper' : 'Matching desktop wallpaper'}</strong>
+              <span class="muted">Same scene, framed for your {partner.data.orientation === 'portrait' ? 'phone' : 'computer'} →</span>
+            </span>
+          </a>
+        )}
+      </div>
 
-      <dl class="meta">
+      <div class="wp-sidebar-details">
+        <dl class="meta">
         <dt>Category</dt>
         <dd>{catLive ? <a href={`/category/${slugify(d.category)}/`}>{titleCase(d.category)}</a> : titleCase(d.category)}</dd>
         <dt>Resolution</dt>
@@ -353,7 +355,8 @@ const pageTitle = buildWallpaperPageTitle(d, 74);
           Free for personal desktop, phone, and tablet backgrounds with no attribution required. Redistribution as a competing wallpaper pack is not permitted. Read <a href="/guides/wallpaper-usage-rights/">usage rights</a>, <a href="/terms/">Terms &amp; License</a>, or <a href="/contact/">report an issue</a>.
         </p>
       </details>
-      <Ad placement="sidebar" />
+        <Ad placement="sidebar" />
+      </div>
     </aside>
   </div>
 

@@ -188,17 +188,18 @@ if (portrait) {
     <span class="share-btn-label">Share</span>
   </button>
   <a
-    class="wp-action"
+    class="wp-action wp-action-customize"
     href={makerHref}
     rel={makerRel}
-    aria-label={isQuote ? `Edit quote for ${title}` : `Add text to ${title}`}
+    aria-label={isQuote ? `Edit quote for ${title}` : `Customize or add text to ${title}`}
+    title={isQuote ? 'Edit this quote in Motivation Maker' : 'Add text, crop or customize in Wallpaper Maker'}
   >
     <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M4 5.5h12" />
       <path d="M10 5.5v10" />
       <path d="M7.5 15.5h5" />
     </svg>
-    <span>{isQuote ? 'Edit quote' : 'Add text'}</span>
+    <span>{isQuote ? 'Edit quote' : 'Customize'}</span>
   </a>
   <a class="wp-action" href={pinterestHref} target="_blank" rel="noopener noreferrer" aria-label={`Pin ${title} to Pinterest`}>
     <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
