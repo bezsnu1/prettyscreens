@@ -79,6 +79,7 @@ export const GET: APIRoute = async ({ site }) => {
     `- [5K and 6K Mac Display Wallpapers](${abs('/guides/mac-5k-6k-display-wallpaper/')}): Studio Display, iMac and Pro Display XDR pixel sizes, 4K upscaling and the sharpest fit`,
     `- [Xiaomi, Redmi and POCO Wallpaper](${abs('/guides/xiaomi-hyperos-wallpaper/')}): Set a wallpaper on HyperOS or MIUI, turn off Wallpaper Carousel and stop themes from overriding it`,
     `- [OnePlus, Oppo and Realme Wallpaper](${abs('/guides/oneplus-oppo-realme-wallpaper/')}): Set a wallpaper on OxygenOS, ColorOS or Realme UI and stop lock screen magazines and themes from overriding it`,
+    `- [Google Pixel Wallpaper](${abs('/guides/google-pixel-wallpaper/')}): Set a wallpaper on a Pixel, use different lock and home pictures, Material You colors and the right portrait size`,
     `- [Samsung DeX Wallpaper](${abs('/guides/samsung-dex-wallpaper/')}): Change the separate DeX desktop wallpaper on a monitor or TV and pick a sharp landscape size`,
     `- [Remote Desktop and VM Wallpaper](${abs('/guides/remote-desktop-virtual-machine-wallpaper/')}): Fix a black or plain background over Remote Desktop and a stretched picture in Hyper-V, VirtualBox or VMware`,
     `- [Windows Spotlight Desktop Wallpaper](${abs('/guides/windows-spotlight-desktop-wallpaper/')}): Switch off Spotlight on the desktop, hide its icon or keep it, and pick a picture that suits icons`,

@@ -1,0 +1,116 @@
+---
+import Base from '../../layouts/Base.astro';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+import GuidePicks from '../../components/GuidePicks.astro';
+
+const pageUrl = new URL('/guides/google-pixel-wallpaper/', Astro.site).href;
+const quickAnswer =
+  'On a Google Pixel, long-press an empty spot on the home screen, tap Wallpaper & style, then choose Change wallpaper and pick your downloaded photo. Set the lock screen and home screen separately if you want two pictures. A portrait image of 1080 × 2400 or larger fits every current Pixel; a 4K-class phone wallpaper stays sharp and gives the clock room.';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: 'Google Pixel wallpaper', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Google Pixel Wallpaper: Set It, Match Colors, Fix Cropping"
+  description="How to set your own wallpaper on a Google Pixel, use different lock and home screen pictures, control theme colors and pick a size that stays sharp."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">Google Pixel wallpaper</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>Google Pixel wallpaper</h1>
+    <p class="muted">
+      Pixel phones run close to stock Android, so setting a wallpaper is quick. The part that surprises people is
+      everything around it: the lock screen clock sits on top of your picture, the system colors can change to match it,
+      and the preview crops the image before you confirm. This guide covers the steps and the choices that make a
+      Pixel wallpaper look right.
+    </p>
+
+    <GuideQuickAnswer text={quickAnswer} />
+
+    <h2>How to set your own picture</h2>
+    <ol>
+      <li><strong>Save the image to the phone.</strong> Download it to Photos or Files. If you are not sure how, read the <a href="/guides/save-wallpaper-to-device/">save guide</a>.</li>
+      <li><strong>Long-press an empty area</strong> of the home screen and tap <strong>Wallpaper &amp; style</strong>. You can also open Settings and search for the same name.</li>
+      <li><strong>Tap Change wallpaper</strong>, then choose your own photo from the gallery list instead of the built-in categories.</li>
+      <li><strong>Pinch and drag</strong> in the preview to place the subject, then tap the check mark.</li>
+      <li><strong>Choose where it applies.</strong> Many Android versions ask whether it is for the home screen, the lock screen or both. Pick both, or set one and repeat the steps for the other.</li>
+    </ol>
+    <p>
+      Menu wording changes a little between Android versions, so treat the steps as a map rather than an exact script.
+    </p>
+
+    <h2>Different pictures for lock and home screen</h2>
+    <p>
+      A clean, bright lock screen picture often looks busy once app icons cover it. Many people keep a dramatic photo on
+      the lock screen and a calmer, darker one behind the icons. The <a href="/guides/lock-vs-home-screen/">lock screen
+      vs home screen guide</a> explains what to look for on each, and the
+      <a href="/guides/matching-phone-and-desktop-wallpapers/">matching phone and desktop guide</a> helps if you want your
+      computer to follow the same style.
+    </p>
+
+    <h2>Colors that follow your wallpaper</h2>
+    <p>
+      Pixel uses Material You: Android reads the dominant colors of your wallpaper and tints the quick settings, buttons
+      and supported app icons to match. This is why a warm sunset can turn the interface orange-brown, and why a nearly
+      black wallpaper gives a neutral grey theme. In Wallpaper &amp; style you can choose between the suggested palettes
+      or keep a basic color. If you want the full picture, read <a href="/guides/material-you-wallpaper-colors/">how
+      Material You picks colors from a wallpaper</a>. A wallpaper with one clear color family usually produces the most
+      pleasant result; a busy multicolor photo tends to give a muddy theme.
+    </p>
+
+    <h2>Lock screen clock and widgets</h2>
+    <p>
+      The Pixel lock screen puts a large clock near the top and can show shortcuts at the bottom. Choose a picture with
+      calm space in the upper third: sky, mist, snow or a soft gradient. If the main subject is behind the clock, move it
+      lower in the preview or pick another image. Our <a href="/guides/android-lock-screen-clock-wallpaper/">lock
+      screen clock guide</a> shows which compositions work. Newer Pixels also offer effects that place a subject in front
+      of the clock when the photo has a clear foreground; this only works if the image has a distinct subject and
+      enough empty space around it.
+    </p>
+
+    <h2>Which size to use</h2>
+    <p>
+      Recent Pixels have screens from about 1080 × 2400 up to roughly 1280 × 2856 pixels, all with a tall, narrow shape.
+      A portrait image of 1440 × 3120 or larger covers all of them. Android scales the picture to fill the screen and
+      crops the sides slightly, so keep important details away from the left and right edges. Wider desktop images get
+      cropped heavily, so choose a <a href="/phone/">phone wallpaper</a> made for portrait screens. To understand the
+      shapes, see the <a href="/guides/aspect-ratios/">aspect ratio guide</a>.
+    </p>
+
+    <h2>Dark theme, AMOLED and battery</h2>
+    <p>
+      Pixel displays are OLED, so dark pictures use less power and look deeper. Pure black areas switch pixels off
+      completely, which also suits the always-on display. The <a href="/guides/amoled-battery/">AMOLED battery guide</a>
+      has the numbers, and the <a href="/amoled/">AMOLED collection</a> has ready-made pure black wallpapers. If you
+      use Android's dark theme, some versions can dim the wallpaper slightly at night, which is normal.
+    </p>
+
+    <h2>Common problems</h2>
+    <ul>
+      <li><strong>Looks zoomed in or cropped.</strong> The picture is too wide or too small. Read <a href="/guides/wallpaper-zoomed-or-cropped/">wallpaper zoomed or cropped</a>.</li>
+      <li><strong>Looks soft or blurry.</strong> A chat app probably compressed the file. Follow the <a href="/guides/blurry-wallpaper-fix/">blurry wallpaper fix</a>.</li>
+      <li><strong>Wallpaper moves when you swipe.</strong> That is a launcher setting, covered in <a href="/guides/android-wallpaper-scrolling/">Android wallpaper scrolling</a>.</li>
+      <li><strong>Wallpaper keeps changing.</strong> A daily-wallpaper or shuffle option may be on; see <a href="/guides/wallpaper-wont-change/">wallpaper won't stay</a> and <a href="/guides/rotate-wallpapers/">rotating wallpapers</a>.</li>
+    </ul>
+
+    <h2>Related guides</h2>
+    <p>
+      For general Android steps, see the <a href="/guides/android/">Android wallpaper guide</a>. Own a Galaxy as well?
+      The <a href="/guides/samsung/">Samsung guide</a> covers One UI, and the
+      <a href="/guides/always-on-display-wallpaper/">always-on display guide</a> explains what shows when the screen sleeps.
+    </p>
+  </article>
+
+  <GuidePicks device="phone" heading="Portrait picks for a Pixel" href="/phone/" linkText="All phone wallpapers →" />
+</Base>

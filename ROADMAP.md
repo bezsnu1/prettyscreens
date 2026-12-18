@@ -357,6 +357,7 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.157 Lighthouse mobile on `/color/blue/` and `/resolution/1920x1080/`** (done 2026-12-18: resolution 100 across; colour 100 on two reruns after a one-off cold TBT spike (83); CLS 0; nothing to fix) — confirm the new chips cost nothing and the 24-card grid stays at 95+.
 
 ## Completed Log
+- 2026-12-18: 11.4: new guide `/guides/google-pixel-wallpaper/` (set wallpaper, separate lock/home, Material You colors, clock space, sizes, fixes); linked from guides index, Android guide, llms.txt. 11.2 sweep saturated (all texts 350+ chars), 11.1 skipped (past 400 cap). Build passes (1820 pages).
 - 2026-12-18: A.163: checked homepage grid placeholders in `WallpaperCard.astro` — avg-colour backgrounds plus lazy images with intrinsic size; no code change needed.
 - 2026-12-18: A.161: Lighthouse mobile on `/guides/` and `/guides/iphone/` — 100 across, CLS 0, no code change; added A.162-A.164 (next run should ship a visible homepage fix).
 - 2026-12-18: A.159: audited the three `/devices/` pages at 390/1440px (clean); the iPhone guide now links to the iPhone Pro Max hub. 11.1 skipped (past 400 cap).
