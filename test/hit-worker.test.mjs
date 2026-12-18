@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker, { UPSERT_HIT_SQL, handleHitRequest, parseHitPayload } from '../worker/index.js';
+import { NO_TRACK_KEY, shouldSkipTracking, trackHit } from '../src/scripts/shared.ts';
 
 function createMockDb() {
   const calls = [];
@@ -111,4 +112,127 @@ test('worker guards methods, cross-origin POSTs, unknown /api/ routes, and falls
   assert.equal(assetFetched, true);
   assert.equal(await staticPage.text(), 'asset:/wallpaper/quiet-lake-4k/');
   assert.equal(db.calls.length, 0);
+});
+
+function createMemoryStorage(initial = {}) {
+  const map = new Map(Object.entries(initial));
+  return {
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => {
+      map.set(k, String(v));
+    },
+    removeItem: (k) => {
+      map.delete(k);
+    },
+  };
+}
+
+test('shouldSkipTracking filters QA opt-out (?qa=1, ps_no_track) and navigator.webdriver while allowing normal visits', () => {
+  const storage = createMemoryStorage();
+
+  // Regular visitor: tracked
+  assert.equal(shouldSkipTracking({ storage, webdriver: false, search: '' }), false);
+
+  // Automated browser (webdriver): skipped without mutating storage
+  assert.equal(shouldSkipTracking({ storage, webdriver: true, search: '' }), true);
+  assert.equal(storage.getItem(NO_TRACK_KEY), null);
+
+  // Visiting with ?qa=1 persists ps_no_track=1 and skips tracking
+  assert.equal(shouldSkipTracking({ storage, webdriver: false, search: '?qa=1' }), true);
+  assert.equal(storage.getItem(NO_TRACK_KEY), '1');
+
+  // Subsequent normal pageview on same browser stays skipped
+  assert.equal(shouldSkipTracking({ storage, webdriver: false, search: '' }), true);
+
+  // Visiting with ?qa=0 clears ps_no_track and re-enables tracking for human browser
+  assert.equal(shouldSkipTracking({ storage, webdriver: false, search: '?qa=0' }), false);
+  assert.equal(storage.getItem(NO_TRACK_KEY), null);
+
+  // Even with ?qa=0, webdriver remains skipped
+  assert.equal(shouldSkipTracking({ storage, webdriver: true, search: '?qa=0' }), true);
+
+  // Storage throwing (e.g. private mode) still respects ?qa=1 and webdriver
+  const brokenStorage = {
+    getItem() {
+      throw new Error('blocked');
+    },
+    setItem() {
+      throw new Error('blocked');
+    },
+    removeItem() {
+      throw new Error('blocked');
+    },
+  };
+  assert.equal(shouldSkipTracking({ storage: brokenStorage, webdriver: false, search: '?qa=1' }), true);
+  assert.equal(shouldSkipTracking({ storage: brokenStorage, webdriver: true, search: '' }), true);
+  assert.equal(shouldSkipTracking({ storage: brokenStorage, webdriver: false, search: '' }), false);
+});
+
+test('trackHit aborts before sendBeacon/fetch when ps_no_track=1 or navigator.webdriver is true', () => {
+  const prevStorage = globalThis.localStorage;
+  const prevNavigator = globalThis.navigator;
+  const prevFetch = globalThis.fetch;
+  const prevLocation = globalThis.location;
+
+  const beaconCalls = [];
+  const fetchCalls = [];
+  const storage = createMemoryStorage();
+
+  try {
+    Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true });
+    Object.defineProperty(globalThis, 'location', { value: { search: '' }, configurable: true });
+    Object.defineProperty(globalThis, 'fetch', {
+      value: async (...args) => {
+        fetchCalls.push(args);
+        return new Response(null, { status: 204 });
+      },
+      configurable: true,
+    });
+    Object.defineProperty(globalThis, 'navigator', {
+      value: {
+        webdriver: true,
+        sendBeacon: (...args) => {
+          beaconCalls.push(args);
+          return true;
+        },
+      },
+      configurable: true,
+    });
+
+    // webdriver=true -> blocked
+    trackHit('quiet-lake-4k', 'download', '3840x2160');
+    assert.equal(beaconCalls.length, 0);
+    assert.equal(fetchCalls.length, 0);
+
+    // ps_no_track=1 with webdriver=false -> blocked
+    storage.setItem(NO_TRACK_KEY, '1');
+    Object.defineProperty(globalThis, 'navigator', {
+      value: {
+        webdriver: false,
+        sendBeacon: (...args) => {
+          beaconCalls.push(args);
+          return true;
+        },
+      },
+      configurable: true,
+    });
+    trackHit('quiet-lake-4k', 'save');
+    assert.equal(beaconCalls.length, 0);
+    assert.equal(fetchCalls.length, 0);
+
+    // Clear flag on human browser -> sends beacon
+    storage.removeItem(NO_TRACK_KEY);
+    trackHit('quiet-lake-4k', 'save');
+    assert.equal(beaconCalls.length, 1);
+    assert.equal(beaconCalls[0][0], '/api/hit');
+  } finally {
+    if (prevStorage === undefined) delete globalThis.localStorage;
+    else Object.defineProperty(globalThis, 'localStorage', { value: prevStorage, configurable: true });
+    if (prevNavigator === undefined) delete globalThis.navigator;
+    else Object.defineProperty(globalThis, 'navigator', { value: prevNavigator, configurable: true });
+    if (prevFetch === undefined) delete globalThis.fetch;
+    else Object.defineProperty(globalThis, 'fetch', { value: prevFetch, configurable: true });
+    if (prevLocation === undefined) delete globalThis.location;
+    else Object.defineProperty(globalThis, 'location', { value: prevLocation, configurable: true });
+  }
 });

@@ -10,7 +10,7 @@ export const SITE = {
   // Google AdSense publisher id, e.g. 'ca-pub-1234567890123456'. Empty = no ads.
   adsenseClient: '', // can also be set via env PUBLIC_ADSENSE_CLIENT
   // Optional Cloudflare Web Analytics token (cookieless). Empty = disabled.
-  cfAnalyticsToken: '', // can also be set via env PUBLIC_CF_ANALYTICS_TOKEN
+  cfAnalyticsToken: 'b469aaf6d9ed4f36b38dadb412036851', // can also be set via env PUBLIC_CF_ANALYTICS_TOKEN
   contactEmail: 'contact@prettyscreens.com',
   // Premium wallpapers sold via Lemon Squeezy (see docs/PREMIUM.md). false = /premium/ is not linked.
   premiumEnabled: false,

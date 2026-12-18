@@ -9,6 +9,7 @@ export const SAVED_KEY = 'wh_saved_wallpapers_v1';
 export const RECENT_KEY = 'wh_recent_wallpapers_v1';
 export const FOLDERS_KEY = 'wh_saved_folders_v1';
 export const THEME_KEY = 'wh_theme_v1';
+export const NO_TRACK_KEY = 'ps_no_track';
 
 export interface SearchIndexItem {
   slug: string;
@@ -95,10 +96,46 @@ export function getSearchIndexUrl(): string {
   );
 }
 
+export interface TrackingEnv {
+  storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null;
+  webdriver?: boolean;
+  search?: string;
+}
+
+/** Sync ?qa=1 / ?qa=0 opt-out flag and return true when QA or automated browsers must not be tracked. */
+export function shouldSkipTracking(env?: TrackingEnv): boolean {
+  const search = env !== undefined ? (env.search ?? '') : typeof location !== 'undefined' ? location.search : '';
+  const storage =
+    env !== undefined
+      ? env.storage
+      : (() => {
+          try {
+            return typeof localStorage !== 'undefined' ? localStorage : null;
+          } catch {
+            return null;
+          }
+        })();
+  const webdriver = env !== undefined ? Boolean(env.webdriver) : typeof navigator !== 'undefined' && navigator.webdriver === true;
+
+  let qa: string | null = null;
+  try {
+    if (search) qa = new URLSearchParams(search).get('qa');
+  } catch {}
+
+  try {
+    if (qa === '1') storage?.setItem(NO_TRACK_KEY, '1');
+    else if (qa === '0') storage?.removeItem(NO_TRACK_KEY);
+    if (storage?.getItem(NO_TRACK_KEY) === '1') return true;
+  } catch {}
+
+  return qa === '1' || webdriver;
+}
+
 export type HitEvent = 'download' | 'save';
 
 export function trackHit(slug: string, event: HitEvent, variant = ''): void {
   try {
+    if (shouldSkipTracking()) return;
     if (!slug || !/^[a-z0-9-]{2,120}$/.test(slug)) return;
     const devPrefix =
       typeof window !== 'undefined' && window.matchMedia?.('(max-width: 820px), (pointer: coarse)').matches ? 'm' : 'd';

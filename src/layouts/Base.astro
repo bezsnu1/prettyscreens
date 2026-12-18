@@ -112,6 +112,7 @@ const guideArticleSchema =
 const jsonLdList = guideArticleSchema ? [...rawJsonLdList, guideArticleSchema] : rawJsonLdList;
 const safeJsonLd = (schema: object) => JSON.stringify(schema).replace(/</g, '\\u003c');
 const searchIndexUrl = await getSearchIndexUrl();
+const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsToken;
 ---
 <!doctype html>
 <html lang="en" data-theme="dark" data-search-index={searchIndexUrl}>
@@ -179,12 +180,24 @@ const searchIndexUrl = await getSearchIndexUrl();
         crossorigin="anonymous"
       />
     )}
-    {(import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsToken) && (
-      <script
-        defer
-        src="https://static.cloudflareinsights.com/beacon.min.js"
-        data-cf-beacon={JSON.stringify({ token: import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsToken })}
-      />
+    {cfToken && (
+      <script is:inline define:vars={{ cfToken }}>
+        (() => {
+          let qa = null;
+          try {
+            qa = new URLSearchParams(location.search).get('qa');
+            if (qa === '1') localStorage.setItem('ps_no_track', '1');
+            else if (qa === '0') localStorage.removeItem('ps_no_track');
+            if (localStorage.getItem('ps_no_track') === '1') return;
+          } catch {}
+          if (qa === '1' || navigator.webdriver === true) return;
+          const s = document.createElement('script');
+          s.defer = true;
+          s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+          s.setAttribute('data-cf-beacon', JSON.stringify({ token: cfToken }));
+          document.head.appendChild(s);
+        })();
+      </script>
     )}
     <slot name="head" />
   </head>
