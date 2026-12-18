@@ -15,6 +15,9 @@ for (const w of all) {
 }
 const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 const popular = tags.filter(([, n]) => n >= 3);
+const FORMAT = new Set(['desktop', 'phone', '4k', 'ultrawide', 'oled', 'amoled', 'dual-monitor', '32-9', 'christmas', 'new-year']);
+const formatTags = popular.filter(([t]) => FORMAT.has(t.toLowerCase()));
+const topicTags = popular.filter(([t]) => !FORMAT.has(t.toLowerCase()));
 
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
@@ -46,8 +49,20 @@ const breadcrumbJsonLd = {
     <input id="tag-filter-input" class="tag-filter-input" type="search" placeholder="Filter tags..." autocomplete="off" />
   </div>
 
-  <ul class="chips tag-cloud" id="tag-cloud">
-    {popular.map(([t, n]) => (
+  <h2 class="tag-group-title" id="tags-format">Screens, formats &amp; seasons</h2>
+  <ul class="chips tag-cloud" aria-labelledby="tags-format">
+    {formatTags.map(([t, n]) => (
+      <li data-tag={t.toLowerCase()}>
+        <a href={`/tag/${slugify(t)}/`}>
+          <span>#{t}</span>
+          <span class="chip-count">{n}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <h2 class="tag-group-title" id="tags-topics">Subjects, moods &amp; colours</h2>
+  <ul class="chips tag-cloud" aria-labelledby="tags-topics">
+    {topicTags.map(([t, n]) => (
       <li data-tag={t.toLowerCase()}>
         <a href={`/tag/${slugify(t)}/`}>
           <span>#{t}</span>

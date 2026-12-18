@@ -31,3 +31,5 @@
   text-transform: none;
   font-size: 0.72rem;
 }
+
+.tag-group-title { font-size: 1rem; font-weight: 600; margin: 1.5rem 0 0.75rem; color: var(--muted, inherit); }

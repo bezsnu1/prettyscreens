@@ -315,6 +315,9 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.129 Audit guides index (11.3)** (done 2026-12-17: filter input already existed; added quick topic chips, moved two misfiled guides to Desktop, removed duplicate CSS import) — the index now has 70+ guides; check grouping, scanning speed and whether a search/filter chip row is needed (`src/pages/guides/index.astro`).
 - [x] **A.150 Guide: OnePlus, Oppo and Realme wallpaper (11.4)** (done 2026-12-18, `src/pages/guides/oneplus-oppo-realme-wallpaper.astro`, listed in guides index and llms.txt, linked from the Android and Xiaomi guides) — set picture, stop lock screen magazines and themes overriding it, tall-screen sizes.
 - [x] **A.151 `/motivation/` audit: "Today's motivation" card stretched across 1440px (11.3)** (done 2026-12-18, `src/pages/motivation/index.astro`: card now fits its content from 900px up instead of leaving the right half empty; 390px is clean; Lighthouse not run).
+- [x] **A.152 Tag index: grouped tags (11.3 audit of `/tag/`)** (done 2026-12-18, `src/pages/tag/index.astro`, `tags-index.css`: the flat cloud of ~300 chips now has a "Screens, formats & seasons" group and a "Subjects, moods & colours" group; 390px checked, Lighthouse not run).
+- [ ] **A.153 Tag pages: related tags row** — check `/tag/[tag]` links to 6–8 co-occurring tags so visitors go deeper (`src/pages/tag/[tag].astro`).
+- [ ] **A.154 Tag filter: hide empty group headings** — while filtering on `/tag/`, hide a group heading when all its chips are hidden.
 - [ ] **A.126 Retry: Christmas walnuts on burgundy wool (11.1)** — see Rejected ideas in `docs/PROCEDURAL_ART.md` (2026-12-16).
 - [x] **A.130 Mobile hero scrim (11.3 home audit)** (done 2026-12-17, `src/styles/home.css`) — the phone hero photo was almost hidden under a heavy scrim; scrim lightened and text shadow added. Desktop hero is fine.
 - [x] **A.131 Brighter phone hero picks** (done 2026-12-17: added cypress road, Dolomites cloud sea and coral camellia with hero-900/1200 variants) — all three `HERO_PHONE` images in `src/pages/index.astro` are near-black AMOLED, so the ~260px mobile hero band shows little; add 1–2 lit portrait photos (checked sharp at 100%) or a per-image `object-position`.
@@ -342,6 +345,8 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.149 `/create/` Lighthouse mobile (11.3)** (done 2026-12-17: 100/100/100/100 on rerun, LCP 1.1 s, CLS 0; first cold run had a one-off TBT spike (perf 81); picker thumbnails are lazy with width/height, canvas has intrinsic size; nothing to fix) — run it and check the 600+ photo thumbnails in the picker are lazy and the canvas causes no layout shift (`src/components/Maker.astro`).
 
 ## Completed Log
+
+- **2026-12-18**: 11.3: audited `/tag/`; tags now grouped into formats/seasons and subjects/moods/colours (A.152); added A.153, A.154. Build passes (1811 pages). 11.1 skipped (past 400 cap).
 
 - **2026-12-18**: 11.3: audited `/motivation/` at 390px and 1440px; the Today's motivation card no longer stretches across the full desktop width. Build passes (1811 pages).
 
