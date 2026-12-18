@@ -347,13 +347,14 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.155 Colour pages: popular subjects row (11.3 audit)** (done 2026-12-18, `src/pages/color/[family].astro`: `/color/<family>/` had only category and colour links; added a chip row of the top subject tags in that colour, indexable tags only).
 - [x] **A.156 Resolution pages: link to matching colour and category hubs** (done 2026-12-18, `src/pages/resolution/[size].astro`: chip row of top colours and categories with counts; links verified in dist) — `/resolution/<size>/` ends without browse paths into colours or categories; add a compact chip row (`src/pages/resolution/`).
 - [x] **A.158 About page: link to guides and collections** (done 2026-12-18, `src/pages/about.astro`: audited `/guides/` and `/about/` at 390px, layouts clean; About had no path to guides or collections, added a short section).
-- [ ] **A.159 Audit `/devices/` pages at 390px and 1440px (11.3)** — check cards, headings and links under `src/pages/devices/`.
+- [x] **A.159 Audit `/devices/` pages at 390px and 1440px (11.3)** (done 2026-12-18: layouts clean at both widths; the iPhone guide had no link to the Pro Max hub, added one in `src/pages/guides/iphone.astro`) — check cards, headings and links under `src/pages/devices/`.
 - [x] **A.160 Audit `/saved/` empty state (11.3)** (done 2026-12-18: empty state had one Browse button plus suggestions; added a row of 8 hub chips) — make sure a first-time visitor sees a helpful prompt with links to popular pages (`src/pages/saved.astro`).
 - [ ] **A.161 Lighthouse mobile on `/guides/` and one guide (11.3)** — confirm 95+ and check the filter input has a label.
 
 - [x] **A.157 Lighthouse mobile on `/color/blue/` and `/resolution/1920x1080/`** (done 2026-12-18: resolution 100 across; colour 100 on two reruns after a one-off cold TBT spike (83); CLS 0; nothing to fix) — confirm the new chips cost nothing and the 24-card grid stays at 95+.
 
 ## Completed Log
+- 2026-12-18: A.159: audited the three `/devices/` pages at 390/1440px (clean); the iPhone guide now links to the iPhone Pro Max hub. 11.1 skipped (past 400 cap).
 - 2026-12-18: A.160: `/saved/` empty state now links to New, Discover, 4K, Dark, Minimal, Phone, Motivation and Collections. Build passes.
 - 2026-12-18: A.157: Lighthouse mobile on `/color/blue/` and `/resolution/1920x1080/` — 100 on reruns, CLS 0, no code change. Build passes (1811 pages).
 - 2026-12-18: A.156: resolution pages now end with a "Browse by colour and mood" chip row linking to colour and category hubs. Build passes (1811 pages).
