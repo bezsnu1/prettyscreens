@@ -10,6 +10,7 @@ import { COLOR_META, getBrowseWallpapers, img, titleCase, slugify, type ColorFam
 import { builtSeasons } from '../lib/seasons';
 import { homeGallery, HOME_MORE_URL } from '../lib/home-gallery';
 import { getMatchingSets } from '../lib/pairs';
+import { HOME_SEO } from '../lib/seo-hubs';
 
 const all = await getBrowseWallpapers();
 const matchingSets = await getMatchingSets();
@@ -115,8 +116,8 @@ const websiteJsonLd = {
 };
 ---
 <Base
-  title="Free Desktop & Phone Wallpapers"
-  description="Find a wallpaper for your phone, desktop or ultrawide monitor. Choose matching sets, preview the crop and download for free without signing up."
+  title={HOME_SEO.title}
+  description={HOME_SEO.description}
   jsonLd={[organizationJsonLd, websiteJsonLd]}
   preloadFont={false}
 >

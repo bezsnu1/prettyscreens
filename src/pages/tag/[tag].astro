@@ -5,6 +5,7 @@ import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
 import { getWallpapers, slugify, titleCase, img, curateOrder, isRetireQueued } from '../../lib/utils';
 import { getIndexableTagSlugs, getTagPool, MIN_INDEXABLE_TAG_COUNT } from '../../lib/tags';
+import { TOP_TAG_OVERRIDES } from '../../lib/seo-hubs';
 
 export async function getStaticPaths() {
   const all = await getWallpapers();
@@ -90,7 +91,7 @@ const listJsonLd = {
   mainEntity: {
     '@type': 'ItemList',
     numberOfItems: items.length,
-    itemListElement: items.slice(0, 12).map((w, i) => ({
+    itemListElement: items.slice(0, 20).map((w, i) => ({
       '@type': 'ListItem',
       position: i + 1,
       url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
@@ -100,24 +101,7 @@ const listJsonLd = {
   },
 };
 const slug = slugify(name);
-type TagOverride = {
-  title?: string;
-  description?: (count: number, count4k: number) => string;
-  collections?: { href: string; label: string }[];
-};
-const TAG_OVERRIDES: Record<string, TagOverride> = {
-  cozy: {
-    title: 'Cozy Wallpapers – Free 4K Desktop & Phone (No Sign-Up)',
-    description: (n, n4k) =>
-      `Browse ${n} free cozy wallpapers${n4k > 0 ? ` (${n4k} in true 4K)` : ''} for desktop and phone: warm lamp light, rainy windows, and calm interiors. No watermarks, no sign-up.`,
-    collections: [
-      { href: '/collections/cozy-aesthetic-desktop/', label: 'Cozy & Editorial Aesthetic Desktop' },
-      { href: '/collections/cozy-winter-desktop/', label: 'Cozy Winter Desktop' },
-      { href: '/collections/warm-golden-hour/', label: 'Warm & Golden Hour' },
-    ],
-  },
-};
-const override = TAG_OVERRIDES[slug];
+const override = TOP_TAG_OVERRIDES[slug];
 
 const devices = desktopCount && phoneCount ? 'desktop & phone' : phoneCount ? 'phone' : 'desktop';
 const tagTier = count4k > 0 ? '4K ' : '';

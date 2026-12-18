@@ -1,0 +1,129 @@
+---
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import Ad from '../../components/Ad.astro';
+import HubFaq from '../../components/HubFaq.astro';
+import { curateOrder, getBrowseWallpapers, img } from '../../lib/utils';
+import { getBuiltDeviceHubs, STATIC_DEVICE_SUMMARIES, type DeviceHubDef } from '../../lib/seo-hubs';
+
+export async function getStaticPaths() {
+  const all = await getBrowseWallpapers();
+  const built = getBuiltDeviceHubs(all);
+  const allDeviceLinks = [
+    ...STATIC_DEVICE_SUMMARIES.map((d) => ({ slug: d.slug, name: d.name })),
+    ...built.map(({ hub }) => ({ slug: hub.slug, name: hub.name })),
+  ];
+  return built.map(({ hub, items }) => {
+    const ordered = curateOrder(items);
+    const rankedItems = hub.priority
+      ? [...ordered].sort((a, b) => hub.priority!(b) - hub.priority!(a))
+      : ordered;
+    return {
+      params: { slug: hub.slug },
+      props: {
+        hub,
+        items: rankedItems,
+        allDeviceLinks,
+      },
+    };
+  });
+}
+
+interface Props {
+  hub: DeviceHubDef;
+  items: Awaited<ReturnType<typeof getBrowseWallpapers>>;
+  allDeviceLinks: { slug: string; name: string }[];
+}
+
+const { hub, items, allDeviceLinks } = Astro.props;
+const pageUrl = new URL(`/devices/${hub.slug}/`, Astro.site).href;
+const description = hub.seoDescription(items.length);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: hub.parentBreadcrumb.label, item: new URL(hub.parentBreadcrumb.href, Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: hub.name, item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: hub.h1,
+    description,
+    url: pageUrl,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items.slice(0, 20).map((w, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
+        name: w.data.title,
+        image: new URL(img(w.data.thumb), Astro.site).href,
+      })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: hub.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base
+  title={hub.seoTitle}
+  description={description}
+  image={items[0] ? img(items[0].data.preview) : undefined}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href={hub.parentBreadcrumb.href}>{hub.parentBreadcrumb.label}</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">{hub.name}</span>
+  </nav>
+
+  <div class="section-head" style="align-items:flex-end;">
+    <div>
+      <h1>{hub.h1}</h1>
+      <p class="muted prose">{hub.intro}</p>
+    </div>
+    <span class="section-count" style="flex-shrink:0;">{items.length} {hub.countSuffix}</span>
+  </div>
+
+  <ul class="chips chips-scroll" aria-label="All flagship device hubs" style="margin-bottom:1.1rem;">
+    <li><a href="/devices/">All Devices</a></li>
+    {allDeviceLinks.map((d) => (
+      <li>
+        <a href={`/devices/${d.slug}/`} class={d.slug === hub.slug ? 'is-current-chip' : undefined} aria-current={d.slug === hub.slug ? 'page' : undefined}>
+          {d.name}
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <Grid items={items} ranked={items.slice(0, 48).map((wp, rank) => ({ wp, rank }))} filterable={true} order="featured" />
+
+  <section class="device-guide-box prose" aria-labelledby={`device-${hub.slug}-tips`}>
+    <h2 id={`device-${hub.slug}-tips`}>{hub.tipsHeading}</h2>
+    <p>{hub.tipsLead}</p>
+    <ul class="chips" style="margin-top:0.85rem;">
+      {hub.relatedLinks.map((link) => (
+        <li><a href={link.href}>{link.label}</a></li>
+      ))}
+      <li><a href="/create/">Wallpaper Maker</a></li>
+    </ul>
+  </section>
+
+  <HubFaq items={hub.faqs} id={`device-${hub.slug}-faq`} />
+  <Ad placement="top-banner" />
+</Base>

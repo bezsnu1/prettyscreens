@@ -16,6 +16,7 @@ import { getMatchingSets } from '../../lib/pairs';
 import { buildEditQuoteHref } from '../../lib/motivation-sources';
 import { getIndexableTagSlugs } from '../../lib/tags';
 import { buildImageFigcaption, buildImageSeoTitle, buildWallpaperPageTitle, pickPrimaryImageDownload } from '../../lib/image-seo';
+import { getBuilt4kHubs, getBuiltPhoneHubs, resolveWallpaperHubLink } from '../../lib/seo-hubs';
 import { SITE } from '../../site.config.mjs';
 
 export async function getStaticPaths() {
@@ -64,6 +65,8 @@ export async function getStaticPaths() {
   // rare or retired-only tags render as plain <span> chips.
   const liveTags = getIndexableTagSlugs(all);
   const liveCats = new Set(all.map((o) => slugify(o.data.category)));
+  const active4kSlugs = new Set(getBuilt4kHubs(browse).map(({ hub }) => hub.slug));
+  const activePhoneSlugs = new Set(getBuiltPhoneHubs(browse).map(({ hub }) => hub.slug));
   return pages.map((wp) => {
     // Quote wallpapers link only to quote wallpapers, the rest only to the rest (owner 2026-12-05).
     const pool = isMotivation(wp) ? quotes : browse;
@@ -99,6 +102,7 @@ export async function getStaticPaths() {
     const nextWp = pool[(idx + 1) % pool.length];
     const fam = familyOf(wp);
     const colorHub = (colorCounts.get(fam) || 0) >= 4 ? fam : null;
+    const formatHub = resolveWallpaperHubLink(wp, active4kSlugs, activePhoneSlugs);
     return {
       params: { slug: wp.id },
       props: {
@@ -107,6 +111,7 @@ export async function getStaticPaths() {
         related,
         colorMatches,
         colorHub,
+        formatHub,
         retired: isRetired(wp.id),
         liveTags,
         liveCats,
@@ -128,7 +133,7 @@ const formatBytes = (filePath: string): string => {
   }
 };
 
-const { wp, partner, related, colorMatches, colorHub, prevWp, nextWp, retired, liveTags, liveCats } = Astro.props;
+const { wp, partner, related, colorMatches, colorHub, formatHub, prevWp, nextWp, retired, liveTags, liveCats } = Astro.props;
 const catLive = liveCats.has(slugify(wp.data.category));
 const d = wp.data;
 const downloadsWithSize = d.downloads.map((dl) => ({ ...dl, sizeText: formatBytes(dl.file) }));
@@ -329,6 +334,12 @@ const pageTitle = buildWallpaperPageTitle(d, 74);
         <dd>{d.width}×{d.height}{tier ? ` (${tier})` : ''}</dd>
         <dt>Orientation</dt>
         <dd>{titleCase(d.orientation)}</dd>
+        {formatHub && (
+          <>
+            <dt>Format hub</dt>
+            <dd><a href={formatHub.href}>{formatHub.label}</a></dd>
+          </>
+        )}
         <dt hidden>Dark OLED area</dt>
         <dd id="wp-amoled-pct" hidden></dd>
         <dt>Main color</dt>

@@ -1,12 +1,14 @@
 ---
-import Base from '../layouts/Base.astro';
-import Grid from '../components/Grid.astro';
-import Ad from '../components/Ad.astro';
-import HubFaq from '../components/HubFaq.astro';
-import { getBrowseWallpapers } from '../lib/utils';
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import Ad from '../../components/Ad.astro';
+import HubFaq from '../../components/HubFaq.astro';
+import { getBrowseWallpapers, img } from '../../lib/utils';
+import { getBuiltPhoneHubs } from '../../lib/seo-hubs';
 
 const all = await getBrowseWallpapers();
 const items = all.filter((w) => w.data.orientation === 'portrait');
+const phoneHubs = getBuiltPhoneHubs(all);
 
 const faqs = [
   {
@@ -23,14 +25,32 @@ const faqs = [
   },
 ];
 
+const pageUrl = new URL('/phone/', Astro.site).href;
 const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
-      { '@type': 'ListItem', position: 2, name: 'Phone Wallpapers', item: new URL('/phone/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Phone Wallpapers', item: pageUrl },
     ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Phone & Lock Screen Wallpapers (QHD+)',
+    url: pageUrl,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items.slice(0, 20).map((w, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
+        name: w.data.title,
+        image: new URL(img(w.data.thumb), Astro.site).href,
+      })),
+    },
   },
   {
     '@context': 'https://schema.org',
@@ -58,12 +78,22 @@ const jsonLd = [
     <div>
       <h1>Phone &amp; Lock Screen Wallpapers</h1>
       <p class="muted prose">
-    Explore {items.length} vertical {items.length === 1 ? 'wallpaper' : 'wallpapers'} sized for iPhone and Android
-    screens. Clean framing for crisp lock screens and uncluttered app icons—including dedicated hubs for <a href="/devices/iphone-pro-max/">iPhone 16 &amp; 17 Pro Max</a>, <a href="/devices/samsung-galaxy-ultra/">Samsung Galaxy S25 &amp; S26 Ultra</a>, and <a href="/foldable/">Foldable phones</a>.
-  </p>
+        Explore {items.length} vertical {items.length === 1 ? 'wallpaper' : 'wallpapers'} sized for iPhone and Android
+        screens. Clean framing for crisp lock screens and uncluttered app icons—including dedicated hubs for <a href="/devices/iphone-pro-max/">iPhone 16 &amp; 17 Pro Max</a>, <a href="/devices/samsung-galaxy-ultra/">Samsung Galaxy S25 &amp; S26 Ultra</a>, <a href="/devices/google-pixel/">Google Pixel 9 &amp; 10 Pro</a>, and <a href="/foldable/">Foldable phones</a>.
+      </p>
     </div>
     <a class="btn secondary" href="/discover/" style="flex-shrink:0;">Open in Swipe Feed →</a>
   </div>
+
+  {phoneHubs.length > 0 && (
+    <ul class="chips" aria-label="Phone wallpaper themes and colors" style="margin-bottom:1.1rem;">
+      {phoneHubs.map(({ hub, items: hubItems }) => (
+        <li>
+          <a href={`/phone/${hub.slug}/`}>{hub.shortLabel} <span class="muted">({hubItems.length})</span></a>
+        </li>
+      ))}
+    </ul>
+  )}
 
   <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />
   <Ad placement="top-banner" />
@@ -77,10 +107,10 @@ const jsonLd = [
       wallpaper page before downloading.
     </p>
     <p>
-      If your phone has an OLED or AMOLED panel, our <a href="/amoled/">true-black AMOLED &amp; OLED collection</a> lets dark pixels turn off completely,
+      If your phone has an OLED or AMOLED panel, our <a href="/phone/amoled/">true-black AMOLED phone hub</a> lets dark pixels turn off completely,
       delivering rich contrast and helping conserve battery life. Need step-by-step setup help? Follow our guides for{' '}
-      <a href="/guides/iphone/">iPhone (iOS)</a>, <a href="/guides/android/">Android (Pixel &amp; Samsung)</a>, or
-      check your phone's exact pixel size in the <a href="/guides/screen-resolutions/">Screen Resolution Guide</a>. If a wallpaper looks zoomed in or cut off after you set it, read <a href="/guides/wallpaper-zoomed-or-cropped/">how to fix a zoomed or cropped wallpaper</a>.
+      <a href="/guides/iphone/">iPhone (iOS)</a>, <a href="/guides/android/">Android (Pixel &amp; Samsung)</a>, browse all{' '}
+      <a href="/devices/">flagship device hubs</a>, or check your phone's exact pixel size in the <a href="/guides/screen-resolutions/">Screen Resolution Guide</a>. If a wallpaper looks zoomed in or cut off after you set it, read <a href="/guides/wallpaper-zoomed-or-cropped/">how to fix a zoomed or cropped wallpaper</a>.
     </p>
   </section>
 

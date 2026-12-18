@@ -270,6 +270,7 @@ const quickRoutes = [
   { title: 'Green 4K Desktop', sub: 'Forest, moss, jade & sage 4K monitor picks', href: '/4k/green/' },
   { title: 'Dark AMOLED & OLED', sub: 'Low-glare dark picks for OLED phones & monitors', href: '/amoled/' },
   { title: 'Foldable Phone Wallpapers', sub: 'Galaxy Z Fold, Z Flip & Pixel Fold screens', href: '/foldable/' },
+  { title: 'Wallpapers by Device', sub: 'iPhone Pro Max, Galaxy Ultra, Pixel, MacBook, Ultrawide & TV', href: '/devices/' },
   { title: 'Samsung Galaxy S25 & S26 Ultra', sub: 'QHD+ AMOLED vertical frames', href: '/devices/samsung-galaxy-ultra/' },
   { title: 'iPhone 16 & 17 Pro Max', sub: '1320×2868 Depth Effect OLED picks', href: '/devices/iphone-pro-max/' },
   { title: 'Samsung Odyssey G9 49"', sub: 'Native 5120×1440 32:9 panoramas', href: '/devices/odyssey-g9/' },

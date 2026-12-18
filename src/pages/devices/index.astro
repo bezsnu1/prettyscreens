@@ -1,0 +1,184 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/cat-cards.css';
+import HubFaq from '../../components/HubFaq.astro';
+import { curateOrder, getBrowseWallpapers, img } from '../../lib/utils';
+import { getBuiltDeviceHubs, STATIC_DEVICE_SUMMARIES } from '../../lib/seo-hubs';
+
+const all = await getBrowseWallpapers();
+const builtDynamic = getBuiltDeviceHubs(all);
+
+interface DeviceCardItem {
+  slug: string;
+  group: 'phones-tablets' | 'laptops' | 'monitors-tv';
+  name: string;
+  resolutionBadge: string;
+  summary: string;
+  count: number;
+  cover: (typeof all)[number] | undefined;
+}
+
+const usedCovers = new Set<string>();
+const pickCover = (items: typeof all) => {
+  const ordered = curateOrder(items);
+  const fresh = ordered.find((w) => !usedCovers.has(w.id)) ?? ordered[0];
+  if (fresh) usedCovers.add(fresh.id);
+  return fresh;
+};
+
+const staticCards: DeviceCardItem[] = STATIC_DEVICE_SUMMARIES.map((d) => {
+  const items = all.filter((w) => d.match(w));
+  return {
+    slug: d.slug,
+    group: d.group,
+    name: d.name,
+    resolutionBadge: d.resolutionBadge,
+    summary: d.summary,
+    count: items.length,
+    cover: pickCover(items),
+  };
+});
+
+const dynamicCards: DeviceCardItem[] = builtDynamic.map(({ hub, items }) => ({
+  slug: hub.slug,
+  group: hub.group,
+  name: hub.name,
+  resolutionBadge: hub.resolutionBadge,
+  summary: hub.seoDescription(items.length),
+  count: items.length,
+  cover: pickCover(items),
+}));
+
+const allDevices: DeviceCardItem[] = [...staticCards, ...dynamicCards];
+
+const groups = [
+  { id: 'phones-tablets', title: 'Phones & Tablets', list: allDevices.filter((d) => d.group === 'phones-tablets') },
+  { id: 'laptops', title: 'Laptops & MacBooks', list: allDevices.filter((d) => d.group === 'laptops') },
+  { id: 'monitors-tv', title: 'Ultrawide Monitors & 4K TVs', list: allDevices.filter((d) => d.group === 'monitors-tv') },
+].filter((g) => g.list.length > 0);
+
+const faqs = [
+  {
+    q: 'Why pick a device-specific wallpaper hub instead of a generic gallery?',
+    a: 'Each device hub filters strictly to native pixel dimensions and aspect ratios—such as 1320×2868 OLED for iPhone Pro Max, 3456×2234 Retina for MacBook Pro, or 5120×1440 32:9 for dual monitors—so nothing blurs or crops awkwardly.',
+  },
+  {
+    q: 'Are all device wallpapers free to download without watermarks?',
+    a: 'Yes. Every wallpaper across our phone, laptop, ultrawide, and 4K TV hubs is free for personal use with direct one-click downloads and no account required.',
+  },
+  {
+    q: 'What if my exact monitor or phone model is not listed here?',
+    a: 'Use our Resolutions directory for exact pixel grids (1080p to 5120×1440), or open any wallpaper and select More sizes → My screen to export a custom crop in your browser.',
+  },
+];
+
+const pageUrl = new URL('/devices/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Wallpapers by Device', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Wallpapers by Device – iPhone, Galaxy, MacBook, Ultrawide & TV',
+    url: pageUrl,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: allDevices.length,
+      itemListElement: allDevices.map((d, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: `${d.name} Wallpapers`,
+        url: new URL(`/devices/${d.slug}/`, Astro.site).href,
+        ...(d.cover ? { image: new URL(img(d.cover.data.thumb), Astro.site).href } : {}),
+      })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base
+  title="Wallpapers by Device – iPhone, MacBook, Galaxy & 32:9"
+  description={`Pick your exact device across ${allDevices.length} flagship hubs: iPhone Pro Max, Galaxy Ultra, Pixel, MacBook Pro/Air, iPad Pro, 34" Ultrawide, Dual 32:9 & 4K TV.`}
+  image={allDevices[0]?.cover ? img(allDevices[0].cover.data.preview) : undefined}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Devices</span>
+  </nav>
+
+  <div class="section-head" style="align-items:flex-end;">
+    <div>
+      <h1>Wallpapers by Device</h1>
+      <p class="muted prose">
+        Sharp backgrounds matched to the exact pixel grid, aspect ratio, and panel technology of your screen—from
+        1320×2868 iPhone Pro Max and MacBook Pro Liquid Retina XDR to native 5120×1440 dual-monitor panoramas and
+        4K OLED living-room TVs. Every frame is verified at 100% zoom with zero watermarks.
+      </p>
+    </div>
+    <span class="section-count" style="flex-shrink:0;">{allDevices.length} device hubs</span>
+  </div>
+
+  {groups.map((g) => (
+    <section style="margin-top:2rem;" aria-labelledby={`devices-group-${g.id}`}>
+      <h2 id={`devices-group-${g.id}`} style="font-size:1.15rem;margin-bottom:0.85rem;">{g.title}</h2>
+      <div class="cat-cards">
+        {g.list.map((d) => (
+          <a
+            class="cat-card"
+            href={`/devices/${d.slug}/`}
+            style={d.cover ? `background-color:${d.cover.data.color}` : undefined}
+          >
+            {d.cover && (
+              <img
+                src={img(d.cover.data.thumb)}
+                alt=""
+                width="600"
+                height={Math.round((600 * d.cover.data.height) / d.cover.data.width)}
+                loading="lazy"
+                decoding="async"
+                style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"
+              />
+            )}
+            <span class="cat-card-info">
+              <span class="cat-card-title">{d.name}</span>
+              <span class="cat-card-count">{d.resolutionBadge} · {d.count} wallpapers</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <section class="device-guide-box prose" aria-labelledby="devices-extra-heading">
+    <h2 id="devices-extra-heading">Browse by platform, resolution or setup guide</h2>
+    <p>
+      Looking for an exact pixel grid or platform-wide gallery? Explore our resolution hubs, platform overviews, and step-by-step display setup guides.
+    </p>
+    <ul class="chips" style="margin-top:0.85rem;">
+      <li><a href="/resolution/">Exact Resolutions</a></li>
+      <li><a href="/4k/">4K UHD (3840×2160)</a></li>
+      <li><a href="/phone/">All Phone Wallpapers</a></li>
+      <li><a href="/foldable/">Foldable Phones</a></li>
+      <li><a href="/matching/">Matching Desktop &amp; Phone Sets</a></li>
+      <li><a href="/guides/screen-resolutions/">Screen Resolution Guide</a></li>
+    </ul>
+  </section>
+
+  <HubFaq items={faqs} id="devices-faq-heading" />
+</Base>

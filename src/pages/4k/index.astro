@@ -4,9 +4,11 @@ import Grid from '../../components/Grid.astro';
 import HubFaq from '../../components/HubFaq.astro';
 import { getBrowseWallpapers } from '../../lib/utils';
 import { isTrue4kWallpaper } from '../../lib/wallpaper-predicates.mjs';
+import { getBuilt4kHubs } from '../../lib/seo-hubs';
 
 const all = await getBrowseWallpapers();
 const items = all.filter((w) => isTrue4kWallpaper(w));
+const fourkHubs = getBuilt4kHubs(all);
 
 const faqs = [
   {
@@ -82,12 +84,18 @@ const jsonLd = [
     <a class="btn secondary" href="/discover/" style="flex-shrink:0;">Open in Swipe Feed →</a>
   </div>
 
+  <ul class="chips" aria-label="4K wallpaper themes and colors" style="margin-bottom:0.75rem;">
+    {fourkHubs.map(({ hub, items: hubItems }) => (
+      <li><a href={`/4k/${hub.slug}/`}>{hub.shortLabel} <span class="muted">({hubItems.length})</span></a></li>
+    ))}
+  </ul>
+
   <ul class="chips" aria-label="Related 4K and panoramic hubs" style="margin-bottom:1.1rem;">
-    <li><a href="/4k/green/">Green 4K Desktop</a></li>
     <li><a href="/resolution/3840x2160/">3840×2160 Exact Size</a></li>
     <li><a href="/ultrawide/">Ultrawide 21:9</a></li>
-    <li><a href="/resolution/5120x1440/">Dual Monitor 5120×1440</a></li>
+    <li><a href="/devices/dual-monitor/">Dual Monitor 32:9</a></li>
     <li><a href="/devices/odyssey-g9/">Odyssey G9 49&quot;</a></li>
+    <li><a href="/devices/4k-tv/">4K UHD TV</a></li>
   </ul>
 
   <Grid items={items} filterable order="featured" maxSsrItems={48} />

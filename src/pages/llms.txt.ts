@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import { SITE } from '../site.config.mjs';
 import { getWallpapers, isMotivation } from '../lib/utils';
 import { isAmoledWallpaper, isTrue4kWallpaper } from '../lib/wallpaper-predicates.mjs';
+import { getBuilt4kHubs, getBuiltDeviceHubs, getBuiltPhoneHubs, STATIC_DEVICE_SUMMARIES } from '../lib/seo-hubs';
 import { sortGuides } from '../lib/guides';
 
 export const GET: APIRoute = async ({ site }) => {
@@ -18,6 +19,9 @@ export const GET: APIRoute = async ({ site }) => {
   const countUltrawide = browse.filter((w) => w.data.orientation === 'landscape' && w.data.width / w.data.height >= 2.0).length;
   const countDual32x9 = browse.filter((w) => w.data.orientation === 'landscape' && w.data.width / w.data.height >= 3.0).length;
   const countAmoled = browse.filter((w) => isAmoledWallpaper(w)).length;
+  const built4kHubs = getBuilt4kHubs(browse);
+  const builtPhoneHubs = getBuiltPhoneHubs(browse);
+  const builtDeviceHubs = getBuiltDeviceHubs(browse);
   const updated = all[0]?.data.added ? all[0].data.added.toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
 
   // Dynamically list all guides from the Astro Content Collection:
@@ -53,14 +57,11 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     '## Main Hubs',
     '',
+    `- [Wallpapers by Device](${abs('/devices/')}): Dedicated hubs for iPhone Pro Max, Galaxy Ultra, Pixel, MacBook Pro/Air, iPad Pro, 34" Ultrawide, Dual 32:9, and 4K TV`,
     `- [4K UHD Wallpapers (3840x2160)](${abs('/4k/')}): Verified 3840x2160+ widescreen backgrounds checked at 100% zoom`,
-    `- [Green 4K Desktop Wallpapers](${abs('/4k/green/')}): Natural forest, moss, jade, and sage green 4K widescreen backgrounds`,
     `- [Desktop Wallpapers](${abs('/desktop/')}): Widescreen 4K, 2K QHD, and Full HD wallpapers for Windows, macOS, and Linux`,
     `- [Phone Wallpapers](${abs('/phone/')}): Vertical QHD and Full HD lock-screen and home-screen backgrounds for iPhone and Android`,
     `- [Foldable Phone Wallpapers](${abs('/foldable/')}): 4K inner-display and QHD+ cover-screen wallpapers for Galaxy Z Fold, Z Flip, and Pixel Fold`,
-    `- [Samsung Galaxy S25 & S26 Ultra Wallpapers](${abs('/devices/samsung-galaxy-ultra/')}): QHD+ AMOLED vertical frames with clock-safe upper headroom`,
-    `- [iPhone 16 & 17 Pro Max Wallpapers](${abs('/devices/iphone-pro-max/')}): Sharp 1320x2868 Depth Effect OLED backgrounds`,
-    `- [Samsung Odyssey G9 49" Wallpapers](${abs('/devices/odyssey-g9/')}): Native 5120x1440 32:9 QD-OLED panoramas`,
     `- [AMOLED & OLED Dark Wallpapers](${abs('/amoled/')}): Dark and true-black scenes built for OLED displays`,
     `- [Ultrawide & Dual-Monitor Wallpapers](${abs('/ultrawide/')}): Continuous 21:9 (3440x1440) and 32:9 (5120x1440 / 3840x1080) panoramas`,
     `- [Wallpaper Maker](${abs('/create/')}): Free private in-browser tool to add text or crop photos for any screen size`,
@@ -68,6 +69,19 @@ export const GET: APIRoute = async ({ site }) => {
     `- [Matching Desktop & Phone Sets](${abs('/matching/')}): Coordinated desktop and mobile pairs from the same visual theme`,
     `- [Curated Collections](${abs('/collections/')}): Hand-picked mood sets including OLED Gaming 4K, Cozy Aesthetic, Dual-Monitor Panoramas, and Calm Minimal`,
     `- [Wallpaper Guides](${abs('/guides/')}): Practical technical guides on screen resolutions, OLED care, scaling, and device setup`,
+    '',
+    '## Flagship Device Hubs',
+    '',
+    ...STATIC_DEVICE_SUMMARIES.map((d) => `- [${d.name} Wallpapers](${abs(`/devices/${d.slug}/`)}): ${d.resolutionBadge} — ${d.summary}`),
+    ...builtDeviceHubs.map(({ hub, items }) => `- [${hub.name} Wallpapers](${abs(`/devices/${hub.slug}/`)}): ${hub.resolutionBadge} (${items.length} wallpapers)`),
+    '',
+    '## 4K Desktop Hubs (/4k/)',
+    '',
+    ...built4kHubs.map(({ hub, items }) => `- [${hub.h1}](${abs(`/4k/${hub.slug}/`)}): ${items.length} true 4K wallpapers`),
+    '',
+    '## Phone Lock Screen Hubs (/phone/)',
+    '',
+    ...builtPhoneHubs.map(({ hub, items }) => `- [${hub.h1}](${abs(`/phone/${hub.slug}/`)}): ${items.length} vertical QHD+ wallpapers`),
     '',
     '## Technical Guides',
     '',

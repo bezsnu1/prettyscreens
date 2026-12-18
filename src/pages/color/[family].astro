@@ -3,7 +3,9 @@ import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
 import { getIndexableTagSlugs, MIN_INDEXABLE_TAG_COUNT } from '../../lib/tags';
-import { COLOR_META, familyOf, getBrowseWallpapers, slugify, titleCase, type ColorFamily } from '../../lib/utils';
+import { COLOR_META, familyOf, getBrowseWallpapers, img, slugify, titleCase, type ColorFamily } from '../../lib/utils';
+import { isTrue4kWallpaper } from '../../lib/wallpaper-predicates.mjs';
+import { buildColorCtrDescription, getBuilt4kHubs, getBuiltPhoneHubs } from '../../lib/seo-hubs';
 
 export async function getStaticPaths() {
   const all = await getBrowseWallpapers();
@@ -32,8 +34,12 @@ const catCounts = new Map<string, number>();
 for (const wp of items) catCounts.set(wp.data.category, (catCounts.get(wp.data.category) || 0) + 1);
 const topCategories = [...catCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
 const meta = COLOR_META[family];
+const browseAll = await getBrowseWallpapers();
 // Popular subjects inside this colour: tags used by several of its wallpapers, linking only to indexable tag pages.
-const indexableTags = getIndexableTagSlugs(await getBrowseWallpapers(), MIN_INDEXABLE_TAG_COUNT);
+const indexableTags = getIndexableTagSlugs(browseAll, MIN_INDEXABLE_TAG_COUNT);
+const active4kHub = getBuilt4kHubs(browseAll).find(({ hub }) => hub.slug === family);
+const activePhoneHub = getBuiltPhoneHubs(browseAll).find(({ hub }) => hub.slug === family);
+const count4k = items.filter((w) => isTrue4kWallpaper(w)).length;
 const generic = new Set(['desktop', 'phone', '4k', 'wallpaper', 'dark', 'minimal', family]);
 const tagCounts = new Map<string, { label: string; n: number }>();
 for (const wp of items) {
@@ -52,20 +58,44 @@ const clip = (text: string, max = 158) => {
   return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:\s]+$/, '') + '…';
 };
 
-const breadcrumbJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
-    { '@type': 'ListItem', position: 2, name: 'Colors', item: new URL('/color/', Astro.site).href },
-    { '@type': 'ListItem', position: 3, name: `${meta.label} Wallpapers`, item: new URL(`/color/${family}/`, Astro.site).href },
-  ],
-};
+const pageUrl = new URL(`/color/${family}/`, Astro.site).href;
+const pageDescription = clip(buildColorCtrDescription(family, meta.label, items.length, count4k));
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Colors', item: new URL('/color/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: `${meta.label} Wallpapers`, item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `${meta.label} Wallpapers`,
+    description: pageDescription,
+    url: pageUrl,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items.slice(0, 20).map((w, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
+        name: w.data.title,
+        image: new URL(img(w.data.thumb), Astro.site).href,
+      })),
+    },
+  },
+];
 ---
 <Base
   title={`${meta.label} Color Wallpapers – 4K & Phone`}
-  description={clip(`Download ${items.length} free ${meta.label.toLowerCase()} color wallpapers for desktop and phone. ${meta.intro}`)}
-  jsonLd={breadcrumbJsonLd}
+  description={pageDescription}
+  image={items[0] ? img(items[0].data.preview) : undefined}
+  jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
@@ -78,8 +108,13 @@ const breadcrumbJsonLd = {
   <h1>{meta.label} wallpapers</h1>
   <p class="muted prose">
     {meta.intro}
-    {family === 'green' && (
-      <> Looking specifically for widescreen monitor backgrounds? Explore our dedicated <a href="/4k/green/">Green 4K Desktop Wallpapers (3840×2160)</a> hub.</>
+    {(active4kHub || activePhoneHub) && (
+      <>
+        {' '}Jump directly to a format-matched hub:{' '}
+        {active4kHub && <a href={`/4k/${active4kHub.hub.slug}/`}>{meta.label} 4K Desktop ({active4kHub.items.length})</a>}
+        {active4kHub && activePhoneHub && ' or '}
+        {activePhoneHub && <a href={`/phone/${activePhoneHub.hub.slug}/`}>{meta.label} Phone ({activePhoneHub.items.length})</a>}.
+      </>
     )}
   </p>
 
@@ -113,6 +148,8 @@ const breadcrumbJsonLd = {
           <span aria-hidden="true" style={`display:inline-block;width:0.7em;height:0.7em;border-radius:50%;margin-right:0.45em;background:${COLOR_META[s.family].swatch};box-shadow:0 0 0 1px rgba(128,128,128,0.45)`}></span>{COLOR_META[s.family].label} <span class="muted">({s.count})</span>
         </a></li>
       ))}
+      {active4kHub && <li><a href={`/4k/${active4kHub.hub.slug}/`}>{meta.label} 4K Desktop</a></li>}
+      {activePhoneHub && <li><a href={`/phone/${activePhoneHub.hub.slug}/`}>{meta.label} Phone</a></li>}
       <li><a href="/color/">All Colors</a></li>
       <li><a href="/amoled/">Pure AMOLED</a></li>
       <li><a href="/light/">Light Minimal</a></li>
