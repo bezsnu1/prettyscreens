@@ -112,8 +112,10 @@ if (root) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(ch * dpr);
-    canvas.style.width = `${cw}px`;
-    canvas.style.height = `${ch}px`;
+    canvas.style.width = '100%';
+    canvas.style.maxWidth = `${cw}px`;
+    canvas.style.height = 'auto';
+    canvas.style.aspectRatio = `${cw} / ${ch}`;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
@@ -302,11 +304,13 @@ if (root) {
     renderPreview();
   });
 
-  const exportSide = async (side: 'left' | 'right'): Promise<boolean> => {
+  const exportSide = async (side: 'left' | 'right', forcedFormat?: 'png' | 'jpg'): Promise<boolean> => {
     if (!currentImg || !currentImg.naturalWidth) {
       setStatus('Pick a panorama or upload an image first.');
       return false;
     }
+    const fmt = forcedFormat ?? format;
+    const slug = currentSlug;
     const d = getDims();
     const layout = computeDualSplitLayout({
       imgW: currentImg.naturalWidth,
@@ -327,14 +331,14 @@ if (root) {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(currentImg, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, w, h);
-      const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
-      const quality = format === 'jpg' ? 0.95 : undefined;
+      const mime = fmt === 'jpg' ? 'image/jpeg' : 'image/png';
+      const quality = fmt === 'jpg' ? 0.95 : undefined;
       const blob = await new Promise<Blob | null>((res) => off.toBlob(res, mime, quality));
       if (!blob) return false;
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${currentSlug}-${side}-${w}x${h}.${format}`;
+      a.download = `${slug}-${side}-${w}x${h}.${fmt}`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -348,7 +352,7 @@ if (root) {
 
   const setExportBusy = (busy: boolean) => {
     exporting = busy;
-    [dlLeftBtn, dlRightBtn, dlBothBtn].forEach((b) => {
+    [dlLeftBtn, dlRightBtn, dlBothBtn, ...fmtBtns].forEach((b) => {
       if (b) b.disabled = busy;
     });
   };
@@ -389,12 +393,13 @@ if (root) {
 
   dlBothBtn?.addEventListener('click', async () => {
     if (exporting) return;
+    const fmt = format;
     setExportBusy(true);
     setStatus('Rendering left and right monitor files…');
     try {
-      const okL = await exportSide('left');
+      const okL = await exportSide('left', fmt);
       await new Promise((r) => setTimeout(r, 250));
-      const okR = await exportSide('right');
+      const okR = await exportSide('right', fmt);
       if (okL && okR) {
         setStatus('Downloaded both monitor files (left + right).');
         win.whToast?.('Downloaded both monitor wallpapers');
