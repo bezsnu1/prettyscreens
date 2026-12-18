@@ -88,6 +88,9 @@ const { palette = [], fullUrl, slug, thumbUrl } = Astro.props;
         <button type="button" class="copy-hex-btn" id="wp-dim-dl-btn" data-src={fullUrl} data-slug={slug} hidden>
           Download Styled JPG
         </button>
+        <button type="button" class="copy-hex-btn" id="wp-dim-reset" hidden>
+          Reset
+        </button>
         <button type="button" class="copy-hex-btn" id="wp-pin-backdrop" data-thumb={thumbUrl} aria-pressed="false" aria-label="Pin as site header backdrop">
           Use as header backdrop
         </button>

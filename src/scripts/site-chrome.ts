@@ -1,4 +1,5 @@
 import { pickRandomWallpaper, type RandomOrientation } from '../lib/random-wallpaper';
+import { matchPaletteCommands, PALETTE_COMMANDS, type PaletteCommandId } from '../lib/command-palette';
 import { getSearchIndexUrl, trackHit } from './shared';
 
 interface WindowWithChrome extends Window {
@@ -281,6 +282,25 @@ const quickRoutes = [
 const escHtml = (s: string) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+const runPaletteCommand = (cmd: PaletteCommandId | string) => {
+  closeCmd(false);
+  if (cmd === 'dark' || cmd === 'light') {
+    applyTheme(cmd);
+    return;
+  }
+  if (cmd === 'create') {
+    window.location.href = '/create/';
+    return;
+  }
+  if (cmd === 'saved') {
+    window.location.href = '/saved/';
+    return;
+  }
+  if (cmd === 'random') {
+    void openRandomWallpaper();
+  }
+};
+
 const renderCmd = (q = '') => {
   if (!cmdResults) return;
   const clean = q.trim().toLowerCase();
@@ -289,6 +309,20 @@ const renderCmd = (q = '') => {
       '<div class="wh-cmd-sec">Quick jump</div>' +
       quickRoutes
         .map((r) => `<a class="wh-cmd-item" href="${r.href}"><span><strong>${r.title}</strong><small>${r.sub}</small></span><span>→</span></a>`)
+        .join('');
+    return;
+  }
+  const matchedCommands = matchPaletteCommands(q);
+  if (matchedCommands !== null) {
+    const list = matchedCommands.length ? matchedCommands : PALETTE_COMMANDS;
+    const heading = matchedCommands.length ? 'Commands' : 'Available commands';
+    cmdResults.innerHTML =
+      `<div class="wh-cmd-sec">${heading}</div>` +
+      list
+        .map(
+          (c) =>
+            `<a class="wh-cmd-item" href="#cmd-${c.id}" data-cmd="${c.id}"><span><strong>${escHtml(c.cmd)}</strong><small>${escHtml(c.title)} · ${escHtml(c.sub)}</small></span><span>↵</span></a>`,
+        )
         .join('');
     return;
   }
@@ -431,6 +465,12 @@ cmdModal?.addEventListener('click', (e) => {
     return;
   }
   const link = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a.wh-cmd-item');
+  const cmdId = link?.getAttribute('data-cmd');
+  if (cmdId) {
+    e.preventDefault();
+    runPaletteCommand(cmdId);
+    return;
+  }
   if (link?.getAttribute('href') === '#random-wallpaper') {
     e.preventDefault();
     closeCmd(false);
@@ -470,24 +510,19 @@ cmdInput?.addEventListener('keydown', (e) => {
     const rawVal = (cmdInput.value || '').trim().toLowerCase();
     if (rawVal.startsWith('>')) {
       e.preventDefault();
+      const target = cmdSelIdx >= 0 ? items[cmdSelIdx] : items[0];
+      const cmdAttr = target?.getAttribute('data-cmd');
+      if (cmdAttr) {
+        runPaletteCommand(cmdAttr);
+        return;
+      }
       const cmd = rawVal.slice(1).trim();
+      if (cmd === 'dark' || cmd === 'light' || cmd === 'create' || cmd === 'saved' || cmd === 'random') {
+        runPaletteCommand(cmd);
+        return;
+      }
       closeCmd();
-      if (cmd === 'dark' || cmd === 'light') {
-        applyTheme(cmd);
-        return;
-      }
-      if (cmd === 'create') {
-        window.location.href = '/create/';
-        return;
-      }
-      if (cmd === 'saved') {
-        window.location.href = '/saved/';
-        return;
-      }
-      if (cmd === 'random') {
-        void openRandomWallpaper();
-        return;
-      }
+      return;
     }
     const target = cmdSelIdx >= 0 ? items[cmdSelIdx] : items[0];
     if (target) {
@@ -561,14 +596,20 @@ const openQuickSearch = () => {
 const FOCUSABLE_SEL = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 const getActiveModal = (): HTMLElement | null => {
-  const candidates = [shortcutsDialog, qpModal, cmdModal, document.getElementById('wp-lightbox')];
+  const candidates = [
+    shortcutsDialog,
+    qpModal,
+    cmdModal,
+    document.getElementById('wp-lightbox'),
+    document.querySelector<HTMLElement>('[data-feed-sheet]:not([hidden])'),
+  ];
   return candidates.find((el): el is HTMLElement => Boolean(el && !el.hidden)) ?? null;
 };
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Tab') {
     const modal = getActiveModal();
-    if (modal) {
+    if (modal && !modal.hasAttribute('data-feed-sheet')) {
       const focusable = Array.from(modal.querySelectorAll<HTMLElement>(FOCUSABLE_SEL)).filter(
         (el) => !el.hidden && el.offsetParent !== null,
       );
@@ -591,10 +632,15 @@ document.addEventListener('keydown', (e) => {
     }
   }
   if (e.key === 'Escape') {
+    const hadOwnModal = Boolean(
+      (shortcutsDialog && !shortcutsDialog.hidden) ||
+      (qpModal && !qpModal.hidden) ||
+      (cmdModal && !cmdModal.hidden),
+    );
     closeShortcuts();
     closeQp();
     closeCmd();
-    document.body.style.overflow = '';
+    if (hadOwnModal && !getActiveModal()) document.body.style.overflow = '';
     return;
   }
   if (qpModal && !qpModal.hidden) {
@@ -618,13 +664,16 @@ document.addEventListener('keydown', (e) => {
   const tag = activeEl?.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || activeEl?.isContentEditable) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const activeModal = getActiveModal();
   if (e.key === '?') {
+    if (activeModal && activeModal !== shortcutsDialog) return;
     e.preventDefault();
     if (shortcutsDialog?.hidden) openShortcuts();
     else closeShortcuts();
     return;
   }
-  if ((e.key === 'r' || e.key === 'R') && !getActiveModal()) {
+  if (activeModal) return;
+  if (e.key === 'r' || e.key === 'R') {
     e.preventDefault();
     void openRandomWallpaper();
     return;

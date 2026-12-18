@@ -7,6 +7,12 @@ import {
   type ContextPill,
 } from '../lib/similar';
 import { isMotivationItem } from '../lib/wallpaper-predicates.mjs';
+import {
+  computeCenterCoverCrop,
+  resolveSizePreview,
+  type PreviewMode,
+  type PreviewTabMode,
+} from '../lib/wallpaper-preview';
 
 interface WindowWithToast extends Window {
   whToast?: (msg: string) => void;
@@ -71,17 +77,58 @@ const frame = document.getElementById('wp-preview-frame');
 const phoneSubtoggle = document.getElementById('phone-subtoggle');
 const phoneViewBtns = document.querySelectorAll<HTMLButtonElement>('[data-phone-view]');
 const tabs = document.querySelectorAll<HTMLButtonElement>('.preview-tab');
+const zoomBtn = document.getElementById('wp-zoom-btn');
+const zoomScroller = frame?.querySelector<HTMLElement>('picture') || null;
+const origW = Number(frame?.getAttribute('data-orig-w') || 0);
+const origH = Number(frame?.getAttribute('data-orig-h') || 0);
+
+const setZoomState = (active: boolean) => {
+  if (!frame) return;
+  frame.classList.toggle('is-zoomed', active);
+  if (zoomBtn) {
+    zoomBtn.classList.toggle('is-saved', active);
+    zoomBtn.setAttribute('aria-pressed', String(active));
+  }
+  if (active && zoomScroller) {
+    requestAnimationFrame(() => {
+      zoomScroller.scrollLeft = Math.max(0, Math.round((zoomScroller.scrollWidth - zoomScroller.clientWidth) / 2));
+      zoomScroller.scrollTop = Math.max(0, Math.round((zoomScroller.scrollHeight - zoomScroller.clientHeight) / 2));
+    });
+  }
+};
+
+const setPreviewMode = (
+  mode: PreviewMode,
+  opts?: {
+    activeTab?: PreviewTabMode | null;
+    aspectRatio?: string | null;
+    orientation?: 'portrait' | 'landscape' | null;
+  },
+) => {
+  if (frame?.classList.contains('is-zoomed')) setZoomState(false);
+  if (frame) {
+    frame.setAttribute('data-mode', mode);
+    if (opts?.aspectRatio) frame.style.setProperty('--crop-ar', opts.aspectRatio);
+    else frame.style.removeProperty('--crop-ar');
+    if (opts?.orientation && (mode === 'ipad' || mode === 'crop')) {
+      frame.setAttribute('data-crop-orient', opts.orientation);
+    } else {
+      frame.removeAttribute('data-crop-orient');
+    }
+  }
+  if (phoneSubtoggle) phoneSubtoggle.hidden = mode !== 'phone';
+  const tabTarget = opts && 'activeTab' in opts ? opts.activeTab : mode;
+  tabs.forEach((t) => {
+    const active = tabTarget !== null && t.getAttribute('data-mode') === tabTarget;
+    t.classList.toggle('is-active', active);
+    t.setAttribute('aria-selected', String(active));
+  });
+};
 
 tabs.forEach((tab) => {
   tab.addEventListener('click', () => {
-    const mode = tab.getAttribute('data-mode') || 'original';
-    if (frame) frame.setAttribute('data-mode', mode);
-    if (phoneSubtoggle) phoneSubtoggle.hidden = mode !== 'phone';
-    tabs.forEach((t) => {
-      const active = t === tab;
-      t.classList.toggle('is-active', active);
-      t.setAttribute('aria-selected', String(active));
-    });
+    const mode = (tab.getAttribute('data-mode') || 'original') as PreviewMode;
+    setPreviewMode(mode);
   });
 });
 
@@ -122,15 +169,16 @@ const closeLightbox = (restoreFocus = true) => {
 };
 
 openBtn?.addEventListener('click', openLightbox);
-imgTrigger?.addEventListener('click', openLightbox);
+imgTrigger?.addEventListener('click', () => {
+  if (frame?.classList.contains('is-zoomed')) return;
+  openLightbox();
+});
 closeBtn?.addEventListener('click', () => closeLightbox(true));
 lightbox?.addEventListener('click', (e) => {
   if (e.target === lightbox) closeLightbox(true);
 });
-lightbox?.querySelector<HTMLAnchorElement>('.lightbox-bar a[download]')?.addEventListener('click', (e) => {
-  const link = e.currentTarget as HTMLAnchorElement | null;
-  if (currentSlug) trackHit(currentSlug, 'download', link?.getAttribute('data-dl-variant') || 'original');
-});
+const lightboxDl = document.getElementById('wp-lightbox-dl') as HTMLAnchorElement | null;
+const lightboxMeta = document.getElementById('wp-lightbox-meta');
 window.addEventListener('wh-close-lightbox', () => closeLightbox(false));
 
 const saveBtn = document.getElementById('save-wallpaper-btn');
@@ -178,7 +226,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 document.querySelectorAll<HTMLButtonElement>('.copy-hex-btn').forEach((btn) => {
-  if (btn.id === 'wp-dim-dl-btn') return;
+  if (btn.id === 'wp-dim-dl-btn' || btn.id === 'wp-dim-reset' || btn.id === 'wp-pin-backdrop') return;
   btn.addEventListener('click', async () => {
     const hex = btn.getAttribute('data-hex');
     if (!hex) return;
@@ -231,6 +279,21 @@ const stickyDlLink = document.querySelector<HTMLAnchorElement>('#sticky-mobile-d
 const dlDim = document.getElementById('wp-dl-dim');
 const dlLabel = dlPrimary?.querySelector('.btn-label');
 const bestHint = document.getElementById('best-screen-hint');
+
+const dimRange = document.getElementById('wp-dim-range') as HTMLInputElement | null;
+const dimOut = document.getElementById('wp-dim-out');
+const blurRange = document.getElementById('wp-blur-range') as HTMLInputElement | null;
+const blurOut = document.getElementById('wp-blur-out');
+const dimVeil = document.getElementById('wp-dim-veil');
+const dimDlBtn = document.getElementById('wp-dim-dl-btn') as HTMLButtonElement | null;
+const dimResetBtn = document.getElementById('wp-dim-reset') as HTMLButtonElement | null;
+
+const getStyleEffects = () => ({
+  dimPct: Math.max(0, Math.min(50, Number(dimRange?.value) || 0)),
+  blurPx: Math.max(0, Math.min(24, Number(blurRange?.value) || 0)),
+});
+
+let syncDownloadControls: () => void = () => {};
 
 if (sizeSelect && dlPrimary) {
   const fileOpts = Array.from(sizeSelect.querySelectorAll<HTMLOptionElement>('option[data-href]'));
@@ -294,46 +357,227 @@ if (sizeSelect && dlPrimary) {
     return { w: w || screenW, h: h || screenH };
   };
 
-  const syncPrimary = () => {
-    const opt = sizeSelect.selectedOptions[0];
-    if (!opt) return;
-    if (opt.value.startsWith('crop:')) {
-      const { w, h } = getCropDims(opt.value.slice(5));
-      dlPrimary.dataset.mode = 'crop';
-      if (dlDim) dlDim.textContent = `${(opt.textContent || '').trim()} · ${w}×${h}`;
-      if (stickyDlLink) stickyDlLink.dataset.mode = 'crop';
-    } else {
-      dlPrimary.dataset.mode = 'file';
-      const nextHref = opt.getAttribute('data-href') || dlPrimary.getAttribute('href') || '';
-      dlPrimary.setAttribute('href', nextHref);
-      if (dlDim) dlDim.textContent = opt.getAttribute('data-dim') || '';
-      if (stickyDlLink) {
-        stickyDlLink.dataset.mode = 'file';
-        stickyDlLink.setAttribute('href', nextHref);
-      }
-    }
-  };
-  const currentFileVariant = (): string => {
-    const opt = sizeSelect.selectedOptions[0];
-    const w = opt?.getAttribute('data-dl-width');
-    const h = opt?.getAttribute('data-dl-height');
-    return w && h ? `${w}x${h}` : 'original';
+  const optBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-dl-value]'));
+  const getButtonLabel = (val: string): string => {
+    const btn = optBtns.find((b) => b.dataset.dlValue === val);
+    const strong = btn?.querySelector('strong');
+    if (!strong) return '';
+    const clone = strong.cloneNode(true) as HTMLElement;
+    clone.querySelectorAll('.dl-best').forEach((el) => el.remove());
+    return (clone.textContent || '').trim();
   };
 
-  sizeSelect.addEventListener('change', syncPrimary);
+  const getSelectedTarget = () => {
+    const opt = sizeSelect.selectedOptions[0];
+    if (!opt) {
+      const w = origW || screenW;
+      const h = origH || screenH;
+      return {
+        value: 'dl:0',
+        isCrop: false,
+        w,
+        h,
+        label: 'Original',
+        shortLabel: 'Original',
+        dimText: `${w}×${h}`,
+        href: dlPrimary.getAttribute('href') || '',
+        variant: `${w}x${h}`,
+      };
+    }
+    const btnLabel = getButtonLabel(opt.value);
+    if (opt.value.startsWith('crop:')) {
+      const { w, h } = getCropDims(opt.value.slice(5));
+      const label = btnLabel || (opt.textContent || '').trim();
+      return {
+        value: opt.value,
+        isCrop: true,
+        w,
+        h,
+        label,
+        shortLabel: `${w}×${h}`,
+        dimText: `${(opt.textContent || '').trim()} · ${w}×${h}`,
+        href: dlPrimary.getAttribute('data-src') || '',
+        variant: `crop:${w}x${h}`,
+      };
+    }
+    const w = Number(opt.getAttribute('data-dl-width') || origW || screenW);
+    const h = Number(opt.getAttribute('data-dl-height') || origH || screenH);
+    const rawText = (opt.textContent || '').trim();
+    const shortLabel = rawText.split('—')[0]?.trim() || btnLabel || `${w}×${h}`;
+    return {
+      value: opt.value,
+      isCrop: false,
+      w,
+      h,
+      label: btnLabel || shortLabel,
+      shortLabel,
+      dimText: opt.getAttribute('data-dim') || `${w}×${h}`,
+      href: opt.getAttribute('data-href') || dlPrimary.getAttribute('href') || '',
+      variant: `${w}x${h}`,
+    };
+  };
+
+  const applySelectedPreview = () => {
+    const target = getSelectedTarget();
+    const srcW = origW || target.w;
+    const srcH = origH || target.h;
+    const preview = resolveSizePreview({
+      value: target.value,
+      targetW: target.w,
+      targetH: target.h,
+      sourceW: srcW,
+      sourceH: srcH,
+      label: target.label,
+    });
+    setPreviewMode(preview.mode, {
+      activeTab: preview.activeTab,
+      aspectRatio: preview.aspectRatio,
+      orientation: preview.orientation,
+    });
+  };
+
+  const syncPrimary = () => {
+    const target = getSelectedTarget();
+    const { dimPct, blurPx } = getStyleEffects();
+    const hasStyle = dimPct > 0 || blurPx > 0;
+    const needsCanvas = target.isCrop || hasStyle;
+    const styleNote = [dimPct ? `Dim ${dimPct}%` : '', blurPx ? `Blur ${blurPx}px` : ''].filter(Boolean).join(', ');
+
+    dlPrimary.dataset.mode = needsCanvas ? 'crop' : 'file';
+    if (!needsCanvas && target.href) dlPrimary.setAttribute('href', target.href);
+    if (dlDim) dlDim.textContent = styleNote ? `${target.w}×${target.h} · ${styleNote}` : target.dimText;
+
+    if (stickyDlLink) {
+      stickyDlLink.dataset.mode = needsCanvas ? 'crop' : 'file';
+      if (!needsCanvas && target.href) stickyDlLink.setAttribute('href', target.href);
+    }
+
+    if (lightboxMeta) {
+      const baseTitle = lightboxMeta.getAttribute('data-title') || '';
+      lightboxMeta.textContent = `${baseTitle} · ${target.w}×${target.h}${styleNote ? ` · ${styleNote}` : ''}`;
+    }
+    if (lightboxDl) {
+      lightboxDl.dataset.mode = needsCanvas ? 'crop' : 'file';
+      lightboxDl.setAttribute('data-dl-variant', hasStyle ? `styled:${target.w}x${target.h}` : target.variant);
+      if (!needsCanvas && target.href) lightboxDl.setAttribute('href', target.href);
+      lightboxDl.textContent = hasStyle
+        ? `Download Styled ${target.w}×${target.h}`
+        : target.isCrop
+          ? `Download ${target.w}×${target.h}`
+          : `Download ${target.shortLabel}`;
+    }
+
+    if (dimDlBtn) {
+      dimDlBtn.hidden = !hasStyle;
+      dimDlBtn.textContent = `Download Styled JPG (${target.w}×${target.h})`;
+    }
+    if (dimResetBtn) dimResetBtn.hidden = !hasStyle;
+  };
+  syncDownloadControls = syncPrimary;
+
+  let exporting = false;
+  const runCanvasExport = async (trigger?: HTMLElement | null) => {
+    if (exporting) return;
+    const src = dlPrimary.getAttribute('data-src') || dimDlBtn?.getAttribute('data-src');
+    const slug = dlPrimary.getAttribute('data-slug') || dimDlBtn?.getAttribute('data-slug') || currentSlug || 'wallpaper';
+    if (!src) return;
+
+    const target = getSelectedTarget();
+    const { dimPct, blurPx } = getStyleEffects();
+    const hasStyle = dimPct > 0 || blurPx > 0;
+    const targetW = target.w;
+    const targetH = target.h;
+
+    exporting = true;
+    dlPrimary.setAttribute('aria-busy', 'true');
+    if (dlLabel) dlLabel.textContent = hasStyle ? 'Rendering styled…' : 'Preparing crop…';
+    if (dimDlBtn) dimDlBtn.disabled = true;
+    if (trigger && trigger !== dlPrimary) trigger.setAttribute('aria-busy', 'true');
+
+    const canvas = document.createElement('canvas');
+    try {
+      const image = new Image();
+      image.crossOrigin = 'anonymous';
+      await new Promise<void>((res, rej) => {
+        image.onload = () => res();
+        image.onerror = () => rej(new Error('Image load failed'));
+        image.src = src;
+      });
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('No 2d context');
+      const { sx, sy, sw, sh } = computeCenterCoverCrop(image.naturalWidth, image.naturalHeight, targetW, targetH);
+      if (blurPx > 0) {
+        const r = Math.max(1, Math.round(blurPx * (targetW / 1200)));
+        const pad = r * 2;
+        ctx.filter = `blur(${r}px)`;
+        ctx.drawImage(image, sx, sy, sw, sh, -pad, -pad, targetW + pad * 2, targetH + pad * 2);
+        ctx.filter = 'none';
+      } else {
+        ctx.drawImage(image, sx, sy, sw, sh, 0, 0, targetW, targetH);
+      }
+      if (dimPct > 0) {
+        ctx.fillStyle = `rgba(0,0,0,${(dimPct / 100).toFixed(2)})`;
+        ctx.fillRect(0, 0, targetW, targetH);
+      }
+      const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/jpeg', 0.92));
+      if (!blob) throw new Error('No blob');
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${slug}-${targetW}x${targetH}${dimPct ? `-dim${dimPct}` : ''}${blurPx ? `-blur${blurPx}` : ''}.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      trackHit(slug, 'download', hasStyle ? `styled:${targetW}x${targetH}` : `crop:${targetW}x${targetH}`);
+      win.whToast?.(hasStyle ? `Downloaded styled ${targetW}×${targetH}` : `Downloaded ${targetW}×${targetH} crop`);
+      const pdPanel = document.getElementById('post-dl-panel');
+      if (pdPanel) pdPanel.hidden = false;
+    } catch {
+      win.whToast?.(hasStyle ? 'Could not export styled version' : 'Could not prepare crop');
+    } finally {
+      canvas.width = 0;
+      canvas.height = 0;
+      exporting = false;
+      dlPrimary.removeAttribute('aria-busy');
+      if (dlLabel) dlLabel.textContent = 'Download';
+      if (dimDlBtn) dimDlBtn.disabled = false;
+      if (trigger && trigger !== dlPrimary) trigger.removeAttribute('aria-busy');
+    }
+  };
+
+  sizeSelect.addEventListener('change', () => {
+    syncPrimary();
+    applySelectedPreview();
+  });
   syncPrimary();
+
   stickyDlLink?.addEventListener('click', (e) => {
     if (dlPrimary.dataset.mode !== 'crop') {
       const slug = dlPrimary.getAttribute('data-slug') || currentSlug || '';
-      if (slug) trackHit(slug, 'download', currentFileVariant());
+      if (slug) trackHit(slug, 'download', getSelectedTarget().variant);
       return;
     }
     e.preventDefault();
-    dlPrimary.click();
+    void runCanvasExport(stickyDlLink);
   });
 
-  // Device buttons drive the (hidden) size list.
-  const optBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-dl-value]'));
+  lightboxDl?.addEventListener('click', (e) => {
+    if (lightboxDl.dataset.mode === 'crop') {
+      e.preventDefault();
+      void runCanvasExport(lightboxDl);
+      return;
+    }
+    if (currentSlug) trackHit(currentSlug, 'download', lightboxDl.getAttribute('data-dl-variant') || 'original');
+  });
+
+  dimDlBtn?.addEventListener('click', () => {
+    void runCanvasExport(dimDlBtn);
+  });
+
+  // Device buttons drive the (hidden) size list and live preview frame.
   const syncBtns = () => optBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dlValue === sizeSelect.value)));
   const autoDims = document.querySelector<HTMLElement>('[data-dl-value="crop:auto"] span');
   if (autoDims) autoDims.textContent = `${screenW}×${screenH}, cut to this device`;
@@ -342,88 +586,19 @@ if (sizeSelect && dlPrimary) {
       sizeSelect.value = b.dataset.dlValue || sizeSelect.value;
       syncPrimary();
       syncBtns();
+      applySelectedPreview();
     }),
   );
   syncBtns();
 
-  let cropping = false;
   dlPrimary.addEventListener('click', (e) => {
     if (dlPrimary.dataset.mode !== 'crop') {
       const slug = dlPrimary.getAttribute('data-slug') || currentSlug || '';
-      if (slug) trackHit(slug, 'download', currentFileVariant());
+      if (slug) trackHit(slug, 'download', getSelectedTarget().variant);
       return;
     }
     e.preventDefault();
-    if (cropping) return;
-    const src = dlPrimary.getAttribute('data-src');
-    const slug = dlPrimary.getAttribute('data-slug') || 'wallpaper';
-    if (!src) return;
-    const { w: targetW, h: targetH } = getCropDims(sizeSelect.value.slice(5));
-    cropping = true;
-    dlPrimary.setAttribute('aria-busy', 'true');
-    if (dlLabel) dlLabel.textContent = 'Preparing crop…';
-    const done = () => {
-      cropping = false;
-      dlPrimary.removeAttribute('aria-busy');
-      if (dlLabel) dlLabel.textContent = 'Download';
-    };
-
-    const image = new Image();
-    image.crossOrigin = 'anonymous';
-    image.onload = () => {
-      try {
-        const canvas = document.createElement('canvas');
-        canvas.width = targetW;
-        canvas.height = targetH;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) throw new Error('No 2d context');
-        const srcRatio = image.naturalWidth / image.naturalHeight;
-        const dstRatio = targetW / targetH;
-        let sx = 0;
-        let sy = 0;
-        let sw = image.naturalWidth;
-        let sh = image.naturalHeight;
-        if (srcRatio > dstRatio) {
-          sw = Math.round(image.naturalHeight * dstRatio);
-          sx = Math.round((image.naturalWidth - sw) / 2);
-        } else {
-          sh = Math.round(image.naturalWidth / dstRatio);
-          sy = Math.round((image.naturalHeight - sh) / 2);
-        }
-        ctx.drawImage(image, sx, sy, sw, sh, 0, 0, targetW, targetH);
-        canvas.toBlob(
-          (blob) => {
-            if (blob) {
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = `${slug}-${targetW}x${targetH}.jpg`;
-              document.body.appendChild(a);
-              a.click();
-              a.remove();
-              setTimeout(() => URL.revokeObjectURL(url), 4000);
-              trackHit(slug, 'download', `crop:${targetW}x${targetH}`);
-              win.whToast?.(`Downloaded ${targetW}×${targetH} crop`);
-            } else {
-              win.whToast?.('Could not prepare crop');
-            }
-            canvas.width = 0;
-            canvas.height = 0;
-            done();
-          },
-          'image/jpeg',
-          0.92,
-        );
-      } catch {
-        win.whToast?.('Could not prepare crop');
-        done();
-      }
-    };
-    image.onerror = () => {
-      win.whToast?.('Could not prepare crop');
-      done();
-    };
-    image.src = src;
+    void runCanvasExport(dlPrimary);
   });
 }
 
@@ -621,86 +796,57 @@ if (stickyBar && stickyTarget && 'IntersectionObserver' in window) {
 }
 
 // Dim + Frost Blur sliders & styled JPG export
-const dimRange = document.getElementById('wp-dim-range') as HTMLInputElement | null;
-const dimOut = document.getElementById('wp-dim-out');
-const blurRange = document.getElementById('wp-blur-range') as HTMLInputElement | null;
-const blurOut = document.getElementById('wp-blur-out');
-const dimVeil = document.getElementById('wp-dim-veil');
-const dimDlBtn = document.getElementById('wp-dim-dl-btn') as HTMLButtonElement | null;
-
 const syncStyledUi = () => {
-  const pct = Math.max(0, Math.min(50, Number(dimRange?.value) || 0));
-  const blurPx = Math.max(0, Math.min(24, Number(blurRange?.value) || 0));
-  if (dimVeil) dimVeil.style.opacity = String(pct / 100);
-  if (dimOut) dimOut.textContent = `${pct}%`;
+  const { dimPct, blurPx } = getStyleEffects();
+  if (dimVeil) dimVeil.style.opacity = String(dimPct / 100);
+  if (dimOut) dimOut.textContent = `${dimPct}%`;
   if (mainImg) mainImg.style.filter = blurPx > 0 ? `blur(${blurPx}px)` : '';
   if (blurOut) blurOut.textContent = `${blurPx}px`;
-  if (dimDlBtn) dimDlBtn.hidden = pct === 0 && blurPx === 0;
+  syncDownloadControls();
 };
 dimRange?.addEventListener('input', syncStyledUi);
 blurRange?.addEventListener('input', syncStyledUi);
-dimDlBtn?.addEventListener('click', async () => {
-  const src = dimDlBtn.getAttribute('data-src');
-  const slug = dimDlBtn.getAttribute('data-slug') || 'wallpaper';
-  const pct = Math.max(0, Math.min(50, Number(dimRange?.value) || 0));
-  const blurPx = Math.max(0, Math.min(24, Number(blurRange?.value) || 0));
-  if (!src || (pct <= 0 && blurPx <= 0)) return;
-  dimDlBtn.disabled = true;
-  const canvas = document.createElement('canvas');
-  try {
-    const im = new Image();
-    im.crossOrigin = 'anonymous';
-    await new Promise<void>((res, rej) => {
-      im.onload = () => res();
-      im.onerror = () => rej(new Error('Image load failed'));
-      im.src = src;
-    });
-    canvas.width = im.naturalWidth;
-    canvas.height = im.naturalHeight;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('no ctx');
-    if (blurPx > 0) {
-      const r = Math.round(blurPx * (canvas.width / 1200));
-      const pad = r * 2;
-      ctx.filter = `blur(${r}px)`;
-      ctx.drawImage(im, -pad, -pad, canvas.width + pad * 2, canvas.height + pad * 2);
-      ctx.filter = 'none';
-    } else {
-      ctx.drawImage(im, 0, 0);
-    }
-    if (pct > 0) {
-      ctx.fillStyle = `rgba(0,0,0,${(pct / 100).toFixed(2)})`;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    }
-    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/jpeg', 0.92));
-    if (!blob) throw new Error('no blob');
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${slug}${pct ? `-dim${pct}` : ''}${blurPx ? `-blur${blurPx}` : ''}.jpg`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-    trackHit(slug, 'download', 'styled');
-    win.whToast?.('Downloaded styled wallpaper');
-  } catch {
-    win.whToast?.('Could not export styled version');
-  } finally {
-    canvas.width = 0;
-    canvas.height = 0;
-    dimDlBtn.disabled = false;
-  }
+dimResetBtn?.addEventListener('click', () => {
+  if (dimRange) dimRange.value = '0';
+  if (blurRange) blurRange.value = '0';
+  syncStyledUi();
 });
 
-// Zoom 100% toggle
-const zoomBtn = document.getElementById('wp-zoom-btn');
-const previewFrame = document.getElementById('wp-preview-frame');
+// Zoom 100% toggle & drag-to-pan
 zoomBtn?.addEventListener('click', () => {
-  const active = previewFrame?.classList.toggle('is-zoomed') || false;
-  zoomBtn.classList.toggle('is-saved', active);
-  zoomBtn.setAttribute('aria-pressed', String(active));
+  setZoomState(!frame?.classList.contains('is-zoomed'));
 });
+if (zoomScroller && imgTrigger) {
+  let dragging = false;
+  let startX = 0;
+  let startY = 0;
+  let startScrollLeft = 0;
+  let startScrollTop = 0;
+  zoomScroller.addEventListener('pointerdown', (e) => {
+    if (!frame?.classList.contains('is-zoomed') || e.pointerType === 'touch' || e.button !== 0) return;
+    dragging = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    startScrollLeft = zoomScroller.scrollLeft;
+    startScrollTop = zoomScroller.scrollTop;
+    imgTrigger.classList.add('is-dragging');
+    try {
+      zoomScroller.setPointerCapture(e.pointerId);
+    } catch {}
+  });
+  zoomScroller.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    zoomScroller.scrollLeft = startScrollLeft - (e.clientX - startX);
+    zoomScroller.scrollTop = startScrollTop - (e.clientY - startY);
+  });
+  const endPan = () => {
+    if (!dragging) return;
+    dragging = false;
+    imgTrigger.classList.remove('is-dragging');
+  };
+  zoomScroller.addEventListener('pointerup', endPan);
+  zoomScroller.addEventListener('pointercancel', endPan);
+}
 
 // Pin as site header backdrop
 const pinBgBtn = document.getElementById('wp-pin-backdrop');
@@ -835,6 +981,7 @@ if (exploreSec && exploreGrid) {
   try {
     const cfg: ExploreConfig = JSON.parse(exploreSec.getAttribute('data-explore-config') || '{}');
     const initialHtml = exploreGrid.innerHTML;
+    const initialMoreHidden = exploreMoreBtn ? exploreMoreBtn.hidden : true;
     const exploreTabs = Array.from(exploreSec.querySelectorAll<HTMLButtonElement>('[data-explore-tab]'));
     let activeTab: 'similar' | 'palette' | 'context' = 'similar';
     const renderedSlugs = new Set<string>(cfg.initialSlugs || []);
@@ -895,8 +1042,9 @@ if (exploreSec && exploreGrid) {
           exploreGrid.innerHTML = initialHtml;
           renderedSlugs.clear();
           (cfg.initialSlugs || []).forEach((s) => renderedSlugs.add(s));
-          if (exploreMoreBtn) exploreMoreBtn.hidden = false;
+          if (exploreMoreBtn) exploreMoreBtn.hidden = initialMoreHidden;
           syncCountAndBtn();
+          window.dispatchEvent(new Event('wh-saved-updated'));
           return;
         }
         await appendNextBatch(nextTab, true);
@@ -944,18 +1092,9 @@ if (recSec && recGrid) {
           const bySlug = new Map(all.map((w) => [w.slug, w]));
           const items = others.map((s) => bySlug.get(s)).filter((w): w is SearchIndexItem => Boolean(w));
           if (!items.length) return;
-          recGrid.innerHTML = items
-            .map((w) => {
-              const th = Math.round((600 * w.height) / w.width);
-              return `<article class="card" style="background:${/^#[0-9a-f]{6}$/i.test(w.color) ? w.color : '#181818'}">
-                <a class="card-link" href="/wallpaper/${encodeURIComponent(w.slug)}/" aria-label="${escHtml(w.title)}">
-                  <img class="card-img is-loaded" src="${escHtml(w.thumb)}" alt="${escHtml(w.title)}" width="600" height="${th}" loading="lazy" decoding="async" />
-                  <span class="card-overlay"><span class="card-title">${escHtml(w.title)}</span><span class="card-sub">${escHtml(w.category)} · ${w.width}×${w.height}</span></span>
-                </a>
-              </article>`;
-            })
-            .join('');
+          recGrid.innerHTML = items.map(renderCardHtml).join('');
           recSec.hidden = false;
+          window.dispatchEvent(new Event('wh-saved-updated'));
         })
         .catch(() => {});
     }
