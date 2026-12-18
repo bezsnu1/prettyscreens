@@ -355,8 +355,13 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.164 Explain 657 vs 695 counts** (done 2026-12-18: hero count comes from `getBrowseWallpapers()`, which excludes motivation quotes; /search/ counts all, so no wording change needed on home) — the home hero says 657 wallpapers while `/search/` counts 695 (includes motivation quotes); add the wording "incl. quotes" or align the numbers.
 
 - [x] **A.157 Lighthouse mobile on `/color/blue/` and `/resolution/1920x1080/`** (done 2026-12-18: resolution 100 across; colour 100 on two reruns after a one-off cold TBT spike (83); CLS 0; nothing to fix) — confirm the new chips cost nothing and the 24-card grid stays at 95+.
+- [x] **A.165 Audit wallpaper detail page at 390px (11.3)** (done 2026-12-18: `/wallpaper/aerial-cracked-sea-ice-turquoise-channels-4k/` is clean: no overflow, CTA, actions, specs, tags, prev/next and similar grid all fine).
+- [ ] **A.166 VISIBLE: "Pin" action icon on wallpaper page** — at 390px the Pin button icon renders as a tiny circle that is much smaller than Save/Share/Add text icons; make the icon the same size and weight (`src/pages/wallpaper/[slug].astro`).
+- [ ] **A.167 Lighthouse mobile on one wallpaper page and one `/category/` page (11.3)** — fix anything below 95.
+- [ ] **A.168 Wallpaper page: collapse the "Colors & Dim" and "License & report" rows into one tidy tools section** so the first screen after the specs is shorter on mobile (`src/pages/wallpaper/[slug].astro`).
 
 ## Completed Log
+- 2026-12-18: A.165: audited a wallpaper detail page at 390px (clean); added A.166-A.168 (next run: fix Pin icon size, a visible change). 11.1 skipped (past 400 cap).
 - 2026-12-18: 11.4: new guide `/guides/google-pixel-wallpaper/` (set wallpaper, separate lock/home, Material You colors, clock space, sizes, fixes); linked from guides index, Android guide, llms.txt. 11.2 sweep saturated (all texts 350+ chars), 11.1 skipped (past 400 cap). Build passes (1820 pages).
 - 2026-12-18: A.163: checked homepage grid placeholders in `WallpaperCard.astro` — avg-colour backgrounds plus lazy images with intrinsic size; no code change needed.
 - 2026-12-18: A.161: Lighthouse mobile on `/guides/` and `/guides/iphone/` — 100 across, CLS 0, no code change; added A.162-A.164 (next run should ship a visible homepage fix).
