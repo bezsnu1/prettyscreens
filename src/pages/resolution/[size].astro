@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
-import { getBrowseWallpapers, img } from '../../lib/utils';
+import { COLOR_META, familyOf, getBrowseWallpapers, img, slugify, titleCase } from '../../lib/utils';
 import { builtResolutions, type Resolution } from '../../lib/resolutions';
 
 export async function getStaticPaths() {
@@ -26,6 +26,15 @@ const DEVICE_HUBS: Record<string, { href: string; label: string }> = {
   '5120x1440': { href: '/devices/odyssey-g9/', label: 'Samsung Odyssey G9 49" hub' },
 };
 const deviceHub = DEVICE_HUBS[r.slug];
+const colourCounts = new Map<string, number>();
+const catCounts = new Map<string, number>();
+for (const wp of items) {
+  const f = familyOf(wp);
+  colourCounts.set(f, (colourCounts.get(f) || 0) + 1);
+  catCounts.set(wp.data.category, (catCounts.get(wp.data.category) || 0) + 1);
+}
+const topColours = [...colourCounts.entries()].filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 6);
+const topCategories = [...catCounts.entries()].filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 6);
 
 const jsonLd = [
   {
@@ -93,6 +102,19 @@ const jsonLd = [
       <li><a href="/resolution/">All resolutions →</a></li>
     </ul>
   </section>
+  {(topColours.length >= 2 || topCategories.length >= 2) && (
+    <section class="res-more" aria-labelledby="res-browse-heading">
+      <h2 id="res-browse-heading">Browse {dims} by colour and mood</h2>
+      <ul class="chips">
+        {topColours.map(([f, n]) => (
+          <li><a href={`/color/${f}/`}>{COLOR_META[f as keyof typeof COLOR_META].label} <span class="muted">({n})</span></a></li>
+        ))}
+        {topCategories.map(([c, n]) => (
+          <li><a href={`/category/${slugify(c)}/`}>{titleCase(c)} <span class="muted">({n})</span></a></li>
+        ))}
+      </ul>
+    </section>
+  )}
   <Ad placement="top-banner" />
 </Base>
 
