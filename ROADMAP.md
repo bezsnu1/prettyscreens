@@ -371,10 +371,12 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.175 Guide: wallpaper as PowerPoint / Google Slides background (11.4)** (done 2026-12-18, `src/pages/guides/powerpoint-google-slides-background.astro`, listed in guides index and llms.txt, linked from the photo/video editing guide).
 - [x] **A.176 Audit the new slides guide at 390px (11.3)** (done 2026-12-18: numbered lists, bullets, quick answer box and links render cleanly at 390px, no overflow; Lighthouse still unavailable, see A.171).
 - [x] **A.177 VISIBLE: homepage "Fresh this week" row** (done 2026-12-18: "New this week" rail with 3 newest landscape + 3 newest portrait picks, New badge, link to /new/; `index.astro`, `home.css`; not screenshot-checked) — show the 6 newest wallpapers with a small "New" badge directly under the hero (`src/pages/index.astro`, `WallpaperCard.astro`) so returning visitors see change at once.
-- [ ] **A.178 Guide cross-links block on wallpaper pages for phone wallpapers** — link portrait wallpapers to the matching device guide (iPhone/Android/Pixel) in `src/pages/wallpaper/[slug].astro` to raise pages per visit.
+- [x] **A.178 Guide cross-links block on wallpaper pages for phone wallpapers** (done 2026-12-18: the line already linked iPhone guide, crop fix and lock vs home; added the Android guide) — link portrait wallpapers to the matching device guide (iPhone/Android/Pixel) in `src/pages/wallpaper/[slug].astro` to raise pages per visit.
 - [ ] **A.179 Audit `/guides/google-pixel-wallpaper/` at 390px (11.3).**
 
 ## Completed Log
+
+- 2026-12-18: A.178: portrait wallpaper pages now also link the Android guide.
 
 - 2026-12-18: Homepage "New this week" rail under the hero (6 newest wallpapers with New badge, A.177).
 - 2026-12-18: A.176: audited the PowerPoint/Slides guide at 390px (clean). Added A.177-A.179 (next run: visible homepage change). Build passes (1904 pages).
