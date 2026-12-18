@@ -344,7 +344,12 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.148 Audit `/create/` at 390px and 1440px (11.3)** (done 2026-12-17: layouts clean at both widths; preview is capped at 58vh/70vh so nothing pushes the controls off screen on a real phone; Lighthouse not run)
 - [x] **A.149 `/create/` Lighthouse mobile (11.3)** (done 2026-12-17: 100/100/100/100 on rerun, LCP 1.1 s, CLS 0; first cold run had a one-off TBT spike (perf 81); picker thumbnails are lazy with width/height, canvas has intrinsic size; nothing to fix) — run it and check the 600+ photo thumbnails in the picker are lazy and the canvas causes no layout shift (`src/components/Maker.astro`).
 
+- [x] **A.155 Colour pages: popular subjects row (11.3 audit)** (done 2026-12-18, `src/pages/color/[family].astro`: `/color/<family>/` had only category and colour links; added a chip row of the top subject tags in that colour, indexable tags only).
+- [ ] **A.156 Resolution pages: link to matching colour and category hubs** — `/resolution/<size>/` ends without browse paths into colours or categories; add a compact chip row (`src/pages/resolution/`).
+- [ ] **A.157 Lighthouse mobile on `/color/blue/` and `/resolution/1920x1080/`** — confirm the new chips cost nothing and the 24-card grid stays at 95+.
+
 ## Completed Log
+- 2026-12-18: 11.3: audited `/color/blue/` and `/resolution/1920x1080/` (clean at 390/1440px); colour pages now show a "Popular subjects" tag chip row (A.155); added A.156, A.157. Build passes (1811 pages). 11.1 skipped (past 400 cap).
 - 2026-12-18: Tag index filter now hides group headings with no matching chips; confirmed related-tags row exists on tag pages (A.153, A.154).
 
 - **2026-12-18**: 11.3: audited `/tag/`; tags now grouped into formats/seasons and subjects/moods/colours (A.152); added A.153, A.154. Build passes (1811 pages). 11.1 skipped (past 400 cap).
