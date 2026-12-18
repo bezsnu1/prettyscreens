@@ -55,10 +55,6 @@ Evening light can make it harder to wind down, which is why warm display modes a
 
 On an OLED phone, a very dark wallpaper also lowers power draw (see the [AMOLED battery guide](/guides/amoled-battery/)), and black areas emit no light at all, which is pleasant in bed. For long-term care of the panel, read the [burn-in guide](/guides/oled-burn-in/).
 
-## Quick answer
-
-For night use choose a dark, soft-contrast wallpaper with warm accents, lower the brightness and turn on your system's warm mode. In a bright room, a mid-tone picture or a light and dark pair is easier on the eyes.
-
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
 <a href="/dark/" class="btn">Browse dark wallpapers</a>
 <a href="/amoled/" class="btn secondary">AMOLED wallpapers</a>

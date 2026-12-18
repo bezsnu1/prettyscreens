@@ -314,16 +314,19 @@ export function matchesContextPill(target: SimilarWallpaperInput, candidate: Sim
 }
 
 /**
- * Pick the first unvisited slug from an ordered queue of similar slugs to prevent A<->B Next loops.
+ * Pick the first unvisited slug from an ordered queue of similar slugs to prevent A<->B Next loops
+ * and never collide with the Previous pager link (`prevSlug`).
  */
 export function pickUnvisitedNextSlug(
   queue: string[],
   recentSlugs: Iterable<string>,
   currentSlug: string,
+  prevSlug?: string | null,
 ): string | null {
   const visited = new Set<string>(recentSlugs);
   visited.add(currentSlug);
-  const cleanQueue = queue.filter((s) => s && s !== currentSlug);
+  if (prevSlug) visited.add(prevSlug);
+  const cleanQueue = queue.filter((s) => s && s !== currentSlug && s !== prevSlug);
   const fresh = cleanQueue.find((s) => !visited.has(s));
   return fresh ?? cleanQueue[0] ?? null;
 }

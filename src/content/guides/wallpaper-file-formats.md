@@ -52,10 +52,6 @@ Dark, smooth backgrounds such as night skies have few colour steps for the compr
 
 A 4K JPG is typically 1 to 5 MB, a phone-sized one under 3 MB. You do not need smaller files to save space; you need to avoid keeping many duplicates. If you rotate pictures automatically, see [how to rotate wallpapers](/guides/rotate-wallpapers/) for folder tips.
 
-## Quick answer
-
-Photos and art: JPG at high quality. Flat graphics and text: PNG. Anything else: convert to JPG so it works on every device. Then pick the right size for your screen.
-
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
 <a href="/4k/" class="btn">Browse 4K wallpapers</a>
 <a href="/phone/" class="btn secondary">Phone wallpapers</a>

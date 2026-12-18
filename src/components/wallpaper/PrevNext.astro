@@ -20,7 +20,7 @@ const queueJson = nextQueue.length > 0 ? JSON.stringify(nextQueue) : undefined;
 {(prevWp || nextWp) && (
   <nav class="wp-pager" aria-label="Adjacent wallpapers">
     {prevWp && (
-      <a class="wp-pager-link wp-pager-prev" id="wp-prev-link" href={`/wallpaper/${prevWp.id}/`}>
+      <a class="wp-pager-link wp-pager-prev" id="wp-prev-link" href={`/wallpaper/${prevWp.id}/`} data-prev-slug={prevWp.id}>
         <img
           class="wp-pager-thumb"
           src={img(prevWp.data.thumb)}

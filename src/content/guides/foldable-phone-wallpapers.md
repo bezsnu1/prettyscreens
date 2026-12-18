@@ -65,10 +65,6 @@ After you pick an image, use the preview and drag it into position before you co
 
 Foldable screens are OLED, so dark wallpapers use a little less power and look deeper; the [AMOLED battery guide](/guides/amoled-battery/) explains how much. The folded crease can catch light on very bright, flat colours, so a textured or softly graded picture hides it better than a solid white.
 
-## Quick answer
-
-Phone wallpaper for flip and cover screens, a wide 4K picture with a central subject for the big inner screen, soft backgrounds, and separate pictures for each display.
-
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
 <a href="/foldable/" class="btn">Browse foldable phone wallpapers</a>
 <a href="/phone/" class="btn secondary">All phone wallpapers</a>

@@ -50,10 +50,6 @@ A single short line, such as your current goal, can work as a reminder because y
 3. **Use a dedicated focus mode.** Focus on iPhone and Mac, Do Not Disturb or Focus mode on Android, and Focus Assist on Windows can switch lock screens or silence apps while you work.
 4. **Rotate rarely.** A changing slideshow is fun but distracting while you work; keep a still image for work hours. See the [rotation guide](/guides/rotate-wallpapers/) if you still want variety.
 
-## Quick answer
-
-Choose a calm, muted wallpaper with an even area behind your icons, a single focal point and, at most, one short line of text. Combine it with a tidy desktop and fewer notifications, which do most of the real work.
-
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
 <a href="/minimal/" class="btn">Browse minimal wallpapers</a>
 <a href="/motivation/" class="btn secondary">Motivation wallpapers</a>

@@ -58,7 +58,9 @@ export async function getStaticPaths() {
     const fallbackNext = pool.length > 1 ? pool[(idx + 1) % pool.length] : null;
     const nextWp = quickStrip[0] ?? fallbackNext;
     const prevWp = quickStrip[1] ?? (fallbackPrev && fallbackPrev.id !== nextWp?.id ? fallbackPrev : null);
-    const nextQueue = ranked.map((o) => ({ slug: o.id, title: o.data.title, thumb: img(o.data.thumb) }));
+    const nextQueue = ranked
+      .filter((o) => o.id !== prevWp?.id)
+      .map((o) => ({ slug: o.id, title: o.data.title, thumb: img(o.data.thumb) }));
     const fam = familyOf(wp);
     const colorHub = (colorCounts.get(fam) || 0) >= 4 ? fam : null;
     const formatHub = resolveWallpaperHubLink(wp, active4kSlugs, activePhoneSlugs);

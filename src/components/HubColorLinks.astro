@@ -18,7 +18,7 @@ const shown = families.filter((f) => (counts.get(f) ?? 0) >= 4);
   <ul class="chips">
     {shown.map((f) => (
       <li><a href={`/color/${f}/`}>
-        <span aria-hidden="true" style={`display:inline-block;width:0.7em;height:0.7em;border-radius:50%;margin-right:0.45em;background:${COLOR_META[f].swatch};box-shadow:0 0 0 1px rgba(128,128,128,0.45)`}></span>{COLOR_META[f].label} <span class="muted">({counts.get(f)})</span>
+        <span aria-hidden="true" style={`display:inline-block;width:0.7em;height:0.7em;border-radius:50%;background:${COLOR_META[f].swatch};box-shadow:0 0 0 1px rgba(128,128,128,0.45)`}></span>{COLOR_META[f].label} <span class="muted">({counts.get(f)})</span>
       </a></li>
     ))}
     <li><a href="/color/">All colors</a></li>

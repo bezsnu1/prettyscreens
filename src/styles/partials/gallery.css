@@ -331,6 +331,7 @@
 .chips a {
   display: inline-flex;
   align-items: center;
+  gap: 0.32em;
   padding: 0.34rem 0.82rem;
   background: var(--surface);
   border: 1px solid var(--border);

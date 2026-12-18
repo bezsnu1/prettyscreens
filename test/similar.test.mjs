@@ -170,3 +170,12 @@ test('pickUnvisitedNextSlug skips recently viewed items to avoid A<->B Next loop
   // If every candidate was already visited, fall back cleanly to first non-current item
   assert.equal(pickUnvisitedNextSlug(['wp-a', 'wp-c'], ['wp-b', 'wp-a', 'wp-c'], 'wp-b'), 'wp-a');
 });
+
+test('pickUnvisitedNextSlug excludes prevSlug so Previous and Next never point to the same wallpaper', () => {
+  // Typical case: #1 (wp-a) was already visited, #2 (wp-prev) is the Previous link -> must advance to #3 (wp-c)
+  assert.equal(pickUnvisitedNextSlug(['wp-a', 'wp-prev', 'wp-c', 'wp-d'], ['wp-cur', 'wp-a'], 'wp-cur', 'wp-prev'), 'wp-c');
+  // Fallback case: every remaining candidate was visited, and wp-prev is first -> must still never pick wp-prev
+  assert.equal(pickUnvisitedNextSlug(['wp-prev', 'wp-a', 'wp-c'], ['wp-cur', 'wp-a', 'wp-c'], 'wp-cur', 'wp-prev'), 'wp-a');
+  // Tiny pool where only prevSlug exists -> returns null instead of duplicating Previous
+  assert.equal(pickUnvisitedNextSlug(['wp-prev'], ['wp-cur'], 'wp-cur', 'wp-prev'), null);
+});

@@ -943,10 +943,16 @@ const renderCardHtml = (w: SearchIndexItem) => {
   </article>`;
 };
 
-// Smart Next -> anti-loop: swap Next link to the first unvisited similar wallpaper if #1 was recently viewed
+// Smart Next -> anti-loop: swap Next link to the first unvisited similar wallpaper if #1 was recently viewed,
+// while excluding the Previous link slug so Previous and Next never point to the same wallpaper.
 const nextLinkEl = document.getElementById('wp-next-link') as HTMLAnchorElement | null;
 if (nextLinkEl && currentSlug) {
   try {
+    const prevLinkEl = document.getElementById('wp-prev-link') as HTMLAnchorElement | null;
+    const prevHrefMatch = prevLinkEl?.getAttribute('href')?.match(/^\/wallpaper\/([^/?#]+)\/?$/);
+    const prevSlug =
+      prevLinkEl?.getAttribute('data-prev-slug') ||
+      (prevHrefMatch ? decodeURIComponent(prevHrefMatch[1]) : null);
     const rawQueue = nextLinkEl.getAttribute('data-next-queue');
     const queue: NextQueueItem[] = rawQueue ? JSON.parse(rawQueue) : [];
     const recentRaw = JSON.parse(localStorage.getItem('wh_recent_wallpapers_v1') || '[]');
@@ -955,6 +961,7 @@ if (nextLinkEl && currentSlug) {
       queue.map((q) => q.slug),
       recentSlugs,
       currentSlug,
+      prevSlug,
     );
     const chosen = chosenSlug ? queue.find((q) => q.slug === chosenSlug) : null;
     if (chosen) {

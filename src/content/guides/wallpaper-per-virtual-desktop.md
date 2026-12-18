@@ -60,10 +60,6 @@ On iPhone, Lock Screens can be linked to Focus modes, so your Work Focus can sho
 - **Choose calm detail for the busy desktop.** The desktop where icons and windows pile up works best with a quiet picture; see [wallpapers that work behind desktop icons](/guides/wallpaper-for-desktop-icons/).
 - **Match the size.** Each desktop needs a file that fits your screen. If the picture looks soft, read the [blurry wallpaper fix](/guides/blurry-wallpaper-fix/).
 
-## Quick answer
-
-Windows 11: Task View, right-click a desktop, Choose background. Mac: switch to a Space, then set the wallpaper in System Settings. Windows 10 and most Linux desktops share one picture across desktops.
-
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
 <a href="/desktop/" class="btn">Browse desktop wallpapers</a>
 <a href="/minimal/" class="btn secondary">Minimal wallpapers</a>

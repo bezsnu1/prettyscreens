@@ -66,10 +66,6 @@ A dark wallpaper on an OLED display also lowers power draw, because black pixels
 
 Mostly use your screen after dark? Read [wallpapers and eye comfort at night](/guides/wallpaper-eye-comfort-night/).
 
-## Quick answer
-
-Pick a mid-tone wallpaper with calm areas behind your icons, turn on your system's dimming option, and only bother with a switching pair if you move between a bright office and a dark room every day.
-
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
 <a href="/dark/" class="btn">Dark wallpapers</a>
 <a href="/light/" class="btn secondary">Light wallpapers</a>
