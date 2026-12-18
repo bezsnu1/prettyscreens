@@ -73,6 +73,16 @@ const searchIndexUrl = await getSearchIndexUrl();
   <div class="filter-empty" id="saved-empty" hidden>
     <p class="muted">You haven't saved any wallpapers yet. Tap the bookmark icon on any wallpaper below to save it here.</p>
     <a class="btn" href="/">Browse all wallpapers</a>
+    <nav class="saved-hubs" aria-label="Popular places to start">
+      <a href="/new/">New</a>
+      <a href="/discover/">Discover</a>
+      <a href="/4k/">4K</a>
+      <a href="/dark/">Dark</a>
+      <a href="/minimal/">Minimal</a>
+      <a href="/phone/">Phone</a>
+      <a href="/motivation/">Motivation</a>
+      <a href="/collections/">Collections</a>
+    </nav>
     <button type="button" class="saved-restore" id="import-saved-empty">Restore from a backup file</button>
     <h2 style="margin-top:1.5rem;width:100%;text-align:left;">Suggested wallpapers</h2>
     <div class="grid" id="saved-suggested" style="width:100%;text-align:left;"></div>
@@ -128,6 +138,13 @@ const searchIndexUrl = await getSearchIndexUrl();
     .saved-more-menu button[hidden] { display: none; }
     /* On phones the buttons wrap under the heading, at the left edge. */
     @media (max-width: 640px) { .saved-more-menu { right: auto; left: -99px; } }
+    .saved-hubs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1rem 0 0.25rem; }
+    .saved-hubs a {
+      display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem;
+      border: 1px solid var(--border); border-radius: 999px; color: var(--text);
+      text-decoration: none; font-size: 0.88rem;
+    }
+    .saved-hubs a:hover { border-color: var(--accent, var(--text)); }
     .saved-restore { color: var(--muted); text-decoration: underline; }
   </style>
 </Base>
