@@ -92,6 +92,7 @@ export const GET: APIRoute = async ({ site }) => {
     `- [HDR Wallpapers on Windows 11 & macOS](${abs('/guides/hdr-wallpaper-windows-11-macos/')}): Fix washed-out SDR wallpapers under Windows 11 HDR and macOS XDR with calibration settings and dark 4K OLED picks`,
     `- [Samsung Odyssey G9 5120x1440 Wallpaper Guide](${abs('/guides/odyssey-g9-5120x1440-super-ultrawide-wallpaper/')}): Native 32:9 Dual QHD setup, Picture-by-Picture split sizing, no-center framing, and QD-OLED care for 49-inch Odyssey G9 monitors`,
     `- [2560x1440 (QHD) 27-Inch Monitor Wallpaper Guide](${abs('/guides/1440p-qhd-27-inch-monitor-wallpaper/')}): Native 1:1 QHD pixel mapping, Windows 11 100% scaling, Mac DisplayPort RGB output, dual-QHD spans, and 240Hz-360Hz OLED gaming monitor care`,
+    `- [iPhone 16 & 17 Pro Max Lock Screen Wallpaper Guide](${abs('/guides/iphone-pro-max-lock-screen-wallpaper/')}): Exact 1320x2868 resolution setup, disabling blurred Extend Wallpaper fill, Depth Effect rules, and Always-On Display OLED battery care`,
     '',
     '## Site Information & Sitemaps',
     '',

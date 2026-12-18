@@ -158,7 +158,7 @@ export const RESOLUTIONS: Resolution[] = [
     devices: 'iPhone 16 Pro Max and iPhone 17 Pro Max',
     intro:
       '1320×2868 is the 6.9-inch Super Retina XDR OLED resolution of the iPhone 16 Pro Max and iPhone 17 Pro Max. Every vertical pick below comes from a sharp 1440×3120 or high-density portrait file so fine texture stays crisp after iOS scaling, with clean space at the top for the Dynamic Island, clock, and Depth Effect.',
-    guide: { href: '/devices/iphone-pro-max/', label: 'Browse iPhone 16 & 17 Pro Max wallpapers' },
+    guide: { href: '/guides/iphone-pro-max-lock-screen-wallpaper/', label: 'iPhone 16 & 17 Pro Max wallpaper guide' },
   },
   {
     slug: '1080x2400',

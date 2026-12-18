@@ -1,0 +1,208 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/guide-tables.css';
+import Grid from '../../components/Grid.astro';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+import HubFaq from '../../components/HubFaq.astro';
+import { curateOrder, getBrowseWallpapers } from '../../lib/utils';
+
+const quickAnswer =
+  'For razor-sharp wallpapers on iPhone 16 Pro Max and iPhone 17 Pro Max (6.9-inch, 460 PPI), download portrait files at exact 1320×2868 or native 1440×3120 (19.5:9) resolution so iOS never triggers blurred top Extend Wallpaper fill. Keep the upper 34% calm for the Dynamic Island and Lock Screen clock, remove under-clock widgets to enable Depth Effect, and choose 70%+ pure #000000 AMOLED scenes if you leave Always-On Display wallpaper visible.';
+
+const faqs = [
+  {
+    q: 'What is the exact wallpaper resolution for iPhone 16 Pro Max and iPhone 17 Pro Max?',
+    a: 'Both 6.9-inch flagships use a 1320×2868 pixel Super Retina XDR OLED panel at 460 PPI (an elongated 19.5:9 ratio). Downloading either an exact 1320×2868 file or a 1440×3120 QHD+ portrait master fills the screen edge to edge without upscaling blur or artificial top-edge extension.',
+  },
+  {
+    q: 'Why does iOS blur the top of my wallpaper behind the Lock Screen clock?',
+    a: 'When an image is shorter than 19.5:9, such as a 4:5 photo, square crop, or 16:9 desktop frame, iOS automatically activates Extend Wallpaper and stretches a soft gradient across the clock band. Tap the three-dot menu in the bottom-right corner of the Lock Screen editor, uncheck Extend Wallpaper, and start from a tall 1320×2868 or 1440×3120 portrait file.',
+  },
+  {
+    q: 'Does keeping wallpaper turned on for iPhone Always-On Display drain battery?',
+    a: 'The 1Hz LTPO panel drops refresh power low, yet bright full-screen daylight photos still keep nearly four million OLED subpixels lit on your desk. Either toggle off Show Wallpaper under Settings → Display & Brightness → Always On Display, or pick a true #000000 AMOLED wallpaper where 70–85% of pixels switch completely off.',
+  },
+];
+
+const picks = curateOrder(
+  (await getBrowseWallpapers()).filter(
+    (w) => w.data.orientation === 'portrait' && w.data.width >= 1440 && w.data.height >= 2868
+  )
+).slice(0, 6);
+
+const pageUrl = new URL('/guides/iphone-pro-max-lock-screen-wallpaper/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'iPhone 16 & 17 Pro Max lock screen', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'iPhone 16 & 17 Pro Max Lock Screen Wallpaper Guide: Exact 1320×2868 Resolution, Always-On & Depth Effect',
+    description:
+      'Set up crisp 1320×2868 wallpapers on iPhone 16 Pro Max and 17 Pro Max: top-34% clock spacing, Depth Effect rules, Always-On OLED battery care, and zoom fixes.',
+    mainEntityOfPage: pageUrl,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  },
+];
+---
+<Base
+  title="iPhone 16 & 17 Pro Max Wallpaper Guide: 1320×2868 & AOD"
+  description="Set up crisp 1320×2868 wallpapers on iPhone 16 Pro Max and 17 Pro Max: top-34% clock spacing, Depth Effect rules, Always-On OLED battery care, and zoom fixes."
+  type="article"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a><span aria-hidden="true">›</span>
+    <span aria-current="page">iPhone 16 &amp; 17 Pro Max lock screen</span>
+  </nav>
+
+  <article class="prose guide-article">
+    <h1>iPhone 16 &amp; 17 Pro Max lock screen wallpaper guide: exact 1320×2868 resolution, Always-On &amp; Depth Effect</h1>
+    <p class="muted">
+      Apple&apos;s 6.9-inch Super Retina XDR panel on iPhone 16 Pro Max and iPhone 17 Pro Max packs
+      <code>1320×2868</code> pixels (<code>460 PPI</code>) behind slim titanium bezels. That clarity exposes
+      <code>1080p</code> social saves, chat previews, or screenshots right beside crisp Lock Screen digits. Starting
+      from tall <code>19.5:9</code> masters in our
+      <a href="/devices/iphone-pro-max/">iPhone 16 &amp; 17 Pro Max wallpapers hub</a> keeps Lock Screen, Always-On
+      Display, and Home Screen pairs sharp.
+    </p>
+
+    <GuideQuickAnswer text={quickAnswer} />
+
+    <h2>Exact Pro Max pixel grids: 6.9-inch vs 6.7-inch OLED</h2>
+    <p>
+      Because iOS frames Lock Screen pinch gestures inside an elongated <code>19.5:9</code> (<code>~1:2.17</code>)
+      viewport, aspect ratio matters just as much as pixel width:
+    </p>
+    <div class="res-table-wrap">
+      <table class="res-table">
+        <thead>
+          <tr>
+            <th>iPhone model / source file</th>
+            <th>Native grid</th>
+            <th>Aspect ratio</th>
+            <th>Fit on 6.9&quot; Pro Max (<code>460 PPI</code>)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>iPhone 16 &amp; 17 Pro Max (6.9&quot;)</strong></td>
+            <td><code>1320 × 2868</code></td>
+            <td><code>19.55 : 9</code></td>
+            <td>Exact <code>1:1</code> pixel fit, zero crop</td>
+          </tr>
+          <tr>
+            <td><strong>PrettyScreens Portrait Master</strong></td>
+            <td><code>1440 × 3120</code></td>
+            <td><code>19.50 : 9</code></td>
+            <td>Clean <code>1.09×</code> downscale + pinch room</td>
+          </tr>
+          <tr>
+            <td><strong>iPhone 14 &amp; 15 Pro Max (6.7&quot;)</strong></td>
+            <td><code>1290 × 2796</code></td>
+            <td><code>19.51 : 9</code></td>
+            <td>Matching ratio; <code>2.3%</code> upscale on 6.9&quot;</td>
+          </tr>
+          <tr>
+            <td><strong>Standard 16:9 portrait (<code>1080p</code>)</strong></td>
+            <td><code>1080 × 1920</code></td>
+            <td><code>16 : 9</code></td>
+            <td>Soft <code>22%</code> stretch or blurred top fill</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Browse native sizes in our <a href="/resolution/1320x2868/">1320×2868 resolution hub</a>,
+      <a href="/resolution/1290x2796/">1290×2796 hub</a>, or full <a href="/iphone/">iPhone wallpapers gallery</a>.
+    </p>
+
+    <h2>Stop iOS from blurring the top edge (&quot;Extend Wallpaper&quot;)</h2>
+    <p>
+      A hazy band smeared behind the Dynamic Island and clock happens whenever a photo lacks vertical headroom above
+      the subject:
+    </p>
+    <ul>
+      <li>
+        <strong>Start with full <code>19.5:9</code> portraits.</strong> Native <code>1320×2868</code> and
+        <code>1440×3120</code> files reach the top bezel without synthetic extension
+        (<a href="/guides/wallpaper-zoomed-or-cropped/">zoomed or cropped wallpaper fix</a>).
+      </li>
+      <li>
+        <strong>Uncheck Extend Wallpaper.</strong> Tap the <strong><code>⋯</code></strong> button in the bottom-right
+        corner of the Lock Screen editor, disable <strong>Extend Wallpaper</strong>, and pinch with two fingers to
+        fine-tune framing.
+      </li>
+      <li>
+        <strong>Keep the upper <code>34%</code> calm.</strong> Smooth night sky, coastal mist, lime plaster, or true
+        black across the upper third protects the Dynamic Island, date line, and clock digits
+        (<a href="/guides/iphone-dynamic-island-widgets-wallpaper/">Dynamic Island &amp; widget spacing guide</a>).
+      </li>
+    </ul>
+
+    <h2>Four settings for Depth Effect, Always-On Display &amp; clean pairs</h2>
+    <ol>
+      <li>
+        <strong>Enable Depth Effect reliably.</strong> Pick a portrait with a clean foreground contour rising just into
+        the lower clock digits against calm sky. Remove the widget row below the clock; iOS disables
+        <a href="/guides/iphone-depth-effect/">Depth Effect</a> whenever under-clock widgets are active.
+      </li>
+      <li>
+        <strong>Cut Always-On Display drain.</strong> Even at <code>1Hz</code>, bright full-screen photos keep millions
+        of OLED subpixels lit. Turn off <strong>Show Wallpaper</strong> under
+        <strong>Settings → Display &amp; Brightness → Always On Display</strong>, or pick <code>70%+</code>
+        pitch-black <code>#000000</code> scenes from
+        <a href="/collections/pure-black-amoled-essentials/">Pure Black AMOLED Essentials</a> or our
+        <a href="/amoled/">AMOLED hub</a> (<a href="/guides/amoled-battery/">AMOLED battery guide</a>).
+      </li>
+      <li>
+        <strong>Pair a calmer Home Screen.</strong> Tap <strong>Customize Home Screen</strong> to pick a darker frame
+        from <a href="/collections/dark-mode-lock-screens/">Dark Mode Lock Screens</a>, enable subtle blur, or sync Mac
+        and iPhone screens via <a href="/matching/">Matching Sets</a>. Link separate themes to Work or Sleep
+        (<a href="/guides/iphone-focus-lock-screens/">Focus Lock Screens guide</a>) and MagSafe docks
+        (<a href="/guides/iphone-standby-wallpaper/">StandBy guide</a>).
+      </li>
+      <li>
+        <strong>Save original files from Safari.</strong> Never screenshot previews. Tap <strong>Download</strong>,
+        open Safari&apos;s download arrow, tap <strong>Share → Save Image</strong>
+        (<a href="/guides/iphone/">iPhone setup guide</a>), or crop photos at <code>1320×2868</code> in our
+        <a href="/create/">Wallpaper Maker</a>.
+      </li>
+    </ol>
+
+    <HubFaq items={faqs} id="iphone-pro-max-faq-heading" />
+
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+      <a href="/devices/iphone-pro-max/" class="btn">iPhone 16 &amp; 17 Pro Max wallpapers</a>
+      <a href="/resolution/1320x2868/" class="btn secondary">Exact 1320×2868 resolution downloads</a>
+      <a href="/amoled/" class="btn secondary">True-black AMOLED phone wallpapers</a>
+      <a href="/create/" class="btn secondary">Custom 1320×2868 Wallpaper Maker</a>
+    </div>
+  </article>
+
+  {picks.length > 0 && (
+    <section aria-labelledby="picks-heading">
+      <div class="section-head">
+        <h2 id="picks-heading">Sharp 1320×2868 &amp; QHD+ iPhone Pro Max picks</h2>
+        <a class="section-count" href="/devices/iphone-pro-max/">All iPhone Pro Max wallpapers →</a>
+      </div>
+      <Grid items={picks} />
+    </section>
+  )}
+</Base>
