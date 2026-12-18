@@ -38,7 +38,7 @@ llmsOrder: 1
 
 1. **Windows:** open **Settings → System → Display** and read **Display resolution**. Ignore the **Scale** percentage; the wallpaper needs the full pixel size.
 2. **macOS:** open **Apple menu → About This Mac → More Info → Displays**. MacBooks show a smaller “looks like” size, but the panel has twice as many pixels, so a 1440×900 setting needs a 2880×1800 image.
-3. **Phones:** use the model name. Our [screen resolution guide](/guides/screen-resolutions/) lists common iPhone and Android sizes and can detect your screen automatically.
+3. **Phones:** use the model name or run our instant [Screen Resolution & Wallpaper Size Finder](/tools/screen-resolution/). Our [screen resolution guide](/guides/screen-resolutions/) also lists common iPhone and Android sizes.
 
 Wondering whether the file type matters? See [JPG, PNG, WebP or HEIC](/guides/wallpaper-file-formats/).
 

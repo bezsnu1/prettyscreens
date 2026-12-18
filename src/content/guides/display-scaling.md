@@ -39,7 +39,7 @@ So when a wallpaper looks soft, the reason is one of the things below, not the p
 
 ## Five real reasons a 4K wallpaper looks soft
 
-1. **The file is smaller than the screen.** A 1920×1080 image on a 3840×2160 panel is enlarged by two, which always looks blurry. Check your real pixel size in the [screen resolution guide](/guides/screen-resolutions/) and download that size or larger.
+1. **The file is smaller than the screen.** A 1920×1080 image on a 3840×2160 panel is enlarged by two, which always looks blurry. Check your real physical pixel size with our [Screen Resolution Finder](/tools/screen-resolution/) or the [screen resolution guide](/guides/screen-resolutions/) and download that size or larger.
 2. **The wrong fit mode.** *Stretch* and *Tile* distort or repeat the picture. Choose **Fill** on Windows or **Fill Screen** on macOS, as described in the [Windows 11 guide](/guides/windows-11/).
 3. **The screen is not running at its native resolution.** If a 4K monitor is set to 2560×1440 in the display settings, everything, including the wallpaper, is resampled by the monitor and looks fuzzy. The setting marked "(Recommended)" is the native one.
 4. **Windows recompresses the image.** Windows saves a JPEG copy of your wallpaper at reduced quality, which can add banding to dark gradients. A PNG avoids the problem; the [Wallpaper Maker](/create/) exports lossless PNG files.

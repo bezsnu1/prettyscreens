@@ -84,7 +84,8 @@ macOS has no span setting. To fake one, cut a wide image into two halves (for 51
 - **One screen in portrait?** Give it a phone or tall wallpaper instead of trying to span; landscape images cropped to a vertical screen lose most of the scene. Our [phone wallpapers](/phone/) fit a rotated monitor well.
 
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
-<a href="/collections/dual-monitor-panoramas/" class="btn">Dual-monitor &amp; 32:9 panoramas</a>
+<a href="/tools/dual-monitor-splitter/" class="btn">Dual-Monitor Splitter Tool</a>
+<a href="/collections/dual-monitor-panoramas/" class="btn secondary">Dual-monitor &amp; 32:9 panoramas</a>
 <a href="/devices/odyssey-g9/" class="btn secondary">Odyssey G9 49&quot; (5120×1440)</a>
 <a href="/resolution/5120x1440/" class="btn secondary">5120×1440 Dual 1440p</a>
 <a href="/resolution/3840x1080/" class="btn secondary">3840×1080 Dual 1080p</a>

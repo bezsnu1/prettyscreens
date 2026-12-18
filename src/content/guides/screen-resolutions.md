@@ -48,4 +48,4 @@ llmsOrder: 2
 
 Modern laptops and phones report a smaller logical viewport (for example, `1440×900` at `@2x`) while rendering physically at `2880×1800` pixels. Always multiply logical width and height by your device pixel ratio (DPR)—or expand **More sizes** on any wallpaper page and pick **Fit my screen exactly** to let your browser calculate it automatically.
 
-Not sure which file type to use? Read [JPG, PNG, WebP or HEIC: the best wallpaper format](/guides/wallpaper-file-formats/).
+Not sure which file type to use? Read [JPG, PNG, WebP or HEIC: the best wallpaper format](/guides/wallpaper-file-formats/), or run our dedicated [Screen Resolution & Wallpaper Size Finder](/tools/screen-resolution/) to copy your display specs and jump straight to 1:1 matching wallpapers.

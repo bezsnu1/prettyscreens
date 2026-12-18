@@ -89,6 +89,10 @@ const jsonLd = [
     {deviceHub && deviceHub.href !== r.guide.href && (
       <> · <a href={deviceHub.href}>{deviceHub.label} →</a></>
     )}
+    {(r.slug === '5120x1440' || r.slug === '3840x1080') && (
+      <> · <a href="/tools/dual-monitor-splitter/">Split into Left &amp; Right files →</a></>
+    )}
+    {' '}· <a href="/tools/screen-resolution/">Detect my screen size →</a>
   </p>
 
   <Grid items={items} ranked={items.slice(0, 48).map((wp, rank) => ({ wp, rank }))} filterable={true} order="featured" />

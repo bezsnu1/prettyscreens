@@ -1,0 +1,203 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/tools.css';
+import Grid from '../../components/Grid.astro';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+import HubFaq from '../../components/HubFaq.astro';
+import { curateOrder, getBrowseWallpapers, img } from '../../lib/utils';
+import { isTrue4kWallpaper } from '../../lib/wallpaper-predicates.mjs';
+import { SITE } from '../../site.config.mjs';
+
+// Strict /motivation/ isolation via getBrowseWallpapers(); 6 crisp 4K desktop + 6 crisp QHD+ phone picks.
+const all = await getBrowseWallpapers();
+const desktopPicks = curateOrder(all.filter((w) => w.data.orientation === 'landscape' && isTrue4kWallpaper(w))).slice(0, 6);
+const phonePicks = curateOrder(all.filter((w) => w.data.orientation === 'portrait' && w.data.height >= 2560)).slice(0, 6);
+
+const screenTable = [
+  { device: 'iPhone 16 / 17 Pro Max', physical: '1320 × 2868', ratio: '9:19.5', recommended: '1320×2868 or 1440×3120', href: '/devices/iphone-pro-max/', label: 'iPhone Pro Max' },
+  { device: 'Samsung Galaxy S25 / S26 Ultra', physical: '1440 × 3120', ratio: '9:19.5', recommended: '1440×3120 / 1440×3200', href: '/devices/samsung-galaxy-ultra/', label: 'Galaxy Ultra' },
+  { device: 'Google Pixel Pro', physical: '1344 × 2992', ratio: '9:20', recommended: '1440×3120 QHD+', href: '/devices/google-pixel/', label: 'Google Pixel' },
+  { device: 'MacBook Air 13" / 15" Retina', physical: '2560 × 1664 / 2880 × 1864', ratio: '16:10', recommended: '3840×2160 (4K)', href: '/devices/macbook-air/', label: 'MacBook Air' },
+  { device: 'MacBook Pro 14" / 16" XDR', physical: '3024 × 1964 / 3456 × 2234', ratio: '16:10', recommended: '3840×2160 (4K)', href: '/devices/macbook-pro/', label: 'MacBook Pro' },
+  { device: 'iPad Pro 11" / 13"', physical: '2048 × 2732', ratio: '3:4 / 4:3', recommended: '2048×2732 or 4K', href: '/devices/ipad-pro/', label: 'iPad Pro' },
+  { device: '24" Full HD Monitor', physical: '1920 × 1080', ratio: '16:9', recommended: '1920×1080 or 4K', href: '/resolution/1920x1080/', label: '1920×1080' },
+  { device: '27" QHD Monitor', physical: '2560 × 1440', ratio: '16:9', recommended: '2560×1440 or 4K', href: '/resolution/2560x1440/', label: '2560×1440' },
+  { device: '27"–32" 4K UHD Monitor / TV', physical: '3840 × 2160', ratio: '16:9', recommended: '3840×2160 (True 4K)', href: '/resolution/3840x2160/', label: '3840×2160 4K' },
+  { device: '34" Ultrawide Monitor', physical: '3440 × 1440', ratio: '21:9', recommended: '3440×1440 / 3840×1600', href: '/devices/ultrawide-34-inch/', label: '34" Ultrawide' },
+  { device: '49" Odyssey G9 / Dual 1440p', physical: '5120 × 1440', ratio: '32:9', recommended: '5120×1440 (32:9)', href: '/devices/odyssey-g9/', label: 'Odyssey G9' },
+];
+
+const faqs = [
+  {
+    q: 'Why does my 4K monitor or MacBook show a smaller viewport size?',
+    a: 'Windows display scaling (125%–200%) and macOS Retina modes enlarge text and UI windows by grouping physical pixels into logical CSS points. Even if your browser viewport reads 1512×982 or 2560×1440, your operating system still draws desktop wallpapers at the full physical pixel grid (such as 3024×1964 or 3840×2160).',
+  },
+  {
+    q: 'Should I download a wallpaper larger than my screen resolution?',
+    a: 'Yes, provided the aspect ratio matches your screen. Downscaling a crisp 3840×2160 image onto a 2560×1440 or 1920×1080 monitor keeps lines sharp, while upscaling a smaller file creates noticeable softness.',
+  },
+  {
+    q: 'What wallpaper size fits modern iPhones and Android phones best?',
+    a: 'Modern flagship phones use tall 9:19.5 to 9:20 displays between 1179×2556 and 1440×3120 pixels. Downloading a native 1440×3120 QHD+ or 1320×2868 vertical file guarantees sharp detail and clean framing under the lock-screen clock.',
+  },
+  {
+    q: 'Does this tool track or upload my device information?',
+    a: 'No. Your screen width, height, and device pixel ratio are read locally by JavaScript inside your browser and are never sent to any server.',
+  },
+];
+
+const pageUrl = new URL('/tools/screen-resolution/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Tools', item: new URL('/tools/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'Screen Resolution & Wallpaper Size Finder', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: `${SITE.name} Screen Resolution & Wallpaper Size Finder`,
+    url: pageUrl,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description:
+      'Instantly detect your physical screen resolution, Retina/Windows DPR scaling, aspect ratio, and ideal wallpaper size locally in your browser.',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base
+  title="What Is My Screen Resolution? Free Wallpaper Size Finder"
+  description="Instantly detect your real screen resolution, Retina/Windows scaling, aspect ratio, and ideal wallpaper size. Jump straight to sharp 1:1 matching wallpapers."
+  image={desktopPicks[0] ? img(desktopPicks[0].data.preview) : undefined}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/tools/">Tools</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Screen Resolution Finder</span>
+  </nav>
+
+  <header class="tool-head">
+    <h1>What Is My Screen Resolution?</h1>
+    <p class="tool-lead">
+      Instant physical resolution, HiDPI scaling, and aspect-ratio detection for your current screen—so you always download sharp 1:1 wallpapers with zero blur.
+    </p>
+  </header>
+
+  <section class="res-detect-card" id="screen-res-app" aria-label="Detected screen specifications">
+    <div class="res-hero-row">
+      <div>
+        <p class="res-kicker">Ideal Wallpaper Size</p>
+        <p class="res-big-value" id="sr-ideal">3840 × 2160 px</p>
+      </div>
+      <span class="tool-privacy-note" style="margin-top:0;">Detected locally in your browser</span>
+    </div>
+
+    <div class="res-metrics">
+      <div class="res-metric">
+        <span>Physical Resolution</span>
+        <strong id="sr-physical">Detecting…</strong>
+      </div>
+      <div class="res-metric">
+        <span>Display Scaling (DPR)</span>
+        <strong id="sr-dpr">Detecting…</strong>
+      </div>
+      <div class="res-metric">
+        <span>CSS Viewport</span>
+        <strong id="sr-viewport">Detecting…</strong>
+      </div>
+      <div class="res-metric">
+        <span>Aspect Ratio</span>
+        <strong id="sr-aspect">Detecting…</strong>
+      </div>
+    </div>
+
+    <p class="res-advice" id="sr-advice">
+      Reading your screen's physical pixel grid and scaling factor to pick the sharpest wallpaper size…
+    </p>
+
+    <div class="res-actions">
+      <a class="btn" id="sr-cta" href="/resolution/3840x2160/">Browse 4K (3840×2160) Wallpapers →</a>
+      <button type="button" class="btn secondary" id="sr-copy-btn">Copy screen specs</button>
+      <a class="btn secondary" href="/tools/dual-monitor-splitter/">Have two monitors? Split a 32:9 wallpaper</a>
+    </div>
+  </section>
+
+  <GuideQuickAnswer
+    label="Why browser sizes look smaller than 4K"
+    text="Browsers report logical CSS pixels (screen.width × screen.height), which shrink when Windows 125%–150% scaling or macOS 2× Retina HiDPI is enabled. Multiplying by your device pixel ratio (DPR) reveals the true physical pixel count your wallpaper needs so fine textures never look soft."
+  />
+
+  <section class="tools-section" aria-labelledby="common-screens-heading">
+    <h2 id="common-screens-heading">Most popular screen resolutions &amp; ideal wallpaper sizes</h2>
+    <div class="tools-table-wrap">
+      <table class="tools-table">
+        <thead>
+          <tr>
+            <th>Device / Screen</th>
+            <th>Physical pixels</th>
+            <th>Aspect</th>
+            <th>Ideal wallpaper</th>
+            <th>Hub</th>
+          </tr>
+        </thead>
+        <tbody>
+          {screenTable.map((row) => (
+            <tr>
+              <td><strong>{row.device}</strong></td>
+              <td><code>{row.physical}</code></td>
+              <td>{row.ratio}</td>
+              <td>{row.recommended}</td>
+              <td><a href={row.href}>{row.label} →</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div id="sr-picks-container">
+    {desktopPicks.length > 0 && (
+      <section class="tools-section" id="sr-picks-desktop" aria-labelledby="sr-desktop-heading">
+        <div class="section-head">
+          <h2 id="sr-desktop-heading">Sharp 4K desktop &amp; laptop wallpapers</h2>
+          <a class="section-link" href="/4k/">All 4K UHD →</a>
+        </div>
+        <Grid items={desktopPicks} ranked={desktopPicks.map((wp, rank) => ({ wp, rank }))} filterable={false} order="featured" />
+      </section>
+    )}
+
+    {phonePicks.length > 0 && (
+      <section class="tools-section" id="sr-picks-phone" aria-labelledby="sr-phone-heading">
+        <div class="section-head">
+          <h2 id="sr-phone-heading">Sharp QHD+ vertical phone wallpapers</h2>
+          <a class="section-link" href="/phone/">All Phone Wallpapers →</a>
+        </div>
+        <Grid items={phonePicks} ranked={phonePicks.map((wp, rank) => ({ wp, rank }))} filterable={false} order="featured" />
+      </section>
+    )}
+  </div>
+
+  <HubFaq items={faqs} id="screen-res-faq-heading" />
+
+  <script>
+    import '../../scripts/screen-resolution';
+  </script>
+</Base>

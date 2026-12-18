@@ -1,0 +1,116 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/tools.css';
+import { SITE } from '../../site.config.mjs';
+
+const tools = [
+  {
+    name: 'Dual-Monitor Wallpaper Splitter',
+    href: '/tools/dual-monitor-splitter/',
+    tag: 'Dual 32:9 & Mixed',
+    desc: 'Split any panoramic photo or 5120×1440 wallpaper into exact left and right files for two identical or mixed-resolution monitors on macOS and Windows, with bezel gap correction.',
+    cta: 'Open Dual-Monitor Splitter →',
+  },
+  {
+    name: 'Screen Resolution & Wallpaper Size Finder',
+    href: '/tools/screen-resolution/',
+    tag: 'Instant Check',
+    desc: 'Detect your true physical screen resolution, Retina or Windows DPI scaling, aspect ratio, and ideal wallpaper size in one second, then jump straight to 1:1 matching backgrounds.',
+    cta: 'Check My Screen Size →',
+  },
+  {
+    name: 'Wallpaper Maker',
+    href: '/create/',
+    tag: 'Custom 4K',
+    desc: 'Frame your own photo or pick a clean backdrop, add custom typography, and export watermark-free wallpapers for iPhone, Android, 4K desktop, ultrawide, or dual monitors.',
+    cta: 'Open Wallpaper Maker →',
+  },
+  {
+    name: 'Monthly Calendar Wallpaper Maker',
+    href: '/calendar/',
+    tag: '2026–2027',
+    desc: 'Generate a minimalist monthly calendar wallpaper sized to your phone lock screen or desktop monitor with Monday or Sunday week start and calm photographic backdrops.',
+    cta: 'Make a Calendar Wallpaper →',
+  },
+  {
+    name: 'Quote Wallpaper Editor (Motivation)',
+    href: '/motivation/create/',
+    tag: 'Motivation',
+    desc: 'Dedicated editor for the Motivation section: typeset personal focus quotes on quiet dark or warm backdrops sized cleanly for lock screens and desktop workspaces.',
+    cta: 'Open Quote Editor →',
+  },
+];
+
+const pageUrl = new URL('/tools/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Tools', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Free Wallpaper Tools',
+    url: pageUrl,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: tools.length,
+      itemListElement: tools.map((t, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: t.name,
+        url: new URL(t.href, Astro.site).href,
+      })),
+    },
+  },
+];
+---
+<Base
+  title="Free Wallpaper Tools – Maker, Splitter & Size Finder"
+  description="Free browser-based wallpaper tools with no login or uploads: split 32:9 dual-monitor images, detect your exact screen size, or design 4K lock screens."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Tools</span>
+  </nav>
+
+  <header class="tool-head">
+    <h1>Free Wallpaper Tools</h1>
+    <p class="tool-lead">
+      Fast, private utilities built for {SITE.name}. Every tool runs locally in your browser with HTML5 Canvas—no sign-up, no file uploads, and zero watermarks.
+    </p>
+    <span class="tool-privacy-note">100% local in your browser · Zero uploads · Free forever</span>
+  </header>
+
+  <section class="tools-hub-grid" aria-label="Available wallpaper tools">
+    {tools.map((t) => (
+      <a class="tool-hub-card" href={t.href}>
+        <span class="tool-hub-tag">{t.tag}</span>
+        <h2>{t.name}</h2>
+        <p>{t.desc}</p>
+        <span class="tool-hub-cta">{t.cta}</span>
+      </a>
+    ))}
+  </section>
+
+  <section class="device-guide-box prose" style="margin-top:2.25rem;" aria-labelledby="tools-browse-heading">
+    <h2 id="tools-browse-heading">Prefer ready-made 4K &amp; phone wallpapers?</h2>
+    <p>
+      Browse curated, 100%-sharp wallpapers verified at full zoom across desktop, ultrawide, dual-monitor, and smartphone displays.
+    </p>
+    <ul class="chips" style="margin-top:0.85rem;">
+      <li><a href="/4k/">4K UHD (3840×2160)</a></li>
+      <li><a href="/devices/dual-monitor/">Dual-Monitor 32:9</a></li>
+      <li><a href="/devices/">Browse by Device</a></li>
+      <li><a href="/resolution/">Browse by Resolution</a></li>
+      <li><a href="/matching/">Matching Desktop &amp; Phone Sets</a></li>
+      <li><a href="/guides/">Setup Guides</a></li>
+    </ul>
+  </section>
+</Base>
