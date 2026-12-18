@@ -69,6 +69,7 @@ const desktopCount = items.filter((w) => w.data.orientation === 'landscape').len
 const catCounts = new Map<string, number>();
 for (const w of items) catCounts.set(w.data.category, (catCounts.get(w.data.category) ?? 0) + 1);
 const topCats = [...catCounts.entries()].sort((a, b) => b[1] - a[1]).filter(([, n]) => n / items.length >= 0.12).slice(0, 3).map(([c]) => c);
+const tagCats = [...catCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
 // Only claim "most" when the listed categories really hold most of the tag's wallpapers.
 const topShare = topCats.reduce((sum, c) => sum + (catCounts.get(c) ?? 0), 0) / Math.max(1, items.length);
 
@@ -184,4 +185,14 @@ const tagDescription = override?.description
 
   <Grid items={items} ranked={ranked} filterable={true} order="featured" maxSsrItems={48} />
   <Ad placement="top-banner" />
+  {tagCats.length > 0 && (
+    <section style="margin-top:2rem;" aria-label={`${label} by category`}>
+      <h2 style="font-size:1rem;margin-bottom:0.65rem;">{label} by category</h2>
+      <ul class="chips">
+        {tagCats.map(([c, n]) => (
+          <li><a href={`/category/${slugify(c)}/`}>{titleCase(c)} <span class="muted">({n})</span></a></li>
+        ))}
+      </ul>
+    </section>
+  )}
 </Base>
