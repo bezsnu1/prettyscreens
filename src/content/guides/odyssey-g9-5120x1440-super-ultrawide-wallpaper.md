@@ -86,7 +86,7 @@ Dual QHD (`5120×1440`) delivers 7.37 million pixels, twice as wide as one `2560
 </table>
 </div>
 
-Find exact sizes in our [5120×1440 hub](/resolution/5120x1440/), [2560×1440 QHD hub](/resolution/2560x1440/), or [21:9 Ultrawide gallery](/ultrawide/) when toggling PBP.
+Find exact sizes in our [5120×1440 hub](/resolution/5120x1440/), [2560×1440 QHD hub](/resolution/2560x1440/), or [21:9 Ultrawide gallery](/ultrawide/) when toggling PBP—or slice any wide panorama cleanly into separate left and right files for PBP and dual monitors with our free [Dual-Monitor Wallpaper Splitter](/tools/dual-monitor-splitter/).
 
 ## Why &ldquo;no hard center&rdquo; framing wins on 32:9 desks
 
@@ -105,6 +105,7 @@ Even without a plastic center bezel, a curved 49-inch screen rarely runs one ful
 
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
 <a href="/devices/odyssey-g9/" class="btn">Samsung Odyssey G9 5120×1440 wallpapers</a>
+<a href="/tools/dual-monitor-splitter/" class="btn secondary">Split 32:9 for PBP / Dual Monitors</a>
 <a href="/collections/dual-monitor-panoramas/" class="btn secondary">32:9 Dual-Monitor Panoramas</a>
 <a href="/create/" class="btn secondary">Make a custom 5120×1440 wallpaper</a>
 <a href="/guides/oled-burn-in/" class="btn secondary">OLED burn-in &amp; care guide</a>

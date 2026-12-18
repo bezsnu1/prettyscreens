@@ -8,6 +8,9 @@ export interface CuratedCollection {
   tagline: string;
   description: string;
   intro?: string;
+  /** Optional FAQ block rendered with HubFaq and FAQPage JSON-LD on /collections/[slug]/. */
+  faqId?: string;
+  faqs?: { q: string; a: string }[];
   /** The page is built (and linked) only once this many wallpapers match. Default 1. */
   minItems?: number;
   /** Only dedicated motivation collections may include quote wallpapers (all other collections exclude /motivation/). */
@@ -1066,6 +1069,88 @@ export const COLLECTIONS: CuratedCollection[] = [
               'glass-ribbon',
               'glass-prism',
             ])))),
+  },
+  {
+    slug: 'modern-minimal-oled-aesthetic',
+    title: 'Modern Minimal & OLED Aesthetic',
+    seoTitle: 'Modern Minimal OLED Wallpapers: 4K, 32:9 & Phone',
+    tagline: 'Brushed titanium, smoked fluted glass, moonlit dunes, and silver-rimmed pure #000000 forms.',
+    description:
+      'Download free modern minimal OLED and #000000 AMOLED wallpapers in 4K, 32:9, and QHD+ phone sizes: brushed titanium, smoked glass, and moonlit dunes.',
+    intro:
+      'Sculptural dark minimalism built for high-contrast OLED, Mini-LED, and dual-monitor setups: brushed anodized titanium, smoked fluted glass, forged carbon, black raku ceramics, and silver-rimmed desert ridges emerging from pure #000000 darkness. Every frame keeps generous negative space along the upper third on QHD+ phones for lock-screen clocks or across the left margin and center seam on 4K and 5120x1440 32:9 displays. Download native desktop, ultrawide, and vertical files free with zero watermarks.',
+    minItems: 12,
+    includeMotivation: false,
+    faqId: 'faq-collection-modern-minimal-oled-aesthetic',
+    faqs: [
+      {
+        q: 'Why do modern minimal OLED wallpapers keep the upper or left area pure #000000 black?',
+        a: 'True #000000 black powers off OLED pixels completely, cutting nighttime glare while keeping smartphone lock-screen clocks in the top 34% zone and desktop icons along the left edge razor sharp.',
+      },
+      {
+        q: 'Which screen sizes are included in the Modern Minimal & OLED Aesthetic collection?',
+        a: 'The collection spans true 4K UHD (3840x2160), vertical QHD+ phone frames (1440x3120), 21:9 ultrawide, and bezel-safe 5120x1440 32:9 panoramas that also work directly in our free Dual-Monitor Wallpaper Splitter (/tools/dual-monitor-splitter/).',
+      },
+      {
+        q: 'Do dark titanium and smoked-glass wallpapers suit MacBook Liquid Retina XDR and iPhone Pro displays?',
+        a: 'Yes. Natural brushed-metal grain, smoked glass refraction, and subtle silver rim light prevent flat gradient banding on Mini-LED and Super Retina XDR screens while blending cleanly into the MacBook notch and iPhone Dynamic Island.',
+      },
+    ],
+    coverFilter: (wp) =>
+      [
+        'amoled-moonlit-black-desert-dunes-4k',
+        'amoled-brushed-titanium-curved-blades-linear-rim-dual-32x9',
+        'amoled-smoked-fluted-glass-basalt-amber-slit-dual-32x9',
+        'amoled-obsidian-ridge-silver-horizon-4k',
+        'smoked-fluted-glass-amber-light-4k',
+        'anodized-carbon-titanium-macro-oled-4k',
+      ].includes(wp.id),
+    match: (wp) =>
+      !hasTag(wp, 'motivation') &&
+      wp.data.category !== 'motivation' &&
+      (hasTag(wp, 'amoled') || hasTag(wp, 'oled') || wp.id.startsWith('amoled-')) &&
+      (wp.data.category === 'minimal' ||
+        hasTag(wp, 'minimal') ||
+        hasAny(wp, [
+          'titanium',
+          'forged-carbon',
+          'carbon-fiber',
+          'smoked-glass',
+          'smoked-fluted-glass',
+          'matte-black',
+          'obsidian-ridge',
+          'moonlit-black-desert',
+          'silver-rim',
+          'black-raku',
+          'monolith',
+        ])) &&
+      !hasAny(wp, [
+        'christmas',
+        'new-year',
+        'winter',
+        'snow',
+        'frost',
+        'pine',
+        'car',
+        'coupe',
+        'gt',
+        'roadster',
+        'fastback',
+        'cyberpunk',
+        'neon',
+        'tokyo',
+        'alley',
+        'flower',
+        'floral',
+        'orchid',
+        'feather',
+        'earthrise',
+        'nebula',
+        'galaxy',
+        'planet',
+        'saturn',
+        'mars',
+      ]),
   },
   // Motivation collections: published automatically once each has six wallpapers.
   {

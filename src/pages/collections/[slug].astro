@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
+import HubFaq from '../../components/HubFaq.astro';
 import { filterCollectionWallpapers, liveCollections } from '../../lib/collections';
 import { getBrowseWallpapers } from '../../lib/utils';
 
@@ -44,6 +45,11 @@ const GUIDES = {
   warmGolden: { href: '/collections/warm-golden-hour/', label: 'Warm & Golden Hour collection' },
   green4k: { href: '/4k/green/', label: 'Green 4K Desktop Wallpapers (3840×2160)' },
   odysseyG9: { href: '/devices/odyssey-g9/', label: 'Samsung Odyssey G9 49" (5120×1440)' },
+  phoneAmoled: { href: '/phone/amoled/', label: 'AMOLED Phone Wallpapers' },
+  oled4k: { href: '/4k/oled/', label: 'OLED 4K Desktop Wallpapers' },
+  dualHub: { href: '/devices/dual-monitor/', label: 'Dual Monitor 32:9 Hub' },
+  dualSplitter: { href: '/tools/dual-monitor-splitter/', label: 'Free Dual-Monitor Wallpaper Splitter' },
+  resFinder: { href: '/tools/screen-resolution/', label: 'Screen Resolution & Size Finder' },
 };
 const RELATED: Record<string, Link[]> = {
   'amoled-dark': [GUIDES.amoled, GUIDES.amoledGuide, GUIDES.dark],
@@ -65,6 +71,7 @@ const RELATED: Record<string, Link[]> = {
   'oled-gaming-desktop-4k': [GUIDES.dark, GUIDES.oledBurnIn, GUIDES.monitor, GUIDES.handheld, GUIDES.res4k],
   'cozy-aesthetic-desktop': [GUIDES.warmGolden, GUIDES.minimal, GUIDES.icons, GUIDES.focus],
   'sage-green-botanical-aesthetic': [GUIDES.green4k, GUIDES.minimal, GUIDES.desktop, GUIDES.phone],
+  'modern-minimal-oled-aesthetic': [GUIDES.phoneAmoled, GUIDES.oled4k, GUIDES.dualHub, GUIDES.dualSplitter, GUIDES.resFinder, GUIDES.amoledGuide],
   'discipline-lock-screens': [GUIDES.motivation, GUIDES.lockHome, GUIDES.depth],
   'stoic-phone-wallpapers': [GUIDES.motivation, GUIDES.lockHome, GUIDES.depth],
   'study-focus-desktops': [GUIDES.motivation, GUIDES.desktop, GUIDES.monitor],
@@ -80,11 +87,23 @@ const breadcrumbJsonLd = {
     { '@type': 'ListItem', position: 3, name: col.title, item: new URL(`/collections/${col.slug}/`, Astro.site).href },
   ],
 };
+const jsonLd: object[] = [breadcrumbJsonLd];
+if (col.faqs && col.faqs.length > 0) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: col.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  });
+}
 ---
 <Base
   title={col.seoTitle ?? `${col.title} Wallpapers`}
   description={col.description}
-  jsonLd={breadcrumbJsonLd}
+  jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
@@ -133,6 +152,9 @@ const breadcrumbJsonLd = {
         {related.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
       </ul>
     </section>
+  )}
+  {col.faqs && col.faqs.length > 0 && (
+    <HubFaq items={col.faqs} id={col.faqId ?? `faq-collection-${col.slug}`} />
   )}
   <Ad placement="top-banner" />
 </Base>

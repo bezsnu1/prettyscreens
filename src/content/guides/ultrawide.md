@@ -77,7 +77,7 @@ Pictures with a wide horizon, a low skyline or soft gradients survive a 21:9 cro
 2. Pick **Picture**, click **Browse photos** and select your file.
 3. Under **Choose a fit for your desktop image**, select **Fill**. Avoid **Stretch**, which squashes the picture, and **Fit**, which adds black bars.
 
-Running an ultrawide next to a normal monitor? Give each screen its own file: right-click the picture in **Recent images** and pick the monitor. The [dual monitor guide](/guides/dual-monitor/) covers spanning one picture across both and the full [Windows 11 guide](/guides/windows-11/) has the remaining settings.
+Running an ultrawide next to a normal monitor, or splitting one 32:9 panorama across two separate screens? Use our free browser-based [Dual-Monitor Wallpaper Splitter](/tools/dual-monitor-splitter/) to export bezel-matched left and right files in seconds, then assign each screen in **Recent images**. The [dual monitor guide](/guides/dual-monitor/) covers spanning one picture across both and the full [Windows 11 guide](/guides/windows-11/) has the remaining settings.
 
 ## Step 5: Set it on macOS
 
