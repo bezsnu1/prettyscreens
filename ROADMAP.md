@@ -369,9 +369,13 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.174 Audit the guides index at 390px (11.3)** (done 2026-12-18: layout, badges, topic chips and the Creative card are clean, no overflow; only fixed "Colours" to "Colors" in the card title) — check the new "Creative" badge card and the topic chips still read cleanly (`src/pages/guides/index.astro`).
 
 - [x] **A.175 Guide: wallpaper as PowerPoint / Google Slides background (11.4)** (done 2026-12-18, `src/pages/guides/powerpoint-google-slides-background.astro`, listed in guides index and llms.txt, linked from the photo/video editing guide).
-- [ ] **A.176 Audit the new slides guide at 390px and Lighthouse where available (11.3)** — check numbered lists, picks row and no overflow.
+- [x] **A.176 Audit the new slides guide at 390px (11.3)** (done 2026-12-18: numbered lists, bullets, quick answer box and links render cleanly at 390px, no overflow; Lighthouse still unavailable, see A.171).
+- [ ] **A.177 VISIBLE: homepage "Fresh this week" row** — show the 6 newest wallpapers with a small "New" badge directly under the hero (`src/pages/index.astro`, `WallpaperCard.astro`) so returning visitors see change at once.
+- [ ] **A.178 Guide cross-links block on wallpaper pages for phone wallpapers** — link portrait wallpapers to the matching device guide (iPhone/Android/Pixel) in `src/pages/wallpaper/[slug].astro` to raise pages per visit.
+- [ ] **A.179 Audit `/guides/google-pixel-wallpaper/` at 390px (11.3).**
 
 ## Completed Log
+- 2026-12-18: A.176: audited the PowerPoint/Slides guide at 390px (clean). Added A.177-A.179 (next run: visible homepage change). Build passes (1904 pages).
 - 2026-12-18: A.175: new guide `/guides/powerpoint-google-slides-background/` (master slide setup, text readability, projectors, file size); linked from guides index, llms.txt and the editing guide. No roadmap tasks were actionable (Lighthouse missing, art retries blocked by the 400 cap). Build passes (1828 pages).
 - 2026-12-18: A.174: audited the guides index at 390px (all cards, badges and chips clean); aligned one card title to US spelling. Build passes.
 - 2026-12-18: A.170: tag pages now end with a "by category" chip row (counts) linking to category pages; related tags were already present. Build passes.
