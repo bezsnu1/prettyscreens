@@ -1,6 +1,6 @@
 ---
-title: "Xiaomi, Redmi and POCO Wallpaper: Set It and Stop It Changing"
-description: "Set your own wallpaper on Xiaomi HyperOS or MIUI, turn off Wallpaper Carousel, stop themes from replacing it, and pick a size that fits the tall screen."
+title: "Set Xiaomi HyperOS Wallpaper & Stop Carousel Resets"
+description: "Set sharp 20:9 wallpapers on Xiaomi, Redmi, and POCO (HyperOS/MIUI), disable Wallpaper Carousel auto-changes, and stop themes from resetting locks."
 h1: "Xiaomi, Redmi and POCO wallpaper"
 lead: "Xiaomi phones add a few layers on top of plain Android: a Themes app, a lock screen that can rotate pictures on its own, and tall displays that crop a wallpaper in unexpected ways. This guide shows how to set a picture you chose, keep it there, and avoid a blurry or badly cropped result."
 breadcrumb: "Xiaomi HyperOS wallpaper"

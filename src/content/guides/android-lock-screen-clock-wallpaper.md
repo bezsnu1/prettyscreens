@@ -1,6 +1,6 @@
 ---
-title: "Android Lock Screen Clock: Wallpapers That Keep It Readable"
-description: "Where the clock and notifications sit on an Android lock screen, how to pick a wallpaper that keeps them readable and what to adjust when they blend in."
+title: "Keep Android Lock Screen Clocks Readable: Setup Tips"
+description: "Where the clock and notifications sit on an Android lock screen, how to pick a wallpaper with clean upper contrast, and how to fix unreadable digits."
 h1: "Android lock screen clock: wallpapers that keep it readable"
 lead: "The lock screen is the picture you see most often, and it is crowded: a clock, a date, notifications, shortcuts and sometimes a fingerprint icon. A wallpaper that looks great in the gallery can turn all of that into a smudge. Names and menus differ between Pixel, Samsung and other brands, so look for the nearest equivalent if a label does not match."
 breadcrumb: "Android lock screen clock wallpaper"

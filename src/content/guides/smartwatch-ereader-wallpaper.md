@@ -1,6 +1,6 @@
 ---
-title: "Wallpapers for Smartwatches and E-Ink Readers: Sizes and Tips"
-description: "Pick and crop a picture for a round or square watch face and for a Kindle-style e-ink screen: which shapes work, what sizes to expect and what to avoid."
+title: "Smartwatch & E-Reader Wallpapers: Sizes & Contrast"
+description: "Crop high-contrast photos for Apple Watch, Galaxy Watch, and Kindle or Kobo e-ink lock screens: best aspect ratios, grayscale tips, and pixel sizes."
 h1: "Wallpapers for smartwatches and e-ink readers"
 lead: "Watches and e-readers have tiny or unusual screens, so a full-size wallpaper rarely works as it is. The trick is not the file size but the crop: you choose one small part of a picture and make sure it still reads at a glance. This guide covers what to look for and how to prepare an image on each kind of screen."
 breadcrumb: "Smartwatch and e-reader wallpapers"

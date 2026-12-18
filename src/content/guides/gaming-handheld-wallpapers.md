@@ -1,6 +1,6 @@
 ---
-title: "Gaming Handheld Wallpapers: Sizes, Contrast & Battery Guide"
-description: "Pick and set sharp wallpapers on ASUS ROG Ally, Lenovo Legion Go, and Steam Deck. Covers 16:9 vs 16:10 sizes, launcher legibility, OLED battery, and docking."
+title: "Gaming Handheld Wallpapers: ROG Ally, Legion & Deck"
+description: "Pick and set sharp wallpapers on ASUS ROG Ally, Lenovo Legion Go, and Steam Deck: exact 16:9 and 16:10 sizes, launcher readability, and OLED care."
 h1: "Gaming handheld wallpapers: sizes, contrast, and battery tips"
 lead: "Portable gaming PCs pack high-density screens into 7-inch to 8.8-inch displays that sit close to your eyes and get docked to living-room TVs or desktop monitors. A background that looks fine on a 27-inch desk screen can feel busy behind game tiles or blur badly when you plug into a 4K display. Here is how to choose and set clean, sharp wallpapers on Windows and Linux handhelds without hurting legibility or battery life."
 breadcrumb: "Gaming handheld wallpapers"

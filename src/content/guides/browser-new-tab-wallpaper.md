@@ -1,6 +1,6 @@
 ---
-title: "Set a Custom Wallpaper on the New Tab Page in Chrome, Edge, Firefox"
-description: "Put your own wallpaper behind the new tab page in Chrome, Edge, Firefox and Safari: where the setting is, the best size and how to keep shortcuts readable."
+title: "Set a Custom New Tab Wallpaper (Chrome, Edge, Safari)"
+description: "Put your own 4K wallpaper behind the browser new tab page in Chrome, Edge, Firefox, and Safari: exact steps, best aspect ratio, and icon legibility."
 h1: "How to use your own wallpaper on the browser's new tab page"
 lead: "You open the new tab page dozens of times a day, so it is one of the places where a wallpaper is seen most. Every major browser lets you replace the default background with your own picture, but each hides the setting in a different place. This guide shows where to find it, which file size to use and how to keep the search box and shortcut tiles readable on top of the image."
 breadcrumb: "Browser new tab wallpaper"

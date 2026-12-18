@@ -1,6 +1,6 @@
 ---
-title: "Phone Wallpaper Zoomed In or Cropped? Fix iPhone/Android"
-description: "Stop iPhone and Android from zooming in or cutting off your wallpaper. Match 19.5:9 or 20:9 vertical sizes, turn off scrolling, and frame it cleanly."
+title: "Stop Wallpaper Zoom & Cropping on iPhone & Android"
+description: "Keep your full photo on screen without awkward zoom: match 19.5:9 or 20:9 phone sizes, pinch out in iOS, and turn off Android launcher scrolling."
 h1: "Phone wallpaper zoomed in or cropped? How to fix it"
 lead: "You pick a picture, set it as your wallpaper, and the result is a tight crop of the middle: the horizon is gone, a face is cut off or the subject sits off to one side. Nothing is broken. The phone is fitting one shape into another, and you can control how."
 breadcrumb: "Zoomed or cropped"
@@ -10,12 +10,15 @@ indexTitle: "Phone Wallpaper Zoomed In or Cropped? Fix It"
 summary: "Why a wallpaper looks cut off or too close after you set it, and how to fix it on iPhone and Android with the right size and framing."
 order: 17
 articleClass: "prose"
+quickAnswer: "Phones zoom and crop wallpapers whenever a wide 16:9 or 4:3 photo is forced to fill a tall 19.5:9 or 20:9 display, or when Android home-screen scrolling is active. Download a native vertical portrait file (1290x2796 or 1440x3120), pinch inward in the preview editor, and switch off launcher wallpaper scrolling."
+faqId: "zoomed-faq-heading"
 faqs:
   - q: "Why does iPhone automatically zoom in on my wallpaper?"
-    a: "iOS scales non-19.5:9 photos to fill the tall screen and leaves extra margin if Perspective Zoom or an accidental pinch is active. Pinch out in the Lock Screen editor or use a native 1290×2796 vertical file."
+    a: "iOS scales non-19.5:9 photos until the vertical height fills the tall screen, trimming wide left and right edges, and adds extra zoom if Extend Wallpaper or an accidental pinch is active. Pinch out in the Lock Screen editor or start from a native 1290x2796 / 1320x2868 portrait file."
   - q: "How do I turn off wallpaper zooming on Android?"
-    a: "Switch off \"Scrollable wallpaper\" or \"Wallpaper scrolling\" in your launcher settings, and pick a tall 20:9 portrait image (1080×2400 or 1440×3120) so the phone does not crop wide edges."
-faqId: "zoomed-faq-heading"
+    a: "Switch off 'Scrollable wallpaper' or 'Wallpaper scrolling' inside your launcher or One UI Home preview settings, and use a tall 20:9 portrait image (1080x2400 or 1440x3120) so the phone never has to stretch the canvas sideways."
+  - q: "How can I fit a horizontal landscape photo onto a vertical phone lock screen without cutting off the subject?"
+    a: "Open our browser Wallpaper Maker (/create/), drop in your photo, select your phone size, and position or pad the frame onto a dark or matching backdrop so iOS and Android apply the exported vertical image at 1:1 with zero extra cropping."
 ---
 
 ## Why it happens

@@ -13,6 +13,15 @@ articleClass: "prose"
 picks:
   mode: "preset"
   device: "desktop"
+quickAnswer: "Match your wallpaper's aspect ratio to your display shape before picking pixel size: 16:9 fits standard monitors and TVs (3840x2160), 16:10 fits MacBooks and productivity laptops, 21:9 fits ultrawide screens (3440x1440), 32:9 spans dual monitors (5120x1440), and 9:19.5 to 9:20 fits modern smartphones."
+faqId: "aspect-ratios-faq-heading"
+faqs:
+  - q: "Can I use a 16:9 4K wallpaper on a 16:10 MacBook or laptop?"
+    a: "Yes. Setting a 3840x2160 (16:9) wallpaper to Fill Screen on a 16:10 display keeps full vertical sharpness and trims roughly 5% off the left and right edges, which is barely noticeable unless critical details sit right against the side borders."
+  - q: "Why does a 16:9 wallpaper look cropped on a 21:9 ultrawide monitor?"
+    a: "Because 21:9 is much wider than 16:9, Fill mode has to zoom in horizontally and cut off roughly 24% of the top and bottom height. Always choose a native 21:9 panorama (3440x1440 or 3840x1600) or crop a 4K wide-horizon scene intentionally."
+  - q: "What aspect ratio do modern iPhones and Android phones use?"
+    a: "Recent iPhones use a tall 9:19.5 portrait ratio (such as 1290x2796 or 1320x2868), while most Samsung Galaxy and Google Pixel phones use 9:20 (1080x2400, 1440x3120, or 1440x3200). Horizontal 16:9 desktop images lose over two-thirds of their width on a phone."
 ---
 
 ## The ratios you will meet

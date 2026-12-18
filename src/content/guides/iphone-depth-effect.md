@@ -26,6 +26,15 @@ picks:
 llmsTitle: "iPhone Depth Effect Wallpapers"
 llmsSummary: "Framing vertical lock screens so the iOS clock layers cleanly behind subjects"
 llmsOrder: 8
+quickAnswer: "To trigger iPhone Depth Effect, choose a sharp vertical wallpaper (1290x2796 or 1320x2868) where a distinct foreground subject rises slightly into the bottom edge of the Lock Screen clock against an uncluttered sky, and remove any widgets placed directly below the time."
+faqId: "iphone-depth-faq-heading"
+faqs:
+  - q: "Why is Depth Effect greyed out on my iPhone Lock Screen?"
+    a: "iOS automatically disables Depth Effect whenever you place widgets in the row directly beneath the clock, or when the subject covers too much of the digits so the time becomes unreadable. Remove under-clock widgets and pinch slightly to lower the subject until the 3D layering snaps on."
+  - q: "Which wallpaper subjects work best with iOS Depth Effect?"
+    a: "Sharp, high-contrast foreground outlines against calm upper headroom work most reliably: mountain peaks against twilight sky, architectural arches, planets against pure black space, or single botanical stems occupying the middle third."
+  - q: "How do I turn off the blurry top bar (Extend Wallpaper) on iPhone?"
+    a: "iOS adds an automatic top blur when a photo is shorter than your iPhone's 19.5:9 screen or pinched down too far. Download a native 1290x2796 or 1320x2868 portrait file, open the bottom-right three-dot menu in the Lock Screen editor, and uncheck Extend Wallpaper."
 ---
 
 Apple's **Depth Effect** separates a clear foreground subject (like a mountain peak, planet, neon tower, or geometric arch) from the sky behind it so the subject overlaps the bottom edge of the Lock Screen clock.

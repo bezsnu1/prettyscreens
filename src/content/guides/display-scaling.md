@@ -20,6 +20,15 @@ picks:
       orientation: "landscape"
       minWidth: 3840
       limit: 6
+quickAnswer: "Windows display scaling (125%, 150%, or 200%) and macOS Retina 'Looks like' scaling enlarge only text, icons, and app windows while rendering your desktop wallpaper at the panel's full physical pixel resolution. Always download a native 3840x2160 file for a 4K screen regardless of your UI scale."
+faqId: "display-scaling-faq-heading"
+faqs:
+  - q: "If my 4K monitor uses 150% scaling in Windows 11, should I download a 2560x1440 or 3840x2160 wallpaper?"
+    a: "Always download the full 3840x2160 (4K) wallpaper. Windows draws the desktop background directly on the physical 3840x2160 pixel grid; a 2560x1440 file gets stretched by 50% and loses fine sharpness."
+  - q: "Why does macOS say 'Looks like 1440p' or '1512x982' on a Retina display?"
+    a: "macOS reports logical UI points for comfortable window sizing while driving the display at 2x HiDPI pixel density underneath. Multiply the 'Looks like' dimensions by two (or pick a 4K 3840x2160+ file) so your wallpaper matches the real Retina panel."
+  - q: "How do I handle wallpapers across two monitors with different scaling percentages?"
+    a: "Assign an individual wallpaper matched to each monitor's native physical resolution in Windows Personalization -> Background (right-click -> Set for monitor 1 / 2) or macOS System Settings -> Wallpaper instead of stretching one single low-resolution file across both."
 ---
 
 ## What display scaling changes (and what it does not)

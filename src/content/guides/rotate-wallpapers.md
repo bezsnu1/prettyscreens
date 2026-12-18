@@ -1,6 +1,6 @@
 ---
-title: "Change Your Wallpaper Automatically: Windows, Mac, Android"
-description: "Set up a wallpaper slideshow that changes by itself on Windows 11, macOS, Android and GNOME, with tips for choosing a set that looks good together."
+title: "Auto-Rotate Wallpapers: PC, Mac & Android Slideshow"
+description: "Set up an automatic wallpaper slideshow folder on Windows 11, macOS, Samsung Galaxy, and Linux, with battery-safe timers and matching aspect tips."
 h1: "How to change your wallpaper automatically"
 lead: "A single picture gets boring after a few weeks. Every major system can cycle through a folder of wallpapers on its own, every few minutes, every day or each time you log in. This guide shows the settings on Windows 11, macOS, Android and GNOME, and how to build a set that looks good together instead of random."
 breadcrumb: "Rotate wallpapers automatically"

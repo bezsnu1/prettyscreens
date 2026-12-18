@@ -19,6 +19,15 @@ picks:
     - pool: "picks"
       orientation: "portrait"
       limit: 6
+quickAnswer: "Download a native 20:9 portrait wallpaper (1080x2400 or 1440x3120/3200), long-press an empty spot on your Android Home Screen, open Wallpaper & style -> My photos (or Gallery -> Set as wallpaper), frame the subject below your clock, and apply it separately to Lock Screen, Home Screen, or both."
+faqId: "android-faq-heading"
+faqs:
+  - q: "Why does my Android wallpaper look zoomed in on the Home Screen?"
+    a: "Many Android launchers widen the image horizontally so it can scroll as you swipe between home pages. Disable Wallpaper scrolling in your launcher or One UI preview settings, or download a tall 20:9 portrait file sized to your exact display."
+  - q: "What wallpaper resolution fits most Android phones?"
+    a: "Mid-range and standard models typically use 1080x2400 (20:9 FHD+), while flagships like Google Pixel Pro and Samsung Galaxy S Ultra use 1440x3120 or 1440x3200 (QHD+). Downloading a 1440x3120+ portrait file keeps both FHD+ and QHD+ OLED screens razor-sharp."
+  - q: "How do I stop Android Dark Mode from dimming my wallpaper?"
+    a: "Open Settings -> Display -> Dark theme (or Settings -> Wallpaper & style) and turn off 'Apply Dark mode to Wallpaper' or 'Dim wallpaper in dark mode' so bright highlights and colors display at full vibrancy."
 ---
 
 ## Step 1: Download the full-resolution file

@@ -1,6 +1,6 @@
 ---
-title: "Wallpaper Won't Change or Keeps Resetting? Fixes by Device"
-description: "Fix a wallpaper that will not change, is greyed out or switches back on Windows, Mac, iPhone and Android, with the usual causes and quick checks for each."
+title: "Fix Wallpaper Stuck or Resetting (PC, Mac & Phone)"
+description: "Fix a greyed-out wallpaper setting or a background that keeps switching back on Windows 11, Mac, iPhone, and Android by turning off Spotlight/Focus."
 h1: "Wallpaper won't change or keeps switching back"
 lead: "You pick a new wallpaper, and either nothing happens, the option is greyed out, or the old picture returns after a restart. Almost every case comes from one of a few settings. Find your device below and work through the checks in order; each takes under a minute."
 breadcrumb: "Wallpaper will not change"
@@ -10,6 +10,15 @@ indexTitle: "Wallpaper Won't Change or Keeps Resetting"
 summary: "Slideshow, Focus, theme sync and managed-PC settings that override your choice on Windows, Mac, iPhone and Android."
 order: 61
 articleClass: "prose"
+quickAnswer: "When a wallpaper refuses to change or keeps resetting, an automatic rotation or profile override is active: switch Windows 11 off Spotlight/Slideshow to Picture (and disable Theme sync), turn off iPhone Focus-linked lock screens or Photo Shuffle, disable macOS Auto-rotate, or turn off Android Dynamic Lock Screen."
+faqId: "wont-change-faq-heading"
+faqs:
+  - q: "Why is the wallpaper setting greyed out on Windows 10 or Windows 11?"
+    a: "Personalization is locked when Windows is unactivated or when Group Policy / MDM manages a work or school PC. On an unactivated personal PC, you can still right-click an image file directly in File Explorer and click 'Set as desktop background'."
+  - q: "Why does my iPhone wallpaper change by itself at night or at work?"
+    a: "An iOS Focus mode (such as Sleep, Work, or Do Not Disturb) is linked to a different Lock Screen pair. Open Settings -> Focus, tap each active Focus profile, and unlink the customized Lock Screen under Customize Screens."
+  - q: "Why does my Windows or Mac wallpaper reset to the default after restarting?"
+    a: "The image was applied from a temporary folder, a cloud-only OneDrive/iCloud placeholder, or an external drive not yet mounted at login. Copy the JPG or PNG into a permanent local folder like Pictures/Wallpapers and set it again from there."
 ---
 
 ## Windows 10 and 11

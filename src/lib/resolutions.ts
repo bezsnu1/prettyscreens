@@ -165,9 +165,9 @@ export const RESOLUTIONS: Resolution[] = [
     width: 1080,
     height: 2400,
     name: 'Android FHD+ 20:9',
-    seoTitle: '1080×2400 Android Wallpapers – Free FHD+ 20:9 Lock Screens',
+    seoTitle: 'Free 1080x2400 Wallpapers: Fullscreen 20:9 Android',
     seoDescription:
-      'Download free 1080×2400 (20:9 FHD+) vertical phone wallpapers for Samsung Galaxy, Pixel, and Android lock screens. Full-screen fit with no watermarks.',
+      'Download free native 1080x2400 (20:9 FHD+) fullscreen mobile wallpapers for Samsung Galaxy, Pixel, and Android phones. Instant save, no watermarks.',
     devices: 'Samsung Galaxy A-series, Pixel and most mid-range Android phones',
     intro:
       '1080×2400 (FHD+, 20:9) is the most common Android resolution, used by Galaxy A-series, many Pixel models and most mid-range phones. The wallpapers below are tall portrait images close to 20:9, so they fill the screen on both the lock and home screen without black bars.',

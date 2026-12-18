@@ -1,6 +1,6 @@
 ---
-title: "Wallpaper Color Banding? How to Fix Stripes in Dark Gradients"
-description: "Why dark skies and smooth gradients show steps or stripes on Windows, macOS, OLED phones, and 8-bit monitors, plus exact steps to fix banding."
+title: "Fix Wallpaper Color Banding & Dark Gradient Stripes"
+description: "Stop ugly rings and stripes in dark skies and smooth wallpaper gradients on Windows 11, macOS, OLED monitors, and phones with 10-bit and PNG fixes."
 h1: "Wallpaper color banding? How to fix stripes in dark gradients"
 lead: "Have you ever set a smooth night sky, misty dawn, or dark minimalist wallpaper and noticed harsh steps or concentric rings across the background instead of a smooth fade? That stair-stepping effect is called <strong>color banding</strong>. It shows up most often in dark blues, deep grays, twilight skies, and subtle gradients on both desktop monitors and OLED phones."
 breadcrumb: "Color banding in wallpapers"

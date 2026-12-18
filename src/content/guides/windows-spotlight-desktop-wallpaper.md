@@ -1,6 +1,6 @@
 ---
-title: "Windows Spotlight Desktop Wallpaper: Turn It Off or Hide the Icon"
-description: "What Windows Spotlight does on the desktop, how to switch to your own wallpaper, hide the Learn more icon, and choose a picture that works with icons."
+title: "Turn Off Windows Spotlight & Remove Desktop Icon"
+description: "Switch Windows 11 off Windows Spotlight back to your own 4K wallpaper, remove the 'Learn about this picture' desktop icon, or save Spotlight images."
 h1: "Windows Spotlight on the desktop: turn it off or use your own picture"
 lead: "On recent Windows 11 builds, Spotlight is not only for the lock screen. It can also rotate the desktop wallpaper and place a small “Learn more about this picture” icon on it. Some people enjoy the variety; others just want one stable wallpaper and an empty desktop."
 breadcrumb: "Windows Spotlight desktop wallpaper"

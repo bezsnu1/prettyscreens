@@ -1,6 +1,6 @@
 ---
-title: "Wallpapers on a Smart TV: 4K Backgrounds, USB and Chromecast"
-description: "Show 4K wallpapers on a smart TV: the right 16:9 size, how to display them from a USB stick, Chromecast or Apple TV, and how to avoid cropped edges."
+title: "Display 4K Wallpapers on Smart TV (USB, Apple TV)"
+description: "Show crisp 3840x2160 4K ambient wallpapers on any Smart TV via USB drive, Chromecast, Apple TV, or Samsung Art Mode without overscan or OLED risk."
 h1: "Using a wallpaper on your smart TV"
 lead: "Most TVs have no “set wallpaper” option, but you can still show a wallpaper full screen as an ambient picture, a slideshow for guests or a calm backdrop in the evening. A TV is a 16:9 4K screen, so a 4K desktop wallpaper is a perfect match. This guide covers what to download, three ways to put it on the screen and how to fix cropped edges."
 breadcrumb: "Smart TV backgrounds"

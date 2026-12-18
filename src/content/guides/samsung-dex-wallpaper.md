@@ -1,6 +1,6 @@
 ---
-title: "Samsung DeX Wallpaper: Set a Desktop Background on a Monitor"
-description: "How to change the Samsung DeX desktop wallpaper, why it differs from your phone background, and which landscape size looks sharp on a TV or monitor."
+title: "Change Samsung DeX Wallpaper on External Monitors"
+description: "Set a sharp 16:9 or 21:9 desktop wallpaper in Samsung DeX without affecting your phone lock screen, plus exact 1080p, 1440p, and 4K monitor tips."
 h1: "Samsung DeX wallpaper"
 lead: "When you plug a Galaxy phone or tablet into a monitor or TV and start DeX, you get a desktop with windows, a taskbar and icons. That desktop has its own background, so the portrait picture on your phone is not what you see there. This guide shows how to change it and what kind of picture works."
 breadcrumb: "Samsung DeX wallpaper"

@@ -22,6 +22,15 @@ picks:
 llmsTitle: "How to Set a Wallpaper on Windows 11"
 llmsSummary: "Fill, Span, per-monitor backgrounds, and sharpness tips"
 llmsOrder: 9
+quickAnswer: "Save your wallpaper in a permanent folder like Pictures\\Wallpapers, right-click your desktop and open Personalize -> Background, set Background to Picture, browse to your file, and select Fill so it covers 100% of your 1080p, 1440p, 4K, or ultrawide monitor without stretching."
+faqId: "windows-11-faq-heading"
+faqs:
+  - q: "How do I set a different wallpaper on each monitor in Windows 11?"
+    a: "Open Settings -> Personalization -> Background, add both images via Browse photos so they appear under Recent images, then right-click each thumbnail and choose Set for monitor 1 or Set for monitor 2. Note that per-monitor backgrounds require a single Virtual Desktop or Windows 11's standard desktop view."
+  - q: "Which Windows 11 wallpaper fit mode is sharpest: Fill, Fit, Stretch, or Span?"
+    a: "Use Fill for single monitors when your image matches 16:9 or 21:9, and use Span only when stretching one native 32:9 panorama (3840x1080 or 5120x1440) across two side-by-side monitors. Never use Stretch, which distorts proportions and blurs edges."
+  - q: "Why did my Windows 11 wallpaper turn black after clearing my Downloads folder?"
+    a: "If the source image is deleted or moved from Downloads while a theme or slideshow references it, Windows can lose the path after rebooting. Keep all desktop wallpapers inside a permanent local folder such as Pictures\\Wallpapers."
 ---
 
 ## Step 1: Download the right size for your monitor

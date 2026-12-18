@@ -1,6 +1,6 @@
 ---
-title: "How to Change the Wallpaper on iPhone"
-description: "Step-by-step guide to downloading and setting crisp, sharp Lock Screen and Home Screen wallpapers on iPhone without unwanted zoom or blur."
+title: "Change iPhone Wallpaper Sharp: Lock & Home (No Blur)"
+description: "Change your iPhone Lock Screen and Home Screen wallpaper separately without blur or awkward zoom, plus quick fixes for Depth Effect and Focus sets."
 h1: "How to change the wallpaper on iPhone"
 lead: "Modern iPhones feature tall 19.5:9 OLED screens with Dynamic Island, customizable Lock Screen clocks, and optional Home Screen blur. Follow these steps to save and apply any vertical wallpaper cleanly without losing sharpness."
 breadcrumb: "iPhone"
@@ -19,6 +19,15 @@ picks:
     - pool: "picks"
       orientation: "portrait"
       limit: 6
+quickAnswer: "To set a sharp iPhone wallpaper, download the full portrait file (1290x2796 or 1320x2868) in Safari, save it to Photos via the Share menu (never take a screenshot), tap Use as Wallpaper, pinch out to disable unwanted zoom or Extend Wallpaper blur, and save as a Pair or customize a calmer Home Screen."
+faqId: "iphone-faq-heading"
+faqs:
+  - q: "How do I set different wallpapers for my iPhone Lock Screen and Home Screen?"
+    a: "After framing your Lock Screen wallpaper and tapping Add in the top-right corner, tap Customize Home Screen instead of Set as Wallpaper Pair. From there you can pick a second darker photo, apply a solid color/gradient, or toggle Blur behind your app icons."
+  - q: "Why does iPhone blur the top of my Lock Screen wallpaper?"
+    a: "That top smear is iOS's Extend Wallpaper feature filling empty space when an image is shorter than 19.5:9 or dragged downward. Tap the three-dot button in the bottom-right corner of the Lock Screen editor, uncheck Extend Wallpaper, and use a tall native portrait download."
+  - q: "What is the best wallpaper resolution for iPhone 15, 16, and 17 models?"
+    a: "Download 1179x2556 or larger for standard/Pro models, 1290x2796 for Plus and 14/15 Pro Max, and 1320x2868 (or 1440x3120 QHD+ portrait) for 6.9-inch iPhone 16 Pro Max and 17 Pro Max displays so iOS never upscales the file."
 ---
 
 ## Step 1: Download the highest portrait resolution

@@ -1,6 +1,6 @@
 ---
-title: "Wallpapers as Zoom, Teams and Meet Backgrounds: Setup Guide"
-description: "Use any wallpaper as a virtual background in Zoom, Microsoft Teams and Google Meet: best size, how to upload it, and how to avoid a cut-out look."
+title: "Clean 4K Backgrounds for Zoom, Teams & Google Meet"
+description: "Use calm 16:9 wallpapers as virtual backgrounds in Zoom, Microsoft Teams, and Google Meet: exact 1920x1080/4K sizing, mirror toggle, and lighting tips."
 h1: "Using a wallpaper as a Zoom, Teams or Meet background"
 lead: "A good desktop wallpaper also makes a good virtual background: it is already widescreen, already sharp, and free of clutter. But a picture that looks great on your desktop can look odd behind a person. Edges flicker, the subject gets lost, or the picture is too busy. This guide covers which wallpapers work, what size to use and where to upload the file in the three most common apps."
 breadcrumb: "Video call backgrounds"

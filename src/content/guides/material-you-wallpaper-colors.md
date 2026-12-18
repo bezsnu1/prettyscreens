@@ -1,6 +1,6 @@
 ---
-title: "Material You Wallpaper Colors: Choose a Theme-Friendly Pick"
-description: "How Android builds its Material You accent colours from your wallpaper, which pictures give clean themes, and how to fix muddy or wrong colours."
+title: "Get Clean Material You Colors From Your Wallpaper"
+description: "See how Android extracts Material You accent palettes from your wallpaper, which colors look cleanest on Pixel and Galaxy, and how to fix muddy tints."
 h1: "Material You wallpaper colors: how to pick a picture that themes your phone well"
 lead: "On Android 12 and later, the wallpaper does more than sit behind your icons. The system reads its colours and repaints quick settings, buttons, widgets and, on Pixel phones, supported app icons. A good pick gives a clean, matching theme. A poor one gives a muddy grey-brown or an accent you never wanted. Here is how it works and how to choose."
 breadcrumb: "Material You colours"

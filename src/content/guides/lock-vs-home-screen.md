@@ -1,6 +1,6 @@
 ---
-title: "Lock Screen vs Home Screen: Differences & Setup (2026)"
-description: "Learn the difference between lock screen and home screen wallpapers, why one image rarely fits both, and how to set a clean pair on iPhone or Android."
+title: "Lock Screen vs Home Screen: Which Is Which & Setup"
+description: "See the exact difference between your lock screen and home screen, plus how to set two different sharp wallpapers on iPhone and Android in seconds."
 h1: "Lock screen vs home screen: how to pick a pair that works"
 lead: "Most people set one picture everywhere and wonder why it looks great on the lock screen but messy behind their apps. The two screens do different jobs, so they want slightly different pictures. Here is what each one needs and how to set a matching pair."
 breadcrumb: "Lock vs home screen"

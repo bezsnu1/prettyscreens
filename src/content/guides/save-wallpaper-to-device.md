@@ -1,6 +1,6 @@
 ---
-title: "How to Save a Wallpaper on iPhone, Android, Windows & Mac"
-description: "Quick steps to save any wallpaper to iPhone Photos, Android Gallery, Windows, or Mac, find missing Downloads files, and fix images that will not save."
+title: "Save Wallpapers to Photos & Downloads (Phone and PC)"
+description: "Save full-resolution wallpapers straight to iPhone Photos, Android Gallery, Windows, or Mac, and find missing Downloads files in a few quick taps."
 h1: "How to save a wallpaper to your phone or computer"
 lead: "Downloading a wallpaper should take a few seconds, yet the file often seems to vanish: it lands in a folder you never open, or the browser shows the picture instead of saving it. Here is where each device puts the file and how to get it into your wallpaper settings."
 breadcrumb: "Save a wallpaper"
@@ -14,6 +14,14 @@ quickAnswer: "Tap Download in full resolution, then locate the file in iPhone Fi
 picks:
   mode: "preset"
   device: "phone"
+faqId: "save-wallpaper-faq-heading"
+faqs:
+  - q: "Where do downloaded wallpapers go on iPhone?"
+    a: "Safari saves file downloads into the Files app under Browse -> On My iPhone -> Downloads (or iCloud Drive -> Downloads). Open the image there, tap the Share icon in the bottom-left corner, and tap Save Image to copy it into your Photos app at full resolution."
+  - q: "Why does my downloaded wallpaper not show up in Android Gallery?"
+    a: "Android sometimes takes a moment to index new browser downloads. Open the Files by Google or My Files app, check the Downloads folder, and open the image once so it appears under your Gallery's Download album ready for Wallpaper & style."
+  - q: "What should I do if clicking Download only opens the image in a browser tab?"
+    a: "On iPhone or Android, touch and hold directly on the full-resolution image and tap Save to Photos or Download image. On Windows or Mac, right-click the image, select Save image as, and store it in a permanent Pictures/Wallpapers folder."
 ---
 
 ## Before you save: pick the right size

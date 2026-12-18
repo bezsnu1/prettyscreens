@@ -1,6 +1,6 @@
 ---
-title: "JPG, PNG, WebP or HEIC: Best Wallpaper Format"
-description: "Which image format is best for a wallpaper? JPG, PNG, WebP, AVIF and HEIC compared for quality, file size and compatibility on Windows, Mac, iPhone and Android."
+title: "Best Wallpaper Format: JPG vs PNG vs WebP Compared"
+description: "Pick PNG for zero Windows compression and dark gradients, or high-quality JPG for fast phone wallpapers. Full WebP, HEIC, and AVIF compatibility."
 h1: "JPG, PNG, WebP or HEIC: which format is best for a wallpaper?"
 lead: "You can usually set any common image as a wallpaper, but the format changes the file size, the compatibility and, in a few cases, how clean gradients look. Here is a plain comparison and what to pick."
 breadcrumb: "Wallpaper file formats"

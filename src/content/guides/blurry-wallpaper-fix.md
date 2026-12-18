@@ -1,6 +1,6 @@
 ---
-title: "Blurry or Stretched Wallpaper? 5 Quick Fixes (PC & Phone)"
-description: "Fix blurry, pixelated, or stretched wallpapers on Windows 11, macOS, iPhone, and Android in minutes: match real pixels, pick Fill, and stop compression."
+title: "Fix Blurry Wallpapers Fast: PC, Mac, iPhone, Android"
+description: "Stop blurry, pixelated, or stretched wallpapers in 2 minutes: match native pixels, switch to Fill mode, and block Windows or chat-app compression."
 h1: "Wallpaper looks blurry or stretched? How to fix it"
 lead: "A wallpaper that looked sharp in the browser can turn soft, blocky or squashed once it is on your screen. Almost always the cause is one of four things: the file is smaller than your display, its shape does not match your screen, the system scales or compresses it, or the phone adds a zoom effect. Work through the steps below in order."
 breadcrumb: "Blurry or stretched wallpaper"

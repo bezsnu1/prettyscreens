@@ -22,6 +22,15 @@ picks:
 llmsTitle: "How to Set a Wallpaper on macOS"
 llmsSummary: "Retina HiDPI display settings, Spaces, and multi-monitor backgrounds"
 llmsOrder: 10
+quickAnswer: "Store a 4K or Retina-sized wallpaper in ~/Pictures/Wallpapers, Control-click the file in Finder and pick Set Desktop Picture—or open System Settings -> Wallpaper, add your folder, choose Fill Screen, and toggle Show on all Spaces for a consistent, razor-sharp Mac desktop."
+faqId: "macos-faq-heading"
+faqs:
+  - q: "Why does my Mac wallpaper revert to the old picture when I swipe to another Space?"
+    a: "macOS remembers a separate wallpaper per Mission Control Space unless told otherwise. Open System Settings -> Wallpaper and toggle on 'Show on all Spaces' right below the display preview to sync your new background everywhere at once."
+  - q: "What resolution wallpaper should I download for a MacBook Air or MacBook Pro?"
+    a: "Because MacBook Retina displays run at 2x HiDPI pixel density (from 2560x1664 up to 3456x2234), download a true 4K (3840x2160) or native 2880x1800+ file. Standard 1920x1080 images fall short of Retina density and look visibly soft."
+  - q: "How do I set different wallpapers on a MacBook and an external monitor?"
+    a: "Open System Settings -> Wallpaper with your external monitor connected. Each connected screen appears as its own preview tab at the top of the pane—select each display individually and assign a native 4K or ultrawide wallpaper to it."
 ---
 
 ## Step 1: Download the sharpest resolution for your Mac

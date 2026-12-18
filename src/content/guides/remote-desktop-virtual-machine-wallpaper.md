@@ -1,6 +1,6 @@
 ---
-title: "Wallpaper Missing in Remote Desktop or a Virtual Machine? Fix It"
-description: "Why your desktop background is black or plain over Remote Desktop, Hyper-V, VirtualBox or VMware, and how to bring it back in the right size and sharpness."
+title: "Fix Missing Wallpaper in Remote Desktop & VMs (RDP)"
+description: "Restore a black or missing desktop wallpaper in Windows Remote Desktop (RDP), Hyper-V, VirtualBox, and VMware with exact Experience and policy settings."
 h1: "Wallpaper missing in Remote Desktop or a virtual machine"
 lead: "You connect to another PC and the desktop is a flat colour, or you open a virtual machine and the picture looks stretched and soft. Neither is a fault in the image. A remote session and a virtual machine are separate screens with their own settings, and both have good reasons to drop or resize the background. Here is what causes it and what to change."
 breadcrumb: "Remote Desktop and virtual machines"

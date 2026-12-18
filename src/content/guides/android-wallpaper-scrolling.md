@@ -1,6 +1,6 @@
 ---
-title: "Android Wallpaper Scrolling and Launcher Quirks Fixed"
-description: "Why Android wallpapers look zoomed or slide between home pages on Pixel, Samsung and Nova launchers, and how to pick the right file size and scroll setting."
+title: "Fix Android Wallpaper Scrolling & Zoom (One UI/Pixel)"
+description: "Turn Android home-screen wallpaper scrolling on or off on Samsung One UI, Google Pixel, and Nova Launcher without blurry zoom or cut-off edges."
 h1: "Android wallpaper scrolling and launcher quirks"
 lead: "On many Android phones the wallpaper is wider than the screen so it can slide a little as you swipe between home pages. That is handy for panoramas and annoying for everything else. Here is how the main launchers behave and how to get a sharp, steady picture."
 breadcrumb: "Android wallpaper scrolling"

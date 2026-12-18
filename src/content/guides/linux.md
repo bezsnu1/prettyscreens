@@ -1,6 +1,6 @@
 ---
-title: "How to Change the Wallpaper on Linux (GNOME and KDE Plasma)"
-description: "Set a desktop wallpaper on Ubuntu, Fedora and other Linux distributions with GNOME or KDE Plasma, from the settings, the file manager or the command line."
+title: "Set Linux Desktop Wallpapers Sharp (GNOME & KDE)"
+description: "Change your Linux desktop wallpaper on Ubuntu, Fedora, GNOME, and KDE Plasma via GUI or terminal, with crisp 4K scaling and multi-monitor settings."
 h1: "How to change the wallpaper on Linux (GNOME and KDE Plasma)"
 lead: "Most Linux desktops use either GNOME (Ubuntu, Fedora Workstation, Debian's default) or KDE Plasma (Kubuntu, Fedora KDE, openSUSE, Steam Deck desktop mode). Both make it easy to use your own image. Pick the section for your desktop below; menu names match current releases and may differ slightly on older ones."
 breadcrumb: "Linux"

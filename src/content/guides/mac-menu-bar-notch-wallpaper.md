@@ -13,6 +13,15 @@ articleClass: "prose"
 picks:
   mode: "preset"
   device: "desktop"
+quickAnswer: "Choose wallpapers with a calm, dark, or softly graduated top strip so the translucent macOS menu bar stays readable and the black MacBook camera notch blends in invisibly. Avoid bright moons, suns, or high-contrast lines near the top-center edge, and select Fill Screen in System Settings."
+faqId: "mac-notch-faq-heading"
+faqs:
+  - q: "How do I hide the camera notch on MacBook Pro and MacBook Air with a wallpaper?"
+    a: "Pick an AMOLED-style or nocturnal 4K wallpaper whose top 5% fades to pure black or deep charcoal. Because the camera housing is pitch black, a dark upper band makes the notch visually disappear while keeping white menu-bar icons crisp."
+  - q: "Why did my macOS menu bar text turn dark and hard to read?"
+    a: "macOS automatically flips menu-bar text between white and black based on the brightness of the wallpaper strip directly behind it and your Light/Dark Appearance mode. Switching to a wallpaper with an even tone across the entire top edge fixes split or low-contrast text."
+  - q: "What wallpaper size fits 14-inch and 16-inch MacBook Pro notch displays without blur?"
+    a: "The 14-inch MacBook Pro uses 3024x1964 pixels and the 16-inch uses 3456x2234 pixels. Any true 4K (3840x2160) widescreen or 16:10 Retina download set to Fill Screen covers the full panel—including the strip beside the notch—with zero upscaling."
 ---
 
 ## What actually sits on top of your wallpaper

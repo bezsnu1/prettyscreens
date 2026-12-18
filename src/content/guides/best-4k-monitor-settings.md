@@ -35,6 +35,15 @@ picks:
 llmsTitle: "Best 4K Monitor Wallpaper Settings"
 llmsSummary: "Preventing compression and banding on Windows 11 and macOS HiDPI screens"
 llmsOrder: 7
+quickAnswer: "For razor-sharp 4K desktop wallpapers, run your display at its native 3840x2160 '(Recommended)' resolution, set wallpaper fit to Fill (Windows 11) or Fill Screen (macOS), enable 10-bit Full RGB color in your GPU driver, and use high-bitrate JPG or lossless PNG files stored in a permanent folder."
+faqId: "monitor-settings-faq-heading"
+faqs:
+  - q: "How do I stop Windows 11 from compressing my 4K desktop wallpaper?"
+    a: "Windows 11 re-encodes standard JPEG backgrounds to roughly 85% quality in TranscodedWallpaper. Applying a lossless PNG file (or setting JPEGImportQuality to 100 in HKCU\\Control Panel\\Desktop and restarting Explorer) preserves smooth dark gradients."
+  - q: "Why does my dark 4K wallpaper look grey or washed out on Windows 11?"
+    a: "Check two common culprits: Windows HDR mode with a high SDR content brightness slider, or Limited RGB (16-235) output over HDMI. Switch your GPU output range to Full RGB (0-255) and calibrate the Windows 11 SDR brightness slider."
+  - q: "What wallpaper resolution should I use for a 5K Studio Display or 27-inch Retina Mac?"
+    a: "A 5K display (5120x2880) renders best with a 5K file or a sharp, zero-artifact 4K (3840x2160) photograph set to Fill Screen. Avoid 1080p or 1440p images, which visibly soften on 218 PPI Retina glass."
 ---
 
 Even a native 3840×2160 wallpaper can look soft if your operating system re-compresses it or stretches the wrong aspect ratio. Follow these three quick checks to keep every pixel razor-sharp.

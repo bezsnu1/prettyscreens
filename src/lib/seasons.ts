@@ -89,9 +89,9 @@ export const SEASONS: Season[] = [
   {
     slug: 'new-year',
     name: 'New Year',
-    title: 'New Year Wallpapers – Fireworks & Fresh Starts in 4K',
+    title: 'Free New Year 2027 Wallpapers: 4K Desktop & Phone',
     description:
-      'Free New Year wallpapers for desktop and phone: fireworks over night skylines, golden sparks and clean fresh-start designs. 4K and phone sizes.',
+      'Download free New Year 2027 wallpapers for iPhone, Android, and 4K desktop: midnight fireworks, golden bokeh, and dark OLED lock screens, no login.',
     h1: 'New Year wallpapers',
     intro: [
       'A new year is a good excuse to change the one picture you look at most often. This collection mixes celebration and calm: fireworks over a dark skyline, golden sparks on black, and clean minimal designs that feel like an empty page.',

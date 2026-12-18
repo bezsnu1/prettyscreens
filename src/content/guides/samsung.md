@@ -19,6 +19,15 @@ picks:
     - pool: "picks"
       orientation: "portrait"
       limit: 6
+quickAnswer: "On Samsung Galaxy (One UI), download a tall 20:9 portrait file (1080x2400 for A/base S models or 1440x3120+ QHD+ for S Ultra), open Gallery -> More (three dots) -> Set as wallpaper, pick Lock screen or Home screen separately, pinch to frame clear of the clock, and tap Done."
+faqId: "samsung-faq-heading"
+faqs:
+  - q: "What is the exact wallpaper size for Samsung Galaxy S24, S25, and S26 Ultra?"
+    a: "Recent Galaxy S Ultra models use a 19.5:9 / 20:9 QHD+ panel around 1440x3120 (up to 1440x3200 on older Ultra generations). Any native 1440x3120 or 1440x3200 portrait download fills the display at full QHD+ sharpness without upscaling."
+  - q: "Why did my Samsung Galaxy wallpaper get darker on its own?"
+    a: "One UI includes a 'Dim wallpaper when Dark mode is on' toggle inside Settings -> Wallpaper and style. Uncheck that option if you want bright highlights and colors to remain at full brightness while using system Dark Mode."
+  - q: "How do I stop my Samsung lock screen wallpaper from changing every time I wake the phone?"
+    a: "Open Settings -> Wallpaper and style -> Change wallpapers -> Wallpaper services and switch Dynamic Lock Screen (or Glance) to None so your chosen Gallery wallpaper stays locked in permanently."
 ---
 
 ## Step 1: Download a wallpaper in the right size
