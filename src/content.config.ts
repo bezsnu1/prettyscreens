@@ -46,4 +46,93 @@ const premium = defineCollection({
   }),
 });
 
-export const collections = { wallpapers, premium };
+const guidePickQuerySchema = z.object({
+  pool: z.enum(['picks', 'browse']).default('browse'),
+  curated: z.boolean().optional(),
+  orientation: z.enum(['landscape', 'portrait']).optional(),
+  minWidth: z.number().optional(),
+  minHeight: z.number().optional(),
+  minRatio: z.number().optional(),
+  maxRatio: z.number().optional(),
+  minPortraitRatio: z.number().optional(),
+  categories: z.array(z.string()).optional(),
+  tags: z.array(z.string()).optional(),
+  categoriesOrTags: z.boolean().optional(),
+  offset: z.number().int().min(0).default(0),
+  limit: z.number().int().min(1).default(6),
+});
+
+const guides = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/guides' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    h1: z.string(),
+    lead: z.string(),
+    breadcrumb: z.string(),
+    group: z.enum(['Phone', 'Desktop', 'Tips']),
+    badge: z.string(),
+    indexTitle: z.string(),
+    summary: z.string(),
+    order: z.number().int(),
+    articleClass: z.enum(['prose guide-article', 'prose']).default('prose guide-article'),
+    article: z
+      .object({
+        headline: z.string(),
+        description: z.string().optional(),
+      })
+      .optional(),
+    quickAnswer: z.string().optional(),
+    screenDetector: z.boolean().optional(),
+    faqs: z
+      .array(
+        z.object({
+          q: z.string(),
+          a: z.string(),
+        }),
+      )
+      .optional(),
+    faqId: z.string().optional(),
+    faqHeading: z.string().optional(),
+    gear: z
+      .array(
+        z.object({
+          label: z.string(),
+          query: z.string(),
+          note: z.string().optional(),
+        }),
+      )
+      .optional(),
+    picks: z
+      .discriminatedUnion('mode', [
+        z.object({
+          mode: z.literal('preset'),
+          device: z.enum(['phone', 'desktop']),
+          tone: z.enum(['amoled', 'dark']).optional(),
+          heading: z.string().optional(),
+          href: z.string().optional(),
+          linkText: z.string().optional(),
+          count: z.number().int().min(1).optional(),
+        }),
+        z.object({
+          mode: z.literal('grid'),
+          heading: z.string(),
+          href: z.string(),
+          linkText: z.string(),
+          sectionId: z.string().optional(),
+          queries: z.array(guidePickQuerySchema).min(1),
+          limit: z.number().int().min(1).optional(),
+        }),
+        z.object({
+          mode: z.literal('matching-pairs'),
+          count: z.number().int().min(1).default(3),
+        }),
+      ])
+      .optional(),
+    llmsTitle: z.string().optional(),
+    llmsSummary: z.string().optional(),
+    llmsOrder: z.number().int().optional(),
+  }),
+});
+
+export const collections = { wallpapers, premium, guides };

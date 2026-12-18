@@ -1,0 +1,32 @@
+---
+import '../styles/contact-card.css';
+---
+<div class="screen-detector" id="screen-detector">
+  <div>
+    <p class="contact-label">Detected on this device</p>
+    <p class="screen-detector-value" id="screen-detector-value">Detecting your display…</p>
+    <p class="muted" id="screen-detector-sub"></p>
+  </div>
+  <a class="btn" id="screen-detector-cta" href="/desktop/">Browse matching wallpapers</a>
+</div>
+
+<script is:inline>
+  (() => {
+    const valEl = document.getElementById('screen-detector-value');
+    const subEl = document.getElementById('screen-detector-sub');
+    const ctaEl = document.getElementById('screen-detector-cta');
+    if (!valEl) return;
+    const dpr = Math.round((window.devicePixelRatio || 1) * 100) / 100;
+    const physW = Math.round(window.screen.width * dpr);
+    const physH = Math.round(window.screen.height * dpr);
+    const isPortrait = physH > physW;
+    valEl.textContent = `Your screen: ${physW}×${physH} @${dpr}x`;
+    if (subEl) {
+      subEl.textContent = `Logical viewport: ${window.screen.width}×${window.screen.height} · Recommended orientation: ${isPortrait ? 'Portrait (Phone)' : 'Landscape (Desktop)'}`;
+    }
+    if (ctaEl) {
+      ctaEl.setAttribute('href', isPortrait ? '/phone/' : '/desktop/');
+      ctaEl.textContent = isPortrait ? 'Browse Phone wallpapers' : 'Browse Desktop wallpapers';
+    }
+  })();
+</script>

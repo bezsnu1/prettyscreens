@@ -1,0 +1,65 @@
+---
+import { getMatchingSets } from '../lib/pairs';
+import { img, isMotivation } from '../lib/utils';
+
+interface Props {
+  count?: number;
+}
+
+const { count = 3 } = Astro.props;
+const sampleSets = (await getMatchingSets())
+  .filter(({ desktop, phone }) => !isMotivation(desktop) && !isMotivation(phone))
+  .slice(0, count);
+const avif = (thumb: string) => img(thumb.replace(/\.webp$/, '.avif'));
+---
+{sampleSets.length > 0 && (
+  <section class="guide-pairs" aria-labelledby="guide-pairs-h">
+    <div class="section-head">
+      <h2 id="guide-pairs-h">Ready-made matching sets</h2>
+      <a href="/matching/" class="section-link">See all sets →</a>
+    </div>
+    <ul class="guide-pair-list">
+      {sampleSets.map(({ desktop, phone }) => (
+        <li class="guide-pair-card">
+          <div class="guide-pair-imgs">
+            {[desktop, phone].map((w) => (
+              <a
+                class="guide-pair-img"
+                href={`/wallpaper/${w.id}/`}
+                style={`--ar:${w.data.width / w.data.height};background:${w.data.color}`}
+              >
+                <picture>
+                  <source type="image/avif" srcset={avif(w.data.thumb)} />
+                  <img
+                    src={img(w.data.thumb)}
+                    alt={w.data.title}
+                    loading="lazy"
+                    decoding="async"
+                    width={w.data.width}
+                    height={w.data.height}
+                  />
+                </picture>
+              </a>
+            ))}
+          </div>
+          <h3>{desktop.data.title}</h3>
+          <p class="guide-pair-links">
+            <a href={`/wallpaper/${desktop.id}/`}>Desktop {desktop.data.width}×{desktop.data.height}</a>
+            <a href={`/wallpaper/${phone.id}/`}>Phone {phone.data.width}×{phone.data.height}</a>
+          </p>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .guide-pairs { margin-top: 2.75rem; }
+  .guide-pair-list { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.5rem; }
+  .guide-pair-imgs { display: flex; gap: 6px; align-items: flex-start; }
+  .guide-pair-img { display: block; flex: var(--ar) 1 0; aspect-ratio: var(--ar); min-width: 0; border-radius: 10px; overflow: hidden; }
+  .guide-pair-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .guide-pair-card h3 { font-size: 0.98rem; margin: 0.65rem 0 0; }
+  .guide-pair-links { display: flex; flex-wrap: wrap; gap: 0 1.1rem; margin: 0; font-size: 0.85rem; }
+  .guide-pair-links a { display: inline-block; padding: 0.45rem 0; text-decoration: underline; text-underline-offset: 3px; }
+</style>

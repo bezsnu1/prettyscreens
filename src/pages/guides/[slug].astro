@@ -1,0 +1,132 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+import GuidePicks from '../../components/GuidePicks.astro';
+import HubFaq from '../../components/HubFaq.astro';
+import RecommendedGear from '../../components/RecommendedGear.astro';
+import ScreenDetector from '../../components/ScreenDetector.astro';
+import GuideMatchingPairs from '../../components/GuideMatchingPairs.astro';
+import '../../styles/guide-tables.css';
+import { curateOrder, getBrowseWallpapers, getPickWallpapers, type WallpaperEntry } from '../../lib/utils';
+import { resolveGuidePicks } from '../../lib/guides';
+
+export async function getStaticPaths() {
+  const [guides, browsePool, pickPool] = await Promise.all([
+    getCollection('guides'),
+    getBrowseWallpapers(),
+    getPickWallpapers(),
+  ]);
+
+  return guides.map((guide) => {
+    const gridPicks =
+      guide.data.picks?.mode === 'grid'
+        ? resolveGuidePicks(guide.data.picks.queries, browsePool, pickPool, curateOrder, guide.data.picks.limit)
+        : [];
+    return {
+      params: { slug: guide.id },
+      props: { guide, gridPicks },
+    };
+  });
+}
+
+interface Props {
+  guide: CollectionEntry<'guides'>;
+  gridPicks: WallpaperEntry[];
+}
+
+const { guide, gridPicks } = Astro.props;
+const { data } = guide;
+const { Content } = await render(guide);
+
+const pageUrl = new URL(`/guides/${guide.id}/`, Astro.site).href;
+const jsonLd: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: data.breadcrumb, item: pageUrl },
+    ],
+  },
+];
+
+if (data.article) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: data.article.headline,
+    description: data.article.description ?? data.description,
+    mainEntityOfPage: pageUrl,
+  });
+}
+
+if (data.faqs && data.faqs.length > 0) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: data.faqs.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  });
+}
+
+const gridSectionId = data.picks?.mode === 'grid' ? (data.picks.sectionId ?? 'picks-heading') : 'picks-heading';
+---
+<Base
+  title={data.title}
+  description={data.description}
+  type={data.article ? 'article' : undefined}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/guides/">Guides</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">{data.breadcrumb}</span>
+  </nav>
+
+  <article class={data.articleClass}>
+    {data.h1.includes('<') ? <h1 set:html={data.h1} /> : <h1>{data.h1}</h1>}
+    <p class="muted" set:html={data.lead} />
+
+    {data.quickAnswer && <GuideQuickAnswer text={data.quickAnswer} />}
+    {data.screenDetector && <ScreenDetector />}
+
+    <Content />
+
+    {data.faqs && data.faqs.length > 0 && (
+      <HubFaq items={data.faqs} id={data.faqId ?? 'guide-faq-heading'} heading={data.faqHeading} />
+    )}
+  </article>
+
+  {data.gear && data.gear.length > 0 && <RecommendedGear items={data.gear} />}
+
+  {data.picks?.mode === 'preset' && (
+    <GuidePicks
+      device={data.picks.device}
+      tone={data.picks.tone}
+      heading={data.picks.heading}
+      href={data.picks.href}
+      linkText={data.picks.linkText}
+      count={data.picks.count}
+    />
+  )}
+
+  {data.picks?.mode === 'grid' && gridPicks.length > 0 && (
+    <section aria-labelledby={gridSectionId}>
+      <div class="section-head">
+        <h2 id={gridSectionId}>{data.picks.heading}</h2>
+        <a class="section-count" href={data.picks.href}>{data.picks.linkText}</a>
+      </div>
+      <Grid items={gridPicks} />
+    </section>
+  )}
+
+  {data.picks?.mode === 'matching-pairs' && <GuideMatchingPairs count={data.picks.count} />}
+</Base>

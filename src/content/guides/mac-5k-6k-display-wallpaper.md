@@ -1,0 +1,55 @@
+---
+title: "5K and 6K Mac Display Wallpapers: Studio Display Guide"
+description: "Which wallpaper size fits a 5K Studio Display, 27-inch iMac, 24-inch iMac or 6K Pro Display XDR, and how to keep a 4K picture looking clean."
+h1: "Wallpapers for 5K and 6K Mac displays"
+lead: "Apple's big screens pack far more pixels than a normal 4K monitor, so a wallpaper that looks perfect on a laptop can look slightly soft on a Studio Display. This guide explains the real pixel sizes, what happens when a 4K picture is stretched to fit, and how to pick images that hold up."
+breadcrumb: "5K and 6K Mac displays"
+group: "Desktop"
+badge: "Mac"
+indexTitle: "5K and 6K Mac Display Wallpapers: Studio Display and iMac"
+summary: "Real pixel sizes of Studio Display, iMac and Pro Display XDR, what a 4K picture looks like stretched to 5K, and how to get the sharpest fit."
+order: 68
+quickAnswer: "A 4K wallpaper (3840 × 2160) works on a 5K Studio Display or iMac, but macOS stretches it by about 33%. Smooth, soft-focus pictures stay clean; fine textures soften a little. For the sharpest result, use the \"Fit my screen exactly\" size on a wallpaper page, then set it to Fill Screen."
+picks:
+  mode: "preset"
+  device: "desktop"
+  heading: "Large, calm pictures for a 5K screen"
+  href: "/4k/"
+  linkText: "All 4K wallpapers →"
+llmsTitle: "5K and 6K Mac Display Wallpapers"
+llmsSummary: "Studio Display, iMac and Pro Display XDR pixel sizes, 4K upscaling and the sharpest fit"
+llmsOrder: 23
+---
+
+## The pixel sizes you are dealing with
+
+- **Apple Studio Display and 27-inch 5K iMac:** 5120 × 2880, which is 16:9.
+- **24-inch iMac:** 4480 × 2520, also 16:9, often called 4.5K.
+- **Pro Display XDR (32-inch):** 6016 × 3384, again 16:9.
+- **Ordinary 4K monitor:** 3840 × 2160, for comparison.
+
+All of these are 16:9, so a standard widescreen wallpaper fits without cropping. Only the pixel count differs. You can check any display with the [screen resolution guide](/guides/screen-resolutions/).
+
+## What happens with a 4K picture
+
+A 4K image has 3840 pixels across. A 5K screen has 5120, so macOS enlarges the picture by roughly 1.33 times. On a 24-inch iMac the factor is about 1.17, and on a 6K Pro Display XDR it is about 1.57. Smooth content such as gradients, fog, out-of-focus backgrounds, night skies and soft light survives this almost unchanged. Hard edges and fine texture, like foliage, brickwork or city lights, lose some bite, and you will notice it only if you look closely from a normal desk distance.
+
+The [blurry wallpaper fix](/guides/blurry-wallpaper-fix/) covers the other common causes of a soft desktop, such as a low-resolution file or the wrong fit mode.
+
+## How to get the sharpest result
+
+1. **Download the exact size.** On a wallpaper page, open *More sizes* and choose *Fit my screen exactly*. The file is made for your display's pixel dimensions, so macOS has less to scale.
+2. **Save it in a permanent folder.** Something like `Pictures/Wallpapers` keeps the reference from breaking if you tidy your Downloads folder.
+3. **Open System Settings → Wallpaper** and add the folder or drag the file in.
+4. **Choose Fill Screen.** It covers the whole display without stretching the proportions. Avoid Stretch to Fill Screen, which distorts a picture that is not exactly 16:9.
+5. **Set each display separately** if you also use a MacBook next to it; the two have different shapes, as the [dual-monitor guide](/guides/dual-monitor/) explains.
+
+## Choose pictures that look good large
+
+A 27-inch screen at close range shows a lot of wallpaper at once, so composition matters more than on a laptop. Pictures with one clear subject and generous empty space look more expensive than crowded scenes. Calm skies, mountains, dunes, deep gradients and dark minimal scenes scale well and keep Dock and menu bar text readable. Browse the [4K wallpapers](/4k/) and the [Mac wallpapers](/mac/), or the [minimal collection](/minimal/) for the cleanest look.
+
+If you keep many files on the desktop, see which wallpapers [keep icons readable](/guides/wallpaper-for-desktop-icons/), and for widgets and the top bar read the [desktop widgets guide](/guides/mac-desktop-widgets-wallpaper/) and the [menu bar guide](/guides/mac-menu-bar-notch-wallpaper/). The general [macOS wallpaper guide](/guides/macos/) covers the basic setup.
+
+## Ultrawide next to a Mac?
+
+Many people run a Studio Display next to a wide monitor. A 32:9 picture suits that second screen, but the two pictures should share a mood so the desk feels like one setup. Our [mixed monitor guide](/guides/ultrawide-dual-setup-mixed-monitors/) shows how to match them.
