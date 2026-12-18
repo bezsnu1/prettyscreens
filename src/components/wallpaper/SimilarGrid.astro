@@ -1,39 +1,103 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import Grid from '../Grid.astro';
+import WallpaperCard from '../WallpaperCard.astro';
+import type { ContextPill } from '../../lib/similar';
 
 interface Props {
   slug: string;
-  related: CollectionEntry<'wallpapers'>[];
-  colorMatches: CollectionEntry<'wallpapers'>[];
+  title: string;
+  category: string;
+  tags: string[];
+  color: string;
+  family: string;
+  palette: string[];
+  width: number;
+  height: number;
+  orientation: string;
+  isMotivation: boolean;
+  quickStripSlugs: string[];
+  initialItems: CollectionEntry<'wallpapers'>[];
+  contextPill: ContextPill;
+  totalPoolCount: number;
 }
 
-const { slug, related, colorMatches } = Astro.props;
+const {
+  slug,
+  title,
+  category,
+  tags,
+  color,
+  family,
+  palette,
+  width,
+  height,
+  orientation,
+  isMotivation,
+  quickStripSlugs,
+  initialItems,
+  contextPill,
+  totalPoolCount,
+} = Astro.props;
+
+const exploreConfig = JSON.stringify({
+  slug,
+  title,
+  category,
+  tags,
+  color,
+  family,
+  palette,
+  width,
+  height,
+  orientation,
+  isMotivation,
+  excludeQuick: quickStripSlugs,
+  initialSlugs: initialItems.map((w) => w.id),
+  contextPill,
+});
+
+const hasMore = totalPoolCount > quickStripSlugs.length + initialItems.length;
 ---
-{related.length > 0 && (
-  <section aria-labelledby="similar-heading">
-    <div class="section-head">
-      <h2 id="similar-heading">Similar wallpapers</h2>
-      <span class="section-count">{related.length} {related.length === 1 ? 'match' : 'matches'}</span>
+{initialItems.length > 0 && (
+  <section
+    id="keep-exploring"
+    class="wp-explore"
+    aria-labelledby="keep-exploring-heading"
+    data-explore-config={exploreConfig}
+  >
+    <div class="wp-explore-head">
+      <div class="wp-explore-title-row">
+        <h2 id="keep-exploring-heading">Keep exploring</h2>
+        <span class="section-count" id="wp-explore-count">{initialItems.length} shown</span>
+      </div>
+      <div class="wp-explore-pills" role="tablist" aria-label="Explore related wallpapers">
+        <button type="button" class="wp-pill is-active" role="tab" aria-selected="true" data-explore-tab="similar">
+          Similar
+        </button>
+        <button type="button" class="wp-pill" role="tab" aria-selected="false" data-explore-tab="palette">
+          Same palette
+        </button>
+        <button type="button" class="wp-pill" role="tab" aria-selected="false" data-explore-tab="context">
+          {contextPill.label}
+        </button>
+        <button type="button" class="wp-pill wp-pill-surprise" id="wp-surprise-btn">
+          Surprise me
+        </button>
+      </div>
     </div>
-    <Grid items={related} />
+
+    <div class="grid" id="wp-explore-grid" data-static-grid="true">
+      {initialItems.map((wp) => (
+        <WallpaperCard wp={wp} filterMeta={false} lowPriority={true} />
+      ))}
+    </div>
+
+    {hasMore && (
+      <div class="wp-explore-actions">
+        <button type="button" class="btn secondary wp-explore-more" id="wp-explore-more">
+          Load more similar
+        </button>
+      </div>
+    )}
   </section>
 )}
-
-{colorMatches.length > 0 && (
-  <section aria-labelledby="color-match-heading" style="margin-top:2rem;">
-    <div class="section-head">
-      <h2 id="color-match-heading">Match with similar color</h2>
-      <span class="section-count">{colorMatches.length} in close tones</span>
-    </div>
-    <Grid items={colorMatches} />
-  </section>
-)}
-
-<section id="wp-recent-section" aria-labelledby="wp-recent-heading" style="margin-top:2rem;" hidden>
-  <div class="section-head">
-    <h2 id="wp-recent-heading">Recently viewed</h2>
-    <a class="section-count" href="/saved/">Saved →</a>
-  </div>
-  <div class="grid" id="wp-recent-grid" data-current-slug={slug}></div>
-</section>

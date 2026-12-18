@@ -220,10 +220,14 @@ if (portrait) {
     <div class="post-dl-grid">
       {related.slice(0, 4).map((item) => (
         <a class="post-dl-thumb" href={`/wallpaper/${item.id}/`} title={item.data.title}>
-          <img src={img(item.data.thumb)} alt={item.data.title} width="160" height="100" loading="lazy" decoding="async" />
+          <img src={img(item.data.thumb)} alt={item.data.title} width="240" height="150" loading="lazy" decoding="async" />
+          <span class="post-dl-title">{item.data.title}</span>
         </a>
       ))}
     </div>
+    <a class="post-dl-next" id="post-dl-next-link" href={`/wallpaper/${related[0].id}/`}>
+      Explore next similar →
+    </a>
     {SITE.supportUrl && (
       <p class="post-dl-support">
         Enjoying free wallpapers? <a href={SITE.supportUrl} target="_blank" rel="noopener noreferrer">Support the site</a>

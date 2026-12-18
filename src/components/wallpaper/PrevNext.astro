@@ -2,12 +2,20 @@
 import type { CollectionEntry } from 'astro:content';
 import { img } from '../../lib/utils';
 
+interface QueueEntry {
+  slug: string;
+  title: string;
+  thumb: string;
+}
+
 interface Props {
   prevWp: CollectionEntry<'wallpapers'> | null;
   nextWp: CollectionEntry<'wallpapers'> | null;
+  nextQueue?: QueueEntry[];
 }
 
-const { prevWp, nextWp } = Astro.props;
+const { prevWp, nextWp, nextQueue = [] } = Astro.props;
+const queueJson = nextQueue.length > 0 ? JSON.stringify(nextQueue) : undefined;
 ---
 {(prevWp || nextWp) && (
   <nav class="wp-pager" aria-label="Adjacent wallpapers">
@@ -29,7 +37,12 @@ const { prevWp, nextWp } = Astro.props;
       </a>
     )}
     {nextWp && (
-      <a class="wp-pager-link wp-pager-next" id="wp-next-link" href={`/wallpaper/${nextWp.id}/`}>
+      <a
+        class="wp-pager-link wp-pager-next"
+        id="wp-next-link"
+        href={`/wallpaper/${nextWp.id}/`}
+        data-next-queue={queueJson}
+      >
         <span class="wp-pager-text">
           <span class="wp-pager-dir">Next →</span>
           <span class="wp-pager-title">{nextWp.data.title}</span>

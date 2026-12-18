@@ -1,0 +1,49 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getResolutionTier, img } from '../../lib/utils';
+
+interface Props {
+  items: CollectionEntry<'wallpapers'>[];
+  orientation: 'landscape' | 'portrait' | 'square';
+  hasMoreSection?: boolean;
+}
+
+const { items, orientation, hasMoreSection = false } = Astro.props;
+const ratioClass = orientation === 'portrait' ? 'is-portrait' : 'is-landscape';
+---
+{items.length > 0 && (
+  <section class="wp-quick-strip" aria-labelledby="wp-quick-strip-heading">
+    <div class="wp-quick-head">
+      <h2 id="wp-quick-strip-heading">More like this</h2>
+      {hasMoreSection && (
+        <a class="wp-quick-all" href="#keep-exploring">See all ↓</a>
+      )}
+    </div>
+    <div class={`wp-quick-grid ${ratioClass}`}>
+      {items.map((item) => {
+        const tier = getResolutionTier(item.data.width, item.data.height);
+        const tw = 480;
+        const th = Math.round((tw * item.data.height) / Math.max(1, item.data.width));
+        return (
+          <a
+            class="wp-quick-card"
+            href={`/wallpaper/${item.id}/`}
+            style={`background:${item.data.color}`}
+            aria-label={item.data.title}
+          >
+            <img
+              src={img(item.data.thumb)}
+              alt={item.data.title}
+              width={tw}
+              height={th}
+              loading="lazy"
+              decoding="async"
+            />
+            {tier && <span class="wp-quick-badge" aria-hidden="true">{tier}</span>}
+            <span class="wp-quick-title">{item.data.title}</span>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+)}

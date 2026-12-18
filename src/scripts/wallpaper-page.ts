@@ -1,4 +1,12 @@
 import { getSearchIndexUrl, trackHit } from './shared';
+import {
+  matchesContextPill,
+  pickUnvisitedNextSlug,
+  rankSamePaletteWallpapers,
+  rankSimilarWallpapers,
+  type ContextPill,
+} from '../lib/similar';
+import { isMotivationItem } from '../lib/wallpaper-predicates.mjs';
 
 interface WindowWithToast extends Window {
   whToast?: (msg: string) => void;
@@ -8,10 +16,38 @@ interface SearchIndexItem {
   slug: string;
   title: string;
   category: string;
+  tags: string[];
   width: number;
   height: number;
+  orientation: string;
   thumb: string;
+  dl?: string;
   color: string;
+  family?: string;
+  tier?: string | null;
+}
+
+interface NextQueueItem {
+  slug: string;
+  title: string;
+  thumb: string;
+}
+
+interface ExploreConfig {
+  slug: string;
+  title: string;
+  category: string;
+  tags: string[];
+  color: string;
+  family: string;
+  palette: string[];
+  width: number;
+  height: number;
+  orientation: string;
+  isMotivation: boolean;
+  excludeQuick: string[];
+  initialSlugs: string[];
+  contextPill: ContextPill;
 }
 
 const win = window as WindowWithToast;
@@ -726,6 +762,174 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// Shared memoized search-index loader (used by Keep Exploring, Surprise Me, and Recently Viewed)
+let cachedIndexPromise: Promise<SearchIndexItem[]> | null = null;
+const loadSearchIndex = (): Promise<SearchIndexItem[]> => {
+  if (!cachedIndexPromise) {
+    cachedIndexPromise = fetch(getSearchIndexUrl())
+      .then((r) => (r.ok ? r.json() : []))
+      .catch(() => []);
+  }
+  return cachedIndexPromise;
+};
+
+const escHtml = (s: string) =>
+  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const titleCaseCat = (s: string) => s.replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replace(/-/g, ' ');
+
+const renderCardHtml = (w: SearchIndexItem) => {
+  const safeColor = /^#[0-9a-f]{6}$/i.test(w.color) ? w.color : '#181818';
+  const pw = Math.min(600, w.width || 600);
+  const ph = Math.max(1, Math.round((pw * (w.height || 400)) / Math.max(1, w.width || 600)));
+  const rows = Math.ceil((200 * (w.height || 400)) / Math.max(1, w.width || 600));
+  const tier = w.tier ? `<span class="card-badges" aria-hidden="true"><span class="badge badge-res">${escHtml(w.tier)}</span></span>` : '';
+  const slugEnc = encodeURIComponent(w.slug);
+  const dlAttr = w.dl ? ` data-qp-dl="${escHtml(w.dl)}"` : '';
+  return `<article class="card" style="background:${safeColor};--r:${rows}">
+    <a class="card-link" href="/wallpaper/${slugEnc}/" aria-label="${escHtml(w.title)}">
+      <img class="card-img is-loaded" src="${escHtml(w.thumb)}" alt="${escHtml(w.title)}" width="${pw}" height="${ph}" loading="lazy" decoding="async" />
+      ${tier}
+      <span class="card-overlay"><span class="card-title">${escHtml(w.title)}</span><span class="card-sub">${escHtml(titleCaseCat(w.category))} · ${w.width}×${w.height}</span></span>
+    </a>
+    <button type="button" class="card-preview-btn" data-quick-preview${dlAttr} aria-label="Quick preview" title="Quick preview"><svg width="15" height="15" aria-hidden="true"><use href="#ic-eye" /></svg></button>
+    <button type="button" class="card-save-btn" data-quick-save="${escHtml(w.slug)}" aria-pressed="false" aria-label="Save wallpaper" title="Save to bookmarks"><svg width="15" height="15" fill="none" aria-hidden="true"><use href="#ic-bookmark" /></svg></button>
+  </article>`;
+};
+
+// Smart Next -> anti-loop: swap Next link to the first unvisited similar wallpaper if #1 was recently viewed
+const nextLinkEl = document.getElementById('wp-next-link') as HTMLAnchorElement | null;
+if (nextLinkEl && currentSlug) {
+  try {
+    const rawQueue = nextLinkEl.getAttribute('data-next-queue');
+    const queue: NextQueueItem[] = rawQueue ? JSON.parse(rawQueue) : [];
+    const recentRaw = JSON.parse(localStorage.getItem('wh_recent_wallpapers_v1') || '[]');
+    const recentSlugs: string[] = Array.isArray(recentRaw) ? recentRaw.filter((s: unknown): s is string => typeof s === 'string') : [];
+    const chosenSlug = pickUnvisitedNextSlug(
+      queue.map((q) => q.slug),
+      recentSlugs,
+      currentSlug,
+    );
+    const chosen = chosenSlug ? queue.find((q) => q.slug === chosenSlug) : null;
+    if (chosen) {
+      const nextHref = `/wallpaper/${encodeURIComponent(chosen.slug)}/`;
+      nextLinkEl.setAttribute('href', nextHref);
+      const titleEl = nextLinkEl.querySelector('.wp-pager-title');
+      if (titleEl) titleEl.textContent = chosen.title;
+      const thumbEl = nextLinkEl.querySelector<HTMLImageElement>('.wp-pager-thumb');
+      if (thumbEl) thumbEl.src = chosen.thumb;
+      const postDlNext = document.getElementById('post-dl-next-link') as HTMLAnchorElement | null;
+      if (postDlNext) postDlNext.setAttribute('href', nextHref);
+    }
+  } catch {}
+}
+
+// Keep exploring: contextual pills (Similar / Same palette / Context / Surprise me) + Load more similar
+const exploreSec = document.getElementById('keep-exploring');
+const exploreGrid = document.getElementById('wp-explore-grid');
+const exploreMoreBtn = document.getElementById('wp-explore-more') as HTMLButtonElement | null;
+const exploreCountEl = document.getElementById('wp-explore-count');
+const surpriseBtn = document.getElementById('wp-surprise-btn') as HTMLButtonElement | null;
+
+if (exploreSec && exploreGrid) {
+  try {
+    const cfg: ExploreConfig = JSON.parse(exploreSec.getAttribute('data-explore-config') || '{}');
+    const initialHtml = exploreGrid.innerHTML;
+    const exploreTabs = Array.from(exploreSec.querySelectorAll<HTMLButtonElement>('[data-explore-tab]'));
+    let activeTab: 'similar' | 'palette' | 'context' = 'similar';
+    const renderedSlugs = new Set<string>(cfg.initialSlugs || []);
+    const rankedCache: Partial<Record<'similar' | 'palette' | 'context', SearchIndexItem[]>> = {};
+
+    const syncCountAndBtn = (totalAvailable?: number) => {
+      if (exploreCountEl) exploreCountEl.textContent = `${renderedSlugs.size} shown`;
+      if (exploreMoreBtn && typeof totalAvailable === 'number') {
+        exploreMoreBtn.hidden = renderedSlugs.size >= totalAvailable;
+      }
+    };
+
+    const getTabPool = async (tab: 'similar' | 'palette' | 'context'): Promise<SearchIndexItem[]> => {
+      if (rankedCache[tab]) return rankedCache[tab]!;
+      const all = await loadSearchIndex();
+      const exclude = [cfg.slug, ...(cfg.excludeQuick || [])];
+      let list: SearchIndexItem[];
+      if (tab === 'palette') {
+        list = rankSamePaletteWallpapers(cfg, all, { excludeSlugs: exclude });
+      } else if (tab === 'context') {
+        const filtered = all.filter((cand) => matchesContextPill(cfg, cand, cfg.contextPill));
+        list = rankSimilarWallpapers(cfg, filtered, { excludeSlugs: exclude });
+      } else {
+        list = rankSimilarWallpapers(cfg, all, { excludeSlugs: exclude });
+      }
+      rankedCache[tab] = list;
+      return list;
+    };
+
+    const appendNextBatch = async (tab: 'similar' | 'palette' | 'context', reset = false) => {
+      if (exploreMoreBtn) exploreMoreBtn.disabled = true;
+      const pool = await getTabPool(tab);
+      if (reset) {
+        renderedSlugs.clear();
+        exploreGrid.innerHTML = '';
+      }
+      const nextBatch = pool.filter((w) => !renderedSlugs.has(w.slug)).slice(0, 12);
+      if (nextBatch.length > 0) {
+        exploreGrid.insertAdjacentHTML('beforeend', nextBatch.map(renderCardHtml).join(''));
+        nextBatch.forEach((w) => renderedSlugs.add(w.slug));
+        window.dispatchEvent(new Event('wh-saved-updated'));
+      }
+      syncCountAndBtn(pool.length);
+      if (exploreMoreBtn) exploreMoreBtn.disabled = false;
+    };
+
+    exploreTabs.forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const nextTab = (btn.getAttribute('data-explore-tab') || 'similar') as 'similar' | 'palette' | 'context';
+        if (nextTab === activeTab) return;
+        activeTab = nextTab;
+        exploreTabs.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', String(on));
+        });
+        if (nextTab === 'similar') {
+          exploreGrid.innerHTML = initialHtml;
+          renderedSlugs.clear();
+          (cfg.initialSlugs || []).forEach((s) => renderedSlugs.add(s));
+          if (exploreMoreBtn) exploreMoreBtn.hidden = false;
+          syncCountAndBtn();
+          return;
+        }
+        await appendNextBatch(nextTab, true);
+      });
+    });
+
+    exploreMoreBtn?.addEventListener('click', () => {
+      appendNextBatch(activeTab, false);
+    });
+
+    surpriseBtn?.addEventListener('click', async () => {
+      surpriseBtn.disabled = true;
+      const all = await loadSearchIndex();
+      let recentSet = new Set<string>();
+      try {
+        const raw = JSON.parse(localStorage.getItem('wh_recent_wallpapers_v1') || '[]');
+        if (Array.isArray(raw)) recentSet = new Set(raw.filter((s: unknown): s is string => typeof s === 'string'));
+      } catch {}
+      const isolated = all.filter((w) => w.slug !== cfg.slug && isMotivationItem(w) === cfg.isMotivation);
+      const sameOrient = isolated.filter((w) => w.orientation === cfg.orientation);
+      const basePool = sameOrient.length >= 4 ? sameOrient : isolated;
+      const unseen = basePool.filter((w) => !recentSet.has(w.slug));
+      const finalPool = unseen.length > 0 ? unseen : basePool;
+      if (finalPool.length > 0) {
+        const pick = finalPool[Math.floor(Math.random() * finalPool.length)];
+        window.location.href = `/wallpaper/${encodeURIComponent(pick.slug)}/`;
+      } else {
+        surpriseBtn.disabled = false;
+      }
+    });
+  } catch {}
+}
+
 // Recently viewed section (last 4 viewed wallpapers)
 const recSec = document.getElementById('wp-recent-section');
 const recGrid = document.getElementById('wp-recent-grid');
@@ -735,21 +939,18 @@ if (recSec && recGrid) {
     const raw = JSON.parse(localStorage.getItem('wh_recent_wallpapers_v1') || '[]');
     const others: string[] = (Array.isArray(raw) ? raw : []).filter((s: unknown) => typeof s === 'string' && s && s !== curSlug).slice(0, 4);
     if (others.length > 0) {
-      fetch(getSearchIndexUrl())
-        .then((r) => (r.ok ? r.json() : []))
+      loadSearchIndex()
         .then((all: SearchIndexItem[]) => {
           const bySlug = new Map(all.map((w) => [w.slug, w]));
           const items = others.map((s) => bySlug.get(s)).filter((w): w is SearchIndexItem => Boolean(w));
           if (!items.length) return;
-          const esc = (s: string) =>
-            String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
           recGrid.innerHTML = items
             .map((w) => {
               const th = Math.round((600 * w.height) / w.width);
               return `<article class="card" style="background:${/^#[0-9a-f]{6}$/i.test(w.color) ? w.color : '#181818'}">
-                <a class="card-link" href="/wallpaper/${encodeURIComponent(w.slug)}/" aria-label="${esc(w.title)}">
-                  <img class="card-img is-loaded" src="${esc(w.thumb)}" alt="${esc(w.title)}" width="600" height="${th}" loading="lazy" decoding="async" />
-                  <span class="card-overlay"><span class="card-title">${esc(w.title)}</span><span class="card-sub">${esc(w.category)} · ${w.width}×${w.height}</span></span>
+                <a class="card-link" href="/wallpaper/${encodeURIComponent(w.slug)}/" aria-label="${escHtml(w.title)}">
+                  <img class="card-img is-loaded" src="${escHtml(w.thumb)}" alt="${escHtml(w.title)}" width="600" height="${th}" loading="lazy" decoding="async" />
+                  <span class="card-overlay"><span class="card-title">${escHtml(w.title)}</span><span class="card-sub">${escHtml(w.category)} · ${w.width}×${w.height}</span></span>
                 </a>
               </article>`;
             })
