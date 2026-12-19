@@ -33,19 +33,17 @@ const desktopItems = all.filter((w) => w.data.orientation === 'landscape');
 // the rest comes from /home-more/ on demand (lib/home-gallery.ts) to keep the homepage light.
 const gallery = homeGallery(all);
 
-// Hero: photographic images only (no line-art), rotated daily at build time (the site rebuilds
-// many times a day). Computers get a landscape image, phones a portrait one, both sharp via srcset.
+// Hero: photographic 4K images verified at 100% zoom with dark left-side breathing room,
+// rotated deterministically daily at build time (zero CLS, instant LCP) with manual next button.
 type Wp = (typeof all)[number];
-const pick = (ids: string[], orientation: string) => {
-  const pool = ids.map((id) => all.find((w) => w.id === id)).filter((w): w is Wp => Boolean(w) && w!.data.orientation === orientation);
-  return pool.length ? pool[Math.floor(Date.now() / 86400000) % pool.length] : undefined;
-};
-// Only images that stay sharp at 100% on a 4K screen (checked at 100% zoom), matching the
-// Apple-inspired dark minimal / frosted-glass look across desktop and mobile.
+const resolveHeroPool = (ids: string[], orientation: string) =>
+  ids.map((id) => all.find((w) => w.id === id)).filter((w): w is Wp => Boolean(w) && w!.data.orientation === orientation);
+const daySlot = Math.floor(Date.now() / 86400000);
 const HERO_DESKTOP = [
-  'dark-brushed-titanium-metallic-curves',
-  'iridescent-frosted-glass-ribbons-dark',
-  'glowing-blue-earth-horizon-orbit',
+  'amoled-moonlit-black-desert-dunes-4k',
+  'amoled-obsidian-ridge-silver-horizon-4k',
+  'midnight-navy-90s-gt-shipyard-drydock-pier-fog-4k',
+  'brushed-titanium-tourbillon-bridge-copper-rim-amoled-4k',
 ];
 const HERO_PHONE = [
   'amoled-crescent-earthrise-deep-space-phone',
@@ -56,9 +54,13 @@ const HERO_PHONE = [
   'dolomites-peak-cloud-sea-golden-larches-trail-phone',
   'coral-rose-camellia-raindrops-macro-phone',
 ];
-const featured = pick(HERO_DESKTOP, 'landscape') || desktopItems[0] || all[0];
-const featuredPhone = pick(HERO_PHONE, 'portrait');
-// Optional 900px hero variants (scripts/hero-variants.mjs) keep phones off the 1600px preview.
+const desktopHeroPool = resolveHeroPool(HERO_DESKTOP, 'landscape');
+const phoneHeroPool = resolveHeroPool(HERO_PHONE, 'portrait');
+const desktopHeroIdx = desktopHeroPool.length ? daySlot % desktopHeroPool.length : 0;
+const phoneHeroIdx = phoneHeroPool.length ? daySlot % phoneHeroPool.length : 0;
+const featured = desktopHeroPool[desktopHeroIdx] || desktopItems[0] || all[0];
+const featuredPhone = phoneHeroPool[phoneHeroIdx];
+// Optional 900px/1200px hero variants (scripts/hero-variants.mjs) keep loads sharp and lean.
 const heroDir = (w: Wp) => w.data.preview.replace(/\/preview\.webp$/, '');
 const hasHero = (w: Wp, size: number) =>
   fs.existsSync(path.join(process.cwd(), 'public', heroDir(w).replace(/^\/+/, ''), `hero-${size}.webp`));
@@ -68,6 +70,22 @@ const srcsetOf = (w: Wp, format: 'webp' | 'avif' = 'webp') =>
     `${img(format === 'avif' ? w.data.preview.replace(/\.webp$/, '.avif') : w.data.preview)} ${Math.min(1600, w.data.width)}w`,
     ...w.data.downloads.filter((d) => d.width > 1600).map((d) => `${img(d.file)} ${d.width}w`),
   ].join(', ');
+const toHeroSlide = (w: Wp) => ({
+  title: w.data.title,
+  href: `/wallpaper/${w.id}/`,
+  src: img(w.data.preview),
+  srcsetWebp: srcsetOf(w, 'webp'),
+  srcsetAvif: srcsetOf(w, 'avif'),
+  width: w.data.width,
+  height: w.data.height,
+  color: w.data.color,
+});
+const heroSlidesPayload = JSON.stringify({
+  desktop: desktopHeroPool.map(toHeroSlide),
+  phone: phoneHeroPool.map(toHeroSlide),
+  desktopIndex: desktopHeroIdx,
+  phoneIndex: phoneHeroIdx,
+}).replace(/</g, '\\u003c');
 
 const categoryMeta = categories.map((cat) => {
   const inCat = all.filter((w) => w.data.category === cat);
@@ -150,15 +168,16 @@ const websiteJsonLd = {
 >
   <section class="hero" slot="hero" aria-labelledby="hero-heading">
     {featured && (
-      <picture>
+      <picture id="hero-picture">
         {featuredPhone && (
-          <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={srcsetOf(featuredPhone, 'avif')} sizes="100vw" />
+          <source data-hero-source="phone-avif" media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={srcsetOf(featuredPhone, 'avif')} sizes="100vw" />
         )}
         {featuredPhone && (
-          <source media="(max-aspect-ratio: 1/1)" srcset={srcsetOf(featuredPhone)} sizes="100vw" />
+          <source data-hero-source="phone-webp" media="(max-aspect-ratio: 1/1)" srcset={srcsetOf(featuredPhone)} sizes="100vw" />
         )}
-        <source type="image/avif" srcset={srcsetOf(featured, 'avif')} sizes="100vw" />
+        <source data-hero-source="desktop-avif" type="image/avif" srcset={srcsetOf(featured, 'avif')} sizes="100vw" />
         <img
+          id="hero-img"
           class="hero-img"
           src={img(featured.data.preview)}
           srcset={srcsetOf(featured)}
@@ -183,12 +202,9 @@ const websiteJsonLd = {
         <input id="hero-search-input" type="search" name="q" placeholder="Try “green 4K”" autocomplete="off" />
         <button type="submit" class="btn">Search</button>
       </form>
-      <nav class="hero-links" aria-label="Browse by screen and format">
+      <nav class="hero-links" aria-label="Featured wallpaper collections">
         <a href="/4k/" data-hero-link="4k">4K UHD</a>
-        <a href="/phone/" data-hero-link="phone">Phone</a>
         <a href="/amoled/" data-hero-link="amoled">AMOLED</a>
-        <a href="/ultrawide/" data-hero-link="ultrawide">Ultrawide 21:9</a>
-        <a href="/devices/odyssey-g9/" data-hero-link="dual">Dual 32:9</a>
         <a href="/matching/" data-hero-link="matching">Matching sets <span>{matchingSets.length}</span></a>
         {seasonLinks.map((s) => (
           <a href={`/${s.slug}/`} data-season-months={s.months.join(',')} hidden={s !== buildSeason}>{s.name}</a>
@@ -196,31 +212,34 @@ const websiteJsonLd = {
         <a href="/motivation/2027-goals/" data-inseason-months="11,12,1" hidden={![11, 12, 1].includes(buildMonth)}>2027 goals</a>
         {SITE.premiumEnabled && <a href="/premium/">Premium</a>}
       </nav>
-      <nav class="hero-colors" aria-label="Browse by color">
-        <span class="hero-colors-label">Color</span>
-        {colorIds.map((id) => (
-          <a
-            href={`/color/${id}/`}
-            class="hero-color-dot"
-            aria-label={`Browse ${COLOR_META[id].label} wallpapers`}
-            title={COLOR_META[id].label}
-            style={`--dot:${COLOR_META[id].swatch}`}
-          >
-            <span class="sr-only">{COLOR_META[id].label}</span>
-          </a>
-        ))}
-      </nav>
     </div>
     {featured && (
-      <a class:list={['hero-credit', featuredPhone && 'hero-credit-desktop']} href={`/wallpaper/${featured.id}/`}>
-        {featured.data.title} →
-      </a>
+      <div class="hero-credit-bar">
+        <a class:list={['hero-credit', featuredPhone && 'hero-credit-desktop']} id="hero-credit-desktop" href={`/wallpaper/${featured.id}/`}>
+          {featured.data.title} →
+        </a>
+        {featuredPhone && (
+          <a class="hero-credit hero-credit-phone" id="hero-credit-phone" href={`/wallpaper/${featuredPhone.id}/`}>
+            {featuredPhone.data.title} →
+          </a>
+        )}
+        {desktopHeroPool.length > 1 && (
+          <button
+            type="button"
+            class="hero-next-btn"
+            id="hero-next-btn"
+            aria-label="Next featured hero wallpaper"
+            title="Next featured wallpaper"
+          >
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <path d="M21 4v5h-5" />
+            </svg>
+          </button>
+        )}
+      </div>
     )}
-    {featuredPhone && (
-      <a class="hero-credit hero-credit-phone" href={`/wallpaper/${featuredPhone.id}/`}>
-        {featuredPhone.data.title} →
-      </a>
-    )}
+    <script type="application/json" id="hero-slides-data" set:html={heroSlidesPayload} />
   </section>
 
   <section aria-labelledby="latest-heading" class="home-gallery">

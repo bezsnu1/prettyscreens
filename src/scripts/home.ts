@@ -21,6 +21,88 @@ const isValidScreen = (v: string | null | undefined): v is ScreenProfile =>
   });
 }
 
+// Discreet manual Hero wallpaper switcher (zero auto-slider, zero CLS).
+{
+  interface HeroSlide {
+    title: string;
+    href: string;
+    src: string;
+    srcsetWebp: string;
+    srcsetAvif: string;
+    width: number;
+    height: number;
+    color: string;
+  }
+  interface HeroSlidesPayload {
+    desktop: HeroSlide[];
+    phone: HeroSlide[];
+    desktopIndex: number;
+    phoneIndex: number;
+  }
+  const nextBtn = document.getElementById('hero-next-btn');
+  const dataEl = document.getElementById('hero-slides-data');
+  const heroImg = document.getElementById('hero-img') as HTMLImageElement | null;
+  const heroPic = document.getElementById('hero-picture');
+  if (nextBtn && dataEl?.textContent && heroImg && heroPic) {
+    try {
+      const payload = JSON.parse(dataEl.textContent) as HeroSlidesPayload;
+      let dIdx = Number(payload.desktopIndex) || 0;
+      let pIdx = Number(payload.phoneIndex) || 0;
+      const srcDesktopAvif = heroPic.querySelector<HTMLSourceElement>('[data-hero-source="desktop-avif"]');
+      const srcPhoneAvif = heroPic.querySelector<HTMLSourceElement>('[data-hero-source="phone-avif"]');
+      const srcPhoneWebp = heroPic.querySelector<HTMLSourceElement>('[data-hero-source="phone-webp"]');
+      const creditDesktop = document.getElementById('hero-credit-desktop') as HTMLAnchorElement | null;
+      const creditPhone = document.getElementById('hero-credit-phone') as HTMLAnchorElement | null;
+      let swapTimer: ReturnType<typeof setTimeout> | undefined;
+
+      const finishSwap = () => {
+        if (swapTimer) clearTimeout(swapTimer);
+        heroImg.classList.remove('is-swapping');
+      };
+      heroImg.addEventListener('load', finishSwap);
+      heroImg.addEventListener('error', finishSwap);
+
+      nextBtn.addEventListener('click', () => {
+        const isPhoneView = window.matchMedia('(max-aspect-ratio: 1/1)').matches && payload.phone.length > 1;
+        nextBtn.classList.remove('is-spinning');
+        void nextBtn.offsetWidth;
+        nextBtn.classList.add('is-spinning');
+
+        heroImg.classList.add('is-swapping');
+        if (swapTimer) clearTimeout(swapTimer);
+        swapTimer = setTimeout(finishSwap, 380);
+
+        if (isPhoneView) {
+          pIdx = (pIdx + 1) % payload.phone.length;
+          const slide = payload.phone[pIdx];
+          if (!slide) return;
+          if (srcPhoneAvif) srcPhoneAvif.srcset = slide.srcsetAvif;
+          if (srcPhoneWebp) srcPhoneWebp.srcset = slide.srcsetWebp;
+          heroImg.style.background = slide.color;
+          if (creditPhone) {
+            creditPhone.href = slide.href;
+            creditPhone.textContent = `${slide.title} →`;
+          }
+        } else if (payload.desktop.length > 1) {
+          dIdx = (dIdx + 1) % payload.desktop.length;
+          const slide = payload.desktop[dIdx];
+          if (!slide) return;
+          if (srcDesktopAvif) srcDesktopAvif.srcset = slide.srcsetAvif;
+          heroImg.srcset = slide.srcsetWebp;
+          heroImg.src = slide.src;
+          heroImg.width = slide.width;
+          heroImg.height = slide.height;
+          heroImg.style.background = slide.color;
+          if (creditDesktop) {
+            creditDesktop.href = slide.href;
+            creditDesktop.textContent = `${slide.title} →`;
+          }
+        }
+      });
+    } catch {}
+  }
+}
+
 // Physical display detection (consistent with analyzeScreenMetrics, never fooled by narrowed desktop windows).
 const metrics = analyzeScreenMetrics({
   screenWidth: window.screen?.width || window.innerWidth,
