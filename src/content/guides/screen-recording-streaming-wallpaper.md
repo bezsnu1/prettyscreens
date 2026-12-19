@@ -38,14 +38,14 @@ faqId: "recording-wallpaper-faq-heading"
 
 Every frame of a screen recording is compressed. Video encoders handle flat areas and smooth gradients cheaply, but fine texture such as foliage, grain, city lights or patterns costs a lot of bitrate. At the common streaming bitrates, that texture turns into blocky shimmer and takes quality away from small text, which is the part viewers actually need to read.
 
-Your wallpaper also shows through every moment you move or minimise a window. If it is bright or high contrast, the eye keeps getting pulled away from the cursor.
+Your wallpaper also shows through every moment you move or minimize a window. If it is bright or high contrast, the eye keeps getting pulled away from the cursor.
 
 ## What a good recording wallpaper looks like
 
 - **Smooth.** Soft gradients, gentle blur or a large calm shape. Avoid grain, fine patterns and sharp high-contrast detail.
 - **Dark or mid-tone.** Light interfaces and white text show clearly on it, and screen content stays the brightest thing in frame. A very bright wallpaper can also trigger automatic exposure changes in a webcam overlay.
 - **Even.** No glowing corner or bright light source that appears to flicker once compressed.
-- **No people or places.** Faces and recognisable locations can raise questions about rights and privacy once the video is public.
+- **No people or places.** Faces and recognizable locations can raise questions about rights and privacy once the video is public.
 - **Not pure black.** Dark windows and menus need a slightly lighter backdrop, or their edges disappear.
 
 Our [minimal wallpapers](/minimal/) and [dark wallpapers](/dark/) are a good starting point. If you want a bit more mood, pick an abstract gradient rather than a photo.
@@ -61,9 +61,9 @@ Our [minimal wallpapers](/minimal/) and [dark wallpapers](/dark/) are a good sta
 
 If you capture only one monitor, the other wallpaper never appears. If you capture the whole desktop across two screens, use a calm picture that spans both, or the same neutral one on each; the [dual-monitor guide](/guides/dual-monitor/) covers both setups.
 
-## Wallpaper and colour accuracy
+## Wallpaper and color accuracy
 
-If you also grade or edit the recording, the [photo and video editing guide](/guides/photo-video-editing-wallpaper/) explains why a neutral surround helps you judge colour. For a presentation rather than a recording, see how to [use a wallpaper as a slides background](/guides/powerpoint-google-slides-background/).
+If you also grade or edit the recording, the [photo and video editing guide](/guides/photo-video-editing-wallpaper/) explains why a neutral surround helps you judge color. For a presentation rather than a recording, see how to [use a wallpaper as a slides background](/guides/powerpoint-google-slides-background/).
 
 ## Rights when the video goes public
 

@@ -393,9 +393,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.194 Guide: wallpaper for screen recording and streaming (11.4)** (done 2026-12-19, `src/content/guides/screen-recording-streaming-wallpaper.md`, linked from the 4K monitor settings guide, appears in the guides index and llms.txt).
 - [x] **A.195 (done 2026-12-19) VISIBLE: link the new recording guide from `/minimal/` and `/dark/` hubs** — add one sentence with the link so the guide gets internal traffic.
-- [ ] **A.196 Audit the new recording guide at 390px (11.3)** — check quick answer box, numbered list and picks grid.
+- [x] **A.196 Audit the new recording guide at 390px (11.3)** (done 2026-12-19: layout clean; switched British spellings to American in the guide) — check quick answer box, numbered list and picks grid.
 
 ## Completed Log
+- 2026-12-19: A.196: audited the recording guide at 390px (clean); spelling made American. Build passes.
 - 2026-12-19: A.195: `/minimal/` and `/dark/` hubs now link the screen recording guide. Build passes.
 - 2026-12-19: A.193: story sweep of five more stories (frozen bubble, ring island, maple leaf, red squirrel, champagne silk). Build passes.
 - 2026-12-19: A.191: story sweep of five more thin stories (fern frond, red deer stag, alpenglow fence, blue-door wreath, chalet window). Build passes.
