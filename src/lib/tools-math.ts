@@ -54,12 +54,27 @@ export const clampBezelGap = (n: number): number => {
 
 export const clampZoomPct = (n: number): number => {
   if (!Number.isFinite(n)) return 100;
-  return Math.max(100, Math.min(200, Math.round(n)));
+  return Math.max(100, Math.min(250, Math.round(n)));
 };
 
 export const clampPanPct = (n: number): number => {
   if (!Number.isFinite(n)) return 0;
   return Math.max(-100, Math.min(100, Math.round(n)));
+};
+
+export const clampDiagonalIn = (n: number | undefined): number => {
+  if (n === undefined || !Number.isFinite(n) || n <= 0) return 0;
+  return Math.max(10, Math.min(65, Math.round(n * 10) / 10));
+};
+
+export const clampMonitorOffset = (n: number | undefined): number => {
+  if (n === undefined || !Number.isFinite(n)) return 0;
+  return Math.max(-1200, Math.min(1200, Math.round(n)));
+};
+
+export const clampDimPct = (n: number | undefined): number => {
+  if (n === undefined || !Number.isFinite(n)) return 0;
+  return Math.max(0, Math.min(30, Math.round(n)));
 };
 
 /**
@@ -134,6 +149,18 @@ export interface ScreenInput {
   dpr: number;
 }
 
+export type ScreenProfile = 'phone' | 'desktop' | 'ultrawide' | 'dual';
+
+export function classifyScreenProfile(width: number, height: number): ScreenProfile {
+  const sw = Math.max(1, Number(width) || 1920);
+  const sh = Math.max(1, Number(height) || 1080);
+  const ratio = sw / sh;
+  if (ratio < 0.95) return 'phone';
+  if (ratio >= 2.85) return 'dual';
+  if (ratio >= 2.05) return 'ultrawide';
+  return 'desktop';
+}
+
 export interface ScreenAnalysis {
   physicalW: number;
   physicalH: number;
@@ -145,6 +172,7 @@ export interface ScreenAnalysis {
   dprLabel: string;
   aspectRatio: string;
   orientation: 'portrait' | 'landscape' | 'square';
+  profile: ScreenProfile;
   idealW: number;
   idealH: number;
   advice: string;
@@ -259,6 +287,7 @@ export function analyzeScreenMetrics(input: ScreenInput): ScreenAnalysis {
 
   const orientation: 'portrait' | 'landscape' | 'square' =
     physicalH > physicalW * 1.05 ? 'portrait' : physicalW > physicalH * 1.05 ? 'landscape' : 'square';
+  const profile = classifyScreenProfile(physicalW, physicalH);
   const aspectRatio = formatAspectRatio(physicalW, physicalH);
   const dprLabel = formatDprLabel(dpr);
   const ratio = physicalW / physicalH;
@@ -276,6 +305,7 @@ export function analyzeScreenMetrics(input: ScreenInput): ScreenAnalysis {
         dprLabel,
         aspectRatio,
         orientation,
+        profile,
         idealW: 2048,
         idealH: 2732,
         advice: 'Your tablet uses a tall 3:4 / 4:3 HiDPI panel — pick 2048×2732 or 4K files so both portrait and landscape orientations stay crisp.',
@@ -296,6 +326,7 @@ export function analyzeScreenMetrics(input: ScreenInput): ScreenAnalysis {
         dprLabel,
         aspectRatio,
         orientation,
+        profile,
         idealW: Math.max(1320, physicalW),
         idealH: Math.max(2868, physicalH),
         advice: 'Your Super Retina phone needs tall 1320×2868 or 1440×3120 vertical wallpapers with clean top space for the lock-screen clock.',
@@ -314,6 +345,7 @@ export function analyzeScreenMetrics(input: ScreenInput): ScreenAnalysis {
       dprLabel,
       aspectRatio,
       orientation,
+      profile,
       idealW: Math.max(1440, physicalW),
       idealH: Math.max(3120, physicalH),
       advice: 'Download native 1440×3120 QHD+ vertical wallpapers so edges stay sharp on high-density OLED phone screens without zooming.',
@@ -323,7 +355,7 @@ export function analyzeScreenMetrics(input: ScreenInput): ScreenAnalysis {
   }
 
   // Landscape displays
-  if (ratio >= 3.0) {
+  if (ratio >= 2.85) {
     return {
       physicalW,
       physicalH,
@@ -335,6 +367,7 @@ export function analyzeScreenMetrics(input: ScreenInput): ScreenAnalysis {
       dprLabel,
       aspectRatio,
       orientation,
+      profile,
       idealW: Math.max(5120, physicalW),
       idealH: Math.max(1440, physicalH),
       advice: 'Your super-ultrawide 32:9 display needs native 5120×1440 panoramas — standard 16:9 files get stretched or lose half the scene.',
@@ -343,7 +376,7 @@ export function analyzeScreenMetrics(input: ScreenInput): ScreenAnalysis {
     };
   }
 
-  if (ratio >= 2.1) {
+  if (ratio >= 2.05) {
     return {
       physicalW,
       physicalH,
@@ -355,6 +388,7 @@ export function analyzeScreenMetrics(input: ScreenInput): ScreenAnalysis {
       dprLabel,
       aspectRatio,
       orientation,
+      profile,
       idealW: Math.max(3440, physicalW),
       idealH: Math.max(1440, physicalH),
       advice: 'Your 21:9 ultrawide monitor looks sharpest with native 3440×1440 or 3840×1600 panoramas instead of cropped 16:9 images.',
@@ -375,6 +409,7 @@ export function analyzeScreenMetrics(input: ScreenInput): ScreenAnalysis {
       dprLabel,
       aspectRatio,
       orientation,
+      profile,
       idealW: Math.max(3840, physicalW),
       idealH: Math.max(2160, physicalH),
       advice: 'Your Retina 16:10 display runs at 2× pixel density — download 4K (3840×2160+) wallpapers so fine textures stay crisp with zero upscaling.',
@@ -395,6 +430,7 @@ export function analyzeScreenMetrics(input: ScreenInput): ScreenAnalysis {
       dprLabel,
       aspectRatio,
       orientation,
+      profile,
       idealW: Math.max(3840, physicalW),
       idealH: Math.max(2160, physicalH),
       advice: dpr > 1.05
@@ -417,6 +453,7 @@ export function analyzeScreenMetrics(input: ScreenInput): ScreenAnalysis {
       dprLabel,
       aspectRatio,
       orientation,
+      profile,
       idealW: 2560,
       idealH: 1440,
       advice: 'Your 1440p QHD screen fits 2560×1440 wallpapers 1:1 — 4K files also downscale cleanly with zero softness.',
@@ -436,10 +473,578 @@ export function analyzeScreenMetrics(input: ScreenInput): ScreenAnalysis {
     dprLabel,
     aspectRatio,
     orientation,
+    profile,
     idealW: 1920,
     idealH: 1080,
     advice: 'A native 1920×1080 Full HD (or 4K downscaled) wallpaper fits your monitor 1:1 with sharp icons and zero cropping.',
     ctaHref: '/resolution/1920x1080/',
     ctaLabel: 'Browse 1920×1080 Full HD Wallpapers',
   };
+}
+
+// ---- Multi-Monitor Wallpaper Splitter 2.0 (2–3 monitors, PPI scaling, stacked, ZIP) ---------
+
+export type SplitArrangement = 'horizontal' | 'stacked';
+
+export interface MonitorSpec {
+  id: string;
+  label: string;
+  width: number;
+  height: number;
+  diagonalIn?: number;
+  offsetY?: number;
+}
+
+export interface MultiSplitInput {
+  imgW: number;
+  imgH: number;
+  monitors: MonitorSpec[];
+  arrangement?: SplitArrangement;
+  bezelGap?: number;
+  zoom?: number;
+  panX?: number;
+  panY?: number;
+  align?: VerticalAlign;
+  usePhysicalScale?: boolean;
+  flipH?: boolean;
+  dimPct?: number;
+}
+
+export interface MultiSplitMonitorLayout {
+  id: string;
+  label: string;
+  width: number;
+  height: number;
+  diagonalIn: number;
+  ppi: number;
+  physScale: number;
+  offsetY: number;
+  virt: Rect;
+  src: SourceCrop;
+  /** Source x coordinate to draw from when flipH is applied (before mirror transform). */
+  drawSx: number;
+}
+
+export interface SharpnessAssessment {
+  level: 'sharp' | 'good' | 'soft';
+  label: string;
+  ratio: number;
+}
+
+export interface MultiSplitLayout {
+  arrangement: SplitArrangement;
+  totalW: number;
+  totalH: number;
+  bezelGap: number;
+  zoom: number;
+  panX: number;
+  panY: number;
+  align: VerticalAlign;
+  usePhysicalScale: boolean;
+  flipH: boolean;
+  dimPct: number;
+  monitors: MultiSplitMonitorLayout[];
+  sharpness: SharpnessAssessment;
+}
+
+export interface SplitterPreset {
+  id: string;
+  label: string;
+  arrangement: SplitArrangement;
+  usePhysicalScale: boolean;
+  bezelGap?: number;
+  monitors: ReadonlyArray<{ label: string; width: number; height: number; diagonalIn: number; offsetY?: number }>;
+}
+
+export const SPLITTER_PRESETS: ReadonlyArray<SplitterPreset> = [
+  {
+    id: 'dual-1080p',
+    label: 'Dual 1080p',
+    arrangement: 'horizontal',
+    usePhysicalScale: false,
+    bezelGap: 40,
+    monitors: [
+      { label: 'Left', width: 1920, height: 1080, diagonalIn: 24 },
+      { label: 'Right', width: 1920, height: 1080, diagonalIn: 24 },
+    ],
+  },
+  {
+    id: 'dual-1440p',
+    label: 'Dual 1440p',
+    arrangement: 'horizontal',
+    usePhysicalScale: false,
+    bezelGap: 40,
+    monitors: [
+      { label: 'Left', width: 2560, height: 1440, diagonalIn: 27 },
+      { label: 'Right', width: 2560, height: 1440, diagonalIn: 27 },
+    ],
+  },
+  {
+    id: 'dual-4k',
+    label: 'Dual 4K',
+    arrangement: 'horizontal',
+    usePhysicalScale: false,
+    bezelGap: 48,
+    monitors: [
+      { label: 'Left', width: 3840, height: 2160, diagonalIn: 27 },
+      { label: 'Right', width: 3840, height: 2160, diagonalIn: 27 },
+    ],
+  },
+  {
+    id: 'triple-1080p',
+    label: 'Triple 1080p',
+    arrangement: 'horizontal',
+    usePhysicalScale: false,
+    bezelGap: 40,
+    monitors: [
+      { label: 'Left', width: 1920, height: 1080, diagonalIn: 24 },
+      { label: 'Center', width: 1920, height: 1080, diagonalIn: 24 },
+      { label: 'Right', width: 1920, height: 1080, diagonalIn: 24 },
+    ],
+  },
+  {
+    id: 'triple-1440p',
+    label: 'Triple 1440p',
+    arrangement: 'horizontal',
+    usePhysicalScale: false,
+    bezelGap: 44,
+    monitors: [
+      { label: 'Left', width: 2560, height: 1440, diagonalIn: 27 },
+      { label: 'Center', width: 2560, height: 1440, diagonalIn: 27 },
+      { label: 'Right', width: 2560, height: 1440, diagonalIn: 27 },
+    ],
+  },
+  {
+    id: 'vh-1440-1080',
+    label: '27" 1440p + 24" Vertical',
+    arrangement: 'horizontal',
+    usePhysicalScale: true,
+    bezelGap: 48,
+    monitors: [
+      { label: 'Main', width: 2560, height: 1440, diagonalIn: 27 },
+      { label: 'Vertical', width: 1080, height: 1920, diagonalIn: 24 },
+    ],
+  },
+  {
+    id: 'mac-14-4k',
+    label: 'MacBook 14" + 27" 4K',
+    arrangement: 'horizontal',
+    usePhysicalScale: true,
+    bezelGap: 56,
+    monitors: [
+      { label: 'MacBook 14"', width: 3024, height: 1964, diagonalIn: 14.2, offsetY: 160 },
+      { label: 'External 4K', width: 3840, height: 2160, diagonalIn: 27 },
+    ],
+  },
+  {
+    id: 'stacked-dual-1440p',
+    label: 'Stacked 1440p',
+    arrangement: 'stacked',
+    usePhysicalScale: false,
+    bezelGap: 40,
+    monitors: [
+      { label: 'Top Monitor', width: 2560, height: 1440, diagonalIn: 27 },
+      { label: 'Bottom Monitor', width: 2560, height: 1440, diagonalIn: 27 },
+    ],
+  },
+  {
+    id: 'stacked-laptop',
+    label: 'Stacked Monitor + Laptop',
+    arrangement: 'stacked',
+    usePhysicalScale: true,
+    bezelGap: 48,
+    monitors: [
+      { label: 'Top Monitor', width: 2560, height: 1440, diagonalIn: 27 },
+      { label: 'Laptop', width: 1920, height: 1080, diagonalIn: 15.6 },
+    ],
+  },
+];
+
+const PRESET_ALIASES: Record<string, string> = {
+  'vh-27-1440p-24-1080p-vertical': 'vh-1440-1080',
+  'macbook-14-plus-27-4k': 'mac-14-4k',
+};
+
+export function resolveSplitterPreset(id: string | undefined): SplitterPreset {
+  const mapped = (id && PRESET_ALIASES[id]) || id;
+  return SPLITTER_PRESETS.find((p) => p.id === mapped) || SPLITTER_PRESETS[1];
+}
+
+export function evaluateSplitSharpness(
+  monitors: ReadonlyArray<{ width: number; height: number; src: SourceCrop }>,
+): SharpnessAssessment {
+  if (!monitors.length) {
+    return { level: 'sharp', label: 'Sharp (Native 1:1)', ratio: 1 };
+  }
+  let minRatio = Infinity;
+  for (const m of monitors) {
+    const rw = m.src.sw / Math.max(1, m.width);
+    const rh = m.src.sh / Math.max(1, m.height);
+    minRatio = Math.min(minRatio, rw, rh);
+  }
+  const cleanRatio = Math.round(minRatio * 100) / 100;
+  if (minRatio >= 0.95) {
+    return { level: 'sharp', label: 'Sharp (Native 1:1)', ratio: cleanRatio };
+  }
+  if (minRatio >= 0.72) {
+    return { level: 'good', label: `Good (${Math.round(minRatio * 100)}% source detail)`, ratio: cleanRatio };
+  }
+  return { level: 'soft', label: `Upscaled (${Math.round(minRatio * 100)}% — may look softer)`, ratio: cleanRatio };
+}
+
+/**
+ * Computes exact virtual monitor positions and source crops for 2–3 monitors in horizontal
+ * (dual, triple, vertical+horizontal) or stacked (top & bottom) layouts, with optional physical
+ * inch/PPI horizon matching, per-monitor vertical offset, bezel gap, zoom, pan, flip, and dim.
+ */
+export function computeMultiSplitLayout(input: MultiSplitInput): MultiSplitLayout {
+  const imgW = Math.max(1, Number(input.imgW) || 1);
+  const imgH = Math.max(1, Number(input.imgH) || 1);
+  const arrangement: SplitArrangement = input.arrangement === 'stacked' ? 'stacked' : 'horizontal';
+  const bezelGap = clampBezelGap(input.bezelGap ?? 0);
+  const zoom = clampZoomPct(input.zoom ?? 100);
+  const panX = clampPanPct(input.panX ?? 0);
+  const panY = clampPanPct(input.panY ?? 0);
+  const align: VerticalAlign = input.align === 'top' || input.align === 'bottom' ? input.align : 'center';
+  const flipH = Boolean(input.flipH);
+  const dimPct = clampDimPct(input.dimPct ?? 0);
+
+  const rawList = input.monitors.length ? input.monitors.slice(0, 3) : [
+    { id: 'm1', label: 'Left', width: 2560, height: 1440 },
+    { id: 'm2', label: 'Right', width: 2560, height: 1440 },
+  ];
+
+  const normalized = rawList.map((m, idx) => {
+    const width = clampToolDim(m.width, 2560);
+    const height = clampToolDim(m.height, 1440);
+    const diagonalIn = clampDiagonalIn(m.diagonalIn);
+    const offsetY = clampMonitorOffset(m.offsetY);
+    const ppi = diagonalIn > 0 ? Math.hypot(width, height) / diagonalIn : 0;
+    return {
+      id: m.id || `m${idx + 1}`,
+      label: m.label || `Monitor ${idx + 1}`,
+      width,
+      height,
+      diagonalIn,
+      ppi,
+      offsetY,
+    };
+  });
+
+  const canPhysical = Boolean(input.usePhysicalScale) && normalized.every((m) => m.ppi > 0);
+  const refPpi = canPhysical ? Math.max(...normalized.map((m) => m.ppi)) : 0;
+
+  const sized = normalized.map((m) => {
+    const physScale = canPhysical && m.ppi > 0 ? refPpi / m.ppi : 1;
+    return {
+      ...m,
+      physScale,
+      virtW: Math.round(m.width * physScale),
+      virtH: Math.round(m.height * physScale),
+    };
+  });
+
+  let rawRects: Rect[] = [];
+  if (arrangement === 'horizontal') {
+    const maxH = Math.max(...sized.map((m) => m.virtH));
+    let cursorX = 0;
+    rawRects = sized.map((m) => {
+      const baseY =
+        align === 'top' ? 0 : align === 'bottom' ? maxH - m.virtH : Math.round((maxH - m.virtH) / 2);
+      const y = baseY + Math.round(m.offsetY * m.physScale);
+      const rect: Rect = { x: cursorX, y, w: m.virtW, h: m.virtH };
+      cursorX += m.virtW + bezelGap;
+      return rect;
+    });
+  } else {
+    const maxW = Math.max(...sized.map((m) => m.virtW));
+    let cursorY = 0;
+    rawRects = sized.map((m) => {
+      const baseX =
+        align === 'top' ? 0 : align === 'bottom' ? maxW - m.virtW : Math.round((maxW - m.virtW) / 2);
+      const x = baseX + Math.round(m.offsetY * m.physScale);
+      const rect: Rect = { x, y: cursorY, w: m.virtW, h: m.virtH };
+      cursorY += m.virtH + bezelGap;
+      return rect;
+    });
+  }
+
+  const minX = Math.min(...rawRects.map((r) => r.x));
+  const minY = Math.min(...rawRects.map((r) => r.y));
+  const shiftedRects = rawRects.map((r) => ({ x: r.x - minX, y: r.y - minY, w: r.w, h: r.h }));
+  const totalW = Math.max(1, ...shiftedRects.map((r) => r.x + r.w));
+  const totalH = Math.max(1, ...shiftedRects.map((r) => r.y + r.h));
+
+  const baseScale = Math.max(totalW / imgW, totalH / imgH);
+  const scale = baseScale * (zoom / 100);
+
+  const viewSrcW = totalW / scale;
+  const viewSrcH = totalH / scale;
+  const slackX = Math.max(0, imgW - viewSrcW);
+  const slackY = Math.max(0, imgH - viewSrcH);
+
+  const originX = ((panX + 100) / 200) * slackX;
+  const originY = ((panY + 100) / 200) * slackY;
+
+  const monitors: MultiSplitMonitorLayout[] = sized.map((m, i) => {
+    const virt = shiftedRects[i];
+    const sx = Math.max(0, Math.min(imgW, originX + virt.x / scale));
+    const sy = Math.max(0, Math.min(imgH, originY + virt.y / scale));
+    const sw = Math.min(imgW - sx, virt.w / scale);
+    const sh = Math.min(imgH - sy, virt.h / scale);
+    const src: SourceCrop = { sx, sy, sw, sh };
+    const drawSx = flipH ? Math.max(0, imgW - (sx + sw)) : sx;
+    return {
+      id: m.id,
+      label: m.label,
+      width: m.width,
+      height: m.height,
+      diagonalIn: m.diagonalIn,
+      ppi: Math.round(m.ppi * 10) / 10,
+      physScale: Math.round(m.physScale * 1000) / 1000,
+      offsetY: m.offsetY,
+      virt,
+      src,
+      drawSx,
+    };
+  });
+
+  return {
+    arrangement,
+    totalW,
+    totalH,
+    bezelGap,
+    zoom,
+    panX,
+    panY,
+    align,
+    usePhysicalScale: canPhysical,
+    flipH,
+    dimPct,
+    monitors,
+    sharpness: evaluateSplitSharpness(monitors),
+  };
+}
+
+export interface SplitterUrlState {
+  preset?: string;
+  bg?: string;
+  arrangement?: SplitArrangement;
+  bezelGap?: number;
+  zoom?: number;
+  panX?: number;
+  panY?: number;
+  align?: VerticalAlign;
+  usePhysicalScale?: boolean;
+  flipH?: boolean;
+  dimPct?: number;
+  monitors?: Array<{ width: number; height: number; diagonalIn?: number; offsetY?: number }>;
+}
+
+export function serializeSplitterState(state: SplitterUrlState): string {
+  const p = new URLSearchParams();
+  if (state.bg) p.set('bg', state.bg);
+  if (state.preset && state.preset !== 'custom') {
+    p.set('preset', state.preset);
+  } else if (state.monitors?.length) {
+    const encoded = state.monitors
+      .slice(0, 3)
+      .map((m) => {
+        const parts = [String(clampToolDim(m.width, 2560)), String(clampToolDim(m.height, 1440))];
+        const diag = clampDiagonalIn(m.diagonalIn);
+        const off = clampMonitorOffset(m.offsetY);
+        if (diag > 0 || off !== 0) parts.push(String(diag));
+        if (off !== 0) parts.push(String(off));
+        return parts.join('x');
+      })
+      .join(',');
+    p.set('m', encoded);
+  }
+  if (state.arrangement === 'stacked') p.set('arr', 'stacked');
+  if (state.bezelGap) p.set('bezel', String(clampBezelGap(state.bezelGap)));
+  if (state.zoom && state.zoom !== 100) p.set('zoom', String(clampZoomPct(state.zoom)));
+  if (state.panX) p.set('px', String(clampPanPct(state.panX)));
+  if (state.panY) p.set('py', String(clampPanPct(state.panY)));
+  if (state.align && state.align !== 'center') p.set('align', state.align);
+  if (state.usePhysicalScale) p.set('ppi', '1');
+  if (state.flipH) p.set('flip', '1');
+  if (state.dimPct) p.set('dim', String(clampDimPct(state.dimPct)));
+  return p.toString();
+}
+
+export function parseSplitterState(search: string): SplitterUrlState {
+  const p = new URLSearchParams(search);
+  const out: SplitterUrlState = {};
+  const bg = p.get('bg')?.trim();
+  if (bg && /^[a-z0-9-]{2,120}$/i.test(bg)) out.bg = bg;
+  const rawPreset = p.get('preset')?.trim();
+  const mappedPreset = rawPreset ? PRESET_ALIASES[rawPreset] || rawPreset : '';
+  if (mappedPreset && SPLITTER_PRESETS.some((pr) => pr.id === mappedPreset)) out.preset = mappedPreset;
+  const arr = p.get('arr');
+  if (arr === 'stacked' || arr === 'horizontal') out.arrangement = arr;
+  if (p.has('bezel')) out.bezelGap = clampBezelGap(Number(p.get('bezel')));
+  if (p.has('zoom')) out.zoom = clampZoomPct(Number(p.get('zoom')));
+  if (p.has('px')) out.panX = clampPanPct(Number(p.get('px')));
+  if (p.has('py')) out.panY = clampPanPct(Number(p.get('py')));
+  const align = p.get('align');
+  if (align === 'top' || align === 'center' || align === 'bottom') out.align = align;
+  if (p.has('ppi')) out.usePhysicalScale = p.get('ppi') === '1';
+  if (p.has('flip')) out.flipH = p.get('flip') === '1';
+  if (p.has('dim')) out.dimPct = clampDimPct(Number(p.get('dim')));
+  const rawM = p.get('m');
+  if (rawM) {
+    const parsed = rawM
+      .split(',')
+      .slice(0, 3)
+      .map((token) => {
+        const [w, h, diag, off] = token.split('x').map(Number);
+        if (!Number.isFinite(w) || !Number.isFinite(h)) return null;
+        return {
+          width: clampToolDim(w, 2560),
+          height: clampToolDim(h, 1440),
+          diagonalIn: diag ? clampDiagonalIn(diag) : 0,
+          offsetY: off ? clampMonitorOffset(off) : 0,
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => Boolean(x));
+    if (parsed.length >= 2) out.monitors = parsed;
+  }
+  return out;
+}
+
+// ---- Zero-dependency local ZIP (STORE) archive encoder --------------------------------------
+
+export interface ZipEntryInput {
+  name: string;
+  data: Uint8Array;
+}
+
+const CRC32_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) !== 0 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    table[i] = c >>> 0;
+  }
+  return table;
+})();
+
+export function crc32(bytes: Uint8Array): number {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) {
+    c = CRC32_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+/**
+ * Packs files into a standard uncompressed (STORE, method 0) ZIP archive with valid CRC-32
+ * checksums, local headers, central directory, and EOCD record. Zero external dependencies.
+ */
+export function buildZipArchive(entries: ReadonlyArray<ZipEntryInput>): Uint8Array {
+  const encoder = new TextEncoder();
+  const localParts: Uint8Array[] = [];
+  const centralParts: Uint8Array[] = [];
+  let offset = 0;
+
+  for (const entry of entries) {
+    const nameBytes = encoder.encode(entry.name);
+    const data = entry.data;
+    const crc = crc32(data);
+    const size = data.length;
+
+    const local = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true); // Local file header signature
+    lv.setUint16(4, 20, true);         // Version needed (2.0)
+    lv.setUint16(6, 0x0800, true);     // UTF-8 filename flag
+    lv.setUint16(8, 0, true);          // Compression: STORE (0)
+    lv.setUint16(10, 0, true);         // Mod time
+    lv.setUint16(12, 0x5821, true);    // Mod date
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, size, true);
+    lv.setUint32(22, size, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    local.set(nameBytes, 30);
+
+    const central = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(central.buffer);
+    cv.setUint32(0, 0x02014b50, true); // Central directory signature
+    cv.setUint16(4, 20, true);         // Version made by
+    cv.setUint16(6, 20, true);         // Version needed
+    cv.setUint16(8, 0x0800, true);     // UTF-8 filename flag
+    cv.setUint16(10, 0, true);         // Compression: STORE (0)
+    cv.setUint16(12, 0, true);
+    cv.setUint16(14, 0x5821, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, size, true);
+    cv.setUint32(24, size, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    central.set(nameBytes, 46);
+
+    localParts.push(local, data);
+    centralParts.push(central);
+    offset += local.length + data.length;
+  }
+
+  const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true); // EOCD signature
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+
+  const totalLen = offset + centralSize + eocd.length;
+  const out = new Uint8Array(totalLen);
+  let pos = 0;
+  for (const part of localParts) {
+    out.set(part, pos);
+    pos += part.length;
+  }
+  for (const part of centralParts) {
+    out.set(part, pos);
+    pos += part.length;
+  }
+  out.set(eocd, pos);
+  return out;
+}
+
+export function buildHowToSetWallpaperTxt(fileNames: ReadonlyArray<string>): string {
+  const list = fileNames.map((n, i) => `  ${i + 1}. ${n}`).join('\n');
+  return [
+    'PrettyScreens Multi-Monitor Wallpaper Pack',
+    '==========================================',
+    '',
+    'Included files:',
+    list,
+    '',
+    'Windows 11 (separate file per monitor):',
+    '  1. Extract this ZIP folder first.',
+    '  2. Open Settings -> Personalization -> Background -> Picture.',
+    '  3. Browse each extracted file so it appears in Recent images.',
+    '  4. Right-click each thumbnail -> Set for monitor 1 / monitor 2 / monitor 3.',
+    '  5. Keep "Choose a fit for your desktop image" set to Fill.',
+    '',
+    'macOS (Sequoia / Sonoma / Ventura):',
+    '  1. Extract this ZIP folder first.',
+    '  2. Open System Settings -> Wallpaper.',
+    '  3. Turn OFF "Show on all Spaces".',
+    '  4. Pick each display preview at the top and assign its matching file.',
+    '',
+    'Adjust framing or split another wallpaper anytime (100% local, free):',
+    'https://prettyscreens.com/tools/dual-monitor-splitter/',
+    '',
+  ].join('\n');
 }

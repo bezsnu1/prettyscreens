@@ -1,8 +1,11 @@
 import { curateOrder, familyOf, isCodeArt, isMotivation, isRetireQueued, type WallpaperEntry } from './utils';
+import type { ScreenProfile } from './tools-math';
 
-/** Cards per device rendered into the homepage HTML (one "page" of the grid). */
+/** Cards per primary device rendered into the homepage HTML (one "page" of the grid). */
 export const HOME_SSR_PER_DEVICE = 24;
-/** Cards per device available on the homepage in total (the rest load from /home-more/). */
+/** Cards per ultrawide/dual bucket rendered into the homepage HTML. */
+export const HOME_SSR_WIDE = 16;
+/** Cards per bucket available on the homepage in total (the rest load from /home-more/). */
 export const HOME_MAX_PER_DEVICE = 48;
 /** Static fragment with the remaining homepage cards, fetched on demand by grid.ts. */
 export const HOME_MORE_URL = '/home-more/';
@@ -12,8 +15,16 @@ export interface RankedCard<T> {
   rank: number;
 }
 
-// Variants of one image (…-4k / …-phone / …-21-9) appear only once per device.
-const baseKey = (id: string) => id.replace(/-(4k|phone|mobile|desktop|21-9|ultrawide|tablet|uhd)$/, '');
+export function screenBucketOf(wp: WallpaperEntry): ScreenProfile {
+  if (wp.data.orientation === 'portrait') return 'phone';
+  const ratio = wp.data.width / Math.max(1, wp.data.height);
+  if (ratio >= 2.85) return 'dual';
+  if (ratio >= 2.0) return 'ultrawide';
+  return 'desktop';
+}
+
+// Variants of one image (…-4k / …-phone / …-21-9) appear only once per bucket.
+const baseKey = (id: string) => id.replace(/-(4k|phone|mobile|desktop|21-9|ultrawide|tablet|uhd|dual-32x9)$/, '');
 const dedupe = <T extends WallpaperEntry>(list: T[]) => {
   const seen = new Set<string>();
   return list.filter((w) => !seen.has(baseKey(w.id)) && Boolean(seen.add(baseKey(w.id))));
@@ -34,12 +45,13 @@ const isMacroFlowerOrSalt = (w: WallpaperEntry) =>
  * Deterministic top-8 desktop showcase curation: ensures the first two desktop rows display
  * 8 distinct visual themes (automotive, architecture, space/AMOLED, landscape/nature, minimal editorial,
  * abstract/glass texture, vivid botanical macro, moody sports/horology) with zero back-to-back category
- * or color repeats, strictly 100%-sharp >=3840px photos, and zero /motivation/ quotes.
+ * or color repeats, strictly 100%-sharp >=3840px 16:9/16:10 photos (never 21:9/32:9 strips), and zero /motivation/ quotes.
  */
 export function diversifyTopDesktop<T extends WallpaperEntry>(desktopCurated: T[]): T[] {
   const eligible = desktopCurated.filter(
     (w) =>
       w.data.orientation === 'landscape' &&
+      w.data.width / Math.max(1, w.data.height) < 2.0 &&
       w.data.width >= 3840 &&
       !isMotivation(w) &&
       !isCodeArt(w.id) &&
@@ -52,7 +64,7 @@ export function diversifyTopDesktop<T extends WallpaperEntry>(desktopCurated: T[
   const slotRules: ((w: T) => boolean)[] = [
     // 1. Cinematic Automotive
     (w) => hasAnyTag(w, ['cars', 'automotive', 'coupe', 'roadster', 'fastback', 'tourer']),
-    // 2. Architecture / Spatial 4K or 32:9
+    // 2. Architecture / Spatial 4K
     (w) => w.data.category === 'architecture' && !hasAnyTag(w, ['cars', 'automotive', 'roadster']),
     // 3. Deep Space / AMOLED
     (w) => w.data.category === 'space',
@@ -97,28 +109,34 @@ export function diversifyTopDesktop<T extends WallpaperEntry>(desktopCurated: T[
 }
 
 /**
- * Homepage gallery split. Both the homepage and /home-more/ call this in the same build, so the
- * Featured ranks match and the fetched cards slot into the curated order.
+ * Homepage gallery split across 4 physical screen buckets (desktop 16:9, phone, ultrawide 21:9, dual 32:9).
+ * Both the homepage and /home-more/ call this in the same build, so Featured ranks match seamlessly.
  */
 export function homeGallery<T extends WallpaperEntry>(all: T[]) {
-  const desktop = diversifyTopDesktop(curateOrder(dedupe(all.filter((w) => w.data.orientation === 'landscape'))));
-  const phone = curateOrder(dedupe(all.filter((w) => w.data.orientation === 'portrait')));
+  const desktop = diversifyTopDesktop(curateOrder(dedupe(all.filter((w) => screenBucketOf(w) === 'desktop'))));
+  const phone = curateOrder(dedupe(all.filter((w) => screenBucketOf(w) === 'phone')));
+  const ultrawide = curateOrder(dedupe(all.filter((w) => screenBucketOf(w) === 'ultrawide')));
+  const dual = curateOrder(dedupe(all.filter((w) => screenBucketOf(w) === 'dual')));
 
-  // Interleave desktop and phone while preserving each device's exact curated order.
+  // Interleave all four screen buckets while preserving each bucket's exact curated order.
   const merged: T[] = [];
-  const maxLen = Math.max(desktop.length, phone.length);
+  const maxLen = Math.max(desktop.length, phone.length, ultrawide.length, dual.length);
   for (let i = 0; i < maxLen; i++) {
     if (i < desktop.length) merged.push(desktop[i]);
     if (i < phone.length) merged.push(phone[i]);
+    if (i < ultrawide.length) merged.push(ultrawide[i]);
+    if (i < dual.length) merged.push(dual[i]);
   }
 
-  const perDevice = new Map<string, number>();
+  const perBucket = new Map<ScreenProfile, number>();
   const ssr: RankedCard<T>[] = [];
   const more: RankedCard<T>[] = [];
   merged.forEach((wp, rank) => {
-    const n = perDevice.get(wp.data.orientation) ?? 0;
-    perDevice.set(wp.data.orientation, n + 1);
-    if (n < HOME_SSR_PER_DEVICE) ssr.push({ wp, rank });
+    const bucket = screenBucketOf(wp);
+    const n = perBucket.get(bucket) ?? 0;
+    perBucket.set(bucket, n + 1);
+    const ssrCap = bucket === 'desktop' || bucket === 'phone' ? HOME_SSR_PER_DEVICE : HOME_SSR_WIDE;
+    if (n < ssrCap) ssr.push({ wp, rank });
     else if (n < HOME_MAX_PER_DEVICE) more.push({ wp, rank });
   });
   return { ssr, more };

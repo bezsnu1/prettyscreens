@@ -60,19 +60,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
 const pathname = Astro.url.pathname;
 
-// Header: clear primary links (Desktop, Phone, Collections, Feed, Motivation), one "Make your own" CTA, Random, Saved and theme switch.
-const NAV_ICONS: Record<string, string> = {
-  desktop: '<rect x="2.75" y="4" width="18.5" height="12.5" rx="2.6"/><path d="M8.5 20h7M12 16.5V20"/>',
-  phone: '<rect x="6.5" y="2.75" width="11" height="18.5" rx="2.8"/><path d="M10.25 18.25h3.5"/>',
-  collections: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>',
-};
+// Header: clean text navigation (Desktop, Phone, Collections, Feed, Motivation), calm glass "+ Create" CTA, Saved icon, and theme switch.
 const navLinks = [
-  { href: '/desktop/', label: 'Desktop', match: '/desktop/', icon: NAV_ICONS.desktop },
-  { href: '/phone/', label: 'Phone', match: '/phone/', icon: NAV_ICONS.phone },
-  { href: '/collections/', label: 'Collections', match: '/collections/', icon: NAV_ICONS.collections },
-  { href: '/discover/', label: 'Feed', match: '/discover/', iconId: 'ic-feed' },
-  { href: '/motivation/', label: 'Motivation', match: '/motivation/', iconId: 'ic-motivation' },
-  ...(SITE.premiumEnabled ? [{ href: '/premium/', label: 'Premium', match: '/premium/', iconId: 'ic-motivation' }] : []),
+  { href: '/desktop/', label: 'Desktop', match: '/desktop/' },
+  { href: '/phone/', label: 'Phone', match: '/phone/' },
+  { href: '/collections/', label: 'Collections', match: '/collections/' },
+  { href: '/discover/', label: 'Feed', match: '/discover/' },
+  { href: '/motivation/', label: 'Motivation', match: '/motivation/' },
+  ...(SITE.premiumEnabled ? [{ href: '/premium/', label: 'Premium', match: '/premium/' }] : []),
 ];
 const onSaved = pathname.startsWith('/saved/');
 const onCreate = pathname.startsWith('/create/') || pathname.startsWith('/motivation/create/');
@@ -169,6 +164,19 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
           const meta = document.getElementById('meta-theme-color');
           if (meta) meta.setAttribute('content', theme === 'light' ? '#fbfbfd' : '#000000');
         } catch {}
+        try {
+          const dpr = Math.max(1, Math.min(4, window.devicePixelRatio || 1));
+          const sw = Math.max(320, Math.round((window.screen?.width || window.innerWidth || 1920) * dpr));
+          const sh = Math.max(320, Math.round((window.screen?.height || window.innerHeight || 1080) * dpr));
+          const r = sw / sh;
+          const det = r < 0.95 ? 'phone' : r >= 2.85 ? 'dual' : r >= 2.05 ? 'ultrawide' : 'desktop';
+          const root = document.documentElement;
+          root.setAttribute('data-screen-profile', det);
+          const q = new URLSearchParams(location.search).get('screen');
+          const savedScreen = sessionStorage.getItem('wh_screen_profile_v1');
+          const ok = (v) => v === 'desktop' || v === 'phone' || v === 'ultrawide' || v === 'dual';
+          root.setAttribute('data-home-screen', ok(q) ? q : ok(savedScreen) ? savedScreen : det);
+        } catch {}
       })();
     </script>
     {jsonLdList.map((schema) => (
@@ -239,36 +247,19 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
               const active = pathname.startsWith(link.match) && !onCreate;
               return (
                 <a href={link.href} aria-current={active ? 'page' : undefined} class={active ? 'active' : undefined}>
-                  {link.iconId ? (
-                    <svg width="16" height="16" aria-hidden="true"><use href={`#${link.iconId}`} /></svg>
-                  ) : (
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={link.icon} />
-                  )}
-                  <span>{link.label}</span>
+                  {link.label}
                 </a>
               );
             })}
           </nav>
 
           <a href="/create/" class:list={['nav-cta', onCreate && 'is-current']} aria-current={onCreate ? 'page' : undefined}>
-            <svg width="15" height="15" aria-hidden="true"><use href="#ic-plus" /></svg>
-            <span>Make your own</span>
+            <svg width="14" height="14" aria-hidden="true"><use href="#ic-plus" /></svg>
+            <span>Create</span>
           </a>
-
-          <button
-            type="button"
-            class="icon-btn nav-random"
-            data-random-wallpaper
-            aria-label="Open a random wallpaper"
-            title="Random wallpaper (R)"
-          >
-            <svg width="16" height="16" aria-hidden="true"><use href="#ic-random" /></svg>
-            <span class="nav-random-label">Random</span>
-          </button>
 
           <a href="/saved/" class:list={['icon-btn', 'nav-saved', onSaved && 'is-current']} aria-label="Saved wallpapers" title="Saved wallpapers" aria-current={onSaved ? 'page' : undefined}>
             <svg width="16" height="16" fill="none" aria-hidden="true"><use href="#ic-bookmark" /></svg>
-            <span class="nav-saved-label">Saved</span>
             <span class="nav-badge" data-saved-badge hidden>0</span>
           </a>
 

@@ -1,0 +1,124 @@
+---
+title: "Set Triple-Monitor Wallpapers (5760x1080 & 1440p)"
+description: "Set one seamless wallpaper across 3 monitors (5760x1080, 7680x1440, or mixed vertical wings) on Windows 11 and macOS with dual bezel-gap alignment."
+h1: "Triple-monitor wallpaper setup guide: 5760×1080, 7680×1440 & mixed 3-screen desks"
+lead: "Stretching a normal widescreen wallpaper across three monitors either duplicates the exact same photo three times or blows up the middle 20 percent of the image into a blurry stripe. Setting up a crisp 48:9 triple-screen panorama—or a center monitor flanked by rotated vertical wings—comes down to matching your combined pixel grid and trimming both physical bezel seams."
+breadcrumb: "Triple-Monitor Wallpaper Setup"
+group: "Desktop"
+badge: "3-Monitor"
+indexTitle: "Triple-Monitor Wallpaper Setup Guide (5760×1080 & 7680×1440)"
+summary: "Span sharp 3-screen panoramas across 5760×1080, 7680×1440, or mixed vertical-wing setups with dual bezel-gap correction."
+order: 86
+article:
+  headline: "How to Set Up Seamless Triple-Monitor Wallpapers on Windows 11 and macOS"
+quickAnswer: "For three identical horizontal monitors, your combined span is 5760×1080 (triple 1080p), 7680×1440 (triple 1440p), or 11520×2160 (triple 4K). Open the free PrettyScreens Triple-Monitor Splitter to trim both bezel gaps and export either a Single Span image for Windows 11 Span mode or a 3-file numbered ZIP (required for macOS, curved-arm offsets, and mixed vertical side wings) applied per monitor in Fill mode."
+faqs:
+  - q: "Should I use one 5760×1080 / 7680×1440 Span file or three separate wallpaper files?"
+    a: "On Windows 11 with three identical horizontal monitors aligned on the exact same vertical baseline, a Single Span file is the fastest 1-step option. On macOS, or whenever your three monitors differ in resolution, PPI, vertical height, or portrait/landscape orientation, always export 3 separate pre-aligned crops and set each screen to Fill."
+  - q: "How do I set up a wallpaper for a PLP ('Tie-Fighter') desk with two vertical side monitors?"
+    a: "In the Triple-Monitor Splitter, set Monitor 1 (Left) and Monitor 3 (Right) to portrait dimensions like 1080×1920 or 1440×2560 while keeping Monitor 2 (Center) at 2560×1440 or 3440×1440 ultrawide. Adjust PPI inches and vertical offsets, export the 3-file ZIP, and assign each display individually."
+  - q: "Why do lines still shift across my triple monitors in Windows 11 Span mode?"
+    a: "Windows maps a single Span file to the virtual monitor boxes in Settings -> System -> Display. Even a slight vertical stagger between boxes 1, 2, and 3 shifts the horizon up or down, and untreated plastic bezels add dead space unless you pre-trim Bezel Gaps in a splitter tool."
+faqId: "triple-monitor-setup-faq-heading"
+picks:
+  mode: "grid"
+  sectionId: "triple-monitor-picks-heading"
+  heading: "Super-wide 5120×1440 panoramas ready for 3-screen splitting"
+  href: "/devices/dual-monitor/"
+  linkText: "Explore all 5120×1440 panoramas →"
+  queries:
+    - pool: "browse"
+      orientation: "landscape"
+      minRatio: 2.8
+      limit: 6
+  limit: 6
+llmsTitle: "Triple-Monitor Wallpaper Setup Guide"
+llmsSummary: "Combined resolutions (5760x1080, 7680x1440, PLP vertical wings), dual bezel-gap compensation, and Windows 11 / macOS triple-display steps"
+---
+
+## Combined resolutions for common 3-screen layouts
+
+Three side-by-side 16:9 monitors create a ultra-panoramic **48:9** (16:3) aspect ratio—three times wider than a standard display and 50 percent wider than a 49-inch [5120×1440 32:9 monitor](/resolution/5120x1440/). Mixed workstation setups often combine a wider central display with rotated 9:16 portrait wings (known as **PLP**, or Portrait-Landscape-Portrait):
+
+<div class="res-table-wrap">
+<table class="res-table">
+<thead>
+<tr>
+<th>Triple-monitor configuration</th>
+<th>Screen 1 · Screen 2 · Screen 3</th>
+<th>Combined pixel canvas</th>
+<th>Recommended export</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Triple 24&quot; Full HD (sim racing / office)</td>
+<td><code>1920×1080</code> × 3</td>
+<td><code>5760×1080</code> (48:9)</td>
+<td>3-file ZIP or Single Span</td>
+</tr>
+<tr>
+<td>Triple 27&quot; QHD 1440p</td>
+<td><code>2560×1440</code> × 3</td>
+<td><code>7680×1440</code> (48:9)</td>
+<td>3-file ZIP or Single Span</td>
+</tr>
+<tr>
+<td>Triple 27&quot;–32&quot; 4K UHD</td>
+<td><code>3840×2160</code> × 3</td>
+<td><code>11520×2160</code> (48:9)</td>
+<td>3-file ZIP (calm atmospheric scene)</td>
+</tr>
+<tr>
+<td>34&quot; Ultrawide center + twin 27&quot; 1440p wings</td>
+<td><code>2560 + 3440 + 2560 × 1440</code></td>
+<td><code>8560×1440</code></td>
+<td>3-file ZIP (per-monitor Fill)</td>
+</tr>
+<tr>
+<td>PLP &quot;Tie-Fighter&quot; (vertical wings + 27&quot; QHD)</td>
+<td><code>1080×1920 + 2560×1440 + 1080×1920</code></td>
+<td><code>4720×1920</code> bounding box</td>
+<td><strong>3-file ZIP only</strong> (never Span)</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+If any of your three displays runs Windows 125%/150% DPI scaling or macOS Retina scaling, verify each panel's real physical resolution first with our [Screen Resolution Finder](/tools/screen-resolution/).
+
+## Choosing images that stay sharp across three monitors
+
+Because native `7680px` and `11520px` photographs are rare, composition matters even more on three monitors than on two:
+
+- **Start from crisp `5120×1440` (32:9) masters:** A zoom-checked [5120×1440 panorama](/resolution/5120x1440/) already covers nearly the entire `5760×1080` triple-1080p span at native pixel density and scales far more cleanly onto `7680×1440` than cropping a narrow `3840×2160` 16:9 photo down to a thin 720-pixel ribbon.
+- **Keep both 33% and 66% bezel seams calm:** Whereas a dual-monitor setup has one central bezel at `50%`, a triple-monitor desk places your primary focal point squarely on the **center monitor (`33%–66%`)** with two bezel seams flanking it. Pick sweeping mountain ranges, dark OLED titanium curves, orbital horizons, or coastal fog from our [Dual-Monitor & Super-Wide hub](/devices/dual-monitor/) where side transitions remain uncluttered.
+- **For PLP vertical-wing desks, use taller 4K masters:** Because rotated `1080×1920` or `1440×2560` side wings stick out above and below a horizontal center monitor, start from a tall-headroom [4K UHD scene](/resolution/3840x2160/) so the top and bottom of your portrait wings are not starved of vertical pixels.
+
+## Step 1: Slice and trim both bezel gaps locally
+
+1. Launch the free [Triple-Monitor Wallpaper Splitter](/tools/triple-monitor-splitter/).
+2. Pick **Triple 1080p**, **Triple 1440p**, or enter custom dimensions (click **Rotate 90°** on Monitor 1 and Monitor 3 for a PLP setup, and enter diagonal inches if your center monitor has a different PPI than your side wings; see our [mixed PPI & bezel-gap guide](/guides/mixed-dual-monitor-wallpaper-bezel-gap-guide/)).
+3. Drag **Bezel Gap** (`40–90 px`) so straight horizons and diagonal architecture pass naturally behind **both** the left-center and center-right frame joints without stepping or repeating.
+4. Check the live sharpness indicator, pan or subtly dim the outer wings so peripheral windows and desktop icons stay restful, and click **Download All (.ZIP)** to receive `01-left`, `02-center`, and `03-right` in one click without browser multi-download popups.
+
+## Step 2: Apply on Windows 11 and macOS
+
+### Windows 11 (3 separate files — sharpest for mixed, curved, or PLP desks)
+1. Unzip `01-left`, `02-center`, and `03-right` into a permanent `Pictures\Wallpapers` folder.
+2. Open **Settings → Personalization → Background**, set the background type to **Picture**, and click **Browse photos** three times so all three files sit at the front of **Recent images**.
+3. Right-click each thumbnail and choose **Set for monitor 1**, **Set for monitor 2**, and **Set for monitor 3** (check **Settings → System → Display → Identify** first if Windows numbered your ports out of left-to-right order). Keep **Choose a fit** on **Fill**.
+4. *(Alternative for 3 identical level screens)* Export **Single Span Image** from the splitter, align boxes 1, 2, and 3 flush in **System → Display**, and pick **Choose a fit → Span**.
+
+### macOS (Mac Studio, Mac Pro & Apple Silicon MacBook Pros)
+1. Unzip all three crops into `~/Pictures/Wallpapers/`.
+2. Open **System Settings → Wallpaper** and switch **Show on all Spaces** **OFF** (full Spaces troubleshooting is in our [macOS Span Fix guide](/guides/macos-dual-monitor-span-wallpaper-fix/)).
+3. Select the left, center, and right monitor previews at the top of the window one by one, click **Add Photo → Choose** for each matching crop, and set all three displays to **Fill Screen**.
+
+<div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
+<a href="/tools/triple-monitor-splitter/" class="btn">Open Triple-Monitor Splitter</a>
+<a href="/tools/dual-monitor-splitter/" class="btn secondary">2-Monitor Splitter</a>
+<a href="/devices/dual-monitor/" class="btn secondary">Super-Wide 32:9 Hub</a>
+<a href="/resolution/5120x1440/" class="btn secondary">5120×1440 Panoramas</a>
+<a href="/guides/mixed-dual-monitor-wallpaper-bezel-gap-guide/" class="btn secondary">Mixed PPI &amp; Bezel Guide</a>
+</div>

@@ -1960,11 +1960,16 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
     tipsLead:
       'Follow our Dual-Monitor guide for Windows Span setup, handle mixed monitor sizes, or browse 49-inch Odyssey G9 picks.',
     relatedLinks: [
+      { href: '/tools/dual-monitor-splitter/', label: 'Dual-Monitor Wallpaper Splitter' },
+      { href: '/tools/vertical-horizontal-wallpaper-splitter/', label: 'Vertical + Horizontal Splitter' },
+      { href: '/tools/mac-dual-monitor-wallpaper-splitter/', label: 'Mac Dual-Monitor Splitter' },
+      { href: '/tools/triple-monitor-splitter/', label: 'Triple-Monitor Splitter' },
+      { href: '/tools/stacked-monitor-wallpaper-splitter/', label: 'Stacked Monitor Splitter' },
       { href: '/devices/odyssey-g9/', label: 'Odyssey G9 49" Hub' },
       { href: '/resolution/5120x1440/', label: '5120×1440 Resolution' },
       { href: '/resolution/3840x1080/', label: '3840×1080 Resolution' },
-      { href: '/guides/dual-monitor/', label: 'Dual-Monitor Setup Guide' },
-      { href: '/guides/ultrawide-dual-setup-mixed-monitors/', label: 'Mixed Monitor Setup Guide' },
+      { href: '/guides/mixed-dual-monitor-wallpaper-bezel-gap-guide/', label: 'Mixed Monitor & Bezel Guide' },
+      { href: '/guides/macos-dual-monitor-span-wallpaper-fix/', label: 'macOS Span Fix' },
     ],
     faqs: [
       {

@@ -129,15 +129,21 @@
   display: none;
 }
 
-/* Before grid.ts runs on device-default grids, match its initial orientation filter in CSS so
-   the wrong device's cards never paint and shift the top row (CLS). */
+/* Before grid.ts runs on device-default grids, match the early head screen profile in CSS so
+   other screen profiles' cards never paint and shift the top row (CLS = 0). */
+html[data-home-screen='phone'] [data-device-default='1']:not([data-grid-init='1']) .card:not([data-screen-bucket='phone']),
+html[data-home-screen='desktop'] [data-device-default='1']:not([data-grid-init='1']) .card:not([data-screen-bucket='desktop']),
+html[data-home-screen='ultrawide'] [data-device-default='1']:not([data-grid-init='1']) .card:not([data-screen-bucket='ultrawide']),
+html[data-home-screen='dual'] [data-device-default='1']:not([data-grid-init='1']) .card:not([data-screen-bucket='dual']) {
+  display: none;
+}
 @media (max-aspect-ratio: 1/1) {
-  [data-device-default='1']:not([data-grid-init='1']) .card:not([data-orientation='portrait']) {
+  html:not([data-home-screen]) [data-device-default='1']:not([data-grid-init='1']) .card:not([data-screen-bucket='phone']) {
     display: none;
   }
 }
 @media not all and (max-aspect-ratio: 1/1) {
-  [data-device-default='1']:not([data-grid-init='1']) .card:not([data-orientation='landscape']) {
+  html:not([data-home-screen]) [data-device-default='1']:not([data-grid-init='1']) .card:not([data-screen-bucket='desktop']) {
     display: none;
   }
 }

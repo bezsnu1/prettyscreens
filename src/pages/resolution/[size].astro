@@ -90,7 +90,12 @@ const jsonLd = [
       <> · <a href={deviceHub.href}>{deviceHub.label} →</a></>
     )}
     {(r.slug === '5120x1440' || r.slug === '3840x1080') && (
-      <> · <a href="/tools/dual-monitor-splitter/">Split into Left &amp; Right files →</a></>
+      <>
+        {' '}· <a href="/tools/dual-monitor-splitter/">Dual-Monitor Splitter →</a>
+        {' '}· <a href="/tools/vertical-horizontal-wallpaper-splitter/">Vertical + Horizontal →</a>
+        {' '}· <a href="/tools/mac-dual-monitor-wallpaper-splitter/">Mac Dual Splitter →</a>
+        {' '}· <a href="/tools/triple-monitor-splitter/">Triple-Monitor Splitter →</a>
+      </>
     )}
     {' '}· <a href="/tools/screen-resolution/">Detect my screen size →</a>
   </p>

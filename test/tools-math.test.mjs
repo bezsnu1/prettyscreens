@@ -2,9 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   analyzeScreenMetrics,
+  buildHowToSetWallpaperTxt,
+  buildZipArchive,
+  classifyScreenProfile,
   computeDualSplitLayout,
+  computeMultiSplitLayout,
+  crc32,
   formatAspectRatio,
   formatDprLabel,
+  parseSplitterState,
+  resolveSplitterPreset,
+  serializeSplitterState,
 } from '../src/lib/tools-math.ts';
 
 test('computeDualSplitLayout splits identical 5120x1440 dual 1440p monitors 1:1 with zero bezel gap', () => {
@@ -89,7 +97,7 @@ test('computeDualSplitLayout clamps zoom, pan, bezel gap, and custom dimensions 
   assert.equal(layout.leftVirt.w, 640);
   assert.equal(layout.leftVirt.h, 7680);
   assert.equal(layout.bezelGap, 200);
-  assert.equal(layout.zoom, 200);
+  assert.equal(layout.zoom, 250);
   assert.equal(layout.panX, 100);
   assert.equal(layout.panY, -100);
   assert.ok(layout.leftSrc.sx >= 0 && layout.rightSrc.sx + layout.rightSrc.sw <= 3840.01);
@@ -129,4 +137,164 @@ test('analyzeScreenMetrics detects Retina MacBooks, 4K Windows 150% DPI, ultrawi
 
   assert.equal(formatAspectRatio(1920, 1080), '16:9');
   assert.equal(formatDprLabel(2), '2× (200% Retina / HiDPI)');
+  assert.equal(win4k.profile, 'desktop');
+  assert.equal(mbp.profile, 'desktop');
+  assert.equal(iphone.profile, 'phone');
+  assert.equal(uw.profile, 'ultrawide');
+  assert.equal(g9.profile, 'dual');
+  assert.equal(classifyScreenProfile(1440, 3120), 'phone');
+  assert.equal(classifyScreenProfile(2560, 1440), 'desktop');
+  assert.equal(classifyScreenProfile(3440, 1440), 'ultrawide');
+  assert.equal(classifyScreenProfile(5120, 1440), 'dual');
+});
+
+test('computeMultiSplitLayout handles triple monitors, stacked top/bottom, physical PPI scaling, vertical offset, flipH, and sharpness', () => {
+  // 1. Triple 1440p with dual bezel gaps (50px each)
+  const triple = computeMultiSplitLayout({
+    imgW: 7680,
+    imgH: 1440,
+    arrangement: 'horizontal',
+    bezelGap: 50,
+    monitors: [
+      { id: 'm1', label: 'Left', width: 2560, height: 1440 },
+      { id: 'm2', label: 'Center', width: 2560, height: 1440 },
+      { id: 'm3', label: 'Right', width: 2560, height: 1440 },
+    ],
+  });
+  assert.equal(triple.monitors.length, 3);
+  assert.equal(triple.totalW, 2560 * 3 + 100);
+  assert.equal(triple.totalH, 1440);
+  assert.ok(triple.monitors[1].src.sx > triple.monitors[0].src.sx + triple.monitors[0].src.sw);
+  assert.ok(triple.monitors[2].src.sx > triple.monitors[1].src.sx + triple.monitors[1].src.sw);
+  assert.equal(triple.sharpness.level, 'sharp');
+
+  // 2. Physical inch / PPI scaling: MacBook 14.2" (254 PPI) + External 27" 4K (163 PPI)
+  const macDual = computeMultiSplitLayout({
+    imgW: 5120,
+    imgH: 2880,
+    arrangement: 'horizontal',
+    usePhysicalScale: true,
+    bezelGap: 56,
+    monitors: [
+      { id: 'm1', label: 'MacBook', width: 3024, height: 1964, diagonalIn: 14.2, offsetY: 120 },
+      { id: 'm2', label: 'External', width: 3840, height: 2160, diagonalIn: 27, offsetY: 0 },
+    ],
+  });
+  assert.equal(macDual.usePhysicalScale, true);
+  assert.equal(macDual.monitors[0].physScale, 1);
+  assert.ok(macDual.monitors[1].physScale > 1.5, '27" 4K must occupy larger physical virtual area than 14.2" MacBook');
+  assert.ok(macDual.monitors[1].virt.h > macDual.monitors[0].virt.h);
+
+  // 3. Stacked top & bottom monitors
+  const stacked = computeMultiSplitLayout({
+    imgW: 3840,
+    imgH: 2160,
+    arrangement: 'stacked',
+    bezelGap: 40,
+    monitors: [
+      { id: 'm1', label: 'Top', width: 2560, height: 1440 },
+      { id: 'm2', label: 'Bottom', width: 2560, height: 1440 },
+    ],
+  });
+  assert.equal(stacked.totalW, 2560);
+  assert.equal(stacked.totalH, 2880 + 40);
+  assert.equal(stacked.monitors[0].virt.y, 0);
+  assert.equal(stacked.monitors[1].virt.y, 1480);
+  assert.equal(stacked.sharpness.level, 'good', '3840x2160 across 2560x2920 (~74% source detail) should be rated good');
+
+  const softCheck = computeMultiSplitLayout({
+    imgW: 1920,
+    imgH: 1080,
+    arrangement: 'horizontal',
+    monitors: [
+      { id: 'm1', label: 'Left', width: 3840, height: 2160 },
+      { id: 'm2', label: 'Right', width: 3840, height: 2160 },
+    ],
+  });
+  assert.equal(softCheck.sharpness.level, 'soft', '1080p source stretched across dual 4K must flag soft upscaling');
+
+  // 4. Flip horizontal mirrors source crops cleanly across monitors
+  const flipped = computeMultiSplitLayout({
+    imgW: 5120,
+    imgH: 1440,
+    flipH: true,
+    dimPct: 16,
+    monitors: [
+      { id: 'm1', label: 'Left', width: 2560, height: 1440 },
+      { id: 'm2', label: 'Right', width: 2560, height: 1440 },
+    ],
+  });
+  assert.equal(flipped.dimPct, 16);
+  assert.equal(flipped.monitors[0].drawSx, 2560);
+  assert.equal(flipped.monitors[1].drawSx, 0);
+});
+
+test('serializeSplitterState and parseSplitterState round-trip shareable URLs and resolve preset aliases', () => {
+  const qs = serializeSplitterState({
+    bg: 'amoled-brushed-titanium-curved-blades-linear-rim-dual-32x9',
+    preset: 'custom',
+    arrangement: 'stacked',
+    bezelGap: 64,
+    zoom: 120,
+    panX: -14,
+    panY: 22,
+    align: 'bottom',
+    usePhysicalScale: true,
+    flipH: true,
+    dimPct: 12,
+    monitors: [
+      { width: 2560, height: 1440, diagonalIn: 27, offsetY: 0 },
+      { width: 1080, height: 1920, diagonalIn: 24, offsetY: 80 },
+    ],
+  });
+  const parsed = parseSplitterState(`?${qs}`);
+  assert.equal(parsed.bg, 'amoled-brushed-titanium-curved-blades-linear-rim-dual-32x9');
+  assert.equal(parsed.arrangement, 'stacked');
+  assert.equal(parsed.bezelGap, 64);
+  assert.equal(parsed.zoom, 120);
+  assert.equal(parsed.panX, -14);
+  assert.equal(parsed.panY, 22);
+  assert.equal(parsed.align, 'bottom');
+  assert.equal(parsed.usePhysicalScale, true);
+  assert.equal(parsed.flipH, true);
+  assert.equal(parsed.dimPct, 12);
+  assert.equal(parsed.monitors?.length, 2);
+  assert.equal(parsed.monitors?.[1].width, 1080);
+  assert.equal(parsed.monitors?.[1].offsetY, 80);
+
+  // Preset alias resolution
+  assert.equal(resolveSplitterPreset('vh-27-1440p-24-1080p-vertical').id, 'vh-1440-1080');
+  assert.equal(resolveSplitterPreset('macbook-14-plus-27-4k').id, 'mac-14-4k');
+  assert.equal(parseSplitterState('?preset=macbook-14-plus-27-4k').preset, 'mac-14-4k');
+});
+
+test('buildZipArchive produces valid STORE ZIP headers, CRC-32 checksums, and setup instructions', () => {
+  const encoder = new TextEncoder();
+  const payloadA = encoder.encode('PNG-DATA-LEFT');
+  const readmeText = buildHowToSetWallpaperTxt(['01-left-2560x1440.png', '02-right-2560x1440.png']);
+  assert.ok(readmeText.includes('https://prettyscreens.com/tools/dual-monitor-splitter/'));
+  const payloadB = encoder.encode(readmeText);
+
+  // Standard CRC-32 check vector for "123456789" === 0xcbf43926
+  assert.equal(crc32(encoder.encode('123456789')), 0xcbf43926);
+
+  const zip = buildZipArchive([
+    { name: '01-left-2560x1440.png', data: payloadA },
+    { name: 'how-to-set-wallpaper.txt', data: payloadB },
+  ]);
+  const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+  // Starts with Local File Header PK\x03\x04
+  assert.equal(view.getUint32(0, true), 0x04034b50);
+  // Ends with End of Central Directory PK\x05\x06 (22 bytes)
+  const eocdOff = zip.length - 22;
+  assert.equal(view.getUint32(eocdOff, true), 0x06054b50);
+  assert.equal(view.getUint16(eocdOff + 8, true), 2);
+  assert.equal(view.getUint16(eocdOff + 10, true), 2);
+  // Central directory starts with PK\x01\x02 at the offset recorded in EOCD
+  const cdOff = view.getUint32(eocdOff + 16, true);
+  assert.equal(view.getUint32(cdOff, true), 0x02014b50);
+  // Verify stored payload bytes appear verbatim after first local header
+  const firstNameLen = view.getUint16(26, true);
+  const extractedA = zip.slice(30 + firstNameLen, 30 + firstNameLen + payloadA.length);
+  assert.deepEqual(extractedA, payloadA);
 });
