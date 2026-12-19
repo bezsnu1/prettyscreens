@@ -29,8 +29,13 @@ const breadcrumbJsonLd = {
 
   <h1>Desktop Wallpapers</h1>
   <p class="muted prose">
-    Browse {items.length} widescreen {items.length === 1 ? 'wallpaper' : 'wallpapers'} formatted for 16:9 4K monitors, 21:9 ultrawides, and 32:9 dual-monitor setups—free for personal use with zero watermarks. Looking for specific formats? Jump to <a href="/4k/">4K UHD (3840×2160)</a>, <a href="/4k/green/">Green 4K Desktop</a>, <a href="/ultrawide/">Ultrawide 21:9</a>, or <a href="/devices/odyssey-g9/">Odyssey G9 49&quot; (5120×1440)</a>.
+    Browse {items.length} widescreen {items.length === 1 ? 'wallpaper' : 'wallpapers'} formatted for 16:9 4K monitors, 21:9 ultrawides, and 32:9 dual-monitor setups—free for personal use with zero watermarks. Looking for specific formats? Jump to <a href="/4k/">4K UHD (3840×2160)</a>, <a href="/4k/green/">Green 4K Desktop</a>, <a href="/ultrawide/">Ultrawide 21:9</a>, or <a href="/devices/odyssey-g9/">Odyssey G9 49&quot; (5120×1440)</a>. Most of the grid is 16:9; the wide panoramas are marked by the Format filter.
   </p>
+  <div class="chip-row" role="navigation" aria-label="Screen format">
+    <a class="chip" href="/desktop/" style="min-height:44px;display:inline-flex;align-items:center">All formats</a>
+    <a class="chip" href="/desktop/?aspect=21-9" style="min-height:44px;display:inline-flex;align-items:center">Ultrawide 21:9 only</a>
+    <a class="chip" href="/desktop/?aspect=32-9" style="min-height:44px;display:inline-flex;align-items:center">Dual 32:9 only</a>
+  </div>
 
   <Grid items={items} filterable={true} order="featured" pageSize={12} maxSsrItems={36} />
   <Ad placement="top-banner" />

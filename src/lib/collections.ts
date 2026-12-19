@@ -63,9 +63,9 @@ export const COLLECTIONS: CuratedCollection[] = [
     slug: 'amoled-dark',
     title: 'AMOLED & Pitch Black',
     seoTitle: 'Free Pitch-Black AMOLED Wallpapers: 4K OLED & Phone',
-    tagline: 'Deep blacks and moody low-glare scenes built for OLED displays.',
+    tagline: 'Dark scenes with a lit subject: moody, low-glare and easy on OLED screens.',
     description:
-      'Download free pitch-black AMOLED and obsidian dark wallpapers for OLED phones and 4K monitors. Save battery, cut night glare, and keep icons razor sharp.',
+      'Free dark wallpapers with a visible subject on a black field: obsidian textures, moody night scenes and glowing details for OLED phones and 4K monitors.',
     intro:
       'Pitch-black wallpapers for OLED and AMOLED screens, where a truly black pixel is switched off and icons, widgets and text stand out sharply. The set mixes pure dark fields with obsidian textures and a few restrained accents, in both phone and desktop sizes. Use them on a night-mode phone, a dim bedroom desk or any dark-theme setup where a bright background would feel harsh.',
     match: (wp) =>
@@ -78,9 +78,9 @@ export const COLLECTIONS: CuratedCollection[] = [
     slug: 'calm-minimal',
     title: 'Calm & Minimal',
     seoTitle: 'Free Calm Minimalist Wallpapers: Clean 4K & Phone',
-    tagline: 'Uncluttered geometry, soft gradients, and serene architectural forms.',
+    tagline: 'Light, airy and architectural: pale plaster, soft gradients and open space.',
     description:
-      'Download free calm minimalist wallpapers in native 4K and QHD+: quiet plaster arches, soft horizons, and uncluttered negative space with no watermarks.',
+      'Free light minimalist wallpapers in 4K and QHD+: pale plaster arches, soft gradients and clean geometry with plenty of open space. No watermarks.',
     intro:
       'Wallpapers for people who want the screen to stay quiet: soft gradients, pale arches, plain architectural forms and wide empty areas. Nothing here competes with open windows or home-screen icons, and the low-contrast palettes are gentle on tired eyes. Choose a landscape piece for a work desktop or a portrait one for a phone that should feel uncluttered.',
     match: (wp) =>
@@ -133,13 +133,13 @@ export const COLLECTIONS: CuratedCollection[] = [
   },
   {
     slug: 'pure-black-amoled-essentials',
-    title: 'Pure Black AMOLED Essentials',
+    title: 'Near-Void Black Lock Screens',
     seoTitle: 'Pure Black #000000 AMOLED Wallpapers: Free 4K & QHD+',
-    tagline: 'True deep-black backgrounds crafted for maximum OLED contrast and battery efficiency.',
+    tagline: 'Almost nothing on screen: a thin edge, a ring or a faint line in the dark.',
     description:
-      'True #000000 pure-black AMOLED wallpapers that turn off OLED subpixels for battery savings and crisp lock-screen clock contrast. Free 4K & QHD+, no login.',
+      'Near-void black wallpapers where only a thin metallic edge, eclipse ring or faint neon line shows. Built for OLED lock-screen clocks. Free 4K & QHD+, no login.',
     intro:
-      'A tighter pick for OLED owners: backgrounds that stay close to true black, with only a thin metallic edge, a small eclipse ring or a faint neon line breaking the dark. Because most of the screen is off, they save a little battery and give the strongest contrast. Best on phones with an OLED panel, and on desktop monitors used in a dark room.',
+      'The most extreme end of dark, for OLED owners who want the screen to nearly disappear: backgrounds that stay close to true black, with only a thin metallic edge, a small eclipse ring or a faint neon line breaking the dark. Because most of the screen is off, they save a little battery and give the strongest contrast. Best on phones with an OLED panel, and on desktop monitors used in a dark room.',
     match: (wp) =>
       hasAny(wp, ['amoled', 'oled', 'void', 'obsidian', 'eclipse', 'matte-black']),
     // Near-black dominant colours give an empty-looking tile: the cover needs a visible lit subject.
@@ -149,9 +149,9 @@ export const COLLECTIONS: CuratedCollection[] = [
     slug: 'nordic-minimalist-calm',
     title: 'Nordic Minimalist Calm',
     seoTitle: 'Nordic Minimalist Wallpapers: Misty 4K & Lock Screens',
-    tagline: 'Misty fjords, pale dawn horizons, and serene Scandinavian simplicity.',
+    tagline: 'Cold, misty landscapes: fjords, fog over still water and pale dawn light.',
     description:
-      'Free Nordic minimalist wallpapers in 4K and QHD+: misty alpine lakes, soft blue-hour twilight, quiet pine silhouettes, and calm icon-safe framing.',
+      'Free Nordic landscape wallpapers in 4K and QHD+: misty alpine lakes, blue-hour twilight and lone pine silhouettes with calm space left for icons.',
     intro:
       'Scandinavian simplicity on a screen: pale dawn horizons, fog over still water, single pine silhouettes and soft twilight gradients. The tones are cold but gentle, and there is always some empty space for widgets, clocks and icons. A good fit for reading, writing or any day when you want less visual noise.',
     match: (wp) =>

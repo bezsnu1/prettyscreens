@@ -369,9 +369,89 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.174 Audit the guides index at 390px (11.3)** (done 2026-12-18: layout, badges, topic chips and the Creative card are clean, no overflow; only fixed "Colours" to "Colors" in the card title) — check the new "Creative" badge card and the topic chips still read cleanly (`src/pages/guides/index.astro`).
 
 - [x] **A.175 Guide: wallpaper as PowerPoint / Google Slides background (11.4)** (done 2026-12-18, `src/pages/guides/powerpoint-google-slides-background.astro`, listed in guides index and llms.txt, linked from the photo/video editing guide).
-- [ ] **A.176 Audit the new slides guide at 390px and Lighthouse where available (11.3)** — check numbered lists, picks row and no overflow.
+- [x] **A.176 Audit the new slides guide at 390px (11.3)** (done 2026-12-18: numbered lists, bullets, quick answer box and links render cleanly at 390px, no overflow; Lighthouse still unavailable, see A.171).
+- [x] **A.177 VISIBLE: homepage "Fresh this week" row** (done 2026-12-18: "New this week" rail with 3 newest landscape + 3 newest portrait picks, New badge, link to /new/; `index.astro`, `home.css`; not screenshot-checked) — show the 6 newest wallpapers with a small "New" badge directly under the hero (`src/pages/index.astro`, `WallpaperCard.astro`) so returning visitors see change at once.
+- [x] **A.178 Guide cross-links block on wallpaper pages for phone wallpapers** (done 2026-12-18: the line already linked iPhone guide, crop fix and lock vs home; added the Android guide) — link portrait wallpapers to the matching device guide (iPhone/Android/Pixel) in `src/pages/wallpaper/[slug].astro` to raise pages per visit.
+- [x] **A.179 Audit `/guides/google-pixel-wallpaper/` at 390px (11.3)** (done 2026-12-18: headings, quick answer box, numbered steps and links render cleanly, no overflow; also screenshot-checked the homepage "New this week" rail at 390px: badges and horizontal scroll fine).
+- [ ] **A.180 VISIBLE: next run should do A.173 (pomegranate or walnuts) as a full-run procedural wallpaper.**
+
+- [x] **A.181 VISIBLE: homepage "Matched to your display" line truncated at 390px** (done 2026-12-19: shorter copy "Your display: WxH" and "Multi-monitor? Splitter →" in `index.astro`, `home.ts`, `home.css`; screenshot-checked at 390px).
+- [x] **A.182 "New this week" rail: titles cut off at 150px cards** (done 2026-12-19: titles clamp to two lines, cards 160px) — let titles wrap to two lines or widen the cards to ~170px on mobile (`src/styles/home.css` `.home-fresh-title`, `.home-fresh-card`).
+- [x] **A.183 Audit `/tools/` splitter pages at 1440px (11.3)** (done 2026-12-19: dual, triple and stacked checked, fine except the missing "Top" preview label in stacked mode, fixed in `src/scripts/dual-splitter.ts`) — `/tools/` is clean at 390px; check the five splitter tools' canvases and controls at 1440px.
+
+- [x] **A.184 Seasonal pages: "Keep browsing" links as 44px tap-target chips** (done 2026-12-19, `src/pages/[season].astro`: plain 0.9rem text links were too small to tap on phones; audited `/new-year/` at 390px, grid and copy fine).
+- [x] **A.185 Audit `/calendar/` at 1440px and 390px (11.3)** (done 2026-12-19, code audit: selects 44px, background swatches 54px, download button 48px, no dead ends — links to year progress, goals and device guides; no change needed) — `/calendar/` rendered at 390px but was not inspected closely; check for dead ends and tap targets.
+- [x] **A.186 Same tap-target check for link rows on `/amoled/`, `/dark/`, `/minimal/` hubs** (done 2026-12-19: these hubs only have inline prose links, exempt from target size, plus breadcrumbs that already get a larger hit area in `utilities.css`; no change needed) — make sure plain link rows are at least 44px high on mobile.
+
+- [x] **A.187 Audit `/create/` and `/discover/` at 390px (11.3)** (done 2026-12-19: `/create/` clean; on `/discover/` the "Download" rail label was wider than its 48px button, button now 56px in `src/styles/discover.css`).
+- [x] **A.188 Audit `/saved/` and `/offline/` at 390px (11.3)** (done 2026-12-19, code audit: saved filter input raised to 44px, "Restore from a backup file" link now a 44px target, offline buttons centered; no dead ends) — empty states, tap targets, links back into the catalog.
+- [ ] **A.189 Run Lighthouse where available on `/discover/` and `/create/`** — check TBT from the studio script.
+- [x] **A.190 Story sweep (11.2)** (done 2026-12-19) — nautilus, paper star lantern, Iceland black sand, desert house and vinyl record stories rewritten from checked images; next shortest (~241-254 chars): fern frond, red deer stag, limestone peaks alpenglow, orange wreath, chalet window.
+- [x] **A.191 Story sweep (11.2)** (done 2026-12-19) — fern frond dew, red deer stag, limestone peaks alpenglow fence, blue-door orange wreath, chalet window rewritten from checked images (~420 chars each).
+- [x] **A.193 Story sweep (11.2)** (done 2026-12-19: frozen bubble, ring island, maple leaf, red squirrel, champagne silk rewritten from checked images; the next shortest stories are ~256+ chars and acceptable) — find the next five shortest stories (script: sort by story length) and rewrite them from checked images.
+- [ ] **A.192 Decide A.173**: 11.1 is past the 400 cap, so the pomegranate/walnut retry stays parked unless the owner raises the cap.
+
+- [x] **A.194 Guide: wallpaper for screen recording and streaming (11.4)** (done 2026-12-19, `src/content/guides/screen-recording-streaming-wallpaper.md`, linked from the 4K monitor settings guide, appears in the guides index and llms.txt).
+- [x] **A.195 (done 2026-12-19) VISIBLE: link the new recording guide from `/minimal/` and `/dark/` hubs** — add one sentence with the link so the guide gets internal traffic.
+- [x] **A.196 Audit the new recording guide at 390px (11.3)** (done 2026-12-19: layout clean; switched British spellings to American in the guide) — check quick answer box, numbered list and picks grid.
+
+- [x] **A.197 VISIBLE: "New this week" titles showed a cut third line at 390px** (done 2026-12-19: bottom padding moved to a transparent border in `src/styles/home.css` so the 2-line clamp hides the rest; screenshot-checked).
+- [x] **A.198 (done 2026-12-19: both rows already have a fade mask; motivation theme chips raised to 44px on mobile) Audit `/new/` and `/motivation/` filter chip rows at 390px** — chips scroll sideways with the last one clipped; check a fade/mask hint is present.
+- [x] **A.199 (done 2026-12-19: only one line-clamp exists, already fixed in A.197) Check other `-webkit-line-clamp` boxes with bottom padding** (`grep -rn line-clamp src/styles`) for the same peeking third line.
+
+- [x] **A.200 Audit `/search/` and `/tag/sunset/` at 390px (11.3)** (done 2026-12-19: tag page clean; on search the popular/recent suggestion chips were ~38px high, now 44px in `src/styles/search.css`; fade mask already present).
+- [x] **A.201 (done 2026-12-19, code audit: Clear is 44px via `.copy-hex-btn` at <=820px, chip row scrolls with fade mask at <=640px; no change needed) Check the Recent chips row and "Clear" button on `/search/` at 390px** — after a few searches, confirm Clear is a 44px target and the row scrolls with the fade (`src/styles/search.css`, `src/pages/search.astro`).
+- [x] **A.202 (done 2026-12-19: no dead ends, filter input present; tag cloud and category hub chips raised from 40px to 44px) Audit `/tag/` index and `/category/` index at 390px (11.3)** — look for dead ends, tiny chips and long lists without jump links.
+- [x] **A.203 (done 2026-12-19: page clean; added a "Color and your setup" guide links section, fixed the meta description colors) Audit `/color/` index at 1440px (11.3)** — swatch sizes, counts and links into guides.
+
+- [x] **A.204 Audit `/4k/` and `/collections/` at 390px (11.3)** (done 2026-12-19: screenshots clean, no clipping, grids and cards fine; no change needed).
+- [x] **A.205 (done 2026-12-19: differentiated the four overlapping collections, home already had a collections row) VISIBLE: next run must ship something visible** — five runs in a row were audits or text fixes. Ideas: a "Collections" teaser row on the home page, or merge near-duplicate collections ("Calm & Minimal" vs "Nordic Minimalist Calm", "AMOLED & Pitch Black" vs "Pure Black AMOLED Essentials") by giving each a distinct angle and cover image.
+- [x] **A.206 (done 2026-12-19: differentiated the four overlapping collections, home already had a collections row) Differentiate overlapping collection titles/descriptions on `/collections/`** (`src/pages/collections/`, collection data) — similar names weaken both UX and SEO.
+
+- [x] **A.207 VISIBLE: `/ultrawide/` showed 16:9 images** (done 2026-12-19: ~80% of the grid was plain 16:9 4K; filter now requires aspect ratio >= 2:1 in `src/pages/ultrawide.astro`, copy links to /4k/ for 16:9).
+- [x] **A.208 (done 2026-12-19: `/ipad/` now 0.55–1.85 aspect only (dropped ~230 phone-tall and panorama images), `/mac/` and foldable inner screen exclude >1.85 panoramas) Check other hubs for loose filters (11.3)** — `/ipad/`, `/foldable/`, `/mac/`: confirm the item filter matches the page promise (aspect ratio, orientation), not only resolution.
+- [x] **A.209 (done 2026-12-19: two sections with jump chips, no JS) Ultrawide hub: add a 21:9 vs 32:9 chip toggle** if the grid has enough items for each (`src/pages/ultrawide.astro`).
+
+- [x] **A.210 VISIBLE: `/desktop/` mixed 32:9 panoramas into the 16:9 grid** (done 2026-12-19: kept them because the page covers ultrawides, added a line pointing to the Screen ratio filter in `src/pages/desktop.astro`).
+- [x] **A.211 (done 2026-12-19: plain links to `?aspect=21-9`/`32-9`, no JS added; also fixed intro text that referenced a non-existent 16:9 option) Make the ratio filter reachable from hub intros** — on `/desktop/` offer chips that preset the ratio filter (16:9 / 21:9 / 32:9) via URL hash, without extra JS weight (`Grid.astro`, `src/pages/desktop.astro`).
+- [ ] **A.212 Story sweep (11.2)** — next shortest stories are 258-275 chars (temple roof, glass orangery, eclipse, frozen bubble, beech leaves); only rewrite after viewing the images.
+- [ ] **A.213 Audit `/devices/` pages at 390px (11.3)** — `iphone-pro-max`, `odyssey-g9`, `samsung-galaxy-ultra`: check filters match each device's aspect ratio.
 
 ## Completed Log
+- 2026-12-19: A.211: `/desktop/` has format chips that preset the existing ratio filter via `?aspect=`; corrected intro copy. Build passes.
+- 2026-12-19: A.210: `/desktop/` intro now points to the Screen ratio filter; audited iPhone/Android hubs (portrait only, fine). Build passes.- 2026-12-19: A.209: `/ultrawide/` now splits into 21:9 and 32:9 sections with jump chips. Build passes.
+- 2026-12-19: A.208: tightened `/ipad/`, `/mac/` and `/foldable/` filters by aspect ratio so panoramas and phone-tall images no longer appear. Build passes.
+- 2026-12-19: A.207: `/ultrawide/` now lists only natively wide (>= 2:1) wallpapers; copy points to /4k/ for 16:9. Build passes.
+- 2026-12-19: A.205/A.206: gave overlapping collections distinct angles (dark with subject vs near-void lock screens; light architectural vs cold Nordic landscapes); renamed "Pure Black AMOLED Essentials" to "Near-Void Black Lock Screens" and updated links. Build passes.
+- 2026-12-19: A.204: audited `/4k/` and `/collections/` at 390px; clean. Added A.205 and A.206 (visible work next, collections overlap). Build passes.
+- 2026-12-19: A.201: verified the search Recent chips row and Clear button (44px, fade mask) by code audit; no change needed. Lighthouse still unavailable (A.167/A.171/A.189).
+- 2026-12-19: A.203: audited `/color/` at 1440px; added guide links section and corrected the meta description. Build passes.
+- 2026-12-19: A.202: audited `/tag/` and `/category/` at 390px; tag cloud and specialty hub chips are now 44px tap targets. Build passes.
+- 2026-12-19: A.198/A.199: chip rows already fade at the edge; motivation theme chips now 44px tap targets on mobile; no other line-clamp boxes. Next: A.173 stays parked (400 cap); Lighthouse still missing.
+- 2026-12-19: A.197: fixed the clipped third title line in the homepage "New this week" rail (390px screenshot-checked). Build passes.
+- 2026-12-19: A.196: audited the recording guide at 390px (clean); spelling made American. Build passes.
+- 2026-12-19: A.195: `/minimal/` and `/dark/` hubs now link the screen recording guide. Build passes.
+- 2026-12-19: A.193: story sweep of five more stories (frozen bubble, ring island, maple leaf, red squirrel, champagne silk). Build passes.
+- 2026-12-19: A.191: story sweep of five more thin stories (fern frond, red deer stag, alpenglow fence, blue-door wreath, chalet window). Build passes.
+- 2026-12-19: A.190: story sweep of five shortest stories (nautilus, star lantern, black sand beach, desert house, vinyl). Build passes.
+- 2026-12-19: A.188: audited `/saved/` and `/offline/` for tap targets (filter input and restore link now 44px, offline buttons centered). Build passes (1940 pages). Next: A.173 procedural wallpaper.
+- 2026-12-19: A.187: audited `/create/` (clean) and `/discover/` (action label wider than its button; button widened to 56px). 11.1 still past the 400 cap. Added A.188-A.189. Build passes (1940 pages).
+- **2026-12-19**: A.185/A.186: audited `/calendar/` controls and the AMOLED/Dark/Minimal hubs for tap targets; all fine, no code change. Next: A.173 (pomegranate or walnuts) procedural wallpaper.
+
+- 2026-12-19: A.184: seasonal pages' "Keep browsing" links are now pill chips with 44px tap targets. Audited `/new-year/` at 390px (fine). Added A.185-A.186. 11.1 still past the 400 cap (A.173 blocked); Lighthouse still missing. Build passes (1940 pages).
+
+- 2026-12-19: A.183: audited splitter tools at 1440px; fixed the stacked-monitor preview where the Top label was hidden behind the Bottom monitor (labels now drawn in a second pass, inside a pill when stacked). Build passes (1940 pages). 11.1 still past the 400 cap; Lighthouse still missing.
+
+- 2026-12-19: A.182: "New this week" rail titles now wrap to two lines (cards 160px on mobile).
+
+- 2026-12-19: A.181: homepage display-note line no longer truncates at 390px. Audited `/tools/` and `/404.html` at 390px (clean). Lighthouse still missing; 11.1 still past the 400 cap. Added A.182-A.183. Build passes (1931 pages).
+
+- 2026-12-18: A.179: audited the Pixel guide and the homepage "New this week" rail at 390px with headless Chromium; both clean, no changes needed.
+
+- 2026-12-18: A.178: portrait wallpaper pages now also link the Android guide.
+
+- 2026-12-18: Homepage "New this week" rail under the hero (6 newest wallpapers with New badge, A.177).
+- 2026-12-18: A.176: audited the PowerPoint/Slides guide at 390px (clean). Added A.177-A.179 (next run: visible homepage change). Build passes (1904 pages).
 - 2026-12-18: A.175: new guide `/guides/powerpoint-google-slides-background/` (master slide setup, text readability, projectors, file size); linked from guides index, llms.txt and the editing guide. No roadmap tasks were actionable (Lighthouse missing, art retries blocked by the 400 cap). Build passes (1828 pages).
 - 2026-12-18: A.174: audited the guides index at 390px (all cards, badges and chips clean); aligned one card title to US spelling. Build passes.
 - 2026-12-18: A.170: tag pages now end with a "by category" chip row (counts) linking to category pages; related tags were already present. Build passes.
@@ -848,3 +928,5 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-18**: 11.3: audited `/guides/` and `/about/` at 390px (clean); About now links to guides and collections (A.158). Added A.159–A.161. Build passes. Next: A.36 / A.77 / A.126 procedural wallpapers (visible work).
 - **2026-12-18**: A.162/A.164: shortened homepage hero copy and search placeholder so nothing clips at 390px; checked the hero count excludes quotes. Next: A.163, then A.36 / A.77 / A.126 procedural wallpapers.
 - **2026-12-18**: 11.4: new guide `/guides/photo-video-editing-wallpaper/` (neutral dim wallpaper for colour work, two monitors, room light); listed in guides index and llms.txt, linked from the 4K monitor settings guide. Next: A.173 procedural wallpaper retry.
+- **2026-12-19**: 11.4: new guide `/guides/screen-recording-streaming-wallpaper/` (calm, compression-friendly wallpapers for tutorials and streams, hiding icons, test recording, usage rights); linked from the 4K monitor settings guide. Build passes (1941 pages). Next: A.195, A.196, then visible work.
+- **2026-12-19**: 11.3: audited `/search/` and `/tag/sunset/` at 390px; search suggestion chips raised to 44px tap targets. Added A.201–A.203. Build passes.

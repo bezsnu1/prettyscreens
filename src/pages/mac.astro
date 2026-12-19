@@ -5,7 +5,8 @@ import Ad from '../components/Ad.astro';
 import { getBrowseWallpapers, img } from '../lib/utils';
 
 const all = await getBrowseWallpapers();
-const items = all.filter((w) => w.data.orientation === 'landscape' && w.data.width >= 3000);
+// Mac displays are 16:10 / 16:9: skip 21:9 and 32:9 panoramas that would crop badly.
+const items = all.filter((w) => w.data.orientation === 'landscape' && w.data.width >= 3000 && w.data.width / w.data.height <= 1.85);
 
 const jsonLd = [
   {

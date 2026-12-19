@@ -64,7 +64,7 @@ One UI fills the whole screen, so an image with a different shape than your phon
 
 ## Tips for sharp results on Galaxy AMOLED screens
 
-- **Darker images look best and save power.** Galaxy phones use AMOLED panels, where true-black pixels are switched off. See the [AMOLED battery guide](/guides/amoled-battery/), [Pure Black AMOLED Essentials](/collections/pure-black-amoled-essentials/), and the [AMOLED wallpapers](/amoled/).
+- **Darker images look best and save power.** Galaxy phones use AMOLED panels, where true-black pixels are switched off. See the [AMOLED battery guide](/guides/amoled-battery/), [Near-Void Black Lock Screens](/collections/pure-black-amoled-essentials/), and the [AMOLED wallpapers](/amoled/).
 - **Check “Dark mode” dimming.** In **Settings → Display → Dark mode settings**, some versions offer **Apply to wallpaper**. If your wallpaper looks dull at night, this setting is why.
 - **Using DeX on a monitor?** It has its own landscape background; see the [Samsung DeX wallpaper guide](/guides/samsung-dex-wallpaper/).
 - **Foldables need two images.** Galaxy Z Fold has a tall cover screen and a nearly square inner screen. Use a portrait wallpaper for the cover and crop a desktop or square image for the inner display.

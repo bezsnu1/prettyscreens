@@ -56,7 +56,7 @@ const jsonLd = [
 ---
 <Base
   title="Wallpapers by Color Palette: Black, Green, Blue & 4K"
-  description="Browse free 4K desktop and QHD+ phone wallpapers by dominant color palette: pure AMOLED black, emerald green, deep blue, violet, crimson, and warm cream."
+  description="Browse free 4K desktop and QHD+ phone wallpapers by dominant color palette: pure AMOLED black, green, blue, purple, red, pink, gray, and warm gold."
   jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -97,4 +97,22 @@ const jsonLd = [
       );
     })}
   </div>
+
+  <section class="color-guides" aria-labelledby="color-guides-h">
+    <h2 id="color-guides-h">Color and your setup</h2>
+    <ul>
+      <li><a href="/guides/match-accent-color-to-wallpaper/">Match Windows and Mac accent colors to your wallpaper</a></li>
+      <li><a href="/guides/material-you-wallpaper-colors/">Get clean Material You colors from your wallpaper</a></li>
+      <li><a href="/guides/amoled-battery/">How pure black AMOLED wallpapers save battery</a></li>
+      <li><a href="/guides/light-and-dark-mode-wallpapers/">Wallpapers that fit both light and dark mode</a></li>
+      <li><a href="/guides/color-banding-fix/">Fix color banding and dark gradient stripes</a></li>
+    </ul>
+  </section>
+
+  <style>
+    .color-guides { margin: 2.5rem 0 1rem; max-width: 46rem; }
+    .color-guides h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+    .color-guides ul { list-style: none; padding: 0; margin: 0; }
+    .color-guides a { display: flex; align-items: center; min-height: 44px; }
+  </style>
 </Base>

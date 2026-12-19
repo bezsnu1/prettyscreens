@@ -116,7 +116,7 @@ document.documentElement.setAttribute('data-screen-profile', detectedProfile);
 
 const screenTextEl = document.getElementById('home-screen-text');
 if (screenTextEl) {
-  screenTextEl.textContent = `Matched to your display: ${metrics.physicalW}×${metrics.physicalH} (${metrics.aspectRatio})`;
+  screenTextEl.textContent = `Your display: ${metrics.physicalW}×${metrics.physicalH} (${metrics.aspectRatio})`;
 }
 
 // 4-tab screen profile switcher (Desktop 16:9, Phone, Ultrawide 21:9, Dual 32:9).

@@ -6,7 +6,7 @@ import '../styles/home.css';
 import Grid from '../components/Grid.astro';
 import Ad from '../components/Ad.astro';
 import { SITE } from '../site.config.mjs';
-import { COLOR_META, curateOrder, getBrowseWallpapers, img, titleCase, slugify, type ColorFamily } from '../lib/utils';
+import { COLOR_META, curateOrder, getBrowseWallpapers, isRetireQueued, img, titleCase, slugify, type ColorFamily } from '../lib/utils';
 import { filterCollectionWallpapers, liveCollections } from '../lib/collections';
 import { builtSeasons } from '../lib/seasons';
 import { homeGallery, HOME_MORE_URL } from '../lib/home-gallery';
@@ -89,6 +89,15 @@ const categoryMeta = categories.map((cat) => {
   const cover = inCat.find((w) => w.data.orientation === 'landscape') || inCat[0];
   return { cat, count: inCat.length, cover };
 });
+
+// "New this week": newest landscape (<2:1) and portrait picks, 3 each, shown as a compact rail under the hero.
+const newestFirst = [...all]
+  .filter((w) => !isRetireQueued(w.id) && w.data.width / w.data.height < 2 && w.data.width / w.data.height > 0.5)
+  .sort((a, b) => b.data.added.getTime() - a.data.added.getTime());
+const freshItems = [
+  ...newestFirst.filter((w) => w.data.orientation === 'landscape').slice(0, 3),
+  ...newestFirst.filter((w) => w.data.orientation !== 'landscape').slice(0, 3),
+].sort((a, b) => b.data.added.getTime() - a.data.added.getTime());
 
 const colorIds: ColorFamily[] = ['black', 'blue', 'purple', 'red', 'pink', 'orange', 'green', 'white'];
 const colors = colorIds.map((id) => [id, COLOR_META[id].label] as const);
@@ -239,11 +248,29 @@ const websiteJsonLd = {
     <script type="application/json" id="hero-slides-data" set:html={heroSlidesPayload} />
   </section>
 
+  {freshItems.length === 6 && (
+    <section class="home-fresh" aria-labelledby="home-fresh-heading">
+      <div class="section-head home-col-head">
+        <h2 id="home-fresh-heading">New this week</h2>
+        <a class="section-link" href="/new/">All new wallpapers →</a>
+      </div>
+      <div class="home-fresh-rail">
+        {freshItems.map((w) => (
+          <a class="home-fresh-card" href={`/wallpaper/${w.id}/`} style={`background:${w.data.color}`}>
+            <img src={img(w.data.thumb)} alt={w.data.title} width="320" height="400" loading="lazy" decoding="async" />
+            <span class="home-fresh-badge">New</span>
+            <span class="home-fresh-title">{w.data.title}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
   <section aria-labelledby="latest-heading" class="home-gallery">
     <h2 id="latest-heading" class="sr-only">Wallpaper gallery</h2>
     <div class="home-screen-note" id="home-screen-note">
-      <span class="home-screen-text" id="home-screen-text">Matched to your display</span>
-      <a class="home-screen-splitter" id="home-screen-splitter" href="/tools/dual-monitor-splitter/">Dual or multi-monitor? Open Splitter →</a>
+      <span class="home-screen-text" id="home-screen-text">Your display</span>
+      <a class="home-screen-splitter" id="home-screen-splitter" href="/tools/dual-monitor-splitter/">Multi-monitor? <span class="home-screen-splitter-long">Open </span>Splitter →</a>
     </div>
     <Grid items={all} ranked={gallery.ssr} moreSrc={HOME_MORE_URL} moreCount={gallery.more.length} filterable={true} deviceDefault={true} order="featured" hideDevice={true} showRandom={true} stickyBar={true} midBreakAfter={12}>
       <div slot="bar-lead" class="fbar-lead">

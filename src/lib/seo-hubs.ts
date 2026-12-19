@@ -708,7 +708,7 @@ export const FOURK_HUBS: MatrixHubDef[] = [
     relatedLinks: [
       { href: '/amoled/', label: 'All AMOLED & OLED' },
       { href: '/phone/amoled/', label: 'AMOLED Phone Wallpapers' },
-      { href: '/collections/pure-black-amoled-essentials/', label: 'Pure Black AMOLED Essentials' },
+      { href: '/collections/pure-black-amoled-essentials/', label: 'Near-Void Black Lock Screens' },
       { href: '/guides/oled-burn-in/', label: 'OLED Burn-In Guide' },
     ],
     faqs: [
@@ -2257,7 +2257,7 @@ export const TOP_TAG_OVERRIDES: Record<string, TagSeoOverride> = {
     description: (n, n4k) =>
       `Browse ${n} free AMOLED wallpapers${n4k > 0 ? ` (${n4k} in 4K)` : ''} with true #000000 blacks to save OLED battery and boost clock contrast. Zero watermarks.`,
     collections: [
-      { href: '/collections/pure-black-amoled-essentials/', label: 'Pure Black AMOLED Essentials' },
+      { href: '/collections/pure-black-amoled-essentials/', label: 'Near-Void Black Lock Screens' },
       { href: '/collections/amoled-dark/', label: 'AMOLED & Pitch Black' },
       { href: '/phone/amoled/', label: 'AMOLED Phone Hub' },
     ],
@@ -2269,7 +2269,7 @@ export const TOP_TAG_OVERRIDES: Record<string, TagSeoOverride> = {
     collections: [
       { href: '/4k/oled/', label: 'OLED 4K Desktop Hub' },
       { href: '/collections/oled-gaming-desktop-4k/', label: 'OLED & Dark Gaming 4K' },
-      { href: '/collections/pure-black-amoled-essentials/', label: 'Pure Black AMOLED Essentials' },
+      { href: '/collections/pure-black-amoled-essentials/', label: 'Near-Void Black Lock Screens' },
     ],
   },
   dark: {
