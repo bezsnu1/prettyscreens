@@ -429,5 +429,6 @@
   .search-suggestion-chips > * {
     flex: none;
     white-space: nowrap;
+    min-height: 44px;
   }
 }

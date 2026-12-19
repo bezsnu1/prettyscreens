@@ -399,6 +399,11 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.198 (done 2026-12-19: both rows already have a fade mask; motivation theme chips raised to 44px on mobile) Audit `/new/` and `/motivation/` filter chip rows at 390px** — chips scroll sideways with the last one clipped; check a fade/mask hint is present.
 - [x] **A.199 (done 2026-12-19: only one line-clamp exists, already fixed in A.197) Check other `-webkit-line-clamp` boxes with bottom padding** (`grep -rn line-clamp src/styles`) for the same peeking third line.
 
+- [x] **A.200 Audit `/search/` and `/tag/sunset/` at 390px (11.3)** (done 2026-12-19: tag page clean; on search the popular/recent suggestion chips were ~38px high, now 44px in `src/styles/search.css`; fade mask already present).
+- [ ] **A.201 Check the Recent chips row and "Clear" button on `/search/` at 390px** — after a few searches, confirm Clear is a 44px target and the row scrolls with the fade (`src/styles/search.css`, `src/pages/search.astro`).
+- [ ] **A.202 Audit `/tag/` index and `/category/` index at 390px (11.3)** — look for dead ends, tiny chips and long lists without jump links.
+- [ ] **A.203 Audit `/color/` index at 1440px (11.3)** — swatch sizes, counts and links into guides.
+
 ## Completed Log
 - 2026-12-19: A.198/A.199: chip rows already fade at the edge; motivation theme chips now 44px tap targets on mobile; no other line-clamp boxes. Next: A.173 stays parked (400 cap); Lighthouse still missing.
 - 2026-12-19: A.197: fixed the clipped third title line in the homepage "New this week" rail (390px screenshot-checked). Build passes.
@@ -902,3 +907,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-18**: A.162/A.164: shortened homepage hero copy and search placeholder so nothing clips at 390px; checked the hero count excludes quotes. Next: A.163, then A.36 / A.77 / A.126 procedural wallpapers.
 - **2026-12-18**: 11.4: new guide `/guides/photo-video-editing-wallpaper/` (neutral dim wallpaper for colour work, two monitors, room light); listed in guides index and llms.txt, linked from the 4K monitor settings guide. Next: A.173 procedural wallpaper retry.
 - **2026-12-19**: 11.4: new guide `/guides/screen-recording-streaming-wallpaper/` (calm, compression-friendly wallpapers for tutorials and streams, hiding icons, test recording, usage rights); linked from the 4K monitor settings guide. Build passes (1941 pages). Next: A.195, A.196, then visible work.
+- **2026-12-19**: 11.3: audited `/search/` and `/tag/sunset/` at 390px; search suggestion chips raised to 44px tap targets. Added A.201–A.203. Build passes.
