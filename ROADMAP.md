@@ -377,9 +377,11 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 
 - [x] **A.181 VISIBLE: homepage "Matched to your display" line truncated at 390px** (done 2026-12-19: shorter copy "Your display: WxH" and "Multi-monitor? Splitter →" in `index.astro`, `home.ts`, `home.css`; screenshot-checked at 390px).
 - [x] **A.182 "New this week" rail: titles cut off at 150px cards** (done 2026-12-19: titles clamp to two lines, cards 160px) — let titles wrap to two lines or widen the cards to ~170px on mobile (`src/styles/home.css` `.home-fresh-title`, `.home-fresh-card`).
-- [ ] **A.183 Audit `/tools/` splitter pages at 1440px (11.3)** — `/tools/` is clean at 390px; check the five splitter tools' canvases and controls at 1440px.
+- [x] **A.183 Audit `/tools/` splitter pages at 1440px (11.3)** (done 2026-12-19: dual, triple and stacked checked, fine except the missing "Top" preview label in stacked mode, fixed in `src/scripts/dual-splitter.ts`) — `/tools/` is clean at 390px; check the five splitter tools' canvases and controls at 1440px.
 
 ## Completed Log
+
+- 2026-12-19: A.183: audited splitter tools at 1440px; fixed the stacked-monitor preview where the Top label was hidden behind the Bottom monitor (labels now drawn in a second pass, inside a pill when stacked). Build passes (1940 pages). 11.1 still past the 400 cap; Lighthouse still missing.
 
 - 2026-12-19: A.182: "New this week" rail titles now wrap to two lines (cards 160px on mobile).
 

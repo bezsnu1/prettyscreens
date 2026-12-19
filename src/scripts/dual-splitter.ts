@@ -330,12 +330,36 @@ if (root) {
         ctx.fillRect(x, y, w, h);
       }
       ctx.restore();
-
-      ctx.fillStyle = 'rgba(245,245,247,0.84)';
-      ctx.font = '600 11px system-ui, -apple-system, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(`${mon.label} (${mon.width}×${mon.height})`, x + w / 2, y + h + 18);
     }
+
+    // Labels in a second pass so a monitor stacked below never paints over them.
+    ctx.font = '600 11px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    const rects = layout.monitors.map((mon) => ({
+      x: padX + Math.round(mon.virt.x * drawScale),
+      y: padTop + Math.round(mon.virt.y * drawScale),
+      w: Math.max(28, Math.round(mon.virt.w * drawScale)),
+      h: Math.max(28, Math.round(mon.virt.h * drawScale)),
+    }));
+    layout.monitors.forEach((mon, i) => {
+      const r = rects[i];
+      const text = `${mon.label} (${mon.width}×${mon.height})`;
+      const covered = rects.some(
+        (o, j) => j !== i && o.y < r.y + r.h + 22 && o.y + o.h > r.y + r.h + 4 && o.x < r.x + r.w && o.x + o.w > r.x,
+      );
+      if (covered) {
+        const tw = Math.ceil(ctx.measureText(text).width) + 14;
+        ctx.fillStyle = 'rgba(10,10,12,0.72)';
+        ctx.beginPath();
+        ctx.roundRect(r.x + r.w / 2 - tw / 2, r.y + r.h - 25, tw, 18, 9);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(245,245,247,0.95)';
+        ctx.fillText(text, r.x + r.w / 2, r.y + r.h - 12);
+      } else {
+        ctx.fillStyle = 'rgba(245,245,247,0.84)';
+        ctx.fillText(text, r.x + r.w / 2, r.y + r.h + 18);
+      }
+    });
 
     // Subtle bezel seam indicators
     if (layout.bezelGap > 0) {
