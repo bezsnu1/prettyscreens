@@ -380,10 +380,11 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.183 Audit `/tools/` splitter pages at 1440px (11.3)** (done 2026-12-19: dual, triple and stacked checked, fine except the missing "Top" preview label in stacked mode, fixed in `src/scripts/dual-splitter.ts`) — `/tools/` is clean at 390px; check the five splitter tools' canvases and controls at 1440px.
 
 - [x] **A.184 Seasonal pages: "Keep browsing" links as 44px tap-target chips** (done 2026-12-19, `src/pages/[season].astro`: plain 0.9rem text links were too small to tap on phones; audited `/new-year/` at 390px, grid and copy fine).
-- [ ] **A.185 Audit `/calendar/` at 1440px and 390px (11.3)** — `/calendar/` rendered at 390px but was not inspected closely; check for dead ends and tap targets.
-- [ ] **A.186 Same tap-target check for link rows on `/amoled/`, `/dark/`, `/minimal/` hubs** — make sure plain link rows are at least 44px high on mobile.
+- [x] **A.185 Audit `/calendar/` at 1440px and 390px (11.3)** (done 2026-12-19, code audit: selects 44px, background swatches 54px, download button 48px, no dead ends — links to year progress, goals and device guides; no change needed) — `/calendar/` rendered at 390px but was not inspected closely; check for dead ends and tap targets.
+- [x] **A.186 Same tap-target check for link rows on `/amoled/`, `/dark/`, `/minimal/` hubs** (done 2026-12-19: these hubs only have inline prose links, exempt from target size, plus breadcrumbs that already get a larger hit area in `utilities.css`; no change needed) — make sure plain link rows are at least 44px high on mobile.
 
 ## Completed Log
+- **2026-12-19**: A.185/A.186: audited `/calendar/` controls and the AMOLED/Dark/Minimal hubs for tap targets; all fine, no code change. Next: A.173 (pomegranate or walnuts) procedural wallpaper.
 
 - 2026-12-19: A.184: seasonal pages' "Keep browsing" links are now pill chips with 44px tap targets. Audited `/new-year/` at 390px (fine). Added A.185-A.186. 11.1 still past the 400 cap (A.173 blocked); Lighthouse still missing. Build passes (1940 pages).
 
