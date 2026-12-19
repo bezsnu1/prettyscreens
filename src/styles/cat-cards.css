@@ -71,3 +71,8 @@
   border: 1px solid rgba(255, 255, 255, 0.28);
   flex-shrink: 0;
 }
+
+/* 44px tap targets for the specialty hub chips on touch screens. */
+@media (pointer: coarse), (max-width: 760px) {
+  .chips[aria-label="Specialty hubs"] a { min-height: 44px; }
+}
