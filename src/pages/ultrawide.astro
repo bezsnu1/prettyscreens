@@ -5,7 +5,7 @@ import Ad from '../components/Ad.astro';
 import { getBrowseWallpapers, img } from '../lib/utils';
 
 const all = await getBrowseWallpapers();
-const items = all.filter((w) => w.data.orientation === 'landscape' && w.data.width >= 2560);
+const items = all.filter((w) => w.data.orientation === 'landscape' && w.data.width >= 2560 && w.data.width / w.data.height >= 2);
 const pageUrl = new URL('/ultrawide/', Astro.site).href;
 const jsonLd = [
   {
@@ -48,10 +48,10 @@ const jsonLd = [
 
   <div class="section-head">
     <h1>Ultrawide &amp; panoramic wallpapers</h1>
-    <span class="section-count">{items.length} widescreen picks</span>
+    <span class="section-count">{items.length} true 21:9 &amp; 32:9 picks</span>
   </div>
   <p class="muted prose">
-    Expansive high-resolution desktop backgrounds ideal for 21:9 ultrawide (3440×1440), dual-monitor, and 49-inch super-ultrawide displays—including our dedicated <a href="/devices/odyssey-g9/">Samsung Odyssey G9 49&quot; (5120×1440) hub</a>. Open any wallpaper to crop cleanly to 3440×1440 or make your own 5120×1440 dual-monitor wallpaper in the <a href="/create/">Wallpaper Maker</a>. Not sure which size to pick? Read the <a href="/guides/ultrawide/">ultrawide wallpaper guide</a> or <a href="/guides/aspect-ratios/">aspect ratios explained</a>.
+    Expansive high-resolution desktop backgrounds ideal for 21:9 ultrawide (3440×1440), dual-monitor, and 49-inch super-ultrawide displays—including our dedicated <a href="/devices/odyssey-g9/">Samsung Odyssey G9 49&quot; (5120×1440) hub</a>. Every image here is natively wider than 2:1, so nothing is stretched. Want a standard 16:9 image instead? Browse <a href="/4k/">4K wallpapers</a> and crop to 3440×1440, or make your own 5120×1440 dual-monitor wallpaper in the <a href="/create/">Wallpaper Maker</a>. Not sure which size to pick? Read the <a href="/guides/ultrawide/">ultrawide wallpaper guide</a> or <a href="/guides/aspect-ratios/">aspect ratios explained</a>.
   </p>
 
   <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />

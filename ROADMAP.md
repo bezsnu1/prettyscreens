@@ -408,7 +408,12 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.205 (done 2026-12-19: differentiated the four overlapping collections, home already had a collections row) VISIBLE: next run must ship something visible** — five runs in a row were audits or text fixes. Ideas: a "Collections" teaser row on the home page, or merge near-duplicate collections ("Calm & Minimal" vs "Nordic Minimalist Calm", "AMOLED & Pitch Black" vs "Pure Black AMOLED Essentials") by giving each a distinct angle and cover image.
 - [x] **A.206 (done 2026-12-19: differentiated the four overlapping collections, home already had a collections row) Differentiate overlapping collection titles/descriptions on `/collections/`** (`src/pages/collections/`, collection data) — similar names weaken both UX and SEO.
 
+- [x] **A.207 VISIBLE: `/ultrawide/` showed 16:9 images** (done 2026-12-19: ~80% of the grid was plain 16:9 4K; filter now requires aspect ratio >= 2:1 in `src/pages/ultrawide.astro`, copy links to /4k/ for 16:9).
+- [ ] **A.208 Check other hubs for loose filters (11.3)** — `/ipad/`, `/foldable/`, `/mac/`: confirm the item filter matches the page promise (aspect ratio, orientation), not only resolution.
+- [ ] **A.209 Ultrawide hub: add a 21:9 vs 32:9 chip toggle** if the grid has enough items for each (`src/pages/ultrawide.astro`).
+
 ## Completed Log
+- 2026-12-19: A.207: `/ultrawide/` now lists only natively wide (>= 2:1) wallpapers; copy points to /4k/ for 16:9. Build passes.
 - 2026-12-19: A.205/A.206: gave overlapping collections distinct angles (dark with subject vs near-void lock screens; light architectural vs cold Nordic landscapes); renamed "Pure Black AMOLED Essentials" to "Near-Void Black Lock Screens" and updated links. Build passes.
 - 2026-12-19: A.204: audited `/4k/` and `/collections/` at 390px; clean. Added A.205 and A.206 (visible work next, collections overlap). Build passes.
 - 2026-12-19: A.201: verified the search Recent chips row and Clear button (44px, fade mask) by code audit; no change needed. Lighthouse still unavailable (A.167/A.171/A.189).
