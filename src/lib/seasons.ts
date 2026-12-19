@@ -51,7 +51,7 @@ export const SEASONS: Season[] = [
     ],
     tags: ['winter', 'snow', 'snowy', 'ice', 'glacier', 'aurora', 'northern lights', 'christmas'],
     keywords: /\b(winter|snow|snowy|snowfield|snow-capped|iceberg|icebergs|glacier lagoon|glacier peak|aurora|northern lights|frozen|blizzard)\b/i,
-    ignore: /\b(slate glacier|frosted glass|ice blue)\b/gi,
+    ignore: /\b(slate glacier|frosted glass|ice blue|frozen(?:\s+[a-z-]+){0,3}\s+(?:moon|exoplanet|planet))\b/gi,
     months: [11, 12, 1, 2],
     related: [
       { href: '/collections/cozy-winter-desktop/', label: 'Cozy Winter Desktop collection' },

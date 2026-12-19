@@ -296,7 +296,7 @@ export const COLLECTIONS: CuratedCollection[] = [
       !hasTag(wp, 'motivation') &&
       wp.data.orientation === 'landscape' &&
       hasAny(wp, ['winter', 'snow', 'snowy', 'snowfall', 'glacier', 'ice', 'icy', 'frost', 'frosted', 'frozen', 'arctic']) &&
-      !hasAny(wp, ['eucalyptus', 'sage', 'sage-green', 'botanical']),
+      !hasAny(wp, ['eucalyptus', 'sage', 'sage-green', 'botanical', 'planet', 'exoplanet', 'nebula', 'gas-giant', 'volcanic-moon', 'ice-moon', 'icy-moon']),
   },
   {
     slug: 'minimal-work-desktop',
