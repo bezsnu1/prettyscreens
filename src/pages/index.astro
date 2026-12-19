@@ -40,10 +40,7 @@ const resolveHeroPool = (ids: string[], orientation: string) =>
   ids.map((id) => all.find((w) => w.id === id)).filter((w): w is Wp => Boolean(w) && w!.data.orientation === orientation);
 const daySlot = Math.floor(Date.now() / 86400000);
 const HERO_DESKTOP = [
-  'amoled-moonlit-black-desert-dunes-4k',
-  'amoled-obsidian-ridge-silver-horizon-4k',
-  'midnight-navy-90s-gt-shipyard-drydock-pier-fog-4k',
-  'brushed-titanium-tourbillon-bridge-copper-rim-amoled-4k',
+  'dolomites-alpine-spire-twilight-mist-4k',
 ];
 const HERO_PHONE = [
   'amoled-crescent-earthrise-deep-space-phone',
