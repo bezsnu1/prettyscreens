@@ -379,7 +379,13 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.182 "New this week" rail: titles cut off at 150px cards** (done 2026-12-19: titles clamp to two lines, cards 160px) — let titles wrap to two lines or widen the cards to ~170px on mobile (`src/styles/home.css` `.home-fresh-title`, `.home-fresh-card`).
 - [x] **A.183 Audit `/tools/` splitter pages at 1440px (11.3)** (done 2026-12-19: dual, triple and stacked checked, fine except the missing "Top" preview label in stacked mode, fixed in `src/scripts/dual-splitter.ts`) — `/tools/` is clean at 390px; check the five splitter tools' canvases and controls at 1440px.
 
+- [x] **A.184 Seasonal pages: "Keep browsing" links as 44px tap-target chips** (done 2026-12-19, `src/pages/[season].astro`: plain 0.9rem text links were too small to tap on phones; audited `/new-year/` at 390px, grid and copy fine).
+- [ ] **A.185 Audit `/calendar/` at 1440px and 390px (11.3)** — `/calendar/` rendered at 390px but was not inspected closely; check for dead ends and tap targets.
+- [ ] **A.186 Same tap-target check for link rows on `/amoled/`, `/dark/`, `/minimal/` hubs** — make sure plain link rows are at least 44px high on mobile.
+
 ## Completed Log
+
+- 2026-12-19: A.184: seasonal pages' "Keep browsing" links are now pill chips with 44px tap targets. Audited `/new-year/` at 390px (fine). Added A.185-A.186. 11.1 still past the 400 cap (A.173 blocked); Lighthouse still missing. Build passes (1940 pages).
 
 - 2026-12-19: A.183: audited splitter tools at 1440px; fixed the stacked-monitor preview where the Top label was hidden behind the Bottom monitor (labels now drawn in a second pass, inside a pill when stacked). Build passes (1940 pages). 11.1 still past the 400 cap; Lighthouse still missing.
 
