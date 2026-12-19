@@ -388,10 +388,11 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [ ] **A.189 Run Lighthouse where available on `/discover/` and `/create/`** — check TBT from the studio script.
 - [x] **A.190 Story sweep (11.2)** (done 2026-12-19) — nautilus, paper star lantern, Iceland black sand, desert house and vinyl record stories rewritten from checked images; next shortest (~241-254 chars): fern frond, red deer stag, limestone peaks alpenglow, orange wreath, chalet window.
 - [x] **A.191 Story sweep (11.2)** (done 2026-12-19) — fern frond dew, red deer stag, limestone peaks alpenglow fence, blue-door orange wreath, chalet window rewritten from checked images (~420 chars each).
-- [ ] **A.193 Story sweep (11.2)** — find the next five shortest stories (script: sort by story length) and rewrite them from checked images.
+- [x] **A.193 Story sweep (11.2)** (done 2026-12-19: frozen bubble, ring island, maple leaf, red squirrel, champagne silk rewritten from checked images; the next shortest stories are ~256+ chars and acceptable) — find the next five shortest stories (script: sort by story length) and rewrite them from checked images.
 - [ ] **A.192 Decide A.173**: 11.1 is past the 400 cap, so the pomegranate/walnut retry stays parked unless the owner raises the cap.
 
 ## Completed Log
+- 2026-12-19: A.193: story sweep of five more stories (frozen bubble, ring island, maple leaf, red squirrel, champagne silk). Build passes.
 - 2026-12-19: A.191: story sweep of five more thin stories (fern frond, red deer stag, alpenglow fence, blue-door wreath, chalet window). Build passes.
 - 2026-12-19: A.190: story sweep of five shortest stories (nautilus, star lantern, black sand beach, desert house, vinyl). Build passes.
 - 2026-12-19: A.188: audited `/saved/` and `/offline/` for tap targets (filter input and restore link now 44px, offline buttons centered). Build passes (1940 pages). Next: A.173 procedural wallpaper.
