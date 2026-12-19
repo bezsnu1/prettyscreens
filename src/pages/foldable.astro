@@ -14,6 +14,7 @@ const innerItems = curateOrder(
       w.data.orientation === 'landscape' &&
       w.data.width >= 3840 &&
       w.data.height >= 2160 &&
+      w.data.width / w.data.height <= 1.85 &&
       INNER_CATS.has(w.data.category),
   ),
 );

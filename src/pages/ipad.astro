@@ -5,7 +5,11 @@ import Ad from '../components/Ad.astro';
 import { getBrowseWallpapers, img } from '../lib/utils';
 
 const all = await getBrowseWallpapers();
-const items = all.filter((w) => Math.max(w.data.width, w.data.height) >= 2560);
+// Tablets are 4:3 / 3:2: skip phone-tall (<9:16) and ultrawide panoramas that would crop badly.
+const items = all.filter((w) => {
+  const ratio = w.data.width / w.data.height;
+  return Math.max(w.data.width, w.data.height) >= 2560 && ratio >= 0.55 && ratio <= 1.85;
+});
 
 const jsonLd = [
   {
