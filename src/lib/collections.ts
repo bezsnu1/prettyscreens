@@ -885,6 +885,8 @@ export const COLLECTIONS: CuratedCollection[] = [
     match: (wp) =>
       !hasTag(wp, 'motivation') &&
       wp.data.category !== 'motivation' &&
+      !hasTag(wp, 'daylight') &&
+      !hasTag(wp, 'street-spotting') &&
       (hasTag(wp, 'cars') ||
         hasTag(wp, 'automotive') ||
         hasAny(wp, ['coupe', 'grand-tourer', 'roadster', 'sports-car', 'fastback'])),
@@ -1245,6 +1247,56 @@ export const COLLECTIONS: CuratedCollection[] = [
         'rose-magenta',
         'canyon',
       ]),
+  },
+  {
+    slug: 'european-street-supercars',
+    title: 'European Street Supercars',
+    seoTitle: 'European Street Supercars: 4K Wallpapers',
+    tagline: 'Overcast daylight sports cars and grand tourers framed against quiet European stone streets.',
+    description:
+      'Download free European street supercar wallpapers in true 4K, QHD+ phone, and 32:9 dual-monitor sizes: overcast daylight stone streets, no watermarks.',
+    intro:
+      'Curbside sports cars, grand tourers, roadsters, and shooting brakes photographed in cool, overcast European daylight against sandstone townhouses, Renaissance stone arcades, alpine driveways, and quiet cobbles. Natural 35mm and 50mm documentary framing replaces neon glare and studio gloss with muted slate, chalk, British green, oxblood, and silver bodywork free of badges or street signage. Every master is verified at 100% zoom across 3840x2160 4K desktops, clock-safe 1440x3120 phones, and bezel-safe 5120x1440 32:9 dual-monitor panoramas, ready to download free with zero watermarks.',
+    minItems: 6,
+    includeMotivation: false,
+    faqId: 'faq-collection-european-street-supercars',
+    faqs: [
+      {
+        q: 'How do European Street Supercars differ from nocturnal rainy car wallpapers?',
+        a: 'Instead of dark rooftops, wet neon reflections, or warm sodium lamps after dusk, every frame in this collection is photographed in cool, diffused European overcast daylight against limestone townhouses, Renaissance stone arcades, cobblestones, and alpine passes, giving daytime and light-mode displays natural color depth without harsh HDR glare.',
+      },
+      {
+        q: 'Are vertical supercar wallpapers framed with clean space for phone lock-screen clocks?',
+        a: 'Yes. Every 1440x3120 QHD+ portrait frame places the car in the lower half beneath calm, uncluttered sandstone facades or soft overcast sky across the upper third, keeping iPhone iOS Depth Effect and Android lock-screen clocks crisp and easy to read.',
+      },
+      {
+        q: 'Can I split the 32:9 European supercar panoramas across two or three monitors without cutting the car?',
+        a: 'Yes. Our native 5120x1440 32:9 street-spotting panoramas keep the 50% center bezel zone completely clear of the car, placing the vehicle cleanly on one screen and calm European architecture on the other. Open any panorama in our free Dual-Monitor Wallpaper Splitter (/tools/dual-monitor-splitter/) to export exact left and right monitor files with custom bezel-gap compensation.',
+      },
+    ],
+    coverFilter: (wp) =>
+      wp.data.orientation === 'landscape' &&
+      wp.data.width >= 3840 &&
+      wp.data.height >= 2160 &&
+      hasTag(wp, 'street-spotting'),
+    match: (wp) =>
+      !hasTag(wp, 'motivation') &&
+      wp.data.category !== 'motivation' &&
+      (hasTag(wp, 'street-spotting') ||
+        (hasTag(wp, 'daylight') &&
+          (hasTag(wp, 'cars') ||
+            hasTag(wp, 'supercar') ||
+            hasTag(wp, 'automotive') ||
+            hasAny(wp, [
+              'supercar',
+              'coupe',
+              'roadster',
+              'speedster',
+              'shooting-brake',
+              'fastback',
+              'grand-tourer',
+            ])))) &&
+      !hasAny(wp, ['night', 'rain', 'rainy', 'rainy-night', 'fog', 'amoled', 'oled', 'cyberpunk', 'neon']),
   },
   // Motivation collections: published automatically once each has six wallpapers.
   {

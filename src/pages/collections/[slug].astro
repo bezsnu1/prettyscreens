@@ -4,18 +4,20 @@ import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
 import HubFaq from '../../components/HubFaq.astro';
 import { filterCollectionWallpapers, liveCollections } from '../../lib/collections';
+import { getBuiltPhoneHubs } from '../../lib/seo-hubs';
 import { getBrowseWallpapers } from '../../lib/utils';
 
 export async function getStaticPaths() {
   const all = await getBrowseWallpapers();
   const live = liveCollections(all);
+  const hasPhoneCarsHub = getBuiltPhoneHubs(all).some(({ hub }) => hub.slug === 'cars');
   return live.map((col) => ({
     params: { slug: col.slug },
-    props: { col, items: filterCollectionWallpapers(col, all), live },
+    props: { col, items: filterCollectionWallpapers(col, all), live, hasPhoneCarsHub },
   })).filter((entry) => entry.props.items.length > 0);
 }
 
-const { col, items, live } = Astro.props;
+const { col, items, live, hasPhoneCarsHub } = Astro.props;
 
 type Link = { href: string; label: string };
 const GUIDES = {
@@ -54,6 +56,9 @@ const GUIDES = {
   minimal4k: { href: '/4k/minimal/', label: 'Minimalist 4K Desktop Wallpapers' },
   phoneAesthetic: { href: '/phone/aesthetic/', label: 'Aesthetic Phone Wallpapers' },
   matching: { href: '/matching/', label: 'Matching Desktop & Phone Sets' },
+  cars4k: { href: '/4k/cars/', label: 'Car 4K Desktop Wallpapers (3840×2160)' },
+  phoneCars: { href: '/phone/cars/', label: 'Car Phone Wallpapers (QHD+ Vertical)' },
+  nightCars: { href: '/collections/cinematic-night-cars-4k/', label: 'Night Cars After Rain' },
 };
 const RELATED: Record<string, Link[]> = {
   'amoled-dark': [GUIDES.amoled, GUIDES.amoledGuide, GUIDES.dark],
@@ -77,6 +82,13 @@ const RELATED: Record<string, Link[]> = {
   'sage-green-botanical-aesthetic': [GUIDES.green4k, GUIDES.minimal, GUIDES.desktop, GUIDES.phone],
   'modern-minimal-oled-aesthetic': [GUIDES.phoneAmoled, GUIDES.oled4k, GUIDES.dualHub, GUIDES.dualSplitter, GUIDES.resFinder, GUIDES.amoledGuide],
   'warm-architectural-minimal': [GUIDES.arch4k, GUIDES.minimal4k, GUIDES.phoneAesthetic, GUIDES.matching, GUIDES.dualSplitter, GUIDES.resFinder],
+  'european-street-supercars': [
+    GUIDES.cars4k,
+    hasPhoneCarsHub ? GUIDES.phoneCars : GUIDES.phone,
+    GUIDES.dualSplitter,
+    GUIDES.nightCars,
+    GUIDES.dualHub,
+  ],
   'discipline-lock-screens': [GUIDES.motivation, GUIDES.lockHome, GUIDES.depth],
   'stoic-phone-wallpapers': [GUIDES.motivation, GUIDES.lockHome, GUIDES.depth],
   'study-focus-desktops': [GUIDES.motivation, GUIDES.desktop, GUIDES.monitor],
