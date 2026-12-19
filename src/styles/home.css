@@ -717,7 +717,7 @@ html[data-home-screen='dual'] #home-device-bar:not([data-tabs-init='1']) [data-s
   text-transform: uppercase; border: 1px solid rgba(255, 255, 255, 0.28);
 }
 .home-fresh-title {
-  position: absolute; inset: auto 0 0 0; padding: 1.8rem 0.65rem 0.5rem; color: #fff; font-weight: 650; font-size: 0.8rem;
+  position: absolute; inset: auto 0 0 0; padding: 1.8rem 0.65rem 0; border-bottom: 0.5rem solid transparent; color: #fff; font-weight: 650; font-size: 0.8rem;
   line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
   background: linear-gradient(to top, rgba(6, 6, 8, 0.92) 55%, transparent);
 }

@@ -395,7 +395,12 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.195 (done 2026-12-19) VISIBLE: link the new recording guide from `/minimal/` and `/dark/` hubs** — add one sentence with the link so the guide gets internal traffic.
 - [x] **A.196 Audit the new recording guide at 390px (11.3)** (done 2026-12-19: layout clean; switched British spellings to American in the guide) — check quick answer box, numbered list and picks grid.
 
+- [x] **A.197 VISIBLE: "New this week" titles showed a cut third line at 390px** (done 2026-12-19: bottom padding moved to a transparent border in `src/styles/home.css` so the 2-line clamp hides the rest; screenshot-checked).
+- [ ] **A.198 Audit `/new/` and `/motivation/` filter chip rows at 390px** — chips scroll sideways with the last one clipped; check a fade/mask hint is present.
+- [ ] **A.199 Check other `-webkit-line-clamp` boxes with bottom padding** (`grep -rn line-clamp src/styles`) for the same peeking third line.
+
 ## Completed Log
+- 2026-12-19: A.197: fixed the clipped third title line in the homepage "New this week" rail (390px screenshot-checked). Build passes.
 - 2026-12-19: A.196: audited the recording guide at 390px (clean); spelling made American. Build passes.
 - 2026-12-19: A.195: `/minimal/` and `/dark/` hubs now link the screen recording guide. Build passes.
 - 2026-12-19: A.193: story sweep of five more stories (frozen bubble, ring island, maple leaf, red squirrel, champagne silk). Build passes.
