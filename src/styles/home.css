@@ -410,6 +410,8 @@ html[data-screen-profile='phone'] .hero-links [data-hero-link='matching'] { orde
   opacity: 1;
 }
 html[data-screen-profile='phone'] .home-screen-splitter { display: none; }
+.home-screen-splitter { white-space: nowrap; }
+@media (max-width: 520px) { .home-screen-splitter-long { display: none; } }
 html[data-home-screen='phone'] #home-device-bar:not([data-tabs-init='1']) [data-screen='desktop'],
 html[data-home-screen='ultrawide'] #home-device-bar:not([data-tabs-init='1']) [data-screen='desktop'],
 html[data-home-screen='dual'] #home-device-bar:not([data-tabs-init='1']) [data-screen='desktop'] {

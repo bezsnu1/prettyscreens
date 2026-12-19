@@ -375,7 +375,13 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.179 Audit `/guides/google-pixel-wallpaper/` at 390px (11.3)** (done 2026-12-18: headings, quick answer box, numbered steps and links render cleanly, no overflow; also screenshot-checked the homepage "New this week" rail at 390px: badges and horizontal scroll fine).
 - [ ] **A.180 VISIBLE: next run should do A.173 (pomegranate or walnuts) as a full-run procedural wallpaper.**
 
+- [x] **A.181 VISIBLE: homepage "Matched to your display" line truncated at 390px** (done 2026-12-19: shorter copy "Your display: WxH" and "Multi-monitor? Splitter →" in `index.astro`, `home.ts`, `home.css`; screenshot-checked at 390px).
+- [ ] **A.182 "New this week" rail: titles cut off at 150px cards** — let titles wrap to two lines or widen the cards to ~170px on mobile (`src/styles/home.css` `.home-fresh-title`, `.home-fresh-card`).
+- [ ] **A.183 Audit `/tools/` splitter pages at 1440px (11.3)** — `/tools/` is clean at 390px; check the five splitter tools' canvases and controls at 1440px.
+
 ## Completed Log
+
+- 2026-12-19: A.181: homepage display-note line no longer truncates at 390px. Audited `/tools/` and `/404.html` at 390px (clean). Lighthouse still missing; 11.1 still past the 400 cap. Added A.182-A.183. Build passes (1931 pages).
 
 - 2026-12-18: A.179: audited the Pixel guide and the homepage "New this week" rail at 390px with headless Chromium; both clean, no changes needed.
 
