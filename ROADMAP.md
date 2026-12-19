@@ -405,10 +405,11 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.203 (done 2026-12-19: page clean; added a "Color and your setup" guide links section, fixed the meta description colors) Audit `/color/` index at 1440px (11.3)** — swatch sizes, counts and links into guides.
 
 - [x] **A.204 Audit `/4k/` and `/collections/` at 390px (11.3)** (done 2026-12-19: screenshots clean, no clipping, grids and cards fine; no change needed).
-- [ ] **A.205 VISIBLE: next run must ship something visible** — five runs in a row were audits or text fixes. Ideas: a "Collections" teaser row on the home page, or merge near-duplicate collections ("Calm & Minimal" vs "Nordic Minimalist Calm", "AMOLED & Pitch Black" vs "Pure Black AMOLED Essentials") by giving each a distinct angle and cover image.
-- [ ] **A.206 Differentiate overlapping collection titles/descriptions on `/collections/`** (`src/pages/collections/`, collection data) — similar names weaken both UX and SEO.
+- [x] **A.205 (done 2026-12-19: differentiated the four overlapping collections, home already had a collections row) VISIBLE: next run must ship something visible** — five runs in a row were audits or text fixes. Ideas: a "Collections" teaser row on the home page, or merge near-duplicate collections ("Calm & Minimal" vs "Nordic Minimalist Calm", "AMOLED & Pitch Black" vs "Pure Black AMOLED Essentials") by giving each a distinct angle and cover image.
+- [x] **A.206 (done 2026-12-19: differentiated the four overlapping collections, home already had a collections row) Differentiate overlapping collection titles/descriptions on `/collections/`** (`src/pages/collections/`, collection data) — similar names weaken both UX and SEO.
 
 ## Completed Log
+- 2026-12-19: A.205/A.206: gave overlapping collections distinct angles (dark with subject vs near-void lock screens; light architectural vs cold Nordic landscapes); renamed "Pure Black AMOLED Essentials" to "Near-Void Black Lock Screens" and updated links. Build passes.
 - 2026-12-19: A.204: audited `/4k/` and `/collections/` at 390px; clean. Added A.205 and A.206 (visible work next, collections overlap). Build passes.
 - 2026-12-19: A.201: verified the search Recent chips row and Clear button (44px, fade mask) by code audit; no change needed. Lighthouse still unavailable (A.167/A.171/A.189).
 - 2026-12-19: A.203: audited `/color/` at 1440px; added guide links section and corrected the meta description. Build passes.
