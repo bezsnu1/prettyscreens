@@ -412,8 +412,13 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.208 (done 2026-12-19: `/ipad/` now 0.55–1.85 aspect only (dropped ~230 phone-tall and panorama images), `/mac/` and foldable inner screen exclude >1.85 panoramas) Check other hubs for loose filters (11.3)** — `/ipad/`, `/foldable/`, `/mac/`: confirm the item filter matches the page promise (aspect ratio, orientation), not only resolution.
 - [x] **A.209 (done 2026-12-19: two sections with jump chips, no JS) Ultrawide hub: add a 21:9 vs 32:9 chip toggle** if the grid has enough items for each (`src/pages/ultrawide.astro`).
 
+- [x] **A.210 VISIBLE: `/desktop/` mixed 32:9 panoramas into the 16:9 grid** (done 2026-12-19: kept them because the page covers ultrawides, added a line pointing to the Screen ratio filter in `src/pages/desktop.astro`).
+- [ ] **A.211 Make the ratio filter reachable from hub intros** — on `/desktop/` offer chips that preset the ratio filter (16:9 / 21:9 / 32:9) via URL hash, without extra JS weight (`Grid.astro`, `src/pages/desktop.astro`).
+- [ ] **A.212 Story sweep (11.2)** — next shortest stories are 258-275 chars (temple roof, glass orangery, eclipse, frozen bubble, beech leaves); only rewrite after viewing the images.
+- [ ] **A.213 Audit `/devices/` pages at 390px (11.3)** — `iphone-pro-max`, `odyssey-g9`, `samsung-galaxy-ultra`: check filters match each device's aspect ratio.
+
 ## Completed Log
-- 2026-12-19: A.209: `/ultrawide/` now splits into 21:9 and 32:9 sections with jump chips. Build passes.
+- 2026-12-19: A.210: `/desktop/` intro now points to the Screen ratio filter; audited iPhone/Android hubs (portrait only, fine). Build passes.- 2026-12-19: A.209: `/ultrawide/` now splits into 21:9 and 32:9 sections with jump chips. Build passes.
 - 2026-12-19: A.208: tightened `/ipad/`, `/mac/` and `/foldable/` filters by aspect ratio so panoramas and phone-tall images no longer appear. Build passes.
 - 2026-12-19: A.207: `/ultrawide/` now lists only natively wide (>= 2:1) wallpapers; copy points to /4k/ for 16:9. Build passes.
 - 2026-12-19: A.205/A.206: gave overlapping collections distinct angles (dark with subject vs near-void lock screens; light architectural vs cold Nordic landscapes); renamed "Pure Black AMOLED Essentials" to "Near-Void Black Lock Screens" and updated links. Build passes.
