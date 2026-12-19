@@ -67,3 +67,5 @@ Seeing visible stripes or rings across dark skies and smooth gradients? Follow o
 Want the same 4K picture on the living-room screen? The [smart TV guide](/guides/smart-tv/) shows how to display it from a USB stick, Chromecast or Apple TV.
 
 Edit photos or video? Read which [wallpaper suits colour work](/guides/photo-video-editing-wallpaper/) and what to set up around it.
+
+Recording a tutorial or going live? See a [calm, compression-friendly wallpaper for screen recording and streaming](/guides/screen-recording-streaming-wallpaper/).

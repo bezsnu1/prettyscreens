@@ -391,6 +391,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.193 Story sweep (11.2)** (done 2026-12-19: frozen bubble, ring island, maple leaf, red squirrel, champagne silk rewritten from checked images; the next shortest stories are ~256+ chars and acceptable) — find the next five shortest stories (script: sort by story length) and rewrite them from checked images.
 - [ ] **A.192 Decide A.173**: 11.1 is past the 400 cap, so the pomegranate/walnut retry stays parked unless the owner raises the cap.
 
+- [x] **A.194 Guide: wallpaper for screen recording and streaming (11.4)** (done 2026-12-19, `src/content/guides/screen-recording-streaming-wallpaper.md`, linked from the 4K monitor settings guide, appears in the guides index and llms.txt).
+- [ ] **A.195 VISIBLE: link the new recording guide from `/minimal/` and `/dark/` hubs** — add one sentence with the link so the guide gets internal traffic.
+- [ ] **A.196 Audit the new recording guide at 390px (11.3)** — check quick answer box, numbered list and picks grid.
+
 ## Completed Log
 - 2026-12-19: A.193: story sweep of five more stories (frozen bubble, ring island, maple leaf, red squirrel, champagne silk). Build passes.
 - 2026-12-19: A.191: story sweep of five more thin stories (fern frond, red deer stag, alpenglow fence, blue-door wreath, chalet window). Build passes.
@@ -889,3 +893,4 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - **2026-12-18**: 11.3: audited `/guides/` and `/about/` at 390px (clean); About now links to guides and collections (A.158). Added A.159–A.161. Build passes. Next: A.36 / A.77 / A.126 procedural wallpapers (visible work).
 - **2026-12-18**: A.162/A.164: shortened homepage hero copy and search placeholder so nothing clips at 390px; checked the hero count excludes quotes. Next: A.163, then A.36 / A.77 / A.126 procedural wallpapers.
 - **2026-12-18**: 11.4: new guide `/guides/photo-video-editing-wallpaper/` (neutral dim wallpaper for colour work, two monitors, room light); listed in guides index and llms.txt, linked from the 4K monitor settings guide. Next: A.173 procedural wallpaper retry.
+- **2026-12-19**: 11.4: new guide `/guides/screen-recording-streaming-wallpaper/` (calm, compression-friendly wallpapers for tutorials and streams, hiding icons, test recording, usage rights); linked from the 4K monitor settings guide. Build passes (1941 pages). Next: A.195, A.196, then visible work.
