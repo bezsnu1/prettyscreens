@@ -718,8 +718,8 @@ html[data-home-screen='dual'] #home-device-bar:not([data-tabs-init='1']) [data-s
 }
 .home-fresh-title {
   position: absolute; inset: auto 0 0 0; padding: 1.8rem 0.65rem 0.5rem; color: #fff; font-weight: 650; font-size: 0.8rem;
-  line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  background: linear-gradient(to top, rgba(6, 6, 8, 0.9), transparent);
+  line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  background: linear-gradient(to top, rgba(6, 6, 8, 0.92) 55%, transparent);
 }
 @media (max-width: 1120px) { .home-fresh-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 720px) {
@@ -730,5 +730,5 @@ html[data-home-screen='dual'] #home-device-bar:not([data-tabs-init='1']) [data-s
     mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
   }
   .home-fresh-rail::-webkit-scrollbar { display: none; }
-  .home-fresh-card { flex: 0 0 150px; scroll-snap-align: start; border-radius: 12px; }
+  .home-fresh-card { flex: 0 0 160px; scroll-snap-align: start; border-radius: 12px; }
 }
