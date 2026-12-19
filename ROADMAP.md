@@ -392,10 +392,11 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [ ] **A.192 Decide A.173**: 11.1 is past the 400 cap, so the pomegranate/walnut retry stays parked unless the owner raises the cap.
 
 - [x] **A.194 Guide: wallpaper for screen recording and streaming (11.4)** (done 2026-12-19, `src/content/guides/screen-recording-streaming-wallpaper.md`, linked from the 4K monitor settings guide, appears in the guides index and llms.txt).
-- [ ] **A.195 VISIBLE: link the new recording guide from `/minimal/` and `/dark/` hubs** — add one sentence with the link so the guide gets internal traffic.
+- [x] **A.195 (done 2026-12-19) VISIBLE: link the new recording guide from `/minimal/` and `/dark/` hubs** — add one sentence with the link so the guide gets internal traffic.
 - [ ] **A.196 Audit the new recording guide at 390px (11.3)** — check quick answer box, numbered list and picks grid.
 
 ## Completed Log
+- 2026-12-19: A.195: `/minimal/` and `/dark/` hubs now link the screen recording guide. Build passes.
 - 2026-12-19: A.193: story sweep of five more stories (frozen bubble, ring island, maple leaf, red squirrel, champagne silk). Build passes.
 - 2026-12-19: A.191: story sweep of five more thin stories (fern frond, red deer stag, alpenglow fence, blue-door wreath, chalet window). Build passes.
 - 2026-12-19: A.190: story sweep of five shortest stories (nautilus, star lantern, black sand beach, desert house, vinyl). Build passes.
