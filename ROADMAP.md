@@ -402,9 +402,10 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.200 Audit `/search/` and `/tag/sunset/` at 390px (11.3)** (done 2026-12-19: tag page clean; on search the popular/recent suggestion chips were ~38px high, now 44px in `src/styles/search.css`; fade mask already present).
 - [ ] **A.201 Check the Recent chips row and "Clear" button on `/search/` at 390px** — after a few searches, confirm Clear is a 44px target and the row scrolls with the fade (`src/styles/search.css`, `src/pages/search.astro`).
 - [x] **A.202 (done 2026-12-19: no dead ends, filter input present; tag cloud and category hub chips raised from 40px to 44px) Audit `/tag/` index and `/category/` index at 390px (11.3)** — look for dead ends, tiny chips and long lists without jump links.
-- [ ] **A.203 Audit `/color/` index at 1440px (11.3)** — swatch sizes, counts and links into guides.
+- [x] **A.203 (done 2026-12-19: page clean; added a "Color and your setup" guide links section, fixed the meta description colors) Audit `/color/` index at 1440px (11.3)** — swatch sizes, counts and links into guides.
 
 ## Completed Log
+- 2026-12-19: A.203: audited `/color/` at 1440px; added guide links section and corrected the meta description. Build passes.
 - 2026-12-19: A.202: audited `/tag/` and `/category/` at 390px; tag cloud and specialty hub chips are now 44px tap targets. Build passes.
 - 2026-12-19: A.198/A.199: chip rows already fade at the edge; motivation theme chips now 44px tap targets on mobile; no other line-clamp boxes. Next: A.173 stays parked (400 cap); Lighthouse still missing.
 - 2026-12-19: A.197: fixed the clipped third title line in the homepage "New this week" rail (390px screenshot-checked). Build passes.
