@@ -7,6 +7,7 @@ interface Props {
   defaultPreset?: string;
   defaultBezel?: number;
   defaultPickerTab?: '32-9' | '4k';
+  defaultStageMode?: 'frame' | 'arrange';
   workspaceLabel?: string;
 }
 
@@ -14,15 +15,20 @@ const {
   defaultPreset = 'dual-1440p',
   defaultBezel,
   defaultPickerTab = '32-9',
+  defaultStageMode = 'frame',
   workspaceLabel = 'Multi-monitor wallpaper splitter workspace',
 } = Astro.props;
 
 const activePreset = resolveSplitterPreset(defaultPreset);
 const initialBezel = defaultBezel ?? activePreset.bezelGap ?? 40;
 const initialMonitors = activePreset.monitors;
+const initialLayoutMode = activePreset.arrangement === 'stacked' ? 'stacked' : initialMonitors.length >= 3 ? 'triple' : 'dual';
 const m0 = initialMonitors[0];
 const m1 = initialMonitors[1];
 const m2 = initialMonitors[2] ?? { label: 'Right', width: 2560, height: 1440, diagonalIn: 27, offsetY: 0 };
+
+const presetGroupOf = (p: (typeof SPLITTER_PRESETS)[number]) =>
+  p.arrangement === 'stacked' ? 'stacked' : p.monitors.length >= 3 ? 'triple' : 'dual';
 
 // Strict /motivation/ isolation via getBrowseWallpapers().
 const all = await getBrowseWallpapers();
@@ -59,222 +65,359 @@ const pickerCategories = [
 ] as const;
 ---
 <section
-  class="split-app"
+  class="split-app-v2"
   id="dual-splitter-app"
   data-default-preset={activePreset.id}
   data-default-bezel={initialBezel}
   data-default-picker={defaultPickerTab}
+  data-default-stage-mode={defaultStageMode}
   aria-label={workspaceLabel}
 >
-  <div class="split-panel">
-    <div class="split-group">
-      <span class="split-label">1. Source photo or PrettyScreens panorama</span>
-      <label class="split-dropzone" id="split-dropzone">
-        <strong>Drop an image here or click to browse</strong>
-        <span>PNG, JPG, WebP, or AVIF · Processed 100% locally</span>
-        <input type="file" id="split-file" accept="image/*" />
-      </label>
-      <div class="split-seg">
-        <button type="button" class="split-pill" id="split-detect-btn">Detect My Screen</button>
-        <button type="button" class="split-pill" id="split-share-btn">Copy Setup Link</button>
-      </div>
-    </div>
-
-    <div class="split-group">
-      <span class="split-label">2. Layout &amp; monitor presets</span>
-      <div class="split-seg" role="group" aria-label="Monitor layout arrangement">
-        <button
-          type="button"
-          class="split-pill"
-          data-split-layout="dual"
-          aria-pressed={activePreset.arrangement === 'horizontal' && initialMonitors.length === 2 ? 'true' : 'false'}
-        >
-          Side-by-Side (2)
-        </button>
-        <button
-          type="button"
-          class="split-pill"
-          data-split-layout="triple"
-          aria-pressed={activePreset.arrangement === 'horizontal' && initialMonitors.length === 3 ? 'true' : 'false'}
-        >
-          Triple (3)
-        </button>
-        <button
-          type="button"
-          class="split-pill"
-          data-split-layout="stacked"
-          aria-pressed={activePreset.arrangement === 'stacked' ? 'true' : 'false'}
-        >
-          Stacked (Top &amp; Bottom)
-        </button>
-      </div>
-
-      <div class="split-presets" role="group" aria-label="One-click monitor presets">
-        {SPLITTER_PRESETS.map((p) => (
-          <button type="button" class="split-pill" data-split-preset={p.id} aria-pressed={p.id === activePreset.id ? 'true' : 'false'}>
-            {p.label}
+  <!-- TOP WORKSPACE ROW: Left Interactive Stage (~67%) + Right Export Card (~33%) -->
+  <div class="split-workspace">
+    <!-- LEFT: Interactive Stage -->
+    <div class="split-stage-card">
+      <div class="split-stage-bar">
+        <div class="split-mode-seg" role="group" aria-label="Canvas interaction mode">
+          <button
+            type="button"
+            class="split-mode-btn"
+            data-stage-mode="frame"
+            aria-pressed={defaultStageMode === 'frame' ? 'true' : 'false'}
+          >
+            Frame Photo
           </button>
-        ))}
+          <button
+            type="button"
+            class="split-mode-btn"
+            data-stage-mode="arrange"
+            aria-pressed={defaultStageMode === 'arrange' ? 'true' : 'false'}
+          >
+            Arrange Screens
+          </button>
+        </div>
+
+        <div class="split-stage-actions">
+          <label class="split-pill split-pill-sm split-upload-btn" for="split-file">
+            Upload Photo
+            <input type="file" id="split-file" accept="image/*" class="sr-only" />
+          </label>
+          <button type="button" class="split-pill split-pill-sm" id="split-detect-btn">Detect Screen</button>
+          <button type="button" class="split-pill split-pill-sm" id="split-swap-btn" title="Swap monitor order">Swap</button>
+          <button type="button" class="split-pill split-pill-sm" id="split-reset-btn">Reset</button>
+        </div>
       </div>
 
-      <div class="split-mon-toolbar">
-        <label class="split-check">
-          <input type="checkbox" id="split-ppi-toggle" checked={activePreset.usePhysicalScale} />
-          <span>Match physical size (inches / PPI)</span>
-        </label>
-        <button type="button" class="split-mini-btn" id="split-swap-btn" title="Swap monitor order">Swap</button>
-      </div>
-
-      <div class="split-dims-grid">
-        {[
-          { idx: 0, mon: m0, hidden: false },
-          { idx: 1, mon: m1, hidden: false },
-          { idx: 2, mon: m2, hidden: initialMonitors.length < 3 },
-        ].map(({ idx, mon, hidden }) => (
-          <div class="split-dim-box" data-monitor-card={idx} hidden={hidden || undefined}>
-            <div class="split-dim-head">
-              <span data-mon-title={idx}>{mon.label}</span>
-              <button
-                type="button"
-                class="split-mini-btn"
-                data-mon-rotate={idx}
-                aria-label={`Rotate monitor ${idx + 1} by 90 degrees`}
-                title="Swap width and height (Rotate 90°)"
-              >
-                Rotate 90°
-              </button>
-            </div>
-            <div class="split-dim-inputs">
-              <input type="number" id={`split-m${idx}-w`} min="640" max="7680" value={mon.width} aria-label={`Monitor ${idx + 1} width in pixels`} />
-              <span aria-hidden="true">×</span>
-              <input type="number" id={`split-m${idx}-h`} min="640" max="7680" value={mon.height} aria-label={`Monitor ${idx + 1} height in pixels`} />
-              <label class="split-diag-field" title="Physical diagonal size in inches for PPI matching">
-                <input
-                  type="number"
-                  id={`split-m${idx}-in`}
-                  min="10"
-                  max="65"
-                  step="0.1"
-                  value={mon.diagonalIn || 27}
-                  aria-label={`Monitor ${idx + 1} diagonal size in inches`}
-                />
-                <span aria-hidden="true">&Prime;</span>
-              </label>
-            </div>
-            <label class="split-slider split-offset-slider" for={`split-m${idx}-off`}>
-              <span class="split-slider-head">
-                <span data-mon-off-label={idx}>{activePreset.arrangement === 'stacked' ? 'Horizontal offset' : 'Vertical offset'}</span>
-                <output id={`split-m${idx}-off-out`}>{mon.offsetY || 0} px</output>
-              </span>
-              <input type="range" id={`split-m${idx}-off`} min="-600" max="600" step="8" value={mon.offsetY || 0} />
-            </label>
-          </div>
-        ))}
-      </div>
-    </div>
-
-    <div class="split-group">
-      <span class="split-label">3. Framing, Bezel Gap &amp; Icon Legibility</span>
-      <label class="split-slider" for="split-bezel">
-        <span class="split-slider-head"><span>Bezel Gap</span><output id="split-bezel-out">{initialBezel} px</output></span>
-        <input type="range" id="split-bezel" min="0" max="200" step="4" value={initialBezel} />
-      </label>
-      <label class="split-slider" for="split-zoom">
-        <span class="split-slider-head"><span>Zoom</span><output id="split-zoom-out">100%</output></span>
-        <input type="range" id="split-zoom" min="100" max="250" step="2" value="100" />
-      </label>
-      <label class="split-slider" for="split-panx">
-        <span class="split-slider-head"><span>Horizontal shift (X)</span><output id="split-panx-out">0%</output></span>
-        <input type="range" id="split-panx" min="-100" max="100" step="2" value="0" />
-      </label>
-      <label class="split-slider" for="split-pany">
-        <span class="split-slider-head"><span>Vertical shift (Y)</span><output id="split-pany-out">0%</output></span>
-        <input type="range" id="split-pany" min="-100" max="100" step="2" value="0" />
-      </label>
-      <label class="split-slider" for="split-dim">
-        <span class="split-slider-head"><span>Subtle Dim (for desktop icons)</span><output id="split-dim-out">0%</output></span>
-        <input type="range" id="split-dim" min="0" max="30" step="2" value="0" />
-      </label>
-      <div class="split-seg" role="group" aria-label="Alignment and image transform">
-        <button type="button" class="split-pill" data-split-align="top" aria-pressed="false">Align Top</button>
-        <button type="button" class="split-pill" data-split-align="center" aria-pressed="true">Align Center</button>
-        <button type="button" class="split-pill" data-split-align="bottom" aria-pressed="false">Align Bottom</button>
-        <button type="button" class="split-pill" id="split-flip-btn" aria-pressed="false">Flip Horizontal</button>
-        <button type="button" class="split-pill" id="split-reset-btn">Reset framing</button>
-      </div>
-    </div>
-
-    <div class="split-group">
-      <span class="split-label">4. Export format</span>
-      <div class="split-seg" role="group" aria-label="Export image format">
-        <button type="button" class="split-pill" data-split-fmt="png" aria-pressed="true">PNG (lossless)</button>
-        <button type="button" class="split-pill" data-split-fmt="jpg" aria-pressed="false">JPG (95%)</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="split-stage-col">
-    <div class="split-preview-card">
-      <div class="split-preview-wrap">
+      <div class="split-preview-wrap" id="split-dropzone" data-mode={defaultStageMode}>
         <canvas
           class="split-preview-canvas"
           id="split-preview-canvas"
-          width="900"
-          height="320"
-          aria-label="Live interactive multi-monitor split preview. Drag to pan and scroll to zoom."
+          width="920"
+          height="360"
+          aria-label="Live interactive multi-monitor split preview"
         ></canvas>
-      </div>
-      <div class="split-meta-bar">
-        <span id="split-source-meta">Source: loading panorama…</span>
-        <span class="split-sharpness" id="split-sharpness" data-level="sharp">Sharp (Native 1:1)</span>
-        <strong id="split-output-meta">Left 2560×1440 · Right 2560×1440</strong>
-      </div>
-      <p class="split-drag-hint">Tip: Drag directly on the preview to pan · Scroll over preview to zoom</p>
-      <div class="split-exports">
-        <button type="button" class="btn" id="split-dl-zip">Download All (.ZIP)</button>
-        <button type="button" class="btn secondary" id="split-dl-span">Download Single Span</button>
-      </div>
-      <div class="split-exports split-exports-indiv" id="split-indiv-exports">
-        <button type="button" class="split-pill" data-dl-monitor="0">Download Monitor 1</button>
-        <button type="button" class="split-pill" data-dl-monitor="1">Download Monitor 2</button>
-        <button type="button" class="split-pill" data-dl-monitor="2" hidden={initialMonitors.length < 3 || undefined}>Download Monitor 3</button>
-      </div>
-      <p class="split-status" id="split-status" aria-live="polite"></p>
-    </div>
-
-    <div class="split-group">
-      <div class="split-picker-head">
-        <span class="split-label">Or pick a verified PrettyScreens panorama to load immediately</span>
-        <div class="split-seg split-picker-tabs" role="group" aria-label="Filter built-in panoramas">
-          {pickerCategories.map((cat) => (
-            <button
-              type="button"
-              class="split-pill split-pill-sm"
-              data-picker-cat={cat.id}
-              aria-pressed={cat.id === defaultPickerTab ? 'true' : 'false'}
-            >
-              {cat.label}
-            </button>
-          ))}
+        <div class="split-drop-overlay" aria-hidden="true">
+          <strong>Drop image to load</strong>
+          <span>PNG, JPG, WebP, or AVIF · 100% local</span>
         </div>
       </div>
-      <div class="split-picker-grid" id="split-picker-grid">
-        {pickerItems.map((p) => (
+
+      <div class="split-stage-foot">
+        <span id="split-source-meta">Source: loading panorama…</span>
+        <span class="split-stage-tip" id="split-stage-tip">
+          {defaultStageMode === 'arrange'
+            ? 'Drag any monitor to arrange · Edges snap automatically'
+            : 'Drag to pan photo · Scroll over preview to zoom'}
+        </span>
+      </div>
+    </div>
+
+    <!-- RIGHT: Always-visible Export Card -->
+    <aside class="split-export-card" aria-label="Export Wallpapers">
+      <div class="split-export-head">
+        <h2>Export Wallpapers</h2>
+        <span class="split-sharpness" id="split-sharpness" data-level="sharp">Sharp · 1:1</span>
+      </div>
+
+      <div class="split-summary-box">
+        <strong class="split-summary-screens" id="split-output-meta">Left 2560×1440 · Right 2560×1440</strong>
+        <div class="split-summary-chips" id="split-summary-chips">
+          <span>Bezel: <strong id="split-sum-bezel">{initialBezel}px</strong></span>
+          <span>Zoom: <strong id="split-sum-zoom">100%</strong></span>
+          <span>Format: <strong id="split-sum-fmt">PNG</strong></span>
+        </div>
+      </div>
+
+      <div class="split-group">
+        <span class="split-label">File Format</span>
+        <div class="split-fmt-seg" role="group" aria-label="Export image format">
+          <button type="button" class="split-mode-btn" data-split-fmt="png" aria-pressed="true">PNG (Lossless)</button>
+          <button type="button" class="split-mode-btn" data-split-fmt="jpg" aria-pressed="false">JPG (Smaller)</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn split-cta-btn" id="split-dl-zip">
+        <span class="split-cta-title" id="split-dl-zip-title">Download All (.ZIP · {initialMonitors.length} files)</span>
+        <span class="split-cta-sub">Separate per-monitor files · Recommended</span>
+      </button>
+
+      <div class="split-group">
+        <span class="split-label">Or download one screen</span>
+        <div class="split-exports-indiv" id="split-indiv-exports">
+          <button type="button" class="split-pill split-pill-sm" data-dl-monitor="0">{m0.label}</button>
+          <button type="button" class="split-pill split-pill-sm" data-dl-monitor="1">{m1.label}</button>
+          <button type="button" class="split-pill split-pill-sm" data-dl-monitor="2" hidden={initialMonitors.length < 3 || undefined}>{m2.label}</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn secondary split-span-btn" id="split-dl-span">
+        <span class="split-span-title" id="split-dl-span-title">Single Span Image</span>
+        <span class="split-span-sub">1 wide image · For Windows “Span” mode</span>
+      </button>
+      <p class="split-span-note" id="split-span-note" hidden>
+        Mixed screens or custom 2D layout detected — use ZIP above for sharp per-monitor fit.
+      </p>
+
+      <div class="split-export-foot">
+        <p class="split-status" id="split-status" aria-live="polite">Ready to export</p>
+        <button type="button" class="split-link-btn" id="split-share-btn">Copy Setup Link</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- BOTTOM TOOLS DOCK: 2 Simple Tabs -->
+  <div class="split-dock">
+    <div class="split-dock-tabs" role="tablist" aria-label="Splitter configuration tabs">
+      <button type="button" role="tab" aria-selected="true" data-dock-tab="layout" id="split-tab-layout">
+        1. Monitors &amp; Layout
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-dock-tab="framing" id="split-tab-framing">
+        2. Framing, Bezel &amp; Position
+      </button>
+    </div>
+
+    <!-- TAB 1: MONITORS & LAYOUT -->
+    <div class="split-dock-panel" data-dock-panel="layout" role="tabpanel" aria-labelledby="split-tab-layout">
+      <div class="split-group">
+        <span class="split-label">Choose how many screens you have</span>
+        <div class="split-layout-cards" role="group" aria-label="Monitor layout arrangement">
           <button
             type="button"
-            class="split-pick"
-            data-split-pick
-            data-src={p.full}
-            data-slug={p.slug}
-            data-title={p.title}
-            aria-pressed="false"
-            aria-label={`Load ${p.title} (${p.width}×${p.height}) into splitter`}
-            title={`${p.title} (${p.width}×${p.height})`}
+            class="split-layout-card"
+            data-split-layout="dual"
+            aria-pressed={initialLayoutMode === 'dual' ? 'true' : 'false'}
           >
-            <img src={p.thumb} alt={p.title} width="320" height="110" loading="lazy" decoding="async" />
+            <svg viewBox="0 0 48 24" width="44" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="14" rx="2" />
+              <rect x="26" y="4" width="20" height="14" rx="2" />
+            </svg>
+            <strong>Side-by-Side (2)</strong>
+            <span>Two monitors next to each other</span>
+          </button>
+
+          <button
+            type="button"
+            class="split-layout-card"
+            data-split-layout="triple"
+            aria-pressed={initialLayoutMode === 'triple' ? 'true' : 'false'}
+          >
+            <svg viewBox="0 0 60 24" width="54" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <rect x="2" y="5" width="16" height="12" rx="1.8" />
+              <rect x="22" y="5" width="16" height="12" rx="1.8" />
+              <rect x="42" y="5" width="16" height="12" rx="1.8" />
+            </svg>
+            <strong>Triple (3)</strong>
+            <span>Three horizontal screens</span>
+          </button>
+
+          <button
+            type="button"
+            class="split-layout-card"
+            data-split-layout="stacked"
+            aria-pressed={initialLayoutMode === 'stacked' ? 'true' : 'false'}
+          >
+            <svg viewBox="0 0 36 28" width="32" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <rect x="5" y="2" width="26" height="10" rx="1.8" />
+              <rect x="5" y="15" width="26" height="10" rx="1.8" />
+            </svg>
+            <strong>Stacked (Top &amp; Bottom)</strong>
+            <span>Monitor above monitor or laptop</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="split-group">
+        <span class="split-label">Pick a matching preset</span>
+        <div class="split-presets" role="group" aria-label="Matching monitor presets">
+          {SPLITTER_PRESETS.map((p) => {
+            const grp = presetGroupOf(p);
+            return (
+              <button
+                type="button"
+                class="split-pill"
+                data-split-preset={p.id}
+                data-preset-group={grp}
+                aria-pressed={p.id === activePreset.id ? 'true' : 'false'}
+                hidden={grp !== initialLayoutMode || undefined}
+              >
+                {p.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <details class="split-adv">
+        <summary>
+          <span>Advanced: Custom resolution, physical inches (PPI) &amp; rotate 90°</span>
+          <svg class="split-chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 6 8 10 12 6" /></svg>
+        </summary>
+        <div class="split-adv-body">
+          <label class="split-check">
+            <input type="checkbox" id="split-ppi-toggle" checked={activePreset.usePhysicalScale} />
+            <span>
+              <strong>Match physical screen size (inches / PPI)</strong>
+              <em class="split-check-sub">Keeps horizons level between screens with different pixel density (e.g. MacBook 14″ + 27″ 4K).</em>
+            </span>
+          </label>
+
+          <div class="split-dims-grid split-dims-grid-row">
+            {[
+              { idx: 0, mon: m0, hidden: false },
+              { idx: 1, mon: m1, hidden: false },
+              { idx: 2, mon: m2, hidden: initialMonitors.length < 3 },
+            ].map(({ idx, mon, hidden }) => (
+              <div class="split-dim-box" data-monitor-card={idx} hidden={hidden || undefined}>
+                <div class="split-dim-head">
+                  <span data-mon-title={idx}>{mon.label}</span>
+                  <button
+                    type="button"
+                    class="split-mini-btn"
+                    data-mon-rotate={idx}
+                    aria-label={`Rotate monitor ${idx + 1} by 90 degrees`}
+                    title="Swap width and height (Rotate 90°)"
+                  >
+                    Rotate 90°
+                  </button>
+                </div>
+                <div class="split-dim-inputs">
+                  <input type="number" id={`split-m${idx}-w`} min="640" max="7680" value={mon.width} aria-label={`Monitor ${idx + 1} width in pixels`} />
+                  <span aria-hidden="true">×</span>
+                  <input type="number" id={`split-m${idx}-h`} min="640" max="7680" value={mon.height} aria-label={`Monitor ${idx + 1} height in pixels`} />
+                  <label class="split-diag-field" title="Physical diagonal size in inches for PPI matching">
+                    <input
+                      type="number"
+                      id={`split-m${idx}-in`}
+                      min="10"
+                      max="65"
+                      step="0.1"
+                      value={mon.diagonalIn || 27}
+                      aria-label={`Monitor ${idx + 1} diagonal size in inches`}
+                    />
+                    <span aria-hidden="true">&Prime;</span>
+                  </label>
+                </div>
+                <label class="split-slider split-offset-slider" for={`split-m${idx}-off`}>
+                  <span class="split-slider-head">
+                    <span data-mon-off-label={idx}>{activePreset.arrangement === 'stacked' ? 'Horizontal offset' : 'Vertical offset'}</span>
+                    <output id={`split-m${idx}-off-out`}>{mon.offsetY || 0} px</output>
+                  </span>
+                  <input type="range" id={`split-m${idx}-off`} min="-600" max="600" step="8" value={mon.offsetY || 0} />
+                </label>
+              </div>
+            ))}
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- TAB 2: FRAMING, BEZEL & POSITION -->
+    <div class="split-dock-panel" data-dock-panel="framing" role="tabpanel" aria-labelledby="split-tab-framing" hidden>
+      <div class="split-slider-cards">
+        <div class="split-slider-card">
+          <label class="split-slider" for="split-bezel">
+            <span class="split-slider-head"><span>Bezel Gap Trim</span><output id="split-bezel-out">{initialBezel} px</output></span>
+            <input type="range" id="split-bezel" min="0" max="200" step="4" value={initialBezel} />
+          </label>
+          <p class="split-slider-desc">Skips the strip hidden behind your physical monitor frames so diagonal lines stay continuous.</p>
+        </div>
+
+        <div class="split-slider-card">
+          <label class="split-slider" for="split-zoom">
+            <span class="split-slider-head"><span>Zoom</span><output id="split-zoom-out">100%</output></span>
+            <input type="range" id="split-zoom" min="100" max="250" step="2" value="100" />
+          </label>
+          <p class="split-slider-desc">Zooms into the source image so you have extra room to reframe the subject across screens.</p>
+        </div>
+
+        <div class="split-slider-card">
+          <label class="split-slider" for="split-dim">
+            <span class="split-slider-head"><span>Subtle Dim (Icon Legibility)</span><output id="split-dim-out">0%</output></span>
+            <input type="range" id="split-dim" min="0" max="30" step="2" value="0" />
+          </label>
+          <p class="split-slider-desc">Softly lowers brightness so bright desktop icons and folder labels stay effortless to read.</p>
+        </div>
+      </div>
+
+      <div class="split-seg" role="group" aria-label="Quick alignment and image transform">
+        <button type="button" class="split-pill split-pill-sm" data-split-align="top" aria-pressed="false">Align Tops</button>
+        <button type="button" class="split-pill split-pill-sm" data-split-align="center" aria-pressed="true">Align Centers</button>
+        <button type="button" class="split-pill split-pill-sm" data-split-align="bottom" aria-pressed="false">Align Bottoms</button>
+        <button type="button" class="split-pill split-pill-sm" id="split-flip-btn" aria-pressed="false">Flip Horizontal</button>
+      </div>
+
+      <details class="split-adv">
+        <summary>
+          <span>Fine photo position (X / Y sliders for touch &amp; trackpad)</span>
+          <svg class="split-chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 6 8 10 12 6" /></svg>
+        </summary>
+        <div class="split-adv-body split-xy-grid">
+          <label class="split-slider" for="split-panx">
+            <span class="split-slider-head"><span>Horizontal Shift (X)</span><output id="split-panx-out">0%</output></span>
+            <input type="range" id="split-panx" min="-100" max="100" step="2" value="0" />
+          </label>
+          <label class="split-slider" for="split-pany">
+            <span class="split-slider-head"><span>Vertical Shift (Y)</span><output id="split-pany-out">0%</output></span>
+            <input type="range" id="split-pany" min="-100" max="100" step="2" value="0" />
+          </label>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- ALWAYS-VISIBLE COMPACT VERIFIED PANORAMA BAR -->
+  <div class="split-picker-bar">
+    <div class="split-picker-head">
+      <span class="split-label">Try a verified PrettyScreens panorama (1-click load)</span>
+      <div class="split-seg split-picker-tabs" role="group" aria-label="Filter built-in panoramas">
+        {pickerCategories.map((cat) => (
+          <button
+            type="button"
+            class="split-pill split-pill-sm"
+            data-picker-cat={cat.id}
+            aria-pressed={cat.id === defaultPickerTab ? 'true' : 'false'}
+          >
+            {cat.label}
           </button>
         ))}
       </div>
+    </div>
+    <div class="split-picker-grid" id="split-picker-grid">
+      {pickerItems.map((p) => (
+        <button
+          type="button"
+          class="split-pick"
+          data-split-pick
+          data-src={p.full}
+          data-slug={p.slug}
+          data-title={p.title}
+          aria-pressed="false"
+          aria-label={`Load ${p.title} (${p.width}×${p.height}) into splitter`}
+          title={`${p.title} (${p.width}×${p.height})`}
+        >
+          <img src={p.thumb} alt={p.title} width="320" height="110" loading="lazy" decoding="async" />
+        </button>
+      ))}
     </div>
   </div>
 </section>

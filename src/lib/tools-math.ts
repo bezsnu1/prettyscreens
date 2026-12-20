@@ -493,6 +493,144 @@ export interface MonitorSpec {
   height: number;
   diagonalIn?: number;
   offsetY?: number;
+  /** Optional explicit 2D virtual coordinates (for freeform Arrange Screens mode). */
+  posX?: number;
+  posY?: number;
+}
+
+export interface SnapGuide {
+  axis: 'x' | 'y';
+  pos: number;
+}
+
+export const clampPos2D = (n: number | undefined): number | undefined => {
+  if (n === undefined || !Number.isFinite(n)) return undefined;
+  return Math.max(-12000, Math.min(12000, Math.round(n)));
+};
+
+/**
+ * Resolves a 2D monitor drag with magnetic edge/center/bezel snapping, hard anti-overlap push-out,
+ * and a maximum gap clamp so monitors cannot drift into empty space and blur the wallpaper.
+ */
+export function resolveMonitorDrag2D(
+  rects: ReadonlyArray<Rect>,
+  activeIdx: number,
+  proposedX: number,
+  proposedY: number,
+  bezelGap = 0,
+): { x: number; y: number; guides: SnapGuide[] } {
+  const active = rects[activeIdx];
+  if (!active || rects.length <= 1) {
+    return { x: Math.round(proposedX), y: Math.round(proposedY), guides: [] };
+  }
+  const gap = clampBezelGap(bezelGap);
+  const others = rects.filter((_, i) => i !== activeIdx);
+
+  let x = Math.round(proposedX);
+  let y = Math.round(proposedY);
+  const w = active.w;
+  const h = active.h;
+
+  // 1. Magnetic snapping to other monitors' edges, centers, and bezel-spaced edges
+  const snapTol = Math.max(48, Math.round(Math.min(w, h) * 0.05));
+  let bestDx = snapTol + 1;
+  let snapX: number | null = null;
+  let guideX: number | null = null;
+
+  let bestDy = snapTol + 1;
+  let snapY: number | null = null;
+  let guideY: number | null = null;
+
+  for (const o of others) {
+    const xCandidates: Array<[number, number]> = [
+      [o.x, o.x],                           // left to left
+      [o.x + o.w - w, o.x + o.w],           // right to right
+      [o.x + Math.round((o.w - w) / 2), o.x + Math.round(o.w / 2)], // center X
+      [o.x + o.w + gap, o.x + o.w + gap],   // place right of neighbor with bezelGap
+      [o.x - gap - w, o.x - gap],           // place left of neighbor with bezelGap
+    ];
+    for (const [tx, gx] of xCandidates) {
+      const d = Math.abs(x - tx);
+      if (d < bestDx) {
+        bestDx = d;
+        snapX = tx;
+        guideX = gx;
+      }
+    }
+
+    const yCandidates: Array<[number, number]> = [
+      [o.y, o.y],                           // top to top
+      [o.y + o.h - h, o.y + o.h],           // bottom to bottom
+      [o.y + Math.round((o.h - h) / 2), o.y + Math.round(o.h / 2)], // center Y
+      [o.y + o.h + gap, o.y + o.h + gap],   // place below neighbor with bezelGap
+      [o.y - gap - h, o.y - gap],           // place above neighbor with bezelGap
+    ];
+    for (const [ty, gy] of yCandidates) {
+      const d = Math.abs(y - ty);
+      if (d < bestDy) {
+        bestDy = d;
+        snapY = ty;
+        guideY = gy;
+      }
+    }
+  }
+
+  const guides: SnapGuide[] = [];
+  if (snapX !== null && guideX !== null) {
+    x = snapX;
+    guides.push({ axis: 'x', pos: guideX });
+  }
+  if (snapY !== null && guideY !== null) {
+    y = snapY;
+    guides.push({ axis: 'y', pos: guideY });
+  }
+
+  // 2. Hard anti-overlap guard: push active rect out along minimum penetration axis preserving bezelGap
+  for (let pass = 0; pass < 4; pass++) {
+    let moved = false;
+    for (const o of others) {
+      const overlapX = Math.min(x + w, o.x + o.w + gap) - Math.max(x, o.x - gap);
+      const overlapY = Math.min(y + h, o.y + o.h + gap) - Math.max(y, o.y - gap);
+      if (overlapX > 0 && overlapY > 0) {
+        const pushLeft = o.x - gap - w;
+        const pushRight = o.x + o.w + gap;
+        const pushUp = o.y - gap - h;
+        const pushDown = o.y + o.h + gap;
+        const options = [
+          { nx: pushLeft, ny: y, dist: Math.abs(x - pushLeft) },
+          { nx: pushRight, ny: y, dist: Math.abs(x - pushRight) },
+          { nx: x, ny: pushUp, dist: Math.abs(y - pushUp) },
+          { nx: x, ny: pushDown, dist: Math.abs(y - pushDown) },
+        ].sort((a, b) => a.dist - b.dist);
+        x = Math.round(options[0].nx);
+        y = Math.round(options[0].ny);
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+
+  // 3. Reasonable gap limit: keep active monitor within maxGap of its nearest neighbor
+  const maxGap = Math.max(gap + 420, Math.round(Math.min(w, h) * 0.45));
+  let nearest = others[0];
+  let bestDistSq = Infinity;
+  for (const o of others) {
+    const gx = Math.max(0, o.x - (x + w), x - (o.x + o.w));
+    const gy = Math.max(0, o.y - (y + h), y - (o.y + o.h));
+    const d2 = gx * gx + gy * gy;
+    if (d2 < bestDistSq) {
+      bestDistSq = d2;
+      nearest = o;
+    }
+  }
+  if (nearest) {
+    if (x > nearest.x + nearest.w + maxGap) x = nearest.x + nearest.w + maxGap;
+    else if (x + w < nearest.x - maxGap) x = nearest.x - maxGap - w;
+    if (y > nearest.y + nearest.h + maxGap) y = nearest.y + nearest.h + maxGap;
+    else if (y + h < nearest.y - maxGap) y = nearest.y - maxGap - h;
+  }
+
+  return { x: Math.round(x), y: Math.round(y), guides };
 }
 
 export interface MultiSplitInput {
@@ -728,6 +866,8 @@ export function computeMultiSplitLayout(input: MultiSplitInput): MultiSplitLayou
       diagonalIn,
       ppi,
       offsetY,
+      posX: clampPos2D(m.posX),
+      posY: clampPos2D(m.posY),
     };
   });
 
@@ -744,8 +884,11 @@ export function computeMultiSplitLayout(input: MultiSplitInput): MultiSplitLayou
     };
   });
 
+  const hasExplicit2D = sized.every((m) => m.posX !== undefined && m.posY !== undefined);
   let rawRects: Rect[] = [];
-  if (arrangement === 'horizontal') {
+  if (hasExplicit2D) {
+    rawRects = sized.map((m) => ({ x: m.posX!, y: m.posY!, w: m.virtW, h: m.virtH }));
+  } else if (arrangement === 'horizontal') {
     const maxH = Math.max(...sized.map((m) => m.virtH));
     let cursorX = 0;
     rawRects = sized.map((m) => {
@@ -838,7 +981,8 @@ export interface SplitterUrlState {
   usePhysicalScale?: boolean;
   flipH?: boolean;
   dimPct?: number;
-  monitors?: Array<{ width: number; height: number; diagonalIn?: number; offsetY?: number }>;
+  monitors?: Array<{ width: number; height: number; diagonalIn?: number; offsetY?: number; posX?: number; posY?: number }>;
+  positions?: Array<{ x: number; y: number }>;
 }
 
 export function serializeSplitterState(state: SplitterUrlState): string {
@@ -859,6 +1003,19 @@ export function serializeSplitterState(state: SplitterUrlState): string {
       })
       .join(',');
     p.set('m', encoded);
+  }
+  const posList =
+    state.positions?.length
+      ? state.positions
+      : state.monitors?.every((m) => m.posX !== undefined && m.posY !== undefined)
+        ? state.monitors.map((m) => ({ x: m.posX!, y: m.posY! }))
+        : undefined;
+  if (posList && posList.length >= 2) {
+    const posStr = posList
+      .slice(0, 3)
+      .map((pt) => `${clampPos2D(pt.x) ?? 0},${clampPos2D(pt.y) ?? 0}`)
+      .join(';');
+    p.set('pos', posStr);
   }
   if (state.arrangement === 'stacked') p.set('arr', 'stacked');
   if (state.bezelGap) p.set('bezel', String(clampBezelGap(state.bezelGap)));
@@ -908,6 +1065,28 @@ export function parseSplitterState(search: string): SplitterUrlState {
       })
       .filter((x): x is NonNullable<typeof x> => Boolean(x));
     if (parsed.length >= 2) out.monitors = parsed;
+  }
+  const rawPos = p.get('pos');
+  if (rawPos) {
+    const pts = rawPos
+      .split(';')
+      .slice(0, 3)
+      .map((pair) => {
+        const [x, y] = pair.split(',').map(Number);
+        const cx = clampPos2D(x);
+        const cy = clampPos2D(y);
+        return cx !== undefined && cy !== undefined ? { x: cx, y: cy } : null;
+      })
+      .filter((x): x is { x: number; y: number } => Boolean(x));
+    if (pts.length >= 2) {
+      out.positions = pts;
+      if (out.monitors && out.monitors.length === pts.length) {
+        out.monitors.forEach((m, i) => {
+          m.posX = pts[i].x;
+          m.posY = pts[i].y;
+        });
+      }
+    }
   }
   return out;
 }

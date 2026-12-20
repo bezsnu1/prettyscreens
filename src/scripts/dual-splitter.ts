@@ -11,9 +11,12 @@ import {
   clampZoomPct,
   computeMultiSplitLayout,
   parseSplitterState,
+  resolveMonitorDrag2D,
   resolveSplitterPreset,
   serializeSplitterState,
   type MonitorSpec,
+  type Rect,
+  type SnapGuide,
   type SplitArrangement,
   type VerticalAlign,
 } from '../lib/tools-math';
@@ -57,13 +60,23 @@ if (root) {
   const flipBtn = document.getElementById('split-flip-btn') as HTMLButtonElement | null;
   const resetBtn = document.getElementById('split-reset-btn') as HTMLButtonElement | null;
   const dlZipBtn = document.getElementById('split-dl-zip') as HTMLButtonElement | null;
+  const dlZipTitle = document.getElementById('split-dl-zip-title');
   const dlSpanBtn = document.getElementById('split-dl-span') as HTMLButtonElement | null;
+  const dlSpanTitle = document.getElementById('split-dl-span-title');
+  const spanNoteEl = document.getElementById('split-span-note');
+  const sumBezelEl = document.getElementById('split-sum-bezel');
+  const sumZoomEl = document.getElementById('split-sum-zoom');
+  const sumFmtEl = document.getElementById('split-sum-fmt');
+  const stageTipEl = document.getElementById('split-stage-tip');
   const indivBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dl-monitor]'));
   const statusEl = document.getElementById('split-status');
   const sourceMetaEl = document.getElementById('split-source-meta');
   const sharpnessEl = document.getElementById('split-sharpness');
   const outputMetaEl = document.getElementById('split-output-meta');
   const pickerGrid = document.getElementById('split-picker-grid');
+  const stageModeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-stage-mode]'));
+  const dockTabBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dock-tab]'));
+  const dockPanels = Array.from(root.querySelectorAll<HTMLElement>('[data-dock-panel]'));
   const layoutBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-split-layout]'));
   const presetBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-split-preset]'));
   const alignBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-split-align]'));
@@ -84,6 +97,8 @@ if (root) {
 
   const defaultPresetId = root.getAttribute('data-default-preset') || 'dual-1440p';
   const defaultBezelVal = clampBezelGap(Number(root.getAttribute('data-default-bezel') || '40'));
+  const defaultStageMode: 'frame' | 'arrange' =
+    root.getAttribute('data-default-stage-mode') === 'arrange' ? 'arrange' : 'frame';
 
   let currentImg: HTMLImageElement | null = null;
   let currentSlug = 'dual-monitor';
@@ -95,6 +110,10 @@ if (root) {
   let align: VerticalAlign = 'center';
   let flipH = false;
   let format: 'png' | 'jpg' = 'png';
+  let stageMode: 'frame' | 'arrange' = defaultStageMode;
+  let customPositions: Array<{ x: number; y: number }> | null = null;
+  let selectedMonitorIdx = 0;
+  let activeGuides: SnapGuide[] = [];
   let exporting = false;
   let loadSeq = 0;
   let catalogCache: SearchIndexItem[] | null = null;
@@ -102,6 +121,26 @@ if (root) {
 
   const setStatus = (msg: string) => {
     if (statusEl) statusEl.textContent = msg;
+  };
+
+  const setStageMode = (next: 'frame' | 'arrange') => {
+    stageMode = next;
+    stageModeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-stage-mode') === next)));
+    dropzone?.setAttribute('data-mode', next);
+    if (stageTipEl) {
+      stageTipEl.textContent =
+        next === 'arrange'
+          ? 'Drag any monitor to arrange · Edges snap automatically'
+          : 'Drag to pan photo · Scroll over preview to zoom';
+    }
+    renderPreview();
+  };
+
+  const setDockTab = (tab: 'layout' | 'framing') => {
+    dockTabBtns.forEach((b) => b.setAttribute('aria-selected', String(b.getAttribute('data-dock-tab') === tab)));
+    dockPanels.forEach((p) => {
+      p.hidden = p.getAttribute('data-dock-panel') !== tab;
+    });
   };
 
   const getMonitorLabel = (idx: number, count: number, arr: SplitArrangement): string => {
@@ -121,6 +160,9 @@ if (root) {
       height: clampToolDim(Number(m.h?.value), 1440),
       diagonalIn: clampDiagonalIn(Number(m.diag?.value)),
       offsetY: clampMonitorOffset(Number(m.off?.value)),
+      ...(customPositions && customPositions.length === monitorCount
+        ? { posX: customPositions[idx].x, posY: customPositions[idx].y }
+        : {}),
     }));
 
   const getControlState = () => ({
@@ -139,6 +181,11 @@ if (root) {
   const syncLayoutButtons = () => {
     const mode = arrangement === 'stacked' ? 'stacked' : monitorCount === 3 ? 'triple' : 'dual';
     layoutBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-split-layout') === mode)));
+    // Filter presets to only show those matching the chosen screen count / layout
+    presetBtns.forEach((b) => {
+      const grp = b.getAttribute('data-preset-group') || 'dual';
+      b.hidden = grp !== mode;
+    });
     monCards.forEach((m, idx) => {
       if (m.card) m.card.hidden = idx >= monitorCount;
       if (m.title) m.title.textContent = `${getMonitorLabel(idx, monitorCount, arrangement)} Monitor`;
@@ -160,6 +207,7 @@ if (root) {
     const preset = resolveSplitterPreset(id);
     arrangement = preset.arrangement;
     monitorCount = preset.monitors.length >= 3 ? 3 : 2;
+    customPositions = null;
     if (ppiToggle) ppiToggle.checked = preset.usePhysicalScale;
     preset.monitors.forEach((pm, idx) => {
       const card = monCards[idx];
@@ -176,8 +224,14 @@ if (root) {
     syncPresetButtons(preset.id);
   };
 
-  let lastDrawScale = 1;
-  let lastCanvasSize = { cw: 900, ch: 320 };
+  let lastDrawGeom = {
+    padX: 28,
+    padTop: 28,
+    drawScale: 1,
+    cw: 920,
+    ch: 360,
+    rects: [] as Array<{ idx: number; x: number; y: number; w: number; h: number; virt: Rect }>,
+  };
 
   const syncLabels = (layout: ReturnType<typeof computeMultiSplitLayout>) => {
     if (bezelOut) bezelOut.textContent = `${layout.bezelGap} px`;
@@ -185,7 +239,11 @@ if (root) {
     if (panXOut) panXOut.textContent = `${layout.panX > 0 ? '+' : ''}${layout.panX}%`;
     if (panYOut) panYOut.textContent = `${layout.panY > 0 ? '+' : ''}${layout.panY}%`;
     if (dimOut) dimOut.textContent = `${layout.dimPct}%`;
+    if (sumBezelEl) sumBezelEl.textContent = `${layout.bezelGap}px`;
+    if (sumZoomEl) sumZoomEl.textContent = `${layout.zoom}%`;
+    if (sumFmtEl) sumFmtEl.textContent = format.toUpperCase();
     if (flipBtn) flipBtn.setAttribute('aria-pressed', String(flipH));
+
     monCards.forEach((m, idx) => {
       if (m.offOut && m.off) m.offOut.textContent = `${clampMonitorOffset(Number(m.off.value))} px`;
       if (m.title && layout.monitors[idx]) {
@@ -208,15 +266,39 @@ if (root) {
       btn.textContent = `${mon.label} (${mon.width}×${mon.height})`;
     });
 
-    if (dlZipBtn) {
-      dlZipBtn.textContent = `Download All (.ZIP · ${layout.monitors.length} screens)`;
+    if (dlZipTitle) {
+      dlZipTitle.textContent = `Download All (.ZIP · ${layout.monitors.length} files)`;
     }
+
+    const spanW =
+      layout.arrangement === 'horizontal'
+        ? layout.monitors.reduce((s, m) => s + m.width, 0)
+        : Math.max(...layout.monitors.map((m) => m.width));
+    const spanH =
+      layout.arrangement === 'horizontal'
+        ? Math.max(...layout.monitors.map((m) => m.height))
+        : layout.monitors.reduce((s, m) => s + m.height, 0);
+    if (dlSpanTitle) {
+      dlSpanTitle.textContent = `Single Span Image (${spanW}×${spanH})`;
+    }
+
+    const isMixedOr2D =
+      Boolean(customPositions) ||
+      layout.monitors.some((m) => m.width !== layout.monitors[0].width || m.height !== layout.monitors[0].height);
+    if (spanNoteEl) {
+      spanNoteEl.hidden = !isMixedOr2D;
+    }
+
     if (outputMetaEl) {
-      const summary = layout.monitors.map((m) => `${m.label} ${m.width}×${m.height}`).join(' · ');
-      outputMetaEl.textContent = `${summary}${layout.bezelGap ? ` · Bezel ${layout.bezelGap}px` : ''}`;
+      outputMetaEl.textContent = layout.monitors.map((m) => `${m.label} ${m.width}×${m.height}`).join(' · ');
     }
     if (sharpnessEl) {
-      sharpnessEl.textContent = layout.sharpness.label;
+      sharpnessEl.textContent =
+        layout.sharpness.level === 'sharp'
+          ? 'Sharp · 1:1'
+          : layout.sharpness.level === 'good'
+            ? `Good · ${Math.round(layout.sharpness.ratio * 100)}%`
+            : `Upscaled · ${Math.round(layout.sharpness.ratio * 100)}%`;
       sharpnessEl.setAttribute('data-level', layout.sharpness.level);
     }
   };
@@ -262,22 +344,20 @@ if (root) {
     if (!ctx) return;
 
     const maxPreviewW = 920;
-    const maxPreviewH = arrangement === 'stacked' ? 480 : 420;
-    const padX = 24;
-    const padTop = 22;
-    const padBottom = 34;
+    const maxPreviewH = arrangement === 'stacked' || customPositions ? 440 : 380;
+    const padX = stageMode === 'arrange' ? 40 : 24;
+    const padTop = stageMode === 'arrange' ? 32 : 22;
+    const padBottom = 36;
 
     const drawScale = Math.min(
       (maxPreviewW - padX * 2) / Math.max(1, layout.totalW),
       (maxPreviewH - padTop - padBottom) / Math.max(1, layout.totalH),
     );
-    lastDrawScale = drawScale;
 
-    const contentW = Math.max(220, Math.round(layout.totalW * drawScale));
-    const contentH = Math.max(110, Math.round(layout.totalH * drawScale));
+    const contentW = Math.max(240, Math.round(layout.totalW * drawScale));
+    const contentH = Math.max(130, Math.round(layout.totalH * drawScale));
     const cw = contentW + padX * 2;
     const ch = contentH + padTop + padBottom;
-    lastCanvasSize = { cw, ch };
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(cw * dpr);
@@ -292,15 +372,30 @@ if (root) {
     ctx.fillStyle = '#0a0a0c';
     ctx.fillRect(0, 0, cw, ch);
 
-    for (const mon of layout.monitors) {
+    // Subtle dotted workspace grid in Arrange Screens mode
+    if (stageMode === 'arrange') {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      const step = 18;
+      for (let gx = 12; gx < cw; gx += step) {
+        for (let gy = 12; gy < ch; gy += step) {
+          ctx.fillRect(gx, gy, 1.5, 1.5);
+        }
+      }
+    }
+
+    const drawnRects: typeof lastDrawGeom.rects = [];
+
+    layout.monitors.forEach((mon, idx) => {
       const x = padX + Math.round(mon.virt.x * drawScale);
       const y = padTop + Math.round(mon.virt.y * drawScale);
       const w = Math.max(28, Math.round(mon.virt.w * drawScale));
       const h = Math.max(28, Math.round(mon.virt.h * drawScale));
+      drawnRects.push({ idx, x, y, w, h, virt: mon.virt });
 
+      const isSelected = stageMode === 'arrange' && idx === selectedMonitorIdx;
       ctx.fillStyle = '#19191f';
-      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = isSelected ? '#2997ff' : 'rgba(255,255,255,0.18)';
+      ctx.lineWidth = isSelected ? 2.2 : 1.5;
       ctx.beginPath();
       ctx.roundRect(x - 3, y - 3, w + 6, h + 6, 7);
       ctx.fill();
@@ -331,15 +426,48 @@ if (root) {
       }
       ctx.restore();
 
-      ctx.fillStyle = 'rgba(245,245,247,0.84)';
+      // Subtle top drag handle (grip) in Arrange Screens mode
+      if (stageMode === 'arrange') {
+        const gripW = Math.min(34, Math.max(18, Math.round(w * 0.22)));
+        const gx = x + Math.round((w - gripW) / 2);
+        const gy = y + 6;
+        ctx.fillStyle = isSelected ? 'rgba(41, 151, 255, 0.92)' : 'rgba(255, 255, 255, 0.55)';
+        ctx.beginPath();
+        ctx.roundRect(gx, gy, gripW, 4, 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = isSelected ? '#66b3ff' : 'rgba(245,245,247,0.84)';
       ctx.font = '600 11px system-ui, -apple-system, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(`${mon.label} (${mon.width}×${mon.height})`, x + w / 2, y + h + 18);
-    }
+    });
 
-    // Subtle bezel seam indicators
-    if (layout.bezelGap > 0) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.24)';
+    lastDrawGeom = { padX, padTop, drawScale, cw, ch, rects: drawnRects };
+
+    // Magnetic snap guides during Arrange Screens drag
+    if (stageMode === 'arrange' && activeGuides.length) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(41, 151, 255, 0.88)';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 4]);
+      for (const g of activeGuides) {
+        ctx.beginPath();
+        if (g.axis === 'x') {
+          const lx = padX + g.pos * drawScale;
+          ctx.moveTo(lx, 8);
+          ctx.lineTo(lx, ch - 8);
+        } else {
+          const ly = padTop + g.pos * drawScale;
+          ctx.moveTo(8, ly);
+          ctx.lineTo(cw - 8, ly);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (layout.bezelGap > 0 && !customPositions) {
+      // Subtle bezel seam indicators for standard layouts
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
       ctx.setLineDash([4, 4]);
       for (let i = 0; i < layout.monitors.length - 1; i++) {
         const a = layout.monitors[i].virt;
@@ -378,7 +506,7 @@ if (root) {
       if (sourceMetaEl) {
         sourceMetaEl.textContent = `Source: ${im.naturalWidth}×${im.naturalHeight} px`;
       }
-      setStatus('Ready. Drag the preview to pan, adjust bezel gap, or download ZIP.');
+      setStatus('Ready to export');
       renderPreview();
     };
     im.onerror = () => {
@@ -388,47 +516,108 @@ if (root) {
     im.src = src;
   };
 
-  // ---- Direct canvas drag-to-pan + wheel zoom ----------------------------------------------
+  // ---- Interactive canvas: Frame Photo (pan + zoom) & Arrange Screens (2D drag + snap) ----
   if (canvas) {
-    let dragging = false;
-    let startX = 0;
-    let startY = 0;
-    let startPanX = 0;
-    let startPanY = 0;
+    type CanvasDrag =
+      | { mode: 'frame'; startX: number; startY: number; startPanX: number; startPanY: number }
+      | { mode: 'arrange'; idx: number; startX: number; startY: number; origRects: Rect[] };
+    let activeDrag: CanvasDrag | null = null;
+
+    const toLogical = (e: PointerEvent) => {
+      const r = canvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - r.left) / Math.max(1, r.width)) * lastDrawGeom.cw,
+        y: ((e.clientY - r.top) / Math.max(1, r.height)) * lastDrawGeom.ch,
+      };
+    };
+
+    const hitMonitor = (lx: number, ly: number): number => {
+      for (let i = lastDrawGeom.rects.length - 1; i >= 0; i--) {
+        const m = lastDrawGeom.rects[i];
+        if (lx >= m.x - 6 && lx <= m.x + m.w + 6 && ly >= m.y - 6 && ly <= m.y + m.h + 6) {
+          return m.idx;
+        }
+      }
+      return -1;
+    };
 
     canvas.addEventListener('pointerdown', (e) => {
       if (!currentImg) return;
-      dragging = true;
-      startX = e.clientX;
-      startY = e.clientY;
-      startPanX = Number(panXInput?.value || 0);
-      startPanY = Number(panYInput?.value || 0);
+      const pt = toLogical(e);
+
+      if (stageMode === 'arrange') {
+        const hit = hitMonitor(pt.x, pt.y);
+        if (hit < 0) return; // Allow page scroll on touch when tapping outside monitor frames
+        selectedMonitorIdx = hit;
+        const origRects = lastDrawGeom.rects.map((r) => ({ ...r.virt }));
+        activeDrag = { mode: 'arrange', idx: hit, startX: e.clientX, startY: e.clientY, origRects };
+        canvas.classList.add('is-dragging');
+        canvas.setPointerCapture?.(e.pointerId);
+        renderPreview();
+        return;
+      }
+
+      if (e.pointerType === 'touch') {
+        // On touch in Frame mode, capture drag only when touching inside a monitor frame
+        if (hitMonitor(pt.x, pt.y) < 0) return;
+      }
+      activeDrag = {
+        mode: 'frame',
+        startX: e.clientX,
+        startY: e.clientY,
+        startPanX: Number(panXInput?.value || 0),
+        startPanY: Number(panYInput?.value || 0),
+      };
       canvas.classList.add('is-dragging');
       canvas.setPointerCapture?.(e.pointerId);
     });
 
     canvas.addEventListener('pointermove', (e) => {
-      if (!dragging || !currentImg) return;
-      const rect = canvas.getBoundingClientRect();
-      const cssToLogical = lastCanvasSize.cw / Math.max(1, rect.width);
-      const dx = (e.clientX - startX) * cssToLogical;
-      const dy = (e.clientY - startY) * cssToLogical;
-      // Moving mouse right pulls image right -> view window moves left (-panX).
-      const sens = Math.max(120, lastCanvasSize.cw * 0.45);
-      const nextX = clampPanPct(startPanX - (dx / sens) * 140);
-      const nextY = clampPanPct(startPanY - (dy / sens) * 140);
+      if (!activeDrag || !currentImg) return;
+      const r = canvas.getBoundingClientRect();
+      const cssToLogical = lastDrawGeom.cw / Math.max(1, r.width);
+      const dx = (e.clientX - activeDrag.startX) * cssToLogical;
+      const dy = (e.clientY - activeDrag.startY) * cssToLogical;
+
+      if (activeDrag.mode === 'arrange') {
+        const dragIdx = activeDrag.idx;
+        const scale = Math.max(0.01, lastDrawGeom.drawScale);
+        const orig = activeDrag.origRects[dragIdx];
+        const proposedX = orig.x + dx / scale;
+        const proposedY = orig.y + dy / scale;
+        const bezel = clampBezelGap(Number(bezelInput?.value));
+        const resolved = resolveMonitorDrag2D(activeDrag.origRects, dragIdx, proposedX, proposedY, bezel);
+        activeGuides = resolved.guides;
+        const nextPositions = activeDrag.origRects.map((rect, i) =>
+          i === dragIdx ? { x: resolved.x, y: resolved.y } : { x: rect.x, y: rect.y },
+        );
+        customPositions = nextPositions;
+        syncPresetButtons('custom');
+        renderPreview();
+        return;
+      }
+
+      const sens = Math.max(120, lastDrawGeom.cw * 0.45);
+      const nextX = clampPanPct(activeDrag.startPanX - (dx / sens) * 140);
+      const nextY = clampPanPct(activeDrag.startPanY - (dy / sens) * 140);
       if (panXInput) panXInput.value = String(nextX);
       if (panYInput) panYInput.value = String(nextY);
       renderPreview();
     });
 
     const endDrag = (e: PointerEvent) => {
-      if (!dragging) return;
-      dragging = false;
+      if (!activeDrag) return;
+      const wasArrange = activeDrag.mode === 'arrange';
+      activeDrag = null;
+      activeGuides = [];
       canvas.classList.remove('is-dragging');
       try {
         canvas.releasePointerCapture?.(e.pointerId);
       } catch {}
+      if (wasArrange) {
+        renderPreview();
+        setStatus('Updated 2D screen arrangement.');
+      }
     };
     canvas.addEventListener('pointerup', endDrag);
     canvas.addEventListener('pointercancel', endDrag);
@@ -436,11 +625,10 @@ if (root) {
     canvas.addEventListener(
       'wheel',
       (e) => {
-        if (!currentImg || !zoomInput) return;
+        if (!currentImg || !zoomInput || stageMode !== 'frame') return;
         const cur = clampZoomPct(Number(zoomInput.value));
         const delta = e.deltaY < 0 ? 6 : -6;
         const next = clampZoomPct(cur + delta);
-        // Only prevent scroll if zoom actually changed so scrolling down at 100% never traps the page.
         if (next === cur) return;
         e.preventDefault();
         zoomInput.value = String(next);
@@ -450,7 +638,7 @@ if (root) {
     );
   }
 
-  // ---- File upload & dropzone --------------------------------------------------------------
+  // ---- File upload & full-stage drag-and-drop ----------------------------------------------
   const handleFile = (file: File | null | undefined) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
@@ -469,22 +657,46 @@ if (root) {
   });
 
   if (dropzone) {
-    dropzone.addEventListener('dragover', (e) => {
+    let dragDepth = 0;
+    dropzone.addEventListener('dragenter', (e) => {
       e.preventDefault();
+      dragDepth += 1;
       dropzone.classList.add('is-drag');
     });
-    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('is-drag'));
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+    });
+    dropzone.addEventListener('dragleave', () => {
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) dropzone.classList.remove('is-drag');
+    });
     dropzone.addEventListener('drop', (e) => {
       e.preventDefault();
+      dragDepth = 0;
       dropzone.classList.remove('is-drag');
       handleFile(e.dataTransfer?.files?.[0]);
     });
   }
 
-  // ---- Layout, presets, rotate, swap, detect, share ---------------------------------------
+  // ---- Stage mode, dock tabs, layout, presets, rotate, swap, detect, share -----------------
+  stageModeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const m = btn.getAttribute('data-stage-mode') === 'arrange' ? 'arrange' : 'frame';
+      setStageMode(m);
+    });
+  });
+
+  dockTabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tab = btn.getAttribute('data-dock-tab') === 'framing' ? 'framing' : 'layout';
+      setDockTab(tab);
+    });
+  });
+
   layoutBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const mode = btn.getAttribute('data-split-layout');
+      customPositions = null;
       if (mode === 'triple') {
         arrangement = 'horizontal';
         monitorCount = 3;
@@ -515,6 +727,7 @@ if (root) {
       const oldW = m.w.value;
       m.w.value = m.h.value;
       m.h.value = oldW;
+      customPositions = null;
       syncPresetButtons('custom');
       renderPreview();
       setStatus(`Rotated monitor ${idx + 1} to ${m.w.value}×${m.h.value}.`);
@@ -522,6 +735,7 @@ if (root) {
 
     [m.w, m.h, m.diag, m.off].forEach((inp) => {
       inp?.addEventListener('input', () => {
+        customPositions = null;
         syncPresetButtons('custom');
         renderPreview();
       });
@@ -548,12 +762,16 @@ if (root) {
     swapVal(a.h, b.h);
     swapVal(a.diag, b.diag);
     swapVal(a.off, b.off);
+    customPositions = null;
     syncPresetButtons('custom');
     renderPreview();
     setStatus('Swapped monitor order.');
   });
 
-  ppiToggle?.addEventListener('change', renderPreview);
+  ppiToggle?.addEventListener('change', () => {
+    customPositions = null;
+    renderPreview();
+  });
   [bezelInput, zoomInput, panXInput, panYInput, dimInput].forEach((inp) => {
     inp?.addEventListener('input', renderPreview);
   });
@@ -561,6 +779,7 @@ if (root) {
   alignBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       align = (btn.getAttribute('data-split-align') as VerticalAlign) || 'center';
+      customPositions = null;
       alignBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       renderPreview();
     });
@@ -575,10 +794,12 @@ if (root) {
     btn.addEventListener('click', () => {
       format = btn.getAttribute('data-split-fmt') === 'jpg' ? 'jpg' : 'png';
       fmtBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      if (sumFmtEl) sumFmtEl.textContent = format.toUpperCase();
     });
   });
 
   resetBtn?.addEventListener('click', () => {
+    customPositions = null;
     if (bezelInput) bezelInput.value = String(defaultBezelVal);
     if (zoomInput) zoomInput.value = '100';
     if (panXInput) panXInput.value = '0';
@@ -591,7 +812,7 @@ if (root) {
     align = 'center';
     alignBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-split-align') === 'center')));
     renderPreview();
-    setStatus('Reset framing to defaults.');
+    setStatus('Reset framing & screen positions to defaults.');
   });
 
   detectBtn?.addEventListener('click', async () => {
@@ -606,6 +827,7 @@ if (root) {
           const spreadY = Math.max(...ys) - Math.min(...ys);
           arrangement = spreadY > spreadX && ordered.length === 2 ? 'stacked' : 'horizontal';
           monitorCount = ordered.length >= 3 ? 3 : 2;
+          customPositions = null;
           ordered.forEach((s, idx) => {
             const dpr = Math.max(1, Math.min(4, s.devicePixelRatio || 1));
             const m = monCards[idx];
@@ -622,7 +844,7 @@ if (root) {
           return;
         }
       } catch {
-        // User declined permission or browser restricted multi-screen API; fall back cleanly.
+        // Fallback cleanly when permission is declined
       }
     }
 
@@ -635,6 +857,7 @@ if (root) {
     });
     if (monCards[0].w) monCards[0].w.value = String(clampToolDim(m.physicalW, 1920));
     if (monCards[0].h) monCards[0].h.value = String(clampToolDim(m.physicalH, 1080));
+    customPositions = null;
     syncPresetButtons('custom');
     renderPreview();
     const msg = `Applied your current screen (${m.physicalW}×${m.physicalH}, ${m.aspectRatio}) to Monitor 1.`;
@@ -661,7 +884,10 @@ if (root) {
         height: m.height,
         diagonalIn: m.diagonalIn,
         offsetY: m.offsetY,
+        posX: m.posX,
+        posY: m.posY,
       })),
+      ...(customPositions ? { positions: customPositions } : {}),
     });
     const shareUrl = `${window.location.origin}${window.location.pathname}${qs ? `?${qs}` : ''}`;
     history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`);
@@ -670,7 +896,7 @@ if (root) {
       setStatus('Copied shareable setup link to clipboard.');
       win.whToast?.('Copied setup link');
     } catch {
-      setStatus(`Setup URL updated in address bar: ${shareUrl}`);
+      setStatus(`Setup URL updated in address bar.`);
     }
   });
 
@@ -775,7 +1001,6 @@ if (root) {
     setStatus('Rendering single combined span image…');
     const off = document.createElement('canvas');
     try {
-      // Combine actual monitor pixel sizes side-by-side or stacked (respecting max canvas dim 11520).
       let outW =
         layout.arrangement === 'horizontal'
           ? layout.monitors.reduce((s, m) => s + m.width, 0)
@@ -867,7 +1092,6 @@ if (root) {
     catalogPromise ??= fetch(getSearchIndexUrl())
       .then((r) => (r.ok ? (r.json() as Promise<SearchIndexItem[]>) : []))
       .then((raw) => {
-        // Strict /motivation/ isolation + landscape only.
         catalogCache = (Array.isArray(raw) ? raw : []).filter(
           (w) =>
             w.orientation === 'landscape' &&
@@ -932,7 +1156,6 @@ if (root) {
             })()
           : filteredRaw
               .sort((a, b) => {
-                // Prefer 32:9 panoramas first in thematic tabs, then sharp 21:9/4K.
                 const ra = a.width / Math.max(1, a.height) >= 2.8 ? 1 : 0;
                 const rb = b.width / Math.max(1, b.height) >= 2.8 ? 1 : 0;
                 return rb - ra || b.width - a.width;
@@ -950,7 +1173,7 @@ if (root) {
     });
   });
 
-  // ---- Initial state from preset + URL params (?bg=<slug>, ?preset=..., ?m=...) ------------
+  // ---- Initial state from preset + URL params (?bg=<slug>, ?preset=..., ?m=..., ?pos=...) --
   const urlState = parseSplitterState(window.location.search);
   applyPreset(urlState.preset || defaultPresetId, urlState.bezelGap ?? defaultBezelVal);
 
@@ -966,6 +1189,9 @@ if (root) {
       if (card.off && um.offsetY !== undefined) card.off.value = String(um.offsetY);
     });
     syncPresetButtons('custom');
+  }
+  if (urlState.positions && urlState.positions.length === monitorCount) {
+    customPositions = urlState.positions.map((pt) => ({ x: pt.x, y: pt.y }));
   }
   if (urlState.usePhysicalScale !== undefined && ppiToggle) ppiToggle.checked = urlState.usePhysicalScale;
   if (urlState.zoom !== undefined && zoomInput) zoomInput.value = String(urlState.zoom);

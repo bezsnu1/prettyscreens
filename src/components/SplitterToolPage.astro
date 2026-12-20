@@ -14,6 +14,12 @@ interface Props {
 }
 
 const page = getSplitterPage(Astro.props.slug);
+const defaultStageMode: 'frame' | 'arrange' =
+  page.slug === 'mac-dual-monitor-wallpaper-splitter' ||
+  page.slug === 'vertical-horizontal-wallpaper-splitter' ||
+  page.slug === 'stacked-monitor-wallpaper-splitter'
+    ? 'arrange'
+    : 'frame';
 const all = await getBrowseWallpapers();
 const gridItems = curateOrder(
   page.defaultPickerTab === '4k'
@@ -68,16 +74,19 @@ const jsonLd = [
     <span aria-current="page">{page.breadcrumbLabel}</span>
   </nav>
 
-  <header class="tool-head">
-    <h1>{page.h1}</h1>
+  <header class="tool-head tool-head-compact">
+    <div class="tool-head-top">
+      <h1>{page.h1}</h1>
+      <span class="tool-privacy-note"><span class="tool-privacy-dot" aria-hidden="true"></span>Runs 100% locally in your browser</span>
+    </div>
     <p class="tool-lead">{page.lead}</p>
-    <span class="tool-privacy-note">Runs 100% locally in your browser — your image never leaves your device</span>
   </header>
 
   <DualSplitterApp
     defaultPreset={page.defaultPreset}
     defaultBezel={page.defaultBezel}
     defaultPickerTab={page.defaultPickerTab}
+    defaultStageMode={defaultStageMode}
     workspaceLabel={`${page.breadcrumbLabel} workspace`}
   />
 

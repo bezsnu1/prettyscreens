@@ -11,6 +11,7 @@ import {
   formatAspectRatio,
   formatDprLabel,
   parseSplitterState,
+  resolveMonitorDrag2D,
   resolveSplitterPreset,
   serializeSplitterState,
 } from '../src/lib/tools-math.ts';
@@ -297,4 +298,62 @@ test('buildZipArchive produces valid STORE ZIP headers, CRC-32 checksums, and se
   const firstNameLen = view.getUint16(26, true);
   const extractedA = zip.slice(30 + firstNameLen, 30 + firstNameLen + payloadA.length);
   assert.deepEqual(extractedA, payloadA);
+});
+
+test('2D Arrange Screens layout: computeMultiSplitLayout posX/posY, anti-overlap, snap, gap limit, and URL round-trip', () => {
+  const layout2d = computeMultiSplitLayout({
+    imgW: 5120,
+    imgH: 2880,
+    bezelGap: 40,
+    monitors: [
+      { id: 'm1', label: 'Main', width: 2560, height: 1440, posX: 0, posY: 0 },
+      { id: 'm2', label: 'Side', width: 1920, height: 1080, posX: 2600, posY: 500 },
+    ],
+  });
+  assert.equal(layout2d.totalW, 2600 + 1920);
+  assert.equal(layout2d.totalH, 500 + 1080);
+  assert.equal(layout2d.monitors[0].virt.x, 0);
+  assert.equal(layout2d.monitors[0].virt.y, 0);
+  assert.equal(layout2d.monitors[1].virt.x, 2600);
+  assert.equal(layout2d.monitors[1].virt.y, 500);
+
+  // Anti-overlap: dragging monitor 2 onto monitor 1 pushes it cleanly outside with bezelGap
+  const rects = [
+    { x: 0, y: 0, w: 2560, h: 1440 },
+    { x: 2600, y: 0, w: 1920, h: 1080 },
+  ];
+  const pushed = resolveMonitorDrag2D(rects, 1, 2000, 100, 40);
+  const overlaps =
+    pushed.x < rects[0].x + rects[0].w + 40 &&
+    pushed.x + rects[1].w > rects[0].x - 40 &&
+    pushed.y < rects[0].y + rects[0].h + 40 &&
+    pushed.y + rects[1].h > rects[0].y - 40;
+  assert.equal(overlaps, false, 'pushed monitor must never overlap neighbor or its bezel gap');
+
+  // Magnetic snap: dragging near top edge (y=18) snaps to y=0 and emits a guide
+  const snapped = resolveMonitorDrag2D(rects, 1, 2610, 18, 40);
+  assert.equal(snapped.x, 2600);
+  assert.equal(snapped.y, 0);
+  assert.ok(snapped.guides.length >= 1);
+
+  // Gap limit: dragging monitor 2 far into empty space clamps it back near monitor 1
+  const clamped = resolveMonitorDrag2D(rects, 1, 9000, 0, 40);
+  assert.ok(clamped.x < 4000, `expected gap clamp to pull monitor back from 9000, got ${clamped.x}`);
+
+  // URL serialization & parsing round-trips 2D positions cleanly
+  const qs = serializeSplitterState({
+    preset: 'custom',
+    bezelGap: 40,
+    monitors: [
+      { width: 2560, height: 1440, diagonalIn: 27, posX: 0, posY: 0 },
+      { width: 1920, height: 1080, diagonalIn: 24, posX: 2600, posY: 480 },
+    ],
+  });
+  const parsed = parseSplitterState(`?${qs}`);
+  assert.deepEqual(parsed.positions, [
+    { x: 0, y: 0 },
+    { x: 2600, y: 480 },
+  ]);
+  assert.equal(parsed.monitors?.[1].posX, 2600);
+  assert.equal(parsed.monitors?.[1].posY, 480);
 });
