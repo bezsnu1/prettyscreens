@@ -1,0 +1,52 @@
+{
+  "title": "Monochrome Private Jet & Twin Supercars",
+  "description": "High-contrast 35mm black-and-white tarmac scene pairing a black private jet with two unbadged supercars for a bold 3840x2160 4K desktop setup.",
+  "story": "Shot in crisp 35mm monochrome across an open concrete apron, a glossy black twin-engine private jet rests behind two unbadged mid-engine supercars: a stark white coupe on the left and a sculpted dark graphite coupe beside it on the right. Subtle film grain, deep fuselage reflections, and layered cloud banks deliver quiet editorial contrast without a single badge or sign. Wide uncluttered tarmac and smooth sky fill the left third of this 3840x2160 4K canvas so left-aligned desktop icons stay legible.",
+  "category": "architecture",
+  "tags": [
+    "desktop",
+    "4k",
+    "quiet-luxury",
+    "private-jet",
+    "larp",
+    "cars",
+    "daylight",
+    "black-and-white"
+  ],
+  "color": "#b8b8b8",
+  "family": "gray",
+  "palette": [
+    "#b8b8b8",
+    "#606060",
+    "#d8d8d8",
+    "#909090",
+    "#787878"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/bw-black-private-jet-twin-supercars-tarmac-4k/thumb.webp",
+  "preview": "/wallpapers/bw-black-private-jet-twin-supercars-tarmac-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/bw-black-private-jet-twin-supercars-tarmac-4k/bw-black-private-jet-twin-supercars-tarmac-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/bw-black-private-jet-twin-supercars-tarmac-4k/bw-black-private-jet-twin-supercars-tarmac-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/bw-black-private-jet-twin-supercars-tarmac-4k/bw-black-private-jet-twin-supercars-tarmac-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-20T19:49:44Z",
+  "excludeFromHome": true
+}

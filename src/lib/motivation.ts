@@ -13,6 +13,8 @@ export interface MotivationTheme {
   h1: string;
   /** 2 paragraphs, ~150–200 words in total */
   intro: string[];
+  faqId?: string;
+  faqs?: { q: string; a: string }[];
 }
 
 export const MOTIVATION_MIN_ITEMS = 6;
@@ -22,16 +24,31 @@ export const THEMES: MotivationTheme[] = [
   {
     slug: 'discipline', name: 'Discipline', tag: 'discipline',
     title: 'Free Discipline Wallpapers: 4K & Phone Lock Screens',
-    description: 'Download free discipline quote wallpapers for iPhone, Android, and 4K desktop. Minimal dark lock screens with clock-safe typography, no sign-up.',
+    description: 'Download free discipline quote wallpapers for iPhone, Android, and 4K desktop. Clock-safe Stoic & minimal dark lock screens, zero watermarks.',
     h1: 'Discipline wallpapers',
     intro: [
       'Discipline is rarely dramatic. It is the small, repeated decision to begin when you would rather not, and a lock screen is a good place for a reminder because you see it dozens of times a day. These wallpapers keep the message short and the picture calm, so the words land without shouting.',
       'Every quote here comes from a public-domain author such as Lao Tzu, Epictetus or Seneca, or is an original line written for this site. The text is set in a refined serif, kept below the lock-screen clock and above the dock on phones, and placed away from icons on desktop. Pick one that matches the habit you are building, then pair it with a simple widget layout so the screen supports the routine instead of competing with it.',
     ],
+    faqId: 'faq-motivation-discipline',
+    faqs: [
+      {
+        q: 'Are these discipline phone wallpapers formatted below the lock-screen clock?',
+        a: 'Yes. Every vertical discipline wallpaper keeps the upper 34% clock zone and bottom 16% flashlight/camera bar completely clear so short serif reminders sit cleanly in the middle without colliding with iOS or Android widgets.',
+      },
+      {
+        q: 'Can I download 4K desktop discipline wallpapers as well as phone lock screens?',
+        a: 'Yes. Filter by Landscape above the gallery to grab native 3840x2160 4K desktop backgrounds with quotes offset away from left-side desktop icons, or use Customize a Discipline quote (/motivation/create/) to write your own line.',
+      },
+      {
+        q: 'Who wrote the quotes on PrettyScreens discipline wallpapers?',
+        a: 'Every quote comes either from verified public-domain Stoic and classical authors (such as Epictetus, Marcus Aurelius, Seneca, and Lao Tzu) or from concise original lines crafted specifically for daily habit focus.',
+      },
+    ],
   },
   {
     slug: 'gym-and-fitness', name: 'Gym & fitness', tag: 'gym and fitness',
-    title: 'Gym Motivation Wallpapers – Workout Lock Screens in 4K',
+    title: 'Free Gym & Workout Wallpapers: Dark 4K & Lock Screens',
     description: 'Free gym and fitness motivation wallpapers: short workout reminders in clean type over strong, moody backgrounds. Sharp phone and desktop sizes.',
     h1: 'Gym & fitness wallpapers',
     intro: [
@@ -41,7 +58,7 @@ export const THEMES: MotivationTheme[] = [
   },
   {
     slug: 'study-and-focus', name: 'Study & focus', tag: 'study and focus',
-    title: 'Study Motivation Wallpapers – Focus Desktops & Lock Screens',
+    title: 'Free Study & Focus Wallpapers: 4K Desktop & Phone',
     description: 'Free study and focus wallpapers with calm quotes in elegant type. Distraction-free 4K desktops and phone lock screens for deep work and exam season.',
     h1: 'Study & focus wallpapers',
     intro: [
@@ -51,7 +68,7 @@ export const THEMES: MotivationTheme[] = [
   },
   {
     slug: 'stoic', name: 'Stoic', tag: 'stoicism',
-    title: 'Stoic Quotes Wallpapers – Seneca, Marcus Aurelius & Epictetus',
+    title: 'Free Stoic Quote Wallpapers: Seneca & Marcus Aurelius',
     description: 'Free stoic quote wallpapers featuring Seneca, Marcus Aurelius and Epictetus in refined serif type over calm landscapes. Phone and desktop sizes.',
     h1: 'Stoic quote wallpapers',
     intro: [
@@ -61,7 +78,7 @@ export const THEMES: MotivationTheme[] = [
   },
   {
     slug: 'morning-and-mindset', name: 'Morning & mindset', tag: 'morning and mindset',
-    title: 'Morning Motivation Wallpapers – Start-the-Day Quotes',
+    title: 'Free Morning Mindset Wallpapers: 4K & Lock Screens',
     description: 'Free morning and mindset wallpapers with short start-the-day quotes in clean type over sunrise and golden-hour scenes. Phone and 4K desktop.',
     h1: 'Morning & mindset wallpapers',
     intro: [
@@ -71,7 +88,7 @@ export const THEMES: MotivationTheme[] = [
   },
   {
     slug: 'money-and-work', name: 'Money & work', tag: 'money and work',
-    title: 'Career & Work Motivation Wallpapers for Desktop and Phone',
+    title: 'Free Work & Career Quote Wallpapers: 4K & Phone',
     description: 'Free work and career motivation wallpapers: short, quietly confident quotes in elegant type over mountains, skylines and clean architecture.',
     h1: 'Money & work wallpapers',
     intro: [
@@ -81,7 +98,7 @@ export const THEMES: MotivationTheme[] = [
   },
   {
     slug: 'calm-and-self-care', name: 'Calm & self-care', tag: 'calm and self-care',
-    title: 'Calm & Self-Care Wallpapers – Gentle Reminders in Soft Type',
+    title: 'Free Calm & Self-Care Quote Wallpapers: 4K & Phone',
     description: 'Free calm and self-care wallpapers with soft, kind reminders in elegant type over misty, quiet backgrounds. Light and dark options for phone and desktop.',
     h1: 'Calm & self-care wallpapers',
     intro: [

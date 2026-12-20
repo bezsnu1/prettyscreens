@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
+import HubFaq from '../../components/HubFaq.astro';
 import { getWallpapers, img } from '../../lib/utils';
 import { builtThemes, type MotivationTheme } from '../../lib/motivation';
 
@@ -19,7 +20,7 @@ const { t, items, list } = Astro.props as {
 };
 const pageUrl = new URL(`/motivation/${t.slug}/`, Astro.site).href;
 const cover = items.find((w) => w.data.orientation === 'portrait') ?? items[0];
-const jsonLd = [
+const jsonLd: object[] = [
   {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -30,6 +31,17 @@ const jsonLd = [
     ],
   },
 ];
+if (t.faqs && t.faqs.length > 0) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: t.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  });
+}
 ---
 <Base title={t.title} description={t.description} image={cover ? img(cover.data.preview) : undefined} jsonLd={jsonLd}>
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -48,6 +60,9 @@ const jsonLd = [
     </p>
   </div>
   <Grid items={items} filterable={true} />
+  {t.faqs && t.faqs.length > 0 && (
+    <HubFaq items={t.faqs} id={t.faqId ?? `faq-motivation-${t.slug}`} />
+  )}
   <Ad placement="top-banner" />
   <p class="mot-more">
     More: <a href="/motivation/">All motivation</a>

@@ -1,6 +1,6 @@
 ---
-title: "Save Wallpapers to Photos & Downloads (Phone and PC)"
-description: "Save full-resolution wallpapers straight to iPhone Photos, Android Gallery, Windows, or Mac, and find missing Downloads files in a few quick taps."
+title: "Save Full-HD & 4K Wallpapers on iPhone, Android & PC"
+description: "Where downloaded wallpapers go on iPhone (Files to Photos), Android Gallery, Windows 11, and Mac, plus how to save full 4K images without blur."
 h1: "How to save a wallpaper to your phone or computer"
 lead: "Downloading a wallpaper should take a few seconds, yet the file often seems to vanish: it lands in a folder you never open, or the browser shows the picture instead of saving it. Here is where each device puts the file and how to get it into your wallpaper settings."
 breadcrumb: "Save a wallpaper"
