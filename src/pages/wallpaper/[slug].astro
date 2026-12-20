@@ -48,7 +48,8 @@ export async function getStaticPaths() {
     const wpIsMotivation = isMotivation(wp);
     const pool = wpIsMotivation ? quotes : browse;
     const idx = pool.findIndex((o) => o.id === wp.id);
-    const ranked = rankSimilarWallpapers(wp, pool, { isCodeArt, limit: 16 });
+    const fullRanked = rankSimilarWallpapers(wp, pool, { isCodeArt });
+    const ranked = fullRanked.slice(0, 16);
     const quickStrip = ranked.slice(0, 4);
     const exploreInitial = ranked.slice(4, 16);
     const contextPill = resolveContextPill(wp);
@@ -71,7 +72,7 @@ export async function getStaticPaths() {
         quickStrip,
         exploreInitial,
         contextPill,
-        totalPoolCount: pool.length - (idx >= 0 ? 1 : 0),
+        totalPoolCount: fullRanked.length,
         nextQueue,
         colorHub,
         formatHub,
@@ -377,6 +378,7 @@ const pageTitle = buildWallpaperPageTitle(d, 74);
     height={d.height}
     orientation={d.orientation}
     isMotivation={wpIsMotivation}
+    excludeFromHome={Boolean(d.excludeFromHome)}
     quickStripSlugs={quickStrip.map((o) => o.id)}
     initialItems={exploreInitial}
     contextPill={contextPill}

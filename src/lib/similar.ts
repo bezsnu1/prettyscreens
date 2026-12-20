@@ -1,7 +1,12 @@
 // Shared similarity scoring, palette matching, contextual explore pills, and anti-loop Next queue.
 // Pure ES/TS module used identically at build time (wallpaper/[slug].astro), client runtime (wallpaper-page.ts),
 // and in unit tests (test/similar.test.mjs).
-import { isAmoledWallpaper, isMotivationItem } from './wallpaper-predicates.mjs';
+import {
+  isAmoledWallpaper,
+  isExcludedFromHome,
+  isMangaInkWallpaper,
+  isMotivationItem,
+} from './wallpaper-predicates.mjs';
 
 export interface SimilarWallpaperInput {
   id?: string;
@@ -15,6 +20,7 @@ export interface SimilarWallpaperInput {
   width?: number;
   height?: number;
   orientation?: string;
+  excludeFromHome?: boolean;
   data?: {
     title: string;
     category: string;
@@ -25,6 +31,7 @@ export interface SimilarWallpaperInput {
     width: number;
     height: number;
     orientation: string;
+    excludeFromHome?: boolean;
   };
 }
 
@@ -42,13 +49,15 @@ export interface NormalizedSimilarItem {
   isMotivation: boolean;
   isAmoled: boolean;
   isIndoor: boolean;
+  isMangaInk: boolean;
+  excludeFromHome: boolean;
   aspectBucket: '32-9' | '21-9' | 'standard';
 }
 
 export interface ContextPill {
   id: 'context';
   label: string;
-  kind: 'aspect' | 'amoled' | 'category' | 'tag';
+  kind: 'aspect' | 'amoled' | 'category' | 'tag' | 'manga-ink';
   value: string;
 }
 
@@ -164,8 +173,32 @@ export function normalizeSimilarItem(wp: SimilarWallpaperInput): NormalizedSimil
     isMotivation: isMotivationItem(wp),
     isAmoled: isAmoledWallpaper(wp),
     isIndoor: INDOOR_RE.test(hay),
+    isMangaInk: isMangaInkWallpaper(wp),
+    excludeFromHome: isExcludedFromHome(wp),
     aspectBucket,
   };
+}
+
+/**
+ * Niche isolation rule for Similar / Same palette / PrevNext:
+ * - Hard /motivation/ isolation always holds.
+ * - Normal photorealistic wallpapers never recommend `excludeFromHome` or `manga-ink` items.
+ * - Non-manga `excludeFromHome` wallpapers never get `manga-ink` illustrations mixed in.
+ * - `manga-ink` wallpapers stay exclusively within `manga-ink` when >= 4 peers exist,
+ *   and otherwise prioritize all available `manga-ink` peers ahead of any fallback.
+ */
+function isSimilarCandidateAllowed(
+  target: NormalizedSimilarItem,
+  candidate: NormalizedSimilarItem,
+  mangaExclusive: boolean,
+): boolean {
+  if (candidate.isMotivation !== target.isMotivation) return false;
+  if (target.isMangaInk) {
+    return mangaExclusive ? candidate.isMangaInk : true;
+  }
+  if (candidate.isMangaInk) return false;
+  if (!target.excludeFromHome && candidate.excludeFromHome) return false;
+  return true;
 }
 
 /**
@@ -197,6 +230,10 @@ export function scoreSimilarPair(
   score += target.isIndoor === candidate.isIndoor ? 1 : -3;
   if (target.family && target.family === candidate.family) score += 1.5;
 
+  if (target.excludeFromHome && candidate.excludeFromHome && target.isMangaInk === candidate.isMangaInk) {
+    score += 3;
+  }
+
   if (opts?.candidateIsCodeArt && !opts?.targetIsCodeArt) {
     score -= 4;
   }
@@ -206,8 +243,10 @@ export function scoreSimilarPair(
 }
 
 /**
- * Rank similar wallpapers with strict /motivation/ isolation.
- * Motivation quotes only see motivation quotes; general wallpapers never see motivation quotes.
+ * Rank similar wallpapers with strict /motivation/ and niche (`manga-ink` / `excludeFromHome`) isolation.
+ * Motivation quotes only see motivation quotes; general photorealistic wallpapers never see motivation,
+ * manga-ink, or `excludeFromHome` items; manga-ink wallpapers prioritize (or exclusively show when >= 4)
+ * other manga-ink wallpapers.
  */
 export function rankSimilarWallpapers<T extends SimilarWallpaperInput>(
   target: SimilarWallpaperInput,
@@ -220,27 +259,36 @@ export function rankSimilarWallpapers<T extends SimilarWallpaperInput>(
   const isCode = opts.isCodeArt;
   const targetIsCode = isCode ? isCode(tNorm.slug) : false;
 
-  const scored: { item: T; score: number; dist: number }[] = [];
+  const normalizedPool: { item: T; norm: NormalizedSimilarItem }[] = [];
   for (const cand of pool) {
     const cNorm = normalizeSimilarItem(cand);
     if (!cNorm.slug || excluded.has(cNorm.slug)) continue;
-    // Hard /motivation/ isolation boundary
     if (cNorm.isMotivation !== tNorm.isMotivation) continue;
+    normalizedPool.push({ item: cand, norm: cNorm });
+  }
+
+  const mangaPeerCount = tNorm.isMangaInk ? normalizedPool.filter((e) => e.norm.isMangaInk).length : 0;
+  const mangaExclusive = tNorm.isMangaInk && mangaPeerCount >= 4;
+
+  const scored: { item: T; nicheTier: number; score: number; dist: number }[] = [];
+  for (const { item: cand, norm: cNorm } of normalizedPool) {
+    if (!isSimilarCandidateAllowed(tNorm, cNorm, mangaExclusive)) continue;
 
     const { score, dist } = scoreSimilarPair(tNorm, cNorm, {
       targetIsCodeArt: targetIsCode,
       candidateIsCodeArt: isCode ? isCode(cNorm.slug) : false,
     });
-    scored.push({ item: cand, score, dist });
+    const nicheTier = tNorm.isMangaInk ? (cNorm.isMangaInk ? 0 : 1) : 0;
+    scored.push({ item: cand, nicheTier, score, dist });
   }
 
-  scored.sort((a, b) => b.score - a.score || a.dist - b.dist);
+  scored.sort((a, b) => a.nicheTier - b.nicheTier || b.score - a.score || a.dist - b.dist);
   const limited = opts.limit ? scored.slice(0, opts.limit) : scored;
   return limited.map((s) => s.item);
 }
 
 /**
- * Rank closest palette matches with strict /motivation/ isolation and exclusion of already shown cards.
+ * Rank closest palette matches with strict /motivation/ and niche isolation, excluding already shown cards.
  */
 export function rankSamePaletteWallpapers<T extends SimilarWallpaperInput>(
   target: SimilarWallpaperInput,
@@ -253,20 +301,30 @@ export function rankSamePaletteWallpapers<T extends SimilarWallpaperInput>(
   const isCode = opts.isCodeArt;
   const targetIsCode = isCode ? isCode(tNorm.slug) : false;
 
-  const scored: { item: T; dist: number }[] = [];
+  const normalizedPool: { item: T; norm: NormalizedSimilarItem }[] = [];
   for (const cand of pool) {
     const cNorm = normalizeSimilarItem(cand);
     if (!cNorm.slug || excluded.has(cNorm.slug)) continue;
     if (cNorm.isMotivation !== tNorm.isMotivation) continue;
+    normalizedPool.push({ item: cand, norm: cNorm });
+  }
+
+  const mangaPeerCount = tNorm.isMangaInk ? normalizedPool.filter((e) => e.norm.isMangaInk).length : 0;
+  const mangaExclusive = tNorm.isMangaInk && mangaPeerCount >= 4;
+
+  const scored: { item: T; nicheTier: number; dist: number }[] = [];
+  for (const { item: cand, norm: cNorm } of normalizedPool) {
+    if (!isSimilarCandidateAllowed(tNorm, cNorm, mangaExclusive)) continue;
 
     const sameOrientPenalty = cNorm.orientation === tNorm.orientation ? 0 : 1000;
     const familyBonus = cNorm.family === tNorm.family ? -18 : 0;
     const renderPenalty = isCode && isCode(cNorm.slug) && !targetIsCode ? 45 : 0;
     const dist = paletteDistance(tNorm.palette, cNorm.palette) + sameOrientPenalty + renderPenalty + familyBonus;
-    scored.push({ item: cand, dist });
+    const nicheTier = tNorm.isMangaInk ? (cNorm.isMangaInk ? 0 : 1) : 0;
+    scored.push({ item: cand, nicheTier, dist });
   }
 
-  scored.sort((a, b) => a.dist - b.dist);
+  scored.sort((a, b) => a.nicheTier - b.nicheTier || a.dist - b.dist);
   const limited = opts.limit ? scored.slice(0, opts.limit) : scored;
   return limited.map((s) => s.item);
 }
@@ -285,6 +343,9 @@ export function resolveContextPill(target: SimilarWallpaperInput): ContextPill {
     }
     return { id: 'context', label: 'More Quotes', kind: 'category', value: 'motivation' };
   }
+  if (norm.isMangaInk) {
+    return { id: 'context', label: 'More Manga Ink', kind: 'manga-ink', value: 'manga-ink' };
+  }
   if (norm.aspectBucket === '32-9') {
     return { id: 'context', label: 'Dual 32:9', kind: 'aspect', value: '32-9' };
   }
@@ -302,11 +363,14 @@ export function resolveContextPill(target: SimilarWallpaperInput): ContextPill {
   };
 }
 
-/** Test whether a candidate matches a given ContextPill (still respecting /motivation/ isolation). */
+/** Test whether a candidate matches a given ContextPill (still respecting /motivation/ and niche isolation). */
 export function matchesContextPill(target: SimilarWallpaperInput, candidate: SimilarWallpaperInput, pill: ContextPill): boolean {
   const tNorm = normalizeSimilarItem(target);
   const cNorm = normalizeSimilarItem(candidate);
   if (cNorm.isMotivation !== tNorm.isMotivation) return false;
+  if (!tNorm.isMangaInk && cNorm.isMangaInk) return false;
+  if (!tNorm.isMangaInk && !tNorm.excludeFromHome && cNorm.excludeFromHome) return false;
+  if (pill.kind === 'manga-ink') return cNorm.isMangaInk;
   if (pill.kind === 'aspect') return cNorm.aspectBucket === pill.value;
   if (pill.kind === 'amoled') return cNorm.isAmoled || cNorm.category === 'dark';
   if (pill.kind === 'tag') return cNorm.tags.includes(pill.value);

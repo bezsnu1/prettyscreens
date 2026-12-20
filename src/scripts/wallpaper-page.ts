@@ -6,7 +6,11 @@ import {
   rankSimilarWallpapers,
   type ContextPill,
 } from '../lib/similar';
-import { isMotivationItem } from '../lib/wallpaper-predicates.mjs';
+import {
+  isExcludedFromHome,
+  isMangaInkWallpaper,
+  isMotivationItem,
+} from '../lib/wallpaper-predicates.mjs';
 import {
   computeCenterCoverCrop,
   resolveSizePreview,
@@ -31,6 +35,7 @@ interface SearchIndexItem {
   color: string;
   family?: string;
   tier?: string | null;
+  excludeFromHome?: boolean;
 }
 
 interface NextQueueItem {
@@ -51,6 +56,7 @@ interface ExploreConfig {
   height: number;
   orientation: string;
   isMotivation: boolean;
+  excludeFromHome?: boolean;
   excludeQuick: string[];
   initialSlugs: string[];
   contextPill: ContextPill;
@@ -1070,9 +1076,20 @@ if (exploreSec && exploreGrid) {
         const raw = JSON.parse(localStorage.getItem('wh_recent_wallpapers_v1') || '[]');
         if (Array.isArray(raw)) recentSet = new Set(raw.filter((s: unknown): s is string => typeof s === 'string'));
       } catch {}
-      const isolated = all.filter((w) => w.slug !== cfg.slug && isMotivationItem(w) === cfg.isMotivation);
-      const sameOrient = isolated.filter((w) => w.orientation === cfg.orientation);
-      const basePool = sameOrient.length >= 4 ? sameOrient : isolated;
+      const cfgIsMangaInk = isMangaInkWallpaper(cfg);
+      const cfgExcluded = isExcludedFromHome(cfg);
+      const isolated = all.filter((w) => {
+        if (w.slug === cfg.slug) return false;
+        if (isMotivationItem(w) !== cfg.isMotivation) return false;
+        if (cfgIsMangaInk) return true;
+        if (isMangaInkWallpaper(w)) return false;
+        if (!cfgExcluded && isExcludedFromHome(w)) return false;
+        return true;
+      });
+      const mangaPeers = cfgIsMangaInk ? isolated.filter((w) => isMangaInkWallpaper(w)) : [];
+      const nicheScoped = cfgIsMangaInk && mangaPeers.length >= 4 ? mangaPeers : isolated;
+      const sameOrient = nicheScoped.filter((w) => w.orientation === cfg.orientation);
+      const basePool = sameOrient.length >= 4 ? sameOrient : nicheScoped;
       const unseen = basePool.filter((w) => !recentSet.has(w.slug));
       const finalPool = unseen.length > 0 ? unseen : basePool;
       if (finalPool.length > 0) {

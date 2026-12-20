@@ -90,6 +90,10 @@ for (const f of files) {
     e(`invalid hex color "${d.color}"`);
   }
 
+  if (d.excludeFromHome !== undefined && typeof d.excludeFromHome !== 'boolean') {
+    e(`excludeFromHome must be a boolean (got ${typeof d.excludeFromHome})`);
+  }
+
   if (d.width && d.height && Math.max(d.width, d.height) < 2560) {
     w(`low resolution ${d.width}x${d.height} – upscale with "npm run upscale -- <realesrgan exe> ${f.replace('.json', '')}"`);
   }

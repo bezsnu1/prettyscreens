@@ -1,5 +1,6 @@
 import { RECENT_KEY, SAVED_KEY, escHtml, getSearchIndexUrl, readStringList, safeHex, type SearchIndexItem } from './shared';
 import { analyzeScreenMetrics, type ScreenProfile } from '../lib/tools-math';
+import { isExcludedFromHome, isMangaInkWallpaper, isMotivationItem } from '../lib/wallpaper-predicates.mjs';
 
 const SCREEN_STORAGE_KEY = 'wh_screen_profile_v1';
 const isValidScreen = (v: string | null | undefined): v is ScreenProfile =>
@@ -202,7 +203,7 @@ if (seeds.length && sec && pGrid) {
       const favTags = new Set(seedItems.flatMap((w) => w.tags || []));
       const seedSet = new Set(seeds);
       const ranked = items
-        .filter((w) => !seedSet.has(w.slug))
+        .filter((w) => !seedSet.has(w.slug) && !isMotivationItem(w) && !isExcludedFromHome(w) && !isMangaInkWallpaper(w))
         .map((w) => {
           let score = favCats.has(w.category) ? 2.5 : 0;
           for (const t of w.tags || []) if (favTags.has(t)) score += 1.2;

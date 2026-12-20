@@ -15,6 +15,7 @@ interface SearchIndexEntry {
   width: number;
   height: number;
   thumb: string;
+  excludeFromHome?: boolean;
 }
 
 const win = window as WindowWithChrome;

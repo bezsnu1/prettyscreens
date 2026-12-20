@@ -5,8 +5,9 @@ import retiredList from '../data/retired.json';
 import retireQueueMd from '../../docs/RETIRE_QUEUE.md?raw';
 import proceduralMd from '../../docs/PROCEDURAL_ART.md?raw';
 import { curateOrderPure, familyOf, getColorFamily, type ColorFamily } from './curate';
+import { isExcludedFromHome, isMangaInkWallpaper } from './wallpaper-predicates.mjs';
 
-export { familyOf, getColorFamily, type ColorFamily };
+export { familyOf, getColorFamily, isExcludedFromHome, isMangaInkWallpaper, type ColorFamily };
 
 export const IMAGE_BASE: string = import.meta.env.PUBLIC_IMAGE_BASE || SITE.imageBase;
 export const ADSENSE_CLIENT: string = import.meta.env.PUBLIC_ADSENSE_CLIENT || SITE.adsenseClient;
@@ -130,7 +131,7 @@ export type WallpaperEntry = Awaited<ReturnType<typeof getWallpapers>>[number];
 
 /** Picks for guides, 404 and category overviews: browse wallpapers, strongest photos first. */
 export async function getPickWallpapers() {
-  return curateOrder(await getBrowseWallpapers());
+  return curateOrder((await getBrowseWallpapers()).filter((w) => !isExcludedFromHome(w)));
 }
 
 export function curateOrder<T extends WallpaperEntry>(items: T[]): T[] {

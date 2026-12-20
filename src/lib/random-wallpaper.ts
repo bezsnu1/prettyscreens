@@ -3,6 +3,7 @@ export interface RandomCandidate {
   category: string;
   tags?: string[];
   orientation?: string;
+  excludeFromHome?: boolean;
 }
 
 export type RandomOrientation = 'portrait' | 'landscape' | 'any';
@@ -20,9 +21,10 @@ export interface PickRandomResult<T extends RandomCandidate> {
   reset: boolean;
 }
 
-/** Strict /motivation/ isolation: quote wallpapers never enter the general random picker. */
+/** Strict /motivation/ and excludeFromHome isolation: quote and homepage-excluded niche wallpapers never enter general Random. */
 export function isGeneralWallpaper(item: RandomCandidate): boolean {
   if (!item || !item.slug) return false;
+  if (item.excludeFromHome) return false;
   if ((item.category || '').toLowerCase() === 'motivation') return false;
   if (Array.isArray(item.tags) && item.tags.some((t) => String(t).toLowerCase() === 'motivation')) {
     return false;

@@ -1444,6 +1444,76 @@ export const COLLECTIONS: CuratedCollection[] = [
         'raked-gravel',
       ]),
   },
+  {
+    slug: 'quiet-luxury-st-moritz',
+    title: 'Quiet Luxury & St. Moritz',
+    seoTitle: 'Quiet Luxury & St. Moritz Wallpapers: 4K & Phone',
+    tagline: 'Snowy alpine supercars, stone hotel driveways, monochrome tarmac jets, and understated Old Money restraint.',
+    description:
+      'Free 4K and QHD+ Quiet Luxury & St. Moritz wallpapers: snowy alpine supercars, stone hotel driveways, and monochrome private-jet scenes. No watermarks.',
+    intro:
+      'Understated alpine winter photography and crisp monochrome editorial frames inspired by St. Moritz and European quiet luxury: matte supercars on snowy stone hotel driveways, frozen mountain lakes under clear winter skies, unbadged track coupes against limestone storefronts, and high-contrast 35mm black-and-white tarmac scenes. Every master avoids loud logos or neon gloss while leaving calm sky, snow, or dark architectural space along the upper phone third and left desktop margin so lock-screen clocks and icons stay crisp without watermarks.',
+    minItems: 4,
+    includeMotivation: false,
+    faqId: 'faq-collection-quiet-luxury-st-moritz',
+    faqs: [
+      {
+        q: 'What defines the Quiet Luxury & St. Moritz wallpaper style?',
+        a: 'Natural 35mm documentary lighting, restrained monochrome or cool alpine winter palettes, stone chalets, frozen mountain lakes, and clean unbadged silhouettes with zero visible brand logos or distracting neon effects.',
+      },
+      {
+        q: 'Are both QHD+ phone lock screens and 4K desktop sizes included?',
+        a: 'Yes. The collection spans vertical QHD+ smartphone frames (1440×3120) composed with clean upper headroom for iPhone and Android lock-screen clocks alongside native 4K UHD (3840×2160) and 32:9 dual-monitor panoramas.',
+      },
+      {
+        q: 'Why do some lifestyle and monochrome tarmac wallpapers appear here instead of the main homepage?',
+        a: 'Highly specific editorial and monochrome lifestyle scenes are curated directly into this dedicated collection, category pages, and search so visitors looking for Quiet Luxury & St. Moritz find them in one focused gallery while keeping the homepage universally balanced.',
+      },
+    ],
+    match: (wp) =>
+      !hasTag(wp, 'motivation') &&
+      wp.data.category !== 'motivation' &&
+      (hasTag(wp, 'quiet-luxury') ||
+        hasTag(wp, 'st-moritz') ||
+        hasTag(wp, 'alpine-luxury') ||
+        hasTag(wp, 'larp') ||
+        hasTag(wp, 'private-jet')),
+  },
+  {
+    slug: 'monochrome-manga-ink',
+    title: 'Monochrome Manga & Ink Art',
+    seoTitle: 'Monochrome Manga & Ink Wallpapers: 4K & Phone',
+    tagline: 'Original high-contrast black-and-white ink silhouettes, fine-line screen-tone art, and pure negative space.',
+    description:
+      'Download free high-contrast black-and-white manga ink and monochrome silhouette wallpapers in native 4K and QHD+ phone sizes. Original art, no watermarks.',
+    intro:
+      'Original black-and-white ink illustrations crafted strictly in pure ink black and crisp paper white: flowing minimalist silhouettes with generous negative space alongside ultra-sharp fine-line monochrome closeups rendered with clean hatching and subtle screen tones. Built without color noise or copyrighted characters, every 4K desktop, 32:9 dual-monitor, and QHD+ phone frame keeps clear breathing room for desktop icons and lock-screen clocks while staying cleanly grouped with other ink artworks rather than photographic landscapes.',
+    minItems: 4,
+    includeMotivation: false,
+    faqId: 'faq-collection-monochrome-manga-ink',
+    faqs: [
+      {
+        q: 'Are all Monochrome Manga & Ink Art wallpapers original and free of copyrighted characters?',
+        a: 'Yes. Every piece in this collection is an original high-contrast black-and-white ink illustration or silhouette with zero third-party anime, manga, or game characters, completely free for personal desktop and phone use.',
+      },
+      {
+        q: 'Do black-and-white ink wallpapers work well on OLED phones and light-mode desktops?',
+        a: 'Yes. Pure #000000 dark ink backgrounds power off OLED subpixels for deep contrast and crisp white lock-screen clocks, while stark black-on-white silhouette pieces leave wide uncluttered space for light-mode desktops and icon labels.',
+      },
+      {
+        q: 'How are monochrome ink wallpapers separated from nature and photography on PrettyScreens?',
+        a: 'Ink illustrations stay focused inside this dedicated collection, search results, and ink-to-ink similar recommendations so you can browse monochrome line art continuously without mixing unrelated landscapes into your feed.',
+      },
+    ],
+    match: (wp) =>
+      !hasTag(wp, 'motivation') &&
+      wp.data.category !== 'motivation' &&
+      (wp.data.category === 'illustration' ||
+        wp.data.category === 'monochrome-ink' ||
+        hasTag(wp, 'manga-ink') ||
+        hasTag(wp, 'monochrome-art') ||
+        hasTag(wp, 'ink-silhouette')),
+  },
   // Motivation collections: published automatically once each has six wallpapers.
   {
     slug: 'discipline-lock-screens',

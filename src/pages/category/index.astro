@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import '../../styles/cat-cards.css';
 import Grid from '../../components/Grid.astro';
-import { curateOrder, getBrowseWallpapers, img, slugify, titleCase } from '../../lib/utils';
+import { curateOrder, getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper, slugify, titleCase } from '../../lib/utils';
 
 // General photography categories only; quote wallpapers remain strictly isolated in /motivation/.
 const all = curateOrder(await getBrowseWallpapers());
@@ -85,10 +85,12 @@ const breadcrumbJsonLd = {
         const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
         return Math.max(...ch) - Math.min(...ch);
       };
+      const publicItems = items.filter((w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w));
+      const coverPool = publicItems.length ? publicItems : items;
       const cover =
-        items.find((w) => w.data.orientation === 'landscape' && chroma(w) >= 40) ||
-        items.find((w) => w.data.orientation === 'landscape') ||
-        items[0];
+        coverPool.find((w) => w.data.orientation === 'landscape' && chroma(w) >= 40) ||
+        coverPool.find((w) => w.data.orientation === 'landscape') ||
+        coverPool[0];
       return (
         <a class="cat-card" href={`/category/${slugify(c)}/`}>
           {cover && (
@@ -112,11 +114,13 @@ const breadcrumbJsonLd = {
 
   {cats.map((c) => {
     const items = all.filter((w) => w.data.category === c);
+    const publicItems = items.filter((w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w));
+    const previewSource = publicItems.length >= 4 ? publicItems : items;
     // Preview row: same orientation for all 4 cards, otherwise one tall phone card
     // stretches the row and leaves a large empty gap on desktop.
-    const wide = items.filter((w) => w.data.width >= w.data.height);
-    const tall = items.filter((w) => w.data.width < w.data.height);
-    const pool = wide.length >= 4 ? wide : tall.length >= 4 && tall.length > wide.length ? tall : items;
+    const wide = previewSource.filter((w) => w.data.width >= w.data.height);
+    const tall = previewSource.filter((w) => w.data.width < w.data.height);
+    const pool = wide.length >= 4 ? wide : tall.length >= 4 && tall.length > wide.length ? tall : previewSource;
     const preview = pickVaried(pool, 4);
     return (
       <section aria-labelledby={`cat-${slugify(c)}`}>

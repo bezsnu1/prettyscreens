@@ -21,6 +21,7 @@ export const GET: APIRoute = async () => {
       family: familyOf(wp),
       tier: getResolutionTier(d.width, d.height),
       date: d.added.toISOString().slice(0, 10),
+      ...(d.excludeFromHome ? { excludeFromHome: true } : {}),
     };
   });
 

@@ -6,7 +6,17 @@ import '../styles/home.css';
 import Grid from '../components/Grid.astro';
 import Ad from '../components/Ad.astro';
 import { SITE } from '../site.config.mjs';
-import { COLOR_META, curateOrder, getBrowseWallpapers, img, titleCase, slugify, type ColorFamily } from '../lib/utils';
+import {
+  COLOR_META,
+  curateOrder,
+  getBrowseWallpapers,
+  img,
+  isExcludedFromHome,
+  isMangaInkWallpaper,
+  titleCase,
+  slugify,
+  type ColorFamily,
+} from '../lib/utils';
 import { filterCollectionWallpapers, liveCollections } from '../lib/collections';
 import { builtSeasons } from '../lib/seasons';
 import { homeGallery, HOME_MORE_URL } from '../lib/home-gallery';
@@ -14,8 +24,12 @@ import { getMatchingSets } from '../lib/pairs';
 import { HOME_SEO } from '../lib/seo-hubs';
 
 const all = await getBrowseWallpapers();
+const homeAll = all.filter((w) => !isExcludedFromHome(w));
 const matchingSets = await getMatchingSets();
-const featuredPairs = [...matchingSets].reverse().slice(0, 3);
+const featuredPairs = matchingSets
+  .filter(({ desktop, phone }) => !isExcludedFromHome(desktop) && !isExcludedFromHome(phone))
+  .reverse()
+  .slice(0, 3);
 // In-season landing page links: the specific holiday wins over the general season (home.ts shows the
 // first one whose months include today's month, so it switches without a redeploy).
 const SEASON_PRIORITY = ['christmas', 'new-year', 'halloween', 'spring', 'winter'];
@@ -26,12 +40,12 @@ const seasonLinks = builtSeasons(all)
 const buildMonth = new Date().getMonth() + 1;
 const buildSeason = seasonLinks.find((s) => s.months.includes(buildMonth));
 const categories = [...new Set(all.map((w) => w.data.category))].sort();
-const desktopItems = all.filter((w) => w.data.orientation === 'landscape');
+const desktopItems = homeAll.filter((w) => w.data.orientation === 'landscape');
 
 // Homepage gallery: computers see desktop wallpapers, phones see phone wallpapers (Grid picks by
 // screen shape), in the curated "Featured" order. Only the first page per device is in this HTML;
 // the rest comes from /home-more/ on demand (lib/home-gallery.ts) to keep the homepage light.
-const gallery = homeGallery(all);
+const gallery = homeGallery(homeAll);
 
 // Hero: photographic 4K images verified at 100% zoom with dark left-side breathing room,
 // rotated deterministically daily at build time (zero CLS, instant LCP) with manual next button.
@@ -86,7 +100,9 @@ const heroSlidesPayload = JSON.stringify({
 
 const categoryMeta = categories.map((cat) => {
   const inCat = all.filter((w) => w.data.category === cat);
-  const cover = inCat.find((w) => w.data.orientation === 'landscape') || inCat[0];
+  const publicInCat = inCat.filter((w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w));
+  const coverPool = publicInCat.length ? publicInCat : inCat;
+  const cover = coverPool.find((w) => w.data.orientation === 'landscape') || coverPool[0];
   return { cat, count: inCat.length, cover };
 });
 
@@ -111,8 +127,10 @@ const featuredCollections = FEATURED_COLLECTION_SLUGS.map((slug) => allLiveColle
     const ordered = curateOrder(items);
     const fitted = col.coverFilter ? ordered.filter(col.coverFilter) : ordered;
     const pool = fitted.length ? fitted : ordered;
-    const fresh = pool.filter((w) => !usedColCovers.has(w.id));
-    const cand = fresh.length ? fresh : pool;
+    const publicPool = pool.filter((w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w));
+    const coverPool = publicPool.length ? publicPool : pool;
+    const fresh = coverPool.filter((w) => !usedColCovers.has(w.id));
+    const cand = fresh.length ? fresh : coverPool;
     const cover = cand.find((w) => w.data.orientation === 'landscape') || cand[0];
     if (cover) usedColCovers.add(cover.id);
     return { slug: col.slug, title: col.title, count: items.length, cover };
@@ -245,7 +263,7 @@ const websiteJsonLd = {
       <span class="home-screen-text" id="home-screen-text">Matched to your display</span>
       <a class="home-screen-splitter" id="home-screen-splitter" href="/tools/dual-monitor-splitter/">Dual or multi-monitor? Open Splitter →</a>
     </div>
-    <Grid items={all} ranked={gallery.ssr} moreSrc={HOME_MORE_URL} moreCount={gallery.more.length} filterable={true} deviceDefault={true} order="featured" hideDevice={true} showRandom={true} stickyBar={true} midBreakAfter={12}>
+    <Grid items={homeAll} ranked={gallery.ssr} moreSrc={HOME_MORE_URL} moreCount={gallery.more.length} filterable={true} deviceDefault={true} order="featured" hideDevice={true} showRandom={true} stickyBar={true} midBreakAfter={12}>
       <div slot="bar-lead" class="fbar-lead">
         <div class="text-tabs" id="home-device-bar" role="group" aria-label="Screen format">
           <button type="button" data-screen="desktop" data-orient="landscape" aria-pressed="true">Desktop 16:9</button>

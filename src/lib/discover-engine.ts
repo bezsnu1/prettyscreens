@@ -1,6 +1,7 @@
 // Pure personalization, filtering, and dynamic queue ranking engine for /discover/ (TikTok-style feed).
 
 import type { DiscoverFeedItem } from '../scripts/shared';
+import { isMangaInkWallpaper } from './wallpaper-predicates.mjs';
 
 export type DiscoverMode = 'foryou' | 'latest' | 'portrait' | 'landscape';
 export type DiscoverMood = 'all' | 'amoled' | 'dark' | 'minimal' | 'nature' | 'space' | 'architecture';
@@ -186,14 +187,34 @@ export function matchesMood(item: DiscoverFeedItem, mood: DiscoverMood): boolean
   }
 }
 
-export function filterFeedItems(items: readonly DiscoverFeedItem[], filters: DiscoverFilterState): DiscoverFeedItem[] {
+export interface FilterFeedOptions {
+  allowExcluded?: boolean;
+  onlyMangaInk?: boolean;
+}
+
+export function filterFeedItems(
+  items: readonly DiscoverFeedItem[],
+  filters: DiscoverFilterState,
+  options: FilterFeedOptions = {},
+): DiscoverFeedItem[] {
   const tagLower = filters.tag.toLowerCase().trim();
   const colorLower = filters.color.toLowerCase().trim();
   const col = filters.collection.trim();
+  const explicitNicheFilter = Boolean(col || tagLower);
 
   return items.filter((w) => {
     // Hard isolation rule: quote wallpapers from /motivation/ never appear in /discover/.
     if (isMotivationItem(w)) return false;
+    if (!explicitNicheFilter) {
+      if (options.onlyMangaInk) {
+        if (!isMangaInkWallpaper(w)) return false;
+      } else if (!options.allowExcluded) {
+        if (w.excludeFromHome || isMangaInkWallpaper(w)) return false;
+      } else if (isMangaInkWallpaper(w)) {
+        // Photorealistic niche entry (e.g. Quiet Luxury LARP) still keeps manga-ink out.
+        return false;
+      }
+    }
     if (col && !w.collections?.includes(col)) return false;
     if (filters.mood !== 'all' && !matchesMood(w, filters.mood)) return false;
     if (tagLower && !(w.tags || []).some((t) => t.toLowerCase() === tagLower)) return false;
@@ -417,7 +438,28 @@ export interface BuildFeedOrderOptions {
 
 export function buildFeedOrder(opts: BuildFeedOrderOptions): DiscoverFeedItem[] {
   const cleanAll = opts.items.filter((w) => !isMotivationItem(w));
-  const pool = filterFeedItems(cleanAll, opts.filters);
+  const startEntry = opts.startSlug ? cleanAll.find((w) => w.id === opts.startSlug) : undefined;
+  const startIsMangaInk = startEntry ? isMangaInkWallpaper(startEntry) : false;
+  const startIsExcluded = Boolean(startEntry?.excludeFromHome);
+  const mangaCount = startIsMangaInk ? cleanAll.filter((w) => isMangaInkWallpaper(w)).length : 0;
+  const filterOpts: FilterFeedOptions = startIsMangaInk
+    ? mangaCount >= 4
+      ? { onlyMangaInk: true }
+      : { allowExcluded: true }
+    : startIsExcluded
+      ? { allowExcluded: true }
+      : {};
+  const pool = filterFeedItems(cleanAll, opts.filters, filterOpts);
+  // When entering from a manga-ink wallpaper before 4 manga-ink pieces exist, keep all manga-ink peers in the pool too.
+  if (startIsMangaInk && mangaCount < 4 && !opts.filters.collection.trim() && !opts.filters.tag.trim()) {
+    const existingIds = new Set(pool.map((w) => w.id));
+    for (const w of cleanAll) {
+      if (isMangaInkWallpaper(w) && !existingIds.has(w.id)) {
+        pool.push(w);
+        existingIds.add(w.id);
+      }
+    }
+  }
   const dismissedSet = new Set(opts.profile.dismissed);
 
   let list = pool;

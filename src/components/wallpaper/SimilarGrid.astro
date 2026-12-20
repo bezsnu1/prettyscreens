@@ -15,6 +15,7 @@ interface Props {
   height: number;
   orientation: string;
   isMotivation: boolean;
+  excludeFromHome?: boolean;
   quickStripSlugs: string[];
   initialItems: CollectionEntry<'wallpapers'>[];
   contextPill: ContextPill;
@@ -33,6 +34,7 @@ const {
   height,
   orientation,
   isMotivation,
+  excludeFromHome = false,
   quickStripSlugs,
   initialItems,
   contextPill,
@@ -51,6 +53,7 @@ const exploreConfig = JSON.stringify({
   height,
   orientation,
   isMotivation,
+  ...(excludeFromHome ? { excludeFromHome: true } : {}),
   excludeQuick: quickStripSlugs,
   initialSlugs: initialItems.map((w) => w.id),
   contextPill,

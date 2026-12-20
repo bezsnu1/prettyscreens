@@ -26,6 +26,7 @@ export interface SearchIndexItem {
   dl?: string;
   tier?: string | null;
   date?: string;
+  excludeFromHome?: boolean;
 }
 
 export interface DiscoverDownload {
@@ -64,6 +65,8 @@ export interface DiscoverFeedItem {
   months?: number[];
   /** Widths of smaller hero-<w>.avif files next to previewAvif, ascending. */
   heroes?: number[];
+  /** Niche wallpapers opted out of the default homepage wall & default /discover/ feed. */
+  excludeFromHome?: boolean;
 }
 
 export function escHtml(s: unknown): string {

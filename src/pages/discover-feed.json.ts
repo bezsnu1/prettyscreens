@@ -42,6 +42,7 @@ export async function GET() {
       ...(heroWidths(w).length ? { heroes: heroWidths(w) } : {}),
       ...(isRetireQueued(w.id) ? { flat: true } : {}),
       ...(isCodeArt(w.id) ? { code: true } : {}),
+      ...(w.data.excludeFromHome ? { excludeFromHome: true } : {}),
       title: w.data.title,
       category: w.data.category,
       categoryLabel: titleCase(w.data.category),

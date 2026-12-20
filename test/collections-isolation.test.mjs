@@ -169,3 +169,39 @@ test('/winter/ season excludes space wallpapers (unless aurora) even with ice ta
     '/winter/ must not include non-aurora space wallpapers',
   );
 });
+
+test('quiet-luxury-st-moritz and monochrome-manga-ink have minItems 4, stay dormant now, and activate cleanly', () => {
+  const active = loadActiveWallpapers();
+  const browsePool = active.filter((w) => !isMotivationWallpaper(w));
+  const liveNow = liveCollections(browsePool).map((c) => c.slug);
+
+  for (const slug of ['quiet-luxury-st-moritz', 'monochrome-manga-ink']) {
+    const col = COLLECTIONS.find((c) => c.slug === slug);
+    assert.ok(col, `Expected collection "${slug}" to exist`);
+    assert.equal(col.minItems, 4, `Expected "${slug}" to have minItems: 4`);
+    assert.equal(col.includeMotivation, false, `Expected "${slug}" to exclude /motivation/`);
+    assert.equal(liveNow.includes(slug), false, `"${slug}" must stay dormant before 4 matching wallpapers exist`);
+  }
+
+  const luxuryFixtures = ['quiet-luxury', 'st-moritz', 'alpine-luxury', 'private-jet'].map((tag, i) => ({
+    id: `luxury-fixture-${i}`,
+    data: { title: `Luxury ${i}`, category: 'cars', tags: [tag, 'cars'], color: '#1a1a1a', orientation: 'landscape' },
+  }));
+  const mangaFixtures = ['manga-ink', 'monochrome-art', 'ink-silhouette', 'manga-ink'].map((tag, i) => ({
+    id: `manga-fixture-${i}`,
+    data: { title: `Manga ${i}`, category: 'illustration', tags: [tag, 'black-and-white'], color: '#0a0a0a', orientation: 'landscape' },
+  }));
+  const quoteTrap = {
+    id: 'quote-luxury-trap',
+    data: { title: 'Quote', category: 'motivation', tags: ['motivation', 'quiet-luxury', 'manga-ink'], color: '#000000', orientation: 'portrait' },
+  };
+
+  const liveWithFixtures = liveCollections([...luxuryFixtures, ...mangaFixtures, quoteTrap]).map((c) => c.slug);
+  assert.ok(liveWithFixtures.includes('quiet-luxury-st-moritz'));
+  assert.ok(liveWithFixtures.includes('monochrome-manga-ink'));
+
+  const luxCol = COLLECTIONS.find((c) => c.slug === 'quiet-luxury-st-moritz');
+  const mangaCol = COLLECTIONS.find((c) => c.slug === 'monochrome-manga-ink');
+  assert.equal(filterCollectionWallpapers(luxCol, [...luxuryFixtures, ...mangaFixtures, quoteTrap]).length, 4);
+  assert.equal(filterCollectionWallpapers(mangaCol, [...luxuryFixtures, ...mangaFixtures, quoteTrap]).length, 4);
+});

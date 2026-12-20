@@ -64,3 +64,21 @@ test('pickRandomWallpaper avoids session repeats, skips currentSlug, and resets 
   assert.equal(third.reset, true);
   assert.deepEqual(third.nextSeen, ['amoled-phone-1', 'alpine-desktop-4k']);
 });
+
+test('isGeneralWallpaper and pickRandomWallpaper exclude excludeFromHome niche wallpapers', () => {
+  const excludedDesktop = {
+    slug: 'bw-manga-ink-4k',
+    category: 'illustration',
+    tags: ['manga-ink'],
+    orientation: 'landscape',
+    excludeFromHome: true,
+  };
+  assert.equal(isGeneralWallpaper(excludedDesktop), false);
+
+  const pool = [...SAMPLE, excludedDesktop];
+  for (let i = 0; i < 12; i++) {
+    const res = pickRandomWallpaper(pool, { orientation: 'landscape', rng: () => (i % 6) / 6 });
+    assert.ok(res.pick);
+    assert.notEqual(res.pick.slug, 'bw-manga-ink-4k');
+  }
+});

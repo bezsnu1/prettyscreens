@@ -13,8 +13,13 @@ function readFields(wp) {
   const height = Number(d.height) || 0;
   const family = String(d.family || '').toLowerCase();
   const color = String(d.color || '');
-  return { category, tags, width, height, family, color };
+  const excludeFromHome = Boolean(d.excludeFromHome);
+  return { category, tags, width, height, family, color, excludeFromHome };
 }
+
+/** Tags and categories identifying high-contrast black-and-white manga / ink illustrations. */
+export const MANGA_INK_TAGS = new Set(['manga-ink', 'monochrome-art', 'ink-silhouette']);
+export const MANGA_INK_CATEGORIES = new Set(['illustration', 'monochrome-ink']);
 
 /**
  * Quote wallpapers belong exclusively in /motivation/ and never in general hubs, search, or counts.
@@ -23,6 +28,25 @@ function readFields(wp) {
 export function isMotivationItem(wp) {
   const { category, tags } = readFields(wp);
   return category === 'motivation' || tags.includes('motivation');
+}
+
+/**
+ * Niche wallpapers opted out of the default homepage wall, homepage "Picked for you", general Random,
+ * and default /discover/ feed, while remaining fully indexable in collections, categories, tags, and search.
+ * @param {any} wp
+ */
+export function isExcludedFromHome(wp) {
+  return readFields(wp).excludeFromHome;
+}
+
+/**
+ * High-contrast monochrome manga / ink illustration style isolated from photorealistic recommendations.
+ * @param {any} wp
+ */
+export function isMangaInkWallpaper(wp) {
+  if (isMotivationItem(wp)) return false;
+  const { category, tags } = readFields(wp);
+  return MANGA_INK_CATEGORIES.has(category) || tags.some((t) => MANGA_INK_TAGS.has(t));
 }
 
 /**

@@ -2,7 +2,9 @@
 import Base from '../../layouts/Base.astro';
 import '../../styles/cat-cards.css';
 import { filterCollectionWallpapers, liveCollections } from '../../lib/collections';
-import { curateOrder, getBrowseWallpapers, img } from '../../lib/utils';
+import { curateOrder, getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
+
+const NICHE_COLLECTIONS = new Set(['quiet-luxury-st-moritz', 'monochrome-manga-ink']);
 
 const all = await getBrowseWallpapers();
 // Covers: best-ordered, text-free pictures, and no picture reused across collections
@@ -12,7 +14,11 @@ const cards = liveCollections(all).map((col) => {
   const items = filterCollectionWallpapers(col, all);
   const ordered = curateOrder(items);
   const fitted = col.coverFilter ? ordered.filter(col.coverFilter) : ordered;
-  const pool = fitted.length >= 3 ? fitted : ordered.length >= 3 ? ordered : items;
+  const basePool = fitted.length >= 3 ? fitted : ordered.length >= 3 ? ordered : items;
+  const publicPool = NICHE_COLLECTIONS.has(col.slug)
+    ? basePool
+    : basePool.filter((w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w));
+  const pool = publicPool.length >= 3 ? publicPool : basePool;
   const fresh = pool.filter((w) => !used.has(w.id));
   const cand = fresh.length >= 3 ? fresh : pool;
   const main = cand.find((w) => w.data.orientation === 'landscape') || cand[0];

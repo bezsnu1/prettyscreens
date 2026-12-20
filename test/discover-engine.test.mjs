@@ -248,3 +248,62 @@ test('For You avoids back-to-back same category even under strong localStorage t
     );
   }
 });
+
+test('default /discover/ feed hides excludeFromHome and manga-ink items unless filtered by collection, tag, or niche entry', () => {
+  const catalog = [
+    makeItem({ id: 'fjord-4k', category: 'nature', tags: ['fjord'], collections: ['nordic-nature'] }),
+    makeItem({ id: 'arch-4k', category: 'architecture', tags: ['concrete'], collections: ['calm-minimal'] }),
+    makeItem({
+      id: 'bw-jet-larp-4k',
+      category: 'cars',
+      tags: ['quiet-luxury', 'private-jet', 'larp'],
+      collections: ['quiet-luxury-st-moritz'],
+      excludeFromHome: true,
+    }),
+    makeItem({
+      id: 'bw-manga-1-4k',
+      category: 'illustration',
+      tags: ['manga-ink', 'monochrome-art'],
+      collections: ['monochrome-manga-ink'],
+      excludeFromHome: true,
+    }),
+  ];
+
+  // Default unfiltered feed excludes both niche items
+  const defaultFeed = buildFeedOrder({
+    items: catalog,
+    mode: 'foryou',
+    filters: createDefaultFilterState(),
+    phoneViewport: false,
+    profile: createEmptyTasteProfile(),
+    nowMs: Date.parse('2026-12-20T12:00:00Z'),
+  });
+  assert.deepEqual(defaultFeed.map((w) => w.id).sort(), ['arch-4k', 'fjord-4k']);
+
+  // Explicit collection filter surfaces the niche collection cleanly
+  const mangaCollectionFeed = buildFeedOrder({
+    items: catalog,
+    mode: 'foryou',
+    filters: { ...createDefaultFilterState(), collection: 'monochrome-manga-ink' },
+    phoneViewport: false,
+    profile: createEmptyTasteProfile(),
+    nowMs: Date.parse('2026-12-20T12:00:00Z'),
+  });
+  assert.deepEqual(mangaCollectionFeed.map((w) => w.id), ['bw-manga-1-4k']);
+
+  // Explicit tag filter surfaces matching niche items
+  const tagFeed = filterFeedItems(catalog, { ...createDefaultFilterState(), tag: 'quiet-luxury' });
+  assert.deepEqual(tagFeed.map((w) => w.id), ['bw-jet-larp-4k']);
+
+  // Entering from a niche startSlug includes that niche item first
+  const fromNiche = buildFeedOrder({
+    items: catalog,
+    mode: 'foryou',
+    filters: createDefaultFilterState(),
+    phoneViewport: false,
+    profile: createEmptyTasteProfile(),
+    startSlug: 'bw-manga-1-4k',
+    nowMs: Date.parse('2026-12-20T12:00:00Z'),
+  });
+  assert.equal(fromNiche[0].id, 'bw-manga-1-4k');
+});

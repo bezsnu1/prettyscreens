@@ -21,6 +21,7 @@ function wp(id, overrides = {}) {
       width: overrides.width ?? 3840,
       height: overrides.height ?? 2160,
       orientation: overrides.orientation ?? 'landscape',
+      ...(overrides.excludeFromHome !== undefined ? { excludeFromHome: overrides.excludeFromHome } : {}),
     },
   };
 }
@@ -178,4 +179,133 @@ test('pickUnvisitedNextSlug excludes prevSlug so Previous and Next never point t
   assert.equal(pickUnvisitedNextSlug(['wp-prev', 'wp-a', 'wp-c'], ['wp-cur', 'wp-a', 'wp-c'], 'wp-cur', 'wp-prev'), 'wp-a');
   // Tiny pool where only prevSlug exists -> returns null instead of duplicating Previous
   assert.equal(pickUnvisitedNextSlug(['wp-prev'], ['wp-cur'], 'wp-cur', 'wp-prev'), null);
+});
+
+test('photorealistic wallpapers never recommend excludeFromHome or manga-ink wallpapers', () => {
+  const naturePhoto = wp('dolomites-mist-4k', {
+    category: 'nature',
+    tags: ['mountains', 'mist', 'minimal', 'dark', '4k'],
+    color: '#111111',
+    family: 'black',
+  });
+  const archPhoto = wp('travertine-arch-4k', {
+    category: 'architecture',
+    tags: ['travertine', 'minimal', '4k'],
+    color: '#121212',
+    family: 'black',
+  });
+  const mangaInk = wp('bw-manga-closeup-4k', {
+    category: 'illustration',
+    tags: ['manga-ink', 'monochrome-art', 'minimal', 'dark', '4k'],
+    color: '#111111',
+    family: 'black',
+    excludeFromHome: true,
+  });
+  const mangaUntaggedExclude = wp('bw-silhouette-ink-4k', {
+    category: 'minimal',
+    tags: ['ink-silhouette', 'minimal', '4k'],
+    color: '#111111',
+    family: 'black',
+  });
+  const larpJet = wp('bw-private-jet-tarmac-4k', {
+    category: 'cars',
+    tags: ['quiet-luxury', 'private-jet', 'larp', 'dark', '4k'],
+    color: '#111111',
+    family: 'black',
+    excludeFromHome: true,
+  });
+
+  const pool = [naturePhoto, archPhoto, mangaInk, mangaUntaggedExclude, larpJet];
+
+  const similar = rankSimilarWallpapers(naturePhoto, pool);
+  assert.deepEqual(similar.map((w) => w.id), ['travertine-arch-4k']);
+
+  const palette = rankSamePaletteWallpapers(naturePhoto, pool);
+  assert.deepEqual(palette.map((w) => w.id), ['travertine-arch-4k']);
+
+  const pill = resolveContextPill(naturePhoto);
+  assert.equal(matchesContextPill(naturePhoto, mangaInk, pill), false);
+  assert.equal(matchesContextPill(naturePhoto, larpJet, pill), false);
+});
+
+test('manga-ink wallpapers isolate exclusively when >= 4 peers exist and prioritize manga peers when < 4', () => {
+  const mangaTarget = wp('bw-manga-1-4k', {
+    category: 'illustration',
+    tags: ['manga-ink', 'monochrome-art', '4k'],
+    color: '#0a0a0a',
+    family: 'black',
+    excludeFromHome: true,
+  });
+  const mangaPeers = [2, 3, 4, 5].map((n) =>
+    wp(`bw-manga-${n}-4k`, {
+      category: 'illustration',
+      tags: ['manga-ink', 'monochrome-art', '4k'],
+      color: '#0b0b0b',
+      family: 'black',
+      excludeFromHome: true,
+    }),
+  );
+  const photo = wp('nordic-fjord-4k', {
+    category: 'nature',
+    tags: ['fjord', '4k'],
+    color: '#0a0a0a',
+    family: 'black',
+  });
+
+  // Pool >= 4 manga peers: strictly exclusive to manga-ink
+  const exclusiveSimilar = rankSimilarWallpapers(mangaTarget, [mangaTarget, ...mangaPeers, photo]);
+  assert.equal(exclusiveSimilar.length, 4);
+  assert.equal(exclusiveSimilar.some((w) => w.id === 'nordic-fjord-4k'), false);
+
+  const exclusivePalette = rankSamePaletteWallpapers(mangaTarget, [mangaTarget, ...mangaPeers, photo]);
+  assert.equal(exclusivePalette.length, 4);
+  assert.equal(exclusivePalette.some((w) => w.id === 'nordic-fjord-4k'), false);
+
+  // Context pill for manga-ink targets manga-ink only
+  const pill = resolveContextPill(mangaTarget);
+  assert.equal(pill.label, 'More Manga Ink');
+  assert.equal(matchesContextPill(mangaTarget, mangaPeers[0], pill), true);
+  assert.equal(matchesContextPill(mangaTarget, photo, pill), false);
+
+  // Pool < 4 manga peers (e.g. 2 peers in Wave L1): manga peers always come first ahead of fallback
+  const smallPoolSimilar = rankSimilarWallpapers(mangaTarget, [mangaTarget, photo, mangaPeers[0], mangaPeers[1]]);
+  assert.deepEqual(
+    smallPoolSimilar.slice(0, 2).map((w) => w.id).sort(),
+    ['bw-manga-2-4k', 'bw-manga-3-4k'],
+  );
+  assert.equal(smallPoolSimilar[2].id, 'nordic-fjord-4k');
+});
+
+test('non-manga excludeFromHome wallpapers never pull manga-ink illustrations into Similar', () => {
+  const larpTarget = wp('bw-jet-supercars-4k', {
+    category: 'cars',
+    tags: ['quiet-luxury', 'private-jet', 'larp', 'cars'],
+    color: '#101010',
+    family: 'black',
+    excludeFromHome: true,
+  });
+  const larpPeer = wp('bw-noir-watch-4k', {
+    category: 'dark',
+    tags: ['quiet-luxury', 'larp'],
+    color: '#111111',
+    family: 'black',
+    excludeFromHome: true,
+  });
+  const mangaInk = wp('bw-manga-eyes-4k', {
+    category: 'illustration',
+    tags: ['manga-ink', 'monochrome-art'],
+    color: '#101010',
+    family: 'black',
+    excludeFromHome: true,
+  });
+  const regularCar = wp('alpine-coupe-4k', {
+    category: 'cars',
+    tags: ['cars', 'coupe'],
+    color: '#222222',
+    family: 'gray',
+  });
+
+  const ranked = rankSimilarWallpapers(larpTarget, [larpTarget, mangaInk, regularCar, larpPeer]);
+  assert.equal(ranked.some((w) => w.id === 'bw-manga-eyes-4k'), false);
+  assert.equal(ranked[0].id, 'bw-noir-watch-4k');
 });
