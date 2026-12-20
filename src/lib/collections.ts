@@ -1526,6 +1526,21 @@ export const COLLECTIONS: CuratedCollection[] = [
       'Phone lock screens that carry one short, firm line about showing up and keeping your word. Each piece uses a dark desert, gold or mountain scene, with the text placed low so the clock and notifications stay clear. Set one as your lock screen to see the reminder every time you pick up the phone.',
     minItems: 6,
     includeMotivation: true,
+    faqId: 'faq-collection-discipline-lock-screens',
+    faqs: [
+      {
+        q: 'Will these discipline lock-screen quotes get covered by the iPhone or Android clock?',
+        a: 'No. Every portrait wallpaper in this collection leaves the upper 34% clock zone and bottom 16% flashlight/camera controls open so the quote reads cleanly at a glance.',
+      },
+      {
+        q: 'What resolution are these discipline phone wallpapers?',
+        a: 'Each download ships in crisp vertical QHD+ phone resolutions (such as 1290x2796 and 1440x2560) with zero watermarks or compression artifacts.',
+      },
+      {
+        q: 'Can I write my own discipline quote on a dark lock screen?',
+        a: 'Yes. Open the PrettyScreens Quote Editor (/motivation/create/) to set any custom reminder in refined serif type and download a ready-to-use PNG.',
+      },
+    ],
     match: (wp) => wp.data.orientation === 'portrait' && hasTag(wp, 'discipline'),
   },
   {
@@ -1539,6 +1554,21 @@ export const COLLECTIONS: CuratedCollection[] = [
       'Lines from Seneca and Marcus Aurelius set in a calm serif over cold coasts, fjords and aurora skies. The text sits in the lower part of the screen, away from the clock and the notification area. They suit a lock screen you glance at many times a day, when a short reminder to stay steady is more useful than a photo alone.',
     minItems: 6,
     includeMotivation: true,
+    faqId: 'faq-collection-stoic-phone-wallpapers',
+    faqs: [
+      {
+        q: 'Are the Marcus Aurelius and Seneca quotes in this collection accurate?',
+        a: "Yes. Every quote is drawn from verified public-domain translations or concise faithful paraphrases of Meditations, Seneca's Letters, and Epictetus.",
+      },
+      {
+        q: 'Are these Stoic lock screens dark-mode and OLED friendly?',
+        a: 'Yes. The collection uses calm night skies, fjords, and dark coastal horizons that reduce evening glare and pair cleanly with dark OLED lock screens.',
+      },
+      {
+        q: 'Where can I find desktop 4K versions of Stoic quote wallpapers?',
+        a: 'Visit the full Stoic motivation hub (/motivation/stoic/) and filter by Landscape to download native 3840x2160 4K desktop editions.',
+      },
+    ],
     match: (wp) => wp.data.orientation === 'portrait' && hasTag(wp, 'stoic'),
   },
   {

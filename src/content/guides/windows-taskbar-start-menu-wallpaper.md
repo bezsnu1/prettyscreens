@@ -1,6 +1,6 @@
 ---
-title: "Wallpapers for the Windows Taskbar and Start Menu"
-description: "Learn how the Windows 11 taskbar, centered Start menu and transparency effects sit on your wallpaper, and choose pictures that keep icons and labels readable."
+title: "Best Wallpapers for Windows 11 Taskbar & Start Menu"
+description: "Pick Windows 11 wallpapers that keep the centered Start menu, translucent taskbar, and desktop icons sharp and legible without visual clutter."
 h1: "Wallpapers that work with the Windows taskbar and Start menu"
 lead: "A desktop wallpaper is never seen alone. The taskbar covers its bottom edge, the Start menu opens over its centre, and window borders pick up its colours. A picture that looks perfect in a gallery can look cluttered once those pieces are on top. This guide explains what sits where and how to choose around it."
 breadcrumb: "Taskbar and Start menu"

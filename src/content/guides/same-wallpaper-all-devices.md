@@ -1,6 +1,6 @@
 ---
-title: "Same Wallpaper on Phone, Tablet and PC: Sync and Match"
-description: "How to use one wallpaper across your phone, tablet and computer: what syncs by itself on iCloud, Windows and Google, and how to match crops for each screen."
+title: "Use One Wallpaper Across Phone, Tablet & PC Cleanly"
+description: "Match one wallpaper across your phone, tablet, and 4K PC: what syncs via iCloud, Windows, and Google, plus how to keep portrait and landscape crops sharp."
 h1: "Use the same wallpaper on your phone, tablet and computer"
 lead: "A matching look across your devices is easy to want and surprisingly hard to get. Wallpapers are not synced between brands, and one image rarely fits a tall phone and a wide monitor. Here is what really syncs, what does not, and the simplest way to get a set that belongs together."
 breadcrumb: "Same wallpaper on all devices"

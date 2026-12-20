@@ -1,6 +1,6 @@
 ---
-title: "Old Tablet or Phone as a Wallpaper Photo Frame"
-description: "Reuse a spare tablet or phone as a slideshow frame for wallpapers: pick pictures that fit the screen, set brightness and power, and keep the display healthy."
+title: "Turn an Old Tablet into a 4K Wallpaper Photo Frame"
+description: "Reuse an old iPad, Android tablet, or phone as a wallpaper photo frame: match screen ratio, limit battery charge, and set a safe slideshow timer."
 h1: "Turn an old tablet or phone into a wallpaper photo frame"
 lead: "A spare tablet in a drawer can become a small, changing picture on a shelf or desk. Wallpapers work well for this because they are made to be looked at, with calm shapes and no clutter. Here is a simple setup."
 breadcrumb: "Old tablet as photo frame"
