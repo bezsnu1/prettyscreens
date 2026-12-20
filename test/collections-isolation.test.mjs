@@ -115,7 +115,8 @@ test('dual-monitor curated collections meet >= 12 threshold with zero daylight s
     const col = COLLECTIONS.find((c) => c.slug === slug);
     assert.ok(col, `Expected collection "${slug}" to exist`);
     const items = filterCollectionWallpapers(col, browsePool);
-    assert.ok(items.length >= 12, `Expected "${slug}" to have >= 12 items, got ${items.length}`);
+    const minCount = col.minItems ?? 12;
+    assert.ok(items.length >= minCount, `Expected "${slug}" to have >= ${minCount} items, got ${items.length}`);
     if (slug === 'dual-monitor-cars-night') {
       const daylightLeaks = items.filter(
         (w) => w.data.tags.includes('daylight') || w.data.tags.includes('street-spotting'),

@@ -4,11 +4,13 @@ import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
 import HubFaq from '../../components/HubFaq.astro';
 import { curateOrder, getBrowseWallpapers, img } from '../../lib/utils';
-import { getBuilt4kHubs, type MatrixHubDef } from '../../lib/seo-hubs';
+import { filterLiveHubLinks, getBuilt4kHubs, getBuiltPhoneHubs, type HubLink, type MatrixHubDef } from '../../lib/seo-hubs';
 
 export async function getStaticPaths() {
   const all = await getBrowseWallpapers();
   const built = getBuilt4kHubs(all);
+  const active4kSlugs = new Set(built.map(({ hub }) => hub.slug));
+  const activePhoneSlugs = new Set(getBuiltPhoneHubs(all).map(({ hub }) => hub.slug));
   const siblings = built.map(({ hub, items }) => ({
     slug: hub.slug,
     shortLabel: hub.shortLabel,
@@ -21,6 +23,7 @@ export async function getStaticPaths() {
       hub,
       items: curateOrder(items),
       siblings,
+      liveRelatedLinks: filterLiveHubLinks(hub.relatedLinks, active4kSlugs, activePhoneSlugs),
     },
   }));
 }
@@ -29,9 +32,10 @@ interface Props {
   hub: MatrixHubDef;
   items: Awaited<ReturnType<typeof getBrowseWallpapers>>;
   siblings: { slug: string; shortLabel: string; kind: 'topic' | 'color'; count: number }[];
+  liveRelatedLinks: HubLink[];
 }
 
-const { hub, items, siblings } = Astro.props;
+const { hub, items, siblings, liveRelatedLinks } = Astro.props;
 const pageUrl = new URL(`/4k/${hub.slug}/`, Astro.site).href;
 const description = hub.seoDescription(items.length);
 
@@ -113,7 +117,7 @@ const jsonLd = [
     <h2 id={`hub-4k-${hub.slug}-tips`}>{hub.tipsHeading}</h2>
     <p>{hub.tipsLead}</p>
     <ul class="chips" style="margin-top:0.85rem;">
-      {hub.relatedLinks.map((link) => (
+      {liveRelatedLinks.map((link) => (
         <li><a href={link.href}>{link.label}</a></li>
       ))}
       <li><a href="/4k/">All 4K UHD</a></li>

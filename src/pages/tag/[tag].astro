@@ -3,12 +3,15 @@ import Base from '../../layouts/Base.astro';
 import '../../styles/filter-pills.css';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
-import { getWallpapers, slugify, titleCase, img, curateOrder, isRetireQueued } from '../../lib/utils';
+import { getBrowseWallpapers, getWallpapers, slugify, titleCase, img, curateOrder, isRetireQueued } from '../../lib/utils';
 import { getIndexableTagSlugs, getTagPool, MIN_INDEXABLE_TAG_COUNT } from '../../lib/tags';
-import { TOP_TAG_OVERRIDES } from '../../lib/seo-hubs';
+import { filterLiveHubLinks, getBuilt4kHubs, getBuiltPhoneHubs, TOP_TAG_OVERRIDES } from '../../lib/seo-hubs';
 
 export async function getStaticPaths() {
   const all = await getWallpapers();
+  const browseAll = await getBrowseWallpapers();
+  const active4kSlugs = new Set(getBuilt4kHubs(browseAll).map(({ hub }) => hub.slug));
+  const activePhoneSlugs = new Set(getBuiltPhoneHubs(browseAll).map(({ hub }) => hub.slug));
   const indexableTags = getIndexableTagSlugs(all, MIN_INDEXABLE_TAG_COUNT);
   // Tags that differ only in spelling ("3d render" / "3d-render") share one slug: merge them into one page.
   const variants = new Map<string, Map<string, number>>();
@@ -52,14 +55,17 @@ export async function getStaticPaths() {
       .map(([tag]) => tag)
       .filter((tag, i, a) => a.findIndex((x) => slugify(x) === slugify(tag)) === i)
       .slice(0, 8);
+    const overrideCollections = TOP_TAG_OVERRIDES[slug]?.collections
+      ? filterLiveHubLinks(TOP_TAG_OVERRIDES[slug].collections, active4kSlugs, activePhoneSlugs)
+      : [];
     return {
       params: { tag: slug },
-      props: { name: t, items, relatedTags },
+      props: { name: t, items, relatedTags, overrideCollections },
     };
   });
 }
 
-const { name, items, relatedTags } = Astro.props;
+const { name, items, relatedTags, overrideCollections } = Astro.props;
 const ranked = items.slice(0, 48).map((wp, rank) => ({ wp, rank }));
 const label = titleCase(name);
 const count4k = items.filter((w) => Math.max(w.data.width, w.data.height) >= 3840).length;
@@ -145,11 +151,11 @@ const tagDescription = override?.description
     )}
   </p>
 
-  {override?.collections && override.collections.length > 0 && (
+  {overrideCollections.length > 0 && (
     <div style="margin:0.85rem 0 1rem;">
       <span class="filter-label" style="display:block;margin-bottom:0.35rem;">Featured collections</span>
       <ul class="chips" style="margin:0;">
-        {override.collections.map((c) => (
+        {overrideCollections.map((c) => (
           <li><a href={c.href}>{c.label}</a></li>
         ))}
       </ul>

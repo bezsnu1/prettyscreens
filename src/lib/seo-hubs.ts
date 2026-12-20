@@ -2129,6 +2129,21 @@ export function getBuiltDeviceHubs<T extends WallpaperLike>(
   );
 }
 
+/** Drop links pointing to /4k/[slug]/ or /phone/[slug]/ hubs that are currently below MIN_HUB_WALLPAPERS. */
+export function filterLiveHubLinks(
+  links: HubLink[],
+  active4kSlugs: ReadonlySet<string>,
+  activePhoneSlugs: ReadonlySet<string>,
+): HubLink[] {
+  return links.filter((link) => {
+    const m4k = /^\/4k\/([a-z0-9-]+)\/$/.exec(link.href);
+    if (m4k) return active4kSlugs.has(m4k[1]);
+    const mPhone = /^\/phone\/([a-z0-9-]+)\/$/.exec(link.href);
+    if (mPhone) return activePhoneSlugs.has(mPhone[1]);
+    return true;
+  });
+}
+
 /** Pick the strongest upward /4k/[slug]/ or /phone/[slug]/ hub link for an individual wallpaper page. */
 export function resolveWallpaperHubLink(
   wp: WallpaperLike,

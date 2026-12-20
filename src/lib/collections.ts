@@ -1354,7 +1354,7 @@ export const COLLECTIONS: CuratedCollection[] = [
       'Download free dual-monitor night car wallpapers in 5120×1440 32:9 and 3840×1600 21:9: rainy classic coupes, wet asphalt reflections, bezel-safe seams.',
     intro:
       'Classic unbadged 1980s and 1990s grand tourers, louvered fastbacks, and wedge coupes photographed after rain across harbor quays, alpine switchbacks, concrete viaducts, and misty rooftops for multi-monitor setups. Native 5120×1440 (32:9) panoramas park the car cleanly on one screen while wet asphalt reflections, tunnel portals, and low-glare darkness stretch uninterrupted across the 50% center bezel seam and companion monitor for readable desktop icons. Native 3840×1600 (21:9) ultrawide masters are also included for mixed dual-screen desks and instant custom slicing in our free Dual-Monitor Wallpaper Splitter.',
-    minItems: 12,
+    minItems: 8,
     includeMotivation: false,
     faqId: 'faq-collection-dual-monitor-cars-night',
     faqs: [

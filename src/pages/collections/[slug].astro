@@ -4,20 +4,22 @@ import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
 import HubFaq from '../../components/HubFaq.astro';
 import { filterCollectionWallpapers, liveCollections } from '../../lib/collections';
-import { getBuiltPhoneHubs } from '../../lib/seo-hubs';
+import { filterLiveHubLinks, getBuilt4kHubs, getBuiltPhoneHubs } from '../../lib/seo-hubs';
 import { getBrowseWallpapers } from '../../lib/utils';
 
 export async function getStaticPaths() {
   const all = await getBrowseWallpapers();
   const live = liveCollections(all);
-  const hasPhoneCarsHub = getBuiltPhoneHubs(all).some(({ hub }) => hub.slug === 'cars');
+  const active4kSlugs = [...getBuilt4kHubs(all).map(({ hub }) => hub.slug)];
+  const activePhoneSlugs = [...getBuiltPhoneHubs(all).map(({ hub }) => hub.slug)];
+  const hasPhoneCarsHub = activePhoneSlugs.includes('cars');
   return live.map((col) => ({
     params: { slug: col.slug },
-    props: { col, items: filterCollectionWallpapers(col, all), live, hasPhoneCarsHub },
+    props: { col, items: filterCollectionWallpapers(col, all), live, hasPhoneCarsHub, active4kSlugs, activePhoneSlugs },
   })).filter((entry) => entry.props.items.length > 0);
 }
 
-const { col, items, live, hasPhoneCarsHub } = Astro.props;
+const { col, items, live, hasPhoneCarsHub, active4kSlugs, activePhoneSlugs } = Astro.props;
 
 type Link = { href: string; label: string };
 const GUIDES = {
@@ -136,7 +138,7 @@ const RELATED: Record<string, Link[]> = {
   'stoic-phone-wallpapers': [GUIDES.motivation, GUIDES.lockHome, GUIDES.depth],
   'study-focus-desktops': [GUIDES.motivation, GUIDES.desktop, GUIDES.monitor],
 };
-const related = RELATED[col.slug] ?? [];
+const related = filterLiveHubLinks(RELATED[col.slug] ?? [], new Set(active4kSlugs), new Set(activePhoneSlugs));
 
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
