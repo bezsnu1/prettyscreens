@@ -450,12 +450,8 @@ html[data-home-screen='dual'] #home-device-bar:not([data-tabs-init='1']) [data-s
   color: var(--brand-ink);
   font-weight: 600;
 }
-.grid-mid-break[hidden] { display: none; }
-.home-col-break {
-  margin: 1.25rem 0 1.4rem;
-  padding: 1.1rem 0 1.25rem;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+.home-collections {
+  margin-top: 2.4rem;
 }
 .home-col-head { margin: 0 0 0.8rem; }
 .home-col-rail {
@@ -533,7 +529,7 @@ html[data-home-screen='dual'] #home-device-bar:not([data-tabs-init='1']) [data-s
 .home-tools { margin-top: 2.2rem; }
 .home-tools-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
 .home-tool-card {
@@ -582,10 +578,7 @@ html[data-home-screen='dual'] #home-device-bar:not([data-tabs-init='1']) [data-s
   line-height: 1.45;
   color: var(--muted);
 }
-@media (max-width: 1120px) {
-  .home-tools-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (max-width: 720px) {
+@media (max-width: 1024px) {
   .home-tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 520px) {

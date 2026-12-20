@@ -294,13 +294,18 @@ const pageTitle = buildWallpaperPageTitle(d, 74);
         />
 
         {partner && (
-          <a class="wp-match" href={`/wallpaper/${partner.id}/`}>
-            <img src={img(partner.data.thumb)} alt="" loading="lazy" decoding="async" width="120" height={Math.round((120 * partner.data.height) / partner.data.width)} />
-            <span>
-              <strong>{partner.data.orientation === 'portrait' ? 'Matching phone wallpaper' : 'Matching desktop wallpaper'}</strong>
-              <span class="muted">Same scene, framed for your {partner.data.orientation === 'portrait' ? 'phone' : 'computer'} →</span>
-            </span>
-          </a>
+          <>
+            <a class="wp-match" href={`/wallpaper/${partner.id}/`}>
+              <img src={img(partner.data.thumb)} alt="" loading="lazy" decoding="async" width="120" height={Math.round((120 * partner.data.height) / partner.data.width)} />
+              <span>
+                <strong>{partner.data.orientation === 'portrait' ? 'Matching phone wallpaper' : 'Matching desktop wallpaper'}</strong>
+                <span class="muted">Same scene, framed for your {partner.data.orientation === 'portrait' ? 'phone' : 'computer'} →</span>
+              </span>
+            </a>
+            <p class="wp-guide muted" style="margin:-0.45rem 0 0.85rem;text-align:right;">
+              <a href="/matching/">Browse all Matching Sets →</a>
+            </p>
+          </>
         )}
       </div>
 

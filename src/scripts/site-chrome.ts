@@ -298,6 +298,74 @@ const toggleTheme = () => {
 document.getElementById('theme-toggle')?.addEventListener('click', toggleTheme);
 document.getElementById('footer-theme-toggle')?.addEventListener('click', toggleTheme);
 
+// Header Tools dropdown (click, desktop hover bridge, keyboard Esc & outside click)
+const navDropdowns = Array.from(document.querySelectorAll<HTMLElement>('[data-nav-dropdown]'));
+const closeAllNavDropdowns = (restoreFocus = false) => {
+  navDropdowns.forEach((dd) => {
+    const trigger = dd.querySelector<HTMLButtonElement>('.nav-drop-trigger');
+    const panel = dd.querySelector<HTMLElement>('.nav-drop-panel');
+    if (!dd.classList.contains('is-open')) return;
+    dd.classList.remove('is-open');
+    trigger?.setAttribute('aria-expanded', 'false');
+    if (panel) panel.hidden = true;
+    if (restoreFocus) trigger?.focus();
+  });
+};
+navDropdowns.forEach((dd) => {
+  const trigger = dd.querySelector<HTMLButtonElement>('.nav-drop-trigger');
+  const panel = dd.querySelector<HTMLElement>('.nav-drop-panel');
+  if (!trigger || !panel) return;
+  let closeTimer: ReturnType<typeof setTimeout> | undefined;
+  const openMenu = () => {
+    if (closeTimer) clearTimeout(closeTimer);
+    navDropdowns.forEach((other) => {
+      if (other !== dd && other.classList.contains('is-open')) {
+        other.classList.remove('is-open');
+        other.querySelector('.nav-drop-trigger')?.setAttribute('aria-expanded', 'false');
+        const otherPanel = other.querySelector<HTMLElement>('.nav-drop-panel');
+        if (otherPanel) otherPanel.hidden = true;
+      }
+    });
+    dd.classList.add('is-open');
+    trigger.setAttribute('aria-expanded', 'true');
+    panel.hidden = false;
+  };
+  const closeMenu = () => {
+    if (closeTimer) clearTimeout(closeTimer);
+    dd.classList.remove('is-open');
+    trigger.setAttribute('aria-expanded', 'false');
+    panel.hidden = true;
+  };
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (dd.classList.contains('is-open')) closeMenu();
+    else openMenu();
+  });
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+  dd.addEventListener('mouseenter', () => {
+    if (canHover.matches) openMenu();
+  });
+  dd.addEventListener('mouseleave', () => {
+    if (!canHover.matches) return;
+    closeTimer = setTimeout(closeMenu, 140);
+  });
+  dd.addEventListener('focusout', (e) => {
+    const next = e.relatedTarget as Node | null;
+    if (!next || !dd.contains(next)) closeMenu();
+  });
+});
+document.addEventListener('click', (e) => {
+  const target = e.target as Node | null;
+  if (!navDropdowns.some((dd) => target && dd.contains(target))) closeAllNavDropdowns(false);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  const openDd = navDropdowns.find((dd) => dd.classList.contains('is-open'));
+  if (!openDd) return;
+  const inside = Boolean(document.activeElement && openDd.contains(document.activeElement));
+  closeAllNavDropdowns(inside);
+});
+
 // Instant Command Palette (Ctrl+K / /)
 const cmdModal = document.getElementById('wh-cmd-modal');
 const cmdInput = document.getElementById('wh-cmd-input') as HTMLInputElement | null;

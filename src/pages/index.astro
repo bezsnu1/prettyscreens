@@ -221,6 +221,8 @@ const websiteJsonLd = {
         <a href="/4k/" data-hero-link="4k">4K UHD</a>
         <a href="/amoled/" data-hero-link="amoled">AMOLED</a>
         <a href="/matching/" data-hero-link="matching">Matching sets <span>{matchingSets.length}</span></a>
+        <a href="/tools/dual-monitor-splitter/" data-hero-link="splitter">Splitter</a>
+        <a href="/calendar/" data-hero-link="calendar">Calendar</a>
         {seasonLinks.map((s) => (
           <a href={`/${s.slug}/`} data-season-months={s.months.join(',')} hidden={s !== buildSeason}>{s.name}</a>
         ))}
@@ -269,7 +271,7 @@ const websiteJsonLd = {
       </span>
       <a class="home-screen-splitter" id="home-screen-splitter" href="/tools/dual-monitor-splitter/">Dual or multi-monitor? Open Splitter →</a>
     </div>
-    <Grid items={homeAll} ranked={gallery.ssr} moreSrc={HOME_MORE_URL} moreCount={gallery.more.length} filterable={true} deviceDefault={true} order="featured" hideDevice={true} showRandom={true} stickyBar={true} midBreakAfter={12}>
+    <Grid items={homeAll} ranked={gallery.ssr} moreSrc={HOME_MORE_URL} moreCount={gallery.more.length} filterable={true} deviceDefault={true} order="featured" hideDevice={true} showRandom={true} stickyBar={true}>
       <div slot="bar-lead" class="fbar-lead">
         <div class="text-tabs" id="home-device-bar" role="group" aria-label="Screen format">
           <button type="button" data-screen="desktop" data-orient="landscape" aria-pressed="true">Desktop 16:9</button>
@@ -278,26 +280,6 @@ const websiteJsonLd = {
           <button type="button" data-screen="dual" data-orient="landscape" aria-pressed="false">Dual 32:9</button>
         </div>
       </div>
-
-      {featuredCollections.length > 0 && (
-        <section slot="mid-break" class="home-col-break" aria-labelledby="home-collections-heading">
-          <div class="section-head home-col-head">
-            <h2 id="home-collections-heading">Curated collections</h2>
-            <a class="section-link" href="/collections/">All {allLiveCollections.length} collections →</a>
-          </div>
-          <div class="home-col-rail">
-            {featuredCollections.map((col) => (
-              <a class="home-col-card" href={`/collections/${col.slug}/`} style={`background:${col.cover!.data.color}`}>
-                <img src={img(col.cover!.data.thumb)} alt={col.title} width="320" height="200" loading="lazy" decoding="async" />
-                <span class="home-col-info">
-                  <span class="home-col-title">{col.title}</span>
-                  <span class="home-col-count">{col.count}</span>
-                </span>
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
     </Grid>
     {all.length > 48 && (
       <div class="center-row">
@@ -321,40 +303,13 @@ const websiteJsonLd = {
       <a class="section-link" href="/tools/">All tools →</a>
     </div>
     <div class="home-tools-grid">
-      <a class="home-tool-card" href="/create/">
-        <span class="home-tool-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14" /></svg>
-        </span>
-        <span class="home-tool-body">
-          <span class="home-tool-title">Wallpaper Maker</span>
-          <span class="home-tool-desc">Add text, crop, or build custom 4K and phone wallpapers right in your browser.</span>
-        </span>
-      </a>
       <a class="home-tool-card" href="/tools/dual-monitor-splitter/">
         <span class="home-tool-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="8.5" height="11" rx="1.8" /><rect x="13" y="5" width="8.5" height="11" rx="1.8" /><path d="M5.5 19h2.5M16 19h2.5" /></svg>
         </span>
         <span class="home-tool-body">
-          <span class="home-tool-title">Dual-Monitor Splitter</span>
-          <span class="home-tool-desc">Split 32:9 or wide photos across 2–3 monitors with bezel gap, PPI match, and ZIP export.</span>
-        </span>
-      </a>
-      <a class="home-tool-card" href="/discover/">
-        <span class="home-tool-icon" aria-hidden="true">
-          <svg width="20" height="20"><use href="#ic-feed" /></svg>
-        </span>
-        <span class="home-tool-body">
-          <span class="home-tool-title">Fullscreen Feed</span>
-          <span class="home-tool-desc">Swipe full-screen 4K and OLED phone wallpapers filtered by mood or color.</span>
-        </span>
-      </a>
-      <a class="home-tool-card" href="/matching/">
-        <span class="home-tool-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="13" height="10" rx="2" /><path d="M6.5 18h5M9 14.5V18" /><rect x="15.5" y="7.5" width="6" height="12" rx="1.6" /></svg>
-        </span>
-        <span class="home-tool-body">
-          <span class="home-tool-title">Matching Sets</span>
-          <span class="home-tool-desc">Coordinated 4K desktop and upright phone lock-screen pairs from the same scene.</span>
+          <span class="home-tool-title">Multi-Monitor Splitter</span>
+          <span class="home-tool-desc">Arrange 2–3 screens like your desk with bezel trim, PPI match, and ZIP export.</span>
         </span>
       </a>
       <a class="home-tool-card" href="/calendar/">
@@ -363,7 +318,25 @@ const websiteJsonLd = {
         </span>
         <span class="home-tool-body">
           <span class="home-tool-title">Calendar Maker</span>
-          <span class="home-tool-desc">Minimalist monthly calendar backgrounds sized for desktop monitors and phones.</span>
+          <span class="home-tool-desc">Minimal monthly calendar backgrounds sized for desktop monitors and phones.</span>
+        </span>
+      </a>
+      <a class="home-tool-card" href="/create/">
+        <span class="home-tool-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14" /></svg>
+        </span>
+        <span class="home-tool-body">
+          <span class="home-tool-title">Wallpaper Maker</span>
+          <span class="home-tool-desc">Crop, tune colors, or add clean typography to any 4K or phone wallpaper.</span>
+        </span>
+      </a>
+      <a class="home-tool-card" href="/tools/screen-resolution/">
+        <span class="home-tool-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="12.5" rx="2" /><path d="M8.5 20h7M12 17v3M8 9.5l-1.5 1.5L8 12.5M16 9.5l1.5 1.5L16 12.5" /></svg>
+        </span>
+        <span class="home-tool-body">
+          <span class="home-tool-title">Screen Size Finder</span>
+          <span class="home-tool-desc">Detect your real physical 4K or Retina resolution and ideal wallpaper size.</span>
         </span>
       </a>
     </div>
@@ -396,6 +369,26 @@ const websiteJsonLd = {
               <span class="home-pair-dims muted">4K Desktop + QHD+ Phone</span>
             </div>
           </article>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {featuredCollections.length > 0 && (
+    <section class="home-collections" aria-labelledby="home-collections-heading">
+      <div class="section-head home-col-head">
+        <h2 id="home-collections-heading">Curated collections</h2>
+        <a class="section-link" href="/collections/">All {allLiveCollections.length} collections →</a>
+      </div>
+      <div class="home-col-rail">
+        {featuredCollections.map((col) => (
+          <a class="home-col-card" href={`/collections/${col.slug}/`} style={`background:${col.cover!.data.color}`}>
+            <img src={img(col.cover!.data.thumb)} alt={col.title} width="320" height="200" loading="lazy" decoding="async" />
+            <span class="home-col-info">
+              <span class="home-col-title">{col.title}</span>
+              <span class="home-col-count">{col.count}</span>
+            </span>
+          </a>
         ))}
       </div>
     </section>

@@ -32,6 +32,12 @@ const jsonLd = {
   image="/og-create.png"
   jsonLd={jsonLd}
 >
+  <nav class="tool-switcher" aria-label="Wallpaper tools">
+    <a href="/create/" aria-current="page">Wallpaper Maker</a>
+    <a href="/tools/dual-monitor-splitter/">Splitter</a>
+    <a href="/calendar/">Calendar</a>
+  </nav>
+
   <header class="mk-head">
     <h1 id="mk-page-h1">Make your own wallpaper</h1>
     <p class="mk-lead" id="mk-page-lead">Pick a picture, size and crop it for your screen, and download free in seconds.</p>
@@ -59,7 +65,12 @@ const jsonLd = {
 </Base>
 
 <style>
-  .mk-head { margin: clamp(1.25rem, 3vw, 2rem) 0 1.25rem; max-width: 62ch; }
+  .tool-switcher { display: inline-flex; align-items: center; gap: 4px; margin: 0.85rem 0 0; padding: 3px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .tool-switcher::-webkit-scrollbar { display: none; }
+  .tool-switcher a { display: inline-flex; align-items: center; height: 30px; padding: 0 0.82rem; border-radius: 999px; font-size: 0.82rem; font-weight: 550; color: var(--muted); white-space: nowrap; transition: background-color 0.16s var(--ease), color 0.16s var(--ease); }
+  .tool-switcher a:hover { color: var(--text); opacity: 1; }
+  .tool-switcher a[aria-current='page'] { background: var(--brand); color: var(--brand-ink); font-weight: 600; }
+  .mk-head { margin: clamp(0.85rem, 2.2vw, 1.4rem) 0 1.25rem; max-width: 62ch; }
   .mk-head h1 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.035em; font-size: clamp(2rem, 4.2vw, 3rem); line-height: 1.05; margin: 0 0 0.6rem; text-wrap: balance; }
   .mk-lead { font-size: 1.05rem; line-height: 1.55; margin: 0; color: var(--muted); }
   .mk-about { max-width: 68ch; margin-top: 2.5rem; }

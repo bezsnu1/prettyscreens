@@ -57,6 +57,12 @@ const jsonLd = [
   imageAlt="Golden sand dunes at sunset"
   jsonLd={jsonLd}
 >
+  <nav class="tool-switcher" aria-label="Wallpaper tools">
+    <a href="/create/">Wallpaper Maker</a>
+    <a href="/tools/dual-monitor-splitter/">Splitter</a>
+    <a href="/calendar/" aria-current="page">Calendar</a>
+  </nav>
+
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
     <span aria-hidden="true">›</span>
@@ -122,6 +128,9 @@ const jsonLd = [
 </Base>
 
 <script>
+  import { resolveCalendarBgFromIndex, type CalendarSearchIndexItem } from '../lib/calendar-bg';
+  import { getSearchIndexUrl } from '../scripts/shared';
+
   type Bg = { slug: string; title: string; thumb: string; wide: string; tall: string; color: string };
   const app = document.querySelector<HTMLElement>('[data-calendar-app]');
   if (app) {
@@ -129,6 +138,7 @@ const jsonLd = [
     const form = document.getElementById('cal-form') as HTMLFormElement;
     const canvas = document.getElementById('cal-canvas') as HTMLCanvasElement;
     const status = document.getElementById('cal-status')!;
+    const bgContainer = app.querySelector<HTMLElement>('.cal-bgs');
     const field = (n: string) => form.elements.namedItem(n) as HTMLSelectElement;
     const cache = new Map<string, Promise<HTMLImageElement>>();
     let bg = backgrounds[0]?.slug || 'black';
@@ -249,22 +259,25 @@ const jsonLd = [
       await draw(canvas, Math.round(w * k), Math.round(h * k));
     };
 
-    const buttons = app.querySelectorAll<HTMLButtonElement>('[data-bg]');
-    const sync = () => buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bg === bg)));
+    const getBgButtons = () => Array.from(app.querySelectorAll<HTMLButtonElement>('[data-bg]'));
+    const sync = () => getBgButtons().forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bg === bg)));
     const writeHash = () => {
       const p = new URLSearchParams({ m: field('month').value, bg, ws: field('start').value });
       if (field('size').value !== 'auto') p.set('s', field('size').value);
-      history.replaceState(null, '', `#${p}`);
+      history.replaceState(null, '', `${location.pathname}${location.search}#${p}`);
     };
     const update = () => {
       sync();
       writeHash();
       render();
     };
-    buttons.forEach((b) => b.addEventListener('click', () => {
-      bg = b.dataset.bg || 'black';
-      update();
-    }));
+    const bindBgButton = (b: HTMLButtonElement) => {
+      b.addEventListener('click', () => {
+        bg = b.dataset.bg || 'black';
+        update();
+      });
+    };
+    getBgButtons().forEach(bindBgButton);
     form.addEventListener('change', update);
     form.addEventListener('submit', (e) => e.preventDefault());
 
@@ -302,20 +315,69 @@ const jsonLd = [
       }
     });
 
-    // Restore a shared or bookmarked design.
-    const p = new URLSearchParams(location.hash.slice(1));
+    // Restore a shared/bookmarked design (#hash) or ?bg=<slug> from any wallpaper page.
+    const hashParams = new URLSearchParams(location.hash.slice(1));
+    const searchParams = new URLSearchParams(location.search);
+    const hasExplicitSize = Boolean(hashParams.get('s'));
     for (const [key, name] of [['m', 'month'], ['s', 'size'], ['ws', 'start']]) {
-      const v = p.get(key);
+      const v = hashParams.get(key);
       if (v && [...field(name).options].some((o) => o.value === v)) field(name).value = v;
     }
-    const wanted = p.get('bg');
-    if (wanted && [...buttons].some((b) => b.dataset.bg === wanted)) bg = wanted;
-    sync();
-    render();
+
+    const wantedBg = (searchParams.get('bg') || hashParams.get('bg') || '').trim();
+    const isBuiltIn = (slug: string) => getBgButtons().some((b) => b.dataset.bg === slug);
+
+    const initBg = async () => {
+      if (wantedBg) {
+        if (isBuiltIn(wantedBg)) {
+          bg = wantedBg;
+        } else {
+          try {
+            const res = await fetch(getSearchIndexUrl());
+            const items = res.ok ? ((await res.json()) as CalendarSearchIndexItem[]) : [];
+            const resolved = resolveCalendarBgFromIndex(wantedBg, Array.isArray(items) ? items : []);
+            if (resolved) {
+              backgrounds.unshift(resolved);
+              if (bgContainer) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'cal-bg';
+                btn.dataset.bg = resolved.slug;
+                btn.setAttribute('aria-pressed', 'true');
+                btn.title = resolved.title;
+                btn.style.background = resolved.color;
+                const im = document.createElement('img');
+                im.src = resolved.thumb;
+                im.alt = '';
+                im.width = 96;
+                im.height = 96;
+                const sr = document.createElement('span');
+                sr.className = 'sr-only';
+                sr.textContent = resolved.title;
+                btn.append(im, sr);
+                bindBgButton(btn);
+                bgContainer.prepend(btn);
+              }
+              bg = resolved.slug;
+              if (!hasExplicitSize) field('size').value = resolved.suggestedSize;
+              status.textContent = `Loaded “${resolved.title}”. Ready to download.`;
+            }
+          } catch {}
+        }
+      }
+      sync();
+      await render();
+    };
+    void initBg();
   }
 </script>
 
 <style>
+  .tool-switcher { display: inline-flex; align-items: center; gap: 4px; margin: 0.85rem 0 0.25rem; padding: 3px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .tool-switcher::-webkit-scrollbar { display: none; }
+  .tool-switcher a { display: inline-flex; align-items: center; height: 30px; padding: 0 0.82rem; border-radius: 999px; font-size: 0.82rem; font-weight: 550; color: var(--muted); white-space: nowrap; transition: background-color 0.16s var(--ease), color 0.16s var(--ease); }
+  .tool-switcher a:hover { color: var(--text); opacity: 1; }
+  .tool-switcher a[aria-current='page'] { background: var(--brand); color: var(--brand-ink); font-weight: 600; }
   .cal-head { margin: 0.5rem 0 1.25rem; max-width: 60ch; }
   .cal-head h1 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.035em; font-size: clamp(2rem, 4.2vw, 3rem); line-height: 1.05; margin: 0 0 0.6rem; text-wrap: balance; }
   .cal-head p { margin: 0; color: var(--muted); text-wrap: pretty; }
