@@ -5,6 +5,7 @@ import path from 'node:path';
 import type { APIRoute } from 'astro';
 import { SITE } from '../site.config.mjs';
 import { getWallpapers } from '../lib/utils';
+import { filterMainPinterestWallpapers } from '../lib/pinterest-feeds';
 
 const escapeXml = (str: string) =>
   str
@@ -16,7 +17,7 @@ const escapeXml = (str: string) =>
 
 export const GET: APIRoute = async ({ site }) => {
   const baseUrl = site ? site.href.replace(/\/$/, '') : SITE.url.replace(/\/$/, '');
-  const wallpapers = await getWallpapers();
+  const wallpapers = filterMainPinterestWallpapers(await getWallpapers());
 
   const itemsXml = wallpapers
     .map((wp) => ({ wp, file: path.join(process.cwd(), 'public', 'wallpapers', wp.id, 'pin.jpg') }))

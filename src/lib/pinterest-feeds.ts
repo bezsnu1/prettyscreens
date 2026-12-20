@@ -1,7 +1,7 @@
 // Thematic RSS 2.0 feeds for Pinterest's "auto-publish from RSS".
 // Each feed emits up to 100 newest active wallpapers with an existing vertical 1000x1500 pin.jpg
-// in <enclosure>, keeping /motivation/ strictly isolated from all general feeds.
-import { isAmoledWallpaper, isMotivationItem } from './wallpaper-predicates.mjs';
+// in <enclosure>, keeping /motivation/ and monochrome manga-ink strictly isolated from general feeds.
+import { isAmoledWallpaper, isMangaInkWallpaper, isMotivationItem } from './wallpaper-predicates.mjs';
 
 export const PINTEREST_FEED_LIMIT = 100;
 
@@ -27,6 +27,7 @@ export interface PinterestFeedContext {
   matchingSlugs: ReadonlySet<string>;
   matchesCars?: (wp: PinterestWallpaper) => boolean;
   matchesWinter?: (wp: PinterestWallpaper) => boolean;
+  matchesQuietLuxury?: (wp: PinterestWallpaper) => boolean;
 }
 
 export interface PinterestFeedDefinition {
@@ -36,6 +37,8 @@ export interface PinterestFeedDefinition {
   channelPath: string;
   /** Exclusively true for /pinterest-motivation.xml; all other feeds strictly reject /motivation/ items. */
   motivationOnly?: boolean;
+  /** Exclusively true for /pinterest-monochrome-ink.xml; all other feeds strictly reject manga-ink illustrations. */
+  mangaInkOnly?: boolean;
   match: (wp: PinterestWallpaper, ctx: PinterestFeedContext) => boolean;
 }
 
@@ -61,6 +64,21 @@ const WINTER_TAGS = new Set([
   'aurora',
   'northern lights',
   'christmas',
+]);
+
+const QUIET_LUXURY_TAGS = new Set([
+  'quiet-luxury',
+  'st-moritz',
+  'alpine-luxury',
+  'larp',
+  'private-jet',
+]);
+
+const GAMING_TAGS = new Set([
+  'gaming',
+  'oled-gaming',
+  'desk-setup',
+  'battlestation',
 ]);
 
 function normalizedTags(wp: PinterestWallpaper): string[] {
@@ -156,9 +174,36 @@ export const PINTEREST_FEEDS: readonly PinterestFeedDefinition[] = [
     channelPath: '/winter/',
     match: (wp, ctx) => (ctx.matchesWinter ? ctx.matchesWinter(wp) : hasAnyTag(wp, WINTER_TAGS)),
   },
+  {
+    slug: 'quiet-luxury',
+    title: 'Quiet Luxury & St. Moritz Wallpapers',
+    description:
+      'Alpine winter supercars, stone hotel driveways, monochrome tarmac jets, and understated quiet luxury wallpapers in 4K and QHD+.',
+    channelPath: '/collections/quiet-luxury-st-moritz/',
+    match: (wp, ctx) =>
+      (ctx.matchesQuietLuxury ? ctx.matchesQuietLuxury(wp) : false) ||
+      hasAnyTag(wp, QUIET_LUXURY_TAGS),
+  },
+  {
+    slug: 'monochrome-ink',
+    title: 'Monochrome Manga & Ink Wallpapers',
+    description:
+      'Original high-contrast black-and-white manga ink illustrations, fine-line closeups, and monochrome silhouettes in 4K and QHD+.',
+    channelPath: '/collections/monochrome-manga-ink/',
+    mangaInkOnly: true,
+    match: (wp) => isMangaInkWallpaper(wp),
+  },
+  {
+    slug: 'gaming',
+    title: 'Aesthetic OLED & Minimal Gaming Wallpapers',
+    description:
+      'Low-glare dark OLED, minimal desk-setup, and atmospheric no-RGB gaming wallpapers in native 4K, ultrawide, and QHD+ phone sizes.',
+    channelPath: '/4k/gaming/',
+    match: (wp) => wp.data.category === 'gaming' || hasAnyTag(wp, GAMING_TAGS),
+  },
 ];
 
-/** Filter wallpapers for a thematic Pinterest feed while strictly enforcing /motivation/ isolation. */
+/** Filter wallpapers for a thematic Pinterest feed while strictly isolating /motivation/ and monochrome manga-ink. */
 export function filterPinterestFeedWallpapers<T extends PinterestWallpaper>(
   feed: PinterestFeedDefinition,
   wallpapers: readonly T[],
@@ -168,8 +213,16 @@ export function filterPinterestFeedWallpapers<T extends PinterestWallpaper>(
     const isMot = isMotivationItem(wp);
     if (feed.motivationOnly) return isMot && feed.match(wp, ctx);
     if (isMot) return false;
+    const isManga = isMangaInkWallpaper(wp);
+    if (feed.mangaInkOnly) return isManga && feed.match(wp, ctx);
+    if (isManga) return false;
     return feed.match(wp, ctx);
   });
+}
+
+/** Main photographic /pinterest.xml filter: excludes /motivation/ quotes and monochrome manga-ink illustrations. */
+export function filterMainPinterestWallpapers<T extends PinterestWallpaper>(wallpapers: readonly T[]): T[] {
+  return wallpapers.filter((wp) => !isMotivationItem(wp) && !isMangaInkWallpaper(wp));
 }
 
 export const escapeXml = (str: string): string =>
@@ -218,8 +271,7 @@ export function renderPinterestFeedXml(opts: {
     <link>${escapeXml(channelUrl)}</link>
     <description>${escapeXml(opts.feed.description)}</description>
     <language>en-us</language>
-    <atom:link href="${escapeXml(selfUrl)}" rel="self" type="application/rss+xml" />
-${itemsXml}
+    <atom:link href="${escapeXml(selfUrl)}" rel="self" type="application/rss+xml" />${itemsXml ? `\n${itemsXml}` : ''}
   </channel>
 </rss>
 `;

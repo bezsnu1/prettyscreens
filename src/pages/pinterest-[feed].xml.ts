@@ -24,6 +24,7 @@ export const getStaticPaths: GetStaticPaths = () =>
   }));
 
 const carsCollection = COLLECTIONS.find((c) => c.slug === 'cinematic-night-cars-4k');
+const quietLuxuryCollection = COLLECTIONS.find((c) => c.slug === 'quiet-luxury-st-moritz');
 const winterSeason = SEASONS.find((s) => s.slug === 'winter');
 
 export const GET: APIRoute = async ({ site, props }) => {
@@ -40,6 +41,9 @@ export const GET: APIRoute = async ({ site, props }) => {
       : undefined,
     matchesWinter: winterSeason
       ? (wp) => matchesSeason(winterSeason, wp as CollectionEntry<'wallpapers'>)
+      : undefined,
+    matchesQuietLuxury: quietLuxuryCollection
+      ? (wp) => matchesCollection(quietLuxuryCollection, wp as CollectionEntry<'wallpapers'>)
       : undefined,
   });
 

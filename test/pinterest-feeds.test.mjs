@@ -5,10 +5,11 @@ import assert from 'node:assert/strict';
 import {
   PINTEREST_FEED_LIMIT,
   PINTEREST_FEEDS,
+  filterMainPinterestWallpapers,
   filterPinterestFeedWallpapers,
   renderPinterestFeedXml,
 } from '../src/lib/pinterest-feeds.ts';
-import { isMotivationItem } from '../src/lib/wallpaper-predicates.mjs';
+import { isMangaInkWallpaper, isMotivationItem } from '../src/lib/wallpaper-predicates.mjs';
 import { COLLECTIONS, matchesCollection } from '../src/lib/collections.ts';
 import { SEASONS, matchesSeason } from '../src/lib/seasons.ts';
 
@@ -28,7 +29,12 @@ const EXPECTED_SLUGS = [
   'cars',
   'space',
   'winter',
+  'quiet-luxury',
+  'monochrome-ink',
+  'gaming',
 ];
+
+const DORMANT_NICHE_FEEDS = new Set(['quiet-luxury', 'monochrome-ink']);
 
 function loadActiveCatalog() {
   const retired = new Set(JSON.parse(fs.readFileSync(RETIRED_PATH, 'utf8')));
@@ -50,6 +56,7 @@ function loadActiveCatalog() {
     pairs.flatMap(([d, p]) => (activeById.has(d) && activeById.has(p) ? [d, p] : [])),
   );
   const carsCol = COLLECTIONS.find((c) => c.slug === 'cinematic-night-cars-4k');
+  const quietLuxuryCol = COLLECTIONS.find((c) => c.slug === 'quiet-luxury-st-moritz');
   const winterSeason = SEASONS.find((s) => s.slug === 'winter');
 
   return {
@@ -58,11 +65,12 @@ function loadActiveCatalog() {
       matchingSlugs,
       matchesCars: (wp) => matchesCollection(carsCol, wp),
       matchesWinter: (wp) => matchesSeason(winterSeason, wp),
+      matchesQuietLuxury: (wp) => matchesCollection(quietLuxuryCol, wp),
     },
   };
 }
 
-test('defines all 10 required thematic Pinterest RSS feeds', () => {
+test('defines all 13 required thematic Pinterest RSS feeds', () => {
   assert.deepEqual(
     PINTEREST_FEEDS.map((f) => f.slug),
     EXPECTED_SLUGS,
@@ -142,12 +150,14 @@ test('strictly isolates /motivation/ wallpapers across all 10 thematic Pinterest
   }
 });
 
-test('real catalog populates all 10 Pinterest feeds cleanly with pin.jpg and zero isolation leaks', () => {
+test('real catalog populates active Pinterest feeds cleanly with pin.jpg and zero isolation leaks', () => {
   const { active, ctx } = loadActiveCatalog();
 
   for (const feed of PINTEREST_FEEDS) {
     const matched = filterPinterestFeedWallpapers(feed, active, ctx);
-    assert.ok(matched.length > 0, `Feed "${feed.slug}" matched 0 wallpapers`);
+    if (!DORMANT_NICHE_FEEDS.has(feed.slug)) {
+      assert.ok(matched.length > 0, `Feed "${feed.slug}" matched 0 wallpapers`);
+    }
 
     if (feed.motivationOnly) {
       assert.ok(
@@ -162,11 +172,127 @@ test('real catalog populates all 10 Pinterest feeds cleanly with pin.jpg and zer
       );
     }
 
-    const capped = matched
-      .filter((w) => fs.existsSync(path.join(ROOT, 'public', 'wallpapers', w.id, 'pin.jpg')))
-      .slice(0, PINTEREST_FEED_LIMIT);
-    assert.ok(capped.length > 0 && capped.length <= PINTEREST_FEED_LIMIT);
+    if (feed.mangaInkOnly) {
+      assert.ok(
+        matched.every((w) => isMangaInkWallpaper(w)),
+        `Feed "monochrome-ink" included non-manga wallpaper(s)`,
+      );
+    } else {
+      assert.equal(
+        matched.filter((w) => isMangaInkWallpaper(w)).length,
+        0,
+        `Feed "${feed.slug}" leaked manga-ink wallpaper(s)`,
+      );
+    }
+
+    if (matched.length > 0) {
+      const capped = matched
+        .filter((w) => fs.existsSync(path.join(ROOT, 'public', 'wallpapers', w.id, 'pin.jpg')))
+        .slice(0, PINTEREST_FEED_LIMIT);
+      assert.ok(capped.length > 0 && capped.length <= PINTEREST_FEED_LIMIT);
+    }
   }
+});
+
+test('quiet-luxury, monochrome-ink, and gaming feeds match cleanly and isolate manga-ink from all photographic feeds', () => {
+  const mangaFixture = {
+    id: 'bw-manga-closeup-phone',
+    data: {
+      title: 'Fine Line Ink Closeup',
+      description: 'Original black-and-white ink art.',
+      category: 'illustration',
+      orientation: 'portrait',
+      width: 1440,
+      height: 3120,
+      color: '#050505',
+      family: 'black',
+      tags: ['manga-ink', 'monochrome-art', 'amoled', 'minimal', 'gaming', 'quiet-luxury', 'cars', 'winter'],
+      added: new Date('2026-12-20T00:00:00Z'),
+    },
+  };
+  const quietLuxuryFixture = {
+    id: 'st-moritz-snow-supercar-phone',
+    data: {
+      title: 'Alpine Stone Hotel Snow Supercar',
+      description: 'Matte supercar parked before an alpine stone hotel.',
+      category: 'cars',
+      orientation: 'portrait',
+      width: 1440,
+      height: 3120,
+      color: '#202428',
+      family: 'gray',
+      tags: ['quiet-luxury', 'st-moritz', 'alpine-luxury', 'cars', 'phone'],
+      added: new Date('2026-12-20T00:00:00Z'),
+    },
+  };
+  const gamingFixture = {
+    id: 'amoled-desk-setup-oled-gaming-4k',
+    data: {
+      title: 'Dark Anodized Desk Setup',
+      description: 'Minimal OLED desk setup wallpaper.',
+      category: 'dark',
+      orientation: 'landscape',
+      width: 3840,
+      height: 2160,
+      color: '#080809',
+      family: 'black',
+      tags: ['oled-gaming', 'desk-setup', 'amoled', '4k'],
+      added: new Date('2026-12-20T00:00:00Z'),
+    },
+  };
+  const quoteFixture = {
+    id: 'quote-gaming-luxury-trap',
+    data: {
+      title: 'Stay Disciplined',
+      description: 'Motivation quote.',
+      category: 'motivation',
+      orientation: 'portrait',
+      width: 1440,
+      height: 3120,
+      color: '#040404',
+      family: 'black',
+      tags: ['motivation', 'quiet-luxury', 'manga-ink', 'gaming'],
+      added: new Date('2026-12-20T00:00:00Z'),
+    },
+  };
+
+  const fixtures = [mangaFixture, quietLuxuryFixture, gamingFixture, quoteFixture];
+  const ctx = {
+    matchingSlugs: new Set([mangaFixture.id, quietLuxuryFixture.id]),
+    matchesCars: (wp) => wp.data.tags.includes('cars'),
+    matchesWinter: (wp) => wp.data.tags.includes('winter'),
+    matchesQuietLuxury: (wp) => wp.data.tags.includes('quiet-luxury'),
+  };
+
+  // Main /pinterest.xml excludes both /motivation/ and manga-ink
+  const mainFiltered = filterMainPinterestWallpapers(fixtures);
+  assert.deepEqual(
+    mainFiltered.map((w) => w.id),
+    [quietLuxuryFixture.id, gamingFixture.id],
+  );
+
+  // Manga-ink appears ONLY in monochrome-ink and in ZERO other thematic feeds
+  for (const feed of PINTEREST_FEEDS) {
+    const matched = filterPinterestFeedWallpapers(feed, fixtures, ctx).map((w) => w.id);
+    if (feed.slug === 'monochrome-ink') {
+      assert.deepEqual(matched, [mangaFixture.id]);
+    } else {
+      assert.equal(
+        matched.includes(mangaFixture.id),
+        false,
+        `Photographic Pinterest feed "${feed.slug}" leaked manga-ink item`,
+      );
+    }
+  }
+
+  // Dedicated quiet-luxury and gaming feeds match their target items and exclude quotes/manga
+  const qlFeed = PINTEREST_FEEDS.find((f) => f.slug === 'quiet-luxury');
+  const gamingFeed = PINTEREST_FEEDS.find((f) => f.slug === 'gaming');
+  assert.deepEqual(filterPinterestFeedWallpapers(qlFeed, fixtures, ctx).map((w) => w.id), [quietLuxuryFixture.id]);
+  assert.deepEqual(filterPinterestFeedWallpapers(gamingFeed, fixtures, ctx).map((w) => w.id), [gamingFixture.id]);
+  assert.equal(qlFeed.channelPath, '/collections/quiet-luxury-st-moritz/');
+  assert.equal(PINTEREST_FEEDS.find((f) => f.slug === 'monochrome-ink').channelPath, '/collections/monochrome-manga-ink/');
+  assert.equal(gamingFeed.channelPath, '/4k/gaming/');
 });
 
 test('renderPinterestFeedXml outputs valid RSS 2.0 XML with escaped fields and pin.jpg enclosure', () => {
