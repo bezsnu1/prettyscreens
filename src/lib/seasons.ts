@@ -191,6 +191,15 @@ export const SEASONS: Season[] = [
 
 export function matchesSeason(s: Season, w: Wp): boolean {
   const tags = (w.data.tags ?? []).map((t) => t.toLowerCase());
+  if (
+    s.slug === 'winter' &&
+    w.data.category === 'space' &&
+    !tags.includes('aurora') &&
+    !tags.includes('northern lights') &&
+    !/\b(aurora|northern lights)\b/i.test(`${w.data.title} ${w.data.description}`)
+  ) {
+    return false;
+  }
   if (s.tags.some((t) => tags.includes(t))) return true;
   if (!s.keywords) return false;
   let text = `${w.data.title} ${w.data.description} ${tags.join(' ')}`;

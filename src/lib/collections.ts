@@ -1298,6 +1298,152 @@ export const COLLECTIONS: CuratedCollection[] = [
             ])))) &&
       !hasAny(wp, ['night', 'rain', 'rainy', 'rainy-night', 'fog', 'amoled', 'oled', 'cyberpunk', 'neon']),
   },
+  {
+    slug: 'dual-monitor-oled-dark',
+    title: 'Dual-Monitor OLED & True Black',
+    seoTitle: 'OLED Dual-Monitor 5120×1440 Wallpapers',
+    tagline: 'Bezel-safe 5120×1440 32:9 panoramas with pure #000000 black zones for OLED desks and Odyssey G9.',
+    description:
+      'Free 5120×1440 32:9 OLED dual-monitor wallpapers: pure #000000 black seams, deep space voids, brushed titanium, and dark stone with zero watermarks.',
+    intro:
+      'Crafted natively at 5120×1440 (32:9) for dual 27-inch 1440p setups and 49-inch super-ultrawide OLED monitors, this collection pairs pure #000000 black voids with tactile low-glare detail: orbital lunar crescents, emission dust pillars, brushed anodized titanium, forged carbon, volcanic obsidian, and smoked fluted glass. Every panorama keeps the 50% center bezel zone free of sliced subjects so physical monitor borders disappear cleanly into true black while OLED subpixels power down to eliminate night glare. Download full-resolution spans free or slice custom left-and-right files in our Dual-Monitor Wallpaper Splitter with zero watermarks.',
+    minItems: 12,
+    includeMotivation: false,
+    faqId: 'faq-collection-dual-monitor-oled-dark',
+    faqs: [
+      {
+        q: 'Why do pure #000000 center zones work best on dual-monitor OLED setups?',
+        a: 'Placing true #000000 darkness across the 47%–53% center seam hides physical monitor bezels in dim rooms, avoids slicing planets or hardware across two panels, and switches off OLED subpixels to cut glare and static wear.',
+      },
+      {
+        q: 'Do these 5120×1440 32:9 OLED wallpapers fit 49-inch super-ultrawide and dual 1080p screens?',
+        a: 'Yes. Every panorama downloads natively at 5120×1440 (dual 1440p / 49-inch 32:9) alongside crisp 3840×1080 dual-1080p and 3440×1440 21:9 editions, with zero watermarks or sign-up.',
+      },
+      {
+        q: 'How can I split a 32:9 OLED panorama for mixed monitor sizes or a vertical side screen?',
+        a: 'Open any wallpaper in our free Dual-Monitor Wallpaper Splitter (/tools/dual-monitor-splitter/) to match physical monitor inches (PPI), add exact bezel-gap compensation, or export separate files for vertical-plus-horizontal layouts.',
+      },
+    ],
+    coverFilter: (wp) =>
+      wp.data.width >= 5120 &&
+      wp.data.width / wp.data.height >= 3.0 &&
+      [
+        'amoled-brushed-titanium-curved-blades-linear-rim-dual-32x9',
+        'amoled-smoked-fluted-glass-basalt-amber-slit-dual-32x9',
+        'amoled-crimson-emission-dust-pillars-dark-void-dual-32x9',
+        'amoled-moonlit-black-desert-dunes-dual-32x9',
+        'amoled-forged-carbon-anodized-desk-amber-slit-gaming-dual-32x9',
+        'dark-brushed-slate-ridges-oled-dual-32x9',
+        'twin-obsidian-monoliths-black-mirror-lagoon-dual-32x9',
+      ].includes(wp.id),
+    match: (wp) =>
+      !hasTag(wp, 'motivation') &&
+      wp.data.category !== 'motivation' &&
+      wp.data.orientation === 'landscape' &&
+      wp.data.width / wp.data.height >= 2.8 &&
+      luma(wp) <= 65 &&
+      (wp.data.category === 'dark' || hasTag(wp, 'amoled') || hasTag(wp, 'oled') || wp.id.startsWith('amoled-')) &&
+      !hasAny(wp, ['car', 'coupe', 'fastback', 'roadster', 'supercar', 'grand-tourer']),
+  },
+  {
+    slug: 'dual-monitor-cars-night',
+    title: 'Dual-Monitor Night Cars',
+    seoTitle: 'Night Car Dual-Monitor & 32:9 Wallpapers',
+    tagline: 'Bezel-safe 32:9 and 21:9 rainy-night grand tourers and classic coupes framed across wide dual-screen desks.',
+    description:
+      'Download free dual-monitor night car wallpapers in 5120×1440 32:9 and 3840×1600 21:9: rainy classic coupes, wet asphalt reflections, bezel-safe seams.',
+    intro:
+      'Classic unbadged 1980s and 1990s grand tourers, louvered fastbacks, and wedge coupes photographed after rain across harbor quays, alpine switchbacks, concrete viaducts, and misty rooftops for multi-monitor setups. Native 5120×1440 (32:9) panoramas park the car cleanly on one screen while wet asphalt reflections, tunnel portals, and low-glare darkness stretch uninterrupted across the 50% center bezel seam and companion monitor for readable desktop icons. Native 3840×1600 (21:9) ultrawide masters are also included for mixed dual-screen desks and instant custom slicing in our free Dual-Monitor Wallpaper Splitter.',
+    minItems: 12,
+    includeMotivation: false,
+    faqId: 'faq-collection-dual-monitor-cars-night',
+    faqs: [
+      {
+        q: 'Do dual-monitor night car wallpapers avoid cutting the car across the center bezel?',
+        a: 'Yes. Our native 5120×1440 32:9 panoramas follow a strict no-hard-center rule, parking the coupe cleanly on the left or right display while wet pavement, mist, and dark architecture span smoothly across the 50% monitor gap.',
+      },
+      {
+        q: 'Why are both 32:9 (5120×1440) and 21:9 (3840×1600) car panoramas included?',
+        a: 'Native 5120×1440 files fit twin 1440p monitors and 49-inch 32:9 displays 1:1, while taller 3840×1600 21:9 masters provide extra vertical headroom for mixed 27-inch plus 24-inch or vertical-plus-horizontal splits in our Dual-Monitor Wallpaper Splitter (/tools/dual-monitor-splitter/).',
+      },
+      {
+        q: 'Are daytime supercar panoramas mixed into Dual-Monitor Night Cars?',
+        a: 'No. This collection is strictly reserved for nocturnal, dusk, and rain-slicked automotive scenes with low OLED-friendly glare; overcast daylight street photography lives separately in European Street Supercars (/collections/european-street-supercars/).',
+      },
+    ],
+    coverFilter: (wp) =>
+      wp.data.orientation === 'landscape' &&
+      wp.data.width >= 5120 &&
+      wp.data.width / wp.data.height >= 2.8 &&
+      !hasTag(wp, 'daylight') &&
+      !hasTag(wp, 'street-spotting'),
+    match: (wp) =>
+      !hasTag(wp, 'motivation') &&
+      wp.data.category !== 'motivation' &&
+      wp.data.orientation === 'landscape' &&
+      wp.data.width >= 3440 &&
+      wp.data.width / wp.data.height >= 2.0 &&
+      !hasTag(wp, 'daylight') &&
+      !hasTag(wp, 'street-spotting') &&
+      (hasTag(wp, 'cars') ||
+        hasTag(wp, 'automotive') ||
+        hasAny(wp, ['coupe', 'grand-tourer', 'roadster', 'sports-car', 'fastback'])),
+  },
+  {
+    slug: 'dual-monitor-nature-panoramas',
+    title: 'Dual-Monitor Nature Panoramas',
+    seoTitle: 'Nature Dual-Monitor 5120×1440 Wallpapers',
+    tagline: 'Bezel-safe 5120×1440 32:9 fjords, misty cedar forests, basalt coasts, and alpine valleys across two screens.',
+    description:
+      'Free 5120×1440 32:9 dual-monitor nature wallpapers: misty Nordic fjords, emerald moss rivers, basalt sea stacks, and alpine valleys. Zero watermarks.',
+    intro:
+      'Wide outdoor landscapes composed natively at 5120×1440 (32:9) so horizons flow naturally across twin side-by-side monitors or a 49-inch super-ultrawide display without stretched pixels. Explore misty Norwegian fjords at golden dusk, mossy Yakushima cedar forests, basalt sea stacks, Dolomite larch valleys, emerald rainforest streams, and moonlit ocean swells. Prominent peaks, sea stacks, and trees sit anchored off-center so the 50% bezel seam crosses calm water, mist, or open ridges while muted natural tones keep desktop icons readable all day. Slice custom multi-screen packs anytime in our free Dual-Monitor Wallpaper Splitter.',
+    minItems: 12,
+    includeMotivation: false,
+    faqId: 'faq-collection-dual-monitor-nature-panoramas',
+    faqs: [
+      {
+        q: 'How are 32:9 nature panoramas framed so the monitor bezel does not ruin the landscape?',
+        a: 'Every 5120×1440 panorama places hero peaks, sea stacks, or boathouses clearly on the left or right third while open water, atmospheric valley mist, or gentle horizon lines bridge the 50% center bezel gap.',
+      },
+      {
+        q: 'Can I match horizon heights across two different monitor sizes like 27-inch 1440p and 24-inch 1080p?',
+        a: 'Yes. Load any nature panorama directly into our free Dual-Monitor Wallpaper Splitter (/tools/dual-monitor-splitter/), enable physical inch (PPI) matching and vertical offset, and download aligned left and right files in one ZIP.',
+      },
+      {
+        q: 'Are these 32:9 nature wallpapers calm enough for long daytime coding or office work?',
+        a: 'Yes. We curate muted emerald moss, Nordic slate water, soft morning mist, and balanced twilight horizons rather than oversaturated HDR postcards, giving tired eyes natural depth while keeping desktop icons legible.',
+      },
+    ],
+    coverFilter: (wp) =>
+      wp.data.category === 'nature' && wp.data.width >= 5120 && wp.data.width / wp.data.height >= 3.0,
+    match: (wp) =>
+      !hasTag(wp, 'motivation') &&
+      wp.data.category !== 'motivation' &&
+      wp.data.orientation === 'landscape' &&
+      wp.data.width / wp.data.height >= 2.8 &&
+      (wp.data.category === 'nature' ||
+        hasAny(wp, ['nature', 'fjord', 'forest', 'moss', 'ocean', 'lagoon', 'desert', 'mountains'])) &&
+      !hasAny(wp, [
+        'car',
+        'coupe',
+        'fastback',
+        'roadster',
+        'supercar',
+        'space',
+        'planet',
+        'nebula',
+        'galaxy',
+        'eclipse',
+        'gaming',
+        'bunker',
+        'heatsink',
+        'pavilion',
+        'terrace',
+        'eaves',
+        'raked-gravel',
+      ]),
+  },
   // Motivation collections: published automatically once each has six wallpapers.
   {
     slug: 'discipline-lock-screens',

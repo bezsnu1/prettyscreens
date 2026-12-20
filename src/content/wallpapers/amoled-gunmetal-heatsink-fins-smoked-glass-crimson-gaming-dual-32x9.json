@@ -1,0 +1,69 @@
+{
+  "title": "Gunmetal Heatsink & Crimson OLED Rim",
+  "description": "CNC anodized gunmetal heatsink fins with smoked glass and a subtle crimson rim on pure #000000 black for 5120x1440 32:9 OLED dual monitors.",
+  "category": "dark",
+  "tags": [
+    "desktop",
+    "dual-monitor",
+    "32-9",
+    "amoled",
+    "oled",
+    "gaming",
+    "minimal",
+    "smoked-glass"
+  ],
+  "color": "#080808",
+  "family": "black",
+  "palette": [
+    "#080808",
+    "#301818",
+    "#000000",
+    "#181818",
+    "#180000"
+  ],
+  "orientation": "landscape",
+  "width": 5120,
+  "height": 1440,
+  "thumb": "/wallpapers/amoled-gunmetal-heatsink-fins-smoked-glass-crimson-gaming-dual-32x9/thumb.webp",
+  "preview": "/wallpapers/amoled-gunmetal-heatsink-fins-smoked-glass-crimson-gaming-dual-32x9/preview.webp",
+  "downloads": [
+    {
+      "label": "Dual 1440p",
+      "width": 5120,
+      "height": 1440,
+      "file": "/wallpapers/amoled-gunmetal-heatsink-fins-smoked-glass-crimson-gaming-dual-32x9/amoled-gunmetal-heatsink-fins-smoked-glass-crimson-gaming-dual-32x9-5120x1440.jpg"
+    },
+    {
+      "label": "Dual 1080p",
+      "width": 3840,
+      "height": 1080,
+      "file": "/wallpapers/amoled-gunmetal-heatsink-fins-smoked-glass-crimson-gaming-dual-32x9/amoled-gunmetal-heatsink-fins-smoked-glass-crimson-gaming-dual-32x9-3840x1080.jpg"
+    },
+    {
+      "label": "Ultrawide",
+      "width": 3440,
+      "height": 1440,
+      "file": "/wallpapers/amoled-gunmetal-heatsink-fins-smoked-glass-crimson-gaming-dual-32x9/amoled-gunmetal-heatsink-fins-smoked-glass-crimson-gaming-dual-32x9-3440x1440.jpg"
+    },
+    {
+      "label": "Ultrawide 1080p",
+      "width": 2560,
+      "height": 1080,
+      "file": "/wallpapers/amoled-gunmetal-heatsink-fins-smoked-glass-crimson-gaming-dual-32x9/amoled-gunmetal-heatsink-fins-smoked-glass-crimson-gaming-dual-32x9-2560x1080.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/amoled-gunmetal-heatsink-fins-smoked-glass-crimson-gaming-dual-32x9/amoled-gunmetal-heatsink-fins-smoked-glass-crimson-gaming-dual-32x9-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/amoled-gunmetal-heatsink-fins-smoked-glass-crimson-gaming-dual-32x9/amoled-gunmetal-heatsink-fins-smoked-glass-crimson-gaming-dual-32x9-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-20T14:50:59Z",
+  "story": "Anchored cleanly on the left monitor inside an expanse of pure #000000 AMOLED darkness, an isometric CNC-machined gunmetal heatsink block pairs deep vertical cooling fins and chamfered smoked-glass top rails with a restrained dark-crimson edge reflection. Because true black spans the entire 50% center bezel seam and the whole right monitor, OLED pixels switch completely off to eliminate nighttime glare and hide physical monitor borders. Unbroken darkness across the right screen and left margin keeps desktop icons razor sharp."
+}

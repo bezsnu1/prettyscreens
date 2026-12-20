@@ -8,6 +8,7 @@ import {
   isMotivationWallpaper,
   liveCollections,
 } from '../src/lib/collections.ts';
+import { SEASONS, matchesSeason } from '../src/lib/seasons.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const WALLPAPERS_DIR = path.join(ROOT, 'src', 'content', 'wallpapers');
@@ -104,4 +105,67 @@ test('real catalog general collections and /category/ browse pool contain zero /
   for (const col of liveBrowse) {
     assert.notEqual(col.includeMotivation, true, `Browse liveCollections included motivation collection "${col.slug}"`);
   }
+});
+
+test('dual-monitor curated collections meet >= 12 threshold with zero daylight supercar leaks in night cars', () => {
+  const active = loadActiveWallpapers();
+  const browsePool = active.filter((w) => !isMotivationWallpaper(w));
+
+  for (const slug of ['dual-monitor-oled-dark', 'dual-monitor-cars-night', 'dual-monitor-nature-panoramas']) {
+    const col = COLLECTIONS.find((c) => c.slug === slug);
+    assert.ok(col, `Expected collection "${slug}" to exist`);
+    const items = filterCollectionWallpapers(col, browsePool);
+    assert.ok(items.length >= 12, `Expected "${slug}" to have >= 12 items, got ${items.length}`);
+    if (slug === 'dual-monitor-cars-night') {
+      const daylightLeaks = items.filter(
+        (w) => w.data.tags.includes('daylight') || w.data.tags.includes('street-spotting'),
+      );
+      assert.deepEqual(
+        daylightLeaks.map((w) => w.id),
+        [],
+        'dual-monitor-cars-night must exclude daylight / street-spotting supercars',
+      );
+    }
+  }
+});
+
+test('/winter/ season excludes space wallpapers (unless aurora) even with ice tag', () => {
+  const winter = SEASONS.find((s) => s.slug === 'winter');
+  assert.ok(winter, 'Expected winter season');
+
+  const icyMoonFixture = {
+    id: 'ringed-gas-giant-icy-moon-fixture',
+    data: {
+      title: 'Ringed Gas Giant Rising over an Icy Moon',
+      description: 'Gas giant rising above an icy alien moon.',
+      category: 'space',
+      tags: ['space', 'planet', 'ice', '4k'],
+    },
+  };
+  assert.equal(matchesSeason(winter, icyMoonFixture), false, 'space wallpaper with ice tag must not match /winter/');
+
+  const spaceAuroraFixture = {
+    id: 'orbital-aurora-fixture',
+    data: {
+      title: 'Orbital Aurora over Earth Horizon',
+      description: 'Green aurora glowing above Earth from orbit.',
+      category: 'space',
+      tags: ['space', 'aurora', 'earth'],
+    },
+  };
+  assert.equal(matchesSeason(winter, spaceAuroraFixture), true, 'space wallpaper with aurora may still match /winter/');
+
+  const active = loadActiveWallpapers();
+  const winterSpaceLeaks = active.filter(
+    (w) =>
+      w.data.category === 'space' &&
+      !(w.data.tags ?? []).some((t) => ['aurora', 'northern lights'].includes(t.toLowerCase())) &&
+      !/\b(aurora|northern lights)\b/i.test(`${w.data.title} ${w.data.description}`) &&
+      matchesSeason(winter, w),
+  );
+  assert.deepEqual(
+    winterSpaceLeaks.map((w) => w.id),
+    [],
+    '/winter/ must not include non-aurora space wallpapers',
+  );
 });
