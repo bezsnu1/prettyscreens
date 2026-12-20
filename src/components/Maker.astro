@@ -7,8 +7,9 @@ interface Props {
   sources: MakerSource[];
   defaultText?: string;
   defaultAuthor?: string;
+  defaultMode?: 'default' | 'motivation';
 }
-const { sources, defaultText = '', defaultAuthor = '' } = Astro.props;
+const { sources, defaultText = '', defaultAuthor = '', defaultMode = 'default' } = Astro.props;
 const FIRST = 18;
 const first = sources.slice(0, FIRST);
 
@@ -82,16 +83,19 @@ const GRADES = [
   { id: 'matte', name: 'Matte Fade' },
 ];
 
-const SIZES = [
-  { id: 'auto', name: 'This screen', sub: 'Auto-fit' },
+const DESKTOP_SIZES = [
+  { id: '1920x1080', name: 'Full HD', sub: '1920×1080' },
+  { id: '2560x1440', name: '2K QHD', sub: '2560×1440' },
+  { id: '3840x2160', name: 'Computer 4K', sub: '3840×2160' },
+  { id: '2560x1600', name: 'MacBook / Laptop', sub: '2560×1600' },
+  { id: '3440x1440', name: 'Ultrawide', sub: '3440×1440' },
+  { id: '5120x1440', name: 'Two monitors', sub: '5120×1440' },
+];
+
+const MOBILE_SIZES = [
   { id: '1290x2796', name: 'iPhone', sub: '1290×2796' },
   { id: '1440x3200', name: 'Android', sub: '1440×3200' },
   { id: '2048x2732', name: 'iPad / tablet', sub: '2048×2732' },
-  { id: '3840x2160', name: 'Computer 4K', sub: '3840×2160' },
-  { id: '2560x1600', name: 'Laptop / MacBook', sub: '2560×1600' },
-  { id: '3440x1440', name: 'Ultrawide', sub: '3440×1440' },
-  { id: '5120x1440', name: 'Two monitors', sub: '5120×1440' },
-  { id: 'custom', name: 'Custom size', sub: '480–5120 px' },
 ];
 ---
 <div
@@ -102,16 +106,17 @@ const SIZES = [
   data-gradients={JSON.stringify(GRADIENTS)}
   data-default-text={defaultText}
   data-default-author={defaultAuthor}
+  data-default-mode={defaultMode}
 >
   <div class="mk-stage">
     <div class="mk-toolbar">
       <div class="mk-seg mk-mockup-seg" role="group" aria-label="Screen preview overlay">
         <button type="button" data-mockup="clean" aria-pressed="true">Clean</button>
-        <button type="button" data-mockup="lock" aria-pressed="false">Lock screen</button>
         <button type="button" data-mockup="desktop" aria-pressed="false">Desktop</button>
+        <button type="button" data-mockup="lock" aria-pressed="false">Lock screen</button>
       </div>
       <div class="mk-tool-right">
-        <button type="button" class="mk-pill-btn" id="mk-safe-toggle" aria-pressed="false" title="Show iOS clock & dock safe-zone guides">
+        <button type="button" class="mk-pill-btn" id="mk-safe-toggle" aria-pressed="false" title="Show lock-screen clock & dock safe-zone guides">
           <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3" stroke-dasharray="2.5 2.5" /><line x1="3" y1="7.5" x2="17" y2="7.5" /><line x1="3" y1="14" x2="17" y2="14" /></svg>
           <span>Safe zone</span>
         </button>
@@ -123,13 +128,20 @@ const SIZES = [
             <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 5 4 4-4 4" /><path d="M17 9H8.5a4.5 4.5 0 1 0 0 9H11" /></svg>
           </button>
         </div>
-        <span class="mk-out-badge" id="mk-out-badge" aria-live="polite">1290 × 2796 · PNG</span>
+        <button type="button" class="mk-out-badge" id="mk-out-badge" aria-live="polite" title="Change screen size &amp; crop">1290 × 2796 · PNG ▾</button>
       </div>
     </div>
 
     <div class="mk-canvas-wrap" id="mk-wrap">
       <div class="mk-screen" id="mk-screen">
         <canvas id="mk-canvas" class="mk-canvas" width="1290" height="2796" aria-label="Preview of your wallpaper"></canvas>
+
+        <div class="mk-thirds" id="mk-thirds-grid" aria-hidden="true">
+          <span class="mk-t-v1"></span>
+          <span class="mk-t-v2"></span>
+          <span class="mk-t-h1"></span>
+          <span class="mk-t-h2"></span>
+        </div>
 
         <div class="mk-safe-guides" id="mk-safe-guides" hidden aria-hidden="true">
           <span class="mk-safe-line mk-safe-top"><em>Clock zone (34%)</em></span>
@@ -183,6 +195,11 @@ const SIZES = [
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16" /></svg>
         <span>Download wallpaper</span>
       </button>
+      <div class="mk-seg mk-fmt-inline" role="group" aria-label="File format">
+        <button type="button" data-fmt="png" aria-pressed="true">PNG</button>
+        <button type="button" data-fmt="jpg" aria-pressed="false">JPG</button>
+        <button type="button" data-fmt="webp" aria-pressed="false">WebP</button>
+      </div>
       <button type="button" class="btn secondary mk-share-btn" id="mk-share" hidden>Share</button>
     </div>
     <p class="muted mk-status" id="mk-status" aria-live="polite">Made locally in your browser. Nothing is uploaded.</p>
@@ -197,22 +214,16 @@ const SIZES = [
   </div>
 
   <div class="mk-inspector">
-    <div class="mk-presets-strip" role="group" aria-label="Quick start presets">
-      {PRESETS.map((p) => (
-        <button type="button" class="mk-preset-pill" data-preset={p.id} aria-pressed="false">{p.name}</button>
-      ))}
-    </div>
-
     <div class="mk-step-nav" role="tablist" aria-label="Editor sections">
-      <button type="button" role="tab" aria-selected="true" data-step-tab="bg" id="mk-tab-bg">1. Background</button>
-      <button type="button" role="tab" aria-selected="false" data-step-tab="text" id="mk-tab-text">2. Text</button>
+      <button type="button" role="tab" aria-selected="true" data-step-tab="photo" id="mk-tab-photo">1. Photo</button>
+      <button type="button" role="tab" aria-selected="false" data-step-tab="size" id="mk-tab-size">2. Size &amp; Crop</button>
       <button type="button" role="tab" aria-selected="false" data-step-tab="look" id="mk-tab-look">3. Look</button>
-      <button type="button" role="tab" aria-selected="false" data-step-tab="export" id="mk-tab-export">4. Export</button>
+      <button type="button" role="tab" aria-selected="false" data-step-tab="text" id="mk-tab-text">4. Text</button>
     </div>
 
     <form class="mk-card" id="mk-form" autocomplete="off">
-      <!-- TAB 1: BACKGROUND -->
-      <section class="mk-pane" data-step-panel="bg" role="tabpanel" aria-labelledby="mk-tab-bg">
+      <!-- TAB 1: PHOTO -->
+      <section class="mk-pane" data-step-panel="photo" role="tabpanel" aria-labelledby="mk-tab-photo">
         <div class="mk-tabs" role="tablist" aria-label="Background source">
           <button type="button" role="tab" aria-selected="true" data-tab="photos">Photos</button>
           <button type="button" role="tab" aria-selected="false" data-tab="colors">Colors</button>
@@ -307,6 +318,55 @@ const SIZES = [
             <span>JPG, PNG or WebP · stays 100% on your device</span>
           </label>
         </div>
+      </section>
+
+      <!-- TAB 2: SIZE & CROP -->
+      <section class="mk-pane" data-step-panel="size" role="tabpanel" aria-labelledby="mk-tab-size" hidden>
+        <button type="button" class="mk-size mk-size-auto" data-size="auto" aria-pressed="true">
+          <strong>Fit my screen</strong>
+          <span id="mk-auto-sub">Auto-fit</span>
+        </button>
+
+        <div class="mk-tabs" role="tablist" aria-label="Screen size category">
+          <button type="button" role="tab" aria-selected="true" data-size-group="desktop">Desktop</button>
+          <button type="button" role="tab" aria-selected="false" data-size-group="mobile">Phone &amp; Tablet</button>
+          <button type="button" role="tab" aria-selected="false" data-size-group="custom">Custom</button>
+        </div>
+
+        <div class="mk-subpanel" data-size-panel="desktop" role="tabpanel">
+          <div class="mk-sizes" role="group" aria-label="Desktop sizes">
+            {DESKTOP_SIZES.map((s) => (
+              <button type="button" class="mk-size" data-size={s.id} aria-pressed="false">
+                <strong>{s.name}</strong>
+                <span>{s.sub}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="mk-subpanel" data-size-panel="mobile" role="tabpanel" hidden>
+          <div class="mk-sizes" role="group" aria-label="Phone and tablet sizes">
+            {MOBILE_SIZES.map((s) => (
+              <button type="button" class="mk-size" data-size={s.id} aria-pressed="false">
+                <strong>{s.name}</strong>
+                <span>{s.sub}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="mk-subpanel" data-size-panel="custom" role="tabpanel" hidden>
+          <div class="mk-custom-dims" id="mk-custom-dims">
+            <label class="mk-field">
+              <span>Width (px)</span>
+              <input type="number" id="mk-cw" min="480" max="5120" step="1" value="1920" />
+            </label>
+            <label class="mk-field">
+              <span>Height (px)</span>
+              <input type="number" id="mk-ch" min="480" max="5120" step="1" value="1080" />
+            </label>
+          </div>
+        </div>
 
         <div class="mk-crop-bar" id="mk-crop-bar">
           <label class="mk-field mk-zoom-field">
@@ -314,10 +374,12 @@ const SIZES = [
             <input type="range" id="mk-zoom" min="100" max="200" step="1" value="100" />
           </label>
           <button type="button" class="btn secondary mk-sm-btn" id="mk-center-crop">Center crop</button>
+          <p class="muted mk-micro mk-crop-tip">Drag photo on preview to frame</p>
         </div>
+        <p class="mk-soft-warn" id="mk-soft-warn" hidden>Cropped closely — slightly softer at full size.</p>
       </section>
 
-      <!-- TAB 2: TEXT -->
+      <!-- TAB 4: TEXT -->
       <section class="mk-pane" data-step-panel="text" role="tabpanel" aria-labelledby="mk-tab-text" hidden>
         <div class="mk-group">
           <label class="sr-only" for="mk-text">Your words</label>
@@ -443,6 +505,15 @@ const SIZES = [
             </div>
           </div>
         </details>
+
+        <div class="mk-group mk-quick-styles">
+          <span class="mk-label">Quick styles</span>
+          <div class="mk-presets-strip" role="group" aria-label="Quick style presets">
+            {PRESETS.map((p) => (
+              <button type="button" class="mk-preset-pill" data-preset={p.id} aria-pressed="false">{p.name}</button>
+            ))}
+          </div>
+        </div>
       </section>
 
       <!-- TAB 3: LOOK -->
@@ -494,45 +565,15 @@ const SIZES = [
           </div>
         </details>
       </section>
+    </form>
 
-      <!-- TAB 4: EXPORT -->
-      <section class="mk-pane" data-step-panel="export" role="tabpanel" aria-labelledby="mk-tab-export" hidden>
-        <div class="mk-group">
-          <span class="mk-label">Screen size</span>
-          <div class="mk-sizes" role="group" aria-label="Screen size">
-            {SIZES.map((s, i) => (
-              <button type="button" class="mk-size" data-size={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>
-                <strong>{s.name}</strong>
-                <span>{s.sub}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div class="mk-custom-dims" id="mk-custom-dims" hidden>
-          <label class="mk-field">
-            <span>Width (px)</span>
-            <input type="number" id="mk-cw" min="480" max="5120" step="1" value="1920" />
-          </label>
-          <label class="mk-field">
-            <span>Height (px)</span>
-            <input type="number" id="mk-ch" min="480" max="5120" step="1" value="1080" />
-          </label>
-        </div>
-
-        <div class="mk-group">
-          <span class="mk-label">File format</span>
-          <div class="mk-seg mk-fmt-seg" role="group" aria-label="File format">
-            <button type="button" data-fmt="png" aria-pressed="true">PNG</button>
-            <button type="button" data-fmt="jpg" aria-pressed="false">JPG</button>
-            <button type="button" data-fmt="webp" aria-pressed="false">WebP</button>
-          </div>
-        </div>
-
-        <div class="mk-export-actions">
-          <button type="button" class="btn mk-primary-btn" id="mk-download-2">Download wallpaper</button>
-          <button type="button" class="btn secondary mk-pill-action" id="mk-download-pair">Download matching pair (Phone + Desktop)</button>
-        </div>
+    <details class="mk-more-actions">
+      <summary>
+        <span>More export &amp; saved designs</span>
+        <svg class="mk-chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 6 8 10 12 6" /></svg>
+      </summary>
+      <div class="mk-more-body">
+        <button type="button" class="btn secondary mk-pill-action" id="mk-download-pair">Download matching pair (Phone + Desktop)</button>
         <div class="mk-row">
           <button type="button" class="btn secondary mk-sm-btn" id="mk-save-design">Save design</button>
           <button type="button" class="btn secondary mk-sm-btn" id="mk-copy">Copy link</button>
@@ -546,8 +587,8 @@ const SIZES = [
           </div>
           <div class="mk-saved-list" id="mk-saved-list"></div>
         </section>
-      </section>
-    </form>
+      </div>
+    </details>
   </div>
 </div>
 
@@ -588,9 +629,25 @@ const SIZES = [
   .mk-icon-btn:hover:not(:disabled) { border-color: var(--border-strong); }
   .mk-icon-btn:disabled { opacity: 0.35; cursor: default; }
   .mk-out-badge {
-    font-size: 0.74rem; font-weight: 550; font-variant-numeric: tabular-nums;
-    color: var(--muted); padding: 0 0.55rem; white-space: nowrap;
+    display: inline-flex; align-items: center; min-height: 34px; padding: 0 0.72rem;
+    border-radius: 999px; border: 1px solid var(--border); background: var(--bg);
+    font: inherit; font-size: 0.76rem; font-weight: 600; font-variant-numeric: tabular-nums;
+    color: var(--text); white-space: nowrap; cursor: pointer;
+    transition: border-color 0.16s var(--ease), background-color 0.16s var(--ease);
   }
+  .mk-out-badge:hover { border-color: var(--brand, #0071e3); }
+
+  /* Rule-of-thirds overlay shown smoothly while dragging photo to frame */
+  .mk-thirds {
+    position: absolute; inset: 0; pointer-events: none; z-index: 3;
+    opacity: 0; transition: opacity 0.18s var(--ease);
+  }
+  .mk-thirds.is-active { opacity: 1; }
+  .mk-thirds span { position: absolute; background: rgba(255, 255, 255, 0.34); box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.28); }
+  .mk-t-v1 { top: 0; bottom: 0; left: 33.333%; width: 1px; }
+  .mk-t-v2 { top: 0; bottom: 0; left: 66.667%; width: 1px; }
+  .mk-t-h1 { left: 0; right: 0; top: 33.333%; height: 1px; }
+  .mk-t-h2 { left: 0; right: 0; top: 66.667%; height: 1px; }
 
   /* Preview frame */
   .mk-canvas-wrap { position: relative; display: flex; justify-content: center; width: 100%; }
@@ -648,7 +705,22 @@ const SIZES = [
     color: #fff; font-size: 0.76rem; font-weight: 500; pointer-events: none; white-space: nowrap;
   }
 
-  .mk-main-actions { display: flex; gap: 0.55rem; flex-wrap: wrap; justify-content: center; }
+  .mk-main-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; align-items: center; }
+  .mk-fmt-inline { flex: 0 0 auto; }
+  .mk-fmt-inline button { min-height: 40px; padding: 0 0.72rem; font-size: 0.8rem; }
+  .mk-size-auto { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; width: 100%; min-height: 44px; padding: 0.5rem 0.85rem; }
+  .mk-crop-tip { flex: 1 0 100%; margin: 0; }
+  .mk-soft-warn { margin: 0; padding: 0.45rem 0.7rem; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-size: 0.78rem; }
+  .mk-soft-warn[hidden] { display: none; }
+  .mk-quick-styles { border-top: 1px solid var(--border); padding-top: 0.75rem; }
+  .mk-more-actions { border: 1px solid var(--border); background: var(--surface); border-radius: 16px; padding: 0.65rem 0.95rem; }
+  .mk-more-actions summary {
+    list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    cursor: pointer; font-size: 0.84rem; font-weight: 600; color: var(--text); user-select: none;
+  }
+  .mk-more-actions summary::-webkit-details-marker { display: none; }
+  .mk-more-actions[open] .mk-chev { transform: rotate(180deg); }
+  .mk-more-body { margin-top: 0.75rem; display: grid; gap: 0.6rem; }
   .mk-primary-btn {
     min-height: 48px; padding: 0 1.45rem; border-radius: 999px;
     background: var(--brand, #0071e3); color: #fff; border: 0;

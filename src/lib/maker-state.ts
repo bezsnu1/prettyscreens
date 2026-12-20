@@ -9,6 +9,8 @@ export type MakerGradType = 'linear' | 'radial';
 export type MakerGrade = 'none' | 'noir' | 'warm' | 'cool' | 'moody' | 'matte';
 export type MakerFormat = 'png' | 'jpg' | 'webp';
 export type MakerPhotoFilter = 'all' | 'phone' | 'desktop' | 'dark' | 'nature';
+export type MakerStepTab = 'photo' | 'size' | 'look' | 'text';
+export type MakerSizeGroup = 'desktop' | 'mobile' | 'custom';
 
 export interface MakerFilterableSource {
   slug: string;
@@ -129,6 +131,39 @@ export function inferMakerSizeForSource(
   if (src.o === 'portrait') return isPhoneViewport ? 'auto' : '1290x2796';
   if (src.o === 'landscape' && isPhoneViewport) return '3840x2160';
   return 'auto';
+}
+
+export const MAKER_DESKTOP_SIZES = new Set(['1920x1080', '2560x1440', '3840x2160', '2560x1600', '3440x1440', '5120x1440']);
+export const MAKER_MOBILE_SIZES = new Set(['1290x2796', '1440x3200', '2048x2732']);
+export const MAKER_PRESET_SIZES = new Set([...MAKER_DESKTOP_SIZES, ...MAKER_MOBILE_SIZES]);
+
+export function sizeGroupForSize(size: string, isPhoneViewport = false): MakerSizeGroup {
+  if (size === 'custom') return 'custom';
+  if (MAKER_MOBILE_SIZES.has(size)) return 'mobile';
+  if (MAKER_DESKTOP_SIZES.has(size)) return 'desktop';
+  return isPhoneViewport ? 'mobile' : 'desktop';
+}
+
+export function resolveMakerInitialTab(opts: {
+  hasBgParam: boolean;
+  hasTextParam: boolean;
+  hasAuthorParam: boolean;
+  isMotivationPage?: boolean;
+}): MakerStepTab {
+  if (opts.isMotivationPage || opts.hasTextParam || opts.hasAuthorParam) return 'text';
+  if (opts.hasBgParam) return 'size';
+  return 'photo';
+}
+
+/**
+ * True when exporting at (outW x outH) with zoomPct requires scaling the source photo
+ * above 1.2x its native pixel resolution (cover fit * zoom).
+ */
+export function isSoftCrop(outW: number, outH: number, srcW: number, srcH: number, zoomPct = 100): boolean {
+  if (!outW || !outH || !srcW || !srcH) return false;
+  const zoomK = Math.max(1, Math.min(2, zoomPct / 100));
+  const scale = Math.max(outW / srcW, outH / srcH) * zoomK;
+  return scale > 1.2;
 }
 
 export function createDefaultMakerState(defaultBg = 'g-night', defaultText = '', defaultAuthor = ''): MakerDesignState {
@@ -311,8 +346,7 @@ export function parseMakerState(
       out.size = s;
     } else if (/^\d{3,4}x\d{3,4}$/.test(s)) {
       const [sw, sh] = s.split('x').map(Number);
-      const presets = new Set(['1290x2796', '1440x3200', '2048x2732', '3840x2160', '2560x1600', '3440x1440', '5120x1440']);
-      if (presets.has(s)) {
+      if (MAKER_PRESET_SIZES.has(s)) {
         out.size = s;
       } else {
         out.size = 'custom';

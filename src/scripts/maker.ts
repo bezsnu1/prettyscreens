@@ -8,11 +8,14 @@ import {
   createDefaultMakerState,
   filterMakerSources,
   inferMakerSizeForSource,
+  isSoftCrop,
   MakerHistory,
   parseMakerState,
+  resolveMakerInitialTab,
   sanitizeHex,
   SCALE_TO_FSIZE,
   serializeMakerHash,
+  sizeGroupForSize,
   tyToPos,
   type MakerAlign,
   type MakerDesignState,
@@ -22,6 +25,8 @@ import {
   type MakerGradType,
   type MakerPhotoFilter,
   type MakerScale,
+  type MakerSizeGroup,
+  type MakerStepTab,
 } from '../lib/maker-state';
 
 type Src = {
@@ -106,6 +111,9 @@ function init(app: HTMLElement) {
   const safeGuides = document.getElementById('mk-safe-guides')!;
   const safeToggle = document.getElementById('mk-safe-toggle') as HTMLButtonElement;
   const outBadge = document.getElementById('mk-out-badge')!;
+  const autoSubEl = document.getElementById('mk-auto-sub');
+  const thirdsGrid = document.getElementById('mk-thirds-grid');
+  const softWarnEl = document.getElementById('mk-soft-warn');
   const status = document.getElementById('mk-status')!;
   const dragHint = document.getElementById('mk-drag-hint')!;
   const dateEl = document.getElementById('mk-ov-date');
@@ -141,7 +149,6 @@ function init(app: HTMLElement) {
   const angleWrap = document.getElementById('mk-angle-wrap')!;
   const cwEl = document.getElementById('mk-cw') as HTMLInputElement;
   const chEl = document.getElementById('mk-ch') as HTMLInputElement;
-  const customDimsWrap = document.getElementById('mk-custom-dims')!;
   const customSwatch = document.getElementById('mk-custom-swatch') as HTMLButtonElement | null;
   const cropBar = document.getElementById('mk-crop-bar')!;
   const dropzone = document.getElementById('mk-dropzone');
@@ -693,7 +700,26 @@ function init(app: HTMLElement) {
   let afterRender = () => {};
   const updateOutBadge = () => {
     const [w, h] = sizeOf(st.size);
-    outBadge.textContent = `${w} × ${h} · ${st.fmt.toUpperCase()}`;
+    outBadge.textContent = `${w} × ${h} · ${st.fmt.toUpperCase()} ▾`;
+    if (autoSubEl) {
+      const [aw, ah] = autoSize();
+      autoSubEl.textContent = `${aw}×${ah}`;
+    }
+    if (softWarnEl) {
+      let srcW = 0;
+      let srcH = 0;
+      if (st.bg === 'mine' && myPhoto) {
+        srcW = myPhoto.naturalWidth;
+        srcH = myPhoto.naturalHeight;
+      } else {
+        const s = bySlug.get(st.bg);
+        if (s?.w && s?.h) {
+          srcW = s.w;
+          srcH = s.h;
+        }
+      }
+      softWarnEl.hidden = !isSoftCrop(w, h, srcW, srcH, st.zoom);
+    }
   };
 
   const render = () => {
@@ -744,12 +770,21 @@ function init(app: HTMLElement) {
   const press = (sel: string, attr: string, val: string) =>
     app.querySelectorAll<HTMLElement>(sel).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(attr) === val)));
 
-  const showStepTab = (step: 'bg' | 'text' | 'look' | 'export') => {
+  const showStepTab = (step: MakerStepTab) => {
     app.querySelectorAll<HTMLElement>('[data-step-tab]').forEach((t) =>
       t.setAttribute('aria-selected', String(t.dataset.stepTab === step)),
     );
     app.querySelectorAll<HTMLElement>('[data-step-panel]').forEach((p) => {
       p.hidden = p.dataset.stepPanel !== step;
+    });
+  };
+
+  const showSizeGroup = (group: MakerSizeGroup) => {
+    app.querySelectorAll<HTMLElement>('[data-size-group]').forEach((t) =>
+      t.setAttribute('aria-selected', String(t.dataset.sizeGroup === group)),
+    );
+    app.querySelectorAll<HTMLElement>('[data-size-panel]').forEach((p) => {
+      p.hidden = p.dataset.sizePanel !== group;
     });
   };
 
@@ -812,7 +847,9 @@ function init(app: HTMLElement) {
           : `linear-gradient(${st.ang}deg,${st.c1},${st.c2})`;
     }
     angleWrap.hidden = st.gtype === 'radial';
-    customDimsWrap.hidden = st.size !== 'custom';
+    if (st.size !== 'auto') {
+      showSizeGroup(sizeGroupForSize(st.size, isPhoneViewport()));
+    }
     cropBar.hidden = !isPhotoBg();
 
     const isCustomInk = !PRESET_INKS.has(st.ink.toLowerCase());
@@ -1116,11 +1153,26 @@ function init(app: HTMLElement) {
     btn.addEventListener('click', () => applyPreset(btn.dataset.preset || ''));
   });
 
-  // ---------- 4-tab inspector navigation & sub-tabs
+  // ---------- 4-tab inspector navigation, size groups & sub-tabs
   app.querySelectorAll<HTMLElement>('[data-step-tab]').forEach((t) =>
-    t.addEventListener('click', () => showStepTab((t.dataset.stepTab as 'bg' | 'text' | 'look' | 'export') || 'bg')),
+    t.addEventListener('click', () => showStepTab((t.dataset.stepTab as MakerStepTab) || 'photo')),
   );
   app.querySelectorAll<HTMLElement>('[data-tab]').forEach((t) => t.addEventListener('click', () => showBgSubTab(t.dataset.tab!)));
+  app.querySelectorAll<HTMLElement>('[data-size-group]').forEach((t) =>
+    t.addEventListener('click', () => {
+      const grp = (t.dataset.sizeGroup as MakerSizeGroup) || 'desktop';
+      showSizeGroup(grp);
+      if (grp === 'custom' && st.size !== 'custom') {
+        activePreset = '';
+        st.size = 'custom';
+        st.ox = st.oy = 0;
+        sync();
+        commitHistoryNow();
+        schedule(false);
+      }
+    }),
+  );
+  outBadge.addEventListener('click', () => showStepTab('size'));
 
   // ---------- background selection, custom gradient, zoom & center crop
   app.addEventListener('click', (e) => {
@@ -1451,6 +1503,7 @@ function init(app: HTMLElement) {
     }
     if (!canvas.classList.contains('mk-pannable')) return;
     drag = { mode: 'photo', startX: e.clientX, startY: e.clientY, ox: st.ox, oy: st.oy };
+    thirdsGrid?.classList.add('is-active');
     canvas.setPointerCapture(e.pointerId);
     hintShown = true;
     dragHint.hidden = true;
@@ -1490,6 +1543,7 @@ function init(app: HTMLElement) {
     const wasText = drag.mode === 'text';
     drag = null;
     canvas.classList.remove('mk-text-dragging');
+    thirdsGrid?.classList.remove('is-active');
     if (activeSnap.x || activeSnap.y) {
       activeSnap = { x: false, y: false };
       render();
@@ -1779,8 +1833,9 @@ function init(app: HTMLElement) {
     photoLimit = inlineSources.length;
     refreshPhotoGrid();
     status.textContent = 'Made locally in your browser. Nothing is uploaded.';
-    showStepTab('bg');
+    showStepTab(app.dataset.defaultMode === 'motivation' ? 'text' : 'photo');
     showBgSubTab('photos');
+    showSizeGroup(isPhoneViewport() ? 'mobile' : 'desktop');
     sync();
     commitHistoryNow();
     render();
@@ -1799,6 +1854,7 @@ function init(app: HTMLElement) {
   const start = () => {
     const q = new URLSearchParams(location.search);
     const h = new URLSearchParams(location.hash.slice(1));
+    const isMotivationPage = app.dataset.defaultMode === 'motivation';
     const parsed = parseMakerState(location.search, location.hash, createDefaultMakerState(defaultBg, defaults.text, defaults.author), okBg);
     Object.assign(st, parsed);
     if (q.has('bg') && !h.has('s') && bySlug.has(st.bg)) {
@@ -1806,9 +1862,17 @@ function init(app: HTMLElement) {
     }
     if (bySlug.has(st.bg)) showBgSubTab('photos');
     else if (st.bg !== 'mine') showBgSubTab('colors');
-    // If the visitor arrived via "Edit quote" (?text=... or /motivation/create/), land right on the Text tab.
-    if (q.has('text') || q.has('author')) {
-      showStepTab('text');
+    const initialTab = resolveMakerInitialTab({
+      hasBgParam: q.has('bg'),
+      hasTextParam: q.has('text'),
+      hasAuthorParam: q.has('author'),
+      isMotivationPage,
+    });
+    showStepTab(initialTab);
+    showSizeGroup(sizeGroupForSize(st.size, isPhoneViewport()));
+    if (initialTab === 'size' && !isMotivationPage) {
+      const h1 = document.getElementById('mk-page-h1');
+      if (h1) h1.textContent = 'Remix wallpaper';
     }
     hist = new MakerHistory<MakerDesignState>(st, 40);
     syncHistoryBtns();

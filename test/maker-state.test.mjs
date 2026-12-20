@@ -6,10 +6,13 @@ import {
   createDefaultMakerState,
   filterMakerSources,
   inferMakerSizeForSource,
+  isSoftCrop,
   MakerHistory,
   parseMakerState,
+  resolveMakerInitialTab,
   sanitizeHex,
   serializeMakerHash,
+  sizeGroupForSize,
 } from '../src/lib/maker-state.ts';
 import { buildEditQuoteHref } from '../src/lib/motivation-sources.ts';
 
@@ -254,4 +257,28 @@ test('inferMakerSizeForSource picks matching canvas presets for 32:9, 21:9, port
   const remixBg = parseMakerState(`?bg=${dualSlug}`, '', base, (id) => id === dualSlug);
   assert.equal(remixBg.bg, dualSlug);
   assert.equal(remixBg.remix, '');
+
+  // New Full HD & 2K QHD presets round-trip as presets (not custom)
+  const fhd = parseMakerState('', '#s=1920x1080', base, () => true);
+  const qhd = parseMakerState('', '#s=2560x1440', base, () => true);
+  assert.equal(fhd.size, '1920x1080');
+  assert.equal(qhd.size, '2560x1440');
+
+  // Contextual start tabs and size groups
+  assert.equal(resolveMakerInitialTab({ hasBgParam: false, hasTextParam: false, hasAuthorParam: false }), 'photo');
+  assert.equal(resolveMakerInitialTab({ hasBgParam: true, hasTextParam: false, hasAuthorParam: false }), 'size');
+  assert.equal(resolveMakerInitialTab({ hasBgParam: true, hasTextParam: true, hasAuthorParam: false }), 'text');
+  assert.equal(resolveMakerInitialTab({ hasBgParam: false, hasTextParam: false, hasAuthorParam: false, isMotivationPage: true }), 'text');
+
+  assert.equal(sizeGroupForSize('3440x1440', false), 'desktop');
+  assert.equal(sizeGroupForSize('1920x1080', false), 'desktop');
+  assert.equal(sizeGroupForSize('1290x2796', false), 'mobile');
+  assert.equal(sizeGroupForSize('custom', false), 'custom');
+  assert.equal(sizeGroupForSize('auto', true), 'mobile');
+
+  // Soft-crop resolution warning threshold (> 1.2x effective scale)
+  assert.equal(isSoftCrop(3840, 2160, 3840, 2160, 100), false);
+  assert.equal(isSoftCrop(3840, 2160, 3840, 2160, 115), false);
+  assert.equal(isSoftCrop(3840, 2160, 3840, 2160, 130), true);
+  assert.equal(isSoftCrop(5120, 1440, 3840, 2160, 100), true);
 });
