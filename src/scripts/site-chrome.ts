@@ -1,6 +1,7 @@
 import { pickRandomWallpaper, type RandomOrientation } from '../lib/random-wallpaper';
 import { matchPaletteCommands, PALETTE_COMMANDS, type PaletteCommandId } from '../lib/command-palette';
 import { getSearchIndexUrl, trackHit } from './shared';
+import { trackLocalTaste } from '../lib/home-rank';
 
 interface WindowWithChrome extends Window {
   whToast?: (msg: string) => void;
@@ -122,7 +123,23 @@ document.addEventListener('click', (e) => {
     return;
   }
   syncAllSavedUi();
-  if (!wasSaved) trackHit(slug, 'save');
+  if (!wasSaved) {
+    trackHit(slug, 'save');
+    const card = btn.closest<HTMLElement>('.card');
+    const cat = (card?.getAttribute('data-category') || '').toLowerCase();
+    if (cat && cat !== 'motivation') {
+      trackLocalTaste(
+        {
+          id: slug,
+          title: card?.querySelector('.card-title')?.textContent?.trim() || '',
+          category: cat,
+          tags: (card?.getAttribute('data-tags') || '').split(',').filter(Boolean),
+          colorFamily: card?.getAttribute('data-color-family') || '',
+        },
+        'save',
+      );
+    }
+  }
   window.dispatchEvent(new Event('wh-saved-updated'));
   win.whToast?.(wasSaved ? 'Removed from saved' : 'Saved to bookmarks');
 });
@@ -150,7 +167,22 @@ const closeQp = (restoreFocus = true) => {
 qpClose?.addEventListener('click', () => closeQp(true));
 qpDl?.addEventListener('click', () => {
   const slug = qpDl.dataset.slug || '';
-  if (slug) trackHit(slug, 'download', qpDl.dataset.variant || 'original');
+  if (slug) {
+    trackHit(slug, 'download', qpDl.dataset.variant || 'original');
+    const cat = qpDl.dataset.cat || '';
+    if (cat && cat !== 'motivation') {
+      trackLocalTaste(
+        {
+          id: slug,
+          title: qpTitle?.textContent?.trim() || '',
+          category: cat,
+          tags: (qpDl.dataset.tags || '').split(',').filter(Boolean),
+          colorFamily: qpDl.dataset.family || '',
+        },
+        'download',
+      );
+    }
+  }
 });
 qpModal?.addEventListener('click', (e) => {
   if (e.target === qpModal) closeQp(true);
@@ -206,6 +238,10 @@ document.addEventListener('click', (e) => {
     qpDl.setAttribute('href', dl);
     qpDl.dataset.slug = slug;
     qpDl.dataset.variant = dim.replace(/×/g, 'x');
+    const card = btn.closest<HTMLElement>('.card');
+    qpDl.dataset.cat = (card?.getAttribute('data-category') || '').toLowerCase();
+    qpDl.dataset.tags = card?.getAttribute('data-tags') || '';
+    qpDl.dataset.family = card?.getAttribute('data-color-family') || '';
   }
   if (qpSave) {
     qpSave.setAttribute('data-quick-save', slug);

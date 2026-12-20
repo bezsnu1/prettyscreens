@@ -1,4 +1,5 @@
 import { getSearchIndexUrl, trackHit } from './shared';
+import { trackLocalTaste, type TasteSignalInput } from '../lib/home-rank';
 import {
   matchesContextPill,
   pickUnvisitedNextSlug,
@@ -189,8 +190,28 @@ window.addEventListener('wh-close-lightbox', () => closeLightbox(false));
 
 const saveBtn = document.getElementById('save-wallpaper-btn');
 
-// Record in Recently Viewed (private localStorage)
+// Record in Recently Viewed (private localStorage) + gentle local taste signal (+1.5 view)
 const currentSlug = saveBtn?.getAttribute('data-slug');
+const pageTasteItem: TasteSignalInput | null = (() => {
+  try {
+    const raw = document.getElementById('wp-explore')?.getAttribute('data-explore-config');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<ExploreConfig>;
+    if (!parsed.slug || parsed.isMotivation) return null;
+    return {
+      id: parsed.slug,
+      title: parsed.title,
+      category: parsed.category || '',
+      tags: Array.isArray(parsed.tags) ? parsed.tags : [],
+      colorFamily: parsed.family || '',
+    };
+  } catch {
+    return null;
+  }
+})();
+if (pageTasteItem) {
+  trackLocalTaste(pageTasteItem, 'dwell');
+}
 if (currentSlug) {
   try {
     const RECENT_KEY = 'wh_recent_wallpapers_v1';
@@ -538,6 +559,7 @@ if (sizeSelect && dlPrimary) {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       trackHit(slug, 'download', hasStyle ? `styled:${targetW}x${targetH}` : `crop:${targetW}x${targetH}`);
+      if (pageTasteItem) trackLocalTaste(pageTasteItem, 'download');
       win.whToast?.(hasStyle ? `Downloaded styled ${targetW}×${targetH}` : `Downloaded ${targetW}×${targetH} crop`);
       const pdPanel = document.getElementById('post-dl-panel');
       if (pdPanel) pdPanel.hidden = false;
@@ -564,6 +586,7 @@ if (sizeSelect && dlPrimary) {
     if (dlPrimary.dataset.mode !== 'crop') {
       const slug = dlPrimary.getAttribute('data-slug') || currentSlug || '';
       if (slug) trackHit(slug, 'download', getSelectedTarget().variant);
+      if (pageTasteItem) trackLocalTaste(pageTasteItem, 'download');
       return;
     }
     e.preventDefault();
@@ -577,6 +600,7 @@ if (sizeSelect && dlPrimary) {
       return;
     }
     if (currentSlug) trackHit(currentSlug, 'download', lightboxDl.getAttribute('data-dl-variant') || 'original');
+    if (pageTasteItem) trackLocalTaste(pageTasteItem, 'download');
   });
 
   dimDlBtn?.addEventListener('click', () => {
@@ -601,6 +625,7 @@ if (sizeSelect && dlPrimary) {
     if (dlPrimary.dataset.mode !== 'crop') {
       const slug = dlPrimary.getAttribute('data-slug') || currentSlug || '';
       if (slug) trackHit(slug, 'download', getSelectedTarget().variant);
+      if (pageTasteItem) trackLocalTaste(pageTasteItem, 'download');
       return;
     }
     e.preventDefault();
@@ -736,7 +761,10 @@ if (saveBtn) {
       return;
     }
     syncSaveUi();
-    if (!wasSaved) trackHit(slug, 'save');
+    if (!wasSaved) {
+      trackHit(slug, 'save');
+      if (pageTasteItem) trackLocalTaste(pageTasteItem, 'save');
+    }
     window.dispatchEvent(new Event('wh-saved-updated'));
     win.whToast?.(wasSaved ? 'Removed from saved' : 'Saved to bookmarks');
   });

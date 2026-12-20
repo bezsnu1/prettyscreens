@@ -1,5 +1,6 @@
-import './shared';
+import { RECENT_KEY, readStringList } from './shared';
 import { classifyScreenProfile, type ScreenProfile } from '../lib/tools-math';
+import { clearTasteProfile, hasEnoughTasteSignal, rankHomeCards, readTasteProfile, type HomeRankableCard } from '../lib/home-rank';
 
 const DENSITY_KEY = 'wh_grid_density_v1';
 const SCREEN_STORAGE_KEY = 'wh_screen_profile_v1';
@@ -435,7 +436,29 @@ function initGrid(root: HTMLElement): void {
     }, 200);
   });
 
-  const apply = (pushUrl = false) => {
+  const tasteNoteEl = deviceDefault ? document.getElementById('home-taste-note') : null;
+  const tasteResetBtn = deviceDefault ? document.getElementById('home-taste-reset') : null;
+  const lockedVisibleByBucket = new Map<ScreenProfile, HTMLElement[]>();
+
+  const cardSlugOf = (card: HTMLElement): string => {
+    const quick = card.querySelector<HTMLElement>('[data-quick-save]')?.getAttribute('data-quick-save');
+    if (quick) return quick;
+    const href = card.querySelector<HTMLAnchorElement>('.card-link')?.getAttribute('href') || '';
+    const m = /^\/wallpaper\/([^/]+)\/?$/.exec(href);
+    return m ? decodeURIComponent(m[1]) : '';
+  };
+
+  const toRankableCard = (card: HTMLElement): HomeRankableCard & { el: HTMLElement } => ({
+    el: card,
+    id: cardSlugOf(card),
+    title: card.querySelector('.card-title')?.textContent?.trim() || '',
+    category: (card.getAttribute('data-category') || '').toLowerCase(),
+    tags: (card.getAttribute('data-tags') || '').split(',').filter(Boolean),
+    colorFamily: (card.getAttribute('data-color-family') || '').toLowerCase(),
+    baseRank: Number(card.getAttribute('data-rank') || 0),
+  });
+
+  const apply = (pushUrl = false, opts: { fromFetchMore?: boolean; forceRerank?: boolean } = {}) => {
     const sorted = [...cards];
     if (sortBy === 'random') {
       for (let i = sorted.length - 1; i > 0; i--) {
@@ -458,6 +481,55 @@ function initGrid(root: HTMLElement): void {
         return Number(b.getAttribute('data-added') || 0) - Number(a.getAttribute('data-added') || 0);
       });
     }
+
+    // Gentle local taste personalization on Homepage (/) Featured view only.
+    // Anti-flicker guard: never reshuffle already-visible cards after scroll or async /home-more/ fetch.
+    const canPersonalize =
+      deviceDefault &&
+      sortBy === 'featured' &&
+      aspect === 'all' &&
+      tone === 'all' &&
+      season === 'all' &&
+      resolution === 'all' &&
+      colorFamily === 'all' &&
+      category === 'all' &&
+      quickTag === 'all';
+    let isPersonalized = false;
+    if (canPersonalize) {
+      const profile = readTasteProfile();
+      if (hasEnoughTasteSignal(profile)) {
+        const recentSlugs = readStringList(RECENT_KEY);
+        const bucketCards = sorted.filter((c) => {
+          const cOrient = c.getAttribute('data-orientation') || '';
+          const cAspect = c.getAttribute('data-aspect') || '';
+          const cBucket =
+            c.getAttribute('data-screen-bucket') ||
+            (cOrient === 'portrait' ? 'phone' : cAspect === '32-9' ? 'dual' : cAspect === '21-9' ? 'ultrawide' : 'desktop');
+          return cBucket === screenProfile;
+        });
+        const bucketSet = new Set(bucketCards);
+        const locked = opts.fromFetchMore ? lockedVisibleByBucket.get(screenProfile) || [] : [];
+        const skipInitialReshuffle = !opts.forceRerank && !opts.fromFetchMore && locked.length === 0 && window.scrollY > 0;
+
+        if (!skipInitialReshuffle) {
+          const lockedSet = new Set(locked.filter((el) => bucketSet.has(el)));
+          const lockedOrdered = locked.filter((el) => lockedSet.has(el));
+          const toRank = bucketCards.filter((el) => !lockedSet.has(el)).map(toRankableCard);
+          const ranked = rankHomeCards(toRank, profile, { recentSlugs });
+          if (ranked.personalized || lockedOrdered.length > 0) {
+            isPersonalized = true;
+            const reorderedBucket = [...lockedOrdered, ...ranked.items.map((x) => x.el)];
+            let bi = 0;
+            for (let i = 0; i < sorted.length; i++) {
+              if (bucketSet.has(sorted[i])) {
+                sorted[i] = reorderedBucket[bi++];
+              }
+            }
+          }
+        }
+      }
+    }
+    if (tasteNoteEl) tasteNoteEl.hidden = !isPersonalized;
 
     // Re-append only when the order actually changed (keeps ad iframes and SSR layout in place).
     if (!headContainer) {
@@ -512,6 +584,15 @@ function initGrid(root: HTMLElement): void {
         card.hidden = true;
       }
     });
+
+    if (deviceDefault && isPersonalized) {
+      lockedVisibleByBucket.set(
+        screenProfile,
+        matchedCards.filter((c) => !c.hidden),
+      );
+    } else if (deviceDefault && !isPersonalized) {
+      lockedVisibleByBucket.delete(screenProfile);
+    }
 
     if (headContainer && midBreakEl) {
       const headVisible = matchedCards.slice(0, Math.min(midBreakAfter, shownCount));
@@ -687,11 +768,18 @@ function initGrid(root: HTMLElement): void {
       loadMoreBtn.disabled = true;
       void (needsAll ? fetchAll() : fetchMore()).then(() => {
         loadMoreBtn.disabled = false;
-        apply(false);
+        apply(false, { fromFetchMore: true });
       });
       return;
     }
-    apply(false);
+    apply(false, { fromFetchMore: true });
+  });
+
+  tasteResetBtn?.addEventListener('click', () => {
+    clearTasteProfile();
+    lockedVisibleByBucket.clear();
+    if (tasteNoteEl) tasteNoteEl.hidden = true;
+    apply(false, { forceRerank: true });
   });
 
   resetBtns.forEach((btn) => {
@@ -753,7 +841,7 @@ function initGrid(root: HTMLElement): void {
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
         io.disconnect();
-        void fetchMore().then(() => apply(false));
+        void fetchMore().then(() => apply(false, { fromFetchMore: true }));
       },
       { rootMargin: '800px 0px' },
     );

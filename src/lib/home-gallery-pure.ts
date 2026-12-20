@@ -1,4 +1,4 @@
-import { curateOrderPure, familyOf, type CuratableWallpaper } from './curate.ts';
+import { curateOrderPure, extractThemeClusters, familyOf, type CuratableWallpaper } from './curate.ts';
 import { isExcludedFromHome, isMotivationItem } from './wallpaper-predicates.mjs';
 import type { ScreenProfile } from './tools-math';
 
@@ -129,6 +129,96 @@ export function diversifyTopDesktopPure<T extends HomeGalleryWallpaper>(
 }
 
 /**
+ * Deterministic top-8 showcase curation for Phone, Ultrawide 21:9, and Dual 32:9 buckets:
+ * guarantees diverse first rows across themes, categories, and color palettes for new visitors & SSR.
+ */
+export function diversifyTopBucketPure<T extends HomeGalleryWallpaper>(
+  bucketCurated: T[],
+  opts: Pick<HomeGalleryOptions<T>, 'isCodeArt' | 'isRetireQueued'> = {},
+): T[] {
+  const isCode = opts.isCodeArt ?? (() => false);
+  const isQueued = opts.isRetireQueued ?? (() => false);
+  const eligible = bucketCurated.filter(
+    (w) =>
+      !isMotivationItem(w) &&
+      !isExcludedFromHome(w) &&
+      !isCode(w.id) &&
+      !isQueued(w.id) &&
+      !TOP_EXCLUDED.has(w.id),
+  );
+  if (eligible.length <= 2) return bucketCurated;
+
+  const newestEligible = [...eligible].sort((a, b) => b.data.added.getTime() - a.data.added.getTime());
+  const themesOf = (w: T) => extractThemeClusters(w);
+
+  const slotRules: ((w: T) => boolean)[] = [
+    // 1. Wild Landscape / Mountains / Fjord / Forest
+    (w) => w.data.category === 'nature' && !isMacroFlowerOrSalt(w),
+    // 2. Automotive / Classic & Modern Cars
+    (w) => hasAnyTag(w, ['cars', 'automotive', 'coupe', 'roadster', 'fastback', 'tourer', 'supercar', 'gt']),
+    // 3. Deep Space / Cosmos / Aurora
+    (w) => w.data.category === 'space' || themesOf(w).has('space'),
+    // 4. Architecture / Cozy Interior / Cityscape
+    (w) => (w.data.category === 'architecture' || themesOf(w).has('architecture') || themesOf(w).has('city')) && !themesOf(w).has('cars'),
+    // 5. Minimal / Tactile Material / Editorial Still Life
+    (w) => w.data.category === 'minimal' || w.data.category === 'abstract' || themesOf(w).has('material'),
+    // 6. Dark / AMOLED / Gaming / Horology
+    (w) => w.data.category === 'dark' || w.data.category === 'gaming' || themesOf(w).has('horology'),
+    // 7. Ocean / Coastal / Botanical / Wildlife
+    (w) => themesOf(w).has('ocean') || themesOf(w).has('forest') || themesOf(w).has('animals') || isMacroFlowerOrSalt(w),
+    // 8. Sports / Illustration / Any distinct remaining theme
+    (w) => w.data.category === 'sports' || w.data.category === 'illustration' || w.data.category === 'winter' || true,
+  ];
+
+  const picked: T[] = [];
+  const usedIds = new Set<string>();
+  const usedSeries = new Set<string>();
+  const usedThemes = new Set<string>();
+
+  const hasOverlap = (a: Set<string>, b: Set<string>) => {
+    for (const item of a) if (b.has(item)) return true;
+    return false;
+  };
+
+  const tryPick = (pred: (w: T) => boolean) => {
+    const prev = picked[picked.length - 1];
+    const prevCat = prev?.data.category;
+    const prevFam = prev ? familyOf(prev) : null;
+    const prevThemes = prev ? themesOf(prev) : new Set<string>();
+    const candidates = newestEligible.filter(
+      (w) => !usedIds.has(w.id) && !usedSeries.has(baseKey(w.id)) && pred(w),
+    );
+    const chosen =
+      candidates.find(
+        (w) =>
+          w.data.category !== prevCat &&
+          familyOf(w) !== prevFam &&
+          !hasOverlap(themesOf(w), usedThemes),
+      ) ??
+      candidates.find(
+        (w) =>
+          w.data.category !== prevCat &&
+          familyOf(w) !== prevFam &&
+          !hasOverlap(themesOf(w), prevThemes),
+      ) ??
+      candidates.find((w) => w.data.category !== prevCat && !hasOverlap(themesOf(w), prevThemes)) ??
+      candidates.find((w) => w.data.category !== prevCat) ??
+      candidates[0];
+    if (chosen) {
+      picked.push(chosen);
+      usedIds.add(chosen.id);
+      usedSeries.add(baseKey(chosen.id));
+      for (const th of themesOf(chosen)) usedThemes.add(th);
+    }
+  };
+
+  for (const rule of slotRules) tryPick(rule);
+
+  const rest = bucketCurated.filter((w) => !usedIds.has(w.id));
+  return [...picked, ...rest];
+}
+
+/**
  * Pure homepage gallery split across 4 physical screen buckets (desktop 16:9, phone, ultrawide 21:9, dual 32:9).
  * Automatically excludes /motivation/ quotes and wallpapers marked `excludeFromHome: true`.
  */
@@ -143,9 +233,18 @@ export function homeGalleryPure<T extends HomeGalleryWallpaper>(
     curate(dedupe(eligible.filter((w) => screenBucketOf(w) === 'desktop'))),
     opts,
   );
-  const phone = curate(dedupe(eligible.filter((w) => screenBucketOf(w) === 'phone')));
-  const ultrawide = curate(dedupe(eligible.filter((w) => screenBucketOf(w) === 'ultrawide')));
-  const dual = curate(dedupe(eligible.filter((w) => screenBucketOf(w) === 'dual')));
+  const phone = diversifyTopBucketPure(
+    curate(dedupe(eligible.filter((w) => screenBucketOf(w) === 'phone'))),
+    opts,
+  );
+  const ultrawide = diversifyTopBucketPure(
+    curate(dedupe(eligible.filter((w) => screenBucketOf(w) === 'ultrawide'))),
+    opts,
+  );
+  const dual = diversifyTopBucketPure(
+    curate(dedupe(eligible.filter((w) => screenBucketOf(w) === 'dual'))),
+    opts,
+  );
 
   // Interleave all four screen buckets while preserving each bucket's exact curated order.
   const merged: T[] = [];

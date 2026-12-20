@@ -393,12 +393,38 @@ html[data-screen-profile='phone'] .hero-links [data-hero-link='matching'] { orde
   overflow: hidden;
   white-space: nowrap;
 }
+.home-screen-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  overflow: hidden;
+}
 .home-screen-text {
   overflow: hidden;
   text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
   opacity: 0.88;
 }
+.home-taste-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.home-taste-note[hidden] { display: none; }
+.home-taste-reset {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--brand-link);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.home-taste-reset:hover { opacity: 0.85; }
 .home-screen-splitter {
   color: var(--brand-link);
   font-weight: 500;

@@ -260,7 +260,13 @@ const websiteJsonLd = {
   <section aria-labelledby="latest-heading" class="home-gallery">
     <h2 id="latest-heading" class="sr-only">Wallpaper gallery</h2>
     <div class="home-screen-note" id="home-screen-note">
-      <span class="home-screen-text" id="home-screen-text">Matched to your display</span>
+      <span class="home-screen-meta">
+        <span class="home-screen-text" id="home-screen-text">Matched to your display</span>
+        <span class="home-taste-note" id="home-taste-note" hidden>
+          · Tailored for you
+          <button type="button" class="home-taste-reset" id="home-taste-reset">Reset</button>
+        </span>
+      </span>
       <a class="home-screen-splitter" id="home-screen-splitter" href="/tools/dual-monitor-splitter/">Dual or multi-monitor? Open Splitter →</a>
     </div>
     <Grid items={homeAll} ranked={gallery.ssr} moreSrc={HOME_MORE_URL} moreCount={gallery.more.length} filterable={true} deviceDefault={true} order="featured" hideDevice={true} showRandom={true} stickyBar={true} midBreakAfter={12}>

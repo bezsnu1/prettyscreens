@@ -19,6 +19,7 @@ export interface DiscoverTasteProfile {
   categories: Record<string, number>;
   colors: Record<string, number>;
   dismissed: string[];
+  downloaded?: string[];
 }
 
 export const TASTE_STORAGE_KEY = 'wh_discover_taste_v1';
@@ -89,11 +90,15 @@ export function sanitizeTasteProfile(raw: unknown): DiscoverTasteProfile {
   const dismissed = Array.isArray(obj.dismissed)
     ? obj.dismissed.filter((x): x is string => typeof x === 'string' && x.length > 0).slice(0, 80)
     : [];
+  const downloaded = Array.isArray(obj.downloaded)
+    ? obj.downloaded.filter((x): x is string => typeof x === 'string' && x.length > 0).slice(0, 40)
+    : [];
   return {
     tags: cleanMap(obj.tags, 64),
     categories: cleanMap(obj.categories, 24),
     colors: cleanMap(obj.colors, 16),
     dismissed,
+    ...(downloaded.length ? { downloaded } : {}),
   };
 }
 

@@ -219,7 +219,7 @@ function spreadByDiversity<T extends CuratableWallpaper>(
     const first = pool[0];
     const firstMeta = metaMap.get(first.id)!;
     const recent = out.slice(-6);
-    const inFirstRow = out.length < 4;
+    const inTopRows = out.length < 8;
     const limit = Math.min(pool.length, windowSize);
 
     let bestIdx = 0;
@@ -249,7 +249,7 @@ function spreadByDiversity<T extends CuratableWallpaper>(
         if (themeOverlap > 0) {
           const baseTheme = dist === 1 ? 85 : dist === 2 ? 55 : dist <= 4 ? 32 : 16;
           penalty += baseTheme + Math.min(2, themeOverlap - 1) * 18;
-          if (inFirstRow) penalty += 36;
+          if (inTopRows) penalty += 36;
         }
 
         // 3. Repeated specific subject tags
@@ -259,10 +259,10 @@ function spreadByDiversity<T extends CuratableWallpaper>(
           penalty += dist === 1 ? 45 * capped : (26 * capped) / dist;
         }
 
-        // 4. Repeated category (high penalty back-to-back & inside first row)
+        // 4. Repeated category (high penalty back-to-back & inside first rows)
         if (rm.category === cm.category) {
           penalty += dist === 1 ? 52 : dist === 2 ? 28 : dist <= 4 ? 14 : 6;
-          if (inFirstRow) penalty += 24;
+          if (inTopRows) penalty += 24;
         }
 
         // 5. Color similarity (moderate, decoupled penalty: active on multicolor pages, cancels out on monochrome pages)
