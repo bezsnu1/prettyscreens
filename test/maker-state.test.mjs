@@ -5,6 +5,7 @@ import {
   clampZoom,
   createDefaultMakerState,
   filterMakerSources,
+  inferMakerSizeForSource,
   MakerHistory,
   parseMakerState,
   sanitizeHex,
@@ -215,4 +216,42 @@ test('MakerHistory supports undo, redo, deduplication, and branching cleanly', (
   h.push({ text: 'D', dim: 10 });
   assert.equal(h.canRedo(), false);
   assert.deepEqual(h.undo(), { text: 'B', dim: 30 });
+});
+
+test('inferMakerSizeForSource picks matching canvas presets for 32:9, 21:9, portrait, and 4K sources', () => {
+  assert.equal(
+    inferMakerSizeForSource({ o: 'landscape', w: 5120, h: 1440 }, false),
+    '5120x1440',
+  );
+  assert.equal(
+    inferMakerSizeForSource({ o: 'landscape', w: 5120, h: 1440 }, true),
+    '5120x1440',
+  );
+  assert.equal(
+    inferMakerSizeForSource({ o: 'landscape', w: 3840, h: 1600 }, false),
+    '3440x1440',
+  );
+  assert.equal(
+    inferMakerSizeForSource({ o: 'portrait', w: 1440, h: 3120 }, false),
+    '1290x2796',
+  );
+  assert.equal(
+    inferMakerSizeForSource({ o: 'portrait', w: 1440, h: 3120 }, true),
+    'auto',
+  );
+  assert.equal(
+    inferMakerSizeForSource({ o: 'landscape', w: 3840, h: 2160 }, false),
+    'auto',
+  );
+  assert.equal(
+    inferMakerSizeForSource({ o: 'landscape', w: 3840, h: 2160 }, true),
+    '3840x2160',
+  );
+  assert.equal(inferMakerSizeForSource(undefined, false), 'auto');
+
+  const base = createDefaultMakerState('lofoten-winter-peaks-emerald-aurora-fjord');
+  const dualSlug = 'steel-blue-fastback-wet-rooftop-parapet-mist-dual-32x9';
+  const remixBg = parseMakerState(`?bg=${dualSlug}`, '', base, (id) => id === dualSlug);
+  assert.equal(remixBg.bg, dualSlug);
+  assert.equal(remixBg.remix, '');
 });

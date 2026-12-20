@@ -212,7 +212,10 @@ document.addEventListener('click', (e) => {
     qpSave.hidden = !slug;
   }
   if (qpRemix) {
-    qpRemix.setAttribute('href', col ? `/create/?remix=${encodeURIComponent(col)}` : '/create/');
+    qpRemix.setAttribute(
+      'href',
+      slug ? `/create/?bg=${encodeURIComponent(slug)}` : col ? `/create/?remix=${encodeURIComponent(col)}` : '/create/',
+    );
   }
   syncAllSavedUi();
   qpModal.hidden = false;

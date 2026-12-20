@@ -33,6 +33,8 @@ export type MakerSource = {
   preview: string;
   full: string;
   o: string;
+  w: number;
+  h: number;
   cat: string;
   k: string;
   d?: 1;
@@ -71,6 +73,8 @@ export async function makerSources(): Promise<MakerSource[]> {
       preview: img(w.data.preview),
       full: img(best(w).file),
       o: w.data.orientation,
+      w: w.data.width,
+      h: w.data.height,
       cat,
       k: tags.slice(0, 6).join(' '),
       ...(isDark ? { d: 1 as const } : {}),

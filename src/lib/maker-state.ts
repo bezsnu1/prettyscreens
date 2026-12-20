@@ -112,6 +112,25 @@ export function tyToPos(ty: number): MakerPos {
   return 'middle';
 }
 
+export function inferMakerSizeForSource(
+  src: { o?: string; w?: number; h?: number } | undefined,
+  isPhoneViewport: boolean,
+): string {
+  if (!src) return 'auto';
+  const w = Number(src.w) || 0;
+  const h = Number(src.h) || 0;
+  if (w > 0 && h > 0) {
+    const ratio = w / h;
+    if (ratio >= 2.85) return '5120x1440';
+    if (ratio >= 2.05) return '3440x1440';
+    if (h > w) return isPhoneViewport ? 'auto' : '1290x2796';
+    return isPhoneViewport ? '3840x2160' : 'auto';
+  }
+  if (src.o === 'portrait') return isPhoneViewport ? 'auto' : '1290x2796';
+  if (src.o === 'landscape' && isPhoneViewport) return '3840x2160';
+  return 'auto';
+}
+
 export function createDefaultMakerState(defaultBg = 'g-night', defaultText = '', defaultAuthor = ''): MakerDesignState {
   return {
     bg: defaultBg,

@@ -7,6 +7,7 @@ import {
   clampZoom,
   createDefaultMakerState,
   filterMakerSources,
+  inferMakerSizeForSource,
   MakerHistory,
   parseMakerState,
   sanitizeHex,
@@ -31,6 +32,8 @@ type Src = {
   preview: string;
   full: string;
   o: string;
+  w?: number;
+  h?: number;
   cat?: string;
   k?: string;
   d?: 1;
@@ -903,6 +906,10 @@ function init(app: HTMLElement) {
     const matched = filterMakerSources(allSources, photoQuery, photoFilter);
     const matchedSet = new Set(matched.slice(0, photoLimit).map((s) => s.slug));
     for (const s of matched.slice(0, photoLimit)) ensureTile(s);
+    if (!photoQuery && photoFilter === 'all' && bySlug.has(st.bg) && !matchedSet.has(st.bg)) {
+      const selectedTile = ensureTile(bySlug.get(st.bg)!);
+      if (selectedTile !== photoGrid.firstElementChild) photoGrid.prepend(selectedTile);
+    }
 
     photoGrid.querySelectorAll<HTMLElement>('[data-bg]').forEach((btn) => {
       const slug = btn.dataset.bg || '';
@@ -1791,9 +1798,14 @@ function init(app: HTMLElement) {
 
   const start = () => {
     const q = new URLSearchParams(location.search);
+    const h = new URLSearchParams(location.hash.slice(1));
     const parsed = parseMakerState(location.search, location.hash, createDefaultMakerState(defaultBg, defaults.text, defaults.author), okBg);
     Object.assign(st, parsed);
-    if (!bySlug.has(st.bg) && st.bg !== 'mine') showBgSubTab('colors');
+    if (q.has('bg') && !h.has('s') && bySlug.has(st.bg)) {
+      st.size = inferMakerSizeForSource(bySlug.get(st.bg), isPhoneViewport());
+    }
+    if (bySlug.has(st.bg)) showBgSubTab('photos');
+    else if (st.bg !== 'mine') showBgSubTab('colors');
     // If the visitor arrived via "Edit quote" (?text=... or /motivation/create/), land right on the Text tab.
     if (q.has('text') || q.has('author')) {
       showStepTab('text');
