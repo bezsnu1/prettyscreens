@@ -1466,8 +1466,8 @@ export const COLLECTIONS: CuratedCollection[] = [
         a: 'Yes. The collection spans vertical QHD+ smartphone frames (1440×3120) composed with clean upper headroom for iPhone and Android lock-screen clocks alongside native 4K UHD (3840×2160) and 32:9 dual-monitor panoramas.',
       },
       {
-        q: 'Why do some lifestyle and monochrome tarmac wallpapers appear here instead of the main homepage?',
-        a: 'Highly specific editorial and monochrome lifestyle scenes are curated directly into this dedicated collection, category pages, and search so visitors looking for Quiet Luxury & St. Moritz find them in one focused gallery while keeping the homepage universally balanced.',
+        q: 'How are Quiet Luxury & St. Moritz wallpapers organized across the site?',
+        a: 'Every photo in this series also appears across the main homepage, category galleries, and search, while this dedicated collection gathers all alpine resort, lakeside, coastal villa, and monochrome tarmac frames into one focused gallery.',
       },
     ],
     match: (wp) =>
