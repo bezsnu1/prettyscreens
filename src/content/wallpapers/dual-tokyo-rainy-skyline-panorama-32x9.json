@@ -1,0 +1,69 @@
+{
+  "title": "Rainy Tokyo Bay Skyline at Night",
+  "description": "Wide 32:9 dual-monitor panorama of Tokyo Bay and glowing skyscrapers under misty night rain clouds, framed for ultra-wide desktop setups.",
+  "category": "architecture",
+  "tags": [
+    "dual-monitor",
+    "32-9",
+    "desktop",
+    "architecture",
+    "night",
+    "rain",
+    "cityscape",
+    "dark"
+  ],
+  "color": "#181818",
+  "family": "gray",
+  "palette": [
+    "#181818",
+    "#303030",
+    "#909078",
+    "#606048",
+    "#787860"
+  ],
+  "orientation": "landscape",
+  "width": 5120,
+  "height": 1440,
+  "thumb": "/wallpapers/dual-tokyo-rainy-skyline-panorama-32x9/thumb.webp",
+  "preview": "/wallpapers/dual-tokyo-rainy-skyline-panorama-32x9/preview.webp",
+  "downloads": [
+    {
+      "label": "Dual 1440p",
+      "width": 5120,
+      "height": 1440,
+      "file": "/wallpapers/dual-tokyo-rainy-skyline-panorama-32x9/dual-tokyo-rainy-skyline-panorama-32x9-5120x1440.jpg"
+    },
+    {
+      "label": "Dual 1080p",
+      "width": 3840,
+      "height": 1080,
+      "file": "/wallpapers/dual-tokyo-rainy-skyline-panorama-32x9/dual-tokyo-rainy-skyline-panorama-32x9-3840x1080.jpg"
+    },
+    {
+      "label": "Ultrawide",
+      "width": 3440,
+      "height": 1440,
+      "file": "/wallpapers/dual-tokyo-rainy-skyline-panorama-32x9/dual-tokyo-rainy-skyline-panorama-32x9-3440x1440.jpg"
+    },
+    {
+      "label": "Ultrawide 1080p",
+      "width": 2560,
+      "height": 1080,
+      "file": "/wallpapers/dual-tokyo-rainy-skyline-panorama-32x9/dual-tokyo-rainy-skyline-panorama-32x9-2560x1080.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/dual-tokyo-rainy-skyline-panorama-32x9/dual-tokyo-rainy-skyline-panorama-32x9-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/dual-tokyo-rainy-skyline-panorama-32x9/dual-tokyo-rainy-skyline-panorama-32x9-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-21T15:25:36Z",
+  "story": "Soft rain mist settles over Tokyo Bay at night, balancing a calm expanse of dark water and a distant suspension bridge on the left against dense illuminated towers and curving highway ramps on the right. The natural open water near the center keeps a dual-monitor bezel unobtrusive without slicing through key landmarks. Place desktop folders over the smooth slate sky or dark harbor water on the left screen so every label remains effortless to scan."
+}

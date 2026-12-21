@@ -171,7 +171,7 @@ test('/winter/ season excludes space wallpapers (unless aurora) even with ice ta
   );
 });
 
-test('quiet-luxury-st-moritz and monochrome-manga-ink have minItems 4, stay dormant now, and activate cleanly', () => {
+test('quiet-luxury-st-moritz and monochrome-manga-ink enforce minItems 4 threshold and activate cleanly', () => {
   const active = loadActiveWallpapers();
   const browsePool = active.filter((w) => !isMotivationWallpaper(w));
   const liveNow = liveCollections(browsePool).map((c) => c.slug);
@@ -181,7 +181,12 @@ test('quiet-luxury-st-moritz and monochrome-manga-ink have minItems 4, stay dorm
     assert.ok(col, `Expected collection "${slug}" to exist`);
     assert.equal(col.minItems, 4, `Expected "${slug}" to have minItems: 4`);
     assert.equal(col.includeMotivation, false, `Expected "${slug}" to exclude /motivation/`);
-    assert.equal(liveNow.includes(slug), false, `"${slug}" must stay dormant before 4 matching wallpapers exist`);
+    const matched = filterCollectionWallpapers(col, browsePool);
+    assert.equal(
+      liveNow.includes(slug),
+      matched.length >= col.minItems,
+      `"${slug}" activation must match its minItems threshold (${matched.length}/${col.minItems})`,
+    );
   }
 
   const luxuryFixtures = ['quiet-luxury', 'st-moritz', 'alpine-luxury', 'private-jet'].map((tag, i) => ({
