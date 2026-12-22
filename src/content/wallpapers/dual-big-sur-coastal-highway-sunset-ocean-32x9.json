@@ -1,0 +1,69 @@
+{
+  "title": "Big Sur Arch Bridge Sunset Panorama 32:9",
+  "description": "Dual-monitor 32:9 sunset panorama of California's Big Sur coastal highway and concrete arch bridge above rugged ocean cliffs and a warm pastel horizon.",
+  "category": "nature",
+  "tags": [
+    "desktop",
+    "dual-monitor",
+    "32-9",
+    "ocean",
+    "sunset",
+    "nature",
+    "warm",
+    "calm"
+  ],
+  "color": "#181818",
+  "family": "gray",
+  "palette": [
+    "#181818",
+    "#303030",
+    "#c0a8a8",
+    "#606060",
+    "#a89090"
+  ],
+  "orientation": "landscape",
+  "width": 5120,
+  "height": 1440,
+  "thumb": "/wallpapers/dual-big-sur-coastal-highway-sunset-ocean-32x9/thumb.webp",
+  "preview": "/wallpapers/dual-big-sur-coastal-highway-sunset-ocean-32x9/preview.webp",
+  "downloads": [
+    {
+      "label": "Dual 1440p",
+      "width": 5120,
+      "height": 1440,
+      "file": "/wallpapers/dual-big-sur-coastal-highway-sunset-ocean-32x9/dual-big-sur-coastal-highway-sunset-ocean-32x9-5120x1440.jpg"
+    },
+    {
+      "label": "Dual 1080p",
+      "width": 3840,
+      "height": 1080,
+      "file": "/wallpapers/dual-big-sur-coastal-highway-sunset-ocean-32x9/dual-big-sur-coastal-highway-sunset-ocean-32x9-3840x1080.jpg"
+    },
+    {
+      "label": "Ultrawide",
+      "width": 3440,
+      "height": 1440,
+      "file": "/wallpapers/dual-big-sur-coastal-highway-sunset-ocean-32x9/dual-big-sur-coastal-highway-sunset-ocean-32x9-3440x1440.jpg"
+    },
+    {
+      "label": "Ultrawide 1080p",
+      "width": 2560,
+      "height": 1080,
+      "file": "/wallpapers/dual-big-sur-coastal-highway-sunset-ocean-32x9/dual-big-sur-coastal-highway-sunset-ocean-32x9-2560x1080.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/dual-big-sur-coastal-highway-sunset-ocean-32x9/dual-big-sur-coastal-highway-sunset-ocean-32x9-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/dual-big-sur-coastal-highway-sunset-ocean-32x9/dual-big-sur-coastal-highway-sunset-ocean-32x9-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-22T12:54:05Z",
+  "story": "Built for expansive 5120x1440 dual-monitor setups, this golden-hour coastal panorama pairs a hazy peach-and-lavender Pacific horizon on the left screen with the iconic concrete arch bridge and curving cliffside highway on the right. Soft coastal bluffs and calm ocean waters occupy the center seam cleanly so a dual-monitor bezel never slices through the bridge span. The open pastel sky across the left half keeps desktop icons crisp and uncluttered."
+}
