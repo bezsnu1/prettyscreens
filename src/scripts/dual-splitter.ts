@@ -1123,6 +1123,36 @@ if (root) {
   };
   bindPickerButtons();
 
+  const pickerMoreBtn = document.getElementById('split-picker-more') as HTMLButtonElement | null;
+  const PICKER_PAGE_SIZE = 24;
+  let activeCatItems: SearchIndexItem[] = [];
+  let activeCatShown = PICKER_PAGE_SIZE;
+
+  const renderPickerSlice = () => {
+    if (!pickerGrid) return;
+    const slice = activeCatItems.slice(0, activeCatShown);
+    pickerGrid.innerHTML = slice
+      .map((w) => {
+        const full = fullUrlOf(w);
+        const active = w.slug === currentSlug ? 'true' : 'false';
+        return `<button type="button" class="split-pick" data-split-pick data-src="${escHtml(full)}" data-slug="${escHtml(w.slug)}" data-title="${escHtml(w.title)}" aria-pressed="${active}" aria-label="Load ${escHtml(w.title)} (${w.width}×${w.height}) into splitter" title="${escHtml(w.title)} (${w.width}×${w.height})"><img src="${escHtml(w.thumb)}" alt="${escHtml(w.title)}" width="320" height="110" loading="lazy" decoding="async" /></button>`;
+      })
+      .join('');
+    bindPickerButtons();
+    if (pickerMoreBtn) {
+      const remaining = activeCatItems.length - slice.length;
+      pickerMoreBtn.hidden = remaining <= 0;
+      if (remaining > 0) {
+        pickerMoreBtn.textContent = `Show more (${remaining} left)`;
+      }
+    }
+  };
+
+  pickerMoreBtn?.addEventListener('click', () => {
+    activeCatShown += PICKER_PAGE_SIZE;
+    renderPickerSlice();
+  });
+
   pickerCatBtns.forEach((catBtn) => {
     catBtn.addEventListener('click', async () => {
       const cat = catBtn.getAttribute('data-picker-cat') || '32-9';
@@ -1141,35 +1171,27 @@ if (root) {
         return w.category === cat;
       });
 
-      const filtered =
+      activeCatItems =
         cat === '4k'
           ? (() => {
               const ultrawide = filteredRaw.filter((w) => w.width / Math.max(1, w.height) >= 2.0);
               const standard4k = filteredRaw.filter((w) => w.width / Math.max(1, w.height) < 2.0);
               const mix: SearchIndexItem[] = [];
               const maxLen = Math.max(ultrawide.length, standard4k.length);
-              for (let i = 0; i < maxLen && mix.length < 20; i++) {
+              for (let i = 0; i < maxLen; i++) {
                 if (ultrawide[i]) mix.push(ultrawide[i]);
-                if (mix.length < 20 && standard4k[i]) mix.push(standard4k[i]);
+                if (standard4k[i]) mix.push(standard4k[i]);
               }
               return mix;
             })()
-          : filteredRaw
-              .sort((a, b) => {
-                const ra = a.width / Math.max(1, a.height) >= 2.8 ? 1 : 0;
-                const rb = b.width / Math.max(1, b.height) >= 2.8 ? 1 : 0;
-                return rb - ra || b.width - a.width;
-              })
-              .slice(0, 20);
+          : filteredRaw.sort((a, b) => {
+              const ra = a.width / Math.max(1, a.height) >= 2.8 ? 1 : 0;
+              const rb = b.width / Math.max(1, b.height) >= 2.8 ? 1 : 0;
+              return rb - ra || b.width - a.width;
+            });
 
-      pickerGrid.innerHTML = filtered
-        .map((w) => {
-          const full = fullUrlOf(w);
-          const active = w.slug === currentSlug ? 'true' : 'false';
-          return `<button type="button" class="split-pick" data-split-pick data-src="${escHtml(full)}" data-slug="${escHtml(w.slug)}" data-title="${escHtml(w.title)}" aria-pressed="${active}" aria-label="Load ${escHtml(w.title)} (${w.width}×${w.height}) into splitter" title="${escHtml(w.title)} (${w.width}×${w.height})"><img src="${escHtml(w.thumb)}" alt="${escHtml(w.title)}" width="320" height="110" loading="lazy" decoding="async" /></button>`;
-        })
-        .join('');
-      bindPickerButtons();
+      activeCatShown = PICKER_PAGE_SIZE;
+      renderPickerSlice();
     });
   });
 
