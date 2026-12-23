@@ -82,11 +82,11 @@ export function buildCardImageAlt(d: ImageSeoInput): string {
 }
 
 /**
- * 3) High-CTR HTML <title> for /wallpaper/[slug]/ (target <= 74 chars; audit-dist.mjs allows 15–80 chars).
- * Guarantees "Wallpaper" + Device/4K + "Free" on 100% of wallpaper pages.
+ * 3) High-CTR HTML <title> for /wallpaper/[slug]/ (target <= 60 chars so Google never truncates "Wallpaper").
+ * Guarantees "Wallpaper" + Device/4K on 100% of wallpaper pages.
  */
-export function buildWallpaperPageTitle(d: ImageSeoInput, maxLen = 74): string {
-  const t = d.title.trim();
+export function buildWallpaperPageTitle(d: ImageSeoInput, maxLen = 60): string {
+  const t = d.title.trim().replace(/\s+/g, ' ');
   const lowerTags = d.tags.map((x) => x.toLowerCase());
   const isAmoled = lowerTags.includes('amoled') || lowerTags.includes('oled');
   const ratio = d.height > 0 ? d.width / d.height : 1;
@@ -94,46 +94,30 @@ export function buildWallpaperPageTitle(d: ImageSeoInput, maxLen = 74): string {
   const has4k = /\b4k\b/i.test(t);
   const hasAmoled = /\bamoled\b/i.test(t);
 
-  const candidates =
+  const suffixes =
     ratio >= 3.0
-      ? [
-          `${t} – Free 32:9 Dual-Monitor Wallpaper`,
-          `${t} – 32:9 Dual-Monitor Wallpaper`,
-          `${t} – Dual-Monitor Wallpaper`,
-        ]
+      ? ['– 32:9 Dual-Monitor Wallpaper', '– 32:9 Dual Wallpaper', '– Dual Monitor Wallpaper', '– 32:9 Wallpaper']
       : ratio >= 2.0
-        ? [
-            `${t} – Free 21:9 Ultrawide Wallpaper`,
-            `${t} – 21:9 Ultrawide Wallpaper`,
-            `${t} – Ultrawide Wallpaper`,
-          ]
+        ? ['– 21:9 Ultrawide Wallpaper', '– Ultrawide Wallpaper', '– 21:9 Wallpaper']
         : d.orientation === 'portrait'
           ? isAmoled && !hasAmoled
-            ? [
-                `${t} – Free AMOLED iPhone & Phone Wallpaper`,
-                `${t} – Free AMOLED Phone Wallpaper`,
-                `${t} – AMOLED Phone Wallpaper`,
-              ]
-            : [
-                `${t} – Free iPhone & Phone Wallpaper`,
-                `${t} – Free Phone Wallpaper`,
-                `${t} – iPhone & Phone Wallpaper`,
-                `${t} – Phone Wallpaper`,
-              ]
+            ? ['– AMOLED Phone Wallpaper', '– AMOLED Wallpaper', '– Phone Wallpaper']
+            : ['– Free iPhone & Phone Wallpaper', '– iPhone & Phone Wallpaper', '– Phone Wallpaper']
           : bothAxes4k && !has4k
-            ? [
-                `${t} – Free 4K Desktop Wallpaper`,
-                `${t} – Free 4K Wallpaper`,
-                `${t} – 4K Desktop Wallpaper`,
-                `${t} – 4K Wallpaper`,
-              ]
-            : [
-                `${t} – Free Desktop Wallpaper`,
-                `${t} – Free Wallpaper`,
-                `${t} – Desktop Wallpaper`,
-              ];
+            ? ['– Free 4K Desktop Wallpaper', '– 4K Desktop Wallpaper', '– Free 4K Wallpaper', '– 4K Wallpaper']
+            : ['– Free Desktop Wallpaper', '– Desktop Wallpaper', '– Free Wallpaper', '– Wallpaper'];
 
-  return candidates.find((c) => c.length <= maxLen) ?? `${t.slice(0, maxLen - 12).replace(/\s+\S*$/, '')} – Wallpaper`;
+  for (const suffix of suffixes) {
+    const candidate = `${t} ${suffix}`;
+    if (candidate.length <= maxLen) return candidate;
+  }
+
+  const shortSuffix = suffixes[suffixes.length - 1];
+  const budget = Math.max(10, maxLen - shortSuffix.length - 1);
+  const cut = t.slice(0, budget);
+  const lastSpace = cut.lastIndexOf(' ');
+  const trimmed = (lastSpace > 8 ? cut.slice(0, lastSpace) : cut).replace(/[\s–—|:,-]+$/, '');
+  return `${trimmed || cut.trim()} ${shortSuffix}`;
 }
 
 /**

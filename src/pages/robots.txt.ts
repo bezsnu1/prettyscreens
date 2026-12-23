@@ -11,11 +11,20 @@ const AI_SEARCH_BOTS = [
   'Applebot-Extended',
 ];
 
+const SHARED_DISALLOW = [
+  'Disallow: /create/?*',
+  'Disallow: /motivation/create/?*',
+  'Disallow: /home-more/',
+  'Disallow: /cards-all/',
+  'Disallow: /api/',
+].join('\n');
+
+const blockFor = (agent: string) => `User-agent: ${agent}\nAllow: /\n${SHARED_DISALLOW}`;
+
 export const GET: APIRoute = ({ site }) => {
-  const aiRules = AI_SEARCH_BOTS.map((bot) => `User-agent: ${bot}\nAllow: /`).join('\n\n');
+  const blocks = [blockFor('*'), blockFor('Googlebot-Image'), ...AI_SEARCH_BOTS.map(blockFor)].join('\n\n');
   const body =
-    `User-agent: *\nAllow: /\nDisallow: /create/?*\nDisallow: /motivation/create/?*\n\n` +
-    `User-agent: Googlebot-Image\nAllow: /\n\n${aiRules}\n\n` +
+    `${blocks}\n\n` +
     `Sitemap: ${new URL('/sitemap-index.xml', site).href}\n` +
     `Sitemap: ${new URL('/sitemap-images.xml', site).href}\n`;
 

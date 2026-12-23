@@ -1,4 +1,5 @@
 import { FOLDERS_KEY, RECENT_KEY, SAVED_KEY, escHtml, getSearchIndexUrl, readStringList, safeHex, type SearchIndexItem } from './shared';
+import { isExcludedFromHome, isMangaInkWallpaper, isMotivationItem } from '../lib/wallpaper-predicates.mjs';
 
 // CSS columns fill top to bottom, so mixed phone/desktop shapes can leave one column far shorter.
 // Take the first candidates in order and deal them into two stacks of equal height (greedy by
@@ -216,7 +217,10 @@ if (grid && status && emptyEl) {
       if (clearBtn) clearBtn.hidden = true;
       if (shareBtn) shareBtn.hidden = true;
       if (exportJsonBtn) exportJsonBtn.hidden = true;
-      if (suggestedGrid) suggestedGrid.innerHTML = balancedPicks(all, 6).map((item) => cardHtml(item, false)).join('');
+      if (suggestedGrid) {
+        const safeAll = all.filter((w) => !isMotivationItem(w) && !isExcludedFromHome(w) && !isMangaInkWallpaper(w));
+        suggestedGrid.innerHTML = balancedPicks(safeAll, 6).map((item) => cardHtml(item, false)).join('');
+      }
     } else {
       emptyEl.hidden = true;
       status.classList.remove('sr-only');

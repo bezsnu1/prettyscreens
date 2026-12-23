@@ -59,7 +59,12 @@ let cachedSearchIndexUrl: Promise<string> | null = null;
 export function getSearchIndexUrl(): Promise<string> {
   if (!cachedSearchIndexUrl) {
     cachedSearchIndexUrl = getWallpapers().then((all) => {
-      const fingerprint = all.map((w) => `${w.id}:${w.data.added.getTime()}`).join('|');
+      const fingerprint = all
+        .map(
+          (w) =>
+            `${w.id}:${w.data.added.getTime()}:${w.data.title}:${w.data.description}:${w.data.category}:${w.data.color}:${w.data.tags.join(',')}:${w.data.excludeFromHome ? 1 : 0}`,
+        )
+        .join('|');
       const v = createHash('sha256').update(`${all.length}:${fingerprint}`).digest('hex').slice(0, 10);
       return `/search-index.json?v=${v}`;
     });

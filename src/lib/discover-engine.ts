@@ -108,11 +108,13 @@ export function applyTasteSignal(
   signal: DiscoverSignal,
 ): DiscoverTasteProfile {
   const delta = SIGNAL_WEIGHTS[signal];
+  const prevDownloaded = Array.isArray(profile.downloaded) ? [...profile.downloaded] : [];
   const next: DiscoverTasteProfile = {
     tags: { ...profile.tags },
     categories: { ...profile.categories },
     colors: { ...profile.colors },
     dismissed: [...profile.dismissed],
+    ...(prevDownloaded.length ? { downloaded: prevDownloaded } : {}),
   };
 
   const cat = (item.category || '').toLowerCase().trim();
@@ -135,6 +137,10 @@ export function applyTasteSignal(
     next.dismissed = [item.id, ...next.dismissed.filter((id) => id !== item.id)].slice(0, 80);
   } else if ((signal === 'save' || signal === 'download' || signal === 'more') && item.id) {
     next.dismissed = next.dismissed.filter((id) => id !== item.id);
+  }
+
+  if (signal === 'download' && item.id) {
+    next.downloaded = [item.id, ...prevDownloaded.filter((id) => id !== item.id)].slice(0, 80);
   }
 
   next.tags = trimWeights(next.tags, 64);

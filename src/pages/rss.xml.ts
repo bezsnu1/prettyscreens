@@ -1,6 +1,8 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type { APIRoute } from 'astro';
 import { SITE } from '../site.config.mjs';
-import { getWallpapers, img } from '../lib/utils';
+import { getBrowseWallpapers, img } from '../lib/utils';
 
 const escapeXml = (str: string) =>
   str
@@ -10,9 +12,17 @@ const escapeXml = (str: string) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
 
+const publicFileSize = (relPath: string): number => {
+  try {
+    return fs.statSync(path.join(process.cwd(), 'public', relPath.replace(/^\/+/, ''))).size;
+  } catch {
+    return 0;
+  }
+};
+
 export const GET: APIRoute = async ({ site }) => {
   const baseUrl = site ? site.href.replace(/\/$/, '') : SITE.url.replace(/\/$/, '');
-  const wallpapers = await getWallpapers();
+  const wallpapers = await getBrowseWallpapers();
 
   const itemsXml = wallpapers
     .slice(0, 50)
@@ -20,6 +30,7 @@ export const GET: APIRoute = async ({ site }) => {
       const d = wp.data;
       const link = `${baseUrl}/wallpaper/${wp.id}/`;
       const thumbUrl = new URL(img(d.thumb), `${baseUrl}/`).href;
+      const bytes = publicFileSize(d.thumb);
       return `    <item>
       <title>${escapeXml(d.title)}</title>
       <link>${escapeXml(link)}</link>
@@ -27,7 +38,7 @@ export const GET: APIRoute = async ({ site }) => {
       <pubDate>${d.added.toUTCString()}</pubDate>
       <category>${escapeXml(d.category)}</category>
       <description>${escapeXml(d.description)}</description>
-      <enclosure url="${escapeXml(thumbUrl)}" type="image/webp" length="0" />
+      <enclosure url="${escapeXml(thumbUrl)}" type="image/webp" length="${bytes}" />
     </item>`;
     })
     .join('\n');

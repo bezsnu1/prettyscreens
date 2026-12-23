@@ -194,7 +194,7 @@ const saveBtn = document.getElementById('save-wallpaper-btn');
 const currentSlug = saveBtn?.getAttribute('data-slug');
 const pageTasteItem: TasteSignalInput | null = (() => {
   try {
-    const raw = document.getElementById('wp-explore')?.getAttribute('data-explore-config');
+    const raw = document.getElementById('keep-exploring')?.getAttribute('data-explore-config');
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<ExploreConfig>;
     if (!parsed.slug || parsed.isMotivation) return null;

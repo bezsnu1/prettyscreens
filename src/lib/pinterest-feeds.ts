@@ -240,16 +240,15 @@ export interface PinterestFeedItemInput {
 
 export const PINTEREST_PIN_TITLE_MAX = 95;
 
-function fitBaseTitle(base: string, suffix: string, maxLen = PINTEREST_PIN_TITLE_MAX): string {
-  const sep = ' – ';
+function fitFrontLoadedTitle(prefix: string, base: string, tail = '', maxLen = PINTEREST_PIN_TITLE_MAX): string {
   const clean = base.trim().replace(/\s+/g, ' ');
-  const full = `${clean}${sep}${suffix}`;
+  const full = `${prefix}${clean}${tail}`;
   if (full.length <= maxLen) return full;
-  const budget = Math.max(12, maxLen - sep.length - suffix.length);
+  const budget = Math.max(10, maxLen - prefix.length - tail.length);
   const sliced = clean.slice(0, budget);
   const lastSpace = sliced.lastIndexOf(' ');
-  const trimmed = (lastSpace > 10 ? sliced.slice(0, lastSpace) : sliced).replace(/[\s–—|:,-]+$/, '');
-  return `${trimmed || sliced.trim()}${sep}${suffix}`;
+  const trimmed = (lastSpace > 8 ? sliced.slice(0, lastSpace) : sliced).replace(/[\s–—|:,-]+$/, '');
+  return `${prefix}${trimmed || sliced.trim()}${tail}`;
 }
 
 export function buildPinterestPinMeta(wp: PinterestWallpaper): { title: string; description: string } {
@@ -259,26 +258,29 @@ export function buildPinterestPinMeta(wp: PinterestWallpaper): { title: string; 
   const isLandscape = !isPortrait;
   const isAmoled = isAmoledWallpaper(wp);
 
-  let suffix: string;
+  let prefix: string;
+  let tail = '';
   let closing: string;
 
   if (isLandscape && ratio >= 3.0) {
-    suffix = '5120x1440 Dual-Monitor 32:9 Wallpaper';
+    prefix = '32:9 Dual-Monitor Wallpaper: ';
+    tail = ` (${d.width}x${d.height})`;
     closing = `Free ${d.width}×${d.height} 32:9 dual-monitor download for Odyssey G9, Windows, and macOS — sharp at 100% zoom, zero watermarks or sign-up.`;
   } else if (isLandscape && ratio >= 2.0) {
-    suffix = '21:9 Ultrawide Desktop Wallpaper';
+    prefix = '21:9 Ultrawide Wallpaper: ';
+    tail = ` (${d.width}x${d.height})`;
     closing = `Free ${d.width}×${d.height} 21:9 ultrawide download for 34-inch monitors, Windows, and Mac — sharp at 100% zoom, zero watermarks or sign-up.`;
   } else if (isPortrait && isAmoled) {
-    suffix = 'Pure Black AMOLED iPhone Lock Screen Wallpaper';
+    prefix = 'Pure Black AMOLED iPhone Wallpaper: ';
     closing = `Free ${d.width}×${d.height} pure black OLED download for iPhone and Android lock screens — battery-friendly contrast, zero watermarks or sign-up.`;
   } else if (isPortrait) {
-    suffix = 'iPhone & Android Lock Screen Wallpaper';
+    prefix = 'iPhone Lock Screen Wallpaper: ';
     closing = `Free ${d.width}×${d.height} vertical QHD+ download for iPhone and Android lock screens — clock-safe framing, zero watermarks or sign-up.`;
   } else if (isLandscape && d.width >= 3840 && d.height >= 2160) {
-    suffix = '4K UHD Desktop & MacBook Wallpaper';
+    prefix = '4K Desktop & MacBook Wallpaper: ';
     closing = `Free ${d.width}×${d.height} 4K UHD download for Windows, MacBook, and iPad — sharp at 100% zoom, zero watermarks or sign-up.`;
   } else {
-    suffix = 'Free HD Desktop Wallpaper';
+    prefix = 'HD Desktop Wallpaper: ';
     closing = `Free ${d.width}×${d.height} HD desktop download for Windows, MacBook, and tablets — sharp at 100% zoom, zero watermarks or sign-up.`;
   }
 
@@ -287,7 +289,7 @@ export function buildPinterestPinMeta(wp: PinterestWallpaper): { title: string; 
   const description = normalizedDesc ? `${normalizedDesc} ${closing}` : closing;
 
   return {
-    title: fitBaseTitle(d.title, suffix),
+    title: fitFrontLoadedTitle(prefix, d.title, tail),
     description,
   };
 }
@@ -297,6 +299,7 @@ export function renderPinterestFeedXml(opts: {
   baseUrl: string;
   feed: PinterestFeedDefinition;
   items: readonly PinterestFeedItemInput[];
+  resolvePinUrl?: (wp: PinterestWallpaper) => string;
 }): string {
   const base = opts.baseUrl.replace(/\/$/, '');
   const selfUrl = `${base}/pinterest-${opts.feed.slug}.xml`;
@@ -307,13 +310,14 @@ export function renderPinterestFeedXml(opts: {
       const d = wp.data;
       const link = `${base}/wallpaper/${wp.id}/`;
       const meta = buildPinterestPinMeta(wp);
+      const pinUrl = opts.resolvePinUrl ? opts.resolvePinUrl(wp) : `${base}/wallpapers/${wp.id}/pin.jpg`;
       return `    <item>
       <title>${escapeXml(meta.title)}</title>
       <link>${escapeXml(link)}</link>
       <guid isPermaLink="true">${escapeXml(link)}</guid>
       <pubDate>${d.added.toUTCString()}</pubDate>
       <description>${escapeXml(meta.description)}</description>
-      <enclosure url="${escapeXml(`${base}/wallpapers/${wp.id}/pin.jpg`)}" type="image/jpeg" length="${pinSizeBytes}" />
+      <enclosure url="${escapeXml(pinUrl)}" type="image/jpeg" length="${pinSizeBytes}" />
     </item>`;
     })
     .join('\n');

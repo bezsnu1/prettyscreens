@@ -1569,7 +1569,7 @@ export const COLLECTIONS: CuratedCollection[] = [
         a: 'Visit the full Stoic motivation hub (/motivation/stoic/) and filter by Landscape to download native 3840x2160 4K desktop editions.',
       },
     ],
-    match: (wp) => wp.data.orientation === 'portrait' && hasTag(wp, 'stoic'),
+    match: (wp) => wp.data.orientation === 'portrait' && (hasTag(wp, 'stoic') || hasTag(wp, 'stoicism')),
   },
   {
     slug: 'study-focus-desktops',

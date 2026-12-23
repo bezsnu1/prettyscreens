@@ -4,7 +4,7 @@ import { getMatchingSets } from '../lib/pairs';
 import { img } from '../lib/utils';
 import { buildCardImageAlt } from '../lib/image-seo';
 
-const sets = await getMatchingSets();
+const sets = [...(await getMatchingSets())].reverse();
 const abs = (p: string) => new URL(p, Astro.site).href;
 const avif = (thumb: string) => img(thumb.replace(/\.webp$/, '.avif'));
 const jsonLd = [
@@ -30,7 +30,7 @@ const jsonLd = [
 <Base
   title="Free Matching 4K Desktop & Phone Wallpaper Pairs"
   description="Download free matching 4K desktop and QHD+ phone wallpaper sets: every scene composed natively for both horizontal and vertical screens, zero watermarks."
-  image={img(sets[0].desktop.data.preview)}
+  image={sets[0] ? img(sets[0].desktop.data.preview) : undefined}
   jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">

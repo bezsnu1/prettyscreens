@@ -6,7 +6,7 @@ import Base from '../layouts/Base.astro';
 import Ad from '../components/Ad.astro';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ADSENSE_CLIENT, COLOR_META, img, titleCase, getResolutionTier, getBrowseWallpapers, curateOrder } from '../lib/utils';
+import { ADSENSE_CLIENT, COLOR_META, img, titleCase, getResolutionTier, getBrowseWallpapers, curateOrder, isExcludedFromHome, isMangaInkWallpaper } from '../lib/utils';
 import { liveCollections } from '../lib/collections';
 import { SEASONS, matchesSeason } from '../lib/seasons';
 import { DISCOVER_MOODS } from '../lib/discover-engine';
@@ -19,7 +19,9 @@ const colorLabels = Object.fromEntries(Object.entries(COLOR_META).map(([k, v]) =
 // server-rendered first slide is the sharpest in-season portrait photo for instant mobile LCP.
 // On desktop (> 820px) CSS keeps this portrait SSR slide invisible until the landscape feed mounts,
 // preventing any split-second vertical flash.
-const curated = curateOrder(all).filter((w) => w.data.orientation === 'portrait');
+const curated = curateOrder(all).filter(
+  (w) => w.data.orientation === 'portrait' && !isExcludedFromHome(w) && !isMangaInkWallpaper(w),
+);
 const month = new Date().getMonth() + 1;
 const seasonal = curated.filter((w) => SEASONS.some((s) => s.months.includes(month) && matchesSeason(s, w)));
 const pool = (seasonal.length ? seasonal : curated).slice(0, 12);

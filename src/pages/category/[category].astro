@@ -9,15 +9,18 @@ import { buildCategoryCtrDescription, CATEGORY_SEO_TITLES, getBuilt4kHubs, getBu
 
 export async function getStaticPaths() {
   const all = await getWallpapers();
+  const browseAll = await getBrowseWallpapers();
   const cats = [...new Set(all.map((w) => w.data.category))];
+  const browseCounts = browseAll.reduce<Record<string, number>>(
+    (m, w) => ((m[w.data.category] = (m[w.data.category] || 0) + 1), m),
+    {},
+  );
   return cats.map((c) => ({
     params: { category: slugify(c) },
     props: {
       name: c,
       items: all.filter((w) => w.data.category === c),
-      otherCats: Object.entries(
-        all.reduce<Record<string, number>>((m, w) => ((m[w.data.category] = (m[w.data.category] || 0) + 1), m), {}),
-      )
+      otherCats: Object.entries(browseCounts)
         .filter(([n, k]) => n !== c && k >= 5)
         .sort((a, b) => b[1] - a[1])
         .slice(0, 8),

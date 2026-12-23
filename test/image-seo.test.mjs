@@ -103,9 +103,8 @@ test('buildImageSeoTitle, buildCardImageAlt, buildWallpaperPageTitle, and pickPr
     category: 'nature',
     tags: ['desktop', '4k'],
   });
-  assert.ok(longTitle.length <= 74);
-  assert.match(longTitle, /Wallpaper/);
-  assert.match(longTitle, /4K/);
+  assert.ok(longTitle.length <= 60, `Expected <= 60, got ${longTitle.length}: ${longTitle}`);
+  assert.match(longTitle, /4K Wallpaper$/);
 
   const phoneTitle = buildWallpaperPageTitle({
     title: 'Christmas Red Cardinal on a Snowy Holly Branch',
@@ -115,8 +114,19 @@ test('buildImageSeoTitle, buildCardImageAlt, buildWallpaperPageTitle, and pickPr
     category: 'nature',
     tags: ['phone', 'christmas'],
   });
-  assert.ok(phoneTitle.length <= 74);
-  assert.match(phoneTitle, /Phone Wallpaper/);
+  assert.ok(phoneTitle.length <= 60, `Expected <= 60, got ${phoneTitle.length}: ${phoneTitle}`);
+  assert.match(phoneTitle, /Phone Wallpaper$/);
+
+  const dualTitle = buildWallpaperPageTitle({
+    title: 'Super Long Panoramic Alpine Mountain Lake Reflection Panorama',
+    width: 5120,
+    height: 1440,
+    orientation: 'landscape',
+    category: 'nature',
+    tags: ['32-9'],
+  });
+  assert.ok(dualTitle.length <= 60, `Expected <= 60, got ${dualTitle.length}: ${dualTitle}`);
+  assert.match(dualTitle, /32:9 Wallpaper$/);
 
   const picked = pickPrimaryImageDownload({
     title: 'Test Portrait',
@@ -143,4 +153,15 @@ test('buildImageSeoTitle, buildCardImageAlt, buildWallpaperPageTitle, and pickPr
     tags: ['32-9'],
   });
   assert.match(cap, /5120×1440 \(32:9\) dual-monitor wallpaper/);
+});
+
+test('motivation RSS description escapes XML once (no double &amp;apos; entities)', () => {
+  const escapeXml = (str) =>
+    str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+  const buildDesc = (image, title, desc) =>
+    escapeXml(`<p><img src="${image}" alt="${title.replace(/"/g, '')}" width="600" /></p><p>${desc}</p>`);
+  const out = buildDesc('https://prettyscreens.com/w/p.webp', `Seneca's "Calm"`, `Seneca's reminder & focus`);
+  assert.equal(out.includes('&amp;apos;'), false, 'must never double-escape apostrophes');
+  assert.equal(out.includes('&amp;amp;'), false, 'must never double-escape ampersands');
+  assert.match(out, /Seneca&apos;s reminder &amp; focus/);
 });

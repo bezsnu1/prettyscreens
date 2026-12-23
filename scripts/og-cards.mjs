@@ -13,7 +13,7 @@ const W = 1200;
 const H = 630;
 
 const CARDS = [
-  { file: 'og-default.png', photos: ['golden-hour-saharan-desert-dunes'], title: 'Wallpapers worth looking at.', sub: 'Free for desktop and phone. No watermarks, no sign-up.' },
+  { file: 'og-default.png', photos: ['dolomites-alpine-spire-twilight-mist-4k'], title: 'Wallpapers worth looking at.', sub: 'Free for desktop and phone. No watermarks, no sign-up.' },
   { file: 'og-4k.png', photos: ['turquoise-alpine-lake-golden-larches-reflection-4k'], title: 'True 4K wallpapers', sub: 'Sharp desktop backgrounds, free to download.' },
   { file: 'og-amoled.png', photos: ['total-solar-eclipse-corona-mountain-silhouette-4k'], title: 'Black wallpapers for OLED', sub: 'Deep dark backgrounds for phones and monitors.' },
   { file: 'og-create.png', photos: ['patagonia-granite-spires-alpenglow-lake'], title: 'Make your own wallpaper', sub: 'Pick a picture, add words, download. All in your browser.' },

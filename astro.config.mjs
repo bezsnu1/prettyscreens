@@ -63,6 +63,7 @@ export default defineConfig({
         !retiredUrls.has(page) &&
         !page.endsWith('/home-more/') &&
         !page.endsWith('/cards-all/') &&
+        !page.endsWith('/offline/') &&
         (SITE.premiumEnabled || !/\/premium\//.test(new URL(page).pathname)),
     }),
   ],

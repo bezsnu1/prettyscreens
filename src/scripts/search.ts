@@ -9,6 +9,7 @@ import {
   type VocabEntry,
 } from '../lib/search-match.mjs';
 import { SAVED_KEY, escHtml, getSearchIndexUrl, readStringList, safeHex, type SearchIndexItem } from './shared';
+import { isExcludedFromHome, isMangaInkWallpaper, isMotivationItem } from '../lib/wallpaper-predicates.mjs';
 
 const RECENT_SEARCH_KEY = 'wh_recent_searches_v1';
 const DEBOUNCE_MS = 90;
@@ -382,14 +383,17 @@ if (form && input && status && results) {
       const wantPhone = activeDevice === 'phone' || /\b(phone|iphone|android|samsung|galaxy|pixel|mobile|vertical)\b/.test(ql);
       const wantDesk = activeDevice === 'desktop' || activeDevice === 'ultrawide' || activeDevice === 'dual' || /\b(desktop|4k|ultrawide|dual|mac|monitor|g9)\b/.test(ql);
       const wantDark = activeAmoled || activeColor === 'black' || /\b(dark|black|amoled|oled|night)\b/.test(ql);
-      let pool = allPrepared;
+      const safePrepared = allPrepared.filter(
+        (p) => !isMotivationItem(p.item) && !isExcludedFromHome(p.item) && !isMangaInkWallpaper(p.item),
+      );
+      let pool = safePrepared;
       if (wantPhone) pool = pool.filter((p) => p.item.orientation === 'portrait');
       else if (wantDesk) pool = pool.filter((p) => p.item.orientation === 'landscape');
       if (wantDark) {
         const darkPool = pool.filter((p) => p.isAmoled || p.familyLower === 'black' || p.categoryLower === 'dark');
         if (darkPool.length >= 3) pool = darkPool;
       }
-      if (pool.length < 3) pool = allPrepared;
+      if (pool.length < 3) pool = safePrepared;
       suggestedGrid.innerHTML = renderCards(pool.slice(0, 6).map((p) => p.item));
     } else {
       if (emptyBox) emptyBox.hidden = true;

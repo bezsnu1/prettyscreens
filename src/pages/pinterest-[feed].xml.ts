@@ -5,7 +5,7 @@ import path from 'node:path';
 import type { APIRoute, GetStaticPaths } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import { SITE } from '../site.config.mjs';
-import { getWallpapers } from '../lib/utils';
+import { getWallpapers, img } from '../lib/utils';
 import { getMatchingSets } from '../lib/pairs';
 import { COLLECTIONS, matchesCollection } from '../lib/collections';
 import { SEASONS, matchesSeason } from '../lib/seasons';
@@ -58,6 +58,7 @@ export const GET: APIRoute = async ({ site, props }) => {
     baseUrl,
     feed,
     items,
+    resolvePinUrl: (wp) => new URL(img(`/wallpapers/${wp.id}/pin.jpg`), `${baseUrl}/`).href,
   });
 
   return new Response(xml, {

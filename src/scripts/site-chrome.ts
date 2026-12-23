@@ -207,7 +207,7 @@ const resolveQpData = (btn: HTMLElement) => {
     : rawDl.startsWith('/') || /^https?:\/\//i.test(rawDl)
       ? rawDl
       : thumbSrc
-        ? thumbSrc.replace(/thumb\.webp$/, rawDl)
+        ? thumbSrc.replace(/\/[^/]+$/, `/${rawDl}`)
         : `/wallpapers/${encodeURIComponent(slug)}/${rawDl}`;
   const sub = card?.querySelector('.card-sub')?.textContent || '';
   const dim = btn.getAttribute('data-qp-dim') || (sub.includes('·') ? sub.split('·').pop()?.trim() || '' : '');

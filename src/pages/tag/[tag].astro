@@ -123,7 +123,13 @@ const tagTitle =
   ].find((t) => t.length <= 60) ?? `${label} Wallpapers`);
 const tagDescription = override?.description
   ? override.description(items.length, count4k)
-  : `${items.length} free ${name} wallpapers${count4k > 0 ? ` (${count4k} in 4K)` : ''} for ${devices}. Sharp, full-resolution downloads sized for your screen, no watermarks or sign-up.`;
+  : slug === 'phone'
+    ? `${items.length} free phone wallpapers for iPhone & Android lock screens. Crisp QHD+ vertical downloads sized for your display, no watermarks or sign-up.`
+    : slug === 'desktop'
+      ? `${items.length} free desktop wallpapers${count4k > 0 ? ` (${count4k} in 4K)` : ''} for Windows & Mac. Crisp widescreen downloads sized for your monitor, no watermarks or sign-up.`
+      : devices === 'phone' && count4k === 0
+        ? `${items.length} free ${name} phone wallpapers for iPhone & Android. Sharp, full-resolution vertical downloads sized for your screen, no watermarks or sign-up.`
+        : `${items.length} free ${name} wallpapers${count4k > 0 ? ` (${count4k} in 4K)` : ''} for ${devices}. Sharp, full-resolution downloads sized for your screen, no watermarks or sign-up.`;
 ---
 <Base
   title={tagTitle}

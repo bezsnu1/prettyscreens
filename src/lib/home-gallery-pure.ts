@@ -123,6 +123,7 @@ export function diversifyTopDesktopPure<T extends HomeGalleryWallpaper>(
   };
 
   for (const rule of slotRules) tryPick(rule);
+  if (picked.length < slotRules.length) tryPick(() => true);
 
   const rest = desktopCurated.filter((w) => !usedIds.has(w.id));
   return [...picked, ...rest];
@@ -166,8 +167,8 @@ export function diversifyTopBucketPure<T extends HomeGalleryWallpaper>(
     (w) => w.data.category === 'dark' || w.data.category === 'gaming' || themesOf(w).has('horology'),
     // 7. Ocean / Coastal / Botanical / Wildlife
     (w) => themesOf(w).has('ocean') || themesOf(w).has('forest') || themesOf(w).has('animals') || isMacroFlowerOrSalt(w),
-    // 8. Sports / Illustration / Any distinct remaining theme
-    (w) => w.data.category === 'sports' || w.data.category === 'illustration' || w.data.category === 'winter' || true,
+    // 8. Sports / Illustration / Winter
+    (w) => w.data.category === 'sports' || w.data.category === 'illustration' || w.data.category === 'winter',
   ];
 
   const picked: T[] = [];
@@ -213,6 +214,7 @@ export function diversifyTopBucketPure<T extends HomeGalleryWallpaper>(
   };
 
   for (const rule of slotRules) tryPick(rule);
+  if (picked.length < slotRules.length) tryPick(() => true);
 
   const rest = bucketCurated.filter((w) => !usedIds.has(w.id));
   return [...picked, ...rest];

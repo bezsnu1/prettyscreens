@@ -42,7 +42,7 @@ function runD1(sql) {
   const cmd = process.platform === 'win32' ? 'npx.cmd' : 'npx';
   const res = spawnSync(cmd, ['wrangler', 'd1', 'execute', DB_NAME, '--remote', '--json', '--command', sql], {
     encoding: 'utf8',
-    shell: false,
+    shell: process.platform === 'win32',
   });
   if (res.error || res.status !== 0) {
     const errText = (res.stderr || res.stdout || res.error?.message || '').trim();

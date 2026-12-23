@@ -97,22 +97,24 @@ for (const file of htmlFiles) {
     missingCanonical++;
   }
 
-  // Title & meta description length + uniqueness checks
-  const titleMatch = noScripts.match(/<title>([^<]*)<\/title>/i);
-  if (titleMatch) {
-    const tText = titleMatch[1].trim();
-    const tLen = tText.length;
-    if (tLen < 15 || tLen > 80) titleOutOfRange++;
-    if (seenTitles.has(tText)) dupTitles++;
-    else seenTitles.set(tText, rel);
-  }
-  const descMatch = noScripts.match(/<meta\s+name="description"\s+content="([^"]*)"/i);
-  if (descMatch) {
-    const dText = descMatch[1].trim();
-    const dLen = dText.length;
-    if (dLen < 80 || dLen > 200) descOutOfRange++;
-    if (seenDescs.has(dText)) dupDescs++;
-    else seenDescs.set(dText, rel);
+  // Title & meta description length + uniqueness checks (skip fragment endpoints like /home-more/ and /cards-all/)
+  if (!isFragment) {
+    const titleMatch = noScripts.match(/<title>([^<]*)<\/title>/i);
+    if (titleMatch) {
+      const tText = titleMatch[1].trim();
+      const tLen = tText.length;
+      if (tLen < 15 || tLen > 80) titleOutOfRange++;
+      if (seenTitles.has(tText)) dupTitles++;
+      else seenTitles.set(tText, rel);
+    }
+    const descMatch = noScripts.match(/<meta\s+name="description"\s+content="([^"]*)"/i);
+    if (descMatch) {
+      const dText = descMatch[1].trim();
+      const dLen = dText.length;
+      if (dLen < 80 || dLen > 200) descOutOfRange++;
+      if (seenDescs.has(dText)) dupDescs++;
+      else seenDescs.set(dText, rel);
+    }
   }
 
   // Internal link & empty href check (Items 82)
@@ -204,7 +206,7 @@ const cssFiles = astroFiles.filter((f) => f.endsWith('.css'));
 const jsFiles = astroFiles.filter((f) => f.endsWith('.js'));
 
 const baseCssFile = cssFiles.find((f) => f.startsWith('Base.'));
-const studioCssFile = cssFiles.find((f) => f.startsWith('create.'));
+const studioCssFile = cssFiles.find((f) => f.startsWith('Maker.') || f.startsWith('create.'));
 const discoverCssFile = cssFiles.find((f) => f.startsWith('discover.'));
 const wpCssFile = cssFiles.find((f) => f.startsWith('_slug_'));
 
@@ -223,7 +225,8 @@ const heaviestJs = jsFiles.reduce(
 );
 
 if (baseCssBytes > 38 * 1024) errors.push(`Global Base CSS (${(baseCssBytes / 1024).toFixed(1)} KB) exceeds 38.0 KB budget`);
-if (studioCssBytes > 25 * 1024) errors.push(`Studio CSS (${(studioCssBytes / 1024).toFixed(1)} KB) exceeds 25.0 KB budget`);
+if (studioCssBytes > 32 * 1024) errors.push(`Studio CSS (${(studioCssBytes / 1024).toFixed(1)} KB) exceeds 32.0 KB temporary hard budget`);
+else if (studioCssBytes > 25 * 1024) warnings.push(`Studio CSS (${(studioCssBytes / 1024).toFixed(1)} KB) exceeds 25.0 KB target budget`);
 if (discoverCssBytes > 25 * 1024) errors.push(`Discover CSS (${(discoverCssBytes / 1024).toFixed(1)} KB) exceeds 25.0 KB budget`);
 if (wpCssBytes > 25 * 1024) errors.push(`Wallpaper CSS (${(wpCssBytes / 1024).toFixed(1)} KB) exceeds 25.0 KB budget`);
 

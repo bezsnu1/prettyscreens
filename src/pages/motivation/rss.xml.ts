@@ -1,10 +1,25 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type { APIRoute } from 'astro';
 import { SITE } from '../../site.config.mjs';
 import { getWallpapers, img } from '../../lib/utils';
 import { dailyIndex, dailyOrder, epochDay, motivationItems } from '../../lib/motivation';
 
-const escapeXml = (str: string) =>
+export const escapeXml = (str: string) =>
   str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+
+export const buildMotivationRssDescription = (image: string, title: string, description: string) => {
+  const safeAlt = title.replace(/"/g, '');
+  return escapeXml(`<p><img src="${image}" alt="${safeAlt}" width="600" /></p><p>${description}</p>`);
+};
+
+const publicFileSize = (relPath: string): number => {
+  try {
+    return fs.statSync(path.join(process.cwd(), 'public', relPath.replace(/^\/+/, ''))).size;
+  } catch {
+    return 0;
+  }
+};
 
 // Daily motivation feed: one item per day for the last 14 days, using the same pick as
 // "Today's motivation" on /motivation/. The site rebuilds several times a day, so it stays current.
@@ -20,14 +35,15 @@ export const GET: APIRoute = async ({ site }) => {
       const date = new Date(day * 86400000);
       const link = `${baseUrl}/wallpaper/${wp.id}/`;
       const image = new URL(img(d.preview), `${baseUrl}/`).href;
+      const bytes = publicFileSize(d.preview);
       const label = date.toISOString().slice(0, 10);
       return `    <item>
       <title>${escapeXml(`Today's motivation, ${label}: ${d.title}`)}</title>
       <link>${escapeXml(link)}</link>
       <guid isPermaLink="false">${escapeXml(`${link}#${label}`)}</guid>
       <pubDate>${new Date(date.getTime() + 6 * 3600000).toUTCString()}</pubDate>
-      <description>${escapeXml(`<p><img src="${escapeXml(image)}" alt="${escapeXml(d.title)}" width="600" /></p><p>${escapeXml(d.description)}</p>`)}</description>
-      <enclosure url="${escapeXml(image)}" type="image/webp" length="0" />
+      <description>${buildMotivationRssDescription(image, d.title, d.description)}</description>
+      <enclosure url="${escapeXml(image)}" type="image/webp" length="${bytes}" />
     </item>`;
     })
     .join('\n');

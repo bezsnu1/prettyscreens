@@ -53,9 +53,11 @@ test('applyTasteSignal applies exact weights (+4 save, +5 download, +1.5 dwell, 
 
   profile = applyTasteSignal(profile, item, 'download');
   assert.equal(profile.categories.nature, 9);
+  assert.deepEqual(profile.downloaded, ['aurora-1']);
 
   profile = applyTasteSignal(profile, item, 'dwell');
   assert.equal(profile.categories.nature, 10.5);
+  assert.deepEqual(profile.downloaded, ['aurora-1'], 'subsequent signals must preserve profile.downloaded');
 
   profile = applyTasteSignal(profile, item, 'skip');
   assert.equal(profile.categories.nature, 9.5);

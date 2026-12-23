@@ -343,6 +343,9 @@ const jsonLd = [
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'cal-bg';
+                const sampleBtn = bgContainer.querySelector<HTMLElement>('.cal-bg');
+                const cidAttr = sampleBtn ? Array.from(sampleBtn.attributes).find((a) => a.name.startsWith('data-astro-cid-')) : null;
+                if (cidAttr) btn.setAttribute(cidAttr.name, cidAttr.value);
                 btn.dataset.bg = resolved.slug;
                 btn.setAttribute('aria-pressed', 'true');
                 btn.title = resolved.title;
