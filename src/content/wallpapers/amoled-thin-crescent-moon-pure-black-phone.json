@@ -1,7 +1,7 @@
 {
   "title": "Half Moon Over Pure Black Night Sky",
-  "description": "A sharp, cratered half moon glows above the middle of a true black screen, with a few tiny stars around it. Minimal AMOLED look for phones.",
-  "story": "A half moon hangs in the upper middle of the frame, its craters and the dark terminator line crisp against the sky. A handful of tiny stars are the only other light. Everything else is true black, so OLED pixels stay off, and the whole lower half stays empty for icons and the lock screen clock.",
+  "description": "A sharp, cratered half moon glows in the center of a true #000000 black sky surrounded by pinpoint stars for minimal AMOLED phone screens.",
+  "story": "Suspended in quiet isolation at the heart of the frame, a razor-sharp half moon reveals crisp lunar craters along its shadowed terminator line while a delicate halo of tiny stars glimmers softly around it. Everything beyond the lunar glow drops to pure #000000 black, letting OLED and AMOLED displays turn off pixels completely to conserve battery. Because both the upper third and lower dock area remain pitch black, white lock-screen clocks and app labels stay effortlessly legible.",
   "category": "dark",
   "tags": [
     "amoled",

@@ -1282,13 +1282,16 @@ html[data-theme='light'] .split-sharpness[data-level='soft'] { color: #b54708; }
 
 .vb-title-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.4rem;
   align-items: center;
+  min-width: 0;
 }
 
 .vb-title-row input[type='text'] {
-  flex: 1;
+  flex: 1 1 140px;
   min-width: 0;
+  width: 100%;
   height: 38px;
   padding: 0 0.7rem;
   border-radius: 10px;
