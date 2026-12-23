@@ -1,0 +1,51 @@
+{
+  "title": "Monochrome Superyacht in Misty Fjord",
+  "description": "Black-and-white photograph of a sleek dark superyacht gliding across a glassy Nordic fjord beneath mist-veiled cliffs for minimal 4K desktops.",
+  "category": "minimal",
+  "tags": [
+    "quiet-luxury",
+    "superyacht",
+    "monochrome",
+    "fjord",
+    "mist",
+    "minimal",
+    "4k",
+    "desktop"
+  ],
+  "color": "#f8f8f8",
+  "family": "white",
+  "palette": [
+    "#f8f8f8",
+    "#d8d8d8",
+    "#a8a8a8",
+    "#181818",
+    "#c0c0c0"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/bw-modern-superyacht-misty-nordic-fjord-4k/thumb.webp",
+  "preview": "/wallpapers/bw-modern-superyacht-misty-nordic-fjord-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/bw-modern-superyacht-misty-nordic-fjord-4k/bw-modern-superyacht-misty-nordic-fjord-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/bw-modern-superyacht-misty-nordic-fjord-4k/bw-modern-superyacht-misty-nordic-fjord-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/bw-modern-superyacht-misty-nordic-fjord-4k/bw-modern-superyacht-misty-nordic-fjord-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-23T22:31:42Z",
+  "story": "Rendered in crisp silver monochrome, a low-slung dark superyacht cuts a quiet wake through mirror-still Nordic fjord water. Towering granite cliffs vanish into drifting low clouds on the right, creating serene visual balance against the pale expanse of mist and calm water on the left. That soft, uncluttered left half keeps desktop folders, widgets, and status bars clean and readable without visual noise. Fine tonal gradients across the water and fog give wide 4K monitors an understated, gallery-grade calm."
+}
