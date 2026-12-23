@@ -9,8 +9,10 @@ import RecommendedGear from '../../components/RecommendedGear.astro';
 import ScreenDetector from '../../components/ScreenDetector.astro';
 import GuideMatchingPairs from '../../components/GuideMatchingPairs.astro';
 import '../../styles/guide-tables.css';
-import { curateOrder, getBrowseWallpapers, getPickWallpapers, type WallpaperEntry } from '../../lib/utils';
+import { SITE } from '../../site.config.mjs';
+import { curateOrder, getBrowseWallpapers, getPickWallpapers, img, type WallpaperEntry } from '../../lib/utils';
 import { resolveGuidePicks } from '../../lib/guides';
+import { getGuideGitDates, resolveGuideDateModified } from '../../lib/guide-dates';
 
 export async function getStaticPaths() {
   const [guides, browsePool, pickPool] = await Promise.all([
@@ -18,15 +20,17 @@ export async function getStaticPaths() {
     getBrowseWallpapers(),
     getPickWallpapers(),
   ]);
+  const gitDates = getGuideGitDates();
 
   return guides.map((guide) => {
     const gridPicks =
       guide.data.picks?.mode === 'grid'
         ? resolveGuidePicks(guide.data.picks.queries, browsePool, pickPool, curateOrder, guide.data.picks.limit)
         : [];
+    const dateModified = resolveGuideDateModified(guide.id, gitDates);
     return {
       params: { slug: guide.id },
-      props: { guide, gridPicks },
+      props: { guide, gridPicks, dateModified },
     };
   });
 }
@@ -34,34 +38,53 @@ export async function getStaticPaths() {
 interface Props {
   guide: CollectionEntry<'guides'>;
   gridPicks: WallpaperEntry[];
+  dateModified: string;
 }
 
-const { guide, gridPicks } = Astro.props;
+const { guide, gridPicks, dateModified } = Astro.props;
 const { data } = guide;
 const { Content } = await render(guide);
 
+const siteHomeUrl = new URL('/', Astro.site).href;
 const pageUrl = new URL(`/guides/${guide.id}/`, Astro.site).href;
+const articleImagePath = gridPicks[0]?.data.preview ? img(gridPicks[0].data.preview) : '/og-default.png';
+const articleImageUrl = new URL(articleImagePath, Astro.site).href;
+const orgRef = {
+  '@type': 'Organization',
+  '@id': `${siteHomeUrl}#organization`,
+  name: SITE.name,
+  url: siteHomeUrl,
+  logo: {
+    '@type': 'ImageObject',
+    url: new URL('/icon-512.png', Astro.site).href,
+  },
+  sameAs: SITE.sameAs,
+};
 const jsonLd: Record<string, unknown>[] = [
   {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: siteHomeUrl },
       { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', Astro.site).href },
       { '@type': 'ListItem', position: 3, name: data.breadcrumb, item: pageUrl },
     ],
   },
-];
-
-if (data.article) {
-  jsonLd.push({
+  {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: data.article.headline,
-    description: data.article.description ?? data.description,
+    headline: data.article?.headline ?? data.title,
+    description: data.article?.description ?? data.description,
+    url: pageUrl,
     mainEntityOfPage: pageUrl,
-  });
-}
+    inLanguage: 'en',
+    isAccessibleForFree: true,
+    image: articleImageUrl,
+    dateModified,
+    author: orgRef,
+    publisher: orgRef,
+  },
+];
 
 if (data.faqs && data.faqs.length > 0) {
   jsonLd.push({
@@ -80,7 +103,9 @@ const gridSectionId = data.picks?.mode === 'grid' ? (data.picks.sectionId ?? 'pi
 <Base
   title={data.title}
   description={data.description}
-  type={data.article ? 'article' : undefined}
+  image={articleImagePath}
+  imageAlt={gridPicks[0]?.data.title ? `${gridPicks[0].data.title} – ${data.title}` : data.title}
+  type="article"
   jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">

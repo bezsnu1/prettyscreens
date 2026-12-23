@@ -1,15 +1,17 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { SITE } from '../site.config.mjs';
 import { getWallpapers, isMotivation } from '../lib/utils';
 import { isAmoledWallpaper, isTrue4kWallpaper } from '../lib/wallpaper-predicates.mjs';
 
-const all = await getWallpapers();
+const [all, guides] = await Promise.all([getWallpapers(), getCollection('guides')]);
 const browse = all.filter((w) => !isMotivation(w));
 const count4k = browse.filter((w) => isTrue4kWallpaper(w)).length;
 const countQuotes = all.length - browse.length;
 const countPhotos = browse.length;
 const countAmoled = browse.filter((w) => isAmoledWallpaper(w)).length;
+const countGuides = guides.length;
 const latestDate = all[0]?.data.added ? all[0].data.added.toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
 const siteHomeUrl = new URL('/', Astro.site).href;
 const jsonLd = [
@@ -29,6 +31,7 @@ const jsonLd = [
     url: siteHomeUrl,
     logo: new URL('/icon-512.png', Astro.site).href,
     email: SITE.contactEmail,
+    sameAs: SITE.sameAs,
     description:
       'Independent curated gallery of sharp 4K desktop and phone wallpapers plus a free in-browser Wallpaper Maker, with zero watermarks and zero sign-up.',
     knowsAbout: [
@@ -39,6 +42,9 @@ const jsonLd = [
       'Ultrawide Wallpapers',
       'Wallpaper Maker',
       'Display Resolution',
+      'Multi-Monitor Wallpaper Splitter',
+      'AMOLED True Black Checker',
+      'Vision Board Wallpaper Maker',
     ],
   },
 ];
@@ -60,20 +66,27 @@ const jsonLd = [
     <h2>What's New</h2>
     <ul>
       <li><strong>Latest catalog update:</strong> {latestDate} (<a href="/new/">browse newest releases</a>)</li>
-      <li><strong>Library size:</strong> {countPhotos} wallpapers + {countQuotes} quote designs · {count4k} True 4K · {countAmoled} AMOLED / OLED</li>
-      <li><strong>Edge-cached &amp; offline-ready:</strong> AVIF + WebP previews, a private in-browser Wallpaper Maker, and zero tracking accounts.</li>
+      <li><strong>Library size:</strong> {countPhotos} wallpapers + {countQuotes} quote designs · {count4k} True 4K · {countAmoled} AMOLED / OLED · {countGuides} technical guides</li>
+      <li><strong>Edge-cached &amp; offline-ready:</strong> AVIF + WebP previews, a private in-browser <a href="/tools/">wallpaper tool suite</a>, and zero tracking accounts.</li>
     </ul>
 
-    <h2>Make your own wallpaper</h2>
+    <h2>Free, 100% local wallpaper tools</h2>
     <p>
-      Want your own words on a wallpaper? The free <a href="/create/">Wallpaper Maker</a> lets you pick one of our photos, a soft color or your own picture, add a few words and download it sized for your phone, tablet, 4K monitor, ultrawide or two monitors. It all happens in your browser; nothing is uploaded.
+      Every utility on our <a href="/tools/">Tools hub</a> runs entirely inside your browser with HTML5 Canvas—nothing is ever uploaded, compressed by a server, or watermarked:
     </p>
+    <ul>
+      <li><a href="/tools/dual-monitor-splitter/">Multi-Monitor Wallpaper Splitter</a>: 2D interactive Arrange Screens drag-and-drop (like Windows/macOS Display Settings), physical diagonal-inch PPI scaling, bezel gap compensation, and local ZIP export for 2–3 monitors.</li>
+      <li><a href="/tools/amoled-black-checker/">AMOLED True Black % Checker &amp; Converter</a>: inspect exact <code>#000000</code> pixel coverage and crush dark-gray noise into lossless pure-black PNGs for OLED screens.</li>
+      <li><a href="/tools/vision-board-2027/">2027 Vision Board Wallpaper Maker</a>: mix personal photos with curated 4K scenes in 4, 6, or 9-tile collages sized for iPhone, Android, iPad, and 4K desktop.</li>
+      <li><a href="/calendar/">Monthly Calendar Wallpaper Maker</a>: build minimal calendar lock screens and desktop backgrounds with your own photo or any catalog wallpaper.</li>
+      <li><a href="/create/">Wallpaper Maker</a>: crop, tone, or add clean typography sized for phone, tablet, 4K monitor, ultrawide, or dual screens.</li>
+    </ul>
 
-    <h2>Original &amp; Curated Artwork</h2>
+    <h2>Original, 100%-zoom verified artwork</h2>
     <p>
       Wallpapers published on {SITE.name} are either original procedural creations, curated AI-assisted artwork, or
-      verified public-domain / CC0-licensed imagery. We review every upload for visual clarity, framing, and accurate
-      descriptive metadata before it goes live.
+      verified public-domain / CC0-licensed imagery. We inspect every candidate at <strong>100% zoom</strong> for crisp
+      edges, clean framing, and accurate descriptive metadata before it goes live—soft or upscaled-looking files are rejected.
     </p>
 
     <h2>Fast, Lightweight Browsing</h2>
@@ -84,7 +97,7 @@ const jsonLd = [
 
     <h2>Set it up properly</h2>
     <p>
-      A sharp download still needs the right setting. Our <a href="/guides/">step-by-step guides</a> cover iPhone, Android, Windows and Mac,
+      A sharp download still needs the right setting. Our <a href="/guides/">{countGuides} step-by-step technical guides</a> cover iPhone, Android, Windows, macOS, multi-monitor DPI scaling, and OLED care,
       and the <a href="/collections/">collections</a> gather hand-picked sets such as calm minimal scenes or pitch-black AMOLED backgrounds.
     </p>
 

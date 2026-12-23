@@ -9,6 +9,7 @@ import {
   resolveGuidePicks,
   sortGuides,
 } from '../src/lib/guides.ts';
+import { getGuideGitDates, resolveGuideDateModified } from '../src/lib/guide-dates.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const GUIDES_DIR = path.join(ROOT, 'src', 'content', 'guides');
@@ -189,4 +190,25 @@ test('every guide grid query returns non-empty results with zero /motivation/ le
   }
 
   assert.ok(gridGuidesTested >= 39, `expected at least 39 grid guides tested, got ${gridGuidesTested}`);
+});
+
+test('guide dateModified resolves real git history dates instead of stamping every guide with today', () => {
+  const guides = loadGuideFiles();
+  const gitDates = getGuideGitDates(ROOT);
+  const resolved = guides.map((g) => resolveGuideDateModified(g.id, gitDates, ROOT));
+
+  for (const d of resolved) {
+    assert.match(d, /^\d{4}-\d{2}-\d{2}$/);
+  }
+  const uniqueDates = new Set(resolved);
+  assert.ok(
+    uniqueDates.size >= 2,
+    `expected multiple historical dateModified values across guides, got only: ${[...uniqueDates].join(', ')}`,
+  );
+  const today = new Date().toISOString().slice(0, 10);
+  const nonTodayCount = resolved.filter((d) => d !== today).length;
+  assert.ok(
+    nonTodayCount >= Math.floor(guides.length / 2),
+    `expected most unchanged guides to keep historical dateModified instead of today (${today}), got ${nonTodayCount}/${guides.length}`,
+  );
 });

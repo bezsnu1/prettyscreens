@@ -5,6 +5,13 @@ on:
     branches: [main]
     paths:
       - 'src/content/wallpapers/**'
+      - 'src/content/guides/**'
+      - 'src/pages/tools/**'
+      - 'src/pages/calendar.astro'
+      - 'src/pages/create.astro'
+      - 'src/pages/matching.astro'
+      - 'src/lib/splitter-pages.ts'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,8 +25,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Ping IndexNow with changed wallpaper URLs
+      - name: Ping IndexNow with changed or core URLs
         env:
+          EVENT_NAME: ${{ github.event_name }}
           BEFORE_SHA: ${{ github.event.before }}
           AFTER_SHA: ${{ github.sha }}
         run: |
@@ -33,22 +41,101 @@ jobs:
             const siteUrl = m[1].replace(/\/$/, '');
             const host = new URL(siteUrl).host;
             const retired = new Set(JSON.parse(fs.readFileSync('src/data/retired.json', 'utf8')));
-            const before = process.env.BEFORE_SHA || '';
-            const after = process.env.AFTER_SHA || 'HEAD';
-            const range = before && !/^0+$/.test(before) ? before + '..' + after : 'HEAD~1..HEAD';
-            const changed = execSync('git diff --name-only ' + range + ' -- src/content/wallpapers/', { encoding: 'utf8' })
-              .split('\n')
-              .map((s) => s.trim())
-              .filter((s) => s.endsWith('.json') && fs.existsSync(s))
-              .filter((s) => !retired.has(s.split('/').pop().replace('.json', '')));
-            if (changed.length === 0) {
-              console.log('No new/updated active wallpaper JSONs to submit.');
+
+            const splitterUrls = [
+              '/tools/dual-monitor-splitter/',
+              '/tools/vertical-horizontal-wallpaper-splitter/',
+              '/tools/mac-dual-monitor-wallpaper-splitter/',
+              '/tools/triple-monitor-splitter/',
+              '/tools/stacked-monitor-wallpaper-splitter/',
+            ];
+            const coreToolUrls = [
+              '/tools/',
+              ...splitterUrls,
+              '/tools/amoled-black-checker/',
+              '/tools/vision-board-2027/',
+              '/tools/screen-resolution/',
+              '/calendar/',
+              '/create/',
+              '/matching/',
+            ];
+            const coreHubUrls = [
+              '/',
+              '/4k/',
+              '/amoled/',
+              '/desktop/',
+              '/phone/',
+              '/ultrawide/',
+              '/devices/',
+              '/collections/',
+              '/guides/',
+            ];
+
+            const urls = new Set();
+
+            if (process.env.EVENT_NAME === 'workflow_dispatch') {
+              for (const p of [...coreHubUrls, ...coreToolUrls]) urls.add(siteUrl + p);
+              const recentGuides = execSync('git log --format= --name-only -n 40 -- src/content/guides/', { encoding: 'utf8' })
+                .split('\n')
+                .map((s) => s.trim())
+                .filter((s) => s.endsWith('.md') && fs.existsSync(s));
+              for (const f of [...new Set(recentGuides)].slice(0, 15)) {
+                urls.add(siteUrl + '/guides/' + f.split('/').pop().replace(/\.md$/, '') + '/');
+              }
+            } else {
+              const before = process.env.BEFORE_SHA || '';
+              const after = process.env.AFTER_SHA || 'HEAD';
+              const range = before && !/^0+$/.test(before) ? before + '..' + after : 'HEAD~1..HEAD';
+              const paths = [
+                'src/content/wallpapers/',
+                'src/content/guides/',
+                'src/pages/tools/',
+                'src/pages/calendar.astro',
+                'src/pages/create.astro',
+                'src/pages/matching.astro',
+                'src/lib/splitter-pages.ts',
+              ].join(' ');
+              const changed = execSync('git diff --name-only ' + range + ' -- ' + paths, { encoding: 'utf8' })
+                .split('\n')
+                .map((s) => s.trim())
+                .filter((s) => s && fs.existsSync(s));
+
+              for (const f of changed) {
+                if (f.startsWith('src/content/wallpapers/') && f.endsWith('.json')) {
+                  const slug = f.split('/').pop().replace(/\.json$/, '');
+                  if (!retired.has(slug)) {
+                    urls.add(siteUrl + '/');
+                    urls.add(siteUrl + '/wallpaper/' + slug + '/');
+                  }
+                } else if (f.startsWith('src/content/guides/') && f.endsWith('.md')) {
+                  const slug = f.split('/').pop().replace(/\.md$/, '');
+                  urls.add(siteUrl + '/guides/');
+                  urls.add(siteUrl + '/guides/' + slug + '/');
+                } else if (f === 'src/pages/tools/index.astro') {
+                  urls.add(siteUrl + '/tools/');
+                } else if (f.startsWith('src/pages/tools/') && f.endsWith('.astro')) {
+                  const slug = f.split('/').pop().replace(/\.astro$/, '');
+                  urls.add(siteUrl + '/tools/');
+                  urls.add(siteUrl + '/tools/' + slug + '/');
+                } else if (f === 'src/lib/splitter-pages.ts') {
+                  urls.add(siteUrl + '/tools/');
+                  for (const p of splitterUrls) urls.add(siteUrl + p);
+                } else if (f === 'src/pages/calendar.astro') {
+                  urls.add(siteUrl + '/calendar/');
+                } else if (f === 'src/pages/create.astro') {
+                  urls.add(siteUrl + '/create/');
+                } else if (f === 'src/pages/matching.astro') {
+                  urls.add(siteUrl + '/matching/');
+                }
+              }
+            }
+
+            const urlList = [...urls];
+            if (urlList.length === 0) {
+              console.log('No active URLs to submit to IndexNow.');
               process.exit(0);
             }
-            const urlList = [
-              siteUrl + '/',
-              ...changed.map((f) => siteUrl + '/wallpaper/' + f.split('/').pop().replace('.json', '') + '/'),
-            ];
+
             fetch('https://api.indexnow.org/indexnow', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json; charset=utf-8' },

@@ -59,6 +59,10 @@ let cardsAllKB = 0;
 const SECRET_RE = /\b(sk-[A-Za-z0-9]{24,}|AIza[0-9A-Za-z\-_]{35}|ghp_[A-Za-z0-9]{36})\b/;
 
 let missingCanonical = 0;
+let missingOgLocale = 0;
+let missingTwitterMeta = 0;
+let badGuideArticle = 0;
+let missingOrgSameAs = 0;
 const seenTitles = new Map();
 const seenDescs = new Map();
 let dupTitles = 0;
@@ -74,9 +78,10 @@ for (const file of htmlFiles) {
   else if (size > heaviestHtml.size) heaviestHtml = { file: rel, size };
 
   // Check JSON-LD validity (Item 88)
+  const parsedJsonLd = [];
   for (const m of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
     try {
-      JSON.parse(m[1]);
+      parsedJsonLd.push(JSON.parse(m[1]));
     } catch {
       invalidJsonLd++;
       errors.push(`Invalid JSON-LD in ${rel}`);
@@ -95,6 +100,52 @@ for (const file of htmlFiles) {
   // Canonical link check
   if (!isFragment && !/<link\s+rel="canonical"\s+href="https:\/\/[^"]+"/i.test(noScripts)) {
     missingCanonical++;
+  }
+
+  // OpenGraph locale & Twitter Card checks
+  const isErrorPage = path.basename(file) === '404.html';
+  if (!isFragment && !isErrorPage) {
+    if (
+      !/<meta\s+property="og:locale"\s+content="en_US"/i.test(noScripts) ||
+      !/<meta\s+property="og:locale:alternate"\s+content="en_GB"/i.test(noScripts)
+    ) {
+      missingOgLocale++;
+    }
+    const hasOgImage = /<meta\s+property="og:image"\s+content="https:\/\/[^"]+"/i.test(noScripts);
+    const hasTwitterTitle = /<meta\s+name="twitter:title"\s+content="[^"]+"/i.test(noScripts);
+    const hasTwitterDesc = /<meta\s+name="twitter:description"\s+content="[^"]+"/i.test(noScripts);
+    const hasTwitterImg = !hasOgImage || /<meta\s+name="twitter:image"\s+content="https:\/\/[^"]+"/i.test(noScripts);
+    if (!hasTwitterTitle || !hasTwitterDesc || !hasTwitterImg) {
+      missingTwitterMeta++;
+    }
+  }
+
+  // Organization sameAs check on Home & About
+  const relPosix = rel.replace(/\\/g, '/');
+  if (relPosix === 'dist/index.html' || relPosix === 'dist/about/index.html') {
+    const org = parsedJsonLd.find((s) => s && s['@type'] === 'Organization');
+    if (!org || !Array.isArray(org.sameAs) || org.sameAs.length === 0) {
+      missingOrgSameAs++;
+      errors.push(`Organization JSON-LD missing sameAs in ${rel}`);
+    }
+  }
+
+  // Guide Article JSON-LD completeness check (all guide detail pages)
+  if (/^dist\/guides\/[^/]+\/index\.html$/.test(relPosix)) {
+    const article = parsedJsonLd.find((s) => s && s['@type'] === 'Article');
+    const validDate = typeof article?.dateModified === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(article.dateModified);
+    const ok =
+      Boolean(article) &&
+      article.inLanguage === 'en' &&
+      Boolean(article.image) &&
+      Boolean(article.author?.name) &&
+      Boolean(article.publisher?.name) &&
+      validDate &&
+      /<meta\s+property="og:type"\s+content="article"/i.test(noScripts);
+    if (!ok) {
+      badGuideArticle++;
+      errors.push(`Incomplete Article JSON-LD or og:type in ${rel}`);
+    }
   }
 
   // Title & meta description length + uniqueness checks (skip fragment endpoints like /home-more/ and /cards-all/)
@@ -190,6 +241,10 @@ if (fs.existsSync(publicWpDir) && fs.existsSync(contentWpDir)) {
 if (missingAlt > 0) errors.push(`${missingAlt} <img> tag(s) missing alt attribute`);
 if (missingDims > 0) errors.push(`${missingDims} <img> tag(s) missing explicit width/height`);
 if (missingCanonical > 0) errors.push(`${missingCanonical} HTML page(s) missing <link rel="canonical">`);
+if (missingOgLocale > 0) errors.push(`${missingOgLocale} HTML page(s) missing og:locale / og:locale:alternate`);
+if (missingTwitterMeta > 0) errors.push(`${missingTwitterMeta} HTML page(s) missing twitter:title/description/image`);
+if (badGuideArticle > 0) errors.push(`${badGuideArticle} guide page(s) have incomplete Article JSON-LD`);
+if (missingOrgSameAs > 0) errors.push(`${missingOrgSameAs} page(s) missing Organization sameAs`);
 if (dupTitles > 0) warnings.push(`${dupTitles} duplicate <title> tag(s) across pages`);
 if (dupDescs > 0) warnings.push(`${dupDescs} duplicate <meta name="description"> across pages`);
 if (badH1Pages > 0) warnings.push(`${badH1Pages} page(s) do not have exactly one <h1>`);

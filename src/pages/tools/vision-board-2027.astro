@@ -115,6 +115,7 @@ const faqs = [
   },
 ];
 
+const ogPreview = quietLuxuryPool[0]?.data.preview ? img(quietLuxuryPool[0].data.preview) : '/og-create.png';
 const pageUrl = new URL('/tools/vision-board-2027/', Astro.site).href;
 const jsonLd = [
   {
@@ -151,6 +152,8 @@ const jsonLd = [
 <Base
   title="2027 Vision Board Wallpaper Maker – Free Phone & 4K"
   description="Create a crisp 2027 vision board wallpaper for iPhone, Android, or 4K desktop in your browser. Mix your photos with 4K picks—zero uploads or watermarks."
+  image={ogPreview}
+  imageAlt="PrettyScreens 2027 Vision Board Wallpaper Maker – free 4, 6, and 9-tile collage tool for phone and 4K desktop"
   jsonLd={jsonLd}
 >
   <nav class="vb-switcher" aria-label="Wallpaper tools">

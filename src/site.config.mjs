@@ -12,6 +12,8 @@ export const SITE = {
   // Optional Cloudflare Web Analytics token (cookieless). Empty = disabled.
   cfAnalyticsToken: 'b469aaf6d9ed4f36b38dadb412036851', // can also be set via env PUBLIC_CF_ANALYTICS_TOKEN
   contactEmail: 'contact@prettyscreens.com',
+  // Official brand profiles for Organization JSON-LD sameAs (expand with Product Hunt, AlternativeTo, YouTube, etc.).
+  sameAs: ['https://www.pinterest.com/prettyscreens/'],
   // Premium wallpapers sold via Lemon Squeezy (see docs/PREMIUM.md). false = /premium/ is not linked.
   premiumEnabled: false,
   // Optional monetization switches (README → "Monetyzacja"). Empty = hidden everywhere.

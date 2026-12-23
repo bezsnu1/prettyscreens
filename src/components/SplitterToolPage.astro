@@ -63,7 +63,8 @@ const jsonLd = [
 <Base
   title={page.title}
   description={page.description}
-  image={gridItems[0] ? img(gridItems[0].data.preview) : undefined}
+  image={gridItems[0] ? img(gridItems[0].data.preview) : '/og-4k.png'}
+  imageAlt={gridItems[0] ? `${gridItems[0].data.title} — ${page.h1}` : `${page.h1} – ${SITE.name}`}
   jsonLd={jsonLd}
 >
   <nav class="vb-switcher" aria-label="Wallpaper tools">
