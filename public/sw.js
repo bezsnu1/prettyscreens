@@ -1,4 +1,5 @@
-const SHELL_CACHE = 'ps-shell-v11';
+const SHELL_CACHE = 'ps-shell-v12';
+const ASSET_CACHE = 'ps-assets-v1';
 const IMG_CACHE = 'ps-img-v1';
 const MAX_IMG_ENTRIES = 60;
 const MAX_SHELL_ENTRIES = 40;
@@ -30,13 +31,12 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
+  const keep = new Set([SHELL_CACHE, ASSET_CACHE, IMG_CACHE]);
   event.waitUntil(
     Promise.all([
       caches
         .keys()
-        .then((keys) =>
-          Promise.all(keys.filter((k) => k !== SHELL_CACHE && k !== IMG_CACHE).map((k) => caches.delete(k))),
-        ),
+        .then((keys) => Promise.all(keys.filter((k) => !keep.has(k)).map((k) => caches.delete(k)))),
       self.registration.navigationPreload?.enable?.().catch(() => {}),
     ]).then(() => self.clients.claim()),
   );
@@ -48,32 +48,34 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Versioned /search-index.json?v=<hash>: cache per version and prune stale index snapshots.
+  // Versioned /search-index.json?v=<hash>: immutable per hash, serve cache-first without redundant background fetch on hit.
   if (url.pathname === '/search-index.json') {
-    const netPromise = fetch(request)
-      .then(async (res) => {
-        if (res.ok) {
-          const cache = await caches.open(SHELL_CACHE);
-          const keys = await cache.keys();
-          await Promise.all(
-            keys
-              .filter((k) => {
-                const ku = new URL(k.url);
-                return ku.pathname === '/search-index.json' && ku.href !== url.href;
-              })
-              .map((k) => cache.delete(k)),
-          );
-          await cache.put(request, res.clone());
-        }
-        return res;
-      })
-      .catch(() => undefined);
-    event.waitUntil(netPromise);
+    const hasVersion = url.searchParams.has('v');
     event.respondWith(
-      caches.open(SHELL_CACHE).then(async (cache) => {
-        const cached = await cache.match(request);
-        if (cached) return cached;
-        return (await netPromise) || new Response('[]', { status: 503, headers: { 'Content-Type': 'application/json' } });
+      caches.open(ASSET_CACHE).then(async (cache) => {
+        if (hasVersion) {
+          const cached = await cache.match(request);
+          if (cached) return cached;
+        }
+        try {
+          const res = await fetch(request);
+          if (res.ok) {
+            const keys = await cache.keys();
+            await Promise.all(
+              keys
+                .filter((k) => {
+                  const ku = new URL(k.url);
+                  return ku.pathname === '/search-index.json' && ku.href !== url.href;
+                })
+                .map((k) => cache.delete(k)),
+            );
+            await cache.put(request, res.clone());
+          }
+          return res;
+        } catch {
+          const fallback = await cache.match(request);
+          return fallback || new Response('[]', { status: 503, headers: { 'Content-Type': 'application/json' } });
+        }
       }),
     );
     return;
@@ -96,20 +98,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Immutable hashed assets: cache-first
+  // Immutable hashed assets: cache-first in dedicated ASSET_CACHE (never trimmed by HTML navigation LRU)
   if (url.pathname.startsWith('/_astro/')) {
     let cacheWrite = Promise.resolve();
-    const responsePromise = caches.match(request).then(
-      (cached) =>
-        cached ||
-        fetch(request).then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            cacheWrite = caches.open(SHELL_CACHE).then((c) => c.put(request, copy));
-          }
-          return res;
-        }),
-    );
+    const responsePromise = caches.open(ASSET_CACHE).then(async (cache) => {
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      const res = await fetch(request);
+      if (res.ok) {
+        const copy = res.clone();
+        cacheWrite = cache.put(request, copy);
+      }
+      return res;
+    });
     event.respondWith(responsePromise);
     event.waitUntil(responsePromise.then(() => cacheWrite).catch(() => {}));
     return;

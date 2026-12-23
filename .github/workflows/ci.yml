@@ -6,24 +6,42 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v6
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run verify
-      - name: Publish budget summary
-        if: always()
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run check
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build static site
+        run: npm run build
+
+      - name: Run post-build audit & summary
         run: |
+          AUDIT_OUT="$(npm run audit)"
+          echo "$AUDIT_OUT"
           {
             echo "### Build & Audit Summary"
             echo '```'
             npm run stats
-            npm run audit || true
+            echo "$AUDIT_OUT"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"

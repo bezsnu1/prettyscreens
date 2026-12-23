@@ -79,6 +79,7 @@ const updateClock = () => {
   });
 };
 updateClock();
+setInterval(updateClock, 60000);
 
 const frame = document.getElementById('wp-preview-frame');
 const phoneSubtoggle = document.getElementById('phone-subtoggle');
@@ -932,7 +933,17 @@ if (amoledEl && mainImg) {
 // Keyboard shortcut D = Download recommended size
 document.addEventListener('keydown', (e) => {
   const tag = document.activeElement?.tagName;
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey || hasOpenModal()) return;
+  if (
+    tag === 'INPUT' ||
+    tag === 'TEXTAREA' ||
+    tag === 'SELECT' ||
+    (e.target instanceof HTMLElement && e.target.isContentEditable) ||
+    e.metaKey ||
+    e.ctrlKey ||
+    e.altKey ||
+    hasOpenModal() ||
+    (lightbox && !lightbox.hidden)
+  ) return;
   if (e.key.toLowerCase() === 'd') {
     const primaryDl = document.getElementById('wp-dl-primary') as HTMLAnchorElement | null;
     if (primaryDl) {
@@ -947,8 +958,14 @@ let cachedIndexPromise: Promise<SearchIndexItem[]> | null = null;
 const loadSearchIndex = (): Promise<SearchIndexItem[]> => {
   if (!cachedIndexPromise) {
     cachedIndexPromise = fetch(getSearchIndexUrl())
-      .then((r) => (r.ok ? r.json() : []))
-      .catch(() => []);
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json() as Promise<SearchIndexItem[]>;
+      })
+      .catch(() => {
+        cachedIndexPromise = null;
+        return [];
+      });
   }
   return cachedIndexPromise;
 };

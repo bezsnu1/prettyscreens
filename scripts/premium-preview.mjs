@@ -20,7 +20,7 @@ const outDir = path.join(ROOT, 'public', 'premium', slug);
 for (const file of [src, phoneSrc].filter(Boolean)) {
   const rel = path.relative(path.resolve(ROOT), path.resolve(file));
   if (!rel || (!rel.startsWith('..') && !path.isAbsolute(rel))) {
-    console.error('Refusing: keep premium originals OUTSIDE the repo (e.g. C:\Users\opalu\OpenBot\Shared\tapety-premium\).');
+    console.error('Refusing: keep premium originals OUTSIDE the repo (e.g. ../premium-originals/).');
     process.exit(1);
   }
 }

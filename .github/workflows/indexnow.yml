@@ -6,6 +6,9 @@ on:
     paths:
       - 'src/content/wallpapers/**'
 
+permissions:
+  contents: read
+
 jobs:
   ping-indexnow:
     runs-on: ubuntu-latest
@@ -13,9 +16,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Ping IndexNow with changed wallpaper URLs
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
         run: |
           node -e "
             const { execSync } = require('node:child_process');
@@ -26,12 +32,17 @@ jobs:
             if (!m) process.exit(0);
             const siteUrl = m[1].replace(/\/$/, '');
             const host = new URL(siteUrl).host;
-            const changed = execSync('git diff --name-only HEAD~1 HEAD -- src/content/wallpapers/', { encoding: 'utf8' })
+            const retired = new Set(JSON.parse(fs.readFileSync('src/data/retired.json', 'utf8')));
+            const before = process.env.BEFORE_SHA || '';
+            const after = process.env.AFTER_SHA || 'HEAD';
+            const range = before && !/^0+$/.test(before) ? before + '..' + after : 'HEAD~1..HEAD';
+            const changed = execSync('git diff --name-only ' + range + ' -- src/content/wallpapers/', { encoding: 'utf8' })
               .split('\n')
               .map((s) => s.trim())
-              .filter((s) => s.endsWith('.json') && fs.existsSync(s));
+              .filter((s) => s.endsWith('.json') && fs.existsSync(s))
+              .filter((s) => !retired.has(s.split('/').pop().replace('.json', '')));
             if (changed.length === 0) {
-              console.log('No new/updated wallpaper JSONs to submit.');
+              console.log('No new/updated active wallpaper JSONs to submit.');
               process.exit(0);
             }
             const urlList = [
@@ -48,6 +59,16 @@ jobs:
                 urlList,
               }),
             })
-              .then((r) => console.log('IndexNow status:', r.status, 'URLs:', urlList.length))
-              .catch((err) => console.warn('IndexNow ping warning:', err.message));
+              .then(async (r) => {
+                if (!r.ok) {
+                  const body = await r.text().catch(() => '');
+                  console.error('IndexNow failed:', r.status, body.slice(0, 200));
+                  process.exit(1);
+                }
+                console.log('IndexNow OK:', r.status, 'URLs:', urlList.length);
+              })
+              .catch((err) => {
+                console.error('IndexNow error:', err.message);
+                process.exit(1);
+              });
           "

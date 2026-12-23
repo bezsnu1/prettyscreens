@@ -73,29 +73,33 @@ const hasMore = totalPoolCount > quickStripSlugs.length + initialItems.length;
         <h2 id="keep-exploring-heading">Keep exploring</h2>
         <span class="section-count" id="wp-explore-count">{initialItems.length} shown</span>
       </div>
-      <div class="wp-explore-pills" role="tablist" aria-label="Explore related wallpapers">
-        <button type="button" class="wp-pill is-active" role="tab" aria-selected="true" data-explore-tab="similar">
-          Similar
-        </button>
-        <button type="button" class="wp-pill" role="tab" aria-selected="false" data-explore-tab="palette">
-          Same palette
-        </button>
-        <button type="button" class="wp-pill" role="tab" aria-selected="false" data-explore-tab="context">
-          {contextPill.label}
-        </button>
-        <button type="button" class="wp-pill wp-pill-surprise" id="wp-surprise-btn">
-          Surprise me
-        </button>
-        {!isMotivation && (
-          <a
-            class="wp-pill wp-pill-feed"
-            href={`/discover/?from=${encodeURIComponent(slug)}&orient=${encodeURIComponent(orientation)}`}
-            rel="nofollow"
-          >
-            <svg width="14" height="14" aria-hidden="true"><use href="#ic-feed" /></svg>
-            <span>Swipe similar in Feed</span>
-          </a>
-        )}
+      <div class="wp-explore-controls">
+        <div class="wp-explore-pills" role="tablist" aria-label="Explore related wallpapers">
+          <button type="button" class="wp-pill is-active" role="tab" aria-selected="true" data-explore-tab="similar">
+            Similar
+          </button>
+          <button type="button" class="wp-pill" role="tab" aria-selected="false" data-explore-tab="palette">
+            Same palette
+          </button>
+          <button type="button" class="wp-pill" role="tab" aria-selected="false" data-explore-tab="context">
+            {contextPill.label}
+          </button>
+        </div>
+        <div class="wp-explore-pills">
+          <button type="button" class="wp-pill wp-pill-surprise" id="wp-surprise-btn">
+            Surprise me
+          </button>
+          {!isMotivation && (
+            <a
+              class="wp-pill wp-pill-feed"
+              href={`/discover/?from=${encodeURIComponent(slug)}&orient=${encodeURIComponent(orientation)}`}
+              rel="nofollow"
+            >
+              <svg width="14" height="14" aria-hidden="true"><use href="#ic-feed" /></svg>
+              <span>Swipe similar in Feed</span>
+            </a>
+          )}
+        </div>
       </div>
     </div>
 

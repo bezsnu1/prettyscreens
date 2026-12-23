@@ -18,7 +18,7 @@ const wallpapers = defineCollection({
     height: z.number(),
     thumb: z.string(),
     preview: z.string(),
-    downloads: z.array(z.object({ label: z.string(), width: z.number(), height: z.number(), file: z.string() })),
+    downloads: z.array(z.object({ label: z.string(), width: z.number(), height: z.number(), file: z.string() })).min(1),
     added: z.coerce.date(),
     excludeFromHome: z.boolean().default(false),
   }),

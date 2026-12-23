@@ -227,7 +227,10 @@ function init(app: HTMLElement) {
           im.crossOrigin = 'anonymous';
           im.decoding = 'async';
           im.onload = () => res(im);
-          im.onerror = rej;
+          im.onerror = (err) => {
+            cache.delete(src);
+            rej(err);
+          };
           im.src = src;
         }),
       );
@@ -1509,6 +1512,15 @@ function init(app: HTMLElement) {
     dragHint.hidden = true;
   });
 
+  let moveRaf = 0;
+  const scheduleMoveRender = () => {
+    if (moveRaf) return;
+    moveRaf = requestAnimationFrame(() => {
+      moveRaf = 0;
+      render();
+    });
+  };
+
   canvas.addEventListener('pointermove', (e) => {
     if (!drag) {
       canvas.classList.toggle('mk-text-hover', hitsText(canvasPoint(e)));
@@ -1528,14 +1540,14 @@ function init(app: HTMLElement) {
       st.pos = tyToPos(st.ty);
       activePreset = '';
       syncPosGrid();
-      render();
+      scheduleMoveRender();
       return;
     }
     const k = lastGeom.W / Math.max(1, r.width);
     const { ex, ey } = lastGeom;
     st.ox = ex > 2 ? Math.max(-1, Math.min(1, drag.ox - (2 * (e.clientX - drag.startX) * k) / ex)) : 0;
     st.oy = ey > 2 ? Math.max(-1, Math.min(1, drag.oy - (2 * (e.clientY - drag.startY) * k) / ey)) : 0;
-    render();
+    scheduleMoveRender();
   });
 
   const endDrag = () => {
@@ -1689,6 +1701,16 @@ function init(app: HTMLElement) {
       loadBtn.addEventListener('click', async () => {
         if (item.state.bg && !okBg(item.state.bg) && !catalogueComplete) await loadAll();
         Object.assign(st, createDefaultMakerState(defaultBg), item.state);
+        if (!okBg(st.bg)) st.bg = defaultBg;
+        st.tx = clampFloat(Number(st.tx), 0.08, 0.92, 0.5);
+        st.ty = clampFloat(Number(st.ty), 0.12, 0.88, 0.5);
+        st.ox = clampFloat(Number(st.ox), -1, 1, 0);
+        st.oy = clampFloat(Number(st.oy), -1, 1, 0);
+        st.zoom = clampZoom(Number(st.zoom));
+        st.dim = clampFloat(Number(st.dim), 0, 0.85, 0.25);
+        st.vig = clampFloat(Number(st.vig), 0, 1, 0);
+        st.blur = clampFloat(Number(st.blur), 0, 24, 0);
+        st.grain = clampFloat(Number(st.grain), 0, 0.25, 0);
         activePreset = '';
         if (bySlug.has(st.bg)) showBgSubTab('photos');
         else showBgSubTab('colors');

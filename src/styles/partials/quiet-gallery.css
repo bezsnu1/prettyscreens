@@ -12,11 +12,17 @@ h1 {
   line-height: 1.05;
   font-size: clamp(2.1rem, 4vw, 3.2rem);
 }
+@media (max-width: 768px) {
+  h1 {
+    font-size: clamp(1.38rem, 5.2vw, 1.7rem);
+    line-height: 1.12;
+  }
+}
 h2 { font-weight: 600; letter-spacing: -0.022em; font-size: clamp(1.15rem, 1.65vw, 1.35rem); }
 h3 { font-weight: 600; letter-spacing: -0.015em; }
 
 /* Sans UI labels; mono only for real code / keys */
-.nav-badge, .tabbar-badge, .section-count, .badge, .card-sub, .filter-count, .btn-dim, .header-search-kbd {
+.nav-badge, .tabbar-badge, .section-count, .badge, .card-sub, .filter-count, .btn-dim {
   font-family: var(--font-sans);
   letter-spacing: 0;
   text-transform: none;
@@ -48,9 +54,7 @@ h3 { font-weight: 600; letter-spacing: -0.015em; }
 .site-nav a { font-weight: 500; }
 .site-nav a.active, .site-nav a[aria-current='page'] { background: var(--accent-soft); color: var(--text); text-decoration: none; }
 .logo-svg { color: var(--text); }
-.mobile-tabbar a.is-active { color: var(--brand-link); }
 .logo { font-weight: 650; letter-spacing: -0.02em; }
-:where(a, button, input, select, summary):focus-visible { outline: 2px solid var(--brand-link); outline-offset: 2px; }
 
 /* Cards: image first, soft shadow & subtle zoom on hover without shifting layout */
 .card { border-radius: var(--radius); box-shadow: var(--shadow-card); }
@@ -67,11 +71,7 @@ h3 { font-weight: 600; letter-spacing: -0.015em; }
   .card .card-save-btn { opacity: 0.86; top: auto; left: auto; right: 8px; bottom: 8px; width: 36px; height: 36px; min-width: 36px; min-height: 36px; }
   .card .card-save-btn.is-saved { opacity: 1; }
 }
-.card-img { opacity: 1; }
 
-/* Toolbars: clean, uncluttered */
-.header-search-kbd { display: none; }
 .wh-toast { font-weight: 500; }
-
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .section-link { color: var(--brand-link); font-size: 0.9rem; font-weight: 500; }

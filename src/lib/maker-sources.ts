@@ -1,6 +1,4 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { familyOf, getBrowseWallpapers, img, isCodeArt } from './utils';
+import { familyOf, getBrowseWallpapers, img, isCodeArt, isRetireQueued } from './utils';
 
 // Backgrounds for the wallpaper maker (/create/ and /motivation/create/).
 // Hand-picked sharp photographic wallpapers first, then every other listed browse wallpaper
@@ -51,14 +49,7 @@ const hexLuma = (hex: string): number => {
 };
 
 export async function makerSources(): Promise<MakerSource[]> {
-  let queued = new Set<string>();
-  try {
-    const q = fs.readFileSync(path.join(process.cwd(), 'docs', 'RETIRE_QUEUE.md'), 'utf8');
-    queued = new Set([...q.matchAll(/^- ([a-z0-9-]+) \|/gm)].map((m) => m[1]));
-  } catch {
-    /* no queue: use everything */
-  }
-  const all = (await getBrowseWallpapers()).filter((w) => !queued.has(w.id));
+  const all = (await getBrowseWallpapers()).filter((w) => !isRetireQueued(w.id));
   const best = (w: (typeof all)[number]) => [...w.data.downloads].sort((a, b) => b.width * b.height - a.width * a.height)[0];
   const toSrc = (w: (typeof all)[number]): MakerSource => {
     const tags = w.data.tags.map((t) => t.toLowerCase());

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { img, familyOf, getResolutionTier, getBrowseWallpapers, titleCase, isRetireQueued, isCodeArt } from '../lib/utils';
-import { liveCollections } from '../lib/collections';
+import { liveCollections, matchesCollection } from '../lib/collections';
 import { SEASONS, matchesSeason } from '../lib/seasons';
 
 const heroWidths = (w: { data: { preview: string; orientation: string; width: number } }) =>
@@ -47,7 +47,7 @@ export async function GET() {
       category: w.data.category,
       categoryLabel: titleCase(w.data.category),
       tags: w.data.tags,
-      collections: live.filter((c) => c.match(w)).map((c) => c.slug),
+      collections: live.filter((c) => matchesCollection(c, w)).map((c) => c.slug),
       color: w.data.color,
       palette: (w.data.palette || [w.data.color]).slice(0, 4),
       colorFamily: familyOf(w),

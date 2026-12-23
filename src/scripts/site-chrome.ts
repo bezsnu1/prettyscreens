@@ -849,12 +849,6 @@ if (backToTop) {
   syncScrollUi();
 }
 
-// Smooth card thumbnail fade-in
-document.querySelectorAll<HTMLImageElement>('img.card-img').forEach((im) => {
-  if (im.complete) im.classList.add('is-loaded');
-  else im.addEventListener('load', () => im.classList.add('is-loaded'), { once: true });
-});
-
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {});

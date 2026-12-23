@@ -197,7 +197,6 @@ html[data-home-screen='dual'] [data-device-default='1']:not([data-grid-init='1']
   color: var(--badge-text);
   background: var(--badge-bg);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  -webkit-backdrop-filter: saturate(180%) blur(12px);
   backdrop-filter: saturate(180%) blur(12px);
 }
 

@@ -136,7 +136,7 @@ const jsonLd = [
     </form>
 
     <div class="gl-preview-wrap">
-      <canvas id="gl-canvas" class="gl-preview" width="1290" height="2796" aria-label="Wallpaper preview"></canvas>
+      <canvas id="gl-canvas" class="gl-preview" role="img" width="1290" height="2796" aria-label="Wallpaper preview"></canvas>
     </div>
   </div>
 
@@ -186,7 +186,10 @@ const jsonLd = [
             im.crossOrigin = 'anonymous';
             im.decoding = 'async';
             im.onload = () => resolve(im);
-            im.onerror = reject;
+            im.onerror = (err) => {
+              imgCache.delete(src);
+              reject(err);
+            };
             im.src = src;
           }),
         );
@@ -323,6 +326,7 @@ const jsonLd = [
         document.fonts.load(`400 ${Math.round(unit * 10)}px "Instrument Serif"`),
         document.fonts.load(`500 ${Math.round(unit * 4)}px "Inter Variable"`),
       ]).catch(() => {});
+      if (token !== drawToken && target === ctx) return;
 
       // Text block: phones below the clock (from ~36% height), desktops on the left third.
       const x = portrait ? W * 0.1 : W * 0.08;
@@ -410,14 +414,17 @@ const jsonLd = [
     form.addEventListener('change', schedule);
     form.addEventListener('submit', (e) => e.preventDefault());
 
-    document.getElementById('gl-download')?.addEventListener('click', async () => {
+    const dlBtn = document.getElementById('gl-download') as HTMLButtonElement | null;
+    dlBtn?.addEventListener('click', async () => {
+      if (dlBtn.disabled) return;
+      dlBtn.disabled = true;
       const [w, h] = sizeOf(state().size);
       status.textContent = 'Preparing your wallpaper…';
       const off = document.createElement('canvas');
       const octx = off.getContext('2d')!;
-      await draw(w, h, octx);
-      off.toBlob((blob) => {
-        off.width = off.height = 0;
+      try {
+        await draw(w, h, octx);
+        const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
         if (!blob) {
           status.textContent = 'Sorry, your browser could not create the image.';
           return;
@@ -433,7 +440,10 @@ const jsonLd = [
           h >= w
             ? `Downloaded ${w}×${h}. Set it as your lock screen in your phone's wallpaper settings.`
             : `Downloaded ${w}×${h}. Set it as your desktop background.`;
-      }, 'image/png');
+      } finally {
+        off.width = off.height = 0;
+        dlBtn.disabled = false;
+      }
     });
 
     document.getElementById('gl-copy')?.addEventListener('click', async () => {

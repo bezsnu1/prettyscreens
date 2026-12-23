@@ -43,7 +43,7 @@ const jsonLd = [
 const pageTitle =
   [`${d.title} – Premium Wallpaper`, `${d.title} – Premium`, d.title].find((t) => t.length <= 60) ?? d.title;
 ---
-<Base title={pageTitle} description={d.description} image={d.preview} noindex={!live} jsonLd={jsonLd}>
+<Base title={pageTitle} description={d.description} image={img(d.preview)} noindex={!live} jsonLd={jsonLd}>
   <div class="pp">
     <div class="pp-previews">
     <figure class="pp-media">

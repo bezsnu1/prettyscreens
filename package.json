@@ -13,7 +13,6 @@
     "stats": "node scripts/stats.mjs",
     "stats:hits": "node scripts/hit-stats.mjs",
     "bench": "node scripts/bench.mjs",
-    "new-pack": "node scripts/new-pack.mjs",
     "preview": "astro preview",
     "process": "node scripts/process-image.mjs",
     "check:content": "node scripts/check-content.mjs",

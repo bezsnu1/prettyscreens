@@ -81,22 +81,6 @@ const srcsetOf = (w: Wp, format: 'webp' | 'avif' = 'webp') =>
     `${img(format === 'avif' ? w.data.preview.replace(/\.webp$/, '.avif') : w.data.preview)} ${Math.min(1600, w.data.width)}w`,
     ...w.data.downloads.filter((d) => d.width > 1600).map((d) => `${img(d.file)} ${d.width}w`),
   ].join(', ');
-const toHeroSlide = (w: Wp) => ({
-  title: w.data.title,
-  href: `/wallpaper/${w.id}/`,
-  src: img(w.data.preview),
-  srcsetWebp: srcsetOf(w, 'webp'),
-  srcsetAvif: srcsetOf(w, 'avif'),
-  width: w.data.width,
-  height: w.data.height,
-  color: w.data.color,
-});
-const heroSlidesPayload = JSON.stringify({
-  desktop: desktopHeroPool.map(toHeroSlide),
-  phone: phoneHeroPool.map(toHeroSlide),
-  desktopIndex: desktopHeroIdx,
-  phoneIndex: phoneHeroIdx,
-}).replace(/</g, '\\u003c');
 
 const categoryMeta = categories.map((cat) => {
   const inCat = all.filter((w) => w.data.category === cat);
@@ -240,23 +224,8 @@ const websiteJsonLd = {
             {featuredPhone.data.title} →
           </a>
         )}
-        {desktopHeroPool.length > 1 && (
-          <button
-            type="button"
-            class="hero-next-btn"
-            id="hero-next-btn"
-            aria-label="Next featured hero wallpaper"
-            title="Next featured wallpaper"
-          >
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-              <path d="M21 4v5h-5" />
-            </svg>
-          </button>
-        )}
       </div>
     )}
-    <script type="application/json" id="hero-slides-data" set:html={heroSlidesPayload} />
   </section>
 
   <section aria-labelledby="latest-heading" class="home-gallery">

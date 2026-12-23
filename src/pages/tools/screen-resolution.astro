@@ -4,12 +4,12 @@ import '../../styles/tools.css';
 import Grid from '../../components/Grid.astro';
 import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
 import HubFaq from '../../components/HubFaq.astro';
-import { curateOrder, getBrowseWallpapers, img } from '../../lib/utils';
+import { curateOrder, getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
 import { isTrue4kWallpaper } from '../../lib/wallpaper-predicates.mjs';
 import { SITE } from '../../site.config.mjs';
 
 // Strict /motivation/ isolation via getBrowseWallpapers(); 6 crisp 4K desktop + 6 crisp QHD+ phone picks.
-const all = await getBrowseWallpapers();
+const all = (await getBrowseWallpapers()).filter((w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w));
 const desktopPicks = curateOrder(all.filter((w) => w.data.orientation === 'landscape' && isTrue4kWallpaper(w))).slice(0, 6);
 const phonePicks = curateOrder(all.filter((w) => w.data.orientation === 'portrait' && w.data.height >= 2560)).slice(0, 6);
 

@@ -1,18 +1,8 @@
-# Autonomous AI developer working through ROADMAP.md in GitHub's cloud (computer can be off).
-# Main development runs on the owner's computer (OpenBot agents, hourly). This cloud worker is the
-# FALLBACK for when that computer is off. Every 5 minutes Claude checks when the
-# local agents last pushed (commits NOT made by ai-agent-bot) and exit within seconds if that was
-# less than 45 minutes ago. The repo is public, so Actions minutes are free and unlimited.
-#
-# Mode (repo Settings → Secrets and variables → Actions → Variables → AGENT_MODE):
-#   "pr"   (default) – all work collects in ONE pull request (branch agent/work). You merge it when you want.
-#   "main" – publishes directly to main after a passing build.
-# Manual run with a custom task: Actions → AI agent worker → Run workflow → "task".
+# Manual cloud fallback only. Automatic cron schedule is disabled so cloud runs
+# never conflict with local OpenBot agents and the owner approval gate.
 name: AI agent worker
 
 on:
-  schedule:
-    - cron: '*/5 * * * *' # Claude – GitHub minimum; runs queue one at a time, so work is back-to-back
   workflow_dispatch:
     inputs:
       task:

@@ -156,22 +156,17 @@ details[open] > :not(summary) {
   }
 }
 
-/* Quick Preview eye button & card fade-in (Items 35, 37) */
-.card-img { opacity: 0; transition: opacity 0.28s ease; }
-.card-img.is-loaded { opacity: 1; }
+/* Quick Preview eye button */
 .card-preview-btn {
   position: absolute; top: 9px; right: 44px; z-index: 4;
   width: 32px; height: 32px; border-radius: 999px;
   border: 1px solid rgba(255,255,255,0.2);
   background: rgba(16,16,20,0.62); color: #fff;
-  -webkit-backdrop-filter: saturate(180%) blur(12px);
   backdrop-filter: saturate(180%) blur(12px);
   display: inline-flex; align-items: center; justify-content: center;
   cursor: pointer; opacity: 0; transition: opacity 0.18s var(--ease), transform 0.18s var(--ease), background-color 0.18s var(--ease);
 }
-.card:hover .card-preview-btn, .card:focus-within .card-preview-btn { opacity: 1; }
 .card-preview-btn:hover { background: var(--brand); border-color: var(--brand); transform: scale(1.06); }
-@media (hover: none) { .card-preview-btn { opacity: 0.88; } }
 
 /* Browse by Vibe & Home Quick Filter Bar (Items 31, 38) */
 
@@ -236,7 +231,7 @@ details[open] > :not(summary) {
 
 /* Smooth Apple card hover zoom & Command Palette */
 .card:hover .card-img { transform: scale(1.028); }
-.card-img { transition: opacity 0.25s var(--ease), transform 0.42s var(--ease); }
+.card-img { transition: transform 0.42s var(--ease); }
 
 
 

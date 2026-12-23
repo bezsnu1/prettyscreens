@@ -105,7 +105,7 @@ const availableCategories = [...categoryCounts.entries()]
 
 const getAspect = (w: number, h: number) => {
   const r = w / h;
-  if (r >= 3.0) return '32-9';
+  if (r >= 2.85) return '32-9';
   if (r >= 2.0) return '21-9';
   return '';
 };

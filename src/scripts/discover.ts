@@ -811,12 +811,18 @@ if (shell && feed) {
 
   const downloadCroppedSize = async (item: DiscoverFeedItem, targetW: number, targetH: number, btn: HTMLElement) => {
     if (btn.dataset.busy === '1') return;
+    if (!item.downloads?.length) {
+      window.whToast?.('No downloadable file available for this wallpaper');
+      return;
+    }
     btn.dataset.busy = '1';
     const subSpan = btn.querySelector('span');
     const prevText = subSpan?.textContent || '';
     if (subSpan) subSpan.textContent = 'Preparing…';
+    let canvas: HTMLCanvasElement | null = null;
     try {
-      const srcFile = largestDownload(item).file;
+      const srcFile = largestDownload(item)?.file;
+      if (!srcFile) throw new Error('Missing file');
       const im = new Image();
       im.crossOrigin = 'anonymous';
       await new Promise<void>((resolve, reject) => {
@@ -824,7 +830,7 @@ if (shell && feed) {
         im.onerror = () => reject(new Error('Image load failed'));
         im.src = srcFile;
       });
-      const canvas = document.createElement('canvas');
+      canvas = document.createElement('canvas');
       canvas.width = targetW;
       canvas.height = targetH;
       const ctx = canvas.getContext('2d');
@@ -835,7 +841,7 @@ if (shell && feed) {
       const sx = (im.naturalWidth - sw) / 2;
       const sy = (im.naturalHeight - sh) / 2;
       ctx.drawImage(im, sx, sy, sw, sh, 0, 0, targetW, targetH);
-      const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/jpeg', 0.93));
+      const blob = await new Promise<Blob | null>((res) => canvas!.toBlob(res, 'image/jpeg', 0.93));
       if (!blob) throw new Error('Encode failed');
       const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -849,9 +855,18 @@ if (shell && feed) {
       trackHit(item.id, 'download', `crop:${targetW}x${targetH}`);
       window.whToast?.(`Downloading ${targetW}×${targetH}`);
     } catch {
-      window.whToast?.('Could not crop size; downloading original');
-      window.open(largestDownload(item).file, '_blank', 'noopener');
+      const fallbackFile = largestDownload(item)?.file;
+      if (fallbackFile) {
+        window.whToast?.('Could not crop size; downloading original');
+        window.open(fallbackFile, '_blank', 'noopener');
+      } else {
+        window.whToast?.('Could not download wallpaper');
+      }
     } finally {
+      if (canvas) {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
       delete btn.dataset.busy;
       if (subSpan) subSpan.textContent = prevText;
     }
@@ -1367,76 +1382,90 @@ if (shell && feed) {
     }
   } catch {}
 
-  Promise.all([fetch('/discover-feed.json').then((r) => (r.ok ? r.json() : [])), avifCheck])
-    .then(([data]: [unknown, void]) => {
-      items = Array.isArray(data) ? (data as DiscoverFeedItem[]) : [];
-      if (!items.length) return;
-      itemById.clear();
-      for (const w of items) itemById.set(w.id, w);
+  const bootFeed = () => {
+    feed.setAttribute('aria-busy', 'true');
+    Promise.all([
+      fetch('/discover-feed.json').then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      }),
+      avifCheck,
+    ])
+      .then(([data]: [unknown, void]) => {
+        items = Array.isArray(data) ? (data as DiscoverFeedItem[]) : [];
+        if (!items.length) throw new Error('Empty feed');
+        itemById.clear();
+        for (const w of items) itemById.set(w.id, w);
 
-      const params = new URLSearchParams(window.location.search);
-      const orientParam = (params.get('orient') || '').toLowerCase().trim();
-      if (orientParam === 'portrait' || orientParam === 'landscape') {
-        mode = orientParam;
-        shell.querySelectorAll<HTMLElement>('[data-mode]').forEach((x) => {
-          x.setAttribute('aria-pressed', String(x.getAttribute('data-mode') === mode));
-        });
-      }
-      const colParam = params.get('collection') || '';
-      if (colParam && items.some((w) => w.collections?.includes(colParam))) {
-        filters.collection = colParam;
-      }
-      const tagParam = (params.get('tag') || '').toLowerCase().trim();
-      if (tagParam && items.some((w) => w.tags?.some((t) => t.toLowerCase() === tagParam))) {
-        filters.tag = tagParam;
-      }
-      const moodParam = (params.get('mood') || '').toLowerCase().trim() as DiscoverMood;
-      if (DISCOVER_MOODS.some((m) => m.id === moodParam && m.id !== 'all')) {
-        filters.mood = moodParam;
-        toggleMoodStrip(true);
-      }
-      const catParam = (params.get('cat') || '').toLowerCase().trim() as DiscoverMood;
-      if (filters.mood === 'all' && catParam && DISCOVER_MOODS.some((m) => m.id === catParam && m.id !== 'all')) {
-        filters.mood = catParam;
-        toggleMoodStrip(true);
-      }
-      const colorParam = (params.get('color') || '').toLowerCase().trim();
-      if (colorParam && items.some((w) => (w.colorFamily || '').toLowerCase() === colorParam)) {
-        filters.color = colorParam;
-      }
-      const fromParam = (params.get('from') || '').trim();
-      const seedItem = fromParam ? itemById.get(fromParam) : undefined;
-      if (seedItem) {
-        // In-session similarity seed from a wallpaper page (does not overwrite persisted taste profile).
-        tasteProfile = applyTasteSignal(tasteProfile, seedItem, 'more');
-        if (!filters.collection && !filters.tag && !filters.color && filters.mood === 'all') {
-          const seedTags = (seedItem.tags || []).map((t) => t.toLowerCase());
-          const seedCat = (seedItem.category || '').toLowerCase() as DiscoverMood;
-          const genericSkip = new Set(['desktop', 'phone', '4k', '2k', 'hd', 'minimal', 'modern', 'calm', 'dark', 'light', 'aesthetic', 'wallpaper', 'amoled', 'oled']);
-          const specificTag = seedTags.find(
-            (t) => !genericSkip.has(t) && items.filter((w) => (w.tags || []).some((x) => x.toLowerCase() === t)).length >= 6,
-          );
-          if (seedTags.includes('amoled') || seedTags.includes('oled')) {
-            filters.mood = 'amoled';
-            toggleMoodStrip(true);
-          } else if (specificTag && !DISCOVER_MOODS.some((m) => m.id === seedCat && m.id !== 'all')) {
-            filters.tag = specificTag;
-          } else if (DISCOVER_MOODS.some((m) => m.id === seedCat && m.id !== 'all')) {
-            filters.mood = seedCat;
-            toggleMoodStrip(true);
-          } else if (seedItem.colorFamily) {
-            filters.color = seedItem.colorFamily.toLowerCase();
+        const params = new URLSearchParams(window.location.search);
+        const orientParam = (params.get('orient') || '').toLowerCase().trim();
+        if (orientParam === 'portrait' || orientParam === 'landscape') {
+          mode = orientParam;
+          shell.querySelectorAll<HTMLElement>('[data-mode]').forEach((x) => {
+            x.setAttribute('aria-pressed', String(x.getAttribute('data-mode') === mode));
+          });
+        }
+        const colParam = params.get('collection') || '';
+        if (colParam && items.some((w) => w.collections?.includes(colParam))) {
+          filters.collection = colParam;
+        }
+        const tagParam = (params.get('tag') || '').toLowerCase().trim();
+        if (tagParam && items.some((w) => w.tags?.some((t) => t.toLowerCase() === tagParam))) {
+          filters.tag = tagParam;
+        }
+        const moodParam = (params.get('mood') || '').toLowerCase().trim() as DiscoverMood;
+        if (DISCOVER_MOODS.some((m) => m.id === moodParam && m.id !== 'all')) {
+          filters.mood = moodParam;
+          toggleMoodStrip(true);
+        }
+        const catParam = (params.get('cat') || '').toLowerCase().trim() as DiscoverMood;
+        if (filters.mood === 'all' && catParam && DISCOVER_MOODS.some((m) => m.id === catParam && m.id !== 'all')) {
+          filters.mood = catParam;
+          toggleMoodStrip(true);
+        }
+        const colorParam = (params.get('color') || '').toLowerCase().trim();
+        if (colorParam && items.some((w) => (w.colorFamily || '').toLowerCase() === colorParam)) {
+          filters.color = colorParam;
+        }
+        const fromParam = (params.get('from') || '').trim();
+        const seedItem = fromParam ? itemById.get(fromParam) : undefined;
+        if (seedItem) {
+          // In-session similarity seed from a wallpaper page (does not overwrite persisted taste profile).
+          tasteProfile = applyTasteSignal(tasteProfile, seedItem, 'more');
+          if (!filters.collection && !filters.tag && !filters.color && filters.mood === 'all') {
+            const seedTags = (seedItem.tags || []).map((t) => t.toLowerCase());
+            const seedCat = (seedItem.category || '').toLowerCase() as DiscoverMood;
+            const genericSkip = new Set(['desktop', 'phone', '4k', '2k', 'hd', 'minimal', 'modern', 'calm', 'dark', 'light', 'aesthetic', 'wallpaper', 'amoled', 'oled']);
+            const specificTag = seedTags.find(
+              (t) => !genericSkip.has(t) && items.filter((w) => (w.tags || []).some((x) => x.toLowerCase() === t)).length >= 6,
+            );
+            if (seedTags.includes('amoled') || seedTags.includes('oled')) {
+              filters.mood = 'amoled';
+              toggleMoodStrip(true);
+            } else if (specificTag && !DISCOVER_MOODS.some((m) => m.id === seedCat && m.id !== 'all')) {
+              filters.tag = specificTag;
+            } else if (DISCOVER_MOODS.some((m) => m.id === seedCat && m.id !== 'all')) {
+              filters.mood = seedCat;
+              toggleMoodStrip(true);
+            } else if (seedItem.colorFamily) {
+              filters.color = seedItem.colorFamily.toLowerCase();
+            }
           }
         }
-      }
-      syncFilterChrome();
+        syncFilterChrome();
 
-      const start = params.get('w') || undefined;
-      reset(start, !start && seedItem ? seedItem.id : undefined);
-      feed.setAttribute('aria-busy', 'false');
-    })
-    .catch((e) => {
-      console.error('Feed failed to start', e);
-      feed.setAttribute('aria-busy', 'false');
-    });
+        const start = params.get('w') || undefined;
+        reset(start, !start && seedItem ? seedItem.id : undefined);
+        feed.setAttribute('aria-busy', 'false');
+      })
+      .catch(() => {
+        feed.setAttribute('aria-busy', 'false');
+        feed.innerHTML = `<div class="feed-empty" role="alert"><p>Could not load the wallpaper feed right now. Check your connection and try again.</p><button type="button" class="btn" id="feed-retry-btn">Retry</button></div>`;
+        feed.querySelector('#feed-retry-btn')?.addEventListener('click', () => {
+          feed.innerHTML = '';
+          bootFeed();
+        });
+      });
+  };
+  bootFeed();
 }

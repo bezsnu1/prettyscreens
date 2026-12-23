@@ -50,6 +50,7 @@ if (root) {
   let showMask = false;
   let exporting = false;
   let loadSeq = 0;
+  let sliderRaf = 0;
   const objectUrls: string[] = [];
 
   const updateKpis = (metrics: AmoledBlackMetrics, origW: number, origH: number) => {
@@ -149,7 +150,12 @@ if (root) {
 
   thresholdInput?.addEventListener('input', () => {
     threshold = clampBlackThreshold(Number(thresholdInput.value));
-    renderPreview();
+    if (thresholdOut) thresholdOut.textContent = `${threshold} / 255`;
+    if (sliderRaf) return;
+    sliderRaf = requestAnimationFrame(() => {
+      sliderRaf = 0;
+      renderPreview();
+    });
   });
 
   featherInput?.addEventListener('change', () => {
@@ -198,12 +204,9 @@ if (root) {
       if (!ctx) throw new Error('Canvas unavailable');
       ctx.drawImage(currentImage, 0, 0, w, h);
       const srcData = ctx.getImageData(0, 0, w, h);
-      const { outRgba, metrics } = applyTrueBlackThreshold(
-        new Uint8ClampedArray(srcData.data),
-        threshold,
-        softFeather,
-      );
-      ctx.putImageData(new ImageData(new Uint8ClampedArray(outRgba), w, h), 0, 0);
+      const { outRgba, metrics } = applyTrueBlackThreshold(srcData.data, threshold, softFeather);
+      srcData.data.set(outRgba);
+      ctx.putImageData(srcData, 0, 0);
       const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
       if (!blob) throw new Error('Export failed');
       const url = URL.createObjectURL(blob);

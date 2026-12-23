@@ -14,7 +14,48 @@ export const UPSERT_HIT_SQL =
 const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store',
   'X-Content-Type-Options': 'nosniff',
+  'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer',
 };
+
+/**
+ * Read a request body stream safely with a strict UTF-8 byte ceiling (guards chunked bodies without Content-Length).
+ * @param {Request} request
+ * @param {number} maxBytes
+ * @returns {Promise<{ ok: true, text: string } | { ok: false, status: number }>}
+ */
+async function readBoundedText(request, maxBytes) {
+  if (!request.body) {
+    return { ok: true, text: '' };
+  }
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) {
+        total += value.byteLength;
+        if (total > maxBytes) {
+          await reader.cancel().catch(() => {});
+          return { ok: false, status: 413 };
+        }
+        chunks.push(value);
+      }
+    }
+  } catch {
+    return { ok: false, status: 400 };
+  }
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return { ok: true, text: new TextDecoder().decode(merged) };
+}
 
 /**
  * Validate and normalize a raw JSON payload for POST /api/hit.
@@ -25,7 +66,7 @@ export function parseHitPayload(raw) {
   if (typeof raw !== 'string' || raw.length === 0) {
     return { ok: false, status: 400, error: 'Empty body' };
   }
-  if (raw.length > MAX_BODY_BYTES) {
+  if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) {
     return { ok: false, status: 413, error: 'Payload too large' };
   }
   let data;
@@ -86,7 +127,7 @@ export async function handleHitRequest(request, env, now = new Date()) {
 
   const url = new URL(request.url);
   const origin = request.headers.get('origin');
-  if (origin && origin !== url.origin) {
+  if (!origin || origin !== url.origin) {
     return new Response(null, { status: 403, headers: NO_STORE_HEADERS });
   }
 
@@ -104,14 +145,12 @@ export async function handleHitRequest(request, env, now = new Date()) {
     }
   }
 
-  let raw = '';
-  try {
-    raw = await request.text();
-  } catch {
-    return new Response(null, { status: 400, headers: NO_STORE_HEADERS });
+  const bodyRes = await readBoundedText(request, MAX_BODY_BYTES);
+  if (!bodyRes.ok) {
+    return new Response(null, { status: bodyRes.status, headers: NO_STORE_HEADERS });
   }
 
-  const parsed = parseHitPayload(raw);
+  const parsed = parseHitPayload(bodyRes.text);
   if (!parsed.ok) {
     return new Response(null, { status: parsed.status, headers: NO_STORE_HEADERS });
   }

@@ -95,7 +95,6 @@
   border-radius: 999px;
   border: 1px solid var(--border-strong);
   background: var(--glass-bg);
-  -webkit-backdrop-filter: saturate(180%) blur(18px);
   backdrop-filter: saturate(180%) blur(18px);
   color: var(--text);
   box-shadow: var(--shadow-glass);

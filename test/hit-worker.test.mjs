@@ -66,11 +66,14 @@ test('handleHitRequest records atomic UTC daily upsert for application/json and 
 
   const reqBeaconText = new Request('https://prettyscreens.com/api/hit', {
     method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+    headers: { 'Content-Type': 'text/plain;charset=UTF-8', Origin: 'https://prettyscreens.com' },
     body: JSON.stringify({ slug: 'quiet-lake-4k', event: 'save' }),
   });
   const res2 = await handleHitRequest(reqBeaconText, { STATS_DB: db }, fixedNow);
   assert.equal(res2.status, 204);
+  assert.equal(res2.headers.get('x-frame-options'), 'DENY');
+  assert.equal(res2.headers.get('referrer-policy'), 'no-referrer');
+  assert.ok((res2.headers.get('strict-transport-security') || '').includes('max-age='));
 
   assert.equal(db.calls.length, 2);
   assert.equal(db.calls[0].sql, UPSERT_HIT_SQL);
@@ -93,6 +96,33 @@ test('worker guards methods, cross-origin POSTs, unknown /api/ routes, and falls
 
   const getHit = await worker.fetch(new Request('https://prettyscreens.com/api/hit', { method: 'GET' }), env);
   assert.equal(getHit.status, 405);
+
+  const missingOrigin = await worker.fetch(
+    new Request('https://prettyscreens.com/api/hit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slug: 'quiet-lake-4k', event: 'save' }),
+    }),
+    env,
+  );
+  assert.equal(missingOrigin.status, 403);
+
+  const oversizedStream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array(600).fill(97));
+      controller.close();
+    },
+  });
+  const streamTooLarge = await worker.fetch(
+    new Request('https://prettyscreens.com/api/hit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://prettyscreens.com' },
+      body: oversizedStream,
+      duplex: 'half',
+    }),
+    env,
+  );
+  assert.equal(streamTooLarge.status, 413);
 
   const crossOrigin = await worker.fetch(
     new Request('https://prettyscreens.com/api/hit', {

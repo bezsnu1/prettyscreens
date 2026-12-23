@@ -95,13 +95,21 @@ if (grid && status && emptyEl) {
 
   let activeSharedSlugs: string[] = [];
 
+  const RESERVED_FOLDERS = new Set(['all', '__proto__', 'constructor', 'prototype']);
+  const isValidFolderName = (name: string) => Boolean(name) && !RESERVED_FOLDERS.has(name.toLowerCase());
+
   let indexPromise: Promise<SearchIndexItem[]> | null = null;
   const loadIndex = () => {
     if (!indexPromise) {
-      indexPromise = fetch(getSearchIndexUrl()).then((r) => {
-        if (!r.ok) throw new Error('Failed to load index');
-        return r.json() as Promise<SearchIndexItem[]>;
-      });
+      indexPromise = fetch(getSearchIndexUrl())
+        .then((r) => {
+          if (!r.ok) throw new Error('Failed to load index');
+          return r.json() as Promise<SearchIndexItem[]>;
+        })
+        .catch((err) => {
+          indexPromise = null;
+          throw err;
+        });
     }
     return indexPromise;
   };
@@ -302,9 +310,12 @@ if (grid && status && emptyEl) {
 
   newFolderBtn?.addEventListener('click', () => {
     const name = (window.prompt('New folder name (e.g. Work Desktop, Phone Lock):') || '').trim().slice(0, 28);
-    if (!name) return;
+    if (!isValidFolderName(name)) {
+      if (name) window.whToast?.('That folder name is reserved');
+      return;
+    }
     const folders = readFolders();
-    if (!folders[name]) folders[name] = [];
+    if (!Object.prototype.hasOwnProperty.call(folders, name)) folders[name] = [];
     saveFolders(folders);
     activeFolder = name;
     window.whToast?.(`Created folder "${name}"`);
@@ -336,8 +347,11 @@ if (grid && status && emptyEl) {
     const names = Object.keys(folders);
     const promptHint = names.length ? `Existing: ${names.join(', ')}` : 'e.g. Work Desktop';
     const targetName = (window.prompt(`Add wallpaper to folder (${promptHint}):`, names[0] || 'Favorites') || '').trim().slice(0, 28);
-    if (!targetName) return;
-    const list = Array.isArray(folders[targetName]) ? folders[targetName] : [];
+    if (!isValidFolderName(targetName)) {
+      if (targetName) window.whToast?.('That folder name is reserved');
+      return;
+    }
+    const list = Object.prototype.hasOwnProperty.call(folders, targetName) && Array.isArray(folders[targetName]) ? folders[targetName] : [];
     if (!list.includes(slug)) list.unshift(slug);
     folders[targetName] = list;
     saveFolders(folders);
@@ -395,8 +409,9 @@ if (grid && status && emptyEl) {
       if (parsedObj?.folders && typeof parsedObj.folders === 'object' && !Array.isArray(parsedObj.folders)) {
         const curFolders = readFolders();
         for (const [k, v] of Object.entries(parsedObj.folders as Record<string, unknown>)) {
-          if (Array.isArray(v)) {
-            curFolders[String(k).slice(0, 28)] = v
+          const cleanName = String(k).trim().slice(0, 28);
+          if (Array.isArray(v) && isValidFolderName(cleanName)) {
+            curFolders[cleanName] = v
               .filter((s): s is string => typeof s === 'string' && /^[a-z0-9-]+$/i.test(s))
               .slice(0, 100);
           }
@@ -451,8 +466,10 @@ if (grid && status && emptyEl) {
 
   clearBtn?.addEventListener('click', () => {
     if (!window.confirm('Remove every saved wallpaper from this browser?')) return;
-    localStorage.removeItem(SAVED_KEY);
-    localStorage.removeItem(FOLDERS_KEY);
+    try {
+      localStorage.removeItem(SAVED_KEY);
+      localStorage.removeItem(FOLDERS_KEY);
+    } catch {}
     activeFolder = 'all';
     window.dispatchEvent(new Event('wh-saved-updated'));
     window.whToast?.('Cleared saved bookmarks');
@@ -460,7 +477,9 @@ if (grid && status && emptyEl) {
   });
 
   clearRecentBtn?.addEventListener('click', () => {
-    localStorage.removeItem(RECENT_KEY);
+    try {
+      localStorage.removeItem(RECENT_KEY);
+    } catch {}
     window.whToast?.('Cleared viewing history');
     void render();
   });
