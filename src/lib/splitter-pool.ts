@@ -1,3 +1,10 @@
+import {
+  computeMultiSplitLayout,
+  type MonitorSpec,
+  type SplitArrangement,
+  type VerticalAlign,
+} from './tools-math.ts';
+
 export type SplitterPickerCategory =
   | 'all'
   | '32-9'
@@ -19,10 +26,25 @@ export interface SplitterPoolCandidate {
   orientation: string;
   width: number;
   height: number;
+  code?: boolean;
+}
+
+export interface SplitterSetupTarget {
+  monitors: readonly MonitorSpec[];
+  arrangement: SplitArrangement;
+  bezelGap?: number;
+  usePhysicalScale?: boolean;
+  align?: VerticalAlign;
+}
+
+export interface SplitterPoolResult<T extends SplitterPoolCandidate> {
+  items: T[];
+  sharpCount: number;
+  fallbackNotice: string | null;
 }
 
 export const SPLITTER_PICKER_CATEGORIES: ReadonlyArray<{ id: SplitterPickerCategory; label: string }> = [
-  { id: 'all', label: 'All Wide' },
+  { id: 'all', label: 'Best Fit (100%)' },
   { id: '32-9', label: '32:9 Dual' },
   { id: '21-9', label: '21:9 Ultrawide' },
   { id: '4k', label: '4K Desktop' },
@@ -45,8 +67,57 @@ export function getSplitterFormatBadge(width: number, height: number): SplitterF
 
 export function isEligibleSplitterWallpaper(item: SplitterPoolCandidate): boolean {
   if (item.orientation !== 'landscape') return false;
+  if (item.code) return false;
   if (item.category === 'motivation') return false;
   if (item.tags?.some((t) => t.toLowerCase() === 'motivation')) return false;
+  return true;
+}
+
+export function isWideSideBySideSetup(setup: SplitterSetupTarget): boolean {
+  if (setup.arrangement === 'stacked') return false;
+  if (!setup.monitors.length) return true;
+  return !setup.monitors.some((m) => m.height > m.width);
+}
+
+export function evaluateCandidateSharpness(
+  item: Pick<SplitterPoolCandidate, 'width' | 'height'>,
+  setup: SplitterSetupTarget,
+): { level: 'sharp' | 'good' | 'soft'; ratio: number; totalW: number; totalH: number } {
+  const layout = computeMultiSplitLayout({
+    imgW: item.width,
+    imgH: item.height,
+    monitors: [...setup.monitors],
+    arrangement: setup.arrangement,
+    bezelGap: setup.bezelGap ?? 40,
+    usePhysicalScale: Boolean(setup.usePhysicalScale),
+    align: setup.align ?? 'center',
+    zoom: 100,
+  });
+  return {
+    level: layout.sharpness.level,
+    ratio: layout.sharpness.ratio,
+    totalW: layout.totalW,
+    totalH: layout.totalH,
+  };
+}
+
+/**
+ * Returns true when a wallpaper achieves native Sharp · 1:1 (no upscaling) for the active monitor setup.
+ * For wide side-by-side setups (Dual 1080p, Dual 1440p, Triple), also rejects narrow 16:9 frames
+ * that would crop away >50% of the vertical scene unless `allowStandardAspect` is explicitly set.
+ */
+export function isSharpFitForSetup(
+  item: Pick<SplitterPoolCandidate, 'width' | 'height'>,
+  setup: SplitterSetupTarget,
+  options: { allowStandardAspect?: boolean } = {},
+): boolean {
+  const res = evaluateCandidateSharpness(item, setup);
+  if (res.level !== 'sharp') return false;
+  if (!options.allowStandardAspect && isWideSideBySideSetup(setup)) {
+    const setupRatio = res.totalW / Math.max(1, res.totalH);
+    const itemRatio = item.width / Math.max(1, item.height);
+    if (setupRatio >= 2.8 && itemRatio < 2.0) return false;
+  }
   return true;
 }
 
@@ -97,24 +168,98 @@ function tierForSort(item: SplitterPoolCandidate, preferTall: boolean): number {
   return 3;
 }
 
+function sortByTier<T extends SplitterPoolCandidate>(items: readonly T[], category: SplitterPickerCategory, preferTall: boolean): T[] {
+  return items
+    .map((item, idx) => ({ item, idx, tier: tierForSort(item, category === 'all' ? preferTall : false) }))
+    .sort((a, b) => a.tier - b.tier || a.idx - b.idx)
+    .map((entry) => entry.item);
+}
+
+/**
+ * Resolves the active splitter wallpaper pool with optional dynamic 100% Sharp (1:1) filtering.
+ * For extreme setups (e.g. Dual 4K 7680px, Triple 1440p) where no catalog image reaches 1:1 yet,
+ * safely falls back to the sharpest native panoramas (32:9 5120×1440+ for wide, 4K for tall/stacked)
+ * instead of showing an empty list or soft 16:9 crops.
+ */
+export function resolveSplitterPool<T extends SplitterPoolCandidate>(
+  items: readonly T[],
+  options: {
+    category?: SplitterPickerCategory;
+    query?: string;
+    preferTall?: boolean;
+    sharpOnly?: boolean;
+    setup?: SplitterSetupTarget;
+  } = {},
+): SplitterPoolResult<T> {
+  const category = options.category ?? 'all';
+  const query = options.query ?? '';
+  const preferTall = Boolean(options.preferTall);
+  const setup = options.setup;
+  const sharpOnly = Boolean(setup && (options.sharpOnly ?? true));
+
+  const eligible = items.filter((item) => isEligibleSplitterWallpaper(item));
+
+  if (!sharpOnly || !setup) {
+    const filtered = eligible.filter((item) => matchesSplitterCategory(item, category) && matchesSplitterQuery(item, query));
+    return {
+      items: sortByTier(filtered, category, preferTall),
+      sharpCount: filtered.length,
+      fallbackNotice: null,
+    };
+  }
+
+  const allowStd = category === '4k';
+  const sharpAll = eligible.filter((item) => isSharpFitForSetup(item, setup, { allowStandardAspect: allowStd }));
+
+  if (sharpAll.length > 0) {
+    const matched = sharpAll.filter((item) => matchesSplitterCategory(item, category) && matchesSplitterQuery(item, query));
+    return {
+      items: sortByTier(matched, category, preferTall),
+      sharpCount: matched.length,
+      fallbackNotice: null,
+    };
+  }
+
+  // Extreme resolution fallback (e.g. Dual 4K 7680x2160, Triple 1440p, Stacked 1440p):
+  // never return an empty catalog and never mix in narrow/low-res images on wide setups.
+  const wideSideBySide = isWideSideBySideSetup(setup);
+  const sampleEval = evaluateCandidateSharpness({ width: 5120, height: 1440 }, setup);
+  let fallbackBase: T[];
+  let fallbackNotice: string;
+
+  if (wideSideBySide) {
+    fallbackBase = eligible.filter((item) => item.width >= 5120 && item.width / Math.max(1, item.height) >= 2.8);
+    if (!fallbackBase.length) {
+      fallbackBase = eligible.filter((item) => item.width / Math.max(1, item.height) >= 2.0);
+    }
+    fallbackNotice = `Showing widest 5120×1440 panoramas for ${sampleEval.totalW}px setup`;
+  } else {
+    fallbackBase = eligible.filter((item) => item.width >= 3840 && item.height >= 2160);
+    if (!fallbackBase.length) {
+      fallbackBase = eligible.filter((item) => item.width >= 3840);
+    }
+    fallbackNotice = `Showing sharpest 4K wallpapers for ${sampleEval.totalW}×${sampleEval.totalH} setup`;
+  }
+
+  const matched = fallbackBase.filter((item) => matchesSplitterCategory(item, category) && matchesSplitterQuery(item, query));
+  return {
+    items: sortByTier(matched, category, preferTall),
+    sharpCount: 0,
+    fallbackNotice,
+  };
+}
+
 export function filterSplitterPool<T extends SplitterPoolCandidate>(
   items: readonly T[],
   options: {
     category?: SplitterPickerCategory;
     query?: string;
     preferTall?: boolean;
+    sharpOnly?: boolean;
+    setup?: SplitterSetupTarget;
   } = {},
 ): T[] {
-  const category = options.category ?? 'all';
-  const query = options.query ?? '';
-  const preferTall = Boolean(options.preferTall);
-
-  const filtered = items.filter((item) => matchesSplitterCategory(item, category) && matchesSplitterQuery(item, query));
-  // Stable sort preserving curated/input order within each aspect-ratio tier.
-  return filtered
-    .map((item, idx) => ({ item, idx, tier: tierForSort(item, category === 'all' ? preferTall : false) }))
-    .sort((a, b) => a.tier - b.tier || a.idx - b.idx)
-    .map((entry) => entry.item);
+  return resolveSplitterPool(items, options).items;
 }
 
 export function shuffleList<T>(items: readonly T[], rng: () => number = Math.random): T[] {

@@ -1,11 +1,11 @@
 ---
-import { curateOrder, getBrowseWallpapers, img } from '../lib/utils';
+import { curateOrder, getBrowseWallpapers, img, isCodeArt } from '../lib/utils';
 import { pickPrimaryImageDownload } from '../lib/image-seo';
 import { SPLITTER_PRESETS, resolveSplitterPreset } from '../lib/tools-math';
 import {
   SPLITTER_PICKER_CATEGORIES,
-  filterSplitterPool,
   getSplitterFormatBadge,
+  resolveSplitterPool,
   type SplitterPickerCategory,
 } from '../lib/splitter-pool';
 
@@ -37,27 +37,46 @@ const m2 = initialMonitors[2] ?? { label: 'Right', width: 2560, height: 1440, di
 const presetGroupOf = (p: (typeof SPLITTER_PRESETS)[number]) =>
   p.arrangement === 'stacked' ? 'stacked' : p.monitors.length >= 3 ? 'triple' : 'dual';
 
-// Strict /motivation/ isolation via getBrowseWallpapers().
-const allCurated = curateOrder(await getBrowseWallpapers()).map((w) => {
-  const primary = pickPrimaryImageDownload(w.data) ?? w.data.downloads[0];
-  return {
-    slug: w.id,
-    title: w.data.title,
-    category: w.data.category,
-    tags: w.data.tags,
-    orientation: w.data.orientation,
-    thumb: img(w.data.thumb),
-    full: img(primary.file),
-    width: primary.width,
-    height: primary.height,
-    badge: getSplitterFormatBadge(primary.width, primary.height),
-  };
-});
+// Strict /motivation/ isolation via getBrowseWallpapers(), excluding legacy procedural code art.
+const allCurated = curateOrder(await getBrowseWallpapers())
+  .filter((w) => !isCodeArt(w.id))
+  .map((w) => {
+    const primary = pickPrimaryImageDownload(w.data) ?? w.data.downloads[0];
+    return {
+      slug: w.id,
+      title: w.data.title,
+      category: w.data.category,
+      tags: w.data.tags,
+      orientation: w.data.orientation,
+      thumb: img(w.data.thumb),
+      full: img(primary.file),
+      width: primary.width,
+      height: primary.height,
+      badge: getSplitterFormatBadge(primary.width, primary.height),
+    };
+  });
 
-const initialPool = filterSplitterPool(allCurated, {
+const initialPoolResult = resolveSplitterPool(allCurated, {
   category: defaultPickerTab,
   preferTall,
+  sharpOnly: true,
+  setup: {
+    monitors: initialMonitors.map((m, idx) => ({
+      id: `m${idx + 1}`,
+      label: m.label,
+      width: m.width,
+      height: m.height,
+      diagonalIn: m.diagonalIn,
+      offsetY: m.offsetY ?? 0,
+    })),
+    arrangement: activePreset.arrangement,
+    bezelGap: initialBezel,
+    usePhysicalScale: activePreset.usePhysicalScale,
+    align: 'center',
+  },
 });
+const initialPool = initialPoolResult.items;
+const initialFallbackNotice = initialPoolResult.fallbackNotice;
 const INITIAL_SHOW = 24;
 const pickerItems = initialPool.slice(0, INITIAL_SHOW);
 const initialTotal = initialPool.length;
@@ -447,7 +466,17 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
       <div class="split-picker-top">
         <div class="split-picker-title-row">
           <span class="split-label">Try a verified PrettyScreens wallpaper (1-click load)</span>
-          <span class="split-picker-count" id="split-picker-count">{initialTotal} wallpapers</span>
+          <span class="split-picker-count" id="split-picker-count">{initialTotal} {initialTotal === 1 ? 'wallpaper' : 'wallpapers'}</span>
+          <button
+            type="button"
+            class="split-pill split-pill-sm split-sharp-toggle"
+            id="split-sharp-only"
+            aria-pressed="true"
+            title="Show only wallpapers that reach 100% native Sharp 1:1 on your selected monitors"
+          >
+            <span class="split-sharp-dot" aria-hidden="true"></span>
+            <span>100% Sharp Only</span>
+          </button>
         </div>
 
         <div class="split-picker-controls">
@@ -455,7 +484,7 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
             type="search"
             id="split-picker-search"
             class="split-picker-search"
-            placeholder="Search 400+ wallpapers (e.g. aurora, car, jet, forest)…"
+            placeholder="Search wallpapers (e.g. aurora, car, jet, forest)…"
             aria-label="Search wallpapers in splitter gallery"
             autocomplete="off"
           />
@@ -489,6 +518,10 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
           </button>
         ))}
       </div>
+
+      <p class="split-picker-notice" id="split-picker-notice" hidden={!initialFallbackNotice || undefined}>
+        {initialFallbackNotice || ''}
+      </p>
     </div>
 
     <div class="split-picker-grid" id="split-picker-grid">

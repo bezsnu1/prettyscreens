@@ -22,11 +22,12 @@ import {
 } from '../lib/tools-math';
 import {
   drawFromShuffleDeck,
-  filterSplitterPool,
   getSplitterFormatBadge,
+  resolveSplitterPool,
   shuffleList,
   stepInPool,
   type SplitterPickerCategory,
+  type SplitterSetupTarget,
 } from '../lib/splitter-pool';
 import { escHtml, getSearchIndexUrl, type SearchIndexItem } from './shared';
 
@@ -77,6 +78,8 @@ if (root) {
   const pickerSearchInput = document.getElementById('split-picker-search') as HTMLInputElement | null;
   const pickerShuffleBtn = document.getElementById('split-picker-shuffle') as HTMLButtonElement | null;
   const pickerCountEl = document.getElementById('split-picker-count');
+  const sharpOnlyBtn = document.getElementById('split-sharp-only') as HTMLButtonElement | null;
+  const pickerNoticeEl = document.getElementById('split-picker-notice');
   const dlZipBtn = document.getElementById('split-dl-zip') as HTMLButtonElement | null;
   const dlZipTitle = document.getElementById('split-dl-zip-title');
   const dlSpanBtn = document.getElementById('split-dl-span') as HTMLButtonElement | null;
@@ -733,6 +736,7 @@ if (root) {
       syncLayoutButtons();
       syncPresetButtons('custom');
       renderPreview();
+      syncPoolForSetupChange();
     });
   });
 
@@ -741,6 +745,7 @@ if (root) {
       const id = btn.getAttribute('data-split-preset') || 'dual-1440p';
       applyPreset(id);
       renderPreview();
+      syncPoolForSetupChange();
     });
   });
 
@@ -753,6 +758,7 @@ if (root) {
       customPositions = null;
       syncPresetButtons('custom');
       renderPreview();
+      syncPoolForSetupChange();
       setStatus(`Rotated monitor ${idx + 1} to ${m.w.value}×${m.h.value}.`);
     });
 
@@ -761,12 +767,14 @@ if (root) {
         customPositions = null;
         syncPresetButtons('custom');
         renderPreview();
+        syncPoolForSetupChange();
       });
     });
     [m.w, m.h].forEach((inp) => {
       inp?.addEventListener('change', () => {
         if (inp) inp.value = String(clampToolDim(Number(inp.value), 1920));
         renderPreview();
+        syncPoolForSetupChange();
       });
     });
   });
@@ -788,14 +796,20 @@ if (root) {
     customPositions = null;
     syncPresetButtons('custom');
     renderPreview();
+    syncPoolForSetupChange();
     setStatus('Swapped monitor order.');
   });
 
   ppiToggle?.addEventListener('change', () => {
     customPositions = null;
     renderPreview();
+    syncPoolForSetupChange();
   });
-  [bezelInput, zoomInput, panXInput, panYInput, dimInput].forEach((inp) => {
+  bezelInput?.addEventListener('input', () => {
+    renderPreview();
+    syncPoolForSetupChange();
+  });
+  [zoomInput, panXInput, panYInput, dimInput].forEach((inp) => {
     inp?.addEventListener('input', renderPreview);
   });
 
@@ -818,6 +832,7 @@ if (root) {
       if (!bezelInput) return;
       bezelInput.value = String(clampBezelGap(Number(btn.getAttribute('data-qbezel') || '0')));
       renderPreview();
+      syncPoolForSetupChange();
     });
   });
 
@@ -857,6 +872,7 @@ if (root) {
     align = 'center';
     alignBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-split-align') === 'center')));
     renderPreview();
+    syncPoolForSetupChange();
     setStatus('Reset framing & screen positions to defaults.');
   });
 
@@ -883,6 +899,7 @@ if (root) {
           syncLayoutButtons();
           syncPresetButtons('custom');
           renderPreview();
+          syncPoolForSetupChange();
           const msg = `Detected ${ordered.length} connected monitors automatically.`;
           setStatus(msg);
           win.whToast?.(msg);
@@ -905,6 +922,7 @@ if (root) {
     customPositions = null;
     syncPresetButtons('custom');
     renderPreview();
+    syncPoolForSetupChange();
     const msg = `Applied your current screen (${m.physicalW}×${m.physicalH}, ${m.aspectRatio}) to Monitor 1.`;
     setStatus(msg);
     win.whToast?.(msg);
@@ -1135,18 +1153,25 @@ if (root) {
   const loadCatalog = (): Promise<SearchIndexItem[]> => {
     if (catalogCache) return Promise.resolve(catalogCache);
     catalogPromise ??= fetch(getSearchIndexUrl())
-      .then((r) => (r.ok ? (r.json() as Promise<SearchIndexItem[]>) : []))
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json() as Promise<SearchIndexItem[]>;
+      })
       .then((raw) => {
         catalogCache = (Array.isArray(raw) ? raw : []).filter(
           (w) =>
             w.orientation === 'landscape' &&
+            !w.code &&
             w.category !== 'motivation' &&
             !(w.tags || []).includes('motivation') &&
             Boolean(w.dl),
         );
         return catalogCache;
       })
-      .catch(() => []);
+      .catch(() => {
+        catalogPromise = null;
+        return [];
+      });
     return catalogPromise;
   };
 
@@ -1172,12 +1197,39 @@ if (root) {
   const PICKER_PAGE_SIZE = 24;
   let activeCategory: SplitterPickerCategory = defaultPickerCat;
   let activeQuery = '';
+  let sharpOnly = true;
   let activeCatItems: SearchIndexItem[] = [];
+  let activeFallbackNotice: string | null = null;
   let activeCatShown = PICKER_PAGE_SIZE;
   let shuffleDeckQueue: string[] = [];
+  let lastSetupKey = '';
 
   const isTallPreferred = (): boolean =>
     arrangement === 'stacked' || getMonitors().some((m) => m.height > m.width);
+
+  const getCurrentSetupTarget = (): SplitterSetupTarget => ({
+    monitors: getMonitors(),
+    arrangement,
+    bezelGap: clampBezelGap(Number(bezelInput?.value)),
+    usePhysicalScale: Boolean(ppiToggle?.checked),
+    align,
+  });
+
+  const computeSetupKey = (): string => {
+    const s = getCurrentSetupTarget();
+    const mons = s.monitors.map((m) => `${m.width}x${m.height}x${m.diagonalIn || 0}`).join('|');
+    return `${s.arrangement}:${s.bezelGap}:${s.usePhysicalScale ? 1 : 0}:${mons}`;
+  };
+
+  const syncSharpOnlyUI = () => {
+    if (sharpOnlyBtn) {
+      sharpOnlyBtn.setAttribute('aria-pressed', String(sharpOnly));
+    }
+    const allCatBtn = pickerCatBtns.find((b) => b.getAttribute('data-picker-cat') === 'all');
+    if (allCatBtn) {
+      allCatBtn.textContent = sharpOnly ? 'Best Fit (100%)' : 'All Wide';
+    }
+  };
 
   const highlightPickerSlug = (slug: string) => {
     if (!pickerGrid) return;
@@ -1195,12 +1247,18 @@ if (root) {
   const renderPickerSlice = () => {
     if (!pickerGrid) return;
     updatePickerCount(activeCatItems.length);
+    if (pickerNoticeEl) {
+      pickerNoticeEl.textContent = activeFallbackNotice || '';
+      pickerNoticeEl.hidden = !activeFallbackNotice;
+    }
     if (!activeCatItems.length) {
       const qLabel = activeQuery.trim();
       pickerGrid.innerHTML = `<p class="split-picker-empty">${
         qLabel
-          ? `No wallpapers match “${escHtml(qLabel)}”. Try another keyword or switch to All Wide.`
-          : 'No wallpapers in this category yet.'
+          ? `No wallpapers match “${escHtml(qLabel)}”. Try another keyword or switch to ${sharpOnly ? 'Best Fit (100%)' : 'All Wide'}.`
+          : sharpOnly && activeCategory !== 'all'
+            ? 'No wallpapers in this tab reach 100% Sharp (1:1) on your current monitors. Switch to Best Fit (100%) or turn off 100% Sharp Only.'
+            : 'No wallpapers in this category yet.'
       }</p>`;
       if (pickerMoreBtn) pickerMoreBtn.hidden = true;
       return;
@@ -1227,11 +1285,16 @@ if (root) {
 
   const rebuildActivePool = async (render = true): Promise<SearchIndexItem[]> => {
     const list = await loadCatalog();
-    activeCatItems = filterSplitterPool(list, {
+    lastSetupKey = computeSetupKey();
+    const res = resolveSplitterPool(list, {
       category: activeCategory,
       query: activeQuery,
       preferTall: isTallPreferred(),
+      sharpOnly,
+      setup: getCurrentSetupTarget(),
     });
+    activeCatItems = res.items;
+    activeFallbackNotice = res.fallbackNotice;
     shuffleDeckQueue = [];
     if (render) {
       activeCatShown = PICKER_PAGE_SIZE;
@@ -1240,9 +1303,30 @@ if (root) {
     return activeCatItems;
   };
 
+  const syncPoolForSetupChange = () => {
+    const nextKey = computeSetupKey();
+    if (nextKey === lastSetupKey) return;
+    lastSetupKey = nextKey;
+    if (!sharpOnly) return;
+    void rebuildActivePool(true);
+  };
+
+  sharpOnlyBtn?.addEventListener('click', () => {
+    sharpOnly = !sharpOnly;
+    syncSharpOnlyUI();
+    void rebuildActivePool(true);
+    setStatus(
+      sharpOnly
+        ? '100% Sharp Only enabled — showing native 1:1 fits for your monitors.'
+        : 'Showing all wide wallpapers (some may upscale on large setups).',
+    );
+  });
+
   const ensureActivePool = async (): Promise<SearchIndexItem[]> => {
-    if (catalogCache && activeCatItems.length > 0) return activeCatItems;
-    if (catalogCache && activeQuery.trim()) return activeCatItems;
+    const key = computeSetupKey();
+    if (catalogCache && lastSetupKey === key && (activeCatItems.length > 0 || activeQuery.trim() || activeCategory !== 'all')) {
+      return activeCatItems;
+    }
     return rebuildActivePool(false);
   };
 
@@ -1368,8 +1452,15 @@ if (root) {
   if (urlState.flipH !== undefined) flipH = urlState.flipH;
   if (urlState.dimPct !== undefined && dimInput) dimInput.value = String(urlState.dimPct);
   syncLayoutButtons();
+  syncSharpOnlyUI();
+  lastSetupKey = computeSetupKey();
 
   const initImage = async () => {
+    if (urlState.preset && urlState.preset !== defaultPresetId) {
+      await rebuildActivePool(true);
+    } else if (urlState.monitors && urlState.monitors.length >= 2) {
+      await rebuildActivePool(true);
+    }
     if (urlState.bg) {
       const existing = pickerGrid?.querySelector<HTMLButtonElement>(`[data-split-pick][data-slug="${CSS.escape(urlState.bg)}"]`);
       if (existing) {

@@ -27,6 +27,7 @@ export interface SearchIndexItem {
   tier?: string | null;
   date?: string;
   excludeFromHome?: boolean;
+  code?: boolean;
 }
 
 export interface DiscoverDownload {

@@ -1005,6 +1005,46 @@ html[data-theme='light'] .split-sharpness[data-level='soft'] { color: #b54708; }
   font-variant-numeric: tabular-nums;
 }
 
+.split-sharp-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+}
+
+.split-sharp-toggle[aria-pressed='true'] {
+  border-color: rgba(48, 209, 88, 0.45);
+  background: rgba(48, 209, 88, 0.12);
+  color: #30d158;
+}
+
+html[data-theme='light'] .split-sharp-toggle[aria-pressed='true'] {
+  border-color: rgba(25, 135, 84, 0.4);
+  background: rgba(25, 135, 84, 0.1);
+  color: #198754;
+}
+
+.split-sharp-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex-shrink: 0;
+}
+
+.split-sharp-toggle[aria-pressed='true'] .split-sharp-dot {
+  background: currentColor;
+}
+
+.split-picker-notice {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.split-picker-notice[hidden] {
+  display: none;
+}
+
 .split-picker-controls {
   display: flex;
   flex-wrap: wrap;
