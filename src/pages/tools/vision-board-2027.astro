@@ -1,0 +1,323 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/tools.css';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+import HubFaq from '../../components/HubFaq.astro';
+import { SITE } from '../../site.config.mjs';
+import {
+  getBrowseWallpapers,
+  img,
+  isExcludedFromHome,
+  isMangaInkWallpaper,
+} from '../../lib/utils';
+import { VISION_BACKGROUNDS, VISION_FORMATS } from '../../lib/vision-board';
+
+const browse = (await getBrowseWallpapers()).filter(
+  (w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w),
+);
+
+const largestFile = (w: (typeof browse)[number]) =>
+  img([...w.data.downloads].sort((a, b) => b.width * b.height - a.width * a.height)[0].file);
+
+const hasAnyTag = (w: (typeof browse)[number], tags: string[]) => {
+  const set = new Set(w.data.tags.map((t) => t.toLowerCase()));
+  return tags.some((t) => set.has(t));
+};
+
+const pickUnique = (filterFn: (w: (typeof browse)[number]) => boolean, count: number, used: Set<string>) => {
+  const out: (typeof browse)[number][] = [];
+  for (const w of browse) {
+    if (out.length >= count) break;
+    if (used.has(w.id)) continue;
+    if (filterFn(w)) {
+      used.add(w.id);
+      out.push(w);
+    }
+  }
+  return out;
+};
+
+const usedIds = new Set<string>();
+const quietLuxuryPool = pickUnique(
+  (w) =>
+    w.data.category === 'architecture' ||
+    hasAnyTag(w, ['quiet-luxury', 'st-moritz', 'travertine', 'warm-neutral', 'linen', 'plaster', 'cozy']),
+  9,
+  usedIds,
+);
+const calmFocusPool = pickUnique(
+  (w) =>
+    w.data.category === 'minimal' ||
+    w.data.category === 'dark' ||
+    hasAnyTag(w, ['minimal', 'amoled', 'oled', 'mist', 'calm', 'fog']),
+  9,
+  usedIds,
+);
+const travelPeaksPool = pickUnique(
+  (w) =>
+    w.data.category === 'nature' &&
+    hasAnyTag(w, ['mountains', 'alpine', 'fjord', 'dolomites', 'lake', 'ocean', 'coast', 'aurora', 'sunrise']),
+  9,
+  usedIds,
+);
+const extraPool = pickUnique(() => true, 9, usedIds);
+
+const curatedPool = [...quietLuxuryPool, ...calmFocusPool, ...travelPeaksPool, ...extraPool].map((w) => ({
+  slug: w.id,
+  title: w.data.title,
+  thumb: img(w.data.thumb),
+  full: largestFile(w),
+  color: w.data.color,
+  category: w.data.category,
+}));
+
+const presets = [
+  {
+    id: 'quiet-luxury',
+    label: 'Quiet Luxury 2027',
+    title: '2027',
+    bg: 'paper' as const,
+    slugs: quietLuxuryPool.map((w) => w.id),
+  },
+  {
+    id: 'calm-focus',
+    label: 'Calm Focus',
+    title: '2027',
+    bg: 'black' as const,
+    slugs: calmFocusPool.map((w) => w.id),
+  },
+  {
+    id: 'travel-peaks',
+    label: 'Travel & Peaks',
+    title: '2027',
+    bg: 'charcoal' as const,
+    slugs: travelPeaksPool.map((w) => w.id),
+  },
+];
+
+const faqs = [
+  {
+    q: 'Are my personal photos uploaded to a server when I make a 2027 vision board?',
+    a: 'No. The 2027 Vision Board Wallpaper Maker runs 100% locally in your browser using HTML5 Canvas. Your personal photos stay on your phone or computer and are never uploaded or stored anywhere.',
+  },
+  {
+    q: 'Which size should I export for my iPhone, Android, or 4K desktop?',
+    a: 'Choose iPhone Lock Screen (1320×2868) for modern iPhones, Android QHD+ (1440×3120) for Galaxy Ultra and Pixel displays, MacBook / 4K Desktop (3840×2160) for laptops and 4K monitors, or iPad Pro (2732×2048) for tablets.',
+  },
+  {
+    q: 'Will the lock-screen clock cover the top row of my vision board?',
+    a: 'No. Portrait phone layouts automatically reserve clean breathing room above the collage grid and optional 2027 heading so your iOS or Android clock stays crisp and unobstructed. Toggle the safe-zone preview to verify before downloading.',
+  },
+  {
+    q: 'Can I mix my own photos with sharp PrettyScreens 4K images?',
+    a: 'Yes. Start from one of the 1-click 2027 aesthetic presets, click any tile on the preview, and either drop your own photos or pick sharp photographic scenes from the curated strip below.',
+  },
+];
+
+const pageUrl = new URL('/tools/vision-board-2027/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Tools', item: new URL('/tools/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: '2027 Vision Board Wallpaper Maker', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: '2027 Vision Board Wallpaper Maker',
+    url: pageUrl,
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any (web browser)',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base
+  title="2027 Vision Board Wallpaper Maker – Free Phone & 4K"
+  description="Create a crisp 2027 vision board wallpaper for iPhone, Android, or 4K desktop in your browser. Mix your photos with 4K picks—zero uploads or watermarks."
+  jsonLd={jsonLd}
+>
+  <nav class="vb-switcher" aria-label="Wallpaper tools">
+    <a href="/create/">Wallpaper Maker</a>
+    <a href="/tools/dual-monitor-splitter/">Splitter</a>
+    <a href="/calendar/">Calendar</a>
+    <a href="/tools/vision-board-2027/" aria-current="page">Vision Board 2027</a>
+  </nav>
+
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/tools/">Tools</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">2027 Vision Board Maker</span>
+  </nav>
+
+  <header class="tool-head tool-head-compact">
+    <div class="tool-head-copy">
+      <h1>2027 Vision Board Wallpaper Maker</h1>
+      <p class="tool-lead">
+        Build a crisp 4, 6, or 9-tile 2027 aesthetic vision board sized for your iPhone lock screen, Android QHD+, iPad, or 4K desktop.
+      </p>
+    </div>
+    <span class="tool-privacy-note">Runs 100% locally in your browser · Zero uploads</span>
+  </header>
+
+  <GuideQuickAnswer text="Pick a 1-click 2027 aesthetic preset or upload your own photos, choose a 4, 6, or 9-tile grid for iPhone (1320×2868), Android (1440×3120), iPad, or 4K Desktop (3840×2160), adjust spacing and corners, and export a sharp watermark-free PNG directly in your browser." />
+
+  <section
+    id="vision-board-app"
+    class="vb-app"
+    data-catalog={JSON.stringify(curatedPool)}
+    data-presets={JSON.stringify(presets)}
+    aria-label="2027 Vision Board Wallpaper Maker"
+  >
+    <div class="vb-workspace">
+      <div class="vb-stage-col">
+        <div class="vb-stage-bar">
+          <div class="vb-presets" role="group" aria-label="1-click aesthetic presets">
+            {presets.map((p, i) => (
+              <button type="button" class="split-pill" data-vb-preset={p.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+                {p.label}
+              </button>
+            ))}
+          </div>
+          <div class="vb-stage-actions">
+            <input id="vb-file" type="file" accept="image/*" multiple hidden />
+            <button type="button" class="split-pill" id="vb-upload-btn">Upload photos</button>
+            <button type="button" class="split-pill" id="vb-shuffle-btn">Shuffle</button>
+          </div>
+        </div>
+
+        <div class="vb-stage" id="vb-stage">
+          <canvas id="vb-canvas" class="vb-canvas" width="660" height="1434" role="img" aria-label="2027 vision board wallpaper preview"></canvas>
+          <div class="vb-stage-foot">
+            <span id="vb-slot-meta">Tile 1 of 6 selected</span>
+            <span class="muted">Click any tile or drop photos to replace</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="vb-controls" aria-label="Vision board settings">
+        <div class="vb-card">
+          <div class="vb-group">
+            <span class="vb-label">Screen size</span>
+            <div class="vb-seg-grid">
+              {VISION_FORMATS.map((f) => (
+                <button type="button" class="split-pill" data-vb-format={f.id} aria-pressed={f.id === 'iphone' ? 'true' : 'false'}>
+                  <span>{f.shortLabel}</span>
+                  <small>{f.width}×{f.height}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div class="vb-group">
+            <span class="vb-label">Grid layout</span>
+            <div class="vb-row-pills">
+              <button type="button" class="split-pill" data-vb-layout="4" aria-pressed="false">4 tiles (2×2)</button>
+              <button type="button" class="split-pill" data-vb-layout="6" aria-pressed="true">6 tiles</button>
+              <button type="button" class="split-pill" data-vb-layout="9" aria-pressed="false">9 tiles (3×3)</button>
+            </div>
+          </div>
+
+          <div class="vb-group">
+            <span class="vb-label">Canvas background</span>
+            <div class="vb-row-pills">
+              {Object.values(VISION_BACKGROUNDS).map((bg) => (
+                <button type="button" class="split-pill vb-swatch-btn" data-vb-bg={bg.id} aria-pressed={bg.id === 'paper' ? 'true' : 'false'}>
+                  <span class="vb-swatch-dot" style={`background:${bg.hex}`}></span>
+                  <span>{bg.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div class="vb-sliders">
+            <label class="vb-slider">
+              <span class="vb-slider-head"><span>Tile spacing</span><strong id="vb-gap-out">12 px</strong></span>
+              <input id="vb-gap" type="range" min="0" max="24" step="2" value="12" />
+            </label>
+            <label class="vb-slider">
+              <span class="vb-slider-head"><span>Corner radius</span><strong id="vb-radius-out">18 px</strong></span>
+              <input id="vb-radius" type="range" min="0" max="28" step="2" value="18" />
+            </label>
+          </div>
+
+          <div class="vb-group">
+            <label class="vb-label" for="vb-title">Year or short word (optional)</label>
+            <div class="vb-title-row">
+              <input id="vb-title" type="text" maxlength="32" value="2027" placeholder="2027 or Quiet Growth" autocomplete="off" />
+              <div class="vb-font-pills" role="group" aria-label="Heading typeface">
+                <button type="button" class="split-pill" data-vb-font="serif" aria-pressed="true">Serif</button>
+                <button type="button" class="split-pill" data-vb-font="sans" aria-pressed="false">Sans</button>
+              </div>
+            </div>
+          </div>
+
+          <label class="vb-check">
+            <input id="vb-safe-zone" type="checkbox" checked />
+            <span>Preview clock / desktop icon safe zone</span>
+          </label>
+
+          <button type="button" class="btn vb-download-btn" id="vb-download-btn">Download PNG (1320×2868)</button>
+          <p class="split-status" id="vb-status" aria-live="polite">Ready — click Download PNG or tap any tile to swap a photo.</p>
+        </div>
+      </aside>
+    </div>
+
+    <div class="vb-picker">
+      <div class="vb-picker-head">
+        <h2>Curated 4K PrettyScreens photos (click to fill selected tile)</h2>
+        <span class="muted">100%-sharp photography · Zero watermarks</span>
+      </div>
+      <div class="vb-picker-grid">
+        {curatedPool.map((p) => (
+          <button
+            type="button"
+            class="vb-pick"
+            data-vb-pick={p.slug}
+            title={p.title}
+            aria-label={`Place ${p.title} into selected tile`}
+            style={`background:${p.color}`}
+          >
+            <img src={p.thumb} alt={p.title} width="160" height="110" loading="lazy" decoding="async" />
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="tools-section prose" aria-labelledby="vb-how-heading">
+    <h2 id="vb-how-heading">How to build a clean 2027 vision board wallpaper</h2>
+    <ol>
+      <li><strong>Pick your screen size first:</strong> Portrait lock screens automatically reserve upper headroom for the iPhone or Android clock, while 4K Desktop and iPad switch to a wide 3×2 or 3×3 layout.</li>
+      <li><strong>Keep a cohesive palette:</strong> Mixing 6 images that share warm stone, alpine mist, or deep OLED shadows looks calm every time you unlock your screen.</li>
+      <li><strong>Combine your own milestones with 4K scenes:</strong> Click any tile and drop personal photos (travel destinations, books, training goals) alongside crisp PrettyScreens photography.</li>
+      <li><strong>Export full-resolution PNG:</strong> Download a 1:1 PNG with zero compression artifacts and set it directly as your lock screen or desktop background.</li>
+    </ol>
+    <p>
+      Want a monthly date grid too? Try our <a href="/calendar/">2027 Monthly Calendar Wallpaper Maker</a>, add custom typography in the <a href="/create/">Wallpaper Maker</a>, or browse <a href="/matching/">Matching Desktop &amp; Phone Sets</a>.
+    </p>
+  </section>
+
+  <HubFaq items={faqs} id="faq-vision-board-2027" />
+
+  <script>
+    import '../../scripts/vision-board';
+  </script>
+</Base>

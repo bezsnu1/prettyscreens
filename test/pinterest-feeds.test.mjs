@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import {
   PINTEREST_FEED_LIMIT,
   PINTEREST_FEEDS,
+  PINTEREST_PIN_TITLE_MAX,
+  buildPinterestPinMeta,
   filterMainPinterestWallpapers,
   filterPinterestFeedWallpapers,
   renderPinterestFeedXml,
@@ -326,9 +328,63 @@ test('renderPinterestFeedXml outputs valid RSS 2.0 XML with escaped fields and p
   assert.match(xml, /<rss version="2\.0" xmlns:atom="http:\/\/www\.w3\.org\/2005\/Atom">/);
   assert.match(xml, /<atom:link href="https:\/\/prettyscreens\.com\/pinterest-amoled\.xml" rel="self" type="application\/rss\+xml" \/>/);
   assert.match(xml, /<link>https:\/\/prettyscreens\.com\/amoled\/<\/link>/);
-  assert.match(xml, /<title>Obsidian &amp; Gold &lt;4K&gt; &quot;Test&quot; – phone wallpaper<\/title>/);
+  assert.match(xml, /<title>Obsidian &amp; Gold &lt;4K&gt; &quot;Test&quot; – Pure Black AMOLED iPhone Lock Screen Wallpaper<\/title>/);
+  assert.match(xml, /1440×3120 pure black OLED download for iPhone and Android lock screens/);
   assert.match(
     xml,
     /<enclosure url="https:\/\/prettyscreens\.com\/wallpapers\/test-oled-slug\/pin\.jpg" type="image\/jpeg" length="123456" \/>/,
   );
+});
+
+test('buildPinterestPinMeta formats SEO titles and closing sentences across all 6 format buckets within 95 chars', () => {
+  const mk = (overrides) => ({
+    id: 'sample',
+    data: {
+      title: 'Alpine Twilight Ridge',
+      description: 'Calm alpine mountain ridge at dusk',
+      category: 'nature',
+      orientation: 'landscape',
+      width: 3840,
+      height: 2160,
+      color: '#1b2838',
+      tags: ['nature'],
+      added: new Date('2026-12-23T00:00:00Z'),
+      ...overrides,
+    },
+  });
+
+  const dual = buildPinterestPinMeta(mk({ width: 5120, height: 1440 }));
+  assert.equal(dual.title, 'Alpine Twilight Ridge – 5120x1440 Dual-Monitor 32:9 Wallpaper');
+  assert.match(dual.description, /5120×1440 32:9 dual-monitor download/);
+
+  const uw = buildPinterestPinMeta(mk({ width: 3440, height: 1440 }));
+  assert.equal(uw.title, 'Alpine Twilight Ridge – 21:9 Ultrawide Desktop Wallpaper');
+  assert.match(uw.description, /3440×1440 21:9 ultrawide download/);
+
+  const amoledPhone = buildPinterestPinMeta(mk({ orientation: 'portrait', width: 1440, height: 3120, color: '#040404', tags: ['amoled'] }));
+  assert.equal(amoledPhone.title, 'Alpine Twilight Ridge – Pure Black AMOLED iPhone Lock Screen Wallpaper');
+  assert.match(amoledPhone.description, /pure black OLED download/);
+
+  const phone = buildPinterestPinMeta(mk({ orientation: 'portrait', width: 1440, height: 3120, color: '#8ab4d6', tags: ['nature'] }));
+  assert.equal(phone.title, 'Alpine Twilight Ridge – iPhone & Android Lock Screen Wallpaper');
+  assert.match(phone.description, /clock-safe framing/);
+
+  const desk4k = buildPinterestPinMeta(mk({ width: 3840, height: 2160 }));
+  assert.equal(desk4k.title, 'Alpine Twilight Ridge – 4K UHD Desktop & MacBook Wallpaper');
+  assert.match(desk4k.description, /3840×2160 4K UHD download/);
+
+  const hd = buildPinterestPinMeta(mk({ width: 1920, height: 1080 }));
+  assert.equal(hd.title, 'Alpine Twilight Ridge – Free HD Desktop Wallpaper');
+  assert.match(hd.description, /1920×1080 HD desktop download/);
+
+  const longTitle = buildPinterestPinMeta(mk({
+    title: 'Ultra Detailed Snowy Dolomites Mountain Peaks Reflections Under Glowing Alpenglow Sunset Sky Panorama',
+    orientation: 'portrait',
+    width: 1440,
+    height: 3120,
+    color: '#030303',
+    tags: ['amoled'],
+  }));
+  assert.ok(longTitle.title.length <= PINTEREST_PIN_TITLE_MAX, `Expected <= ${PINTEREST_PIN_TITLE_MAX}, got ${longTitle.title.length}`);
+  assert.match(longTitle.title, /Pure Black AMOLED iPhone Lock Screen Wallpaper$/);
 });

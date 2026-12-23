@@ -73,6 +73,7 @@ export const GET: APIRoute = async ({ site }) => {
     `- [Screen Resolution & Wallpaper Size Finder](${abs('/tools/screen-resolution/')}): Instantly detect physical resolution, Retina/Windows DPR scaling, aspect ratio, and ideal wallpaper size`,
     `- [Wallpaper Maker](${abs('/create/')}): Free private in-browser tool to add text or crop photos for any screen size`,
     `- [Calendar Wallpaper Maker](${abs('/calendar/')}): Create monthly calendar wallpapers sized for desktop or phone`,
+    `- [2027 Vision Board Wallpaper Maker](${abs('/tools/vision-board-2027/')}): Build a private 4, 6, or 9-tile 2027 vision board wallpaper for iPhone, Android, iPad, or 4K desktop locally in your browser`,
     `- [Matching Desktop & Phone Sets](${abs('/matching/')}): Coordinated desktop and mobile pairs from the same visual theme`,
     `- [Curated Collections](${abs('/collections/')}): Hand-picked mood sets including OLED Gaming 4K, Cozy Aesthetic, Dual-Monitor Panoramas, and Calm Minimal`,
     `- [Wallpaper Guides](${abs('/guides/')}): Practical technical guides on screen resolutions, OLED care, scaling, and device setup`,

@@ -5,15 +5,7 @@ import path from 'node:path';
 import type { APIRoute } from 'astro';
 import { SITE } from '../site.config.mjs';
 import { getWallpapers } from '../lib/utils';
-import { filterMainPinterestWallpapers } from '../lib/pinterest-feeds';
-
-const escapeXml = (str: string) =>
-  str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
+import { buildPinterestPinMeta, escapeXml, filterMainPinterestWallpapers } from '../lib/pinterest-feeds';
 
 export const GET: APIRoute = async ({ site }) => {
   const baseUrl = site ? site.href.replace(/\/$/, '') : SITE.url.replace(/\/$/, '');
@@ -27,13 +19,13 @@ export const GET: APIRoute = async ({ site }) => {
     .map(({ wp, file }) => {
       const d = wp.data;
       const link = `${baseUrl}/wallpaper/${wp.id}/`;
-      const device = d.orientation === 'portrait' ? 'phone' : 'desktop';
+      const meta = buildPinterestPinMeta(wp);
       return `    <item>
-      <title>${escapeXml(`${d.title} – ${device} wallpaper`)}</title>
+      <title>${escapeXml(meta.title)}</title>
       <link>${escapeXml(link)}</link>
       <guid isPermaLink="true">${escapeXml(link)}</guid>
       <pubDate>${d.added.toUTCString()}</pubDate>
-      <description>${escapeXml(d.description)}</description>
+      <description>${escapeXml(meta.description)}</description>
       <enclosure url="${escapeXml(`${baseUrl}/wallpapers/${wp.id}/pin.jpg`)}" type="image/jpeg" length="${fs.statSync(file).size}" />
     </item>`;
     })
