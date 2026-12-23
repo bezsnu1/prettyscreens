@@ -1,0 +1,69 @@
+{
+    "title":  "Nordic Icy Fjord \u0026 Subtle Aurora 32:9",
+    "description":  "Moody 32:9 dual-monitor Arctic night panorama showing soft green northern lights rising behind snow-dusted fjord peaks and drifting sea ice.",
+    "category":  "nature",
+    "tags":  [
+                 "desktop",
+                 "dual-monitor",
+                 "32-9",
+                 "nordic",
+                 "night",
+                 "dark",
+                 "mountains",
+                 "winter"
+             ],
+    "color":  "#182838",
+    "family":  "blue",
+    "palette":  [
+                    "#182838",
+                    "#484848",
+                    "#606060",
+                    "#787878",
+                    "#909090"
+                ],
+    "orientation":  "landscape",
+    "width":  5120,
+    "height":  1440,
+    "thumb":  "/wallpapers/dual-nordic-icy-fjord-subtle-aurora-night-32x9/thumb.webp",
+    "preview":  "/wallpapers/dual-nordic-icy-fjord-subtle-aurora-night-32x9/preview.webp",
+    "downloads":  [
+                      {
+                          "label":  "Dual 1440p",
+                          "width":  5120,
+                          "height":  1440,
+                          "file":  "/wallpapers/dual-nordic-icy-fjord-subtle-aurora-night-32x9/dual-nordic-icy-fjord-subtle-aurora-night-32x9-5120x1440.jpg"
+                      },
+                      {
+                          "label":  "Dual 1080p",
+                          "width":  3840,
+                          "height":  1080,
+                          "file":  "/wallpapers/dual-nordic-icy-fjord-subtle-aurora-night-32x9/dual-nordic-icy-fjord-subtle-aurora-night-32x9-3840x1080.jpg"
+                      },
+                      {
+                          "label":  "Ultrawide",
+                          "width":  3440,
+                          "height":  1440,
+                          "file":  "/wallpapers/dual-nordic-icy-fjord-subtle-aurora-night-32x9/dual-nordic-icy-fjord-subtle-aurora-night-32x9-3440x1440.jpg"
+                      },
+                      {
+                          "label":  "Ultrawide 1080p",
+                          "width":  2560,
+                          "height":  1080,
+                          "file":  "/wallpapers/dual-nordic-icy-fjord-subtle-aurora-night-32x9/dual-nordic-icy-fjord-subtle-aurora-night-32x9-2560x1080.jpg"
+                      },
+                      {
+                          "label":  "2K QHD",
+                          "width":  2560,
+                          "height":  1440,
+                          "file":  "/wallpapers/dual-nordic-icy-fjord-subtle-aurora-night-32x9/dual-nordic-icy-fjord-subtle-aurora-night-32x9-2560x1440.jpg"
+                      },
+                      {
+                          "label":  "Full HD",
+                          "width":  1920,
+                          "height":  1080,
+                          "file":  "/wallpapers/dual-nordic-icy-fjord-subtle-aurora-night-32x9/dual-nordic-icy-fjord-subtle-aurora-night-32x9-1920x1080.jpg"
+                      }
+                  ],
+    "added":  "2026-12-23T20:09:58Z",
+    "story":  "Soft ribbons of emerald aurora drift quietly behind rugged, snow-streaked Nordic mountains rising out of a dark Arctic fjord. Thin plates of sea ice float gently across the foreground water while a deep, star-speckled navy sky stretches across the left screen. Designed for 32:9 dual-monitor setups, the dark, minimal expanse of night sky and still water on the left display makes an effortless, low-glare canvas for bright desktop icons."
+}
