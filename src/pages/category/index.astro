@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import '../../styles/cat-cards.css';
 import Grid from '../../components/Grid.astro';
-import { curateOrder, getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper, slugify, titleCase } from '../../lib/utils';
+import { categoryHref, curateOrder, getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper, slugify, titleCase } from '../../lib/utils';
 
 // General photography categories only; quote wallpapers remain strictly isolated in /motivation/.
 const all = curateOrder(await getBrowseWallpapers());
@@ -92,7 +92,7 @@ const breadcrumbJsonLd = {
         coverPool.find((w) => w.data.orientation === 'landscape') ||
         coverPool[0];
       return (
-        <a class="cat-card" href={`/category/${slugify(c)}/`}>
+        <a class="cat-card" href={categoryHref(c)}>
           {cover && (
             <img
               src={img(cover.data.thumb)}
@@ -126,9 +126,9 @@ const breadcrumbJsonLd = {
       <section aria-labelledby={`cat-${slugify(c)}`}>
         <div class="section-head">
           <h2 id={`cat-${slugify(c)}`}>
-            <a href={`/category/${slugify(c)}/`}>{titleCase(c)}</a>
+            <a href={categoryHref(c)}>{titleCase(c)}</a>
           </h2>
-          <a class="section-count" href={`/category/${slugify(c)}/`}>
+          <a class="section-count" href={categoryHref(c)}>
             View all {items.length} →
           </a>
         </div>

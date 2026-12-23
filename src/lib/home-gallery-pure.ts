@@ -2,10 +2,10 @@ import { curateOrderPure, extractThemeClusters, familyOf, type CuratableWallpape
 import { isExcludedFromHome, isMotivationItem } from './wallpaper-predicates.mjs';
 import type { ScreenProfile } from './tools-math';
 
-/** Cards per primary device rendered into the homepage HTML (one "page" of the grid). */
-export const HOME_SSR_PER_DEVICE = 24;
+/** Cards per primary device rendered into the homepage HTML (the rest load seamlessly from /home-more/). */
+export const HOME_SSR_PER_DEVICE = 8;
 /** Cards per ultrawide/dual bucket rendered into the homepage HTML. */
-export const HOME_SSR_WIDE = 16;
+export const HOME_SSR_WIDE = 4;
 /** Cards per bucket available on the homepage in total (the rest load from /home-more/). */
 export const HOME_MAX_PER_DEVICE = 48;
 /** Static fragment with the remaining homepage cards, fetched on demand by grid.ts. */
@@ -83,7 +83,7 @@ export function diversifyTopDesktopPure<T extends HomeGalleryWallpaper>(
 
   const slotRules: ((w: T) => boolean)[] = [
     // 1. Cinematic Automotive
-    (w) => hasAnyTag(w, ['cars', 'automotive', 'coupe', 'roadster', 'fastback', 'tourer']),
+    (w) => w.data.category === 'cars' || hasAnyTag(w, ['cars', 'automotive', 'coupe', 'roadster', 'fastback', 'tourer']),
     // 2. Architecture / Spatial 4K
     (w) => w.data.category === 'architecture' && !hasAnyTag(w, ['cars', 'automotive', 'roadster']),
     // 3. Deep Space / AMOLED
@@ -156,7 +156,7 @@ export function diversifyTopBucketPure<T extends HomeGalleryWallpaper>(
     // 1. Wild Landscape / Mountains / Fjord / Forest
     (w) => w.data.category === 'nature' && !isMacroFlowerOrSalt(w),
     // 2. Automotive / Classic & Modern Cars
-    (w) => hasAnyTag(w, ['cars', 'automotive', 'coupe', 'roadster', 'fastback', 'tourer', 'supercar', 'gt']),
+    (w) => w.data.category === 'cars' || hasAnyTag(w, ['cars', 'automotive', 'coupe', 'roadster', 'fastback', 'tourer', 'supercar', 'gt']),
     // 3. Deep Space / Cosmos / Aurora
     (w) => w.data.category === 'space' || themesOf(w).has('space'),
     // 4. Architecture / Cozy Interior / Cityscape

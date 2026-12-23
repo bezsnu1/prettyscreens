@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/contact-card.css';
+import { SITE } from '../site.config.mjs';
+
+const pageUrl = new URL('/dmca/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'DMCA & Copyright', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="DMCA & Copyright Takedown Policy"
+  description={`Submit a copyright or DMCA takedown notice to ${SITE.name}. Direct contact email, required notice details, and 48-hour verification commitment.`}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">DMCA &amp; Copyright</span>
+  </nav>
+
+  <article class="prose">
+    <h1>DMCA &amp; Copyright Policy</h1>
+    <p class="muted">Last updated: 2026-12-23</p>
+    <p>
+      {SITE.name} respects the intellectual property rights of creators and copyright holders. We review every complete
+      takedown notice promptly and remove or disable verified infringing material within <strong>48 hours</strong>.
+    </p>
+
+    <div class="contact-card">
+      <p class="contact-label">DMCA Notice Email</p>
+      <p class="contact-value"><a href={`mailto:${SITE.contactEmail}?subject=DMCA%20Takedown%20Notice`}>{SITE.contactEmail}</a></p>
+      <p class="muted">Subject line: <strong>DMCA Takedown Notice</strong> · Reviewed within 48 hours.</p>
+    </div>
+
+    <h2>What to Include in Your Notice</h2>
+    <ol>
+      <li><strong>Exact URL(s):</strong> the full {SITE.name} page URL(s) where the image or text appears.</li>
+      <li><strong>Work identified:</strong> a description of the copyrighted work and a link or proof of original ownership.</li>
+      <li><strong>Your contact details:</strong> your full name and an active reply email address.</li>
+      <li><strong>Good-faith statement:</strong> a statement that you have a good-faith belief the disputed use is not authorized by the copyright owner, its agent, or the law.</li>
+      <li><strong>Accuracy statement:</strong> confirmation that the information in your notice is accurate and that you are the copyright owner or authorized to act on the owner's behalf.</li>
+    </ol>
+
+    <h2>Related Policies</h2>
+    <ul>
+      <li><a href="/license/">Wallpaper License &amp; AI/CC0 Disclosure</a></li>
+      <li><a href="/terms/">Terms of Use</a></li>
+      <li><a href="/contact/">General Contact</a></li>
+    </ul>
+  </article>
+</Base>

@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
 import { getIndexableTagSlugs, MIN_INDEXABLE_TAG_COUNT } from '../../lib/tags';
-import { COLOR_META, familyOf, getBrowseWallpapers, img, slugify, titleCase, type ColorFamily } from '../../lib/utils';
+import { categoryHref, COLOR_META, familyOf, getBrowseWallpapers, img, slugify, titleCase, type ColorFamily } from '../../lib/utils';
 import { isTrue4kWallpaper } from '../../lib/wallpaper-predicates.mjs';
 import { buildColorCtrDescription, COLOR_SEO_TITLES, getBuilt4kHubs, getBuiltPhoneHubs } from '../../lib/seo-hubs';
 
@@ -127,7 +127,7 @@ const jsonLd = [
       <h2 style="font-size:1rem;margin-bottom:0.65rem;">{meta.label} wallpapers by category</h2>
       <ul class="chips">
         {topCategories.map(([c]) => (
-          <li><a href={`/category/${slugify(c)}/`}>{titleCase(c)}</a></li>
+          <li><a href={categoryHref(c)}>{titleCase(c)}</a></li>
         ))}
       </ul>
     </section>

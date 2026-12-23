@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
-import { getWallpapers, getBrowseWallpapers, img, slugify, titleCase } from '../../lib/utils';
+import { CANONICAL_CATEGORY_HREF, categoryHref, getWallpapers, getBrowseWallpapers, img, slugify, titleCase } from '../../lib/utils';
 import { getIndexableTagSlugs, MIN_INDEXABLE_TAG_COUNT } from '../../lib/tags';
 import { isTrue4kWallpaper } from '../../lib/wallpaper-predicates.mjs';
 import { buildCategoryCtrDescription, CATEGORY_SEO_TITLES, getBuilt4kHubs, getBuiltPhoneHubs } from '../../lib/seo-hubs';
@@ -10,7 +10,9 @@ import { buildCategoryCtrDescription, CATEGORY_SEO_TITLES, getBuilt4kHubs, getBu
 export async function getStaticPaths() {
   const all = await getWallpapers();
   const browseAll = await getBrowseWallpapers();
-  const cats = [...new Set(all.map((w) => w.data.category))];
+  const cats = [...new Set(all.map((w) => w.data.category))].filter(
+    (c) => !(slugify(c) in CANONICAL_CATEGORY_HREF),
+  );
   const browseCounts = browseAll.reduce<Record<string, number>>(
     (m, w) => ((m[w.data.category] = (m[w.data.category] || 0) + 1), m),
     {},
@@ -63,6 +65,8 @@ const categoryIntros: Record<string, string> = {
     'Deep-space nebulae, distant starfields, and cosmic horizons rendered in rich midnight palettes. Ideal for adding quiet scale and depth to widescreen monitors and OLED displays.',
   architecture:
     'Minimalist concrete spaces, dramatic light beams, and hypnotic geometric symmetry. Architectural photography crafted for clean desktop workspaces and crisp mobile lock screens.',
+  cars:
+    'Editorial automotive photography featuring modern supercars, hypercars, and alpine grand tourers in crisp 4K, ultrawide 21:9, dual 32:9, and QHD+ phone formats. Clean framing keeps desktop icons and lock-screen clocks clear.',
   sports:
     'Rain-slicked stadium tracks, dramatic arena lighting, and tactile athletic gear rendered in crisp 4K and mobile resolution. Built for focused setups without cluttering icons or lock-screen clocks.',
   motivation:
@@ -81,6 +85,7 @@ const closestHub: Record<string, { href: string; label: string }> = {
   dark: { href: '/amoled/', label: 'AMOLED Dark' },
   abstract: { href: '/discover/', label: 'Discover Feed' },
   architecture: { href: '/collections/clean-workspace-light/', label: 'Clean Workspace Light' },
+  cars: { href: '/collections/european-street-supercars/', label: 'European Street Supercars' },
 };
 const hub = closestHub[name.toLowerCase()];
 // Thin category pages (fewer than 5 items) stay out of the search index.
@@ -162,7 +167,7 @@ const jsonLd = [
       <h2 style="font-size:1rem;margin-bottom:0.65rem;">More categories</h2>
       <ul class="chips">
         {otherCats.map(([n, k]) => (
-          <li><a href={`/category/${slugify(n)}/`}>{titleCase(n)} <span class="muted">({k})</span></a></li>
+          <li><a href={categoryHref(n)}>{titleCase(n)} <span class="muted">({k})</span></a></li>
         ))}
       </ul>
     </section>

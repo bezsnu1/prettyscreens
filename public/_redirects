@@ -2,3 +2,17 @@
 # The swipe feed is labelled "Feed" in the navigation but lives at /discover/.
 /feed /discover/ 301
 /feed/ /discover/ 301
+
+# Consolidate duplicate category pages into canonical gallery hubs.
+/category/dark /dark/ 301
+/category/dark/ /dark/ 301
+/category/minimal /minimal/ 301
+/category/minimal/ /minimal/ 301
+
+# Clean slug redirect (one-time owner-approved cleanup of prompt keyword).
+/wallpaper/twin-italian-supercars-coastal-cliff-sunset-larp-4k /wallpaper/twin-italian-supercars-coastal-cliff-sunset-4k/ 301
+/wallpaper/twin-italian-supercars-coastal-cliff-sunset-larp-4k/ /wallpaper/twin-italian-supercars-coastal-cliff-sunset-4k/ 301
+
+# Standard technical aliases.
+/sitemap.xml /sitemap-index.xml 301
+/site.webmanifest /manifest.webmanifest 301

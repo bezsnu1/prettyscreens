@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config.mjs';
+
+const pageUrl = new URL('/license/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'License', item: pageUrl },
+  ],
+};
+---
+<Base
+  title="Wallpaper License – Free Personal Use & AI/CC0 Disclosure"
+  description={`Clear personal-use license for all ${SITE.name} 4K, AMOLED, and phone wallpapers: what is allowed, commercial restrictions, and AI/CC0 provenance.`}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">License</span>
+  </nav>
+
+  <article class="prose">
+    <h1>Wallpaper License</h1>
+    <p class="muted">Last updated: 2026-12-23</p>
+
+    <h2 id="allowed">What You Can Do (Free Personal Use)</h2>
+    <ul>
+      <li>Download any wallpaper in full resolution and use it as a background on your personal desktops, laptops, tablets, phones, ultrawide monitors, and smart TVs.</li>
+      <li>Crop, resize, or customize wallpapers locally in our browser tools (Wallpaper Maker, Multi-Monitor Splitter, Calendar Maker, Vision Board) for your own devices.</li>
+      <li>Use a wallpaper on personal devices without attribution or sign-up.</li>
+    </ul>
+
+    <h2 id="not-allowed">What You Cannot Do</h2>
+    <ul>
+      <li>Redistribute, repackage, or re-upload {SITE.name} wallpapers to competing wallpaper websites, mobile wallpaper apps, or stock libraries.</li>
+      <li>Sell, sublicense, or mint wallpapers as commercial products, merchandise, prints, or paid bundles without written permission.</li>
+      <li>Bulk-scrape or hotlink image files directly from our servers.</li>
+    </ul>
+
+    <h2 id="provenance">Content Provenance (Original, AI &amp; CC0 Disclosure)</h2>
+    <p>
+      The {SITE.name} catalog consists of original editorial compositions, curated AI-assisted artwork inspected at
+      100% zoom for sharpness and natural lighting, and verified public-domain / CC0 photography. All downloads are
+      provided free of watermarks and "as is" without express or implied warranties.
+    </p>
+
+    <h2>Questions or Takedowns</h2>
+    <p>
+      For full legal terms see our <a href="/terms/">Terms of Use</a>. If you believe any image infringes your rights,
+      follow our <a href="/dmca/">DMCA Takedown Procedure</a> or email{' '}
+      <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+    </p>
+  </article>
+</Base>

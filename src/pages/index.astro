@@ -8,6 +8,7 @@ import Grid from '../components/Grid.astro';
 import Ad from '../components/Ad.astro';
 import { SITE } from '../site.config.mjs';
 import {
+  categoryHref,
   COLOR_META,
   curateOrder,
   getBrowseWallpapers,
@@ -278,7 +279,7 @@ const websiteJsonLd = {
       </span>
       <a class="home-screen-splitter" id="home-screen-splitter" href="/tools/dual-monitor-splitter/">Dual or multi-monitor? Open Splitter →</a>
     </div>
-    <Grid items={homeAll} ranked={gallery.ssr} moreSrc={HOME_MORE_URL} moreCount={gallery.more.length} filterable={true} deviceDefault={true} order="featured" hideDevice={true} showRandom={true} stickyBar={true}>
+    <Grid items={homeAll} ranked={gallery.ssr} moreSrc={HOME_MORE_URL} moreCount={gallery.more.length} pageSize={12} filterable={true} deviceDefault={true} order="featured" hideDevice={true} showRandom={true} stickyBar={true}>
       <div slot="bar-lead" class="fbar-lead">
         <div class="text-tabs" id="home-device-bar" role="group" aria-label="Screen format">
           <button type="button" data-screen="desktop" data-orient="landscape" aria-pressed="true">Desktop 16:9</button>
@@ -445,7 +446,7 @@ const websiteJsonLd = {
     </div>
     <div class="collection-strip">
       {categoryMeta.map(({ cat, count, cover }) => (
-        <a class="mini-cat-card" href={`/category/${slugify(cat)}/`} style={cover ? `background:${cover.data.color}` : undefined}>
+        <a class="mini-cat-card" href={categoryHref(cat)} style={cover ? `background:${cover.data.color}` : undefined}>
           {cover && (
             <img src={img(cover.data.thumb)} alt="" width="320" height="200" loading="lazy" decoding="async" />
           )}

@@ -13,7 +13,7 @@ picks:
   mode: "grid"
   sectionId: "vc-heading"
   heading: "Calm backgrounds that work behind a person"
-  href: "/category/minimal/"
+  href: "/minimal/"
   linkText: "More minimal wallpapers →"
   queries:
     - pool: "picks"

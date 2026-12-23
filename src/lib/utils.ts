@@ -18,6 +18,17 @@ export const slugify = (s: string) =>
 
 export const titleCase = (s: string) => s.replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replace(/-/g, ' ');
 
+/** Canonical hub URLs for categories that live at top-level hubs (no 301 chains). */
+export const CANONICAL_CATEGORY_HREF: Readonly<Record<string, string>> = {
+  dark: '/dark/',
+  minimal: '/minimal/',
+};
+
+export const categoryHref = (cat: string) => {
+  const s = slugify(cat);
+  return CANONICAL_CATEGORY_HREF[s] ?? `/category/${s}/`;
+};
+
 // Retired wallpapers (owner 2026-12-05: old flat code art "looks like Paint") keep their page and
 // files so no link breaks, but are left out of every listing, feed, search and sitemap, and their
 // page is noindex. Retire more in src/data/retired.json as better wallpapers replace them.

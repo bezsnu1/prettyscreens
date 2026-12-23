@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import '../../styles/filter-pills.css';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
-import { getBrowseWallpapers, getWallpapers, slugify, titleCase, img, curateOrder, isRetireQueued } from '../../lib/utils';
+import { categoryHref, getBrowseWallpapers, getWallpapers, slugify, titleCase, img, curateOrder, isRetireQueued } from '../../lib/utils';
 import { getIndexableTagSlugs, getTagPool, MIN_INDEXABLE_TAG_COUNT } from '../../lib/tags';
 import { filterLiveHubLinks, getBuilt4kHubs, getBuiltPhoneHubs, TOP_TAG_OVERRIDES } from '../../lib/seo-hubs';
 
@@ -134,7 +134,7 @@ const tagDescription = override?.description
 <Base
   title={tagTitle}
   description={tagDescription}
-  noindex={items.length < 3}
+  noindex={true}
   jsonLd={[breadcrumbJsonLd, listJsonLd]}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -151,7 +151,7 @@ const tagDescription = override?.description
     {topCats.length > 0 && (
       <>
         {' '}{topShare > 0.6 ? 'Most of them sit in' : 'They are spread across'} {topCats.map((c, i) => (
-          <>{i > 0 && (i === topCats.length - 1 ? ' and ' : ', ')}<a href={`/category/${slugify(c)}/`}>{titleCase(c)}</a></>
+          <>{i > 0 && (i === topCats.length - 1 ? ' and ' : ', ')}<a href={categoryHref(c)}>{titleCase(c)}</a></>
         ))}; see the <a href="/guides/">guides</a> for setup tips on your device.
       </>
     )}
@@ -186,7 +186,7 @@ const tagDescription = override?.description
       <h2 style="font-size:1rem;margin-bottom:0.65rem;">{label} by category</h2>
       <ul class="chips">
         {tagCats.map(([c, n]) => (
-          <li><a href={`/category/${slugify(c)}/`}>{titleCase(c)} <span class="muted">({n})</span></a></li>
+          <li><a href={categoryHref(c)}>{titleCase(c)} <span class="muted">({n})</span></a></li>
         ))}
       </ul>
     </section>

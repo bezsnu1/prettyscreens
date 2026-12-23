@@ -13,7 +13,7 @@ picks:
   mode: "grid"
   sectionId: "nt-heading"
   heading: "Calm wallpapers that sit well behind a search box"
-  href: "/category/minimal/"
+  href: "/minimal/"
   linkText: "More minimal wallpapers →"
   queries:
     - pool: "picks"

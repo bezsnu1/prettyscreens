@@ -1,56 +1,56 @@
 {
-    "title":  "White Hypercar on Palm Coastal Drive",
-    "description":  "Pearl-white mid-engine hypercar parked along a quiet palm-lined Mediterranean sea wall under soft pastel dawn skies, framed for phones.",
-    "category":  "minimal",
-    "tags":  [
-                 "cars",
-                 "supercar",
-                 "daylight",
-                 "quiet-luxury",
-                 "ocean",
-                 "sunrise",
-                 "phone"
-             ],
-    "color":  "#e8d8d8",
-    "family":  "white",
-    "palette":  [
-                    "#e8d8d8",
-                    "#d8c0c0",
-                    "#787878",
-                    "#181818",
-                    "#484848"
-                ],
-    "orientation":  "portrait",
-    "width":  1440,
-    "height":  3120,
-    "thumb":  "/wallpapers/palm-lined-coastal-drive-white-hypercar-dawn-phone/thumb.webp",
-    "preview":  "/wallpapers/palm-lined-coastal-drive-white-hypercar-dawn-phone/preview.webp",
-    "downloads":  [
-                      {
-                          "label":  "Original",
-                          "width":  1440,
-                          "height":  3120,
-                          "file":  "/wallpapers/palm-lined-coastal-drive-white-hypercar-dawn-phone/palm-lined-coastal-drive-white-hypercar-dawn-phone-original.jpg"
-                      },
-                      {
-                          "label":  "Phone QHD",
-                          "width":  1440,
-                          "height":  2560,
-                          "file":  "/wallpapers/palm-lined-coastal-drive-white-hypercar-dawn-phone/palm-lined-coastal-drive-white-hypercar-dawn-phone-1440x2560.jpg"
-                      },
-                      {
-                          "label":  "iPhone",
-                          "width":  1290,
-                          "height":  2796,
-                          "file":  "/wallpapers/palm-lined-coastal-drive-white-hypercar-dawn-phone/palm-lined-coastal-drive-white-hypercar-dawn-phone-1290x2796.jpg"
-                      },
-                      {
-                          "label":  "Phone FHD",
-                          "width":  1080,
-                          "height":  1920,
-                          "file":  "/wallpapers/palm-lined-coastal-drive-white-hypercar-dawn-phone/palm-lined-coastal-drive-white-hypercar-dawn-phone-1080x1920.jpg"
-                      }
-                  ],
-    "added":  "2026-12-23T20:09:49Z",
-    "story":  "Parked along a quiet stone sea wall lined with slender palms, a pearl-white hypercar catches the gentle rose-gold glow of coastal dawn. Beyond the curving promenade, a glassy Mediterranean horizon blends softly into pale blush and powder-blue morning skies. That wide, uncluttered pastel sky occupying the upper half keeps phone lock-screen clocks crisp and effortless to read at a glance. Soft coastal sunlight and clean architectural lines keep vertical phone home screens bright, airy, and neatly balanced."
+  "title": "White Hypercar on Palm Coastal Drive",
+  "description": "Pearl-white mid-engine hypercar parked along a quiet palm-lined Mediterranean sea wall under soft pastel dawn skies, framed for phones.",
+  "category": "cars",
+  "tags": [
+    "cars",
+    "supercar",
+    "daylight",
+    "quiet-luxury",
+    "ocean",
+    "sunrise",
+    "phone"
+  ],
+  "color": "#e8d8d8",
+  "family": "white",
+  "palette": [
+    "#e8d8d8",
+    "#d8c0c0",
+    "#787878",
+    "#181818",
+    "#484848"
+  ],
+  "orientation": "portrait",
+  "width": 1440,
+  "height": 3120,
+  "thumb": "/wallpapers/palm-lined-coastal-drive-white-hypercar-dawn-phone/thumb.webp",
+  "preview": "/wallpapers/palm-lined-coastal-drive-white-hypercar-dawn-phone/preview.webp",
+  "downloads": [
+    {
+      "label": "Original",
+      "width": 1440,
+      "height": 3120,
+      "file": "/wallpapers/palm-lined-coastal-drive-white-hypercar-dawn-phone/palm-lined-coastal-drive-white-hypercar-dawn-phone-original.jpg"
+    },
+    {
+      "label": "Phone QHD",
+      "width": 1440,
+      "height": 2560,
+      "file": "/wallpapers/palm-lined-coastal-drive-white-hypercar-dawn-phone/palm-lined-coastal-drive-white-hypercar-dawn-phone-1440x2560.jpg"
+    },
+    {
+      "label": "iPhone",
+      "width": 1290,
+      "height": 2796,
+      "file": "/wallpapers/palm-lined-coastal-drive-white-hypercar-dawn-phone/palm-lined-coastal-drive-white-hypercar-dawn-phone-1290x2796.jpg"
+    },
+    {
+      "label": "Phone FHD",
+      "width": 1080,
+      "height": 1920,
+      "file": "/wallpapers/palm-lined-coastal-drive-white-hypercar-dawn-phone/palm-lined-coastal-drive-white-hypercar-dawn-phone-1080x1920.jpg"
+    }
+  ],
+  "added": "2026-12-23T20:09:49Z",
+  "story": "Parked along a quiet stone sea wall lined with slender palms, a pearl-white hypercar catches the gentle rose-gold glow of coastal dawn. Beyond the curving promenade, a glassy Mediterranean horizon blends softly into pale blush and powder-blue morning skies. That wide, uncluttered pastel sky occupying the upper half keeps phone lock-screen clocks crisp and effortless to read at a glance. Soft coastal sunlight and clean architectural lines keep vertical phone home screens bright, airy, and neatly balanced."
 }

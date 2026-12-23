@@ -167,11 +167,25 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
       <script type="application/ld+json" set:html={safeJsonLd(schema)} />
     ))}
     {ADSENSE_CLIENT && !noindex && !noAds && (
-      <script
-        async
-        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
-        crossorigin="anonymous"
-      />
+      <>
+        <script is:inline>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('consent', 'default', {
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied',
+            analytics_storage: 'denied',
+            regions: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','CH','GB'],
+            wait_for_update: 500
+          });
+        </script>
+        <script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
+          crossorigin="anonymous"
+        />
+      </>
     )}
     {cfToken && (
       <script is:inline define:vars={{ cfToken }}>
@@ -455,8 +469,10 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
           </p>
           <p class="footer-links" aria-label="Information">
             <a href="/about/">About</a>
+            <a href="/license/">License</a>
             <a href="/privacy/">Privacy</a>
             <a href="/terms/">Terms</a>
+            <a href="/dmca/">DMCA</a>
             <a href="/contact/">Contact</a>
             <a href="/rss.xml">RSS</a>
             {SITE.newsletterUrl && <a href={SITE.newsletterUrl} target="_blank" rel="noopener noreferrer">Newsletter</a>}

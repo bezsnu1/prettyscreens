@@ -11,7 +11,7 @@ import DownloadPanel from '../../components/wallpaper/DownloadPanel.astro';
 import PrevNext from '../../components/wallpaper/PrevNext.astro';
 import SimilarStrip from '../../components/wallpaper/SimilarStrip.astro';
 import SimilarGrid from '../../components/wallpaper/SimilarGrid.astro';
-import { COLOR_META, getAllWallpapers, familyOf, getResolutionTier, getWallpapers, img, isMotivation, isRetired, slugify, titleCase, type ColorFamily, isCodeArt } from '../../lib/utils';
+import { categoryHref, COLOR_META, getAllWallpapers, familyOf, getResolutionTier, getWallpapers, img, isMotivation, isRetired, slugify, titleCase, type ColorFamily, isCodeArt } from '../../lib/utils';
 import { getMatchingSets } from '../../lib/pairs';
 import { buildEditQuoteHref } from '../../lib/motivation-sources';
 import { getIndexableTagSlugs } from '../../lib/tags';
@@ -218,7 +218,7 @@ const breadcrumbJsonLd = {
       '@type': 'ListItem',
       position: 2,
       name: titleCase(d.category),
-      item: new URL(`/category/${slugify(d.category)}/`, Astro.site).href,
+      item: new URL(categoryHref(d.category), Astro.site).href,
     },
     {
       '@type': 'ListItem',
@@ -248,7 +248,7 @@ const pageTitle = buildWallpaperPageTitle(d);
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
     <span aria-hidden="true">›</span>
-    {catLive ? <a href={`/category/${slugify(d.category)}/`}>{titleCase(d.category)}</a> : <span>{titleCase(d.category)}</span>}
+    {catLive ? <a href={categoryHref(d.category)}>{titleCase(d.category)}</a> : <span>{titleCase(d.category)}</span>}
     <span aria-hidden="true">›</span>
     <span aria-current="page">{d.title}</span>
   </nav>
@@ -314,7 +314,7 @@ const pageTitle = buildWallpaperPageTitle(d);
       <div class="wp-sidebar-details">
         <dl class="meta">
         <dt>Category</dt>
-        <dd>{catLive ? <a href={`/category/${slugify(d.category)}/`}>{titleCase(d.category)}</a> : titleCase(d.category)}</dd>
+        <dd>{catLive ? <a href={categoryHref(d.category)}>{titleCase(d.category)}</a> : titleCase(d.category)}</dd>
         <dt>Resolution</dt>
         <dd>{d.width}×{d.height}{tier ? ` (${tier})` : ''}</dd>
         <dt>Orientation</dt>

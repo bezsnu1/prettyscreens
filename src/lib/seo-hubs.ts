@@ -286,7 +286,7 @@ export const FOURK_HUBS: MatrixHubDef[] = [
     tipsLead:
       'Explore daylight light-mode sets, calm desktop layouts, or fix banding on high-contrast panels.',
     relatedLinks: [
-      { href: '/category/minimal/', label: 'All Minimal Wallpapers' },
+      { href: '/minimal/', label: 'All Minimal Wallpapers' },
       { href: '/phone/minimal/', label: 'Minimal Phone Wallpapers' },
       { href: '/collections/minimal-work-desktop/', label: 'Minimal Work Desktop' },
       { href: '/guides/color-banding-fix/', label: 'Fix Gradient Banding Guide' },
@@ -321,7 +321,7 @@ export const FOURK_HUBS: MatrixHubDef[] = [
     tipsLead:
       'Combine dark 4K backgrounds with pure-black OLED picks and night-eye comfort practices.',
     relatedLinks: [
-      { href: '/category/dark/', label: 'All Dark Wallpapers' },
+      { href: '/dark/', label: 'All Dark Wallpapers' },
       { href: '/phone/dark/', label: 'Dark Phone Wallpapers' },
       { href: '/amoled/', label: 'AMOLED & OLED Hub' },
       { href: '/guides/wallpaper-eye-comfort-night/', label: 'Night Eye Comfort Guide' },
@@ -2339,6 +2339,7 @@ export const CATEGORY_SEO_TITLES: Record<string, string> = {
   abstract: 'Free Abstract 4K Wallpapers: Fluted Glass & Chrome',
   space: 'Free 4K Space & Astronomy Wallpapers: AMOLED & PC',
   architecture: 'Free Architecture Wallpapers: 4K Concrete & Minimal',
+  cars: 'Free 4K Car Wallpapers: Supercars, GT & Dual 32:9',
   sports: 'Free 4K Sports Photography Wallpapers: PC & Phone',
   motivation: 'Free Motivational Quote Wallpapers: 4K & Lock Screen',
 };
@@ -2365,6 +2366,7 @@ export function buildCategoryCtrDescription(category: string, count: number, cou
     abstract: 'Download free abstract 4K desktop and QHD+ phone wallpapers: tactile fluted Murano glass, liquid chrome waves, and dark macro textures, zero sign-up.',
     space: 'Download free true 4K and pure-black AMOLED space wallpapers: deep-sky nebulae, ringed planets, lunar horizons, and starry skies with zero watermarks.',
     architecture: 'Download free 4K and QHD+ architectural wallpapers: brutalist concrete monoliths, sunlit Mediterranean arches, and quiet Kyoto timber interiors.',
+    cars: 'Download free 4K, ultrawide 21:9, dual 32:9, and phone car wallpapers: modern supercars, hypercars, alpine coupes, and wet night drives with zero watermarks.',
     sports: 'Download free editorial 4K and phone sports wallpapers: red-clay tennis courts, misty alpine road cycling, morning pools, and stadium night lights.',
     motivation: 'Download free motivational quote wallpapers for phone lock screens and 4K desktops: Stoic wisdom and discipline reminders placed clear of your clock.',
   };

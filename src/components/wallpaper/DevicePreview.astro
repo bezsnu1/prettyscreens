@@ -28,14 +28,14 @@ const fallbackSizes = fallbackSrcset ? (sizes ?? '(max-width: 900px) 100vw, 1200
 ---
 <figure class="wp-figure">
 <div class={`wp-image ${orientation}`} id="wp-preview-frame" data-mode="original" data-phone-view="lock" data-orig-w={origW ?? previewW} data-orig-h={origH ?? previewH} style={`background:${color}`}>
-  <div class="device-chrome device-desktop-bar" aria-hidden="true">
+  <div class="device-chrome device-desktop-bar" aria-hidden="true" data-nosnippet>
     <span class="device-dots"><i></i><i></i><i></i></span>
-    <span class="device-clock" data-live-time>09:41</span>
+    <span class="device-clock" data-live-time data-nosnippet>09:41</span>
   </div>
-  <div class="device-chrome device-phone-notch" aria-hidden="true">
+  <div class="device-chrome device-phone-notch" aria-hidden="true" data-nosnippet>
     <span class="phone-island"></span>
-    <span class="phone-time" data-live-time>09:41</span>
-    <span class="phone-date" data-live-date>Monday, June 12</span>
+    <span class="phone-time" data-live-time data-nosnippet>09:41</span>
+    <span class="phone-date" data-live-date data-nosnippet>Monday, June 12</span>
   </div>
   <div class="device-chrome device-phone-home" aria-hidden="true">
     <span class="phone-island"></span>
