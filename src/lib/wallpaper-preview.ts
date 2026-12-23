@@ -51,8 +51,8 @@ export function resolveSizePreview(input: SizePreviewInput): SizePreviewResult {
     return { mode: 'crop', activeTab: null, aspectRatio: ar, orientation };
   }
 
-  // 2. Dual-monitor 32:9 formats (both native 32:9 files and 3840x1080 / 5120x1440 crops)
-  if (/\btwo monitors\b|\bdual\b/.test(lbl) || ratio >= 3.0) {
+  // 2. Dual-monitor 32:9 & triple-monitor 48:9 formats (3840x1080, 5120x1440, 5760x1080, 7680x1440)
+  if (/\bthree monitors\b|\btriple\b|\btwo monitors\b|\bdual\b/.test(lbl) || ratio >= 3.0) {
     return { mode: 'dual', activeTab: null, aspectRatio: ar, orientation: 'landscape' };
   }
 

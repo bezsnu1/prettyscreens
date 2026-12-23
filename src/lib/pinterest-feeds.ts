@@ -100,9 +100,9 @@ export const PINTEREST_FEEDS: readonly PinterestFeedDefinition[] = [
   },
   {
     slug: 'dual-ultrawide',
-    title: 'Ultrawide 21:9 & Dual-Monitor 32:9 Wallpapers',
+    title: 'Ultrawide 21:9, Dual 32:9 & Triple 48:9 Wallpapers',
     description:
-      'Native 21:9 ultrawide (3840x1600) and 32:9 dual-monitor (5120x1440) panoramic wallpapers with bezel-safe horizons.',
+      'Native 21:9 ultrawide (3840x1600), 32:9 dual-monitor (5120x1440), and 48:9 triple-monitor (5760x1080 / 7680x1440) panoramic wallpapers with bezel-safe horizons.',
     channelPath: '/collections/dual-monitor-panoramas/',
     match: (wp) =>
       wp.data.orientation === 'landscape' &&
@@ -262,7 +262,11 @@ export function buildPinterestPinMeta(wp: PinterestWallpaper): { title: string; 
   let tail = '';
   let closing: string;
 
-  if (isLandscape && ratio >= 3.0) {
+  if (isLandscape && ratio >= 4.5) {
+    prefix = '48:9 Triple-Monitor Wallpaper: ';
+    tail = ` (${d.width}x${d.height})`;
+    closing = `Free ${d.width}×${d.height} 48:9 triple-monitor download for 3-screen Windows and macOS setups — sharp at 100% zoom, zero watermarks or sign-up.`;
+  } else if (isLandscape && ratio >= 3.0) {
     prefix = '32:9 Dual-Monitor Wallpaper: ';
     tail = ` (${d.width}x${d.height})`;
     closing = `Free ${d.width}×${d.height} 32:9 dual-monitor download for Odyssey G9, Windows, and macOS — sharp at 100% zoom, zero watermarks or sign-up.`;

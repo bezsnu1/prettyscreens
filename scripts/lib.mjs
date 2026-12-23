@@ -31,6 +31,15 @@ const SIZES = {
     { label: '2K QHD', width: 2560, height: 1440 },
     { label: 'Full HD', width: 1920, height: 1080 },
   ],
+  triple: [
+    { label: 'Triple 1440p', width: 7680, height: 1440 },
+    { label: 'Triple 1080p', width: 5760, height: 1080 },
+    { label: 'Dual 1440p', width: 5120, height: 1440 },
+    { label: 'Dual 1080p', width: 3840, height: 1080 },
+    { label: 'Ultrawide', width: 3440, height: 1440 },
+    { label: '2K QHD', width: 2560, height: 1440 },
+    { label: 'Full HD', width: 1920, height: 1080 },
+  ],
   portrait: [
     { label: 'Phone QHD', width: 1440, height: 2560 },
     { label: 'iPhone', width: 1290, height: 2796 },
@@ -41,19 +50,21 @@ const SIZES = {
 
 /**
  * Selects native + downscaled download presets for a source image.
- * Native 32:9 (5120x1440, 3840x1080) and 21:9 (3840x1600, 3440x1440) sources receive
- * matching super-ultrawide / ultrawide presets instead of falling back to 16:9-only crops.
+ * Native 48:9 (7680x1440, 5760x1080), 32:9 (5120x1440, 3840x1080), and 21:9 (3840x1600, 3440x1440)
+ * sources receive matching triple / super-ultrawide / ultrawide presets instead of falling back to 16:9-only crops.
  */
 export function selectDownloadPresets(width, height) {
   const ratio = width / Math.max(1, height);
   const orientation = ratio > 1.15 ? 'landscape' : ratio < 0.87 ? 'portrait' : 'square';
   const bucket =
     orientation === 'landscape'
-      ? ratio >= 3.0
-        ? 'dual'
-        : ratio >= 2.0
-          ? 'ultrawide'
-          : 'landscape'
+      ? ratio >= 4.5
+        ? 'triple'
+        : ratio >= 3.0
+          ? 'dual'
+          : ratio >= 2.0
+            ? 'ultrawide'
+            : 'landscape'
       : orientation;
   const fitting = SIZES[bucket].filter((s) => s.width <= width && s.height <= height);
   const biggest = fitting[0];

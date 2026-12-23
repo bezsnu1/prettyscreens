@@ -108,6 +108,7 @@ const availableCategories = [...categoryCounts.entries()]
 
 const getAspect = (w: number, h: number) => {
   const r = w / h;
+  if (r >= 4.5) return '48-9';
   if (r >= 2.85) return '32-9';
   if (r >= 2.0) return '21-9';
   return '';
@@ -115,6 +116,7 @@ const getAspect = (w: number, h: number) => {
 const aspectDefs = [
   { value: '21-9', label: 'Ultrawide 21:9' },
   { value: '32-9', label: 'Dual 32:9' },
+  { value: '48-9', label: 'Triple 48:9' },
 ] as const;
 const availableAspects = aspectDefs
   .map((a) => {

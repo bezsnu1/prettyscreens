@@ -19,6 +19,8 @@ export interface Resolution {
   intro: string;
   /** Guide that explains how to set the wallpaper on these devices */
   guide: { href: string; label: string };
+  /** Optional minimum active wallpaper count override (anti-thin-page guard). */
+  minMatches?: number;
 }
 
 export const RESOLUTIONS: Resolution[] = [
@@ -112,6 +114,34 @@ export const RESOLUTIONS: Resolution[] = [
     intro:
       '5120×1440 (DQHD) equals two 27-inch QHD displays placed side by side, matching 49-inch super-ultrawide monitors like the Odyssey G9. Upscaled 1080p or 16:9 files turn soft at this width, so this page lists only true 32:9 panoramas with sharp native detail and uncluttered space near the center seam. Download the full-resolution file and use Span mode so both screens share one continuous backdrop.',
     guide: { href: '/guides/dual-monitor/', label: 'How to set a wallpaper across dual monitors' },
+  },
+  {
+    slug: '5760x1080',
+    width: 5760,
+    height: 1080,
+    name: 'Triple 1080p / 48:9',
+    seoTitle: 'Free 5760x1080 Wallpapers: 48:9 Triple-Monitor 1080p',
+    seoDescription:
+      'Download free native 5760x1080 (48:9) triple-monitor wallpapers built to span three side-by-side 1080p displays cleanly with bezel-safe framing.',
+    devices: 'three 1080p Full HD monitors side by side',
+    intro:
+      '5760×1080 (48:9) spans three side-by-side Full HD monitors in a single continuous horizon. Every wallpaper listed here is composed at native 48:9 proportions with balanced focal points across all three panels so neither bezel cuts through the main subject. Use Span mode on Windows 11 or slice exact bezel-compensated left, center, and right files in our Triple-Monitor Splitter.',
+    guide: { href: '/guides/triple-monitor-wallpaper-setup-guide/', label: 'Triple-monitor wallpaper setup guide' },
+    minMatches: 4,
+  },
+  {
+    slug: '7680x1440',
+    width: 7680,
+    height: 1440,
+    name: 'Triple 1440p / 48:9',
+    seoTitle: 'Free 7680x1440 Wallpapers: 48:9 Triple 1440p QHD',
+    seoDescription:
+      'Download free native 7680x1440 (48:9) triple-monitor QHD wallpapers for three 27-inch 1440p displays. Sharp at 100% zoom, zero watermarks or sign-up.',
+    devices: 'three 27-inch QHD 1440p monitors side by side',
+    intro:
+      '7680×1440 (48:9) delivers native 1:1 sharpness across three 27-inch QHD monitors placed side by side. Standard 16:9 or even 32:9 wallpapers stretch or soften at this width, so this hub lists exclusively ultra-wide 48:9 panoramas checked at 100% pixel zoom. Download the full native file for Windows Span mode or open it directly in our Triple-Monitor Splitter for bezel-gap ZIP exports.',
+    guide: { href: '/tools/triple-monitor-splitter/', label: 'Triple-Monitor Wallpaper Splitter' },
+    minMatches: 4,
   },
   {
     slug: '1366x768',
@@ -252,7 +282,9 @@ export function matchResolution(all: Wp[], r: Resolution): Wp[] {
 
 export const MIN_MATCHES = 6;
 
-/** Resolutions that get a page (at least MIN_MATCHES wallpapers), with their matches. */
+/** Resolutions that get a page (at least r.minMatches ?? MIN_MATCHES wallpapers), with their matches. */
 export function builtResolutions(all: Wp[]) {
-  return RESOLUTIONS.map((r) => ({ r, items: matchResolution(all, r) })).filter(({ items }) => items.length >= MIN_MATCHES);
+  return RESOLUTIONS.map((r) => ({ r, items: matchResolution(all, r) })).filter(
+    ({ r, items }) => items.length >= (r.minMatches ?? MIN_MATCHES),
+  );
 }

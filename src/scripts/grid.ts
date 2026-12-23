@@ -504,7 +504,7 @@ function initGrid(root: HTMLElement): void {
           const cAspect = c.getAttribute('data-aspect') || '';
           const cBucket =
             c.getAttribute('data-screen-bucket') ||
-            (cOrient === 'portrait' ? 'phone' : cAspect === '32-9' ? 'dual' : cAspect === '21-9' ? 'ultrawide' : 'desktop');
+            (cOrient === 'portrait' ? 'phone' : cAspect === '32-9' || cAspect === '48-9' ? 'dual' : cAspect === '21-9' ? 'ultrawide' : 'desktop');
           return cBucket === screenProfile;
         });
         const bucketSet = new Set(bucketCards);
@@ -547,7 +547,7 @@ function initGrid(root: HTMLElement): void {
       const cAspect = card.getAttribute('data-aspect') || '';
       const cBucket =
         card.getAttribute('data-screen-bucket') ||
-        (cOrient === 'portrait' ? 'phone' : cAspect === '32-9' ? 'dual' : cAspect === '21-9' ? 'ultrawide' : 'desktop');
+        (cOrient === 'portrait' ? 'phone' : cAspect === '32-9' || cAspect === '48-9' ? 'dual' : cAspect === '21-9' ? 'ultrawide' : 'desktop');
       const cRes = card.getAttribute('data-resolution') || '';
       const cCol = card.getAttribute('data-color-family') || '';
       const cCat = (card.getAttribute('data-category') || '').toLowerCase();

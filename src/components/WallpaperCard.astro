@@ -29,7 +29,7 @@ const cardAlt = seoAlt ? buildCardImageAlt(wp.data) : title;
 const cardSizes = '(max-width: 640px) 50vw, (max-width: 1100px) 34vw, 25vw';
 const tier = getResolutionTier(width, height);
 const ratio = width / Math.max(1, height);
-const aspect = filterMeta ? (ratio >= 2.85 ? '32-9' : ratio >= 2.0 ? '21-9' : '') : '';
+const aspect = filterMeta ? (ratio >= 4.5 ? '48-9' : ratio >= 2.85 ? '32-9' : ratio >= 2.0 ? '21-9' : '') : '';
 const screenBucket = filterMeta
   ? orientation === 'portrait'
     ? 'phone'

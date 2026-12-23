@@ -56,6 +56,11 @@ const allCurated = curateOrder(await getBrowseWallpapers())
     };
   });
 
+const hasTriple48x9 = allCurated.some((w) => w.width / Math.max(1, w.height) >= 4.5);
+const visiblePickerCategories = SPLITTER_PICKER_CATEGORIES.filter(
+  (cat) => cat.id !== '48-9' || hasTriple48x9,
+);
+
 const initialPoolResult = resolveSplitterPool(allCurated, {
   category: defaultPickerTab,
   preferTall,
@@ -507,7 +512,7 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
       </div>
 
       <div class="split-seg split-picker-tabs" role="group" aria-label="Filter built-in wallpapers">
-        {SPLITTER_PICKER_CATEGORIES.map((cat) => (
+        {visiblePickerCategories.map((cat) => (
           <button
             type="button"
             class="split-pill split-pill-sm"

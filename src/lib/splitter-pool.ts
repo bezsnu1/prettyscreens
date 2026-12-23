@@ -7,6 +7,7 @@ import {
 
 export type SplitterPickerCategory =
   | 'all'
+  | '48-9'
   | '32-9'
   | '21-9'
   | '4k'
@@ -16,7 +17,7 @@ export type SplitterPickerCategory =
   | 'architecture'
   | 'space';
 
-export type SplitterFormatBadge = '32:9' | '21:9' | '4K' | 'HD';
+export type SplitterFormatBadge = '48:9' | '32:9' | '21:9' | '4K' | 'HD';
 
 export interface SplitterPoolCandidate {
   slug: string;
@@ -45,6 +46,7 @@ export interface SplitterPoolResult<T extends SplitterPoolCandidate> {
 
 export const SPLITTER_PICKER_CATEGORIES: ReadonlyArray<{ id: SplitterPickerCategory; label: string }> = [
   { id: 'all', label: 'Best Fit (100%)' },
+  { id: '48-9', label: '48:9 Triple' },
   { id: '32-9', label: '32:9 Dual' },
   { id: '21-9', label: '21:9 Ultrawide' },
   { id: '4k', label: '4K Desktop' },
@@ -60,6 +62,7 @@ const CARS_LUXURY_RE =
 
 export function getSplitterFormatBadge(width: number, height: number): SplitterFormatBadge {
   const ratio = width / Math.max(1, height);
+  if (ratio >= 4.5) return '48:9';
   if (ratio >= 2.8) return '32:9';
   if (ratio >= 2.0) return '21:9';
   return width >= 3000 ? '4K' : 'HD';
@@ -125,6 +128,7 @@ export function matchesSplitterCategory(item: SplitterPoolCandidate, category: S
   if (!isEligibleSplitterWallpaper(item)) return false;
   const ratio = item.width / Math.max(1, item.height);
   if (category === 'all') return true;
+  if (category === '48-9') return ratio >= 4.5;
   if (category === '32-9') return ratio >= 2.8;
   if (category === '21-9') return ratio >= 2.0 && ratio < 2.8;
   if (category === '4k') return ratio < 2.0 && item.width >= 3840;
@@ -152,7 +156,8 @@ export function matchesSplitterQuery(item: SplitterPoolCandidate, query: string)
 
 function tierForSort(item: SplitterPoolCandidate, preferTall: boolean): number {
   const ratio = item.width / Math.max(1, item.height);
-  const is32x9 = ratio >= 2.8;
+  const is48x9 = ratio >= 4.5;
+  const is32x9 = ratio >= 2.8 && ratio < 4.5;
   const is21x9 = ratio >= 2.0 && ratio < 2.8;
   const is4k = ratio < 2.0 && item.width >= 3840;
 
@@ -160,12 +165,14 @@ function tierForSort(item: SplitterPoolCandidate, preferTall: boolean): number {
     if (is4k) return 0;
     if (is21x9) return 1;
     if (is32x9) return 2;
-    return 3;
+    if (is48x9) return 3;
+    return 4;
   }
-  if (is32x9) return 0;
-  if (is21x9) return 1;
-  if (is4k) return 2;
-  return 3;
+  if (is48x9) return 0;
+  if (is32x9) return 1;
+  if (is21x9) return 2;
+  if (is4k) return 3;
+  return 4;
 }
 
 function sortByTier<T extends SplitterPoolCandidate>(items: readonly T[], category: SplitterPickerCategory, preferTall: boolean): T[] {
