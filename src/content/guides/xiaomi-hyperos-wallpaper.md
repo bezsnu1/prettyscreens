@@ -56,7 +56,7 @@ Recent Xiaomi, Redmi and POCO phones are tall, usually around 20:9, with resolut
 
 ## What looks good on a Xiaomi screen
 
-- **Dark or AMOLED pictures** on OLED models. Pure black pixels are switched off, which helps battery life and the always-on display; see the [AMOLED battery guide](/guides/amoled-battery/).
+- **Dark or AMOLED pictures** on OLED models. Pure black pixels are switched off, which helps battery life and the always-on display; see the [AMOLED battery guide](/guides/oled-burn-in/).
 - **A calm top third.** The lock screen clock and notifications sit there. The [clock wallpaper guide](/guides/android-lock-screen-clock-wallpaper/) explains the rule.
 - **Soft icon areas.** A busy picture behind app icons hurts readability, so keep the middle uncluttered. See [widget spacing](/guides/home-screen-widget-spacing/).
 

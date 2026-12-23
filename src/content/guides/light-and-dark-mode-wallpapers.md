@@ -62,7 +62,7 @@ Recent GNOME versions let you set a separate picture for the dark style, so a li
 
 ## Dark mode and OLED screens
 
-A dark wallpaper on an OLED display also lowers power draw, because black pixels are switched off (see the [AMOLED battery guide](/guides/amoled-battery/)). If you leave a static picture and bright interface elements on screen for hours, the [burn-in guide](/guides/oled-burn-in/) explains how to keep the panel healthy.
+A dark wallpaper on an OLED display also lowers power draw, because black pixels are switched off (see the [AMOLED battery guide](/guides/oled-burn-in/)). If you leave a static picture and bright interface elements on screen for hours, the [burn-in guide](/guides/oled-burn-in/) explains how to keep the panel healthy.
 
 Mostly use your screen after dark? Read [wallpapers and eye comfort at night](/guides/wallpaper-eye-comfort-night/).
 

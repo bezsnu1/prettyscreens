@@ -1,0 +1,144 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/tools.css';
+import CalendarMakerApp from '../../components/CalendarMakerApp.astro';
+import HubFaq from '../../components/HubFaq.astro';
+import calendarMonthsData from '../../data/calendar-2027-months.json';
+import { img } from '../../lib/utils';
+
+export function getStaticPaths() {
+  const months = calendarMonthsData.months;
+  return months.map((m, i) => ({
+    params: { month: m.slug },
+    props: {
+      monthData: m,
+      prevMonth: i > 0 ? months[i - 1] : null,
+      nextMonth: i < months.length - 1 ? months[i + 1] : null,
+      allMonths: months,
+    },
+  }));
+}
+
+const { monthData, prevMonth, nextMonth, allMonths } = Astro.props;
+const monthCode = `2027-${String(monthData.month).padStart(2, '0')}`;
+const pageUrl = new URL(monthData.route, Astro.site).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: '2027 Calendars', item: new URL('/calendar/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: `${monthData.monthName} 2027`, item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: `${monthData.monthName} 2027 Calendar Wallpaper Maker`,
+    url: pageUrl,
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any (web browser)',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: monthData.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base
+  title={monthData.title}
+  description={monthData.description}
+  image={img('/wallpapers/snowy-fjord-cabins-green-purple-aurora-4k/pin.jpg')}
+  imageWidth={1000}
+  imageHeight={1500}
+  imageAlt={`${monthData.monthName} 2027 Calendar Wallpaper Maker for iPhone, MacBook, and 4K Desktop`}
+  jsonLd={jsonLd}
+>
+  <nav class="vb-switcher" aria-label="Wallpaper tools">
+    <a href="/create/">Wallpaper Maker</a>
+    <a href="/tools/dual-monitor-splitter/">Splitter</a>
+    <a href="/tools/lock-screen-preview/">Lock Screen</a>
+    <a href="/tools/wallpaper-color-palette/">Color Palette</a>
+    <a href="/calendar/" aria-current="page">Calendar 2027</a>
+    <a href="/tools/vision-board-2027/">Vision Board 2027</a>
+    <a href="/tools/amoled-black-checker/">AMOLED Checker</a>
+  </nav>
+
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/calendar/">2027 Calendars</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">{monthData.monthName} 2027</span>
+  </nav>
+
+  <header class="tool-head tool-head-compact">
+    <div class="tool-head-copy">
+      <h1>{monthData.h1}</h1>
+      <p class="tool-lead">
+        {monthData.monthName} 2027 starts on {monthData.startsOn} ({monthData.daysInMonth} days). Customize 5 aesthetic presets, switch Sunday or Monday start, and export crisp PNGs locally.
+      </p>
+    </div>
+    <span class="tool-privacy-note">100% local HTML5 Canvas · Zero uploads · Free PNG</span>
+  </header>
+
+  <CalendarMakerApp defaultMonth={monthCode} />
+
+  <section class="prose" style="margin-top:2.25rem;max-width:74ch;">
+    <h2>About {monthData.monthName} 2027 Calendar Wallpapers</h2>
+    <p>{monthData.intro}</p>
+
+    <h2>{monthData.monthName} 2027 Setup Tips</h2>
+    <ul>
+      {monthData.seasonalTips.map((tip) => (
+        <li>{tip}</li>
+      ))}
+    </ul>
+
+    <h2>Recommended Export Sizes</h2>
+    <div class="res-table-wrap">
+      <table class="res-table">
+        <thead>
+          <tr><th>Device</th><th>Native Resolution</th><th>Best Placement</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>iPhone Lock Screen</td><td><code>1290x2796</code></td><td>Lower half, clear of clock &amp; widgets</td></tr>
+          <tr><td>MacBook Pro / Air</td><td><code>3024x1964</code></td><td>Right or lower-left away from menu bar</td></tr>
+          <tr><td>4K Desktop Monitor</td><td><code>3840x2160</code></td><td>Right third away from left desktop icons</td></tr>
+          <tr><td>Android QHD+</td><td><code>1080x2400</code></td><td>Lower half below lock clock</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <HubFaq id={`cal-${monthData.month}-faq`} heading={`${monthData.monthName} 2027 Calendar FAQ`} items={monthData.faqs} />
+
+  <section style="margin-top:2rem;" aria-label="Browse all 2027 monthly calendars">
+    <div class="section-head">
+      <h2 style="font-size:1.05rem;">Other months in 2027</h2>
+      <div style="display:flex;gap:0.75rem;font-size:0.88rem;">
+        {prevMonth && <a href={prevMonth.route}>← {prevMonth.monthName} 2027</a>}
+        {nextMonth && <a href={nextMonth.route}>{nextMonth.monthName} 2027 →</a>}
+      </div>
+    </div>
+    <ul class="chips">
+      <li><a href="/calendar/">2027 Calendar Hub</a></li>
+      {allMonths.map((m) => (
+        <li>
+          <a href={m.route} aria-current={m.slug === monthData.slug ? 'page' : undefined}>
+            {m.monthName} 2027
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>

@@ -138,4 +138,23 @@ const guides = defineCollection({
   }),
 });
 
-export const collections = { wallpapers, premium, guides };
+const toolCopy = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/tool-copy' }),
+  schema: z.object({
+    route: z.string(),
+    title: z.string(),
+    description: z.string(),
+    h1: z.string(),
+    lead: z.string(),
+    faqs: z
+      .array(
+        z.object({
+          q: z.string(),
+          a: z.string(),
+        }),
+      )
+      .default([]),
+  }),
+});
+
+export const collections = { wallpapers, premium, guides, toolCopy };

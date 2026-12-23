@@ -46,7 +46,7 @@ On most phones the clock occupies the upper third. Notifications stack below it,
 
 - **A calm top third.** Sky, fog, water, a dark gradient or soft out-of-focus background gives the digits a clean surface.
 - **Even brightness behind the clock.** A bright patch right under one digit makes it vanish, whichever colour the clock uses.
-- **Contrast with the clock colour.** Light clocks need darker pictures, dark clocks need lighter ones. Dark images also keep notifications readable and save a little power on OLED screens, as covered in the [AMOLED battery guide](/guides/amoled-battery/).
+- **Contrast with the clock colour.** Light clocks need darker pictures, dark clocks need lighter ones. Dark images also keep notifications readable and save a little power on OLED screens, as covered in the [AMOLED battery guide](/guides/oled-burn-in/).
 - **The subject below the clock.** If the main subject sits at the top, notifications will cover the second thing you look at.
 - **Tall pictures.** Modern phones are roughly 20:9, so a 9:19.5 or taller image needs little cropping. See [screen resolutions](/guides/screen-resolutions/) for sizes.
 

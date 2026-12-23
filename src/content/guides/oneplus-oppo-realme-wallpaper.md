@@ -58,7 +58,7 @@ Recent models use tall AMOLED or LCD screens at about 20:9, with resolutions suc
 
 ## What looks good on these phones
 
-- **Dark pictures on OLED models.** Black pixels are switched off, which saves a little power and suits the always-on display; see the [AMOLED battery guide](/guides/amoled-battery/).
+- **Dark pictures on OLED models.** Black pixels are switched off, which saves a little power and suits the always-on display; see the [AMOLED battery guide](/guides/oled-burn-in/).
 - **A calm top third.** The clock and notifications sit there. The [clock wallpaper guide](/guides/android-lock-screen-clock-wallpaper/) explains the rule.
 - **A quiet middle.** Busy detail behind app icons hurts readability. See [widget spacing](/guides/home-screen-widget-spacing/).
 

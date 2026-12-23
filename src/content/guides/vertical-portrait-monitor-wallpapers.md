@@ -84,7 +84,7 @@ On any image page on PrettyScreens, you can expand **More sizes** below the down
 
 ## Step 1: Set a separate portrait wallpaper on Windows 11
 
-Windows treats both screens identically until you assign files per display. Never leave a mixed horizontal-plus-vertical desk on **Span**, which stretches one image across mismatched heights (see our [mixed dual-monitor guide](/guides/ultrawide-dual-setup-mixed-monitors/) for the full breakdown).
+Windows treats both screens identically until you assign files per display. Never leave a mixed horizontal-plus-vertical desk on **Span**, which stretches one image across mismatched heights (see our [mixed dual-monitor guide](/guides/dual-monitor/) for the full breakdown).
 
 1. Download one landscape image for your main screen and one portrait image from our [phone gallery](/phone/) or [matching desktop-and-phone pairs](/matching/).
 2. Open **Settings → Personalization → Background** and confirm **Personalize your background** is set to **Picture**.

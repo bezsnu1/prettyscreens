@@ -57,7 +57,7 @@ Recent Pixels have screens from about 1080 × 2400 up to roughly 1280 × 2856 pi
 
 ## Dark theme, AMOLED and battery
 
-Pixel displays are OLED, so dark pictures use less power and look deeper. Pure black areas switch pixels off completely, which also suits the always-on display. The [AMOLED battery guide](/guides/amoled-battery/) has the numbers, and the [AMOLED collection](/amoled/) has ready-made pure black wallpapers. If you use Android's dark theme, some versions can dim the wallpaper slightly at night, which is normal.
+Pixel displays are OLED, so dark pictures use less power and look deeper. Pure black areas switch pixels off completely, which also suits the always-on display. The [AMOLED battery guide](/guides/oled-burn-in/) has the numbers, and the [AMOLED collection](/amoled/) has ready-made pure black wallpapers. If you use Android's dark theme, some versions can dim the wallpaper slightly at night, which is normal.
 
 ## Common problems
 

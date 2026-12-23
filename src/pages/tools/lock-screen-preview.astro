@@ -1,8 +1,9 @@
 ---
+import { getEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import '../../styles/tools.css';
 import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
-import HubFaq from '../../components/HubFaq.astro';
+import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
 import { SITE } from '../../site.config.mjs';
 import {
   curateOrder,
@@ -42,24 +43,8 @@ const ogImageAlt = portraitPool[0]
   ? `${portraitPool[0].data.title} — iPhone & Android Lock Screen Wallpaper Previewer`
   : 'PrettyScreens iPhone & Android Lock Screen Wallpaper Previewer with Top Clock Dimmer and Home Screen Blur';
 
-const faqs = [
-  {
-    q: 'Are my personal photos uploaded to a server when previewing a lock screen?',
-    a: 'No. Every preview, clock contrast check, top dimmer gradient, blur render, PNG export, and ZIP pack runs 100% locally inside your browser using HTML5 Canvas. Your photos never leave your phone or computer.',
-  },
-  {
-    q: 'How do I stop iOS from adding the blurry "Extend Wallpaper" top edge?',
-    a: 'iOS enables Extend Wallpaper automatically when an image is shorter than your screen or dragged down too far. Exporting at your exact iPhone preset (such as 1320×2868 or 1290×2796) fills the entire 19.5:9 frame cleanly so iOS does not need to blur the top.',
-  },
-  {
-    q: 'What does the Top Clock Dimmer do to my Lock Screen wallpaper?',
-    a: 'Top Clock Dimmer blends a smooth, subtle dark gradient behind the upper 34% of your photo so white iOS and Android clock digits stay sharp against bright skies or clouds, without darkening the main subject below.',
-  },
-  {
-    q: 'How do I set both the Lock Screen and Blurred Home Screen pair from the ZIP?',
-    a: 'Unzip the downloaded pair into your Photos or Gallery, set 01-lock-screen.png as your Lock Screen, then choose Customize Home Screen (on iPhone) or Home screen (on Android) and pick 02-home-screen-blur.png so app icons stay effortless to read.',
-  },
-];
+const seoEntry = (await getEntry('toolCopy', 'tools-lock-screen-preview'))!;
+const faqs = seoEntry.data.faqs;
 
 const pageUrl = new URL('/tools/lock-screen-preview/', Astro.site).href;
 const jsonLd = [
@@ -271,7 +256,7 @@ const jsonLd = [
     </ul>
   </section>
 
-  <HubFaq items={faqs} id="faq-lock-screen-preview" />
+  <ToolSeoArticle entry={seoEntry} faqId="faq-lock-screen-preview" />
 
   <script>
     import '../../scripts/lock-screen-preview';

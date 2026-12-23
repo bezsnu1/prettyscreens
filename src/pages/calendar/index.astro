@@ -1,0 +1,100 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import '../../styles/tools.css';
+import CalendarMakerApp from '../../components/CalendarMakerApp.astro';
+import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
+import calendarMonthsData from '../../data/calendar-2027-months.json';
+import { img } from '../../lib/utils';
+
+const seoEntry = (await getEntry('toolCopy', 'calendar-2027-hub'))!;
+const months = calendarMonthsData.months;
+const pageUrl = new URL('/calendar/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: '2027 Calendar Wallpapers', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: '2027 Calendar Wallpaper Maker',
+    url: pageUrl,
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any (web browser)',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: seoEntry.data.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base
+  title={seoEntry.data.title}
+  description={seoEntry.data.description}
+  image={img('/wallpapers/snowy-fjord-cabins-green-purple-aurora-4k/pin.jpg')}
+  imageWidth={1000}
+  imageHeight={1500}
+  imageAlt="2027 Monthly Calendar Wallpaper Maker for iPhone, MacBook, and 4K Desktop"
+  jsonLd={jsonLd}
+>
+  <nav class="vb-switcher" aria-label="Wallpaper tools">
+    <a href="/create/">Wallpaper Maker</a>
+    <a href="/tools/dual-monitor-splitter/">Splitter</a>
+    <a href="/tools/lock-screen-preview/">Lock Screen</a>
+    <a href="/tools/wallpaper-color-palette/">Color Palette</a>
+    <a href="/calendar/" aria-current="page">Calendar 2027</a>
+    <a href="/tools/vision-board-2027/">Vision Board 2027</a>
+    <a href="/tools/amoled-black-checker/">AMOLED Checker</a>
+  </nav>
+
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">2027 Calendar Wallpapers</span>
+  </nav>
+
+  <header class="tool-head tool-head-compact">
+    <div class="tool-head-copy">
+      <h1>{seoEntry.data.h1}</h1>
+      <p class="tool-lead">{seoEntry.data.lead}</p>
+    </div>
+    <span class="tool-privacy-note">100% local HTML5 Canvas · Zero uploads · Free PNG</span>
+  </header>
+
+  <CalendarMakerApp defaultMonth="2027-01" />
+
+  <section aria-labelledby="months-2027-heading" style="margin-top:2.5rem;">
+    <div class="section-head">
+      <h2 id="months-2027-heading">All 12 monthly 2027 calendar pages</h2>
+      <span class="section-count">January – December 2027</span>
+    </div>
+    <div class="tools-grid">
+      {months.map((m) => (
+        <a class="tool-card" href={m.route}>
+          <div class="tool-card-head">
+            <h3>{m.monthName} 2027</h3>
+            <span class="tool-badge">{m.daysInMonth} days</span>
+          </div>
+          <p class="muted" style="margin:0;font-size:0.86rem;">
+            Starts {m.startsOn}. 5 aesthetic presets + iPhone, MacBook &amp; 4K PNG export.
+          </p>
+          <span class="tool-cta">Open {m.monthName} 2027 →</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <ToolSeoArticle entry={seoEntry} faqId="calendar-2027-faq" />
+</Base>

@@ -1,0 +1,17 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import HubFaq from './HubFaq.astro';
+
+interface Props {
+  entry: CollectionEntry<'toolCopy'>;
+  faqId?: string;
+  faqHeading?: string;
+}
+
+const { entry, faqId = 'tool-faq', faqHeading = 'Frequently asked questions' } = Astro.props;
+const { Content } = await render(entry);
+---
+<section class="prose tool-seo-article" style="margin-top:2.25rem;max-width:74ch;">
+  <Content />
+</section>
+{entry.data.faqs.length > 0 && <HubFaq id={faqId} heading={faqHeading} items={entry.data.faqs} />}

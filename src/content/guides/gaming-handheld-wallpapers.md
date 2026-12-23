@@ -109,7 +109,7 @@ On a 7-inch touchscreen running Windows at 150% scaling, desktop shortcuts, task
 
 Every watt counts on a handheld battery. Bright white backgrounds push IPS backlights harder and draw noticeably more power on OLED displays.
 
-- **Use true black on OLED screens.** On OLED handhelds, `#000000` pixels turn completely off, cutting screen power draw and preventing gray glow in dark rooms. Browse our [AMOLED wallpapers](/amoled/) and read how [AMOLED backgrounds affect battery life](/guides/amoled-battery/).
+- **Use true black on OLED screens.** On OLED handhelds, `#000000` pixels turn completely off, cutting screen power draw and preventing gray glow in dark rooms. Browse our [AMOLED wallpapers](/amoled/) and read how [AMOLED backgrounds affect battery life](/guides/oled-burn-in/).
 - **Skip animated live wallpapers on battery.** Video and shader backgrounds keep the GPU awake even on the desktop, trimming idle runtime and raising fan noise.
 - **Rotate occasionally on OLED.** If you leave the desktop open while downloading large games, switching wallpapers every few weeks helps avoid uneven pixel wear. See our [OLED burn-in guide](/guides/oled-burn-in/) and [blurry wallpaper fix](/guides/blurry-wallpaper-fix/) if an image ever looks soft after docking.
 

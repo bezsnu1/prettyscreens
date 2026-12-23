@@ -58,7 +58,7 @@ export const SEASONS: Season[] = [
       { href: '/collections/cozy-winter-desktop/', label: 'Cozy Winter Desktop collection' },
       { href: '/category/nature/', label: 'Nature wallpapers' },
       { href: '/amoled/', label: 'AMOLED wallpapers' },
-      { href: '/guides/amoled-battery/', label: 'Do black wallpapers save battery?' },
+      { href: '/guides/oled-burn-in/', label: 'Do black wallpapers save battery?' },
     ],
   },
   {

@@ -32,7 +32,7 @@ faqId: "live-vs-static-faq-heading"
 A still picture is drawn once and then costs almost nothing. An animation forces the screen to refresh with new content, keeps the graphics chip awake and often the processor too. The result depends on three things:
 
 - **How long it plays.** Many phones only animate the lock screen while it is on, so the cost is small. A wallpaper that runs behind a launcher all day is much more expensive.
-- **How bright the picture is.** On OLED, bright animated scenes cost far more than dark ones. See the [AMOLED battery guide](/guides/amoled-battery/).
+- **How bright the picture is.** On OLED, bright animated scenes cost far more than dark ones. See the [AMOLED battery guide](/guides/oled-burn-in/).
 - **How well it is built.** A short, compressed loop is cheap. A badly optimised scene can keep the processor busy even when you do not look at it.
 
 There is no single number that fits every device. Expect a small difference from a short lock-screen loop and a noticeable one from an always-running scene. If you want to know for your own phone, compare the battery percentage over a few identical days.

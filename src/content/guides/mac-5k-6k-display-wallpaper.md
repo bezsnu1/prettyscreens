@@ -60,4 +60,4 @@ If you keep many files on the desktop, see which wallpapers [keep icons readable
 
 ## Ultrawide next to a Mac?
 
-Many people run a Studio Display next to a wide monitor. A 32:9 picture suits that second screen, but the two pictures should share a mood so the desk feels like one setup. Our [mixed monitor guide](/guides/ultrawide-dual-setup-mixed-monitors/) shows how to match them.
+Many people run a Studio Display next to a wide monitor. A 32:9 picture suits that second screen, but the two pictures should share a mood so the desk feels like one setup. Our [mixed monitor guide](/guides/dual-monitor/) shows how to match them.

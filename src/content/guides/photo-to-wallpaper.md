@@ -43,7 +43,7 @@ If your phone offers a crop preview when you set a wallpaper, use it, but croppi
 ## 4. Make it easier to live with
 
 - Slightly darken or soften the area behind the clock and icons. See [wallpapers and desktop icons](/guides/wallpaper-for-desktop-icons/).
-- For OLED phones, a darker edit also saves a little battery: [AMOLED battery guide](/guides/amoled-battery/).
+- For OLED phones, a darker edit also saves a little battery: [AMOLED battery guide](/guides/oled-burn-in/).
 - Keep the original. Save the wallpaper crop as a separate file so you can make a different crop later.
 - Export at high quality (JPEG 90% or PNG) to avoid banding in skies, more in the [file formats guide](/guides/wallpaper-file-formats/).
 

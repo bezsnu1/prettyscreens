@@ -1,8 +1,9 @@
 ---
+import { getEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import '../../styles/tools.css';
 import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
-import HubFaq from '../../components/HubFaq.astro';
+import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
 import { SITE } from '../../site.config.mjs';
 import {
   curateOrder,
@@ -42,24 +43,8 @@ const ogImageAlt = pool[0]
   ? `${pool[0].data.title} — Wallpaper Color Palette & RGB Desk Light Matcher`
   : 'PrettyScreens Wallpaper Color Palette Extractor and RGB Desk Light Matcher tool';
 
-const faqs = [
-  {
-    q: 'How do I match my Govee or Philips Hue desk lights to my wallpaper?',
-    a: 'Drop your current wallpaper into the extractor above to get its 5 dominant colors. Use the deepest dark tone or muted mid-tone as your primary bias-lighting RGB value (avoiding harsh 100% brightness), and use the brightest accent swatch for secondary strips or keyboard backlighting.',
-  },
-  {
-    q: 'Are my personal photos or wallpapers uploaded to a server?',
-    a: 'No. All color sampling and k-means / median-cut quantization run 100% client-side inside your browser on HTML5 Canvas. Your file never leaves your computer or phone, and no sign-up is required.',
-  },
-  {
-    q: 'How do I set a custom HEX color as my Windows 11 or macOS accent color?',
-    a: 'On Windows 11, open Settings -> Personalization -> Colors, turn Accent color to Manual, click View colors, and paste the copied HEX or RGB code. On macOS, use the copied swatch to pick the closest System Settings -> Appearance accent color or match your terminal and IDE theme.',
-  },
-  {
-    q: 'What makes a good accent color versus a background wall-wash LED color?',
-    a: 'Low-saturation mid-tones and warm shadows look calm and reduce eye strain behind a monitor at night, while high-saturation accent colors work best at 20–40% brightness on small desk lamps or keyboard zones so they echo your wallpaper without washing out screen contrast.',
-  },
-];
+const seoEntry = (await getEntry('toolCopy', 'tools-wallpaper-color-palette'))!;
+const faqs = seoEntry.data.faqs;
 
 const pageUrl = new URL('/tools/wallpaper-color-palette/', Astro.site).href;
 const jsonLd = [
@@ -215,12 +200,12 @@ const jsonLd = [
       <li><a href="/guides/light-and-dark-mode-wallpapers/">Light &amp; Dark Mode Wallpaper Guide</a></li>
       <li><a href="/guides/wallpaper-for-desktop-icons/">Wallpapers for Desktop Icons</a></li>
       <li><a href="/guides/best-4k-monitor-settings/">Best 4K Monitor Settings</a></li>
-      <li><a href="/guides/oled-burn-in-true-black-battery-guide/">OLED Burn-In &amp; True Black Guide</a></li>
+      <li><a href="/guides/oled-burn-in/">OLED Burn-In &amp; True Black Guide</a></li>
       <li><a href="/tools/">All free local wallpaper tools</a></li>
     </ul>
   </section>
 
-  <HubFaq items={faqs} id="faq-wallpaper-color-palette" />
+  <ToolSeoArticle entry={seoEntry} faqId="faq-wallpaper-color-palette" />
 
   <script>
     import '../../scripts/color-palette';

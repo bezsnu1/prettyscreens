@@ -136,19 +136,32 @@ if (root) {
       ledGridEl.innerHTML = '';
       const entries = [
         {
-          title: 'Wall-Wash / Bias LED (Govee · Hue)',
+          title: 'Govee (RGB Backlight / Strip)',
           hint: 'Set at 35–55% brightness behind monitor',
           swatch: preset.ambient,
+          copyVal: preset.ambient.rgbLabel,
+          copyLabel: 'Copy RGB',
         },
         {
-          title: 'Desk Accent / Windows 11 & Keyboard',
-          hint: 'Use for Accent Color or secondary LED strip',
+          title: 'Philips Hue (Wall Wash & Play Bars)',
+          hint: 'HEX/RGB for Hue Sync or ambient scene',
+          swatch: preset.ambient,
+          copyVal: preset.ambient.hex,
+          copyLabel: 'Copy HEX',
+        },
+        {
+          title: 'Nanoleaf (Wall Panels / Shapes)',
+          hint: 'Secondary accent color for balanced contrast',
           swatch: preset.accent,
+          copyVal: preset.accent.hex,
+          copyLabel: 'Copy HEX',
         },
         {
-          title: 'Deep Shadow / Night Base',
-          hint: 'Calm low-glare backdrop tone for OLED desks',
-          swatch: preset.shadow,
+          title: 'Windows 11 Accent Color',
+          hint: 'Settings → Personalization → Colors → Custom',
+          swatch: preset.accent,
+          copyVal: preset.accent.hex,
+          copyLabel: 'Copy HEX',
         },
       ];
       for (const item of entries) {
@@ -171,9 +184,9 @@ if (root) {
         const copyBtn = document.createElement('button');
         copyBtn.type = 'button';
         copyBtn.className = 'split-pill split-pill-sm';
-        copyBtn.textContent = 'Copy RGB';
+        copyBtn.textContent = item.copyLabel;
         copyBtn.addEventListener('click', () => {
-          void copyText(item.swatch.rgbLabel, `${item.title} RGB`, copyBtn);
+          void copyText(item.copyVal, `${item.title}`, copyBtn);
         });
 
         row.append(dot, info, copyBtn);

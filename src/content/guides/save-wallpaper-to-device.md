@@ -71,7 +71,7 @@ Adding a folder rather than a single file makes the new wallpapers appear in the
 
 Use the bookmark button on any card to collect favourites on the [Saved page](/saved/), so you can come back and download them later on another screen without searching again.
 
-<p class="muted">Want the same look on every device? See <a href="/guides/same-wallpaper-all-devices/">one wallpaper on phone, tablet and PC</a>.</p>
+<p class="muted">Want the same look on every device? See <a href="/guides/matching-phone-and-desktop-wallpapers/">one wallpaper on phone, tablet and PC</a>.</p>
 
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
 <a href="/collections/pure-black-amoled-essentials/" class="btn">AMOLED phone &amp; OLED sets</a>

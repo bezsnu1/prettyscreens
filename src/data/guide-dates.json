@@ -15,10 +15,6 @@
     "published": "2026-12-18",
     "modified": "2026-12-18"
   },
-  "amoled-battery": {
-    "published": "2026-12-18",
-    "modified": "2026-12-18"
-  },
   "android-lock-screen-clock-wallpaper": {
     "published": "2026-12-18",
     "modified": "2026-12-18"
@@ -161,7 +157,7 @@
   },
   "macos-dual-monitor-span-wallpaper-fix": {
     "published": "2026-12-19",
-    "modified": "2026-12-19"
+    "modified": "2026-12-23"
   },
   "macos": {
     "published": "2026-12-18",
@@ -173,15 +169,11 @@
   },
   "matching-phone-and-desktop-wallpapers": {
     "published": "2026-12-18",
-    "modified": "2026-12-18"
+    "modified": "2026-12-23"
   },
   "material-you-wallpaper-colors": {
     "published": "2026-12-18",
     "modified": "2026-12-18"
-  },
-  "mixed-dual-monitor-wallpaper-bezel-gap-guide": {
-    "published": "2026-12-19",
-    "modified": "2026-12-19"
   },
   "odyssey-g9-5120x1440-super-ultrawide-wallpaper": {
     "published": "2026-12-18",
@@ -189,10 +181,6 @@
   },
   "old-tablet-photo-frame": {
     "published": "2026-12-18",
-    "modified": "2026-12-21"
-  },
-  "oled-burn-in-true-black-battery-guide": {
-    "published": "2026-12-21",
     "modified": "2026-12-21"
   },
   "oled-burn-in": {
@@ -222,10 +210,6 @@
   "rotate-wallpapers": {
     "published": "2026-12-18",
     "modified": "2026-12-18"
-  },
-  "same-wallpaper-all-devices": {
-    "published": "2026-12-18",
-    "modified": "2026-12-21"
   },
   "samsung-dex-wallpaper": {
     "published": "2026-12-18",
@@ -266,10 +250,6 @@
   "triple-monitor-wallpaper-setup-guide": {
     "published": "2026-12-19",
     "modified": "2026-12-19"
-  },
-  "ultrawide-dual-setup-mixed-monitors": {
-    "published": "2026-12-18",
-    "modified": "2026-12-18"
   },
   "ultrawide": {
     "published": "2026-12-18",

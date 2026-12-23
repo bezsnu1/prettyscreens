@@ -1,68 +1,127 @@
 ---
-title: "Do Wallpapers Cause OLED Burn-In? Truth & Safe Setup"
-description: "Can a static wallpaper burn into your OLED phone, monitor, or TV? See why pure black pixels stay safe and 4 quick habits that prevent screen wear."
-h1: "OLED burn-in and wallpapers: what actually matters"
-lead: "\"Will my wallpaper burn into the screen?\" is one of the most common worries after buying an OLED phone, TV or monitor. The honest answer: a wallpaper is rarely the problem, but a few habits make the risk even smaller."
-breadcrumb: "OLED burn-in"
+title: "OLED Burn-In & True Black #000000 Battery Guide"
+description: "Do wallpapers cause OLED burn-in, and how much battery does #000000 black really save? Compare true black vs gray plus safe phone and monitor habits."
+h1: "OLED burn-in and true black (#000000) battery guide"
+lead: "Two questions come up with every OLED phone, TV, or monitor: does a static wallpaper cause burn-in, and how much battery does a pure black #000000 background actually save? Here is how self-emissive pixels behave, why dark gray wastes power, and the exact habits that protect your panel."
+breadcrumb: "OLED Burn-In & Battery"
 group: "Tips"
 badge: "OLED"
-indexTitle: "OLED Burn-In and Wallpapers: What Matters"
-summary: "Does a static wallpaper burn into an OLED phone, TV or monitor? Which wallpapers are safe and which habits really prevent it."
+indexTitle: "OLED Burn-In & True Black Battery Guide"
+summary: "How #000000 black pixels save OLED battery without causing burn-in, true black vs dark gray data, and safe habits for phone and PC."
 order: 18
-articleClass: "prose"
-quickAnswer: "A static wallpaper rarely causes OLED burn-in on modern phones, monitors, or TVs. Burn-in requires high-brightness static elements left on the exact same pixels for hundreds or thousands of hours. Using dark or organic wallpapers, enabling taskbar auto-hide, avoiding 100% brightness, and rotating images every few weeks virtually eliminates wallpaper wear."
+articleClass: "prose guide-article"
+article:
+  headline: "OLED Burn-In and True Black (#000000) Battery Guide for Phones and Monitors"
+quickAnswer: "Static wallpapers rarely cause OLED burn-in, and true black (#000000) pixels switch individual organic subpixels completely off, cutting lock- and home-screen display power by 25 to 45% at high brightness with zero wear on off pixels. Pair true-black or organic dark wallpapers with auto-hidden taskbars, moderate brightness, and weekly rotation to eliminate uneven aging."
 faqs:
-  - q: "Does a pure black wallpaper cause uneven OLED burn-in?"
-    a: "Pure black pixels stay switched off and experience zero organic wear. Uneven wear only appears if a bright static icon, white logo, or bright taskbar stays lit against that black background for thousands of hours. Pairing pure black with auto-hidden bars and moderate brightness is completely safe."
-  - q: "How often should I change my wallpaper on an OLED monitor?"
-    a: "Rotating your desktop wallpaper every one to two weeks, or enabling a built-in daily slideshow folder on Windows 11 or macOS, is more than enough. Combined with a three-to-five-minute screen sleep timer and built-in pixel refresh routines, rotating backgrounds ensures even pixel aging over years."
-  - q: "Are OLED monitors more prone to wallpaper burn-in than OLED smartphones?"
-    a: "Yes, slightly, because desktop monitors stay awake for eight or more hours daily with static taskbars, menu bars, and desktop icons. Phones lock automatically after 30 to 60 seconds and shift Always-On Display clocks continuously. On OLED monitors, auto-hiding the taskbar and using dark backgrounds matters most."
+  - q: "Does a pure #000000 black wallpaper cause uneven OLED burn-in?"
+    a: "Pure black pixels stay switched off and accumulate zero organic wear. Uneven aging only appears when a bright static element, such as a white taskbar, navigation pill, or high-contrast logo, stays lit in the exact same spot for hundreds of hours while surrounding black pixels rest. Pairing pure black with auto-hidden bars and moderate brightness is safe."
+  - q: "Why does #121212 dark gray save noticeably less battery than #000000 true black?"
+    a: "In #121212 dark gray, every red, green, and blue subpixel still receives voltage across the entire panel. True #000000 cuts current to the organic emitter completely, delivering the largest savings on Always-On Displays and high-brightness lock screens."
+  - q: "Does a pure black wallpaper save battery on an LCD screen?"
+    a: "No. Traditional LCD panels shine a single continuous backlight behind the entire display even when showing black pixels. True-black backgrounds only reduce display power draw on self-emissive OLED, AMOLED, QD-OLED, and LTPO OLED screens."
+  - q: "Do live or animated wallpapers drain OLED battery even when they are mostly black?"
+    a: "Yes. Even a dark animated wallpaper keeps the GPU, display pipeline, and motion sensors awake whenever the lock or home screen is visible. A static pure-black AMOLED image gives the lowest power draw, especially on LTPO displays that drop to 1 Hz."
+  - q: "Are OLED desktop monitors more prone to wallpaper burn-in than OLED smartphones?"
+    a: "Yes, slightly, because monitors stay awake eight or more hours daily with static taskbars, menu bars, and desktop icons, whereas phones sleep within 30 to 60 seconds and shift Always-On clocks automatically. Auto-hiding desktop bars and rotating wallpapers every one to two weeks neutralizes that difference."
 faqId: "oled-burn-in-faq-heading"
+gear:
+  - label: "OLED monitors"
+    query: "OLED monitor"
+  - label: "Phone screen protectors"
+    query: "tempered glass screen protector"
 picks:
-  mode: "preset"
-  device: "phone"
-llmsTitle: "OLED Burn-In & Wallpapers"
-llmsSummary: "Practical wallpaper and taskbar habits for OLED monitors and phones"
+  mode: "grid"
+  sectionId: "oled-true-black-picks-heading"
+  heading: "True #000000 black AMOLED & OLED wallpapers"
+  href: "/phone/amoled/"
+  linkText: "All AMOLED phone wallpapers ->"
+  queries:
+    - pool: "browse"
+      orientation: "portrait"
+      tags: ["amoled", "oled"]
+      limit: 6
+  limit: 6
+llmsTitle: "OLED Burn-In & True Black Battery Guide"
+llmsSummary: "How #000000 pixels save OLED battery without causing burn-in, comparing true black vs gray with practical phone and monitor care habits"
 llmsOrder: 4
 ---
 
-## What burn-in really is
+## How true black `#000000` works on OLED panels
 
-Every pixel on an OLED panel makes its own light, and organic materials slowly wear out the longer a pixel runs bright. If some pixels run much brighter than their neighbours for hundreds or thousands of hours, they fade faster, and you may start to see a faint ghost of the shape that was always there. That uneven wear is burn-in.
+Unlike LCD screens that rely on a constant backlight behind the entire display, every pixel on an OLED, AMOLED, or QD-OLED panel generates its own light. When an area of your wallpaper is pure `#000000`, those organic subpixels receive zero current and switch completely off.
 
-Two things decide whether it happens: **how bright** the static element is and **how long** it stays in the same place. Brightness matters most, which is why a bright white logo or a taskbar left on for years is a far bigger risk than a calm picture.
+That electrical behavior produces two measurable advantages at once: **lower display power draw** and **infinite contrast** around your clock, widgets, and subtle highlights. Even a near-black shade such as `#121212` or `#181818` keeps millions of subpixels weakly powered. At 70 to 100% outdoor brightness, switching from a bright wallpaper and light theme to a genuine `#000000` background with system dark mode trims lock- and home-screen display power draw by roughly **25 to 45%**. You can verify the exact percentage of true `#000000` pixels in any image before applying it using our free [AMOLED Black Checker](/tools/amoled-black-checker/).
 
-## Why a normal wallpaper is low risk
+## Comparing wallpaper tones: battery savings vs. burn-in risk
 
-- **It is hardly ever on screen alone.** On a phone, the screen turns off within a minute; on a computer, windows and videos cover most of the desktop.
-- **Photos and gradients have no hard edges.** Burn-in shows up where a sharp, bright shape meets a dark area. Soft transitions wear evenly.
-- **Modern panels compensate.** Pixel shifting, brightness limiting and refresh routines are built into current phones, TVs and OLED monitors.
+<div class="res-table-wrap">
+<table class="res-table">
+<thead>
+<tr>
+<th>Wallpaper style</th>
+<th>OLED pixel state</th>
+<th>Battery savings</th>
+<th>Static wear risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>True black <code>#000000</code> + minimal accent</strong></td>
+<td>Mostly switched off</td>
+<td>Highest (25–45% at high brightness)</td>
+<td>Very low (with dark or hidden bars)</td>
+</tr>
+<tr>
+<td><strong>Dark gray <code>#121212</code> – <code>#1E1E1E</code></strong></td>
+<td>Low power across full panel</td>
+<td>Moderate (10–20%)</td>
+<td>Very low</td>
+</tr>
+<tr>
+<td><strong>Moody dark photo (night sky, stone, forest)</strong></td>
+<td>Mixed low-luminance tones</td>
+<td>Moderate (15–25%)</td>
+<td>Lowest (soft organic gradients)</td>
+</tr>
+<tr>
+<td><strong>Pure black + bright static white logo</strong></td>
+<td>Sharp 0% vs 100% contrast edge</td>
+<td>High</td>
+<td>Elevated over hundreds of hours</td>
+</tr>
+</tbody>
+</table>
+</div>
 
-## Wallpapers that are safest
+## What burn-in really is (and why normal wallpapers are low risk)
 
-1. **Dark, low-contrast pictures.** Dark pixels use little power and age slowly. Deep blues, forest scenes and night skies are ideal; see our [AMOLED collection](/amoled/).
-2. **Busy or organic images.** Clouds, fog, foliage and textures spread brightness unevenly across the panel instead of repeating one shape.
-3. **No bright static graphics.** A large white shape, a bright centred logo or white text on black that stays the same for months is the pattern to avoid.
+Burn-in is simply **uneven pixel aging**. Organic emitters slowly dim over thousands of hours of bright output. Two factors govern whether ghosting appears: **brightness** and **time spent static in the exact same coordinates**.
 
-A pure black wallpaper is safe for the panel too: black pixels are switched off, so they do not wear at all. The [AMOLED battery guide](/guides/amoled-battery/) explains the power side of the same effect.
+Normal wallpapers rarely cause burn-in for three reasons:
 
-## Habits that matter more than the picture
+- **They are seldom on screen alone.** Phones sleep within a minute, and desktop windows or videos cover most of a monitor during normal work.
+- **Photos and gradients lack hard edges.** Burn-in becomes visible where a razor-sharp bright shape borders a dark region. Soft photographic transitions age evenly.
+- **Modern panels run active compensation.** Current smartphones, OLED TVs, and QD-OLED monitors run automatic pixel shifting, logo luminance limiting, and standby pixel-refresh cycles.
 
-- **Rotate your wallpaper.** Changing the picture every few days or weeks guarantees no single shape stays put. See [how to rotate wallpapers automatically](/guides/rotate-wallpapers/).
-- **Hide or auto-hide the taskbar.** On an OLED monitor the Windows taskbar and the macOS menu bar are the elements that never move. Turn on auto-hide, or use dark mode so they are not bright.
-- **Use a screen saver or sleep timer.** Let the display turn off after a few minutes when you step away; on a TV, set the timer instead of leaving a paused picture on screen.
-- **Do not max out brightness.** Running at 100% all day wears pixels faster. Auto-brightness and a dark theme are enough for most people.
-- **Run the built-in care routines.** Many TVs and monitors have a pixel refresh or panel care option. Let it finish instead of cutting power to the device.
+A pure `#000000` wallpaper cannot burn in because turned-off pixels do not age. The real culprit on OLED desks is almost always a bright, stationary UI strip sitting on top of the wallpaper for eight hours a day, such as a light-mode Windows taskbar or a fixed white browser bar.
 
-## What about the always-on display?
+## Five-step safe OLED setup for phone and desktop
 
-Phones with an always-on display shift the clock and dim the picture on purpose, so the risk stays small. If you want to be extra careful, choose a dark wallpaper and a dim, thin clock style (see [always-on display wallpapers](/guides/always-on-display-wallpaper/)). The [lock screen vs home screen guide](/guides/lock-vs-home-screen/) shows how to pair a calm home screen with a more striking lock screen.
+1. **Choose real `#000000` or calm dark compositions:** Pick verified dark scenes from our [AMOLED hub](/amoled/), [AMOLED phone gallery](/phone/amoled/), or [Modern Minimal & OLED Aesthetic collection](/collections/modern-minimal-oled-aesthetic/) instead of wallpapers with harsh static white borders.
+2. **Use static images over animated backgrounds:** Live wallpapers keep the GPU active and prevent LTPO phones from dropping to 1 Hz; see [live vs static wallpapers](/guides/live-vs-static-wallpaper/).
+3. **Auto-hide desktop bars on OLED monitors:** Enable taskbar auto-hide in Windows 11 and automatic menu-bar hiding on macOS so no bright bar remains anchored to one edge.
+4. **Cap everyday brightness and set a short sleep timer:** Keep auto-brightness enabled on phones, run indoor OLED desktop monitors around 120 to 180 nits for text work, and let the display sleep after 3 to 5 minutes idle.
+5. **Rotate three to five favorites:** Shuffle a small folder every one to two weeks so bright focal highlights never occupy the same pixels for months. See [how to rotate wallpapers automatically](/guides/rotate-wallpapers/).
 
-Using your phone in a dark room? See [wallpapers and eye comfort at night](/guides/wallpaper-eye-comfort-night/).
+## Always-On Display and night viewing
+
+Phones with Always-On Display dim the background and shift the clock subtly across pixels, keeping wear negligible. Keeping the upper third pure `#000000` lets thin clock text stay readable at low brightness without harsh glare in a dark room. For deeper phone tuning, read our [Always-On Display guide](/guides/always-on-display-wallpaper/), [lock screen vs home screen guide](/guides/lock-vs-home-screen/), [light and dark mode guide](/guides/light-and-dark-mode-wallpapers/), and [night eye comfort guide](/guides/wallpaper-eye-comfort-night/).
 
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
-<a href="/amoled/" class="btn">Browse AMOLED wallpapers</a>
-<a href="/collections/oled-gaming-desktop-4k/" class="btn secondary">OLED &amp; dark gaming 4K setups</a>
-<a href="/guides/amoled-battery/" class="btn secondary">AMOLED battery guide</a>
+<a href="/tools/amoled-black-checker/" class="btn">Check True Black %</a>
+<a href="/phone/amoled/" class="btn secondary">AMOLED phone wallpapers</a>
+<a href="/amoled/" class="btn secondary">All AMOLED &amp; OLED</a>
+<a href="/collections/oled-gaming-desktop-4k/" class="btn secondary">OLED gaming 4K setups</a>
+<a href="/collections/pure-black-amoled-essentials/" class="btn secondary">Pure Black Essentials</a>
 </div>

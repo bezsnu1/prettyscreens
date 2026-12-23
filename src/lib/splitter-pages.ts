@@ -80,7 +80,7 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
       { href: '/tools/screen-resolution/', label: 'Check Screen Resolution' },
       { href: '/devices/dual-monitor/', label: 'Dual-Monitor 32:9 Hub' },
       { href: '/resolution/5120x1440/', label: '5120×1440 Panoramas' },
-      { href: '/guides/mixed-dual-monitor-wallpaper-bezel-gap-guide/', label: 'Mixed Monitor & Bezel Guide' },
+      { href: '/guides/dual-monitor/', label: 'Mixed Monitor & Bezel Guide' },
     ],
   },
   {
@@ -126,8 +126,8 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
     relatedLinks: [
       { href: '/tools/dual-monitor-splitter/', label: 'Core Dual-Monitor Splitter' },
       { href: '/guides/vertical-portrait-monitor-wallpapers/', label: 'Vertical Monitor Guide' },
-      { href: '/guides/mixed-dual-monitor-wallpaper-bezel-gap-guide/', label: 'Mixed PPI & Bezel Guide' },
-      { href: '/guides/ultrawide-dual-setup-mixed-monitors/', label: 'Ultrawide + Vertical Desks' },
+      { href: '/guides/dual-monitor/', label: 'Mixed PPI & Bezel Guide' },
+      { href: '/guides/dual-monitor/', label: 'Ultrawide + Vertical Desks' },
       { href: '/resolution/3840x2160/', label: 'True 4K UHD Wallpapers' },
       { href: '/phone/', label: 'Tall Portrait Wallpapers' },
       { href: '/tools/screen-resolution/', label: 'Detect Display Resolution' },
@@ -276,7 +276,7 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
     relatedLinks: [
       { href: '/tools/dual-monitor-splitter/', label: 'Side-by-Side Dual Splitter' },
       { href: '/tools/mac-dual-monitor-wallpaper-splitter/', label: 'MacBook + External Splitter' },
-      { href: '/guides/mixed-dual-monitor-wallpaper-bezel-gap-guide/', label: 'Mixed Monitor & Bezel Guide' },
+      { href: '/guides/dual-monitor/', label: 'Mixed Monitor & Bezel Guide' },
       { href: '/resolution/3840x2160/', label: '4K UHD (3840×2160) Gallery' },
       { href: '/phone/', label: 'Tall QHD+ Vertical Photos' },
       { href: '/devices/ultrawide-34-inch/', label: '34" Ultrawide 21:9 Hub' },

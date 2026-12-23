@@ -1,23 +1,29 @@
 ---
-title: "How to Set Dual-Monitor Wallpapers (Windows 11 & Mac)"
-description: "Set two different 4K wallpapers or span one 5120x1440 panorama across dual monitors on Windows 11 and macOS, plus our free local Wallpaper Splitter."
-h1: "How to Set <span class=\"nowrap\">Dual-Monitor</span> 4K Wallpapers on Windows 11 &amp; macOS"
-lead: "Whether you want one seamless panoramic scene stretching across both displays or two coordinated 4K wallpapers matched by color, setup takes less than a minute."
-breadcrumb: "Dual Monitor 4K Setup"
+title: "Dual-Monitor & Mixed Wallpaper Setup (PPI & Bezel Fix)"
+description: "Span 32:9 panoramas or align mixed dual monitors, vertical side screens, and bezel gaps with PPI scaling on Windows 11 and our free Wallpaper Splitter."
+h1: "Dual-monitor and mixed-screen wallpaper setup guide"
+lead: "Whether you run two identical 1440p displays, a 34-inch ultrawide beside a vertical coding monitor, or a 4K screen next to a 1080p laptop, clean alignment takes under a minute once you choose the right fit method: native spanning, physical PPI splitting with bezel-gap trimming, or color-matched per-monitor files."
+breadcrumb: "Dual & Mixed Monitor Setup"
 group: "Desktop"
-badge: "Desktop"
-indexTitle: "Dual-Monitor 4K Wallpaper Setup Guide"
-summary: "Span panoramic 5120×1440 scenes or match dual 4K wallpapers cleanly across two displays on Windows 11 and macOS."
+badge: "Multi-Monitor"
+indexTitle: "Dual-Monitor & Mixed-Screen Wallpaper Guide"
+summary: "Span 5120x1440 panoramas, align mixed PPI monitors and bezel gaps with our Splitter, or pair separate native wallpapers cleanly."
 order: 27
-articleClass: "prose"
-quickAnswer: "To span one seamless wallpaper across two identical monitors, download a 32:9 panorama matching their combined width: 3840x1080 for dual 1080p, 5120x1440 for dual 1440p, or 7680x2160 for dual 4K. On Windows 11, pick Background fit then Span; on macOS, crop the image into two equal halves and assign each display separately."
+articleClass: "prose guide-article"
+article:
+  headline: "Dual-Monitor and Mixed-Screen Wallpaper Setup Guide (Windows 11, PPI & Bezel Gaps)"
+quickAnswer: "For two identical monitors on Windows 11, download a native 32:9 panorama (3840x1080, 5120x1440, or 7680x2160) and use Background fit -> Span. For mismatched resolutions, vertical side screens, or visible plastic frames, never use Span: split one master image with physical diagonal-inch PPI matching and a 40 to 100 px Bezel Gap in our free Dual-Monitor Wallpaper Splitter, or assign two color-matched native files in Fill mode."
 faqs:
-  - q: "Why does my spanned dual-monitor wallpaper look misaligned between screens on Windows 11?"
-    a: "Windows maps a spanned image directly onto the virtual layout in Settings -> System -> Display. If one monitor box sits slightly higher or lower than the other, the horizon shifts across the gap. Drag both display boxes until their physical top or bottom edges align evenly."
-  - q: "Can I span one panoramic wallpaper across two monitors with different resolutions?"
-    a: "You can, but Windows stretches or crops the image unevenly across mismatched pixel densities, such as a 4K display beside a 1080p monitor. For sharp results on mixed setups, assign two color-matched wallpapers individually at each display's native resolution instead of forcing a single spanned file."
-  - q: "How do I set a single spanning wallpaper across two monitors on macOS?"
-    a: "macOS does not include a built-in Span mode. Split a 5120x1440 panorama into two exact 2560x1440 halves in Preview using Tools -> Crop, then open System Settings -> Wallpaper, turn off Show on all Spaces, and assign the left and right halves to their matching displays."
+  - q: "Why does a horizon jump between a 27-inch 1440p monitor and a 24-inch 1080p monitor?"
+    a: "A 27-inch 2560x1440 display has about 109 pixels per inch (PPI), while a 24-inch 1920x1080 display has about 92 PPI. When Windows maps one spanned file pixel-for-pixel across both screens, every mountain or coastline renders physically larger on the 24-inch panel. Pre-splitting with physical diagonal-inch scaling fixes the size jump."
+  - q: "How do I calculate the exact Bezel Gap in pixels between two monitors?"
+    a: "Measure the combined width of both touching plastic bezels in millimeters (for example 14 mm, or 0.55 inches) and multiply by your primary monitor's PPI. On a 109 PPI 27-inch 1440p monitor, 0.55 x 109 equals about 60 pixels. Trimming 60 px between the left and right crops makes straight lines pass naturally behind the frames."
+  - q: "Should I use Windows Span mode on a 34-inch ultrawide beside a vertical side monitor?"
+    a: "No. Span treats the entire desktop as one wide rectangle, creating invisible dead zones and stretching or slicing the scene unevenly. Either export two pre-aligned native crops with our Vertical + Horizontal Splitter or assign two separate native wallpapers in Fill mode."
+  - q: "How do I set two different wallpapers on dual monitors in Windows 11?"
+    a: "Open Settings -> Personalization -> Background, choose Picture, and click Browse photos twice so both files appear under Recent images. Right-click the first thumbnail and choose Set for monitor 1, right-click the second and choose Set for monitor 2, and keep Choose a fit set to Fill."
+  - q: "How do I span one continuous wallpaper across two monitors on macOS?"
+    a: "macOS has no built-in Span mode. Use our Mac Dual-Monitor Wallpaper Splitter to export native left and right files, then follow our dedicated macOS Dual-Monitor Span Fix guide for Retina pixel grids and Show on all Spaces settings."
 faqId: "dual-monitor-faq-heading"
 gear:
   - label: "Dual monitor arms"
@@ -27,67 +33,136 @@ gear:
   - label: "USB-C docks for two displays"
     query: "usb c dock dual monitor"
 picks:
-  mode: "preset"
-  device: "desktop"
-llmsTitle: "Dual Monitor Wallpaper Setup"
-llmsSummary: "Spanning 3840x1080 and 5120x1440 panoramas cleanly across two screens"
+  mode: "grid"
+  sectionId: "dual-monitor-picks-heading"
+  heading: "Bezel-safe 32:9 panoramas & calm 4K pairings"
+  href: "/devices/dual-monitor/"
+  linkText: "All Dual-Monitor 32:9 wallpapers ->"
+  queries:
+    - pool: "browse"
+      orientation: "landscape"
+      minRatio: 2.8
+      limit: 3
+    - pool: "browse"
+      orientation: "landscape"
+      minWidth: 3840
+      maxRatio: 2.0
+      categories: ["dark", "minimal", "nature"]
+      limit: 3
+  limit: 6
+llmsTitle: "Dual-Monitor & Mixed Wallpaper Setup"
+llmsSummary: "Spanning 32:9 panoramas, physical PPI and bezel-gap splitting for mixed monitors, and per-monitor Fill setup on Windows 11"
 llmsOrder: 5
 ---
 
-## First, pick one of two approaches
+## Choose one of three reliable multi-monitor strategies
 
-There are only two ways to dress up two screens, and choosing the right one saves most of the trouble people run into:
+Most dual-monitor wallpaper frustrations happen when people force Windows **Span** onto desks that do not share identical panels. Pick the approach that matches your actual hardware:
 
-- **One wide image across both screens (span).** A single panorama flows from the left monitor into the right one. It looks great when both monitors have the same resolution and size, and it is the only way to get a landscape that continues across the gap.
-- **A separate image on each screen.** Two wallpapers that belong together, for example the same colour family or a day and night pair. This is the safer choice when the monitors differ in size, resolution or orientation, and it is the only built-in option on macOS.
+1. **Native 32:9 Span (identical side-by-side monitors):** Best when both displays share the exact same resolution, diagonal size, and desk height.
+2. **Pre-split continuous panorama with PPI & Bezel Gap correction:** Best when you want one seamless photo flowing across mismatched sizes, a rotated vertical side screen, or noticeable plastic frames.
+3. **Two separate color-matched native files:** Best when pairing an ultrawide with a vertical monitor or an OLED with an IPS display and you want zero alignment upkeep.
 
-## Which size to download for a spanned wallpaper
+## Exact sizes for identical dual monitors (Span mode)
 
-For a span, the image should match the combined width of your screens and the height of one screen. Add up the horizontal resolutions of both monitors:
+For two identical screens, add the horizontal widths together and keep one screen's vertical height:
 
 <div class="res-table-wrap">
 <table class="res-table">
-<thead><tr><th>Your two monitors</th><th>Spanned image size</th></tr></thead>
+<thead><tr><th>Your two identical monitors</th><th>Combined spanned size</th><th>Aspect ratio</th></tr></thead>
 <tbody>
-<tr><td>2 × 1920×1080 (Full HD)</td><td><a href="/resolution/3840x1080/">3840×1080</a></td></tr>
-<tr><td>2 × 2560×1440 (QHD)</td><td><a href="/resolution/5120x1440/">5120×1440</a></td></tr>
-<tr><td>2 × 3840×2160 (4K)</td><td>7680×2160</td></tr>
+<tr><td>2 x 1920x1080 (Full HD)</td><td><a href="/resolution/3840x1080/">3840x1080</a></td><td>32:9</td></tr>
+<tr><td>2 x 2560x1440 (QHD)</td><td><a href="/resolution/5120x1440/">5120x1440</a></td><td>32:9</td></tr>
+<tr><td>2 x 3840x2160 (4K UHD)</td><td>7680x2160</td><td>32:9</td></tr>
 </tbody>
 </table>
 </div>
 
-You rarely need a file made for that exact size. A 4K wallpaper with a wide, calm composition can be cropped to 3840×1080 or 5120×1440 without losing sharpness, and for two 4K screens a 4K image will be stretched about 2× horizontally, so pick a soft subject such as sky, fog or gradients. Our [ultrawide guide](/guides/ultrawide/) explains how to crop a 4K wallpaper to a wide shape, and the [Wallpaper Maker](/create/) can make one at 5120×1440 directly, with your words placed on the left screen.
+On Windows 11, open **Settings -> Personalization -> Background**, select your 32:9 file, and set **Choose a fit** to **Span**. If the horizon shifts across the middle, open **Settings -> System -> Display** and drag the two monitor boxes so their top or bottom edges match how the screens stand on your desk.
 
-## Windows 11: Span or Set Per Monitor
+## Why built-in Span fails on mixed desks (PPI, height, and bezels)
 
-1. Right-click the desktop and choose **Personalize → Background**.
-2. For one wide 5120×1440 panoramic image, select **Choose a fit → Span**.
-3. For two separate 4K images, right-click a recent wallpaper thumbnail and choose **Set for monitor 1** or **Set for monitor 2**.
+Operating systems only see pixel counts, not physical glass height or plastic frames. When you run a 27-inch 1440p display (`109 PPI`) beside a 24-inch 1080p screen (`92 PPI`) or a rotated 9:16 coding monitor, raw spanning causes three visual breaks:
 
-If a spanned image looks shifted, open **Settings → System → Display** and drag the two screen boxes so their top or bottom edges line up the way the monitors stand on your desk. Windows lays the panorama out using that arrangement, so a screen placed half a step lower also moves its part of the picture.
+- **Pixel density mismatch:** Objects physically grow or shrink as they cross from a high-PPI panel to a lower-PPI panel.
+- **Vertical desk offset:** Laptop stands, risers, and vertical monitors rarely share the same top baseline.
+- **Zero bezel compensation:** Standard spanning glues pixel `2560` directly to `2561`, ignoring 10 to 25 mm of dead frame between panels so diagonal lines visibly kink.
 
-## macOS: Independent Spaces & Displays
+### Reference table: PPI, Bezel Gap, and mixed desk pairings
 
-1. Open **System Settings → Wallpaper**.
-2. Turn off *Show on all Spaces* to assign a unique 4K wallpaper to each connected display.
-3. Match color palettes across both screens using our **Match with similar color** suggestions on every wallpaper page.
+Use these starting values in our free [Dual-Monitor Wallpaper Splitter](/tools/dual-monitor-splitter/) (or [Vertical + Horizontal Splitter](/tools/vertical-horizontal-wallpaper-splitter/)) before fine-tuning by eye:
 
-macOS has no span setting. To fake one, cut a wide image into two halves (for 5120×1440, two pieces of 2560×1440), for example in Preview: draw a rectangular selection over one half (the selection size is shown while you drag), choose *Tools → Crop* and save, then repeat for the other half. Then set the left half on the left display and the right half on the right one. Do this on each Space where you want the panorama.
+<div class="res-table-wrap">
+<table class="res-table">
+<thead>
+<tr>
+<th>Desk pairing</th>
+<th>Panel PPIs</th>
+<th>Suggested Bezel Gap</th>
+<th>Best source file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>27&quot; 1440p + 27&quot; 1440p (slim bezels)</td>
+<td>109 + 109 PPI</td>
+<td><code>44–64 px</code></td>
+<td><a href="/resolution/5120x1440/">5120x1440 (32:9)</a></td>
+</tr>
+<tr>
+<td>27&quot; 1440p + 24&quot; 1080p horizontal</td>
+<td>109 + 92 PPI</td>
+<td><code>52–76 px</code></td>
+<td><a href="/resolution/5120x1440/">5120x1440</a> or 4K</td>
+</tr>
+<tr>
+<td>27&quot; 1440p + 24&quot; 1080p vertical (9:16)</td>
+<td>109 + 92 PPI</td>
+<td><code>48–72 px</code></td>
+<td><a href="/resolution/3840x2160/">3840x2160 (4K UHD)</a></td>
+</tr>
+<tr>
+<td>34&quot; ultrawide + 27&quot; vertical QHD</td>
+<td>110 + 109 PPI</td>
+<td><code>50–72 px</code></td>
+<td><a href="/resolution/3440x1440/">3440x1440</a> + Portrait QHD</td>
+</tr>
+<tr>
+<td>Stacked 27&quot; 1440p top + bottom</td>
+<td>109 + 109 PPI</td>
+<td><code>56–88 px</code> (chin bezel)</td>
+<td>4K UHD or tall master</td>
+</tr>
+</tbody>
+</table>
+</div>
 
-## Five tips for a clean two-screen setup
+Unsure of your native pixels under 125% or 150% scaling? Check both displays first with our [Screen Resolution Finder](/tools/screen-resolution/) and review our [display scaling guide](/guides/display-scaling/).
 
-- **Keep the subject off the seam.** The bezels between monitors cut straight through the middle of a spanned image. Choose scenes where the middle is calm, like an open sky or a horizon, and the interesting parts sit at the sides.
-- **Mind the icons.** Desktop icons usually live on the main screen. Put the busiest part of the picture on the other one; our [icon-friendly wallpaper guide](/guides/wallpaper-for-desktop-icons/) shows what works.
-- **Mixed resolutions? Use two images.** A 4K screen next to a 1080p screen will never show one span evenly. Two matching wallpapers, each at the native size of its screen, look sharper.
-- **Watch display scaling.** If one screen runs at 150% scaling, the picture can look soft at the wrong size. See [display scaling and blurry wallpapers](/guides/display-scaling/).
-- **Different picture per desktop too?** Windows 11 and macOS can also vary the wallpaper by virtual desktop; see [wallpaper per virtual desktop](/guides/wallpaper-per-virtual-desktop/).
-- **One screen in portrait?** Give it a phone or tall wallpaper instead of trying to span; landscape images cropped to a vertical screen lose most of the scene. Our [phone wallpapers](/phone/) fit a rotated monitor well.
+## Step-by-step: align mixed monitors locally with the Splitter
+
+1. Open the [Dual-Monitor Wallpaper Splitter](/tools/dual-monitor-splitter/) (or the [Stacked Monitor Splitter](/tools/stacked-monitor-wallpaper-splitter/) for top-and-bottom mounts) and load a bezel-safe scene or drop your own 4K/5K file onto the local canvas.
+2. Enter each monitor's **native physical pixels** and **diagonal inches** (`27"` and `24"`), or pick a one-click desk preset. The tool matches physical scale automatically.
+3. Drag the screens in **2D Arrange Screens** mode (or adjust **Vertical Offset**) until the preview boxes mirror your physical desk layout, then set **Bezel Gap** between `40 px` and `100 px` to hide the frame width behind the seam.
+4. Click **Download All (.ZIP)**, extract `01-left` and `02-right` to a permanent Pictures folder, and apply them per monitor in **Fill** mode (never Span).
+
+### Applying separate files on Windows 11 (and macOS pointer)
+
+- **Windows 11:** Open **Settings -> Personalization -> Background**, set mode to **Picture**, and click **Browse photos** twice so both files appear under **Recent images**. Right-click `01-left` -> **Set for monitor 1**, right-click `02-right` -> **Set for monitor 2**, and keep **Choose a fit** on **Fill**. See our [Windows 11 wallpaper guide](/guides/windows-11/) and [virtual desktop guide](/guides/wallpaper-per-virtual-desktop/) for extra display controls.
+- **macOS:** Because macOS has no native Span mode and binds wallpapers to individual Mission Control Spaces with Retina scaling, follow our dedicated [macOS Dual-Monitor Span Fix guide](/guides/macos-dual-monitor-span-wallpaper-fix/).
+
+## Five design tips for a calm multi-screen desk
+
+- **Keep focal subjects off the seam:** Choose bezel-safe scenes with open sky, dark OLED negative space, or still water across the center gap.
+- **Pair mixed panels by color family:** When using two independent scenes (such as a 34-inch [ultrawide](/ultrawide/) plus a [vertical monitor](/guides/vertical-portrait-monitor-wallpapers/)), pick both from the same [color family](/color/) so moving your eyes across screens feels effortless.
+- **Hide OLED vs. IPS contrast differences:** If your main monitor is OLED and your side screen is IPS, deep charcoal or [AMOLED dark wallpapers](/collections/amoled-dark/) mask backlight-glow differences far better than bright white scenes.
+- **Protect desktop icon readability:** Keep calm negative space on your primary monitor where shortcuts live; see [wallpapers for desktop icons](/guides/wallpaper-for-desktop-icons/).
+- **Running three displays?** Use our [triple-monitor setup guide](/guides/triple-monitor-wallpaper-setup-guide/) and [Triple-Monitor Splitter](/tools/triple-monitor-splitter/).
 
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
-<a href="/tools/dual-monitor-splitter/" class="btn">Dual-Monitor Splitter Tool</a>
-<a href="/collections/dual-monitor-panoramas/" class="btn secondary">Dual-monitor &amp; 32:9 panoramas</a>
-<a href="/devices/odyssey-g9/" class="btn secondary">Odyssey G9 49&quot; (5120×1440)</a>
-<a href="/resolution/5120x1440/" class="btn secondary">5120×1440 Dual 1440p</a>
-<a href="/resolution/3840x1080/" class="btn secondary">3840×1080 Dual 1080p</a>
-<a href="/create/" class="btn secondary">Make a 5120×1440 wallpaper</a>
+<a href="/tools/dual-monitor-splitter/" class="btn">Open Dual-Monitor Splitter</a>
+<a href="/tools/vertical-horizontal-wallpaper-splitter/" class="btn secondary">Vertical + Horizontal Splitter</a>
+<a href="/collections/dual-monitor-panoramas/" class="btn secondary">32:9 Dual-Monitor Panoramas</a>
+<a href="/devices/odyssey-g9/" class="btn secondary">Odyssey G9 49&quot; (5120x1440)</a>
+<a href="/guides/macos-dual-monitor-span-wallpaper-fix/" class="btn secondary">macOS Dual-Monitor Span Fix</a>
 </div>

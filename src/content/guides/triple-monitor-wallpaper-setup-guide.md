@@ -98,7 +98,7 @@ Because native `7680px` and `11520px` photographs are rare, composition matters 
 ## Step 1: Slice and trim both bezel gaps locally
 
 1. Launch the free [Triple-Monitor Wallpaper Splitter](/tools/triple-monitor-splitter/).
-2. Pick **Triple 1080p**, **Triple 1440p**, or enter custom dimensions (click **Rotate 90°** on Monitor 1 and Monitor 3 for a PLP setup, and enter diagonal inches if your center monitor has a different PPI than your side wings; see our [mixed PPI & bezel-gap guide](/guides/mixed-dual-monitor-wallpaper-bezel-gap-guide/)).
+2. Pick **Triple 1080p**, **Triple 1440p**, or enter custom dimensions (click **Rotate 90°** on Monitor 1 and Monitor 3 for a PLP setup, and enter diagonal inches if your center monitor has a different PPI than your side wings; see our [mixed PPI & bezel-gap guide](/guides/dual-monitor/)).
 3. Drag **Bezel Gap** (`40–90 px`) so straight horizons and diagonal architecture pass naturally behind **both** the left-center and center-right frame joints without stepping or repeating.
 4. Check the live sharpness indicator, pan or subtly dim the outer wings so peripheral windows and desktop icons stay restful, and click **Download All (.ZIP)** to receive `01-left`, `02-center`, and `03-right` in one click without browser multi-download popups.
 
@@ -120,5 +120,5 @@ Because native `7680px` and `11520px` photographs are rare, composition matters 
 <a href="/tools/dual-monitor-splitter/" class="btn secondary">2-Monitor Splitter</a>
 <a href="/devices/dual-monitor/" class="btn secondary">Super-Wide 32:9 Hub</a>
 <a href="/resolution/5120x1440/" class="btn secondary">5120×1440 Panoramas</a>
-<a href="/guides/mixed-dual-monitor-wallpaper-bezel-gap-guide/" class="btn secondary">Mixed PPI &amp; Bezel Guide</a>
+<a href="/guides/dual-monitor/" class="btn secondary">Mixed PPI &amp; Bezel Guide</a>
 </div>

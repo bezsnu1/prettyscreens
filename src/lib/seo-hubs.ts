@@ -1169,7 +1169,7 @@ export const PHONE_HUBS: MatrixHubDef[] = [
       { href: '/4k/oled/', label: 'OLED 4K Desktop' },
       { href: '/devices/samsung-galaxy-ultra/', label: 'Galaxy S25 & S26 Ultra' },
       { href: '/devices/iphone-pro-max/', label: 'iPhone 16 & 17 Pro Max' },
-      { href: '/guides/amoled-battery/', label: 'AMOLED Battery Savings Guide' },
+      { href: '/guides/oled-burn-in/', label: 'AMOLED Battery Savings Guide' },
     ],
     faqs: [
       {
@@ -1309,7 +1309,7 @@ export const PHONE_HUBS: MatrixHubDef[] = [
       { href: '/4k/space/', label: 'Space 4K Desktop' },
       { href: '/phone/amoled/', label: 'AMOLED Phone Wallpapers' },
       { href: '/collections/deep-space-cosmos/', label: 'Deep Space & Cosmos' },
-      { href: '/guides/amoled-battery/', label: 'AMOLED Battery Guide' },
+      { href: '/guides/oled-burn-in/', label: 'AMOLED Battery Guide' },
     ],
     faqs: [
       {
@@ -1520,7 +1520,7 @@ export const PHONE_HUBS: MatrixHubDef[] = [
       { href: '/color/black/', label: 'All Black Wallpapers' },
       { href: '/4k/black/', label: 'Black 4K Desktop' },
       { href: '/phone/amoled/', label: 'AMOLED Phone Hub' },
-      { href: '/guides/amoled-battery/', label: 'AMOLED Battery Guide' },
+      { href: '/guides/oled-burn-in/', label: 'AMOLED Battery Guide' },
     ],
     faqs: [
       {
@@ -1968,7 +1968,7 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
       { href: '/devices/odyssey-g9/', label: 'Odyssey G9 49" Hub' },
       { href: '/resolution/5120x1440/', label: '5120×1440 Resolution' },
       { href: '/resolution/3840x1080/', label: '3840×1080 Resolution' },
-      { href: '/guides/mixed-dual-monitor-wallpaper-bezel-gap-guide/', label: 'Mixed Monitor & Bezel Guide' },
+      { href: '/guides/dual-monitor/', label: 'Mixed Monitor & Bezel Guide' },
       { href: '/guides/macos-dual-monitor-span-wallpaper-fix/', label: 'macOS Span Fix' },
     ],
     faqs: [

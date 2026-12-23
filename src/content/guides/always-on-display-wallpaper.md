@@ -39,7 +39,7 @@ Whatever the phone does, one rule holds: when the picture is dimmed, **dark area
 
 1. **One clear bright subject on a dark field.** A lit window, a moon, a neon sign or a single flower against shadow still reads as a shape when dimmed. A foggy forest with similar tones everywhere becomes a grey patch.
 2. **A calm top third.** The clock sits there, and on an always-on screen it is the main content. Keep the area behind it free of bright detail.
-3. **Large true-black areas.** On OLED screens black pixels are switched off, so a dark picture uses almost no power and cannot cause uneven wear. See the [AMOLED battery guide](/guides/amoled-battery/) and the [burn-in guide](/guides/oled-burn-in/) for the numbers.
+3. **Large true-black areas.** On OLED screens black pixels are switched off, so a dark picture uses almost no power and cannot cause uneven wear. See the [AMOLED battery guide](/guides/oled-burn-in/) and the [burn-in guide](/guides/oled-burn-in/) for the numbers.
 4. **Warm or saturated colours over pale pastels.** Pale, low-contrast pictures lose the most when darkened. Deep blues, ambers and reds keep their character.
 
 ## What to avoid

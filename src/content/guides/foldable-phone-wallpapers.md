@@ -63,7 +63,7 @@ After you pick an image, use the preview and drag it into position before you co
 
 ## Battery, brightness and the crease
 
-Foldable screens are OLED, so dark wallpapers use a little less power and look deeper; the [AMOLED battery guide](/guides/amoled-battery/) explains how much. The folded crease can catch light on very bright, flat colours, so a textured or softly graded picture hides it better than a solid white.
+Foldable screens are OLED, so dark wallpapers use a little less power and look deeper; the [AMOLED battery guide](/guides/oled-burn-in/) explains how much. The folded crease can catch light on very bright, flat colours, so a textured or softly graded picture hides it better than a solid white.
 
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
 <a href="/foldable/" class="btn">Browse foldable phone wallpapers</a>

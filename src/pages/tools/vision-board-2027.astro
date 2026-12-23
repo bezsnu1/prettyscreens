@@ -1,8 +1,9 @@
 ---
+import { getEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import '../../styles/tools.css';
 import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
-import HubFaq from '../../components/HubFaq.astro';
+import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
 import { SITE } from '../../site.config.mjs';
 import {
   getBrowseWallpapers,
@@ -72,48 +73,46 @@ const curatedPool = [...quietLuxuryPool, ...calmFocusPool, ...travelPeaksPool, .
   category: w.data.category,
 }));
 
+const seoEntry = (await getEntry('toolCopy', 'tools-vision-board-2027'))!;
 const presets = [
   {
     id: 'quiet-luxury',
-    label: 'Quiet Luxury 2027',
+    label: 'Quiet Luxury',
     title: '2027',
     bg: 'paper' as const,
     slugs: quietLuxuryPool.map((w) => w.id),
   },
   {
-    id: 'calm-focus',
-    label: 'Calm Focus',
-    title: '2027',
-    bg: 'black' as const,
-    slugs: calmFocusPool.map((w) => w.id),
+    id: 'career',
+    label: 'Career',
+    title: '2027 FOCUS',
+    bg: 'charcoal' as const,
+    slugs: [...quietLuxuryPool.slice(0, 4), ...calmFocusPool.slice(0, 5)].map((w) => w.id),
   },
   {
-    id: 'travel-peaks',
-    label: 'Travel & Peaks',
-    title: '2027',
+    id: 'fitness',
+    label: 'Fitness',
+    title: '2027 STRONG',
+    bg: 'black' as const,
+    slugs: [...calmFocusPool.slice(0, 4), ...travelPeaksPool.slice(0, 5)].map((w) => w.id),
+  },
+  {
+    id: 'travel',
+    label: 'Travel',
+    title: '2027 TRAVEL',
     bg: 'charcoal' as const,
     slugs: travelPeaksPool.map((w) => w.id),
   },
+  {
+    id: 'study',
+    label: 'Study',
+    title: '2027 STUDY',
+    bg: 'paper' as const,
+    slugs: [...calmFocusPool.slice(0, 5), ...extraPool.slice(0, 4)].map((w) => w.id),
+  },
 ];
 
-const faqs = [
-  {
-    q: 'Are my personal photos uploaded to a server when I make a 2027 vision board?',
-    a: 'No. The 2027 Vision Board Wallpaper Maker runs 100% locally in your browser using HTML5 Canvas. Your personal photos stay on your phone or computer and are never uploaded or stored anywhere.',
-  },
-  {
-    q: 'Which size should I export for my iPhone, Android, or 4K desktop?',
-    a: 'Choose iPhone Lock Screen (1320×2868) for modern iPhones, Android QHD+ (1440×3120) for Galaxy Ultra and Pixel displays, MacBook / 4K Desktop (3840×2160) for laptops and 4K monitors, or iPad Pro (2732×2048) for tablets.',
-  },
-  {
-    q: 'Will the lock-screen clock cover the top row of my vision board?',
-    a: 'No. Portrait phone layouts automatically reserve clean breathing room above the collage grid and optional 2027 heading so your iOS or Android clock stays crisp and unobstructed. Toggle the safe-zone preview to verify before downloading.',
-  },
-  {
-    q: 'Can I mix my own photos with sharp PrettyScreens 4K images?',
-    a: 'Yes. Start from one of the 1-click 2027 aesthetic presets, click any tile on the preview, and either drop your own photos or pick sharp photographic scenes from the curated strip below.',
-  },
-];
+const faqs = seoEntry.data.faqs;
 
 const ogPreview = quietLuxuryPool[0]?.data.preview ? img(quietLuxuryPool[0].data.preview) : '/og-create.png';
 const pageUrl = new URL('/tools/vision-board-2027/', Astro.site).href;
@@ -307,22 +306,9 @@ const jsonLd = [
     </div>
   </section>
 
-  <GuideQuickAnswer text="Pick a 1-click 2027 aesthetic preset or upload your own photos, choose a 4, 6, or 9-tile grid for iPhone (1320×2868), Android (1440×3120), iPad, or 4K Desktop (3840×2160), adjust spacing and corners, and export a sharp watermark-free PNG directly in your browser." />
+  <GuideQuickAnswer text="Pick a 1-click 2027 template (Quiet Luxury, Career, Fitness, Travel, or Study) or upload your own photos, choose a 4, 6, or 9-tile grid for iPhone (1320×2868), 9:16 vertical, Android (1440×3120), iPad, or 16:9 4K Desktop (3840×2160), adjust spacing and corners, and export a sharp watermark-free PNG directly in your browser." />
 
-  <section class="tools-section prose" aria-labelledby="vb-how-heading">
-    <h2 id="vb-how-heading">How to build a clean 2027 vision board wallpaper</h2>
-    <ol>
-      <li><strong>Pick your screen size first:</strong> Portrait lock screens automatically reserve upper headroom for the iPhone or Android clock, while 4K Desktop and iPad switch to a wide 3×2 or 3×3 layout.</li>
-      <li><strong>Keep a cohesive palette:</strong> Mixing 6 images that share warm stone, alpine mist, or deep OLED shadows looks calm every time you unlock your screen.</li>
-      <li><strong>Combine your own milestones with 4K scenes:</strong> Click any tile and drop personal photos (travel destinations, books, training goals) alongside crisp PrettyScreens photography.</li>
-      <li><strong>Export full-resolution PNG:</strong> Download a 1:1 PNG with zero compression artifacts and set it directly as your lock screen or desktop background.</li>
-    </ol>
-    <p>
-      Want a monthly date grid too? Try our <a href="/calendar/">2027 Monthly Calendar Wallpaper Maker</a>, add custom typography in the <a href="/create/">Wallpaper Maker</a>, or browse <a href="/matching/">Matching Desktop &amp; Phone Sets</a>.
-    </p>
-  </section>
-
-  <HubFaq items={faqs} id="faq-vision-board-2027" />
+  <ToolSeoArticle entry={seoEntry} faqId="faq-vision-board-2027" />
 
   <script>
     import '../../scripts/vision-board';

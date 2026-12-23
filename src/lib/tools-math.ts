@@ -753,6 +753,39 @@ export const SPLITTER_PRESETS: ReadonlyArray<SplitterPreset> = [
     ],
   },
   {
+    id: 'dual-1440p-1080p',
+    label: '27" 1440p + 24" 1080p',
+    arrangement: 'horizontal',
+    usePhysicalScale: true,
+    bezelGap: 44,
+    monitors: [
+      { label: 'Main 27"', width: 2560, height: 1440, diagonalIn: 27 },
+      { label: 'Side 24"', width: 1920, height: 1080, diagonalIn: 24 },
+    ],
+  },
+  {
+    id: 'macbook-air-4k',
+    label: 'MacBook Air + 4K',
+    arrangement: 'horizontal',
+    usePhysicalScale: true,
+    bezelGap: 52,
+    monitors: [
+      { label: 'MacBook Air', width: 2560, height: 1664, diagonalIn: 13.6, offsetY: 160 },
+      { label: 'External 4K', width: 3840, height: 2160, diagonalIn: 27 },
+    ],
+  },
+  {
+    id: 'odyssey-g9-32x9',
+    label: 'Samsung Odyssey G9 32:9',
+    arrangement: 'horizontal',
+    usePhysicalScale: false,
+    bezelGap: 0,
+    monitors: [
+      { label: 'G9 Left Half', width: 2560, height: 1440, diagonalIn: 27 },
+      { label: 'G9 Right Half', width: 2560, height: 1440, diagonalIn: 27 },
+    ],
+  },
+  {
     id: 'vh-1440-1080',
     label: '27" 1440p + 24" Vertical',
     arrangement: 'horizontal',

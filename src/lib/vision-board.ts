@@ -1,4 +1,4 @@
-export type VisionFormatId = 'iphone' | 'android' | 'desktop' | 'ipad';
+export type VisionFormatId = 'iphone' | 'android' | 'story9x16' | 'desktop' | 'ipad';
 export type VisionLayoutCount = 4 | 6 | 9;
 export type VisionBgId = 'black' | 'paper' | 'charcoal';
 export type VisionFontId = 'serif' | 'sans';
@@ -14,8 +14,9 @@ export interface VisionFormatSpec {
 
 export const VISION_FORMATS: readonly VisionFormatSpec[] = [
   { id: 'iphone', label: 'iPhone Lock Screen', shortLabel: 'iPhone', width: 1320, height: 2868, orientation: 'portrait' },
+  { id: 'story9x16', label: 'Phone 9:16 Vertical', shortLabel: '9:16 Phone', width: 1080, height: 1920, orientation: 'portrait' },
   { id: 'android', label: 'Android QHD+', shortLabel: 'Android', width: 1440, height: 3120, orientation: 'portrait' },
-  { id: 'desktop', label: 'MacBook / 4K Desktop', shortLabel: '4K Desktop', width: 3840, height: 2160, orientation: 'landscape' },
+  { id: 'desktop', label: 'MacBook / 4K 16:9', shortLabel: '16:9 4K', width: 3840, height: 2160, orientation: 'landscape' },
   { id: 'ipad', label: 'iPad Pro', shortLabel: 'iPad', width: 2732, height: 2048, orientation: 'landscape' },
 ];
 

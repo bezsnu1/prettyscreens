@@ -1,0 +1,370 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import '../../styles/tools.css';
+import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
+import { SITE } from '../../site.config.mjs';
+import { curateOrder, getBrowseWallpapers, img, isCodeArt, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
+
+const seoEntry = (await getEntry('toolCopy', 'tools-depth-effect-crop-checker'))!;
+const pool = curateOrder(
+  (await getBrowseWallpapers()).filter(
+    (w) =>
+      !isExcludedFromHome(w) &&
+      !isMangaInkWallpaper(w) &&
+      !isCodeArt(w.id) &&
+      w.data.orientation === 'portrait' &&
+      w.data.height >= 2560,
+  ),
+).slice(0, 12);
+
+const largest = (w: (typeof pool)[number]) =>
+  img([...w.data.downloads].sort((a, b) => b.width * b.height - a.width * a.height)[0].file);
+
+const samples = pool.map((w) => ({
+  slug: w.id,
+  title: w.data.title,
+  thumb: img(w.data.thumb),
+  full: largest(w),
+  color: w.data.color,
+}));
+
+const ogImage = pool[0]?.data.preview ? img(pool[0].data.preview) : '/og-create.png';
+const pageUrl = new URL('/tools/depth-effect-crop-checker/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Tools', item: new URL('/tools/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'Depth-Effect Crop Checker', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Phone Lock Screen Depth-Effect Crop Checker',
+    url: pageUrl,
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any (web browser)',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: seoEntry.data.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base
+  title={seoEntry.data.title}
+  description={seoEntry.data.description}
+  image={ogImage}
+  imageAlt="PrettyScreens Phone Lock Screen Depth-Effect Crop Checker for iOS and Android"
+  jsonLd={jsonLd}
+>
+  <nav class="vb-switcher" aria-label="Wallpaper tools">
+    <a href="/create/">Wallpaper Maker</a>
+    <a href="/tools/dual-monitor-splitter/">Splitter</a>
+    <a href="/tools/lock-screen-preview/">Lock Screen</a>
+    <a href="/tools/wallpaper-color-palette/">Color Palette</a>
+    <a href="/calendar/">Calendar 2027</a>
+    <a href="/tools/desktop-icon-organizer/">Icon Organizer</a>
+    <a href="/tools/depth-effect-crop-checker/" aria-current="page">Depth Crop</a>
+  </nav>
+
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/tools/">Tools</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Depth-Effect Crop Checker</span>
+  </nav>
+
+  <header class="tool-head tool-head-compact">
+    <div class="tool-head-copy">
+      <h1>{seoEntry.data.h1}</h1>
+      <p class="tool-lead">{seoEntry.data.lead}</p>
+    </div>
+    <span class="tool-privacy-note">100% local HTML5 Canvas · Zero uploads · Free PNG</span>
+  </header>
+
+  <section id="dep-app" class="vb-app" data-samples={JSON.stringify(samples)} aria-label="Phone Depth-Effect Crop Checker">
+    <div class="vb-workspace">
+      <div class="vb-stage-col">
+        <div class="vb-stage-bar">
+          <div class="vb-presets" role="group" aria-label="Phone screen presets">
+            <button type="button" class="split-pill" data-dep-size="1320x2868" aria-pressed="true">iPhone 16/17 Pro Max</button>
+            <button type="button" class="split-pill" data-dep-size="1290x2796" aria-pressed="false">iPhone 15 Pro Max</button>
+            <button type="button" class="split-pill" data-dep-size="1179x2556" aria-pressed="false">iPhone 16/15 Pro</button>
+            <button type="button" class="split-pill" data-dep-size="1440x3120" aria-pressed="false">Galaxy S25 Ultra</button>
+            <button type="button" class="split-pill" data-dep-size="1344x2992" aria-pressed="false">Pixel 9 Pro XL</button>
+          </div>
+          <div class="vb-stage-actions">
+            <input id="dep-file" type="file" accept="image/*" hidden />
+            <button type="button" class="split-pill" id="dep-upload-btn">Upload photo</button>
+            <button type="button" class="split-pill" id="dep-reset-btn">Reset</button>
+          </div>
+        </div>
+
+        <div class="vb-stage" style="display:flex;flex-direction:column;align-items:center;">
+          <canvas id="dep-canvas" class="vb-canvas" width="440" height="956" style="max-height:66vh;width:auto;cursor:grab;touch-action:none;" role="img" aria-label="Lock Screen Depth Effect crop preview"></canvas>
+          <div class="vb-stage-foot" style="width:100%;">
+            <span id="dep-meta">1320×2868 · Target overlap: 21%–26% from top</span>
+            <span class="muted">Drag image to align subject tip inside the emerald band</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="vb-controls" aria-label="Depth effect crop settings">
+        <div class="vb-card">
+          <div class="vb-sliders">
+            <label class="vb-slider">
+              <span class="vb-slider-head"><span>Zoom</span><strong id="dep-zoom-out">100%</strong></span>
+              <input id="dep-zoom" type="range" min="100" max="220" step="1" value="100" />
+            </label>
+            <label class="vb-slider">
+              <span class="vb-slider-head"><span>Vertical nudge</span><strong id="dep-y-out">0%</strong></span>
+              <input id="dep-y" type="range" min="-100" max="100" step="1" value="0" />
+            </label>
+            <label class="vb-slider">
+              <span class="vb-slider-head"><span>Horizontal nudge</span><strong id="dep-x-out">0%</strong></span>
+              <input id="dep-x" type="range" min="-100" max="100" step="1" value="0" />
+            </label>
+          </div>
+
+          <label class="vb-check">
+            <input id="dep-guides" type="checkbox" checked />
+            <span>Show iOS / Android Depth-Effect zone guides (never exported)</span>
+          </label>
+
+          <p class="muted" style="font-size:0.84rem;margin:0;">
+            Place the highest peak, spire, or subject top inside the <strong>emerald 21%–26% overlap band</strong>. Keep the top 18% clear sky or dark background so iOS enables Depth Effect automatically.
+          </p>
+
+          <button type="button" class="btn vb-download-btn" id="dep-dl-btn">Download Depth-Ready PNG (1320×2868)</button>
+          <p class="split-status" id="dep-status" aria-live="polite">100% local in your browser. Nothing is uploaded.</p>
+        </div>
+      </aside>
+    </div>
+
+    <div class="vb-picker">
+      <div class="vb-picker-head">
+        <h2>Test with sharp portrait PrettyScreens wallpapers</h2>
+        <span class="muted">Click any thumbnail to test Depth-Effect alignment</span>
+      </div>
+      <div class="vb-picker-grid ls-picker-grid">
+        {samples.map((s, i) => (
+          <button type="button" class="vb-pick ls-pick" data-dep-pick={s.slug} aria-pressed={i === 0 ? 'true' : 'false'} title={s.title} aria-label={`Check ${s.title} for Depth Effect`} style={`background:${s.color}`}>
+            <img src={s.thumb} alt={s.title} width="120" height="200" loading="lazy" decoding="async" />
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <ToolSeoArticle entry={seoEntry} faqId="faq-depth-effect-crop-checker" />
+
+  <script>
+    type Sample = { slug: string; title: string; thumb: string; full: string; color: string };
+    const root = document.getElementById('dep-app');
+    if (root) {
+      const samples: Sample[] = JSON.parse(root.dataset.samples || '[]');
+      const canvas = document.getElementById('dep-canvas') as HTMLCanvasElement;
+      const metaEl = document.getElementById('dep-meta')!;
+      const statusEl = document.getElementById('dep-status')!;
+      const dlBtn = document.getElementById('dep-dl-btn') as HTMLButtonElement;
+      const zoomIn = document.getElementById('dep-zoom') as HTMLInputElement;
+      const xIn = document.getElementById('dep-x') as HTMLInputElement;
+      const yIn = document.getElementById('dep-y') as HTMLInputElement;
+      const guidesIn = document.getElementById('dep-guides') as HTMLInputElement;
+      const zoomOut = document.getElementById('dep-zoom-out')!;
+      const xOut = document.getElementById('dep-x-out')!;
+      const yOut = document.getElementById('dep-y-out')!;
+
+      let outW = 1320;
+      let outH = 2868;
+      let imgEl: HTMLImageElement | null = null;
+
+      const draw = (target: HTMLCanvasElement, W: number, H: number, showGuides: boolean) => {
+        target.width = W;
+        target.height = H;
+        const c = target.getContext('2d')!;
+        c.fillStyle = '#09090b';
+        c.fillRect(0, 0, W, H);
+
+        if (imgEl && imgEl.naturalWidth > 0) {
+          const z = Number(zoomIn.value) / 100;
+          const baseScale = Math.max(W / imgEl.naturalWidth, H / imgEl.naturalHeight) * z;
+          const dw = imgEl.naturalWidth * baseScale;
+          const dh = imgEl.naturalHeight * baseScale;
+          const maxShiftX = Math.max(0, (dw - W) / 2);
+          const maxShiftY = Math.max(0, (dh - H) / 2);
+          const dx = (W - dw) / 2 + (Number(xIn.value) / 100) * maxShiftX;
+          const dy = (H - dh) / 2 + (Number(yIn.value) / 100) * maxShiftY;
+          c.drawImage(imgEl, dx, dy, dw, dh);
+        }
+
+        if (!showGuides) return;
+
+        // Dynamic Island / Punch-hole
+        c.save();
+        c.fillStyle = '#000';
+        const pillW = W * 0.28;
+        const pillH = H * 0.024;
+        c.beginPath();
+        c.roundRect((W - pillW) / 2, H * 0.018, pillW, pillH, pillH / 2);
+        c.fill();
+
+        // Mock Lock Screen date & clock (never exported)
+        c.fillStyle = 'rgba(255,255,255,0.92)';
+        c.textAlign = 'center';
+        c.textBaseline = 'top';
+        c.font = `600 ${Math.round(W * 0.044)}px "Inter Variable", system-ui, sans-serif`;
+        c.fillText('Friday, January 1', W / 2, H * 0.092);
+        c.font = `700 ${Math.round(W * 0.23)}px "Inter Variable", system-ui, sans-serif`;
+        c.fillText('9:41', W / 2, H * 0.125);
+
+        // Ideal Depth-Effect Overlap Band (21% - 26% from top)
+        const bandTop = H * 0.21;
+        const bandH = H * 0.05;
+        c.fillStyle = 'rgba(16, 185, 129, 0.22)';
+        c.fillRect(0, bandTop, W, bandH);
+        c.strokeStyle = 'rgba(52, 211, 153, 0.92)';
+        c.lineWidth = Math.max(1.5, W * 0.003);
+        c.setLineDash([8, 6]);
+        c.beginPath();
+        c.moveTo(0, bandTop);
+        c.lineTo(W, bandTop);
+        c.moveTo(0, bandTop + bandH);
+        c.lineTo(W, bandTop + bandH);
+        c.stroke();
+        c.setLineDash([]);
+
+        c.fillStyle = 'rgba(6, 78, 59, 0.88)';
+        const tagW = W * 0.64;
+        const tagH = H * 0.028;
+        c.beginPath();
+        c.roundRect((W - tagW) / 2, bandTop + bandH + 8, tagW, tagH, 8);
+        c.fill();
+        c.fillStyle = '#a7f3d0';
+        c.font = `600 ${Math.round(W * 0.031)}px "Inter Variable", system-ui, sans-serif`;
+        c.textBaseline = 'middle';
+        c.fillText('DEPTH OVERLAP ZONE (21%–26%)', W / 2, bandTop + bandH + 8 + tagH / 2);
+        c.restore();
+      };
+
+      const render = () => {
+        const k = Math.min(1, 960 / outH);
+        canvas.style.aspectRatio = `${outW} / ${outH}`;
+        draw(canvas, Math.round(outW * k), Math.round(outH * k), guidesIn.checked);
+        zoomOut.textContent = `${zoomIn.value}%`;
+        xOut.textContent = `${xIn.value}%`;
+        yOut.textContent = `${yIn.value}%`;
+        metaEl.textContent = `${outW}×${outH} · Target overlap: 21%–26% from top`;
+        dlBtn.textContent = `Download Depth-Ready PNG (${outW}×${outH})`;
+      };
+
+      const loadImage = (src: string, label: string) => {
+        statusEl.textContent = `Loading ${label}…`;
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = () => {
+          imgEl = im;
+          statusEl.textContent = `Loaded ${label} (100% local).`;
+          render();
+        };
+        im.src = src;
+      };
+
+      root.querySelectorAll<HTMLButtonElement>('[data-dep-size]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const [w, h] = (b.dataset.depSize || '1320x2868').split('x').map(Number);
+          outW = w;
+          outH = h;
+          root.querySelectorAll<HTMLButtonElement>('[data-dep-size]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          render();
+        });
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-dep-pick]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const s = samples.find((x) => x.slug === b.dataset.depPick);
+          if (!s) return;
+          root.querySelectorAll<HTMLButtonElement>('[data-dep-pick]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          loadImage(s.full, s.title);
+        });
+      });
+
+      const fileIn = document.getElementById('dep-file') as HTMLInputElement;
+      document.getElementById('dep-upload-btn')?.addEventListener('click', () => fileIn.click());
+      fileIn.addEventListener('change', () => {
+        const f = fileIn.files?.[0];
+        if (!f || !f.type.startsWith('image/')) return;
+        loadImage(URL.createObjectURL(f), f.name);
+        fileIn.value = '';
+      });
+
+      document.getElementById('dep-reset-btn')?.addEventListener('click', () => {
+        zoomIn.value = '100';
+        xIn.value = '0';
+        yIn.value = '0';
+        render();
+      });
+
+      // Drag to pan directly on canvas
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let baseX = 0;
+      let baseY = 0;
+      canvas.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        baseX = Number(xIn.value);
+        baseY = Number(yIn.value);
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        xIn.value = String(Math.max(-100, Math.min(100, Math.round(baseX + (e.clientX - startX) * 0.6))));
+        yIn.value = String(Math.max(-100, Math.min(100, Math.round(baseY + (e.clientY - startY) * 0.6))));
+        render();
+      });
+      canvas.addEventListener('pointerup', () => { dragging = false; });
+
+      [zoomIn, xIn, yIn].forEach((el) => el.addEventListener('input', render));
+      guidesIn.addEventListener('change', render);
+
+      dlBtn.addEventListener('click', async () => {
+        dlBtn.disabled = true;
+        statusEl.textContent = `Exporting clean ${outW}×${outH} PNG…`;
+        const off = document.createElement('canvas');
+        draw(off, outW, outH, false);
+        const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
+        off.width = off.height = 0;
+        dlBtn.disabled = false;
+        if (!blob) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `depth-effect-${outW}x${outH}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        statusEl.textContent = `Downloaded ${outW}×${outH} PNG (no guide lines).`;
+      });
+
+      if (samples[0]) loadImage(samples[0].full, samples[0].title);
+      else render();
+    }
+  </script>
+</Base>

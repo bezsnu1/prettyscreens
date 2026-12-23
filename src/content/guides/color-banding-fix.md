@@ -68,7 +68,7 @@ Standard 8-bit color only provides 256 shades per channel. Across a wide 27-inch
 
 Phones with OLED and AMOLED panels can show faint banding or dark gray blotches at very low screen brightness (0% to 15%), especially on near-black grays (`#0c0c10` to `#1c1c22`) rather than pure black (`#000000`).
 
-- **Pick true black over muddy dark gray.** On OLED displays, `#000000` pixels turn off completely instead of trying to render dim near-black steps. Browse our [pure black AMOLED wallpapers](/amoled/) for clean night setups, and read [how AMOLED wallpapers affect battery](/guides/amoled-battery/).
+- **Pick true black over muddy dark gray.** On OLED displays, `#000000` pixels turn off completely instead of trying to render dim near-black steps. Browse our [pure black AMOLED wallpapers](/amoled/) for clean night setups, and read [how AMOLED wallpapers affect battery](/guides/oled-burn-in/).
 - **Check Extra Dim and color mode on Android:** turning off **Extra Dim** or switching from a heavily boosted vivid mode to **Natural** often smooths out shadow transitions immediately.
 - **Turn off lock screen dimming overlays when testing:** iOS Focus dimming and Android dark-theme wallpaper dimming compress the darkest shades into fewer steps.
 

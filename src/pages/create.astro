@@ -1,30 +1,44 @@
 ---
 // Wallpaper maker (owner 2026-12-05: the old layer "Studio" looked like Paint and was hard to use).
 // The old layer engine stays in src/lib/studio-engine.ts (tested) but is no longer a page.
+import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Maker from '../components/Maker.astro';
+import ToolSeoArticle from '../components/ToolSeoArticle.astro';
 import { SITE } from '../site.config.mjs';
 import { makerSources } from '../lib/maker-sources';
 
+const seoEntry = (await getEntry('toolCopy', 'create-wallpaper-maker'))!;
 const sources = await makerSources();
 const pageUrl = new URL('/create/', Astro.site).href;
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: `${SITE.name} Wallpaper Maker`,
-  url: pageUrl,
-  applicationCategory: 'DesignApplication',
-  operatingSystem: 'Any (web browser)',
-  isAccessibleForFree: true,
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  publisher: {
-    '@type': 'Organization',
-    name: SITE.name,
-    url: new URL('/', Astro.site).href,
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: `${SITE.name} Wallpaper Maker`,
+    url: pageUrl,
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any (web browser)',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE.name,
+      url: new URL('/', Astro.site).href,
+    },
+    description:
+      'Make your own wallpaper: pick a photo, a soft color or your own picture, add words in a clean style and download it sized for your phone, tablet, 4K monitor, ultrawide or two monitors.',
   },
-  description:
-    'Make your own wallpaper: pick a photo, a soft color or your own picture, add words in a clean style and download it sized for your phone, tablet, 4K monitor, ultrawide or two monitors.',
-};
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: seoEntry.data.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
 ---
 <Base
   title="Free 4K Wallpaper Maker – Phone, Desktop & Dual Monitor"
@@ -48,23 +62,7 @@ const jsonLd = {
 
   <Maker sources={sources} />
 
-  <section class="mk-about prose" aria-labelledby="mk-about-h">
-    <h2 id="mk-about-h">Tips for a wallpaper you will keep</h2>
-    <ul>
-      <li><strong>Short words work best.</strong> A phone screen is read in a second, so keep it under ten words.</li>
-      <li><strong>Phones:</strong> put the words at the Bottom or in the Middle so the clock and widgets stay clear.</li>
-      <li><strong>Busy picture?</strong> Move "Darker picture" a little to the right, or choose the "On a card" style.</li>
-      <li><strong>Two monitors:</strong> choose "Two monitors" in step 2 and set the file to "Span" in Windows, or use the <a href="/tools/dual-monitor-splitter/">Dual-Monitor Wallpaper Splitter</a> to export separate Left &amp; Right files for macOS and mixed screens. Our <a href="/guides/dual-monitor/">dual monitor guide</a> shows how.</li>
-    </ul>
-    <p>
-      More tips in the guide <a href="/guides/add-text-to-wallpaper/">how to add text to a wallpaper</a>. Using your own
-      picture? Read <a href="/guides/photo-to-wallpaper/">tips for turning your photos into wallpapers</a>.
-      Need dates or screen checks? Explore all <a href="/tools/">free wallpaper tools</a> including the <a href="/calendar/">calendar wallpaper maker</a> and <a href="/tools/screen-resolution/">screen resolution finder</a>.
-    </p>
-    <p>
-      Prefer something ready-made? Browse <a href="/desktop/">desktop</a>, <a href="/phone/">phone</a>, <a href="/foldable/">foldable phone</a>, <a href="/devices/odyssey-g9/">Odyssey G9 5120×1440</a>, or <a href="/motivation/">motivational quote wallpapers</a>.
-    </p>
-  </section>
+  <ToolSeoArticle entry={seoEntry} faqId="faq-wallpaper-maker" />
 </Base>
 
 <style>

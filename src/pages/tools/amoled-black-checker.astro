@@ -1,8 +1,9 @@
 ---
+import { getEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import '../../styles/tools.css';
 import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
-import HubFaq from '../../components/HubFaq.astro';
+import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
 import { SITE } from '../../site.config.mjs';
 import { getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
 import { isAmoledWallpaper } from '../../lib/wallpaper-predicates.mjs';
@@ -28,24 +29,8 @@ const gallerySamples = orderedBrowse.slice(0, 12).map((w) => ({
   color: w.data.color,
 }));
 
-const faqs = [
-  {
-    q: 'How is the True Black percentage calculated?',
-    a: "The tool scans every pixel on an HTML5 Canvas locally in your browser and counts pixels whose RGB channels are strictly (0, 0, 0) — pure #000000 — divided by total pixels, matching the standard true-black percentage used by OLED communities.",
-  },
-  {
-    q: 'Does this tool upload my photos to a server?',
-    a: "No. All pixel analysis, threshold conversion, and PNG export run 100% inside your browser's memory. Your files never leave your phone or computer.",
-  },
-  {
-    q: 'What True Black Threshold value is safest for dark photographs?',
-    a: 'A threshold between 6 and 12 usually turns invisible JPEG shadow noise (#050505–#0C0C0C) into pure #000000 without clipping intentional dark gradients. Toggle Show Off-Pixels Mask to inspect shadow edges before downloading.',
-  },
-  {
-    q: 'Why does exporting as PNG matter for true black OLED wallpapers?',
-    a: 'Lossy JPG compression introduces subtle RGB(1,1,1) to RGB(6,6,6) artifacts around high-contrast edges, turning off-pixels back on. Exporting a lossless PNG preserves exact #000000 values pixel for pixel.',
-  },
-];
+const seoEntry = (await getEntry('toolCopy', 'tools-amoled-black-checker'))!;
+const faqs = seoEntry.data.faqs;
 
 const pageUrl = new URL('/tools/amoled-black-checker/', Astro.site).href;
 const jsonLd = [
@@ -215,12 +200,12 @@ const jsonLd = [
       <li><a href="/phone/amoled/">AMOLED phone wallpapers</a></li>
       <li><a href="/amoled/">All AMOLED &amp; OLED wallpapers</a></li>
       <li><a href="/collections/pure-black-amoled-essentials/">Pure Black AMOLED Essentials</a></li>
-      <li><a href="/guides/oled-burn-in-true-black-battery-guide/">OLED Burn-In &amp; True Black Battery Guide</a></li>
+      <li><a href="/guides/oled-burn-in/">OLED Burn-In &amp; True Black Battery Guide</a></li>
       <li><a href="/tools/">All free local wallpaper tools</a></li>
     </ul>
   </section>
 
-  <HubFaq items={faqs} id="faq-amoled-black-checker" />
+  <ToolSeoArticle entry={seoEntry} faqId="faq-amoled-black-checker" />
 
   <script>
     import '../../scripts/amoled-checker';

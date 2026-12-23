@@ -38,7 +38,7 @@ The home screen is a background in the true sense: you look at your apps, not th
 
 - **Low detail, even brightness.** Soft gradients, mist, dark skies and minimal textures keep icon labels readable everywhere on the grid.
 - **Avoid a strong subject.** A mountain peak or a moon will end up hidden behind an icon or, worse, half-visible between two of them.
-- **Match your theme.** With dark mode on, a dark wallpaper avoids bright patches between icons. On an OLED phone, true black areas also use less power (see the [AMOLED battery guide](/guides/amoled-battery/) and [wallpapers for light and dark mode](/guides/light-and-dark-mode-wallpapers/)).
+- **Match your theme.** With dark mode on, a dark wallpaper avoids bright patches between icons. On an OLED phone, true black areas also use less power (see the [AMOLED battery guide](/guides/oled-burn-in/) and [wallpapers for light and dark mode](/guides/light-and-dark-mode-wallpapers/)).
 
 ## Three ways to build a matching pair
 
@@ -64,7 +64,7 @@ On iPhone you can even switch the pair automatically: see [a different lock scre
 
 Whatever you pick, download a file at least as tall as your screen. Phone wallpapers on this site come in iPhone and Android sizes, and each wallpaper page can crop to your exact screen. If a picture still looks soft, the [blurry wallpaper fix](/guides/blurry-wallpaper-fix/) covers the usual causes.
 
-<p class="muted">Want your computer to match too? Browse our <a href="/matching/">matching phone and desktop sets</a>, or read <a href="/guides/home-screen-widget-spacing/">home screen widget spacing</a>, <a href="/guides/matching-phone-and-desktop-wallpapers/">matching phone and desktop wallpapers</a>, and <a href="/guides/same-wallpaper-all-devices/">one wallpaper on phone, tablet and PC</a>.</p>
+<p class="muted">Want your computer to match too? Browse our <a href="/matching/">matching phone and desktop sets</a>, or read <a href="/guides/home-screen-widget-spacing/">home screen widget spacing</a>, <a href="/guides/matching-phone-and-desktop-wallpapers/">matching phone and desktop wallpapers</a>, and <a href="/guides/matching-phone-and-desktop-wallpapers/">one wallpaper on phone, tablet and PC</a>.</p>
 
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
 <a href="/collections/aesthetic-phone-wallpapers/" class="btn">Aesthetic phone wallpapers</a>

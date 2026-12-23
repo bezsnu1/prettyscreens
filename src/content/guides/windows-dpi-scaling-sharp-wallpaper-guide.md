@@ -111,7 +111,7 @@ If the image still appears soft after re-applying, check the remaining checklist
 
 Running a 150%-scaled laptop next to a 100%-scaled 24-inch or 27-inch external display breaks Windows **Span** mode: one screen gets blurry upscaling while the horizon jumps across the bezel.
 
-Instead, open our free local [Dual-Monitor Wallpaper Splitter](/tools/dual-monitor-splitter/), enter each display's **native physical resolution** and diagonal inches, and export a 2-file ZIP. Then right-click each thumbnail in **Personalization → Background** and choose **Set for monitor 1** and **Set for monitor 2** in **Fill** mode. For detailed bezel-gap math, read our [mixed dual-monitor alignment guide](/guides/mixed-dual-monitor-wallpaper-bezel-gap-guide/).
+Instead, open our free local [Dual-Monitor Wallpaper Splitter](/tools/dual-monitor-splitter/), enter each display's **native physical resolution** and diagonal inches, and export a 2-file ZIP. Then right-click each thumbnail in **Personalization → Background** and choose **Set for monitor 1** and **Set for monitor 2** in **Fill** mode. For detailed bezel-gap math, read our [mixed dual-monitor alignment guide](/guides/dual-monitor/).
 
 ## Quick 30-second sharpness check
 

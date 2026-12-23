@@ -16,3 +16,15 @@
 # Standard technical aliases.
 /sitemap.xml /sitemap-index.xml 301
 /site.webmanifest /manifest.webmanifest 301
+
+# Consolidated guide redirects (Wave 3 anti-cannibalization).
+/guides/oled-burn-in-true-black-battery-guide /guides/oled-burn-in/ 301
+/guides/oled-burn-in-true-black-battery-guide/ /guides/oled-burn-in/ 301
+/guides/amoled-battery /guides/oled-burn-in/ 301
+/guides/amoled-battery/ /guides/oled-burn-in/ 301
+/guides/mixed-dual-monitor-wallpaper-bezel-gap-guide /guides/dual-monitor/ 301
+/guides/mixed-dual-monitor-wallpaper-bezel-gap-guide/ /guides/dual-monitor/ 301
+/guides/ultrawide-dual-setup-mixed-monitors /guides/dual-monitor/ 301
+/guides/ultrawide-dual-setup-mixed-monitors/ /guides/dual-monitor/ 301
+/guides/same-wallpaper-all-devices /guides/matching-phone-and-desktop-wallpapers/ 301
+/guides/same-wallpaper-all-devices/ /guides/matching-phone-and-desktop-wallpapers/ 301

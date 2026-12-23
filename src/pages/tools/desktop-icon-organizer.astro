@@ -1,0 +1,396 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import '../../styles/tools.css';
+import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
+import { SITE } from '../../site.config.mjs';
+import { curateOrder, getBrowseWallpapers, img, isCodeArt, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
+
+const seoEntry = (await getEntry('toolCopy', 'tools-desktop-icon-organizer'))!;
+const pool = curateOrder(
+  (await getBrowseWallpapers()).filter(
+    (w) =>
+      !isExcludedFromHome(w) &&
+      !isMangaInkWallpaper(w) &&
+      !isCodeArt(w.id) &&
+      w.data.orientation === 'landscape' &&
+      w.data.width >= 3840 &&
+      w.data.width / Math.max(1, w.data.height) < 2.1,
+  ),
+).slice(0, 8);
+
+const largest = (w: (typeof pool)[number]) =>
+  img([...w.data.downloads].sort((a, b) => b.width * b.height - a.width * a.height)[0].file);
+
+const samples = pool.map((w) => ({
+  slug: w.id,
+  title: w.data.title,
+  thumb: img(w.data.thumb),
+  full: largest(w),
+  color: w.data.color,
+}));
+
+const ogImage = pool[0]?.data.preview ? img(pool[0].data.preview) : '/og-4k.png';
+const pageUrl = new URL('/tools/desktop-icon-organizer/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Tools', item: new URL('/tools/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'Desktop Icon Organizer', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Desktop Icon Organizer Wallpaper Maker',
+    url: pageUrl,
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any (web browser)',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: seoEntry.data.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base
+  title={seoEntry.data.title}
+  description={seoEntry.data.description}
+  image={ogImage}
+  imageAlt="PrettyScreens Desktop Icon Organizer Wallpaper Maker for 4K, 1440p, and MacBook"
+  jsonLd={jsonLd}
+>
+  <nav class="vb-switcher" aria-label="Wallpaper tools">
+    <a href="/create/">Wallpaper Maker</a>
+    <a href="/tools/dual-monitor-splitter/">Splitter</a>
+    <a href="/tools/lock-screen-preview/">Lock Screen</a>
+    <a href="/tools/wallpaper-color-palette/">Color Palette</a>
+    <a href="/calendar/">Calendar 2027</a>
+    <a href="/tools/desktop-icon-organizer/" aria-current="page">Icon Organizer</a>
+    <a href="/tools/depth-effect-crop-checker/">Depth Crop</a>
+  </nav>
+
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/tools/">Tools</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Desktop Icon Organizer</span>
+  </nav>
+
+  <header class="tool-head tool-head-compact">
+    <div class="tool-head-copy">
+      <h1>{seoEntry.data.h1}</h1>
+      <p class="tool-lead">{seoEntry.data.lead}</p>
+    </div>
+    <span class="tool-privacy-note">100% local HTML5 Canvas · Zero uploads · Free PNG</span>
+  </header>
+
+  <section id="org-app" class="vb-app" data-samples={JSON.stringify(samples)} aria-label="Desktop Icon Organizer Wallpaper Maker">
+    <div class="vb-workspace">
+      <div class="vb-stage-col">
+        <div class="vb-stage-bar">
+          <div class="vb-presets" role="group" aria-label="Organizer aesthetic themes">
+            <button type="button" class="split-pill" data-org-theme="minimal-dark" aria-pressed="true">Minimal Dark</button>
+            <button type="button" class="split-pill" data-org-theme="warm-beige" aria-pressed="false">Warm Beige</button>
+            <button type="button" class="split-pill" data-org-theme="oled-black" aria-pressed="false">Pure OLED</button>
+            <button type="button" class="split-pill" data-org-theme="sage-botanical" aria-pressed="false">Botanical Sage</button>
+          </div>
+          <div class="vb-stage-actions">
+            <input id="org-file" type="file" accept="image/*" hidden />
+            <button type="button" class="split-pill" id="org-upload-btn">Upload photo</button>
+            <button type="button" class="split-pill" id="org-clear-bg">Solid theme</button>
+          </div>
+        </div>
+
+        <div class="vb-stage">
+          <canvas id="org-canvas" class="vb-canvas" width="1280" height="720" role="img" aria-label="Desktop icon organizer wallpaper preview"></canvas>
+          <div class="vb-stage-foot">
+            <span id="org-meta">4K Desktop · 3840×2160</span>
+            <span class="muted">Automatic taskbar / Dock safe margins reserved</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="vb-controls" aria-label="Organizer controls">
+        <div class="vb-card">
+          <div class="vb-group">
+            <span class="vb-label">Export size</span>
+            <div class="vb-seg-grid">
+              <button type="button" class="split-pill" data-org-size="3840x2160" aria-pressed="true"><span>4K Desktop</span><small>3840×2160</small></button>
+              <button type="button" class="split-pill" data-org-size="3024x1964" aria-pressed="false"><span>MacBook</span><small>3024×1964</small></button>
+              <button type="button" class="split-pill" data-org-size="2560x1440" aria-pressed="false"><span>QHD 1440p</span><small>2560×1440</small></button>
+              <button type="button" class="split-pill" data-org-size="1920x1080" aria-pressed="false"><span>Full HD</span><small>1920×1080</small></button>
+            </div>
+          </div>
+
+          <div class="vb-group">
+            <span class="vb-label">Zone labels (4 bento boxes)</span>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.45rem;">
+              <input id="org-z1" type="text" maxlength="24" value="Inbox" aria-label="Top-left zone label" />
+              <input id="org-z2" type="text" maxlength="24" value="Projects" aria-label="Center zone label" />
+              <input id="org-z3" type="text" maxlength="24" value="To-Do" aria-label="Top-right zone label" />
+              <input id="org-z4" type="text" maxlength="24" value="Calendar" aria-label="Bottom-right zone label" />
+            </div>
+          </div>
+
+          <div class="vb-sliders">
+            <label class="vb-slider">
+              <span class="vb-slider-head"><span>Card glass opacity</span><strong id="org-op-out">24%</strong></span>
+              <input id="org-opacity" type="range" min="8" max="65" step="2" value="24" />
+            </label>
+          </div>
+
+          <label class="vb-check">
+            <input id="org-show-cal" type="checkbox" checked />
+            <span>Draw mini current-month calendar inside Calendar zone</span>
+          </label>
+
+          <button type="button" class="btn vb-download-btn" id="org-dl-btn">Download Organizer PNG (3840×2160)</button>
+          <p class="split-status" id="org-status" aria-live="polite">100% local in your browser. Nothing is uploaded.</p>
+        </div>
+      </aside>
+    </div>
+
+    <div class="vb-picker">
+      <div class="vb-picker-head">
+        <h2>Optional 4K photo backdrop (click to apply behind zones)</h2>
+        <span class="muted">100%-sharp photography · Zero watermarks</span>
+      </div>
+      <div class="vb-picker-grid">
+        {samples.map((s) => (
+          <button type="button" class="vb-pick" data-org-pick={s.slug} title={s.title} aria-label={`Use ${s.title} as organizer backdrop`} style={`background:${s.color}`}>
+            <img src={s.thumb} alt={s.title} width="160" height="100" loading="lazy" decoding="async" />
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <ToolSeoArticle entry={seoEntry} faqId="faq-desktop-icon-organizer" />
+
+  <script>
+    type Sample = { slug: string; title: string; thumb: string; full: string; color: string };
+    type ThemeId = 'minimal-dark' | 'warm-beige' | 'oled-black' | 'sage-botanical';
+
+    const THEMES: Record<ThemeId, { bg1: string; bg2: string; card: string; border: string; text: string; muted: string }> = {
+      'minimal-dark': { bg1: '#111318', bg2: '#1b1f27', card: '255,255,255', border: 'rgba(255,255,255,0.16)', text: '#f5f5f7', muted: 'rgba(245,245,247,0.68)' },
+      'warm-beige': { bg1: '#eee7db', bg2: '#e1d7c6', card: '255,252,247', border: 'rgba(28,25,21,0.14)', text: '#1d1b18', muted: 'rgba(29,27,24,0.62)' },
+      'oled-black': { bg1: '#000000', bg2: '#050507', card: '255,255,255', border: 'rgba(255,255,255,0.14)', text: '#ffffff', muted: 'rgba(255,255,255,0.62)' },
+      'sage-botanical': { bg1: '#1a2621', bg2: '#25352e', card: '236,245,239', border: 'rgba(236,245,239,0.18)', text: '#eef5f0', muted: 'rgba(238,245,240,0.68)' },
+    };
+
+    const root = document.getElementById('org-app');
+    if (root) {
+      const samples: Sample[] = JSON.parse(root.dataset.samples || '[]');
+      const canvas = document.getElementById('org-canvas') as HTMLCanvasElement;
+      const metaEl = document.getElementById('org-meta')!;
+      const statusEl = document.getElementById('org-status')!;
+      const dlBtn = document.getElementById('org-dl-btn') as HTMLButtonElement;
+      const opInput = document.getElementById('org-opacity') as HTMLInputElement;
+      const opOut = document.getElementById('org-op-out')!;
+      const calCheck = document.getElementById('org-show-cal') as HTMLInputElement;
+      const zInputs = ['org-z1', 'org-z2', 'org-z3', 'org-z4'].map((id) => document.getElementById(id) as HTMLInputElement);
+
+      let theme: ThemeId = 'minimal-dark';
+      let outW = 3840;
+      let outH = 2160;
+      let bgImg: HTMLImageElement | null = null;
+
+      const drawOrganizer = (target: HTMLCanvasElement, W: number, H: number) => {
+        target.width = W;
+        target.height = H;
+        const c = target.getContext('2d')!;
+        const t = THEMES[theme];
+        const isLight = theme === 'warm-beige' && !bgImg;
+
+        if (bgImg) {
+          const s = Math.max(W / bgImg.naturalWidth, H / bgImg.naturalHeight);
+          c.drawImage(bgImg, (W - bgImg.naturalWidth * s) / 2, (H - bgImg.naturalHeight * s) / 2, bgImg.naturalWidth * s, bgImg.naturalHeight * s);
+          c.fillStyle = 'rgba(0,0,0,0.28)';
+          c.fillRect(0, 0, W, H);
+        } else {
+          const grad = c.createLinearGradient(0, 0, W, H);
+          grad.addColorStop(0, t.bg1);
+          grad.addColorStop(1, t.bg2);
+          c.fillStyle = grad;
+          c.fillRect(0, 0, W, H);
+        }
+
+        const padX = Math.round(W * 0.032);
+        const padTop = Math.round(H * 0.055);
+        const padBottom = Math.round(H * 0.085); // Windows taskbar / macOS Dock clearance
+        const gap = Math.round(W * 0.016);
+        const innerW = W - padX * 2;
+        const innerH = H - padTop - padBottom;
+
+        const leftW = Math.round(innerW * 0.25);
+        const rightW = Math.round(innerW * 0.28);
+        const midW = innerW - leftW - rightW - gap * 2;
+        const rightTopH = Math.round(innerH * 0.54);
+        const rightBotH = innerH - rightTopH - gap;
+
+        const zones = [
+          { x: padX, y: padTop, w: leftW, h: innerH, label: zInputs[0].value.trim() || 'Inbox' },
+          { x: padX + leftW + gap, y: padTop, w: midW, h: innerH, label: zInputs[1].value.trim() || 'Projects' },
+          { x: padX + leftW + midW + gap * 2, y: padTop, w: rightW, h: rightTopH, label: zInputs[2].value.trim() || 'To-Do' },
+          { x: padX + leftW + midW + gap * 2, y: padTop + rightTopH + gap, w: rightW, h: rightBotH, label: zInputs[3].value.trim() || 'Calendar', isCal: true },
+        ];
+
+        const op = Number(opInput.value) / 100;
+        const radius = Math.round(W * 0.012);
+        const labelSize = Math.round(W * 0.0115);
+
+        for (const z of zones) {
+          c.save();
+          c.fillStyle = bgImg ? `rgba(12,14,18,${Math.min(0.8, op + 0.22)})` : `rgba(${t.card},${isLight ? op + 0.35 : op * 0.35})`;
+          c.strokeStyle = bgImg ? 'rgba(255,255,255,0.22)' : t.border;
+          c.lineWidth = Math.max(1.5, W * 0.0008);
+          c.beginPath();
+          c.roundRect(z.x, z.y, z.w, z.h, radius);
+          c.fill();
+          c.stroke();
+
+          // Subtle header bar line
+          const headH = Math.round(labelSize * 2.5);
+          c.fillStyle = bgImg ? '#ffffff' : t.text;
+          c.font = `600 ${labelSize}px "Inter Variable", system-ui, sans-serif`;
+          c.textBaseline = 'middle';
+          c.textAlign = 'left';
+          c.fillText(z.label.toUpperCase(), z.x + Math.round(W * 0.014), z.y + headH * 0.55);
+
+          c.strokeStyle = bgImg ? 'rgba(255,255,255,0.14)' : t.border;
+          c.beginPath();
+          c.moveTo(z.x + Math.round(W * 0.012), z.y + headH);
+          c.lineTo(z.x + z.w - Math.round(W * 0.012), z.y + headH);
+          c.stroke();
+
+          if (z.isCal && calCheck.checked) {
+            const now = new Date(2027, 0, 1);
+            const y = now.getFullYear();
+            const m = now.getMonth();
+            const first = (new Date(y, m, 1).getDay() + 6) % 7;
+            const days = new Date(y, m + 1, 0).getDate();
+            const calPad = Math.round(W * 0.016);
+            const cellW = (z.w - calPad * 2) / 7;
+            const cellH = Math.min(cellW * 0.72, (z.h - headH - calPad * 2.2) / 7);
+            const startY = z.y + headH + calPad * 1.1;
+            c.font = `600 ${Math.round(labelSize * 0.85)}px "Inter Variable", system-ui, sans-serif`;
+            c.fillStyle = bgImg ? 'rgba(255,255,255,0.75)' : t.muted;
+            c.textAlign = 'left';
+            c.fillText('January 2027', z.x + calPad, startY);
+            c.textAlign = 'center';
+            const wd = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+            for (let i = 0; i < 7; i++) {
+              c.fillText(wd[i], z.x + calPad + cellW * (i + 0.5), startY + cellH * 1.1);
+            }
+            c.font = `500 ${Math.round(labelSize * 0.8)}px "Inter Variable", system-ui, sans-serif`;
+            for (let d = 1; d <= days; d++) {
+              const slot = first + d - 1;
+              c.fillStyle = slot % 7 >= 5 ? (bgImg ? 'rgba(255,255,255,0.55)' : t.muted) : (bgImg ? '#fff' : t.text);
+              c.fillText(String(d), z.x + calPad + cellW * ((slot % 7) + 0.5), startY + cellH * (2.15 + Math.floor(slot / 7)));
+            }
+          }
+          c.restore();
+        }
+      };
+
+      const render = () => {
+        const k = Math.min(1, 1280 / outW);
+        canvas.style.aspectRatio = `${outW} / ${outH}`;
+        drawOrganizer(canvas, Math.round(outW * k), Math.round(outH * k));
+        opOut.textContent = `${opInput.value}%`;
+        metaEl.textContent = `${outW}×${outH} · ${bgImg ? 'Photo backdrop' : theme}`;
+        dlBtn.textContent = `Download Organizer PNG (${outW}×${outH})`;
+      };
+
+      root.querySelectorAll<HTMLButtonElement>('[data-org-theme]').forEach((b) => {
+        b.addEventListener('click', () => {
+          theme = b.dataset.orgTheme as ThemeId;
+          root.querySelectorAll<HTMLButtonElement>('[data-org-theme]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          render();
+        });
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-org-size]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const [w, h] = (b.dataset.orgSize || '3840x2160').split('x').map(Number);
+          outW = w;
+          outH = h;
+          root.querySelectorAll<HTMLButtonElement>('[data-org-size]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          render();
+        });
+      });
+
+      const loadImage = (src: string, label: string) => {
+        statusEl.textContent = `Loading ${label}…`;
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = () => {
+          bgImg = im;
+          statusEl.textContent = `Loaded ${label} (100% local).`;
+          render();
+        };
+        im.src = src;
+      };
+
+      root.querySelectorAll<HTMLButtonElement>('[data-org-pick]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const s = samples.find((x) => x.slug === b.dataset.orgPick);
+          if (s) loadImage(s.full, s.title);
+        });
+      });
+
+      document.getElementById('org-clear-bg')?.addEventListener('click', () => {
+        bgImg = null;
+        statusEl.textContent = 'Switched to solid aesthetic theme.';
+        render();
+      });
+
+      const fileIn = document.getElementById('org-file') as HTMLInputElement;
+      document.getElementById('org-upload-btn')?.addEventListener('click', () => fileIn.click());
+      fileIn.addEventListener('change', () => {
+        const f = fileIn.files?.[0];
+        if (!f || !f.type.startsWith('image/')) return;
+        loadImage(URL.createObjectURL(f), f.name);
+        fileIn.value = '';
+      });
+
+      opInput.addEventListener('input', render);
+      calCheck.addEventListener('change', render);
+      zInputs.forEach((inp) => inp.addEventListener('input', render));
+
+      dlBtn.addEventListener('click', async () => {
+        dlBtn.disabled = true;
+        statusEl.textContent = `Rendering ${outW}×${outH} PNG…`;
+        const off = document.createElement('canvas');
+        drawOrganizer(off, outW, outH);
+        const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
+        off.width = off.height = 0;
+        dlBtn.disabled = false;
+        if (!blob) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `desktop-organizer-${outW}x${outH}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        statusEl.textContent = `Downloaded ${outW}×${outH} lossless PNG.`;
+      });
+
+      render();
+    }
+  </script>
+</Base>
