@@ -44,7 +44,7 @@ The home screen is a background in the true sense: you look at your apps, not th
 
 A pair looks deliberate when the two pictures clearly belong together. Three approaches that work well:
 
-1. **Same picture, blurred at home.** Use your favourite wallpaper on the lock screen and a blurred or darkened version on the home screen. The colours carry over, the detail does not get in the way.
+1. **Same picture, blurred at home.** Use your favourite wallpaper on the lock screen and a blurred or darkened version on the home screen. The colours carry over, the detail does not get in the way. Our free [Lock Screen Wallpaper Previewer](/tools/lock-screen-preview/) checks clock contrast, adds an optional Top Clock Dimmer, and exports both the crisp Lock Screen and blurred Home Screen PNGs in one ZIP.
 2. **Same palette, different picture.** Pick a detailed lock screen and a minimal home screen in the same colours. Every wallpaper page shows the palette; the [collections](/collections/) group pictures by mood and colour, which makes finding a partner easy.
 3. **Make one yourself.** In the [Wallpaper Maker](/create/) you can take the same photo or soft colour twice, with words for the lock screen and without them for the home screen.
 

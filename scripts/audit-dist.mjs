@@ -133,14 +133,16 @@ for (const file of htmlFiles) {
   // Guide Article JSON-LD completeness check (all guide detail pages)
   if (/^dist\/guides\/[^/]+\/index\.html$/.test(relPosix)) {
     const article = parsedJsonLd.find((s) => s && s['@type'] === 'Article');
-    const validDate = typeof article?.dateModified === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(article.dateModified);
+    const validPub = typeof article?.datePublished === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(article.datePublished);
+    const validMod = typeof article?.dateModified === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(article.dateModified);
     const ok =
       Boolean(article) &&
       article.inLanguage === 'en' &&
       Boolean(article.image) &&
       Boolean(article.author?.name) &&
       Boolean(article.publisher?.name) &&
-      validDate &&
+      validPub &&
+      validMod &&
       /<meta\s+property="og:type"\s+content="article"/i.test(noScripts);
     if (!ok) {
       badGuideArticle++;

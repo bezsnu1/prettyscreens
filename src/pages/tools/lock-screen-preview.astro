@@ -1,0 +1,278 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/tools.css';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+import HubFaq from '../../components/HubFaq.astro';
+import { SITE } from '../../site.config.mjs';
+import {
+  curateOrder,
+  getBrowseWallpapers,
+  img,
+  isCodeArt,
+  isExcludedFromHome,
+  isMangaInkWallpaper,
+} from '../../lib/utils';
+import { LOCK_SCREEN_PRESETS } from '../../lib/lock-screen-math';
+
+// Strict /motivation/ isolation via getBrowseWallpapers(); 12 sharp photographic portrait wallpapers.
+const portraitPool = curateOrder(
+  (await getBrowseWallpapers()).filter(
+    (w) =>
+      !isExcludedFromHome(w) &&
+      !isMangaInkWallpaper(w) &&
+      !isCodeArt(w.id) &&
+      w.data.orientation === 'portrait' &&
+      w.data.height >= 2560,
+  ),
+);
+
+const largestFile = (w: (typeof portraitPool)[number]) =>
+  img([...w.data.downloads].sort((a, b) => b.width * b.height - a.width * a.height)[0].file);
+
+const gallerySamples = portraitPool.slice(0, 12).map((w) => ({
+  slug: w.id,
+  title: w.data.title,
+  thumb: img(w.data.thumb),
+  full: largestFile(w),
+  color: w.data.color,
+}));
+
+const ogImage = portraitPool[0]?.data.preview ? img(portraitPool[0].data.preview) : '/og-create.png';
+const ogImageAlt = portraitPool[0]
+  ? `${portraitPool[0].data.title} — iPhone & Android Lock Screen Wallpaper Previewer`
+  : 'PrettyScreens iPhone & Android Lock Screen Wallpaper Previewer with Top Clock Dimmer and Home Screen Blur';
+
+const faqs = [
+  {
+    q: 'Are my personal photos uploaded to a server when previewing a lock screen?',
+    a: 'No. Every preview, clock contrast check, top dimmer gradient, blur render, PNG export, and ZIP pack runs 100% locally inside your browser using HTML5 Canvas. Your photos never leave your phone or computer.',
+  },
+  {
+    q: 'How do I stop iOS from adding the blurry "Extend Wallpaper" top edge?',
+    a: 'iOS enables Extend Wallpaper automatically when an image is shorter than your screen or dragged down too far. Exporting at your exact iPhone preset (such as 1320×2868 or 1290×2796) fills the entire 19.5:9 frame cleanly so iOS does not need to blur the top.',
+  },
+  {
+    q: 'What does the Top Clock Dimmer do to my Lock Screen wallpaper?',
+    a: 'Top Clock Dimmer blends a smooth, subtle dark gradient behind the upper 34% of your photo so white iOS and Android clock digits stay sharp against bright skies or clouds, without darkening the main subject below.',
+  },
+  {
+    q: 'How do I set both the Lock Screen and Blurred Home Screen pair from the ZIP?',
+    a: 'Unzip the downloaded pair into your Photos or Gallery, set 01-lock-screen.png as your Lock Screen, then choose Customize Home Screen (on iPhone) or Home screen (on Android) and pick 02-home-screen-blur.png so app icons stay effortless to read.',
+  },
+];
+
+const pageUrl = new URL('/tools/lock-screen-preview/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Tools', item: new URL('/tools/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'Lock Screen Previewer', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'iPhone & Android Lock Screen Wallpaper Previewer',
+    url: pageUrl,
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any (web browser)',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base
+  title="iPhone & Android Lock Screen Wallpaper Previewer (Free)"
+  description="Preview any photo behind the iPhone Dynamic Island or Android lock clock, add a subtle top clock dimmer, make a blurred Home Screen match, and export PNG."
+  image={ogImage}
+  imageAlt={ogImageAlt}
+  jsonLd={jsonLd}
+>
+  <nav class="vb-switcher" aria-label="Wallpaper tools">
+    <a href="/create/">Wallpaper Maker</a>
+    <a href="/tools/dual-monitor-splitter/">Splitter</a>
+    <a href="/tools/lock-screen-preview/" aria-current="page">Lock Screen</a>
+    <a href="/calendar/">Calendar</a>
+    <a href="/tools/vision-board-2027/">Vision Board 2027</a>
+    <a href="/tools/amoled-black-checker/">AMOLED Checker</a>
+  </nav>
+
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/tools/">Tools</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Lock Screen Previewer</span>
+  </nav>
+
+  <header class="tool-head tool-head-compact">
+    <div class="tool-head-copy">
+      <h1>iPhone &amp; Android Lock Screen Wallpaper Previewer</h1>
+      <p class="tool-lead">
+        Frame any photo behind the Dynamic Island or Android lock clock, check clock contrast, add a subtle top dimmer, and export a matching blurred Home Screen PNG or ZIP.
+      </p>
+    </div>
+    <span class="tool-privacy-note">100% local HTML5 Canvas · Zero uploads · Free</span>
+  </header>
+
+  <section
+    id="lock-preview-app"
+    class="vb-app"
+    data-samples={JSON.stringify(gallerySamples)}
+    aria-label="Lock Screen Wallpaper Previewer"
+  >
+    <div class="vb-workspace">
+      <div class="vb-stage-col">
+        <div class="vb-stage-bar">
+          <div class="vb-stage-actions" role="group" aria-label="Preview mode">
+            <button type="button" class="split-pill" data-ls-mode="lock" aria-pressed="true">Lock Screen</button>
+            <button type="button" class="split-pill" data-ls-mode="home" aria-pressed="false">Home Screen</button>
+            <button type="button" class="split-pill" data-ls-mode="clean" aria-pressed="false">Clean</button>
+          </div>
+          <span class="am-grade-badge" id="ls-contrast-badge">Checking contrast…</span>
+        </div>
+
+        <div class="vb-stage ls-stage" id="ls-stage">
+          <div class="ls-phone-frame">
+            <canvas
+              id="ls-canvas"
+              class="vb-canvas ls-canvas"
+              width="440"
+              height="956"
+              role="img"
+              aria-label="Live phone lock screen and home screen wallpaper preview"
+            ></canvas>
+          </div>
+          <div class="vb-stage-foot">
+            <span id="ls-source-meta">Loading sample…</span>
+            <span class="muted">Drag preview to pan · Drop PNG, JPG, WebP, or AVIF</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="vb-controls" aria-label="Lock screen framing and export controls">
+        <div class="vb-card">
+          <div class="ls-action-row">
+            <input id="ls-file" type="file" accept="image/*" hidden />
+            <button type="button" class="split-pill" id="ls-upload-btn">Upload photo</button>
+            <button type="button" class="split-pill" id="ls-reset-btn">Reset</button>
+          </div>
+
+          <div class="ls-group">
+            <span class="ls-label">Phone preset</span>
+            <div class="ls-preset-grid" role="group" aria-label="Phone screen presets">
+              {LOCK_SCREEN_PRESETS.map((p, i) => (
+                <button
+                  type="button"
+                  class="split-pill ls-preset-btn"
+                  data-ls-preset={p.id}
+                  aria-pressed={i === 0 ? 'true' : 'false'}
+                >
+                  <span>{p.shortLabel}</span>
+                  <small>{p.width}×{p.height}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div class="vb-sliders">
+            <label class="vb-slider">
+              <span class="vb-slider-head"><span>Zoom</span><strong id="ls-zoom-out">100%</strong></span>
+              <input id="ls-zoom" type="range" min="100" max="220" step="1" value="100" />
+            </label>
+
+            <div class="vb-slider">
+              <div class="vb-slider-head">
+                <label for="ls-dimmer">Top Clock Dimmer</label>
+                <span class="ls-inline-ctrl">
+                  <strong id="ls-dimmer-out">0%</strong>
+                  <button type="button" class="split-pill split-pill-sm" id="ls-dimmer-auto">Auto</button>
+                </span>
+              </div>
+              <input id="ls-dimmer" type="range" min="0" max="75" step="1" value="0" />
+            </div>
+          </div>
+
+          <div class="ls-divider"></div>
+
+          <div class="vb-sliders">
+            <span class="ls-label">Home Screen Companion</span>
+            <label class="vb-slider">
+              <span class="vb-slider-head"><span>Blur</span><strong id="ls-home-blur-out">12 px</strong></span>
+              <input id="ls-home-blur" type="range" min="0" max="24" step="1" value="12" />
+            </label>
+            <label class="vb-slider">
+              <span class="vb-slider-head"><span>Dim</span><strong id="ls-home-dim-out">15%</strong></span>
+              <input id="ls-home-dim" type="range" min="0" max="45" step="1" value="15" />
+            </label>
+          </div>
+
+          <div class="ls-exports">
+            <button type="button" class="btn vb-download-btn" id="ls-dl-lock">Download Lock Screen (.PNG)</button>
+            <button type="button" class="btn secondary vb-download-btn" id="ls-dl-home">Download Blurred Home Screen (.PNG)</button>
+            <button type="button" class="btn secondary vb-download-btn" id="ls-dl-zip">Download Pair (.ZIP)</button>
+          </div>
+          <p class="split-status" id="ls-status" aria-live="polite">Runs 100% in your browser. Nothing is uploaded.</p>
+        </div>
+      </aside>
+    </div>
+
+    <div class="vb-picker">
+      <div class="vb-picker-head">
+        <h2>Test with sharp vertical PrettyScreens wallpapers</h2>
+        <span class="muted">Click any portrait wallpaper to preview behind the clock</span>
+      </div>
+      <div class="vb-picker-grid ls-picker-grid">
+        {gallerySamples.map((s, i) => (
+          <button
+            type="button"
+            class="vb-pick ls-pick"
+            data-ls-pick={s.slug}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+            title={s.title}
+            aria-label={`Preview ${s.title} on Lock Screen`}
+            style={`background:${s.color}`}
+          >
+            <img src={s.thumb} alt={s.title} width="120" height="200" loading="lazy" decoding="async" />
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <GuideQuickAnswer text="Upload your photo or pick a portrait wallpaper above, select your iPhone or Android preset, and drag the preview to position the subject cleanly below the clock. If the Clock Contrast badge warns of a bright sky, click Auto on Top Clock Dimmer, switch to Home Screen to tune the blurred companion, and export exact-fit PNGs or a 2-file ZIP locally with zero uploads." />
+
+  <section class="tools-section prose" aria-labelledby="ls-tips-heading">
+    <h2 id="ls-tips-heading">Lock Screen &amp; Home Screen setup guides</h2>
+    <p>
+      Pairing a crisp, clock-safe Lock Screen with a softly blurred Home Screen keeps your app labels legible without losing your color palette.
+    </p>
+    <ul class="chips" style="margin-top:0.85rem;">
+      <li><a href="/phone/">All vertical phone wallpapers</a></li>
+      <li><a href="/devices/iphone-pro-max/">iPhone 16 &amp; 17 Pro Max (1320×2868)</a></li>
+      <li><a href="/guides/iphone/">How to change iPhone wallpaper (no blur)</a></li>
+      <li><a href="/guides/lock-vs-home-screen/">Lock Screen vs Home Screen setup guide</a></li>
+      <li><a href="/guides/blurry-wallpaper-fix/">Fix blurry or stretched wallpapers</a></li>
+      <li><a href="/tools/">All free local wallpaper tools</a></li>
+    </ul>
+  </section>
+
+  <HubFaq items={faqs} id="faq-lock-screen-preview" />
+
+  <script>
+    import '../../scripts/lock-screen-preview';
+  </script>
+</Base>

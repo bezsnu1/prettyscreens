@@ -9,7 +9,7 @@ import {
   resolveGuidePicks,
   sortGuides,
 } from '../src/lib/guides.ts';
-import { getGuideGitDates, resolveGuideDateModified } from '../src/lib/guide-dates.ts';
+import { getStaticGuideDates, resolveGuideDates } from '../src/lib/guide-dates.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const GUIDES_DIR = path.join(ROOT, 'src', 'content', 'guides');
@@ -192,21 +192,26 @@ test('every guide grid query returns non-empty results with zero /motivation/ le
   assert.ok(gridGuidesTested >= 39, `expected at least 39 grid guides tested, got ${gridGuidesTested}`);
 });
 
-test('guide dateModified resolves real git history dates instead of stamping every guide with today', () => {
+test('guide datePublished and dateModified resolve deterministic historical dates from static map (shallow-clone safe)', () => {
   const guides = loadGuideFiles();
-  const gitDates = getGuideGitDates(ROOT);
-  const resolved = guides.map((g) => resolveGuideDateModified(g.id, gitDates, ROOT));
+  const staticMap = getStaticGuideDates();
+  const resolved = guides.map((g) => {
+    assert.ok(staticMap[g.id], `${g.file}: missing entry in src/data/guide-dates.json`);
+    return resolveGuideDates(g.id, undefined, ROOT);
+  });
 
-  for (const d of resolved) {
-    assert.match(d, /^\d{4}-\d{2}-\d{2}$/);
+  for (const { published, modified } of resolved) {
+    assert.match(published, /^\d{4}-\d{2}-\d{2}$/);
+    assert.match(modified, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(published <= modified, `published (${published}) must be <= modified (${modified})`);
   }
-  const uniqueDates = new Set(resolved);
+  const uniqueModified = new Set(resolved.map((r) => r.modified));
   assert.ok(
-    uniqueDates.size >= 2,
-    `expected multiple historical dateModified values across guides, got only: ${[...uniqueDates].join(', ')}`,
+    uniqueModified.size >= 2,
+    `expected multiple historical dateModified values across guides, got only: ${[...uniqueModified].join(', ')}`,
   );
   const today = new Date().toISOString().slice(0, 10);
-  const nonTodayCount = resolved.filter((d) => d !== today).length;
+  const nonTodayCount = resolved.filter((r) => r.modified !== today).length;
   assert.ok(
     nonTodayCount >= Math.floor(guides.length / 2),
     `expected most unchanged guides to keep historical dateModified instead of today (${today}), got ${nonTodayCount}/${guides.length}`,

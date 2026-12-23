@@ -52,6 +52,7 @@ jobs:
             const coreToolUrls = [
               '/tools/',
               ...splitterUrls,
+              '/tools/lock-screen-preview/',
               '/tools/amoled-black-checker/',
               '/tools/vision-board-2027/',
               '/tools/screen-resolution/',

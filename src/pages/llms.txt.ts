@@ -41,7 +41,7 @@ export const GET: APIRoute = async ({ site }) => {
   const lines = [
     `# ${SITE.name}`,
     '',
-    `> ${SITE.name} is an independent curated gallery of sharp 4K desktop, pure-black AMOLED, and 32:9 dual-monitor wallpapers (checked at 100% zoom), plus a free 100% local in-browser tool suite (Multi-Monitor Splitter with 2D Arrange Screens, AMOLED Black Checker, 2027 Vision Board Maker, Calendar Maker, Screen Size Finder, and Wallpaper Maker) with zero uploads, zero watermarks, and zero sign-up.`,
+    `> ${SITE.name} is an independent curated gallery of sharp 4K desktop, pure-black AMOLED, and 32:9 dual-monitor wallpapers (checked at 100% zoom), plus a free 100% local in-browser tool suite (Multi-Monitor Splitter with 2D Arrange Screens, Lock Screen Wallpaper Previewer, AMOLED Black Checker, 2027 Vision Board Maker, Calendar Maker, Screen Size Finder, and Wallpaper Maker) with zero uploads, zero watermarks, and zero sign-up.`,
     '',
     '## Catalog Snapshot',
     '',
@@ -66,6 +66,7 @@ export const GET: APIRoute = async ({ site }) => {
     `- [Ultrawide & Dual-Monitor Wallpapers](${abs('/ultrawide/')}): Continuous 21:9 (3440x1440) and 32:9 (5120x1440 / 3840x1080) panoramas`,
     `- [Free Wallpaper Tools](${abs('/tools/')}): Complete private, zero-upload browser tool suite (Multi-Monitor Splitter, AMOLED Black Checker, 2027 Vision Board Maker, Calendar Maker, Screen Size Finder, and Wallpaper Maker) with zero watermarks`,
     `- [Dual-Monitor Wallpaper Splitter](${abs('/tools/dual-monitor-splitter/')}): Split 32:9 panoramas or custom photos across 2–3 identical or mixed monitors using 2D interactive Arrange Screens drag-and-drop (like Windows/macOS Display Settings), physical diagonal-inch PPI scaling, bezel gap compensation, and zero-upload local ZIP export`,
+    `- [iPhone & Android Lock Screen Wallpaper Previewer](${abs('/tools/lock-screen-preview/')}): Preview any photo behind the iPhone Dynamic Island or Android lock clock, check clock contrast, add a subtle Top Clock Dimmer, generate a blurred Home Screen companion, and export native PNGs or a 2-file ZIP locally (supports \`?bg=<slug>\`)`,
     `- [Vertical + Horizontal Wallpaper Splitter](${abs('/tools/vertical-horizontal-wallpaper-splitter/')}): Align one continuous wallpaper across a horizontal main screen and vertical 9:16 side monitor`,
     `- [Mac Dual-Monitor Wallpaper Splitter](${abs('/tools/mac-dual-monitor-wallpaper-splitter/')}): Work around missing macOS Span mode for MacBook Liquid Retina + external 4K/1440p displays`,
     `- [Triple-Monitor Wallpaper Splitter](${abs('/tools/triple-monitor-splitter/')}): Slice 5760x1080, 7680x1440, or PLP vertical-wing setups with dual bezel gaps and 3-file ZIP export`,

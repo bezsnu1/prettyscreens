@@ -57,7 +57,7 @@ Blur is usually upscaling: a 1920×1080 file on a 2560×1440 or 4K monitor is st
 
 1. **Windows 11:** in **Settings → Personalization → Background**, set **Choose a fit for your desktop image** to **Fill**. Avoid **Stretch**, which ignores the aspect ratio.
 2. **macOS:** in **System Settings → Wallpaper**, choose **Fill Screen** rather than **Stretch to Fill Screen**.
-3. **iPhone:** when you add the wallpaper, pinch to frame it, and turn off **Perspective Zoom** if it appears (older iOS versions). Perspective zoom enlarges the image so it can move, which softens it.
+3. **iPhone:** when you add the wallpaper, pinch to frame it, and turn off **Perspective Zoom** if it appears (older iOS versions). Perspective zoom enlarges the image so it can move, which softens it. To prevent iOS's blurry *Extend Wallpaper* top edge altogether, export an exact-ratio portrait file with our [Lock Screen Wallpaper Previewer](/tools/lock-screen-preview/).
 4. **Android:** if your launcher scrolls the wallpaper across home-screen pages, it enlarges the image sideways. Turn off wallpaper scrolling in the launcher settings when your phone offers it, or use a crop that matches the screen exactly.
 
 ## Step 5: Stop extra compression

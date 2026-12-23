@@ -44,7 +44,7 @@ Open any wallpaper page in Safari and tap **Download**—or expand **More sizes*
 
 ## Step 3: Keep Home Screen app icons readable
 
-If you choose **Customize Home Screen**, iOS lets you apply a subtle **Blur** toggle in the bottom-right corner or pick a different darker image specifically for the Home Screen. Pairing a detailed photo on your Lock Screen with a darker minimal or OLED background behind your app icons makes daily navigation much easier on the eyes.
+If you choose **Customize Home Screen**, iOS lets you apply a subtle **Blur** toggle in the bottom-right corner or pick a different darker image specifically for the Home Screen. Pairing a detailed photo on your Lock Screen with a darker minimal or OLED background behind your app icons makes daily navigation much easier on the eyes. Want to test framing behind the Dynamic Island and generate a matching blurred Home Screen pair before saving? Use our free [iPhone & Android Lock Screen Wallpaper Previewer](/tools/lock-screen-preview/) (100% local in your browser).
 
 ## Step 4: Switch between multiple Lock Screens
 

@@ -12,7 +12,7 @@ import '../../styles/guide-tables.css';
 import { SITE } from '../../site.config.mjs';
 import { curateOrder, getBrowseWallpapers, getPickWallpapers, img, type WallpaperEntry } from '../../lib/utils';
 import { resolveGuidePicks } from '../../lib/guides';
-import { getGuideGitDates, resolveGuideDateModified } from '../../lib/guide-dates';
+import { resolveGuideDates } from '../../lib/guide-dates';
 
 export async function getStaticPaths() {
   const [guides, browsePool, pickPool] = await Promise.all([
@@ -20,17 +20,19 @@ export async function getStaticPaths() {
     getBrowseWallpapers(),
     getPickWallpapers(),
   ]);
-  const gitDates = getGuideGitDates();
 
   return guides.map((guide) => {
     const gridPicks =
       guide.data.picks?.mode === 'grid'
         ? resolveGuidePicks(guide.data.picks.queries, browsePool, pickPool, curateOrder, guide.data.picks.limit)
         : [];
-    const dateModified = resolveGuideDateModified(guide.id, gitDates);
+    const { published: datePublished, modified: dateModified } = resolveGuideDates(guide.id, {
+      datePublished: guide.data.datePublished,
+      dateModified: guide.data.dateModified,
+    });
     return {
       params: { slug: guide.id },
-      props: { guide, gridPicks, dateModified },
+      props: { guide, gridPicks, datePublished, dateModified },
     };
   });
 }
@@ -38,10 +40,11 @@ export async function getStaticPaths() {
 interface Props {
   guide: CollectionEntry<'guides'>;
   gridPicks: WallpaperEntry[];
+  datePublished: string;
   dateModified: string;
 }
 
-const { guide, gridPicks, dateModified } = Astro.props;
+const { guide, gridPicks, datePublished, dateModified } = Astro.props;
 const { data } = guide;
 const { Content } = await render(guide);
 
@@ -80,6 +83,7 @@ const jsonLd: Record<string, unknown>[] = [
     inLanguage: 'en',
     isAccessibleForFree: true,
     image: articleImageUrl,
+    datePublished,
     dateModified,
     author: orgRef,
     publisher: orgRef,
@@ -105,6 +109,7 @@ const gridSectionId = data.picks?.mode === 'grid' ? (data.picks.sectionId ?? 'pi
   description={data.description}
   image={articleImagePath}
   imageAlt={gridPicks[0]?.data.title ? `${gridPicks[0].data.title} – ${data.title}` : data.title}
+  publishedTime={datePublished}
   type="article"
   jsonLd={jsonLd}
 >

@@ -83,6 +83,8 @@ const guides = defineCollection({
         description: z.string().optional(),
       })
       .optional(),
+    datePublished: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    dateModified: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     quickAnswer: z.string().optional(),
     screenDetector: z.boolean().optional(),
     faqs: z
