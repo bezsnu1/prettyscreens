@@ -40,8 +40,9 @@ const pickUnique = (filterFn: (w: (typeof browse)[number]) => boolean, count: nu
 const usedIds = new Set<string>();
 const quietLuxuryPool = pickUnique(
   (w) =>
-    w.data.category === 'architecture' ||
-    hasAnyTag(w, ['quiet-luxury', 'st-moritz', 'travertine', 'warm-neutral', 'linen', 'plaster', 'cozy']),
+    w.data.width / Math.max(1, w.data.height) < 2.1 &&
+    (w.data.category === 'architecture' ||
+      hasAnyTag(w, ['quiet-luxury', 'st-moritz', 'travertine', 'warm-neutral', 'linen', 'plaster', 'cozy'])),
   9,
   usedIds,
 );
@@ -157,6 +158,7 @@ const jsonLd = [
     <a href="/tools/dual-monitor-splitter/">Splitter</a>
     <a href="/calendar/">Calendar</a>
     <a href="/tools/vision-board-2027/" aria-current="page">Vision Board 2027</a>
+    <a href="/tools/amoled-black-checker/">AMOLED Checker</a>
   </nav>
 
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -176,8 +178,6 @@ const jsonLd = [
     </div>
     <span class="tool-privacy-note">Runs 100% locally in your browser · Zero uploads</span>
   </header>
-
-  <GuideQuickAnswer text="Pick a 1-click 2027 aesthetic preset or upload your own photos, choose a 4, 6, or 9-tile grid for iPhone (1320×2868), Android (1440×3120), iPad, or 4K Desktop (3840×2160), adjust spacing and corners, and export a sharp watermark-free PNG directly in your browser." />
 
   <section
     id="vision-board-app"
@@ -301,6 +301,8 @@ const jsonLd = [
       </div>
     </div>
   </section>
+
+  <GuideQuickAnswer text="Pick a 1-click 2027 aesthetic preset or upload your own photos, choose a 4, 6, or 9-tile grid for iPhone (1320×2868), Android (1440×3120), iPad, or 4K Desktop (3840×2160), adjust spacing and corners, and export a sharp watermark-free PNG directly in your browser." />
 
   <section class="tools-section prose" aria-labelledby="vb-how-heading">
     <h2 id="vb-how-heading">How to build a clean 2027 vision board wallpaper</h2>

@@ -440,6 +440,7 @@ export interface BuildFeedOrderOptions {
   mode: DiscoverMode;
   filters: DiscoverFilterState;
   phoneViewport: boolean;
+  allowSuperwide?: boolean;
   profile: DiscoverTasteProfile;
   savedList?: readonly string[];
   recentList?: readonly string[];
@@ -485,8 +486,14 @@ export function buildFeedOrder(opts: BuildFeedOrderOptions): DiscoverFeedItem[] 
     const hasExplicitFilter =
       opts.filters.mood !== 'all' || Boolean(opts.filters.collection || opts.filters.tag || opts.filters.color);
     const orientFit = workingPool.filter((w) => w.orientation === prefOrient);
+    // On standard 16:9 / phone screens, keep extreme 32:9 dual-monitor strips out of default For You unless explicitly filtered.
+    const ratioFit =
+      !hasExplicitFilter && !opts.allowSuperwide
+        ? orientFit.filter((w) => w.width / Math.max(1, w.height) < 2.8)
+        : orientFit;
+    const shapePool = ratioFit.length >= 10 ? ratioFit : orientFit;
     // When no narrow tag/mood filter forces mixed orientations, prefer the visitor's screen shape
-    const base = orientFit.length >= (hasExplicitFilter ? 4 : 10) ? orientFit : workingPool;
+    const base = shapePool.length >= (hasExplicitFilter ? 4 : 10) ? shapePool : workingPool;
 
     const savedIds = new Set(opts.savedList || []);
     const recentIds = new Set(opts.recentList || []);

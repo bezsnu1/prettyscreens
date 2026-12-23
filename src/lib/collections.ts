@@ -182,14 +182,10 @@ export const COLLECTIONS: CuratedCollection[] = [
       'Neon after dark: rain-slick alleys, laser prisms, magenta and cyan glow, and city reflections on wet pavement. The black surroundings keep colours vivid on OLED and gaming monitors, and the strong accents make a dark desktop feel alive. Choose a wide piece for a gaming setup or a tall one for a high-energy lock screen.',
     match: (wp) =>
       hasAny(wp, ['cyberpunk', 'neon', 'tokyo', 'synth', 'synthwave', 'laser', 'portal', 'magenta']),
-    // Covers: only the photographic pieces; the flat ring/portal renders stay out of the thumbnails.
+    // Covers: crisp nocturnal neon city/street photography (no old abstract bubble renders).
     coverFilter: (wp) =>
-      [
-        'rainy-tokyo-lantern-alley-night',
-        'emerald-magenta-emission-nebula-dust-pillars-4k',
-        'oil-droplets-on-water-teal-magenta-gold-4k',
-        'ink-drops-backlit-water-magenta-ultramarine-swirl-phone',
-      ].includes(wp.id),
+      wp.id === 'rainy-tokyo-lantern-alley-night' ||
+      (wp.data.category !== 'abstract' && hasAny(wp, ['tokyo', 'cyberpunk', 'city', 'alley', 'neon'])),
   },
   {
     slug: 'aesthetic-phone-wallpapers',

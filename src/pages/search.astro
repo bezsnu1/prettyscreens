@@ -2,11 +2,11 @@
 import Base from '../layouts/Base.astro';
 import '../styles/search.css';
 import '../styles/filter-pills.css';
-import { COLOR_META, getWallpapers, getSearchIndexUrl, titleCase, type ColorFamily } from '../lib/utils';
+import { COLOR_META, getBrowseWallpapers, getSearchIndexUrl, titleCase, type ColorFamily } from '../lib/utils';
 import { SITE } from '../site.config.mjs';
 
 const colorFilters: ColorFamily[] = ['black', 'blue', 'purple', 'green', 'orange', 'red', 'pink', 'gray', 'white'];
-const browseAll = await getWallpapers();
+const browseAll = await getBrowseWallpapers();
 const searchIndexUrl = await getSearchIndexUrl();
 const catCounts = new Map<string, number>();
 for (const wp of browseAll) {
@@ -60,7 +60,7 @@ const categoryFilters = [...catCounts.entries()]
   <div class="search-suggestions" id="search-popular-wrap" aria-label="Suggested searches">
     <span class="filter-label">Popular</span>
     <div class="search-suggestion-chips">
-      {['4k', 'amoled', 'gaming', 'aesthetic', 'dual monitor', 'ultrawide', 'minimal', 'nature', 'phone'].map((term) => (
+      {['quiet luxury', 'winter', 'cars', 'amoled', '4k', 'dual monitor', 'minimal', 'nature', 'phone'].map((term) => (
         <button type="button" class="filter-pill" data-suggest={term}>{term}</button>
       ))}
     </div>
@@ -135,6 +135,9 @@ const categoryFilters = [...catCounts.entries()]
         ))}
       </div>
     </div>
+    <p class="muted" style="margin:0.15rem 0 0;font-size:0.78rem;">
+      Looking for quote wallpapers? <a href="/motivation/">Browse Motivation →</a>
+    </p>
 
     <div class="search-facets-row search-colors-row">
       <div class="search-facet-group search-color-group" role="group" aria-label="Filter by color">

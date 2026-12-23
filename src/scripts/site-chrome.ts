@@ -670,6 +670,37 @@ const openShortcutsBtn = document.getElementById('open-shortcuts-btn');
 const closeShortcutsBtn = document.getElementById('close-shortcuts-btn');
 let lastFocused: HTMLElement | null = null;
 
+// Mobile navigation menu (<= 860px)
+const mobMenuBtn = document.getElementById('mobile-menu-btn');
+const mobMenuDialog = document.getElementById('mobile-menu-dialog');
+const mobMenuClose = document.getElementById('close-mobile-menu-btn');
+const closeMobMenu = (restoreFocus = true) => {
+  if (!mobMenuDialog || mobMenuDialog.hidden) return;
+  mobMenuDialog.hidden = true;
+  mobMenuBtn?.setAttribute('aria-expanded', 'false');
+  document.body.style.overflow = '';
+  if (restoreFocus) mobMenuBtn?.focus();
+};
+const openMobMenu = () => {
+  if (!mobMenuDialog) return;
+  closeShortcuts(false);
+  closeQp(false);
+  closeCmd(false);
+  closeAllNavDropdowns(false);
+  mobMenuDialog.hidden = false;
+  mobMenuBtn?.setAttribute('aria-expanded', 'true');
+  document.body.style.overflow = 'hidden';
+  mobMenuClose?.focus();
+};
+mobMenuBtn?.addEventListener('click', () => {
+  if (mobMenuDialog?.hidden) openMobMenu();
+  else closeMobMenu(true);
+});
+mobMenuClose?.addEventListener('click', () => closeMobMenu(true));
+mobMenuDialog?.addEventListener('click', (e) => {
+  if (e.target === mobMenuDialog) closeMobMenu(true);
+});
+
 const openShortcuts = () => {
   if (!shortcutsDialog) return;
   closeQp(false);
@@ -705,6 +736,7 @@ const FOCUSABLE_SEL = 'a[href], button:not([disabled]), input:not([disabled]), s
 
 const getActiveModal = (): HTMLElement | null => {
   const candidates = [
+    mobMenuDialog,
     shortcutsDialog,
     qpModal,
     cmdModal,
@@ -741,10 +773,12 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.key === 'Escape') {
     const hadOwnModal = Boolean(
+      (mobMenuDialog && !mobMenuDialog.hidden) ||
       (shortcutsDialog && !shortcutsDialog.hidden) ||
       (qpModal && !qpModal.hidden) ||
       (cmdModal && !cmdModal.hidden),
     );
+    closeMobMenu();
     closeShortcuts();
     closeQp();
     closeCmd();
@@ -782,6 +816,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (activeModal) return;
   if (e.key === 'r' || e.key === 'R') {
+    if (e.defaultPrevented || document.getElementById('dual-splitter-app') || document.getElementById('split-random-btn')) return;
     e.preventDefault();
     void openRandomWallpaper();
     return;

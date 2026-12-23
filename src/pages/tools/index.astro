@@ -3,14 +3,59 @@ import Base from '../../layouts/Base.astro';
 import '../../styles/tools.css';
 import { SITE } from '../../site.config.mjs';
 
-const tools = [
+const coreTools = [
   {
-    name: 'Dual-Monitor Wallpaper Splitter',
+    name: 'Multi-Monitor Wallpaper Splitter',
     href: '/tools/dual-monitor-splitter/',
     tag: '2–3 Screens & ZIP',
-    desc: 'Split any 32:9 panorama or wide photo for 2–3 identical or mixed monitors on macOS and Windows with PPI matching, bezel gap, drag framing, and one-click ZIP export.',
-    cta: 'Open Dual-Monitor Splitter →',
+    desc: 'Split any 32:9 panorama, 4K landscape, or personal photo across 2–3 identical or mixed monitors with PPI matching, bezel trim, Random shuffle, and 1-click ZIP export.',
+    cta: 'Open Multi-Monitor Splitter →',
   },
+  {
+    name: 'Wallpaper Maker',
+    href: '/create/',
+    tag: 'Custom 4K',
+    desc: 'Frame your own photo or pick a clean backdrop, add custom typography, and export watermark-free wallpapers for iPhone, Android, 4K desktop, ultrawide, or dual monitors.',
+    cta: 'Open Wallpaper Maker →',
+  },
+  {
+    name: 'AMOLED True Black % Checker & Converter',
+    href: '/tools/amoled-black-checker/',
+    tag: 'Pure #000000 OLED',
+    desc: 'Measure the exact % of true #000000 black pixels in any wallpaper, preview switched-off OLED regions, and crush dark gray noise into lossless pure-black PNG locally.',
+    cta: 'Open AMOLED Black Checker →',
+  },
+  {
+    name: '2027 Vision Board Wallpaper Maker',
+    href: '/tools/vision-board-2027/',
+    tag: '2027 Collage',
+    desc: 'Build a sharp 4, 6, or 9-tile 2027 vision board wallpaper for iPhone, Android, iPad, or 4K desktop by mixing your own photos with curated 4K scenes. Zero uploads.',
+    cta: 'Make a 2027 Vision Board →',
+  },
+  {
+    name: 'Monthly Calendar Wallpaper Maker',
+    href: '/calendar/',
+    tag: '2026–2027',
+    desc: 'Generate a minimalist monthly calendar wallpaper sized to your phone lock screen or desktop monitor with your own photo or calm 4K backdrops.',
+    cta: 'Make a Calendar Wallpaper →',
+  },
+  {
+    name: 'Screen Resolution & Wallpaper Size Finder',
+    href: '/tools/screen-resolution/',
+    tag: 'Instant Check',
+    desc: 'Detect your true physical screen resolution, Retina or Windows DPI scaling, aspect ratio, and ideal wallpaper size in one second, then jump straight to 1:1 matching backgrounds.',
+    cta: 'Check My Screen Size →',
+  },
+  {
+    name: 'Quote Wallpaper Editor (Motivation)',
+    href: '/motivation/create/',
+    tag: 'Motivation',
+    desc: 'Dedicated editor for the Motivation section: typeset personal focus quotes on quiet dark or warm backdrops sized cleanly for lock screens and desktop workspaces.',
+    cta: 'Open Quote Editor →',
+  },
+];
+
+const splitterPresets = [
   {
     name: 'Vertical + Horizontal Wallpaper Splitter',
     href: '/tools/vertical-horizontal-wallpaper-splitter/',
@@ -39,50 +84,9 @@ const tools = [
     desc: 'Split crisp 4K or tall photographs across vertically stacked monitors or a laptop centered beneath your main display with chin-bezel compensation.',
     cta: 'Open Stacked Splitter →',
   },
-  {
-    name: 'Screen Resolution & Wallpaper Size Finder',
-    href: '/tools/screen-resolution/',
-    tag: 'Instant Check',
-    desc: 'Detect your true physical screen resolution, Retina or Windows DPI scaling, aspect ratio, and ideal wallpaper size in one second, then jump straight to 1:1 matching backgrounds.',
-    cta: 'Check My Screen Size →',
-  },
-  {
-    name: 'Wallpaper Maker',
-    href: '/create/',
-    tag: 'Custom 4K',
-    desc: 'Frame your own photo or pick a clean backdrop, add custom typography, and export watermark-free wallpapers for iPhone, Android, 4K desktop, ultrawide, or dual monitors.',
-    cta: 'Open Wallpaper Maker →',
-  },
-  {
-    name: 'AMOLED True Black % Checker & Converter',
-    href: '/tools/amoled-black-checker/',
-    tag: 'Pure #000000 OLED',
-    desc: 'Measure the exact % of true #000000 black pixels in any wallpaper, preview switched-off OLED regions, and crush dark gray noise into lossless pure-black PNG locally.',
-    cta: 'Open AMOLED Black Checker →',
-  },
-  {
-    name: '2027 Vision Board Wallpaper Maker',
-    href: '/tools/vision-board-2027/',
-    tag: '2027 Collage',
-    desc: 'Build a sharp 4, 6, or 9-tile 2027 vision board wallpaper for iPhone, Android, iPad, or 4K desktop by mixing your own photos with curated 4K scenes. Zero uploads.',
-    cta: 'Make a 2027 Vision Board →',
-  },
-  {
-    name: 'Monthly Calendar Wallpaper Maker',
-    href: '/calendar/',
-    tag: '2026–2027',
-    desc: 'Generate a minimalist monthly calendar wallpaper sized to your phone lock screen or desktop monitor with Monday or Sunday week start and calm photographic backdrops.',
-    cta: 'Make a Calendar Wallpaper →',
-  },
-  {
-    name: 'Quote Wallpaper Editor (Motivation)',
-    href: '/motivation/create/',
-    tag: 'Motivation',
-    desc: 'Dedicated editor for the Motivation section: typeset personal focus quotes on quiet dark or warm backdrops sized cleanly for lock screens and desktop workspaces.',
-    cta: 'Open Quote Editor →',
-  },
 ];
 
+const allTools = [...coreTools, ...splitterPresets];
 const pageUrl = new URL('/tools/', Astro.site).href;
 const jsonLd = [
   {
@@ -100,8 +104,8 @@ const jsonLd = [
     url: pageUrl,
     mainEntity: {
       '@type': 'ItemList',
-      numberOfItems: tools.length,
-      itemListElement: tools.map((t, i) => ({
+      numberOfItems: allTools.length,
+      itemListElement: allTools.map((t, i) => ({
         '@type': 'ListItem',
         position: i + 1,
         name: t.name,
@@ -130,8 +134,8 @@ const jsonLd = [
     <span class="tool-privacy-note">100% local in your browser · Zero uploads · Free forever</span>
   </header>
 
-  <section class="tools-hub-grid" aria-label="Available wallpaper tools">
-    {tools.map((t) => (
+  <section class="tools-hub-grid" aria-label="Core wallpaper tools">
+    {coreTools.map((t) => (
       <a class="tool-hub-card" href={t.href}>
         <span class="tool-hub-tag">{t.tag}</span>
         <h2>{t.name}</h2>
@@ -139,6 +143,20 @@ const jsonLd = [
         <span class="tool-hub-cta">{t.cta}</span>
       </a>
     ))}
+  </section>
+
+  <section class="tools-section" aria-labelledby="tools-splitter-presets-heading">
+    <h2 id="tools-splitter-presets-heading">Specialized Multi-Monitor Presets</h2>
+    <div class="tools-hub-grid">
+      {splitterPresets.map((t) => (
+        <a class="tool-hub-card" href={t.href}>
+          <span class="tool-hub-tag">{t.tag}</span>
+          <h3>{t.name}</h3>
+          <p>{t.desc}</p>
+          <span class="tool-hub-cta">{t.cta}</span>
+        </a>
+      ))}
+    </div>
   </section>
 
   <section class="device-guide-box prose" style="margin-top:2.25rem;" aria-labelledby="tools-browse-heading">

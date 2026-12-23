@@ -116,9 +116,15 @@ const detectedProfile: ScreenProfile = metrics.profile;
 document.documentElement.setAttribute('data-screen-profile', detectedProfile);
 
 const screenTextEl = document.getElementById('home-screen-text');
-if (screenTextEl) {
-  screenTextEl.textContent = `Matched to your display: ${metrics.physicalW}×${metrics.physicalH} (${metrics.aspectRatio})`;
-}
+const syncScreenText = () => {
+  if (!screenTextEl) return;
+  screenTextEl.textContent =
+    window.innerWidth <= 520
+      ? `${metrics.physicalW}×${metrics.physicalH}`
+      : `Matched to your display: ${metrics.physicalW}×${metrics.physicalH} (${metrics.aspectRatio})`;
+};
+syncScreenText();
+window.addEventListener('resize', syncScreenText, { passive: true });
 
 // 4-tab screen profile switcher (Desktop 16:9, Phone, Ultrawide 21:9, Dual 32:9).
 const dev = document.getElementById('home-device-bar');

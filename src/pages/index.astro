@@ -220,8 +220,8 @@ const websiteJsonLd = {
       <nav class="hero-links" aria-label="Featured wallpaper collections">
         <a href="/4k/" data-hero-link="4k">4K UHD</a>
         <a href="/amoled/" data-hero-link="amoled">AMOLED</a>
+        <a href="/collections/" data-hero-link="collections">Collections</a>
         <a href="/matching/" data-hero-link="matching">Matching sets <span>{matchingSets.length}</span></a>
-        <a href="/tools/dual-monitor-splitter/" data-hero-link="splitter">Splitter</a>
         <a href="/calendar/" data-hero-link="calendar">Calendar</a>
         {seasonLinks.map((s) => (
           <a href={`/${s.slug}/`} data-season-months={s.months.join(',')} hidden={s !== buildSeason}>{s.name}</a>

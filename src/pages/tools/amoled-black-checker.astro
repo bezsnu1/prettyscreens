@@ -11,10 +11,16 @@ const browse = (await getBrowseWallpapers()).filter(
   (w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w) && isAmoledWallpaper(w),
 );
 
+const DEFAULT_TRUE_BLACK_SLUG = 'amoled-backlit-dandelion-seed-head-black-phone';
+const orderedBrowse = [
+  ...browse.filter((w) => w.id === DEFAULT_TRUE_BLACK_SLUG),
+  ...browse.filter((w) => w.id !== DEFAULT_TRUE_BLACK_SLUG),
+];
+
 const largestFile = (w: (typeof browse)[number]) =>
   img([...w.data.downloads].sort((a, b) => b.width * b.height - a.width * a.height)[0].file);
 
-const gallerySamples = browse.slice(0, 12).map((w) => ({
+const gallerySamples = orderedBrowse.slice(0, 12).map((w) => ({
   slug: w.id,
   title: w.data.title,
   thumb: img(w.data.thumb),
@@ -99,13 +105,11 @@ const jsonLd = [
     <div class="tool-head-copy">
       <h1>AMOLED True Black % Checker &amp; Pure Black OLED Converter</h1>
       <p class="tool-lead">
-        Many "black" wallpapers are actually dark gray (#0A0A0A to #181818), which keeps millions of OLED subpixels dimly powered instead of turning them off. Drop any image onto this 100% local checker to measure its exact pure #000000 pixel percentage instantly, inspect an off-pixel highlight mask, and slide the True Black Threshold (0–24) to crush near-black noise into crisp, battery-saving OLED black with lossless 1:1 PNG export.
+        Measure the exact pure #000000 pixel percentage of any wallpaper, preview turned-off OLED regions, and crush dark-gray noise into lossless PNG locally.
       </p>
     </div>
     <span class="tool-privacy-note">100% local HTML5 Canvas · Zero uploads · Free</span>
   </header>
-
-  <GuideQuickAnswer text="Upload any wallpaper or click a sample below to scan its exact pure #000000 pixel share locally in your browser. Slide the True Black Threshold (6–12 is ideal for cleaning JPEG shadow noise), toggle the emerald Off-Pixels Mask to inspect turned-off OLED regions, and download a lossless 1:1 PNG." />
 
   <section
     id="amoled-checker-app"
@@ -195,6 +199,8 @@ const jsonLd = [
       </div>
     </div>
   </section>
+
+  <GuideQuickAnswer text="Upload any wallpaper or click a sample below to scan its exact pure #000000 pixel share locally in your browser. Slide the True Black Threshold (6–12 is ideal for cleaning JPEG shadow noise), toggle the emerald Off-Pixels Mask to inspect turned-off OLED regions, and download a lossless 1:1 PNG." />
 
   <section class="tools-section prose" aria-labelledby="am-tips-heading">
     <h2 id="am-tips-heading">Dial in true #000000 OLED black without crushing photo detail</h2>

@@ -1289,14 +1289,19 @@ if (root) {
     void stepWallpaper(1);
   });
 
-  document.addEventListener('keydown', (e) => {
-    if (e.key.toLowerCase() !== 'r' || e.metaKey || e.ctrlKey || e.altKey) return;
-    const activeEl = document.activeElement as HTMLElement | null;
-    const tag = (activeEl?.tagName || '').toLowerCase();
-    if (tag === 'input' || tag === 'textarea' || tag === 'select' || activeEl?.isContentEditable) return;
-    e.preventDefault();
-    void pickRandomWallpaper();
-  });
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key.toLowerCase() !== 'r' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const activeEl = document.activeElement as HTMLElement | null;
+      const tag = (activeEl?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || activeEl?.isContentEditable) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      void pickRandomWallpaper();
+    },
+    { capture: true },
+  );
 
   pickerShuffleBtn?.addEventListener('click', async () => {
     const pool = await ensureActivePool();

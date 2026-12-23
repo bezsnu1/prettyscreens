@@ -6,27 +6,63 @@ import { curateOrder, getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWa
 
 const NICHE_COLLECTIONS = new Set(['quiet-luxury-st-moritz', 'monochrome-manga-ink']);
 
+// Promote top-performing seasonal & editorial collections into the top 6
+const PRIORITY_SLUGS = [
+  'amoled-dark',
+  'pure-black-amoled-essentials',
+  'quiet-luxury-st-moritz',
+  'cinematic-night-cars-4k',
+  'calm-minimal',
+  'dual-monitor-panoramas',
+];
+
+const groupFor = (slug: string): string => {
+  if (/luxury|car|automotive|racing|supercar|jet/.test(slug)) return 'luxury-cars';
+  if (/amoled|oled|dark|black|midnight|cyberpunk|neon|gaming/.test(slug)) return 'dark-oled';
+  if (/dual|32x9|ultrawide|21x9|monitor/.test(slug)) return 'dual-monitor';
+  if (/nature|nordic|winter|mountain|forest|ocean|coastal|golden|autumn|spring|space|cosmos/.test(slug)) return 'nature';
+  return 'aesthetic';
+};
+
+const FILTER_TABS = [
+  { id: 'all', label: 'All' },
+  { id: 'luxury-cars', label: 'Luxury & Cars' },
+  { id: 'dark-oled', label: 'Dark & OLED' },
+  { id: 'aesthetic', label: 'Aesthetic' },
+  { id: 'dual-monitor', label: 'Dual-Monitor' },
+  { id: 'nature', label: 'Nature' },
+] as const;
+
 const all = await getBrowseWallpapers();
-// Covers: best-ordered, text-free pictures, and no picture reused across collections
-// (as long as a collection has enough unused candidates).
+const live = [...liveCollections(all)].sort((a, b) => {
+  const ia = PRIORITY_SLUGS.indexOf(a.slug);
+  const ib = PRIORITY_SLUGS.indexOf(b.slug);
+  if (ia !== -1 || ib !== -1) return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+  return 0;
+});
+
+// Covers: best-ordered, text-free pictures, prioritizing unused candidates first so
+// neighboring collections (e.g. AMOLED & Pitch Black vs Pure Black AMOLED Essentials) never share covers.
 const used = new Set<string>();
-const cards = liveCollections(all).map((col) => {
-  const items = filterCollectionWallpapers(col, all);
-  const ordered = curateOrder(items);
-  const fitted = col.coverFilter ? ordered.filter(col.coverFilter) : ordered;
-  const basePool = fitted.length >= 3 ? fitted : ordered.length >= 3 ? ordered : items;
-  const publicPool = NICHE_COLLECTIONS.has(col.slug)
-    ? basePool
-    : basePool.filter((w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w));
-  const pool = publicPool.length >= 3 ? publicPool : basePool;
-  const fresh = pool.filter((w) => !used.has(w.id));
-  const cand = fresh.length >= 3 ? fresh : pool;
-  const main = cand.find((w) => w.data.orientation === 'landscape') || cand[0];
-  const rest = cand.filter((w) => w !== main);
-  const thumbs = main ? [main, ...rest.slice(0, 2)] : [];
-  thumbs.forEach((w) => used.add(w.id));
-  return { ...col, count: items.length, cover: main, thumbs };
-}).filter((c) => c.count > 0);
+const cards = live
+  .map((col) => {
+    const items = filterCollectionWallpapers(col, all);
+    const ordered = curateOrder(items);
+    const fitted = col.coverFilter ? ordered.filter(col.coverFilter) : ordered;
+    const basePool = fitted.length >= 1 ? [...fitted, ...ordered.filter((w) => !fitted.includes(w))] : ordered;
+    const publicPool = NICHE_COLLECTIONS.has(col.slug)
+      ? basePool
+      : basePool.filter((w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w));
+    const pool = publicPool.length >= 3 ? publicPool : basePool;
+    const fresh = pool.filter((w) => !used.has(w.id));
+    const cand = [...fresh, ...pool.filter((w) => used.has(w.id))];
+    const main = cand.find((w) => w.data.orientation === 'landscape') || cand[0];
+    const rest = cand.filter((w) => w !== main);
+    const thumbs = main ? [main, ...rest.slice(0, 2)] : [];
+    thumbs.forEach((w) => used.add(w.id));
+    return { ...col, group: groupFor(col.slug), count: items.length, cover: main, thumbs };
+  })
+  .filter((c) => c.count > 0);
 
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
@@ -56,9 +92,17 @@ const breadcrumbJsonLd = {
     Want your computer and phone to match? See the <a href="/matching/">matching desktop and phone sets</a>.
   </p>
 
-  <div class="cat-cards">
+  <div class="col-filter-bar" role="group" aria-label="Filter collections">
+    {FILTER_TABS.map((t) => (
+      <button type="button" class="col-filter-pill" data-col-filter={t.id} aria-pressed={t.id === 'all' ? 'true' : 'false'}>
+        {t.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="cat-cards" id="collections-grid">
     {cards.map((col) => (
-      <a class="cat-card" href={`/collections/${col.slug}/`} style={col.cover ? `background-color:${col.cover.data.color}` : undefined}>
+      <a class="cat-card" data-col-group={col.group} href={`/collections/${col.slug}/`} style={col.cover ? `background-color:${col.cover.data.color}` : undefined}>
         <span style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:2px;position:absolute;inset:0;">
           {col.thumbs[0] && (
             <img
@@ -101,4 +145,57 @@ const breadcrumbJsonLd = {
       </a>
     ))}
   </div>
+
+  <script is:inline>
+    (() => {
+      const btns = Array.from(document.querySelectorAll('[data-col-filter]'));
+      const cards = Array.from(document.querySelectorAll('#collections-grid [data-col-group]'));
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.getAttribute('data-col-filter') || 'all';
+          btns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          cards.forEach((c) => {
+            c.hidden = val !== 'all' && c.getAttribute('data-col-group') !== val;
+          });
+        });
+      });
+    })();
+  </script>
 </Base>
+
+<style>
+  .col-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.9rem 0 1.1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 100%;
+    padding-bottom: 2px;
+  }
+  .col-filter-bar::-webkit-scrollbar { display: none; }
+  .col-filter-pill {
+    flex: 0 0 auto;
+    min-height: 34px;
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 550;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s var(--ease), color 0.15s var(--ease), border-color 0.15s var(--ease);
+  }
+  .col-filter-pill:hover { color: var(--text); border-color: var(--border-strong); }
+  .col-filter-pill[aria-pressed='true'] {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: var(--brand-ink);
+    font-weight: 600;
+  }
+  .cat-card[hidden] { display: none; }
+</style>

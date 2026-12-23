@@ -174,13 +174,6 @@
   margin: 0;
 }
 
-.wp-figcaption {
-  margin: 0.4rem 0 0;
-  font-size: 0.77rem;
-  line-height: 1.4;
-  text-align: center;
-}
-
 .wp-image {
   position: relative;
   border-radius: var(--radius);
@@ -862,15 +855,15 @@
   fill: currentColor;
 }
 
-.wp-action-customize {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-strong);
-  font-weight: 600;
-}
-
-.wp-action-customize:hover {
-  background: var(--surface-hover);
-  border-color: var(--text);
+.wp-tags span {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.82rem;
+  opacity: 0.75;
 }
 
 /* Post-download 2x2 suggestion panel */

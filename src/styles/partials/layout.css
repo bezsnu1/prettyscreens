@@ -327,15 +327,66 @@
 }
 
 /* Mobile Header & Bottom Tab Bar */
-.mobile-tabbar {
+.mobile-tabbar,
+.nav-menu-btn {
   display: none;
 }
 
-@media (max-width: 820px) {
+.mob-menu-sheet {
+  max-width: 400px;
+  width: min(92vw, 400px);
+  max-height: 84vh;
+  overflow-y: auto;
+}
+
+.mob-menu-groups {
+  display: grid;
+  gap: 1rem;
+}
+
+.mob-menu-group {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.mob-menu-label {
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.mob-menu-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.mob-menu-links a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0.45rem 0.7rem;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 550;
+}
+
+@media (max-width: 860px) {
   .site-nav {
     display: none;
   }
 
+  .nav-menu-btn {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 820px) {
   .header-search-link {
     flex: 0 0 auto;
     width: 44px;

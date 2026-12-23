@@ -1,5 +1,10 @@
 /* Search form, faceted filters, active filter pills, and suggestions (used on /search/ and /404). */
 
+/* Hide duplicate header search link when already on the dedicated /search/ page. */
+.site-header .header-search-link {
+  display: none;
+}
+
 .search-page-form {
   display: flex;
   gap: 0.6rem;

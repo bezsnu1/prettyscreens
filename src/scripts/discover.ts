@@ -225,11 +225,19 @@ if (shell && feed) {
       mode,
       filters,
       phoneViewport: isPhoneViewport(),
+      allowSuperwide: window.screen.width / Math.max(1, window.screen.height) >= 2.2,
       profile: tasteProfile,
       savedList: readStringList(SAVED_KEY),
       recentList: readStringList(RECENT_KEY),
       startSlug,
     });
+
+  const dlTierTag = (dl: DiscoverDownload): string => {
+    const longSide = Math.max(dl.width, dl.height);
+    if (longSide >= 3840) return '4K';
+    if (longSide >= 2400) return 'QHD';
+    return 'HD';
+  };
 
   const visibleSlideTags = (w: DiscoverFeedItem): string[] =>
     (w.tags || []).filter((t) => !['phone', 'desktop', '4k', '2k', 'hd'].includes(t.toLowerCase())).slice(0, 3);
@@ -251,7 +259,7 @@ if (shell && feed) {
         <span class="feed-act-circle">
           <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v10.5"/><path d="m7.75 11.25 4.25 4.25 4.25-4.25"/><path d="M5.5 19.5h13"/></svg>
         </span>
-        <span>Download</span>
+        <span>Download ${dlTierTag(dl)}</span>
       </a>
       <button type="button" class="feed-act" data-feed-info aria-haspopup="dialog" aria-controls="feed-sheet" aria-label="Sizes, palette and info for ${escHtml(w.title)}">
         <span class="feed-act-circle">
