@@ -1,6 +1,6 @@
 ---
-title: "Stop Wallpaper Zoom & Cropping on iPhone & Android"
-description: "Keep your full photo on screen without awkward zoom: match 19.5:9 or 20:9 phone sizes, pinch out in iOS, and turn off Android launcher scrolling."
+title: "Wallpaper Zoomed In or Cropped? Stop Auto-Zoom (Fix)"
+description: "Stop iPhone and Android from zooming in or cropping your wallpaper: turn off Perspective Zoom, fix 19.5:9 aspect ratios, and disable scrolling."
 h1: "Phone wallpaper zoomed in or cropped? How to fix it"
 lead: "You pick a picture, set it as your wallpaper, and the result is a tight crop of the middle: the horizon is gone, a face is cut off or the subject sits off to one side. Nothing is broken. The phone is fitting one shape into another, and you can control how."
 breadcrumb: "Zoomed or cropped"

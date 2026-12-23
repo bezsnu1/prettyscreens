@@ -2072,6 +2072,145 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
         ? 1
         : 0),
   },
+  {
+    slug: 'windows-11-laptop',
+    group: 'laptops',
+    name: 'Windows 11 Laptop',
+    resolutionBadge: '1920×1080 · 2560×1600 · 4K UHD',
+    countSuffix: 'sharp Windows laptop picks',
+    parentBreadcrumb: { href: '/devices/', label: 'Devices' },
+    h1: 'Windows 11 Laptop Wallpapers (4K, QHD+ & 16:10)',
+    seoTitle: 'Free Windows 11 Laptop Wallpapers: Sharp 4K & 16:10',
+    seoDescription: (n) =>
+      `Download ${n} free Windows 11 laptop wallpapers in native 4K (3840×2160) and 16:10. Clean left icon space, crisp centered taskbar contrast, no login.`,
+    intro:
+      'Modern Windows 11 laptops pair sharp 16:9 and 16:10 high-DPI screens with 125% to 150% display scaling, which exposes blurry upscaling and JPEG banding immediately. Every widescreen wallpaper here is at least 3840 pixels wide, verified at 100% zoom, and framed with calm negative space on the left and bottom so desktop shortcuts, translucent taskbar icons, and the centered Start menu stay crisp without visual clutter.',
+    tipsHeading: 'Keep Windows 11 laptop wallpapers sharp at 125%–150% DPI',
+    tipsLead:
+      "Check your real physical panel pixels, set Fit to Fill, and bypass Windows' 85% JPEG wallpaper compression with our Windows guides and local tools.",
+    relatedLinks: [
+      { href: '/guides/windows-11/', label: 'Windows 11 wallpaper setup guide' },
+      { href: '/guides/windows-dpi-scaling-sharp-wallpaper-guide/', label: 'Keep wallpapers sharp on 125%–150% DPI' },
+      { href: '/tools/screen-resolution/', label: 'Screen Resolution & Size Finder' },
+      { href: '/tools/dual-monitor-splitter/', label: 'Dual-Monitor Wallpaper Splitter' },
+    ],
+    faqs: [
+      {
+        q: 'What wallpaper size should I download for a Windows 11 laptop running at 125% or 150% scaling?',
+        a: 'Always download the native 3840x2160 (4K) or matching physical panel resolution rather than the smaller scaled size reported by apps. Windows 11 renders your desktop background on the physical pixel grid, so a full 4K file scales down cleanly on 1080p, 16:10 QHD+, and 4K laptops.',
+      },
+      {
+        q: 'Why do dark gradients look banded after setting a JPG wallpaper on Windows 11?',
+        a: 'Windows re-encodes JPG wallpapers into a cached TranscodedWallpaper file at roughly 85% quality. Downloading high-detail 4K masters or exporting a lossless PNG through our local Wallpaper Maker keeps dark OLED and twilight gradients smooth.',
+      },
+      {
+        q: 'How do I set different wallpapers on my Windows 11 laptop screen and an external monitor?',
+        a: 'Open Settings -> Personalization -> Background, browse both images into Recent images, right-click each thumbnail, and choose Set for monitor 1 or Set for monitor 2 in Fill mode. For one continuous scene across mismatched sizes, use our Dual-Monitor Wallpaper Splitter.',
+      },
+    ],
+    match: (wp) =>
+      !isMotivationItem(wp) &&
+      wp.data.orientation === 'landscape' &&
+      wp.data.width >= 3840 &&
+      wp.data.width / wp.data.height <= 2.0,
+    priority: (wp) =>
+      (wp.data.tags.includes('minimal') || wp.data.tags.includes('oled') || wp.data.tags.includes('dark') ? 2 : 0) +
+      (wp.data.category === 'architecture' || wp.data.category === 'dark' ? 1 : 0),
+  },
+  {
+    slug: 'samsung-tablet',
+    group: 'phones-tablets',
+    name: 'Samsung Galaxy Tab',
+    resolutionBadge: '2960×1848 / 4K · 16:10 AMOLED',
+    countSuffix: 'Galaxy Tab AMOLED picks',
+    parentBreadcrumb: { href: '/devices/', label: 'Devices' },
+    h1: 'Samsung Galaxy Tab Wallpapers (Tab S9, S10 & 16:10 AMOLED)',
+    seoTitle: 'Free Samsung Tablet Wallpapers: Galaxy Tab 4K & OLED',
+    seoDescription: (n) =>
+      `Download ${n} free Samsung Galaxy Tab wallpapers in crisp 4K and pure-black AMOLED. Sized cleanly for 16:10 landscape, portrait rotation, and DeX.`,
+    intro:
+      'Samsung Galaxy Tab S9, S10, and Ultra tablets feature wide 16:10 Dynamic AMOLED 2X panels up to 2960×1848 pixels that rotate constantly between landscape DeX work and vertical reading. Every wallpaper here is verified sharp in native 4K or high-resolution dark AMOLED so deep blacks switch off OLED subpixels, save tablet battery, and keep One UI widgets and the taskbar dock effortlessly legible.',
+    tipsHeading: 'Optimize wallpapers for Galaxy Tab rotation & Samsung DeX',
+    tipsLead:
+      'Keep your home screen crisp across portrait rotation, split-screen multitasking, and external monitor DeX sessions.',
+    relatedLinks: [
+      { href: '/guides/samsung-dex-wallpaper/', label: 'Samsung DeX external monitor guide' },
+      { href: '/guides/samsung/', label: 'Samsung One UI wallpaper guide' },
+      { href: '/amoled/', label: 'Pure-black AMOLED wallpapers' },
+      { href: '/devices/ipad-pro/', label: 'iPad Pro tablet wallpapers' },
+    ],
+    faqs: [
+      {
+        q: 'What wallpaper resolution fits Samsung Galaxy Tab S9, S10+, and S10 Ultra?',
+        a: 'Galaxy Tab S-series models use 16:10 panels ranging from 2560x1600 up to 2960x1848 on the 14.6-inch Ultra. Downloading a native 3840x2160 (4K) landscape wallpaper gives ample pixel headroom in both landscape mode and vertical rotation without upscaling softness.',
+      },
+      {
+        q: 'Do pure black AMOLED wallpapers save battery on Samsung Galaxy Tab displays?',
+        a: 'Yes. Galaxy Tab S-series AMOLED panels illuminate each pixel individually, so pure #000000 black pixels turn completely off. Pairing dark AMOLED wallpapers with One UI Dark Mode cuts screen power draw during reading and note-taking.',
+      },
+      {
+        q: 'Can I use a separate wallpaper for Samsung DeX on an external monitor?',
+        a: "Yes. In Samsung DeX mode, right-click the external desktop and choose Wallpaper to assign a dedicated 4K landscape background independently from your tablet's built-in home and lock screen.",
+      },
+    ],
+    match: (wp) =>
+      !isMotivationItem(wp) &&
+      wp.data.orientation === 'landscape' &&
+      wp.data.width >= 3840 &&
+      wp.data.width / wp.data.height <= 1.95,
+    priority: (wp) =>
+      (wp.data.tags.includes('amoled') || wp.data.tags.includes('oled') ? 3 : 0) +
+      (wp.data.tags.includes('minimal') || wp.data.category === 'dark' ? 1 : 0),
+  },
+  {
+    slug: 'apple-watch',
+    group: 'phones-tablets',
+    name: 'Apple Watch',
+    resolutionBadge: '416×496 · OLED Watch Faces',
+    countSuffix: 'OLED watch face picks',
+    parentBreadcrumb: { href: '/devices/', label: 'Devices' },
+    h1: 'Apple Watch Wallpaper Ideas (Series 10, Ultra & OLED Faces)',
+    seoTitle: 'Free Apple Watch Wallpapers: Minimal & Dark OLED Faces',
+    seoDescription: (n) =>
+      `Download ${n} free Apple Watch wallpaper ideas with clean dark OLED contrast, bold focal subjects, and uncluttered time zones for Series 10 & Ultra.`,
+    intro:
+      'A smartwatch display is barely two inches tall, so busy landscapes turn into muddy clutter the moment watchOS places digital numerals and complications on top. Every vertical wallpaper here is picked for high-contrast OLED clarity, deep pure-black edges that blend invisibly into the bezel, and clean upper or lower space so the time stays readable at a quick glance in sunlight or dark rooms.',
+    tipsHeading: 'Set a sharp custom photo watch face in under a minute',
+    tipsLead:
+      'Sync your favorite dark OLED scenes through the iPhone Watch app and keep numerals legible over complications.',
+    relatedLinks: [
+      { href: '/guides/smartwatch-ereader-wallpaper/', label: 'Smartwatch & e-reader wallpaper guide' },
+      { href: '/phone/amoled/', label: 'AMOLED vertical wallpapers' },
+      { href: '/collections/pure-black-amoled-essentials/', label: 'Pure Black AMOLED Essentials' },
+      { href: '/devices/iphone-pro-max/', label: 'Matching iPhone Pro Max wallpapers' },
+    ],
+    faqs: [
+      {
+        q: 'How do I set a downloaded image as my Apple Watch wallpaper?',
+        a: 'Save the vertical image to your iPhone Photos app, open it, tap Share -> Create Watch Face -> Photos Watch Face, adjust time position (Top or Bottom) and complications, then tap Add to sync it straight to your watch.',
+      },
+      {
+        q: 'Why do pure black OLED wallpapers look best on Apple Watch Series 10 and Ultra?',
+        a: 'True #000000 black pixels switch completely off on the Apple Watch OLED screen, making the wallpaper melt seamlessly into the dark glass bezel while reducing Always-On Display battery draw.',
+      },
+      {
+        q: 'What image resolution works best for an Apple Watch Photos face?',
+        a: 'Apple Watch screens range from 368x448 up to 416x496 (Series 10 46mm) and 410x502 (Ultra 2). Any sharp vertical portrait wallpaper on PrettyScreens scales down cleanly in the Photos face cropper without pixelation.',
+      },
+    ],
+    match: (wp) =>
+      !isMotivationItem(wp) &&
+      wp.data.orientation === 'portrait' &&
+      (wp.data.tags.includes('amoled') ||
+        wp.data.tags.includes('oled') ||
+        wp.data.tags.includes('minimal') ||
+        wp.data.category === 'dark' ||
+        wp.data.category === 'space' ||
+        wp.data.category === 'abstract'),
+    priority: (wp) =>
+      (wp.data.tags.includes('amoled') || wp.data.tags.includes('oled') ? 3 : 0) +
+      (wp.data.tags.includes('minimal') ? 1 : 0),
+  },
 ];
 
 // ---- Hub Filtering & Discovery Helpers ----------------------------------------------------

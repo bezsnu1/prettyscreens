@@ -1,6 +1,6 @@
 ---
-title: "Find Your Current Wallpaper Folder (Windows 11 & Mac)"
-description: "Copy the exact hidden folder paths for your current Windows 11 desktop picture (TranscodedWallpaper), Windows Spotlight cache, and macOS wallpapers."
+title: "Where Is My Current Wallpaper Stored? (Win 11 & Mac)"
+description: "Find and copy your current wallpaper file on Windows 11, Windows 10, or macOS in 30 seconds using exact hidden folder paths (TranscodedWallpaper)."
 h1: "How to find the wallpaper file you are using right now"
 lead: "You like the picture on your desktop, but you do not remember where it came from, or you want the same image on your phone. The file is on your computer; it is just hidden in a few well-known places. Folder names can change between system versions, so treat the paths below as a map, not a promise."
 breadcrumb: "Find your current wallpaper file"

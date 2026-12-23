@@ -1,6 +1,6 @@
 ---
-title: "Fix Wallpaper Stuck or Resetting (PC, Mac & Phone)"
-description: "Fix a greyed-out wallpaper setting or a background that keeps switching back on Windows 11, Mac, iPhone, and Android by turning off Spotlight/Focus."
+title: "Wallpaper Won't Change? 6 Fixes for Windows, Mac & iOS"
+description: "Desktop or phone wallpaper stuck, greyed out, or resetting after reboot? Fix Windows 11 Spotlight, Focus modes, and permission locks in 2 minutes."
 h1: "Wallpaper won't change or keeps switching back"
 lead: "You pick a new wallpaper, and either nothing happens, the option is greyed out, or the old picture returns after a restart. Almost every case comes from one of a few settings. Find your device below and work through the checks in order; each takes under a minute."
 breadcrumb: "Wallpaper will not change"

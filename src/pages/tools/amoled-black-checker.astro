@@ -1,0 +1,218 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/tools.css';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+import HubFaq from '../../components/HubFaq.astro';
+import { SITE } from '../../site.config.mjs';
+import { getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
+import { isAmoledWallpaper } from '../../lib/wallpaper-predicates.mjs';
+
+const browse = (await getBrowseWallpapers()).filter(
+  (w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w) && isAmoledWallpaper(w),
+);
+
+const largestFile = (w: (typeof browse)[number]) =>
+  img([...w.data.downloads].sort((a, b) => b.width * b.height - a.width * a.height)[0].file);
+
+const gallerySamples = browse.slice(0, 12).map((w) => ({
+  slug: w.id,
+  title: w.data.title,
+  thumb: img(w.data.thumb),
+  full: largestFile(w),
+  color: w.data.color,
+}));
+
+const faqs = [
+  {
+    q: 'How is the True Black percentage calculated?',
+    a: "The tool scans every pixel on an HTML5 Canvas locally in your browser and counts pixels whose RGB channels are strictly (0, 0, 0) — pure #000000 — divided by total pixels, matching the standard true-black percentage used by OLED communities.",
+  },
+  {
+    q: 'Does this tool upload my photos to a server?',
+    a: "No. All pixel analysis, threshold conversion, and PNG export run 100% inside your browser's memory. Your files never leave your phone or computer.",
+  },
+  {
+    q: 'What True Black Threshold value is safest for dark photographs?',
+    a: 'A threshold between 6 and 12 usually turns invisible JPEG shadow noise (#050505–#0C0C0C) into pure #000000 without clipping intentional dark gradients. Toggle Show Off-Pixels Mask to inspect shadow edges before downloading.',
+  },
+  {
+    q: 'Why does exporting as PNG matter for true black OLED wallpapers?',
+    a: 'Lossy JPG compression introduces subtle RGB(1,1,1) to RGB(6,6,6) artifacts around high-contrast edges, turning off-pixels back on. Exporting a lossless PNG preserves exact #000000 values pixel for pixel.',
+  },
+];
+
+const pageUrl = new URL('/tools/amoled-black-checker/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Tools', item: new URL('/tools/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'AMOLED True Black Checker', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'AMOLED True Black % Checker & Pure Black OLED Converter',
+    url: pageUrl,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base
+  title="AMOLED True Black % Checker & Pure Black Converter"
+  description="Check the exact % of true #000000 black pixels in any wallpaper and convert near-black gray into pure OLED black locally in your browser. Free PNG export."
+  jsonLd={jsonLd}
+>
+  <nav class="vb-switcher" aria-label="Wallpaper tools">
+    <a href="/create/">Wallpaper Maker</a>
+    <a href="/tools/dual-monitor-splitter/">Splitter</a>
+    <a href="/calendar/">Calendar</a>
+    <a href="/tools/vision-board-2027/">Vision Board 2027</a>
+    <a href="/tools/amoled-black-checker/" aria-current="page">AMOLED Checker</a>
+  </nav>
+
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/tools/">Tools</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">AMOLED True Black Checker</span>
+  </nav>
+
+  <header class="tool-head tool-head-compact">
+    <div class="tool-head-copy">
+      <h1>AMOLED True Black % Checker &amp; Pure Black OLED Converter</h1>
+      <p class="tool-lead">
+        Many "black" wallpapers are actually dark gray (#0A0A0A to #181818), which keeps millions of OLED subpixels dimly powered instead of turning them off. Drop any image onto this 100% local checker to measure its exact pure #000000 pixel percentage instantly, inspect an off-pixel highlight mask, and slide the True Black Threshold (0–24) to crush near-black noise into crisp, battery-saving OLED black with lossless 1:1 PNG export.
+      </p>
+    </div>
+    <span class="tool-privacy-note">100% local HTML5 Canvas · Zero uploads · Free</span>
+  </header>
+
+  <GuideQuickAnswer text="Upload any wallpaper or click a sample below to scan its exact pure #000000 pixel share locally in your browser. Slide the True Black Threshold (6–12 is ideal for cleaning JPEG shadow noise), toggle the emerald Off-Pixels Mask to inspect turned-off OLED regions, and download a lossless 1:1 PNG." />
+
+  <section
+    id="amoled-checker-app"
+    class="vb-app"
+    data-samples={JSON.stringify(gallerySamples)}
+    aria-label="AMOLED True Black Checker and Converter"
+  >
+    <div class="vb-workspace">
+      <div class="vb-stage-col">
+        <div class="vb-stage-bar">
+          <div class="vb-stage-actions">
+            <input id="am-file" type="file" accept="image/*" hidden />
+            <button type="button" class="split-pill" id="am-upload-btn">Upload image</button>
+            <button type="button" class="split-pill" id="am-reset-btn">Reset threshold</button>
+          </div>
+          <span class="am-grade-badge" id="am-grade-badge">Scanning…</span>
+        </div>
+
+        <div class="vb-stage" id="am-stage">
+          <canvas id="am-canvas" class="vb-canvas" width="720" height="1280" role="img" aria-label="AMOLED true black preview"></canvas>
+          <div class="vb-stage-foot">
+            <span id="am-source-meta">Loading sample…</span>
+            <span class="muted">Drop any PNG, JPG, or WebP onto the preview</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="vb-controls" aria-label="AMOLED checker metrics and controls">
+        <div class="vb-card">
+          <div class="am-kpis">
+            <div class="am-kpi">
+              <span>True Black (#000000)</span>
+              <strong id="am-kpi-true">0.00%</strong>
+            </div>
+            <div class="am-kpi">
+              <span>Near-Black (RGB &le; 16)</span>
+              <strong id="am-kpi-near">0.00%</strong>
+            </div>
+            <div class="am-kpi am-kpi-wide">
+              <span>Native Resolution</span>
+              <strong id="am-kpi-res">—</strong>
+            </div>
+          </div>
+
+          <div class="vb-sliders">
+            <label class="vb-slider">
+              <span class="vb-slider-head"><span>True Black Threshold (0–24)</span><strong id="am-threshold-out">0 / 255</strong></span>
+              <input id="am-threshold" type="range" min="0" max="24" step="1" value="0" />
+            </label>
+          </div>
+
+          <label class="vb-check">
+            <input id="am-feather" type="checkbox" checked />
+            <span>Soft shadow feather (smoother dark edges)</span>
+          </label>
+
+          <label class="vb-check">
+            <input id="am-mask" type="checkbox" />
+            <span>Show Off-Pixels Mask (highlight #000000 in emerald)</span>
+          </label>
+
+          <button type="button" class="btn vb-download-btn" id="am-download-btn">Download Pure Black PNG (1:1)</button>
+          <p class="split-status" id="am-status" aria-live="polite">Runs 100% in your browser. Nothing is uploaded.</p>
+        </div>
+      </aside>
+    </div>
+
+    <div class="vb-picker">
+      <div class="vb-picker-head">
+        <h2>Test with verified PrettyScreens AMOLED wallpapers</h2>
+        <span class="muted">Click any thumbnail to scan &amp; convert</span>
+      </div>
+      <div class="vb-picker-grid">
+        {gallerySamples.map((s, i) => (
+          <button
+            type="button"
+            class="vb-pick"
+            data-am-pick={s.slug}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+            title={s.title}
+            aria-label={`Test ${s.title} in AMOLED True Black Checker`}
+            style={`background:${s.color}`}
+          >
+            <img src={s.thumb} alt={s.title} width="160" height="110" loading="lazy" decoding="async" />
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="tools-section prose" aria-labelledby="am-tips-heading">
+    <h2 id="am-tips-heading">Dial in true #000000 OLED black without crushing photo detail</h2>
+    <p>
+      Start with a threshold of 6 to 12 to clean up JPEG shadow noise while preserving smooth highlights, then verify your off-pixel mask before exporting.
+    </p>
+    <ul class="chips" style="margin-top:0.85rem;">
+      <li><a href="/phone/amoled/">AMOLED phone wallpapers</a></li>
+      <li><a href="/amoled/">All AMOLED &amp; OLED wallpapers</a></li>
+      <li><a href="/collections/pure-black-amoled-essentials/">Pure Black AMOLED Essentials</a></li>
+      <li><a href="/guides/oled-burn-in-true-black-battery-guide/">OLED Burn-In &amp; True Black Battery Guide</a></li>
+      <li><a href="/tools/">All free local wallpaper tools</a></li>
+    </ul>
+  </section>
+
+  <HubFaq items={faqs} id="faq-amoled-black-checker" />
+
+  <script>
+    import '../../scripts/amoled-checker';
+  </script>
+</Base>

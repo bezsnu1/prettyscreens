@@ -1,6 +1,6 @@
 ---
-title: "Change iPhone Wallpaper Sharp: Lock & Home (No Blur)"
-description: "Change your iPhone Lock Screen and Home Screen wallpaper separately without blur or awkward zoom, plus quick fixes for Depth Effect and Focus sets."
+title: "How to Change iPhone Wallpaper (Lock & Home, No Blur)"
+description: "Step-by-step guide to changing your iPhone Lock Screen and Home Screen wallpapers separately in iOS without unwanted blur, zoom, or Focus resets."
 h1: "How to change the wallpaper on iPhone"
 lead: "Modern iPhones feature tall 19.5:9 OLED screens with Dynamic Island, customizable Lock Screen clocks, and optional Home Screen blur. Follow these steps to save and apply any vertical wallpaper cleanly without losing sharpness."
 breadcrumb: "iPhone"

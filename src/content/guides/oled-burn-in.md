@@ -1,6 +1,6 @@
 ---
-title: "Prevent OLED Wallpaper Burn-In: Safe Settings & Tips"
-description: "Do static wallpapers cause OLED burn-in? See why pure black pixels stay safe and 4 quick taskbar, brightness, and rotation habits for OLED screens."
+title: "Do Wallpapers Cause OLED Burn-In? Truth & Safe Setup"
+description: "Can a static wallpaper burn into your OLED phone, monitor, or TV? See why pure black pixels stay safe and 4 quick habits that prevent screen wear."
 h1: "OLED burn-in and wallpapers: what actually matters"
 lead: "\"Will my wallpaper burn into the screen?\" is one of the most common worries after buying an OLED phone, TV or monitor. The honest answer: a wallpaper is rarely the problem, but a few habits make the risk even smaller."
 breadcrumb: "OLED burn-in"

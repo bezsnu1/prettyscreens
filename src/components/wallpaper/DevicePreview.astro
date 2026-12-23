@@ -7,6 +7,9 @@ interface Props {
   color: string;
   previewUrl: string;
   previewAvifUrl: string;
+  /** Canonical full-resolution download URL (exposed in img srcset so Googlebot-Image matches ImageObject.contentUrl). */
+  fullUrl?: string;
+  fullW?: number;
   /** Optional AVIF srcset with a larger detail variant (needs `sizes`). */
   avifSrcset?: string;
   sizes?: string;
@@ -16,7 +19,12 @@ interface Props {
   origH?: number;
 }
 
-const { title, alt, figcaption, orientation, color, previewUrl, previewAvifUrl, avifSrcset, sizes, previewW, previewH, origW, origH } = Astro.props;
+const { title, alt, figcaption, orientation, color, previewUrl, previewAvifUrl, fullUrl, fullW, avifSrcset, sizes, previewW, previewH, origW, origH } = Astro.props;
+const fallbackSrcset =
+  fullUrl && fullUrl !== previewUrl && fullW && fullW > previewW
+    ? `${previewUrl} ${previewW}w, ${fullUrl} ${fullW}w`
+    : undefined;
+const fallbackSizes = fallbackSrcset ? (sizes ?? '(max-width: 900px) 100vw, 1200px') : undefined;
 ---
 <figure class="wp-figure">
 <div class={`wp-image ${orientation}`} id="wp-preview-frame" data-mode="original" data-phone-view="lock" data-orig-w={origW ?? previewW} data-orig-h={origH ?? previewH} style={`background:${color}`}>
@@ -46,6 +54,8 @@ const { title, alt, figcaption, orientation, color, previewUrl, previewAvifUrl, 
       <img
         id="wp-main-img"
         src={previewUrl}
+        srcset={fallbackSrcset}
+        sizes={fallbackSizes}
         alt={alt ?? title}
         width={previewW}
         height={previewH}

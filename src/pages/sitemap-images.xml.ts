@@ -15,28 +15,24 @@ export const GET: APIRoute = async ({ site }) => {
   const baseUrl = site ? site.href.replace(/\/$/, '') : SITE.url.replace(/\/$/, '');
   const wallpapers = await getWallpapers();
 
-  // Emit clean <image:loc> entries for both the primary full download and rendered preview.webp
-  // (Google deprecated <image:title> and <image:caption> in XML sitemaps in Aug 2022; titles/alts live in HTML & ImageObject).
+  // Emit one canonical high-resolution <image:loc> per wallpaper (matching ImageObject.contentUrl and <img> srcset)
+  // so Googlebot-Image consolidates image signals instead of splitting between primaryDl and generic preview.webp.
   const urlsXml = wallpapers
     .map((wp) => {
       const d = wp.data;
       const pageUrl = `${baseUrl}/wallpaper/${wp.id}/`;
       const primaryDl = pickPrimaryImageDownload(d) ?? d.downloads[0];
-      const locs = [...new Set([primaryDl?.file, d.preview].filter(Boolean))].map(
-        (file) => new URL(img(file as string), `${baseUrl}/`).href,
-      );
-      const imgBlocks = locs
-        .map(
-          (loc) => `    <image:image>
-      <image:loc>${escapeXml(loc)}</image:loc>
-    </image:image>`,
-        )
-        .join('\n');
+      const canonicalFile = primaryDl?.file || d.preview;
+      if (!canonicalFile) return '';
+      const loc = new URL(img(canonicalFile), `${baseUrl}/`).href;
       return `  <url>
     <loc>${escapeXml(pageUrl)}</loc>
-${imgBlocks}
+    <image:image>
+      <image:loc>${escapeXml(loc)}</image:loc>
+    </image:image>
   </url>`;
     })
+    .filter(Boolean)
     .join('\n');
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
