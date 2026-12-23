@@ -9,6 +9,14 @@ export const SITE = {
   imageBase: '', // can also be set via env PUBLIC_IMAGE_BASE
   // Google AdSense publisher id, e.g. 'ca-pub-1234567890123456'. Empty = no ads.
   adsenseClient: '', // can also be set via env PUBLIC_ADSENSE_CLIENT
+  // Named AdSense ad-unit slot IDs (leave empty during AdSense review / Auto Ads so no empty <ins> frames render).
+  adSlots: {
+    topBanner: '',
+    inFeed: '',
+    belowDownload: '',
+    sidebar: '',
+    inFeedLayoutKey: '',
+  },
   // Optional Cloudflare Web Analytics token (cookieless). Empty = disabled.
   cfAnalyticsToken: 'b469aaf6d9ed4f36b38dadb412036851', // can also be set via env PUBLIC_CF_ANALYTICS_TOKEN
   contactEmail: 'contact@prettyscreens.com',

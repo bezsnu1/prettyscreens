@@ -1,6 +1,7 @@
 ---
 import fs from 'node:fs';
 import path from 'node:path';
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import '../styles/home.css';
 import Grid from '../components/Grid.astro';
@@ -24,6 +25,39 @@ import { getMatchingSets } from '../lib/pairs';
 import { HOME_SEO } from '../lib/seo-hubs';
 
 const all = await getBrowseWallpapers();
+const guidesCount = (await getCollection('guides')).length;
+const homeGuides = [
+  {
+    href: '/guides/blurry-wallpaper-fix/',
+    title: 'Blurry Wallpaper Fix',
+    desc: 'Stop iOS, Android, and Windows from downscaling or compressing crisp 4K backgrounds.',
+  },
+  {
+    href: '/guides/iphone/',
+    title: 'iPhone Wallpaper Setup',
+    desc: 'Exact Super Retina sizes, Dynamic Island framing, and stopping iOS Extend Wallpaper blur.',
+  },
+  {
+    href: '/guides/lock-vs-home-screen/',
+    title: 'Lock Screen vs Home Screen',
+    desc: 'Pair a detailed Lock Screen photo with a calm, legible Home Screen behind your app icons.',
+  },
+  {
+    href: '/guides/mixed-dual-monitor-wallpaper-bezel-gap-guide/',
+    title: 'Dual-Monitor Mixed Sizes',
+    desc: 'Align 27-inch 4K, 1440p, and laptop screens with physical PPI matching and bezel compensation.',
+  },
+  {
+    href: '/guides/oled-burn-in-true-black-battery-guide/',
+    title: 'AMOLED Battery & Burn-In',
+    desc: 'How true #000000 black pixels save battery and reduce static-element wear on OLED panels.',
+  },
+  {
+    href: '/guides/windows-dpi-scaling-sharp-wallpaper-guide/',
+    title: 'Windows DPI Scaling Fix',
+    desc: 'Keep desktop backgrounds razor-sharp at 125%–150% Windows 11/10 display scaling.',
+  },
+];
 const homeAll = all.filter((w) => !isExcludedFromHome(w));
 const matchingSets = await getMatchingSets();
 const featuredPairs = matchingSets
@@ -384,6 +418,23 @@ const websiteJsonLd = {
       </div>
     </section>
   )}
+
+  <section aria-labelledby="home-guides-heading" class="home-tools home-guides">
+    <div class="section-head">
+      <h2 id="home-guides-heading">Display &amp; setup guides</h2>
+      <a class="section-link" href="/guides/">All {guidesCount} guides →</a>
+    </div>
+    <div class="home-tools-grid home-guides-grid">
+      {homeGuides.map((g) => (
+        <a class="home-tool-card" href={g.href}>
+          <span class="home-tool-body">
+            <span class="home-tool-title">{g.title}</span>
+            <span class="home-tool-desc">{g.desc}</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
 
   <Ad placement="top-banner" />
 

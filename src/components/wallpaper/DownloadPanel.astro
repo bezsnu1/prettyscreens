@@ -25,9 +25,11 @@ interface Props {
   isQuote?: boolean;
   /** Optional prefilled editor URL for motivational quote wallpapers. */
   editQuoteHref?: string;
+  /** Disable ad slots on retired / noindex pages. */
+  allowAds?: boolean;
 }
 
-const { downloads, fullUrl, slug, title, pinterestHref, related, isQuote = false, editQuoteHref } = Astro.props;
+const { downloads, fullUrl, slug, title, pinterestHref, related, isQuote = false, editQuoteHref, allowAds = true } = Astro.props;
 const makerHref = isQuote ? (editQuoteHref || '/motivation/create/') : `/create/?bg=${slug}`;
 const makerRel = makerHref.includes('?') ? 'nofollow' : undefined;
 
@@ -275,4 +277,4 @@ if (portrait) {
   </div>
 )}
 
-<Ad placement="below-download" />
+{allowAds && <Ad placement="below-download" />}

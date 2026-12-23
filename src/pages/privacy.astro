@@ -20,7 +20,7 @@ const jsonLd = {
 
   <article class="prose">
     <h1>Privacy Policy</h1>
-    <p class="muted">Last updated: 2026-12-07</p>
+    <p class="muted">Last updated: 2026-12-23</p>
     <p>
       Your privacy matters to us. {SITE.name} ({SITE.url}) does not require user accounts or registration, and we do
       not directly collect, sell, or store personal identifying information from visitors browsing or downloading
@@ -30,18 +30,34 @@ const jsonLd = {
     <h2>Advertising &amp; Cookies (Google AdSense)</h2>
     <p>
       To keep {SITE.name} free, we may display advertisements served by Google AdSense and its certified ad technology
-      partners. Third-party vendors, including Google, use cookies or similar technologies to serve ads based on a
-      visitor's prior visits to this website or other websites on the Internet.
+      partners. Third-party vendors, including Google, use cookies (including Google DoubleClick / DART cookies) or
+      similar technologies to serve ads based on a visitor's prior visits to this website or other websites on the
+      Internet.
     </p>
     <p>
       For visitors in the European Economic Area (EEA), the United Kingdom, and Switzerland, advertising consent is
       managed through Google's certified Consent Management Platform (CMP), allowing you to accept, customize, or
-      decline personalized ad cookies before they are set. You can also manage or opt out of personalized advertising
-      at any time via{' '}
+      decline personalized ad cookies before they are set (including choosing Non-Personalized Ads). You can also
+      manage or opt out of personalized advertising at any time via{' '}
       <a href="https://www.google.com/settings/ads" rel="nofollow noopener noreferrer" target="_blank">Google Ads Settings</a>{' '}
       or <a href="https://www.aboutads.info/choices/" rel="nofollow noopener noreferrer" target="_blank">YourAdChoices (aboutads.info)</a>.
       For details on how Google handles data on partner sites, see{' '}
       <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener noreferrer" target="_blank">Google's Partner Sites Policy</a>.
+    </p>
+
+    <h2>Analytics (Cloudflare Web Analytics)</h2>
+    <p>
+      We use privacy-first, cookieless Cloudflare Web Analytics to measure aggregate page views, popular resolutions,
+      and page-load performance. Cloudflare Web Analytics does not set tracking cookies, does not fingerprint your
+      browser, and does not follow you across other websites.
+    </p>
+
+    <h2>Local Browser Tools Privacy</h2>
+    <p>
+      Every interactive tool on {SITE.name}—including the Wallpaper Maker, Multi-Monitor Splitter, Lock Screen
+      Previewer, Color Palette Matcher, AMOLED Black Checker, 2027 Vision Board Maker, and Calendar Maker—runs 100%
+      locally inside your browser using HTML5 Canvas. Any personal photos or images you load into these tools stay in
+      your device's memory and are never uploaded to our servers or shared with third parties.
     </p>
 
     {SITE.premiumEnabled && (
@@ -57,6 +73,23 @@ const jsonLd = {
       This static website is delivered via Cloudflare Workers. As part of standard web delivery and DDoS protection,
       Cloudflare may temporarily process technical request metadata such as IP addresses, user-agent headers, and
       requested URLs in accordance with Cloudflare's privacy policy.
+    </p>
+
+    <h2>US State Privacy Rights (California CCPA/CPRA)</h2>
+    <p>
+      {SITE.name} does not sell personal information for monetary consideration and does not maintain user accounts or
+      profiles. Residents of California and other US states with privacy laws may opt out of personalized advertising
+      cookies at any time through{' '}
+      <a href="https://www.google.com/settings/ads" rel="nofollow noopener noreferrer" target="_blank">Google Ads Settings</a>,{' '}
+      <a href="https://www.aboutads.info/choices/" rel="nofollow noopener noreferrer" target="_blank">YourAdChoices</a>,
+      or by contacting us at <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+    </p>
+
+    <h2>Children's Privacy (COPPA)</h2>
+    <p>
+      {SITE.name} is a general-audience website and does not knowingly collect personal information from children under
+      the age of 13. If you believe a child under 13 has sent us personal information via email, please contact{' '}
+      <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> and we will promptly delete it.
     </p>
 
     <h2>External Links</h2>

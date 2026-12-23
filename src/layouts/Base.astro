@@ -20,6 +20,8 @@ interface Props {
   /** false on pages whose LCP is a large image, so the 47 KB UI font does not compete with it. */
   preloadFont?: boolean;
   noindex?: boolean;
+  /** Suppress Google AdSense script on utility/empty-state pages (e.g. /saved/, /search/). */
+  noAds?: boolean;
   type?: 'website' | 'article';
   jsonLd?: object | object[];
   /** Optional max HTML <title> length override (default 60; wallpaper detail pages allow up to 74). */
@@ -40,6 +42,7 @@ const {
   preloadMedia,
   preloadFont = true,
   noindex = false,
+  noAds = false,
   type = 'website',
   jsonLd,
   maxTitleLength = 60,
@@ -67,6 +70,7 @@ const navLinksBefore = [
   { href: '/collections/', label: 'Collections', match: '/collections/' },
 ];
 const navLinksAfter = [
+  { href: '/guides/', label: 'Guides', match: '/guides/' },
   { href: '/motivation/', label: 'Motivation', match: '/motivation/' },
   ...(SITE.premiumEnabled ? [{ href: '/premium/', label: 'Premium', match: '/premium/' }] : []),
 ];
@@ -162,7 +166,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
     {jsonLdList.map((schema) => (
       <script type="application/ld+json" set:html={safeJsonLd(schema)} />
     ))}
-    {ADSENSE_CLIENT && (
+    {ADSENSE_CLIENT && !noindex && !noAds && (
       <script
         async
         src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}

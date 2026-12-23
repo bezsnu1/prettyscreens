@@ -145,8 +145,8 @@ const jsonLd = [
       </>
     )}
   </p>
-  <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />
-  <Ad placement="top-banner" />
+  <Grid items={items} filterable={true} order="featured" maxSsrItems={48} allowAds={!thin} />
+  {!thin && <Ad placement="top-banner" />}
   {topTags.length >= 3 && (
     <section style="margin-top:2rem;" aria-label={`Popular ${label.toLowerCase()} subjects`}>
       <h2 style="font-size:1rem;margin-bottom:0.65rem;">Popular {label.toLowerCase()} subjects</h2>

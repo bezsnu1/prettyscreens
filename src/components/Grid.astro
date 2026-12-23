@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import WallpaperCard from './WallpaperCard.astro';
 import Ad from './Ad.astro';
 import { ADSENSE_CLIENT, COLOR_META, curateOrder, familyOf, titleCase, type ColorFamily } from '../lib/utils';
+import { SITE } from '../site.config.mjs';
 import { cardScope } from '../lib/card-index';
 import { SEASONS, matchesSeason } from '../lib/seasons';
 import { screenBucketOf } from '../lib/home-gallery';
@@ -32,9 +33,11 @@ interface Props {
   midBreakAfter?: number;
   /** How many leading cards load eagerly (short pages where the whole grid is near the top). */
   eagerCount?: number;
+  /** Disable in-feed ads on 404, noindex, or thin pages. */
+  allowAds?: boolean;
 }
 
-const { items: rawItems, filterable = false, pageSize = 24, maxSsrItems = 72, deviceDefault = false, order = 'newest', ranked, moreSrc, moreCount = 0, hideDevice = false, showRandom = false, stickyBar = false, midBreakAfter = 12, eagerCount = 4 } = Astro.props;
+const { items: rawItems, filterable = false, pageSize = 24, maxSsrItems = 72, deviceDefault = false, order = 'newest', ranked, moreSrc, moreCount = 0, hideDevice = false, showRandom = false, stickyBar = false, midBreakAfter = 12, eagerCount = 4, allowAds = true } = Astro.props;
 const totalCount = rawItems.length;
 const featured = order === 'featured';
 const entries = ranked ?? (featured ? curateOrder(rawItems) : rawItems).slice(0, maxSsrItems).map((wp, rank) => ({ wp, rank }));
@@ -182,7 +185,8 @@ const drawerId = `${gridId}-drawer`;
 // In-feed ads: one tile after every AD_EVERY visible cards, placed client-side so
 // filtering/sorting never shows an ad as the last item or next to another ad.
 const AD_EVERY = 12;
-const adsInFeed = Boolean(ADSENSE_CLIENT) && items.length > AD_EVERY;
+const hasInFeedSlot = Boolean((SITE.adSlots?.inFeed || '').trim());
+const adsInFeed = allowAds && Boolean(ADSENSE_CLIENT) && hasInFeedSlot && items.length > AD_EVERY;
 const interactive = filterable || items.length > pageSize || adsInFeed || Boolean(moreSrc);
 ---
 <div

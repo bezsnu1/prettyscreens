@@ -529,6 +529,9 @@ html[data-home-screen='dual'] #home-device-bar:not([data-tabs-init='1']) [data-s
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
+.home-guides-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 .home-tool-card {
   display: flex;
   flex-direction: column;

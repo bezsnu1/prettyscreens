@@ -50,7 +50,7 @@ const categories = [...new Set(all.map((w) => w.data.category))].sort();
         <h2 id="featured-404-heading">Suggested wallpapers</h2>
         <a class="section-count" href="/">View all →</a>
       </div>
-      <Grid items={featured} />
+      <Grid items={featured} allowAds={false} />
     </section>
   )}
 

@@ -292,6 +292,7 @@ const pageTitle = buildWallpaperPageTitle(d);
           related={quickStrip}
           isQuote={d.tags.includes('motivation')}
           editQuoteHref={d.tags.includes('motivation') ? buildEditQuoteHref(wp.id) : undefined}
+          allowAds={!retired}
         />
 
         {partner && (
@@ -362,7 +363,7 @@ const pageTitle = buildWallpaperPageTitle(d);
           Free for personal desktop, phone, and tablet backgrounds with no attribution required. Redistribution as a competing wallpaper pack is not permitted. Read <a href="/guides/wallpaper-usage-rights/">usage rights</a>, <a href="/terms/">Terms &amp; License</a>, or <a href="/contact/">report an issue</a>.
         </p>
       </details>
-        <Ad placement="sidebar" />
+        {!retired && <Ad placement="sidebar" />}
       </div>
     </aside>
   </div>

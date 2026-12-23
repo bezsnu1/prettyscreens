@@ -1,31 +1,52 @@
 ---
 // Responsive AdSense unit with named placements that reserve space to prevent CLS.
-// Renders nothing while adsenseClient is empty.
+// Renders nothing unless BOTH adsenseClient AND a non-empty ad slot are configured,
+// preventing empty "Advertisement" frames or console errors during AdSense review / Auto Ads.
 // - `layoutKey`: in-feed layout key from AdSense (enables the native "fluid" in-feed format).
 // - `deferPush`: skip the inline push; the caller pushes after inserting the unit
 //   into the visible DOM (used by Grid.astro, which places in-feed units client-side).
 import { ADSENSE_CLIENT } from '../lib/utils';
+import { SITE } from '../site.config.mjs';
+
+type AdPlacement = 'top-banner' | 'in-feed' | 'below-download' | 'sidebar';
 
 interface Props {
   slot?: string;
-  placement?: 'top-banner' | 'in-feed' | 'below-download' | 'sidebar';
+  placement?: AdPlacement;
   layoutKey?: string;
   deferPush?: boolean;
 }
 
+const SLOT_BY_PLACEMENT: Record<AdPlacement, keyof typeof SITE.adSlots> = {
+  'top-banner': 'topBanner',
+  'in-feed': 'inFeed',
+  'below-download': 'belowDownload',
+  sidebar: 'sidebar',
+};
+
 const { slot = '', placement = 'top-banner', layoutKey = '', deferPush = false } = Astro.props;
-const useFluid = placement === 'in-feed' && Boolean(layoutKey);
+const configuredSlots = SITE.adSlots ?? {
+  topBanner: '',
+  inFeed: '',
+  belowDownload: '',
+  sidebar: '',
+  inFeedLayoutKey: '',
+};
+const resolvedSlot = (slot || configuredSlots[SLOT_BY_PLACEMENT[placement]] || '').trim();
+const resolvedLayoutKey = (layoutKey || (placement === 'in-feed' ? configuredSlots.inFeedLayoutKey : '') || '').trim();
+const shouldRender = Boolean(ADSENSE_CLIENT && resolvedSlot);
+const useFluid = placement === 'in-feed' && Boolean(resolvedLayoutKey);
 ---
-{ADSENSE_CLIENT && (
+{shouldRender && (
   <div class={`ad ad-${placement}`} aria-label="Advertisement">
     <span class="ad-label" aria-hidden="true">Advertisement</span>
     <ins
       class="adsbygoogle"
       style="display:block"
       data-ad-client={ADSENSE_CLIENT}
-      data-ad-slot={slot}
+      data-ad-slot={resolvedSlot}
       data-ad-format={useFluid ? 'fluid' : 'auto'}
-      data-ad-layout-key={useFluid ? layoutKey : undefined}
+      data-ad-layout-key={useFluid ? resolvedLayoutKey : undefined}
       data-full-width-responsive="true"
     ></ins>
     {!deferPush && <script is:inline>(adsbygoogle = window.adsbygoogle || []).push({});</script>}

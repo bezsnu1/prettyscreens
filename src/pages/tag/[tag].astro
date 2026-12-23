@@ -179,8 +179,8 @@ const tagDescription = override?.description
     </div>
   )}
 
-  <Grid items={items} ranked={ranked} filterable={true} order="featured" maxSsrItems={48} />
-  <Ad placement="top-banner" />
+  <Grid items={items} ranked={ranked} filterable={true} order="featured" maxSsrItems={48} allowAds={items.length >= 3} />
+  {items.length >= 3 && <Ad placement="top-banner" />}
   {tagCats.length > 0 && (
     <section style="margin-top:2rem;" aria-label={`${label} by category`}>
       <h2 style="font-size:1rem;margin-bottom:0.65rem;">{label} by category</h2>

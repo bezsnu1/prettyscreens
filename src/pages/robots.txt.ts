@@ -19,10 +19,18 @@ const SHARED_DISALLOW = [
   'Disallow: /api/',
 ].join('\n');
 
+const ADSENSE_BOTS = ['Mediapartners-Google', 'Google-Display-Ads-Bot'];
+
 const blockFor = (agent: string) => `User-agent: ${agent}\nAllow: /\n${SHARED_DISALLOW}`;
+const allowAllFor = (agent: string) => `User-agent: ${agent}\nAllow: /`;
 
 export const GET: APIRoute = ({ site }) => {
-  const blocks = [blockFor('*'), blockFor('Googlebot-Image'), ...AI_SEARCH_BOTS.map(blockFor)].join('\n\n');
+  const blocks = [
+    blockFor('*'),
+    blockFor('Googlebot-Image'),
+    ...ADSENSE_BOTS.map(allowAllFor),
+    ...AI_SEARCH_BOTS.map(blockFor),
+  ].join('\n\n');
   const body =
     `${blocks}\n\n` +
     `Sitemap: ${new URL('/sitemap-index.xml', site).href}\n` +

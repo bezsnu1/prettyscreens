@@ -225,6 +225,39 @@ for (const file of htmlFiles) {
     leakedSecrets++;
     errors.push(`Potential leaked secret key in ${rel}`);
   }
+
+  // AdSense readiness: never emit empty <ins class="adsbygoogle" data-ad-slot=""> frames
+  if (/<ins\b[^>]*class="[^"]*\badsbygoogle\b[^"]*"[^>]*data-ad-slot=""/i.test(html)) {
+    errors.push(`Empty AdSense data-ad-slot="" rendered in ${rel}`);
+  }
+  if ((rel === '404.html' || rel === 'saved/index.html' || rel === 'search/index.html') && html.includes('adsbygoogle.js')) {
+    errors.push(`AdSense script must not load on utility/error page ${rel}`);
+  }
+}
+
+// AdSense readiness checks on robots.txt, ads.txt, and privacy page
+const robotsPath = path.join(DIST, 'robots.txt');
+if (!fs.existsSync(robotsPath)) {
+  errors.push('dist/robots.txt is missing');
+} else {
+  const robotsTxt = fs.readFileSync(robotsPath, 'utf8');
+  if (!robotsTxt.includes('User-agent: Mediapartners-Google')) {
+    errors.push('dist/robots.txt missing Mediapartners-Google allow block');
+  }
+  if (!robotsTxt.includes('User-agent: Google-Display-Ads-Bot')) {
+    errors.push('dist/robots.txt missing Google-Display-Ads-Bot allow block');
+  }
+}
+const adsTxtPath = path.join(DIST, 'ads.txt');
+if (!fs.existsSync(adsTxtPath) || !fs.readFileSync(adsTxtPath, 'utf8').trim()) {
+  errors.push('dist/ads.txt is missing or empty');
+}
+const privacyPath = path.join(DIST, 'privacy', 'index.html');
+if (fs.existsSync(privacyPath)) {
+  const privacyHtml = fs.readFileSync(privacyPath, 'utf8');
+  if (!privacyHtml.includes('Cloudflare Web Analytics') || !privacyHtml.includes('CCPA')) {
+    errors.push('dist/privacy/index.html missing Cloudflare Web Analytics or CCPA disclosure');
+  }
 }
 
 // Orphan folder check in public/wallpapers/
