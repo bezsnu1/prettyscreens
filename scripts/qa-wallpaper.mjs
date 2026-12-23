@@ -810,6 +810,7 @@ export async function inspectWallpaperFile(input, options = {}) {
   if (options.checkSimilar) {
     similarity = await checkSimilarity(input, {
       limit: options.similarLimit,
+      candidateName: fileLabel,
       excludeSlug: options.excludeSlug,
       catalog: options.similarityCatalog,
       contentDir: options.contentDir,
@@ -950,8 +951,9 @@ Options:
   --amoled                 Enforce AMOLED true-black threshold (RGB<=10 >= ${THRESHOLDS.amoled.failPct}%, auto-enabled for "*amoled*" files)
   --min-amoled <percent>   Override required AMOLED true-black % threshold
   --expect-color <family>  Warn if measured color family differs (black, blue, gray, green, orange, pink, purple, red, white)
-  --check-similar          Also check perceptual similarity against existing catalog wallpapers (FAIL if < SIMILAR_LIMIT)
-  --similar-limit <score>  Override similarity distance threshold (default 0.05 or SIMILAR_LIMIT env)
+  --check-similar          Check perceptual similarity against catalog + local queues (enabled by default in CLI)
+  --no-similar             Skip perceptual similarity check in CLI
+  --similar-limit <score>  Override similarity distance threshold (default 0.075 or SIMILAR_LIMIT env)
   --recursive, -r          Scan subdirectories when given a folder
   --strict                 Exit with code 1 on WARN as well as FAIL
   --json                   Output machine-readable JSON
@@ -967,7 +969,7 @@ async function runCli(argv) {
   let amoled = false;
   let minAmoledPct;
   let expectColor;
-  let checkSimilar = false;
+  let checkSimilar = true;
   let similarLimit;
   let recursive = false;
   let strict = false;
@@ -981,6 +983,7 @@ async function runCli(argv) {
     }
     if (arg === '--amoled') amoled = true;
     else if (arg === '--check-similar') checkSimilar = true;
+    else if (arg === '--no-similar') checkSimilar = false;
     else if (arg === '--recursive' || arg === '-r') recursive = true;
     else if (arg === '--strict') strict = true;
     else if (arg === '--json') json = true;

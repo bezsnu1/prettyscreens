@@ -18,7 +18,13 @@ import {
   assertWallpaperQuality,
   formatReport,
 } from '../scripts/qa-wallpaper.mjs';
-import { computeSignature, checkSimilarity } from '../scripts/similar-check.mjs';
+import {
+  computeSignature,
+  checkSimilarity,
+  loadCatalogSignatures,
+  signatureDistanceDetail,
+  countSharedSpecificTokens,
+} from '../scripts/similar-check.mjs';
 import { processInboxBatch } from '../scripts/auto-inbox.mjs';
 import { CONTENT_DIR, PUBLIC_DIR } from '../scripts/lib.mjs';
 
@@ -564,6 +570,127 @@ test('auto-inbox.mjs strictly rejects weak and duplicate files without deleting 
     assert.ok(failed.some((m) => m.includes('02-crisp-4k-duplicate.png') && /too similar/i.test(m)));
     assert.ok(failed.some((m) => m.includes('03-small-bad.png') && /resolution too small/i.test(m)));
     assert.ok(failed.some((m) => m.includes('04-letterbox-bad.png') && /letterbox/i.test(m)));
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('similar-check 2.0 detects horizontal mirrors, avoids dark AMOLED false positives, excludes retired.json, and handles missing CI folders', async () => {
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ps-sim2-'));
+  try {
+    // 1. Horizontal mirror (flipped) duplicate detection
+    const w = 320;
+    const h = 180;
+    const origRgb = Buffer.alloc(w * h * 3);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const idx = (y * w + x) * 3;
+        const leftSide = x < w * 0.45;
+        origRgb[idx] = leftSide ? 210 : 28;
+        origRgb[idx + 1] = leftSide ? Math.round((y / h) * 180) : 45;
+        origRgb[idx + 2] = leftSide ? 60 : Math.round(140 + (x / w) * 90);
+      }
+    }
+    const origPng = await sharp(origRgb, { raw: { width: w, height: h, channels: 3 } }).png().toBuffer();
+    const flipPng = await sharp(origPng).flop().png().toBuffer();
+
+    const sigOrig = await computeSignature(origPng);
+    const sigFlip = await computeSignature(flipPng);
+    assert.equal(sigOrig.bits.length, 128);
+    assert.equal(sigOrig.bitsFlip.length, 128);
+
+    const flipDetail = signatureDistanceDetail(sigFlip, sigOrig);
+    assert.equal(flipDetail.flipped, true, 'horizontally mirrored image must be flagged as flipped');
+    assert.ok(flipDetail.distance < 0.05, `expected near-zero flipped distance, got ${flipDetail.distance}`);
+
+    const flipCheck = await checkSimilarity(flipPng, {
+      candidateName: 'mirrored-scene-4k.png',
+      catalog: [{ slug: 'original-scene-4k', source: 'live', orientation: 'landscape', sig: sigOrig }],
+    });
+    assert.equal(flipCheck.status, 'FAIL');
+    assert.match(flipCheck.reason, /flipped/i);
+    assert.match(flipCheck.reason, /\[live\]/);
+
+    // 2. Anti-OLED false positive: two distinct bright shapes on pure #000000 black background
+    const oledA = Buffer.alloc(w * h * 3); // left vertical pillar
+    const oledB = Buffer.alloc(w * h * 3); // right circular ring
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const idx = (y * w + x) * 3;
+        if (x > 40 && x < 72 && y > 24 && y < 156) {
+          oledA[idx] = 190;
+          oledA[idx + 1] = 160;
+          oledA[idx + 2] = 120;
+        }
+        const dx = x - 220;
+        const dy = y - 105;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 22 && dist < 38) {
+          oledB[idx] = 140;
+          oledB[idx + 1] = 175;
+          oledB[idx + 2] = 210;
+        }
+      }
+    }
+    const sigOledA = await computeSignature(await sharp(oledA, { raw: { width: w, height: h, channels: 3 } }).png().toBuffer());
+    const sigOledB = await computeSignature(await sharp(oledB, { raw: { width: w, height: h, channels: 3 } }).png().toBuffer());
+    assert.ok(sigOledA.meanLuma < 32 && sigOledB.meanLuma < 32, 'both synthetic AMOLED frames must be dark (<32 luma)');
+    const oledCheck = await checkSimilarity(
+      await sharp(oledB, { raw: { width: w, height: h, channels: 3 } }).png().toBuffer(),
+      {
+        candidateName: 'lunar-ring-amoled-4k.png',
+        catalog: [{ slug: 'raku-vessel-amoled-4k', source: 'live', orientation: 'landscape', sig: sigOledA }],
+      },
+    );
+    assert.equal(oledCheck.status, 'PASS', `two different dark AMOLED subjects must PASS, got ${JSON.stringify(oledCheck)}`);
+
+    // 3. retired.json exclusion + missing CI folders + disk cache
+    const contentDir = path.join(tmpDir, 'content');
+    const publicRoot = path.join(tmpDir, 'public');
+    const cacheDir = path.join(tmpDir, 'cache');
+    const rejectedDir = path.join(tmpDir, 'odrzucone');
+    await fs.mkdir(path.join(publicRoot, 'wallpapers', 'active-one'), { recursive: true });
+    await fs.mkdir(path.join(publicRoot, 'wallpapers', 'retired-one'), { recursive: true });
+    await fs.mkdir(contentDir, { recursive: true });
+    await fs.mkdir(cacheDir, { recursive: true });
+    await fs.mkdir(rejectedDir, { recursive: true });
+
+    await fs.writeFile(path.join(publicRoot, 'wallpapers', 'active-one', 'thumb.webp'), origPng);
+    await fs.writeFile(path.join(publicRoot, 'wallpapers', 'retired-one', 'thumb.webp'), origPng);
+    await fs.writeFile(path.join(contentDir, 'active-one.json'), JSON.stringify({ orientation: 'landscape', thumb: '/wallpapers/active-one/thumb.webp' }));
+    await fs.writeFile(path.join(contentDir, 'retired-one.json'), JSON.stringify({ orientation: 'landscape', thumb: '/wallpapers/retired-one/thumb.webp' }));
+    const retiredPath = path.join(tmpDir, 'retired.json');
+    await fs.writeFile(retiredPath, JSON.stringify(['retired-one']));
+    await fs.writeFile(path.join(rejectedDir, 'rejected-scene-4k.png'), flipPng);
+
+    const cachePath = path.join(cacheDir, 'qa-sig-cache-v1.json');
+    const loaded = await loadCatalogSignatures({
+      contentDir,
+      publicRoot,
+      retiredPath,
+      cachePath,
+      extraDirs: [
+        { dir: path.join(tmpDir, 'non-existent-ci-folder'), source: 'pending' },
+        { dir: rejectedDir, source: 'rejected' },
+      ],
+    });
+    assert.equal(loaded.some((i) => i.slug === 'retired-one'), false, 'retired slug must be skipped by default');
+    assert.equal(loaded.some((i) => i.slug === 'active-one' && i.source === 'live'), true);
+    assert.equal(loaded.some((i) => i.slug === 'rejected-scene-4k' && i.source === 'rejected'), true);
+
+    // Cache file written inside existing cacheDir
+    const cacheRaw = JSON.parse(await fs.readFile(cachePath, 'utf8'));
+    assert.ok(Object.keys(cacheRaw).length >= 2);
+
+    // includeRetired: true brings back retired-one
+    const withRetired = await loadCatalogSignatures({ contentDir, publicRoot, retiredPath, includeRetired: true, includeLocalFolders: false });
+    assert.equal(withRetired.some((i) => i.slug === 'retired-one'), true);
+
+    // Specific token extraction ignores generic words like 4k/amoled/dark/phone
+    assert.deepEqual(
+      countSharedSpecificTokens('st-moritz-frozen-lake-hypercar-4k.png', 'st-moritz-frozen-lake-dark-amoled-phone'),
+      ['moritz', 'frozen', 'lake'],
+    );
   } finally {
     await fs.rm(tmpDir, { recursive: true, force: true });
   }
