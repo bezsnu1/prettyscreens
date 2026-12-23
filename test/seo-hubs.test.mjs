@@ -65,12 +65,12 @@ test('SEO matrix hubs enforce >= 12 quality threshold and 0 /motivation/ leaks o
   }
 });
 
-test('HOME_SEO and Top 25 TAG_OVERRIDES satisfy SEO length limits and uniqueness', () => {
+test('HOME_SEO and TOP_TAG_OVERRIDES satisfy SEO length limits and uniqueness', () => {
   assert.ok(HOME_SEO.title.length >= 30 && HOME_SEO.title.length <= 44, `HOME_SEO title length ${HOME_SEO.title.length}`);
   assert.ok(HOME_SEO.description.length >= 120 && HOME_SEO.description.length <= 160, `HOME_SEO desc length ${HOME_SEO.description.length}`);
 
   const tagKeys = Object.keys(TOP_TAG_OVERRIDES);
-  assert.equal(tagKeys.length, 25, `Expected 25 TAG_OVERRIDES, got ${tagKeys.length}`);
+  assert.ok(tagKeys.length >= 26, `Expected at least 26 TAG_OVERRIDES, got ${tagKeys.length}`);
 
   const seenTitles = new Set();
   for (const [slug, ov] of Object.entries(TOP_TAG_OVERRIDES)) {

@@ -1,0 +1,228 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/tools.css';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+import HubFaq from '../../components/HubFaq.astro';
+import { SITE } from '../../site.config.mjs';
+import {
+  curateOrder,
+  getBrowseWallpapers,
+  img,
+  isCodeArt,
+  isExcludedFromHome,
+  isMangaInkWallpaper,
+} from '../../lib/utils';
+import { isTrue4kWallpaper } from '../../lib/wallpaper-predicates.mjs';
+
+// Strict /motivation/ isolation via getBrowseWallpapers(); 12 sharp, color-diverse 4K wallpapers.
+const pool = curateOrder(
+  (await getBrowseWallpapers()).filter(
+    (w) =>
+      !isExcludedFromHome(w) &&
+      !isMangaInkWallpaper(w) &&
+      !isCodeArt(w.id) &&
+      w.data.orientation === 'landscape' &&
+      isTrue4kWallpaper(w),
+  ),
+);
+
+const largestFile = (w: (typeof pool)[number]) =>
+  img([...w.data.downloads].sort((a, b) => b.width * b.height - a.width * a.height)[0].file);
+
+const gallerySamples = pool.slice(0, 12).map((w) => ({
+  slug: w.id,
+  title: w.data.title,
+  thumb: img(w.data.thumb),
+  full: largestFile(w),
+  color: w.data.color,
+}));
+
+const ogImage = pool[0]?.data.preview ? img(pool[0].data.preview) : '/og-create.png';
+const ogImageAlt = pool[0]
+  ? `${pool[0].data.title} — Wallpaper Color Palette & RGB Desk Light Matcher`
+  : 'PrettyScreens Wallpaper Color Palette Extractor and RGB Desk Light Matcher tool';
+
+const faqs = [
+  {
+    q: 'How do I match my Govee or Philips Hue desk lights to my wallpaper?',
+    a: 'Drop your current wallpaper into the extractor above to get its 5 dominant colors. Use the deepest dark tone or muted mid-tone as your primary bias-lighting RGB value (avoiding harsh 100% brightness), and use the brightest accent swatch for secondary strips or keyboard backlighting.',
+  },
+  {
+    q: 'Are my personal photos or wallpapers uploaded to a server?',
+    a: 'No. All color sampling and k-means / median-cut quantization run 100% client-side inside your browser on HTML5 Canvas. Your file never leaves your computer or phone, and no sign-up is required.',
+  },
+  {
+    q: 'How do I set a custom HEX color as my Windows 11 or macOS accent color?',
+    a: 'On Windows 11, open Settings -> Personalization -> Colors, turn Accent color to Manual, click View colors, and paste the copied HEX or RGB code. On macOS, use the copied swatch to pick the closest System Settings -> Appearance accent color or match your terminal and IDE theme.',
+  },
+  {
+    q: 'What makes a good accent color versus a background wall-wash LED color?',
+    a: 'Low-saturation mid-tones and warm shadows look calm and reduce eye strain behind a monitor at night, while high-saturation accent colors work best at 20–40% brightness on small desk lamps or keyboard zones so they echo your wallpaper without washing out screen contrast.',
+  },
+];
+
+const pageUrl = new URL('/tools/wallpaper-color-palette/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Tools', item: new URL('/tools/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'Wallpaper Color Palette Matcher', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Wallpaper Color Palette & RGB Desk Light Matcher',
+    url: pageUrl,
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any (web browser)',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base
+  title="Wallpaper Color Palette & RGB Desk Light Matcher"
+  description="Extract 5 dominant HEX, RGB, and HSL colors from any wallpaper locally in your browser. Match Govee or Philips Hue desk LEDs and find matching 4K art."
+  image={ogImage}
+  imageAlt={ogImageAlt}
+  jsonLd={jsonLd}
+>
+  <nav class="vb-switcher" aria-label="Wallpaper tools">
+    <a href="/create/">Wallpaper Maker</a>
+    <a href="/tools/dual-monitor-splitter/">Splitter</a>
+    <a href="/tools/lock-screen-preview/">Lock Screen</a>
+    <a href="/tools/wallpaper-color-palette/" aria-current="page">Color Palette</a>
+    <a href="/calendar/">Calendar</a>
+    <a href="/tools/vision-board-2027/">Vision Board 2027</a>
+    <a href="/tools/amoled-black-checker/">AMOLED Checker</a>
+  </nav>
+
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/tools/">Tools</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Color Palette Matcher</span>
+  </nav>
+
+  <header class="tool-head tool-head-compact">
+    <div class="tool-head-copy">
+      <h1>Wallpaper Color Palette &amp; RGB Desk Lighting Matcher</h1>
+      <p class="tool-lead">
+        Drop any wallpaper or pick one from our gallery to extract its 5 dominant HEX, RGB, and HSL colors locally in your browser—ready for Govee, Philips Hue, Windows 11 accent colors, and matching 4K backgrounds.
+      </p>
+    </div>
+    <span class="tool-privacy-note">100% local HTML5 Canvas · Zero uploads · Free</span>
+  </header>
+
+  <section
+    id="color-palette-app"
+    class="vb-app"
+    data-samples={JSON.stringify(gallerySamples)}
+    aria-label="Wallpaper Color Palette and RGB Desk Light Matcher"
+  >
+    <div class="vb-workspace">
+      <div class="vb-stage-col">
+        <div class="vb-stage-bar">
+          <div class="vb-stage-actions">
+            <input id="cp-file" type="file" accept="image/*" hidden />
+            <button type="button" class="split-pill" id="cp-upload-btn">Upload wallpaper</button>
+            <button type="button" class="split-pill" id="cp-copy-all">Copy All Palette</button>
+            <button type="button" class="split-pill" id="cp-copy-css">Copy CSS</button>
+          </div>
+          <button type="button" class="btn split-pill-sm" id="cp-download-card">Download Palette Card (.PNG)</button>
+        </div>
+
+        <div class="vb-stage" id="cp-stage">
+          <canvas
+            id="cp-canvas"
+            class="vb-canvas cp-canvas"
+            width="960"
+            height="540"
+            role="img"
+            aria-label="Selected wallpaper preview for color extraction"
+          ></canvas>
+          <div class="vb-stage-foot">
+            <span id="cp-source-meta">Loading sample…</span>
+            <span class="muted">Drop any PNG, JPG, WebP, or AVIF onto the preview</span>
+          </div>
+        </div>
+
+        <div class="cp-swatches" id="cp-swatches" aria-label="Extracted 5 dominant color swatches"></div>
+      </div>
+
+      <aside class="vb-controls" aria-label="Desk LED match and matching catalog hubs">
+        <div class="vb-card">
+          <span class="ls-label">Desk LED &amp; Accent Match</span>
+          <div class="cp-led-grid" id="cp-led-grid"></div>
+
+          <div class="ls-divider"></div>
+
+          <span class="ls-label">Find Matching PrettyScreens Wallpapers</span>
+          <div class="cp-catalog-links" id="cp-catalog-links"></div>
+
+          <p class="split-status" id="cp-status" aria-live="polite">Runs 100% in your browser. Nothing is uploaded.</p>
+        </div>
+      </aside>
+    </div>
+
+    <div class="vb-picker">
+      <div class="vb-picker-head">
+        <h2>Test with sharp 4K PrettyScreens wallpapers</h2>
+        <span class="muted">Click any thumbnail to extract its 5 HEX, RGB &amp; HSL colors</span>
+      </div>
+      <div class="vb-picker-grid">
+        {gallerySamples.map((s, i) => (
+          <button
+            type="button"
+            class="vb-pick"
+            data-cp-pick={s.slug}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+            title={s.title}
+            aria-label={`Extract color palette from ${s.title}`}
+            style={`background:${s.color}`}
+          >
+            <img src={s.thumb} alt={s.title} width="160" height="110" loading="lazy" decoding="async" />
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <GuideQuickAnswer text="This free browser tool extracts the 5 most dominant colors from any wallpaper locally on HTML5 Canvas—nothing is uploaded to a server. Click any swatch to copy its exact HEX, RGB, or HSL code for Govee, Philips Hue, Nanoleaf, or Windows 11 accent colors, then jump straight into our matching color hubs for coordinated 4K desktop and phone wallpapers." />
+
+  <section class="tools-section prose" aria-labelledby="cp-guides-heading">
+    <h2 id="cp-guides-heading">Desk setup, color &amp; display guides</h2>
+    <p>
+      Dial in comfortable bias lighting, keep desktop icons easy to scan, and pair your RGB desk setup with sharp 4K or OLED backgrounds.
+    </p>
+    <ul class="chips" style="margin-top:0.85rem;">
+      <li><a href="/color/">Browse all wallpapers by color</a></li>
+      <li><a href="/guides/light-and-dark-mode-wallpapers/">Light &amp; Dark Mode Wallpaper Guide</a></li>
+      <li><a href="/guides/wallpaper-for-desktop-icons/">Wallpapers for Desktop Icons</a></li>
+      <li><a href="/guides/best-4k-monitor-settings/">Best 4K Monitor Settings</a></li>
+      <li><a href="/guides/oled-burn-in-true-black-battery-guide/">OLED Burn-In &amp; True Black Guide</a></li>
+      <li><a href="/tools/">All free local wallpaper tools</a></li>
+    </ul>
+  </section>
+
+  <HubFaq items={faqs} id="faq-wallpaper-color-palette" />
+
+  <script>
+    import '../../scripts/color-palette';
+  </script>
+</Base>

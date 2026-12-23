@@ -68,6 +68,9 @@ const { palette = [], fullUrl, slug, thumbUrl } = Astro.props;
           >
             Tailwind
           </button>
+          <a class="copy-hex-btn" href={`/tools/wallpaper-color-palette/?bg=${slug}`}>
+            Match RGB lights
+          </a>
         </div>
       )}
       <span class="palette-hint" id="wp-palette-hint">Tap any swatch to copy</span>

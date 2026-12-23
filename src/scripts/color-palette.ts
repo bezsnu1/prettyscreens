@@ -1,0 +1,410 @@
+import {
+  buildCatalogColorLinks,
+  buildDeskLedPreset,
+  extractDominantPalette,
+  resolveColorPaletteBgFromIndex,
+  type ColorPaletteBgIndexItem,
+  type PaletteSwatch,
+} from '../lib/color-palette-math';
+
+interface GallerySample {
+  slug: string;
+  title: string;
+  thumb: string;
+  full: string;
+  color: string;
+}
+
+interface WindowWithToast extends Window {
+  whToast?: (msg: string) => void;
+}
+
+const win = window as WindowWithToast;
+const root = document.getElementById('color-palette-app');
+
+if (root) {
+  const samples: GallerySample[] = JSON.parse(root.dataset.samples || '[]');
+  const fileInput = document.getElementById('cp-file') as HTMLInputElement | null;
+  const uploadBtn = document.getElementById('cp-upload-btn') as HTMLButtonElement | null;
+  const stage = document.getElementById('cp-stage');
+  const canvas = document.getElementById('cp-canvas') as HTMLCanvasElement | null;
+  const sourceMetaEl = document.getElementById('cp-source-meta');
+  const statusEl = document.getElementById('cp-status');
+  const swatchesEl = document.getElementById('cp-swatches');
+  const ledGridEl = document.getElementById('cp-led-grid');
+  const catalogLinksEl = document.getElementById('cp-catalog-links');
+  const copyCssBtn = document.getElementById('cp-copy-css') as HTMLButtonElement | null;
+  const copyAllBtn = document.getElementById('cp-copy-all') as HTMLButtonElement | null;
+  const downloadBtn = document.getElementById('cp-download-card') as HTMLButtonElement | null;
+  const pickBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-cp-pick]'));
+
+  let currentImage: HTMLImageElement | null = null;
+  let currentTitle = 'Wallpaper Palette';
+  let currentSlug = 'wallpaper-palette';
+  let currentPalette: PaletteSwatch[] = [];
+  let loadSeq = 0;
+  let exporting = false;
+  const objectUrls: string[] = [];
+
+  const copyText = async (value: string, label: string, triggerBtn?: HTMLButtonElement) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      if (triggerBtn) {
+        const orig = triggerBtn.textContent || '';
+        triggerBtn.textContent = 'Copied!';
+        window.setTimeout(() => {
+          triggerBtn.textContent = orig;
+        }, 1200);
+      }
+      if (statusEl) statusEl.textContent = `Copied ${label}: ${value}`;
+      win.whToast?.(`Copied ${label}`);
+    } catch {
+      if (statusEl) statusEl.textContent = `${label}: ${value}`;
+    }
+  };
+
+  const renderPreviewCanvas = (im: HTMLImageElement) => {
+    if (!canvas) return;
+    const maxW = 960;
+    const scale = Math.min(1, maxW / Math.max(1, im.naturalWidth));
+    const w = Math.max(1, Math.round(im.naturalWidth * scale));
+    const h = Math.max(1, Math.round(im.naturalHeight * scale));
+    canvas.width = w;
+    canvas.height = h;
+    canvas.style.aspectRatio = `${w} / ${h}`;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.drawImage(im, 0, 0, w, h);
+    }
+  };
+
+  const renderSwatches = (palette: PaletteSwatch[]) => {
+    if (!swatchesEl) return;
+    swatchesEl.innerHTML = '';
+    for (const sw of palette) {
+      const card = document.createElement('div');
+      card.className = 'cp-swatch';
+
+      const chip = document.createElement('div');
+      chip.className = 'cp-swatch-fill';
+      chip.style.background = sw.hex;
+      chip.style.color = sw.textColor;
+
+      const roleEl = document.createElement('span');
+      roleEl.className = 'cp-swatch-role';
+      roleEl.textContent = sw.role;
+
+      const pctEl = document.createElement('span');
+      pctEl.className = 'cp-swatch-pct';
+      pctEl.textContent = `${sw.sharePct}%`;
+
+      const hexEl = document.createElement('strong');
+      hexEl.className = 'cp-swatch-hex';
+      hexEl.textContent = sw.hex;
+
+      chip.append(roleEl, pctEl, hexEl);
+
+      const btns = document.createElement('div');
+      btns.className = 'cp-swatch-btns';
+
+      const makeCopyBtn = (prefix: string, val: string) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cp-copy-chip';
+        b.textContent = `${prefix} ${val}`;
+        b.setAttribute('aria-label', `Copy ${prefix} ${val} for ${sw.role}`);
+        b.addEventListener('click', () => {
+          void copyText(val, `${sw.role} ${prefix}`, b);
+        });
+        return b;
+      };
+
+      btns.append(
+        makeCopyBtn('HEX', sw.hex),
+        makeCopyBtn('RGB', sw.rgbLabel),
+        makeCopyBtn('HSL', sw.hslLabel),
+      );
+
+      card.append(chip, btns);
+      swatchesEl.appendChild(card);
+    }
+  };
+
+  const renderLedAndLinks = (palette: PaletteSwatch[]) => {
+    const preset = buildDeskLedPreset(palette);
+    if (ledGridEl && preset) {
+      ledGridEl.innerHTML = '';
+      const entries = [
+        {
+          title: 'Wall-Wash / Bias LED (Govee · Hue)',
+          hint: 'Set at 35–55% brightness behind monitor',
+          swatch: preset.ambient,
+        },
+        {
+          title: 'Desk Accent / Windows 11 & Keyboard',
+          hint: 'Use for Accent Color or secondary LED strip',
+          swatch: preset.accent,
+        },
+        {
+          title: 'Deep Shadow / Night Base',
+          hint: 'Calm low-glare backdrop tone for OLED desks',
+          swatch: preset.shadow,
+        },
+      ];
+      for (const item of entries) {
+        const row = document.createElement('div');
+        row.className = 'cp-led-card';
+
+        const dot = document.createElement('span');
+        dot.className = 'cp-led-dot';
+        dot.style.background = item.swatch.hex;
+        dot.setAttribute('aria-hidden', 'true');
+
+        const info = document.createElement('div');
+        info.className = 'cp-led-info';
+        const strong = document.createElement('strong');
+        strong.textContent = item.title;
+        const small = document.createElement('span');
+        small.textContent = `${item.swatch.hex} · RGB(${item.swatch.rgbLabel}) — ${item.hint}`;
+        info.append(strong, small);
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'split-pill split-pill-sm';
+        copyBtn.textContent = 'Copy RGB';
+        copyBtn.addEventListener('click', () => {
+          void copyText(item.swatch.rgbLabel, `${item.title} RGB`, copyBtn);
+        });
+
+        row.append(dot, info, copyBtn);
+        ledGridEl.appendChild(row);
+      }
+    }
+
+    if (catalogLinksEl) {
+      catalogLinksEl.innerHTML = '';
+      const links = buildCatalogColorLinks(palette);
+      for (const link of links) {
+        const a = document.createElement('a');
+        a.href = link.href;
+        a.className = link.kind === 'color' ? 'btn secondary' : 'split-pill';
+        a.textContent = `${link.label} →`;
+        catalogLinksEl.appendChild(a);
+      }
+    }
+  };
+
+  const analyzeImage = (im: HTMLImageElement) => {
+    const maxDim = 160;
+    const scale = Math.min(1, maxDim / Math.max(1, im.naturalWidth, im.naturalHeight));
+    const sw = Math.max(1, Math.round(im.naturalWidth * scale));
+    const sh = Math.max(1, Math.round(im.naturalHeight * scale));
+    const off = document.createElement('canvas');
+    off.width = sw;
+    off.height = sh;
+    try {
+      const ctx = off.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return;
+      ctx.drawImage(im, 0, 0, sw, sh);
+      const rgba = ctx.getImageData(0, 0, sw, sh).data;
+      currentPalette = extractDominantPalette(rgba, 5);
+      renderSwatches(currentPalette);
+      renderLedAndLinks(currentPalette);
+    } finally {
+      off.width = 0;
+      off.height = 0;
+    }
+  };
+
+  const loadSource = (src: string, label: string, slugName: string) => {
+    const seq = ++loadSeq;
+    if (statusEl) statusEl.textContent = `Analyzing “${label}”…`;
+    const im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = () => {
+      if (seq !== loadSeq) return;
+      currentImage = im;
+      currentTitle = label;
+      currentSlug = slugName;
+      renderPreviewCanvas(im);
+      analyzeImage(im);
+      if (sourceMetaEl) sourceMetaEl.textContent = `${label} · ${im.naturalWidth}×${im.naturalHeight}`;
+      if (statusEl) statusEl.textContent = 'Extracted 5 dominant colors locally in your browser. Click any code to copy.';
+    };
+    im.onerror = () => {
+      if (seq !== loadSeq) return;
+      if (statusEl) statusEl.textContent = 'Could not load image. Try uploading a local PNG, JPG, or WebP.';
+    };
+    im.src = src;
+  };
+
+  const handleFile = (file: File) => {
+    if (!file.type.startsWith('image/')) {
+      if (statusEl) statusEl.textContent = 'Please drop a PNG, JPG, WebP, or AVIF image.';
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    objectUrls.push(url);
+    pickBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    const cleanName = file.name.replace(/\.[^.]+$/, '').replace(/[^a-z0-9-_]+/gi, '-').toLowerCase() || 'palette';
+    loadSource(url, file.name, cleanName);
+  };
+
+  const exportPaletteCard = async () => {
+    if (!currentImage || currentPalette.length === 0 || exporting) return;
+    exporting = true;
+    if (downloadBtn) downloadBtn.disabled = true;
+    if (statusEl) statusEl.textContent = 'Rendering 1200×630 Palette Card PNG…';
+    const out = document.createElement('canvas');
+    out.width = 1200;
+    out.height = 630;
+    try {
+      const ctx = out.getContext('2d');
+      if (!ctx) throw new Error('Canvas unavailable');
+
+      // Dark clean editorial frame
+      ctx.fillStyle = '#0c0d10';
+      ctx.fillRect(0, 0, 1200, 630);
+
+      // Top image preview (cover crop inside 1136x376)
+      const pad = 32;
+      const imgW = 1200 - pad * 2;
+      const imgH = 376;
+      const scale = Math.max(imgW / currentImage.naturalWidth, imgH / currentImage.naturalHeight);
+      const sw = imgW / scale;
+      const sh = imgH / scale;
+      const sx = (currentImage.naturalWidth - sw) / 2;
+      const sy = (currentImage.naturalHeight - sh) / 2;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, imgW, imgH, 16);
+      ctx.clip();
+      ctx.drawImage(currentImage, sx, sy, sw, sh, pad, pad, imgW, imgH);
+      ctx.restore();
+
+      // 5 swatch columns below
+      const stripY = pad + imgH + 22;
+      const stripH = 148;
+      const gap = 14;
+      const colW = (imgW - gap * (currentPalette.length - 1)) / currentPalette.length;
+
+      currentPalette.forEach((s, i) => {
+        const x = pad + i * (colW + gap);
+        ctx.fillStyle = s.hex;
+        ctx.beginPath();
+        ctx.roundRect(x, stripY, colW, stripH, 12);
+        ctx.fill();
+
+        ctx.fillStyle = s.textColor;
+        ctx.font = '700 22px -apple-system, BlinkMacSystemFont, "Inter Variable", sans-serif';
+        ctx.fillText(s.hex, x + 14, stripY + 38);
+        ctx.font = '500 14px -apple-system, BlinkMacSystemFont, "Inter Variable", sans-serif';
+        ctx.fillText(`RGB ${s.rgbLabel}`, x + 14, stripY + 64);
+        ctx.fillText(s.role, x + 14, stripY + 126);
+      });
+
+      // Footer caption
+      ctx.fillStyle = 'rgba(255,255,255,0.62)';
+      ctx.font = '500 14px -apple-system, BlinkMacSystemFont, "Inter Variable", sans-serif';
+      const titleClip = currentTitle.length > 68 ? `${currentTitle.slice(0, 67)}…` : currentTitle;
+      ctx.fillText(`${titleClip}  ·  prettyscreens.com/tools/wallpaper-color-palette`, pad, 608);
+
+      const blob = await new Promise<Blob | null>((resolve) => out.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('PNG encode failed');
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${currentSlug}-color-palette-card.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+      if (statusEl) statusEl.textContent = `Downloaded ${currentSlug}-color-palette-card.png (1200×630).`;
+      win.whToast?.('Saved Palette Card PNG');
+    } catch {
+      if (statusEl) statusEl.textContent = 'Could not export palette card. Try again.';
+    } finally {
+      out.width = 0;
+      out.height = 0;
+      exporting = false;
+      if (downloadBtn) downloadBtn.disabled = false;
+    }
+  };
+
+  uploadBtn?.addEventListener('click', () => fileInput?.click());
+  fileInput?.addEventListener('change', () => {
+    const f = fileInput.files?.[0];
+    if (f) handleFile(f);
+    fileInput.value = '';
+  });
+  stage?.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    stage.classList.add('is-dragover');
+  });
+  stage?.addEventListener('dragleave', () => stage.classList.remove('is-dragover'));
+  stage?.addEventListener('drop', (e) => {
+    e.preventDefault();
+    stage.classList.remove('is-dragover');
+    const f = e.dataTransfer?.files?.[0];
+    if (f) handleFile(f);
+  });
+
+  pickBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const slug = btn.dataset.cpPick;
+      const sample = samples.find((s) => s.slug === slug);
+      if (!sample) return;
+      pickBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      loadSource(sample.full, sample.title, sample.slug);
+    });
+  });
+
+  copyCssBtn?.addEventListener('click', () => {
+    const preset = buildDeskLedPreset(currentPalette);
+    if (preset) void copyText(preset.cssBlock, 'CSS variables', copyCssBtn);
+  });
+  copyAllBtn?.addEventListener('click', () => {
+    const preset = buildDeskLedPreset(currentPalette);
+    if (preset) void copyText(preset.plainText, 'Full palette', copyAllBtn);
+  });
+  downloadBtn?.addEventListener('click', () => {
+    void exportPaletteCard();
+  });
+
+  window.addEventListener('pagehide', () => {
+    objectUrls.forEach((u) => URL.revokeObjectURL(u));
+    objectUrls.length = 0;
+  });
+
+  const init = async () => {
+    const bgParam = new URLSearchParams(window.location.search).get('bg')?.trim() || '';
+    if (bgParam) {
+      const localMatch = samples.find((s) => s.slug === bgParam);
+      if (localMatch) {
+        pickBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cpPick === localMatch.slug)));
+        loadSource(localMatch.full, localMatch.title, localMatch.slug);
+        return;
+      }
+      try {
+        const idxUrl = document.documentElement.dataset.searchIndex || '/search-index.json';
+        const res = await fetch(idxUrl);
+        if (res.ok) {
+          const items: ColorPaletteBgIndexItem[] = await res.json();
+          const resolved = resolveColorPaletteBgFromIndex(bgParam, items);
+          if (resolved) {
+            pickBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+            loadSource(resolved.full, resolved.title, resolved.slug);
+            return;
+          }
+        }
+      } catch {
+        // Fallback to default sample
+      }
+    }
+    if (samples[0]) {
+      loadSource(samples[0].full, samples[0].title, samples[0].slug);
+    }
+  };
+  void init();
+}

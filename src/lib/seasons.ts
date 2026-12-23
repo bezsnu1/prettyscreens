@@ -27,6 +27,7 @@ export interface Season {
   /** Months (1–12) in which the homepage links to the page */
   months: number[];
   related: { href: string; label: string }[];
+  faqs?: { q: string; a: string }[];
 }
 
 export const MIN_ITEMS = 6;
@@ -140,9 +141,9 @@ export const SEASONS: Season[] = [
   {
     slug: 'summer',
     name: 'Summer',
-    title: 'Summer Wallpapers – Sunlit Coast, Meadows & Warm 4K',
+    title: 'Free Summer Wallpapers: 4K Coast, Lagoons & Phone',
     description:
-      'Free summer wallpapers for desktop and phone: turquoise lagoons, sunlit meadows, lavender fields and warm coastal sunsets in 4K. No watermarks.',
+      'Download free summer wallpapers in true 4K and QHD+ phone sizes: turquoise lagoons, sunlit coasts, and warm golden-hour skies. Zero watermarks.',
     h1: 'Summer wallpapers',
     intro: [
       'Warm daylight and open horizons bring instant energy to a screen without turning it into a crowded travel poster. This summer collection gathers sunlit wildflower meadows, turquoise lagoons, Mediterranean olive groves and golden-hour lavender fields shot with clean framing so icons and widgets stay easy to scan.',
@@ -161,6 +162,20 @@ export const SEASONS: Season[] = [
       { href: '/category/nature/', label: 'Nature wallpapers' },
       { href: '/light/', label: 'Bright & light mode wallpapers' },
       { href: '/4k/', label: 'True 4K wallpapers' },
+    ],
+    faqs: [
+      {
+        q: 'Which summer wallpapers stay readable behind bright phone lock-screen clocks?',
+        a: 'Choose tall coastal skies, soft morning horizons, or twilight water scenes with uncluttered space in the upper third so white or dark clock digits stay sharp even in outdoor sunlight.',
+      },
+      {
+        q: 'Are all summer desktop wallpapers true 4K resolution?',
+        a: 'Yes. Desktop summer scenes are available up to native 3840x2160 UHD (and downscaled 1440p/1080p sizes), checked at 100% zoom with zero watermarks or sign-up.',
+      },
+      {
+        q: 'Do bright summer wallpapers work well with Light Mode and Dark Mode?',
+        a: 'Turquoise lagoons and sunlit meadows pair naturally with Light Mode desktops, while warm golden-hour silhouettes and dusk coasts keep Dark Mode icons comfortable at night.',
+      },
     ],
   },
   {

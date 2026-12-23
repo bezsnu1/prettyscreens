@@ -116,6 +116,8 @@ const jsonLd = [
         {activePhoneHub && <a href={`/phone/${activePhoneHub.hub.slug}/`}>{meta.label} Phone ({activePhoneHub.items.length})</a>}.
       </>
     )}
+    {' '}Have a wallpaper already? Extract its 5 HEX/RGB desk-light colors with our{' '}
+    <a href="/tools/wallpaper-color-palette/">Wallpaper Color Palette Matcher</a>.
   </p>
 
   <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />

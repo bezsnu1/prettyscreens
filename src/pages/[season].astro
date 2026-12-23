@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
 import Ad from '../components/Ad.astro';
+import HubFaq from '../components/HubFaq.astro';
 import { getBrowseWallpapers, img } from '../lib/utils';
 import { builtSeasons, type Season } from '../lib/seasons';
 
@@ -23,7 +24,7 @@ const otherHrefs = new Set(others.map((o) => `/${o.slug}/`));
 const relatedLinks = s.related.filter((r) => !otherHrefs.has(r.href));
 const cover = items.find((w) => w.data.orientation === 'landscape') ?? items[0];
 
-const jsonLd = [
+const jsonLd: Record<string, unknown>[] = [
   {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -49,6 +50,18 @@ const jsonLd = [
     },
   },
 ];
+
+if (s.faqs && s.faqs.length > 0) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: s.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  });
+}
 ---
 <Base title={s.title} description={s.description} image={cover ? img(cover.data.preview) : undefined} jsonLd={jsonLd}>
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -80,6 +93,8 @@ const jsonLd = [
       {s.tips.map((t) => <li>{t}</li>)}
     </ul>
   </section>
+
+  {s.faqs && s.faqs.length > 0 && <HubFaq items={s.faqs} id={`faq-${s.slug}`} />}
 
   <section class="season-more" aria-labelledby="season-more-heading">
     <h2 id="season-more-heading">Keep browsing</h2>

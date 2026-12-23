@@ -2526,13 +2526,23 @@ export const TOP_TAG_OVERRIDES: Record<string, TagSeoOverride> = {
     ],
   },
   cozy: {
-    title: 'Cozy Wallpapers – Free 4K Desktop & Phone (No Sign-Up)',
+    title: 'Free Cozy Wallpapers: Warm 4K Backgrounds & Phone',
     description: (n, n4k) =>
-      `Browse ${n} free cozy wallpapers${n4k > 0 ? ` (${n4k} in true 4K)` : ''} for desktop and phone: warm lamp light, rainy windows, and calm interiors. No watermarks, no sign-up.`,
+      `Download ${n} free cozy background wallpapers${n4k > 0 ? ` (${n4k} in 4K)` : ''}: warm lamp light, rainy windows, and calm autumn interiors. Zero watermarks.`,
     collections: [
       { href: '/collections/cozy-aesthetic-desktop/', label: 'Cozy & Editorial Aesthetic Desktop' },
       { href: '/collections/cozy-winter-desktop/', label: 'Cozy Winter Desktop' },
       { href: '/collections/warm-golden-hour/', label: 'Warm & Golden Hour' },
+    ],
+  },
+  warm: {
+    title: 'Free Warm Wallpapers: Golden Hour, Amber & Cozy 4K',
+    description: (n, n4k) =>
+      `Browse ${n} free warm aesthetic wallpapers${n4k > 0 ? ` (${n4k} in 4K)` : ''}: golden-hour light, amber sunsets, and terracotta minimalism for desktop & phone.`,
+    collections: [
+      { href: '/collections/warm-golden-hour/', label: 'Warm & Golden Hour' },
+      { href: '/collections/warm-neutral-beige-aesthetic/', label: 'Warm Neutral & Beige' },
+      { href: '/collections/cozy-aesthetic-desktop/', label: 'Cozy & Editorial Aesthetic Desktop' },
     ],
   },
   winter: {
