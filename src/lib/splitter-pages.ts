@@ -14,7 +14,7 @@ export interface SplitterPageDef {
   breadcrumbLabel: string;
   defaultPreset: string;
   defaultBezel: number;
-  defaultPickerTab: '32-9' | '4k';
+  defaultPickerTab: 'all' | '32-9' | '21-9' | '4k';
   title: string;
   description: string;
   h1: string;
@@ -38,7 +38,7 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
     breadcrumbLabel: 'Dual-Monitor Splitter',
     defaultPreset: 'dual-1440p',
     defaultBezel: 40,
-    defaultPickerTab: '32-9',
+    defaultPickerTab: 'all',
     title: 'Dual-Monitor Wallpaper Splitter – Free 32:9 & Mixed Tool',
     description:
       'Split any 32:9 panorama or photo for 2-3 monitors on Mac & Windows. Mixed sizes, vertical+horizontal, bezel gap & ZIP export. 100% local.',

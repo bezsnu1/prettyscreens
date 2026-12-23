@@ -20,6 +20,14 @@ import {
   type SplitArrangement,
   type VerticalAlign,
 } from '../lib/tools-math';
+import {
+  drawFromShuffleDeck,
+  filterSplitterPool,
+  getSplitterFormatBadge,
+  shuffleList,
+  stepInPool,
+  type SplitterPickerCategory,
+} from '../lib/splitter-pool';
 import { escHtml, getSearchIndexUrl, type SearchIndexItem } from './shared';
 
 interface ScreenDetailedLike {
@@ -59,6 +67,16 @@ if (root) {
   const dimOut = document.getElementById('split-dim-out');
   const flipBtn = document.getElementById('split-flip-btn') as HTMLButtonElement | null;
   const resetBtn = document.getElementById('split-reset-btn') as HTMLButtonElement | null;
+  const prevBtn = document.getElementById('split-prev-btn') as HTMLButtonElement | null;
+  const randomBtn = document.getElementById('split-random-btn') as HTMLButtonElement | null;
+  const nextBtn = document.getElementById('split-next-btn') as HTMLButtonElement | null;
+  const qZoomOutBtn = document.getElementById('split-qzoom-out') as HTMLButtonElement | null;
+  const qZoomValBtn = document.getElementById('split-qzoom-val') as HTMLButtonElement | null;
+  const qZoomInBtn = document.getElementById('split-qzoom-in') as HTMLButtonElement | null;
+  const qBezelBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-qbezel]'));
+  const pickerSearchInput = document.getElementById('split-picker-search') as HTMLInputElement | null;
+  const pickerShuffleBtn = document.getElementById('split-picker-shuffle') as HTMLButtonElement | null;
+  const pickerCountEl = document.getElementById('split-picker-count');
   const dlZipBtn = document.getElementById('split-dl-zip') as HTMLButtonElement | null;
   const dlZipTitle = document.getElementById('split-dl-zip-title');
   const dlSpanBtn = document.getElementById('split-dl-span') as HTMLButtonElement | null;
@@ -97,6 +115,7 @@ if (root) {
 
   const defaultPresetId = root.getAttribute('data-default-preset') || 'dual-1440p';
   const defaultBezelVal = clampBezelGap(Number(root.getAttribute('data-default-bezel') || '40'));
+  const defaultPickerCat = (root.getAttribute('data-default-picker') || 'all') as SplitterPickerCategory;
   const defaultStageMode: 'frame' | 'arrange' =
     root.getAttribute('data-default-stage-mode') === 'arrange' ? 'arrange' : 'frame';
 
@@ -131,7 +150,7 @@ if (root) {
       stageTipEl.textContent =
         next === 'arrange'
           ? 'Drag any monitor to arrange · Edges snap automatically'
-          : 'Drag to pan photo · Scroll over preview to zoom';
+          : 'Drag to pan · Scroll to zoom · Press R for random';
     }
     renderPreview();
   };
@@ -242,6 +261,10 @@ if (root) {
     if (sumBezelEl) sumBezelEl.textContent = `${layout.bezelGap}px`;
     if (sumZoomEl) sumZoomEl.textContent = `${layout.zoom}%`;
     if (sumFmtEl) sumFmtEl.textContent = format.toUpperCase();
+    if (qZoomValBtn) qZoomValBtn.textContent = `${layout.zoom}%`;
+    qBezelBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-qbezel')) === layout.bezelGap));
+    });
     if (flipBtn) flipBtn.setAttribute('aria-pressed', String(flipH));
 
     monCards.forEach((m, idx) => {
@@ -776,6 +799,28 @@ if (root) {
     inp?.addEventListener('input', renderPreview);
   });
 
+  // Quick 1-click Zoom (- / 100% / +) & Bezel (0 / 40 / 80 px) bar below canvas
+  const stepQuickZoom = (delta: number) => {
+    if (!zoomInput) return;
+    const next = clampZoomPct(Number(zoomInput.value) + delta);
+    zoomInput.value = String(next);
+    renderPreview();
+  };
+  qZoomOutBtn?.addEventListener('click', () => stepQuickZoom(-10));
+  qZoomInBtn?.addEventListener('click', () => stepQuickZoom(10));
+  qZoomValBtn?.addEventListener('click', () => {
+    if (!zoomInput) return;
+    zoomInput.value = '100';
+    renderPreview();
+  });
+  qBezelBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!bezelInput) return;
+      bezelInput.value = String(clampBezelGap(Number(btn.getAttribute('data-qbezel') || '0')));
+      renderPreview();
+    });
+  });
+
   alignBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       align = (btn.getAttribute('data-split-align') as VerticalAlign) || 'center';
@@ -1125,17 +1170,49 @@ if (root) {
 
   const pickerMoreBtn = document.getElementById('split-picker-more') as HTMLButtonElement | null;
   const PICKER_PAGE_SIZE = 24;
+  let activeCategory: SplitterPickerCategory = defaultPickerCat;
+  let activeQuery = '';
   let activeCatItems: SearchIndexItem[] = [];
   let activeCatShown = PICKER_PAGE_SIZE;
+  let shuffleDeckQueue: string[] = [];
+
+  const isTallPreferred = (): boolean =>
+    arrangement === 'stacked' || getMonitors().some((m) => m.height > m.width);
+
+  const highlightPickerSlug = (slug: string) => {
+    if (!pickerGrid) return;
+    pickerGrid.querySelectorAll<HTMLButtonElement>('[data-split-pick]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-slug') === slug));
+    });
+  };
+
+  const updatePickerCount = (count: number) => {
+    if (pickerCountEl) {
+      pickerCountEl.textContent = `${count} ${count === 1 ? 'wallpaper' : 'wallpapers'}`;
+    }
+  };
 
   const renderPickerSlice = () => {
     if (!pickerGrid) return;
+    updatePickerCount(activeCatItems.length);
+    if (!activeCatItems.length) {
+      const qLabel = activeQuery.trim();
+      pickerGrid.innerHTML = `<p class="split-picker-empty">${
+        qLabel
+          ? `No wallpapers match “${escHtml(qLabel)}”. Try another keyword or switch to All Wide.`
+          : 'No wallpapers in this category yet.'
+      }</p>`;
+      if (pickerMoreBtn) pickerMoreBtn.hidden = true;
+      return;
+    }
+
     const slice = activeCatItems.slice(0, activeCatShown);
     pickerGrid.innerHTML = slice
       .map((w) => {
         const full = fullUrlOf(w);
         const active = w.slug === currentSlug ? 'true' : 'false';
-        return `<button type="button" class="split-pick" data-split-pick data-src="${escHtml(full)}" data-slug="${escHtml(w.slug)}" data-title="${escHtml(w.title)}" aria-pressed="${active}" aria-label="Load ${escHtml(w.title)} (${w.width}×${w.height}) into splitter" title="${escHtml(w.title)} (${w.width}×${w.height})"><img src="${escHtml(w.thumb)}" alt="${escHtml(w.title)}" width="320" height="110" loading="lazy" decoding="async" /></button>`;
+        const badge = getSplitterFormatBadge(w.width, w.height);
+        return `<button type="button" class="split-pick" data-split-pick data-src="${escHtml(full)}" data-slug="${escHtml(w.slug)}" data-title="${escHtml(w.title)}" aria-pressed="${active}" aria-label="Load ${escHtml(w.title)} (${w.width}×${w.height}) into splitter" title="${escHtml(w.title)} (${w.width}×${w.height})"><img src="${escHtml(w.thumb)}" alt="${escHtml(w.title)}" width="320" height="110" loading="lazy" decoding="async" /><span class="split-pick-badge" aria-hidden="true">${badge}</span></button>`;
       })
       .join('');
     bindPickerButtons();
@@ -1148,50 +1225,110 @@ if (root) {
     }
   };
 
-  pickerMoreBtn?.addEventListener('click', () => {
+  const rebuildActivePool = async (render = true): Promise<SearchIndexItem[]> => {
+    const list = await loadCatalog();
+    activeCatItems = filterSplitterPool(list, {
+      category: activeCategory,
+      query: activeQuery,
+      preferTall: isTallPreferred(),
+    });
+    shuffleDeckQueue = [];
+    if (render) {
+      activeCatShown = PICKER_PAGE_SIZE;
+      renderPickerSlice();
+    }
+    return activeCatItems;
+  };
+
+  const ensureActivePool = async (): Promise<SearchIndexItem[]> => {
+    if (catalogCache && activeCatItems.length > 0) return activeCatItems;
+    if (catalogCache && activeQuery.trim()) return activeCatItems;
+    return rebuildActivePool(false);
+  };
+
+  const loadCatalogItem = (item: SearchIndexItem) => {
+    highlightPickerSlug(item.slug);
+    loadImageSource(fullUrlOf(item), item.slug, item.title, false);
+  };
+
+  const pickRandomWallpaper = async () => {
+    const pool = await ensureActivePool();
+    if (!pool.length) {
+      setStatus('No matching wallpapers to pick from. Clear search or switch to All Wide.');
+      return;
+    }
+    const { slug, queue } = drawFromShuffleDeck(
+      pool.map((w) => w.slug),
+      currentSlug,
+      shuffleDeckQueue,
+    );
+    shuffleDeckQueue = queue;
+    const picked = pool.find((w) => w.slug === slug) || pool[0];
+    if (picked) loadCatalogItem(picked);
+  };
+
+  const stepWallpaper = async (delta: -1 | 1) => {
+    const pool = await ensureActivePool();
+    if (!pool.length) return;
+    const nextSlug = stepInPool(
+      pool.map((w) => w.slug),
+      currentSlug,
+      delta,
+    );
+    const picked = pool.find((w) => w.slug === nextSlug) || pool[0];
+    if (picked) loadCatalogItem(picked);
+  };
+
+  randomBtn?.addEventListener('click', () => {
+    void pickRandomWallpaper();
+  });
+  prevBtn?.addEventListener('click', () => {
+    void stepWallpaper(-1);
+  });
+  nextBtn?.addEventListener('click', () => {
+    void stepWallpaper(1);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key.toLowerCase() !== 'r' || e.metaKey || e.ctrlKey || e.altKey) return;
+    const activeEl = document.activeElement as HTMLElement | null;
+    const tag = (activeEl?.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || activeEl?.isContentEditable) return;
+    e.preventDefault();
+    void pickRandomWallpaper();
+  });
+
+  pickerShuffleBtn?.addEventListener('click', async () => {
+    const pool = await ensureActivePool();
+    if (!pool.length) return;
+    activeCatItems = shuffleList(pool);
+    shuffleDeckQueue = [];
+    activeCatShown = PICKER_PAGE_SIZE;
+    renderPickerSlice();
+    setStatus(`Shuffled ${activeCatItems.length} wallpapers.`);
+  });
+
+  pickerSearchInput?.addEventListener('input', () => {
+    activeQuery = pickerSearchInput.value || '';
+    void rebuildActivePool(true);
+  });
+
+  pickerMoreBtn?.addEventListener('click', async () => {
+    if (!catalogCache || !activeCatItems.length) {
+      await ensureActivePool();
+      activeCatShown = PICKER_PAGE_SIZE * 2;
+      renderPickerSlice();
+      return;
+    }
     activeCatShown += PICKER_PAGE_SIZE;
     renderPickerSlice();
   });
 
   pickerCatBtns.forEach((catBtn) => {
-    catBtn.addEventListener('click', async () => {
-      const cat = catBtn.getAttribute('data-picker-cat') || '32-9';
+    catBtn.addEventListener('click', () => {
+      activeCategory = (catBtn.getAttribute('data-picker-cat') || 'all') as SplitterPickerCategory;
       pickerCatBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === catBtn)));
-      const list = await loadCatalog();
-      if (!pickerGrid || !list.length) return;
-
-      const filteredRaw = list.filter((w) => {
-        const r = w.width / Math.max(1, w.height);
-        const tags = (w.tags || []).map((t) => t.toLowerCase());
-        const hay = `${w.slug} ${w.title} ${tags.join(' ')}`.toLowerCase();
-        if (cat === '32-9') return r >= 2.8;
-        if (cat === '4k') return r < 2.8 && ((r >= 2.0 && w.width >= 3440) || w.width >= 3840);
-        if (cat === 'dark') return w.category === 'dark' || tags.includes('amoled') || tags.includes('oled');
-        if (cat === 'cars') return w.category === 'cars' || /\b(car|cars|automotive|coupe|gt|roadster|fastback)\b/.test(hay);
-        return w.category === cat;
-      });
-
-      activeCatItems =
-        cat === '4k'
-          ? (() => {
-              const ultrawide = filteredRaw.filter((w) => w.width / Math.max(1, w.height) >= 2.0);
-              const standard4k = filteredRaw.filter((w) => w.width / Math.max(1, w.height) < 2.0);
-              const mix: SearchIndexItem[] = [];
-              const maxLen = Math.max(ultrawide.length, standard4k.length);
-              for (let i = 0; i < maxLen; i++) {
-                if (ultrawide[i]) mix.push(ultrawide[i]);
-                if (standard4k[i]) mix.push(standard4k[i]);
-              }
-              return mix;
-            })()
-          : filteredRaw.sort((a, b) => {
-              const ra = a.width / Math.max(1, a.height) >= 2.8 ? 1 : 0;
-              const rb = b.width / Math.max(1, b.height) >= 2.8 ? 1 : 0;
-              return rb - ra || b.width - a.width;
-            });
-
-      activeCatShown = PICKER_PAGE_SIZE;
-      renderPickerSlice();
+      void rebuildActivePool(true);
     });
   });
 
