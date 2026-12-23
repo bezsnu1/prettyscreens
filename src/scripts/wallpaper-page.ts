@@ -1,4 +1,5 @@
 import { getSearchIndexUrl, trackHit } from './shared';
+import { handleCrossOriginDownload } from './download-helper';
 import { trackLocalTaste, type TasteSignalInput } from '../lib/home-rank';
 import {
   matchesContextPill,
@@ -588,6 +589,7 @@ if (sizeSelect && dlPrimary) {
       const slug = dlPrimary.getAttribute('data-slug') || currentSlug || '';
       if (slug) trackHit(slug, 'download', getSelectedTarget().variant);
       if (pageTasteItem) trackLocalTaste(pageTasteItem, 'download');
+      handleCrossOriginDownload(stickyDlLink, e);
       return;
     }
     e.preventDefault();
@@ -602,6 +604,7 @@ if (sizeSelect && dlPrimary) {
     }
     if (currentSlug) trackHit(currentSlug, 'download', lightboxDl.getAttribute('data-dl-variant') || 'original');
     if (pageTasteItem) trackLocalTaste(pageTasteItem, 'download');
+    handleCrossOriginDownload(lightboxDl, e);
   });
 
   dimDlBtn?.addEventListener('click', () => {
@@ -627,6 +630,7 @@ if (sizeSelect && dlPrimary) {
       const slug = dlPrimary.getAttribute('data-slug') || currentSlug || '';
       if (slug) trackHit(slug, 'download', getSelectedTarget().variant);
       if (pageTasteItem) trackLocalTaste(pageTasteItem, 'download');
+      handleCrossOriginDownload(dlPrimary, e);
       return;
     }
     e.preventDefault();

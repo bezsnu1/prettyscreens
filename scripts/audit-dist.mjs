@@ -40,6 +40,9 @@ for (const f of required) {
 }
 
 const allDistFiles = walk(DIST);
+if (allDistFiles.length >= 18000) {
+  errors.push(`dist/ file count (${allDistFiles.length}) reached the 18,000 safety limit (Cloudflare Workers cap is 20,000)`);
+}
 const htmlFiles = allDistFiles.filter((f) => f.endsWith('.html'));
 let missingAlt = 0;
 let missingDims = 0;
@@ -55,6 +58,7 @@ let titleOutOfRange = 0;
 let descOutOfRange = 0;
 let heaviestHtml = { file: '', size: 0 };
 let cardsAllKB = 0;
+let homeMoreKB = 0;
 
 const SECRET_RE = /\b(sk-[A-Za-z0-9]{24,}|AIza[0-9A-Za-z\-_]{35}|ghp_[A-Za-z0-9]{36})\b/;
 
@@ -72,9 +76,11 @@ for (const file of htmlFiles) {
   const rel = path.relative(ROOT, file);
   const size = fs.statSync(file).size;
   const html = fs.readFileSync(file, 'utf8');
-  // The full card list is not a page and is fetched only when a visitor filters or sorts, so it has
-  // its own budget on the compressed (transferred) size; every other file counts as a page.
-  if (path.basename(path.dirname(file)) === 'cards-all') cardsAllKB = zlib.brotliCompressSync(html).length / 1024;
+  // Fragment endpoints (/cards-all/, /home-more/) are fetched on demand, not full pages;
+  // check their compressed (Brotli) transfer size instead of raw HTML weight.
+  const dirName = path.basename(path.dirname(file));
+  if (dirName === 'cards-all') cardsAllKB = zlib.brotliCompressSync(html).length / 1024;
+  else if (dirName === 'home-more') homeMoreKB = zlib.brotliCompressSync(html).length / 1024;
   else if (size > heaviestHtml.size) heaviestHtml = { file: rel, size };
 
   // Check JSON-LD validity (Item 88)
@@ -287,6 +293,7 @@ if (iconBtnsMissingLabel > 0) warnings.push(`${iconBtnsMissingLabel} icon-only b
 if (titleOutOfRange > 0) warnings.push(`${titleOutOfRange} page(s) have <title> outside 15-80 chars`);
 if (descOutOfRange > 0) warnings.push(`${descOutOfRange} page(s) have meta description outside 80-200 chars`);
 if (cardsAllKB > 150) errors.push(`/cards-all/ is ${cardsAllKB.toFixed(1)} KB compressed, over its 150 KB budget`);
+if (homeMoreKB > 80) errors.push(`/home-more/ is ${homeMoreKB.toFixed(1)} KB compressed, over its 80 KB budget`);
 if (heaviestHtml.size > 320 * 1024) errors.push(`Heaviest HTML (${heaviestHtml.file}: ${(heaviestHtml.size / 1024).toFixed(1)} KB) exceeds 320 KB hard budget`);
 
 // CSS & JS budgets (Items 77, 100)
@@ -333,8 +340,9 @@ let maxThumbSlug = '';
 let prevCount = 0;
 let prevSum = 0;
 let maxPrev = 0;
-if (fs.existsSync(wpDir)) {
-  for (const slug of fs.readdirSync(wpDir)) {
+const localWpSlugs = fs.existsSync(wpDir) ? fs.readdirSync(wpDir) : [];
+if (localWpSlugs.length > 0) {
+  for (const slug of localWpSlugs) {
     const t = path.join(wpDir, slug, 'thumb.webp');
     const a = path.join(wpDir, slug, 'thumb.avif');
     const p = path.join(wpDir, slug, 'preview.webp');
@@ -350,6 +358,27 @@ if (fs.existsSync(wpDir)) {
       prevCount++;
       prevSum += s;
       if (s > maxPrev) maxPrev = s;
+    }
+  }
+} else {
+  const manifestPath = path.join(ROOT, 'src', 'data', 'media-manifest.json');
+  if (fs.existsSync(manifestPath)) {
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    for (const [slug, files] of Object.entries(manifest)) {
+      if (!files || typeof files !== 'object') continue;
+      if (typeof files['thumb.webp'] === 'number') {
+        const s = files['thumb.webp'];
+        thumbCount++;
+        thumbSum += s;
+        if (s > maxThumb) { maxThumb = s; maxThumbSlug = slug; }
+      }
+      if (typeof files['thumb.avif'] === 'number') avifSum += files['thumb.avif'];
+      if (typeof files['preview.webp'] === 'number') {
+        const s = files['preview.webp'];
+        prevCount++;
+        prevSum += s;
+        if (s > maxPrev) maxPrev = s;
+      }
     }
   }
 }
@@ -378,5 +407,5 @@ console.log(
   `  Budgets: Global CSS ${(baseCssBytes / 1024).toFixed(1)} KB | Wallpaper CSS ${(wpCssBytes / 1024).toFixed(1)} KB | Studio CSS ${(studioCssBytes / 1024).toFixed(1)} KB | Discover CSS ${(discoverCssBytes / 1024).toFixed(1)} KB | Total CSS ${(totalCssBytes / 1024).toFixed(1)} KB | search-index ${searchIdxKB} KB`
 );
 console.log(
-  `  Weights: dist/ ${(totalDistBytes / (1024 * 1024)).toFixed(1)} MB | heaviest HTML ${(heaviestHtml.size / 1024).toFixed(1)} KB (${heaviestHtml.file}) | heaviest JS ${(heaviestJs.size / 1024).toFixed(1)} KB | thumb avg ${avgThumbKB} KB (AVIF -${avifSavePct}%) / max ${maxThumbKB} KB | preview avg ${avgPrevKB} KB / max ${maxPrevKB} KB`
+  `  Weights: dist/ ${(totalDistBytes / (1024 * 1024)).toFixed(1)} MB (${allDistFiles.length} files) | heaviest HTML ${(heaviestHtml.size / 1024).toFixed(1)} KB (${heaviestHtml.file}) | heaviest JS ${(heaviestJs.size / 1024).toFixed(1)} KB | thumb avg ${avgThumbKB} KB (AVIF -${avifSavePct}%) / max ${maxThumbKB} KB | preview avg ${avgPrevKB} KB / max ${maxPrevKB} KB`
 );

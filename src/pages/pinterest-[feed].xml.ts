@@ -1,7 +1,6 @@
 // Thematic RSS 2.0 feeds for Pinterest's "auto-publish from RSS": vertical 1000x1500 pin.jpg
 // enclosures split by topic/board, capped at 100 newest active wallpapers per feed.
-import fs from 'node:fs';
-import path from 'node:path';
+import { mediaFileExists, mediaFileSize } from '../lib/media-manifest';
 import type { APIRoute, GetStaticPaths } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import { SITE } from '../site.config.mjs';
@@ -48,10 +47,10 @@ export const GET: APIRoute = async ({ site, props }) => {
   });
 
   const items = filtered
-    .map((wp) => ({ wp, file: path.join(process.cwd(), 'public', 'wallpapers', wp.id, 'pin.jpg') }))
-    .filter(({ file }) => fs.existsSync(file))
+    .map((wp) => ({ wp, pinRel: `/wallpapers/${wp.id}/pin.jpg` }))
+    .filter(({ pinRel }) => mediaFileExists(pinRel))
     .slice(0, PINTEREST_FEED_LIMIT)
-    .map(({ wp, file }) => ({ wp, pinSizeBytes: fs.statSync(file).size }));
+    .map(({ wp, pinRel }) => ({ wp, pinSizeBytes: mediaFileSize(pinRel) }));
 
   const xml = renderPinterestFeedXml({
     siteName: SITE.name,

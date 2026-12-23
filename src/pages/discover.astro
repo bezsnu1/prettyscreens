@@ -4,8 +4,7 @@
 import '../styles/discover.css';
 import Base from '../layouts/Base.astro';
 import Ad from '../components/Ad.astro';
-import fs from 'node:fs';
-import path from 'node:path';
+import { mediaFileExists } from '../lib/media-manifest';
 import { ADSENSE_CLIENT, COLOR_META, img, titleCase, getResolutionTier, getBrowseWallpapers, curateOrder, isExcludedFromHome, isMangaInkWallpaper } from '../lib/utils';
 import { liveCollections } from '../lib/collections';
 import { SEASONS, matchesSeason } from '../lib/seasons';
@@ -33,11 +32,7 @@ const firstPreviewW = first ? Math.min(1600, first.data.width) : 0;
 const firstHeroes =
   first && first.data.orientation === 'portrait'
     ? [900, 1200].filter(
-        (w) =>
-          w < firstPreviewW &&
-          fs.existsSync(
-            path.join(process.cwd(), 'public', first.data.preview.replace(/^\/+/, '').replace(/preview\.webp$/, `hero-${w}.avif`)),
-          ),
+        (w) => w < firstPreviewW && mediaFileExists(first.data.preview.replace(/preview\.webp$/, `hero-${w}.avif`)),
       )
     : [];
 const firstSrcset = firstHeroes.length

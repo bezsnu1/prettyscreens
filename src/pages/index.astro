@@ -1,6 +1,5 @@
 ---
-import fs from 'node:fs';
-import path from 'node:path';
+import { mediaFileExists } from '../lib/media-manifest';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import '../styles/home.css';
@@ -108,8 +107,7 @@ const featured = desktopHeroPool[desktopHeroIdx] || desktopItems[0] || all[0];
 const featuredPhone = phoneHeroPool[phoneHeroIdx];
 // Optional 900px/1200px hero variants (scripts/hero-variants.mjs) keep loads sharp and lean.
 const heroDir = (w: Wp) => w.data.preview.replace(/\/preview\.webp$/, '');
-const hasHero = (w: Wp, size: number) =>
-  fs.existsSync(path.join(process.cwd(), 'public', heroDir(w).replace(/^\/+/, ''), `hero-${size}.webp`));
+const hasHero = (w: Wp, size: number) => mediaFileExists(`${heroDir(w)}/hero-${size}.webp`);
 const srcsetOf = (w: Wp, format: 'webp' | 'avif' = 'webp') =>
   [
     ...[900, 1200].filter((s) => hasHero(w, s)).map((s) => `${img(`${heroDir(w)}/hero-${s}.${format}`)} ${s}w`),

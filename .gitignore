@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .astro/
+/public/wallpapers/
 .env
 inbox/.last-run.txt
 .DS_Store

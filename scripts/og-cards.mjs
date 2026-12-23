@@ -30,14 +30,35 @@ const CARDS = [
   },
 ];
 
-/** The largest downloadable file of a wallpaper. */
+/** The largest downloadable file of a wallpaper (local public/wallpapers or remote R2 fallback). */
 async function largest(slug) {
   const dir = path.join(ROOT, 'public/wallpapers', slug);
-  const sizes = (await fs.readdir(dir))
+  try {
+    const sizes = (await fs.readdir(dir))
+      .map((f) => ({ f, m: f.match(/-(\d+)x(\d+)\.jpg$/) }))
+      .filter((x) => x.m)
+      .sort((a, b) => b.m[1] * b.m[2] - a.m[1] * a.m[2]);
+    if (sizes.length > 0) return path.join(dir, sizes[0].f);
+  } catch {
+    /* local folder absent in R2-first mode */
+  }
+
+  const imageBase = (process.env.PUBLIC_IMAGE_BASE || SITE.imageBase || '').replace(/\/+$/, '');
+  if (!imageBase) throw new Error(`Missing local public/wallpapers/${slug} and SITE.imageBase is empty`);
+
+  const manifest = JSON.parse(await fs.readFile(path.join(ROOT, 'src/data/media-manifest.json'), 'utf8'));
+  const files = Object.keys(manifest[slug] || {});
+  const sizes = files
     .map((f) => ({ f, m: f.match(/-(\d+)x(\d+)\.jpg$/) }))
     .filter((x) => x.m)
     .sort((a, b) => b.m[1] * b.m[2] - a.m[1] * a.m[2]);
-  return path.join(dir, sizes[0].f);
+  const chosen = sizes[0]?.f || (files.includes('preview.webp') ? 'preview.webp' : files[0]);
+  if (!chosen) throw new Error(`No media files found in media-manifest.json for slug "${slug}"`);
+
+  const url = `${imageBase}/wallpapers/${encodeURIComponent(slug)}/${encodeURIComponent(chosen)}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Failed to fetch ${url} (HTTP ${res.status})`);
+  return Buffer.from(await res.arrayBuffer());
 }
 
 const text = (value, fontfile, font) =>

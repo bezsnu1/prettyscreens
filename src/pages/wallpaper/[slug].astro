@@ -1,7 +1,6 @@
 ---
 const GENERIC_TAGS = new Set(['desktop', 'phone', '4k', 'amoled', 'oled', 'ultrawide', 'modern', 'calm', 'light', 'dark', 'minimal']);
-import fs from 'node:fs';
-import path from 'node:path';
+import { mediaFileExists, mediaFileSize } from '../../lib/media-manifest';
 import Base from '../../layouts/Base.astro';
 import '../../styles/wallpaper.css';
 import Ad from '../../components/Ad.astro';
@@ -89,14 +88,10 @@ export async function getStaticPaths() {
 }
 
 const formatBytes = (filePath: string): string => {
-  try {
-    const abs = path.join(process.cwd(), 'public', filePath.replace(/^\/+/, ''));
-    const bytes = fs.statSync(abs).size;
-    if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  } catch {
-    return '';
-  }
+  const bytes = mediaFileSize(filePath);
+  if (!bytes) return '';
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 };
 
 const {
@@ -128,12 +123,11 @@ const previewAvifUrl = img(d.preview.replace(/\.webp$/, '.avif'));
 // Sharper main image for large retina screens (scripts/detail-variants.mjs). Phones and normal
 // screens still pick the 1600px preview; the preload uses the same srcset so nothing loads twice.
 const detailRel = d.preview.replace(/preview\.webp$/, 'detail-2400.avif');
-const hasDetail =
-  d.orientation === 'landscape' && fs.existsSync(path.join(process.cwd(), 'public', detailRel.replace(/^\/+/, '')));
+const hasDetail = d.orientation === 'landscape' && mediaFileExists(detailRel);
 // Phone wallpapers show at most ~460 css px wide, so 900/1200px AVIF variants
 // (scripts/hero-variants.mjs --avif-only) cover 2x and 3x screens at a fraction of the preview.
 const heroRel = (w: number) => d.preview.replace(/preview\.webp$/, `hero-${w}.avif`);
-const hasHero = (w: number) => fs.existsSync(path.join(process.cwd(), 'public', heroRel(w).replace(/^\/+/, '')));
+const hasHero = (w: number) => mediaFileExists(heroRel(w));
 const portraitHeroes = d.orientation === 'portrait' ? [900, 1200].filter((w) => w < previewW && hasHero(w)) : [];
 const mainAvifSrcset = hasDetail
   ? `${previewAvifUrl} ${previewW}w, ${img(detailRel)} 2400w`
@@ -160,7 +154,7 @@ const previewAbsUrl = new URL(previewUrl, Astro.site).href;
 const licenseUrl = new URL('/terms/#personal-use-license', Astro.site).href;
 // 2:3 pin image from scripts/pin-images.mjs when present, else the full-size file
 const pinFile = `/wallpapers/${wp.id}/pin.jpg`;
-const pinMediaUrl = fs.existsSync(path.join(process.cwd(), 'public', pinFile.slice(1)))
+const pinMediaUrl = mediaFileExists(pinFile)
   ? new URL(img(pinFile), Astro.site).href
   : fullAbsUrl;
 const pinterestHref = `https://www.pinterest.com/pin/create/button/?url=${encodeURIComponent(pageAbsUrl)}&media=${encodeURIComponent(pinMediaUrl)}&description=${encodeURIComponent(`${d.title} – Free wallpaper from ${SITE.name}`)}`;

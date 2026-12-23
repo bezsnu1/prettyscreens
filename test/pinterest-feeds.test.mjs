@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mediaFileExists } from '../src/lib/media-manifest.ts';
 import {
   PINTEREST_FEED_LIMIT,
   PINTEREST_FEEDS,
@@ -189,7 +190,7 @@ test('real catalog populates active Pinterest feeds cleanly with pin.jpg and zer
 
     if (matched.length > 0) {
       const capped = matched
-        .filter((w) => fs.existsSync(path.join(ROOT, 'public', 'wallpapers', w.id, 'pin.jpg')))
+        .filter((w) => mediaFileExists(`/wallpapers/${w.id}/pin.jpg`))
         .slice(0, PINTEREST_FEED_LIMIT);
       assert.ok(capped.length > 0 && capped.length <= PINTEREST_FEED_LIMIT);
     }

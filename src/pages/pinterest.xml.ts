@@ -1,7 +1,6 @@
 // RSS 2.0 feed for Pinterest's "auto-publish from RSS": the vertical 1000x1500 pin image of the
 // newest wallpapers. Kept apart from /rss.xml, whose small thumbnails suit feed readers.
-import fs from 'node:fs';
-import path from 'node:path';
+import { mediaFileExists, mediaFileSize } from '../lib/media-manifest';
 import type { APIRoute } from 'astro';
 import { SITE } from '../site.config.mjs';
 import { getWallpapers, img } from '../lib/utils';
@@ -12,22 +11,22 @@ export const GET: APIRoute = async ({ site }) => {
   const wallpapers = filterMainPinterestWallpapers(await getWallpapers());
 
   const itemsXml = wallpapers
-    .map((wp) => ({ wp, file: path.join(process.cwd(), 'public', 'wallpapers', wp.id, 'pin.jpg') }))
-    .filter(({ file }) => fs.existsSync(file))
+    .map((wp) => ({ wp, pinRel: `/wallpapers/${wp.id}/pin.jpg` }))
+    .filter(({ pinRel }) => mediaFileExists(pinRel))
     // Pinterest publishes at most 200 Pins a day from one feed.
     .slice(0, 200)
-    .map(({ wp, file }) => {
+    .map(({ wp, pinRel }) => {
       const d = wp.data;
       const link = `${baseUrl}/wallpaper/${wp.id}/`;
       const meta = buildPinterestPinMeta(wp);
-      const pinUrl = new URL(img(`/wallpapers/${wp.id}/pin.jpg`), `${baseUrl}/`).href;
+      const pinUrl = new URL(img(pinRel), `${baseUrl}/`).href;
       return `    <item>
       <title>${escapeXml(meta.title)}</title>
       <link>${escapeXml(link)}</link>
       <guid isPermaLink="true">${escapeXml(link)}</guid>
       <pubDate>${d.added.toUTCString()}</pubDate>
       <description>${escapeXml(meta.description)}</description>
-      <enclosure url="${escapeXml(pinUrl)}" type="image/jpeg" length="${fs.statSync(file).size}" />
+      <enclosure url="${escapeXml(pinUrl)}" type="image/jpeg" length="${mediaFileSize(pinRel)}" />
     </item>`;
     })
     .join('\n');

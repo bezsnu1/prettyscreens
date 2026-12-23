@@ -26,6 +26,7 @@ export const SIMILAR_THRESHOLDS = Object.freeze({
 const DEFAULT_PUBLIC_ROOT = path.join(ROOT, 'public');
 const DEFAULT_RETIRED_PATH = path.join(ROOT, 'src', 'data', 'retired.json');
 const DEFAULT_TEAM_ROOT = path.resolve(ROOT, '..', 'prettyscreens-team');
+const DEFAULT_R2_THUMBS_DIR = path.join(DEFAULT_TEAM_ROOT, 'r2-thumbs');
 const DEFAULT_CACHE_PATH = path.join(DEFAULT_TEAM_ROOT, 'panel-akceptacji', '.thumb-cache', 'qa-sig-cache-v1.json');
 
 export const DEFAULT_LOCAL_QUEUE_DIRS = Object.freeze([
@@ -235,6 +236,7 @@ export async function loadCatalogSignatures(opts = {}) {
   const customContentDir = Boolean(opts.contentDir);
   const contentDir = opts.contentDir || CONTENT_DIR;
   const publicRoot = opts.publicRoot || DEFAULT_PUBLIC_ROOT;
+  const r2ThumbsDir = opts.r2ThumbsDir || process.env.R2_THUMBS_DIR || DEFAULT_R2_THUMBS_DIR;
   const retiredPath = opts.retiredPath || DEFAULT_RETIRED_PATH;
   const includeRetired = Boolean(opts.includeRetired);
   const includeLocalFolders =
@@ -281,7 +283,14 @@ export async function loadCatalogSignatures(opts = {}) {
       try {
         const data = JSON.parse(await fs.readFile(path.join(contentDir, f), 'utf8'));
         const thumbRel = (data.thumb || `/wallpapers/${slug}/thumb.webp`).replace(/^\/+/, '');
-        const thumb = path.join(publicRoot, thumbRel);
+        let thumb = path.join(publicRoot, thumbRel);
+        const hasLocal = await fs.stat(thumb).then((s) => s.isFile()).catch(() => false);
+        if (!hasLocal && r2ThumbsDir) {
+          const fallbackThumb = path.join(r2ThumbsDir, slug, path.basename(thumbRel));
+          if (await fs.stat(fallbackThumb).then((s) => s.isFile()).catch(() => false)) {
+            thumb = fallbackThumb;
+          }
+        }
         const sig = await getCachedOrCompute(thumb);
         out.push({ slug, source: 'live', orientation: data.orientation, filePath: path.resolve(thumb), sig });
       } catch {

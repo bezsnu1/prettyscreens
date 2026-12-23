@@ -390,13 +390,17 @@ test('qa-wallpaper --check-similar and assertWallpaperQuality block duplicate im
     });
     assert.equal(selfOk.status, 'PASS');
 
-    // CLI --check-similar on an actual catalog wallpaper -> exits 1 (duplicate of itself)
+    // CLI --check-similar via R2_THUMBS_DIR fallback -> exits 1 (duplicate of catalog slug)
     const sampleSlug = 'deep-amethyst-fluted-glass-liquid-chrome-wave-4k';
-    const existing4k = path.join(PUBLIC_DIR, sampleSlug, `${sampleSlug}-3840x2160.jpg`);
+    const tmpR2Thumbs = path.join(tmpDir, 'r2-thumbs');
+    await fs.mkdir(path.join(tmpR2Thumbs, sampleSlug), { recursive: true });
+    await sharp(uniquePath).resize(600, 338).webp({ quality: 80 }).toFile(path.join(tmpR2Thumbs, sampleSlug, 'thumb.webp'));
     let dupCode = 0;
     let dupOut = '';
     try {
-      await execFileAsync(process.execPath, ['scripts/qa-wallpaper.mjs', existing4k, '--check-similar']);
+      await execFileAsync(process.execPath, ['scripts/qa-wallpaper.mjs', uniquePath, '--check-similar'], {
+        env: { ...process.env, R2_THUMBS_DIR: tmpR2Thumbs },
+      });
     } catch (err) {
       dupCode = err.code;
       dupOut = err.stdout || '';
@@ -411,9 +415,11 @@ test('qa-wallpaper --check-similar and assertWallpaperQuality block duplicate im
 test('process-image.mjs hard-rejects weak, blurred, flat, bordered, and duplicate wallpapers without writing repo files', async () => {
   const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ps-proc-'));
   const slugsToClean = [];
-  const runProc = async (args) => {
+  const runProc = async (args, extraEnv = undefined) => {
     try {
-      const res = await execFileAsync(process.execPath, ['scripts/process-image.mjs', ...args]);
+      const res = await execFileAsync(process.execPath, ['scripts/process-image.mjs', ...args], {
+        env: extraEnv ? { ...process.env, ...extraEnv } : process.env,
+      });
       return { code: 0, stdout: res.stdout, stderr: res.stderr };
     } catch (err) {
       return { code: err.code, stdout: err.stdout || '', stderr: err.stderr || '' };
@@ -464,9 +470,13 @@ test('process-image.mjs hard-rejects weak, blurred, flat, bordered, and duplicat
     }
     await sharp(slopRgb, { raw: { width: 3840, height: 2160, channels: 3 } }).png({ compressionLevel: 1 }).toFile(slopPath);
 
-    // 3. Duplicate of an existing catalog 4K wallpaper
+    // 3. Duplicate of an existing catalog wallpaper via R2_THUMBS_DIR fallback
     const existingSlug = 'deep-amethyst-fluted-glass-liquid-chrome-wave-4k';
-    const dupPath = path.join(PUBLIC_DIR, existingSlug, `${existingSlug}-3840x2160.jpg`);
+    const tmpR2Thumbs = path.join(tmpDir, 'r2-thumbs');
+    const dupPath = path.join(tmpDir, 'dup-candidate-4k.png');
+    await fs.copyFile(crispPath, dupPath);
+    await fs.mkdir(path.join(tmpR2Thumbs, existingSlug), { recursive: true });
+    await sharp(dupPath).resize(600, 338).webp({ quality: 80 }).toFile(path.join(tmpR2Thumbs, existingSlug, 'thumb.webp'));
 
     const badCases = [
       { file: smallPath, slug: 'qa-test-reject-small', expect: /resolution too small/i },
@@ -474,12 +484,12 @@ test('process-image.mjs hard-rejects weak, blurred, flat, bordered, and duplicat
       { file: flatPath, slug: 'qa-test-reject-flat', expect: /flat\/muddy|soft\/flat/i },
       { file: borderedPath, slug: 'qa-test-reject-border', expect: /letterbox/i },
       { file: slopPath, slug: 'qa-test-reject-slop', expect: /oversaturated|clipping/i },
-      { file: dupPath, slug: 'qa-test-reject-dup', expect: /too similar to existing/i },
+      { file: dupPath, slug: 'qa-test-reject-dup', expect: /too similar to existing/i, env: { R2_THUMBS_DIR: tmpR2Thumbs } },
     ];
 
     for (const c of badCases) {
       slugsToClean.push(c.slug);
-      const res = await runProc([c.file, c.slug]);
+      const res = await runProc([c.file, c.slug], c.env);
       assert.equal(res.code, 1, `expected process-image to reject ${c.slug}, got stdout=${res.stdout}`);
       assert.match(res.stderr, c.expect, `unexpected stderr for ${c.slug}: ${res.stderr}`);
       // Verify nothing was written to src/content/wallpapers or public/wallpapers
@@ -511,6 +521,7 @@ test('process-image.mjs hard-rejects weak, blurred, flat, bordered, and duplicat
       await fs.rm(path.join(CONTENT_DIR, `${slug}.json`), { force: true });
       await fs.rm(path.join(PUBLIC_DIR, slug), { recursive: true, force: true });
     }
+    await fs.rmdir(PUBLIC_DIR).catch(() => {});
   }
 });
 

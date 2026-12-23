@@ -1,5 +1,4 @@
-import fs from 'node:fs';
-import path from 'node:path';
+import { mediaFileExists } from '../lib/media-manifest';
 import { img, familyOf, getResolutionTier, getBrowseWallpapers, titleCase, isRetireQueued, isCodeArt } from '../lib/utils';
 import { liveCollections, matchesCollection } from '../lib/collections';
 import { SEASONS, matchesSeason } from '../lib/seasons';
@@ -8,9 +7,7 @@ const heroWidths = (w: { data: { preview: string; orientation: string; width: nu
   w.data.orientation !== 'portrait'
     ? []
     : [900, 1200].filter(
-        (hw) =>
-          hw < Math.min(1600, w.data.width) &&
-          fs.existsSync(path.join(process.cwd(), 'public', w.data.preview.replace(/^\/+/, '').replace(/preview\.webp$/, `hero-${hw}.avif`))),
+        (hw) => hw < Math.min(1600, w.data.width) && mediaFileExists(w.data.preview.replace(/preview\.webp$/, `hero-${hw}.avif`)),
       );
 
 export async function GET() {

@@ -5,8 +5,8 @@ export const SITE = {
   tagline: 'True 4K, AMOLED & Dual-Monitor Wallpapers',
   description:
     'Curated true 4K desktop, pure-black AMOLED, and 32:9 dual-monitor wallpapers. Checked at 100% zoom, zero watermarks, no sign-up, plus a free Wallpaper Maker.',
-  // Base URL of images. Empty = served from /public. Later for R2: 'https://img.yourdomain.com'
-  imageBase: '', // can also be set via env PUBLIC_IMAGE_BASE
+  // Base URL of images. Served from Cloudflare R2 custom domain (override via env PUBLIC_IMAGE_BASE).
+  imageBase: 'https://img.prettyscreens.com', // can also be set via env PUBLIC_IMAGE_BASE
   // Google AdSense publisher id, e.g. 'ca-pub-1234567890123456'. Empty = no ads.
   adsenseClient: '', // can also be set via env PUBLIC_ADSENSE_CLIENT
   // Named AdSense ad-unit slot IDs (leave empty during AdSense review / Auto Ads so no empty <ins> frames render).

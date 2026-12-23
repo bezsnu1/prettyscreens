@@ -1,6 +1,7 @@
 import { pickRandomWallpaper, type RandomOrientation } from '../lib/random-wallpaper';
 import { matchPaletteCommands, PALETTE_COMMANDS, type PaletteCommandId } from '../lib/command-palette';
 import { getSearchIndexUrl, trackHit } from './shared';
+import { handleCrossOriginDownload } from './download-helper';
 import { trackLocalTaste } from '../lib/home-rank';
 
 interface WindowWithChrome extends Window {
@@ -165,7 +166,7 @@ const closeQp = (restoreFocus = true) => {
   qpLastFocused = null;
 };
 qpClose?.addEventListener('click', () => closeQp(true));
-qpDl?.addEventListener('click', () => {
+qpDl?.addEventListener('click', (e) => {
   const slug = qpDl.dataset.slug || '';
   if (slug) {
     trackHit(slug, 'download', qpDl.dataset.variant || 'original');
@@ -182,6 +183,9 @@ qpDl?.addEventListener('click', () => {
         'download',
       );
     }
+  }
+  if (qpDl instanceof HTMLAnchorElement) {
+    handleCrossOriginDownload(qpDl, e);
   }
 });
 qpModal?.addEventListener('click', (e) => {
@@ -202,13 +206,14 @@ const resolveQpData = (btn: HTMLElement) => {
   const title = btn.getAttribute('data-qp-title') || card?.querySelector('.card-title')?.textContent?.trim() || 'Preview';
   const url = btn.getAttribute('data-qp-url') || card?.querySelector<HTMLAnchorElement>('.card-link')?.getAttribute('href') || '/';
   const rawDl = btn.getAttribute('data-qp-dl') || '';
+  const imageBase = document.documentElement.dataset.imageBase || '';
   const dl = !rawDl
     ? '/'
     : rawDl.startsWith('/') || /^https?:\/\//i.test(rawDl)
       ? rawDl
       : thumbSrc
         ? thumbSrc.replace(/\/[^/]+$/, `/${rawDl}`)
-        : `/wallpapers/${encodeURIComponent(slug)}/${rawDl}`;
+        : `${imageBase}/wallpapers/${encodeURIComponent(slug)}/${rawDl}`;
   const sub = card?.querySelector('.card-sub')?.textContent || '';
   const dim = btn.getAttribute('data-qp-dim') || (sub.includes('·') ? sub.split('·').pop()?.trim() || '' : '');
   return { slug, col, src, title, url, dl, dim };

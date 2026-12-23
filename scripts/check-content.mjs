@@ -11,7 +11,17 @@ const warnings = [];
 const titles = new Map();
 const tagCounts = new Map();
 const files = (await fs.readdir(CONTENT_DIR)).filter((f) => f.endsWith('.json'));
-const usesR2 = Boolean(process.env.PUBLIC_IMAGE_BASE);
+const usesR2 = Boolean(process.env.PUBLIC_IMAGE_BASE || SITE.imageBase);
+
+let mediaManifest = null;
+if (usesR2) {
+  const manifestPath = path.join(ROOT, 'src', 'data', 'media-manifest.json');
+  try {
+    mediaManifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
+  } catch {
+    errors.push('Missing or invalid src/data/media-manifest.json (required when imageBase / R2 is enabled)');
+  }
+}
 
 if (SITE.contactEmail?.includes('example.com')) {
   warnings.push('site.config.mjs: replace placeholder contactEmail before applying for AdSense');
@@ -112,7 +122,21 @@ for (const f of files) {
   const assetPaths = [d.thumb, d.preview, ...(d.downloads ?? []).map((x) => x.file)].filter(Boolean);
   for (const p of assetPaths) {
     if (!p.startsWith('/')) e(`asset path must start with "/" (got "${p}")`);
-    if (!usesR2 && !(await exists(path.join(ROOT, 'public', p)))) {
+    if (usesR2) {
+      const m = p.match(/^\/wallpapers\/([^/]+)\/([^/]+)$/);
+      if (m) {
+        const hasInManifest = Boolean(
+          mediaManifest &&
+          mediaManifest[m[1]] &&
+          Object.prototype.hasOwnProperty.call(mediaManifest[m[1]], m[2]),
+        );
+        if (!hasInManifest && !(await exists(path.join(ROOT, 'public', p)))) {
+          e(`missing R2 manifest entry for ${p} (run "npm run manifest:update")`);
+        }
+      } else if (!(await exists(path.join(ROOT, 'public', p)))) {
+        e(`missing file public${p}`);
+      }
+    } else if (!(await exists(path.join(ROOT, 'public', p)))) {
       e(`missing file public${p}`);
     }
   }
