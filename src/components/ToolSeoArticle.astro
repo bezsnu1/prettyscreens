@@ -1,5 +1,6 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
+import '../styles/guide-tables.css';
 import HubFaq from './HubFaq.astro';
 
 interface Props {
@@ -11,7 +12,7 @@ interface Props {
 const { entry, faqId = 'tool-faq', faqHeading = 'Frequently asked questions' } = Astro.props;
 const { Content } = await render(entry);
 ---
-<section class="prose tool-seo-article" style="margin-top:2.25rem;max-width:74ch;">
+<section class="prose tool-seo-article" style="margin-top:2.25rem;max-width:74ch;min-width:0;width:100%;">
   <Content />
 </section>
 {entry.data.faqs.length > 0 && <HubFaq id={faqId} heading={faqHeading} items={entry.data.faqs} />}

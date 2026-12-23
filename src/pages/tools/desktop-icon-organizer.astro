@@ -2,6 +2,7 @@
 import { getEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import '../../styles/tools.css';
+import ToolsSwitcher from '../../components/ToolsSwitcher.astro';
 import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
 import { SITE } from '../../site.config.mjs';
 import { curateOrder, getBrowseWallpapers, img, isCodeArt, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
@@ -71,15 +72,7 @@ const jsonLd = [
   imageAlt="PrettyScreens Desktop Icon Organizer Wallpaper Maker for 4K, 1440p, and MacBook"
   jsonLd={jsonLd}
 >
-  <nav class="vb-switcher" aria-label="Wallpaper tools">
-    <a href="/create/">Wallpaper Maker</a>
-    <a href="/tools/dual-monitor-splitter/">Splitter</a>
-    <a href="/tools/lock-screen-preview/">Lock Screen</a>
-    <a href="/tools/wallpaper-color-palette/">Color Palette</a>
-    <a href="/calendar/">Calendar 2027</a>
-    <a href="/tools/desktop-icon-organizer/" aria-current="page">Icon Organizer</a>
-    <a href="/tools/depth-effect-crop-checker/">Depth Crop</a>
-  </nav>
+  <ToolsSwitcher current="/tools/desktop-icon-organizer/" />
 
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
@@ -106,6 +99,7 @@ const jsonLd = [
             <button type="button" class="split-pill" data-org-theme="warm-beige" aria-pressed="false">Warm Beige</button>
             <button type="button" class="split-pill" data-org-theme="oled-black" aria-pressed="false">Pure OLED</button>
             <button type="button" class="split-pill" data-org-theme="sage-botanical" aria-pressed="false">Botanical Sage</button>
+            <button type="button" class="split-pill" data-org-theme="dark-academia" aria-pressed="false">Dark Academia</button>
           </div>
           <div class="vb-stage-actions">
             <input id="org-file" type="file" accept="image/*" hidden />
@@ -137,7 +131,7 @@ const jsonLd = [
 
           <div class="vb-group">
             <span class="vb-label">Zone labels (4 bento boxes)</span>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.45rem;">
+            <div class="org-zones-grid">
               <input id="org-z1" type="text" maxlength="24" value="Inbox" aria-label="Top-left zone label" />
               <input id="org-z2" type="text" maxlength="24" value="Projects" aria-label="Center zone label" />
               <input id="org-z3" type="text" maxlength="24" value="To-Do" aria-label="Top-right zone label" />
@@ -182,13 +176,14 @@ const jsonLd = [
 
   <script>
     type Sample = { slug: string; title: string; thumb: string; full: string; color: string };
-    type ThemeId = 'minimal-dark' | 'warm-beige' | 'oled-black' | 'sage-botanical';
+    type ThemeId = 'minimal-dark' | 'warm-beige' | 'oled-black' | 'sage-botanical' | 'dark-academia';
 
     const THEMES: Record<ThemeId, { bg1: string; bg2: string; card: string; border: string; text: string; muted: string }> = {
       'minimal-dark': { bg1: '#111318', bg2: '#1b1f27', card: '255,255,255', border: 'rgba(255,255,255,0.16)', text: '#f5f5f7', muted: 'rgba(245,245,247,0.68)' },
       'warm-beige': { bg1: '#eee7db', bg2: '#e1d7c6', card: '255,252,247', border: 'rgba(28,25,21,0.14)', text: '#1d1b18', muted: 'rgba(29,27,24,0.62)' },
       'oled-black': { bg1: '#000000', bg2: '#050507', card: '255,255,255', border: 'rgba(255,255,255,0.14)', text: '#ffffff', muted: 'rgba(255,255,255,0.62)' },
       'sage-botanical': { bg1: '#1a2621', bg2: '#25352e', card: '236,245,239', border: 'rgba(236,245,239,0.18)', text: '#eef5f0', muted: 'rgba(238,245,240,0.68)' },
+      'dark-academia': { bg1: '#1c1714', bg2: '#2b221c', card: '245,236,222', border: 'rgba(245,236,222,0.18)', text: '#f3eadc', muted: 'rgba(243,234,220,0.68)' },
     };
 
     const root = document.getElementById('org-app');

@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import '../../styles/tools.css';
+import '../../styles/guide-tables.css';
+import ToolsSwitcher from '../../components/ToolsSwitcher.astro';
 import CalendarMakerApp from '../../components/CalendarMakerApp.astro';
 import HubFaq from '../../components/HubFaq.astro';
 import calendarMonthsData from '../../data/calendar-2027-months.json';
@@ -63,15 +65,7 @@ const jsonLd = [
   imageAlt={`${monthData.monthName} 2027 Calendar Wallpaper Maker for iPhone, MacBook, and 4K Desktop`}
   jsonLd={jsonLd}
 >
-  <nav class="vb-switcher" aria-label="Wallpaper tools">
-    <a href="/create/">Wallpaper Maker</a>
-    <a href="/tools/dual-monitor-splitter/">Splitter</a>
-    <a href="/tools/lock-screen-preview/">Lock Screen</a>
-    <a href="/tools/wallpaper-color-palette/">Color Palette</a>
-    <a href="/calendar/" aria-current="page">Calendar 2027</a>
-    <a href="/tools/vision-board-2027/">Vision Board 2027</a>
-    <a href="/tools/amoled-black-checker/">AMOLED Checker</a>
-  </nav>
+  <ToolsSwitcher current="/calendar/" />
 
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>

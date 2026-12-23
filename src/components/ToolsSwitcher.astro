@@ -1,0 +1,25 @@
+---
+interface Props {
+  current: string;
+  className?: string;
+}
+
+const { current, className = 'vb-switcher' } = Astro.props;
+
+const TOOL_LINKS = [
+  { href: '/create/', label: 'Wallpaper Maker' },
+  { href: '/tools/dual-monitor-splitter/', label: 'Splitter' },
+  { href: '/tools/lock-screen-preview/', label: 'Lock Screen' },
+  { href: '/tools/wallpaper-color-palette/', label: 'Color Palette' },
+  { href: '/calendar/', label: 'Calendar 2027' },
+  { href: '/tools/vision-board-2027/', label: 'Vision Board 2027' },
+  { href: '/tools/amoled-black-checker/', label: 'AMOLED Checker' },
+  { href: '/tools/desktop-icon-organizer/', label: 'Icon Organizer' },
+  { href: '/tools/depth-effect-crop-checker/', label: 'Depth Crop' },
+];
+---
+<nav class={className} aria-label="Wallpaper tools">
+  {TOOL_LINKS.map((item) => (
+    <a href={item.href} aria-current={current === item.href ? 'page' : undefined}>{item.label}</a>
+  ))}
+</nav>

@@ -83,19 +83,37 @@ test('Legal pages include Cloudflare Web Analytics, CCPA, COPPA, local tools pri
   assert.ok(contact.includes('Copyright / DMCA'));
 });
 
-test('All 5 tool pages share the full 7-link .vb-switcher including Color Palette', () => {
+test('Shared ToolsSwitcher defines all 9 tool links and is used across all tool pages', () => {
+  const switcher = read('src/components/ToolsSwitcher.astro');
+  const hrefs = [...switcher.matchAll(/href:\s*'([^']+)'/g)].map((m) => m[1]);
+  assert.equal(hrefs.length, 9, `ToolsSwitcher should define 9 links, got ${hrefs.length}`);
+  for (const required of [
+    '/create/',
+    '/tools/dual-monitor-splitter/',
+    '/tools/lock-screen-preview/',
+    '/tools/wallpaper-color-palette/',
+    '/calendar/',
+    '/tools/vision-board-2027/',
+    '/tools/amoled-black-checker/',
+    '/tools/desktop-icon-organizer/',
+    '/tools/depth-effect-crop-checker/',
+  ]) {
+    assert.ok(hrefs.includes(required), `ToolsSwitcher missing ${required}`);
+  }
+
   for (const rel of [
+    'src/pages/create.astro',
     'src/components/SplitterToolPage.astro',
     'src/pages/tools/lock-screen-preview.astro',
     'src/pages/tools/wallpaper-color-palette.astro',
+    'src/pages/calendar/index.astro',
+    'src/pages/calendar/[month].astro',
     'src/pages/tools/vision-board-2027.astro',
     'src/pages/tools/amoled-black-checker.astro',
+    'src/pages/tools/desktop-icon-organizer.astro',
+    'src/pages/tools/depth-effect-crop-checker.astro',
   ]) {
     const src = read(rel);
-    const navMatch = src.match(/<nav class="vb-switcher"[\s\S]*?<\/nav>/);
-    assert.ok(navMatch, `${rel} missing .vb-switcher`);
-    const links = [...navMatch[0].matchAll(/<a\s+href="([^"]+)"/g)].map((m) => m[1]);
-    assert.equal(links.length, 7, `${rel} .vb-switcher should have 7 links, got ${links.length}`);
-    assert.ok(links.includes('/tools/wallpaper-color-palette/'), `${rel} .vb-switcher missing /tools/wallpaper-color-palette/`);
+    assert.ok(src.includes('<ToolsSwitcher '), `${rel} should render shared <ToolsSwitcher />`);
   }
 });

@@ -2,6 +2,7 @@
 import { getEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import '../../styles/tools.css';
+import ToolsSwitcher from '../../components/ToolsSwitcher.astro';
 import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
 import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
 import { SITE } from '../../site.config.mjs';
@@ -86,15 +87,7 @@ const jsonLd = [
   imageAlt={ogImageAlt}
   jsonLd={jsonLd}
 >
-  <nav class="vb-switcher" aria-label="Wallpaper tools">
-    <a href="/create/">Wallpaper Maker</a>
-    <a href="/tools/dual-monitor-splitter/">Splitter</a>
-    <a href="/tools/lock-screen-preview/">Lock Screen</a>
-    <a href="/tools/wallpaper-color-palette/" aria-current="page">Color Palette</a>
-    <a href="/calendar/">Calendar</a>
-    <a href="/tools/vision-board-2027/">Vision Board 2027</a>
-    <a href="/tools/amoled-black-checker/">AMOLED Checker</a>
-  </nav>
+  <ToolsSwitcher current="/tools/wallpaper-color-palette/" />
 
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>

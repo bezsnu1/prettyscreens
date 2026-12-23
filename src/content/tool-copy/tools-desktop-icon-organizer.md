@@ -76,11 +76,11 @@ Unsure of your display's native pixel grid? Check it in one click with our [Scre
 
 ## Five aesthetic presets built for zero-glare icon readability
 
+- **Minimal Dark:** Calm charcoal-slate translucent cards with clean borders that keep bright desktop icon labels sharp all day.
 - **Warm Beige:** Soft linen and travertine panels with warm charcoal headers—pairs naturally with our [Warm Neutral Beige collection](/collections/warm-neutral-beige-aesthetic/).
-- **Minimal Light:** Subtle frosted translucent cards over airy daylight photography for clean home offices.
-- **Dark OLED:** Deep `#000000` or obsidian matte zones with crisp thin borders that make white desktop icon labels effortless to read at night.
-- **Sage Botanical:** Muted eucalyptus and calm green surfaces that reduce eye strain during long study or writing sessions.
-- **Dark Academia:** Rich espresso, warm slate, and classic serif headers tailored for writers, researchers, and students.
+- **Pure OLED:** Deep `#000000` matte zones with crisp thin borders that make white desktop icon labels effortless to read at night on OLED monitors.
+- **Botanical Sage:** Muted eucalyptus and calm green surfaces that reduce eye strain during long study or writing sessions.
+- **Dark Academia:** Rich espresso, warm mahogany slate, and cream headers tailored for writers, researchers, and students.
 
 ## Step-by-step: set up your organized desktop in two minutes
 

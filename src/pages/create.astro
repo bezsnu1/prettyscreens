@@ -4,6 +4,7 @@
 import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Maker from '../components/Maker.astro';
+import ToolsSwitcher from '../components/ToolsSwitcher.astro';
 import ToolSeoArticle from '../components/ToolSeoArticle.astro';
 import { SITE } from '../site.config.mjs';
 import { makerSources } from '../lib/maker-sources';
@@ -46,14 +47,7 @@ const jsonLd = [
   image="/og-create.png"
   jsonLd={jsonLd}
 >
-  <nav class="tool-switcher" aria-label="Wallpaper tools">
-    <a href="/create/" aria-current="page">Wallpaper Maker</a>
-    <a href="/tools/dual-monitor-splitter/">Splitter</a>
-    <a href="/tools/lock-screen-preview/">Lock Screen</a>
-    <a href="/calendar/">Calendar</a>
-    <a href="/tools/vision-board-2027/">Vision Board 2027</a>
-    <a href="/tools/amoled-black-checker/">AMOLED Checker</a>
-  </nav>
+  <ToolsSwitcher current="/create/" className="tool-switcher" />
 
   <header class="mk-head">
     <h1 id="mk-page-h1">Make your own wallpaper</h1>

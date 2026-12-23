@@ -2,6 +2,7 @@
 import { getEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import '../../styles/tools.css';
+import ToolsSwitcher from '../../components/ToolsSwitcher.astro';
 import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
 import { SITE } from '../../site.config.mjs';
 import { curateOrder, getBrowseWallpapers, img, isCodeArt, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
@@ -70,15 +71,7 @@ const jsonLd = [
   imageAlt="PrettyScreens Phone Lock Screen Depth-Effect Crop Checker for iOS and Android"
   jsonLd={jsonLd}
 >
-  <nav class="vb-switcher" aria-label="Wallpaper tools">
-    <a href="/create/">Wallpaper Maker</a>
-    <a href="/tools/dual-monitor-splitter/">Splitter</a>
-    <a href="/tools/lock-screen-preview/">Lock Screen</a>
-    <a href="/tools/wallpaper-color-palette/">Color Palette</a>
-    <a href="/calendar/">Calendar 2027</a>
-    <a href="/tools/desktop-icon-organizer/">Icon Organizer</a>
-    <a href="/tools/depth-effect-crop-checker/" aria-current="page">Depth Crop</a>
-  </nav>
+  <ToolsSwitcher current="/tools/depth-effect-crop-checker/" />
 
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
