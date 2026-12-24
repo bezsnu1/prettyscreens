@@ -25,6 +25,17 @@ async function trimCache(cacheName, maxEntries) {
   }
 }
 
+// Opening or reading a cache can fail (site data cleared while a page loads, full disk, strict private mode).
+// That must never break the request itself: without a cache the answer comes from the network.
+async function readCache(cacheName, request) {
+  try {
+    const cache = await caches.open(cacheName);
+    return { cache, cached: await cache.match(request) };
+  } catch {
+    return { cache: null, cached: undefined };
+  }
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL_ASSETS)).then(() => self.skipWaiting()),
@@ -53,14 +64,17 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname === '/search-index.json') {
     const hasVersion = url.searchParams.has('v');
     event.respondWith(
-      caches.open(ASSET_CACHE).then(async (cache) => {
-        if (hasVersion) {
-          const cached = await cache.match(request);
-          if (cached) return cached;
-        }
+      readCache(ASSET_CACHE, request).then(async ({ cache, cached }) => {
+        if (hasVersion && cached) return cached;
+        let res;
         try {
-          const res = await fetch(request);
-          if (res.ok) {
+          res = await fetch(request);
+        } catch {
+          return cached || new Response('[]', { status: 503, headers: { 'Content-Type': 'application/json' } });
+        }
+        if (cache && res.ok) {
+          const copy = res.clone();
+          try {
             const keys = await cache.keys();
             await Promise.all(
               keys
@@ -70,13 +84,12 @@ self.addEventListener('fetch', (event) => {
                 })
                 .map((k) => cache.delete(k)),
             );
-            await cache.put(request, res.clone());
+            await cache.put(request, copy);
+          } catch {
+            // Not stored this time; the fresh answer is still good.
           }
-          return res;
-        } catch {
-          const fallback = await cache.match(request);
-          return fallback || new Response('[]', { status: 503, headers: { 'Content-Type': 'application/json' } });
         }
+        return res;
       }),
     );
     return;
@@ -85,12 +98,11 @@ self.addEventListener('fetch', (event) => {
   // Wallpaper thumbnails & previews: cache-first with LRU cap (60 files)
   if (url.pathname.startsWith('/wallpapers/') && (url.pathname.endsWith('.webp') || url.pathname.endsWith('.avif'))) {
     let cacheWrite = Promise.resolve();
-    const responsePromise = caches.open(IMG_CACHE).then(async (cache) => {
-      const cached = await cache.match(request);
+    const responsePromise = readCache(IMG_CACHE, request).then(async ({ cache, cached }) => {
       if (cached) return cached;
       // <img> asks without CORS, which would give an unreadable response that must not be cached.
       const res = await fetch(url.href, { mode: 'cors', credentials: 'omit' }).catch(() => fetch(request));
-      if (res.ok) {
+      if (cache && res.ok) {
         cacheWrite = cache.put(request, res.clone()).then(() => trimCache(IMG_CACHE, MAX_IMG_ENTRIES));
       }
       return res;
@@ -106,11 +118,10 @@ self.addEventListener('fetch', (event) => {
   // Immutable hashed assets: cache-first in dedicated ASSET_CACHE (never trimmed by HTML navigation LRU)
   if (url.pathname.startsWith('/_astro/')) {
     let cacheWrite = Promise.resolve();
-    const responsePromise = caches.open(ASSET_CACHE).then(async (cache) => {
-      const cached = await cache.match(request);
+    const responsePromise = readCache(ASSET_CACHE, request).then(async ({ cache, cached }) => {
       if (cached) return cached;
       const res = await fetch(request);
-      if (res.ok) {
+      if (cache && res.ok) {
         const copy = res.clone();
         cacheWrite = cache.put(request, copy);
       }
@@ -124,24 +135,25 @@ self.addEventListener('fetch', (event) => {
   // HTML navigations: network-first (using navigationPreload when available) with 2.5s timeout fallback
   if (request.mode === 'navigate') {
     let cacheWrite = Promise.resolve();
-    const cachePromise = caches.open(SHELL_CACHE);
+    const shellPromise = readCache(SHELL_CACHE, request);
     const netPromise = Promise.resolve(event.preloadResponse)
       .catch(() => undefined)
       .then((preloaded) => preloaded || fetch(request))
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();
-          cacheWrite = cachePromise
-            .then((cache) => cache.put(request, copy))
-            .then(() => trimCache(SHELL_CACHE, MAX_SHELL_ENTRIES));
+          cacheWrite = shellPromise.then(async ({ cache }) => {
+            if (!cache) return;
+            await cache.put(request, copy);
+            await trimCache(SHELL_CACHE, MAX_SHELL_ENTRIES);
+          });
         }
         return res;
       });
     event.waitUntil(netPromise.then(() => cacheWrite).catch(() => {}));
     event.respondWith(
       (async () => {
-        const cache = await cachePromise;
-        const cached = await cache.match(request);
+        const { cached } = await shellPromise;
         if (cached) {
           const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve(cached), NAV_TIMEOUT_MS));
           try {
@@ -153,7 +165,8 @@ self.addEventListener('fetch', (event) => {
         try {
           return await netPromise;
         } catch {
-          return (await caches.match('/offline/')) || new Response('Offline', { status: 503 });
+          const offline = await caches.match('/offline/').catch(() => undefined);
+          return offline || new Response('Offline', { status: 503 });
         }
       })(),
     );

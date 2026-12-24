@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const source = fs.readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
 
 /** Runs sw.js with a small in-memory Cache API and returns a way to send it requests. */
-function boot(fetchImpl) {
+function boot(fetchImpl, cachesOverride = {}) {
   const stores = new Map();
   const handlers = {};
   const keyOf = (r) => (typeof r === 'string' ? r : r.url);
@@ -23,14 +23,14 @@ function boot(fetchImpl) {
   };
   vm.runInNewContext(source, {
     self: { location: { origin: 'https://prettyscreens.com' }, addEventListener: (n, fn) => (handlers[n] = fn) },
-    caches: { open, keys: async () => [...stores.keys()], match: async () => undefined, delete: async (n) => stores.delete(n) },
+    caches: { open, keys: async () => [...stores.keys()], match: async () => undefined, delete: async (n) => stores.delete(n), ...cachesOverride },
     fetch: fetchImpl, URL, Response, Promise, Set, setTimeout,
   });
-  const send = async (url) => {
+  const send = async (url, mode = 'no-cors') => {
     let response;
     const waits = [];
     handlers.fetch({
-      request: { url, method: 'GET', mode: 'no-cors' },
+      request: { url, method: 'GET', mode },
       respondWith: (p) => (response = p),
       waitUntil: (p) => waits.push(p),
     });
@@ -63,4 +63,30 @@ test('full-size downloads and other hosts are left to the browser', async () => 
   const { send } = boot(async () => assert.fail('must not fetch'));
   assert.equal(await send('https://img.prettyscreens.com/wallpapers/a/a-3840x2160.jpg'), undefined);
   assert.equal(await send('https://static.cloudflareinsights.com/wallpapers/x.webp'), undefined);
+});
+
+const broken = async () => {
+  throw new Error('storage is gone');
+};
+const urls = [
+  ['https://img.prettyscreens.com/wallpapers/a/thumb.avif'],
+  ['https://prettyscreens.com/_astro/app.js'],
+  ['https://prettyscreens.com/search-index.json?v=1'],
+  ['https://prettyscreens.com/devices/', 'navigate'],
+];
+
+test('a cache that cannot be opened never breaks pictures, scripts, search or pages', async () => {
+  const { send } = boot(async () => new Response('from network'), { open: broken, match: broken });
+  for (const [url, mode] of urls) assert.equal(await (await send(url, mode)).text(), 'from network', url);
+});
+
+test('a cache that opens but cannot be read or written never breaks a request', async () => {
+  const open = async () => ({ match: broken, put: broken, keys: broken, delete: broken });
+  const { send } = boot(async () => new Response('from network'), { open, match: broken });
+  for (const [url, mode] of urls) assert.equal(await (await send(url, mode)).text(), 'from network', url);
+});
+
+test('offline page visits without a cache get a plain 503 instead of an error', async () => {
+  const { send } = boot(broken, { open: broken, match: broken });
+  assert.equal((await send('https://prettyscreens.com/devices/', 'navigate')).status, 503);
 });
