@@ -51,7 +51,7 @@ A phone is roughly `9:19.5`, a tablet `4:3`, a laptop `16:10`, a desktop `16:9`,
 
 ## Exact wallpaper sizes to download per device
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

@@ -27,7 +27,7 @@ In practice, many images labeled "AMOLED black" across the web fail this test. A
 
 Understanding how pixel values translate into OLED behavior helps you evaluate any image accurately:
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

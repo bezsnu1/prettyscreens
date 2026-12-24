@@ -34,7 +34,7 @@
   color: var(--muted);
   font-size: 0.78rem;
   font-weight: 500;
-  white-space: nowrap;
+  max-width: 100%;
 }
 
 .tool-privacy-dot {
@@ -182,6 +182,11 @@
   background: var(--brand);
   border-color: var(--brand);
   color: var(--brand-ink);
+}
+
+.split-pill[aria-pressed='true'] small {
+  color: inherit;
+  opacity: 1;
 }
 
 .split-check {
@@ -660,7 +665,6 @@
 .split-span-sub {
   font-size: 0.73rem;
   font-weight: 500;
-  opacity: 0.82;
   line-height: 1.2;
 }
 
@@ -866,7 +870,7 @@
   color: #ff9f0a;
 }
 
-html[data-theme='light'] .split-sharpness[data-level='sharp'] { color: #198754; }
+html[data-theme='light'] .split-sharpness[data-level='sharp'] { color: #146c43; }
 html[data-theme='light'] .split-sharpness[data-level='good'] { color: #8a6400; }
 html[data-theme='light'] .split-sharpness[data-level='soft'] { color: #b54708; }
 
@@ -928,7 +932,7 @@ html[data-theme='light'] .split-sharpness[data-level='soft'] { color: #b54708; }
 html[data-theme='light'] .split-sharp-toggle[aria-pressed='true'] {
   border-color: rgba(25, 135, 84, 0.4);
   background: rgba(25, 135, 84, 0.1);
-  color: #198754;
+  color: #146c43;
 }
 
 .split-sharp-dot {
@@ -1407,7 +1411,6 @@ html[data-theme='light'] .split-sharp-toggle[aria-pressed='true'] {
 
 .vb-seg-grid .split-pill small {
   font-size: 0.7rem;
-  opacity: 0.75;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1619,6 +1622,9 @@ html[data-theme='light'] .split-sharp-toggle[aria-pressed='true'] {
   color: #f59e0b;
 }
 
+html[data-theme='light'] .am-grade-badge.is-ready { color: #047857; }
+html[data-theme='light'] .am-grade-badge.is-warn { color: #92400e; }
+
 /* Lock Screen Wallpaper Previewer */
 .ls-stage {
   align-items: center;
@@ -1745,14 +1751,12 @@ html[data-theme='light'] .split-sharp-toggle[aria-pressed='true'] {
 .cp-swatch-role {
   font-size: 0.68rem;
   font-weight: 650;
-  opacity: 0.9;
   line-height: 1.2;
 }
 
 .cp-swatch-pct {
   font-size: 0.7rem;
   font-weight: 600;
-  opacity: 0.85;
   font-variant-numeric: tabular-nums;
 }
 

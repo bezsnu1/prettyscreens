@@ -1076,7 +1076,6 @@
   padding: 0.25rem 0.65rem;
 }
 .wp-tags a { border-color: transparent; }
-.wp-tags span { opacity: 0.78; }
 .wp-tags a:hover { background: var(--surface-hover); color: var(--text); opacity: 1; }
 
 .wp-guide { margin: 0.35rem 0 0.55rem; font-size: 0.81rem; line-height: 1.5; }

@@ -206,7 +206,7 @@ export const FOURK_HUBS: MatrixHubDef[] = [
     seoDescription: () =>
       'Free true 4K (3840×2160) green desktop wallpapers: misty pine forests, emerald moss gardens, and calm sage tones. Checked at 100% zoom, no sign-up.',
     intro:
-      'Muted forest greens, misty cedar valleys, Japanese moss gardens, and calm sage tones ease visual fatigue across long workdays on wide monitors. Every background on this page is a true widescreen 4K (3840×2160) or ultrawide photograph checked at 100% zoom, selected for natural color depth rather than oversaturated neon foliage, with calm shadow or atmospheric mist along the left edge so desktop icons stay clear.',
+      'Muted forest greens, misty cedar valleys, Japanese moss gardens, and calm sage tones ease visual fatigue across long workdays on wide monitors. Every background on this page is a true widescreen 4K (3840×2160) or ultrawide image checked at 100% zoom, selected for natural color depth rather than oversaturated neon foliage, with calm shadow or atmospheric mist along the left edge so desktop icons stay clear.',
     tipsHeading: 'More green and 4K desktop collections',
     tipsLead:
       'Pair your widescreen monitor with matching portrait picks, botanical aesthetic sets, or icon-readability tuning tips.',
@@ -246,8 +246,8 @@ export const FOURK_HUBS: MatrixHubDef[] = [
     seoDescription: (n) =>
       `Download ${n} free true 4K (3840×2160) nature wallpapers: alpine peaks, misty fjords, cedar forests, and calm oceans. Sharp at 100% zoom, no sign-up.`,
     intro:
-      'Wide natural horizons bring calm depth to 27-inch and 32-inch UHD displays without competing against open windows or taskbar icons. This true 4K nature hub gathers misty alpine lakes, Nordic pine ridges, volcanic coastlines, and quiet dawn skies photographed at full 3840×2160 resolution. Each frame is verified at 100% zoom for clean foliage and cloud detail, with natural color grading free from oversaturated HDR glare.',
-    tipsHeading: 'Best monitor settings for 4K nature photography',
+      'Wide natural horizons bring calm depth to 27-inch and 32-inch UHD displays without competing against open windows or taskbar icons. This true 4K nature hub gathers misty alpine lakes, Nordic pine ridges, volcanic coastlines, and quiet dawn skies at full 3840×2160 resolution. Each frame is verified at 100% zoom for clean foliage and cloud detail, with natural color grading free from oversaturated HDR glare.',
+    tipsHeading: 'Best monitor settings for 4K nature scenes',
     tipsLead:
       'Use Windows Fill or macOS Fill Screen at native 3840×2160 to preserve crisp horizon lines without soft scaling.',
     relatedLinks: [
@@ -351,7 +351,7 @@ export const FOURK_HUBS: MatrixHubDef[] = [
     seoDescription: (n) =>
       `Explore ${n} free night 4K (3840×2160) desktop wallpapers: rain-lit streets, moonlit peaks, starfields, and blue-hour horizons. Crisp detail, no sign-up.`,
     intro:
-      'After-dark photography brings cinematic atmosphere to widescreen setups without harsh highlights. Our night 4K hub collects twilight coastlines, wet lantern-lit alleys, nocturnal coastal highways, and moonlit alpine ridges captured at full 3840×2160 clarity. Restrained specular reflections keep highlights controlled on HDR and OLED panels while generous dark sky and shadow zones preserve clean contrast behind desktop icons and widgets.',
+      'After-dark scenes bring cinematic atmosphere to widescreen setups without harsh highlights. Our night 4K hub collects twilight coastlines, wet lantern-lit alleys, nocturnal coastal highways, and moonlit alpine ridges at full 3840×2160 clarity. Restrained specular reflections keep highlights controlled on HDR and OLED panels while generous dark sky and shadow zones preserve clean contrast behind desktop icons and widgets.',
     tipsHeading: 'Explore more nocturnal & dusk collections',
     tipsLead:
       'Jump to rain reflections, cinematic night cars, or matching vertical night wallpapers for your lock screen.',
@@ -494,7 +494,7 @@ export const FOURK_HUBS: MatrixHubDef[] = [
       'Clean structural geometry naturally organizes a busy desktop. This true 4K architecture hub highlights board-formed brutalist concrete, sunlit Mediterranean plaster arches, limestone colonnades, and modern dark glass pavilions at full 3840×2160 resolution. Strong leading lines and calm matte planes give monitors a gallery-grade backdrop where app windows and file icons align cleanly without visual clutter.',
     tipsHeading: 'Architectural collections & desktop guides',
     tipsLead:
-      'Explore dark brutalist studies, light architectural minimalism, or portrait stairwell photography for phones.',
+      'Explore dark brutalist studies, light architectural minimalism, or portrait stairwell scenes for phones.',
     relatedLinks: [
       { href: '/category/architecture/', label: 'All Architecture Wallpapers' },
       { href: '/phone/architecture/', label: 'Architecture Phone Wallpapers' },
@@ -526,7 +526,7 @@ export const FOURK_HUBS: MatrixHubDef[] = [
     seoDescription: (n) =>
       `Download ${n} free forest 4K (3840×2160) desktop wallpapers: misty pine valleys, Pacific cedar woods, bamboo shadows, and moss gardens. No login.`,
     intro:
-      'Layered forest fog, towering evergreens, and sunlit bamboo canopies turn wide monitors into a restful window outdoors. Each 3840×2160 forest photograph here is checked at 100% zoom so needles, moss textures, and drifting valley mist remain finely resolved instead of turning into mushy foliage blur. Natural desaturated greens keep desktop icons legible across bright mornings and dim evening work blocks.',
+      'Layered forest fog, towering evergreens, and sunlit bamboo canopies turn wide monitors into a restful window outdoors. Each 3840×2160 forest scene here is checked at 100% zoom so needles, moss textures, and drifting valley mist remain finely resolved instead of turning into mushy foliage blur. Natural desaturated greens keep desktop icons legible across bright mornings and dim evening work blocks.',
     tipsHeading: 'Related forest & green desktop hubs',
     tipsLead:
       'Pair misty woodland 4K scenes with our Green 4K desktop hub, Calm Nature collection, or portrait forest lock screens.',
@@ -631,7 +631,7 @@ export const FOURK_HUBS: MatrixHubDef[] = [
     seoDescription: (n) =>
       `Download ${n} free car 4K (3840×2160) desktop wallpapers: 80s & 90s coupes, wet concrete garages, misty harbor quays, and night headlights. No sign-up.`,
     intro:
-      'Cinematic 35mm-style automotive photography replaces loud CGI renders across this 4K car wallpaper hub. Discover 1980s and 1990s grand tourers, louvered fastbacks, and classic European coupes parked in rainy brutalist garages, misty harbor piers, and dusk mountain switchbacks at native 3840×2160 resolution. Deep wet-asphalt shadows keep desktop icons crisp while subtle headlight halation brings OLED monitors to life.',
+      'A quiet, cinematic 35mm look replaces loud neon car art across this 4K car wallpaper hub. Discover 1980s and 1990s grand tourers, louvered fastbacks, and classic European coupes parked in rainy brutalist garages, misty harbor piers, and dusk mountain switchbacks at native 3840×2160 resolution. Deep wet-asphalt shadows keep desktop icons crisp while subtle headlight halation brings OLED monitors to life.',
     tipsHeading: 'Explore more automotive & panoramic frames',
     tipsLead:
       'See the full Cinematic Night Cars collection (including 21:9 ultrawide shots) or check 4K display calibration.',
@@ -644,7 +644,7 @@ export const FOURK_HUBS: MatrixHubDef[] = [
     faqs: [
       {
         q: 'What style of car wallpapers are included in this 4K hub?',
-        a: 'We focus on atmospheric nocturnal photography—classic 80s and 90s grand tourers, fastbacks, and coupes in rain, fog, harbors, and concrete garages—without flashy text overlays or watermarks.',
+        a: 'We focus on atmospheric night scenes: classic 80s and 90s grand tourers, fastbacks, and coupes in rain, fog, harbors, and concrete garages, without flashy text overlays or watermarks.',
       },
       {
         q: 'Are ultrawide 21:9 car wallpapers also available?',
@@ -1197,7 +1197,7 @@ export const PHONE_HUBS: MatrixHubDef[] = [
       `Browse ${n} free architecture phone wallpapers in QHD+: spiral staircases, sunlit plaster arches, brutalist concrete, and clean vertical geometry. No login.`,
     intro:
       'Vertical stairwells, sunlit travertine arches, and dramatic brutalist light shafts fit tall smartphone proportions effortlessly. Every architectural phone wallpaper on this page is framed natively in portrait QHD+ so structural lines align symmetrically around your clock and app rows. Clean matte concrete and limestone planes give both light-mode and dark-mode icons crisp readability.',
-    tipsHeading: 'More architectural photography & phone guides',
+    tipsHeading: 'More architectural wallpapers & phone guides',
     tipsLead:
       'Explore Architectural Light & Brutalism across desktop and mobile, or tune your phone icon layout.',
     relatedLinks: [
@@ -1419,7 +1419,7 @@ export const PHONE_HUBS: MatrixHubDef[] = [
     faqs: [
       {
         q: 'Are raindrop details sharp on Retina and QHD+ phone screens?',
-        a: 'Yes. Every portrait rain photo passes 100% zoom inspection so fine droplets and wet reflections remain crisp without soft blur.',
+        a: 'Yes. Every portrait rain scene passes 100% zoom inspection so fine droplets and wet reflections remain crisp without soft blur.',
       },
       {
         q: 'Are both cozy indoor rain windows and dark street reflections included?',
@@ -1582,7 +1582,7 @@ export const PHONE_HUBS: MatrixHubDef[] = [
     seoDescription: (n) =>
       `Download ${n} free pink phone wallpapers in QHD+: blush plaster, peony dew macros, Murano orchid glass, and soft rose lock screens. Zero watermarks.`,
     intro:
-      'Editorial blush plaster, dew-kissed rose peonies, blown Murano fuchsia glass, and soft dusk skies bring refined pink hues to vertical phone displays. Every QHD+ portrait frame here avoids flat synthetic gradients in favor of crisp natural photography and calm upper headroom so your iPhone or Android clock reads effortlessly.',
+      'Editorial blush plaster, dew-kissed rose peonies, blown Murano fuchsia glass, and soft dusk skies bring refined pink hues to vertical phone displays. Every QHD+ portrait frame here avoids flat synthetic gradients in favor of crisp natural texture and calm upper headroom so your iPhone or Android clock reads effortlessly.',
     tipsHeading: 'More rose & pastel aesthetic hubs',
     tipsLead:
       'Explore all Pink wallpapers, Aesthetic Phone picks, or matching Pink 4K desktop screens.',
@@ -1687,7 +1687,7 @@ export const PHONE_HUBS: MatrixHubDef[] = [
     seoDescription: (n) =>
       `Download ${n} free white phone wallpapers in QHD+: sunlit alabaster arches, minimalist snow, warm linen, and airy light-mode lock screens. No login.`,
     intro:
-      'Clean alabaster plaster, sunlit snow ridges, and pale travertine curves bring gallery clarity to light-mode smartphones without stark clinical flatness. Each vertical white wallpaper is captured in crisp QHD+ portrait resolution with gentle daylight gradients that keep dark lock-screen clock typography and colorful app icons looking effortless.',
+      'Clean alabaster plaster, sunlit snow ridges, and pale travertine curves bring gallery clarity to light-mode smartphones without stark clinical flatness. Each vertical white wallpaper comes in crisp QHD+ portrait resolution with gentle daylight gradients that keep dark lock-screen clock typography and colorful app icons looking effortless.',
     tipsHeading: 'Daylight setups & light/dark automation',
     tipsLead:
       'Explore Clean Workspace Light, White 4K Desktops, or schedule automatic light-to-dark lock screens.',
@@ -1816,7 +1816,7 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
       },
       {
         q: 'Do these MacBook Pro wallpapers avoid gradient banding on XDR screens?',
-        a: 'Yes. Natural photographic grain and smooth tonal transitions keep skies and dark gradients clean on high-contrast Mini-LED panels.',
+        a: 'Yes. Fine natural grain and smooth tonal transitions keep skies and dark gradients clean on high-contrast Mini-LED panels.',
       },
     ],
     match: (w) => w.data.orientation === 'landscape' && w.data.width >= 3456,

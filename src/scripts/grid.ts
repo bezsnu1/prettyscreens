@@ -2,7 +2,6 @@ import { RECENT_KEY, readStringList } from './shared';
 import { classifyScreenProfile, type ScreenProfile } from '../lib/tools-math';
 import { clearTasteProfile, hasEnoughTasteSignal, rankHomeCards, readTasteProfile, type HomeRankableCard } from '../lib/home-rank';
 
-const DENSITY_KEY = 'wh_grid_density_v1';
 const SCREEN_STORAGE_KEY = 'wh_screen_profile_v1';
 const isValidScreen = (v: string | null | undefined): v is ScreenProfile =>
   v === 'desktop' || v === 'phone' || v === 'ultrawide' || v === 'dual';
@@ -83,7 +82,6 @@ function initGrid(root: HTMLElement): void {
   const colorBtns = root.querySelectorAll<HTMLElement>('[data-filter-color]');
   const catBtns = root.querySelectorAll<HTMLElement>('[data-filter-category]');
   const qualityGroup = root.querySelector<HTMLElement>('[data-quality-group]');
-  const densityBtns = root.querySelectorAll<HTMLElement>('[data-density]');
   const sortSelect = root.querySelector<HTMLSelectElement>('[data-filter-sort]');
   const sortBtns = root.querySelectorAll<HTMLElement>('[data-sort-btn]');
   const randomBtn = root.querySelector<HTMLButtonElement>('[data-grid-random]');
@@ -711,32 +709,6 @@ function initGrid(root: HTMLElement): void {
       visibleLimit = pageSize;
       syncButtons();
       withMore(() => apply(true));
-    });
-  });
-
-  const applyDensity = (mode: string) => {
-    container.setAttribute('data-density', mode);
-    headContainer?.setAttribute('data-density', mode);
-    densityBtns.forEach((b) => {
-      const active = (b.getAttribute('data-density') || 'balanced') === mode;
-      b.classList.toggle('is-active', active);
-      b.setAttribute('aria-pressed', String(active));
-    });
-  };
-  try {
-    const savedDensity = localStorage.getItem(DENSITY_KEY);
-    if (savedDensity === 'compact' || savedDensity === 'balanced' || savedDensity === 'large') {
-      applyDensity(savedDensity);
-    }
-  } catch {}
-
-  densityBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const mode = btn.getAttribute('data-density') || 'balanced';
-      applyDensity(mode);
-      try {
-        localStorage.setItem(DENSITY_KEY, mode);
-      } catch {}
     });
   });
 

@@ -1,6 +1,7 @@
 const SHELL_CACHE = 'ps-shell-v12';
 const ASSET_CACHE = 'ps-assets-v1';
 const IMG_CACHE = 'ps-img-v1';
+const IMG_ORIGIN = 'https://img.prettyscreens.com';
 const MAX_IMG_ENTRIES = 60;
 const MAX_SHELL_ENTRIES = 40;
 const NAV_TIMEOUT_MS = 2500;
@@ -46,7 +47,7 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin && url.origin !== IMG_ORIGIN) return;
 
   // Versioned /search-index.json?v=<hash>: immutable per hash, serve cache-first without redundant background fetch on hit.
   if (url.pathname === '/search-index.json') {
@@ -87,7 +88,8 @@ self.addEventListener('fetch', (event) => {
     const responsePromise = caches.open(IMG_CACHE).then(async (cache) => {
       const cached = await cache.match(request);
       if (cached) return cached;
-      const res = await fetch(request);
+      // <img> asks without CORS, which would give an unreadable response that must not be cached.
+      const res = await fetch(url.href, { mode: 'cors', credentials: 'omit' }).catch(() => fetch(request));
       if (res.ok) {
         cacheWrite = cache.put(request, res.clone()).then(() => trimCache(IMG_CACHE, MAX_IMG_ENTRIES));
       }
@@ -97,6 +99,9 @@ self.addEventListener('fetch', (event) => {
     event.waitUntil(responsePromise.then(() => cacheWrite).catch(() => {}));
     return;
   }
+
+  // Anything else on the image host (full-size downloads) goes straight to the network.
+  if (url.origin !== self.location.origin) return;
 
   // Immutable hashed assets: cache-first in dedicated ASSET_CACHE (never trimmed by HTML navigation LRU)
   if (url.pathname.startsWith('/_astro/')) {

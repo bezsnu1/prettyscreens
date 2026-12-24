@@ -67,7 +67,7 @@ Most dual-monitor wallpaper frustrations happen when people force Windows **Span
 
 For two identical screens, add the horizontal widths together and keep one screen's vertical height:
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead><tr><th>Your two identical monitors</th><th>Combined spanned size</th><th>Aspect ratio</th></tr></thead>
 <tbody>
@@ -92,7 +92,7 @@ Operating systems only see pixel counts, not physical glass height or plastic fr
 
 Use these starting values in our free [Dual-Monitor Wallpaper Splitter](/tools/dual-monitor-splitter/) (or [Vertical + Horizontal Splitter](/tools/vertical-horizontal-wallpaper-splitter/)) before fine-tuning by eye:
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

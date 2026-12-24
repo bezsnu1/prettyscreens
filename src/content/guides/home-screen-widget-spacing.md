@@ -41,7 +41,7 @@ llmsOrder: 35
 
 Before downloading a background, notice where your cards actually live. Unlike the lock screen—where only the clock and notifications compete for the top third (see our [Android lock screen clock guide](/guides/android-lock-screen-clock-wallpaper/) and [iPhone Dynamic Island and widgets guide](/guides/iphone-dynamic-island-widgets-wallpaper/))—a home screen spreads visual weight from top to bottom.
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

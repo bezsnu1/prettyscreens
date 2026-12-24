@@ -41,7 +41,7 @@ llmsOrder: 39
 
 Dual QHD (`5120×1440`) delivers 7.37 million pixels, twice as wide as one `2560×1440` screen. Your connection mode decides which file maps 1:1 without blur:
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

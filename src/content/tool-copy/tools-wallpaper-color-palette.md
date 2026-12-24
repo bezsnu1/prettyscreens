@@ -27,7 +27,7 @@ Extracting a clean **5-color palette** (Dominant Background, Deep Shadow, Mid-To
 
 Different lighting apps and operating systems expect slightly different inputs. Use the exact format from our palette cards for each ecosystem:
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

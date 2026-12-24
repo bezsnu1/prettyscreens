@@ -55,7 +55,7 @@ That electrical behavior produces two measurable advantages at once: **lower dis
 
 ## Comparing wallpaper tones: battery savings vs. burn-in risk
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

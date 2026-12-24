@@ -29,7 +29,7 @@ The Lock Screen Depth Effect—where a mountain ridge, skyscraper spire, or fore
 
 Use these coordinates inside the Depth-Effect Crop Checker to position your subject edge accurately before exporting:
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

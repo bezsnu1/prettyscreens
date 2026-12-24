@@ -51,7 +51,7 @@ Older tutorials suggest slicing a [5120x1440 panorama](/resolution/5120x1440/) d
 
 Always use **physical backing pixels**—not scaled macOS "Looks like" UI points—inside the [Mac Dual-Monitor Wallpaper Splitter](/tools/mac-dual-monitor-wallpaper-splitter/):
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

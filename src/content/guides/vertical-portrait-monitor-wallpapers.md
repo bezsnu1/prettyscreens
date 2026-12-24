@@ -41,7 +41,7 @@ llmsOrder: 34
 
 Most rotated monitors use a **9:16** aspect ratio—the exact sideways twin of a standard widescreen display. Because modern [phone wallpapers](/phone/) are mastered at QHD+ (`1440×3120`) or taller, they scale down cleanly onto Full HD and QHD portrait monitors without upscaling blur.
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

@@ -225,7 +225,6 @@
 
 .search-cat-btn[aria-pressed='true'] .search-facet-count {
   color: inherit;
-  opacity: 0.78;
 }
 
 /* Colour dots row */

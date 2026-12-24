@@ -37,7 +37,7 @@ Start from one of five balanced tile templates tailored to the most common 2027 
 
 Exporting at true native dimensions ensures small goal captions and crisp tile borders stay sharp on modern Retina and 4K displays:
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

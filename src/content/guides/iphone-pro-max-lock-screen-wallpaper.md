@@ -42,7 +42,7 @@ llmsOrder: 41
 
 Because iOS frames Lock Screen pinch gestures inside an elongated `19.5:9` (`~1:2.17`) viewport, aspect ratio matters just as much as pixel width:
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

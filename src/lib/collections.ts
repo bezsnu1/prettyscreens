@@ -195,7 +195,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     description:
       'Download free QHD+ aesthetic phone wallpapers framed with clean top headroom for iPhone and Android clocks: sage ceramic, fluted glass, and warm linen.',
     intro:
-      'A calm aesthetic phone wallpaper sets the mood every time you lift your screen without fighting widgets, alerts, or the lock-screen clock. This curated vertical set focuses on warm editorial photography: sunlit limewash arches, sage matcha linen, rainy cottage windows, travertine staircases, botanical glass, and quiet reading nooks cropped for tall 9:19.5 smartphone displays. Every image keeps the upper third clean so iOS Depth Effect and Android clocks stay sharp at a glance, with zero watermarks.',
+      'A calm aesthetic phone wallpaper sets the mood every time you lift your screen without fighting widgets, alerts, or the lock-screen clock. This curated vertical set focuses on warm editorial scenes: sunlit limewash arches, sage matcha linen, rainy cottage windows, travertine staircases, botanical glass, and quiet reading nooks cropped for tall 9:19.5 smartphone displays. Every image keeps the upper third clean so iOS Depth Effect and Android clocks stay sharp at a glance, with zero watermarks.',
     coverFilter: (wp) =>
       [
         'matcha-ceramic-cup-sunlit-linen-phone',
@@ -421,7 +421,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     description:
       'Free true 4K (3840×2160) dark gaming & OLED desktop wallpapers: pitch-black shadows, moody rain streets, and icon-safe left zones. No watermarks or login.',
     intro:
-      'Built for OLED monitors and dark-mode gaming desks, this curated 4K set trades noisy neon clutter for rich true-black depth and sharp photographic detail. Inside you will find rain-slicked Kyoto alleys, dark anodized mechanical macros, classic coupes in wet slate, volcanic basalt, and moody deep-space horizons. Low average brightness keeps late-night sessions comfortable on the eyes while leaving calm shadow on the left side for game launchers, taskbar icons, and widgets. Every image is watermark-free at native 4K or ultrawide resolution.',
+      'Built for OLED monitors and dark-mode gaming desks, this curated 4K set trades noisy neon clutter for rich true-black depth and sharp fine detail. Inside you will find rain-slicked Kyoto alleys, dark anodized mechanical macros, classic coupes in wet slate, volcanic basalt, and moody deep-space horizons. Low average brightness keeps late-night sessions comfortable on the eyes while leaving calm shadow on the left side for game launchers, taskbar icons, and widgets. Every image is watermark-free at native 4K or ultrawide resolution.',
     minItems: 8,
     coverFilter: (wp) =>
       [
@@ -515,7 +515,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     description:
       'Free cozy & editorial aesthetic desktop wallpapers in crisp 4K: rainy Kyoto windows, sunlit plaster, wabi-sabi ceramics, and warm minimal scenes. No sign-up.',
     intro:
-      'Designed for calm, editorial desktops, this collection brings together tactile surfaces and quiet interiors without over-processed AI gloss. Explore sunlit oak desks, Japanese tatami tea rooms, handmade washi paper, fluted Murano glass caustics, travertine arches, and warm rainy-window sanctuaries captured at crisp 4K resolution. Muted terracotta, linen, sage, and dusty blush tones sit comfortably behind light-mode or dark-mode toolbars while leaving breathing room for folders and widgets. Pick a daylight plaster scene for morning focus or a rainy library corner for evening reading.',
+      'Designed for calm, editorial desktops, this collection brings together tactile surfaces and quiet interiors without over-processed gloss. Explore sunlit oak desks, Japanese tatami tea rooms, handmade washi paper, fluted Murano glass caustics, travertine arches, and warm rainy-window sanctuaries at crisp 4K resolution. Muted terracotta, linen, sage, and dusty blush tones sit comfortably behind light-mode or dark-mode toolbars while leaving breathing room for folders and widgets. Pick a daylight plaster scene for morning focus or a rainy library corner for evening reading.',
     minItems: 8,
     coverFilter: (wp) =>
       [
@@ -610,7 +610,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     description:
       'Free warm neutral and beige aesthetic wallpapers in true 4K and QHD+: sunlit plaster walls, cream linen, travertine arches, and oak desks. No watermarks.',
     intro:
-      'Quiet beige, sand, and cream backgrounds built for calm screens without harsh blue glare. This warm neutral aesthetic collection gathers sunlit limewash plaster walls, raw linen, handmade washi paper, travertine arches, and oak studio desks captured in natural daylight. Every frame leaves uncluttered breathing room near the left desktop edge or upper phone third so folder labels, widgets, and lock-screen clocks stay legible at a glance. All downloads are watermark-free at native 4K and portrait phone resolutions.',
+      'Quiet beige, sand, and cream backgrounds built for calm screens without harsh blue glare. This warm neutral aesthetic collection gathers sunlit limewash plaster walls, raw linen, handmade washi paper, travertine arches, and oak studio desks in natural daylight. Every frame leaves uncluttered breathing room near the left desktop edge or upper phone third so folder labels, widgets, and lock-screen clocks stay legible at a glance. All downloads are watermark-free at native 4K and portrait phone resolutions.',
     minItems: 8,
     coverFilter: (wp) =>
       [
@@ -802,7 +802,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     description:
       'Free 4K tactile craft wallpapers: fluted Murano glass, handmade Japanese washi paper, raku ceramics, and sunlit plaster reliefs. Zero watermarks.',
     intro:
-      'Physical material detail brings calm depth to high-DPI displays without loud color noise. This curated studio collection gathers fluted and reeded glass caustics, hand-blown Murano ribbons, Japanese washi paper, black raku ceramics, tadelakt plaster, and Bauhaus paper reliefs shot at crisp 4K and phone resolutions. Natural surface grain and quiet shadow zones keep desktop icons, toolbars, and lock-screen clocks legible all day, with clean watermark-free downloads.',
+      'Physical material detail brings calm depth to high-DPI displays without loud color noise. This curated studio collection gathers fluted and reeded glass caustics, hand-blown Murano ribbons, Japanese washi paper, black raku ceramics, tadelakt plaster, and Bauhaus paper reliefs in crisp 4K and phone resolutions. Natural surface grain and quiet shadow zones keep desktop icons, toolbars, and lock-screen clocks legible all day, with clean watermark-free downloads.',
     minItems: 8,
     coverFilter: (wp) =>
       [
@@ -876,7 +876,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     description:
       'Download free dark automotive wallpapers in 4K, 21:9 ultrawide, and QHD+ phone sizes: classic 80s and 90s coupes on wet asphalt under warm streetlights.',
     intro:
-      'Classic 1980s and 1990s sports coupes and grand tourers photographed alone on rain-washed rooftops, alpine passes, and wet city concrete after dark. Warm amber streetlamps reflect across damp pavement while deep overcast skies keep glare low on OLED monitors and phone screens. Unbadged bodywork and generous empty space on the left or upper frame keep desktop shortcuts and lock-screen clocks crisp without neon clutter.',
+      'Classic 1980s and 1990s sports coupes and grand tourers standing alone on rain-washed rooftops, alpine passes, and wet city concrete after dark. Warm amber streetlamps reflect across damp pavement while deep overcast skies keep glare low on OLED monitors and phone screens. Unbadged bodywork and generous empty space on the left or upper frame keep desktop shortcuts and lock-screen clocks crisp without neon clutter.',
     minItems: 10,
     match: (wp) =>
       !hasTag(wp, 'motivation') &&
@@ -956,7 +956,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     description:
       'Download free brutalist concrete and monolithic dark architecture wallpapers in native 4K, 21:9, 32:9 dual-monitor, and phone sizes. Zero watermarks.',
     intro:
-      'Raw architectural studies in board-formed concrete, dark volcanic basalt, travertine colonnades, and monolithic courtyards photographed in coastal fog, dusk shadow, and raking geometry. Low-glare stone surfaces and deep structural recesses keep OLED and 4K monitors calm after dark, while clean shaded margins leave desktop icons and lock-screen clocks effortless to read. Download native 16:9 4K, 21:9 ultrawide, 32:9 dual-monitor, and QHD+ portrait sizes free.',
+      'Raw architectural studies in board-formed concrete, dark volcanic basalt, travertine colonnades, and monolithic courtyards set in coastal fog, dusk shadow, and raking geometry. Low-glare stone surfaces and deep structural recesses keep OLED and 4K monitors calm after dark, while clean shaded margins leave desktop icons and lock-screen clocks effortless to read. Download native 16:9 4K, 21:9 ultrawide, 32:9 dual-monitor, and QHD+ portrait sizes free.',
     minItems: 10,
     coverFilter: (wp) =>
       [
@@ -1006,7 +1006,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     description:
       'Tactile liquid chrome, fluted architectural glass, and Murano prism wallpapers in 4K and phone sizes: crisp caustics, modern Y2K metal, and calm icon space.',
     intro:
-      'Studio macro studies of cast fluted glass, translucent Murano prisms, frosted fuchsia slabs, and mirror-polished liquid chrome photographed with crisp optical refraction and natural micro-bubbles. Saturated amethyst, orchid rose, molten ruby, and smoked charcoal surfaces bring modern Y2K tactility without plastic glare, while calm shaded margins keep 4K desktop icons and phone lock-screen clocks effortless to read. Download native landscape and QHD+ portrait editions free.',
+      'Studio macro studies of cast fluted glass, translucent Murano prisms, frosted fuchsia slabs, and mirror-polished liquid chrome with crisp optical refraction and natural micro-bubbles. Saturated amethyst, orchid rose, molten ruby, and smoked charcoal surfaces bring modern Y2K tactility without plastic glare, while calm shaded margins keep 4K desktop icons and phone lock-screen clocks effortless to read. Download native landscape and QHD+ portrait editions free.',
     minItems: 10,
     coverFilter: (wp) =>
       [
@@ -1252,14 +1252,14 @@ export const COLLECTIONS: CuratedCollection[] = [
     description:
       'Download free European street supercar wallpapers in true 4K, QHD+ phone, and 32:9 dual-monitor sizes: overcast daylight stone streets, no watermarks.',
     intro:
-      'Curbside sports cars, grand tourers, roadsters, and shooting brakes photographed in cool, overcast European daylight against sandstone townhouses, Renaissance stone arcades, alpine driveways, and quiet cobbles. Natural 35mm and 50mm documentary framing replaces neon glare and studio gloss with muted slate, chalk, British green, oxblood, and silver bodywork free of badges or street signage. Every master is verified at 100% zoom across 3840x2160 4K desktops, clock-safe 1440x3120 phones, and bezel-safe 5120x1440 32:9 dual-monitor panoramas, ready to download free with zero watermarks.',
+      'Curbside sports cars, grand tourers, roadsters, and shooting brakes in cool, overcast European daylight against sandstone townhouses, Renaissance stone arcades, alpine driveways, and quiet cobbles. Natural documentary-style framing replaces neon glare and studio gloss with muted slate, chalk, British green, oxblood, and silver bodywork free of badges or street signage. Every master is verified at 100% zoom across 3840x2160 4K desktops, clock-safe 1440x3120 phones, and bezel-safe 5120x1440 32:9 dual-monitor panoramas, ready to download free with zero watermarks.',
     minItems: 6,
     includeMotivation: false,
     faqId: 'faq-collection-european-street-supercars',
     faqs: [
       {
         q: 'How do European Street Supercars differ from nocturnal rainy car wallpapers?',
-        a: 'Instead of dark rooftops, wet neon reflections, or warm sodium lamps after dusk, every frame in this collection is photographed in cool, diffused European overcast daylight against limestone townhouses, Renaissance stone arcades, cobblestones, and alpine passes, giving daytime and light-mode displays natural color depth without harsh HDR glare.',
+        a: 'Instead of dark rooftops, wet neon reflections, or warm sodium lamps after dusk, every frame in this collection is set in cool, diffused European overcast daylight against limestone townhouses, Renaissance stone arcades, cobblestones, and alpine passes, giving daytime and light-mode displays natural color depth without harsh HDR glare.',
       },
       {
         q: 'Are vertical supercar wallpapers framed with clean space for phone lock-screen clocks?',
@@ -1349,7 +1349,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     description:
       'Download free dual-monitor night car wallpapers in 5120×1440 32:9 and 3840×1600 21:9: rainy classic coupes, wet asphalt reflections, bezel-safe seams.',
     intro:
-      'Classic unbadged 1980s and 1990s grand tourers, louvered fastbacks, and wedge coupes photographed after rain across harbor quays, alpine switchbacks, concrete viaducts, and misty rooftops for multi-monitor setups. Native 5120×1440 (32:9) panoramas park the car cleanly on one screen while wet asphalt reflections, tunnel portals, and low-glare darkness stretch uninterrupted across the 50% center bezel seam and companion monitor for readable desktop icons. Native 3840×1600 (21:9) ultrawide masters are also included for mixed dual-screen desks and instant custom slicing in our free Dual-Monitor Wallpaper Splitter.',
+      'Classic unbadged 1980s and 1990s grand tourers, louvered fastbacks, and wedge coupes after rain across harbor quays, alpine switchbacks, concrete viaducts, and misty rooftops for multi-monitor setups. Native 5120×1440 (32:9) panoramas park the car cleanly on one screen while wet asphalt reflections, tunnel portals, and low-glare darkness stretch uninterrupted across the 50% center bezel seam and companion monitor for readable desktop icons. Native 3840×1600 (21:9) ultrawide masters are also included for mixed dual-screen desks and instant custom slicing in our free Dual-Monitor Wallpaper Splitter.',
     minItems: 8,
     includeMotivation: false,
     faqId: 'faq-collection-dual-monitor-cars-night',
@@ -1364,7 +1364,7 @@ export const COLLECTIONS: CuratedCollection[] = [
       },
       {
         q: 'Are daytime supercar panoramas mixed into Dual-Monitor Night Cars?',
-        a: 'No. This collection is strictly reserved for nocturnal, dusk, and rain-slicked automotive scenes with low OLED-friendly glare; overcast daylight street photography lives separately in European Street Supercars (/collections/european-street-supercars/).',
+        a: 'No. This collection is strictly reserved for nocturnal, dusk, and rain-slicked automotive scenes with low OLED-friendly glare; overcast daylight street scenes live separately in European Street Supercars (/collections/european-street-supercars/).',
       },
     ],
     coverFilter: (wp) =>
@@ -1448,7 +1448,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     description:
       'Free 4K and QHD+ Quiet Luxury & St. Moritz wallpapers: snowy alpine supercars, stone hotel driveways, and monochrome private-jet scenes. No watermarks.',
     intro:
-      'Understated alpine winter photography and crisp monochrome editorial frames inspired by St. Moritz and European quiet luxury: matte supercars on snowy stone hotel driveways, frozen mountain lakes under clear winter skies, unbadged track coupes against limestone storefronts, and high-contrast 35mm black-and-white tarmac scenes. Every master avoids loud logos or neon gloss while leaving calm sky, snow, or dark architectural space along the upper phone third and left desktop margin so lock-screen clocks and icons stay crisp without watermarks.',
+      'Understated alpine winter scenes and crisp monochrome editorial frames inspired by St. Moritz and European quiet luxury: matte supercars on snowy stone hotel driveways, frozen mountain lakes under clear winter skies, unbadged track coupes against limestone storefronts, and high-contrast black-and-white tarmac scenes. Every master avoids loud logos or neon gloss while leaving calm sky, snow, or dark architectural space along the upper phone third and left desktop margin so lock-screen clocks and icons stay crisp without watermarks.',
     minItems: 4,
     includeMotivation: false,
     faqId: 'faq-collection-quiet-luxury-st-moritz',
@@ -1463,7 +1463,7 @@ export const COLLECTIONS: CuratedCollection[] = [
       },
       {
         q: 'How are Quiet Luxury & St. Moritz wallpapers organized across the site?',
-        a: 'Every photo in this series also appears across the main homepage, category galleries, and search, while this dedicated collection gathers all alpine resort, lakeside, coastal villa, and monochrome tarmac frames into one focused gallery.',
+        a: 'Every wallpaper in this series also appears across the main homepage, category galleries, and search, while this dedicated collection gathers all alpine resort, lakeside, coastal villa, and monochrome tarmac frames into one focused gallery.',
       },
     ],
     match: (wp) =>

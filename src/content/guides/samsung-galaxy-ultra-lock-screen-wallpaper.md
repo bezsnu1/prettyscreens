@@ -41,7 +41,7 @@ llmsOrder: 37
 
 Out of the box, One UI defaults the screen to FHD+ (`1080×2340`). Once you switch to QHD+ (`1440×3120`), applying a [1080×2400 wallpaper](/resolution/1080x2400/) stretches every edge by 33%, softening fine ceramic grain, dewdrops, and starfields.
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

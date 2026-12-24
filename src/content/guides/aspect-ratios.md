@@ -26,7 +26,7 @@ faqs:
 
 ## The ratios you will meet
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead><tr><th>Ratio</th><th>Typical screens</th><th>Common wallpaper sizes</th></tr></thead>
 <tbody>

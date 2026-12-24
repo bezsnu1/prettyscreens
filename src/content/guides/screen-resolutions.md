@@ -26,7 +26,7 @@ llmsOrder: 2
 
 ## Common desktop, ultrawide & mobile resolutions
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead><tr><th>Format</th><th>Resolution (px)</th><th>Aspect</th><th>Common devices</th><th>Browse</th></tr></thead>
 <tbody>

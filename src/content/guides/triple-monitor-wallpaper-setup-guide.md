@@ -40,7 +40,7 @@ llmsSummary: "Combined resolutions (5760x1080, 7680x1440, PLP vertical wings), d
 
 Three side-by-side 16:9 monitors create a ultra-panoramic **48:9** (16:3) aspect ratio—three times wider than a standard display and 50 percent wider than a 49-inch [5120×1440 32:9 monitor](/resolution/5120x1440/). Mixed workstation setups often combine a wider central display with rotated 9:16 portrait wings (known as **PLP**, or Portrait-Landscape-Portrait):
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

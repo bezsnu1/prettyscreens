@@ -27,7 +27,7 @@ Instead of hunting through ten rows of identical icons on the left edge of your 
 
 Because organizer wallpapers feature crisp thin borders and small section headers, matching your exact display ratio prevents blurred lines or cut-off boxes:
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

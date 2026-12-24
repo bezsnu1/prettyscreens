@@ -27,7 +27,7 @@ Previewing your wallpaper against realistic iOS and Android overlays before you 
 
 Use these vertical percentages (measured from the top edge of a portrait canvas) when framing or cropping any phone wallpaper:
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

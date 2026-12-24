@@ -49,7 +49,7 @@ The strongest living-room scenes share three traits: **native `3840×2160` (16:9
 
 Use these baselines depending on the display technology hanging on your wall:
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

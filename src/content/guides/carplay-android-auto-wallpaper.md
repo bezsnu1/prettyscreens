@@ -40,7 +40,7 @@ llmsOrder: 33
 
 ## CarPlay vs. Android Auto: what is supported
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

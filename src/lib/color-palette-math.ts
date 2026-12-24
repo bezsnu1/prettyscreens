@@ -112,8 +112,9 @@ export function relativeLuminance(r: number, g: number, b: number): number {
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }
 
+/** Picks whichever ink reads better: both reach the same contrast (about 4.5:1) at luminance 0.186. */
 export function contrastTextHex(r: number, g: number, b: number): '#0a0a0c' | '#ffffff' {
-  return relativeLuminance(r, g, b) > 0.34 ? '#0a0a0c' : '#ffffff';
+  return relativeLuminance(r, g, b) > 0.186 ? '#0a0a0c' : '#ffffff';
 }
 
 const rgbDistSq = (a: [number, number, number], b: [number, number, number]) =>

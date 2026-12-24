@@ -43,7 +43,7 @@ faqId: "gaming-handheld-faq-heading"
 
 Most modern gaming handhelds use either **16:9** or **16:10** landscape panels:
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

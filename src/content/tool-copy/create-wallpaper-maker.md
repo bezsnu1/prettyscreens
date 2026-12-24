@@ -27,7 +27,7 @@ Because every pixel is rendered locally on HTML5 Canvas at your chosen dimension
 
 Choosing the right canvas preset prevents your operating system from stretching or cropping your design after you apply it:
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

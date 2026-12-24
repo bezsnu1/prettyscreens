@@ -43,7 +43,7 @@ When you set **Settings → System → Display → Scale** to `125%` or `150%`, 
 
 The trap happens when you check an online resolution tool that only reads CSS viewport width, or eyeball a smaller download because your screen "feels like 1440p." Use this table to pick the exact file your panel needs (or verify instantly with our [Screen Resolution Finder](/tools/screen-resolution/)):
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

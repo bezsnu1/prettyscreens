@@ -43,7 +43,7 @@ llmsOrder: 40
 
 Every PrettyScreens landscape 4K release includes a dedicated **2K QHD (2560×1440)** export alongside the `3840×2160` master so single and dual `1440p` desks map cleanly:
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

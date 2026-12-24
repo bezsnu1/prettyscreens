@@ -401,7 +401,6 @@ html[data-screen-profile='phone'] .hero-links [data-hero-link='matching'] { orde
   overflow: hidden;
   text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
-  opacity: 0.88;
 }
 .home-taste-note {
   display: inline-flex;

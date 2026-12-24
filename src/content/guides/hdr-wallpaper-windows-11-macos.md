@@ -43,7 +43,7 @@ llmsOrder: 38
 
 Every standard `.jpg`, `.png`, or `.webp` image targets a 100–250 nit SDR display. When **Use HDR** is active on Windows 11, the desktop compositor maps 8-bit sRGB colors into a 10-bit HDR container built for 600–1,000+ nit highlights.
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>

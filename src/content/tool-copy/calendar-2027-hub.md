@@ -37,7 +37,7 @@ Every monthly generator from [January 2027](/calendar/january-2027-wallpaper/) t
 
 Small calendar numbers reveal scaling blur faster than normal photography. Match your export to your panel's true physical pixels:
 
-<div class="res-table-wrap">
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>
@@ -93,7 +93,7 @@ Not sure what physical resolution your monitor or laptop uses under OS display s
 ## How to build a readable 2027 calendar wallpaper in four steps
 
 1. **Pick the month and week start:** Open any month from [January 2027](/calendar/january-2027-wallpaper/) to [December 2027](/calendar/december-2027-wallpaper/) and select Sunday-start or Monday-start weeks.
-2. **Choose a calm background:** Load one of our curated 4K or phone photographs, or drop your own local image onto the canvas. Scenes with uncluttered sky, stone, linen, or dark OLED negative space make dates effortless to scan at a glance.
+2. **Choose a calm background:** Load one of our curated 4K or phone wallpapers, or drop your own local image onto the canvas. Scenes with uncluttered sky, stone, linen, or dark OLED negative space make dates effortless to scan at a glance.
 3. **Position the grid around your OS interface:** Keep a 5–8% margin away from the Windows taskbar, macOS Dock, and phone flashlight/camera buttons. On phones, test final clock clearance in our [Lock Screen Previewer](/tools/lock-screen-preview/).
 4. **Export lossless PNG and apply in Fill mode:** Save the rendered PNG at native resolution and set your operating system background fit to **Fill** (or **Fill Screen** on macOS) so text stays crisp without stretching.
 

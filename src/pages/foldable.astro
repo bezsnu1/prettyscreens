@@ -85,7 +85,7 @@ const jsonLd = [
     <p class="muted prose" style="margin-bottom:1rem;">
       Full 3840×2160 widescreen scenes with open skies, soft shadows, and balanced composition that crop cleanly to near-square inner OLED panels without splitting the focal point on the crease.
     </p>
-    <Grid items={innerItems} filterable={true} order="featured" pageSize={12} maxSsrItems={36} />
+    <Grid items={innerItems} idKey="inner" filterable={true} order="featured" pageSize={12} maxSsrItems={36} />
   </section>
 
   <section id="cover-screen" aria-labelledby="cover-screen-heading" style="margin-top:2.75rem;">
@@ -94,9 +94,9 @@ const jsonLd = [
       <span class="section-count">{coverItems.length} vertical frames</span>
     </div>
     <p class="muted prose" style="margin-bottom:1rem;">
-      Tall 1440px+ vertical photographs with clean headroom for outer cover clocks and Galaxy Z Flip lock screens, with deep AMOLED dark tones leading the list.
+      Tall 1440px+ vertical wallpapers with clean headroom for outer cover clocks and Galaxy Z Flip lock screens, with deep AMOLED dark tones leading the list.
     </p>
-    <Grid items={coverItems} filterable={true} order="featured" pageSize={12} maxSsrItems={36} eagerCount={0} />
+    <Grid items={coverItems} idKey="cover" filterable={true} order="featured" pageSize={12} maxSsrItems={36} eagerCount={0} />
   </section>
 
   <section class="device-guide-box prose" aria-labelledby="foldable-tips-heading">

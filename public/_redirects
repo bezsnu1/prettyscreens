@@ -13,6 +13,14 @@
 /wallpaper/twin-italian-supercars-coastal-cliff-sunset-larp-4k /wallpaper/twin-italian-supercars-coastal-cliff-sunset-4k/ 301
 /wallpaper/twin-italian-supercars-coastal-cliff-sunset-larp-4k/ /wallpaper/twin-italian-supercars-coastal-cliff-sunset-4k/ 301
 
+# Addresses people and Google try that never had a page of their own.
+/wallpaper /new/ 301
+/wallpaper/ /new/ 301
+/phone/cars /category/cars/ 301
+/phone/cars/ /category/cars/ 301
+/tag/phone-lock-screen /phone/ 301
+/tag/phone-lock-screen/ /phone/ 301
+
 # Standard technical aliases.
 /sitemap.xml /sitemap-index.xml 301
 /site.webmanifest /manifest.webmanifest 301

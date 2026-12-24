@@ -64,7 +64,7 @@ h3 { font-weight: 600; letter-spacing: -0.015em; }
 .card:focus-within .card-badges, .card:focus-within .card-save-btn, .card:focus-within .card-preview-btn, .card:focus-within .card-overlay,
 .card-save-btn.is-saved { opacity: 1; }
 .badge { background: var(--badge-bg); color: var(--badge-text); border: 1px solid rgba(255, 255, 255, 0.14); font-weight: 600; font-size: 0.68rem; }
-.card-sub { font-size: 0.74rem; opacity: 0.82; }
+.card-sub { font-size: 0.74rem; }
 @media (hover: none) {
   .card-badges, .card-overlay, .card-preview-btn { display: none; }
   /* Bottom-right sits in the phone dock zone, clear of centred quote text. */
