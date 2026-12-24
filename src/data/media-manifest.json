@@ -4369,6 +4369,20 @@
     "thumb.avif": 7078,
     "thumb.webp": 7988
   },
+  "dual-monitor-bw-monochrome-golden-gate-ocean-mist-32x9": {
+    "detail-2400.avif": 52619,
+    "dual-monitor-bw-monochrome-golden-gate-ocean-mist-32x9-1920x1080.jpg": 206049,
+    "dual-monitor-bw-monochrome-golden-gate-ocean-mist-32x9-2560x1080.jpg": 270019,
+    "dual-monitor-bw-monochrome-golden-gate-ocean-mist-32x9-2560x1440.jpg": 326081,
+    "dual-monitor-bw-monochrome-golden-gate-ocean-mist-32x9-3440x1440.jpg": 430875,
+    "dual-monitor-bw-monochrome-golden-gate-ocean-mist-32x9-3840x1080.jpg": 420680,
+    "dual-monitor-bw-monochrome-golden-gate-ocean-mist-32x9-5120x1440.jpg": 715060,
+    "pin.jpg": 70774,
+    "preview.avif": 33052,
+    "preview.webp": 55318,
+    "thumb.avif": 7154,
+    "thumb.webp": 10664
+  },
   "dual-monitor-dark-burgundy-autumn-fjord-dusk-32x9": {
     "detail-2400.avif": 66773,
     "dual-monitor-dark-burgundy-autumn-fjord-dusk-32x9-1920x1080.jpg": 259136,
@@ -4382,6 +4396,48 @@
     "preview.webp": 47272,
     "thumb.avif": 4909,
     "thumb.webp": 4876
+  },
+  "dual-monitor-dark-burgundy-manhattan-rain-dusk-32x9": {
+    "detail-2400.avif": 71819,
+    "dual-monitor-dark-burgundy-manhattan-rain-dusk-32x9-1920x1080.jpg": 287297,
+    "dual-monitor-dark-burgundy-manhattan-rain-dusk-32x9-2560x1080.jpg": 383331,
+    "dual-monitor-dark-burgundy-manhattan-rain-dusk-32x9-2560x1440.jpg": 468292,
+    "dual-monitor-dark-burgundy-manhattan-rain-dusk-32x9-3440x1440.jpg": 629281,
+    "dual-monitor-dark-burgundy-manhattan-rain-dusk-32x9-3840x1080.jpg": 566173,
+    "dual-monitor-dark-burgundy-manhattan-rain-dusk-32x9-5120x1440.jpg": 1028817,
+    "pin.jpg": 137562,
+    "preview.avif": 37431,
+    "preview.webp": 56672,
+    "thumb.avif": 6048,
+    "thumb.webp": 6636
+  },
+  "dual-monitor-dark-luxury-black-jet-mountain-dawn-32x9": {
+    "detail-2400.avif": 92462,
+    "dual-monitor-dark-luxury-black-jet-mountain-dawn-32x9-1920x1080.jpg": 440295,
+    "dual-monitor-dark-luxury-black-jet-mountain-dawn-32x9-2560x1080.jpg": 498575,
+    "dual-monitor-dark-luxury-black-jet-mountain-dawn-32x9-2560x1440.jpg": 749944,
+    "dual-monitor-dark-luxury-black-jet-mountain-dawn-32x9-3440x1440.jpg": 846825,
+    "dual-monitor-dark-luxury-black-jet-mountain-dawn-32x9-3840x1080.jpg": 697481,
+    "dual-monitor-dark-luxury-black-jet-mountain-dawn-32x9-5120x1440.jpg": 1300870,
+    "pin.jpg": 178006,
+    "preview.avif": 47350,
+    "preview.webp": 80358,
+    "thumb.avif": 7954,
+    "thumb.webp": 11088
+  },
+  "dual-monitor-dark-teal-atlantic-storm-headland-32x9": {
+    "detail-2400.avif": 46292,
+    "dual-monitor-dark-teal-atlantic-storm-headland-32x9-1920x1080.jpg": 164186,
+    "dual-monitor-dark-teal-atlantic-storm-headland-32x9-2560x1080.jpg": 211113,
+    "dual-monitor-dark-teal-atlantic-storm-headland-32x9-2560x1440.jpg": 262994,
+    "dual-monitor-dark-teal-atlantic-storm-headland-32x9-3440x1440.jpg": 341010,
+    "dual-monitor-dark-teal-atlantic-storm-headland-32x9-3840x1080.jpg": 352121,
+    "dual-monitor-dark-teal-atlantic-storm-headland-32x9-5120x1440.jpg": 622206,
+    "pin.jpg": 85415,
+    "preview.avif": 28089,
+    "preview.webp": 39910,
+    "thumb.avif": 5066,
+    "thumb.webp": 5218
   },
   "dual-monitor-private-jet-hangar-night-lights-32x9": {
     "detail-2400.avif": 42297,
@@ -8066,6 +8122,19 @@
     "thumb.avif": 7751,
     "thumb.webp": 8732
   },
+  "misty-emerald-golf-fairway-sunrise-dew-phone": {
+    "hero-1200.avif": 124440,
+    "hero-900.avif": 74385,
+    "misty-emerald-golf-fairway-sunrise-dew-phone-1080x1920.jpg": 375466,
+    "misty-emerald-golf-fairway-sunrise-dew-phone-1290x2796.jpg": 628331,
+    "misty-emerald-golf-fairway-sunrise-dew-phone-1440x2560.jpg": 639161,
+    "misty-emerald-golf-fairway-sunrise-dew-phone-original.jpg": 866110,
+    "pin.jpg": 191705,
+    "preview.avif": 223171,
+    "preview.webp": 385356,
+    "thumb.avif": 54772,
+    "thumb.webp": 77462
+  },
   "misty-fjord-valley-silver-waterfalls-sunrise-phone": {
     "hero-1200.avif": 120284,
     "hero-900.avif": 71322,
@@ -11324,6 +11393,17 @@
     "thumb.avif": 40081,
     "thumb.webp": 51542
   },
+  "snowboarder-backcountry-powder-pine-forest-4k": {
+    "detail-2400.avif": 219500,
+    "pin.jpg": 182115,
+    "preview.avif": 119303,
+    "preview.webp": 201344,
+    "snowboarder-backcountry-powder-pine-forest-4k-1920x1080.jpg": 428270,
+    "snowboarder-backcountry-powder-pine-forest-4k-2560x1440.jpg": 725303,
+    "snowboarder-backcountry-powder-pine-forest-4k-3840x2160.jpg": 1671668,
+    "thumb.avif": 16872,
+    "thumb.webp": 25342
+  },
   "snowdrop-flower-melting-snow-spring-sun-phone": {
     "hero-1200.avif": 73531,
     "hero-900.avif": 51303,
@@ -12943,6 +13023,19 @@
     "wabi-sabi-sunlit-plaster-arch-phone-1290x2796.jpg": 183447,
     "wabi-sabi-sunlit-plaster-arch-phone-1440x2560.jpg": 207779
   },
+  "wadi-rum-crimson-sandstone-monoliths-pearl-hypercar-dusk-ultrawide-21x9": {
+    "detail-2400.avif": 81785,
+    "pin.jpg": 66146,
+    "preview.avif": 43491,
+    "preview.webp": 64170,
+    "thumb.avif": 7161,
+    "thumb.webp": 7262,
+    "wadi-rum-crimson-sandstone-monoliths-pearl-hypercar-dusk-ultrawide-21x9-1920x1080.jpg": 230996,
+    "wadi-rum-crimson-sandstone-monoliths-pearl-hypercar-dusk-ultrawide-21x9-2560x1080.jpg": 335769,
+    "wadi-rum-crimson-sandstone-monoliths-pearl-hypercar-dusk-ultrawide-21x9-2560x1440.jpg": 402280,
+    "wadi-rum-crimson-sandstone-monoliths-pearl-hypercar-dusk-ultrawide-21x9-3440x1440.jpg": 589043,
+    "wadi-rum-crimson-sandstone-monoliths-pearl-hypercar-dusk-ultrawide-21x9-original.jpg": 816024
+  },
   "warm-amber-desert-dunes-sunset-4k": {
     "detail-2400.avif": 8395,
     "pin.jpg": 23993,
@@ -13227,6 +13320,17 @@
     "white-ice-bubbles-stacked-turquoise-frozen-lake-phone-1080x1920.jpg": 531238,
     "white-ice-bubbles-stacked-turquoise-frozen-lake-phone-1290x2796.jpg": 772654,
     "white-ice-bubbles-stacked-turquoise-frozen-lake-phone-1440x2560.jpg": 813157
+  },
+  "white-sailboat-deep-blue-sea-aerial-wake-4k": {
+    "detail-2400.avif": 80202,
+    "pin.jpg": 133935,
+    "preview.avif": 45656,
+    "preview.webp": 64312,
+    "thumb.avif": 7577,
+    "thumb.webp": 7868,
+    "white-sailboat-deep-blue-sea-aerial-wake-4k-1920x1080.jpg": 163998,
+    "white-sailboat-deep-blue-sea-aerial-wake-4k-2560x1440.jpg": 270036,
+    "white-sailboat-deep-blue-sea-aerial-wake-4k-3840x2160.jpg": 600333
   },
   "white-stairs-pastel-pink-wall-sunlight-phone": {
     "hero-1200.avif": 25604,
