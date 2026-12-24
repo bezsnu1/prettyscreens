@@ -25,9 +25,6 @@
 /sitemap.xml /sitemap-index.xml 301
 /site.webmanifest /manifest.webmanifest 301
 
-# Legacy wallpaper asset paths -> Cloudflare R2 custom domain (preserves Google Images & Pinterest links).
-/wallpapers/* https://img.prettyscreens.com/wallpapers/:splat 301
-
 # Consolidated guide redirects (Wave 3 anti-cannibalization).
 /guides/oled-burn-in-true-black-battery-guide /guides/oled-burn-in/ 301
 /guides/oled-burn-in-true-black-battery-guide/ /guides/oled-burn-in/ 301
@@ -235,3 +232,7 @@
 /tag/birds/ /tag/wildlife/ 301
 /tag/bird /tag/wildlife/ 301
 /tag/bird/ /tag/wildlife/ 301
+
+# Keep rules with * last: Cloudflare counts every rule after the first one as dynamic and allows only 100.
+# Legacy wallpaper asset paths -> Cloudflare R2 custom domain (preserves Google Images & Pinterest links).
+/wallpapers/* https://img.prettyscreens.com/wallpapers/:splat 301
