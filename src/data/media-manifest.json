@@ -4355,6 +4355,48 @@
     "thumb.avif": 5672,
     "thumb.webp": 7110
   },
+  "dual-monitor-alpine-ski-ridge-blue-hour-32x9": {
+    "detail-2400.avif": 84899,
+    "dual-monitor-alpine-ski-ridge-blue-hour-32x9-1920x1080.jpg": 278081,
+    "dual-monitor-alpine-ski-ridge-blue-hour-32x9-2560x1080.jpg": 342839,
+    "dual-monitor-alpine-ski-ridge-blue-hour-32x9-2560x1440.jpg": 481590,
+    "dual-monitor-alpine-ski-ridge-blue-hour-32x9-3440x1440.jpg": 597282,
+    "dual-monitor-alpine-ski-ridge-blue-hour-32x9-3840x1080.jpg": 565227,
+    "dual-monitor-alpine-ski-ridge-blue-hour-32x9-5120x1440.jpg": 1084364,
+    "pin.jpg": 149124,
+    "preview.avif": 43705,
+    "preview.webp": 62194,
+    "thumb.avif": 7078,
+    "thumb.webp": 7988
+  },
+  "dual-monitor-dark-burgundy-autumn-fjord-dusk-32x9": {
+    "detail-2400.avif": 66773,
+    "dual-monitor-dark-burgundy-autumn-fjord-dusk-32x9-1920x1080.jpg": 259136,
+    "dual-monitor-dark-burgundy-autumn-fjord-dusk-32x9-2560x1080.jpg": 357521,
+    "dual-monitor-dark-burgundy-autumn-fjord-dusk-32x9-2560x1440.jpg": 451515,
+    "dual-monitor-dark-burgundy-autumn-fjord-dusk-32x9-3440x1440.jpg": 605100,
+    "dual-monitor-dark-burgundy-autumn-fjord-dusk-32x9-3840x1080.jpg": 552106,
+    "dual-monitor-dark-burgundy-autumn-fjord-dusk-32x9-5120x1440.jpg": 1038182,
+    "pin.jpg": 128639,
+    "preview.avif": 33155,
+    "preview.webp": 47272,
+    "thumb.avif": 4909,
+    "thumb.webp": 4876
+  },
+  "dual-monitor-private-jet-hangar-night-lights-32x9": {
+    "detail-2400.avif": 42297,
+    "dual-monitor-private-jet-hangar-night-lights-32x9-1920x1080.jpg": 221847,
+    "dual-monitor-private-jet-hangar-night-lights-32x9-2560x1080.jpg": 272000,
+    "dual-monitor-private-jet-hangar-night-lights-32x9-2560x1440.jpg": 349237,
+    "dual-monitor-private-jet-hangar-night-lights-32x9-3440x1440.jpg": 433306,
+    "dual-monitor-private-jet-hangar-night-lights-32x9-3840x1080.jpg": 355887,
+    "dual-monitor-private-jet-hangar-night-lights-32x9-5120x1440.jpg": 618134,
+    "pin.jpg": 124362,
+    "preview.avif": 26097,
+    "preview.webp": 35992,
+    "thumb.avif": 5373,
+    "thumb.webp": 5790
+  },
   "dual-nordic-icy-fjord-subtle-aurora-night-32x9": {
     "detail-2400.avif": 100470,
     "dual-nordic-icy-fjord-subtle-aurora-night-32x9-1920x1080.jpg": 435009,
@@ -4396,6 +4438,20 @@
     "preview.webp": 59664,
     "thumb.avif": 5527,
     "thumb.webp": 6082
+  },
+  "dual-salt-flats-violet-twilight-horizon-suv-32x9": {
+    "detail-2400.avif": 21213,
+    "dual-salt-flats-violet-twilight-horizon-suv-32x9-1920x1080.jpg": 118692,
+    "dual-salt-flats-violet-twilight-horizon-suv-32x9-2560x1080.jpg": 139950,
+    "dual-salt-flats-violet-twilight-horizon-suv-32x9-2560x1440.jpg": 186144,
+    "dual-salt-flats-violet-twilight-horizon-suv-32x9-3440x1440.jpg": 220183,
+    "dual-salt-flats-violet-twilight-horizon-suv-32x9-3840x1080.jpg": 189622,
+    "dual-salt-flats-violet-twilight-horizon-suv-32x9-5120x1440.jpg": 327930,
+    "pin.jpg": 59481,
+    "preview.avif": 14718,
+    "preview.webp": 18632,
+    "thumb.avif": 3668,
+    "thumb.webp": 3926
   },
   "dual-seoul-gangnam-crisp-morning-skyline-penthouse-view-32x9": {
     "detail-2400.avif": 44218,
@@ -4949,6 +5005,17 @@
     "preview.webp": 163374,
     "thumb.avif": 16200,
     "thumb.webp": 22868
+  },
+  "empty-outdoor-basketball-court-amber-sunset-4k": {
+    "detail-2400.avif": 73828,
+    "empty-outdoor-basketball-court-amber-sunset-4k-1920x1080.jpg": 199198,
+    "empty-outdoor-basketball-court-amber-sunset-4k-2560x1440.jpg": 331855,
+    "empty-outdoor-basketball-court-amber-sunset-4k-3840x2160.jpg": 765247,
+    "pin.jpg": 95155,
+    "preview.avif": 43677,
+    "preview.webp": 67274,
+    "thumb.avif": 7186,
+    "thumb.webp": 8688
   },
   "enceladus-icy-fissures-crescent-void-amoled-phone": {
     "enceladus-icy-fissures-crescent-void-amoled-phone-1080x1920.jpg": 452618,
@@ -5794,6 +5861,17 @@
     "preview.webp": 27514,
     "thumb.avif": 6135,
     "thumb.webp": 7392
+  },
+  "golden-hour-coastal-runner-cliff-trail-4k": {
+    "detail-2400.avif": 182394,
+    "golden-hour-coastal-runner-cliff-trail-4k-1920x1080.jpg": 408018,
+    "golden-hour-coastal-runner-cliff-trail-4k-2560x1440.jpg": 683175,
+    "golden-hour-coastal-runner-cliff-trail-4k-3840x2160.jpg": 1548839,
+    "pin.jpg": 184661,
+    "preview.avif": 106980,
+    "preview.webp": 195586,
+    "thumb.avif": 14891,
+    "thumb.webp": 20652
   },
   "golden-hour-desert-dunes-wind-ripples-long-shadows-4k": {
     "detail-2400.avif": 60705,
@@ -7941,6 +8019,19 @@
     "preview.webp": 122372,
     "thumb.avif": 20059,
     "thumb.webp": 30332
+  },
+  "misty-alpine-cedar-pass-silver-hypercar-ultrawide-21x9": {
+    "detail-2400.avif": 260916,
+    "misty-alpine-cedar-pass-silver-hypercar-ultrawide-21x9-1920x1080.jpg": 581239,
+    "misty-alpine-cedar-pass-silver-hypercar-ultrawide-21x9-2560x1080.jpg": 776062,
+    "misty-alpine-cedar-pass-silver-hypercar-ultrawide-21x9-2560x1440.jpg": 1030126,
+    "misty-alpine-cedar-pass-silver-hypercar-ultrawide-21x9-3440x1440.jpg": 1383760,
+    "misty-alpine-cedar-pass-silver-hypercar-ultrawide-21x9-original.jpg": 1927163,
+    "pin.jpg": 163444,
+    "preview.avif": 119293,
+    "preview.webp": 206956,
+    "thumb.avif": 14065,
+    "thumb.webp": 18932
   },
   "misty-autumn-vineyard-hills-chapel-sunrise-4k": {
     "detail-2400.avif": 233958,
@@ -11827,6 +11918,19 @@
     "st-moritz-frozen-lake-hypercars-alpine-4k-3840x2160.jpg": 1572990,
     "thumb.avif": 14582,
     "thumb.webp": 20940
+  },
+  "st-moritz-luxury-chalet-town-winter-morning-phone": {
+    "hero-1200.avif": 178430,
+    "hero-900.avif": 110816,
+    "pin.jpg": 198640,
+    "preview.avif": 237062,
+    "preview.webp": 493276,
+    "st-moritz-luxury-chalet-town-winter-morning-phone-1080x1920.jpg": 571625,
+    "st-moritz-luxury-chalet-town-winter-morning-phone-1290x2796.jpg": 797502,
+    "st-moritz-luxury-chalet-town-winter-morning-phone-1440x2560.jpg": 966819,
+    "st-moritz-luxury-chalet-town-winter-morning-phone-original.jpg": 1079892,
+    "thumb.avif": 61877,
+    "thumb.webp": 94078
   },
   "st-moritz-stone-hotel-snow-matte-supercar-phone": {
     "hero-1200.avif": 102864,
