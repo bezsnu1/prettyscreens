@@ -355,10 +355,8 @@ export function analyzeZoneCalmness(rgb, width, height, orientation) {
 
   if (isPortrait) {
     const t = THRESHOLDS.clockZone;
-    if (edgeGrad > t.gradFail || strongEdgePct > t.edgePctFail || (edgeGrad > t.comboGradFail && stdLuma > t.comboStdFail)) {
-      status = 'FAIL';
-      reason = `cluttered clock zone top 34% (grad ${edgeGrad}, edges ${strongEdgePct}%, std ${stdLuma})`;
-    } else if (
+    // Advisory WARN only (never hard FAIL): rich top detail is valid for full-bleed landscapes & iOS Depth Effect.
+    if (
       edgeGrad > t.gradWarn ||
       strongEdgePct > t.edgePctWarn ||
       (stdLuma > t.midToneStdWarn && meanLuma >= 85 && meanLuma <= 175)
@@ -379,10 +377,8 @@ export function analyzeZoneCalmness(rgb, width, height, orientation) {
   }
 
   const t = THRESHOLDS.leftStrip;
-  if (edgeGrad > t.gradFail || strongEdgePct > t.edgePctFail) {
-    status = 'FAIL';
-    reason = `cluttered left 25% icon strip (grad ${edgeGrad}, edges ${strongEdgePct}%)`;
-  } else if (edgeGrad > t.gradWarn || strongEdgePct > t.edgePctWarn || stdLuma > t.stdWarn) {
+  // Advisory WARN only (never hard FAIL): bold full-frame landscapes may carry rich detail on the left edge.
+  if (edgeGrad > t.gradWarn || strongEdgePct > t.edgePctWarn || stdLuma > t.stdWarn) {
     status = 'WARN';
     reason = `busy left 25% icon strip (grad ${edgeGrad}, edges ${strongEdgePct}%, std ${stdLuma})`;
   }

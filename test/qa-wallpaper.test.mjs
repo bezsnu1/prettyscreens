@@ -147,7 +147,7 @@ test('analyzeZoneCalmness checks top 34% on portrait and left 25% on landscape',
   const busyPhoneRes = analyzeZoneCalmness(busyPhone, 240, 512, 'portrait');
   assert.equal(calmPhoneRes.zone, 'clock-top-34%');
   assert.equal(calmPhoneRes.status, 'PASS');
-  assert.equal(busyPhoneRes.status, 'FAIL');
+  assert.equal(busyPhoneRes.status, 'WARN');
 
   const calmDesk = makeSyntheticWallpaper(512, 288, { busyZone: false });
   const busyDesk = makeSyntheticWallpaper(512, 288, { busyZone: true });
@@ -155,7 +155,7 @@ test('analyzeZoneCalmness checks top 34% on portrait and left 25% on landscape',
   const busyDeskRes = analyzeZoneCalmness(busyDesk, 512, 288, 'landscape');
   assert.equal(calmDeskRes.zone, 'icons-left-25%');
   assert.equal(calmDeskRes.status, 'PASS');
-  assert.equal(busyDeskRes.status, 'FAIL');
+  assert.equal(busyDeskRes.status, 'WARN');
 });
 
 test('measureAmoledBlack reports RGB<=10 share and enforces threshold when required', () => {

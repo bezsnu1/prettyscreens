@@ -18,6 +18,12 @@ export const SIMILAR_THRESHOLDS = Object.freeze({
   rejectedFailStructMax: 0.22,
   hybridFailDist: 0.125,
   hybridMinTokens: 2,
+  paletteLayoutFailDist: 0.25,
+  paletteLayoutFailPalette: 0.24,
+  paletteLayoutFailBand: 0.075,
+  paletteLayoutWarnDist: 0.29,
+  paletteLayoutWarnPalette: 0.26,
+  paletteLayoutWarnBand: 0.115,
   warnDist: 0.11,
   warnStructMax: 0.2,
   darkLumaThreshold: 32,
@@ -27,7 +33,7 @@ const DEFAULT_PUBLIC_ROOT = path.join(ROOT, 'public');
 const DEFAULT_RETIRED_PATH = path.join(ROOT, 'src', 'data', 'retired.json');
 const DEFAULT_TEAM_ROOT = path.resolve(ROOT, '..', 'prettyscreens-team');
 const DEFAULT_R2_THUMBS_DIR = path.join(DEFAULT_TEAM_ROOT, 'r2-thumbs');
-const DEFAULT_CACHE_PATH = path.join(DEFAULT_TEAM_ROOT, 'panel-akceptacji', '.thumb-cache', 'qa-sig-cache-v1.json');
+const DEFAULT_CACHE_PATH = path.join(DEFAULT_TEAM_ROOT, 'panel-akceptacji', '.thumb-cache', 'qa-sig-cache-v2.json');
 
 export const DEFAULT_LOCAL_QUEUE_DIRS = Object.freeze([
   { dir: path.join(DEFAULT_TEAM_ROOT, 'do-akceptacji'), source: 'pending' },
@@ -38,7 +44,7 @@ export const DEFAULT_LOCAL_QUEUE_DIRS = Object.freeze([
 const GENERIC_SLUG_TOKENS = new Set([
   '4k', '8k', 'uhd', 'qhd', 'hd', 'phone', 'desktop', 'mobile', 'lockscreen', 'screen',
   'wallpaper', 'wallpapers', 'amoled', 'oled', 'dark', 'black', 'minimal', 'minimalist',
-  'dual', '32x9', '21x9', '16x9', 'ultrawide', 'wide', 'morning', 'night', 'sunset',
+  'dual', 'triple', '48x9', '32x9', '21x9', '16x9', 'ultrawide', 'wide', 'morning', 'night', 'sunset',
   'sunrise', 'dawn', 'dusk', 'twilight', 'evening', 'calm', 'soft', 'clean', 'pure',
   'deep', 'blue', 'red', 'green', 'gold', 'golden', 'silver', 'white', 'gray', 'grey',
   'warm', 'cool', 'light', 'glow', 'mist', 'fog', 'rain', 'snow', 'sky', 'clouds',
@@ -78,21 +84,30 @@ function isValidCachedSignature(sig) {
     sig.colors.length === 48 &&
     Array.isArray(sig.colorsFlip) &&
     sig.colorsFlip.length === 48 &&
+    Array.isArray(sig.bandColors) &&
+    sig.bandColors.length === 27 &&
+    Array.isArray(sig.bandColorsFlip) &&
+    sig.bandColorsFlip.length === 27 &&
+    Array.isArray(sig.hsvHist) &&
+    sig.hsvHist.length === 18 &&
     typeof sig.meanLuma === 'number'
   );
 }
 
 /**
  * Computes a 128-bit dHash (64-bit horizontal 9x8 + 64-bit vertical 8x9), its horizontal mirror,
- * 4x4 RGB colour layout + mirror, and mean luma (0..255) for anti-OLED calibration.
+ * 4x4 RGB colour layout + mirror, 3-band (3x3) RGB layout + mirror, 18-bin HSV/luma palette
+ * histogram (12 saturated hue bins + 6 achromatic luma bins, sum = 1.0), and mean luma (0..255).
  * @param {string|Buffer} input
  */
 export async function computeSignature(input) {
   const base = sharp(input, { limitInputPixels: 300_000_000 }).rotate();
-  const [gH, gV, c] = await Promise.all([
+  const [gH, gV, c, b3, hBuf] = await Promise.all([
     base.clone().resize(9, 8, { fit: 'fill' }).greyscale().raw().toBuffer(),
     base.clone().resize(8, 9, { fit: 'fill' }).greyscale().raw().toBuffer(),
     base.clone().removeAlpha().resize(4, 4, { fit: 'fill' }).toColourspace('srgb').raw().toBuffer(),
+    base.clone().removeAlpha().resize(3, 3, { fit: 'fill' }).toColourspace('srgb').raw().toBuffer(),
+    base.clone().removeAlpha().resize(48, 32, { fit: 'fill' }).toColourspace('srgb').raw().toBuffer(),
   ]);
 
   const bits = [];
@@ -130,11 +145,47 @@ export async function computeSignature(input) {
     }
   }
 
+  // 3 horizontal bands (top/middle/bottom 1/3) x 3 RGB samples + horizontal mirror
+  const bandColors = [...b3];
+  const bandColorsFlip = new Array(27);
+  for (let y = 0; y < 3; y++) {
+    for (let x = 0; x < 3; x++) {
+      const src = (y * 3 + (2 - x)) * 3;
+      const dst = (y * 3 + x) * 3;
+      bandColorsFlip[dst] = b3[src];
+      bandColorsFlip[dst + 1] = b3[src + 1];
+      bandColorsFlip[dst + 2] = b3[src + 2];
+    }
+  }
+
+  // 18-bin palette histogram: 12 Hue bins (saturated pixels) + 6 achromatic luma bins (AMOLED black -> white)
+  const bins = new Float64Array(18);
+  const pxCount = Math.max(1, Math.floor(hBuf.length / 3));
+  for (let i = 0; i < hBuf.length; i += 3) {
+    const r = hBuf[i] / 255;
+    const g = hBuf[i + 1] / 255;
+    const b = hBuf[i + 2] / 255;
+    const max = r > g ? (r > b ? r : b) : (g > b ? g : b);
+    const min = r < g ? (r < b ? r : b) : (g < b ? g : b);
+    const d = max - min;
+    const s = max > 0 ? d / max : 0;
+    if (s >= 0.18 && max >= 0.12 && d > 0) {
+      let h;
+      if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+      else if (max === g) h = ((b - r) / d + 2) * 60;
+      else h = ((r - g) / d + 4) * 60;
+      bins[Math.floor(h / 30) % 12] += 1;
+    } else {
+      bins[12 + Math.min(5, Math.floor(max * 6))] += 1;
+    }
+  }
+  const hsvHist = Array.from(bins, (v) => +(v / pxCount).toFixed(4));
+
   let lumaSum = 0;
   for (let i = 0; i < gH.length; i++) lumaSum += gH[i];
   const meanLuma = +(lumaSum / Math.max(1, gH.length)).toFixed(1);
 
-  return { bits, bitsFlip, colors, colorsFlip, meanLuma };
+  return { bits, bitsFlip, colors, colorsFlip, bandColors, bandColorsFlip, hsvHist, meanLuma };
 }
 
 function measurePair(bitsA, colorsA, bitsB, colorsB, isDarkPair) {
@@ -157,22 +208,53 @@ function measurePair(bitsA, colorsA, bitsB, colorsB, isDarkPair) {
   };
 }
 
+function measureBandDistance(a, b) {
+  if (!Array.isArray(a.bandColors) || !Array.isArray(b.bandColors) || !a.bandColors.length || !b.bandColors.length) {
+    return 1;
+  }
+  const len = Math.min(a.bandColors.length, b.bandColors.length);
+  let sumNormal = 0;
+  for (let i = 0; i < len; i++) sumNormal += Math.abs(a.bandColors[i] - b.bandColors[i]);
+  let best = sumNormal / (len * 255);
+  if (Array.isArray(a.bandColorsFlip) && a.bandColorsFlip.length >= len) {
+    let sumFlip = 0;
+    for (let i = 0; i < len; i++) sumFlip += Math.abs(a.bandColorsFlip[i] - b.bandColors[i]);
+    const flipped = sumFlip / (len * 255);
+    if (flipped < best) best = flipped;
+  }
+  return +best.toFixed(3);
+}
+
+function measurePaletteDistance(a, b) {
+  if (!Array.isArray(a.hsvHist) || !Array.isArray(b.hsvHist) || !a.hsvHist.length || !b.hsvHist.length) {
+    return 1;
+  }
+  const len = Math.min(a.hsvHist.length, b.hsvHist.length);
+  let l1 = 0;
+  for (let i = 0; i < len; i++) l1 += Math.abs(a.hsvHist[i] - b.hsvHist[i]);
+  return +Math.min(1, l1 / 2).toFixed(3);
+}
+
 /**
- * Computes detailed perceptual distance accounting for horizontal mirror and dark-AMOLED calibration.
+ * Computes detailed perceptual distance accounting for horizontal mirror, dark-AMOLED calibration,
+ * 3-band layout colour similarity (bandDist), and 18-bin HSV/luma palette histogram (paletteDist).
  */
 export function signatureDistanceDetail(a, b) {
   const darkPair =
     (a.meanLuma ?? 128) < SIMILAR_THRESHOLDS.darkLumaThreshold &&
     (b.meanLuma ?? 128) < SIMILAR_THRESHOLDS.darkLumaThreshold;
 
+  const paletteDist = measurePaletteDistance(a, b);
+  const bandDist = measureBandDistance(a, b);
+
   const normal = measurePair(a.bits, a.colors, b.bits, b.colors, darkPair);
   if (Array.isArray(a.bitsFlip) && Array.isArray(a.colorsFlip)) {
     const flipped = measurePair(a.bitsFlip, a.colorsFlip, b.bits, b.colors, darkPair);
     if (flipped.distance < normal.distance) {
-      return { ...flipped, flipped: true };
+      return { ...flipped, flipped: true, paletteDist, bandDist };
     }
   }
-  return { ...normal, flipped: false };
+  return { ...normal, flipped: false, paletteDist, bandDist };
 }
 
 /**
@@ -405,8 +487,29 @@ export async function checkSimilarity(input, opts = {}) {
       const hybridFail =
         detail.distance < SIMILAR_THRESHOLDS.hybridFailDist &&
         sharedTokens.length >= SIMILAR_THRESHOLDS.hybridMinTokens;
-      const isFail = visualFail || rejectedFail || hybridFail;
-      const isWarn = !isFail && detail.distance < SIMILAR_THRESHOLDS.warnDist && detail.structure <= SIMILAR_THRESHOLDS.warnStructMax;
+      const isQueueSource = source === 'pending' || source === 'inbox' || source === 'rejected';
+      const isAmoledBg = (sig) =>
+        (sig.meanLuma ?? 128) < SIMILAR_THRESHOLDS.darkLumaThreshold ||
+        (Array.isArray(sig.hsvHist) && (sig.hsvHist[12] ?? 0) >= 0.5);
+      const isDarkPair = isAmoledBg(candidateSig) && isAmoledBg(i.sig);
+      const paletteLayoutFail =
+        isQueueSource &&
+        !isDarkPair &&
+        detail.distance < SIMILAR_THRESHOLDS.paletteLayoutFailDist &&
+        detail.paletteDist < SIMILAR_THRESHOLDS.paletteLayoutFailPalette &&
+        detail.bandDist < SIMILAR_THRESHOLDS.paletteLayoutFailBand;
+      const paletteLayoutWarn =
+        isQueueSource &&
+        !isDarkPair &&
+        !paletteLayoutFail &&
+        detail.distance < SIMILAR_THRESHOLDS.paletteLayoutWarnDist &&
+        detail.paletteDist < SIMILAR_THRESHOLDS.paletteLayoutWarnPalette &&
+        detail.bandDist < SIMILAR_THRESHOLDS.paletteLayoutWarnBand;
+      const isFail = visualFail || rejectedFail || hybridFail || paletteLayoutFail;
+      const isWarn =
+        !isFail &&
+        ((detail.distance < SIMILAR_THRESHOLDS.warnDist && detail.structure <= SIMILAR_THRESHOLDS.warnStructMax) ||
+          paletteLayoutWarn);
 
       return {
         slug: i.slug,
@@ -414,10 +517,22 @@ export async function checkSimilarity(input, opts = {}) {
         distance: detail.distance,
         structure: detail.structure,
         colour: detail.colour,
+        paletteDist: detail.paletteDist,
+        bandDist: detail.bandDist,
         flipped: detail.flipped,
         sharedTokens,
         tier: isFail ? 'FAIL' : isWarn ? 'WARN' : 'PASS',
-        failKind: visualFail ? 'visual' : rejectedFail ? 'rejected' : hybridFail ? 'hybrid' : null,
+        failKind: visualFail
+          ? 'visual'
+          : rejectedFail
+            ? 'rejected'
+            : hybridFail
+              ? 'hybrid'
+              : paletteLayoutFail
+                ? 'palette-layout'
+                : paletteLayoutWarn
+                  ? 'palette-layout-warn'
+                  : null,
       };
     });
 
@@ -431,7 +546,11 @@ export async function checkSimilarity(input, opts = {}) {
   const fmtMatch = (m) => {
     const flipTag = m.flipped ? ', flipped' : '';
     const tokenTag = m.failKind === 'hybrid' && m.sharedTokens.length ? `, shared: ${m.sharedTokens.join('+')}` : '';
-    return `"${m.slug}" [${m.source}] (distance ${m.distance.toFixed(3)}, h ${m.structure.toFixed(2)}${flipTag}${tokenTag})`;
+    const paletteTag =
+      m.failKind === 'palette-layout' || m.failKind === 'palette-layout-warn'
+        ? `, palette ${m.paletteDist.toFixed(3)}, band ${m.bandDist.toFixed(3)}`
+        : '';
+    return `"${m.slug}" [${m.source}] (distance ${m.distance.toFixed(3)}, h ${m.structure.toFixed(2)}${paletteTag}${flipTag}${tokenTag})`;
   };
 
   let reason = null;
@@ -439,9 +558,14 @@ export async function checkSimilarity(input, opts = {}) {
     reason =
       failMatch.failKind === 'rejected'
         ? `too similar to rejected ${fmtMatch(failMatch)} (< ${SIMILAR_THRESHOLDS.rejectedFailDist})`
-        : `too similar to existing ${fmtMatch(failMatch)}`;
+        : failMatch.failKind === 'palette-layout'
+          ? `same mood & layout as ${fmtMatch(failMatch)}`
+          : `too similar to existing ${fmtMatch(failMatch)}`;
   } else if (warnMatch) {
-    reason = `visually close to ${fmtMatch(warnMatch)}`;
+    reason =
+      warnMatch.failKind === 'palette-layout-warn'
+        ? `similar mood & layout to ${fmtMatch(warnMatch)}`
+        : `visually close to ${fmtMatch(warnMatch)}`;
   }
 
   return {
