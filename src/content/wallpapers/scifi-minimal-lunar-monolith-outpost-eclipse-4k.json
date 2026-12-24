@@ -1,0 +1,51 @@
+{
+  "title": "Minimal Lunar Outpost Under Ringed Planet",
+  "description": "Brutalist concrete lunar bunker set into dark regolith beneath a backlit ringed planet in eclipse against pure black space. Crisp OLED 4K desktop scene.",
+  "category": "space",
+  "tags": [
+    "desktop",
+    "4k",
+    "space",
+    "oled",
+    "amoled",
+    "dark",
+    "minimal",
+    "sci-fi"
+  ],
+  "color": "#080808",
+  "family": "black",
+  "palette": [
+    "#080808",
+    "#303030",
+    "#484848",
+    "#606060",
+    "#787878"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/scifi-minimal-lunar-monolith-outpost-eclipse-4k/thumb.webp",
+  "preview": "/wallpapers/scifi-minimal-lunar-monolith-outpost-eclipse-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/scifi-minimal-lunar-monolith-outpost-eclipse-4k/scifi-minimal-lunar-monolith-outpost-eclipse-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/scifi-minimal-lunar-monolith-outpost-eclipse-4k/scifi-minimal-lunar-monolith-outpost-eclipse-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/scifi-minimal-lunar-monolith-outpost-eclipse-4k/scifi-minimal-lunar-monolith-outpost-eclipse-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-24T16:32:39Z",
+  "story": "An angular, brutalist lunar research bunker anchors the rocky right slope of an airless moon, lit by cold rim light from a ringed gas giant hovering in partial eclipse on the horizon. Above the textured cratered terrain, pure pitch-black deep space fills more than half the canvas. That true-black expanse saves energy on OLED panels and gives white desktop icons and minimal widgets crisp separation across the entire left side."
+}
