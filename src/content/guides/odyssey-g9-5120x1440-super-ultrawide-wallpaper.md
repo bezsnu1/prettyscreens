@@ -94,7 +94,7 @@ Even without a plastic center bezel, a curved 49-inch screen rarely runs one ful
 
 - **Balanced left-right weight.** Twin pavilions, mirrored monoliths, and wide horizons avoid placing one subject dead center where snapped borders or dual bezels slice through it ([dual-monitor guide](/guides/dual-monitor/)).
 - **Calm left icon zones.** Dark stone, water, or shadow across the far-left 20% keeps peripheral desktop shortcuts readable ([desktop icon readability guide](/guides/wallpaper-for-desktop-icons/)).
-- **Zero vertical loss.** Native `32:9` photography preserves peaks and rooflines lost in `16:9` center crops ([zoomed or cropped fix](/guides/wallpaper-zoomed-or-cropped/)).
+- **Zero vertical loss.** A native `32:9` image preserves peaks and rooflines lost in `16:9` center crops ([zoomed or cropped fix](/guides/wallpaper-zoomed-or-cropped/)).
 
 ## Four steps for crisp 5120×1440 output & QD-OLED care
 

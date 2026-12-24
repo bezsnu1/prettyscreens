@@ -852,11 +852,11 @@ export const COLLECTIONS: CuratedCollection[] = [
   },
   {
     slug: 'moody-sports-photography-4k',
-    title: 'Moody Sports Photography',
-    seoTitle: 'Free 4K Sports Photography Wallpapers: Track & Court',
+    title: 'Moody Sports Scenes',
+    seoTitle: 'Free 4K Moody Sports Wallpapers: Track & Court',
     tagline: 'Empty clay courts, misty rowing docks, chalk-dusted rings, and quiet stadiums.',
     description:
-      'Editorial sports photography wallpapers in true 4K and QHD+: sunlit red-clay tennis courts, misty alpine cyclists, dawn tracks, and quiet pools.',
+      'Moody editorial sports wallpapers in true 4K and QHD+: sunlit red-clay tennis courts, misty alpine cyclists, dawn tracks, and quiet pools.',
     intro:
       'Editorial sports scenes built around atmosphere rather than loud logos: freshly brushed red-clay tennis courts, empty dawn running tracks, misty alpine climbs, wooden velodromes, and vintage boxing rings. Each frame leaves quiet negative space along the edges so desktop icons and phone lock-screen clocks stay clear. Pick a wide 4K or 21:9 view for a focused workstation, or a vertical frame for an understated athletic lock screen.',
     minItems: 8,
@@ -1483,7 +1483,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     description:
       'Download free high-contrast black-and-white manga ink and monochrome silhouette wallpapers in native 4K and QHD+ phone sizes. Original art, no watermarks.',
     intro:
-      'Original black-and-white ink illustrations crafted strictly in pure ink black and crisp paper white: flowing minimalist silhouettes with generous negative space alongside ultra-sharp fine-line monochrome closeups rendered with clean hatching and subtle screen tones. Built without color noise or copyrighted characters, every 4K desktop, 32:9 dual-monitor, and QHD+ phone frame keeps clear breathing room for desktop icons and lock-screen clocks while staying cleanly grouped with other ink artworks rather than photographic landscapes.',
+      'Original black-and-white ink illustrations crafted strictly in pure ink black and crisp paper white: flowing minimalist silhouettes with generous negative space alongside ultra-sharp fine-line monochrome closeups rendered with clean hatching and subtle screen tones. Built without color noise or copyrighted characters, every 4K desktop, 32:9 dual-monitor, and QHD+ phone frame keeps clear breathing room for desktop icons and lock-screen clocks while staying cleanly grouped with other ink artworks rather than realistic landscapes.',
     minItems: 4,
     includeMotivation: false,
     faqId: 'faq-collection-monochrome-manga-ink',
@@ -1497,7 +1497,7 @@ export const COLLECTIONS: CuratedCollection[] = [
         a: 'Yes. Pure #000000 dark ink backgrounds power off OLED subpixels for deep contrast and crisp white lock-screen clocks, while stark black-on-white silhouette pieces leave wide uncluttered space for light-mode desktops and icon labels.',
       },
       {
-        q: 'How are monochrome ink wallpapers separated from nature and photography on PrettyScreens?',
+        q: 'How are monochrome ink wallpapers separated from nature and landscapes on PrettyScreens?',
         a: 'Ink illustrations stay focused inside this dedicated collection, search results, and ink-to-ink similar recommendations so you can browse monochrome line art continuously without mixing unrelated landscapes into your feed.',
       },
     ],

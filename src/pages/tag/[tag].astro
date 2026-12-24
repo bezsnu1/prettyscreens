@@ -67,7 +67,8 @@ export async function getStaticPaths() {
 
 const { name, items, relatedTags, overrideCollections } = Astro.props;
 const ranked = items.slice(0, 48).map((wp, rank) => ({ wp, rank }));
-const label = titleCase(name);
+// Ratio tags are stored as "32-9" or "32:9"; readers know them as 32:9.
+const label = /^\d+[-: ]\d+$/.test(name) ? name.replace(/[- ]/, ':') : titleCase(name);
 const count4k = items.filter((w) => Math.max(w.data.width, w.data.height) >= 3840).length;
 const phoneCount = items.filter((w) => w.data.orientation === 'portrait').length;
 const desktopCount = items.filter((w) => w.data.orientation === 'landscape').length;

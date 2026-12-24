@@ -45,6 +45,9 @@ const CODE_ART: ReadonlySet<string> = new Set(
   [...proceduralMd.matchAll(/^([a-z0-9]+(?:-[a-z0-9]+)+) \|/gm)].map((m) => m[1]).filter((id) => !OWNER_PICKS.includes(id)),
 );
 
+/** Every piece drawn by our own code, for the "Made with" line (unlike isCodeArt, includes the owner's picks). */
+export const isCodeRendered = (slug: string) => CODE_ART.has(slug) || OWNER_PICKS.includes(slug);
+
 /** Every wallpaper, including retired ones — only for building their own pages. */
 export async function getAllWallpapers() {
   const all = await getCollection('wallpapers');

@@ -106,4 +106,4 @@ If you are unsure which dimensions match your current device, check your true ph
 3. Click **Download PNG** to save the lossless desktop master.
 4. Switch only the **canvas preset** to `1290x2796` (iPhone) or `1440x3120` (Android), adjust vertical text placement below the clock zone, and export the phone companion.
 
-Prefer curated photography instead of minimal gradients? Explore our [Matching Sets hub](/matching/), build a structured workspace grid with our [Desktop Icon Organizer](/tools/desktop-icon-organizer/), or create a goal-driven [2027 Vision Board Wallpaper](/tools/vision-board-2027/).
+Prefer curated scenes instead of minimal gradients? Explore our [Matching Sets hub](/matching/), build a structured workspace grid with our [Desktop Icon Organizer](/tools/desktop-icon-organizer/), or create a goal-driven [2027 Vision Board Wallpaper](/tools/vision-board-2027/).

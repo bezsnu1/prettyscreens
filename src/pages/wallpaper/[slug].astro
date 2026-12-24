@@ -10,7 +10,7 @@ import DownloadPanel from '../../components/wallpaper/DownloadPanel.astro';
 import PrevNext from '../../components/wallpaper/PrevNext.astro';
 import SimilarStrip from '../../components/wallpaper/SimilarStrip.astro';
 import SimilarGrid from '../../components/wallpaper/SimilarGrid.astro';
-import { categoryHref, COLOR_META, getAllWallpapers, familyOf, getResolutionTier, getWallpapers, img, isMotivation, isRetired, slugify, titleCase, type ColorFamily, isCodeArt } from '../../lib/utils';
+import { categoryHref, COLOR_META, getAllWallpapers, familyOf, getResolutionTier, getWallpapers, img, isMotivation, isRetired, slugify, titleCase, type ColorFamily, isCodeArt, isCodeRendered } from '../../lib/utils';
 import { getMatchingSets } from '../../lib/pairs';
 import { buildEditQuoteHref } from '../../lib/motivation-sources';
 import { getIndexableTagSlugs } from '../../lib/tags';
@@ -141,13 +141,16 @@ const mainSizes = hasDetail
     : undefined;
 const primaryDl = pickPrimaryImageDownload(d) ?? d.downloads[0];
 const fullUrl = img(primaryDl.file);
+// Name only screens whose shape matches the file, so nobody downloads a panorama for a 16:9 laptop.
+const ratio = d.width / d.height;
 const worksGreatOn = [
-  ...(d.orientation === 'portrait' ? ['iPhone 16 Pro / Super Retina', 'Galaxy & Pixel OLED'] : []),
-  ...(d.orientation === 'landscape' ? ['MacBook 4K Retina', 'Windows 11 Desktop'] : []),
-  ...(d.width / d.height >= 2.0 ? ['Ultrawide 21:9 Monitor'] : []),
-  ...(d.tags.some((t) => ['amoled', 'oled', 'dark'].includes(t.toLowerCase())) ? ['OLED / AMOLED Displays'] : []),
-  ...(Math.max(d.width, d.height) >= 2560 ? ['iPad Pro Tablet'] : []),
-].slice(0, 4);
+  ...(d.orientation === 'portrait' ? ['iPhone', 'Galaxy & Pixel phones'] : []),
+  ...(ratio >= 1.2 && ratio < 2 ? ['Windows & Mac desktops', d.width >= 3840 ? '4K monitors' : 'Laptops'] : []),
+  ...(ratio >= 2 && ratio < 3 ? ['21:9 ultrawide monitors'] : []),
+  ...(ratio >= 3 && ratio < 4.4 ? ['32:9 super ultrawides', 'Two 16:9 monitors side by side'] : []),
+  ...(ratio >= 4.4 ? ['Three 16:9 monitors side by side'] : []),
+  ...(d.tags.some((t) => ['amoled', 'oled'].includes(t.toLowerCase())) ? ['OLED displays'] : []),
+];
 const pageAbsUrl = new URL(`/wallpaper/${wp.id}/`, Astro.site).href;
 const fullAbsUrl = new URL(fullUrl, Astro.site).href;
 const previewAbsUrl = new URL(previewUrl, Astro.site).href;
@@ -313,6 +316,8 @@ const pageTitle = buildWallpaperPageTitle(d);
         <dd>{d.width}×{d.height}{tier ? ` (${tier})` : ''}</dd>
         <dt>Orientation</dt>
         <dd>{titleCase(d.orientation)}</dd>
+        <dt>Made with</dt>
+        <dd><a href="/license/#provenance">{isCodeRendered(wp.id) ? 'Our own code' : 'AI tools'}</a>, not a photo</dd>
         {formatHub && (
           <>
             <dt>Format hub</dt>

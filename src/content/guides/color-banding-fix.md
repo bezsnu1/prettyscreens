@@ -76,4 +76,4 @@ Phones with OLED and AMOLED panels can show faint banding or dark gray blotches 
 
 Ultra-smooth synthetic gradients expose every limit of 8-bit displays. Real photography with fine natural texture (like mist, snow, stone, film grain, or soft starfields) acts as built-in dithering, hiding tonal steps naturally across every screen.
 
-If a wallpaper still shows harsh bands when zoomed to 100% in your browser, the issue is in the source file itself. [Let us know the page link](/contact/) so we can replace it, or explore our [dark wallpapers](/dark/) and [native 4K collection](/resolution/3840x2160/) built from sharp photography.
+If a wallpaper still shows harsh bands when zoomed to 100% in your browser, the issue is in the source file itself. [Let us know the page link](/contact/) so we can replace it, or explore our [dark wallpapers](/dark/) and [native 4K collection](/resolution/3840x2160/) built from sharp, finely textured scenes.

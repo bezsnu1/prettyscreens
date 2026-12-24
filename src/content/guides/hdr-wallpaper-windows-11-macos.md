@@ -83,7 +83,7 @@ If colors look dull even with HDR switched off, check our [washed-out wallpaper 
 1. **Lower Windows 11 SDR content brightness.** Open **Settings → System → Display → HDR** and set **SDR content brightness** to **20–35** (about 120–180 nits). Higher values lift black levels at night. See our [Windows 11 wallpaper guide](/guides/windows-11/) and [best 4K monitor settings](/guides/best-4k-monitor-settings/).
 2. **Run Windows HDR Calibration.** Set minimum luminance to **0 nits** on OLED panels so pure black pixels switch off completely, and keep saturation near 0–10%.
 3. **Keep macOS on its native XDR or P3 preset.** In **System Settings → Displays**, keep Apple's reference profile instead of forcing sRGB ([macOS wallpaper guide](/guides/macos/)).
-4. **Toggle HDR fast.** Press `Win + Alt + B` between SDR color work and HDR gaming, or keep HDR on permanently with dark OLED photography.
+4. **Toggle HDR fast.** Press `Win + Alt + B` between SDR color work and HDR gaming, or keep HDR on permanently with a dark OLED wallpaper.
 
 ## Why dark, high-contrast OLED scenes win under HDR
 

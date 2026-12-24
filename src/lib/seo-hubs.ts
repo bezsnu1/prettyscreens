@@ -2340,7 +2340,7 @@ export const CATEGORY_SEO_TITLES: Record<string, string> = {
   space: 'Free 4K Space & Astronomy Wallpapers: AMOLED & PC',
   architecture: 'Free Architecture Wallpapers: 4K Concrete & Minimal',
   cars: 'Free 4K Car Wallpapers: Supercars, GT & Dual 32:9',
-  sports: 'Free 4K Sports Photography Wallpapers: PC & Phone',
+  sports: 'Free 4K Sports Wallpapers: Courts, Tracks & Stadiums',
   motivation: 'Free Motivational Quote Wallpapers: 4K & Lock Screen',
 };
 

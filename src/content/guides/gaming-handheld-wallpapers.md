@@ -35,7 +35,7 @@ faqs:
   - q: "Do 16:9 wallpapers fit 16:10 gaming handhelds like Steam Deck and Lenovo Legion Go?"
     a: "Yes. Setting a 16:9 wallpaper to Fill / Scaled & Cropped on a 16:10 handheld trims only about 5% from the left and right borders while keeping 100% vertical sharpness."
   - q: "Which wallpaper style keeps Armoury Crate, Legion Space, and desktop icons easiest to read on a 7-inch screen?"
-    a: "Low-glare OLED dark scenes, nocturnal rain photography, and deep space frames with quiet left and bottom margins keep compact handheld shortcut labels sharp without washing out battery overlays."
+    a: "Low-glare OLED dark scenes, rainy night scenes, and deep space frames with quiet left and bottom margins keep compact handheld shortcut labels sharp without washing out battery overlays."
 faqId: "gaming-handheld-faq-heading"
 ---
 
