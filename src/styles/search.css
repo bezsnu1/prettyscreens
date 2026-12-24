@@ -43,6 +43,7 @@
     flex-basis: 100%;
   }
   .search-page-form:has(.btn + .btn) .btn {
+    justify-content: center;
     flex: 1;
     padding-inline: 0.8rem;
     white-space: nowrap;

@@ -10,6 +10,8 @@ import {
   clampLockZoomPct,
   clampTopDimmerPct,
   computeCoverCrop,
+  panAfterDrag,
+  zoomForDrag,
   getLockScreenPreset,
   resolveLockScreenBgFromIndex,
 } from '../src/lib/lock-screen-math.ts';
@@ -82,7 +84,7 @@ test('analyzeClockZoneLuminance flags bright skies and turns crisp after Top Clo
   const brightSky = makeSolidRgba(w, h, 220, 232, 245);
   const before = analyzeClockZoneLuminance(brightSky, w, h);
   assert.equal(before.level, 'bright');
-  assert.match(before.label, /Bright Sky/);
+  assert.match(before.label, /Bright sky/);
   assert.ok(before.meanLuminance > 125);
   assert.ok(before.recommendedDimmerPct >= 15 && before.recommendedDimmerPct <= 75);
 
@@ -97,7 +99,7 @@ test('analyzeClockZoneLuminance flags bright skies and turns crisp after Top Clo
   }
   const after = analyzeClockZoneLuminance(dimmed, w, h);
   assert.equal(after.level, 'crisp');
-  assert.equal(after.label, 'Crisp Clock Contrast');
+  assert.equal(after.label, 'The clock is easy to read');
   assert.equal(after.recommendedDimmerPct, 0);
 });
 
@@ -143,4 +145,21 @@ test('resolveLockScreenBgFromIndex resolves valid wallpapers and strictly blocks
   assert.match(howTo, /1320x2868/);
   assert.match(howTo, /01-lock-screen\.png/);
   assert.match(howTo, /02-home-screen-blur\.png/);
+});
+
+test('dragging always moves the picture, also when it has the exact shape of the screen', () => {
+  // Same shape at 100%: no spare edge, so the drag zooms in first.
+  assert.equal(zoomForDrag(1440, 3120, 1440, 3120, 100, 'y'), 120);
+  // A wide photo on a phone already has room sideways, but none up and down.
+  assert.equal(zoomForDrag(3840, 2160, 1320, 2868, 100, 'x'), 100);
+  assert.equal(zoomForDrag(3840, 2160, 1320, 2868, 100, 'y'), 120);
+  assert.equal(zoomForDrag(1440, 3120, 1440, 3120, 160, 'y'), 160);
+
+  // Moving the finger down by 5% of the preview moves the picture down by the same 5%.
+  const before = computeCoverCrop(1440, 3120, 1440, 3120, 120, 0, 0);
+  const pan = panAfterDrag(0, 0.05, 3120, before.sh);
+  const after = computeCoverCrop(1440, 3120, 1440, 3120, 120, 0, pan);
+  assert.ok(Math.abs((before.sy - after.sy) / before.sh - 0.05) < 0.002);
+  assert.equal(panAfterDrag(0, 5, 3120, before.sh), -100);
+  assert.equal(panAfterDrag(30, 0.2, 100, 100), 30);
 });

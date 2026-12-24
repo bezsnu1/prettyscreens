@@ -17,6 +17,14 @@ interface WindowWithToast extends Window {
   whToast?: (msg: string) => void;
 }
 
+/** What the measured share of true black means, in plain words. */
+const OLED_NOTES: Record<AmoledBlackMetrics['grade'], string> = {
+  'True AMOLED': 'Great for OLED screens',
+  'OLED Friendly': 'Good for OLED screens',
+  Dark: 'Dark, with little true black',
+  'Bright / Mixed': 'Not a true black picture',
+};
+
 const win = window as WindowWithToast;
 const root = document.getElementById('amoled-checker-app');
 
@@ -60,9 +68,7 @@ if (root) {
     if (kpiNearEl) kpiNearEl.textContent = `${about}${metrics.nearBlackPct.toFixed(exact ? 2 : 0)}%`;
     if (kpiResEl) kpiResEl.textContent = `${origW}×${origH} px`;
     if (badgeEl) {
-      badgeEl.textContent = metrics.amoledReady
-        ? 'r/Amoledbackgrounds Ready (>= 45%)'
-        : `OLED Grade: ${metrics.grade}`;
+      badgeEl.textContent = metrics.amoledReady ? OLED_NOTES['True AMOLED'] : OLED_NOTES[metrics.grade];
       badgeEl.classList.toggle('is-ready', metrics.amoledReady);
     }
   };
@@ -140,7 +146,7 @@ if (root) {
       currentName = slugName;
       preparePreviewBuffer(im);
       if (sourceMetaEl) sourceMetaEl.textContent = `${label} · ${im.naturalWidth}×${im.naturalHeight}`;
-      if (statusEl) statusEl.textContent = 'Analyzed locally in your browser. Adjust threshold or download 1:1 PNG.';
+      if (statusEl) statusEl.textContent = 'Done. Move the slider to add more true black, or download the PNG.';
       renderPreview();
     };
     im.onerror = () => {

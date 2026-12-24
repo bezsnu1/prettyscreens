@@ -100,40 +100,36 @@ const jsonLd = [
   <header class="tool-head">
     <h1>What Is My Screen Resolution?</h1>
     <p class="tool-lead">
-      Instant physical resolution, HiDPI scaling, and aspect-ratio detection for your current screen—so you always download sharp 1:1 wallpapers with zero blur.
+      The real size of your screen in pixels, its shape, and the wallpaper size that fits it without blur or cropping.
     </p>
   </header>
 
   <section class="res-detect-card" id="screen-res-app" aria-label="Detected screen specifications">
     <div class="res-hero-row">
       <div>
-        <p class="res-kicker">Ideal Wallpaper Size</p>
-        <p class="res-big-value" id="sr-ideal">3840 × 2160 px</p>
+        <p class="res-kicker">Your screen, and your ideal wallpaper size</p>
+        <p class="res-big-value" id="sr-ideal">Checking…</p>
       </div>
-      <span class="tool-privacy-note" style="margin-top:0;">Detected locally in your browser</span>
+      <span class="tool-privacy-note" style="margin-top:0;">Checked in your browser, nothing is sent</span>
     </div>
 
     <div class="res-metrics">
       <div class="res-metric">
-        <span>Physical Resolution</span>
-        <strong id="sr-physical">Detecting…</strong>
+        <span>Screen shape</span>
+        <strong id="sr-aspect">Checking…</strong>
       </div>
       <div class="res-metric">
-        <span>Display Scaling (DPR)</span>
-        <strong id="sr-dpr">Detecting…</strong>
+        <span>Display scaling</span>
+        <strong id="sr-dpr">Checking…</strong>
       </div>
       <div class="res-metric">
-        <span>CSS Viewport</span>
-        <strong id="sr-viewport">Detecting…</strong>
-      </div>
-      <div class="res-metric">
-        <span>Aspect Ratio</span>
-        <strong id="sr-aspect">Detecting…</strong>
+        <span>This browser window</span>
+        <strong id="sr-viewport">Checking…</strong>
       </div>
     </div>
 
     <p class="res-advice" id="sr-advice">
-      Reading your screen's physical pixel grid and scaling factor to pick the sharpest wallpaper size…
+      Counting the real pixels of your screen to find the size that stays sharp…
     </p>
 
     <div class="res-actions">
@@ -145,7 +141,7 @@ const jsonLd = [
 
   <GuideQuickAnswer
     label="Why browser sizes look smaller than 4K"
-    text="Browsers report logical CSS pixels (screen.width × screen.height), which shrink when Windows 125%–150% scaling or macOS 2× Retina HiDPI is enabled. Multiplying by your device pixel ratio (DPR) reveals the true physical pixel count your wallpaper needs so fine textures never look soft."
+    text="Windows and macOS usually enlarge text and icons on a sharp screen, so a browser sees fewer pixels than the screen really has. For example, a 4K monitor set to 150% looks like 2560×1440. We multiply the size back, so the number above is the one to use for your wallpaper."
   />
 
   <section class="tools-section" aria-labelledby="common-screens-heading">

@@ -58,3 +58,26 @@ test('the screen finder sends exact sizes to their own page', () => {
   const laptop = analyzeScreenMetrics({ screenWidth: 1707, screenHeight: 1067, viewportWidth: 1707, viewportHeight: 940, dpr: 1.5 });
   assert.equal(laptop.ctaHref, '/resolution/2560x1600/');
 });
+
+test('the screen finder never promises a 16:9 picture without cropping to a taller screen', () => {
+  const at = (w, h, dpr = 1) => analyzeScreenMetrics({ screenWidth: w, screenHeight: h, viewportWidth: w, viewportHeight: h - 100, dpr });
+  const wanted = [
+    [at(1440, 900), '1440x900', '/resolution/1920x1200/'],
+    [at(1680, 1050), '1680x1050', '/resolution/1920x1200/'],
+    [at(1280, 800, 1.5), '1920x1200', '/resolution/1920x1200/'],
+    [at(1470, 956, 2), '2940x1912', '/devices/macbook-pro/'],
+    [at(1504, 1003, 1.5), '2256x1505', '/resolution/2560x1600/'],
+    [at(1024, 768), '1024x768', '/resolution/3840x2160/'],
+    [at(1600, 900), '1600x900', '/resolution/1920x1080/'],
+    [at(1366, 768), '1366x768', '/resolution/1366x768/'],
+    [at(2560, 1440, 2), '5120x2880', '/resolution/3840x2160/'],
+    [at(3440, 1440), '3440x1440', '/resolution/3440x1440/'],
+    [at(5120, 1440), '5120x1440', '/devices/odyssey-g9/'],
+    [at(412, 915, 2.625), '1080x2400', '/resolution/1080x2400/'],
+  ];
+  for (const [info, size, href] of wanted) {
+    assert.equal(`${info.idealW}x${info.idealH}`, size);
+    assert.equal(info.ctaHref, href, size);
+    assert.doesNotMatch(info.advice, /zero cropping|1:1/, size);
+  }
+});

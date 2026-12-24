@@ -323,9 +323,12 @@ navDropdowns.forEach((dd) => {
   const trigger = dd.querySelector<HTMLButtonElement>('.nav-drop-trigger');
   const panel = dd.querySelector<HTMLElement>('.nav-drop-panel');
   if (!trigger || !panel) return;
+  // Hovering opens the menu for a moment; a click keeps it open until the next click, Esc or a click outside.
+  let pinned = false;
   let closeTimer: ReturnType<typeof setTimeout> | undefined;
   const openMenu = () => {
     if (closeTimer) clearTimeout(closeTimer);
+    if (!dd.classList.contains('is-open')) pinned = false;
     navDropdowns.forEach((other) => {
       if (other !== dd && other.classList.contains('is-open')) {
         other.classList.remove('is-open');
@@ -340,26 +343,31 @@ navDropdowns.forEach((dd) => {
   };
   const closeMenu = () => {
     if (closeTimer) clearTimeout(closeTimer);
+    pinned = false;
     dd.classList.remove('is-open');
     trigger.setAttribute('aria-expanded', 'false');
     panel.hidden = true;
   };
   trigger.addEventListener('click', (e) => {
     e.stopPropagation();
-    if (dd.classList.contains('is-open')) closeMenu();
-    else openMenu();
+    if (pinned && dd.classList.contains('is-open')) {
+      closeMenu();
+      return;
+    }
+    openMenu();
+    pinned = true;
   });
   const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
   dd.addEventListener('mouseenter', () => {
     if (canHover.matches) openMenu();
   });
   dd.addEventListener('mouseleave', () => {
-    if (!canHover.matches) return;
+    if (!canHover.matches || pinned) return;
     closeTimer = setTimeout(closeMenu, 140);
   });
   dd.addEventListener('focusout', (e) => {
     const next = e.relatedTarget as Node | null;
-    if (!next || !dd.contains(next)) closeMenu();
+    if (next && !dd.contains(next)) closeMenu();
   });
 });
 document.addEventListener('click', (e) => {

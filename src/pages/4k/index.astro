@@ -84,13 +84,13 @@ const jsonLd = [
     <a class="btn secondary" href="/discover/" style="flex-shrink:0;">Open in Swipe Feed →</a>
   </div>
 
-  <ul class="chips" aria-label="4K wallpaper themes and colors" style="margin-bottom:0.75rem;">
+  <ul class="chips chips-swipe" aria-label="4K wallpaper themes and colors" style="margin-bottom:0.75rem;">
     {fourkHubs.map(({ hub, items: hubItems }) => (
       <li><a href={`/4k/${hub.slug}/`}>{hub.shortLabel} <span class="muted">({hubItems.length})</span></a></li>
     ))}
   </ul>
 
-  <ul class="chips" aria-label="Related 4K and panoramic hubs" style="margin-bottom:1.1rem;">
+  <ul class="chips chips-swipe" aria-label="Related 4K and panoramic hubs" style="margin-bottom:1.1rem;">
     <li><a href="/resolution/3840x2160/">3840×2160 Exact Size</a></li>
     <li><a href="/ultrawide/">Ultrawide 21:9</a></li>
     <li><a href="/devices/dual-monitor/">Dual Monitor 32:9</a></li>

@@ -166,6 +166,29 @@ export function computeCoverCrop(
 }
 
 /**
+ * A picture with the same shape as the screen has no spare edge at 100% zoom, so dragging it would do
+ * nothing. Return the zoom that leaves room to move along the dragged axis (never less than now).
+ */
+export function zoomForDrag(
+  imgW: number,
+  imgH: number,
+  targetW: number,
+  targetH: number,
+  zoomPct: number,
+  axis: 'x' | 'y',
+): number {
+  const crop = computeCoverCrop(imgW, imgH, targetW, targetH, zoomPct);
+  const room = axis === 'x' ? (imgW - crop.sw) / crop.sw : (imgH - crop.sh) / crop.sh;
+  return room < 0.04 ? Math.max(clampLockZoomPct(zoomPct), 120) : clampLockZoomPct(zoomPct);
+}
+
+/** Pan value after the finger moved by `moved` (share of the preview), so the picture follows the finger. */
+export function panAfterDrag(startPan: number, moved: number, imgSize: number, cropSize: number): number {
+  const slack = imgSize - cropSize;
+  return slack <= 0 ? clampLockPanPct(startPan) : clampLockPanPct(startPan - (moved * cropSize * 200) / slack);
+}
+
+/**
  * Measure average perceptual luminance in the lock-screen clock zone (12%–34% height, 15%–85% width).
  * Returns a crisp/bright verdict and a recommended Top Clock Dimmer percentage when the sky/top is bright.
  */
@@ -210,7 +233,7 @@ export function analyzeClockZoneLuminance(
   return {
     meanLuminance,
     level: isBright ? 'bright' : 'crisp',
-    label: isBright ? 'Bright Sky — Try Clock Dimmer' : 'Crisp Clock Contrast',
+    label: isBright ? 'Bright sky: darken the top a little' : 'The clock is easy to read',
     recommendedDimmerPct,
   };
 }
@@ -263,7 +286,7 @@ export function buildLockScreenHowToTxt(preset: LockScreenPreset): string {
     '  2. Set 01-lock-screen.png as Lock screen wallpaper.',
     '  3. Set 02-home-screen-blur.png as Home screen wallpaper.',
     '',
-    'Preview or adjust another phone wallpaper anytime (100% local, free):',
+    'Preview or adjust another phone wallpaper anytime (free, nothing is uploaded):',
     'https://prettyscreens.com/tools/lock-screen-preview/',
     '',
   ].join('\n');

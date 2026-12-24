@@ -209,7 +209,7 @@ const tagDescription = override?.description
   {overrideCollections.length > 0 && (
     <div style="margin:0.85rem 0 1rem;">
       <span class="filter-label" style="display:block;margin-bottom:0.35rem;">Featured collections</span>
-      <ul class="chips" style="margin:0;">
+      <ul class="chips chips-swipe" style="margin:0;">
         {overrideCollections.map((c) => (
           <li><a href={c.href}>{c.label}</a></li>
         ))}
@@ -220,7 +220,7 @@ const tagDescription = override?.description
   {relatedTags.length > 0 && (
     <div style="margin:0.85rem 0 1rem;">
       <span class="filter-label" style="display:block;margin-bottom:0.35rem;">Related tags</span>
-      <ul class="chips" style="margin:0;">
+      <ul class="chips chips-swipe" style="margin:0;">
         {relatedTags.map((rt) => (
           <li><a href={rt.href}>#{rt.tag}</a></li>
         ))}

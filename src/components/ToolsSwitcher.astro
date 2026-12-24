@@ -23,3 +23,17 @@ const TOOL_LINKS = [
     <a href={item.href} aria-current={current === item.href ? 'page' : undefined}>{item.label}</a>
   ))}
 </nav>
+<script is:inline>
+  // On phones the strip is wider than the screen: start with the current tool in view.
+  // Once now and once with the real font, because the labels get a little wider then.
+  {
+    const show = () => {
+      for (const a of document.querySelectorAll('nav[aria-label="Wallpaper tools"] a[aria-current]')) {
+        const nav = a.parentElement;
+        nav.scrollLeft = a.offsetLeft - nav.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2;
+      }
+    };
+    show();
+    document.fonts?.ready.then(show);
+  }
+</script>

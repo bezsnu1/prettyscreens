@@ -87,7 +87,7 @@ const jsonLd = [
       <h1>{seoEntry.data.h1}</h1>
       <p class="tool-lead">{seoEntry.data.lead}</p>
     </div>
-    <span class="tool-privacy-note">100% local HTML5 Canvas · Zero uploads · Free PNG</span>
+    <span class="tool-privacy-note">Runs in your browser · Nothing is uploaded · Free</span>
   </header>
 
   <section id="org-app" class="vb-app" data-samples={JSON.stringify(samples)} aria-label="Desktop Icon Organizer Wallpaper Maker">
@@ -112,7 +112,7 @@ const jsonLd = [
           <canvas id="org-canvas" class="vb-canvas" width="1280" height="720" role="img" aria-label="Desktop icon organizer wallpaper preview"></canvas>
           <div class="vb-stage-foot">
             <span id="org-meta">4K Desktop · 3840×2160</span>
-            <span class="muted">Automatic taskbar / Dock safe margins reserved</span>
+            <span class="muted">Leaves room for the taskbar or Dock</span>
           </div>
         </div>
       </div>
@@ -130,7 +130,7 @@ const jsonLd = [
           </div>
 
           <div class="vb-group">
-            <span class="vb-label">Zone labels (4 bento boxes)</span>
+            <span class="vb-label">Names of the four zones</span>
             <div class="org-zones-grid">
               <input id="org-z1" type="text" maxlength="24" value="Inbox" aria-label="Top-left zone label" />
               <input id="org-z2" type="text" maxlength="24" value="Projects" aria-label="Center zone label" />
@@ -152,7 +152,7 @@ const jsonLd = [
           </label>
 
           <button type="button" class="btn vb-download-btn" id="org-dl-btn">Download Organizer PNG (3840×2160)</button>
-          <p class="split-status" id="org-status" aria-live="polite">100% local in your browser. Nothing is uploaded.</p>
+          <p class="split-status" id="org-status" aria-live="polite">Your picture stays on this device.</p>
         </div>
       </aside>
     </div>
@@ -334,7 +334,7 @@ const jsonLd = [
         im.crossOrigin = 'anonymous';
         im.onload = () => {
           bgImg = im;
-          statusEl.textContent = `Loaded ${label} (100% local).`;
+          statusEl.textContent = `${label} is ready.`;
           render();
         };
         im.src = src;

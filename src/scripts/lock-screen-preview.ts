@@ -7,6 +7,8 @@ import {
   clampLockZoomPct,
   clampTopDimmerPct,
   computeCoverCrop,
+  panAfterDrag,
+  zoomForDrag,
   getLockScreenPreset,
   resolveLockScreenBgFromIndex,
   type LockScreenBgIndexItem,
@@ -188,7 +190,8 @@ if (root) {
     // Date line
     ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
     ctx.font = `500 ${Math.round(w * 0.044)}px -apple-system, BlinkMacSystemFont, "Inter Variable", sans-serif`;
-    ctx.fillText('Wednesday, Dec 23', w / 2, h * 0.145);
+    const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+    ctx.fillText(today, w / 2, h * 0.145);
 
     // Clock digits
     ctx.fillStyle = 'rgba(255, 255, 255, 0.98)';
@@ -342,7 +345,7 @@ if (root) {
     recommendedDimmerPct = contrast.recommendedDimmerPct;
 
     if (contrastBadge) {
-      contrastBadge.textContent = `${contrast.label} (${Math.round(contrast.meanLuminance)} lum)`;
+      contrastBadge.textContent = contrast.label;
       contrastBadge.classList.toggle('is-ready', contrast.level === 'crisp');
       contrastBadge.classList.toggle('is-warn', contrast.level === 'bright');
     }
@@ -476,7 +479,7 @@ if (root) {
       panX = 0;
       panY = 0;
       if (sourceMetaEl) sourceMetaEl.textContent = `${label} · ${im.naturalWidth}×${im.naturalHeight} → ${preset.width}×${preset.height}`;
-      if (statusEl) statusEl.textContent = 'Drag preview to reframe. 100% local in your browser — zero uploads.';
+      if (statusEl) statusEl.textContent = 'Drag the preview to move the picture. Nothing is uploaded.';
       renderPreview();
     };
     im.onerror = () => {
@@ -582,11 +585,17 @@ if (root) {
   });
   canvas?.addEventListener('pointermove', (e) => {
     if (!dragging || !canvas) return;
+    const im = currentImage;
+    if (!im) return;
     const rect = canvas.getBoundingClientRect();
-    const dx = ((e.clientX - dragStartX) / Math.max(1, rect.width)) * -200;
-    const dy = ((e.clientY - dragStartY) / Math.max(1, rect.height)) * -200;
-    panX = clampLockPanPct(dragOrigPanX + dx);
-    panY = clampLockPanPct(dragOrigPanY + dy);
+    const dx = e.clientX - dragStartX;
+    const dy = e.clientY - dragStartY;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 5) return;
+    const axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    zoomPct = zoomForDrag(im.naturalWidth, im.naturalHeight, preset.width, preset.height, zoomPct, axis);
+    const crop = computeCoverCrop(im.naturalWidth, im.naturalHeight, preset.width, preset.height, zoomPct);
+    panX = panAfterDrag(dragOrigPanX, dx / Math.max(1, rect.width), im.naturalWidth, crop.sw);
+    panY = panAfterDrag(dragOrigPanY, dy / Math.max(1, rect.height), im.naturalHeight, crop.sh);
     scheduleRender();
   });
   const endDrag = () => {

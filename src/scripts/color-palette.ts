@@ -242,7 +242,7 @@ if (root) {
       renderPreviewCanvas(im);
       analyzeImage(im);
       if (sourceMetaEl) sourceMetaEl.textContent = `${label} · ${im.naturalWidth}×${im.naturalHeight}`;
-      if (statusEl) statusEl.textContent = 'Extracted 5 dominant colors locally in your browser. Click any code to copy.';
+      if (statusEl) statusEl.textContent = 'Here are the 5 main colors. Click any code to copy it.';
     };
     im.onerror = () => {
       if (seq !== loadSeq) return;

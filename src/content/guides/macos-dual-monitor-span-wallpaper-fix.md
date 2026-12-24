@@ -109,7 +109,7 @@ The MacBook Pro with the PROLED XDR display is slightly different: `3024x1986` a
 1. Open the free [Mac Dual-Monitor Wallpaper Splitter](/tools/mac-dual-monitor-wallpaper-splitter/) (or use the [Stacked Monitor Splitter](/tools/stacked-monitor-wallpaper-splitter/) if your external display sits above an open MacBook).
 2. Choose **MacBook Air + 4K**, **MacBook 14" + 27" 4K**, or enter your custom physical pixels and diagonal inches.
 3. Align both frames in **2D Arrange Screens** mode and set the bezel gap to match the space between the two pictures on your desk. Start with **40 px** or **80 px** and adjust until lines run straight across.
-4. Click **Download All (.ZIP)**. Processing runs 100% locally on HTML5 Canvas inside Safari or Chrome.
+4. Click **Download All (.ZIP)**. Everything happens inside Safari or Chrome; nothing is uploaded.
 
 ## Step 2: Save permanently and turn off Show on all Spaces
 

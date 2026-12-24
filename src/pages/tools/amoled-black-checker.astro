@@ -87,10 +87,10 @@ const jsonLd = [
     <div class="tool-head-copy">
       <h1>AMOLED True Black % Checker &amp; Pure Black OLED Converter</h1>
       <p class="tool-lead">
-        Measure the exact pure #000000 pixel percentage of any wallpaper, preview turned-off OLED regions, and crush dark-gray noise into lossless PNG locally.
+        See how much of a wallpaper is truly black, the part where an OLED screen switches its pixels off, and turn almost-black areas into real black.
       </p>
     </div>
-    <span class="tool-privacy-note">100% local HTML5 Canvas · Zero uploads · Free</span>
+    <span class="tool-privacy-note">Runs in your browser · Nothing is uploaded · Free</span>
   </header>
 
   <section
@@ -105,7 +105,7 @@ const jsonLd = [
           <div class="vb-stage-actions">
             <input id="am-file" type="file" accept="image/*" hidden />
             <button type="button" class="split-pill" id="am-upload-btn">Upload image</button>
-            <button type="button" class="split-pill" id="am-reset-btn">Reset threshold</button>
+            <button type="button" class="split-pill" id="am-reset-btn">Reset</button>
           </div>
           <span class="am-grade-badge" id="am-grade-badge">Scanning…</span>
         </div>
@@ -123,38 +123,38 @@ const jsonLd = [
         <div class="vb-card">
           <div class="am-kpis">
             <div class="am-kpi">
-              <span>True Black (#000000)</span>
+              <span>True black</span>
               <strong id="am-kpi-true">0.00%</strong>
             </div>
             <div class="am-kpi">
-              <span>Near-Black (RGB &le; 16)</span>
+              <span>Almost black</span>
               <strong id="am-kpi-near">0.00%</strong>
             </div>
             <div class="am-kpi am-kpi-wide">
-              <span>Native Resolution</span>
+              <span>Picture size</span>
               <strong id="am-kpi-res">—</strong>
             </div>
           </div>
 
           <div class="vb-sliders">
             <label class="vb-slider">
-              <span class="vb-slider-head"><span>True Black Threshold (0–24)</span><strong id="am-threshold-out">0 / 255</strong></span>
+              <span class="vb-slider-head"><span>Turn darker areas into true black</span><strong id="am-threshold-out">0 / 255</strong></span>
               <input id="am-threshold" type="range" min="0" max="24" step="1" value="0" />
             </label>
           </div>
 
           <label class="vb-check">
             <input id="am-feather" type="checkbox" checked />
-            <span>Soft shadow feather (smoother dark edges)</span>
+            <span>Keep dark edges smooth</span>
           </label>
 
           <label class="vb-check">
             <input id="am-mask" type="checkbox" />
-            <span>Show Off-Pixels Mask (highlight #000000 in emerald)</span>
+            <span>Show the true black areas in green</span>
           </label>
 
-          <button type="button" class="btn vb-download-btn" id="am-download-btn">Download Pure Black PNG (1:1)</button>
-          <p class="split-status" id="am-status" aria-live="polite">Runs 100% in your browser. Nothing is uploaded.</p>
+          <button type="button" class="btn vb-download-btn" id="am-download-btn">Download true black PNG</button>
+          <p class="split-status" id="am-status" aria-live="polite">Your picture stays on this device.</p>
         </div>
       </aside>
     </div>

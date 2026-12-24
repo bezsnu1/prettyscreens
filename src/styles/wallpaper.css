@@ -742,7 +742,8 @@
   width: 100%;
 }
 
-.wp-dl-primary {
+/* .btn and .chips are named on purpose: the build links this file before the shared rules */
+.btn.wp-dl-primary {
   justify-content: space-between;
   width: 100%;
   min-height: 50px;
@@ -1064,8 +1065,8 @@
 
 .wp .meta .copy-hex-btn:hover { background: var(--surface-hover); }
 
-.wp-tags { margin: 0 0 0.8rem; gap: 0.32rem; }
-.wp-tags :is(a, span) {
+.chips.wp-tags { margin: 0 0 0.8rem; gap: 0.32rem; }
+.chips.wp-tags :is(a, span) {
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--border);
@@ -1075,8 +1076,8 @@
   font-weight: 500;
   padding: 0.25rem 0.65rem;
 }
-.wp-tags a { border-color: transparent; }
-.wp-tags a:hover { background: var(--surface-hover); color: var(--text); opacity: 1; }
+.chips.wp-tags a { border-color: transparent; }
+.chips.wp-tags a:hover { background: var(--surface-hover); color: var(--text); opacity: 1; }
 
 .wp-guide { margin: 0.35rem 0 0.55rem; font-size: 0.81rem; line-height: 1.5; }
 .wp-guide a,
@@ -1386,17 +1387,17 @@
   .wp-stage > *, .wp-sidebar > * { min-width: 0; }
   .wp-stage > .wp-figure { order: 1; }
   .wp-sidebar > .wp-sidebar-primary { order: 2; }
-  .wp-stage > .wp-quick-strip { order: 3; margin: 0.15rem 0 0; }
-  .wp-stage > .wp-stage-bar { order: 4; margin: 0; }
+  .wp-stage > .wp-stage-bar { order: 3; margin: 0; }
+  .wp-stage > .wp-quick-strip { order: 4; margin: 0.15rem 0 0; }
   .wp-sidebar > .wp-sidebar-details { order: 5; }
   .wp-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
   .wp-quick-title { opacity: 1; }
-  .wp-image[data-mode='original']:not(.is-zoomed) img { width: 100%; object-fit: cover; }
-  .wp-image.portrait[data-mode='original']:not(.is-zoomed),
-  .wp-image.portrait[data-mode='original']:not(.is-zoomed) img { max-height: 38vh; }
-  .wp-image.portrait[data-mode='original']:not(.is-zoomed) { max-width: 215px; }
-  .wp-image.landscape[data-mode='original']:not(.is-zoomed),
-  .wp-image.landscape[data-mode='original']:not(.is-zoomed) img { max-height: 36vh; }
+  /* The whole picture is always visible: its height sets the width, nothing is cut off. */
+  .wp-image[data-mode='original']:not(.is-zoomed) {
+    width: min(100%, calc(var(--wp-h, 60vh) * var(--wp-ar, 1.78)));
+    margin-inline: auto;
+  }
+  .wp-image.portrait[data-mode='original'] { --wp-h: 48vh; }
   .wp-image[data-mode='phone']:not(.is-zoomed) { max-width: min(260px, 78vw); }
   .wp-sidebar h1 { font-size: clamp(1.3rem, 5.2vw, 1.6rem); margin-bottom: 0.35rem; }
   .wp-sidebar-lead { font-size: 0.88rem; line-height: 1.45; margin-bottom: 0.7rem; }

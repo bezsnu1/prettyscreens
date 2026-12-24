@@ -9,7 +9,6 @@ const root = document.getElementById('screen-res-app');
 
 if (root) {
   const idealEl = document.getElementById('sr-ideal');
-  const physEl = document.getElementById('sr-physical');
   const dprEl = document.getElementById('sr-dpr');
   const viewEl = document.getElementById('sr-viewport');
   const aspectEl = document.getElementById('sr-aspect');
@@ -32,7 +31,6 @@ if (root) {
     });
 
     if (idealEl) idealEl.textContent = `${info.idealW} × ${info.idealH} px`;
-    if (physEl) physEl.textContent = `${info.physicalW} × ${info.physicalH} px`;
     if (dprEl) dprEl.textContent = info.dprLabel;
     if (viewEl) viewEl.textContent = `${info.viewportW} × ${info.viewportH} px`;
     if (aspectEl) aspectEl.textContent = info.aspectRatio;
@@ -43,11 +41,10 @@ if (root) {
     }
 
     lastSummary = [
-      `Ideal Wallpaper Size: ${info.idealW}×${info.idealH} px`,
-      `Physical Resolution: ${info.physicalW}×${info.physicalH} px`,
-      `Display Scaling (DPR): ${info.dprLabel}`,
-      `CSS Viewport: ${info.viewportW}×${info.viewportH} px`,
-      `Aspect Ratio: ${info.aspectRatio}`,
+      `Screen and ideal wallpaper size: ${info.idealW}×${info.idealH} px`,
+      `Screen shape: ${info.aspectRatio}`,
+      `Display scaling: ${info.dprLabel}`,
+      `Browser window: ${info.viewportW}×${info.viewportH} px`,
     ].join('\n');
 
     // Place the matching device gallery first without hiding the alternate set.

@@ -213,8 +213,18 @@ const STANDARD_GRIDS: ReadonlyArray<[number, number]> = [
 
 /** Screens whose own /resolution/ page is a better next step than a general gallery (tested against RESOLUTIONS). */
 export const EXACT_SIZE_PAGES: ReadonlySet<string> = new Set([
+  '1170x2532',
+  '1179x2556',
   '1206x2622',
+  '1290x2796',
   '1080x2340',
+  '1080x2400',
+  '1440x3120',
+  '1440x3200',
+  '1366x768',
+  '1920x1080',
+  '2560x1440',
+  '3840x2160',
   '1920x1200',
   '2560x1600',
   '2880x1800',
@@ -285,10 +295,103 @@ export function formatDprLabel(dpr: number): string {
   const clean = Math.max(1, Math.min(4, Number(dpr) || 1));
   const pct = Math.round(clean * 100);
   const mult = Number.isInteger(clean) ? String(clean) : clean.toFixed(2).replace(/0$/, '');
-  if (clean >= 2.75) return `${mult}× (${pct}% Super Retina)`;
+  if (clean >= 2.75) return `${mult}× (${pct}% scaling)`;
   if (clean >= 1.95) return `${mult}× (${pct}% Retina / HiDPI)`;
   if (clean > 1.05) return `${mult}× (${pct}% HiDPI scaling)`;
   return `1× (100% native)`;
+}
+
+/** Our 16:10 pages, smallest first: the first one that covers a screen is the right page for it. */
+const LAPTOP_PAGES: ReadonlyArray<[number, number]> = [
+  [1920, 1200],
+  [2560, 1600],
+  [2880, 1800],
+];
+
+/** Our 16:9 pages, smallest first, with the name people know. */
+const WIDE_PAGES: ReadonlyArray<[number, number, string]> = [
+  [1920, 1080, 'Full HD'],
+  [2560, 1440, 'QHD'],
+  [3840, 2160, '4K'],
+];
+
+/** The next step for a screen without a page of its own: what to download, in plain words, and where. */
+function screenAdvice(w: number, h: number, dpr: number): { advice: string; ctaHref: string; ctaLabel: string } {
+  const size = `${w}×${h}`;
+  const ratio = w / h;
+
+  if (h > w * 1.05) {
+    if (ratio >= 0.65) {
+      return {
+        advice: `Your screen is almost as wide as it is tall, like a tablet. Pick a picture of at least ${size}. Our iPad pictures (2048×2732) fit this shape.`,
+        ctaHref: '/devices/ipad-pro/',
+        ctaLabel: 'Browse iPad & Tablet Wallpapers',
+      };
+    }
+    if (Math.abs(h / w - 19.5 / 9) <= 0.08 && dpr >= 2.5) {
+      return {
+        advice: `Your phone screen is ${size}. Any tall picture with at least that many pixels stays sharp, and 1320×2868 or 1440×3120 fits this shape.`,
+        ctaHref: '/devices/iphone-pro-max/',
+        ctaLabel: 'Browse iPhone Pro Max Wallpapers',
+      };
+    }
+    return {
+      advice: `Your screen is ${size}. Pick a tall picture with at least that many pixels. Our 1440×3120 phone pictures are large enough for most phones.`,
+      ctaHref: '/phone/',
+      ctaLabel: 'Browse Vertical Phone Wallpapers',
+    };
+  }
+
+  if (ratio >= 2.85) {
+    return {
+      advice: `Your screen is as wide as two monitors side by side. Pick a 32:9 picture (5120×1440). An ordinary 16:9 picture would lose half of the scene.`,
+      ctaHref: '/devices/odyssey-g9/',
+      ctaLabel: 'Browse 5120×1440 (32:9) Wallpapers',
+    };
+  }
+
+  if (ratio >= 2.05) {
+    return {
+      advice: `Your screen is an ultrawide. Pick a 21:9 picture (3440×1440 or larger), so nothing is cut from the top and bottom.`,
+      ctaHref: '/resolution/3440x1440/',
+      ctaLabel: 'Browse 3440×1440 Ultrawide Wallpapers',
+    };
+  }
+
+  // Taller than 16:9: 16:10, 3:2 and 4:3 screens lose a little on both sides of an ordinary 16:9 picture.
+  if (ratio < 1.7) {
+    const taller = `Your screen is a little taller than an ordinary 16:9 picture, so a ready ${size} cut fits best.`;
+    if (dpr >= 1.9 && ratio >= 1.49) {
+      return {
+        advice: `${taller} A 4K picture has enough pixels, and only a little is trimmed on the left and right.`,
+        ctaHref: '/devices/macbook-pro/',
+        ctaLabel: 'Browse MacBook Wallpapers',
+      };
+    }
+    const page = LAPTOP_PAGES.find(([pw, ph]) => pw >= w && ph >= h);
+    if (page && ratio >= 1.49) {
+      return {
+        advice: `${taller} Our ${page[0]}×${page[1]} pictures come closest to this shape and have enough pixels.`,
+        ctaHref: `/resolution/${page[0]}x${page[1]}/`,
+        ctaLabel: `Browse ${page[0]}×${page[1]} Wallpapers`,
+      };
+    }
+    return {
+      advice: `${taller} A 4K picture has enough pixels for it, but some of the left and right side is trimmed.`,
+      ctaHref: '/resolution/3840x2160/',
+      ctaLabel: 'Browse 4K (3840×2160) Wallpapers',
+    };
+  }
+
+  const [pw, ph, name] = WIDE_PAGES.find(([x, y]) => x >= w && y >= h) ?? WIDE_PAGES[WIDE_PAGES.length - 1];
+  return {
+    advice:
+      pw >= w && ph >= h
+        ? `Your screen has the usual 16:9 shape. A ${pw}×${ph} picture covers it completely and stays sharp.`
+        : `Your screen has more pixels than 4K. Pick the largest file you can: 3840×2160 still looks good on it.`,
+    ctaHref: `/resolution/${pw}x${ph}/`,
+    ctaLabel: `Browse ${pw}×${ph} ${name} Wallpapers`,
+  };
 }
 
 export function analyzeScreenMetrics(input: ScreenInput): ScreenAnalysis {
@@ -304,201 +407,14 @@ export function analyzeScreenMetrics(input: ScreenInput): ScreenAnalysis {
 
   const orientation: 'portrait' | 'landscape' | 'square' =
     physicalH > physicalW * 1.05 ? 'portrait' : physicalW > physicalH * 1.05 ? 'landscape' : 'square';
-  const profile = classifyScreenProfile(physicalW, physicalH);
-  const aspectRatio = formatAspectRatio(physicalW, physicalH);
-  const dprLabel = formatDprLabel(dpr);
-  const ratio = physicalW / physicalH;
-
-  if (EXACT_SIZE_PAGES.has(`${physicalW}x${physicalH}`)) {
-    return {
-      physicalW,
-      physicalH,
-      rawPhysicalW,
-      rawPhysicalH,
-      viewportW,
-      viewportH,
-      dpr,
-      dprLabel,
-      aspectRatio,
-      orientation,
-      profile,
-      idealW: physicalW,
-      idealH: physicalH,
-      advice: `We have a page for exactly this screen. Open any picture there and ${physicalW}×${physicalH} is already selected for the download.`,
-      ctaHref: `/resolution/${physicalW}x${physicalH}/`,
-      ctaLabel: `Browse ${physicalW}×${physicalH} Wallpapers`,
-    };
-  }
-
-  if (orientation === 'portrait') {
-    if (ratio >= 0.65) {
-      return {
-        physicalW,
-        physicalH,
-        rawPhysicalW,
-        rawPhysicalH,
-        viewportW,
-        viewportH,
-        dpr,
-        dprLabel,
-        aspectRatio,
-        orientation,
-        profile,
-        idealW: 2048,
-        idealH: 2732,
-        advice: 'Your tablet uses a tall 3:4 / 4:3 HiDPI panel — pick 2048×2732 or 4K files so both portrait and landscape orientations stay crisp.',
-        ctaHref: '/devices/ipad-pro/',
-        ctaLabel: 'Browse iPad & Tablet Wallpapers',
-      };
-    }
-    const isIphoneRatio = Math.abs(physicalH / physicalW - 19.5 / 9) <= 0.08 && dpr >= 2.5;
-    if (isIphoneRatio) {
-      return {
-        physicalW,
-        physicalH,
-        rawPhysicalW,
-        rawPhysicalH,
-        viewportW,
-        viewportH,
-        dpr,
-        dprLabel,
-        aspectRatio,
-        orientation,
-        profile,
-        idealW: Math.max(1320, physicalW),
-        idealH: Math.max(2868, physicalH),
-        advice: 'Your Super Retina phone needs tall 1320×2868 or 1440×3120 vertical wallpapers with clean top space for the lock-screen clock.',
-        ctaHref: '/devices/iphone-pro-max/',
-        ctaLabel: 'Browse iPhone Pro Max Wallpapers',
-      };
-    }
-    return {
-      physicalW,
-      physicalH,
-      rawPhysicalW,
-      rawPhysicalH,
-      viewportW,
-      viewportH,
-      dpr,
-      dprLabel,
-      aspectRatio,
-      orientation,
-      profile,
-      idealW: Math.max(1440, physicalW),
-      idealH: Math.max(3120, physicalH),
-      advice: 'Download native 1440×3120 QHD+ vertical wallpapers so edges stay sharp on high-density OLED phone screens without zooming.',
-      ctaHref: '/phone/',
-      ctaLabel: 'Browse Vertical Phone Wallpapers',
-    };
-  }
-
-  // Landscape displays
-  if (ratio >= 2.85) {
-    return {
-      physicalW,
-      physicalH,
-      rawPhysicalW,
-      rawPhysicalH,
-      viewportW,
-      viewportH,
-      dpr,
-      dprLabel,
-      aspectRatio,
-      orientation,
-      profile,
-      idealW: Math.max(5120, physicalW),
-      idealH: Math.max(1440, physicalH),
-      advice: 'Your super-ultrawide 32:9 display needs native 5120×1440 panoramas — standard 16:9 files get stretched or lose half the scene.',
-      ctaHref: '/devices/odyssey-g9/',
-      ctaLabel: 'Browse 5120×1440 (32:9) Wallpapers',
-    };
-  }
-
-  if (ratio >= 2.05) {
-    return {
-      physicalW,
-      physicalH,
-      rawPhysicalW,
-      rawPhysicalH,
-      viewportW,
-      viewportH,
-      dpr,
-      dprLabel,
-      aspectRatio,
-      orientation,
-      profile,
-      idealW: Math.max(3440, physicalW),
-      idealH: Math.max(1440, physicalH),
-      advice: 'Your 21:9 ultrawide monitor looks sharpest with native 3440×1440 or 3840×1600 panoramas instead of cropped 16:9 images.',
-      ctaHref: '/resolution/3440x1440/',
-      ctaLabel: 'Browse 3440×1440 Ultrawide Wallpapers',
-    };
-  }
-
-  if (aspectRatio === '16:10' && dpr >= 1.9) {
-    return {
-      physicalW,
-      physicalH,
-      rawPhysicalW,
-      rawPhysicalH,
-      viewportW,
-      viewportH,
-      dpr,
-      dprLabel,
-      aspectRatio,
-      orientation,
-      profile,
-      idealW: Math.max(3840, physicalW),
-      idealH: Math.max(2160, physicalH),
-      advice: 'Your Retina 16:10 display runs at 2× pixel density — download 4K (3840×2160+) wallpapers so fine textures stay crisp with zero upscaling.',
-      ctaHref: '/devices/macbook-pro/',
-      ctaLabel: 'Browse MacBook Retina Wallpapers',
-    };
-  }
-
-  if (physicalW >= 3200 || (dpr > 1.05 && physicalW >= 2560)) {
-    return {
-      physicalW,
-      physicalH,
-      rawPhysicalW,
-      rawPhysicalH,
-      viewportW,
-      viewportH,
-      dpr,
-      dprLabel,
-      aspectRatio,
-      orientation,
-      profile,
-      idealW: Math.max(3840, physicalW),
-      idealH: Math.max(2160, physicalH),
-      advice: dpr > 1.05
-        ? `Even at ${Math.round(dpr * 100)}% display scaling, your OS renders wallpapers on the full ${physicalW}×${physicalH} pixel grid — always download true 4K.`
-        : 'Download native 4K UHD (3840×2160) wallpapers to match every physical pixel on your high-resolution monitor.',
-      ctaHref: '/resolution/3840x2160/',
-      ctaLabel: 'Browse 4K (3840×2160) Wallpapers',
-    };
-  }
-
-  if (physicalW >= 2400) {
-    return {
-      physicalW,
-      physicalH,
-      rawPhysicalW,
-      rawPhysicalH,
-      viewportW,
-      viewportH,
-      dpr,
-      dprLabel,
-      aspectRatio,
-      orientation,
-      profile,
-      idealW: 2560,
-      idealH: 1440,
-      advice: 'Your 1440p QHD screen fits 2560×1440 wallpapers 1:1 — 4K files also downscale cleanly with zero softness.',
-      ctaHref: '/resolution/2560x1440/',
-      ctaLabel: 'Browse 2560×1440 QHD Wallpapers',
-    };
-  }
+  const own = `${physicalW}×${physicalH}`;
+  const next = EXACT_SIZE_PAGES.has(`${physicalW}x${physicalH}`)
+    ? {
+        advice: `We have a page for exactly this screen. Open any picture there and ${own} is already selected for the download.`,
+        ctaHref: `/resolution/${physicalW}x${physicalH}/`,
+        ctaLabel: `Browse ${own} Wallpapers`,
+      }
+    : screenAdvice(physicalW, physicalH, dpr);
 
   return {
     physicalW,
@@ -508,15 +424,14 @@ export function analyzeScreenMetrics(input: ScreenInput): ScreenAnalysis {
     viewportW,
     viewportH,
     dpr,
-    dprLabel,
-    aspectRatio,
+    dprLabel: formatDprLabel(dpr),
+    aspectRatio: formatAspectRatio(physicalW, physicalH),
     orientation,
-    profile,
-    idealW: 1920,
-    idealH: 1080,
-    advice: 'A native 1920×1080 Full HD (or 4K downscaled) wallpaper fits your monitor 1:1 with sharp icons and zero cropping.',
-    ctaHref: '/resolution/1920x1080/',
-    ctaLabel: 'Browse 1920×1080 Full HD Wallpapers',
+    profile: classifyScreenProfile(physicalW, physicalH),
+    // The best wallpaper has exactly the pixels of the screen.
+    idealW: physicalW,
+    idealH: physicalH,
+    ...next,
   };
 }
 
@@ -1293,7 +1208,7 @@ export function buildHowToSetWallpaperTxt(fileNames: ReadonlyArray<string>): str
     '  3. Turn OFF "Show on all Spaces".',
     '  4. Pick each display preview at the top and assign its matching file.',
     '',
-    'Adjust framing or split another wallpaper anytime (100% local, free):',
+    'Adjust framing or split another wallpaper anytime (free, nothing is uploaded):',
     'https://prettyscreens.com/tools/dual-monitor-splitter/',
     '',
   ].join('\n');

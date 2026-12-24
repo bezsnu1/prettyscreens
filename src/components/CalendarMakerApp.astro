@@ -99,7 +99,7 @@ const QUICK_SIZES = [
       <button type="button" class="cal-bg cal-paper" data-bg="paper" aria-pressed="false" title="Warm Beige Paper"><span class="sr-only">Warm Beige</span></button>
       <button type="button" class="cal-bg cal-sage" data-bg="botanical" aria-pressed="false" title="Botanical Sage"><span class="sr-only">Botanical Sage</span></button>
       <input type="file" id="cal-file" accept="image/*" hidden />
-      <button type="button" class="cal-bg cal-upload" id="cal-upload-btn" data-bg="custom-upload" aria-pressed="false" title="Use your own photo (100% local)">
+      <button type="button" class="cal-bg cal-upload" id="cal-upload-btn" data-bg="custom-upload" aria-pressed="false" title="Use your own photo (it stays on your device)">
         <span>My photo</span>
       </button>
     </div>
@@ -511,14 +511,15 @@ const QUICK_SIZES = [
   .cal-upload { width: auto; min-width: 78px; padding: 0 0.7rem; background: var(--surface); border: 1.5px dashed var(--border-strong); color: var(--text); font: inherit; font-size: 0.76rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
   .cal-upload:hover { border-color: var(--brand); }
   .cal-bg[aria-pressed='true'] { border-color: var(--text); box-shadow: 0 0 0 2px var(--text); }
-  .cal-controls .btn { min-height: 48px; }
+  .cal-controls .btn { min-height: 48px; position: sticky; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 5; box-shadow: 0 0 0 10px var(--bg); }
+  @media (min-width: 821px) { .cal-controls .btn { bottom: 14px; } }
   .cal-note { margin: 0; font-size: 0.85rem; }
   .cal-preview-wrap { display: flex; justify-content: center; min-width: 0; }
   .cal-preview { display: block; width: auto; height: auto; max-width: 100%; max-height: 62vh; border-radius: 12px; border: 1px solid var(--border-strong); background: #111; }
-  @media (max-width: 899px) { .cal-preview-wrap { order: -1; } .cal-preview { max-height: 52vh; } }
+  @media (max-width: 899px) { .cal-preview-wrap { order: -1; } .cal-preview { max-height: 44vh; } }
   @media (min-width: 900px) {
     .cal { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 2.5rem; }
     .cal-preview-wrap { position: sticky; top: 84px; }
-    .cal-preview { max-height: 76vh; }
+    .cal-preview { max-height: clamp(300px, calc(100vh - 340px), 76vh); }
   }
 </style>

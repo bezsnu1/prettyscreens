@@ -1,120 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
 import '../../styles/tools.css';
-import { SITE } from '../../site.config.mjs';
+import ToolIcon from '../../components/ToolIcon.astro';
+import { SPLITTER_SETUPS, TOOL_GROUPS } from '../../lib/tool-list';
 
-const coreTools = [
-  {
-    name: 'Multi-Monitor Wallpaper Splitter',
-    href: '/tools/dual-monitor-splitter/',
-    tag: '2–3 Screens & ZIP',
-    desc: 'Split any 32:9 panorama, 4K landscape, or personal photo across 2–3 identical or mixed monitors with PPI matching, bezel trim, Random shuffle, and 1-click ZIP export.',
-    cta: 'Open Multi-Monitor Splitter →',
-  },
-  {
-    name: 'Lock Screen Wallpaper Previewer',
-    href: '/tools/lock-screen-preview/',
-    tag: 'iOS & Android',
-    desc: 'Preview any photo behind the iPhone Dynamic Island or Android lock clock, check clock contrast, add a subtle Top Clock Dimmer, and export a blurred Home Screen PNG or ZIP.',
-    cta: 'Open Lock Screen Previewer →',
-  },
-  {
-    name: 'Wallpaper Color Palette & RGB Desk Matcher',
-    href: '/tools/wallpaper-color-palette/',
-    tag: 'RGB & HEX',
-    desc: 'Extract 5 dominant HEX, RGB, and HSL colors from any wallpaper locally on HTML5 Canvas to match Govee, Philips Hue, Windows 11 accents, and coordinated 4K art.',
-    cta: 'Extract Color Palette →',
-  },
-  {
-    name: 'Wallpaper Maker',
-    href: '/create/',
-    tag: 'Custom 4K',
-    desc: 'Frame your own photo or pick a clean backdrop, add custom typography, and export watermark-free wallpapers for iPhone, Android, 4K desktop, ultrawide, or dual monitors.',
-    cta: 'Open Wallpaper Maker →',
-  },
-  {
-    name: 'AMOLED True Black % Checker & Converter',
-    href: '/tools/amoled-black-checker/',
-    tag: 'Pure #000000 OLED',
-    desc: 'Measure the exact % of true #000000 black pixels in any wallpaper, preview switched-off OLED regions, and crush dark gray noise into lossless pure-black PNG locally.',
-    cta: 'Open AMOLED Black Checker →',
-  },
-  {
-    name: '2027 Vision Board Wallpaper Maker',
-    href: '/tools/vision-board-2027/',
-    tag: '2027 Collage',
-    desc: 'Build a sharp 4, 6, or 9-tile 2027 vision board wallpaper for iPhone, Android, iPad, or 4K desktop by mixing your own photos with curated 4K scenes. Zero uploads.',
-    cta: 'Make a 2027 Vision Board →',
-  },
-  {
-    name: 'Monthly Calendar Wallpaper Maker',
-    href: '/calendar/',
-    tag: '2026–2027',
-    desc: 'Generate a minimalist monthly calendar wallpaper sized to your phone lock screen or desktop monitor with your own photo or calm 4K backdrops.',
-    cta: 'Make a Calendar Wallpaper →',
-  },
-  {
-    name: 'Desktop Icon Organizer Wallpaper Maker',
-    href: '/tools/desktop-icon-organizer/',
-    tag: 'To-Do & Projects',
-    desc: 'Build a clean 4K, 1440p, or MacBook desktop organizer wallpaper with labeled Inbox, Projects, To-Do, and Calendar bento zones over aesthetic themes or your own photo.',
-    cta: 'Open Icon Organizer →',
-  },
-  {
-    name: 'Phone Depth-Effect Crop Checker',
-    href: '/tools/depth-effect-crop-checker/',
-    tag: 'iOS & Android Depth',
-    desc: 'Align mountain peaks, buildings, or portraits right inside the 21%–26% iOS & Android Depth-Effect overlap band behind the Lock Screen clock and export crisp PNG.',
-    cta: 'Check Depth-Effect Crop →',
-  },
-  {
-    name: 'Screen Resolution & Wallpaper Size Finder',
-    href: '/tools/screen-resolution/',
-    tag: 'Instant Check',
-    desc: 'Detect your true physical screen resolution, Retina or Windows DPI scaling, aspect ratio, and ideal wallpaper size in one second, then jump straight to 1:1 matching backgrounds.',
-    cta: 'Check My Screen Size →',
-  },
-  {
-    name: 'Quote Wallpaper Editor (Motivation)',
-    href: '/motivation/create/',
-    tag: 'Motivation',
-    desc: 'Dedicated editor for the Motivation section: typeset personal focus quotes on quiet dark or warm backdrops sized cleanly for lock screens and desktop workspaces.',
-    cta: 'Open Quote Editor →',
-  },
-];
-
-const splitterPresets = [
-  {
-    name: 'Vertical + Horizontal Wallpaper Splitter',
-    href: '/tools/vertical-horizontal-wallpaper-splitter/',
-    tag: 'Mixed Orientation',
-    desc: 'Align one continuous wallpaper across a horizontal main screen and 90-degree vertical side monitor using physical diagonal-inch PPI scaling and vertical offset.',
-    cta: 'Open Vertical + Horizontal Splitter →',
-  },
-  {
-    name: 'Mac Dual-Monitor Wallpaper Splitter',
-    href: '/tools/mac-dual-monitor-wallpaper-splitter/',
-    tag: 'macOS & MacBook',
-    desc: 'Fix missing macOS Span mode: slice crisp panoramas for MacBook Liquid Retina paired with external 4K or 1440p displays with physical scale alignment.',
-    cta: 'Open Mac Dual Splitter →',
-  },
-  {
-    name: 'Triple-Monitor Wallpaper Splitter',
-    href: '/tools/triple-monitor-splitter/',
-    tag: '5760×1080 & 7680×1440',
-    desc: 'Cut super-wide wallpapers across 3 monitors (triple 1080p, triple 1440p, or PLP vertical wings) with dual bezel-gap trim and 3-file ZIP download.',
-    cta: 'Open Triple-Monitor Splitter →',
-  },
-  {
-    name: 'Stacked Monitor Wallpaper Splitter',
-    href: '/tools/stacked-monitor-wallpaper-splitter/',
-    tag: 'Top & Bottom',
-    desc: 'Split crisp 4K or tall photographs across vertically stacked monitors or a laptop centered beneath your main display with chin-bezel compensation.',
-    cta: 'Open Stacked Splitter →',
-  },
-];
-
-const allTools = [...coreTools, ...splitterPresets];
+const allTools = [...TOOL_GROUPS.flatMap((g) => g.tools), ...SPLITTER_SETUPS];
 const pageUrl = new URL('/tools/', Astro.site).href;
 const jsonLd = [
   {
@@ -158,32 +48,43 @@ const jsonLd = [
 
   <header class="tool-head">
     <h1>Free Wallpaper Tools</h1>
-    <p class="tool-lead">
-      Fast, private utilities built for {SITE.name}. Every tool runs locally in your browser with HTML5 Canvas—no sign-up, no file uploads, and zero watermarks.
-    </p>
-    <span class="tool-privacy-note">100% local in your browser · Zero uploads · Free forever</span>
+    <p class="tool-lead">Make a wallpaper, check how it looks on your phone, or fit one picture across several monitors.</p>
+    <span class="tool-privacy-note">Free · No account · Your photos never leave your device</span>
   </header>
 
-  <section class="tools-hub-grid" aria-label="Core wallpaper tools">
-    {coreTools.map((t) => (
-      <a class="tool-hub-card" href={t.href}>
-        <span class="tool-hub-tag">{t.tag}</span>
-        <h2>{t.name}</h2>
-        <p>{t.desc}</p>
-        <span class="tool-hub-cta">{t.cta}</span>
-      </a>
-    ))}
-  </section>
+  {TOOL_GROUPS.map((group) => (
+    <section class="tools-group" aria-labelledby={`tools-${group.id}`}>
+      <div class="tools-group-head">
+        <h2 id={`tools-${group.id}`}>{group.title}</h2>
+        <p>{group.lead}</p>
+      </div>
+      <div class="tools-hub-grid">
+        {group.tools.map((t) => (
+          <a class="tool-hub-card" href={t.href}>
+            <span class="tool-hub-ic" aria-hidden="true"><ToolIcon shapes={t.icon} size={22} /></span>
+            <div class="tool-hub-txt">
+              <h3>{t.name}</h3>
+              <p>{t.desc}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
 
-  <section class="tools-section" aria-labelledby="tools-splitter-presets-heading">
-    <h2 id="tools-splitter-presets-heading">Specialized Multi-Monitor Presets</h2>
-    <div class="tools-hub-grid">
-      {splitterPresets.map((t) => (
+  <section class="tools-group" aria-labelledby="tools-setups">
+    <div class="tools-group-head">
+      <h2 id="tools-setups">The splitter for your monitors</h2>
+      <p>The same tool, already set up for a common desk.</p>
+    </div>
+    <div class="tools-hub-grid tools-hub-grid-compact">
+      {SPLITTER_SETUPS.map((t) => (
         <a class="tool-hub-card" href={t.href}>
-          <span class="tool-hub-tag">{t.tag}</span>
-          <h3>{t.name}</h3>
-          <p>{t.desc}</p>
-          <span class="tool-hub-cta">{t.cta}</span>
+          <span class="tool-hub-ic" aria-hidden="true"><ToolIcon shapes={t.icon} size={22} /></span>
+          <div class="tool-hub-txt">
+            <h3>{t.name}</h3>
+            <p>{t.desc}</p>
+          </div>
         </a>
       ))}
     </div>
@@ -191,9 +92,7 @@ const jsonLd = [
 
   <section class="device-guide-box prose" style="margin-top:2.25rem;" aria-labelledby="tools-browse-heading">
     <h2 id="tools-browse-heading">Prefer ready-made 4K &amp; phone wallpapers?</h2>
-    <p>
-      Browse curated, 100%-sharp wallpapers verified at full zoom across desktop, ultrawide, dual-monitor, and smartphone displays.
-    </p>
+    <p>Every picture in the gallery is checked for sharpness at full size and ready for your screen.</p>
     <ul class="chips" style="margin-top:0.85rem;">
       <li><a href="/4k/">4K UHD (3840×2160)</a></li>
       <li><a href="/devices/dual-monitor/">Dual-Monitor 32:9</a></li>

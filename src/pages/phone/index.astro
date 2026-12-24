@@ -86,7 +86,7 @@ const jsonLd = [
   </div>
 
   {phoneHubs.length > 0 && (
-    <ul class="chips" aria-label="Phone wallpaper themes and colors" style="margin-bottom:1.1rem;">
+    <ul class="chips chips-swipe" aria-label="Phone wallpaper themes and colors" style="margin-bottom:1.1rem;">
       {phoneHubs.map(({ hub, items: hubItems }) => (
         <li>
           <a href={`/phone/${hub.slug}/`}>{hub.shortLabel} <span class="muted">({hubItems.length})</span></a>

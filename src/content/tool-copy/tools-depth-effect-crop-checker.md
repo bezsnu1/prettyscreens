@@ -3,7 +3,7 @@ route: "/tools/depth-effect-crop-checker/"
 title: "Phone Depth-Effect Crop Checker (iOS & Android)"
 description: "Check and crop any wallpaper for iPhone and Android Lock Screen Depth Effect. Align your subject cleanly behind the clock and export lossless PNG."
 h1: "Phone Lock Screen Depth-Effect Crop Checker"
-lead: "Line up a mountain peak, rooftop, or portrait so it can overlap the bottom of the Lock Screen clock. See the clock area and a guide band over your picture, nudge the crop, and save a portrait PNG. Everything runs in your browser."
+lead: "Line up a mountain peak, rooftop, or portrait so it can overlap the bottom of the Lock Screen clock. Drag the picture until the tip touches the green band, then save it for your phone."
 faqs:
   - q: "Why is the Depth Effect option grayed out on my iPhone Lock Screen?"
     a: "Apple offers it only for pictures that support layering, and does not publish the exact rules. The usual reasons are widgets placed right under the clock, a subject that covers too much of the time or does not reach it, and a subject without a clear edge against the background."
@@ -78,9 +78,9 @@ The green band is the same for every preset, because it is measured as a share o
 ## Step by step: line up and export a Depth Effect wallpaper
 
 1. **Choose your phone and picture:** Pick a screen preset, then use **Upload photo** or click one of the portrait samples. A clear peak, tower, or person against plain sky works best.
-2. **Move the subject into the green band:** Drag the picture, or use the **Vertical nudge** and **Horizontal nudge** sliders. If the picture does not move far enough, raise **Zoom** first. The highest point of the subject should end inside the band, not above it.
+2. **Move the subject into the green band:** Drag the picture, or use the **Move up or down** and **Move left or right** sliders. If the picture does not move far enough, raise **Zoom**. The highest point of the subject should end inside the band, not above it.
 3. **Check the rest of the screen:** Keep the area above the clock plain, and leave room at the bottom for the flashlight and camera buttons.
-4. **Save and set it on your phone:** Use **Download Depth-Ready PNG** and move the file with AirDrop, Quick Share, or a direct download. On iPhone, touch and hold the Lock Screen, tap **Customize**, and turn on **Depth Effect**. Depending on the picture it is a button of its own or an option under the **More** button. If there is no such option, the phone has not found a layer it can use.
+4. **Save and set it on your phone:** Use **Download PNG** and move the file with AirDrop, Quick Share, or a direct download. On iPhone, touch and hold the Lock Screen, tap **Customize**, and turn on **Depth Effect**. Depending on the picture it is a button of its own or an option under the **More** button. If there is no such option, the phone has not found a layer it can use.
 
 ## Troubleshooting when Depth Effect still will not activate
 

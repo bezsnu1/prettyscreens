@@ -70,7 +70,7 @@ On Samsung and Pixel phones the clock, the information line, and the fingerprint
 
 ## Four quick checks before applying any phone wallpaper
 
-1. **Read the contrast badge:** It says **Crisp Clock Contrast** when a white clock is easy to read, or suggests the **Top Clock Dimmer** when the sky behind it is bright. **Auto** sets the dimmer for you. Night skies, space, and [AMOLED phone wallpapers](/phone/amoled/) rarely need it.
+1. **Read the note next to the preview:** It says **The clock is easy to read** when a white clock stands out, or suggests darkening the top with the **Top Clock Dimmer** when the sky behind it is bright. **Auto** sets the dimmer for you. Night skies, space, and [AMOLED phone wallpapers](/phone/amoled/) rarely need it.
 2. **Look at the widget row:** Many pictures look fine behind the clock and then collide with the widgets. If that happens, drag the picture down a little or raise **Zoom**.
 3. **Start with a portrait file:** Use at least `1290x2796` for iPhone or `1440x3120` for Android. Zooming far into a horizontal desktop picture makes it soft. If the phone still crops it in an odd way, see how to [fix a zoomed or cropped wallpaper](/guides/wallpaper-zoomed-or-cropped/).
 4. **Make a calmer Home Screen version:** Under **Home Screen Companion**, set **Blur** and **Dim** so icons and labels stand out. You can save the Lock Screen PNG, the blurred Home Screen PNG, or both in one ZIP with short setup notes. Our [lock screen and home screen guide](/guides/lock-vs-home-screen/) has more ideas.

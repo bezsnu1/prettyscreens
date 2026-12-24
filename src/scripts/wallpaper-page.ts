@@ -136,10 +136,21 @@ const setPreviewMode = (
   });
 };
 
+// On phones the buttons sit below the picture: bring it back into view, so the change is visible.
+const showPreview = () => {
+  if (!frame) return;
+  const box = frame.getBoundingClientRect();
+  const visible = Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 64);
+  if (visible >= Math.min(box.height, window.innerHeight) * 0.6) return;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: Math.max(0, box.top + window.scrollY - 76), behavior: reduced ? 'auto' : 'smooth' });
+};
+
 tabs.forEach((tab) => {
   tab.addEventListener('click', () => {
     const mode = (tab.getAttribute('data-mode') || 'original') as PreviewMode;
     setPreviewMode(mode);
+    showPreview();
   });
 });
 
@@ -147,6 +158,7 @@ phoneViewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
     const view = btn.getAttribute('data-phone-view') || 'lock';
     if (frame) frame.setAttribute('data-phone-view', view);
+    showPreview();
     phoneViewBtns.forEach((b) => {
       const active = b === btn;
       b.classList.toggle('is-active', active);

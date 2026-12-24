@@ -8,6 +8,7 @@ import { SITE } from '../../site.config.mjs';
 import { curateOrder, getBrowseWallpapers, img, isCodeArt, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
 
 const seoEntry = (await getEntry('toolCopy', 'tools-depth-effect-crop-checker'))!;
+const clearSubject = (id: string) => (/spire/.test(id) ? 3 : /lighthouse/.test(id) ? 2 : /peak|summit/.test(id) ? 1 : 0);
 const pool = curateOrder(
   (await getBrowseWallpapers()).filter(
     (w) =>
@@ -17,7 +18,10 @@ const pool = curateOrder(
       w.data.orientation === 'portrait' &&
       w.data.height >= 2560,
   ),
-).slice(0, 12);
+)
+  // One clear subject against the sky shows best what the tool does, so those pictures come first.
+  .sort((a, b) => clearSubject(b.id) - clearSubject(a.id))
+  .slice(0, 12);
 
 const largest = (w: (typeof pool)[number]) =>
   img([...w.data.downloads].sort((a, b) => b.width * b.height - a.width * a.height)[0].file);
@@ -28,6 +32,8 @@ const samples = pool.map((w) => ({
   thumb: img(w.data.thumb),
   full: largest(w),
   color: w.data.color,
+  // The spire opens already lined up, so the first look shows what a good crop is.
+  start: /spire/.test(w.id) ? [130, -60] : [100, 0],
 }));
 
 const ogImage = pool[0]?.data.preview ? img(pool[0].data.preview) : '/og-create.png';
@@ -86,7 +92,7 @@ const jsonLd = [
       <h1>{seoEntry.data.h1}</h1>
       <p class="tool-lead">{seoEntry.data.lead}</p>
     </div>
-    <span class="tool-privacy-note">100% local HTML5 Canvas · Zero uploads · Free PNG</span>
+    <span class="tool-privacy-note">Runs in your browser · Nothing is uploaded · Free</span>
   </header>
 
   <section id="dep-app" class="vb-app" data-samples={JSON.stringify(samples)} aria-label="Phone Depth-Effect Crop Checker">
@@ -109,10 +115,10 @@ const jsonLd = [
         </div>
 
         <div class="vb-stage" style="display:flex;flex-direction:column;align-items:center;">
-          <canvas id="dep-canvas" class="vb-canvas" width="440" height="956" style="max-height:66vh;width:auto;cursor:grab;touch-action:none;" role="img" aria-label="Lock Screen Depth Effect crop preview"></canvas>
+          <canvas id="dep-canvas" class="vb-canvas" width="440" height="956" style="width:auto;cursor:grab;touch-action:none;" role="img" aria-label="Lock Screen Depth Effect crop preview"></canvas>
           <div class="vb-stage-foot" style="width:100%;">
-            <span id="dep-meta">1320×2868 · Target overlap: 21%–26% from top</span>
-            <span class="muted">Drag image to align subject tip inside the emerald band</span>
+            <span id="dep-meta">1320×2868 · Green band: 21–26% from the top</span>
+            <span class="muted">Drag the picture until the tip touches the green band</span>
           </div>
         </div>
       </div>
@@ -125,34 +131,34 @@ const jsonLd = [
               <input id="dep-zoom" type="range" min="100" max="220" step="1" value="100" />
             </label>
             <label class="vb-slider">
-              <span class="vb-slider-head"><span>Vertical nudge</span><strong id="dep-y-out">0%</strong></span>
+              <span class="vb-slider-head"><span>Move up or down</span><strong id="dep-y-out">0%</strong></span>
               <input id="dep-y" type="range" min="-100" max="100" step="1" value="0" />
             </label>
             <label class="vb-slider">
-              <span class="vb-slider-head"><span>Horizontal nudge</span><strong id="dep-x-out">0%</strong></span>
+              <span class="vb-slider-head"><span>Move left or right</span><strong id="dep-x-out">0%</strong></span>
               <input id="dep-x" type="range" min="-100" max="100" step="1" value="0" />
             </label>
           </div>
 
           <label class="vb-check">
             <input id="dep-guides" type="checkbox" checked />
-            <span>Show iOS / Android Depth-Effect zone guides (never exported)</span>
+            <span>Show the clock and the green band (not saved in your file)</span>
           </label>
 
           <p class="muted" style="font-size:0.84rem;margin:0;">
-            Place the highest peak, spire, or subject top inside the <strong>emerald 21%–26% overlap band</strong>. Keep plain sky or a dark, even background above it. The phone itself decides whether the picture gets Depth Effect.
+            Place the highest peak, spire, or subject top inside the <strong>green band</strong>. Keep plain sky or a dark, even background above it. The phone itself decides whether the picture gets Depth Effect.
           </p>
 
-          <button type="button" class="btn vb-download-btn" id="dep-dl-btn">Download Depth-Ready PNG (1320×2868)</button>
-          <p class="split-status" id="dep-status" aria-live="polite">100% local in your browser. Nothing is uploaded.</p>
+          <button type="button" class="btn vb-download-btn" id="dep-dl-btn">Download PNG (1320×2868)</button>
+          <p class="split-status" id="dep-status" aria-live="polite">Your picture stays on this device.</p>
         </div>
       </aside>
     </div>
 
     <div class="vb-picker">
       <div class="vb-picker-head">
-        <h2>Test with sharp portrait PrettyScreens wallpapers</h2>
-        <span class="muted">Click any thumbnail to test Depth-Effect alignment</span>
+        <h2>Try it with one of our wallpapers</h2>
+        <span class="muted">Tap a picture to load it above</span>
       </div>
       <div class="vb-picker-grid ls-picker-grid">
         {samples.map((s, i) => (
@@ -167,7 +173,9 @@ const jsonLd = [
   <ToolSeoArticle entry={seoEntry} faqId="faq-depth-effect-crop-checker" />
 
   <script>
-    type Sample = { slug: string; title: string; thumb: string; full: string; color: string };
+    import { computeCoverCrop, panAfterDrag, zoomForDrag } from '../../lib/lock-screen-math';
+
+    type Sample = { slug: string; title: string; thumb: string; full: string; color: string; start: [number, number] };
     const root = document.getElementById('dep-app');
     if (root) {
       const samples: Sample[] = JSON.parse(root.dataset.samples || '[]');
@@ -187,6 +195,14 @@ const jsonLd = [
       let outH = 2868;
       let imgEl: HTMLImageElement | null = null;
 
+      const cropFor = (im: HTMLImageElement, W: number, H: number) =>
+        computeCoverCrop(im.naturalWidth, im.naturalHeight, W, H, Number(zoomIn.value), -Number(xIn.value), -Number(yIn.value));
+      // Moving needs a spare edge: zoom in a little when the picture has none.
+      const makeRoom = (axis: 'x' | 'y') => {
+        if (!imgEl) return;
+        zoomIn.value = String(zoomForDrag(imgEl.naturalWidth, imgEl.naturalHeight, outW, outH, Number(zoomIn.value), axis));
+      };
+
       const draw = (target: HTMLCanvasElement, W: number, H: number, showGuides: boolean) => {
         target.width = W;
         target.height = H;
@@ -195,15 +211,8 @@ const jsonLd = [
         c.fillRect(0, 0, W, H);
 
         if (imgEl && imgEl.naturalWidth > 0) {
-          const z = Number(zoomIn.value) / 100;
-          const baseScale = Math.max(W / imgEl.naturalWidth, H / imgEl.naturalHeight) * z;
-          const dw = imgEl.naturalWidth * baseScale;
-          const dh = imgEl.naturalHeight * baseScale;
-          const maxShiftX = Math.max(0, (dw - W) / 2);
-          const maxShiftY = Math.max(0, (dh - H) / 2);
-          const dx = (W - dw) / 2 + (Number(xIn.value) / 100) * maxShiftX;
-          const dy = (H - dh) / 2 + (Number(yIn.value) / 100) * maxShiftY;
-          c.drawImage(imgEl, dx, dy, dw, dh);
+          const crop = cropFor(imgEl, W, H);
+          c.drawImage(imgEl, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, W, H);
         }
 
         if (!showGuides) return;
@@ -251,7 +260,7 @@ const jsonLd = [
         c.fillStyle = '#a7f3d0';
         c.font = `600 ${Math.round(W * 0.031)}px "Inter Variable", system-ui, sans-serif`;
         c.textBaseline = 'middle';
-        c.fillText('DEPTH OVERLAP ZONE (21%–26%)', W / 2, bandTop + bandH + 8 + tagH / 2);
+        c.fillText('Subject tip goes here', W / 2, bandTop + bandH + 8 + tagH / 2);
         c.restore();
       };
 
@@ -262,17 +271,24 @@ const jsonLd = [
         zoomOut.textContent = `${zoomIn.value}%`;
         xOut.textContent = `${xIn.value}%`;
         yOut.textContent = `${yIn.value}%`;
-        metaEl.textContent = `${outW}×${outH} · Target overlap: 21%–26% from top`;
-        dlBtn.textContent = `Download Depth-Ready PNG (${outW}×${outH})`;
+        metaEl.textContent = `${outW}×${outH} · Green band: 21–26% from the top`;
+        dlBtn.textContent = `Download PNG (${outW}×${outH})`;
       };
 
-      const loadImage = (src: string, label: string) => {
+      const setView = (zoom: number, y: number) => {
+        zoomIn.value = String(zoom);
+        xIn.value = '0';
+        yIn.value = String(y);
+      };
+
+      const loadImage = (src: string, label: string, start: [number, number] = [100, 0]) => {
         statusEl.textContent = `Loading ${label}…`;
         const im = new Image();
         im.crossOrigin = 'anonymous';
         im.onload = () => {
           imgEl = im;
-          statusEl.textContent = `Loaded ${label} (100% local).`;
+          setView(...start);
+          statusEl.textContent = `${label} is ready.`;
           render();
         };
         im.src = src;
@@ -293,7 +309,7 @@ const jsonLd = [
           const s = samples.find((x) => x.slug === b.dataset.depPick);
           if (!s) return;
           root.querySelectorAll<HTMLButtonElement>('[data-dep-pick]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-          loadImage(s.full, s.title);
+          loadImage(s.full, s.title, s.start);
         });
       });
 
@@ -307,9 +323,7 @@ const jsonLd = [
       });
 
       document.getElementById('dep-reset-btn')?.addEventListener('click', () => {
-        zoomIn.value = '100';
-        xIn.value = '0';
-        yIn.value = '0';
+        setView(100, 0);
         render();
       });
 
@@ -328,19 +342,29 @@ const jsonLd = [
         canvas.setPointerCapture(e.pointerId);
       });
       canvas.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
-        xIn.value = String(Math.max(-100, Math.min(100, Math.round(baseX + (e.clientX - startX) * 0.6))));
-        yIn.value = String(Math.max(-100, Math.min(100, Math.round(baseY + (e.clientY - startY) * 0.6))));
+        if (!dragging || !imgEl) return;
+        const moveX = e.clientX - startX;
+        const moveY = e.clientY - startY;
+        if (Math.max(Math.abs(moveX), Math.abs(moveY)) < 5) return;
+        makeRoom(Math.abs(moveX) > Math.abs(moveY) ? 'x' : 'y');
+        const box = canvas.getBoundingClientRect();
+        const crop = cropFor(imgEl, outW, outH);
+        xIn.value = String(-panAfterDrag(-baseX, moveX / Math.max(1, box.width), imgEl.naturalWidth, crop.sw));
+        yIn.value = String(-panAfterDrag(-baseY, moveY / Math.max(1, box.height), imgEl.naturalHeight, crop.sh));
         render();
       });
-      canvas.addEventListener('pointerup', () => { dragging = false; });
+      const endDrag = () => { dragging = false; };
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
 
-      [zoomIn, xIn, yIn].forEach((el) => el.addEventListener('input', render));
+      zoomIn.addEventListener('input', render);
+      xIn.addEventListener('input', () => { makeRoom('x'); render(); });
+      yIn.addEventListener('input', () => { makeRoom('y'); render(); });
       guidesIn.addEventListener('change', render);
 
       dlBtn.addEventListener('click', async () => {
         dlBtn.disabled = true;
-        statusEl.textContent = `Exporting clean ${outW}×${outH} PNG…`;
+        statusEl.textContent = `Saving ${outW}×${outH} PNG…`;
         const off = document.createElement('canvas');
         draw(off, outW, outH, false);
         const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
@@ -357,7 +381,7 @@ const jsonLd = [
         statusEl.textContent = `Downloaded ${outW}×${outH} PNG (no guide lines).`;
       });
 
-      if (samples[0]) loadImage(samples[0].full, samples[0].title);
+      if (samples[0]) loadImage(samples[0].full, samples[0].title, samples[0].start);
       else render();
     }
   </script>

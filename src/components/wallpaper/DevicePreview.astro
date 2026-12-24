@@ -27,7 +27,7 @@ const fallbackSrcset =
 const fallbackSizes = fallbackSrcset ? (sizes ?? '(max-width: 900px) 100vw, 1200px') : undefined;
 ---
 <figure class="wp-figure">
-<div class={`wp-image ${orientation}`} id="wp-preview-frame" data-mode="original" data-phone-view="lock" data-orig-w={origW ?? previewW} data-orig-h={origH ?? previewH} style={`background:${color}`}>
+<div class={`wp-image ${orientation}`} id="wp-preview-frame" data-mode="original" data-phone-view="lock" data-orig-w={origW ?? previewW} data-orig-h={origH ?? previewH} style={`background:${color};--wp-ar:${(previewW / previewH).toFixed(4)}`}>
   <div class="device-chrome device-desktop-bar" aria-hidden="true" data-nosnippet>
     <span class="device-dots"><i></i><i></i><i></i></span>
     <span class="device-clock" data-live-time data-nosnippet>09:41</span>

@@ -350,8 +350,9 @@
 }
 
 /* One scrollable row of sibling chips (collection pages) so the grid stays above the fold */
-.chips.chips-scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 4px 4px 4px 4px; overscroll-behavior-x: contain; }
+.chips.chips-scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 4px; overscroll-behavior-x: contain; }
+/* chips-swipe: all chips on a computer, one swipeable row on a phone */
 @media (max-width: 900px) {
-  .chips.chips-scroll { padding-right: 2.5rem; mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), #0000); }
+  .chips.chips-scroll, .chips.chips-swipe { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 4px 2.5rem 4px 4px; mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), #0000); }
 }
-.chips-scroll > li { flex: none; white-space: nowrap; }
+.chips-scroll > li, .chips-swipe > li { flex: none; white-space: nowrap; }

@@ -10,6 +10,7 @@ interface Props {
   defaultMode?: 'default' | 'motivation';
 }
 const { sources, defaultText = '', defaultAuthor = '', defaultMode = 'default' } = Astro.props;
+const startsWithText = defaultMode === 'motivation';
 const FIRST = 18;
 const first = sources.slice(0, FIRST);
 
@@ -135,6 +136,14 @@ const MOBILE_SIZES = [
     <div class="mk-canvas-wrap" id="mk-wrap">
       <div class="mk-screen" id="mk-screen">
         <canvas id="mk-canvas" class="mk-canvas" width="1290" height="2796" aria-label="Preview of your wallpaper"></canvas>
+        <script is:inline>
+          // Same rule as isPhoneViewport() in scripts/maker.ts: a wide screen starts with a wide preview, so the page does not jump.
+          if (innerWidth >= innerHeight && innerWidth > 820) {
+            const c = document.getElementById('mk-canvas');
+            c.width = Math.max(screen.width, screen.height);
+            c.height = Math.min(screen.width, screen.height);
+          }
+        </script>
 
         <div class="mk-thirds" id="mk-thirds-grid" aria-hidden="true">
           <span class="mk-t-v1"></span>
@@ -215,15 +224,15 @@ const MOBILE_SIZES = [
 
   <div class="mk-inspector">
     <div class="mk-step-nav" role="tablist" aria-label="Editor sections">
-      <button type="button" role="tab" aria-selected="true" data-step-tab="photo" id="mk-tab-photo">1. Photo</button>
-      <button type="button" role="tab" aria-selected="false" data-step-tab="size" id="mk-tab-size">2. Size &amp; Crop</button>
+      <button type="button" role="tab" aria-selected={startsWithText ? 'false' : 'true'} data-step-tab="photo" id="mk-tab-photo">1. Photo</button>
+      <button type="button" role="tab" aria-selected="false" data-step-tab="size" id="mk-tab-size">2. Size<span class="mk-step-more"> &amp; Crop</span></button>
       <button type="button" role="tab" aria-selected="false" data-step-tab="look" id="mk-tab-look">3. Look</button>
-      <button type="button" role="tab" aria-selected="false" data-step-tab="text" id="mk-tab-text">4. Text</button>
+      <button type="button" role="tab" aria-selected={startsWithText ? 'true' : 'false'} data-step-tab="text" id="mk-tab-text">4. Text</button>
     </div>
 
     <form class="mk-card" id="mk-form" autocomplete="off">
       <!-- TAB 1: PHOTO -->
-      <section class="mk-pane" data-step-panel="photo" role="tabpanel" aria-labelledby="mk-tab-photo">
+      <section class="mk-pane" data-step-panel="photo" role="tabpanel" aria-labelledby="mk-tab-photo" hidden={startsWithText}>
         <div class="mk-tabs" role="tablist" aria-label="Background source">
           <button type="button" role="tab" aria-selected="true" data-tab="photos">Photos</button>
           <button type="button" role="tab" aria-selected="false" data-tab="colors">Colors</button>
@@ -380,7 +389,7 @@ const MOBILE_SIZES = [
       </section>
 
       <!-- TAB 4: TEXT -->
-      <section class="mk-pane" data-step-panel="text" role="tabpanel" aria-labelledby="mk-tab-text" hidden>
+      <section class="mk-pane" data-step-panel="text" role="tabpanel" aria-labelledby="mk-tab-text" hidden={!startsWithText}>
         <div class="mk-group">
           <label class="sr-only" for="mk-text">Your words</label>
           <textarea id="mk-text" name="text" rows="2" maxlength="160" placeholder="Type a quote or reminder, or leave empty for a clean photo"></textarea>
@@ -794,7 +803,7 @@ const MOBILE_SIZES = [
   .mk-tabs button[aria-selected='true'], .mk-seg button[aria-pressed='true'] { background: var(--text); color: var(--bg); }
 
   /* Background tab */
-  .mk-photo-tools { display: grid; gap: 0.5rem; }
+  .mk-photo-tools { display: grid; gap: 0.5rem; margin-bottom: 0.65rem; }
   .mk-search {
     width: 100%; min-height: 40px; padding: 0.45rem 0.85rem; border-radius: 999px;
     border: 1px solid var(--border); background: var(--bg); color: var(--text);
@@ -971,8 +980,9 @@ const MOBILE_SIZES = [
     .mk-pos-layout { grid-template-columns: 1fr; }
     .mk-pos-grid { max-width: 150px; }
     .mk-styles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .mk-step-nav { grid-template-columns: 1.48fr 0.84fr 0.84fr 0.96fr; gap: 2px; padding: 3px; }
-    .mk-step-nav button { font-size: 0.72rem; padding: 0 0.2rem; }
+    .mk-step-nav { gap: 2px; padding: 3px; }
+    .mk-step-nav button { font-size: 0.76rem; padding: 0 0.2rem; }
+    .mk-step-more { display: none; }
   }
   @media (max-width: 400px) {
     .mk-step-nav button { font-size: 0.7rem; padding: 0 0.14rem; }
@@ -984,7 +994,7 @@ const MOBILE_SIZES = [
   @media (min-width: 960px) {
     .mk { grid-template-columns: minmax(0, 1fr) minmax(390px, 450px); gap: 2rem; }
     .mk-stage { position: sticky; top: 76px; }
-    .mk-canvas { max-height: 70vh; }
+    .mk-canvas { max-height: clamp(300px, calc(100vh - 420px), 70vh); }
   }
   @media (prefers-reduced-motion: reduce) {
     .mk-pill-btn, .mk-icon-btn, .mk-primary-btn, .mk-preset-pill, .mk-step-nav button, .mk-tabs button, .mk-seg button, .mk-chip, .mk-bg, .mk-dropzone, .mk-pos-cell, .mk-pos-dot, .mk-style, .mk-inks button, .mk-chev, .mk-size {

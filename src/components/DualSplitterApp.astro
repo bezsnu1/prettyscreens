@@ -177,7 +177,7 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
         ></canvas>
         <div class="split-drop-overlay" aria-hidden="true">
           <strong>Drop image to load</strong>
-          <span>PNG, JPG, WebP, or AVIF · 100% local</span>
+          <span>PNG, JPG, WebP, or AVIF · stays on your device</span>
         </div>
       </div>
 
@@ -214,7 +214,7 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
         <span class="split-stage-tip" id="split-stage-tip">
           {defaultStageMode === 'arrange'
             ? 'Drag any monitor to arrange · Edges snap automatically'
-            : 'Drag to pan · Scroll to zoom · Press R for random'}
+            : 'Drag to move the picture · Zoom with + and − or the mouse wheel'}
         </span>
       </div>
     </div>
@@ -448,16 +448,16 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
 
       <details class="split-adv">
         <summary>
-          <span>Fine photo position (X / Y sliders for touch &amp; trackpad)</span>
+          <span>Move the picture with sliders</span>
           <svg class="split-chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 6 8 10 12 6" /></svg>
         </summary>
         <div class="split-adv-body split-xy-grid">
           <label class="split-slider" for="split-panx">
-            <span class="split-slider-head"><span>Horizontal Shift (X)</span><output id="split-panx-out">0%</output></span>
+            <span class="split-slider-head"><span>Move left or right</span><output id="split-panx-out">0%</output></span>
             <input type="range" id="split-panx" min="-100" max="100" step="2" value="0" />
           </label>
           <label class="split-slider" for="split-pany">
-            <span class="split-slider-head"><span>Vertical Shift (Y)</span><output id="split-pany-out">0%</output></span>
+            <span class="split-slider-head"><span>Move up or down</span><output id="split-pany-out">0%</output></span>
             <input type="range" id="split-pany" min="-100" max="100" step="2" value="0" />
           </label>
         </div>

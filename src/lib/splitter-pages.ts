@@ -43,10 +43,10 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
     description:
       'Split any 32:9 panorama or photo for 2-3 monitors on Mac & Windows. Mixed sizes, vertical+horizontal, bezel gap & ZIP export. 100% local.',
     h1: 'Dual-Monitor Wallpaper Splitter',
-    lead: 'Cut any 32:9 panorama or wide photo into exact per-monitor wallpaper files for two or three displays, with physical inch scaling, bezel-gap trim, drag framing, and one-click ZIP download.',
+    lead: 'Cut a 32:9 panorama or any wide photo into one wallpaper file per monitor. Drag the picture into place, allow for the frame between the screens, and download it all in one ZIP.',
     webApplicationName: 'Dual-Monitor Wallpaper Splitter',
     webApplicationDescription:
-      'Free client-side HTML5 Canvas tool to split panoramic wallpapers across 2 or 3 identical or mixed-resolution monitors with PPI physical-size matching, bezel-gap compensation, and lossless ZIP export.',
+      'Free browser tool to split panoramic wallpapers across 2 or 3 identical or mixed-resolution monitors with PPI physical-size matching, bezel-gap compensation, and lossless ZIP export.',
     quickAnswerLabel: 'How to apply split wallpapers on Windows 11 & macOS',
     quickAnswerText:
       'Export your screens as a single ZIP archive and unzip the numbered files. On Windows 11, open Settings -> Personalization -> Background, click Browse photos to load each image into Recent images, then right-click each thumbnail and choose Set for monitor 1 or Set for monitor 2 with fit set to Fill (or download the Single Span file for identical monitors and choose Span). On macOS, open System Settings -> Wallpaper, turn off Show on all Spaces, and assign each monitor its matching file.',
@@ -65,7 +65,7 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
       },
       {
         q: 'Are my uploaded photos sent to a server or watermarked?',
-        a: 'Never. All cropping, PPI scaling, bezel-gap math, and ZIP packaging run 100% locally inside your browser using HTML5 Canvas. Your personal photos never leave your device, and every PNG or JPG export is completely free of watermarks.',
+        a: 'Never. All cropping, PPI scaling, bezel-gap math, and ZIP packaging run inside your browser. Your personal photos never leave your device, and every PNG or JPG export is completely free of watermarks.',
       },
       {
         q: 'What source resolution keeps a dual-monitor wallpaper sharp?',
@@ -94,7 +94,7 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
     description:
       'Align one continuous wallpaper across a horizontal main screen and vertical side monitor with physical size matching and bezel gap. 100% local.',
     h1: 'Vertical + Horizontal Dual-Monitor Wallpaper Splitter',
-    lead: 'Match horizons cleanly across a horizontal main monitor and a 90-degree rotated portrait side screen using real diagonal-inch PPI scaling, vertical offset controls, and bezel-gap trim.',
+    lead: 'Run one picture across a normal main monitor and a side screen turned upright. Enter the screen sizes in inches and line the two halves up, so the horizon stays level.',
     webApplicationName: 'Vertical + Horizontal Dual-Monitor Wallpaper Splitter',
     webApplicationDescription:
       'Free browser-based wallpaper splitter designed for horizontal-plus-vertical dual-monitor setups, matching physical PPI scale, vertical desk offset, and bezel gaps without uploading files.',
@@ -144,7 +144,7 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
     description:
       'Fix missing macOS Span mode. Cut one panorama into exact MacBook Retina and external 4K or 1440p wallpapers with physical scale alignment.',
     h1: 'Mac & MacBook Dual-Monitor Wallpaper Splitter',
-    lead: "Span one continuous wallpaper across two external Mac displays or a MacBook Retina screen beside a 27-inch 4K/1440p monitor—working around macOS's missing Span mode locally in seconds.",
+    lead: "Put one wide picture across two Mac displays, or a MacBook beside a monitor. macOS has no Span option, so this tool cuts the picture into one file per screen.",
     webApplicationName: 'Mac Dual-Monitor Wallpaper Splitter',
     webApplicationDescription:
       'Client-side macOS dual-monitor wallpaper splitter supporting MacBook Air/Pro Liquid Retina physical pixel grids paired with external 4K, 5K, or 1440p monitors.',
@@ -194,7 +194,7 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
     description:
       'Free browser tool to split wide wallpapers across 3 monitors (5760×1080, 7680×1440, 11520×2160) with bezel gap and drag framing. No uploads.',
     h1: 'Triple-Monitor Wallpaper Splitter',
-    lead: 'Frame and slice ultra-wide panoramas cleanly across three side-by-side monitors (5760×1080, 7680×1440, or mixed center ultrawide + vertical wings) with dual bezel-gap compensation and instant ZIP export.',
+    lead: 'Cut one panorama for three monitors side by side: 5760×1080, 7680×1440, or an ultrawide with an upright screen on each side. The two frames between the screens are taken into account.',
     webApplicationName: 'Triple-Monitor Wallpaper Splitter',
     webApplicationDescription:
       '100% client-side triple-monitor wallpaper splitter for 5760x1080, 7680x1440, 11520x2160, and mixed PLP 3-screen setups with dual bezel-gap trim and single-click ZIP download.',
@@ -244,7 +244,7 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
     description:
       'Split one crisp wallpaper across stacked top-and-bottom monitors or laptop-under-display setups with gap compensation. Free, 100% in browser.',
     h1: 'Stacked Monitor Wallpaper Splitter (Top & Bottom)',
-    lead: 'Slice any tall or 4K photograph into seamless top and bottom wallpaper files for vertically stacked monitors, overhead ultrawides, or a laptop centered beneath your main display.',
+    lead: 'Cut a tall or 4K picture into a top and a bottom wallpaper, for two monitors one above the other or a laptop below your main screen.',
     webApplicationName: 'Stacked Monitor Wallpaper Splitter',
     webApplicationDescription:
       'Local browser tool to split wallpapers vertically across stacked top-and-bottom dual monitors or laptop-under-monitor desks with horizontal bezel-gap and PPI compensation.',
@@ -270,7 +270,7 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
       },
       {
         q: 'Does this stacked splitter upload my files or require an account?',
-        a: 'No. Every crop and ZIP export runs strictly inside your own browser memory on HTML5 Canvas with zero uploads, zero sign-up, and zero watermarks.',
+        a: 'No. Every crop and ZIP export runs inside your own browser: nothing is uploaded, and there is no sign-up and no watermark.',
       },
     ],
     relatedLinks: [

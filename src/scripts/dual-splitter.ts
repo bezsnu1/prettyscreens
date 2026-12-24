@@ -20,6 +20,7 @@ import {
   type SplitArrangement,
   type VerticalAlign,
 } from '../lib/tools-math';
+import { zoomForDrag } from '../lib/lock-screen-math';
 import {
   drawFromShuffleDeck,
   getSplitterFormatBadge,
@@ -153,7 +154,7 @@ if (root) {
       stageTipEl.textContent =
         next === 'arrange'
           ? 'Drag any monitor to arrange · Edges snap automatically'
-          : 'Drag to pan · Scroll to zoom · Press R for random';
+          : 'Drag to move the picture · Zoom with + and − or the mouse wheel';
     }
     renderPreview();
   };
@@ -244,6 +245,16 @@ if (root) {
     }
     syncLayoutButtons();
     syncPresetButtons(preset.id);
+  };
+
+  // A panorama that already fits the screens has no spare edge: zoom in a little so it can move.
+  const makeRoom = (axis: 'x' | 'y') => {
+    if (!currentImg || !zoomInput) return;
+    const state = getControlState();
+    const { naturalWidth: imgW, naturalHeight: imgH } = currentImg;
+    const { totalW, totalH } = computeMultiSplitLayout({ imgW, imgH, ...state });
+    const next = zoomForDrag(imgW, imgH, totalW, totalH, state.zoom, axis);
+    if (next > state.zoom) zoomInput.value = String(next);
   };
 
   let lastDrawGeom = {
@@ -623,6 +634,8 @@ if (root) {
         return;
       }
 
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 5) return;
+      makeRoom(Math.abs(dx) > Math.abs(dy) ? 'x' : 'y');
       const sens = Math.max(120, lastDrawGeom.cw * 0.45);
       const nextX = clampPanPct(activeDrag.startPanX - (dx / sens) * 140);
       const nextY = clampPanPct(activeDrag.startPanY - (dy / sens) * 140);
@@ -809,8 +822,16 @@ if (root) {
     renderPreview();
     syncPoolForSetupChange();
   });
-  [zoomInput, panXInput, panYInput, dimInput].forEach((inp) => {
+  [zoomInput, dimInput].forEach((inp) => {
     inp?.addEventListener('input', renderPreview);
+  });
+  panXInput?.addEventListener('input', () => {
+    makeRoom('x');
+    renderPreview();
+  });
+  panYInput?.addEventListener('input', () => {
+    makeRoom('y');
+    renderPreview();
   });
 
   // Quick 1-click Zoom (- / 100% / +) & Bezel (0 / 40 / 80 px) bar below canvas

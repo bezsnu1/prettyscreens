@@ -1,0 +1,8 @@
+---
+interface Props {
+  shapes: string;
+  size?: number;
+}
+const { shapes, size = 18 } = Astro.props;
+---
+<svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={shapes} />
