@@ -80,7 +80,7 @@ The S26 Ultra ships with its screen set to FHD+ (`1080×2340`), so check this se
 </table>
 </div>
 
-Open **Settings → Display → Screen resolution**, switch to **QHD+ (3120×1440)**, and download either a native `1440×3120` portrait file from our [Galaxy Ultra QHD+ hub](/devices/samsung-galaxy-ultra/) or a [1440×3200 QHD+ wallpaper](/resolution/1440x3200/). Need exact Gallery menu steps? Check our [Samsung Galaxy One UI setup guide](/guides/samsung/).
+Open **Settings → Display → Screen resolution**, switch to **QHD+ (3120×1440)**, and download either a native `1440×3120` portrait file from our [Galaxy Ultra QHD+ hub](/devices/samsung-galaxy-ultra/) or the [1440×3120 wallpaper page](/resolution/1440x3120/). Need exact Gallery menu steps? Check our [Samsung Galaxy One UI setup guide](/guides/samsung/).
 
 ## Keep the top third calm for the One UI clock
 

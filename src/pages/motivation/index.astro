@@ -2,16 +2,17 @@
 import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
-import { getWallpapers, img, slugify } from '../../lib/utils';
+import { getWallpapers, img } from '../../lib/utils';
 import { THEMES, builtThemes, motivationItems, dailyOrder, dailyIndex, epochDay } from '../../lib/motivation';
 import { buildEditQuoteHref } from '../../lib/motivation-sources';
+import { tagHref } from '../../lib/theme-pages';
 
 const all = await getWallpapers();
 const items = motivationItems(all);
 const built = new Set(builtThemes(all).map(({ t }) => t.slug));
 const themes = THEMES.filter((t) => items.some((w) => w.data.tags.includes(t.tag))).map((t) => ({
   name: t.name,
-  href: built.has(t.slug) ? `/motivation/${t.slug}/` : `/tag/${slugify(t.tag)}/`,
+  href: built.has(t.slug) ? `/motivation/${t.slug}/` : tagHref(t.tag),
 }));
 const hero = items.find((w) => w.data.orientation === 'portrait') ?? items[0];
 const phones = items.filter((w) => w.data.orientation === 'portrait').length;
@@ -179,7 +180,8 @@ const jsonLd = [
     </p>
     <p>
       Lines from older authors, such as Lao Tzu, Seneca, Epictetus and Emerson, carry the author's name, and some are
-      shortened. Lines without a name are short sayings with no credited author.
+      shortened. Lines without a name are short
+      sayings, or popular lines that we could not trace to the person they are usually credited to.
     </p>
     {built.has('discipline') && built.has('stoic') && (
       <p>

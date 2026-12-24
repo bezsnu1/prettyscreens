@@ -23,6 +23,7 @@ import { builtSeasons } from '../lib/seasons';
 import { homeGallery, HOME_MORE_URL } from '../lib/home-gallery';
 import { getMatchingSets } from '../lib/pairs';
 import { HOME_SEO } from '../lib/seo-hubs';
+import { getLiveThemes } from '../lib/theme-pages';
 
 const all = await getBrowseWallpapers();
 const guidesCount = (await getCollection('guides')).length;
@@ -125,6 +126,10 @@ const categoryMeta = categories.map((cat) => {
 
 const colorIds: ColorFamily[] = ['black', 'blue', 'purple', 'red', 'pink', 'orange', 'green', 'white'];
 const colors = colorIds.map((id) => [id, COLOR_META[id].label] as const);
+const liveThemes = getLiveThemes(all).map(({ theme }) => theme);
+const homeThemes = ['cozy', 'ocean', 'sunset', 'stars', 'flowers', 'autumn', 'japan', 'wildlife', 'aurora']
+  .map((slug) => liveThemes.find((t) => t.slug === slug))
+  .filter((t) => t !== undefined);
 
 // 6 curated non-motivation collections shown as a mid-gallery rhythm break after the first 12 wallpapers.
 const allLiveCollections = liveCollections(all);
@@ -460,6 +465,11 @@ const websiteJsonLd = {
       {colors.map(([id, label]) => <a href={`/color/${id}/`}>{label}</a>)}
       <a href="/collections/">Collections</a>
       <a href="/guides/">Guides</a>
+    </p>
+    <p class="text-links">
+      <span class="muted">By theme:</span>
+      {homeThemes.map((t) => <a href={`/tag/${t.slug}/`}>{t.label}</a>)}
+      <a href="/category/#themes">All themes</a>
     </p>
   </section>
 

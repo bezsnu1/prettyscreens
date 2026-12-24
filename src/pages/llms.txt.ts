@@ -5,6 +5,7 @@ import { getWallpapers, isMotivation } from '../lib/utils';
 import { isAmoledWallpaper, isTrue4kWallpaper } from '../lib/wallpaper-predicates.mjs';
 import { getBuilt4kHubs, getBuiltDeviceHubs, getBuiltPhoneHubs, STATIC_DEVICE_SUMMARIES } from '../lib/seo-hubs';
 import { sortGuides } from '../lib/guides';
+import { getLiveThemes } from '../lib/theme-pages';
 
 export const GET: APIRoute = async ({ site }) => {
   const base = site ?? new URL(SITE.url);
@@ -85,6 +86,10 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     ...STATIC_DEVICE_SUMMARIES.map((d) => `- [${d.name} Wallpapers](${abs(`/devices/${d.slug}/`)}): ${d.resolutionBadge} — ${d.summary}`),
     ...builtDeviceHubs.map(({ hub, items }) => `- [${hub.name} Wallpapers](${abs(`/devices/${hub.slug}/`)}): ${hub.resolutionBadge} (${items.length} wallpapers)`),
+    '',
+    '## Themes (/tag/)',
+    '',
+    ...getLiveThemes(browse).map(({ theme, items }) => `- [${theme.h1}](${abs(`/tag/${theme.slug}/`)}): ${items.length} wallpapers`),
     '',
     '## 4K Desktop Hubs (/4k/)',
     '',

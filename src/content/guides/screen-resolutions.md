@@ -32,14 +32,15 @@ llmsOrder: 2
 <tbody>
 <tr><td><strong>Full HD (1080p)</strong></td><td><code>1920 × 1080</code></td><td>16:9</td><td>Standard laptops & 24" monitors</td><td><a href="/resolution/1920x1080/">Explore →</a></td></tr>
 <tr><td><strong>2K QHD (1440p)</strong></td><td><code>2560 × 1440</code></td><td>16:9</td><td>27" gaming & productivity monitors</td><td><a href="/resolution/2560x1440/">Explore →</a></td></tr>
+<tr><td><strong>16:10 laptop</strong></td><td><code>1920 × 1200 / 2560 × 1600 / 2880 × 1800</code></td><td>16:10</td><td>Office, gaming and OLED laptops</td><td><a href="/resolution/1920x1200/">1920×1200 →</a> <a href="/resolution/2560x1600/">2560×1600 →</a> <a href="/resolution/2880x1800/">2880×1800 →</a></td></tr>
 <tr><td><strong>MacBook Retina</strong></td><td><code>2560 × 1664 / 3024 × 1964 / 3456 × 2234</code></td><td>Close to 16:10</td><td>MacBook Air 13", MacBook Pro 14" & 16"</td><td><a href="/mac/">Explore →</a></td></tr>
 <tr><td><strong>Ultrawide WQHD</strong></td><td><code>3440 × 1440</code></td><td>21:9</td><td>34" curved ultrawide displays</td><td><a href="/resolution/3440x1440/">Explore →</a></td></tr>
 <tr><td><strong>4K UHD</strong></td><td><code>3840 × 2160</code></td><td>16:9</td><td>27"–32" 4K monitors & TVs</td><td><a href="/resolution/3840x2160/">Explore →</a></td></tr>
 <tr><td><strong>5K Retina</strong></td><td><code>5120 × 2880</code></td><td>16:9</td><td>Apple Studio Display & 27" iMac</td><td><a href="/guides/mac-5k-6k-display-wallpaper/">Guide →</a></td></tr>
 <tr><td><strong>Phone Full HD</strong></td><td><code>1080 × 1920 / 1080 × 2400</code></td><td>16:9 – 20:9</td><td>Many Android phones, rotated 1080p monitors</td><td><a href="/resolution/1080x2400/">1080×2400 →</a> <a href="/resolution/1080x1920/">1080×1920 →</a></td></tr>
-<tr><td><strong>iPhone</strong></td><td><code>1179 × 2556 / 1206 × 2622</code></td><td>19.5:9</td><td>iPhone 14 Pro to 16 / 16 Pro to 18 Pro</td><td><a href="/iphone/">Explore →</a></td></tr>
+<tr><td><strong>iPhone</strong></td><td><code>1179 × 2556 / 1206 × 2622</code></td><td>19.5:9</td><td>iPhone 14 Pro to 16 / 16 Pro to 18 Pro</td><td><a href="/resolution/1179x2556/">1179×2556 →</a> <a href="/resolution/1206x2622/">1206×2622 →</a></td></tr>
 <tr><td><strong>iPhone Plus / Pro Max</strong></td><td><code>1290 × 2796 / 1320 × 2868</code></td><td>19.5:9</td><td>15 Pro Max, 15 & 16 Plus / 16 to 18 Pro Max</td><td><a href="/iphone/">Explore →</a></td></tr>
-<tr><td><strong>Phone QHD+</strong></td><td><code>1440 × 3120 / 1344 × 2992</code></td><td>19.5:9 – 20:9</td><td>Galaxy S Plus & Ultra / Pixel Pro XL</td><td><a href="/resolution/1440x3200/">Explore →</a></td></tr>
+<tr><td><strong>Phone QHD+</strong></td><td><code>1440 × 3120 / 1344 × 2992</code></td><td>19.5:9 – 20:9</td><td>Galaxy S Plus & Ultra / Pixel Pro XL</td><td><a href="/resolution/1440x3120/">Explore →</a></td></tr>
 <tr><td><strong>iPad / Tablet</strong></td><td><code>2048 × 2732 / 2064 × 2752</code></td><td>3:4</td><td>iPad Pro 12.9" / iPad Pro 13"</td><td><a href="/ipad/">Explore →</a></td></tr>
 </tbody>
 </table>

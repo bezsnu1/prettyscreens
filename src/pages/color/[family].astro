@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
 import { getIndexableTagSlugs, MIN_INDEXABLE_TAG_COUNT } from '../../lib/tags';
+import { tagHref } from '../../lib/theme-pages';
 import { categoryHref, COLOR_META, familyOf, getBrowseWallpapers, img, slugify, titleCase, type ColorFamily } from '../../lib/utils';
 import { isTrue4kWallpaper } from '../../lib/wallpaper-predicates.mjs';
 import { buildColorCtrDescription, COLOR_SEO_TITLES, getBuilt4kHubs, getBuiltPhoneHubs } from '../../lib/seo-hubs';
@@ -51,7 +52,12 @@ for (const wp of items) {
     tagCounts.set(slug, { label: t, n: (tagCounts.get(slug)?.n ?? 0) + 1 });
   }
 }
-const topTags = [...tagCounts.entries()].filter(([, v]) => v.n >= 3).sort((a, b) => b[1].n - a[1].n).slice(0, 10);
+const topTags = [...tagCounts.entries()]
+  .filter(([, v]) => v.n >= 3)
+  .sort((a, b) => b[1].n - a[1].n)
+  .map(([slug, v]) => ({ ...v, href: tagHref(slug) }))
+  .filter((t, i, a) => t.href !== `/color/${family}/` && a.findIndex((o) => o.href === t.href) === i)
+  .slice(0, 10);
 const clip = (text: string, max = 158) => {
   if (text.length <= max) return text;
   const cut = text.slice(0, max - 1);
@@ -136,8 +142,8 @@ const jsonLd = [
     <section style="margin-top:2rem;" aria-label={`Popular ${meta.label.toLowerCase()} subjects`}>
       <h2 style="font-size:1rem;margin-bottom:0.65rem;">Popular {meta.label.toLowerCase()} subjects</h2>
       <ul class="chips">
-        {topTags.map(([slug, v]) => (
-          <li><a href={`/tag/${slug}/`}>{titleCase(v.label)} <span class="muted">({v.n})</span></a></li>
+        {topTags.map((t) => (
+          <li><a href={t.href}>{titleCase(t.label)} <span class="muted">({t.n})</span></a></li>
         ))}
       </ul>
     </section>

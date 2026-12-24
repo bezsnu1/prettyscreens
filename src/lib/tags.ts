@@ -7,7 +7,7 @@ export interface TagLikeWallpaper {
   };
 }
 
-const tagSlug = (s: string) =>
+export const tagSlug = (s: string) =>
   s
     .toLowerCase()
     .normalize('NFKD')
@@ -15,7 +15,7 @@ const tagSlug = (s: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
 
-const isMotivationTagItem = (w: TagLikeWallpaper) =>
+export const isMotivationTagItem = (w: TagLikeWallpaper) =>
   w.data.category === 'motivation' || w.data.tags.includes('motivation');
 
 /**

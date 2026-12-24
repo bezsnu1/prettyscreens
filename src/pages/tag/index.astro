@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import '../../styles/tags-index.css';
 import { getBrowseWallpapers, slugify } from '../../lib/utils';
+import { tagHref } from '../../lib/theme-pages';
 
 const all = await getBrowseWallpapers();
 const counts = new Map<string, number>();
@@ -13,7 +14,10 @@ for (const w of all) {
     counts.set(seen.get(k)!, (counts.get(seen.get(k)!) ?? 0) + 1);
   }
 }
-const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+const tags = [...counts.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  // Tags that lead to the same page ("misty", "fog") are listed once, under the most used word.
+  .filter(([t], i, a) => a.findIndex(([o]) => tagHref(o) === tagHref(t)) === i);
 const popular = tags.filter(([, n]) => n >= 3);
 const FORMAT = new Set(['desktop', 'phone', '4k', 'ultrawide', 'oled', 'amoled', 'dual-monitor', '32-9', 'christmas', 'new-year']);
 const formatTags = popular.filter(([t]) => FORMAT.has(t.toLowerCase()));
@@ -54,7 +58,7 @@ const breadcrumbJsonLd = {
   <ul class="chips tag-cloud" aria-labelledby="tags-format">
     {formatTags.map(([t, n]) => (
       <li data-tag={t.toLowerCase()}>
-        <a href={`/tag/${slugify(t)}/`}>
+        <a href={tagHref(t)}>
           <span>#{t}</span>
           <span class="chip-count">{n}</span>
         </a>
@@ -65,7 +69,7 @@ const breadcrumbJsonLd = {
   <ul class="chips tag-cloud" aria-labelledby="tags-topics">
     {topicTags.map(([t, n]) => (
       <li data-tag={t.toLowerCase()}>
-        <a href={`/tag/${slugify(t)}/`}>
+        <a href={tagHref(t)}>
           <span>#{t}</span>
           <span class="chip-count">{n}</span>
         </a>

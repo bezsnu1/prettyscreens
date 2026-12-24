@@ -1,5 +1,6 @@
 import { getSearchIndexUrl, trackHit } from './shared';
 import { handleCrossOriginDownload } from './download-helper';
+import { BROWSED_SIZE_KEY, browsedSizeOption, resolveBrowsedSize } from '../lib/browsed-size';
 import { paintWithFilter } from '../lib/canvas-filter';
 import { trackLocalTaste, type TasteSignalInput } from '../lib/home-rank';
 import {
@@ -340,7 +341,44 @@ if (sizeSelect && dlPrimary) {
   // A sideways file never "fits": a phone picture seen on a computer (or the reverse) gets the largest file.
   const sideways = fileOpts.every((o) => dims(o)[0] > dims(o)[1] !== screenW > screenH);
 
-  if (cropForPhone) {
+  // A visitor who came from a /resolution/ page keeps the size they were browsing.
+  let storedSize: string | null = null;
+  try {
+    storedSize = sessionStorage.getItem(BROWSED_SIZE_KEY);
+  } catch {}
+  const browsed = resolveBrowsedSize(document.referrer, window.location.origin, storedSize);
+  try {
+    if (browsed) sessionStorage.setItem(BROWSED_SIZE_KEY, `${browsed.w}x${browsed.h}`);
+    else sessionStorage.removeItem(BROWSED_SIZE_KEY);
+  } catch {}
+  const browsedValue =
+    browsed &&
+    browsedSizeOption(
+      fileOpts.map((o) => ({ value: o.value, w: dims(o)[0], h: dims(o)[1] })),
+      browsed,
+    );
+
+  if (browsed && browsedValue) {
+    const sizeText = `${browsed.w}×${browsed.h}`;
+    if (!sizeSelect.querySelector(`option[value="${browsedValue}"]`)) {
+      sizeSelect.add(new Option(sizeText, browsedValue));
+      const firstBtn = document.querySelector<HTMLElement>('[data-dl-value="crop:auto"]');
+      const btn = firstBtn?.cloneNode(true) as HTMLElement | undefined;
+      if (firstBtn && btn) {
+        btn.dataset.dlValue = browsedValue;
+        const name = btn.querySelector('strong');
+        const note = btn.querySelector('span');
+        if (name) name.textContent = sizeText;
+        if (note) note.textContent = 'The size you were browsing';
+        firstBtn.before(btn);
+      }
+    }
+    sizeSelect.value = browsedValue;
+    if (bestHint) {
+      bestHint.textContent = `${sizeText} is selected, the size you were browsing.`;
+      bestHint.hidden = false;
+    }
+  } else if (cropForPhone) {
     sizeSelect.value = 'crop:auto';
     document.querySelector('[data-dl-value="crop:auto"] strong')?.insertAdjacentHTML('beforeend', ' <em class="dl-best">Best fit</em>');
     if (bestHint) {
@@ -425,7 +463,8 @@ if (sizeSelect && dlPrimary) {
         h,
         label,
         shortLabel: `${w}×${h}`,
-        dimText: `${(opt.textContent || '').trim()} · ${w}×${h}`,
+        // A size added from a /resolution/ page is named after its pixels, so do not print them twice.
+        dimText: [...new Set([(opt.textContent || '').trim(), `${w}×${h}`])].join(' · '),
         href: dlPrimary.getAttribute('data-src') || '',
         variant: `crop:${w}x${h}`,
       };

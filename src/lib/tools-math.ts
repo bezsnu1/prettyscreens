@@ -211,6 +211,15 @@ const STANDARD_GRIDS: ReadonlyArray<[number, number]> = [
   [1080, 2340],
 ];
 
+/** Screens whose own /resolution/ page is a better next step than a general gallery (tested against RESOLUTIONS). */
+export const EXACT_SIZE_PAGES: ReadonlySet<string> = new Set([
+  '1206x2622',
+  '1080x2340',
+  '1920x1200',
+  '2560x1600',
+  '2880x1800',
+]);
+
 function snapStandardGrid(rawW: number, rawH: number): [number, number] {
   // Closest match wins: some panels differ by only about 20 px (3024x1964 and 3024x1986).
   let best: [number, number] = [rawW, rawH];
@@ -299,6 +308,27 @@ export function analyzeScreenMetrics(input: ScreenInput): ScreenAnalysis {
   const aspectRatio = formatAspectRatio(physicalW, physicalH);
   const dprLabel = formatDprLabel(dpr);
   const ratio = physicalW / physicalH;
+
+  if (EXACT_SIZE_PAGES.has(`${physicalW}x${physicalH}`)) {
+    return {
+      physicalW,
+      physicalH,
+      rawPhysicalW,
+      rawPhysicalH,
+      viewportW,
+      viewportH,
+      dpr,
+      dprLabel,
+      aspectRatio,
+      orientation,
+      profile,
+      idealW: physicalW,
+      idealH: physicalH,
+      advice: `We have a page for exactly this screen. Open any picture there and ${physicalW}×${physicalH} is already selected for the download.`,
+      ctaHref: `/resolution/${physicalW}x${physicalH}/`,
+      ctaLabel: `Browse ${physicalW}×${physicalH} Wallpapers`,
+    };
+  }
 
   if (orientation === 'portrait') {
     if (ratio >= 0.65) {

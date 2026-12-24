@@ -2092,6 +2092,9 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
     relatedLinks: [
       { href: '/guides/windows-11/', label: 'Windows 11 wallpaper setup guide' },
       { href: '/guides/windows-dpi-scaling-sharp-wallpaper-guide/', label: 'Keep wallpapers sharp on 125%–150% DPI' },
+      { href: '/resolution/1920x1200/', label: '1920×1200 Laptop Wallpapers' },
+      { href: '/resolution/2560x1600/', label: '2560×1600 Laptop Wallpapers' },
+      { href: '/resolution/2880x1800/', label: '2880×1800 OLED Laptop Wallpapers' },
       { href: '/tools/screen-resolution/', label: 'Screen Resolution & Size Finder' },
       { href: '/tools/dual-monitor-splitter/', label: 'Dual-Monitor Wallpaper Splitter' },
     ],

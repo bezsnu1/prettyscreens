@@ -86,7 +86,6 @@ export const MOTIVATION_SOURCES: Record<string, MotivationSource> = {
   'stoic-difficulties-strengthen-the-mind-aurora-quote-phone': {
     bg: 'red-cabin-frozen-lake-northern-lights-phone',
     text: 'Difficulties strengthen the mind, as labor does the body.',
-    author: 'Seneca',
     tone: 'dark',
   },
   'discipline-keep-the-promise-timberline-quote-phone': {
@@ -127,7 +126,6 @@ export const MOTIVATION_SOURCES: Record<string, MotivationSource> = {
   'stoic-you-have-power-over-your-mind-aurora-fjord-quote-phone': {
     bg: 'total-solar-eclipse-corona-twilight-peaks-phone',
     text: 'You have power over your mind, not outside events.',
-    author: 'Marcus Aurelius',
     tone: 'dark',
   },
   'discipline-want-most-over-want-now-copper-canyon-quote-4k': {
@@ -163,13 +161,11 @@ export const MOTIVATION_SOURCES: Record<string, MotivationSource> = {
   'stoic-difficulties-strengthen-the-mind-red-cabin-quote-phone': {
     bg: 'red-cabin-frozen-lake-northern-lights-phone',
     text: 'Difficulties strengthen the mind, as labor does the body.',
-    author: 'Seneca',
     tone: 'dark',
   },
   'stoic-power-over-your-mind-total-eclipse-quote-phone': {
     bg: 'total-solar-eclipse-corona-twilight-peaks-phone',
     text: 'You have power over your mind, not outside events.',
-    author: 'Marcus Aurelius',
     tone: 'dark',
   },
   'study-one-task-one-hour-calla-lily-quote-phone': {
@@ -274,6 +270,63 @@ export const MOTIVATION_SOURCES: Record<string, MotivationSource> = {
   'gym-earned-not-given-volcanic-ember-quote-4k': {
     bg: 'volcanic-ember-black-basalt-dark-4k',
     text: 'Earned,\nnot given.',
+    tone: 'dark',
+  },
+  'discipline-work-nobody-sees-crimson-track-quote-phone': {
+    bg: 'wet-crimson-running-track-dawn-mist-phone',
+    text: 'The work\nnobody sees\nstill counts.',
+    tone: 'dark',
+  },
+  'discipline-well-done-better-than-well-said-silver-ridge-quote-phone': {
+    bg: 'amoled-obsidian-ridge-silver-horizon-phone',
+    text: 'Well done is better\nthan well said.',
+    author: 'Benjamin Franklin',
+    tone: 'dark',
+  },
+  'discipline-finish-what-you-started-golden-crescent-quote-phone': {
+    bg: 'minimal-golden-crescent-moon-obsidian-ridge-amoled-phone',
+    text: 'Finish what\nyou started.',
+    tone: 'dark',
+  },
+  'discipline-day-by-day-stone-by-stone-cairn-quote-phone': {
+    bg: 'stone-cairn-misty-mountain-lake-pastel-dawn-phone',
+    text: 'Day by day,\nstone by stone.',
+    tone: 'light',
+  },
+  'discipline-slow-days-count-too-cedar-ridge-quote-phone': {
+    bg: 'emerald-cedar-ridge-morning-mist-layers-phone',
+    text: 'Slow days\ncount too.',
+    tone: 'dark',
+  },
+  'discipline-keep-going-when-it-gets-boring-larch-trail-quote-phone': {
+    bg: 'dolomites-peak-cloud-sea-golden-larches-trail-phone',
+    text: 'Keep going\nwhen it gets\nboring.',
+    tone: 'dark',
+  },
+  'discipline-motivation-visits-discipline-stays-winter-oak-quote-4k': {
+    bg: 'lone-oak-tree-snowy-field-winter-fog-4k',
+    text: 'Motivation visits.\nDiscipline stays.',
+    tone: 'light',
+  },
+  'discipline-little-strokes-fell-great-oaks-spring-hill-quote-4k': {
+    bg: 'green-hills-winding-road-lone-oak-spring-sunrise-4k',
+    text: 'Little strokes\nfell great oaks.',
+    author: 'Benjamin Franklin',
+    tone: 'dark',
+  },
+  'discipline-up-early-no-audience-mountain-cyclist-quote-4k': {
+    bg: 'lone-road-cyclist-alpine-mist-dawn-4k',
+    text: 'Up early.\nNo audience.',
+    tone: 'dark',
+  },
+  'discipline-go-again-tomorrow-coastal-runner-quote-4k': {
+    bg: 'golden-hour-coastal-runner-cliff-trail-4k',
+    text: 'Go again\ntomorrow.',
+    tone: 'dark',
+  },
+  'discipline-do-the-hard-thing-first-crescent-venus-quote-4k': {
+    bg: 'crescent-moon-venus-snowy-pine-ridge-twilight-4k',
+    text: 'Do the hard\nthing first.',
     tone: 'dark',
   },
 };

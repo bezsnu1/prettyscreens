@@ -279,6 +279,21 @@ if (fs.existsSync(publicWpDir) && fs.existsSync(contentWpDir)) {
   }
 }
 
+// A redirect must end on a page that exists and is not redirected itself.
+const redirectRules = fs
+  .readFileSync(path.join(DIST, '_redirects'), 'utf8')
+  .split(/\r?\n/)
+  .filter((line) => line.startsWith('/') && !line.includes('*'))
+  .map((line) => line.trim().split(/\s+/));
+const redirectSources = new Set(redirectRules.map(([from]) => from));
+for (const [from, to] of redirectRules) {
+  if (!to?.startsWith('/')) continue;
+  if (redirectSources.has(to)) errors.push(`Redirect chain in _redirects: ${from} -> ${to}`);
+  if (!fs.existsSync(path.join(DIST, to)) || (to.endsWith('/') && !fs.existsSync(path.join(DIST, to, 'index.html')))) {
+    errors.push(`Redirect to a missing page in _redirects: ${from} -> ${to}`);
+  }
+}
+
 if (missingAlt > 0) errors.push(`${missingAlt} <img> tag(s) missing alt attribute`);
 if (missingDims > 0) errors.push(`${missingDims} <img> tag(s) missing explicit width/height`);
 if (missingCanonical > 0) errors.push(`${missingCanonical} HTML page(s) missing <link rel="canonical">`);

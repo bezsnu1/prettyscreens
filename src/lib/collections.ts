@@ -1542,19 +1542,19 @@ export const COLLECTIONS: CuratedCollection[] = [
   {
     slug: 'stoic-phone-wallpapers',
     title: 'Stoic Phone Quotes',
-    seoTitle: 'Free Stoic Quote Wallpapers: Marcus Aurelius & Seneca',
-    tagline: 'Seneca and Marcus Aurelius on quiet fjords, auroras and cold coasts.',
+    seoTitle: 'Free Stoic Quote Wallpapers: Seneca & Epictetus',
+    tagline: 'Seneca, Epictetus and short Stoic sayings on quiet fjords, auroras and cold coasts.',
     description:
-      'Download free Stoic phone lock-screen wallpapers with short lines credited to Seneca and Marcus Aurelius, set cleanly below the clock.',
+      'Download free Stoic phone lock-screen wallpapers with lines from Seneca and Epictetus and short Stoic sayings, set cleanly below the clock.',
     intro:
-      'Lines from Seneca and Marcus Aurelius set in a calm serif over cold coasts, fjords and aurora skies. The text sits in the lower part of the screen, away from the clock and the notification area. They suit a lock screen you glance at many times a day, when a short reminder to stay steady is more useful than a photo alone.',
+      'Lines from the Stoics and short Stoic sayings set in a calm serif over cold coasts, fjords and aurora skies. The text sits in the lower part of the screen, away from the clock and the notification area. They suit a lock screen you glance at many times a day, when a short reminder to stay steady is more useful than a photo alone.',
     minItems: 6,
     includeMotivation: true,
     faqId: 'faq-collection-stoic-phone-wallpapers',
     faqs: [
       {
         q: 'Are the Marcus Aurelius and Seneca quotes in this collection accurate?',
-        a: "The line about imagination is from Seneca's Moral Letters (letter 13). The others are popular modern wordings credited to Seneca and Marcus Aurelius, so check a published translation before you cite them.",
+        a: "The line about imagination is from Seneca's Moral Letters (letter 13). Lines that we could not trace to an ancient text carry no author name, and some lines are shortened, so check a published translation before you cite them.",
       },
       {
         q: 'Are these Stoic lock screens dark-mode and OLED friendly?',

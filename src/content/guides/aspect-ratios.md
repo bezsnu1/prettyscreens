@@ -31,10 +31,10 @@ faqs:
 <thead><tr><th>Ratio</th><th>Typical screens</th><th>Common wallpaper sizes</th></tr></thead>
 <tbody>
 <tr><td>16:9</td><td>Most monitors, laptops and TVs</td><td><a href="/resolution/1920x1080/">1920×1080</a>, <a href="/resolution/2560x1440/">2560×1440</a>, <a href="/resolution/3840x2160/">3840×2160</a></td></tr>
-<tr><td>16:10</td><td>Many Windows laptops; MacBooks are close to it</td><td>1920×1200, 2560×1600 (MacBook Air 13": 2560×1664)</td></tr>
+<tr><td>16:10</td><td>Many Windows laptops; MacBooks are close to it</td><td><a href="/resolution/1920x1200/">1920×1200</a>, <a href="/resolution/2560x1600/">2560×1600</a>, <a href="/resolution/2880x1800/">2880×1800</a> (MacBook Air 13": 2560×1664)</td></tr>
 <tr><td>21:9</td><td>Ultrawide monitors</td><td><a href="/resolution/2560x1080/">2560×1080</a>, <a href="/resolution/3440x1440/">3440×1440</a></td></tr>
 <tr><td>32:9</td><td>Super-ultrawide, or two 16:9 screens side by side</td><td><a href="/resolution/3840x1080/">3840×1080</a>, <a href="/resolution/5120x1440/">5120×1440</a></td></tr>
-<tr><td>9:19.5 to 9:20</td><td>Modern phones (portrait)</td><td><a href="/resolution/1080x2400/">1080×2400</a>, <a href="/resolution/1290x2796/">1290×2796</a></td></tr>
+<tr><td>9:19.5 to 9:20</td><td>Modern phones (portrait)</td><td><a href="/resolution/1080x2400/">1080×2400</a>, <a href="/resolution/1206x2622/">1206×2622</a>, <a href="/resolution/1440x3120/">1440×3120</a></td></tr>
 </tbody>
 </table>
 </div>

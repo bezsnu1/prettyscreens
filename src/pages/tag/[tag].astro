@@ -3,9 +3,12 @@ import Base from '../../layouts/Base.astro';
 import '../../styles/filter-pills.css';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
+import HubFaq from '../../components/HubFaq.astro';
 import { categoryHref, getBrowseWallpapers, getWallpapers, slugify, titleCase, img, curateOrder, isRetireQueued } from '../../lib/utils';
 import { getIndexableTagSlugs, getTagPool, MIN_INDEXABLE_TAG_COUNT } from '../../lib/tags';
 import { filterLiveHubLinks, getBuilt4kHubs, getBuiltPhoneHubs, TOP_TAG_OVERRIDES } from '../../lib/seo-hubs';
+import { getLiveThemes, getThemePool, isRedirectedTag, tagHref, themeOf } from '../../lib/theme-pages';
+import { isTrue4kWallpaper } from '../../lib/wallpaper-predicates.mjs';
 
 export async function getStaticPaths() {
   const all = await getWallpapers();
@@ -13,6 +16,7 @@ export async function getStaticPaths() {
   const active4kSlugs = new Set(getBuilt4kHubs(browseAll).map(({ hub }) => hub.slug));
   const activePhoneSlugs = new Set(getBuiltPhoneHubs(browseAll).map(({ hub }) => hub.slug));
   const indexableTags = getIndexableTagSlugs(all, MIN_INDEXABLE_TAG_COUNT);
+  const liveThemes = getLiveThemes(all).map(({ theme, items }) => ({ slug: theme.slug, label: theme.label, count: items.length }));
   // Tags that differ only in spelling ("3d render" / "3d-render") share one slug: merge them into one page.
   const variants = new Map<string, Map<string, number>>();
   for (const w of all) {
@@ -25,16 +29,19 @@ export async function getStaticPaths() {
   // How many wallpapers carry each tag overall: generic tags (desktop, phone) must not crowd out specific ones.
   const globalCount = new Map<string, number>();
   for (const [s, v] of variants) globalCount.set(s, [...v.values()].reduce((a, b) => a + b, 0));
-  return [...variants.entries()].map(([slug, v]) => {
+  // Tags that repeat another page are redirected in public/_redirects, so they get no page here.
+  return [...variants.entries()].filter(([slug]) => !isRedirectedTag(slug)).map(([slug, v]) => {
     const t = [...v.entries()].sort((a, b) => b[1] - a[1])[0][0];
     // Quote wallpapers live in Motivation (owner 2026-12-05); keep them only on tags that are mostly quotes.
-    const pool = getTagPool(all, slug);
+    const theme = themeOf(slug);
+    const pool = theme ? getThemePool(all, theme) : getTagPool(all, slug);
+    const poolTags = theme?.tags ?? [slug];
     // Rank by relevance: the tag in the title first, then how early it sits in the wallpaper's own tags.
     // Flat pieces waiting in docs/RETIRE_QUEUE.md always come after the rest.
     const score = (w: (typeof pool)[number]) => {
-      const words = slug.split('-');
-      const inTitle = words.every((p) => slugify(w.data.title).split('-').includes(p)) ? 0 : 1;
-      const pos = w.data.tags.findIndex((x) => slugify(x) === slug);
+      const titleWords = slugify(w.data.title).split('-');
+      const inTitle = poolTags.some((t) => t.split('-').every((p) => titleWords.includes(p))) ? 0 : 1;
+      const pos = w.data.tags.findIndex((x) => poolTags.includes(slugify(x)));
       return (isRetireQueued(w.id) ? 1000 : 0) + inTitle * 100 + pos;
     };
     const curated = curateOrder(pool);
@@ -52,20 +59,34 @@ export async function getStaticPaths() {
     const relatedTags = [...co.entries()]
       .filter(([tag, n]) => n >= Math.min(2, items.length) && indexableTags.has(slugify(tag)))
       .sort((a, b) => affinity(b) - affinity(a) || b[1] - a[1])
-      .map(([tag]) => tag)
-      .filter((tag, i, a) => a.findIndex((x) => slugify(x) === slugify(tag)) === i)
+      .map(([tag]) => ({ tag, href: tagHref(tag) }))
+      .filter((t, i, a) => a.findIndex((x) => x.href === t.href) === i)
       .slice(0, 8);
     const overrideCollections = TOP_TAG_OVERRIDES[slug]?.collections
       ? filterLiveHubLinks(TOP_TAG_OVERRIDES[slug].collections, active4kSlugs, activePhoneSlugs)
       : [];
+    // Theme pages list their closest neighbours first, then the rest.
+    const near = (s: string) => (theme && theme.related.includes(s) ? theme.related.indexOf(s) : 99);
+    const themeNav = theme ? liveThemes.filter((s) => s.slug !== slug).sort((a, b) => near(a.slug) - near(b.slug)) : [];
     return {
       params: { tag: slug },
-      props: { name: t, items, relatedTags, overrideCollections },
+      props: {
+        slug,
+        name: t,
+        items,
+        relatedTags,
+        overrideCollections,
+        themeNav,
+        themeLinks: theme ? filterLiveHubLinks(theme.links, active4kSlugs, activePhoneSlugs) : [],
+        // Only full theme pages are for search engines; every other tag page is a browsing aid.
+        indexed: liveThemes.some((s) => s.slug === slug),
+      },
     };
   });
 }
 
-const { name, items, relatedTags, overrideCollections } = Astro.props;
+const { slug, name, items, relatedTags, overrideCollections, themeNav, themeLinks, indexed } = Astro.props;
+const theme = themeOf(slug);
 const ranked = items.slice(0, 48).map((wp, rank) => ({ wp, rank }));
 // Ratio tags are stored as "32-9" or "32:9"; readers know them as 32:9.
 const label = /^\d+[-: ]\d+$/.test(name) ? name.replace(/[- ]/, ':') : titleCase(name);
@@ -86,15 +107,17 @@ const breadcrumbJsonLd = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
-    { '@type': 'ListItem', position: 2, name: 'Tags', item: new URL('/tag/', Astro.site).href },
-    { '@type': 'ListItem', position: 3, name: `#${name}`, item: new URL(`/tag/${slugify(name)}/`, Astro.site).href },
+    theme
+      ? { '@type': 'ListItem', position: 2, name: 'Categories', item: new URL('/category/', Astro.site).href }
+      : { '@type': 'ListItem', position: 2, name: 'Tags', item: new URL('/tag/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: theme?.label ?? `#${name}`, item: new URL(`/tag/${slug}/`, Astro.site).href },
   ],
 };
 const listJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
-  name: `${label} wallpapers`,
-  url: new URL(`/tag/${slugify(name)}/`, Astro.site).href,
+  name: theme?.h1 ?? `${label} wallpapers`,
+  url: new URL(`/tag/${slug}/`, Astro.site).href,
   mainEntity: {
     '@type': 'ItemList',
     numberOfItems: items.length,
@@ -107,7 +130,15 @@ const listJsonLd = {
     })),
   },
 };
-const slug = slugify(name);
+const faqJsonLd = theme && {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: theme.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
 const override = TOP_TAG_OVERRIDES[slug];
 
 const devices = desktopCount && phoneCount ? 'desktop & phone' : phoneCount ? 'phone' : 'desktop';
@@ -124,27 +155,44 @@ const tagTitle =
   ].find((t) => t.length <= 60) ?? `${label} Wallpapers`);
 const tagDescription = override?.description
   ? override.description(items.length, count4k)
-  : slug === 'phone'
-    ? `${items.length} free phone wallpapers for iPhone & Android lock screens. Crisp QHD+ vertical downloads sized for your display, no watermarks or sign-up.`
-    : slug === 'desktop'
-      ? `${items.length} free desktop wallpapers${count4k > 0 ? ` (${count4k} in 4K)` : ''} for Windows & Mac. Crisp widescreen downloads sized for your monitor, no watermarks or sign-up.`
-      : devices === 'phone' && count4k === 0
-        ? `${items.length} free ${name} phone wallpapers for iPhone & Android. Sharp, full-resolution vertical downloads sized for your screen, no watermarks or sign-up.`
-        : `${items.length} free ${name} wallpapers${count4k > 0 ? ` (${count4k} in 4K)` : ''} for ${devices}. Sharp, full-resolution downloads sized for your screen, no watermarks or sign-up.`;
+  : theme?.description
+    ? theme.description(items.length, items.filter((w) => isTrue4kWallpaper(w)).length)
+    : devices === 'phone' && count4k === 0
+      ? `${items.length} free ${name} phone wallpapers for iPhone & Android. Sharp, full-resolution vertical downloads sized for your screen, no watermarks or sign-up.`
+      : `${items.length} free ${name} wallpapers${count4k > 0 ? ` (${count4k} in 4K)` : ''} for ${devices}. Sharp, full-resolution downloads sized for your screen, no watermarks or sign-up.`;
 ---
 <Base
   title={tagTitle}
   description={tagDescription}
-  noindex={true}
-  jsonLd={[breadcrumbJsonLd, listJsonLd]}
+  noindex={!indexed}
+  jsonLd={faqJsonLd ? [breadcrumbJsonLd, listJsonLd, faqJsonLd] : [breadcrumbJsonLd, listJsonLd]}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
     <span aria-hidden="true">›</span>
-    <a href="/tag/">Tags</a>
+    {theme ? <a href="/category/">Categories</a> : <a href="/tag/">Tags</a>}
     <span aria-hidden="true">›</span>
-    <span aria-current="page">#{name}</span>
+    <span aria-current="page">{theme?.label ?? `#${name}`}</span>
   </nav>
+
+  {theme && (
+    <>
+      <div class="section-head" style="align-items:flex-end;">
+        <div>
+          <h1>{theme.h1}</h1>
+          <p class="muted prose">{theme.intro}</p>
+        </div>
+        <span class="section-count" style="flex-shrink:0;">{items.length} wallpapers</span>
+      </div>
+      <ul class="chips chips-scroll" aria-label="More themes" style="margin-bottom:1.1rem;">
+        {themeNav.map((s) => (
+          <li><a href={`/tag/${s.slug}/`}>{s.label} <span class="muted">({s.count})</span></a></li>
+        ))}
+      </ul>
+    </>
+  )}
+
+  {!theme && (<>
   <h1>{label} wallpapers</h1>
   <p class="muted prose">
     Browse {items.length} curated {items.length === 1 ? 'wallpaper' : 'wallpapers'} tagged <strong>#{name}</strong>
@@ -174,15 +222,36 @@ const tagDescription = override?.description
       <span class="filter-label" style="display:block;margin-bottom:0.35rem;">Related tags</span>
       <ul class="chips" style="margin:0;">
         {relatedTags.map((rt) => (
-          <li><a href={`/tag/${slugify(rt)}/`}>#{rt}</a></li>
+          <li><a href={rt.href}>#{rt.tag}</a></li>
         ))}
       </ul>
     </div>
   )}
+  </>)}
 
   <Grid items={items} ranked={ranked} filterable={true} order="featured" maxSsrItems={48} allowAds={items.length >= 3} />
   {items.length >= 3 && <Ad placement="top-banner" />}
-  {tagCats.length > 0 && (
+
+  {theme && (
+    <>
+      <section class="device-guide-box prose" aria-labelledby="theme-tips">
+        <h2 id="theme-tips">{theme.tipsHeading}</h2>
+        <ul>
+          {theme.tips.map((tip) => (
+            <li><strong>{tip.name}.</strong> {tip.text}</li>
+          ))}
+        </ul>
+        <ul class="chips" style="margin-top:0.85rem;">
+          {themeLinks.map((link) => (
+            <li><a href={link.href}>{link.label}</a></li>
+          ))}
+        </ul>
+      </section>
+      <HubFaq items={theme.faqs} id="theme-faq" />
+    </>
+  )}
+
+  {!theme && tagCats.length > 0 && (
     <section style="margin-top:2rem;" aria-label={`${label} by category`}>
       <h2 style="font-size:1rem;margin-bottom:0.65rem;">{label} by category</h2>
       <ul class="chips">

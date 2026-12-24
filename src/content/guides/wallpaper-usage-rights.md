@@ -10,10 +10,10 @@ indexTitle: "Free Wallpaper Usage Rights Explained"
 summary: "What personal-use, CC0 and Creative Commons licences allow, from screenshots and prints to videos, apps and resharing."
 order: 83
 articleClass: "prose"
-quickAnswer: "A wallpaper with a personal-use licence, like the ones on PrettyScreens, can be the background on your own phones, tablets, laptops and monitors, and you do not need to credit anyone. You may not sell it, put it on products or prints for sale, or upload the file to other wallpaper sites, apps or stock libraries without written permission."
+quickAnswer: "A wallpaper with a personal-use licence, like the ones on PrettyScreens, can be the background on your own phones, tablets, laptops and monitors, including your work computer, and you do not need to credit anyone. It may show behind your windows in a video, and you may print it for your own home. You may not sell it, put it on products or prints for sale, or upload the file to other wallpaper sites, apps or stock libraries without written permission."
 faqs:
   - q: "Can I use PrettyScreens free wallpapers on my office laptop or visible in the background of a YouTube screen tutorial?"
-    a: "Our licence is written for your own devices. Using a picture as the background of the work computer you sit at, or having it visible behind your windows in a call or tutorial, is normally no problem. If the wallpaper itself is what people come to see, ask us first through the contact page."
+    a: "Yes, both. Our licence covers the computer you use at work or school, and a wallpaper may be visible in the background of your calls, streams and videos. If the wallpaper itself is the main content, ask us first through the contact page."
   - q: "Am I allowed to re-upload free wallpapers into a wallpaper pack, app, or stock site?"
     a: "No. The licence does not allow re-uploading, bundling or selling the files, or selling them on posters, phone cases and other products, without written permission. Share a link to the wallpaper page instead."
   - q: "Do I need to add a credit link on my screen when using a PrettyScreens wallpaper?"
@@ -29,9 +29,9 @@ The pictures here are not photographs. Most are made with AI tools and a smaller
 
 ## Common situations
 
-- **Showing your desktop in a screenshot or screen recording.** A wallpaper that is simply visible behind your windows is normally fine. Problems start when the picture itself becomes the content, such as a video that is just the wallpaper with music.
-- **Video call and stream backgrounds.** Using a picture as your own virtual background for calls is personal use. For a public channel that earns money, check the licence first, or use your own images. See [video call backgrounds](/guides/video-call-backgrounds/) for the practical side.
-- **Printing.** Our licence covers screens and does not mention a print for your own wall, so ask us through the [contact page](/contact/) first. Selling prints, phone cases, posters or stickers is not allowed without written permission.
+- **Showing your desktop in a screenshot or screen recording.** A PrettyScreens wallpaper may be visible behind your windows, also in a video you publish. Problems start when the picture itself becomes the content, such as a video that is just the wallpaper with music.
+- **Video call and stream backgrounds.** You may use a PrettyScreens wallpaper behind you in calls, streams and videos, as long as the wallpaper itself is not the main content. For pictures from other sites, check their licence first. See [video call backgrounds](/guides/video-call-backgrounds/) for the practical side.
+- **Printing.** You may print a PrettyScreens wallpaper for your own home. Selling prints, phone cases, posters or stickers is not allowed without written permission.
 - **Sharing with friends.** Send them the page link instead of the file. That way they get the right size and the original source stays visible.
 - **Uploading to another wallpaper site, app or stock gallery.** Not allowed under the terms of this site. Re-uploads also tend to drop quality and remove the information about where an image came from.
 - **Using it in an app, game, website or product.** That is commercial or public use and needs a licence that says so, or written permission from the creator.

@@ -21,6 +21,12 @@ export interface Resolution {
   guide: { href: string; label: string };
   /** Optional minimum active wallpaper count override (anti-thin-page guard). */
   minMatches?: number;
+  /** 16:10 screens: list 16:9 pictures large enough to be cut to this size without enlarging. */
+  cutFromWide?: boolean;
+  /** List only pictures with a download of exactly this size. */
+  nativeOnly?: boolean;
+  /** Tags shown first on this page, so sizes of the same shape do not all open with the same pictures. */
+  prefer?: string[];
 }
 
 export const RESOLUTIONS: Resolution[] = [
@@ -62,6 +68,54 @@ export const RESOLUTIONS: Resolution[] = [
     intro:
       '3840×2160 is four times the pixels of Full HD, so wallpapers have to be made for it: upscaled 1080p images show blurry edges and banding. Everything on this page has a true 3840×2160 download in 16:9, ready for 4K monitors, 4K TVs used as screens and high-resolution laptop panels.',
     guide: { href: '/guides/best-4k-monitor-settings/', label: 'Best 4K monitor settings for wallpapers' },
+  },
+  {
+    slug: '1920x1200',
+    width: 1920,
+    height: 1200,
+    name: '16:10 laptop',
+    seoTitle: 'Free 1920x1200 Wallpapers for 16:10 Laptops',
+    seoDescription:
+      'Free 1920x1200 wallpapers for 16:10 laptops and office monitors. Open a picture and the exact size is already selected. No watermark and no sign-up.',
+    devices: '14-inch and 16-inch laptops with a 16:10 screen',
+    intro:
+      '1920×1200 is Full HD with 120 extra rows of pixels. Many 14-inch and 16-inch laptops use it, and so do older 24-inch office monitors. Most wallpapers are 16:9, so on this screen Windows cuts a strip from the left and right edge. The pictures below start as larger 16:9 files and are cut to 1920×1200 when you download. Calm, minimal scenes come first, because they keep icons and open windows easy to read.',
+    guide: { href: '/guides/wallpaper-for-desktop-icons/', label: 'Wallpapers that keep desktop icons readable' },
+    minMatches: 12,
+    cutFromWide: true,
+    prefer: ['minimal', 'calm'],
+  },
+  {
+    slug: '2560x1600',
+    width: 2560,
+    height: 1600,
+    name: '2.5K 16:10',
+    seoTitle: 'Free 2560x1600 Wallpapers: 16:10 Laptop Screens',
+    seoDescription:
+      'Free 2560x1600 (WQXGA, 16:10) wallpapers for gaming and work laptops and 11-inch tablets. Cut from 4K files to your exact size, with no watermark.',
+    devices: 'gaming laptops, 16-inch work laptops and 11-inch tablets',
+    intro:
+      '2560×1600 is the 16:10 version of QHD. You find it on many gaming laptops, on 16-inch work laptops, and on 11-inch Android tablets held sideways. A normal 2560×1440 wallpaper is 160 pixels too short here, so the system has to enlarge it. Every picture below has a 4K original, which leaves enough pixels to cut a true 2560×1600 file without enlarging anything. Night scenes and space come first.',
+    guide: { href: '/guides/wallpaper-zoomed-or-cropped/', label: 'Why a wallpaper looks zoomed or cropped' },
+    minMatches: 12,
+    cutFromWide: true,
+    prefer: ['night', 'space', 'gaming'],
+  },
+  {
+    slug: '2880x1800',
+    width: 2880,
+    height: 1800,
+    name: '2.8K 16:10',
+    seoTitle: 'Free 2880x1800 Wallpapers: 2.8K OLED Laptops',
+    seoDescription:
+      'Free 2880x1800 (2.8K, 16:10) wallpapers for OLED laptops and older 15-inch Retina MacBook Pros. Dark scenes first, cut to your exact size from 4K files.',
+    devices: 'OLED laptops with a 2.8K screen and older 15-inch Retina MacBook Pro models',
+    intro:
+      '2880×1800 is the usual 2.8K size of OLED laptops from 13 to 16 inches, and it was also the screen of the 15-inch Retina MacBook Pro. At this pixel density a Full HD wallpaper looks soft right away. The pictures below all have a 4K original, so the 2880×1800 cut stays sharp. Dark scenes come first, because black areas on an OLED screen use almost no power and look truly black.',
+    guide: { href: '/guides/oled-burn-in/', label: 'OLED burn-in and wallpapers, explained' },
+    minMatches: 12,
+    cutFromWide: true,
+    prefer: ['oled', 'dark'],
   },
   {
     slug: '3440x1440',
@@ -183,6 +237,21 @@ export const RESOLUTIONS: Resolution[] = [
     guide: { href: '/guides/iphone-depth-effect/', label: 'iPhone depth effect wallpapers guide' },
   },
   {
+    slug: '1206x2622',
+    width: 1206,
+    height: 2622,
+    name: 'iPhone 17 / 17 Pro',
+    seoTitle: 'Free 1206x2622 Wallpapers: iPhone 17, 17 Pro & 16 Pro',
+    seoDescription:
+      'Free 1206x2622 wallpapers for iPhone 17, 17 Pro, 18 Pro and 16 Pro. The exact size is already selected on every picture. No watermark, no sign-up.',
+    devices: 'iPhone 17, 17 Pro, 18 Pro and 16 Pro',
+    intro:
+      '1206×2622 is the 6.3-inch screen of the iPhone 16 Pro, 17, 17 Pro and 18 Pro. Every file below is larger than that, so iOS never has to enlarge it. Calm pictures come first: they leave quiet space under the clock and the widgets, and they still look good behind Home Screen icons.',
+    guide: { href: '/guides/iphone/', label: 'iPhone wallpaper sizes and setup' },
+    minMatches: 12,
+    prefer: ['calm', 'minimal'],
+  },
+  {
     slug: '1290x2796',
     width: 1290,
     height: 2796,
@@ -222,6 +291,21 @@ export const RESOLUTIONS: Resolution[] = [
     guide: { href: '/guides/vertical-portrait-monitor-wallpapers/', label: 'Vertical monitor wallpaper guide' },
   },
   {
+    slug: '1080x2340',
+    width: 1080,
+    height: 2340,
+    name: 'Android FHD+ 19.5:9',
+    seoTitle: 'Free 1080x2340 Wallpapers for Galaxy S & A Phones',
+    seoDescription:
+      'Free 1080x2340 (FHD+, 19.5:9) wallpapers for Samsung Galaxy S and Galaxy A phones. The exact size is already selected on every picture. No watermark.',
+    devices: 'Samsung Galaxy S and Galaxy A phones',
+    intro:
+      '1080×2340 is the screen of the smaller Galaxy S phones, such as the S23, S24 and S25, and of many Galaxy A models. A Galaxy S26 Ultra also shows this size until you switch it to QHD+ in the display settings. These phones have AMOLED screens, so dark pictures come first below. If your phone shows 1080×2400, use that page instead: it is 60 pixels taller.',
+    guide: { href: '/guides/samsung/', label: 'How to set a wallpaper on a Samsung Galaxy' },
+    minMatches: 12,
+    prefer: ['oled', 'amoled', 'dark'],
+  },
+  {
     slug: '1080x2400',
     width: 1080,
     height: 2400,
@@ -233,6 +317,21 @@ export const RESOLUTIONS: Resolution[] = [
     intro:
       '1080×2400 (FHD+, 20:9) is a common Android resolution, used by the Pixel 7, 7a, 8 and 8a, the Galaxy S21 and S21+, and many mid-range phones. Two close sizes work with the same files: 1080×2340 on recent Galaxy A phones and 1080×2424 on the Pixel 9 and 10. The wallpapers below are 19.5:9 portraits, so a 20:9 screen trims only a thin strip from the sides and shows no black bars.',
     guide: { href: '/guides/android/', label: 'How to set a wallpaper on Android' },
+  },
+  {
+    slug: '1440x3120',
+    width: 1440,
+    height: 3120,
+    name: 'QHD+ 19.5:9',
+    seoTitle: 'Free 1440x3120 Wallpapers: Galaxy S24, S25, S26 Ultra',
+    seoDescription:
+      'Native 1440x3120 (QHD+) wallpapers for the Galaxy S24, S25 and S26 Ultra. Only pictures with a full-size original file, free and without a watermark.',
+    devices: 'Galaxy S24 Ultra, S25 Ultra and S26 Ultra',
+    intro:
+      '1440×3120 is the QHD+ screen of the Galaxy S24, S25 and S26 Ultra. This page lists only pictures that have a real 1440×3120 file, so nothing is cut or enlarged on the way to your phone. Check one setting first: some Ultra phones arrive set to FHD+, and you can switch to QHD+ under Settings, Display, Screen resolution.',
+    guide: { href: '/guides/samsung-galaxy-ultra-lock-screen-wallpaper/', label: 'Galaxy Ultra lock screen wallpaper guide' },
+    minMatches: 12,
+    nativeOnly: true,
   },
   {
     slug: '1440x3200',
@@ -282,15 +381,24 @@ const maxSize = (w: Wp) => {
  * large as the target come first, then the best smaller ones.
  */
 export function matchResolution(all: Wp[], r: Resolution): Wp[] {
-  const target = r.width / r.height;
+  const target = r.cutFromWide ? 16 / 9 : r.width / r.height;
   const tolerance = r.height > r.width ? 0.16 : 0.08;
-  const fits = all.filter((w) => Math.abs(w.data.width / w.data.height / target - 1) <= tolerance);
   const big = (w: Wp) => {
     const s = maxSize(w);
     return s.width >= r.width && s.height >= r.height;
   };
-  // Sharp-enough files first; inside each half, the curated order (the sort is stable).
-  return curateOrder(fits).sort((a, b) => Number(big(b)) - Number(big(a)));
+  const native = (w: Wp) => w.data.downloads.some((d) => d.width === r.width && d.height === r.height);
+  const fits = all.filter(
+    (w) =>
+      Math.abs(w.data.width / w.data.height / target - 1) <= tolerance &&
+      (!r.cutFromWide || big(w)) &&
+      (!r.nativeOnly || native(w)),
+  );
+  const preferred = (w: Wp) => Boolean(r.prefer?.some((t) => t === w.data.category || w.data.tags.includes(t)));
+  // Sharp-enough files first, then the preferred tags; inside each group, the curated order (the sort is stable).
+  return curateOrder(fits).sort(
+    (a, b) => Number(big(b)) - Number(big(a)) || Number(preferred(b)) - Number(preferred(a)),
+  );
 }
 
 export const MIN_MATCHES = 6;

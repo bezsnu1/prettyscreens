@@ -30,6 +30,7 @@ if (SITE.contactEmail?.includes('example.com')) {
 const descriptions = new Map();
 const descTokens = [];
 let missingStory = 0;
+const PHOTO_CLAIM = /\bphotographed\b|\bthis photo(?:graph)?\b|\breal photo(?:graph)?\b|\bshot on\b|\bcaptured (?:on|with) (?:a |an )?(?:camera|film|drone|dslr)\b/i;
 
 for (const f of files) {
   const d = JSON.parse(await fs.readFile(path.join(CONTENT_DIR, f), 'utf8'));
@@ -38,6 +39,10 @@ for (const f of files) {
 
   if (JSON.stringify(d).includes('TODO')) e('contains TODO – fill in title/description/category/tags');
   if (!/^[a-z0-9-]+$/.test(f.replace('.json', ''))) e('file name must be a lowercase slug');
+
+  // The wallpapers are digital artwork (see /license/), so the texts must not say someone took a photo.
+  const claim = PHOTO_CLAIM.exec(`${d.title} ${d.description} ${d.story || ''}`);
+  if (claim) w(`says "${claim[0]}", but the wallpapers are digital artwork, not photographs`);
 
   if (!d.title || typeof d.title !== 'string') {
     e('missing title');

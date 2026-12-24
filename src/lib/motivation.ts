@@ -115,9 +115,9 @@ export const THEMES: MotivationTheme[] = [
     title: 'Free Stoic Quote Wallpapers: Seneca & Marcus Aurelius',
     description: 'Download free Stoic quote wallpapers from Seneca, Marcus Aurelius, and Epictetus. Clock-safe dark lock screens and 4K desktops, zero watermarks.',
     h1: 'Stoic quote wallpapers',
-    lead: 'Short lines credited to Seneca, Marcus Aurelius and Epictetus, over quiet landscapes.',
+    lead: 'Short lines from Seneca, Marcus Aurelius and Epictetus, and a few modern Stoic sayings, over quiet landscapes.',
     intro: [
-      'Stoicism is a practical philosophy: separate what you can control from what you cannot, and spend your energy on the first. The old texts are full of ideas that fit on a lock screen. Each wallpaper names the author, but some lines are shortened and some are popular modern wordings, so check a translation before you cite one.',
+      'Stoicism is a practical philosophy: separate what you can control from what you cannot, and spend your energy on the first. The old texts are full of ideas that fit on a lock screen. A wallpaper names an author only when we could trace the line to his texts. Popular sayings that we could not trace carry no name, and some lines are shortened, so check a translation before you cite one.',
       'The backgrounds are quiet scenes that match the tone of the words, such as a fjord, a cold black-sand coast, a misty forest and a total eclipse. Use one as a daily reminder before a hard conversation, a deadline or simply a busy week.',
     ],
     related: ['discipline', 'calm-and-self-care'],
@@ -125,7 +125,7 @@ export const THEMES: MotivationTheme[] = [
     faqs: [
       {
         q: 'Which Stoic philosophers are included in these quote wallpapers?',
-        a: "Seneca, Marcus Aurelius and Epictetus. \"We suffer more often in imagination than in reality\" is from Seneca's Moral Letters (letter 13). The Epictetus lines are from the Discourses (1.15 and 3.23, the second one shortened). The two lines credited to Marcus Aurelius are modern wordings of ideas in the Meditations.",
+        a: "Seneca, Marcus Aurelius and Epictetus. \"We suffer more often in imagination than in reality\" is from Seneca's Moral Letters (letter 13). The Epictetus lines are from the Discourses (1.15 and 3.23, the second one shortened). \"What stands in the way becomes the way\" is from the Meditations (book 5, section 20) of Marcus Aurelius, in Gregory Hays's translation. The lines about power over your mind and about difficulties are often credited to Marcus Aurelius and Seneca, but we could not trace them to their texts, so they carry no name.",
       },
       {
         q: 'Do Stoic phone wallpapers stay clear of the iOS and Android lock-screen clock?',

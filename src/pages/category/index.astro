@@ -2,7 +2,9 @@
 import Base from '../../layouts/Base.astro';
 import '../../styles/cat-cards.css';
 import Grid from '../../components/Grid.astro';
+import CategoryCard from '../../components/CategoryCard.astro';
 import { categoryHref, curateOrder, getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper, slugify, titleCase } from '../../lib/utils';
+import { getLiveThemes } from '../../lib/theme-pages';
 
 // General photography categories only; quote wallpapers remain strictly isolated in /motivation/.
 const all = curateOrder(await getBrowseWallpapers());
@@ -39,6 +41,28 @@ function pickVaried<T extends { data: any }>(pool: T[], n: number): T[] {
   return chosen;
 }
 const cats = [...new Set(all.map((w) => w.data.category))].sort();
+
+// Card covers: a landscape picture with visible colour, never the same one on two cards.
+const usedCovers = new Set<string>();
+function pickCover(items: typeof all) {
+  const publicItems = items.filter((w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w));
+  const pool = (publicItems.length ? publicItems : items).filter((w) => !usedCovers.has(w.id));
+  const landscape = pool.filter((w) => w.data.orientation === 'landscape');
+  const chroma = (w: (typeof all)[number]) => Math.max(...rgb(w)) - Math.min(...rgb(w));
+  const cover = landscape.find((w) => chroma(w) >= 40) || landscape[0] || pool[0];
+  if (cover) usedCovers.add(cover.id);
+  return cover;
+}
+const cards = cats.map((c) => {
+  const items = all.filter((w) => w.data.category === c);
+  return { href: categoryHref(c), label: titleCase(c), count: items.length, cover: pickCover(items) };
+});
+const themeCards = getLiveThemes(all).map(({ theme, items }) => ({
+  href: `/tag/${theme.slug}/`,
+  label: theme.label,
+  count: items.length,
+  cover: items.find((w) => w.id === theme.cover) || pickCover(items),
+}));
 
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
@@ -77,40 +101,18 @@ const breadcrumbJsonLd = {
   </ul>
 
   <div class="cat-cards">
-    {cats.map((c) => {
-      const items = all.filter((w) => w.data.category === c);
-      // Prefer a landscape picture with visible colour, so the card is not a near-black or grey tile.
-      const chroma = (w: (typeof items)[number]) => {
-        const n = parseInt((w.data.color || '#000000').slice(1), 16) || 0;
-        const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-        return Math.max(...ch) - Math.min(...ch);
-      };
-      const publicItems = items.filter((w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w));
-      const coverPool = publicItems.length ? publicItems : items;
-      const cover =
-        coverPool.find((w) => w.data.orientation === 'landscape' && chroma(w) >= 40) ||
-        coverPool.find((w) => w.data.orientation === 'landscape') ||
-        coverPool[0];
-      return (
-        <a class="cat-card" href={categoryHref(c)}>
-          {cover && (
-            <img
-              src={img(cover.data.thumb)}
-              alt=""
-              width="600"
-              height={Math.round((600 * cover.data.height) / cover.data.width)}
-              loading="lazy"
-              decoding="async"
-            />
-          )}
-          <div class="cat-card-info">
-            <span class="cat-card-title">{titleCase(c)}</span>
-            <span class="cat-card-count">{items.length} {items.length === 1 ? 'wallpaper' : 'wallpapers'}</span>
-          </div>
-        </a>
-      );
-    })}
+    {cards.map((card) => <CategoryCard {...card} />)}
   </div>
+
+  <section aria-labelledby="themes">
+    <div class="section-head">
+      <h2 id="themes" style="scroll-margin-top:5rem;">Popular themes</h2>
+      <a class="section-count" href="/tag/">All tags →</a>
+    </div>
+    <div class="cat-cards" style="margin-top:0;">
+      {themeCards.map((card) => <CategoryCard {...card} />)}
+    </div>
+  </section>
 
   {cats.map((c) => {
     const items = all.filter((w) => w.data.category === c);

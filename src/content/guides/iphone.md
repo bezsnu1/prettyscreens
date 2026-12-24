@@ -70,7 +70,7 @@ On iOS 16 and newer, you can keep several curated wallpaper pairs ready at once.
 </thead>
 <tbody>
 <tr><td>18 Pro Max, 17 Pro Max, 16 Pro Max</td><td>1320×2868</td></tr>
-<tr><td>18 Pro, 17 Pro, 17, 16 Pro</td><td>1206×2622</td></tr>
+<tr><td>18 Pro, 17 Pro, 17, 16 Pro</td><td><a href="/resolution/1206x2622/">1206×2622</a></td></tr>
 <tr><td>iPhone Air</td><td>1260×2736</td></tr>
 <tr><td>16 Plus, 15 Plus, 15 Pro Max, 14 Pro Max</td><td>1290×2796</td></tr>
 <tr><td>16, 15, 15 Pro, 14 Pro</td><td>1179×2556</td></tr>

@@ -14,6 +14,7 @@ import { categoryHref, COLOR_META, getAllWallpapers, familyOf, getResolutionTier
 import { getMatchingSets } from '../../lib/pairs';
 import { buildEditQuoteHref } from '../../lib/motivation-sources';
 import { getIndexableTagSlugs } from '../../lib/tags';
+import { tagHref } from '../../lib/theme-pages';
 import { buildImageFigcaption, buildImageSeoTitle, buildWallpaperPageTitle, pickPrimaryImageDownload } from '../../lib/image-seo';
 import { getBuilt4kHubs, getBuiltPhoneHubs, resolveWallpaperHubLink } from '../../lib/seo-hubs';
 import { rankSimilarWallpapers, resolveContextPill } from '../../lib/similar';
@@ -343,7 +344,7 @@ const pageTitle = buildWallpaperPageTitle(d);
       </dl>
 
       <ul class="chips wp-tags" aria-label="Hashtags">
-        {[...d.tags].sort((x, y) => Number(GENERIC_TAGS.has(x)) - Number(GENERIC_TAGS.has(y))).map((t) => <li>{liveTags.has(slugify(t)) ? <a href={`/tag/${slugify(t)}/`}>#{t}</a> : <span>#{t}</span>}</li>)}
+        {[...d.tags].sort((x, y) => Number(GENERIC_TAGS.has(x)) - Number(GENERIC_TAGS.has(y))).map((t) => <li>{liveTags.has(slugify(t)) ? <a href={tagHref(t)}>#{t}</a> : <span>#{t}</span>}</li>)}
       </ul>
 
       <p class="wp-guide muted">
@@ -359,7 +360,7 @@ const pageTitle = buildWallpaperPageTitle(d);
           <svg class="wp-chev" width="14" height="14" aria-hidden="true"><use href="#ic-chev" /></svg>
         </summary>
         <p class="muted">
-          Free for personal desktop, phone, and tablet backgrounds with no attribution required. Redistribution as a competing wallpaper pack is not permitted. Read <a href="/guides/wallpaper-usage-rights/">usage rights</a>, <a href="/terms/">Terms &amp; License</a>, or <a href="/contact/">report an issue</a>.
+          Free for your own screens, including your work computer, and for a print in your own home. No attribution required. Redistribution as a competing wallpaper pack is not permitted. Read <a href="/guides/wallpaper-usage-rights/">usage rights</a>, <a href="/terms/">Terms &amp; License</a>, or <a href="/contact/">report an issue</a>.
         </p>
       </details>
         {!retired && <Ad placement="sidebar" />}

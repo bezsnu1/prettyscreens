@@ -23,6 +23,16 @@ const EXCLUDED_SITEMAP_PATHS = new Set([
   '/category/minimal/',
 ]);
 
+/**
+ * Only full theme pages are for search engines; other tag pages carry noindex.
+ * The sitemap is written after the pages, so the built page itself is the answer.
+ * @param {string} pathname
+ */
+const isIndexedTagPage = (pathname) => {
+  const file = path.resolve('dist', pathname.slice(1), 'index.html');
+  return fs.existsSync(file) && !/<meta name="robots" content="[^"]*noindex/.test(fs.readFileSync(file, 'utf8'));
+};
+
 export default defineConfig({
   site: SITE.url,
   trailingSlash: 'always',
@@ -40,14 +50,14 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      // Exclude utility pages (/saved/, /search/), noindex tag archives (/tag/*),
+      // Exclude utility pages (/saved/, /search/), noindex tag archives (/tag/*, theme pages stay),
       // 301-redirected duplicate categories (/category/dark/, /category/minimal/),
       // retired wallpapers, and internal fragments (/home-more/, /cards-all/).
       filter: (page) => {
         if (retiredUrls.has(page)) return false;
         const pathname = new URL(page).pathname;
         if (EXCLUDED_SITEMAP_PATHS.has(pathname)) return false;
-        if (pathname === '/tag/' || pathname.startsWith('/tag/')) return false;
+        if (pathname.startsWith('/tag/')) return isIndexedTagPage(pathname);
         if (!SITE.premiumEnabled && /\/premium\//.test(pathname)) return false;
         return true;
       },

@@ -13,8 +13,8 @@ picks:
   mode: "grid"
   sectionId: "pick-galaxy-heading"
   heading: "Wallpapers that fit Galaxy phones"
-  href: "/resolution/1440x3200/"
-  linkText: "Galaxy QHD+ 1440×3200 →"
+  href: "/resolution/1440x3120/"
+  linkText: "Galaxy QHD+ 1440×3120 →"
   queries:
     - pool: "picks"
       orientation: "portrait"
@@ -33,7 +33,7 @@ faqs:
 ## Step 1: Download a wallpaper in the right size
 
 1. Open a portrait wallpaper on your Galaxy in Chrome or Samsung Internet.
-2. Tap **Download**. The button preselects the best fit for your screen. Recent base S models have a 1080×2340 screen, so a [1080×2400](/resolution/1080x2400/) file fits. Recent Plus and Ultra models have 1440×3120, so take [1440×3200 QHD+](/resolution/1440x3200/). That larger file works on all of them. You can also browse our full [Android & Samsung Galaxy wallpapers](/android/) hub.
+2. Tap **Download**. The button preselects the best fit for your screen. Recent base S models have a 1080×2340 screen, so take a [1080×2340](/resolution/1080x2340/) file. Recent Plus and Ultra models have 1440×3120, so take [1440×3120 QHD+](/resolution/1440x3120/). That larger file works on all of them. You can also browse our full [Android & Samsung Galaxy wallpapers](/android/) hub.
 3. For an exact fit, expand **More sizes** and choose **Fit my screen exactly** (or **Android**, 1440×3200). The file lands in **Gallery → Albums → Download**.
 
 ## Step 2: Set it from the Gallery app (fastest)

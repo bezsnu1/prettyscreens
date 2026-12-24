@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { img } from '../lib/utils';
+
+interface Props {
+  href: string;
+  label: string;
+  count: number;
+  cover?: CollectionEntry<'wallpapers'>;
+}
+const { href, label, count, cover } = Astro.props;
+---
+<a class="cat-card" href={href}>
+  {cover && (
+    <img
+      src={img(cover.data.thumb)}
+      alt=""
+      width="600"
+      height={Math.round((600 * cover.data.height) / cover.data.width)}
+      loading="lazy"
+      decoding="async"
+    />
+  )}
+  <div class="cat-card-info">
+    <span class="cat-card-title">{label}</span>
+    <span class="cat-card-count">{count} {count === 1 ? 'wallpaper' : 'wallpapers'}</span>
+  </div>
+</a>
