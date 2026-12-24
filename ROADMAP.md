@@ -357,21 +357,22 @@ Issues the owner's audit found on 2026-12-03 (fix these first, in order):
 - [x] **A.157 Lighthouse mobile on `/color/blue/` and `/resolution/1920x1080/`** (done 2026-12-18: resolution 100 across; colour 100 on two reruns after a one-off cold TBT spike (83); CLS 0; nothing to fix) — confirm the new chips cost nothing and the 24-card grid stays at 95+.
 - [x] **A.165 Audit wallpaper detail page at 390px (11.3)** (done 2026-12-18: `/wallpaper/aerial-cracked-sea-ice-turquoise-channels-4k/` is clean: no overflow, CTA, actions, specs, tags, prev/next and similar grid all fine).
 - [x] **A.166 VISIBLE: "Pin" action icon on wallpaper page** (done 2026-12-18: replaced the filled Pinterest glyph with an 18px outlined pushpin matching the other actions in `DownloadPanel.astro`) — at 390px the Pin button icon renders as a tiny circle that is much smaller than Save/Share/Add text icons; make the icon the same size and weight (`src/pages/wallpaper/[slug].astro`).
-- [ ] **A.167 Lighthouse mobile on one wallpaper page and one `/category/` page (11.3)** (not run 2026-12-18: Lighthouse is not installed in this runner; retry where it is available) — fix anything below 95.
+- [ ] **A.167 Lighthouse mobile on one wallpaper page and one `/category/` page (11.3)** — measured in CI 2026-12-24: `/category/architecture/` 99, `/wallpaper/dolomites-alpine-spire-twilight-mist-4k/` 93 (TBT 268 ms, LCP 2.3 s, CLS 0). Left to do: cut the main-thread work on the wallpaper page to get it to 95+.
 - [x] **A.168 (done 2026-12-18: premise outdated, no change; the page has no separate "Colors & Dim" row, the colour swatches sit in the specs list and "License & report" is already a collapsed details block) Wallpaper page: collapse the "Colors & Dim" and "License & report" rows into one tidy tools section** so the first screen after the specs is shorter on mobile (`src/pages/wallpaper/[slug].astro`).
 
 - [x] **A.169 Category pages: subject chips and sibling categories (11.3 audit)** (done 2026-12-18, `src/pages/category/[category].astro`: `/category/<name>/` ended with generic hubs only; added a "Popular subjects" chip row (indexable tags, 3+ uses) and a "More categories" row with counts).
 - [x] **A.170 Tag pages: link to the parent category and sibling tags** (done 2026-12-18: related tags already existed; added a "by category" chip row with counts in `src/pages/tag/[tag].astro`) — check `src/pages/tag/` for dead ends the same way and add compact chip rows if missing.
-- [ ] **A.171 Lighthouse on a wallpaper page and a category page where Lighthouse is installed** — same as A.167; the runner has Chromium but no Lighthouse.
+- [x] **A.171 Lighthouse on a wallpaper page and a category page where Lighthouse is installed** (done 2026-12-24: both now run in mobile Lighthouse CI; results and the remaining work are in A.167).
 
 - [x] **A.172 Guide: wallpaper for photo and video editing (11.4)** (done 2026-12-18, `src/pages/guides/photo-video-editing-wallpaper.astro`, listed in guides index and llms.txt, linked from the 4K monitor settings guide).
 - [ ] **A.173 VISIBLE: retry A.77 pomegranate or A.126 walnuts as a code-rendered Christmas wallpaper (11.1)** — read the Rejected ideas in `docs/PROCEDURAL_ART.md` first; needs a full run on its own.
 - [x] **A.174 Audit the guides index at 390px (11.3)** (done 2026-12-18: layout, badges, topic chips and the Creative card are clean, no overflow; only fixed "Colours" to "Colors" in the card title) — check the new "Creative" badge card and the topic chips still read cleanly (`src/pages/guides/index.astro`).
 
 - [x] **A.175 Guide: wallpaper as PowerPoint / Google Slides background (11.4)** (done 2026-12-18, `src/pages/guides/powerpoint-google-slides-background.astro`, listed in guides index and llms.txt, linked from the photo/video editing guide).
-- [ ] **A.176 Audit the new slides guide at 390px and Lighthouse where available (11.3)** — check numbered lists, picks row and no overflow.
+- [x] **A.176 Audit the new slides guide at 390px and Lighthouse where available (11.3)** (done 2026-12-24: performance 100 in CI, numbered lists fine, no overflow, no broken images).
 
 ## Completed Log
+- 2026-12-24: failed wallpaper images are now loaded again (up to 2 tries, `src/lib/image-retry.ts`); before, one dropped request left an empty card. Mobile Lighthouse CI also covers a category page and the slides guide (A.171, A.176).
 - 2026-12-18: A.175: new guide `/guides/powerpoint-google-slides-background/` (master slide setup, text readability, projectors, file size); linked from guides index, llms.txt and the editing guide. No roadmap tasks were actionable (Lighthouse missing, art retries blocked by the 400 cap). Build passes (1828 pages).
 - 2026-12-18: A.174: audited the guides index at 390px (all cards, badges and chips clean); aligned one card title to US spelling. Build passes.
 - 2026-12-18: A.170: tag pages now end with a "by category" chip row (counts) linking to category pages; related tags were already present. Build passes.

@@ -3,6 +3,9 @@ import { matchPaletteCommands, PALETTE_COMMANDS, type PaletteCommandId } from '.
 import { getSearchIndexUrl, trackHit } from './shared';
 import { handleCrossOriginDownload } from './download-helper';
 import { trackLocalTaste } from '../lib/home-rank';
+import { installImageRetry } from '../lib/image-retry';
+
+installImageRetry();
 
 interface WindowWithChrome extends Window {
   whToast?: (msg: string) => void;
