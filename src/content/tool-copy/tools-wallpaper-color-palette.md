@@ -3,86 +3,86 @@ route: "/tools/wallpaper-color-palette/"
 title: "Wallpaper Color Palette & RGB Desk Lighting Matcher"
 description: "Extract 5 dominant HEX, RGB, and HSL colors from any wallpaper locally. Copy exact presets for Govee, Philips Hue, Nanoleaf, and Windows 11 Accent."
 h1: "Wallpaper Color Palette & RGB Desk Lighting Matcher"
-lead: "Drop any wallpaper to extract its 5 dominant colors in HEX, RGB, and HSL—plus ready-to-apply settings for Govee, Philips Hue, Nanoleaf, and Windows 11 Accent colors. Runs 100% locally in your browser."
+lead: "Drop in any wallpaper to get up to 5 main colors in HEX, RGB, and HSL, with a suggested color for Govee, Philips Hue, Nanoleaf, and the Windows 11 accent color. Runs in your browser."
 faqs:
   - q: "How do I match my Govee or Philips Hue desk LED strip to my wallpaper without buying a sync box?"
-    a: "Drop your wallpaper into the Wallpaper Color Palette Matcher, copy the primary or accent RGB/HEX value from the extracted 5-color strip, and paste it directly into the Govee Home app (DIY or Color mode) or Philips Hue custom scene picker."
+    a: "Add your wallpaper here and copy the suggested color for your lights. Then open the app of your lights and set that color there. Some color pickers accept typed RGB or HEX values; if yours has only a color wheel, use the swatch as a reference and match it by eye."
   - q: "Which of the 5 extracted colors works best for ambient bias lighting behind a monitor?"
-    a: "Use the muted mid-tone or secondary accent color at 30 to 50% brightness rather than the brightest neon highlight. A softer ambient tint reduces eye strain in a dark room while making your wallpaper feel like it extends onto the wall."
+    a: "Use the swatch called Ambient / Wall Wash, or Midtone if that one is too dark for your lights. A muted color at low brightness is usually more pleasant behind a screen than the brightest highlight. If you edit photos or video, use neutral white light instead."
   - q: "How do I apply an extracted HEX color as my Windows 11 Accent color?"
-    a: "Open Settings -> Personalization -> Colors, switch Accent color to Manual, click View colors next to Custom colors, paste your 6-digit HEX code (without the # symbol), and click Done."
+    a: "Copy the color from the Windows 11 card. Open Settings > Personalization > Colors, set Accent color to Manual, choose View colors next to Custom colors, enter the HEX code, and select Done."
   - q: "Can I find more PrettyScreens wallpapers that match my extracted desk palette?"
-    a: "Yes. Every extracted palette automatically maps to its nearest PrettyScreens color family (such as /color/green/, /color/blue/, /color/orange/, or /color/black/) so you can browse dozens of matching 4K and phone backgrounds in one click."
+    a: "Yes. Below the palette you will find links to one or two matching color families in our gallery, for example green, blue, orange, or black wallpapers."
   - q: "Does the Color Palette Matcher upload my wallpaper to an external server?"
-    a: "No. Pixel sampling, color quantization, and HEX/RGB/HSL conversion run entirely inside your browser using local HTML5 Canvas."
+    a: "No. The picture is read in your browser and is not sent anywhere."
 ---
 
-## Why matching your desk lighting to your wallpaper transforms a setup
+## What the palette shows
 
-A great desk setup rarely depends on expensive peripherals—it depends on **color harmony**. When your 4K monitor shows a warm desert canyon or deep emerald forest while your desk LED strip blasts default rainbow RGB and your Windows taskbar glows electric blue, the workspace feels fragmented.
+The tool reads your picture and groups similar colors. You get up to five swatches, ordered from dark to light, with the share of the picture each one covers. A picture with very few colors can give fewer than five.
 
-Extracting a clean **5-color palette** (Dominant Background, Deep Shadow, Mid-Tone Surface, Primary Accent, and Soft Highlight) lets you unify your wallpaper, monitor bias lighting, keyboard backlight, and operating system UI in under two minutes with zero sync boxes or background CPU bloat.
+- **Shadow / OLED Base:** the darkest color.
+- **Ambient / Wall Wash:** a dark to medium color that suits light on the wall.
+- **Midtone:** the middle of the picture.
+- **Primary Accent:** the color that stands out.
+- **Highlight:** the lightest color.
 
-## Practical setup table: Govee, Philips Hue, Nanoleaf & Windows 11
+Copy any swatch as HEX, RGB, or HSL. **Copy All Palette** takes all of them, **Copy CSS** gives web designers ready variables, and **Download Palette Card** saves the colors as a PNG.
 
-Different lighting apps and operating systems expect slightly different inputs. Use the exact format from our palette cards for each ecosystem:
+## Which color goes where
+
+These are the suggestions on the cards under the palette. They are a starting point, not a rule:
 
 <div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>
-<th>Ecosystem / Platform</th>
-<th>Input format to copy</th>
-<th>Where to paste / set it</th>
-<th>Recommended brightness &amp; tip</th>
+<th>Where</th>
+<th>Color and format on the card</th>
+<th>Good to know</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Govee Home App</strong> (LED Strips, Glide, Light Bars)</td>
-<td><code>RGB (R, G, B)</code> or <code>HEX</code></td>
-<td>Device -> Color -> Custom RGB sliders (or DIY multi-segment)</td>
-<td>35–55% brightness; assign Dominant to center segments and Accent to outer edges</td>
+<td><strong>Govee</strong> strips and light bars</td>
+<td>Ambient / Wall Wash as RGB</td>
+<td>Set it as a fixed color in the Govee app</td>
 </tr>
 <tr>
-<td><strong>Philips Hue</strong> (Play Bars, Gradient Strip, Bulbs)</td>
-<td><code>HEX</code> / <code>HSL</code> (Hue angle)</td>
-<td>Hue App -> Room -> New Custom Scene -> Color wheel / HEX (via Hue Labs or desktop sync)</td>
-<td>40–60% brightness; pick two neighboring swatches from the 5-color strip for a natural gradient</td>
+<td><strong>Philips Hue</strong> bulbs and light bars</td>
+<td>Ambient / Wall Wash as HEX</td>
+<td>If the app shows only a color wheel, match the swatch by eye</td>
 </tr>
 <tr>
-<td><strong>Nanoleaf</strong> (Shapes, Lines, Essentials)</td>
-<td><code>HEX</code> or <code>RGB</code></td>
-<td>Nanoleaf App -> Color Picker -> Custom Palette -> Create Scene</td>
-<td>30–50% brightness; use 3 muted swatches (Background + Mid-Tone + Accent) on a slow static fade</td>
+<td><strong>Nanoleaf</strong> panels and lines</td>
+<td>Primary Accent as HEX</td>
+<td>Panels are meant to be seen, so a stronger color fits</td>
 </tr>
 <tr>
-<td><strong>Windows 11 Accent</strong> (Taskbar, Title Bars, Focus)</td>
-<td>6-digit <code>HEX</code></td>
-<td>Settings -> Personalization -> Colors -> Manual -> Custom colors</td>
-<td>Choose the Mid-Tone or Primary Accent swatch so white taskbar icons remain legible</td>
+<td><strong>Windows 11</strong> accent color</td>
+<td>Primary Accent as HEX</td>
+<td>Settings &gt; Personalization &gt; Colors &gt; Accent color: Manual &gt; View colors</td>
 </tr>
 <tr>
-<td><strong>macOS Accent &amp; Terminal / IDE</strong></td>
-<td><code>HEX</code> / <code>HSL</code></td>
-<td>System Settings -> Appearance (nearest preset) + VS Code / iTerm2 theme JSON</td>
-<td>Use Deep Shadow for terminal background and Soft Highlight for cursor/active tab</td>
+<td><strong>macOS</strong></td>
+<td>No card</td>
+<td>Pick the nearest color under System Settings &gt; Appearance</td>
 </tr>
 </tbody>
 </table>
 </div>
 
-## How to choose the right swatch from your 5-color strip
+LEDs and screens show colors differently. The same HEX value can look brighter or more saturated on a light strip, so adjust it by eye.
 
-Not every extracted swatch belongs everywhere on your desk. Follow the **60-30-10 workspace rule**:
+## Three simple rules
 
-1. **60% Dominant Background (wall & desk mat tone):** Pair your monitor's main background shade with a calm bias light behind the display. If your wallpaper is mostly `#000000` OLED black, do not set LEDs to off—instead pick the **Mid-Tone** swatch at 20–30% brightness to prevent eye fatigue at night.
-2. **30% Secondary / Mid-Tone (OS chrome & LED gradient):** Ideal for Govee multi-segment strips, Nanoleaf panels, and Windows 11 taskbar accents because it adds warmth or depth without washing out screen contrast.
-3. **10% Primary Accent (keyboard backlight & subtle highlights):** Use the single richest accent color (warm amber, sage, cobalt, or terracotta) on your mechanical keyboard LEDs or mouse dock so small touches tie back to the screen.
+1. **Large areas stay muted.** Light on the wall works best with a calm color at low brightness.
+2. **Use the accent sparingly.** Keep the strongest color for small things, such as a keyboard backlight or the Windows accent.
+3. **Avoid pure black for lights.** An LED cannot show black. If your wallpaper is mostly `#000000`, use the Midtone or Primary Accent swatch at low brightness.
 
-## Step-by-step: build a color-matched desk in 90 seconds
+## Step by step
 
-1. **Drop your wallpaper onto the local canvas** (or pick any PrettyScreens scene). The tool quantizes pixels locally and separates distinct color clusters rather than returning five muddy shades of the same gray.
-2. **Copy HEX, RGB, or HSL in one click:** Use RGB for Govee and keyboard software (Razer Synapse, Corsair iCUE, VIA/QMK), HEX for Windows 11 Accent and Nanoleaf, and HSL when dialing in saturation on Philips Hue.
-3. **Check dark-room comfort:** If you work late at night, lower saturation by 10–15% on your LED strip so the wall glow never competes with your monitor's color accuracy. Read our [night eye comfort guide](/guides/wallpaper-eye-comfort-night/) and [accent color matching guide](/guides/match-accent-color-to-wallpaper/) for deeper tuning.
-4. **Expand your matching rotation:** Click the matched color family link below your results—such as [Green](/color/green/), [Blue](/color/blue/), [Black](/color/black/), [Orange](/color/orange/), or [Purple](/color/purple/)—or browse our [Warm Neutral Beige](/collections/warm-neutral-beige-aesthetic/) and [Sage Green Botanical](/collections/sage-green-botanical-aesthetic/) collections to rotate fresh scenes without ever changing your LED preset again.
+1. **Add your wallpaper:** Choose **Upload wallpaper**, drop the file onto the preview, or click one of the sample pictures.
+2. **Copy the color you need:** Click HEX, RGB, or HSL on a swatch, or use the card for your lights.
+3. **Set it in the other app and look at the room:** Lower the brightness in the evening. Our [night eye comfort guide](/guides/wallpaper-eye-comfort-night/) and [accent color guide](/guides/match-accent-color-to-wallpaper/) have more tips.
+4. **Find more pictures in the same color:** Use the links below your palette, or start with [green](/color/green/), [blue](/color/blue/), [black](/color/black/), [orange](/color/orange/), or [purple](/color/purple/) wallpapers. The [Warm Neutral Beige](/collections/warm-neutral-beige-aesthetic/) and [Sage Green Botanical](/collections/sage-green-botanical-aesthetic/) collections keep to one mood.

@@ -3,80 +3,87 @@ route: "/tools/depth-effect-crop-checker/"
 title: "Phone Depth-Effect Crop Checker (iOS & Android)"
 description: "Check and crop any wallpaper for iPhone and Android Lock Screen Depth Effect. Align your subject cleanly behind the clock and export lossless PNG."
 h1: "Phone Lock Screen Depth-Effect Crop Checker"
-lead: "Make the Lock Screen clock tuck cleanly behind mountain peaks, architecture, or portraits on the first try. Preview exact iOS and Android Depth Effect overlap zones, nudge your crop, and export a ready-to-apply portrait PNG locally."
+lead: "Line up a mountain peak, rooftop, or portrait so it can overlap the bottom of the Lock Screen clock. See the clock area and a guide band over your picture, nudge the crop, and save a portrait PNG. Everything runs in your browser."
 faqs:
   - q: "Why is the Depth Effect option grayed out on my iPhone Lock Screen?"
-    a: "iOS disables Depth Effect automatically if you have widgets placed under the clock, if the subject covers too much of the clock digits (more than roughly 25 to 30% of the numeral height), or if the subject lacks a crisp, high-contrast edge against the background."
+    a: "Apple offers it only for pictures that support layering, and does not publish the exact rules. The usual reasons are widgets placed right under the clock, a subject that covers too much of the time or does not reach it, and a subject without a clear edge against the background."
   - q: "Where should the top of my subject sit for iOS Depth Effect to trigger reliably?"
-    a: "Position the highest peak, roofline, or silhouette edge right across the bottom 15 to 25% of the Lock Screen clock numerals—typically between 21% and 27% down from the top edge of a 1290x2796 canvas."
+    a: "Let the highest point of the subject touch only the bottom of the clock digits. In this tool that is the green band, 21% to 26% down from the top edge. It is a guide, not an Apple rule: the clock can be resized on newer iPhones, so make the final adjustment on the phone."
   - q: "Does Depth Effect work on Android phones as well as iPhones?"
-    a: "Yes. Recent versions of Android, Samsung One UI, Xiaomi HyperOS, and Pixel lock screen themes support foreground-behind-clock layering, and they follow the same rule: clean subject separation in the upper-middle clock overlap band."
+    a: "It depends on the phone. Some Android phones offer their own version, for example Xiaomi phones with HyperOS, while others do not have it. The name and the menu differ by brand and software version. The framing is the same: a clear subject that touches only the bottom of the clock."
   - q: "Can I crop a horizontal 4K desktop photo into a Depth-Effect phone wallpaper?"
-    a: "You can test any photo, though cropping a 3840x2160 landscape image vertically leaves only about 1000 px width. For razor-sharp subject edges that iOS segmentation detects easily, start with a native portrait file (1290x2796 or 1440x3120)."
+    a: "You can, but a phone-shaped crop of a 3840x2160 picture is only about 1000 pixels wide, so the exported file is enlarged and looks softer. A picture that is already portrait, 1290x2796 or larger, gives a sharper result."
   - q: "Does this tool upload my photos to a server?"
-    a: "No. Cropping, safe-zone overlay rendering, and PNG export run 100% locally inside your browser on HTML5 Canvas."
+    a: "No. The crop, the guides, and the PNG export all run in your browser. The guides are never part of the exported file."
 ---
 
-## Why Depth Effect fails on most random phone wallpapers
+## Why Depth Effect fails on many phone wallpapers
 
-The Lock Screen Depth Effect—where a mountain ridge, skyscraper spire, or foreground silhouette overlaps the lower edge of the time display—looks effortless when it works, yet fails silently on most downloaded images. iOS and Android segmentation engines enforce strict geometric rules before they allow a subject to layer in front of the clock:
+With Depth Effect, a mountain ridge, a tower, or a person stands in front of the lower edge of the time. The phone decides on its own whether a picture is suitable. Three things help:
 
-1. **Exact vertical overlap band:** If your subject sits too low (below the clock), nothing overlaps. If it rises too high (covering more than ~30% of the clock digits), the OS refuses to enable Depth Effect so the time remains readable.
-2. **Clean edge separation:** Soft mist, busy tree branches, or low-contrast shadows against a similar sky confuse the depth mask. Crisp silhouettes against open sky, solid color, or pure `#000000` black trigger reliably.
-3. **Zero conflicting widgets on iOS:** Adding a widget row underneath the clock on iPhone immediately turns Depth Effect off, regardless of how well the image is cropped.
+1. **The subject touches the clock, but only just:** If it sits below the clock, there is nothing to overlap. If it covers much of the digits, the time becomes hard to read and the phone may not offer the effect.
+2. **A clear edge:** Mist, thin branches, and shadows that match the sky are hard to separate. A crisp outline against open sky, a plain color, or `#000000` black works better.
+3. **No widgets under the clock:** On iPhone, widgets in the row below the time usually turn Depth Effect off.
 
-## Exact Depth-Effect vertical zones and export sizes
+This checker shows where the clock sits and where your subject meets it. It cannot run the phone's own subject detection, so the last test is always on the phone.
 
-Use these coordinates inside the Depth-Effect Crop Checker to position your subject edge accurately before exporting:
+## Screen presets and the overlap band
+
+The green band is the same for every preset, because it is measured as a share of the screen height. In the preview the clock digits run from about 12% to 23%, and the band from 21% to 26%.
 
 <div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>
-<th>Device / Target</th>
-<th>Export resolution</th>
-<th>Clock zone (% from top)</th>
-<th>Ideal subject-top overlap band</th>
+<th>Preset in the tool</th>
+<th>Export size</th>
+<th>Also use it for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>iPhone 16 Pro Max / 15 Pro Max</td>
-<td><code>1290x2796</code> / <code>1320x2868</code></td>
-<td><code>12% – 27%</code></td>
-<td><code>21% – 26%</code> (bottom quarter of digits)</td>
+<td>iPhone 16/17 Pro Max</td>
+<td><code>1320x2868</code></td>
+<td>iPhone 16 Pro Max and 17 Pro Max</td>
 </tr>
 <tr>
-<td>iPhone 16 / 15 / 14 (Standard &amp; Pro)</td>
-<td><code>1179x2556</code> / <code>1206x2622</code></td>
-<td><code>12% – 27%</code></td>
-<td><code>21% – 26%</code> (keep top 18% completely clear)</td>
+<td>iPhone 15 Pro Max</td>
+<td><code>1290x2796</code></td>
+<td>iPhone 14 Pro Max, 15 Plus, and 16 Plus</td>
 </tr>
 <tr>
-<td>Samsung Galaxy S24 / S25 Ultra</td>
+<td>iPhone 17 / 16 Pro</td>
+<td><code>1206x2622</code></td>
+<td>iPhone 16 Pro, 17, and 17 Pro</td>
+</tr>
+<tr>
+<td>iPhone 16 / 15 Pro</td>
+<td><code>1179x2556</code></td>
+<td>iPhone 14 Pro, 15, 15 Pro, and 16</td>
+</tr>
+<tr>
+<td>Galaxy S25 Ultra</td>
 <td><code>1440x3120</code></td>
-<td><code>11% – 26%</code></td>
-<td><code>20% – 25%</code> (crisp foreground silhouette)</td>
+<td>Other tall Galaxy phones; the phone scales the picture to fit</td>
 </tr>
 <tr>
-<td>Google Pixel Pro (20:9)</td>
-<td><code>1344x2992</code> / <code>1440x3120</code></td>
-<td><code>12% – 27%</code></td>
-<td><code>21% – 26%</code> (test with large clock style)</td>
+<td>Pixel 9 Pro XL</td>
+<td><code>1344x2992</code></td>
+<td>Other tall Pixel phones; the phone scales the picture to fit</td>
 </tr>
 </tbody>
 </table>
 </div>
 
-## Step-by-step: align and export a Depth-Effect wallpaper in 30 seconds
+## Step by step: line up and export a Depth Effect wallpaper
 
-1. **Drop your portrait wallpaper onto the canvas:** Start with a high-contrast vertical image featuring a clear peak, monument, architectural edge, or isolated object against clean sky or `#000000` space.
-2. **Pan and zoom until the top edge hits the green overlap band:** Align the highest tip of your subject so it gently kisses the lower 15–25% of the clock numerals—never let it block the center bar of the digits.
-3. **Check top headroom and bottom controls:** Make sure the Dynamic Island / status bar stays uncluttered and the bottom 13% leaves room for flashlight and camera buttons.
-4. **Export lossless PNG and apply on your phone:** Download the cropped PNG, transfer it losslessly (AirDrop, Quick Share, or direct browser save), tap the `...` menu on the iOS Lock Screen editor, and confirm **Depth Effect** is checked (with no widgets under the clock).
+1. **Choose your phone and picture:** Pick a screen preset, then use **Upload photo** or click one of the portrait samples. A clear peak, tower, or person against plain sky works best.
+2. **Move the subject into the green band:** Drag the picture, or use the **Vertical nudge** and **Horizontal nudge** sliders. If the picture does not move far enough, raise **Zoom** first. The highest point of the subject should end inside the band, not above it.
+3. **Check the rest of the screen:** Keep the area above the clock plain, and leave room at the bottom for the flashlight and camera buttons.
+4. **Save and set it on your phone:** Use **Download Depth-Ready PNG** and move the file with AirDrop, Quick Share, or a direct download. On iPhone, touch and hold the Lock Screen, tap **Customize**, and turn on **Depth Effect**. Depending on the picture it is a button of its own or an option under the **More** button. If there is no such option, the phone has not found a layer it can use.
 
 ## Troubleshooting when Depth Effect still will not activate
 
-- **Remove Lock Screen widgets on iOS:** Even one small weather or battery widget disables Depth Effect.
-- **Increase local contrast behind the subject tip:** If the top edge blends into clouds, nudge the crop slightly or pick a scene with cleaner sky separation. Read our dedicated [iPhone Depth Effect guide](/guides/iphone-depth-effect/) for iOS-specific tips.
-- **Check full UI readability:** Test notifications and widget layouts in our [Lock Screen Previewer](/tools/lock-screen-preview/), or browse ready-to-crop vertical scenes in our [Phone Wallpapers gallery](/phone/) and [AMOLED Phone gallery](/phone/amoled/).
+- **Remove the widgets under the clock on iPhone:** Then open **Customize** again and look for Depth Effect.
+- **Look at the top edge of the subject:** If it blends into clouds, move the crop a little or pick a scene with a plainer sky. Our [iPhone Depth Effect guide](/guides/iphone-depth-effect/) has more iPhone tips.
+- **Check that the time stays readable:** See the date, clock, widget row, and bottom buttons over your picture in the [Lock Screen Previewer](/tools/lock-screen-preview/), or start from a portrait picture in our [Phone Wallpapers gallery](/phone/) and [AMOLED Phone gallery](/phone/amoled/).

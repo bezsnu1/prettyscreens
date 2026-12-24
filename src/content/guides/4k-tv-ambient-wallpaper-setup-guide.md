@@ -12,14 +12,14 @@ order: 88
 articleClass: "prose guide-article"
 article:
   headline: "4K TV Ambient Wallpaper Setup: Resolution, Picture Mode, and Panel Safety"
-quickAnswer: "Use native 3840x2160 (16:9) landscape wallpapers with low-glare midtones or warm architectural textures, disable TV Overscan (enable Just Scan / Screen Fit), switch to Filmmaker or Warm picture mode for evening viewing, and run a 5–10 minute slideshow of 6–10 cohesive images via Apple TV, Google TV Ambient Mode, Samsung Art Mode, or a USB drive."
+quickAnswer: "Download six to ten 3840x2160 landscape wallpapers with calm, darker tones. Show them as a slideshow from a USB drive, an Apple TV or Google TV screen saver, or Art Mode on a Samsung Frame, and change the picture every 5 to 10 minutes. In the evening, use Filmmaker or Movie mode with a low backlight. If the edges are cut off, choose Just Scan on LG or Fit to Screen on Samsung."
 faqs:
   - q: "Do I need a different wallpaper resolution for a 55-inch vs. an 85-inch 4K TV?"
-    a: "No. Every 4K UHD television—whether 43 inches or 85 inches—uses the exact same 3840x2160 (16:9) pixel grid. Always download native 3840x2160 landscape originals so the TV maps every pixel 1:1 without upscaling softness."
+    a: "No. Every 4K UHD television, whether 43 inches or 85 inches, uses the same 3840x2160 (16:9) pixel grid. Download the 3840x2160 landscape file and the TV does not have to enlarge it."
   - q: "Which picture mode looks most natural for ambient 4K wallpapers in the evening?"
-    a: "Avoid Vivid or Dynamic modes, which push contrast and blue tint until the TV glows like a shop sign. Switch to Filmmaker, Cinema, or Custom Warm mode and lower OLED Light / Backlight to 20–35% so the scene blends smoothly with room lamps."
+    a: "Use Filmmaker, Movie or Cinema mode. Vivid and Dynamic modes push contrast and a blue tint. Then lower the backlight, called OLED Light or OLED Pixel Brightness on some TVs, until the picture is about as bright as the lamps in the room."
   - q: "How long can I safely display ambient wallpapers on an OLED TV?"
-    a: "With a rotating 5-to-10-minute slideshow of calm, low-brightness 4K scenes and the TV's built-in screen shift left on, running ambient backgrounds for an evening gathering is safe. Always keep an auto-off timer enabled so the TV never stays lit overnight."
+    a: "TV makers do not give a number of hours. The risk grows with brightness and with how long the same shapes stay in one place. A dim slideshow that changes every 5 to 10 minutes keeps that low for an evening. Leave the TV's own screen protection on and set a sleep timer so it does not stay lit overnight."
 faqId: "4k-tv-ambient-setup-faq-heading"
 picks:
   mode: "grid"
@@ -47,7 +47,7 @@ The strongest living-room scenes share three traits: **native `3840×2160` (16:9
 
 ## Panel-by-panel ambient settings table
 
-Use these baselines depending on the display technology hanging on your wall:
+These are our starting points, not figures from the TV makers. Adjust them to your room:
 
 <div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
@@ -55,34 +55,34 @@ Use these baselines depending on the display technology hanging on your wall:
 <tr>
 <th>TV panel &amp; platform</th>
 <th>Recommended slideshow timer</th>
-<th>Evening backlight / OLED light</th>
+<th>Evening brightness</th>
 <th>Key setting to check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>LG / Sony / Samsung OLED TV</strong></td>
-<td>Rotate every 3–5 min</td>
-<td>15–30% (Warm / Filmmaker)</td>
-<td>Keep Pixel Shift &amp; Logo Luminance ON</td>
+<td>Every 5–10 min</td>
+<td>Low, in Filmmaker or Movie mode</td>
+<td>Leave pixel shift and logo dimming on</td>
 </tr>
 <tr>
 <td><strong>Samsung The Frame (Art Mode)</strong></td>
-<td>Rotate every 15–30 min</td>
-<td>Match room light sensor</td>
-<td>Disable synthetic white mat for full-bleed 4K</td>
+<td>Every 10–30 min</td>
+<td>Adjusts to the room light by itself</td>
+<td>Choose the mat style without a border to fill the screen</td>
 </tr>
 <tr>
 <td><strong>QLED / Mini-LED LCD TV</strong></td>
-<td>Rotate every 10–30 min</td>
-<td>20–40% (Movie / Cinema)</td>
-<td>Turn Local Dimming to Standard for smooth blacks</td>
+<td>Every 10–30 min</td>
+<td>Low to medium, in Movie or Cinema mode</td>
+<td>Lower the backlight if black areas look grey</td>
 </tr>
 <tr>
-<td><strong>Apple TV / Google TV Ambient</strong></td>
-<td>Rotate every 5–10 min</td>
-<td>Set TV Sleep Timer to 2–3 hrs</td>
-<td>Disable weather/clock overlays for clean art</td>
+<td><strong>Apple TV / Google TV screen saver</strong></td>
+<td>Every 5–10 min, or the slowest speed offered</td>
+<td>Set by the TV, so use the rows above</td>
+<td>On Google TV, hide the time and weather in Ambient mode settings</td>
 </tr>
 </tbody>
 </table>
@@ -97,15 +97,15 @@ A single frozen image feels like a paused screensaver; a tight set of six to ten
 
 ## Step 2: Load full-resolution files without compression
 
-For step-by-step connection methods across USB sticks, Google Photos Ambient Mode, and Apple TV AirPlay, see our [Smart TV connection guide](/guides/smart-tv/). If maximum sharpness matters most—especially on 65-inch to 85-inch screens—prefer a **FAT32/exFAT USB drive** plugged straight into the TV's media port or an **Apple TV shared album** over heavily compressed cast apps.
+For step-by-step connection methods across USB sticks, Google Photos Ambient Mode, and Apple TV AirPlay, see our [Smart TV connection guide](/guides/smart-tv/). If sharpness matters most, use a **USB drive** plugged straight into the TV, because the TV then opens the original file. Two routes can lower the resolution. Google says Chromecast Ultra shows Ambient mode at 1080p at most. Apple shared albums keep the full size only since iOS 27 and macOS 27, so on an Apple TV use one of your own albums instead.
 
 ## Step 3: Turn off Overscan and tame HDR glare
 
-1. **Disable Overscan:** Open your TV's **Picture Size / Aspect Ratio** menu and switch from *16:9 Zoom* to **Just Scan**, **Screen Fit**, or **1:1 Pixel Mapping**. This stops the TV from zooming in by 3–5% and softening native 4K detail.
+1. **Disable Overscan:** On LG, go to **Settings → Picture → Aspect Ratio → Just Scan**. On Samsung, open **Settings → Picture → Picture Size Settings** (inside **Expert Settings** on some models) and turn on **Fit to Screen**. This stops the TV from zooming in, which trims the edges and softens the picture.
 2. **Switch out of Vivid mode:** Vivid mode oversaturates greens and clips subtle fog gradients. **Filmmaker**, **Cinema**, or **Movie** mode preserves natural tones and prevents harsh glare.
-3. **Disable motion smoothing on photo slideshows:** Turn off TruMotion, Motionflow, or Auto Motion Plus for your media input so crossfade transitions stay clean without synthetic flicker.
-4. **Match ambient light to the time of day:** In a bright afternoon room with window reflections, calm daylight scenes—travertine stone, soft coastal fog, or sunlit linen—hold contrast without acting like a mirror. After sunset, switch to darker twilight or architectural scenes and drop backlight to 20–30%.
-5. **Set an automatic sleep timer:** Configure a two-to-four-hour idle shutdown—especially important on OLED sets (more in our [OLED burn-in guide](/guides/oled-burn-in/)).
+3. **Turn off motion smoothing if fades look odd:** It is called TruMotion on LG, Motionflow on Sony and Auto Motion Plus or Picture Clarity on Samsung.
+4. **Match ambient light to the time of day:** In a bright afternoon room with window reflections, calm daylight scenes—travertine stone, soft coastal fog, or sunlit linen—hold contrast without acting like a mirror. After sunset, switch to darker twilight or architectural scenes and lower the backlight.
+5. **Set an automatic sleep timer:** Have the TV switch itself off after a couple of hours. This matters most on OLED sets (more in our [OLED burn-in guide](/guides/oled-burn-in/)).
 
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
 <a href="/devices/4k-tv/" class="btn">4K TV wallpapers</a>

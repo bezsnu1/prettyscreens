@@ -12,7 +12,7 @@ order: 64
 article:
   headline: "Android Lock Screen Clock: Wallpapers That Keep It Readable"
   description: "Where the clock and notifications sit on an Android lock screen, how to choose a wallpaper that keeps them readable, and what to change when they blend in."
-quickAnswer: "On Android the lock screen clock sits in the top third of the screen and is drawn over your picture, so the best lock screen wallpapers keep that area calm and evenly toned, with the subject lower down. Pick a tall portrait image, check the preview in the wallpaper picker, and switch the clock style or colour if digits still blend into the picture."
+quickAnswer: "The clock usually sits in the top third of the lock screen, on top of your picture. Choose a tall image that is calm and even there, with the subject lower down. If the digits still blend in, change the clock. On a Pixel with Android 16 or later, open Wallpaper & style, swipe to Lock screen, swipe up and tap Clock. On a Samsung Galaxy, open Settings, Wallpaper and style, Lock screen, then Clock."
 picks:
   mode: "grid"
   sectionId: "picks-heading"
@@ -30,17 +30,17 @@ llmsSummary: "Choosing wallpapers that keep the clock and notifications readable
 llmsOrder: 14
 faqs:
   - q: "Where does the Android lock-screen clock sit when notifications arrive?"
-    a: "On Google Pixel and Samsung One UI, a clear lock screen often displays a large two-line clock across the upper-to-middle zone, then shrinks it into the top-left or top-center third as soon as notifications stack underneath."
+    a: "Most phones keep the clock in the top third and stack notifications below it. The exact place and size depend on the phone and the clock style. On Pixels with Dynamic clock turned on, the clock changes size depending on what is on the lock screen."
   - q: "How do I make the Android lock-screen clock easier to read without replacing my wallpaper?"
-    a: "Long-press the lock screen (or open Wallpaper & style -> Lock screen), switch to a bolder clock font weight, and change the clock color from automatic pastel tinting to solid white or high-contrast dark slate."
+    a: "Change the clock instead. On a Pixel with Android 16 or later, open Wallpaper & style → Lock screen → Clock and adjust Style, Color and Size. On a Samsung Galaxy, open Settings → Wallpaper and style → Lock screen → Clock → Font and color. A thick font in plain white or a dark shade is usually easiest to read."
   - q: "Which wallpaper subjects leave the cleanest space for Android clocks and fingerprint sensors?"
-    a: "Tall 9:20 compositions with calm night sky, fog, or pure-black AMOLED space in the top 34% and darker ground or water along the bottom 15% keep both the top clock and the optical fingerprint icon unmistakable."
+    a: "Tall pictures with a calm top third, such as night sky, fog or plain black, and nothing important at the very bottom. That leaves room for the clock above and for the shortcuts and the fingerprint icon below."
 faqId: "android-lock-clock-faq-heading"
 ---
 
 ## Know where things sit
 
-On most phones the clock occupies the upper third. Notifications stack below it, and the shortcuts and fingerprint area sit at the bottom edge. The middle of the screen is usually the one area left free, which is where a subject such as a mountain, a figure or a lantern reads best. Open the lock screen editor and tap through the preview before you commit, since the same picture can look balanced with one clock style and cluttered with another.
+On most phones the clock occupies the upper third. Notifications stack below it, and the shortcuts and fingerprint area sit at the bottom edge. The middle of the screen is usually the one area left free, which is where a subject such as a mountain, a figure or a lantern reads best. Open the lock screen editor and tap through the preview before you commit, since the same picture can look balanced with one clock style and cluttered with another. You can also test any picture in our [lock screen preview](/tools/lock-screen-preview/).
 
 ## What makes a good lock screen wallpaper
 
@@ -52,10 +52,10 @@ On most phones the clock occupies the upper third. Notifications stack below it,
 
 ## If the clock still blends in
 
-1. Open the lock screen settings and try another clock style. A bold, thick style is easier to read over texture than a thin one.
+1. Try another clock style. On a Pixel with Android 16 or later it is under **Wallpaper & style → Lock screen → Clock**. On a Samsung Galaxy it is under **Settings → Wallpaper and style → Lock screen → Clock**. A bold, thick style is easier to read over texture than a thin one.
 2. Change the clock colour or let the phone pick it from the wallpaper, if your version offers it. [Material You colours](/guides/material-you-wallpaper-colors/) explains how that choice is made.
 3. Move or crop the picture in the preview so a calmer part sits behind the digits.
-4. Turn on any dimming or darkening option for wallpapers in dark mode. The [light and dark mode guide](/guides/light-and-dark-mode-wallpapers/) has more on that.
+4. Use a darker picture if the clock is white. On a Samsung Galaxy, **Dim wallpaper when Dark mode is on** in **Settings → Wallpaper and style** also darkens it while Dark mode is active. The [light and dark mode guide](/guides/light-and-dark-mode-wallpapers/) has more on that.
 5. Swap in a picture with a plainer top area. A simple fix is often better than fighting a busy photo.
 
 ## Lock screen and home screen
@@ -64,7 +64,7 @@ Many phones let you use one picture for both, or two different ones. A single im
 
 ## Always-on display
 
-When the screen is off, the always-on display usually shows the clock on black or on a dimmed copy of the wallpaper. Bright, high-contrast pictures look washed out in that dimmed mode, so deep, dark scenes tend to survive it best. Details are in the [always-on display guide](/guides/always-on-display-wallpaper/).
+When the screen is off, most always-on displays show the clock on black. Recent Galaxy S phones and a few Pixels can also show a dimmed copy of the wallpaper. Bright, high-contrast pictures look washed out in that dimmed mode, so deep, dark scenes tend to survive it best. Details are in the [always-on display guide](/guides/always-on-display-wallpaper/).
 
 ## Apply it
 

@@ -3,107 +3,113 @@ route: "/create/"
 title: "Free 4K Wallpaper Maker (Gradients, Text & Sizes)"
 description: "Design custom 4K, 5120x1440 ultrawide, and iPhone wallpapers locally in your browser. Solid colors, smooth gradients, typography, zero watermarks."
 h1: "Free Local 4K & Phone Wallpaper Maker"
-lead: "Create clean solid-color, gradient, or typography wallpapers sized to the exact pixel grid of your phone, laptop, 4K monitor, or 32:9 dual-monitor desk. Runs 100% locally in your browser with lossless PNG export and zero watermarks."
+lead: "Make a plain color, gradient, photo, or text wallpaper in the size of your phone, laptop, 4K monitor, or 32:9 desk. Everything runs in your browser. Save it as PNG, JPG, or WebP without a watermark."
 faqs:
   - q: "Why should I use a local browser Wallpaper Maker instead of resizing a random image?"
-    a: "When you generate gradients, pure black canvases, or crisp quote typography directly at your display's native pixel dimensions, there is zero upscaling blur, zero JPEG compression ringing around text, and exact safe margins for clocks and icons."
+    a: "Because colors, gradients, and text are drawn at the size you choose, they stay sharp. A small picture that is stretched to fit becomes soft, and text saved in a JPEG can get faint marks around the letters. You also decide where the text goes, so the clock and icons do not cover it."
   - q: "Can I create a pure #000000 AMOLED wallpaper or a soft anti-banding gradient?"
-    a: "Yes. Enter #000000 for true switched-off OLED pixels, or add subtle fine grain to dark multi-stop gradients so 8-bit monitors render smooth tonal transitions without visible color banding."
+    a: "Yes. Under Photo, open Colors and choose OLED for pure #000000. For a gradient, use one of the ready ones or choose Custom and set Color A and Color B. The maker adds a very fine dither to gradients to reduce visible stripes, and Film grain under Look can help more."
   - q: "Can I export the exact same design for both my 4K desktop and my iPhone?"
-    a: "Yes. Pick your colors, gradient angle, or minimalist phrase once, export at 3840x2160 (or 5120x1440 for dual monitors), then switch the aspect preset to 1290x2796 or 1440x3120 and export the matching phone version in seconds."
+    a: "Yes. Open More export & saved designs and choose Download matching pair. You get two files with the same design: 3840x2160 for the desktop and 1290x2796 for the phone. For other sizes, change the size under Size & Crop and download again."
   - q: "Are my uploaded photos or custom quotes sent to an external server?"
-    a: "No. The PrettyScreens Wallpaper Maker renders entirely on local HTML5 Canvas inside your browser tab. Nothing is uploaded, stored, or watermarked."
+    a: "No. Your photo and text stay in your browser. Save design keeps up to 12 designs in this browser only, and it does not work with your own photo. Copy link puts the settings and your text into the link, but never your photo."
   - q: "What format does the Wallpaper Maker export, and why does PNG matter?"
-    a: "It exports lossless PNG files. Unlike heavily compressed JPEGs, PNG preserves razor-sharp text edges, solid HEX colors, and true #000000 OLED black pixels without introducing murky #030303 compression noise."
+    a: "PNG, JPG, or WebP. PNG is the default and the best choice for text, plain colors, and pure black, because it is lossless. JPG and WebP files are smaller and work well for photos."
 ---
 
-## When a custom-generated wallpaper works better than photography
+## When to make your own wallpaper
 
-Even the sharpest photograph can compete with dozens of desktop shortcuts, dense calendar widgets, or a bright Lock Screen clock. A custom minimalist wallpaper solves three everyday screen problems immediately: it gives your eyes a calm low-clutter resting zone, lets you dial in exact HEX brand or room-lighting colors, and guarantees a 1:1 pixel match for unusual aspect ratios such as `16:10` MacBooks, `21:9` ultrawides, and `32:9` dual-monitor setups.
+A detailed picture can fight with desktop icons, widgets, or the Lock Screen clock. A plain color, a soft gradient, or one short line of text is calmer. It also fits any screen, because the maker draws it in the size you need.
 
-Because every pixel is rendered locally on HTML5 Canvas at your chosen dimensions, you avoid the two biggest flaws of downloaded minimal wallpapers: **JPEG compression artifacts** around crisp typography and **8-bit color banding** across smooth dark gradients.
+You can start in three ways, all under **1. Photo**:
 
-## Supported export sizes and when to choose each
+- **Photos:** pictures from our gallery, with filters for phone, desktop, dark, and nature.
+- **Colors:** ready gradients, OLED black, cream, or your own two colors as a linear or radial gradient.
+- **My photo:** a JPG, PNG, or WebP from your device.
 
-Choosing the right canvas preset prevents your operating system from stretching or cropping your design after you apply it:
+## Sizes in the maker
+
+**Fit my screen** sets the size of the device you are using. The other sizes are under **2. Size & Crop**:
 
 <div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>
-<th>Preset / Use case</th>
-<th>Exact pixel size</th>
-<th>Aspect ratio</th>
-<th>Best design approach</th>
+<th>Screen</th>
+<th>Size</th>
+<th>Tip</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>4K UHD Desktop / TV</td>
+<td>4K monitor or TV</td>
 <td><code>3840x2160</code></td>
-<td>16:9</td>
-<td>Offset text slightly right or center-top to clear left desktop icons</td>
+<td>Keep text away from the column with your desktop icons</td>
 </tr>
 <tr>
-<td>QHD 27-inch Monitor</td>
+<td>QHD monitor</td>
 <td><code>2560x1440</code></td>
-<td>16:9</td>
-<td>Soft two-tone gradients or muted dark charcoal for coding and writing</td>
+<td>Common on 27-inch monitors</td>
 </tr>
 <tr>
-<td>Full HD Laptop / Monitor</td>
+<td>Full HD laptop or monitor</td>
 <td><code>1920x1080</code></td>
-<td>16:9</td>
-<td>Clean solid or subtle radial glow with crisp 100% scale</td>
+<td>Plain colors and simple gradients look clean here</td>
 </tr>
 <tr>
-<td>MacBook Retina (14&quot; / 16&quot;)</td>
-<td><code>3024x1964</code> / <code>3456x2234</code></td>
-<td>16:10</td>
-<td>Keep the top 74 px dark or uncluttered to blend the camera notch</td>
+<td>MacBook or 16:10 laptop</td>
+<td><code>2560x1600</code></td>
+<td>For the full resolution of a MacBook Pro, use Custom with <code>3024x1964</code> (14-inch) or <code>3456x2234</code> (16-inch)</td>
 </tr>
 <tr>
-<td>Ultrawide 34-inch</td>
+<td>Ultrawide monitor (21:9)</td>
 <td><code>3440x1440</code></td>
-<td>21:9</td>
-<td>Horizontal gradient sweeps or focal quote centered in the middle third</td>
+<td>Text in the middle third is easy to read</td>
 </tr>
 <tr>
-<td>Super Ultrawide / Dual 1440p</td>
+<td>Two monitors side by side (32:9)</td>
 <td><code>5120x1440</code></td>
-<td>32:9</td>
-<td>Place text on the left or right third so monitor bezels never split words</td>
+<td>Do not put text in the middle, where the two screens meet</td>
 </tr>
 <tr>
-<td>iPhone Lock Screen</td>
+<td>iPhone</td>
 <td><code>1290x2796</code></td>
-<td>19.5:9</td>
-<td>Keep typography between 40% and 78% vertical height below the clock</td>
+<td>Keep text below the clock, in the middle of the picture</td>
 </tr>
 <tr>
-<td>Android QHD+ Phone</td>
-<td><code>1440x3120</code></td>
-<td>20:9</td>
-<td>Add subtle side margins to accommodate home-screen parallax scrolling</td>
+<td>Android phone</td>
+<td><code>1440x3200</code></td>
+<td>Phones with other sizes scale it down</td>
+</tr>
+<tr>
+<td>iPad</td>
+<td><code>2048x2732</code></td>
+<td>Portrait; the iPad crops it when you turn it sideways</td>
+</tr>
+<tr>
+<td>Any other screen</td>
+<td>Custom</td>
+<td>480 to 5120 pixels per side</td>
 </tr>
 </tbody>
 </table>
 </div>
 
-If you are unsure which dimensions match your current device, check your true physical resolution first with our [Screen Resolution Finder](/tools/screen-resolution/).
+Not sure what you need? The [Screen Resolution Finder](/tools/screen-resolution/) shows the size of the screen you are on.
 
-## Four design techniques for professional, glare-free wallpapers
+## Four tips for a wallpaper that works every day
 
-1. **Prevent dark gradient banding:** Smooth transitions between dark navy and near-black often show horizontal stripes on standard 8-bit monitors. Adding a tiny amount of fine film grain or dithering breaks up step edges cleanly. Learn more in our [color banding fix guide](/guides/color-banding-fix/).
-2. **Respect UI safe zones:** Before placing a short mantra, date, or minimalist mark, leave clear breathing room for the Windows taskbar (bottom 48 px), macOS menu bar and Dock, or iOS Lock Screen clock (top 30%). Verify mobile placement inside our [Lock Screen Previewer](/tools/lock-screen-preview/).
-3. **Match your physical desk lighting:** Extract exact HEX codes from your favorite room accents or LED strips using our [Wallpaper Color Palette Matcher](/tools/wallpaper-color-palette/), then paste those values straight into your gradient stops for an instant unified desk theme.
-4. **Keep OLED screens true black when needed:** If you are building a battery-saving phone background, set the base color strictly to `#000000` and confirm the exported PNG percentage in our [AMOLED Black Checker](/tools/amoled-black-checker/).
+1. **Avoid stripes in dark gradients:** Slow changes between very dark colors can show visible bands. A little **Film grain** under **Look** hides them. More in our [color banding guide](/guides/color-banding-fix/).
+2. **Leave room for the system:** Turn on **Safe zone**, or switch the preview to **Desktop** or **Lock screen**, to see what sits on top of your picture. For phones, the [Lock Screen Previewer](/tools/lock-screen-preview/) also shows widgets.
+3. **Match your room or lights:** Get color codes from a picture with the [Wallpaper Color Palette Matcher](/tools/wallpaper-color-palette/) and set them as Color A and Color B.
+4. **Keep black really black:** Choose **OLED** under **Colors** and leave Film grain at zero, because grain adds light dots. You can check the saved file in the [AMOLED Black Checker](/tools/amoled-black-checker/).
 
-## Step-by-step: create a matched desktop and phone set in 60 seconds
+## Step by step: one design for desktop and phone
 
-1. Select your **desktop preset** (for example `3840x2160` or `5120x1440`) and pick a solid color, multi-stop gradient, or subtle textured backdrop.
-2. Add optional minimalist typography—keep quotes under 8 words so they stay scannable without cluttering the screen—and place them away from your icon column.
-3. Click **Download PNG** to save the lossless desktop master.
-4. Switch only the **canvas preset** to `1290x2796` (iPhone) or `1440x3120` (Android), adjust vertical text placement below the clock zone, and export the phone companion.
+1. **Pick a background** under **1. Photo**: one of our pictures, a color, or your own photo.
+2. **Set the size** under **2. Size & Crop**. For a photo, drag the picture in the preview or use **Zoom** to frame it.
+3. **Adjust the look** under **3. Look**: photo tone, brightness, soft focus, vignette, or grain.
+4. **Add a short line of text** under **4. Text**, if you want one. Choose a letter style, size, and color, then pick a position in the grid or drag the text in the preview.
+5. **Save it:** **Download wallpaper** saves the current size. **Download matching pair** saves a desktop and a phone version together.
 
-Prefer curated scenes instead of minimal gradients? Explore our [Matching Sets hub](/matching/), build a structured workspace grid with our [Desktop Icon Organizer](/tools/desktop-icon-organizer/), or create a goal-driven [2027 Vision Board Wallpaper](/tools/vision-board-2027/).
+Prefer a finished picture? See our [matching desktop and phone sets](/matching/). For labeled boxes behind your icons use the [Desktop Icon Organizer](/tools/desktop-icon-organizer/), and for a collage of goals the [2027 Vision Board Maker](/tools/vision-board-2027/).

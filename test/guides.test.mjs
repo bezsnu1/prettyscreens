@@ -197,7 +197,10 @@ test('guide datePublished and dateModified resolve deterministic historical date
   const staticMap = getStaticGuideDates();
   const resolved = guides.map((g) => {
     assert.ok(staticMap[g.id], `${g.file}: missing entry in src/data/guide-dates.json`);
-    return resolveGuideDates(g.id, undefined, ROOT);
+    const dates = resolveGuideDates(g.id, undefined, ROOT);
+    // Exact match with the static map: no git log, file mtime or build date may leak in.
+    assert.deepEqual(dates, staticMap[g.id], `${g.file}: dates must come from src/data/guide-dates.json`);
+    return dates;
   });
 
   for (const { published, modified } of resolved) {
@@ -210,10 +213,6 @@ test('guide datePublished and dateModified resolve deterministic historical date
     uniqueModified.size >= 2,
     `expected multiple historical dateModified values across guides, got only: ${[...uniqueModified].join(', ')}`,
   );
-  const today = new Date().toISOString().slice(0, 10);
-  const nonTodayCount = resolved.filter((r) => r.modified !== today).length;
-  assert.ok(
-    nonTodayCount >= Math.floor(guides.length / 2),
-    `expected most unchanged guides to keep historical dateModified instead of today (${today}), got ${nonTodayCount}/${guides.length}`,
-  );
+  const uniquePublished = new Set(resolved.map((r) => r.published));
+  assert.ok(uniquePublished.size >= 2, 'expected multiple historical datePublished values across guides');
 });

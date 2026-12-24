@@ -2,7 +2,7 @@
 title: "Dual-Monitor & Mixed Wallpaper Setup (PPI & Bezel Fix)"
 description: "Span 32:9 panoramas or align mixed dual monitors, vertical side screens, and bezel gaps with PPI scaling on Windows 11 and our free Wallpaper Splitter."
 h1: "Dual-monitor and mixed-screen wallpaper setup guide"
-lead: "Whether you run two identical 1440p displays, a 34-inch ultrawide beside a vertical coding monitor, or a 4K screen next to a 1080p laptop, clean alignment takes under a minute once you choose the right fit method: native spanning, physical PPI splitting with bezel-gap trimming, or color-matched per-monitor files."
+lead: "Whether you run two identical 1440p displays, a 34-inch ultrawide beside a vertical coding monitor, or a 4K screen next to a 1080p laptop, the first step is to choose the right method: native spanning, physical PPI splitting with bezel-gap trimming, or color-matched per-monitor files."
 breadcrumb: "Dual & Mixed Monitor Setup"
 group: "Desktop"
 badge: "Multi-Monitor"
@@ -19,7 +19,7 @@ faqs:
   - q: "How do I calculate the exact Bezel Gap in pixels between two monitors?"
     a: "Measure the combined width of both touching plastic bezels in millimeters (for example 14 mm, or 0.55 inches) and multiply by your primary monitor's PPI. On a 109 PPI 27-inch 1440p monitor, 0.55 x 109 equals about 60 pixels. Trimming 60 px between the left and right crops makes straight lines pass naturally behind the frames."
   - q: "Should I use Windows Span mode on a 34-inch ultrawide beside a vertical side monitor?"
-    a: "No. Span treats the entire desktop as one wide rectangle, creating invisible dead zones and stretching or slicing the scene unevenly. Either export two pre-aligned native crops with our Vertical + Horizontal Splitter or assign two separate native wallpapers in Fill mode."
+    a: "No. Span treats the entire desktop as one wide rectangle, so part of the picture falls into the empty area beside the shorter screen and the scene is cut unevenly. Either export two pre-aligned native crops with our Vertical + Horizontal Splitter or assign two separate native wallpapers in Fill mode."
   - q: "How do I set two different wallpapers on dual monitors in Windows 11?"
     a: "Open Settings -> Personalization -> Background, choose Picture, and click Browse photos twice so both files appear under Recent images. Right-click the first thumbnail and choose Set for monitor 1, right-click the second and choose Set for monitor 2, and keep Choose a fit set to Fill."
   - q: "How do I span one continuous wallpaper across two monitors on macOS?"
@@ -124,7 +124,7 @@ Use these starting values in our free [Dual-Monitor Wallpaper Splitter](/tools/d
 <tr>
 <td>34&quot; ultrawide + 27&quot; vertical QHD</td>
 <td>110 + 109 PPI</td>
-<td><code>50–72 px</code></td>
+<td><code>52–72 px</code></td>
 <td><a href="/resolution/3440x1440/">3440x1440</a> + Portrait QHD</td>
 </tr>
 <tr>
@@ -142,20 +142,20 @@ Unsure of your native pixels under 125% or 150% scaling? Check both displays fir
 ## Step-by-step: align mixed monitors locally with the Splitter
 
 1. Open the [Dual-Monitor Wallpaper Splitter](/tools/dual-monitor-splitter/) (or the [Stacked Monitor Splitter](/tools/stacked-monitor-wallpaper-splitter/) for top-and-bottom mounts) and load a bezel-safe scene or drop your own 4K/5K file onto the local canvas.
-2. Enter each monitor's **native physical pixels** and **diagonal inches** (`27"` and `24"`), or pick a one-click desk preset. The tool matches physical scale automatically.
-3. Drag the screens in **2D Arrange Screens** mode (or adjust **Vertical Offset**) until the preview boxes mirror your physical desk layout, then set **Bezel Gap** between `40 px` and `100 px` to hide the frame width behind the seam.
+2. Enter each monitor's **native physical pixels** and **diagonal inches** (`27"` and `24"`), or pick a one-click desk preset. For mixed sizes, check that **Match physical screen size (inches / PPI)** is on.
+3. Drag the screens in **Arrange Screens** mode (or adjust **Vertical offset**) until the preview boxes mirror your physical desk layout, then set **Bezel Gap Trim** between `40 px` and `100 px` to hide the frame width behind the seam.
 4. Click **Download All (.ZIP)**, extract `01-left` and `02-right` to a permanent Pictures folder, and apply them per monitor in **Fill** mode (never Span).
 
 ### Applying separate files on Windows 11 (and macOS pointer)
 
-- **Windows 11:** Open **Settings -> Personalization -> Background**, set mode to **Picture**, and click **Browse photos** twice so both files appear under **Recent images**. Right-click `01-left` -> **Set for monitor 1**, right-click `02-right` -> **Set for monitor 2**, and keep **Choose a fit** on **Fill**. See our [Windows 11 wallpaper guide](/guides/windows-11/) and [virtual desktop guide](/guides/wallpaper-per-virtual-desktop/) for extra display controls.
+- **Windows 11:** Open **Settings -> Personalization -> Background**, set mode to **Picture**, and click **Browse photos** twice so both files appear under **Recent images**. Right-click `01-left` -> **Set for monitor 1**, right-click `02-right` -> **Set for monitor 2**, and keep **Choose a fit** on **Fill**. If you use several virtual desktops, Windows [does not support a separate picture per monitor](https://support.microsoft.com/en-us/windows/experience/personalization/change-the-desktop-background-in-windows), so close the extra desktops first. See our [Windows 11 wallpaper guide](/guides/windows-11/) and [virtual desktop guide](/guides/wallpaper-per-virtual-desktop/) for extra display controls.
 - **macOS:** Because macOS has no native Span mode and binds wallpapers to individual Mission Control Spaces with Retina scaling, follow our dedicated [macOS Dual-Monitor Span Fix guide](/guides/macos-dual-monitor-span-wallpaper-fix/).
 
 ## Five design tips for a calm multi-screen desk
 
 - **Keep focal subjects off the seam:** Choose bezel-safe scenes with open sky, dark OLED negative space, or still water across the center gap.
 - **Pair mixed panels by color family:** When using two independent scenes (such as a 34-inch [ultrawide](/ultrawide/) plus a [vertical monitor](/guides/vertical-portrait-monitor-wallpapers/)), pick both from the same [color family](/color/) so moving your eyes across screens feels effortless.
-- **Hide OLED vs. IPS contrast differences:** If your main monitor is OLED and your side screen is IPS, deep charcoal or [AMOLED dark wallpapers](/collections/amoled-dark/) mask backlight-glow differences far better than bright white scenes.
+- **Hide OLED vs. IPS contrast differences:** An IPS screen glows faintly where an OLED is fully off, so pure black shows the difference most. A mid-dark picture in charcoal or a muted color hides it better. Start with our [dark wallpapers](/dark/).
 - **Protect desktop icon readability:** Keep calm negative space on your primary monitor where shortcuts live; see [wallpapers for desktop icons](/guides/wallpaper-for-desktop-icons/).
 - **Running three displays?** Use our [triple-monitor setup guide](/guides/triple-monitor-wallpaper-setup-guide/) and [Triple-Monitor Splitter](/tools/triple-monitor-splitter/).
 

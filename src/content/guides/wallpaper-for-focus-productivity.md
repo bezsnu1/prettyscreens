@@ -16,11 +16,11 @@ picks:
 quickAnswer: "Choose a low-noise, muted-palette wallpaper with large calm zones (misty fjords, matte limewash plaster, soft dark slate, or sage botanicals) and zero bright central clutter. Quiet backgrounds reduce visual micro-distractions when switching windows and make desktop files or mobile widgets effortless to find."
 faqs:
   - q: "Which wallpaper colors are least distracting for coding, writing, and studying?"
-    a: "Desaturated sage green, slate blue, warm travertine beige, and matte charcoal sit comfortably in peripheral vision without triggering the attention response caused by bright neon reds, yellows, or busy collages."
+    a: "Muted sage green, slate blue, warm beige and charcoal are easy to ignore while you work. Bright neon reds and yellows, or a busy collage, pull the eye more."
   - q: "How can I set up my phone wallpaper to reduce mindless scrolling?"
-    a: "Use a calm dark minimal or AMOLED wallpaper on your Home Screen, keep only four to six essential tools on page one, and link a quiet monochrome Lock Screen to your daytime Work or Study Focus."
+    a: "Use a calm dark minimal or AMOLED wallpaper on your Home Screen, keep only four to six essential tools on page one, and on iPhone link a quiet Lock Screen to your Work Focus."
   - q: "Do motivational quote wallpapers help focus or add clutter?"
-    a: "One short, specific 3-to-8-word goal on a phone Lock Screen works as a quick cue, whereas desktop monitors with open windows and folder icons stay cleaner with word-free minimalist or nature photography."
+    a: "One short, specific 3-to-8-word goal on a phone Lock Screen works as a quick cue, whereas desktop monitors with open windows and folder icons stay cleaner with word-free minimalist or nature scenes."
 faqId: "focus-productivity-faq-heading"
 ---
 
@@ -41,13 +41,13 @@ A phone wallpaper cannot stop you from scrolling, but it can stop making the loc
 
 ## Words on your wallpaper: helpful or just decoration?
 
-A single short line, such as your current goal, can work as a reminder because you see it often. Use one line, not a list, and change it when the goal changes; after a few weeks people stop seeing text that never changes. Browse [motivation wallpapers](/motivation/) or write your own with the [quote wallpaper maker](/motivation/create/). The [guide to adding text](/guides/add-text-to-wallpaper/) covers safe areas.
+A single short line, such as your current goal, can work as a reminder because you see it often. Use one line, not a list, and change it when the goal changes; after a few weeks people stop seeing text that never changes. The [discipline wallpapers](/motivation/discipline/) are short lines about starting and keeping your word. Browse all [motivation wallpapers](/motivation/) or write your own with the [quote wallpaper maker](/motivation/create/). The [guide to adding text](/guides/add-text-to-wallpaper/) covers safe areas.
 
 ## Habits that matter more than the image
 
 1. **Clear your desktop.** Ten files on a pretty background is still clutter. Move them into one folder.
 2. **Turn off non-essential notifications.** They pull your attention far more than any wallpaper.
-3. **Use a dedicated focus mode.** Focus on iPhone and Mac, Do Not Disturb or Focus mode on Android, and Focus Assist on Windows can switch lock screens or silence apps while you work.
+3. **Use a dedicated focus mode.** Focus on iPhone and Mac, Focus mode or Do Not Disturb on Android, and Focus on Windows 11 can all silence notifications while you work. On iPhone a Focus can also switch to its own Lock Screen, as the [Focus lock screens guide](/guides/iphone-focus-lock-screens/) explains.
 4. **Rotate rarely.** A changing slideshow is fun but distracting while you work; keep a still image for work hours. See the [rotation guide](/guides/rotate-wallpapers/) if you still want variety.
 
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">

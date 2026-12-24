@@ -2,7 +2,7 @@
 title: "Always-On Display Wallpaper: What Looks Good Dimmed"
 description: "How always-on displays dim your lock screen on iPhone, Pixel, and Samsung, and which wallpapers stay readable and battery-friendly asleep."
 h1: "Always-on display wallpapers: what still looks good when the screen is dimmed"
-lead: "Newer phones never fully switch off. They keep the clock, and often a darkened copy of your wallpaper, on screen all day. A picture that is stunning at full brightness can turn into a muddy grey smear at 5% brightness. Here is how the dimmed mode works and how to pick a wallpaper that survives it."
+lead: "Many newer phones keep the clock on screen while they are locked, and some also show a darkened copy of your wallpaper. A picture that is stunning at full brightness can turn into a muddy grey smear when it is dimmed. Here is how the dimmed mode works and how to pick a wallpaper that survives it."
 breadcrumb: "Always-on display wallpaper"
 group: "Phone"
 badge: "Phone · 4 min"
@@ -14,14 +14,14 @@ picks:
   mode: "preset"
   device: "phone"
   tone: "amoled"
-quickAnswer: "Pick a wallpaper with mostly true black or deep dark tones and one clear, gentle mid-tone silhouette in the lower half so your Always-On Display stays readable and saves OLED battery when dimmed to 5% brightness. Avoid busy mid-grey textures, bright white skies, and fine high-contrast patterns behind the clock."
+quickAnswer: "Pick a mostly black or very dark wallpaper with one clear subject in the lower half, and keep the area behind the clock plain. It stays readable when dimmed and uses less power on an OLED screen. To show or hide the wallpaper, open Settings, Display & Brightness, Always On Display on an iPhone, or Settings, Lock screen and AOD, Always On Display on a Samsung Galaxy. Most Pixels show only the clock on black."
 faqs:
   - q: "Why does my lock-screen wallpaper look muddy or grey on Always-On Display?"
     a: "When iPhone or Samsung Galaxy dims the lock screen for Always-On Display, bright and mid-grey photos compress into a flat, low-contrast haze. Wallpapers built around deep #000000 black with one crisp sunlit ridge, planet arc, or glass edge keep clean shape even when heavily dimmed."
   - q: "Does showing a wallpaper on Always-On Display drain battery faster?"
-    a: "Yes, lighting every pixel on an Always-On OLED panel uses noticeably more power than pure black. Choosing a mostly pitch-black AMOLED wallpaper (or toggling off Show Wallpaper in iOS Display & Brightness -> Always On Display) keeps most subpixels powered off."
+    a: "Yes, lighting every pixel on an Always-On OLED panel uses more power than pure black. Choosing a mostly pitch-black AMOLED wallpaper (or toggling off Show Wallpaper in iOS Display & Brightness -> Always On Display) keeps most subpixels powered off."
   - q: "Can an Always-On Display wallpaper cause OLED burn-in?"
-    a: "Modern phones periodically shift the clock and dim the panel automatically to protect OLED pixels. Using low-glare dark wallpapers without harsh pure-white lines pinned behind the clock reduces uneven pixel wear even further."
+    a: "It is unlikely. The picture is dimmed, and Samsung says its Always On Display does not cause burn-in because the image shifts slightly over time. A dark wallpaper also lights fewer pixels than a bright one."
 faqId: "aod-wallpaper-faq-heading"
 ---
 
@@ -29,9 +29,9 @@ faqId: "aod-wallpaper-faq-heading"
 
 The details depend on the phone and the software version, so check your own settings, but the pattern is similar everywhere:
 
-- **iPhone 14 Pro and newer.** The lock screen stays lit at a very low brightness and refresh rate. The wallpaper is darkened heavily, and the clock and widgets stay visible. In Settings, under *Display & Brightness* → *Always On Display*, you can switch off *Show Wallpaper* and *Show Notifications* so the screen goes almost black instead.
-- **Pixel and other Android phones.** Most show a black screen with a clock and notification icons; recent versions can also show a dimmed wallpaper. Look in *Display* → *Lock screen* for the always-on options.
-- **Samsung Galaxy.** Always On Display has its own clock styles and can show a picture or your lock screen wallpaper, depending on One UI version. The settings live under *Lock screen* → *Always On Display*.
+- **iPhone.** It works on the Pro models since the iPhone 14 Pro, and on the iPhone 17, iPhone Air and iPhone Duo. The wallpaper is darkened, and the clock and widgets stay visible. In **Settings → Display & Brightness → Always On Display** you can turn off **Show Wallpaper** and **Show Notifications**. Since iOS 26 there is also **Blur Wallpaper Photo**.
+- **Google Pixel.** Most models show the clock and notification icons on black. Google lists the option to keep the wallpaper only for the Pixel 10 Pro and 10 Pro XL: **Settings → Display & touch → Always-on display → Show lock screen wallpaper**.
+- **Samsung Galaxy.** Open **Settings → Lock screen and AOD → Always On Display**. On phones such as the S24 and S25, **Show Lock screen wallpaper** keeps your picture visible, and **Erase background** removes the background from a supported image. On older versions the menu is called **Lock screen**.
 
 Whatever the phone does, one rule holds: when the picture is dimmed, **dark areas stay dark and mid-tones sink towards black**. Only the brightest parts keep any colour.
 
@@ -39,7 +39,7 @@ Whatever the phone does, one rule holds: when the picture is dimmed, **dark area
 
 1. **One clear bright subject on a dark field.** A lit window, a moon, a neon sign or a single flower against shadow still reads as a shape when dimmed. A foggy forest with similar tones everywhere becomes a grey patch.
 2. **A calm top third.** The clock sits there, and on an always-on screen it is the main content. Keep the area behind it free of bright detail.
-3. **Large true-black areas.** On OLED screens black pixels are switched off, so a dark picture uses almost no power and cannot cause uneven wear. See the [AMOLED battery guide](/guides/oled-burn-in/) and the [burn-in guide](/guides/oled-burn-in/) for the numbers.
+3. **Large true-black areas.** On OLED screens black pixels are switched off, so a dark picture uses less power and those pixels do not wear. The [AMOLED battery and burn-in guide](/guides/oled-burn-in/) has the numbers.
 4. **Warm or saturated colours over pale pastels.** Pale, low-contrast pictures lose the most when darkened. Deep blues, ambers and reds keep their character.
 
 ## What to avoid

@@ -10,20 +10,20 @@ indexTitle: "Wallpapers for Light and Dark Mode"
 summary: "Four traits of a wallpaper that works in both themes, and how iPhone, Android, Mac, Windows and GNOME dim or switch it."
 order: 39
 articleClass: "prose"
-quickAnswer: "For one wallpaper that works in both Light and Dark Mode, choose balanced mid-tone photography (misty sage forests, twilight lakes, dusk architecture, or brushed slate) avoiding pure white glares and pitch-black extremes. Alternatively, pair a warm daylight minimal wallpaper with a dark OLED scene using iPhone Focus or OS theme presets."
+quickAnswer: "For one wallpaper that works in both Light and Dark Mode, choose a calm picture of medium brightness, such as a misty forest, a lake at dusk, or grey stone. Avoid large pure white or pure black areas. If you prefer two pictures, one for day and one for night, link a second Lock Screen to a Focus on iPhone, or save two themes in Windows 11."
 faqs:
   - q: "Does switching to Dark Mode automatically darken my custom wallpaper?"
-    a: "On iPhone and Android (Dim wallpaper in Dark theme), the OS can slightly lower wallpaper brightness, while Windows 11 and macOS only switch custom photos automatically if you assign separate themes, Focus modes, or dynamic wallpaper pairs."
+    a: "Usually not. Windows 11 and macOS leave your own picture as it is, and Apple's iPhone guide lists no dimming switch for your own picture. Many Samsung Galaxy phones have an option to dim the wallpaper in Dark mode, and Pixel phones can dim it in Bedtime mode."
   - q: "Which single wallpaper colors look good in both Light Mode and Dark Mode?"
-    a: "Muted mid-tones such as blue-hour twilight, sage and emerald moss, weathered travertine in soft shadow, and warm dusk horizons keep white and dark UI chrome balanced without glaring in a dark room."
+    a: "Muted, medium-bright colors such as evening blue, sage green, moss, warm stone, and dusk orange. Both white and dark labels stay readable on them, and they do not glare in a dark room."
   - q: "How do I automate a daylight wallpaper at 8 AM and an AMOLED dark wallpaper at sunset on iPhone?"
-    a: "Create two Lock Screen pairs and link the dark one to a scheduled Evening or Sleep Focus in Settings -> Focus -> Add Schedule -> Sunset to Sunrise so your phone flips themes hands-free."
+    a: "Make two Lock Screens, one light and one dark. Then open Settings -> Focus, choose a Focus such as Sleep or Personal, select the dark Lock Screen for it, and tap Add Schedule to set the hours. The dark one appears while that Focus is on. A Focus also silences notifications, so check which people and apps are allowed."
 faqId: "light-dark-mode-faq-heading"
 ---
 
 ## What changes when the theme changes
 
-Light mode puts dark text and icons on a bright interface; dark mode flips that. The wallpaper sits underneath both, so two things matter: whether labels stay readable on top of it, and whether its brightness fits the room you are in. A bright wallpaper in a dark room at night is the most common complaint, and dark mode alone does not fix it.
+Light mode puts dark text and icons on a bright interface; dark mode flips that. The wallpaper sits underneath both, so two things matter: whether labels stay readable on top of it, and whether its brightness fits the room you are in. A bright wallpaper can glare in a dark room at night, and dark mode alone does not always fix it.
 
 ## Four traits of a wallpaper that works in both modes
 
@@ -42,23 +42,25 @@ If you want the wallpaper itself to switch, choose a pair that clearly belongs t
 
 ### iPhone
 
-In **Settings → Wallpaper** you can turn on **Dark Appearance Dims Wallpaper**. With it, iOS lowers the brightness of your picture whenever dark mode is active, so one image works day and night. This applies to your own photos too. Steps for setting the picture itself are in the [iPhone guide](/guides/iphone/).
+Some of Apple's own backgrounds have a light and a dark version. Touch and hold the Lock Screen, tap **Customize**, and look for the button that switches between them. Your own picture has only one version, so choose one with the traits above.
+
+To see a different picture in the evening, make a second Lock Screen and link it to a Focus with a schedule. Our [Focus lock screens guide](/guides/iphone-focus-lock-screens/) has the steps. Dark Mode itself has its own schedule: **Settings → Appearance → Automatic → Options**, or **Settings → Display & Brightness** in iOS 26 and earlier. Steps for setting the picture are in the [iPhone guide](/guides/iphone/).
 
 ### Android
 
-On Pixel phones open **Wallpaper & style** and look for **Darken wallpaper in Dark theme**. Samsung Galaxy phones have a similar dimming option under the dark mode settings, covered in the [Samsung guide](/guides/samsung/). Both keep a single picture and only lower its brightness. See also the [Android guide](/guides/android/).
+On Pixel phones, Bedtime mode has a **Dim the wallpaper** switch under **Screen options at bedtime**. Many Samsung Galaxy phones can dim the wallpaper whenever Dark mode is on. The name and place of that option differ between versions; see the [Samsung guide](/guides/samsung/). Both keep the same picture and only make it darker. See also the [Android guide](/guides/android/).
 
 ### Mac
 
-Open **System Settings → Wallpaper**. Apple's dynamic wallpapers shift between light and dark versions with the system appearance or the time of day. Your own photos stay as they are, so choose one with the mid-range traits above. The [macOS guide](/guides/macos/) has the full steps.
+Open **System Settings → Wallpaper**. Apple's dynamic wallpapers get brighter or darker with the time of day, and some also have a still light and dark version. Your own photos stay as they are, so choose one with the mid-range traits above. The [macOS guide](/guides/macos/) has the full steps.
 
 ### Windows 11
 
-Windows does not swap a custom picture when you change the colour mode. The built-in **Windows (light)** and **Windows (dark)** themes in **Settings → Personalization → Themes** include a matching wallpaper for each mode. For your own pair you can save two themes and switch between them, or use a free third-party tool that changes the wallpaper along with the mode. Basics are in the [Windows 11 guide](/guides/windows-11/); you can also [rotate wallpapers automatically](/guides/rotate-wallpapers/) on a schedule.
+Windows does not swap a custom picture when you change the colour mode. The built-in **Windows (light)** and **Windows (dark)** themes in **Settings → Personalization → Themes** include a matching wallpaper for each mode. For your own pair, save two themes and switch between them. Microsoft's free PowerToys has a tool called [Light Switch](https://learn.microsoft.com/en-us/windows/powertoys/light-switch) that turns dark mode on at sunset or at a set time, but its settings do not include the wallpaper. Basics are in the [Windows 11 guide](/guides/windows-11/); you can also [rotate wallpapers automatically](/guides/rotate-wallpapers/) on a schedule.
 
 ### GNOME on Linux
 
-Recent GNOME versions let you set a separate picture for the dark style, so a light and a dark wallpaper switch with the system style. Other desktops vary; see the [Linux guide](/guides/linux/).
+Most wallpapers that come with GNOME have a light and a dark version and follow the style you choose under **Appearance**. GNOME also stores a separate picture for the dark style, which you can set with a command from our [Linux guide](/guides/linux/). Other desktops vary.
 
 ## Dark mode and OLED screens
 

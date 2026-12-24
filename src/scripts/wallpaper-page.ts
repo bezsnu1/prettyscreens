@@ -1,5 +1,6 @@
 import { getSearchIndexUrl, trackHit } from './shared';
 import { handleCrossOriginDownload } from './download-helper';
+import { paintWithFilter } from '../lib/canvas-filter';
 import { trackLocalTaste, type TasteSignalInput } from '../lib/home-rank';
 import {
   matchesContextPill,
@@ -540,9 +541,9 @@ if (sizeSelect && dlPrimary) {
       if (blurPx > 0) {
         const r = Math.max(1, Math.round(blurPx * (targetW / 1200)));
         const pad = r * 2;
-        ctx.filter = `blur(${r}px)`;
-        ctx.drawImage(image, sx, sy, sw, sh, -pad, -pad, targetW + pad * 2, targetH + pad * 2);
-        ctx.filter = 'none';
+        paintWithFilter(ctx, `blur(${r}px)`, targetW, targetH, (p) =>
+          p.drawImage(image, sx, sy, sw, sh, -pad, -pad, targetW + pad * 2, targetH + pad * 2),
+        );
       } else {
         ctx.drawImage(image, sx, sy, sw, sh, 0, 0, targetW, targetH);
       }

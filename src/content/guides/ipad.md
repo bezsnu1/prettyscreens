@@ -21,13 +21,13 @@ picks:
       minWidth: 3840
       offset: 6
       limit: 6
-quickAnswer: "Because iPads use a squarer 4:3 screen that rotates between portrait and landscape, download a large 4K landscape file (3840x2160) or 2048x2732+ tablet crop with a centered subject and generous outer margin, save it to Photos, and test both orientations inside Settings -> Wallpaper before tapping Add."
+quickAnswer: "Save the picture to Photos, then open Settings -> Wallpaper -> Add New Wallpaper -> Photos. Choose the picture, pinch and drag to frame it, and tap Add. Use a large landscape file (4K, 3840x2160) with the subject in the middle and empty space around it. iPad screens are close to 4:3 and turn, so the sides are cut off when you hold the iPad upright."
 faqId: "ipad-faq-heading"
 faqs:
   - q: "Why does a phone wallpaper look hugely zoomed in on an iPad?"
-    a: "Phone wallpapers are narrow 9:19.5 strips. When you rotate an iPad to landscape, iPadOS has to enlarge that narrow strip until its width covers the wide 4:3 screen, leaving only a tiny blurred slice of the middle. Always start from a 4K landscape or square-friendly image."
+    a: "Phone wallpapers are tall, narrow strips. When you turn an iPad to landscape, the strip has to be enlarged until its width covers the wide screen, so you see only a soft slice of the middle. Start from a 4K landscape picture instead."
   - q: "What wallpaper resolution keeps a 12.9-inch or 13-inch iPad Pro sharp?"
-    a: "A 13-inch iPad Pro runs at 2752x2064 (and 12.9-inch models at 2732x2048). Any true 4K (3840x2160) landscape wallpaper or dedicated 2732x2732 / 2048x2732 tablet download provides plenty of pixels for crisp rotation."
+    a: "The 13-inch iPad Pro has 2752x2064 pixels and the 12.9-inch models have 2732x2048. A 4K landscape file (3840x2160) covers both without enlarging when you hold the iPad in landscape. Upright, it is enlarged by about a quarter, so pictures with soft light or simple shapes look cleanest. A phone wallpaper is enlarged much more."
   - q: "Can I set a different Lock Screen and Home Screen wallpaper on iPadOS?"
     a: "Yes. In iPadOS 17 and newer, open Settings -> Wallpaper -> Add New Wallpaper, frame your Lock Screen photo, tap Add, and tap Customize Home Screen to apply a soft Blur or select a quieter minimal image behind your app grid."
 ---
@@ -38,16 +38,17 @@ iPad screens are close to 4:3, much squarer than a phone or a 16:9 monitor. When
 
 ## Step 2: Download the largest size
 
-1. Open a wallpaper in Safari on your iPad and tap **Download**.
-2. Expand **More sizes** and choose the largest size (**4K monitor** for landscape images). The 12.9-inch and 13-inch iPad Pro use 2048×2732 pixels, so a 4K image has enough detail in both orientations. For an exact file, pick **iPad / tablet** (2048×2732).
+1. Open a landscape wallpaper in Safari on your iPad and expand **More sizes**.
+2. Choose **4K monitor** if it is listed, then tap **Download**. It is the best choice if you turn your iPad. The **iPad / tablet** size (2048×2732) is an upright cut of the same picture. Use it only if you always hold the iPad upright, because it leaves out the sides and adds no detail.
 3. Tap the download arrow in Safari's toolbar, open the image, tap **Share** and choose **Save Image** so it appears in the **Photos** app.
 
 ## Step 3: Set it as your wallpaper
 
 1. Open **Settings → Wallpaper** and tap **Add New Wallpaper**.
 2. Tap **Photos** and select the image you saved.
-3. Pinch and drag to frame it. Rotate the iPad while editing to check both orientations.
+3. Pinch and drag to frame it, with the subject in the middle.
 4. Tap **Add**, then choose **Set as Wallpaper Pair** to use it on both screens, or **Customize Home Screen** to pick a different home-screen look.
+5. Turn the iPad and look at the wallpaper both ways. If the subject is cut off in one of them, frame it again or pick a picture with more space around the subject.
 
 On older iPadOS versions without lock-screen customization, the path is **Settings → Wallpaper → Choose a New Wallpaper → All Photos**, then **Set Lock Screen**, **Set Home Screen** or **Set Both**.
 
@@ -63,8 +64,12 @@ To cover the screen in both orientations, iPadOS needs an image that is wider th
 
 ## Common iPad screen sizes
 
-- **iPad Pro 12.9″ / 13″:** 2048×2732 or larger
-- **iPad Pro 11″, iPad Air:** around 1640×2360 to 1668×2420
-- **iPad mini:** 1488×2266
+Sizes are in landscape, width first.
 
-Any 4K landscape wallpaper covers all of these. For the exact size of your model, check the [screen resolution guide](/guides/screen-resolutions/). If an image turns soft after setting it, the [blurry wallpaper fix](/guides/blurry-wallpaper-fix/) walks through the usual causes, and [wallpaper zoomed or cropped](/guides/wallpaper-zoomed-or-cropped/) explains why the wrong part of a picture can show.
+- **iPad Pro 13″:** 2752×2064
+- **iPad Pro 12.9″ and iPad Air 13″:** 2732×2048
+- **iPad Pro 11″:** 2420×1668, or 2388×1668 before the M4 model
+- **iPad Air 11″ and iPad (A16):** 2360×1640
+- **iPad mini 8.5″:** 2316×1512. The 8.3″ model is 2266×1488
+
+A 4K landscape wallpaper covers all of these in landscape. Held upright, it is enlarged by about 27% on the 13-inch Pro, 12% on the 11-inch Pro and less on the smaller models. For the exact size of your model, check the [screen resolution guide](/guides/screen-resolutions/). If an image turns soft after setting it, the [blurry wallpaper fix](/guides/blurry-wallpaper-fix/) walks through the usual causes, and [wallpaper zoomed or cropped](/guides/wallpaper-zoomed-or-cropped/) explains why the wrong part of a picture can show.

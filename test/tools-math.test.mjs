@@ -149,6 +149,13 @@ test('analyzeScreenMetrics detects Retina MacBooks, 4K Windows 150% DPI, ultrawi
   assert.equal(classifyScreenProfile(5120, 1440), 'dual');
 });
 
+test('analyzeScreenMetrics tells near-identical MacBook Pro panels apart', () => {
+  for (const [w, h] of [[1512, 982], [1512, 993], [1728, 1117], [1736, 1133]]) {
+    const { physicalW, physicalH } = analyzeScreenMetrics({ screenWidth: w, screenHeight: h, viewportWidth: w, viewportHeight: h - 90, dpr: 2 });
+    assert.deepEqual([physicalW, physicalH], [w * 2, h * 2]);
+  }
+});
+
 test('computeMultiSplitLayout handles triple monitors, stacked top/bottom, physical PPI scaling, vertical offset, flipH, and sharpness', () => {
   // 1. Triple 1440p with dual bezel gaps (50px each)
   const triple = computeMultiSplitLayout({

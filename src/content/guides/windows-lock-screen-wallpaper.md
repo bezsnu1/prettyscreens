@@ -13,12 +13,12 @@ articleClass: "prose"
 picks:
   mode: "preset"
   device: "desktop"
-quickAnswer: "Open Settings -> Personalization -> Lock screen, switch 'Personalize your lock screen' from Windows Spotlight to Picture, browse to a permanent folder containing a native 16:9 or 4K image, and turn off 'Get fun facts, tips, tricks, and more on your lock screen' for a clean text-free view."
+quickAnswer: "Open Settings -> Personalization -> Lock screen and set 'Personalize your lock screen' (called Background on Windows 10) to Picture. Then choose an image from a permanent folder. For a clean view, turn off 'Get fun facts, tips, tricks, and more on your lock screen', and on Windows 11 also set Widgets to Off."
 faqs:
   - q: "How do I make my custom lock-screen wallpaper also appear behind the Windows password/PIN sign-in prompt?"
-    a: "In Settings -> Personalization -> Lock screen, turn on 'Show the lock screen background picture on the sign-in screen'. Windows applies a gentle acrylic blur over that exact photo while you type your PIN."
+    a: "In Settings -> Personalization -> Lock screen, turn on 'Show the lock screen background picture on the sign-in screen'. The same photo then appears behind the PIN or password box, slightly blurred."
   - q: "How do I remove promotional 'fun facts and tips' boxes floating over my Windows 11 lock-screen photo?"
-    a: "Once you switch Personalize your lock screen from Windows Spotlight to Picture or Slideshow, uncheck the 'Get fun facts, tips, tricks, and more on your lock screen' box right underneath."
+    a: "Switch Personalize your lock screen from Windows Spotlight to Picture or Slideshow, then untick 'Get fun facts, tips, tricks, and more on your lock screen' right underneath. Weather and other small cards are a separate setting: on the same page, set Widgets to Off."
   - q: "What wallpaper framing keeps the Windows 11 lock-screen clock clearest?"
     a: "Windows 11 centers a bold white clock in the upper third of the display, so landscapes, twilight ridges, and dark architectural frames with calm upper skies keep the time legible from across the room."
 faqId: "windows-lock-screen-faq-heading"
@@ -43,13 +43,15 @@ Press <kbd>Win</kbd> + <kbd>L</kbd> to lock the PC and check the result straight
 
 ## Why Spotlight keeps coming back
 
-Windows Spotlight downloads a new Microsoft picture every day and adds small tips on top. If you want only your own images, switch the lock screen to **Picture** or **Slideshow**. The same page has a toggle for lock screen status and tips, which you can turn off if you dislike the extra widgets.
+Windows Spotlight downloads a new Microsoft picture every day and adds small tips on top. If you want only your own images, switch the lock screen to **Picture** or **Slideshow**. Then untick **Get fun facts, tips, tricks, and more on your lock screen** on the same page.
+
+Weather and other cards are a separate setting. On Windows 11, set **Widgets** to **Off**. On Windows 10, set **Choose one app to show detailed status on the lock screen** to **None** and remove the quick status apps you do not want.
 
 ## Which picture works behind the clock
 
-- **Calm space near the top.** The clock and date sit in the upper half. A busy sky or a bright sun right there makes the white text hard to read.
+- **Calm space behind the clock.** Windows 11 shows the clock and date at the top centre. Windows 10 puts them at the bottom left. A busy sky or a bright sun right there makes the white text hard to read.
 - **Darker or mid-tone images.** Lock screen text is white, so deep blues, forests and night scenes need no extra effort. Very bright pictures fade the clock.
-- **Keep the sign-in box in mind.** The user picture and password field are centred near the bottom half, so avoid important details exactly in the middle.
+- **Keep the sign-in box in mind.** The user picture and password field sit in the middle of the screen, so avoid important details exactly there.
 - **Use the native size.** A 16:9 or 16:10 file at your screen's resolution is cropped least. See [aspect ratios explained](/guides/aspect-ratios/).
 
 ## A matching set

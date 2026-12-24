@@ -12,7 +12,7 @@ order: 74
 article:
   headline: "How to Use a Wallpaper as a PowerPoint or Google Slides Background"
   description: "Use a wallpaper as a slide background in PowerPoint, Google Slides and Keynote: the right size, how to set it on the master, keeping text readable and avoiding a heavy file."
-quickAnswer: "Use a 16:9 landscape picture of 1920x1080 or larger, calm and low in contrast, and set it on the slide master so every slide inherits it. In PowerPoint choose Design > Format Background > Picture or texture fill; in Google Slides choose Slide > Change background > Image. Add a transparency or dark overlay behind text, and test the deck on the projector or screen you will really use."
+quickAnswer: "PowerPoint: choose Design > Format Background > Picture or texture fill > Insert, pick the file, then Apply to All. Google Slides: choose Slide > Change background, click Choose next to Image, then Done for one slide or Add to theme for all of them. Use a calm 16:9 picture. 1920x1080 is enough for most screens. If the text is hard to read, put a translucent dark or light panel behind it."
 picks:
   mode: "preset"
   device: "desktop"
@@ -28,9 +28,9 @@ faqs:
   - q: "Should I insert a 1080p or 4K wallpaper into PowerPoint and Google Slides?"
     a: "Use the 1920x1080 (Full HD 16:9) download for everyday multi-slide decks so presentation files stay fast and lightweight under email limits, and reserve 3840x2160 (4K) for a hero title slide shown on a large 4K display."
   - q: "How do I keep slide text readable from the back of a bright conference room?"
-    a: "Apply the wallpaper inside View -> Slide Master, add a 35% to 55% dark or light translucent rectangle/transparency wash in Format Background, and stick to bold sans-serif headings with high contrast."
+    a: "Use a calm picture and soften it. In PowerPoint, raise the Transparency slider in Format Background. In any app, you can place a translucent dark or light rectangle between the picture and the text. Then use large, bold headings that contrast clearly with the background."
   - q: "Why did my dark slide wallpaper look washed out on a meeting-room projector?"
-    a: "Conference projectors struggle with subtle near-black shadow detail in sunlit rooms. Test projector decks with medium-dark slate, deep navy, or warm neutral linen backgrounds rather than subtle pitch-black gradients."
+    a: "A projector cannot show true black in a lit room, so near-black shadow detail turns grey. For projector decks, use a mid-tone or light background with clear contrast to the text, and test it in the room before you present."
 faqId: "slides-background-faq-heading"
 ---
 
@@ -45,23 +45,29 @@ Our [minimal](/minimal/) and [dark](/dark/) collections are good starting points
 
 ## PowerPoint
 
-1. Open **View > Slide Master** and select the top slide in the left panel. Changes made here apply to every layout below it.
+**Quickest way:** choose **Design > Format Background**, select **Picture or texture fill**, click **Insert** and pick the file. Click **Apply to All** to use it on every slide.
+
+**On the slide master**, so new slides get it too:
+
+1. Open **View > Slide Master** and select the top slide in the left panel. Changes made here apply to the layouts below it.
 2. Choose **Background Styles > Format Background**, then **Picture or texture fill > Insert** and pick the file.
-3. Use the **Transparency** slider to soften the image. Around 20 to 40 percent is often enough to make text stand out.
+3. Use the **Transparency** slider to soften the image until the text stands out.
 4. Close the master view. Slides that use these layouts now share the background.
 
-Without the master, use **Design > Format Background** on a single slide and choose **Apply to All** for the whole deck. If a slide ignores the picture, check that it has not been set to hide background graphics.
+If one slide keeps its old background, open **Format Background** on that slide and click **Reset Background**. PowerPoint for the web can set a picture background, but it cannot make the picture transparent. Use the desktop app for that.
 
 ## Google Slides
 
-1. Open **Slide > Edit theme** to work on the master, or stay in the normal view for one slide.
-2. Click **Background > Image > Choose image**, upload your wallpaper and confirm.
-3. Select **Add to theme** if you want every slide to use it, or use the same menu on single slides.
+1. Select a slide and open **Slide > Change background**.
+2. Next to **Image**, click **Choose**, then upload or pick your wallpaper and click **Select**. The file must be a JPG, PNG or GIF smaller than 50 MB, so convert a WebP file first.
+3. Click **Done** for this slide only, or **Add to theme** to use the picture in the whole presentation.
 4. To dim a bright picture, add a rectangle the size of the slide above the background, fill it with black and lower its transparency.
 
 ## Keynote and LibreOffice Impress
 
-In Keynote, open **Format > Background**, choose **Image Fill** and select **Scale to Fill**. Edit the slide master if you want the picture on every slide. In Impress, use **Slide > Slide Properties > Background > Image** and choose **Stretched** or **Tiled**; the **Master Slide** view makes it permanent.
+In Keynote on a Mac, select the slide in the slide navigator and open the **Format** sidebar. In the **Background** controls, click **Standard**, choose **Image Fill** from the pop-up menu, click **Replace** and choose your file. Then pick **Scale to Fill**. To put the picture on many slides at once, set it on the slide layout they use.
+
+In LibreOffice Impress, use **Slide > Set Background Image** for the current slide. For every slide, switch to **View > Master Slide** first. More options, such as **Stretched** or **Tiled**, are in **Slide > Slide Properties > Background > Image**.
 
 ## Keep text readable
 
@@ -76,11 +82,11 @@ Projectors lift the black level and wash out dark, low-contrast images, so a dee
 
 ## Keep the file size down
 
-Every picture is stored in the deck, and a few 4K PNG files can make it too large to e-mail. A 1920x1080 JPG is enough for most screens and keeps a deck light. In PowerPoint use **Picture Format > Compress Pictures** and remove cropped areas. See the [file format guide](/guides/wallpaper-file-formats/) for the differences between JPG, PNG and WebP, and note that older versions of PowerPoint, and some viewers, still handle WebP poorly.
+Every picture is stored in the deck, and a few 4K PNG files can make it too large to e-mail. A 1920x1080 JPG is enough for most screens and keeps a deck light. For photos placed on slides, PowerPoint has **Picture Format > Compress Pictures**, which can also remove cropped areas. That tab appears only when a placed picture is selected, so for a background it is easier to insert a smaller file from the start. See the [file format guide](/guides/wallpaper-file-formats/) for the differences between JPG, PNG and WebP, and note that older versions of PowerPoint, and some viewers, still handle WebP poorly.
 
 ## Common problems
 
 - **The picture looks blurry.** Use a larger file than the slide size, and avoid enlarging a small image. The [blurry wallpaper guide](/guides/blurry-wallpaper-fix/) covers the causes.
-- **The edges are cropped.** The picture is not 16:9. Crop it first or use fill mode, then check the title position.
+- **The picture is cropped or stretched.** The picture and the slide have different shapes. Crop the picture to the slide's shape first, then check the title position.
 - **Colours look different on another computer.** Screens vary; see the [washed-out colours guide](/guides/wallpaper-colors-look-washed-out/).
 - **Video call sharing is slow.** Large or animated backgrounds cost bandwidth. For your own face background in calls, read the [video call background guide](/guides/video-call-backgrounds/).

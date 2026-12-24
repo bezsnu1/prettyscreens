@@ -1,6 +1,6 @@
 ---
 title: "Set Up iPhone Photo Shuffle Lock Screens (Auto-Swap)"
-description: "Rotate up to 50 sharp portrait wallpapers automatically on your iPhone Lock Screen (On Tap, On Lock, Hourly, or Daily) with readable clock contrast."
+description: "Rotate a set of sharp portrait wallpapers automatically on your iPhone Lock Screen (On Tap, On Lock, Hourly, or Daily) with readable clock contrast."
 h1: "iPhone Photo Shuffle: a lock screen that changes itself"
 lead: "Photo Shuffle lets one lock screen show several pictures, so the phone looks different through the day without you touching a setting. It is a good fit for a small collection of wallpapers you like equally. Menu names can shift between iOS versions, so if a label differs, look for the same option nearby."
 breadcrumb: "iPhone Photo Shuffle lock screen"
@@ -12,7 +12,7 @@ order: 65
 article:
   headline: "iPhone Photo Shuffle: A Lock Screen That Changes Itself"
   description: "How to set up Photo Shuffle on the iPhone lock screen, how often it can change, and how to choose a set of wallpapers that look good together."
-quickAnswer: "Photo Shuffle turns your iPhone lock screen into a rotating set of pictures: long-press the lock screen, tap +, choose Photo Shuffle, pick photos by hand or by category, and set how often it changes (on tap, on lock, hourly or daily). It works best with portrait pictures of similar brightness and a calm area under the clock, because every photo shares the same clock style and colour."
+quickAnswer: "Touch and hold the lock screen, tap +, then choose Photo Shuffle. Use an album, a category such as Nature, or Select Photos Manually. Set it to change On Tap, On Lock, Hourly or Daily, then tap Add. Portrait pictures of similar brightness work best, because every photo sits behind the same clock."
 picks:
   mode: "grid"
   sectionId: "picks-heading"
@@ -29,29 +29,29 @@ llmsSummary: "Set up a rotating lock screen and choose phone wallpapers that wor
 llmsOrder: 15
 faqs:
   - q: "How many wallpapers can I add to one iPhone Photo Shuffle Lock Screen?"
-    a: "Apple lets you manually select up to 50 photos per Photo Shuffle set. Curating a tight batch of 8 to 15 native portrait wallpapers with matching brightness keeps the shared clock color readable on every single slide."
+    a: "Apple does not publish a limit. iPhone users report that picking by hand stops at about 50 photos. For a larger set, put the pictures in an album and choose the album instead, which works on iOS 17.1 and later. A small set of similar brightness is easier to keep readable behind one clock."
   - q: "Does iPhone Photo Shuffle drain battery if set to 'On Lock' or 'Hourly'?"
-    a: "No. Photo Shuffle simply swaps one static image file at the chosen trigger (On Tap, On Lock, Hourly, or Daily) rather than running a continuous animation loop, so battery impact is negligible."
+    a: "Not in a way you are likely to notice. It swaps one still picture for another and does not play an animation. Apple does not publish a figure for it."
   - q: "How do I add or remove pictures from an existing Photo Shuffle Lock Screen later?"
-    a: "Long-press the Lock Screen, tap Customize -> Lock Screen, tap the stacked-photos icon in the bottom-left corner to add or delete images, and tap Done."
+    a: "Touch and hold the Lock Screen and tap Customize. On iOS 18 and earlier, tap Lock Screen next. Tap the photo thumbnail near the bottom to change the selection, or tap the three dots to change how often it shuffles, then tap Done. If the shuffle uses an album, add or remove pictures in that album in Photos."
 faqId: "photo-shuffle-faq-heading"
 ---
 
 ## Set it up
 
 1. Save your chosen wallpapers to Photos first. The [save guide](/guides/save-wallpaper-to-device/) shows how.
-2. Unlock the phone, then touch and hold the lock screen and tap the blue **+** button.
+2. Unlock the phone, then touch and hold the lock screen and tap the **+** button.
 3. Choose **Photo Shuffle**.
-4. Pick pictures yourself with **Select Photos Manually**, or let the phone draw from categories such as People, Pets, Nature or Cities.
-5. Choose how often it changes: on tap, on lock, hourly or daily.
-6. Adjust the clock and widgets, then tap **Add** and decide whether the home screen should use the same pictures or a plain colour.
+4. Pick the pictures. **Select Photos Manually** lets you tick them one by one. You can also choose an album, or categories such as People, Nature or Cities.
+5. Set how often it changes: **On Tap**, **On Lock**, **Hourly** or **Daily**. If you picked photos by hand, tap the **⋯** button in the editor to find this.
+6. Adjust the clock and widgets, then tap **Add** and choose **Set as Wallpaper Pair** or **Customize Home Screen**.
 
-Choosing pictures by hand is the better route for wallpaper collections, because the automatic categories draw from your whole library, including screenshots and snapshots you would not want behind the clock.
+You can start from **Settings → Wallpaper → Add New Wallpaper → Photo Shuffle** as well. An album or hand-picked photos are the better route for wallpaper collections, because the automatic categories draw from your whole library, including screenshots and snapshots you would not want behind the clock.
 
 ## Choosing a set that looks good together
 
 - **Keep the brightness similar.** The clock colour and style are shared by every picture, so a mix of very dark and very bright images makes the clock hard to read on some of them.
-- **Leave room under the clock.** Each picture needs a calm area in the top third. Busy detail there fights the numbers.
+- **Leave room behind the clock.** Each picture needs a calm area in the top third. Busy detail there fights the numbers.
 - **Stay in one palette.** Four pictures in related colours feel like a theme; a rainbow of unrelated scenes feels random.
 - **Use portrait pictures sized for phones.** You can crop each photo separately, but images made for tall screens need little adjusting. See [screen resolutions](/guides/screen-resolutions/) if you are unsure which size fits.
 
@@ -61,7 +61,7 @@ The depth effect, where the clock slips behind the subject, is applied per pictu
 
 ## Shuffle, Focus or one picture?
 
-Shuffle changes the picture on a timer or a tap. A [Focus lock screen](/guides/iphone-focus-lock-screens/) changes with what you are doing, such as work or sleep. You can combine them: give Sleep a single dark picture and let your everyday lock screen shuffle. If you prefer one fixed picture, read [lock screen vs home screen](/guides/lock-vs-home-screen/). Frequent changes also use a little more battery than a still picture, though the difference is small on modern phones.
+Shuffle changes the picture on a timer or a tap. A [Focus lock screen](/guides/iphone-focus-lock-screens/) changes with what you are doing, such as work or sleep. You can combine them: give Sleep a single dark picture and let your everyday lock screen shuffle. If you prefer one fixed picture, read [lock screen vs home screen](/guides/lock-vs-home-screen/).
 
 ## If it does not change
 

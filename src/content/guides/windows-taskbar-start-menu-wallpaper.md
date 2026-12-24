@@ -12,7 +12,7 @@ order: 57
 article:
   headline: "Wallpapers That Work With the Windows Taskbar and Start Menu"
   description: "How the Windows 11 taskbar, Start menu and transparency effects interact with your wallpaper, and how to pick a picture that keeps icons and labels readable."
-quickAnswer: "On Windows 11 the taskbar and Start menu sit over the bottom of your wallpaper, so keep that strip calm and mid-dark. Choose a picture whose subject is in the upper two thirds, avoid bright or busy detail along the bottom edge, and use Settings → Personalization → Colors to let Windows tint the taskbar from the picture or keep it neutral."
+quickAnswer: "By default, the Windows 11 taskbar covers the bottom edge of your wallpaper and the Start menu opens just above it. Choose a picture with a calm, fairly dark bottom strip and the subject in the upper two thirds. If the bar still looks busy, turn off Transparency effects under Settings → Personalization → Colors."
 picks:
   mode: "preset"
   device: "desktop"
@@ -25,17 +25,19 @@ llmsSummary: "How the taskbar, Start menu and transparency sit on a wallpaper an
 llmsOrder: 18
 faqs:
   - q: "Why does my Windows 11 taskbar look washed out or unevenly tinted across the bottom?"
-    a: "Windows 11 Mica/Acrylic transparency samples the bottom 48-pixel strip of your wallpaper. If a bright sun reflection or white snowbank touches the bottom edge, it bleeds behind pinned app icons; dark water, slate, or shadow along the bottom keeps the bar sleek."
+    a: "The Windows 11 taskbar is slightly transparent, so the picture behind it shows through as a soft blur. If a bright sun reflection or white snow touches the bottom edge, it shows behind your app icons. Dark water, slate or shadow along the bottom keeps the bar even."
   - q: "How do I turn off Windows 11 taskbar transparency if I want a solid dark bar?"
     a: "Open Settings -> Personalization -> Colors and toggle off Transparency effects so the taskbar and Start menu stay a crisp, uniform matte tone regardless of the wallpaper underneath."
   - q: "Should I center or left-align the Windows 11 taskbar on a 21:9 or 32:9 ultrawide wallpaper?"
-    a: "Most ultrawide users keep the taskbar Centered so apps sit directly in front of their eyes without long head turns, making calm lower-center wallpaper compositions ideal."
+    a: "Both work. Centered icons sit in front of you on a wide screen, so choose a picture with a calm lower center. Left-aligned icons keep the middle clear and suit a picture with a central subject. You can switch under Settings -> Personalization -> Taskbar -> Taskbar behaviors -> Taskbar alignment."
 faqId: "windows-taskbar-faq-heading"
 ---
 
 ## What covers your wallpaper
 
 On Windows 11 the taskbar is a bar of roughly 48 pixels along the bottom, with icons centred by default. On a 4K screen at 150% scaling that is still only a thin strip, but it is the strip people look at most. The Start menu opens above the taskbar in the middle of the screen and hides a large block of the picture while it is open. Widgets and the notification area add small shapes at the corners. Desktop icons, if you keep them, cover the left side; see the [desktop icons guide](/guides/wallpaper-for-desktop-icons/) for that part.
+
+The bottom is only the default place. Updates from August and September 2026 also let you move the taskbar to the top, left or right, or make it smaller, under **Settings → Personalization → Taskbar → Taskbar behaviors**. The options reach PCs gradually, so you may not see them yet. If you move the bar, keep that edge of the picture calm instead.
 
 ## Keep the bottom strip calm
 
@@ -46,7 +48,7 @@ On Windows 11 the taskbar is a bar of roughly 48 pixels along the bottom, with i
 
 ## Transparency and colour settings
 
-Open **Settings → Personalization → Colors**. **Transparency effects** lets the taskbar and Start menu blur the picture behind them. With a calm bottom strip this looks elegant; with a busy one it looks muddy, and switching transparency off gives a flat, readable bar. Under **Accent colour** you can choose Manual or Automatic. Automatic takes a colour from your wallpaper, and the option to show it on Start and taskbar makes the bar match the picture. The [accent colour guide](/guides/match-accent-color-to-wallpaper/) shows how to pick a wallpaper whose colour works as an accent. If you switch between themes, read the [light and dark mode guide](/guides/light-and-dark-mode-wallpapers/).
+Open **Settings → Personalization → Colors**. **Transparency effects** lets the taskbar and Start menu blur the picture behind them. With a calm bottom strip this looks elegant; with a busy one it looks muddy, and switching transparency off gives a flat, readable bar. Under **Accent color** you can choose Manual or Automatic. Automatic takes a colour from your wallpaper. Turn on **Show accent color on Start and taskbar** to make the bar match the picture. That option works only in Dark or Custom mode, not in Light mode. The [accent colour guide](/guides/match-accent-color-to-wallpaper/) shows how to pick a wallpaper whose colour works as an accent. If you switch between themes, read the [light and dark mode guide](/guides/light-and-dark-mode-wallpapers/).
 
 ## Centred or left-aligned taskbar
 

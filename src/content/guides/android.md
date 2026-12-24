@@ -19,15 +19,15 @@ picks:
     - pool: "picks"
       orientation: "portrait"
       limit: 6
-quickAnswer: "Download a native 20:9 portrait wallpaper (1080x2400 or 1440x3120/3200), long-press an empty spot on your Android Home Screen, open Wallpaper & style -> My photos (or Gallery -> Set as wallpaper), frame the subject below your clock, and apply it separately to Lock Screen, Home Screen, or both."
+quickAnswer: "Save a tall portrait picture to your phone first. On a Pixel, touch and hold an empty part of the home screen, then tap Wallpaper & style, More wallpapers and Change wallpaper. Select Lock screen or Home screen, tap Choose a photo, check the preview and tap Apply. On a Samsung Galaxy, open the picture in Gallery, tap More options (three dots), then Set as wallpaper. On other phones, look for a wallpaper entry in Settings."
 faqId: "android-faq-heading"
 faqs:
   - q: "Why does my Android wallpaper look zoomed in on the Home Screen?"
-    a: "Many Android launchers widen the image horizontally so it can scroll as you swipe between home pages. Disable Wallpaper scrolling in your launcher or One UI preview settings, or download a tall 20:9 portrait file sized to your exact display."
+    a: "Your phone enlarges a picture until it fills the screen. Some launchers also make it wider than the screen so it can slide as you swipe between home pages. If yours slides, look for a wallpaper scrolling option in the launcher's settings. The name differs, and some launchers have none. A tall portrait picture in your screen's own size needs the least cropping."
   - q: "What wallpaper resolution fits most Android phones?"
-    a: "Mid-range and standard models typically use 1080x2400 (20:9 FHD+), while flagships like Google Pixel Pro and Samsung Galaxy S Ultra use 1440x3120 or 1440x3200 (QHD+). Downloading a 1440x3120+ portrait file keeps both FHD+ and QHD+ OLED screens razor-sharp."
+    a: "Many standard phones use 1080x2400 or 1080x2340. Recent Samsung Galaxy S Ultra phones use 1440x3120, recent Pixel Pro phones 1280x2856 and Pixel Pro XL phones 1344x2992. A 1440x3200 portrait file is large enough for all of these, with only a thin strip trimmed."
   - q: "How do I stop Android Dark Mode from dimming my wallpaper?"
-    a: "Open Settings -> Display -> Dark theme (or Settings -> Wallpaper & style) and turn off 'Apply Dark mode to Wallpaper' or 'Dim wallpaper in dark mode' so bright highlights and colors display at full vibrancy."
+    a: "On a Samsung Galaxy, open Settings → Wallpaper and style and turn off Dim wallpaper when Dark mode is on. Older One UI versions call it Apply Dark mode to wallpaper or keep it in the Dark mode settings. On a Pixel, check Bedtime mode: its screen options include Dim the wallpaper."
 ---
 
 ## Step 1: Download the full-resolution file
@@ -39,21 +39,25 @@ Browse to any portrait wallpaper and tap **Download** (the button preselects the
 Want more detail for Pixel phones? See the [Google Pixel wallpaper guide](/guides/google-pixel-wallpaper/).
 
 1. Touch and hold an empty area on your Home Screen and tap **Wallpaper & style**.
-2. Tap **More wallpapers**, then select **My photos** (or **Downloads**).
-3. Choose the downloaded image and drag or pinch to position the focal point cleanly behind your widgets.
-4. Tap **Set wallpaper** and choose **Home screen**, **Lock screen**, or **Home and lock screens**.
-5. Optionally choose a matching Material You palette under **Wallpaper colors** to harmonize quick settings and app icons. See [which pictures give clean Material You colors](/guides/material-you-wallpaper-colors/).
+2. Tap **More wallpapers**, then **Change wallpaper**.
+3. Select **Lock screen** or **Home screen**, tap **Choose a photo** and pick the downloaded image.
+4. Tap **Preview**, check how the clock or icons sit on the picture, then tap **Apply**. Repeat for the other screen.
+5. If you like, choose a matching palette under **Wallpaper & style → Colors**. See [which pictures give clean Material You colors](/guides/material-you-wallpaper-colors/).
+
+On older versions the photo option is called **My photos**, and you tap **Set wallpaper** before you choose the screen.
 
 ## Step 3: Apply on Samsung Galaxy (One UI)
 
 1. Open the **Gallery** app and find your downloaded wallpaper under **Downloads**.
 2. Tap the **⋮** menu in the bottom-right corner and choose **Set as wallpaper**.
 3. Select **Lock screen**, **Home screen**, or **Lock and home screens**.
-4. Adjust framing, check **Darken wallpaper in Dark mode** if desired, and tap **Done**.
+4. Drag and pinch to frame the picture, then tap **Done**.
+
+To use two different pictures, see the [Samsung wallpaper guide](/guides/samsung/).
 
 ## Tips for AMOLED Android screens
 
-- **Disable wallpaper scrolling if images look zoomed in:** Some launchers zoom horizontally to scroll across pages; cropping to your exact screen size avoids soft edges.
+- **Picture slides or looks zoomed in?** Some launchers have a wallpaper scrolling option. The name differs, and some have none. A picture cropped to your exact screen size needs the least zoom.
 - **Use true-black backgrounds for battery savings:** Explore our [AMOLED & Pitch Black collection](/collections/amoled-dark/) for ultra-crisp contrast on OLED displays.
 - **Use two different pictures:** A detailed lock screen and a quieter home screen usually look better than one image on both. See [lock screen vs home screen](/guides/lock-vs-home-screen/). For dark theme dimming see [light and dark mode wallpapers](/guides/light-and-dark-mode-wallpapers/). Clock hard to read? See [Android lock screen clock wallpapers](/guides/android-lock-screen-clock-wallpaper/).
 - **Add your own words:** The [quote wallpaper maker](/motivation/create/) sets a short quote or goal on a photo at 1080×2400 or 1440×3200, right in your browser.

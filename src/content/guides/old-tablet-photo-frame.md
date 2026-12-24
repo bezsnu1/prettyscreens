@@ -12,7 +12,7 @@ order: 59
 article:
   headline: "Turn an Old Tablet or Phone into a Wallpaper Photo Frame"
   description: "Reuse a spare tablet or phone as a slideshow frame for wallpapers: which pictures fit, how to set brightness and power, and how to keep the screen healthy."
-quickAnswer: "An old tablet or phone makes a good picture frame for wallpapers. Download a small set of calm pictures that match the screen’s shape, turn on a slideshow or photo-frame mode, set the brightness low, and keep it plugged in. Landscape wallpapers suit a tablet on a shelf; phone-shaped wallpapers fit a phone in a stand."
+quickAnswer: "Save a small set of calm wallpapers and put them in one album. On an iPad, open the album in Photos, tap the More button and start a slideshow. On an Android tablet, turn on the screen saver in the display settings and choose that album; it runs while the tablet charges. Set the brightness low and use a smart plug or timer so it is off at night."
 picks:
   mode: "preset"
   device: "desktop"
@@ -25,17 +25,17 @@ llmsSummary: "Reuse a spare tablet or phone as a wallpaper slideshow frame, with
 llmsOrder: 20
 faqs:
   - q: "Is it safe to leave an old iPad or Android tablet plugged in 24/7 as a desk wallpaper frame?"
-    a: "Keep screen brightness around 25% to 40%, use a smart plug or built-in sleep schedule so the screen turns off overnight (preventing heat and battery swelling), and enable any 80% battery charge limit if your tablet offers one."
+    a: "Heat and a battery held at 100% are what wear it out. Keep the brightness low, take off thick cases and use a smart plug or timer so it does not charge all day. Newer iPads and some newer Android tablets can stop charging at about 80%, but most old ones cannot. If the back starts to bulge, unplug the tablet and stop using it."
   - q: "What wallpaper aspect ratio fits an older iPad vs an Android tablet frame?"
-    a: "iPads use a taller 4:3 screen (2048x1536 or 2732x2048 in landscape), while most Android tablets use 16:10. Standard 4K (3840x2160) wallpapers look crisp on both as long as key details are not pressed against the far left and right edges."
+    a: "iPads use a taller 4:3 screen (2048x1536 or 2732x2048 in landscape), while most Android tablets use 16:10. A 4K (3840x2160) wallpaper is sharp enough for both. When it fills a 4:3 iPad, it loses about an eighth of its width on each side, so pick a picture with the subject near the middle."
   - q: "How do I start a continuous full-screen slideshow on an old iPad without installing third-party apps?"
-    a: "Put 10 to 20 wallpapers into an offline Photos album, open the first image, tap the three-dot menu -> Slideshow (or enable Guided Access + Auto-Lock: Never during daytime hours) for a clean borderless display."
+    a: "Put 10 to 20 wallpapers in an album in Photos, open the album, tap the More button and choose Start Slideshow. Older versions call it Slideshow or Play as Slideshow. On iPadOS 27, tap the screen while it plays, then Customize, to set the speed and turn on Loop. On older versions, tap the screen and look for Options. If the screen turns off, set Auto-Lock to Never in the display settings."
 faqId: "tablet-photo-frame-faq-heading"
 ---
 
 ## Match the pictures to the screen
 
-A picture that does not fit the screen is cropped or shown with bars. Check the shape of your device first: most tablets are close to 4:3 or 16:10 in landscape, most phones are tall and narrow. The [aspect ratio guide](/guides/aspect-ratios/) explains how the shapes differ. As a rule, use [landscape wallpapers](/desktop/) on a tablet standing sideways and [phone wallpapers](/phone/) on a phone or a tablet standing upright. A 4:3 tablet will crop a 16:9 picture a little at the sides, so choose images whose subject sits near the middle.
+A picture that does not fit the screen is cropped or shown with bars. Check the shape of your device first: most tablets are close to 4:3 or 16:10 in landscape, most phones are tall and narrow. The [aspect ratio guide](/guides/aspect-ratios/) explains how the shapes differ. As a rule, use [landscape wallpapers](/desktop/) on a tablet standing sideways and [phone wallpapers](/phone/) on a phone or a tablet standing upright. A 4:3 tablet cuts about an eighth off each side of a 16:9 picture when it fills the screen, so choose images whose subject sits near the middle.
 
 ## Load a small, consistent set
 
@@ -43,15 +43,18 @@ Pick eight to fifteen pictures with one mood, for example all misty forests or a
 
 ## Start the slideshow
 
-- **Android tablets and phones:** many offer a screen saver or “Photo frame” style option in the display settings. Choose your wallpaper folder or album as the source. If your device has no such option, a gallery app with a slideshow mode does the same job.
-- **iPad and iPhone:** use the Photos app slideshow, or set a Photo Shuffle lock screen as described in our [shuffle guide](/guides/iphone-photo-shuffle-lock-screen/). A phone on a charger can also use StandBy; see the [StandBy guide](/guides/iphone-standby-wallpaper/).
+- **Samsung tablets and phones:** go to **Settings → Display → Screen saver**, pick **Photo frame** or **Photos** and choose your album. It starts when the screen turns off while the device is charging.
+- **Pixel Tablet:** go to **Settings → Hub Mode → Screen saver**, turn it on and choose **Google Photos**. It also works only while charging.
+- **Other Android devices:** look for a screen saver in the display settings. If there is none, a gallery app with a slideshow mode does the same job.
+- **iPad:** open the album in **Photos**, tap the **More** button and choose **Start Slideshow** (**Slideshow** or **Play as Slideshow** on older versions). On iPadOS 27, tap the screen while it plays, then **Customize**, to turn on **Loop**. Older versions may stop at the end of the album, so a larger album helps.
+- **iPhone:** use the same slideshow, or StandBy on a charger with iOS 17 or later; see the [StandBy guide](/guides/iphone-standby-wallpaper/). A [Photo Shuffle lock screen](/guides/iphone-photo-shuffle-lock-screen/) (iOS 16 or later) changes the picture through the day.
 - **Any device:** open the picture folder in a browser or gallery, start the slideshow and use full screen. Set the interval to a few minutes; very fast changes are tiring in a room.
 
 Menu names differ between versions, so look for the same words nearby if a label is not exactly as written.
 
 ## Brightness, power and heat
 
-A frame should glow gently, not shine. Set the brightness low and, if the device allows it, use an automatic schedule so the screen is off at night. Keep it connected to a charger, but remove thick cases that trap heat. An old battery may swell with age, so check it from time to time and stop using the device as a frame if the back bulges. On an OLED screen, avoid leaving one still, bright picture on for days; slideshows help, and the [burn-in guide](/guides/oled-burn-in/) explains why.
+A frame should glow gently, not shine. Set the brightness low and put the charger on a smart plug or timer so the frame is off at night. Remove thick cases that trap heat. An old battery may swell with age, so check it from time to time and stop using the device as a frame if the back bulges. On an OLED screen, avoid leaving one still, bright picture on for days; slideshows help, and the [burn-in guide](/guides/oled-burn-in/) explains why.
 
 ## Choose pictures that look like art
 

@@ -148,7 +148,7 @@ const jsonLd = [
 
           <label class="vb-check">
             <input id="org-show-cal" type="checkbox" checked />
-            <span>Draw mini current-month calendar inside Calendar zone</span>
+            <span>Draw this month's calendar in the Calendar zone</span>
           </label>
 
           <button type="button" class="btn vb-download-btn" id="org-dl-btn">Download Organizer PNG (3840×2160)</button>
@@ -272,7 +272,7 @@ const jsonLd = [
           c.stroke();
 
           if (z.isCal && calCheck.checked) {
-            const now = new Date(2027, 0, 1);
+            const now = new Date();
             const y = now.getFullYear();
             const m = now.getMonth();
             const first = (new Date(y, m, 1).getDay() + 6) % 7;
@@ -284,7 +284,7 @@ const jsonLd = [
             c.font = `600 ${Math.round(labelSize * 0.85)}px "Inter Variable", system-ui, sans-serif`;
             c.fillStyle = bgImg ? 'rgba(255,255,255,0.75)' : t.muted;
             c.textAlign = 'left';
-            c.fillText('January 2027', z.x + calPad, startY);
+            c.fillText(now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }), z.x + calPad, startY);
             c.textAlign = 'center';
             const wd = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
             for (let i = 0; i < 7; i++) {

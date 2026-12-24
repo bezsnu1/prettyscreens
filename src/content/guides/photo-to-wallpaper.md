@@ -10,20 +10,20 @@ indexTitle: "Turn Your Own Photo Into a Wallpaper"
 summary: "Which photos work, how to crop them for a phone or monitor without blur, and free tools to resize and set them."
 order: 14
 articleClass: "prose"
-quickAnswer: "Pick a sharp photo with at least as many pixels as your screen (3840px wide for 4K monitors, 2800px+ tall for flagship phones) and calm sky, wall, or water around the main subject. Crop it directly to your screen's aspect ratio (16:9 desktop or 9:19.5/9:20 phone) before setting it so clocks and icons never cover faces."
+quickAnswer: "Pick a sharp photo with at least as many pixels as your screen (3840 pixels wide for a 4K monitor, about 2600 to 2900 tall for a recent iPhone) and calm sky, wall, or water around the main subject. Crop it to your screen's shape (16:9 for most monitors, about 9:19.5 for phones) before you set it, so you decide what ends up under the clock and icons."
 faqs:
   - q: "Is a standard 12-megapixel smartphone photo sharp enough for a 4K desktop wallpaper?"
     a: "Yes. A 12 MP 4:3 smartphone photo measures roughly 4032x3024 pixels, which exceeds the 3840-pixel horizontal width of a 4K monitor when cropped to 16:9 (4032x2268) as long as the shot was taken in good light without digital zoom."
   - q: "How do I turn a horizontal vacation photo into a vertical phone wallpaper without cutting people in half?"
-    a: "Horizontal photos only work on phones if the subject is small and surrounded by wide open sky or water. Otherwise, keep horizontal shots for your laptop or iPad and shoot a dedicated vertical frame with extra headroom at the top for your phone clock."
+    a: "A tall phone crop keeps only about a third of the width of a normal 4:3 photo. It works if the person or subject fits in that strip. If not, keep the horizontal photo for your laptop or tablet and take a vertical one with extra space at the top for the clock."
   - q: "Can I crop and dim my own photo into a wallpaper without installing paid editing software?"
-    a: "Yes. Open PrettyScreens' free `/create/` Wallpaper Maker in your browser, load your local photo (nothing is uploaded to any server), preview clock/device framing, adjust gentle dimming if needed, and export the exact pixel size."
+    a: "Yes. Open our free Wallpaper Maker in your browser and choose My photo. The photo is not uploaded. You can crop it, see it behind a lock screen or desktop preview, darken it a little, and download it in the size you need."
 faqId: "photo-to-wallpaper-faq-heading"
 ---
 
 ## 1. Pick a photo that survives being a background
 
-- **Large enough.** Aim for at least the width of your screen in pixels. A 12-megapixel phone photo (about 4000 × 3000) is plenty for a phone or a 1440p monitor; for 4K you need roughly 3840 pixels on the long side.
+- **Large enough.** Aim for at least the width of your screen in pixels. A 12-megapixel phone photo (about 4000 × 3000) is plenty for a phone or a 1440p monitor. It also covers a 4K monitor, which is 3840 pixels wide, if you keep the full width of the photo.
 - **One clear subject, calm surroundings.** Icons, widgets and the clock sit on top, so a face or a landmark in the very middle gets covered. Open sky, water, walls and out-of-focus backgrounds are forgiving.
 - **Sharp at full size.** Zoom to 100% before you commit. Motion blur and noise that look fine on a small preview become obvious when stretched across a screen.
 - **Avoid heavy filters and baked-in text.** Dates stamped by the camera or a messaging app's compression look worse every time you crop and resave.
@@ -37,15 +37,15 @@ If your phone offers a crop preview when you set a wallpaper, use it, but croppi
 ## 3. Free ways to do it
 
 - **Our [Wallpaper Maker](/create/)** works in your browser: choose your picture, pick a size for phone, tablet, 4K or two monitors, optionally add a line of text and download it. The photo is processed on your device.
-- **Your phone's Photos app.** iPhone and Android both have a crop tool with fixed ratios, enough for most pictures.
-- **Windows Photos or macOS Preview.** Both can crop and export a JPEG or PNG without installing anything.
+- **Your phone's Photos app.** On iPhone, the crop tool in Photos has a ready **Wallpaper** shape. In Google Photos, use **Edit → Crop → Aspect ratio**.
+- **Windows Photos or macOS Preview.** Both can crop a picture and save a copy without installing anything.
 
 ## 4. Make it easier to live with
 
 - Slightly darken or soften the area behind the clock and icons. See [wallpapers and desktop icons](/guides/wallpaper-for-desktop-icons/).
-- For OLED phones, a darker edit also saves a little battery: [AMOLED battery guide](/guides/oled-burn-in/).
+- For OLED phones, a darker edit can also save a little battery: see the [OLED guide](/guides/oled-burn-in/).
 - Keep the original. Save the wallpaper crop as a separate file so you can make a different crop later.
-- Export at high quality (JPEG 90% or PNG) to avoid banding in skies, more in the [file formats guide](/guides/wallpaper-file-formats/).
+- Export at high quality (JPEG around 90%, or PNG) so skies stay smooth. More in the [file formats guide](/guides/wallpaper-file-formats/).
 
 ## 5. Set it
 

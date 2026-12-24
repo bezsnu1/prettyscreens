@@ -25,11 +25,11 @@ llmsSummary: "A routine for switching to Christmas, winter or summer wallpapers 
 llmsOrder: 16
 faqs:
   - q: "What is the fastest one-tap way to switch to holiday wallpapers and switch back on January 2?"
-    a: "On iPhone, create a separate Seasonal Lock Screen card in your Lock Screen gallery—switching back takes one long-press and swipe without touching your everyday card. On Windows 11 or macOS, keep `Wallpapers/Everyday` and `Wallpapers/Winter` folders side by side."
+    a: "On iPhone, make a second Lock Screen for the season. To go back, touch and hold the Lock Screen, swipe to your everyday one and tap it. On Windows 11 or macOS, keep one folder called Everyday and one called Winter, and choose the one you want in the wallpaper settings."
   - q: "How many seasonal wallpapers should I keep in a holiday slideshow folder?"
-    a: "Four to eight curated images sharing a consistent color temperature (such as warm amber cabin light and snowy blue-hour peaks) feel cohesive all month without jarring brightness jumps."
+    a: "Three to six are enough. Choose pictures with similar brightness and colors, so the change from one to the next does not jump from a very dark scene to bright snow."
   - q: "How do I avoid losing my favorite everyday wallpaper before trying a seasonal one?"
-    a: "Before changing anything, save the original full-resolution file into a permanent `Everyday` folder or Favorites album—or bookmark it via the Save heart button on PrettyScreens so you can re-download any size anytime."
+    a: "Before changing anything, save the original file in a folder or album called Everyday. If the picture came from PrettyScreens, you can also tap the bookmark icon on its card in a gallery. It then appears under Saved in the same browser, so you can download it again."
 faqId: "seasonal-refresh-faq-heading"
 ---
 
@@ -43,8 +43,8 @@ Three to six pictures are enough. Browse a seasonal page such as [Christmas](/ch
 
 ## On a phone
 
-- **iPhone:** create a lock screen for the season instead of replacing your current one. Press and hold the lock screen, add a new one and pair it with a Focus if you like; the old lock screen stays in the switcher, so going back is one swipe. Details are in the [Focus lock screens guide](/guides/iphone-focus-lock-screens/), and several pictures can rotate with [Photo Shuffle](/guides/iphone-photo-shuffle-lock-screen/).
-- **Android:** many phones can pick a gallery album as a rotating wallpaper. Point it at the seasonal album, and in January choose the favourites album again. If your phone only keeps one picture, note the name of the everyday file first. See the [Android guide](/guides/android/) and the [lock versus home screen guide](/guides/lock-vs-home-screen/).
+- **iPhone:** create a lock screen for the season instead of replacing your current one. Press and hold the lock screen, add a new one and pair it with a Focus if you like; the old lock screen stays in the switcher, so going back takes a few seconds. Details are in the [Focus lock screens guide](/guides/iphone-focus-lock-screens/), and several pictures can rotate with [Photo Shuffle](/guides/iphone-photo-shuffle-lock-screen/).
+- **Android:** it depends on the phone. On a Samsung Galaxy you can choose several pictures from **Gallery** in the wallpaper settings, and the lock screen shows them in turn (up to 15 on many models). The Pixel’s own **Daily wallpaper** does not work with your photos, so set one seasonal picture there. In January, choose your everyday picture again. See the [Android guide](/guides/android/) and the [lock versus home screen guide](/guides/lock-vs-home-screen/).
 
 ## On a computer
 
@@ -52,7 +52,7 @@ Windows and macOS can both turn a folder into a slideshow. Make one folder per s
 
 ## Choose a switch date
 
-Pick the dates now so you do not have to remember. Many people put wallpapers up in the first days of December and take them down after the first week of January; a spring set can start with the first warm weekend. A phone reminder or a calendar entry called “change wallpaper” is enough. A winter set can stay longer than a Christmas one, because snow and frost scenes still fit in January and February.
+Pick the dates now so you do not have to remember. For example, put the winter pictures up in the first days of December and take them down after the first week of January. A spring set can start with the first warm weekend. A phone reminder or a calendar entry called “change wallpaper” is enough. A winter set can stay longer than a Christmas one, because snow and frost scenes still fit in January and February.
 
 ## Keep the look consistent
 

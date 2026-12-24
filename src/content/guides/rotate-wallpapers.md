@@ -2,7 +2,7 @@
 title: "Auto-Rotate Wallpapers: PC, Mac & Android Slideshow"
 description: "Set up an automatic wallpaper slideshow folder on Windows 11, macOS, Samsung Galaxy, and Linux, with battery-safe timers and matching aspect tips."
 h1: "How to change your wallpaper automatically"
-lead: "A single picture gets boring after a few weeks. Every major system can cycle through a folder of wallpapers on its own, every few minutes, every day or each time you log in. This guide shows the settings on Windows 11, macOS, Android and GNOME, and how to build a set that looks good together instead of random."
+lead: "A single picture gets boring after a few weeks. Windows and macOS can cycle through a folder of wallpapers on their own, from every few minutes to once a day. Phones and Linux have their own ways to do it. This guide shows the settings for each, and how to build a set that looks good together instead of random."
 breadcrumb: "Rotate wallpapers automatically"
 group: "Tips"
 badge: "Slideshow"
@@ -20,10 +20,10 @@ picks:
       orientation: "landscape"
       minWidth: 3840
       limit: 6
-quickAnswer: "Put 6 to 15 wallpapers with the same aspect ratio and color mood into one dedicated folder, then select Slideshow in Windows 11 (Settings -> Personalization -> Background), Auto-Rotate in macOS (System Settings -> Wallpaper -> Add Folder), or Photo Shuffle / Dynamic Lock Screen on mobile."
+quickAnswer: "Put 5 to 15 wallpapers of the same shape and mood into one folder. Windows 11: open Settings -> Personalization -> Background, choose Slideshow and browse to the folder. Mac: open System Settings -> Wallpaper, add the folder and click Rotate. iPhone: use Photo Shuffle on the lock screen. Samsung's Dynamic Lock screen also changes by itself, but with Samsung's own pictures."
 faqs:
   - q: "Why did my Windows 11 wallpaper slideshow stop changing on my laptop?"
-    a: "Windows 11 pauses desktop slideshows on battery power by default. Open Settings -> Personalization -> Background (or Control Panel -> Power Options -> Change plan settings -> Desktop background settings -> Slide show) and enable 'Allow a slideshow when using battery power'."
+    a: "Windows pauses the slideshow on battery power by default. Open Settings -> Personalization -> Background and turn on 'Let slideshow run even if I'm on battery power'. Also check that the picture folder has not been moved or deleted."
   - q: "What rotation interval works best without distracting you or draining laptop battery?"
     a: "Every 1 hour, 6 hours, or once per day gives fresh variety with near-zero battery or CPU impact, whereas 1-minute intervals cause frequent visual flashes behind open work windows."
   - q: "How do I stop a wallpaper slideshow from flashing bright white between dark pictures at night?"
@@ -46,27 +46,31 @@ A quick start is one of our [collections](/collections/): download six or eight 
 
 1. Open **Settings → Personalization → Background**.
 2. Set **Personalize your background** to **Slideshow**.
-3. Under **Choose albums for your slideshow**, click **Browse** and select your folder.
+3. Click **Browse** and select your folder.
 4. Pick how often the picture changes, from one minute to one day, and set **Choose a fit for your desktop image** to **Fill**.
 
-Turn on **Shuffle the picture order** if you prefer surprise over a fixed sequence. On a laptop, leave **Let slideshow run even if I’m on battery power** off to save a little energy. With two monitors, Windows shows a different picture on each one; the [dual-monitor guide](/guides/dual-monitor/) explains how to control that. More Windows basics are in the [Windows 11 guide](/guides/windows-11/).
+Turn on **Shuffle the picture order** if you prefer surprise over a fixed sequence. To skip a picture, right-click the desktop and choose **Next desktop background**. On a laptop, leave **Let slideshow run even if I’m on battery power** off to save a little energy. With two monitors, Windows shows a different picture on each one; the [dual-monitor guide](/guides/dual-monitor/) explains how to control that. More Windows basics are in the [Windows 11 guide](/guides/windows-11/).
 
 ## macOS
 
 1. Open **System Settings → Wallpaper**.
-2. Under **Add Folder or Album**, choose **Add Folder…** and select your folder.
-3. Click the folder in the list, then switch on **Auto-rotate** and choose an interval: every 5 minutes, hourly, daily or at login.
-4. Optionally enable **Shuffle** for a random order.
+2. Add your folder. On macOS 26 and later, find **Your Photos**, click **Add Photo** and select **Choose Folder**. On Sonoma and Sequoia, click **Add Folder or Album**, then **Choose Folder**.
+3. Click the **Rotate** button below the folder name.
+4. In the pop-up menu next to the wallpaper preview, choose how long each picture stays. Select **Randomly** for a mixed order.
 
-Rotation applies to the desktop and, on current macOS versions, also to the lock screen picture. See the [macOS guide](/guides/macos/) for sizes on Retina displays.
+See the [macOS guide](/guides/macos/) for sizes on Retina displays.
+
+## iPhone
+
+**Photo Shuffle** changes the lock screen picture when you tap the screen, when you lock the phone, every hour or every day. The steps are in the [Photo Shuffle guide](/guides/iphone-photo-shuffle-lock-screen/).
 
 ## Android
 
-Stock Android has no built-in folder slideshow, but there are good options depending on your phone:
+Stock Android has no built-in folder slideshow. What you can do depends on your phone:
 
-- **Samsung Galaxy.** Long-press the home screen, open **Wallpaper and style → Change wallpapers** and choose **Gallery**, then pick several pictures under **Wallpaper Services → Wallpaper slideshow**. The [Samsung guide](/guides/samsung/) has the lock-screen steps.
-- **Pixel.** Open **Wallpaper & style → More wallpapers → My photos**. Pixels rotate only the built-in categories; for your own folder, use a free wallpaper-changer app from the Play Store that works with a folder in Files.
-- **Other brands.** Xiaomi, OnePlus and Oppo have a lock-screen “magazine” or “wallpaper carousel” in the theme settings. It uses the vendor’s pictures, so for your own files use a changer app as well.
+- **Samsung Galaxy.** Open **Settings → Wallpaper and style → Change wallpapers**, find **Wallpaper services** and choose **Dynamic Lock screen**. It shows a new Samsung picture each time the phone wakes. For your own photos, tap **Gallery** and select several pictures. Users report that many models then rotate them on the lock screen. The [Samsung guide](/guides/samsung/) has the lock-screen steps.
+- **Pixel.** Open **Wallpaper & style**, go to the wallpaper categories, pick one and tap **Daily wallpaper** at the top right. Google says this does not work with your own photos, so for your own folder use a wallpaper-changer app from the Play Store.
+- **Other brands.** Some phones have a lock screen “magazine” or “carousel” that shows the maker’s pictures. For your own files, use a changer app as well.
 
 Whatever you choose, use phone-sized portrait files (our [phone wallpapers](/phone/)), or the picture will be cropped differently each time. The [Android guide](/guides/android/) covers sizes and scrolling home screens.
 
@@ -78,12 +82,12 @@ GNOME does not rotate pictures from a folder out of the box. The easiest route i
 
 - **The picture never changes.** The folder may have moved, or the interval is set to a long value. Re-select the folder and test with one minute.
 - **Pictures look different sizes.** The files have different shapes. Download the same size for all of them, or set the fit to *Fill*.
-- **Large files feel slow.** 4K files are about 2–6 MB each. That is fine for a desktop; avoid a rotation with hundreds of huge images on an old laptop.
+- **Large files feel slow.** A 4K wallpaper is usually about 1 to 3 MB. That is fine for a desktop; avoid a rotation with hundreds of huge images on an old laptop.
 - **A picture is too bright.** Remove it from the folder. A set of ten you like beats thirty you tolerate.
 
 ## How often should it change?
 
-Every 30 minutes to an hour feels alive without being distracting. Daily or at login suits work setups where you want a calm background and a small change. A one-minute interval looks lively for a demo but quickly gets annoying. If you like variety but want stability while you work, pick “at login”.
+Every 30 minutes to an hour feels alive without being distracting. Once a day suits work setups where you want a calm background and a small change. A Mac can also change the picture each time you log in. A one-minute interval looks lively for a demo but quickly gets annoying. If you like variety but want stability while you work, pick once a day.
 
 Need to concentrate? Read [wallpapers for focus and productivity](/guides/wallpaper-for-focus-productivity/).
 

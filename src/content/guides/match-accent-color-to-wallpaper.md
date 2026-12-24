@@ -10,14 +10,14 @@ indexTitle: "Match Accent Colors to Your Wallpaper"
 summary: "Make the Windows 11 taskbar and macOS highlights follow your picture, and choose wallpapers that give a clean accent."
 order: 82
 articleClass: "prose"
-quickAnswer: "On Windows 11, open Settings -> Personalization -> Colors and set Accent color to Automatic (in Dark mode if you want a tinted taskbar). On macOS, enable Allow wallpaper tinting in windows under Appearance and pick a matching Accent color, using wallpapers with one clear dominant hue rather than mixed rainbow tones."
+quickAnswer: "On Windows 11, open Settings -> Personalization -> Colors and set Accent color to Automatic (in Dark mode if you want a tinted taskbar). On a Mac, open System Settings -> Appearance, choose the Color closest to your picture, and turn on Tint window background with wallpaper color. A wallpaper with one clear main color works best."
 faqs:
   - q: "Why is 'Show accent color on Start and taskbar' greyed out in Windows 11?"
     a: "Windows 11 disables taskbar accent tinting whenever Choose your mode is set to Light. Switch Choose your mode to Dark (or Custom -> Default Windows mode: Dark, Default app mode: Light) to unlock taskbar tinting."
   - q: "Which wallpapers produce the cleanest automatic accent colors on Windows and Mac?"
-    a: "Photographs anchored by one rich, unmistakable hue against dark or neutral space—such as emerald spruce mist, cobalt twilight fjords, amber desert dunes, or deep amethyst glass—prevent the OS from picking muddy brown-grey averages."
+    a: "Pictures with one clear main color on a dark or neutral background, such as a green forest in mist, a blue evening sky, or orange dunes. With many different colors it is hard to predict which one Windows picks. On a Mac you choose the color yourself."
   - q: "Can I manually pick a color directly from my wallpaper if Windows Automatic picks the wrong shade?"
-    a: "Yes. Switch Accent color to Manual -> View colors -> Custom color, or copy one of the hex swatches displayed right on every PrettyScreens wallpaper page so highlights match your background accurately."
+    a: "Yes. Switch Accent color to Manual -> View colors -> Custom color, and type a hex code. Each PrettyScreens wallpaper page has a button that copies the main color of the picture."
 faqId: "match-accent-color-faq-heading"
 ---
 
@@ -25,21 +25,26 @@ faqId: "match-accent-color-faq-heading"
 
 1. Open **Settings → Personalization → Colors**.
 2. Set **Accent color** to **Automatic**. Windows now picks a color from your current wallpaper.
-3. Turn on **Show accent color on Start and taskbar** to tint those areas. This works only in dark mode, because the light taskbar stays light.
-4. Turn on **Show accent color on title bars and windows borders** if you also want thin colored window edges.
+3. Turn on **Show accent color on Start and taskbar** to tint those areas. This works only when **Choose your mode** is Dark or Custom.
+4. Turn on **Show accent color on title bars and window borders** if you also want thin colored window edges.
 
-Prefer a fixed color? Choose **Manual** and use **View colors → Custom color** to type a hex code. The palette on each wallpaper page gives you matching hex values to copy.
+Prefer a fixed color? Choose **Manual** and use **View colors → Custom color** to type a hex code. Each wallpaper page has a button that copies the picture's main color. For more colors from any picture, use the [Color Palette Matcher](/tools/wallpaper-color-palette/).
 
 ## macOS: accent and highlight colors
 
-Open **System Settings → Appearance**. Accent color there has fixed choices (blue, purple, pink, red, orange, yellow, green, graphite) plus **Multicolor**, which follows each app. macOS does not pull an accent from the wallpaper by itself, so choose the swatch closest to the dominant color of your picture. Turn on **Allow wallpaper tinting in windows** to let the desktop color softly tint window backgrounds.
+1. Open **System Settings → Appearance**.
+2. Next to **Color**, choose the color closest to the main color of your picture. Buttons, pop-up menus and other controls use it.
+3. Choose a **Text highlight color** if you want selected text to match too.
+4. Turn on **Tint window background with wallpaper color** to let the wallpaper softly tint parts of windows, such as toolbars.
+
+In older versions, such as macOS Sequoia, the same settings are called **Accent color**, **Highlight color** and **Allow wallpaper tinting in windows**.
 
 ## What makes a wallpaper give a good accent
 
-- **One clear dominant color.** A deep teal lake gives a clean teal. A rainbow gradient gives an unpredictable average, often a muddy one.
+- **One clear dominant color.** A deep teal lake gives a clean teal. A rainbow gradient has many, so the result is hard to predict.
 - **Mid saturation.** Very pale or near-grey pictures produce a washed-out accent. Neon pictures can produce a harsh one that is tiring on the eyes.
 - **Enough contrast with white text.** A very light accent on the taskbar makes white icons hard to read. Dark or mid-tone blues, greens and purples are the safest.
-- **Calm areas.** Accent extraction averages the whole image, so a small bright subject rarely changes the result, while a big colored sky does.
+- **Calm areas.** One large area of color, such as sky or water, is easier to match than many small details.
 
 ## Quick recipes
 
@@ -50,7 +55,7 @@ Open **System Settings → Appearance**. Accent color there has fixed choices (b
 
 ## If the accent looks wrong
 
-- Switch to **Manual** and pick a color yourself; automatic mode can land on a dull average.
+- Switch to **Manual** and pick a color yourself; automatic mode can land on a dull shade.
 - Change the wallpaper, then wait a few seconds. Windows updates the accent only after the new picture is applied. If the wallpaper itself will not change, see [why a wallpaper will not change](/guides/wallpaper-wont-change/).
 - On Android, accent colors come from the wallpaper through Material You; that has its own guide: [Material You wallpaper colors](/guides/material-you-wallpaper-colors/).
 - Keep a light or dark tone that matches your system theme, see [light and dark mode wallpapers](/guides/light-and-dark-mode-wallpapers/).

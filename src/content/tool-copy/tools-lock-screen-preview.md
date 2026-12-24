@@ -3,90 +3,80 @@ route: "/tools/lock-screen-preview/"
 title: "Phone Lock Screen Wallpaper Previewer (iOS & Android)"
 description: "Preview any wallpaper behind iPhone and Android Lock Screen clocks, Dynamic Island, widgets, and bottom buttons locally before downloading."
 h1: "Phone Lock Screen Wallpaper Previewer (iOS & Android)"
-lead: "Stop guessing whether a wallpaper will hide behind your clock, widgets, or notification stack. Drop any image to test real iOS and Android Lock Screen safe zones, adjust framing, and check readability 100% locally in your browser."
+lead: "See how a wallpaper looks behind the clock, widgets, and bottom buttons before you set it. Drop in any image, choose an iPhone, Galaxy, or Pixel size, adjust the framing, and save the result. Everything runs in your browser."
 faqs:
   - q: "Why do great phone wallpapers often look bad once I set them as my Lock Screen?"
-    a: "Most standard photos place key details—faces, mountain peaks, or bright highlights—right in the upper 15 to 35% of the frame where iOS and Android render the date, large clock numerals, and Lock Screen widgets."
+    a: "Because the phone puts the date, a large clock, and often widgets over the upper third of the picture. If a face, a mountain peak, or a bright sky sits there, the subject is covered or the time is hard to read."
   - q: "Where is the safest zone for the main focal subject on an iPhone Lock Screen?"
-    a: "Place your main subject between 38% and 78% down from the top edge. That keeps it clear of the Dynamic Island (top 7%), the clock and widgets (10 to 36%), and the bottom flashlight, camera, and home bar controls (bottom 14%)."
+    a: "Keep it in the middle of the picture, roughly between 38% and 78% of the height from the top. In this preview that is below the clock and widget row and above the flashlight and camera buttons. Notifications can still cover part of it."
   - q: "How much contrast do I need behind the Lock Screen clock?"
-    a: "If you use a white clock font, keep the upper third dark, muted, or smoothly blurred so digits stay readable in bright outdoor sunlight. On bright minimalist or Warm Beige wallpapers, switch your iOS/Android clock font to dark charcoal instead."
+    a: "Enough to read the time at a glance. The preview shows a white clock and a small badge that says whether the area behind it is dark enough. If it is too bright, use the Top Clock Dimmer slider or its Auto button. On an iPhone you can also change the look of the clock when you customize the Lock Screen."
   - q: "Can I also check if iOS Depth Effect will work behind the clock?"
-    a: "Yes. After checking basic clock and widget clearance here, use our dedicated Depth-Effect Crop Checker to verify whether your subject's upper edge sits cleanly inside the 22 to 32% clock overlap band required by iOS."
+    a: "Not here. Use our Depth-Effect Crop Checker, which shows a guide band where the subject can overlap the bottom of the clock. The phone itself decides whether the picture supports the effect."
   - q: "Does the Lock Screen Previewer upload my personal photos?"
-    a: "No. All mockup overlays, safe-zone guides, and image previews run strictly inside your local browser tab on HTML5 Canvas."
+    a: "No. The picture is opened, previewed, and exported in your browser. It is not sent to us or stored by us."
 ---
 
-## Why testing Lock Screen safe zones saves frustration
+## What the preview shows
 
-A wallpaper that looks stunning in a full-screen gallery can turn cluttered the second you lock your phone. Between the **Dynamic Island or punch-hole camera**, the **bold Lock Screen clock**, **circular widgets**, **incoming notification cards**, and **bottom quick-action buttons**, nearly half of a modern smartphone screen is occupied by interface elements.
+A wallpaper that looks good full screen can look busy once the phone is locked. The preview draws a camera cutout, the date, a white clock, three widgets, the flashlight and camera buttons, and the home bar over your picture. That makes three problems easy to spot: a bright sky behind the clock, widgets across a face or a roofline, and buttons over a detail at the bottom.
 
-Previewing your wallpaper against realistic iOS and Android overlays before you save or crop it lets you spot three common problems immediately: bright sky washing out a white clock, widgets cutting across a subject's eyes or roofline, and bottom shortcuts hiding the base of your composition.
+You can switch between **Lock Screen**, **Home Screen**, and **Clean** (the picture alone). It is a drawing in typical positions, not your phone's real screen. Notifications are not shown, and clock size and widgets differ by phone and by your settings.
 
-## iOS and Android Lock Screen safe-zone reference table
+## Where the parts of the Lock Screen sit
 
-Use these vertical percentages (measured from the top edge of a portrait canvas) when framing or cropping any phone wallpaper:
+These are the approximate positions used in the preview, measured from the top edge:
 
 <div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
 <thead>
 <tr>
-<th>Screen zone (% from top)</th>
-<th>iPhone (iOS 17–19, 19.5:9)</th>
-<th>Android (Pixel / Galaxy, 20:9)</th>
-<th>Framing recommendation</th>
+<th>From the top</th>
+<th>What is there</th>
+<th>What to put behind it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>0% – 8%</code></td>
-<td>Status bar &amp; Dynamic Island</td>
-<td>Status icons &amp; punch-hole camera</td>
-<td>Keep clean sky, dark `#000000`, or soft blur; never place small detail here</td>
+<td>Status icons and the camera cutout or Dynamic Island</td>
+<td>Plain sky, black, or soft blur</td>
 </tr>
 <tr>
-<td><code>9% – 27%</code></td>
-<td>Date line &amp; large Lock Screen clock</td>
-<td>Two-line or large centered clock</td>
-<td>Smooth low-contrast backdrop (or clear subject edge at 22–28% for Depth Effect)</td>
+<td><code>13% – 26%</code></td>
+<td>Date and clock</td>
+<td>An even, darker area without small detail</td>
 </tr>
 <tr>
-<td><code>28% – 37%</code></td>
-<td>Optional Lock Screen widgets row</td>
-<td>At a Glance / Weather / Calendar info</td>
-<td>Avoid busy textures or sharp diagonal lines behind thin widget icons</td>
+<td><code>28% – 34%</code></td>
+<td>Widget row (optional on a real iPhone)</td>
+<td>No busy texture or strong diagonal lines</td>
 </tr>
 <tr>
-<td><code>38% – 76%</code></td>
-<td><strong>Primary safe focal zone</strong></td>
-<td><strong>Primary safe focal zone</strong> (minus centered fingerprint icon at ~78%)</td>
-<td>Place your hero subject, architecture, car, or central composition here</td>
-</tr>
-<tr>
-<td><code>77% – 86%</code></td>
-<td>Notification stack &amp; Live Activities</td>
-<td>Notification pills &amp; fingerprint sensor</td>
-<td>Keep secondary foreground detail that still looks good when partially covered</td>
+<td><code>38% – 78%</code></td>
+<td>Free on most phones until notifications arrive</td>
+<td><strong>Your main subject</strong></td>
 </tr>
 <tr>
 <td><code>87% – 100%</code></td>
-<td>Flashlight, Camera &amp; Home Indicator</td>
-<td>Phone / Camera shortcuts &amp; nav bar</td>
-<td>Darker grounding tones make translucent corner buttons easy to spot</td>
+<td>Flashlight, camera, and home bar</td>
+<td>Calm, darker tones</td>
 </tr>
 </tbody>
 </table>
 </div>
 
+On Samsung and Pixel phones the clock, the information line, and the fingerprint icon can sit elsewhere, so leave some spare room.
+
 ## Four quick checks before applying any phone wallpaper
 
-1. **Test both light and dark clock styles:** On bright skies or warm sand scenes, switch the preview clock to dark charcoal. On night skies, space, or [AMOLED phone wallpapers](/phone/amoled/), keep a crisp white or muted silver clock so it pops without blinding glare at night.
-2. **Check widget clearance:** If you use calendar, battery, or weather widgets below the iPhone clock, toggle widgets ON in the previewer—many wallpapers look clean with only the clock, then collide with the widget row once active.
-3. **Avoid accidental zoom and soft edges:** Always start with a native portrait file (`1290x2796` for iPhone or `1440x3120` for Android) rather than zooming into a horizontal desktop photo. If your phone still crops awkwardly, see our [zoomed or cropped wallpaper fix](/guides/wallpaper-zoomed-or-cropped/).
-4. **Pair your Lock Screen with a calmer Home Screen:** A dramatic photo looks great behind a clean Lock Screen clock, while your Home Screen app grid reads far better over a slightly dimmed or simpler version of the same palette. Read our [Lock Screen vs. Home Screen guide](/guides/lock-vs-home-screen/) for pairing formulas.
+1. **Read the contrast badge:** It says **Crisp Clock Contrast** when a white clock is easy to read, or suggests the **Top Clock Dimmer** when the sky behind it is bright. **Auto** sets the dimmer for you. Night skies, space, and [AMOLED phone wallpapers](/phone/amoled/) rarely need it.
+2. **Look at the widget row:** Many pictures look fine behind the clock and then collide with the widgets. If that happens, drag the picture down a little or raise **Zoom**.
+3. **Start with a portrait file:** Use at least `1290x2796` for iPhone or `1440x3120` for Android. Zooming far into a horizontal desktop picture makes it soft. If the phone still crops it in an odd way, see how to [fix a zoomed or cropped wallpaper](/guides/wallpaper-zoomed-or-cropped/).
+4. **Make a calmer Home Screen version:** Under **Home Screen Companion**, set **Blur** and **Dim** so icons and labels stand out. You can save the Lock Screen PNG, the blurred Home Screen PNG, or both in one ZIP with short setup notes. Our [lock screen and home screen guide](/guides/lock-vs-home-screen/) has more ideas.
 
 ## Related phone tools and galleries
 
-- Want the clock tucked *behind* a mountain peak or silhouette? Test exact overlap in our [Depth-Effect Crop Checker](/tools/depth-effect-crop-checker/).
-- Building a goal-driven Lock Screen? Create a clock-safe `9:16` board in our [2027 Vision Board Maker](/tools/vision-board-2027/) or add a clean monthly grid in the [2027 Calendar Maker](/calendar/).
-- Want verified true-black OLED battery savings? Check `#000000` purity in our [AMOLED Black Checker](/tools/amoled-black-checker/) or browse our [Phone Wallpapers gallery](/phone/) and [Dark Mode Lock Screens](/collections/dark-mode-lock-screens/).
+- Want the subject to overlap the clock? Line it up in our [Depth-Effect Crop Checker](/tools/depth-effect-crop-checker/).
+- Building a goal-driven Lock Screen? Make a picture board in our [2027 Vision Board Maker](/tools/vision-board-2027/) or add a month grid in the [2027 Calendar Maker](/calendar/).
+- Want a truly black background? Check it in our [AMOLED Black Checker](/tools/amoled-black-checker/), or browse our [Phone Wallpapers gallery](/phone/) and [Dark Mode Lock Screens](/collections/dark-mode-lock-screens/).

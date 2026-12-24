@@ -21,14 +21,14 @@ picks:
       minWidth: 2560
       offset: 24
       limit: 6
-quickAnswer: "Press the Steam button -> Power -> Switch to Desktop to enter KDE Plasma, download a 16:10 or 16:9 landscape wallpaper (at least 1280x800, or 3840x2160 if you use an external dock), right-click the desktop, choose Configure Desktop and Wallpaper, and add your saved image with Positioning set to Scaled and Cropped."
+quickAnswer: "Press the Steam button, open Power and choose Switch to Desktop. Save a landscape wallpaper of at least 1280x800, or 3840x2160 if you dock to a 4K screen. Right-click an empty part of the desktop with the left trigger (L2), choose Configure Desktop and Wallpaper, add your picture, set Positioning to Scaled and Cropped and click Apply."
 faqs:
   - q: "Can I change the background inside Steam Deck Game Mode as well as Desktop Mode?"
-    a: "Desktop Mode uses standard KDE Plasma wallpapers natively with zero extra tools, while Game Mode uses Steam's Big Picture UI by default (custom Game Mode backgrounds require third-party Decky Loader CSS themes, which are optional)."
+    a: "Not with a built-in wallpaper setting. The picture you set shows only in Desktop Mode. Third-party add-ons such as Decky Loader can restyle Game Mode, but Valve does not make them and a system update can break them."
   - q: "Where should I store wallpapers on Steam Deck so they survive SteamOS updates?"
-    a: "Save them inside `/home/deck/Pictures/Wallpapers`. Your `/home/deck` directory is preserved across immutable SteamOS system updates."
+    a: "Save them inside `/home/deck/Pictures/Wallpapers`. SteamOS updates replace the system files but leave your `/home/deck` folder alone."
   - q: "Which wallpapers look best and save power on Steam Deck OLED?"
-    a: "True-black AMOLED space scenes, nocturnal rainy coupes, and dark brutalist architecture turn off unlit pixels on the 7.4-inch HDR OLED panel while keeping KDE taskbar and desktop shortcut labels crisp."
+    a: "Pictures with large areas of pure black, such as space scenes or dark architecture. Black pixels are switched off on the 7.4-inch OLED screen, so they use less power, and icon labels stay easy to read. It only matters in Desktop Mode, because Game Mode does not show your wallpaper."
 faqId: "steam-deck-faq-heading"
 ---
 
@@ -36,7 +36,8 @@ faqId: "steam-deck-faq-heading"
 
 1. Press the **Steam** button and open **Power**.
 2. Choose **Switch to Desktop**. The Deck restarts the session into KDE Plasma.
-3. Typing is easier with the on-screen keyboard: press **Steam + X** to show it whenever you need it.
+3. Move the pointer with the right trackpad. The right trigger (R2) is a left click and the left trigger (L2) is a right click.
+4. To type, press **Steam + X** for the on-screen keyboard. It works while Steam is running.
 
 ## Step 2: Download a wallpaper in the right size
 
@@ -48,7 +49,7 @@ Both Steam Deck models have a 1280×800 screen, a 16:10 shape. A 16:9 wallpaper 
 
 ## Step 3: Set it as the wallpaper
 
-1. Right-click the desktop (by default the left trigger acts as the right mouse button) and choose **Configure Desktop and Wallpaper…**.
+1. Right-click an empty part of the desktop (press **L2**) and choose **Configure Desktop and Wallpaper…**.
 2. Keep **Wallpaper type** on **Image** and click **Add Image…**.
 3. Select your file, set **Positioning** to **Scaled and Cropped**, then click **Apply**.
 
@@ -61,7 +62,7 @@ Prefer the file manager? In Dolphin, right-click the image and look for a **Set 
 
 ## Optional: a rotating slideshow
 
-Because Desktop Mode is KDE Plasma, you can rotate several wallpapers. Put a few downloads in one folder, such as **Pictures/Wallpapers**, open **Configure Desktop and Wallpaper…**, switch **Wallpaper type** to **Slideshow**, add that folder and choose an interval. Keep the interval long, for example an hour, because each change briefly uses the GPU, and on battery every bit of idle time helps. Darker images are also easier on the eyes when you use the Deck in bed or on a train at night.
+Because Desktop Mode is KDE Plasma, you can rotate several wallpapers. Put a few downloads in one folder, such as **Pictures/Wallpapers**, open **Configure Desktop and Wallpaper…**, switch **Wallpaper type** to **Slideshow**, add that folder and choose an interval. An interval of an hour or so is plenty on battery. Darker images are also easier on the eyes when you use the Deck in bed or on a train at night.
 
 ## Tips
 

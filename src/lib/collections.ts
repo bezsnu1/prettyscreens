@@ -1526,11 +1526,11 @@ export const COLLECTIONS: CuratedCollection[] = [
     faqs: [
       {
         q: 'Will these discipline lock-screen quotes get covered by the iPhone or Android clock?',
-        a: 'No. Every portrait wallpaper in this collection leaves the upper 34% clock zone and bottom 16% flashlight/camera controls open so the quote reads cleanly at a glance.',
+        a: 'Rarely. The quote sits below the usual clock and above the flashlight and camera buttons. A very large clock or a full row of widgets can come close, so try yours in the Lock Screen Previewer (/tools/lock-screen-preview/) first.',
       },
       {
         q: 'What resolution are these discipline phone wallpapers?',
-        a: 'Each download ships in crisp vertical QHD+ phone resolutions (such as 1290x2796 and 1440x2560) with zero watermarks or compression artifacts.',
+        a: 'Each one comes in tall phone sizes such as 1290x2796 and 1440x2560, without watermarks.',
       },
       {
         q: 'Can I write my own discipline quote on a dark lock screen?',
@@ -1545,7 +1545,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     seoTitle: 'Free Stoic Quote Wallpapers: Marcus Aurelius & Seneca',
     tagline: 'Seneca and Marcus Aurelius on quiet fjords, auroras and cold coasts.',
     description:
-      'Download free Stoic phone lock-screen wallpapers featuring short public-domain lines by Marcus Aurelius and Seneca set cleanly below the clock.',
+      'Download free Stoic phone lock-screen wallpapers with short lines credited to Seneca and Marcus Aurelius, set cleanly below the clock.',
     intro:
       'Lines from Seneca and Marcus Aurelius set in a calm serif over cold coasts, fjords and aurora skies. The text sits in the lower part of the screen, away from the clock and the notification area. They suit a lock screen you glance at many times a day, when a short reminder to stay steady is more useful than a photo alone.',
     minItems: 6,
@@ -1554,7 +1554,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     faqs: [
       {
         q: 'Are the Marcus Aurelius and Seneca quotes in this collection accurate?',
-        a: "Yes. Every quote is drawn from verified public-domain translations or concise faithful paraphrases of Meditations, Seneca's Letters, and Epictetus.",
+        a: "The line about imagination is from Seneca's Moral Letters (letter 13). The others are popular modern wordings credited to Seneca and Marcus Aurelius, so check a published translation before you cite them.",
       },
       {
         q: 'Are these Stoic lock screens dark-mode and OLED friendly?',

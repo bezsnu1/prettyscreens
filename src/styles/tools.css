@@ -1397,6 +1397,7 @@ html[data-theme='light'] .split-sharp-toggle[aria-pressed='true'] {
 }
 
 .vb-seg-grid .split-pill {
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 0.08rem;

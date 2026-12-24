@@ -9,7 +9,7 @@ badge: "Android"
 indexTitle: "Xiaomi, Redmi and POCO Wallpaper: Set It and Stop It Changing"
 summary: "Set your own picture on HyperOS or MIUI, turn off Wallpaper Carousel, stop themes from replacing it and pick a size for the tall screen."
 order: 70
-quickAnswer: "On Xiaomi, Redmi and POCO phones, open the picture in Gallery, tap the three-dot menu and choose Set as wallpaper, then pick lock screen, home screen or both. If the picture keeps changing by itself, switch off Wallpaper Carousel in Settings → Wallpaper, and check the Themes app, because an active theme can override your choice."
+quickAnswer: "On Xiaomi, Redmi and POCO phones, open the picture in Gallery, open the menu and choose Set as wallpaper, then pick the lock screen, the home screen or both. On HyperOS you can also press and hold the lock screen and change the wallpaper there. If the picture keeps changing by itself, open Settings, Lock screen, Wallpaper Carousel and turn it off. Then check the Themes app, because a theme brings its own wallpaper."
 picks:
   mode: "preset"
   device: "phone"
@@ -21,11 +21,11 @@ llmsSummary: "Set a wallpaper on HyperOS or MIUI, turn off Wallpaper Carousel an
 llmsOrder: 24
 faqs:
   - q: "How do I permanently stop Xiaomi Wallpaper Carousel from changing my lock screen?"
-    a: "Open Settings -> Lock screen -> Wallpaper Carousel and toggle Turn on to Off (you can also uninstall or disable the Wallpaper Carousel app under Settings -> Apps -> Manage apps so swipe-left never reactivates it)."
+    a: "Open Settings → Lock screen → Wallpaper Carousel and turn it off. On some phones the menu is called Always-on display and Lock screen, or the feature is called Glance for Mi. Then set your own picture again."
   - q: "What wallpaper resolution fits Xiaomi 14/15, Redmi Note Pro, and POCO F-series phones?"
-    a: "Most Redmi and POCO models run 1080x2400 or 1220x2712 (20:9), while Xiaomi Pro/Ultra flagships run 1440x3200 QHD+. Any 1440x3120 or 1440x3200 portrait download on PrettyScreens fits HyperOS screens cleanly."
+    a: "It varies by model. The Xiaomi 15 uses 1200x2670, the Xiaomi 15 Ultra 1440x3200, the Xiaomi 17 1220x2656 and the Redmi Note 15 Pro 5G 1280x2772. A 1440x3200 portrait file is large enough for all of them. For other models, check the spec page on mi.com."
   - q: "How do I use HyperOS magazine-style depth clocks with my own downloaded wallpaper?"
-    a: "Long-press the HyperOS lock screen to open Lock Screen Customization, pick a Classic or Magazine depth template, tap Wallpaper to load your own high-contrast foreground photo from Gallery, and ensure Depth is toggled on."
+    a: "Press and hold the lock screen, pick a lock screen style, tap Customise, then Wallpaper, and choose your own photo. Whether the subject can overlap the clock depends on the style and the photo. A clear subject on a plain background has the best chance."
 faqId: "xiaomi-hyperos-faq-heading"
 ---
 
@@ -36,23 +36,23 @@ faqId: "xiaomi-hyperos-faq-heading"
 3. **Choose where it goes:** lock screen, home screen or both. Drag the picture to frame it before you confirm.
 4. **Check both screens.** Lock the phone, wake it and look at the clock area, then go home and look at the icons.
 
-Menu wording changes a little between HyperOS and older MIUI versions, so treat this as a map, not an exact script. If you cannot find the option, open **Settings → Wallpaper** and look for a local or “My pictures” entry.
+On HyperOS you can also press and hold the lock screen to change its wallpaper. If nothing happens, look for **Press and hold to edit** in **Settings → Lock screen**. Menu wording differs between HyperOS and older MIUI versions, so search Settings for “wallpaper” if a label is missing.
 
 ## Stop the lock screen from changing by itself
 
-Many Xiaomi phones ship with **Wallpaper Carousel**, which swaps lock screen pictures from online collections and can show suggestions. If your own picture disappears after a day, this is the usual reason.
+Some Xiaomi phones come with **Wallpaper Carousel**, which swaps lock screen pictures from online collections and can show suggestions. If your own picture disappears after a day, check this first.
 
-- Open **Settings → Wallpaper** (or Lock screen) and turn off *Wallpaper Carousel*, or choose a single picture instead of a collection.
+- Open **Settings → Lock screen → Wallpaper Carousel** and turn it off. On some phones the menu is called **Always-on display and Lock screen**, or the feature is called **Glance for Mi**.
 - Set your own picture again afterwards. Turning the carousel off does not always restore the old one.
 - If you like variety, use your own folder instead; the [rotation guide](/guides/rotate-wallpapers/) covers slideshows that you control.
 
 ## When a theme overrides your wallpaper
 
-The Themes app bundles a wallpaper, icons and fonts. Applying a theme replaces your picture, and some themes re-apply their own background after a restart or an update. Open **Themes → Mine**, check which one is active and switch to the default theme, then set your picture again. If a picture keeps resetting, this is the second thing to look at after the carousel. The general checklist is in the [wallpaper won’t change guide](/guides/wallpaper-wont-change/).
+The Themes app bundles a wallpaper, icons and fonts. Applying a theme replaces your picture. Open the **Themes** app, check which theme is active and switch to the default one, then set your picture again. If a picture keeps resetting, this is the second thing to look at after the carousel. The general checklist is in the [wallpaper won’t change guide](/guides/wallpaper-wont-change/).
 
 ## Which size fits
 
-Recent Xiaomi, Redmi and POCO phones are tall, usually around 20:9, with resolutions such as 1220 × 2712 or 1080 × 2400. The wallpaper picker scrolls the picture sideways on the home screen, so it is cropped to roughly the screen height. A portrait image of 1440 × 3200 or larger gives the editor room to crop without blur. If the result looks zoomed, read [why wallpapers get cropped](/guides/wallpaper-zoomed-or-cropped/) and the [aspect ratio guide](/guides/aspect-ratios/).
+Recent Xiaomi, Redmi and POCO phones are tall, usually around 20:9, with resolutions such as 1200 × 2670, 1280 × 2772 or 1440 × 3200. The phone enlarges a picture until it fills the screen and cuts off what sticks out. A portrait image of 1440 × 3200 or larger gives the editor room to crop without blur. If the result looks zoomed, read [why wallpapers get cropped](/guides/wallpaper-zoomed-or-cropped/) and the [aspect ratio guide](/guides/aspect-ratios/).
 
 ## What looks good on a Xiaomi screen
 

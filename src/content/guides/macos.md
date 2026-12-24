@@ -22,33 +22,33 @@ picks:
 llmsTitle: "How to Set a Wallpaper on macOS"
 llmsSummary: "Retina HiDPI display settings, Spaces, and multi-monitor backgrounds"
 llmsOrder: 10
-quickAnswer: "Store a 4K or Retina-sized wallpaper in ~/Pictures/Wallpapers, Control-click the file in Finder and pick Set Desktop Picture—or open System Settings -> Wallpaper, add your folder, choose Fill Screen, and toggle Show on all Spaces for a consistent, razor-sharp Mac desktop."
+quickAnswer: "Save the picture in a permanent folder, then Control-click it in Finder and choose Set Desktop Picture. Or open System Settings -> Wallpaper, scroll to Your Photos, click Add Photo and choose the file. Pick Fill Screen in the pop-up menu next to the thumbnail, and turn on Show on all Spaces to use the picture on every desktop and display."
 faqId: "macos-faq-heading"
 faqs:
   - q: "Why does my Mac wallpaper revert to the old picture when I swipe to another Space?"
-    a: "macOS remembers a separate wallpaper per Mission Control Space unless told otherwise. Open System Settings -> Wallpaper and toggle on 'Show on all Spaces' right below the display preview to sync your new background everywhere at once."
+    a: "Each Mission Control Space can have its own wallpaper. Open System Settings -> Wallpaper and turn on Show on all Spaces. macOS then uses the same picture on every desktop Space and on every connected display."
   - q: "What resolution wallpaper should I download for a MacBook Air or MacBook Pro?"
-    a: "Because MacBook Retina displays run at 2x HiDPI pixel density (from 2560x1664 up to 3456x2234), download a true 4K (3840x2160) or native 2880x1800+ file. Standard 1920x1080 images fall short of Retina density and look visibly soft."
+    a: "Download the 4K size (3840x2160). MacBook screens range from 2408x1506 pixels on the 13-inch MacBook Neo to 3472x2266 on the largest MacBook Pro, so a 4K picture covers them with little or no enlarging. A 1920x1080 image has to be enlarged on every MacBook and looks soft."
   - q: "How do I set different wallpapers on a MacBook and an external monitor?"
-    a: "Open System Settings -> Wallpaper with your external monitor connected. Each connected screen appears as its own preview tab at the top of the pane—select each display individually and assign a native 4K or ultrawide wallpaper to it."
+    a: "Connect the monitor, open System Settings -> Wallpaper and turn off Show on all Spaces. Then choose the display next to the current wallpaper thumbnail, pick its picture, and do the same for the other display."
 ---
 
 ## Step 1: Download the sharpest resolution for your Mac
 
-Open any widescreen wallpaper and download the **4K** or **best fit** size—or expand **More sizes** and pick **MacBook / laptop** (2880×1800) or **Fit my screen exactly** to match your MacBook's exact 16:10 Retina pixel dimensions. Move the downloaded file into a permanent folder like `~/Pictures/Wallpapers` so macOS never loses the reference.
+Open any widescreen wallpaper and download the **4K** size if it is offered. It suits every MacBook and is the best starting point for a 5K screen. To get a file already cut to your screen's shape, open the page on that Mac, expand **More sizes** and choose **Fit my screen exactly**. Move the file into a permanent folder like `~/Pictures/Wallpapers`, so it does not vanish when you clear out Downloads.
 
 ## Step 2: Set from Finder (fastest method)
 
 1. Open **Finder** and locate your saved wallpaper image.
 2. Control-click (or right-click) the file and select **Set Desktop Picture**.
-3. macOS immediately applies the image to your current display and Space.
+3. The picture appears on the desktop straight away. If another Space or display still shows the old one, go to step 3.
 
 ## Step 3: Fine-tune in System Settings
 
 1. Open **System Settings → Wallpaper** from the Apple menu.
-2. Click **Add Folder or Album…** to point macOS at your `Wallpapers` folder for quick switching or timed rotation.
-3. Choose **Fill Screen** for full edge-to-edge framing without letterbox bars.
-4. Toggle **Show on all Spaces** if you want the same calm background across every virtual desktop.
+2. Scroll down to **Your Photos** and click **Add Photo**. Choose **Choose File** for one picture, or **Choose Folder** to add your whole `Wallpapers` folder. On Sonoma and Sequoia, folders have their own button, **Add Folder or Album**. You can also drag a picture onto the thumbnail at the top of the window.
+3. In the pop-up menu next to the current wallpaper thumbnail, choose **Fill Screen** so the picture reaches every edge without bars.
+4. Turn on **Show on all Spaces** to use the picture on every desktop Space and every display. Leave it off if you want a different picture on each.
 
 ## Tips for MacBook & Studio Display setups
 

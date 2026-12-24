@@ -12,7 +12,7 @@ order: 58
 article:
   headline: "Use Your Wallpapers as a Screen Saver on Windows and Mac"
   description: "Turn a folder of wallpapers into a slideshow screen saver on Windows 10, Windows 11 and macOS, and choose pictures that look good and are safe for your display."
-quickAnswer: "You can turn your wallpapers into a screen saver without extra software. On Windows, pick the Photos screen saver and point it at a folder of wallpapers; on a Mac, choose a folder under Screen Saver in System Settings. Use a small set of calm landscape pictures at your screen’s native size, keep the wait time at 5–10 minutes and let the display turn off afterwards, especially on OLED."
+quickAnswer: "Windows: open Settings → Personalization → Lock screen → Screen saver, choose Photos, click Settings and pick your wallpaper folder. Mac: open the Screen Saver settings (inside Wallpaper on macOS 26 and later), choose Photos and pick a folder under Options. Start the screen saver after 5 to 10 minutes and let the display turn off a few minutes later, especially on OLED."
 picks:
   mode: "preset"
   device: "desktop"
@@ -25,11 +25,11 @@ llmsSummary: "Use a folder of wallpapers as a slideshow screen saver on Windows 
 llmsOrder: 19
 faqs:
   - q: "Where did Windows 11 hide the classic Photos screen saver settings?"
-    a: "Open Settings -> Personalization -> Lock screen, scroll down, and click Screen saver. Pick Photos from the dropdown, click Settings -> Browse to select your 4K wallpapers folder, and check Shuffle pictures."
+    a: "Open Settings -> Personalization -> Lock screen and choose Screen saver under Related settings. Pick Photos from the drop-down list, click Settings, then Browse to select your wallpaper folder. Tick Shuffle pictures if you want a random order."
   - q: "Should OLED monitor owners use a wallpaper screen saver or turn the panel off?"
-    a: "On OLED and QD-OLED monitors, a rotating dark-wallpaper screen saver after 3 to 5 minutes of idle time is fine briefly, but always set Power & battery -> Screen off to 10–15 minutes so pixels fully rest when you walk away."
+    a: "Turning the screen off is the safest choice for OLED. A screen saver with dark, changing pictures is fine for a few minutes before that. For example, start it after 5 minutes and let the screen turn off after 10, under Settings -> System -> Power & battery -> Screen, sleep & hibernate timeouts."
   - q: "How do I point macOS Sonoma or Sequoia at my own folder of 4K wallpapers for a screen saver?"
-    a: "Open System Settings -> Screen Saver, select one of the Photo styles (such as Classic, Ken Burns, or Origami) at the bottom, and choose your custom Pictures/Wallpapers folder from the Source dropdown."
+    a: "Open System Settings -> Screen Saver, scroll down to Other and choose Photos. Click Options, open the pop-up menu and select Choose Folder. Then pick your folder and a style. On macOS 26 and later, the same settings are under Wallpaper -> Screen Saver -> Custom."
 faqId: "screensaver-faq-heading"
 ---
 
@@ -39,21 +39,22 @@ Both systems play pictures from a folder, so start by saving the wallpapers you 
 
 ## Windows 10 and Windows 11
 
-1. Open **Settings → Personalization → Lock screen** and choose **Screen saver** (on some builds it is under Related settings).
+1. Open **Settings → Personalization → Lock screen** and, under **Related settings**, choose **Screen saver**.
 2. In the drop-down pick **Photos**, then press **Settings…**.
 3. Choose **Browse…** and select your folder. Set the slide show speed to slow and tick **Shuffle pictures** if you like a random order.
 4. Set **Wait** to the idle time you want and decide whether **On resume, display logon screen** should be ticked. Keeping it ticked locks the PC when the saver ends.
 
-The Photos screen saver fits each picture to the screen, so a 16:9 wallpaper on a 16:9 monitor fills it completely. On an ultrawide, wallpapers of the same shape look best; see the [ultrawide guide](/guides/ultrawide/).
+Use pictures with the same shape as your monitor: 16:9 for most screens, 21:9 or 32:9 for an ultrawide. The [ultrawide guide](/guides/ultrawide/) lists the sizes.
 
 ## macOS
 
-1. Open **System Settings → Screen Saver**.
-2. Pick a slideshow style such as Photos or Shifting Tiles, then choose the source: your Photos library or a folder you add yourself.
-3. Select your wallpaper folder and use the options button to adjust the look, if it offers any.
-4. Under **Lock Screen** settings choose how soon the screen saver starts and when a password is required.
+1. On macOS 26 and later, open **System Settings → Wallpaper**, click **Screen Saver** and select **Custom**. On Sonoma and Sequoia, open **System Settings → Screen Saver**.
+2. Scroll down to **Other** and choose **Photos**.
+3. Click **Options**, open the pop-up menu and select **Choose Folder** for a folder of files, or **Photo Library** for an album.
+4. Click **Style** if you want a different transition, then click **OK**.
+5. Under **System Settings → Lock Screen**, choose how soon the screen saver starts and when a password is required.
 
-Recent versions also offer wallpapers that animate and then settle into your desktop picture. If you only want your own wallpaper to show, the folder method gives you more control. The Mac side of the setup is covered in our [macOS guide](/guides/macos/).
+Since macOS Sonoma, some built-in moving wallpapers also play as a screen saver and then settle into your desktop picture. If you only want your own wallpaper to show, the folder method gives you more control. The Mac side of the setup is covered in our [macOS guide](/guides/macos/).
 
 ## Which pictures work well
 
@@ -68,4 +69,4 @@ A screen saver is not needed to protect a modern screen. LCD panels do not suffe
 
 ## If it does not start
 
-Videos, presentations and some meeting apps tell the system to stay awake, which blocks the screen saver on purpose. A screen saver also waits for the idle timer to reach zero, so moving the mouse or a USB device that wakes the PC can reset it. If your slideshow shows an empty screen, check that the folder contains JPG or PNG files directly and not only subfolders; our [file format guide](/guides/wallpaper-file-formats/) covers what each type is good for.
+Videos, presentations and some meeting apps tell the system to stay awake, which blocks the screen saver on purpose. A screen saver also waits for the idle timer to reach zero, so moving the mouse or a USB device that wakes the PC can reset it. If your slideshow shows an empty screen, check that the screen saver still points to the right folder and that it holds JPG or PNG files; our [file format guide](/guides/wallpaper-file-formats/) covers what each type is good for.

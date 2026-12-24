@@ -39,3 +39,11 @@
 /guides/ultrawide-dual-setup-mixed-monitors/ /guides/dual-monitor/ 301
 /guides/same-wallpaper-all-devices /guides/matching-phone-and-desktop-wallpapers/ 301
 /guides/same-wallpaper-all-devices/ /guides/matching-phone-and-desktop-wallpapers/ 301
+
+# Motivation themes that dropped below the page minimum. Temporary (302): delete a pair when its theme page is built again.
+/motivation/gym-and-fitness /motivation/ 302
+/motivation/gym-and-fitness/ /motivation/ 302
+/motivation/study-and-focus /motivation/ 302
+/motivation/study-and-focus/ /motivation/ 302
+/motivation/morning-and-mindset /motivation/ 302
+/motivation/morning-and-mindset/ /motivation/ 302

@@ -11,14 +11,14 @@ summary: "Choose uncluttered phone wallpapers for iPhone and Android widget grid
 order: 23
 article:
   headline: "How to Pick a Wallpaper That Works With Android and iPhone Home Screen Widgets"
-quickAnswer: "To keep iPhone and Android home screen widgets readable, choose a wallpaper with an uncluttered middle or upper-middle zone and soft, low-contrast tones behind your app grid. Pair a dramatic photo on the lock screen with a calmer or lightly blurred home screen image, keep strong subjects out of the 4×2 widget band, and match widget transparency to your wallpaper brightness."
+quickAnswer: "To keep iPhone and Android home screen widgets readable, choose a wallpaper with an uncluttered middle or upper-middle zone and soft, low-contrast tones behind your app grid. Use the detailed photo on the lock screen and a calmer one behind your widgets. On iPhone, go to Settings → Wallpaper → Customize Home Screen and tap Blur to soften the picture you already have."
 faqs:
   - q: "Why do my iPhone or Android home screen widgets look cluttered over a sharp photo?"
     a: "Sharp textures, tiny branches, high-contrast horizons, and bright highlights compete directly with translucent widget cards and small app icon labels. Moving the detailed subject to the lock screen and using a low-contrast minimal, soft-bokeh, or lightly blurred background on the home screen restores instant readability."
   - q: "Should I use the same wallpaper on my lock screen and home screen with widgets?"
-    a: "You can, especially if iOS Home Screen Blur or Android dark dimming softens the background behind your icons. If you prefer crisp photography without artificial blur, pair a dramatic vertical photo on the lock screen with a color-matched minimal texture or dark gradient on the home screen."
+    a: "You can, especially if you turn on Blur for the iPhone Home Screen. If you prefer crisp photography without artificial blur, pair a dramatic vertical photo on the lock screen with a color-matched minimal texture or dark gradient on the home screen."
   - q: "How do I stop home screen widgets from hiding the main subject of my wallpaper?"
-    a: "Place large 4×2 or 2×2 widgets in the open sky, plaster wall, or dark negative space of the photo instead of across the focal point. On iOS 18 and Android, you can also leave empty rows above or below your icons so the main subject stays visible in an unobstructed band."
+    a: "Place large 4×2 or 2×2 widgets in the open sky, plaster wall, or dark negative space of the photo instead of across the focal point. On iOS 18 and later, and on most Android phones, you can also leave empty rows above or below your icons so the main subject stays visible in an unobstructed band."
 faqId: "home-screen-widget-spacing-faq-heading"
 picks:
   mode: "grid"
@@ -77,15 +77,17 @@ When a focal subject—such as a ceramic bowl, mountain peak, or dark crystal—
 1. **Avoid busy micro-contrast behind text labels.** Sparkling water, dense foliage, and intricate architectural grids slice through small app names and transparent widget fonts. Uncluttered [minimal wallpapers](/minimal/) and our [calm minimal collection](/collections/calm-minimal/) eliminate label flicker immediately.
 2. **Stick to one dominant brightness band.** Half-bright, half-dark images force iOS and Android to guess whether icon labels should render in white or black, leaving one side washed out. Evenly lit [aesthetic phone wallpapers](/collections/aesthetic-phone-wallpapers/) or deep [dark mode lock screens](/collections/dark-mode-lock-screens/) keep every row consistent.
 3. **Separate drama from daily utility.** Save intricate macro shots and high-contrast landscapes for the lock screen, then pair them with a quieter, color-matched background behind your widgets. Our [lock screen vs. home screen guide](/guides/lock-vs-home-screen/) breaks down how to keep both screens cohesive.
-4. **Match your system color palette.** On Android, Material You pulls accent colors for clock and widget cards straight from the home screen image—choose restrained two-tone palettes so buttons stay legible (read our [Material You wallpaper colors guide](/guides/material-you-wallpaper-colors/)). On iOS 18, matching tinted icons or dark-mode widgets to a muted [dark wallpaper](/dark/) prevents jarring neon borders.
+4. **Match your system color palette.** On Android, Material You pulls accent colors for clock and widget cards straight from the home screen image—choose restrained two-tone palettes so buttons stay legible (read our [Material You wallpaper colors guide](/guides/material-you-wallpaper-colors/)). On iOS 18 and later, dark or tinted icons sit well on a muted [dark wallpaper](/dark/).
 
 ## Quick iPhone and Android layout tweaks that fix clutter
 
 If you already love a photo that fights your widgets, adjust the OS layout before abandoning the image:
 
-- **iPhone (iOS 18+):** Open **Settings → Wallpaper → Customize** on your Home Screen preview and tap **Blur** to soften sharp detail behind app labels while keeping the original color palette. You can also drag icons and widgets freely around the focal subject, or pick **Dark** / **Tinted** icons under **Edit → Customize** on your home screen. See our [iPhone wallpaper guide](/guides/iphone/) for full setup steps.
-- **Android (Pixel, Samsung One UI, and custom launchers):** Long-press the home screen, open **Wallpaper & style**, and enable **Dim wallpaper** (or **Apply Dark mode to wallpaper** on Samsung) so bright photos step back behind white text. Adjust widget transparency down to 10–25% for glass-style cards over textured photos, or move a single 4×2 widget onto its own page. For brand-specific settings, check our [Android wallpaper guide](/guides/android/) and [light and dark mode wallpaper guide](/guides/light-and-dark-mode-wallpapers/).
-- **Build a custom quiet backdrop:** Want exact color harmony with zero distracting detail? Use our free [Wallpaper Maker](/create/) to crop a favorite image cleanly or generate a softly dimmed matte frame sized natively to your phone screen.
+- **iPhone:** Open **Settings → Wallpaper → Customize Home Screen** and tap **Blur** to soften sharp detail behind app labels while keeping the colors. On iOS 18 and later you can also place icons and widgets anywhere on the grid. Touch and hold the background, then tap **Edit → Customize** to choose **Dark**, **Tinted** or, on iOS 26 and later, **Clear** icons. **Large** icons there hide the app names. See our [iPhone wallpaper guide](/guides/iphone/) for full setup steps.
+- **Samsung Galaxy:** Touch and hold the home screen, open **Wallpaper and style** and look for the switch that dims the wallpaper when Dark mode is on. The wording depends on your One UI version.
+- **Google Pixel:** Android 13 and later can dim the wallpaper at bedtime: **Settings → Digital Wellbeing & parental controls → Bedtime mode → Customize → Screen options at bedtime → Dim the wallpaper**. During the day, choose a darker picture instead.
+- **Any Android phone:** Move a large widget onto its own page if it hides the picture. For brand-specific settings, check our [Android wallpaper guide](/guides/android/) and [light and dark mode wallpaper guide](/guides/light-and-dark-mode-wallpapers/).
+- **Build a custom quiet backdrop:** Want exact color harmony with zero distracting detail? Use our free [Wallpaper Maker](/create/) to crop a favorite image to your phone's size and make it darker or softer, or start from a plain gradient.
 
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
 <a href="/phone/" class="btn">Browse phone wallpapers</a>

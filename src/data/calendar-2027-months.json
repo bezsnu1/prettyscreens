@@ -35,7 +35,7 @@
         },
         {
           "q": "Can I use my own winter photo behind the January 2027 calendar?",
-          "a": "Yes. Drop any local photo onto the canvas; nothing is uploaded to a server, and you can add subtle frosted contrast behind the dates so numbers remain easy to read."
+          "a": "Yes. Choose My photo, or drop a picture onto the preview on a computer. Nothing is uploaded to a server, and the Productivity preset puts a frosted card behind the dates so the numbers stay easy to read."
         }
       ]
     },
@@ -314,7 +314,7 @@
         },
         {
           "q": "Can I use a custom autumn photo behind the October 2027 grid?",
-          "a": "Yes. Drag and drop any local photograph onto the canvas; all rendering stays private inside your browser."
+          "a": "Yes. Choose My photo, or drop a picture onto the preview on a computer. The picture stays in your browser."
         }
       ]
     },

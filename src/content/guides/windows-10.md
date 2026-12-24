@@ -49,7 +49,7 @@ In File Explorer, right-click the image and choose **Set as desktop background**
 
 ### Method C: The Photos app
 
-Open the picture in Photos, click the **…** menu and choose **Set as → Set as background**. The same menu also has **Set as lock screen**.
+Open the picture in Photos, click the **…** menu and choose **Set as → Background** (some versions of the app say *Set as background*). The same menu also has a lock screen option.
 
 ## Which fit to choose
 
@@ -70,13 +70,13 @@ Go to **Settings → Personalization → Lock screen**, set **Background** to **
 
 ## A new wallpaper every day
 
-Set **Background** to **Slideshow**, choose a folder of wallpapers and set **Change picture every** to anything from one minute to a day. Turn on **Shuffle** for a random order. On a laptop, check **Allow slideshow when on battery power** if it stops changing when unplugged. Tips on building a good folder are in the [slideshow guide](/guides/rotate-wallpapers/).
+Set **Background** to **Slideshow**, choose a folder of wallpapers and set **Change picture every** to anything from one minute to a day. Turn on **Shuffle** for a random order. On a laptop, turn on the option that lets the slideshow run on battery power if it stops changing when unplugged. Tips on building a good folder are in the [slideshow guide](/guides/rotate-wallpapers/).
 
 ## Fixes for common problems
 
-- **The wallpaper looks soft or blocky.** Windows saves its own JPEG copy of the background at reduced quality, which can add banding in smooth skies. The fix is explained step by step in the [4K monitor settings guide](/guides/best-4k-monitor-settings/); also make sure the file is at least as large as your screen. More causes are listed in the [blurry wallpaper fix](/guides/blurry-wallpaper-fix/) and the [display scaling guide](/guides/display-scaling/).
+- **The wallpaper looks soft or blocky.** Windows saves its own JPEG copy of the background at reduced quality, which can add banding in smooth skies. The fix is explained step by step in the [Windows sharpness guide](/guides/windows-dpi-scaling-sharp-wallpaper-guide/); also make sure the file is at least as large as your screen. More causes are listed in the [blurry wallpaper fix](/guides/blurry-wallpaper-fix/) and the [display scaling guide](/guides/display-scaling/).
 - **The background is plain black.** Open **Settings → Ease of Access → Display** and make sure **Show desktop background image** is on.
 - **The settings are greyed out.** Windows 10 locks Personalization until it is activated, and a work or school PC may be managed by an administrator. Method B (right-click the file) usually still works on an unactivated copy; on a managed PC, ask your IT team.
 - **Icons are hard to read.** Pick an image with a quiet left side, where Windows places desktop icons; see [wallpapers for a desktop full of icons](/guides/wallpaper-for-desktop-icons/).
 
-Windows 10 stopped receiving regular updates in October 2025, but all of the steps above still work. If you have moved to the newer system, follow the [Windows 11 guide](/guides/windows-11/) instead. For the sign-in screen, see [lock screen wallpaper on Windows](/guides/windows-lock-screen-wallpaper/).
+Microsoft ended support for Windows 10 on October 14, 2025, but all of the steps above still work. If you have moved to the newer system, follow the [Windows 11 guide](/guides/windows-11/) instead. For the sign-in screen, see [lock screen wallpaper on Windows](/guides/windows-lock-screen-wallpaper/).

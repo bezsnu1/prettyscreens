@@ -22,15 +22,15 @@ picks:
 llmsTitle: "How to Set a Wallpaper on Windows 11"
 llmsSummary: "Fill, Span, per-monitor backgrounds, and sharpness tips"
 llmsOrder: 9
-quickAnswer: "Save your wallpaper in a permanent folder like Pictures\\Wallpapers, right-click your desktop and open Personalize -> Background, set Background to Picture, browse to your file, and select Fill so it covers 100% of your 1080p, 1440p, 4K, or ultrawide monitor without stretching."
+quickAnswer: "Save your wallpaper in a permanent folder such as Pictures\\Wallpapers. Right-click the desktop, choose Personalize -> Background, set Personalize your background to Picture, click Browse photos and pick your file. Then choose the Fill fit. It covers the whole screen without stretching and only trims the edges if the picture has a different shape."
 faqId: "windows-11-faq-heading"
 faqs:
   - q: "How do I set a different wallpaper on each monitor in Windows 11?"
-    a: "Open Settings -> Personalization -> Background, add both images via Browse photos so they appear under Recent images, then right-click each thumbnail and choose Set for monitor 1 or Set for monitor 2. Note that per-monitor backgrounds require a single Virtual Desktop or Windows 11's standard desktop view."
+    a: "Open Settings -> Personalization -> Background and add both images with Browse photos so they appear under Recent images. Then right-click each thumbnail and choose Set for monitor 1 or Set for monitor 2. This works only while you use a single virtual desktop. With several virtual desktops, Windows lets you set a picture for each desktop instead of each monitor."
   - q: "Which Windows 11 wallpaper fit mode is sharpest: Fill, Fit, Stretch, or Span?"
-    a: "Use Fill for single monitors when your image matches 16:9 or 21:9, and use Span only when stretching one native 32:9 panorama (3840x1080 or 5120x1440) across two side-by-side monitors. Never use Stretch, which distorts proportions and blurs edges."
-  - q: "Why did my Windows 11 wallpaper turn black after clearing my Downloads folder?"
-    a: "If the source image is deleted or moved from Downloads while a theme or slideshow references it, Windows can lose the path after rebooting. Keep all desktop wallpapers inside a permanent local folder such as Pictures\\Wallpapers."
+    a: "Use Fill on a single monitor. It is sharp as long as the file is at least as large as your screen. Use Span only for one wide picture (3840x1080 or 5120x1440) across two side-by-side monitors. Avoid Stretch, because it distorts the picture when the shape is different."
+  - q: "Why did my Windows 11 wallpaper turn black?"
+    a: "Windows updates released from August 27, 2026 left some PCs with a plain black desktop, and choosing the picture again did not help. Microsoft fixed this in the updates from September 8, 2026 (KB5124008 and later), so run Windows Update first. If your PC is up to date, open Settings -> Personalization -> Background, set it to Picture and choose the file again. Keep your wallpapers in a permanent folder such as Pictures\\Wallpapers, not in Downloads."
 ---
 
 ## Step 1: Download the right size for your monitor
@@ -50,9 +50,10 @@ If you already have File Explorer open, simply right-click any saved JPG file an
 
 ## Step 4: Multi-monitor & taskbar tips
 
-- **Different wallpapers per monitor:** In **Personalization → Background**, right-click any thumbnail under *Recent images* and choose **Set for monitor 1** or **Set for monitor 2**.
-- **Match your taskbar accent:** Open **Personalization → Colors** and enable **Accent color → Automatic**, or copy any hex code from our live 5-color palette on the wallpaper page.
+- **Different wallpapers per monitor:** In **Personalization → Background**, right-click any thumbnail under *Recent images* and choose **Set for monitor 1** or **Set for monitor 2**. The option is missing if you use several virtual desktops.
+- **Match your taskbar accent:** Open **Personalization → Colors** and set **Accent color** to **Automatic**, or copy any hex code from our live 5-color palette on the wallpaper page. To tint the taskbar as well, choose **Dark** or **Custom** mode and turn on **Show accent color on Start and taskbar**. It is not available in Light mode.
 - **Check your exact display resolution:** Open our [Screen Resolution Guide](/guides/screen-resolutions/) to verify your monitor's native pixel dimensions.
+- **Stripes in a dark sky?** Windows recompresses JPG wallpapers. See [how to keep wallpapers sharp on Windows](/guides/windows-dpi-scaling-sharp-wallpaper-guide/) for the PNG fix.
 - **Taskbar hard to read?** see [wallpapers for the taskbar and Start menu](/guides/windows-taskbar-start-menu-wallpaper/).
 - **Lots of icons?** see [which wallpapers keep icon labels readable](/guides/wallpaper-for-desktop-icons/).
 - **Rotate automatically:** want a new picture every day? See the [wallpaper slideshow guide](/guides/rotate-wallpapers/).

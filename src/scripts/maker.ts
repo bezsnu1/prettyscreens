@@ -1,5 +1,6 @@
 // Wallpaper Maker 3.0 (components/Maker.astro). Everything runs locally in the browser; nothing is uploaded.
 import { trackHit } from './shared';
+import { paintWithFilter } from '../lib/canvas-filter';
 import {
   clampCustomDim,
   clampFloat,
@@ -65,12 +66,12 @@ const IDEAS: { text: string; author: string; mood: Exclude<IdeaMood, 'all'> }[] 
   { text: 'Done is better than perfect.', author: '', mood: 'focus' },
   { text: 'Your future self is watching.', author: '', mood: 'focus' },
   { text: 'Quietly unstoppable.', author: '', mood: 'focus' },
-  { text: 'The obstacle is the way.', author: 'Marcus Aurelius', mood: 'stoic' },
-  { text: 'We suffer more in imagination than in reality.', author: 'Seneca', mood: 'stoic' },
+  { text: 'The universe is transformation: life is opinion.', author: 'Marcus Aurelius', mood: 'stoic' },
+  { text: 'We suffer more often in imagination than in reality.', author: 'Seneca', mood: 'stoic' },
   { text: 'No great thing is created suddenly.', author: 'Epictetus', mood: 'stoic' },
   { text: 'A journey of a thousand miles begins with a single step.', author: 'Lao Tzu', mood: 'stoic' },
-  { text: 'You have power over your mind, not outside events.', author: 'Marcus Aurelius', mood: 'stoic' },
-  { text: 'Now put the foundations under your castles.', author: 'Henry David Thoreau', mood: 'stoic' },
+  { text: 'Such as are thy habitual thoughts, such also will be the character of thy mind.', author: 'Marcus Aurelius', mood: 'stoic' },
+  { text: 'Things do not change; we change.', author: 'Henry David Thoreau', mood: 'stoic' },
   { text: 'Protect your peace.', author: '', mood: 'calm' },
   { text: 'Softly, keep going.', author: '', mood: 'calm' },
   { text: 'Where attention goes, energy flows.', author: '', mood: 'calm' },
@@ -491,10 +492,9 @@ function init(app: HTMLElement) {
       if (c === canvas) lastGeom = { W, H, ex, ey };
       drawPhoto = (cx, blurPx) => {
         const o = blurPx * 2;
-        const f = buildFilter(grade.filter, blurPx);
-        cx.filter = f || 'none';
-        cx.drawImage(photo, x - o, y - o, dw + o * 2, dh + o * 2);
-        cx.filter = 'none';
+        paintWithFilter(cx, buildFilter(grade.filter, blurPx), W, H, (p) =>
+          p.drawImage(photo, x - o, y - o, dw + o * 2, dh + o * 2),
+        );
         if (grade.tint) {
           cx.fillStyle = grade.tint;
           cx.fillRect(0, 0, W, H);
@@ -510,9 +510,7 @@ function init(app: HTMLElement) {
     } else {
       if (c === canvas) lastGeom = { W, H, ex: 0, ey: 0 };
       const f = st.bg !== 'black' ? buildFilter(grade.filter, 0) : '';
-      if (f) ctx.filter = f;
-      paintColor(ctx, W, H);
-      ctx.filter = 'none';
+      paintWithFilter(ctx, f, W, H, (p) => paintColor(p, W, H));
       if (grade.tint && st.bg !== 'black') {
         ctx.fillStyle = grade.tint;
         ctx.fillRect(0, 0, W, H);
@@ -1094,8 +1092,8 @@ function init(app: HTMLElement) {
     } else if (id === 'stoic') {
       Object.assign(st, {
         bg: firstPhoto,
-        text: 'The obstacle is the way.',
-        author: 'Marcus Aurelius',
+        text: 'We suffer more often in imagination than in reality.',
+        author: 'Seneca',
         font: 'serif',
         scale: 'm',
         fsize: 100,

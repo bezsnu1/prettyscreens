@@ -26,15 +26,15 @@ faqs:
   - q: "Why do Windows and Mac users need opposite negative-space zones on a desktop wallpaper?"
     a: "Windows arranges desktop icons from the top-left corner downward, while macOS stacks drives and folders from the top-right corner downward. Pick left-calm compositions for Windows and right-calm or soft-perimeter compositions for macOS."
   - q: "How can I make Windows 11 icon text readable if my favorite wallpaper has a bright sky?"
-    a: "Confirm 'Use drop shadows for icon labels on the desktop' is checked under System -> About -> Advanced system settings -> Performance Settings, or add a gentle 15%–25% dim pass in PrettyScreens' free `/create/` Wallpaper Maker."
+    a: "Open Settings -> System -> About -> Advanced system settings. Under Performance, click Settings and tick 'Use drop shadows for icon labels on the desktop' on the Visual Effects tab. You can also darken the picture by about 15 to 25% in our free Wallpaper Maker."
   - q: "What is the fastest way to preview my wallpaper without deleting desktop clutter?"
-    a: "On Windows, right-click the desktop -> View -> uncheck Show desktop icons (toggle back anytime); on macOS Sonoma+, click the wallpaper or keep files organized inside Stacks (`View -> Use Stacks`)."
+    a: "On Windows, right-click the desktop -> View and untick Show desktop icons. Do the same to bring them back. On macOS Sonoma or later, click the wallpaper to move all windows aside. To hide the desktop items too, open System Settings -> Desktop & Dock and untick On Desktop next to Show Items."
 faqId: "desktop-icons-faq-heading"
 ---
 
 ## Where your icons actually sit
 
-On Windows, icons start in a column down the left edge and fill rightward as you add more. On macOS, they start at the top right, next to the display, and stack downward. In both systems the taskbar or Dock covers a strip at the bottom, and the menu bar covers the top on a Mac. So the area that stays free is usually the centre and the opposite side from your icons.
+On Windows, icons start in a column down the left edge and fill rightward as you add more. On macOS, they start at the top right, under the menu bar, and stack downward. In both systems the taskbar or Dock covers a strip at the bottom, and the menu bar covers the top on a Mac. So the area that stays free is usually the centre and the opposite side from your icons.
 
 That is the whole trick: look at where your icons live and choose a picture whose busy part is somewhere else.
 
@@ -49,9 +49,9 @@ That is the whole trick: look at where your icons live and choose a picture whos
 ## Quick fixes if you love a busy picture
 
 - **Group icons into stacks or folders.** On a Mac, right-click the desktop and choose *Use Stacks* to collect files by kind. On Windows, a few folders (Work, Games, Temp) take far less room than thirty loose shortcuts.
-- **Hide the clutter you rarely use.** On Windows, right-click the desktop, choose *View* and untick *Show desktop icons*. On a Mac, Stage Manager has a "Show Items on Desktop" switch in its settings.
-- **Check label shadows on Windows.** *System Properties → Advanced → Performance* has a "Use drop shadows for icon labels on the desktop" option, which helps on mid-tone backgrounds.
-- **Pick a darker version.** Many wallpapers here have a dark twin; browse the [dark wallpapers](/dark/) if white labels keep getting lost.
+- **Hide the clutter you rarely use.** On Windows, right-click the desktop, choose *View* and untick *Show desktop icons*. On macOS Sonoma or later, open **System Settings → Desktop & Dock** and, next to **Show Items**, untick **On Desktop**.
+- **Check label shadows on Windows.** *Settings → System → About → Advanced system settings → Performance → Settings* has a "Use drop shadows for icon labels on the desktop" option, which helps on mid-tone backgrounds.
+- **Pick a darker version.** Browse the [dark wallpapers](/dark/) if white labels keep getting lost.
 
 ## Which styles work best
 

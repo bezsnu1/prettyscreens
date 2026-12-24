@@ -186,8 +186,10 @@ const STANDARD_GRIDS: ReadonlyArray<[number, number]> = [
   [3840, 2160],
   [3840, 1600],
   [3840, 1080],
+  [3472, 2266],
   [3456, 2234],
   [3440, 1440],
+  [3024, 1986],
   [3024, 1964],
   [2880, 1800],
   [2560, 1600],
@@ -202,6 +204,7 @@ const STANDARD_GRIDS: ReadonlyArray<[number, number]> = [
   [1320, 2868],
   [1290, 2796],
   [1284, 2778],
+  [1206, 2622],
   [1179, 2556],
   [1170, 2532],
   [1080, 2400],
@@ -209,14 +212,19 @@ const STANDARD_GRIDS: ReadonlyArray<[number, number]> = [
 ];
 
 function snapStandardGrid(rawW: number, rawH: number): [number, number] {
+  // Closest match wins: some panels differ by only about 20 px (3024x1964 and 3024x1986).
+  let best: [number, number] = [rawW, rawH];
+  let bestOff = Infinity;
   for (const [sw, sh] of STANDARD_GRIDS) {
     const dw = Math.abs(rawW - sw);
     const dh = Math.abs(rawH - sh);
-    if (dw <= Math.max(16, sw * 0.012) && dh <= Math.max(16, sh * 0.012)) {
-      return [sw, sh];
+    if (dw > Math.max(16, sw * 0.012) || dh > Math.max(16, sh * 0.012)) continue;
+    if (dw + dh < bestOff) {
+      best = [sw, sh];
+      bestOff = dw + dh;
     }
   }
-  return [rawW, rawH];
+  return best;
 }
 
 const gcd = (a: number, b: number): number => {

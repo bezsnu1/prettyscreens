@@ -184,7 +184,7 @@ const QUICK_SIZES = [
     const draw = async (target: HTMLCanvasElement, W: number, H: number): Promise<boolean> => {
       const mine = target === canvas ? ++token : token;
       const portrait = H >= W;
-      const light = bg === 'paper' || (bg === 'botanical' && styleId === 'botanical');
+      const light = bg === 'paper' || bg === 'botanical';
       const photo = backgrounds.find((b) => b.slug === bg);
       let image: HTMLImageElement | null = null;
       let ok = true;
@@ -368,8 +368,7 @@ const QUICK_SIZES = [
 
     const calFileInput = document.getElementById('cal-file') as HTMLInputElement | null;
     let customPhotoUrl: string | null = null;
-    calFileInput?.addEventListener('change', () => {
-      const file = calFileInput.files?.[0];
+    const useOwnPhoto = (file?: File | null) => {
       if (!file || !file.type.startsWith('image/')) return;
       if (customPhotoUrl) {
         cache.delete(customPhotoUrl);
@@ -384,7 +383,15 @@ const QUICK_SIZES = [
       status.textContent = `Loaded local photo: ${file.name} (100% in browser).`;
       sync();
       render();
+    };
+    calFileInput?.addEventListener('change', () => {
+      useOwnPhoto(calFileInput.files?.[0]);
       calFileInput.value = '';
+    });
+    canvas.addEventListener('dragover', (e) => e.preventDefault());
+    canvas.addEventListener('drop', (e) => {
+      e.preventDefault();
+      useOwnPhoto(e.dataTransfer?.files?.[0]);
     });
     form.addEventListener('change', update);
     form.addEventListener('submit', (e) => e.preventDefault());

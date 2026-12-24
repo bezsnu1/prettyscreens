@@ -83,7 +83,7 @@ const jsonLd = [
         without the clip-art.
       </p>
       <p class="muted mot-sub">
-        {items.length} wallpapers · {phones} for phone · quotes from Seneca, Marcus Aurelius, Epictetus, Thoreau and more, plus original lines.
+        {items.length} wallpapers · {phones} for phone · short lines, some from Seneca, Epictetus, Thoreau and Lao Tzu.
         Free, no watermark.
       </p>
       <ul class="mot-themes" aria-label="Motivation themes">
@@ -172,13 +172,21 @@ const jsonLd = [
     <h2 id="mot-about-h">How these wallpapers are made</h2>
     <p>
       Every wallpaper is typeset at full resolution: a real serif for the quote, small spaced capitals for the
-      author, and line breaks chosen by hand so no word is left alone on a line. On phones the text stays below the
-      lock-screen clock and above the dock; on desktop it stays away from the icon columns.
+      author where there is one, and line breaks set by hand where the sentence pauses. On desktop the words start at
+      least a tenth of the way in from the left edge, so a column of icons fits beside them. On most phone wallpapers
+      they start about a third of the way down or lower. A few start higher, so check yours behind your own clock in the
+      <a href="/tools/lock-screen-preview/">lock screen preview</a>.
     </p>
     <p>
-      Quotes come from public-domain authors such as Lao Tzu, Seneca, Marcus Aurelius and Emerson, or are original
-      lines written for this site. Nothing is borrowed from living authors, songs or brands.
+      Lines from older authors, such as Lao Tzu, Seneca, Epictetus and Emerson, carry the author's name, and some are
+      shortened. Lines without a name are short sayings with no credited author.
     </p>
+    {built.has('discipline') && built.has('stoic') && (
+      <p>
+        Not sure where to start? The <a href="/motivation/discipline/">discipline wallpapers</a> are about beginning and
+        keeping your word, and the <a href="/motivation/stoic/">Stoic quotes</a> are about staying steady.
+      </p>
+    )}
     <p>
       Want to make your own? The guide <a href="/guides/add-text-to-wallpaper/">how to add text to a wallpaper</a>
       covers the same rules: short words, the right spot under the clock and a file that matches your screen.

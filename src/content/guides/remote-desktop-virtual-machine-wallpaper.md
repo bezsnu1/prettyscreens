@@ -13,14 +13,14 @@ articleClass: "prose"
 llmsTitle: "Remote Desktop and VM Wallpaper"
 llmsSummary: "Fix a black or plain background over Remote Desktop and a stretched picture in Hyper-V, VirtualBox or VMware"
 llmsOrder: 30
-quickAnswer: "Remote Desktop hides your wallpaper to save bandwidth unless you open Remote Desktop Connection -> Show Options -> Experience and check Desktop background (or switch speed to LAN 10 Mbps+). In VirtualBox, VMware, or Hyper-V, install Guest Additions / VMware Tools / Enhanced Session Mode so the VM matches your host's native 4K or QHD resolution."
+quickAnswer: "Remote Desktop often leaves out the wallpaper to save bandwidth. In Remote Desktop Connection, open Show Options -> Experience, choose LAN (10 Mbps or higher) and tick Desktop background. In a virtual machine, install VirtualBox Guest Additions or VMware Tools, or use Enhanced Session in Hyper-V, so the guest screen follows the size of the window."
 faqs:
   - q: "Why does my Remote Desktop wallpaper stay black even after checking 'Desktop background' in Experience?"
-    a: "The remote Windows host may enforce a Group Policy blocking backgrounds over RDP. On the host PC, check `gpedit.msc` under Computer Configuration -> Administrative Templates -> Windows Components -> Remote Desktop Services -> Remote Desktop Session Host -> Remote Session Environment and ensure 'Enforce Removal of Remote Desktop Wallpaper' is Disabled or Not Configured."
+    a: "The remote PC may remove the wallpaper itself. On that PC, open gpedit.msc and go to Computer Configuration -> Administrative Templates -> Windows Components -> Remote Desktop Services -> Remote Desktop Session Host -> Remote Session Environment. Set 'Enforce Removal of Remote Desktop Wallpaper' to Disabled, then reconnect. If it is left at Not Configured, Windows Server may still hide the wallpaper."
   - q: "How do I fix a stretched or low-resolution wallpaper inside VirtualBox or VMware?"
-    a: "Install VirtualBox Guest Additions (`Devices -> Insert Guest Additions CD image`) or VMware Tools, enable Auto-resize Guest Display, and then download a wallpaper matching the full-screen guest resolution."
-  - q: "Which wallpaper style uses the least bandwidth and causes zero lag over Remote Desktop?"
-    a: "Calm minimalist scenes, smooth architectural plaster, and dark AMOLED wallpapers with large uniform shadow zones compress far more efficiently over RDP than noisy high-frequency forest foliage."
+    a: "In VirtualBox, choose Devices -> Insert Guest Additions CD Image and install it, then turn on View -> Auto-resize Guest Display. In VMware Workstation, install VMware Tools and turn on Autofit Guest in the View menu. Then use a wallpaper at least as large as the guest screen."
+  - q: "Which wallpaper style uses the least bandwidth over Remote Desktop?"
+    a: "Calm, simple pictures. Smooth gradients, plain walls and dark scenes with large even areas compress better than fine detail such as leaves or city lights. A solid colour uses the least of all."
 faqId: "rdp-vm-wallpaper-faq-heading"
 ---
 
@@ -28,10 +28,10 @@ faqId: "rdp-vm-wallpaper-faq-heading"
 
 Remote Desktop sends the screen over the network, and a full-screen photo is one of the most expensive things to send. So the connection often leaves it out on purpose.
 
-- **The client turned it off.** In the Remote Desktop Connection app, click **Show Options → Experience** and tick **Desktop background**. The slower connection profiles clear this box automatically; choosing **LAN (10 Mbps or higher)** or **Detect connection quality automatically** usually brings it back.
+- **The client turned it off.** In the Remote Desktop Connection app, click **Show Options → Experience** and tick **Desktop background**. The slower connection profiles clear this box automatically, so choose **LAN (10 Mbps or higher)**. With **Detect connection quality automatically**, Windows decides for itself and may still drop the picture on a slow link.
 - **The server removes it.** A server or shared PC can enforce a plain background for every remote user. The policy is called **Enforce Removal of Remote Desktop Wallpaper**, under **Remote Desktop Session Host → Remote Session Environment**. If it is enabled, only the administrator can change it.
 - **Your company sets the wallpaper.** On a work or school PC, a policy can force one picture or a solid colour for everyone. Your own choice is ignored; ask the administrator, or see [why a wallpaper will not change](/guides/wallpaper-wont-change/).
-- **The remote PC has its own wallpaper.** Over Remote Desktop you see the remote machine's background, not the one on the PC in front of you. Set the picture on the remote machine, while connected, in **Settings → Personalisation → Background**.
+- **The remote PC has its own wallpaper.** Over Remote Desktop you see the remote machine's background, not the one on the PC in front of you. Set the picture on the remote machine, while connected, in **Settings → Personalization → Background**.
 
 The remote session also uses its own resolution. If you connect full screen, it normally matches your monitor, so a wallpaper that suits your real screen size works there too; see the [screen resolution guide](/guides/screen-resolutions/) for the right size.
 
@@ -39,8 +39,8 @@ The remote session also uses its own resolution. If you connect full screen, it 
 
 A virtual machine draws into a window. If the guest system thinks its screen is, say, 1024×768 while the window is far larger, everything including the wallpaper is scaled up and loses sharpness.
 
-- **Install the guest tools.** VirtualBox Guest Additions, VMware Tools or the Hyper-V integration services let the guest follow the window size. Without them the resolution stays fixed at a small default.
-- **Use a resizable display mode.** In Hyper-V, **Enhanced Session** gives a proper full-screen resolution. In VirtualBox and VMware, turn on automatic guest resizing in the View menu.
+- **Install the guest tools.** VirtualBox Guest Additions and VMware Tools let the guest follow the window size. Without them the resolution often stays at a small default.
+- **Use a resizable display mode.** In Hyper-V, connect with **Enhanced Session**, which lets you choose the screen size for a recent Windows guest. In VirtualBox, turn on **View → Auto-resize Guest Display**. In VMware Workstation, use **Autofit Guest** in the View menu.
 - **Pick the fit that suits the shape.** If the window is not 16:9, choose **Fill** and accept a small crop, or use a wallpaper made for that shape. [Why a wallpaper looks zoomed or cropped](/guides/wallpaper-zoomed-or-cropped/) explains the options.
 - **High-density host screens.** On a 4K or Retina host, a VM at 100% scaling looks tiny, and at fractional scaling it can look blurry. See the [display scaling guide](/guides/display-scaling/) and set the guest to a matching scale.
 

@@ -12,7 +12,7 @@ order: 24
 article:
   headline: "Mac Wallpapers That Keep the Dock and Menu Bar Readable"
   description: "How the macOS Dock and menu bar sit over your wallpaper, which Dock and menu bar settings help, and how to choose a picture with calm top and bottom edges."
-quickAnswer: "On a Mac the menu bar covers the top edge and the Dock covers the bottom, so choose a wallpaper with a calm, mid-to-dark top and bottom band and the subject in the middle. In System Settings, a smaller Dock, magnification off or auto-hide on, and the menu bar background setting let you fine-tune readability without changing the picture."
+quickAnswer: "If the picture makes the menu bar hard to read, turn on Show menu bar background in System Settings -> Menu Bar (macOS 26 and later). On any recent version, Reduce transparency in Accessibility -> Display makes the menu bar and the Dock more solid. To avoid the problem, choose a wallpaper with a calm, mid-to-dark band along the top and bottom and the subject in the middle. A smaller or hidden Dock also helps."
 picks:
   mode: "preset"
   device: "desktop"
@@ -25,11 +25,11 @@ llmsSummary: "How the Dock and menu bar sit on a Mac wallpaper and which setting
 llmsOrder: 17
 faqs:
   - q: "Why does the macOS Dock look muddy or glaring over certain wallpapers?"
-    a: "The Dock uses frosted translucent blurring that amplifies whatever colors sit along the bottom 8% of your image. Neon or pure-white bottom strips bleed through the glass; darker water, asphalt, slate, or forest shadows give the Dock a clean, anchored frame."
+    a: "The Dock is translucent, so the colours behind it show through. A neon or pure white strip at the bottom of the picture makes it glare. Dark water, asphalt, slate or forest shadow gives it a calmer base. Turning on Reduce transparency in System Settings -> Accessibility -> Display makes the Dock more solid over any picture."
   - q: "How can I make the top macOS menu bar easier to read over bright sky wallpapers?"
-    a: "Either pick a wallpaper with an even mid-to-dark upper strip, or open System Settings -> Accessibility -> Display and toggle Reduce transparency to place a solid, legible bar behind menu text and status icons."
+    a: "On macOS 26 and later, open System Settings -> Menu Bar and turn on Show menu bar background. On older versions, open System Settings -> Accessibility -> Display and turn on Reduce transparency. A wallpaper with an even, mid-to-dark strip at the top also fixes it."
   - q: "Does moving the macOS Dock to the left side change which wallpapers work best?"
-    a: "Yes. If you dock apps vertically on the left edge (popular on 21:9 and 32:9 ultrawides), pick compositions with dark or quiet negative space along the left margin so app badges pop cleanly."
+    a: "Yes. The Dock then covers that side and leaves the bottom edge free. Pick a picture with dark or quiet space along the left or right margin, wherever the Dock sits."
 faqId: "mac-dock-menubar-faq-heading"
 ---
 
@@ -50,18 +50,24 @@ Open **System Settings → Desktop & Dock**. Four options matter most:
 
 - **Size.** A smaller Dock hides less of the picture. If a bright subject sits low in the frame, shrink the Dock a few notches.
 - **Magnification.** It enlarges icons under the pointer and makes the Dock briefly cover more of the wallpaper; turn it off for a calmer look.
-- **Position on screen.** Moving the Dock to the left or right keeps the bottom edge fully visible, which suits wide landscape pictures.
+- **Dock position on screen** (*Position on screen* on Sonoma and Sequoia). Moving the Dock to the left or right keeps the bottom edge fully visible, which suits wide landscape pictures.
 - **Automatically hide and show the Dock.** The whole picture is visible until you move the pointer to the edge. This is the easiest fix for a wallpaper you love but cannot reframe.
 
 ## Menu bar settings that help
 
-In recent macOS versions the menu bar can be nearly transparent, so the text colour follows the picture beneath. In **System Settings → Menu Bar** (or **Control Center** on older versions) you can choose whether the menu bar hides automatically. In **Accessibility → Display**, turning on **Reduce transparency** gives the menu bar and Dock a more solid look, which helps if your favourite picture is bright or busy at the top. Check both Light and Dark appearance, since the menu bar text switches between them; the [light and dark mode guide](/guides/light-and-dark-mode-wallpapers/) shows how to use a pair of wallpapers for this.
+The menu bar can be nearly transparent, so the picture shows through behind the text. These settings change that:
+
+- **Show menu bar background.** On macOS 26 and later, open **System Settings → Menu Bar** and turn it on. The menu bar then has its own background instead of your wallpaper.
+- **Automatically hide and show the menu bar.** This is in **Menu Bar** settings on macOS 26 and later, and in **Control Center** settings on Sonoma and Sequoia. You can choose *Always*, *On Desktop Only*, *In Full Screen Only* or *Never*.
+- **Reduce transparency.** Under **Accessibility → Display**, this gives the menu bar and Dock a more solid look on any version.
+
+Check both Light and Dark appearance, since the bars look different in each. The [light and dark mode guide](/guides/light-and-dark-mode-wallpapers/) shows how to use a pair of wallpapers for this.
 
 Menu items may look different between macOS versions, so if you cannot find a setting, use the search field at the top of System Settings.
 
 ## Fit, scaling and multiple displays
 
-Under **System Settings → Wallpaper** choose **Fill Screen** so the picture reaches behind both bars with no gaps. A wrong fit can crop the subject or leave coloured edges; see the [crop guide](/guides/wallpaper-zoomed-or-cropped/). Each display has its own wallpaper setting, and the Dock appears on whichever screen you move the pointer to the bottom edge of, so a monitor without a notch can carry a different picture; the [dual monitor guide](/guides/dual-monitor/) has the details. For Retina screens, our [resolution guide](/guides/screen-resolutions/) lists the pixel sizes to download.
+Under **System Settings → Wallpaper** choose **Fill Screen** so the picture reaches behind both bars with no gaps. A wrong fit can crop the subject or leave coloured edges; see the [crop guide](/guides/wallpaper-zoomed-or-cropped/). Each display can have its own wallpaper if **Show on all Spaces** is off, so a monitor without a notch can carry a different picture. The Dock can appear on any display when **Displays have separate Spaces** is on in **Desktop & Dock**. With it off, the Dock stays on the main display. The [dual monitor guide](/guides/dual-monitor/) has more. For Retina screens, our [resolution guide](/guides/screen-resolutions/) lists the pixel sizes to download.
 
 ## A quick test before you commit
 

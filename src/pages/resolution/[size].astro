@@ -24,8 +24,10 @@ const DEVICE_HUBS: Record<string, { href: string; label: string }> = {
   '1440x3200': { href: '/devices/samsung-galaxy-ultra/', label: 'Samsung Galaxy S25 & S26 Ultra hub' },
   '1320x2868': { href: '/devices/iphone-pro-max/', label: 'iPhone 16 & 17 Pro Max hub' },
   '5120x1440': { href: '/devices/odyssey-g9/', label: 'Samsung Odyssey G9 49" hub' },
+  '3440x1440': { href: '/devices/ultrawide-34-inch/', label: '34-inch ultrawide hub' },
 };
 const deviceHub = DEVICE_HUBS[r.slug];
+const isDualSize = r.slug === '5120x1440' || r.slug === '3840x1080';
 const colourCounts = new Map<string, number>();
 const catCounts = new Map<string, number>();
 for (const wp of items) {
@@ -89,16 +91,18 @@ const jsonLd = [
     {deviceHub && deviceHub.href !== r.guide.href && (
       <> · <a href={deviceHub.href}>{deviceHub.label} →</a></>
     )}
-    {(r.slug === '5120x1440' || r.slug === '3840x1080') && (
-      <>
-        {' '}· <a href="/tools/dual-monitor-splitter/">Dual-Monitor Splitter →</a>
-        {' '}· <a href="/tools/vertical-horizontal-wallpaper-splitter/">Vertical + Horizontal →</a>
-        {' '}· <a href="/tools/mac-dual-monitor-wallpaper-splitter/">Mac Dual Splitter →</a>
-        {' '}· <a href="/tools/triple-monitor-splitter/">Triple-Monitor Splitter →</a>
-      </>
-    )}
     {' '}· <a href="/tools/screen-resolution/">Detect my screen size →</a>
   </p>
+  {isDualSize && (
+    <p class="muted prose">
+      Want a separate file for each monitor? The <a href="/tools/dual-monitor-splitter/">dual-monitor splitter</a> cuts one picture in two and trims the strip hidden by the bezels. There are versions for <a href="/tools/mac-dual-monitor-wallpaper-splitter/">two monitors on a Mac</a>, <a href="/tools/vertical-horizontal-wallpaper-splitter/">one level and one upright monitor</a> and <a href="/tools/triple-monitor-splitter/">three monitors</a>. The <a href="/devices/dual-monitor/">dual-monitor gallery</a> shows these panoramas with the dark ones first.
+    </p>
+  )}
+  {r.slug === '1080x1920' && (
+    <p class="muted prose">
+      Do you have an upright monitor next to a level one? The <a href="/tools/vertical-horizontal-wallpaper-splitter/">vertical and horizontal splitter</a> runs one picture across both. These files also suit the wide cover screen of a Galaxy Z Fold8, which crops less from a 9:16 picture than from a tall phone wallpaper. See <a href="/foldable/">foldable phone wallpapers</a> for its other screens.
+    </p>
+  )}
 
   <Grid items={items} ranked={items.slice(0, 48).map((wp, rank) => ({ wp, rank }))} filterable={true} order="featured" />
 

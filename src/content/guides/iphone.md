@@ -2,7 +2,7 @@
 title: "How to Change iPhone Wallpaper (Lock & Home, No Blur)"
 description: "Step-by-step guide to changing your iPhone Lock Screen and Home Screen wallpapers separately in iOS without unwanted blur, zoom, or Focus resets."
 h1: "How to change the wallpaper on iPhone"
-lead: "Modern iPhones feature tall 19.5:9 OLED screens with Dynamic Island, customizable Lock Screen clocks, and optional Home Screen blur. Follow these steps to save and apply any vertical wallpaper cleanly without losing sharpness."
+lead: "Here is how to set a new Lock Screen and Home Screen wallpaper on iPhone, use a different picture on each, and keep both sharp."
 breadcrumb: "iPhone"
 group: "Phone"
 badge: "iOS"
@@ -19,43 +19,74 @@ picks:
     - pool: "picks"
       orientation: "portrait"
       limit: 6
-quickAnswer: "To set a sharp iPhone wallpaper, download the full portrait file (1290x2796 or 1320x2868) in Safari, save it to Photos via the Share menu (never take a screenshot), tap Use as Wallpaper, pinch out to disable unwanted zoom or Extend Wallpaper blur, and save as a Pair or customize a calmer Home Screen."
+quickAnswer: "Save the picture to Photos. Open Settings, tap Wallpaper, then Add New Wallpaper, then Photos, and choose it. Pinch and drag with two fingers to frame it, then tap Add. Choose Set as Wallpaper Pair to use it on both screens, or Customize Home Screen for a different one. For a sharp result, download the original file instead of taking a screenshot."
 faqId: "iphone-faq-heading"
 faqs:
   - q: "How do I set different wallpapers for my iPhone Lock Screen and Home Screen?"
     a: "After framing your Lock Screen wallpaper and tapping Add in the top-right corner, tap Customize Home Screen instead of Set as Wallpaper Pair. From there you can pick a second darker photo, apply a solid color/gradient, or toggle Blur behind your app icons."
   - q: "Why does iPhone blur the top of my Lock Screen wallpaper?"
-    a: "That top smear is iOS's Extend Wallpaper feature filling empty space when an image is shorter than 19.5:9 or dragged downward. Tap the three-dot button in the bottom-right corner of the Lock Screen editor, uncheck Extend Wallpaper, and use a tall native portrait download."
-  - q: "What is the best wallpaper resolution for iPhone 15, 16, and 17 models?"
-    a: "Download 1179x2556 or larger for standard/Pro models, 1290x2796 for Plus and 14/15 Pro Max, and 1320x2868 (or 1440x3120 QHD+ portrait) for 6.9-inch iPhone 16 Pro Max and 17 Pro Max displays so iOS never upscales the file."
+    a: "The photo does not reach the top of the screen, so iOS fills the gap with a blur. Open the Lock Screen editor and pinch open until the photo covers the whole screen. If that cuts off too much, use a taller picture that matches your iPhone's screen, and there is no gap to fill."
+  - q: "What is the best wallpaper resolution for iPhone 15, 16, 17 and 18 Pro?"
+    a: "Match your screen or go slightly larger. Use 1320x2868 for iPhone 16 Pro Max, 17 Pro Max and 18 Pro Max. Use 1206x2622 for iPhone 17, 16 Pro, 17 Pro and 18 Pro. Use 1290x2796 for iPhone 15 Plus, 16 Plus and 15 Pro Max, 1179x2556 for iPhone 15, 15 Pro and 16, 1260x2736 for iPhone Air, and 1170x2532 for iPhone 16e and 17e."
 ---
 
-## Step 1: Download the highest portrait resolution
+## Step 1: Save the picture to Photos
 
-Open any wallpaper page in Safari and tap **Download**—or expand **More sizes** and pick **iPhone** (1290×2796) or **Fit my screen exactly**. When Safari asks whether you want to download the image, tap **Download**. Open the blue download arrow in the address bar, tap the image, tap the **Share** icon in the bottom-left corner, and choose **Save Image** to store it in your Photos library at full quality. Using a 6.9-inch Pro Max? Start with the [iPhone 16 & 17 Pro Max (1320×2868) wallpapers](/devices/iphone-pro-max/) and our [iPhone 16 & 17 Pro Max lock screen guide](/guides/iphone-pro-max-lock-screen-wallpaper/).
+1. Open a wallpaper page in Safari and tap **Download**. For an exact match, open **More sizes** and choose **Fit my screen exactly**. If Safari asks, confirm the download.
+2. Open the **Files** app and tap **Browse → Downloads**. If the folder is not there, look inside **iCloud Drive**.
+3. Open the picture, tap the **Share** icon and choose **Save Image**.
 
-## Step 2: Apply from the Photos app (fastest method)
+Have a Pro Max? The 16, 17 and 18 Pro Max share the same 1320×2868 screen, so start with [wallpapers in that size](/devices/iphone-pro-max/) and the [Pro Max lock screen guide](/guides/iphone-pro-max-lock-screen-wallpaper/).
 
-1. Open the **Photos** app and select your newly saved wallpaper.
-2. Tap the **Share** button in the bottom-left corner and scroll down to tap **Use as Wallpaper**.
-3. Pinch gently with two fingers to fine-tune framing so the subject sits cleanly below the Lock Screen clock and Dynamic Island.
-4. Tap the **⋯** menu in the bottom-right corner if you want to toggle **Depth Effect** or **Extend Wallpaper**.
-5. Tap **Add** in the top-right corner, then choose **Set as Wallpaper Pair** (same image on both screens) or **Customize Home Screen**.
+## Step 2: Set it as your wallpaper
+
+1. Go to **Settings → Wallpaper** and tap **Add New Wallpaper**.
+2. Tap **Photos** and choose the picture you saved.
+3. Pinch closed to zoom out or pinch open to zoom in. Drag with two fingers until the subject sits below the clock.
+4. If the photo supports it, open the **⋯** menu to turn **Depth Effect** on or off. The [Depth Effect guide](/guides/iphone-depth-effect/) explains which photos work.
+5. Tap **Add**, then choose **Set as Wallpaper Pair** (same picture on both screens) or **Customize Home Screen**.
+
+Already looking at the picture in **Photos**? Tap **Share**, scroll down and choose **Use as Wallpaper**. It opens the same editor.
 
 ## Step 3: Keep Home Screen app icons readable
 
-If you choose **Customize Home Screen**, iOS lets you apply a subtle **Blur** toggle in the bottom-right corner or pick a different darker image specifically for the Home Screen. Pairing a detailed photo on your Lock Screen with a darker minimal or OLED background behind your app icons makes daily navigation much easier on the eyes. Want to test framing behind the Dynamic Island and generate a matching blurred Home Screen pair before saving? Use our free [iPhone & Android Lock Screen Wallpaper Previewer](/tools/lock-screen-preview/) (100% local in your browser).
+In **Customize Home Screen** you can pick a color, choose another photo or tap **Blur** to soften the picture behind your apps. If your Home Screen looks blurry and you do not want that, check that **Blur** is off.
+
+A detailed photo on the Lock Screen works well with a [darker, simpler picture](/phone/minimal/) behind the icons. To see both before you save anything, load your picture in the [lock screen preview](/tools/lock-screen-preview/). It runs in your browser and can also make a blurred Home Screen version.
 
 ## Step 4: Switch between multiple Lock Screens
 
-On iOS 16 and newer, you can keep several curated wallpaper pairs ready at once. Wake your iPhone, press and hold the Lock Screen until the gallery zooms out, and swipe left or right to switch themes—or tap **+** to add a new wallpaper linked to a Focus mode (such as Work, Sleep, or Personal). Not sure which picture goes where? See [lock screen vs home screen](/guides/lock-vs-home-screen/), or the guide to [a different lock screen for each Focus](/guides/iphone-focus-lock-screens/).
+On iOS 16 and newer, you can keep several curated wallpaper pairs ready at once. Wake your iPhone, press and hold the Lock Screen until the gallery zooms out, and swipe left or right to switch, or tap **+** to add a new one. You can link each to a Focus such as Work, Sleep or Personal. Not sure which picture goes where? See [lock screen vs home screen](/guides/lock-vs-home-screen/), or the guide to [a different lock screen for each Focus](/guides/iphone-focus-lock-screens/).
+
+## Wallpaper size for each iPhone
+
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
+<table class="res-table">
+<thead>
+<tr>
+<th>iPhone</th>
+<th>Screen in pixels</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>18 Pro Max, 17 Pro Max, 16 Pro Max</td><td>1320×2868</td></tr>
+<tr><td>18 Pro, 17 Pro, 17, 16 Pro</td><td>1206×2622</td></tr>
+<tr><td>iPhone Air</td><td>1260×2736</td></tr>
+<tr><td>16 Plus, 15 Plus, 15 Pro Max, 14 Pro Max</td><td>1290×2796</td></tr>
+<tr><td>16, 15, 15 Pro, 14 Pro</td><td>1179×2556</td></tr>
+<tr><td>14 Plus, 13 Pro Max, 12 Pro Max</td><td>1284×2778</td></tr>
+<tr><td>17e, 16e, 14, 13, 13 Pro, 12, 12 Pro</td><td>1170×2532</td></tr>
+</tbody>
+</table>
+</div>
+
+A slightly larger file is fine, because iOS scales it down cleanly. The inner display of iPhone Duo is 1878×2670, which is much wider, so a tall wallpaper loses its top and bottom there. For other phones and tablets, see the [screen resolution guide](/guides/screen-resolutions/).
 
 ## Tips for the sharpest iPhone display
 
-- **Avoid screenshots:** Always save the original file instead of taking a screenshot, which adds compression and crops out resolution.
-- **Try true-black OLED backgrounds:** On OLED iPhones, pitch-black pixels turn off completely, improving contrast and helping preserve battery life.
+- **Avoid screenshots:** Save the original file. A screenshot also captures buttons and bars, and it can be smaller than the picture you started with.
+- **Try true-black OLED backgrounds:** On OLED iPhones, pure black pixels switch off, so [AMOLED wallpapers](/phone/amoled/) have deeper contrast. The [OLED guide](/guides/oled-burn-in/) explains how much battery that saves.
 - **Want a reminder on your Lock Screen?** The [quote wallpaper maker](/motivation/create/) puts your own words on a photo at your exact iPhone size, set low enough to clear the clock.
-- **Check exact screen dimensions:** Visit our [Screen Resolution Guide](/guides/screen-resolutions/) to verify your iPhone's pixel size.
 
 Using widgets or a Dynamic Island model? Read [which wallpapers keep the clock and widgets readable](/guides/iphone-dynamic-island-widgets-wallpaper/).
 

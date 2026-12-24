@@ -51,11 +51,13 @@ if (root) {
   let exporting = false;
   let loadSeq = 0;
   let sliderRaf = 0;
+  let measureTimer = 0;
   const objectUrls: string[] = [];
 
-  const updateKpis = (metrics: AmoledBlackMetrics, origW: number, origH: number) => {
-    if (kpiTrueEl) kpiTrueEl.textContent = `${metrics.trueBlackPct.toFixed(2)}%`;
-    if (kpiNearEl) kpiNearEl.textContent = `${metrics.nearBlackPct.toFixed(2)}%`;
+  const updateKpis = (metrics: AmoledBlackMetrics, origW: number, origH: number, exact: boolean) => {
+    const about = exact ? '' : '≈ ';
+    if (kpiTrueEl) kpiTrueEl.textContent = `${about}${metrics.trueBlackPct.toFixed(exact ? 2 : 0)}%`;
+    if (kpiNearEl) kpiNearEl.textContent = `${about}${metrics.nearBlackPct.toFixed(exact ? 2 : 0)}%`;
     if (kpiResEl) kpiResEl.textContent = `${origW}×${origH} px`;
     if (badgeEl) {
       badgeEl.textContent = metrics.amoledReady
@@ -63,6 +65,34 @@ if (root) {
         : `OLED Grade: ${metrics.grade}`;
       badgeEl.classList.toggle('is-ready', metrics.amoledReady);
     }
+  };
+
+  // The preview is a smaller copy, and scaling blends neighboring pixels, so it only gives a rough share.
+  // The exact numbers come from every pixel of the original, once the slider has stopped.
+  const measureFullSize = () => {
+    window.clearTimeout(measureTimer);
+    const im = currentImage;
+    // Above this size phones refuse the canvas, and the rough share stays on screen.
+    if (!im || im.naturalWidth * im.naturalHeight > 16_777_216) return;
+    measureTimer = window.setTimeout(() => {
+      if (im !== currentImage || exporting) return;
+      const w = im.naturalWidth;
+      const h = im.naturalHeight;
+      const off = document.createElement('canvas');
+      off.width = w;
+      off.height = h;
+      try {
+        const ctx = off.getContext('2d', { willReadFrequently: true });
+        if (!ctx) return;
+        ctx.drawImage(im, 0, 0);
+        const { metrics } = applyTrueBlackThreshold(ctx.getImageData(0, 0, w, h).data, threshold, softFeather);
+        updateKpis(metrics, w, h, true);
+      } catch {
+        /* not enough memory: keep the rough share */
+      } finally {
+        off.width = off.height = 0;
+      }
+    }, 220);
   };
 
   const renderPreview = () => {
@@ -76,7 +106,10 @@ if (root) {
     if (ctx) {
       ctx.putImageData(new ImageData(new Uint8ClampedArray(displayRgba), previewW, previewH), 0, 0);
     }
-    updateKpis(metrics, currentImage.naturalWidth, currentImage.naturalHeight);
+    const { naturalWidth, naturalHeight } = currentImage;
+    const isFullSize = previewW === naturalWidth && previewH === naturalHeight;
+    updateKpis(metrics, naturalWidth, naturalHeight, isFullSize);
+    if (!isFullSize) measureFullSize();
     if (thresholdOut) thresholdOut.textContent = `${threshold} / 255`;
   };
 
@@ -217,7 +250,7 @@ if (root) {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
-      updateKpis(metrics, w, h);
+      updateKpis(metrics, w, h, true);
       if (statusEl) {
         statusEl.textContent = `Downloaded ${w}×${h} lossless PNG (${metrics.trueBlackPct.toFixed(2)}% true #000000 black).`;
       }

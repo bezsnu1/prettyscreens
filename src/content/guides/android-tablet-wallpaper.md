@@ -2,7 +2,7 @@
 title: "Android Tablet Wallpaper: Landscape vs Portrait Sizes"
 description: "Pick the right wallpaper size for an Android tablet, stop it from cropping when you rotate the screen, and set separate pictures for lock and home screens."
 h1: "Android tablet wallpaper: landscape vs portrait"
-lead: "A tablet turns in your hands, so its wallpaper has to work in two shapes. Some tablets keep one picture and crop it differently in each orientation; others let you set a separate image for each. This guide explains what happens and which file to download."
+lead: "A tablet turns in your hands, so its wallpaper has to work in two shapes. One picture gets cropped differently each way. This guide explains what happens, which file to download and how to set it."
 breadcrumb: "Android tablet wallpaper"
 group: "Phone"
 badge: "Android"
@@ -10,12 +10,12 @@ indexTitle: "Android Tablet Wallpaper: Landscape vs Portrait Sizes"
 summary: "Common tablet resolutions, how rotation crops a picture and how to set different images for lock and home screens."
 order: 6
 articleClass: "prose"
-quickAnswer: "Download a high-resolution 16:10 or 4K landscape image (at least 2560x1600 or 3840x2160) with its main subject centered and generous calm space around all four edges. Because Android tablets crop sides in portrait and top/bottom in landscape when rotated, centered compositions stay balanced in both orientations."
+quickAnswer: "Save a large landscape picture with the subject in the middle, such as a 4K file (3840x2160). The tablet cuts off the sides when you hold it upright, so a centred subject stays in view both ways. To set it, touch and hold an empty part of the home screen, open Wallpaper & style (Wallpaper and style on Samsung), choose the picture, then pick the lock screen or the home screen."
 faqs:
   - q: "What wallpaper resolution fits Samsung Galaxy Tab S9, S10, and Ultra models?"
-    a: "Standard 11-inch Galaxy Tab models use 2560x1600, Plus models use 2800x1752, and Ultra tablets reach 2960x1848 (all 16:10). Downloading a true 4K (3840x2160) wallpaper gives plenty of crisp pixel headroom for both landscape and portrait rotation."
+    a: "The 11-inch Tab S9 and S11 use 2560x1600, the Tab S9+, S10+ and S12+ use 2800x1752, and the 14.6-inch Ultra models use 2960x1848. A 4K picture (3840x2160) is larger than all of them in landscape. Held upright, these screens are taller than 2160 pixels, so the tablet enlarges the picture a little."
   - q: "How do I stop my Android tablet wallpaper from cropping awkwardly when I rotate the screen?"
-    a: "Android scales a single background so its shortest side still fills the taller portrait axis. Pick wide scenes where the focal point sits near the middle third surrounded by open sky, fog, or water rather than near the outer borders."
+    a: "You cannot avoid the crop completely, because one picture has to fill two shapes. Choose a wide scene with the subject in the middle and open sky, fog or water around it. Then turn the tablet and check both orientations."
   - q: "Can I set different wallpapers for the lock screen and home screen on an Android tablet?"
     a: "Yes. Long-press an empty spot on the home screen, open Wallpaper & style, select your image, and apply it separately to Lock screen or Home screen so icons stay legible over a calmer home backdrop."
 faqId: "android-tablet-faq-heading"
@@ -27,13 +27,15 @@ Most Android tablets are close to 16:10 in landscape, which becomes 10:16 in por
 
 ## Common tablet sizes
 
-- **Samsung Galaxy Tab S9 and S10 (11 in):** 2560×1600, ratio 16:10.
-- **Samsung Galaxy Tab S9 Ultra (14.6 in):** 2960×1848, ratio 16:10.
-- **Google Pixel Tablet:** 2560×1600, ratio 16:10.
-- **Lenovo and Xiaomi tablets:** often 2560×1600 or 2800×1840; check the spec sheet of your model.
-- **Budget 10-inch tablets:** usually 1920×1200 or 1280×800.
+- **Galaxy Tab S9 and S11 (11 in):** 2560×1600.
+- **Galaxy Tab S9+, S10+ (12.4 in) and S12+ (12.6 in):** 2800×1752.
+- **Galaxy Tab S9, S10, S11 and S12 Ultra (14.6 in):** 2960×1848.
+- **Galaxy Tab S10 FE (10.9 in):** 2304×1440.
+- **Galaxy Tab A9+ and A11+ (11 in):** 1920×1200.
+- **Google Pixel Tablet:** 2560×1600.
+- **Other tablets:** open our [screen resolution tool](/tools/screen-resolution/) on the tablet or check its spec sheet.
 
-When in doubt, choose a file at least as large as the long side of your screen. Our [resolution pages](/resolution/) list common sizes, and the [iPad page](/ipad/) has many pictures that also suit 16:10 and 4:3 tablets.
+All of the sizes above are 16:10 or very close to it. Choose a file at least as wide as the long side of your screen. If you mostly hold the tablet upright, pick a portrait file that is at least that tall. Our [resolution pages](/resolution/) list common sizes, and the [iPad page](/ipad/) has many pictures that also suit 16:10 and 4:3 tablets.
 
 ## Which orientation to design for
 
@@ -43,17 +45,25 @@ When in doubt, choose a file at least as large as the long side of your screen. 
 
 ## Setting separate pictures for lock and home screens
 
-1. Long-press an empty spot on the home screen and open **Wallpaper & style** (Pixel) or **Wallpaper and style** (Samsung).
-2. Pick the downloaded image from Photos or Gallery.
-3. In the preview, drag and pinch to move the crop. Check it carefully, because this is the part you will see most.
-4. Choose **Home screen**, **Lock screen** or both. Repeat with another image for the other screen.
+**On a Samsung tablet**
 
-On Samsung tablets with One UI, the preview often shows the crop for the current orientation only. Rotate the tablet before you confirm, then rotate back and look again. If the picture sits wrong in the other orientation, redo it with the subject closer to the centre.
+1. Touch and hold an empty spot on the home screen and tap **Wallpaper and style**.
+2. Tap **Change wallpapers**, then **Gallery**, and pick the downloaded image.
+3. Select **Lock screen** or **Home screen** and tap **Next**.
+4. Drag and pinch to frame the picture, then tap **Done**. Repeat with another image for the other screen.
+
+**On a Pixel Tablet**
+
+1. Open **Settings → Wallpaper & style** and choose **Lock screen** or **Home screen**.
+2. Tap **More wallpapers**, then **My photos**, and pick the image.
+3. Tap **Set wallpaper**. Repeat for the other screen.
+
+Labels differ a little between versions. After you set the picture, turn the tablet and look at it the other way round. If it sits wrong, choose a picture with the subject closer to the centre.
 
 ## Quick fixes
 
 - **The picture looks blurry:** the file was smaller than the screen. Download the biggest size and read [how to fix a blurry wallpaper](/guides/blurry-wallpaper-fix/).
-- **The subject is cut off after rotating:** move it toward the centre with the pinch gesture, or follow [the zoomed or cropped wallpaper guide](/guides/wallpaper-zoomed-or-cropped/).
+- **The subject is cut off after rotating:** set the picture again and drag the subject toward the centre, or follow [the zoomed or cropped wallpaper guide](/guides/wallpaper-zoomed-or-cropped/).
 - **Icons are hard to read on the larger grid:** choose a calmer, darker picture; see [the Android guide](/guides/android/) for contrast tips.
 - **A foldable or split screen behaves differently:** read [foldable phone wallpapers](/guides/foldable-phone-wallpapers/).
 - **The home screen slides when you swipe:** that is launcher scrolling, covered in [Android wallpaper scrolling](/guides/android-wallpaper-scrolling/).

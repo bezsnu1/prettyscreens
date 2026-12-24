@@ -2,10 +2,13 @@
 import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
 import Ad from '../components/Ad.astro';
-import { getBrowseWallpapers, img } from '../lib/utils';
+import { curateOrder, getBrowseWallpapers, img } from '../lib/utils';
 
 const all = await getBrowseWallpapers();
-const items = all.filter((w) => w.data.orientation === 'landscape' && w.data.width >= 2560);
+// Real panoramas only (21:9 and wider). Plain 16:9 images have their own desktop and 4K pages.
+const items = curateOrder(all.filter((w) => w.data.width >= 2560 && w.data.width / w.data.height >= 2));
+const count32x9 = items.filter((w) => w.data.width / w.data.height >= 3).length;
+const count21x9 = items.length - count32x9;
 const pageUrl = new URL('/ultrawide/', Astro.site).href;
 const jsonLd = [
   {
@@ -48,12 +51,15 @@ const jsonLd = [
 
   <div class="section-head">
     <h1>Ultrawide &amp; panoramic wallpapers</h1>
-    <span class="section-count">{items.length} widescreen picks</span>
+    <span class="section-count">{items.length} panoramas</span>
   </div>
   <p class="muted prose">
-    Expansive high-resolution desktop backgrounds ideal for 21:9 ultrawide (3440×1440), dual-monitor, and 49-inch super-ultrawide displays—including our dedicated <a href="/devices/odyssey-g9/">Samsung Odyssey G9 49&quot; (5120×1440) hub</a>. Open any wallpaper to crop cleanly to 3440×1440 or make your own 5120×1440 dual-monitor wallpaper in the <a href="/create/">Wallpaper Maker</a>. Not sure which size to pick? Read the <a href="/guides/ultrawide/">ultrawide wallpaper guide</a> or <a href="/guides/aspect-ratios/">aspect ratios explained</a>.
+    Only real panoramas are listed here: {count21x9} in 21:9 for 34-inch and 38-inch ultrawide monitors, and {count32x9} in 32:9 for two monitors side by side or one 49-inch screen. Ordinary 16:9 wallpapers are left out, because a 21:9 monitor cuts off about a quarter of their height and a 32:9 one cuts off half.
+  </p>
+  <p class="muted prose">
+    With a single ultrawide monitor, start with the <a href="/devices/ultrawide-34-inch/">34-inch gallery</a> or the exact <a href="/resolution/3440x1440/">3440×1440 size</a>. For a 49-inch Samsung, open the <a href="/devices/odyssey-g9/">Odyssey G9 gallery</a>. For two screens, use the <a href="/devices/dual-monitor/">dual-monitor gallery</a>, or cut one picture into a file per screen with the <a href="/tools/dual-monitor-splitter/">dual-monitor splitter</a>. The <a href="/guides/ultrawide/">ultrawide wallpaper guide</a> explains which size to download, and the <a href="/create/">Wallpaper Maker</a> crops your own photo to 3440×1440 or 5120×1440.
   </p>
 
-  <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />
+  <Grid items={items} ranked={items.slice(0, 48).map((wp, rank) => ({ wp, rank }))} filterable={true} order="featured" />
   <Ad placement="top-banner" />
 </Base>

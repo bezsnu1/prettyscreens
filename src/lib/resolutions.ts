@@ -34,7 +34,7 @@ export const RESOLUTIONS: Resolution[] = [
       'Download free native 1920x1080 (Full HD 1080p, 16:9) wallpapers for laptops and desktop monitors. Crisp downscaled detail, zero watermarks, no sign-up.',
     devices: 'most laptops and 24-inch monitors',
     intro:
-      '1920×1080 is still the most common desktop resolution, used by the majority of 15-inch laptops, office monitors and budget gaming screens. Every wallpaper below is 16:9 and at least Full HD, so it fills the screen without stretching. Larger sources also downscale cleanly, which keeps gradients smooth and fine detail crisp.',
+      '1920×1080 is still the most common desktop resolution, used by many 15-inch laptops, office monitors and budget gaming screens. Every wallpaper below is 16:9 and at least Full HD, so it fills the screen without stretching. Larger sources also downscale cleanly, which keeps gradients smooth and fine detail crisp.',
     guide: { href: '/guides/windows-11/', label: 'How to set a wallpaper on Windows 11' },
   },
   {
@@ -73,7 +73,7 @@ export const RESOLUTIONS: Resolution[] = [
       'Download free native 3440x1440 (21:9 UWQHD) ultrawide wallpapers for 34-inch curved and QD-OLED monitors. True panoramic framing with no stretching.',
     devices: '34-inch ultrawide monitors',
     intro:
-      '3440×1440 is the standard for 34-inch ultrawide monitors. A normal 16:9 wallpaper loses its top and bottom on these screens, so this page lists only panoramic images close to 21:9. For a 16:9 favourite, open it, expand More sizes, and pick Ultrawide monitor to get an exact 3440×1440 file.',
+      '3440×1440 is the standard for 34-inch ultrawide monitors. A normal 16:9 wallpaper loses its top and bottom on these screens, so this page lists only panoramic images close to 21:9. For a 16:9 favourite, open it, expand More sizes, and pick Ultrawide monitor to get an exact 3440×1440 file. The files here are 3840×1600, so they scale down to your screen, not up.',
     guide: { href: '/ultrawide/', label: 'Browse all ultrawide wallpapers' },
   },
   {
@@ -86,7 +86,7 @@ export const RESOLUTIONS: Resolution[] = [
       'Download free 2560x1080 (21:9 WFHD) panoramic ultrawide wallpapers for 29-inch and 34-inch 1080p widescreen monitors. No stretching, zero watermarks.',
     devices: '29-inch and entry-level ultrawide monitors',
     intro:
-      '2560×1080 is the entry-level ultrawide format found on 29-inch and budget 34-inch monitors. It has the same 21:9 shape as 3440×1440 but fewer pixels, so any panoramic image below downscales perfectly. Pick a wide horizon or a calm gradient so desktop icons on the left stay easy to read.',
+      '2560×1080 is the entry-level ultrawide format found on 29-inch and budget 34-inch monitors. It has the same 21:9 shape as 3440×1440 but fewer pixels, so the 3840×1600 panoramas below scale down cleanly. Pick a wide horizon or a calm gradient so desktop icons on the left stay easy to read.',
     guide: { href: '/ultrawide/', label: 'Browse all ultrawide wallpapers' },
   },
   {
@@ -99,7 +99,7 @@ export const RESOLUTIONS: Resolution[] = [
       'Download free 3840x1080 (32:9) dual-monitor wallpapers built to span two side-by-side 1080p displays seamlessly in Windows Span mode. Zero watermarks.',
     devices: 'two 1080p monitors side by side and 49-inch 1080p super-ultrawide displays',
     intro:
-      '3840×1080 spans two side-by-side Full HD monitors or a 49-inch 32:9 super-ultrawide panel. Standard 16:9 images crop awkwardly across two screens, so every wallpaper on this page is composed in true 32:9 with clean horizons that cross the center bezel without splitting a subject. Set Fit to Span in Windows 11 to run one seamless panorama across both displays.',
+      '3840×1080 is two Full HD monitors side by side, or one 49-inch 32:9 screen that runs at 1080p. Every wallpaper on this page is a true 32:9 panorama made at 5120×1440, so it scales down to your screens without stretching. With two monitors the join falls exactly in the middle of the picture, so check what sits there before you download. In Windows 11, set the fit to Span to run one picture across both displays.',
     guide: { href: '/guides/dual-monitor/', label: 'How to set a wallpaper across dual monitors' },
   },
   {
@@ -112,7 +112,7 @@ export const RESOLUTIONS: Resolution[] = [
       'Free native 5120×1440 (32:9 DQHD) wallpapers for dual 1440p monitors and 49-inch Odyssey G9 screens. Sharp bezel-safe panoramas, no watermarks or login.',
     devices: 'dual 27-inch QHD monitors and 49-inch 32:9 super-ultrawide screens',
     intro:
-      '5120×1440 (DQHD) equals two 27-inch QHD displays placed side by side, matching 49-inch super-ultrawide monitors like the Odyssey G9. Upscaled 1080p or 16:9 files turn soft at this width, so this page lists only true 32:9 panoramas with sharp native detail and uncluttered space near the center seam. Download the full-resolution file and use Span mode so both screens share one continuous backdrop.',
+      '5120×1440 (DQHD) is two 27-inch QHD monitors side by side, or one 49-inch screen such as the Samsung Odyssey G9. A 16:9 picture loses half its height at this shape, so this page lists only true 32:9 panoramas with a full 5120×1440 file. On two monitors, set the fit to Span so both screens share one picture. The join falls exactly in the middle, so check what sits there before you download.',
     guide: { href: '/guides/dual-monitor/', label: 'How to set a wallpaper across dual monitors' },
   },
   {
@@ -163,10 +163,10 @@ export const RESOLUTIONS: Resolution[] = [
     name: 'iPhone 12 / 13 / 14',
     seoTitle: 'Free 1170x2532 Wallpapers: iPhone 12, 13 & 14 OLED',
     seoDescription:
-      'Download free native 1170x2532 Super Retina OLED wallpapers for iPhone 12, 13, 14, and 13/14 Pro. Clock-safe top framing, instant save, no watermarks.',
-    devices: 'iPhone 12, 13 and 14',
+      'Download free wallpapers for 1170x2532 OLED screens: iPhone 12, 13, 14, and 12/13 Pro. Calm space for the clock, more pixels than the screen, no watermarks.',
+    devices: 'iPhone 12, 13, 14, 16e and 17e',
     intro:
-      '1170×2532 is the screen of the iPhone 12, 12 Pro, 13, 13 Pro and 14. These phones use a tall 19.5:9 shape, so we list portrait wallpapers that already match it and need no awkward crop. Download the iPhone size, then pinch to fit in Settings so the clock and widgets sit over the calmer part of the image.',
+      '1170×2532 is the screen of the iPhone 12, 12 Pro, 13, 13 Pro, 14, 16e and 17e. These phones use a tall 19.5:9 shape, and every wallpaper here already matches it. The iPhone download is 1290×2796, a little larger than your screen, so it scales down and stays sharp. Pinch and drag it in the wallpaper preview so the clock and widgets sit over the calmer part of the image.',
     guide: { href: '/guides/iphone/', label: 'How to set a wallpaper on iPhone' },
   },
   {
@@ -176,10 +176,10 @@ export const RESOLUTIONS: Resolution[] = [
     name: 'iPhone 15 / 16',
     seoTitle: 'Free 1179x2556 Wallpapers: iPhone 15 & 16 Dynamic OLED',
     seoDescription:
-      'Download free native 1179x2556 OLED wallpapers for iPhone 14 Pro, iPhone 15, 15 Pro, and iPhone 16 with clean Dynamic Island and lock-clock headroom.',
+      'Download free wallpapers for 1179x2556 OLED screens: iPhone 14 Pro, 15, 15 Pro, and 16. Clean space for the Dynamic Island and clock, no watermarks.',
     devices: 'iPhone 14 Pro, 15, 15 Pro and 16',
     intro:
-      '1179×2556 is used by the iPhone 14 Pro, 15, 15 Pro and 16. The Dynamic Island sits at the top, so portrait wallpapers with open sky or soft gradients up there look cleanest on the lock screen. All images below share the tall 19.5:9 shape and have enough pixels for a sharp result.',
+      '1179×2556 is used by the iPhone 14 Pro, 15, 15 Pro and 16. The Dynamic Island sits at the top, so portrait wallpapers with open sky or soft gradients up there look cleanest on the lock screen. All images below share the tall 19.5:9 shape and have more pixels than the screen. The iPhone 16 Pro, 17, 17 Pro and 18 Pro have a slightly larger 1206×2622 screen in almost the same shape, so these files fit them too.',
     guide: { href: '/guides/iphone-depth-effect/', label: 'iPhone depth effect wallpapers guide' },
   },
   {
@@ -203,10 +203,23 @@ export const RESOLUTIONS: Resolution[] = [
     seoTitle: '1320×2868 Wallpapers – iPhone 16 & 17 Pro Max OLED',
     seoDescription:
       'Download free sharp 1320×2868 wallpapers for iPhone 16 Pro Max and 17 Pro Max Super Retina OLED screens. Clock-safe upper framing, zero watermarks.',
-    devices: 'iPhone 16 Pro Max and iPhone 17 Pro Max',
+    devices: 'iPhone 16 Pro Max, 17 Pro Max and 18 Pro Max',
     intro:
-      '1320×2868 is the 6.9-inch Super Retina XDR OLED resolution of the iPhone 16 Pro Max and iPhone 17 Pro Max. Every vertical pick below comes from a sharp 1440×3120 or high-density portrait file so fine texture stays crisp after iOS scaling, with clean space at the top for the Dynamic Island, clock, and Depth Effect.',
+      '1320×2868 is the 6.9-inch screen of the iPhone 16 Pro Max, 17 Pro Max and 18 Pro Max. Most wallpapers below have a 1440×3120 download, which is larger than the screen, so fine texture stays crisp after iOS scales it down. Take that size where you see it, or the 1290×2796 file, which is about 2% smaller than the screen. Calm space at the top leaves room for the Dynamic Island and the clock.',
     guide: { href: '/guides/iphone-pro-max-lock-screen-wallpaper/', label: 'iPhone 16 & 17 Pro Max wallpaper guide' },
+  },
+  {
+    slug: '1080x1920',
+    width: 1080,
+    height: 1920,
+    name: 'Vertical Full HD 9:16',
+    seoTitle: 'Free 1080x1920 Wallpapers: Vertical Full HD 9:16',
+    seoDescription:
+      'Download free 1080x1920 (vertical Full HD, 9:16) wallpapers for rotated 1080p monitors and 16:9 phones. Exact-size files, no watermarks, no sign-up.',
+    devices: 'rotated 1080p monitors and older 16:9 phones',
+    intro:
+      '1080×1920 is Full HD turned upright. It is the size of a 1080p monitor rotated to portrait, and of phones with a 16:9 screen such as the iPhone 7 Plus and 8 Plus. Every wallpaper here is a 9:16 picture with an exact 1080×1920 download, so nothing is cropped. Each one also has a 1440×2560 file for a rotated QHD monitor. Most phones sold today are taller than this, so for those choose one of the 19.5:9 or 20:9 sizes below.',
+    guide: { href: '/guides/vertical-portrait-monitor-wallpapers/', label: 'Vertical monitor wallpaper guide' },
   },
   {
     slug: '1080x2400',
@@ -215,10 +228,10 @@ export const RESOLUTIONS: Resolution[] = [
     name: 'Android FHD+ 20:9',
     seoTitle: 'Free 1080x2400 Wallpapers: Fullscreen 20:9 Android',
     seoDescription:
-      'Download free native 1080x2400 (20:9 FHD+) fullscreen mobile wallpapers for Samsung Galaxy, Pixel, and Android phones. Instant save, no watermarks.',
-    devices: 'Samsung Galaxy A-series, Pixel and most mid-range Android phones',
+      'Download free 1080x2400 (20:9 FHD+) fullscreen mobile wallpapers for Samsung Galaxy, Pixel, and Android phones. Instant save, no watermarks.',
+    devices: 'Pixel 7 and 8, Galaxy S21 and many mid-range Android phones',
     intro:
-      '1080×2400 (FHD+, 20:9) is the most common Android resolution, used by Galaxy A-series, many Pixel models and most mid-range phones. The wallpapers below are tall portrait images close to 20:9, so they fill the screen on both the lock and home screen without black bars.',
+      '1080×2400 (FHD+, 20:9) is a common Android resolution, used by the Pixel 7, 7a, 8 and 8a, the Galaxy S21 and S21+, and many mid-range phones. Two close sizes work with the same files: 1080×2340 on recent Galaxy A phones and 1080×2424 on the Pixel 9 and 10. The wallpapers below are 19.5:9 portraits, so a 20:9 screen trims only a thin strip from the sides and shows no black bars.',
     guide: { href: '/guides/android/', label: 'How to set a wallpaper on Android' },
   },
   {
@@ -228,10 +241,10 @@ export const RESOLUTIONS: Resolution[] = [
     name: 'Android QHD+ 20:9',
     seoTitle: 'Free 1440x3200 Wallpapers: QHD+ 20:9 Galaxy & Xiaomi',
     seoDescription:
-      'Download free native 1440x3200 (QHD+ 20:9) AMOLED wallpapers for flagship Samsung Galaxy Ultra, Xiaomi Pro, and OnePlus phones. Crisp lock-clock fit.',
-    devices: 'Galaxy S Ultra and other flagship Android phones',
+      'Download free 1440x3200 (QHD+ 20:9) AMOLED wallpapers for Xiaomi Pro, OnePlus, and older Galaxy Ultra phones. Crisp lock-clock fit, no watermarks.',
+    devices: 'Galaxy S20, S21 Ultra, Xiaomi Pro and other QHD+ Android phones',
     intro:
-      '1440×3200 (QHD+) is the flagship Android resolution, used by Galaxy S Ultra models and other high-end phones. At this density soft images are easy to spot, so pick the largest phone download on each wallpaper page for the sharpest result. AMOLED-friendly dark images look especially deep on these screens.',
+      '1440×3200 (QHD+, 20:9) is the screen of the Galaxy S20 series, the S21 Ultra and Xiaomi models such as the 14 Pro and 15 Pro. Newer Galaxy Ultra phones, including the S24, S25 and S26 Ultra, use 1440×3120 instead. Most wallpapers below have a 1440×3120 download: it matches those phones exactly, and on a 1440×3200 screen it has the full width and is only 80 pixels short in height. Dark images look especially deep on these OLED screens.',
     guide: { href: '/guides/android/', label: 'How to set a wallpaper on Android' },
   },
   {

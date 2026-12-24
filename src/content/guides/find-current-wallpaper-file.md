@@ -12,7 +12,7 @@ order: 63
 article:
   headline: "How to Find the Wallpaper File You Are Using Right Now"
   description: "Where Windows and macOS keep the current desktop picture, the built-in wallpapers and Spotlight images, and how to get a usable copy."
-quickAnswer: "On Windows, the picture currently on your desktop is kept as a file called TranscodedWallpaper in %AppData%\\Microsoft\\Windows\\Themes. Copy it and add the .jpg extension to open it. The built-in Windows pictures live in C:\\Windows\\Web\\Wallpaper and C:\\Windows\\Web\\4K\\Wallpaper. Windows Spotlight images are cached as extension-less files inside the ContentDeliveryManager LocalState\\Assets folder."
+quickAnswer: "Windows 11 and 10: press Win + R, paste %AppData%\\Microsoft\\Windows\\Themes and press Enter. The file called TranscodedWallpaper is a copy of your current desktop picture. Copy it to another folder and add .jpg to the name to open it. Windows keeps its own pictures in C:\\Windows\\Web\\Wallpaper. Mac: a picture you chose yourself is still in the folder or Photos library you picked it from, and the built-in ones are in /System/Library/Desktop Pictures."
 picks:
   mode: "grid"
   sectionId: "picks-heading"
@@ -30,9 +30,9 @@ llmsSummary: "Where Windows and macOS store the current, built-in and Spotlight 
 llmsOrder: 13
 faqs:
   - q: "Where does Windows 11 store the exact image currently shown on my desktop?"
-    a: "Press Win + R, run `%AppData%\\Microsoft\\Windows\\Themes`, and copy the extensionless `TranscodedWallpaper` file (or look inside the `CachedFiles` subfolder for the full-resolution cached `.jpg`), then rename the copy with `.jpg` at the end."
+    a: "Press Win + R, open %AppData%\\Microsoft\\Windows\\Themes and copy the file TranscodedWallpaper, which has no extension. Rename the copy to TranscodedWallpaper.jpg to open it. The path of the original file is in the registry, in the WallPaper value under HKEY_CURRENT_USER\\Control Panel\\Desktop."
   - q: "How do I find the original file path of my current wallpaper on macOS?"
-    a: "Open System Settings -> Wallpaper and hover over the active thumbnail, or query Finder for custom folders inside `~/Pictures`; built-in Apple aerials and stills live under `/System/Library/Desktop Pictures` and `/Library/Application Support/com.apple.idleassetsd`."
+    a: "If you set your own file, it is still in the folder you picked it from, often Downloads, Desktop or Pictures. A picture you chose from Photos is still in your Photos library. Built-in pictures are in /System/Library/Desktop Pictures: in Finder, choose Go > Go to Folder and paste that path. Some pictures are downloaded only when you select them, so not every one is in that folder."
   - q: "Can I extract my current lock-screen wallpaper file directly from an iPhone or Android phone?"
     a: "Neither iOS nor Android exposes a plain user folder containing the active lock-screen image once deleted from Photos/Gallery. Always star or move favorite downloads into a dedicated Wallpapers album right when you save them."
 faqId: "find-current-wallpaper-faq-heading"
@@ -45,35 +45,60 @@ Whenever you set a wallpaper, Windows keeps a processed copy of it. To reach it:
 1. Press **Win + R**, paste `%AppData%\Microsoft\Windows\Themes` and press Enter.
 2. Find the file named **TranscodedWallpaper**. It has no extension.
 3. Copy it to another folder, then rename the copy to `TranscodedWallpaper.jpg`.
-4. Double-click it. It opens as a normal picture.
+4. Double-click it. It should open as a normal picture. If it does not, make a second copy and name it `TranscodedWallpaper.png`.
 
-Be aware that this copy is what Windows *displays*. If the original was a PNG, or was larger than your screen, the copy may be recompressed or scaled. The folder also has a `CachedFiles` subfolder with the picture sized for your screen. If you need the full-quality original, look for the file you downloaded first, or see [how to save a wallpaper to your device](/guides/save-wallpaper-to-device/).
+This copy is what Windows *displays*, so it may be recompressed or have a different size than the original. Some PCs also have a `CachedFiles` folder next to it, with a version sized for your screen.
+
+## Windows: where the original file is
+
+Windows also remembers the path of the picture you set. To read it:
+
+1. Press **Win + R**, type `powershell` and press Enter.
+2. Paste this line and press Enter. It only reads the setting and changes nothing.
+
+```powershell
+(Get-ItemProperty 'HKCU:\Control Panel\Desktop').WallPaper
+```
+
+The answer is a full path, for example a file in your Downloads folder. If that file was moved or deleted, or the path leads back to the Themes folder, the copy from the first section is your best option. Next time, keep the original in a fixed folder; see [how to save a wallpaper to your device](/guides/save-wallpaper-to-device/).
 
 ## Windows: the built-in pictures
 
-The wallpapers that ship with Windows are ordinary image files. Open File Explorer and go to `C:\Windows\Web\Wallpaper` for the theme folders, or `C:\Windows\Web\4K\Wallpaper` for the same pictures in several larger sizes. You can copy them out, but you cannot edit them in place.
+The wallpapers that ship with Windows are ordinary image files. Open File Explorer and go to `C:\Windows\Web\Wallpaper` for the desktop pictures, sorted into folders, or `C:\Windows\Web\Screen` for the lock screen ones. Some PCs also have other sizes in `C:\Windows\Web\4K\Wallpaper`. Copy the file you want to your own folder and leave the original in place.
 
 ## Windows Spotlight: the daily pictures
 
-Spotlight downloads new images in the background and stores them without a file extension. They sit in `%LocalAppData%\Packages\Microsoft.Windows.ContentDeliveryManager_cw5n1h2txyewy\LocalState\Assets`. Most files in that folder are small icons and ads. Sort by size and look for files above roughly 200 KB; copy them out and add `.jpg`. Landscape images are the desktop and lock-screen pictures, portrait ones are for phones and tablets. The folder is cleaned automatically, so copy a favourite soon after you see it.
+Spotlight can run on the desktop and on the lock screen, and each keeps its pictures in a different place. Microsoft does not promise these locations, so they can change with an update.
+
+- **Desktop:** while the picture you like is on the screen, run the PowerShell line above. It should show the path of that image. Copy the file to your own folder.
+- **Lock screen:** press **Win + R** and open `%LocalAppData%\Packages\Microsoft.Windows.ContentDeliveryManager_cw5n1h2txyewy\LocalState\Assets`. The files have no extension. Sort them by size, copy the largest ones to your own folder and add `.jpg` to each name. Wide pictures are for monitors, tall ones for upright screens.
+
+Windows replaces these files over time, so copy a favourite soon after you see it. If you would rather keep one picture for good, see [how to turn off Windows Spotlight](/guides/windows-spotlight-desktop-wallpaper/).
 
 Spotlight pictures are made for Microsoft's services, so check the [usage rights guide](/guides/wallpaper-usage-rights/) before you reuse one anywhere other than your own screen.
 
 ## Mac: the current and the built-in pictures
 
-On a Mac, the quickest route is not a folder at all. Open **System Settings → Wallpaper**; if the picture came from your own folder, right-click the thumbnail and choose **Show in Finder** where that option is available, or note the folder name shown at the top of the list. Your own pictures stay exactly where you put them.
+**A picture you chose yourself** stays where it was when you set it. Check the folder you picked it from, often Downloads, Desktop or Pictures. **System Settings → Wallpaper** also shows the photos, folders and albums you added. If the picture came from the Photos app, the original is still in your Photos library.
 
-The built-in macOS wallpapers are stored inside the system volume, which is protected. Recent versions download the large dynamic and aerial ones on demand and keep them in a system folder you normally cannot browse. The practical way to get a copy is a screenshot of the full desktop, or the original download from Apple's wallpaper page for your macOS version. For more Mac tips see the [macOS guide](/guides/macos/).
+**Built-in pictures** are in a system folder that you can open but not change:
+
+1. In Finder, choose **Go → Go to Folder**.
+2. Paste `/System/Library/Desktop Pictures` and press Return.
+3. Copy the picture you want to your own folder.
+
+Not every wallpaper is there. macOS downloads some pictures and moving aerials only when you select them, and keeps them elsewhere in the system. For a still image of one of those, hide your windows and press **Shift + Command + 3**. The screenshot is saved to your desktop, with the menu bar and any icons in it. For more Mac tips see the [macOS guide](/guides/macos/).
 
 ## Phones: much simpler
 
-On iPhone and Android the system does not expose a wallpaper file. Use the Photos or Gallery app: the picture you chose is still in your library, and the [lock screen and home screen guide](/guides/lock-vs-home-screen/) explains how to set a different one on each screen.
+On iPhone and Android the system does not expose a wallpaper file. Use the Photos or Gallery app: the picture you chose is still in your library unless you deleted it, and the [lock screen and home screen guide](/guides/lock-vs-home-screen/) explains how to set a different one on each screen.
 
 ## After you find it
 
-- **Check the size.** If it is below your screen resolution it will look soft. The [blurry wallpaper guide](/guides/blurry-wallpaper-fix/) shows how to judge this.
-- **Do not upscale a small copy.** A 1920 × 1080 file stretched to 4K only gets blurrier. Start from a proper 4K original instead.
-- **Want the same look on every device?** See [matching phone and desktop wallpapers](/guides/matching-phone-and-desktop-wallpapers/).
+- **Check the size.** Compare it with your [screen resolution](/tools/screen-resolution/). If the picture is smaller, it will look soft, and the [blurry wallpaper guide](/guides/blurry-wallpaper-fix/) shows what to do.
+- **Look for the source.** If you do not know where the picture came from, open Google in a browser, choose **Search by image** and upload your copy. You may find the original page and a larger version.
+- **Do not upscale a small copy.** A 1920 × 1080 file stretched to 4K only gets blurrier. Start from a proper [4K wallpaper](/4k/) instead.
+- **Want it on your phone?** A wide desktop picture needs a tall crop. Upload your copy to the free [Lock Screen Wallpaper Previewer](/tools/lock-screen-preview/) to frame it and see where the clock will sit. If the crop does not work, see [matching phone and desktop wallpapers](/guides/matching-phone-and-desktop-wallpapers/).
 
 ## Can I use the picture elsewhere?
 

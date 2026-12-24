@@ -12,7 +12,7 @@ order: 67
 article:
   headline: "Mac Desktop Widgets and Wallpapers: Keep Everything Readable"
   description: "How macOS desktop widgets, wallpaper tinting and Stage Manager interact with your wallpaper, and what to pick so widget text stays readable."
-quickAnswer: "On macOS Sonoma and later, desktop widgets sit directly on your wallpaper, and windows can pick up its colour. Choose a calm picture with a quiet area where widgets will go, keep contrast moderate, and use Settings → Desktop & Dock to pick the widget style and whether clicking the wallpaper reveals the desktop. Busy or very bright pictures make small widget text hard to read."
+quickAnswer: "To add widgets on macOS Sonoma and later, Control-click the wallpaper and choose Edit Widgets. If they look faded, open System Settings -> Desktop & Dock and set Dim widgets on desktop to Never. On Sonoma and Sequoia, set Widget style to Full-color instead. Pick a calm wallpaper with a quiet area where the widgets sit, because busy or very bright pictures make small widget text hard to read."
 picks:
   mode: "grid"
   sectionId: "picks-heading"
@@ -31,39 +31,39 @@ llmsSummary: "Sonoma desktop widgets, wallpaper tinting and Stage Manager, and w
 llmsOrder: 22
 faqs:
   - q: "How do I stop macOS desktop widgets from turning faded white when I open an app window?"
-    a: "Open System Settings -> Desktop & Dock, scroll to Widgets, and change Widget style from Automatic or Monochrome to Full-color so widgets keep their crisp contrast over dark and mid-tone wallpapers."
+    a: "Open System Settings -> Desktop & Dock and scroll to Widgets. On macOS 26 and later, set Dim widgets on desktop to Never. On Sonoma and Sequoia, set Widget style to Full-color. The widgets then keep their colours when another window is in front."
   - q: "Where is the cleanest place to arrange widgets on a 4K or MacBook wallpaper?"
-    a: "Group widgets in a neat column along the top-left (leaving top-right free if you keep Macintosh HD and desktop files there) over a wallpaper with calm sky, plaster, or dark shadow on that side."
+    a: "Over the calmest part of the picture, such as clear sky, a plain wall or dark shadow. macOS lines up desktop files on the right, so the left side is often free. If you use Stage Manager, leave room at the left edge for its strip of recent apps."
   - q: "Why did clicking my Mac wallpaper suddenly push all my open windows off the screen?"
-    a: "macOS Sonoma and Sequoia enable 'Click wallpaper to reveal desktop -> Always' by default. Switch it to 'Only in Stage Manager' under System Settings -> Desktop & Dock if accidental background clicks annoy you."
+    a: "A setting makes every click on the wallpaper move your windows aside. Open System Settings -> Desktop & Dock. On macOS 26 and later, set Show Desktop to Only in Stage Manager on Click. On Sonoma and Sequoia, set Click wallpaper to reveal desktop to Only in Stage Manager."
 faqId: "mac-widgets-faq-heading"
 ---
 
 ## What changed with desktop widgets
 
-Widgets used to hide in Notification Centre. On Sonoma and later you can drag them onto the desktop, where they sit over your wallpaper. When another window is in front, they can fade to a flat, monochrome look so they do not compete with your work. Menu names shift a little between macOS versions, so if a label differs from what we write here, look for the same option nearby.
+Widgets used to live only in Notification Center. On Sonoma and later you can place them on the desktop, where they sit over your wallpaper: Control-click the wallpaper, choose **Edit Widgets**, and drag a widget to where you want it. When another window is in front, widgets can fade to a flat, monochrome look so they do not compete with your work.
 
 ## Settings worth checking
 
-Open **System Settings → Desktop & Dock** and look at these:
+Open **System Settings → Desktop & Dock** and look at these. The names changed in macOS 26, so both are listed.
 
-- **Widget style.** Automatic, monochrome or full colour. Full colour looks lively on a quiet dark wallpaper; monochrome is calmer over detailed pictures.
-- **Show widgets on the desktop.** You can turn this off if you prefer a clean picture, or keep widgets only in Stage Manager.
-- **Click wallpaper to reveal desktop.** If you often click empty wallpaper by accident, windows suddenly slide away. Setting it to Stage Manager only avoids that.
+- **Dim widgets on desktop** (*Widget style* on Sonoma and Sequoia). Choose whether widgets switch to monochrome automatically, always or never. Full colour looks lively on a quiet dark wallpaper. Monochrome is calmer over detailed pictures.
+- **Show Widgets.** Turn off *On Desktop* if you prefer a clean picture, or keep widgets only *In Stage Manager*.
+- **Show Desktop** (*Click wallpaper to reveal desktop* on Sonoma and Sequoia). If windows slide away when you click empty wallpaper by accident, limit this to Stage Manager.
 
-Under **Appearance** there is also an option for wallpaper tinting in windows. It gives window backgrounds a faint colour from your picture, so a very saturated wallpaper tints everything. A neutral or dark picture keeps windows looking normal; see our [accent colour guide](/guides/match-accent-color-to-wallpaper/) if you want the tint to match on purpose.
+Under **System Settings → Appearance** you can let windows take on a little of the wallpaper's colour. The option is called **Tint window background with wallpaper color** in macOS 27 and **Allow wallpaper tinting in windows** in Sequoia. It affects areas such as toolbars, so a very saturated wallpaper can show there. A neutral or dark picture keeps windows looking normal; see our [accent colour guide](/guides/match-accent-color-to-wallpaper/) if you want the colours to match on purpose.
 
 ## Choosing a wallpaper that works behind widgets
 
-- **Leave quiet space.** Widgets are often stacked in a column on the right. Pictures with a calm sky, wall or soft gradient on that side work best.
+- **Leave quiet space.** You can put widgets anywhere, so look for a picture with calm sky, a plain wall or a soft gradient on the side where you want them. Desktop files line up on the right.
 - **Moderate contrast.** Bright highlights right behind small widget text cause glare. A dark or mid-tone image is gentler. Try our [dark](/dark/) and [minimal](/minimal/) collections.
 - **Avoid fine patterns on the widget side.** Grass, city lights and busy textures break up numbers.
 - **Mind the top edge.** The menu bar and the notch on MacBooks cover part of the picture, covered in the [menu bar and notch guide](/guides/mac-menu-bar-notch-wallpaper/).
 
 ## Stage Manager and icons
 
-Stage Manager moves your open windows into a strip on the left, which leaves the centre of the desktop empty and makes the wallpaper more visible. Desktop icons stay on the right, so a picture with space on that side keeps files readable; the [desktop icons guide](/guides/wallpaper-for-desktop-icons/) has more on this.
+Stage Manager keeps the app you are using in the centre and lines up recent apps on the left, so more of the wallpaper stays visible. Desktop files and widgets only stay on screen if **In Stage Manager** is turned on next to **Show Items** and **Show Widgets** in **Desktop & Dock**. If you keep files on the desktop, a picture with space on the right keeps them readable; the [desktop icons guide](/guides/wallpaper-for-desktop-icons/) has more on this.
 
 ## Getting the picture sharp
 
-Widgets make small flaws easier to notice, so use a wallpaper at your display’s native resolution. Retina Macs need more pixels than the number in the specs suggests; the [macOS guide](/guides/macos/) explains HiDPI sizes and how to set the picture per Space, and the [blurry wallpaper fix](/guides/blurry-wallpaper-fix/) helps if the result looks soft.
+Use a wallpaper with at least as many pixels as your screen. Go by the panel size in Apple's specs, not by the "looks like" size in Displays settings, which is smaller on a Retina Mac. A 4K file is enough for almost every MacBook. The [macOS guide](/guides/macos/) explains which size to download and how to set the picture per Space, and the [blurry wallpaper fix](/guides/blurry-wallpaper-fix/) helps if the result looks soft.

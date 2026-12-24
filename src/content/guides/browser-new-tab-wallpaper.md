@@ -22,12 +22,12 @@ picks:
       maxRatio: 1.9999
       categories: ["minimal", "nature"]
       limit: 6
-quickAnswer: "Open a new browser tab, click the Customize button (bottom-right pencil in Chrome, gear icon in Edge or Firefox, or slider icon in Safari), and upload a calm 16:9 4K or 1440p landscape image. Pick mid-dark scenes without busy center subjects so the search bar and shortcut tiles stay crisp."
+quickAnswer: "Chrome: open a new tab, then Customize Chrome -> Change theme -> Upload an image. Firefox: gear icon -> Wallpapers -> Add an image. Safari: Edit on the Start Page, then the first tile under Background Image. Edge: gear icon -> Background. Use a calm 16:9 landscape picture, 2560x1440 for most screens or 3840x2160 for a 4K screen, because the search box and shortcuts sit on top of it."
 faqs:
   - q: "Where do I upload a custom New Tab background in Google Chrome and Brave?"
-    a: "Open a new tab, click Customize Chrome in the bottom-right corner, select Change theme -> Upload an image, and pick a JPG or PNG stored on your computer. In Brave, click Customize -> Background Image -> Use your own."
+    a: "In Chrome, open a new tab, click Customize Chrome in the bottom right corner, then Change theme -> Upload an image. You must be signed in to your Google Account and use Google as your default search engine. In Brave, click Customize, open Background Image, turn on Show background images and choose Use your own."
   - q: "What resolution works best for a browser New Tab background?"
-    a: "Match your display's physical size: use 1920x1080 on Full HD laptops, 2560x1440 on QHD monitors, 3840x2160 on 4K displays, or 3440x1440 on 21:9 ultrawide screens so full-screen browser windows stay sharp."
+    a: "Match your display's pixel size: use 1920x1080 on Full HD laptops, 2560x1440 on QHD monitors, 3840x2160 on 4K displays, or 3440x1440 on 21:9 ultrawide screens so full-screen browser windows stay sharp."
   - q: "How do I keep New Tab shortcut names and the search bar easy to read?"
     a: "Choose wallpapers with a quiet, mid-to-dark center (misty water, twilight horizons, matte plaster, or deep space) and keep any bright highlights near the lower corners rather than behind your pinned site tiles."
 faqId: "browser-new-tab-faq-heading"
@@ -44,35 +44,45 @@ A new tab page is not a desktop. The middle of the screen holds a search field a
 
 ## Step 2: Use a sensible file size
 
-Browsers load the image on every new tab, so a heavy file can make a blank page flash before the picture appears. A **2560×1440** copy is sharp enough for almost every laptop and monitor, and loads quickly. Use the full **3840×2160** file only on a 4K screen. On this site, open a wallpaper and use the **More sizes** panel below Download to get the lighter copy. If you are unsure which size your display needs, see the [resolution guide](/guides/screen-resolutions/).
+The picture loads with the new tab page, so there is no reason to use a bigger file than your screen needs. A **2560×1440** copy is sharp enough for most laptops and monitors. Use the full **3840×2160** file on a 4K screen. On this site, open a wallpaper and use the **More sizes** panel below Download to pick the size. If you are unsure which size your display needs, see the [resolution guide](/guides/screen-resolutions/).
 
 ## Step 3: Set it in your browser
 
 ### Google Chrome
 
 1. Open a new tab and click **Customize Chrome** at the bottom right.
-2. Choose **Change theme** (or **Change background** in older versions).
-3. Select **Upload from device** and pick your downloaded image.
+2. Under **Appearance**, choose **Change theme**.
+3. Select **Upload an image** and pick your downloaded picture.
 
-The upload applies to the new tab page only. Your Windows or macOS desktop wallpaper stays unchanged.
+If you do not see the option, check that you are signed in to your Google Account and that Google is your default search engine. Chrome needs both. It also suggests a browser colour based on the picture, which you can change under **Appearance**. Your desktop wallpaper stays as it is.
 
 ### Microsoft Edge
 
 1. Open a new tab and click the **gear icon** (Page settings) at the top right.
-2. Under **Page layout** choose **Custom** if you want fewer elements on screen.
-3. Open the **Background** section, choose **Your image** and upload the file.
+2. Find the **Background** setting and choose the option to upload your own image.
+3. Pick the file. In the same panel you can hide parts of the page you do not use, so more of the picture shows.
 
 ### Mozilla Firefox
 
-Firefox's new tab page does not accept an uploaded photo by itself. You have two options. Install a theme from the Firefox Add-ons site that uses your picture as the toolbar and new tab background, or use the **Manage Themes** page to try a built-in look. Both are optional and only change the browser, not your desktop. Be careful with add-ons that ask for permission to read all websites: a wallpaper theme does not need that.
+1. Open a new tab and click the **gear icon** at the bottom right.
+2. Open **Wallpapers** and choose **Add an image**.
+3. Pick your downloaded picture.
+
+You do not need an add-on or a theme for this. If **Add an image** is missing, update Firefox first.
 
 ### Safari on Mac
 
-1. Open a new tab (Start Page) and click the **Customise** button at the bottom right.
-2. Turn on **Background**.
-3. Click the **+** tile and choose your image from the Finder window.
+1. Choose **Bookmarks → Show Start Page**.
+2. Click **Edit** in the bottom right corner of the window.
+3. Turn on **Background Image**, click the first tile and choose your picture. If that tile already shows an older photo, click it to replace it.
 
-Safari syncs the Start Page background across your Apple devices when you use iCloud, so a landscape picture may also appear on an iPad. Menu names change with updates, but look for *Customize* or *Background* on the new tab page itself.
+The background appears on your iPhone, iPad and other Macs only if you select **Use Start Page on All Devices** in the same panel and use the same Apple Account with iCloud. A landscape picture is cropped hard on an iPhone, so leave this off if you only want it on the Mac.
+
+### Brave
+
+1. Open a new tab and click **Customize**.
+2. Open **Background Image** and turn on **Show background images**.
+3. Choose **Use your own** and upload your picture.
 
 ## Step 4: Keep it readable
 

@@ -29,14 +29,14 @@ picks:
 llmsTitle: "Color Banding Fix"
 llmsSummary: "Eliminating gradient stepping on dark 4K and OLED wallpapers"
 llmsOrder: 11
-quickAnswer: "Color banding (visible rings or steps in dark skies and smooth gradients) comes from heavy JPEG compression, Windows 11 background re-encoding, or an 8-bit/Limited RGB monitor signal. Download the full-resolution source directly, apply a lossless PNG or set Windows JPEGImportQuality to 100, and enable 10-bit Full RGB in your GPU panel."
+quickAnswer: "Color banding (visible rings or steps in dark skies and smooth gradients) usually comes from a compressed copy of the picture, the extra JPEG compression Windows adds to backgrounds, or an 8-bit or Limited RGB signal. Download the original file again, save it as PNG before you set it on Windows, and set your graphics driver to Full RGB, with 10-bit color if your screen supports it."
 faqs:
   - q: "Why does a smooth dark wallpaper look fine in my browser but banded on my Windows desktop?"
-    a: "Windows re-encodes standard JPG wallpapers to roughly 85% JPEG quality inside TranscodedWallpaper. Saving the wallpaper as a lossless 24-bit PNG before setting it (or creating the DWORD JPEGImportQuality = 100 in HKCU\\Control Panel\\Desktop) stops that extra compression pass."
+    a: "Windows is reported to save its own copy of a JPG background at about 85% quality, in a file called TranscodedWallpaper. Saving the wallpaper as PNG before you set it is the usual way to avoid that extra pass. The other is to create the DWORD JPEGImportQuality with the value 100 in HKCU\\Control Panel\\Desktop."
   - q: "How do I fix gradient banding on an external monitor connected via HDMI or DisplayPort?"
-    a: "Open NVIDIA Control Panel, AMD Adrenalin, or Intel Graphics Command Center, set Output Dynamic Range to Full (0-255) instead of Limited (16-235), and switch Color Depth from 8 bpc to 10 bpc if your panel supports it."
+    a: "Open NVIDIA Control Panel, AMD Software or Intel's graphics app and set the output range to Full (0-255) instead of Limited (16-235). Choose 10 bpc color depth if your display offers it. If the monitor has its own HDMI range or black level option, set it to match."
   - q: "Why do dark gradients show faint rings on OLED phones at very low bedtime brightness?"
-    a: "At 1% to 10% brightness in a dark bedroom, OLED panels have fewer voltage steps between pure off (#000000) and near-black grey. Choosing true pure-black AMOLED wallpapers or photographs with subtle natural film texture hides near-black transitions cleanly."
+    a: "At very low brightness an OLED panel shows near-black greys with very little light, so small differences between those greys can appear as rings or blotches. Pure black (#000000) pixels are simply off. A true black wallpaper, or a photo with natural grain, hides the effect."
 faqId: "color-banding-faq-heading"
 ---
 
@@ -51,29 +51,29 @@ Every extra round of JPEG compression throws away subtle brightness steps in sha
 
 ## Step 2: Stop Windows from recompressing your desktop wallpaper
 
-By default, Windows 10 and Windows 11 re-save JPEG wallpapers at roughly 85% quality in a hidden cache (`TranscodedWallpaper`). On dark gradients, that extra compression pass creates obvious banding even when the original photo is clean.
+Windows 10 and Windows 11 are reported to save their own copy of a JPEG wallpaper at about 85% quality (`TranscodedWallpaper`). On dark gradients that extra pass can add banding even when the original photo is clean.
 
-1. **Quick fix without editing settings:** convert the wallpaper to a **PNG** file (using Photos, Paint, or Preview) and set the PNG as your background. Windows applies far less aggressive lossy compression to PNG sources.
-2. **Optional Windows registry tweak for JPEG files:** open `regedit`, go to `HKEY_CURRENT_USER\Control Panel\Desktop`, create a 32-bit DWORD named `JPEGImportQuality`, set its decimal value to `100`, and sign out and back in.
+1. **Quick fix without editing settings:** convert the wallpaper to a **PNG** file (open it in Paint and choose **Save as → PNG picture**) and set the PNG as your background. This avoids the JPEG quality setting. Start from the original download, because a PNG cannot bring back detail that an earlier copy has lost.
+2. **Optional Windows registry tweak for JPEG files:** open `regedit`, go to `HKEY_CURRENT_USER\Control Panel\Desktop`, create a 32-bit DWORD named `JPEGImportQuality`, set its decimal value to `100`, sign out and back in, then set the wallpaper again.
 
 ## Step 3: Enable 10-bit color and full RGB range on your monitor
 
 Standard 8-bit color only provides 256 shades per channel. Across a wide 27-inch or 34-inch monitor, a dark gray-to-black gradient has very few brightness steps available, so transitions become visible.
 
-1. **Windows (NVIDIA / AMD / Intel):** open your graphics control panel, go to **Display → Change resolution** (or **Display → Color Depth**), and switch **Output color depth** from `8 bpc` to **10 bpc** if your display supports it.
-2. **Set Output dynamic range to Full (0–255):** HDMI connections frequently default to **Limited (16–235)**, which crushes dark tones and makes banding much worse.
-3. **Check Windows HDR and Night Light:** turning on HDR on a non-HDR or entry-level screen often causes washed-out shadows and stepped gradients. For full monitor tuning, see our [4K monitor settings guide](/guides/best-4k-monitor-settings/). If colours look pale rather than striped, read [why wallpaper colours look washed out](/guides/wallpaper-colors-look-washed-out/).
+1. **Set the output range to Full (0–255).** Limited (16–235) uses fewer steps, and a mismatch between the graphics card and the monitor turns black grey or crushes the shadows. On NVIDIA it is **Display → Change resolution → Output dynamic range** in NVIDIA Control Panel ([NVIDIA help](https://www.nvidia.com/content/Control-Panel-Help/vLatest/en-us/mergedProjects/nvdsp/To_change_the_RGB_range.htm)). On AMD it is **Pixel Format → RGB 4:4:4 Pixel Format PC Standard (Full RGB)** in the **Display** settings of AMD Software ([AMD support](https://www.amd.com/en/resources/support-articles/faqs/DH3-007.html)).
+2. **Choose 10 bpc color depth if your display offers it.** The option is on the same NVIDIA and AMD pages. Expect a smaller gain than from steps 1 and 2, because Windows [draws the desktop at 8 bits per channel](https://learn.microsoft.com/en-us/windows/win32/direct3darticles/high-dynamic-range) unless HDR or automatic color management is on.
+3. **Check Windows HDR and Night light.** HDR on an entry-level screen can cause washed-out shadows and stepped gradients, so turn it off and compare. For full monitor tuning, see our [4K monitor settings guide](/guides/best-4k-monitor-settings/). If colours look pale rather than striped, read [why wallpaper colours look washed out](/guides/wallpaper-colors-look-washed-out/).
 
 ## Step 4: Check OLED phone brightness and display modes
 
-Phones with OLED and AMOLED panels can show faint banding or dark gray blotches at very low screen brightness (0% to 15%), especially on near-black grays (`#0c0c10` to `#1c1c22`) rather than pure black (`#000000`).
+Phones with OLED and AMOLED panels can show faint banding or dark gray blotches at very low screen brightness, especially on near-black grays (such as `#0c0c10`) rather than pure black (`#000000`).
 
 - **Pick true black over muddy dark gray.** On OLED displays, `#000000` pixels turn off completely instead of trying to render dim near-black steps. Browse our [pure black AMOLED wallpapers](/amoled/) for clean night setups, and read [how AMOLED wallpapers affect battery](/guides/oled-burn-in/).
-- **Check Extra Dim and color mode on Android:** turning off **Extra Dim** or switching from a heavily boosted vivid mode to **Natural** often smooths out shadow transitions immediately.
-- **Turn off lock screen dimming overlays when testing:** iOS Focus dimming and Android dark-theme wallpaper dimming compress the darkest shades into fewer steps.
+- **Check Extra Dim and color mode on Android:** turning off **Extra dim** or switching from a vivid color mode to **Natural** can smooth out shadow transitions. On Pixel 9 and earlier, Extra dim is under **Settings → Accessibility**; on Pixel 10 and later it is part of the brightness slider ([Google support](https://support.google.com/accessibility/android/answer/11183305)).
+- **Turn off wallpaper dimming while you compare.** Some Android phones darken the wallpaper when dark mode is on, which squeezes the darkest shades into fewer steps.
 
 ## Step 5: Choose photos with subtle natural grain
 
-Ultra-smooth synthetic gradients expose every limit of 8-bit displays. Real photography with fine natural texture (like mist, snow, stone, film grain, or soft starfields) acts as built-in dithering, hiding tonal steps naturally across every screen.
+Ultra-smooth synthetic gradients expose every limit of 8-bit displays. Real photography with fine natural texture (like mist, snow, stone, film grain, or soft starfields) works like dithering and makes the steps much harder to see.
 
-If a wallpaper still shows harsh bands when zoomed to 100% in your browser, the issue is in the source file itself. [Let us know the page link](/contact/) so we can replace it, or explore our [dark wallpapers](/dark/) and [native 4K collection](/resolution/3840x2160/) built from sharp, finely textured scenes.
+If a wallpaper still shows harsh bands when zoomed to 100% in your browser, and looks the same on a second device, the issue is probably in the source file. [Let us know the page link](/contact/) so we can replace it, or explore our [dark wallpapers](/dark/) and [native 4K collection](/resolution/3840x2160/) built from sharp, finely textured scenes.

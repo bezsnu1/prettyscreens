@@ -1775,8 +1775,8 @@ export const STATIC_DEVICE_SUMMARIES: StaticDeviceSummary[] = [
     slug: 'odyssey-g9',
     group: 'monitors-tv',
     name: 'Samsung Odyssey G9 49″',
-    resolutionBadge: '5120×1440 · 32:9 QD-OLED',
-    summary: 'True native 32:9 super-ultrawide panoramas with low-glare QD-OLED tones and left-zone icon space.',
+    resolutionBadge: '5120×1440 · 32:9',
+    summary: 'Exact 5120×1440 panoramas for the 49-inch G9 and OLED G9, darkest first, most with the subject to one side.',
     guideHref: '/guides/odyssey-g9-5120x1440-super-ultrawide-wallpaper/',
     match: (w) => w.data.width >= 5120 && w.data.width / w.data.height >= 3.0,
   },
@@ -1878,12 +1878,12 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
       'Google Pixel Super Actua OLED displays pair high brightness with Android Material You dynamic theming, meaning your wallpaper sets the color palette for your entire phone. Every vertical QHD+ background here is checked at 100% zoom with cohesive natural palettes—sage greens, warm terracotta, deep cobalt, and pure OLED black—plus calm upper space for the oversized Pixel lock-screen clock and At a Glance widget.',
     tipsHeading: 'Material You theming & Pixel lock-screen setup',
     tipsLead:
-      'Turn off wallpaper scrolling if you prefer centered framing, or tune dynamic Android color extraction.',
+      'Frame the picture in the preview, then choose which of its colors Android uses for buttons and icons.',
     relatedLinks: [
       { href: '/android/', label: 'All Android Wallpapers' },
       { href: '/guides/google-pixel-wallpaper/', label: 'Google Pixel Wallpaper Guide' },
       { href: '/guides/material-you-wallpaper-colors/', label: 'Material You Color Guide' },
-      { href: '/guides/android-wallpaper-scrolling/', label: 'Stop Wallpaper Scrolling' },
+      { href: '/guides/android-wallpaper-scrolling/', label: 'Android Wallpaper Scrolling' },
     ],
     faqs: [
       {
@@ -1955,10 +1955,10 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
     seoDescription: (n) =>
       `Download ${n} native 32:9 dual-monitor wallpapers (5120×1440 & 3840×1080). Bezel-safe continuous horizons built to span two screens cleanly, no login.`,
     intro:
-      'Spanning a single 16:9 image across two side-by-side monitors slices the subject in half or blurs it beyond recognition. Every panorama on this page is composed natively at true 32:9 super-wide proportions (5120×1440, also crisp at 3840×1080), keeping the center seam free of fragile focal subjects so your dual-screen bezel sits cleanly inside open water, sky, or architectural symmetry.',
-    tipsHeading: 'Span mode across Windows 11 & macOS dual displays',
+      'A normal 16:9 picture loses half of its height when you spread it across two monitors side by side. Every wallpaper on this page is a 32:9 file at 5120×1440, the exact size of two 1440p monitors, and it scales down to 3840×1080 for two 1080p monitors. In most of them the main subject sits to one side, so the gap between your screens falls on water, sky or open ground.',
+    tipsHeading: 'Setting one picture across two monitors',
     tipsLead:
-      'Follow our Dual-Monitor guide for Windows Span setup, handle mixed monitor sizes, or browse 49-inch Odyssey G9 picks.',
+      'Windows has a Span setting that spreads one picture across both monitors. macOS sets a picture for each display, so cut the panorama into two files with the splitter first. The splitter also helps when your two monitors differ in size.',
     relatedLinks: [
       { href: '/tools/dual-monitor-splitter/', label: 'Dual-Monitor Wallpaper Splitter' },
       { href: '/tools/vertical-horizontal-wallpaper-splitter/', label: 'Vertical + Horizontal Splitter' },
@@ -1966,6 +1966,7 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
       { href: '/tools/triple-monitor-splitter/', label: 'Triple-Monitor Splitter' },
       { href: '/tools/stacked-monitor-wallpaper-splitter/', label: 'Stacked Monitor Splitter' },
       { href: '/devices/odyssey-g9/', label: 'Odyssey G9 49" Hub' },
+      { href: '/ultrawide/', label: 'All Ultrawide Panoramas' },
       { href: '/resolution/5120x1440/', label: '5120×1440 Resolution' },
       { href: '/resolution/3840x1080/', label: '3840×1080 Resolution' },
       { href: '/guides/dual-monitor/', label: 'Mixed Monitor & Bezel Guide' },
@@ -1981,8 +1982,8 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
         a: 'Yes. Both 5120×1440 (dual 1440p) and 3840×1080 (dual 1080p) share the exact same 32:9 aspect ratio, so 5120×1440 downscales cleanly onto dual 1080p screens.',
       },
       {
-        q: 'Why do these dual-monitor wallpapers avoid centered focal subjects?',
-        a: 'Keeping the center seam open prevents your physical monitor bezels from slicing a car, planet, or architectural centerpiece in half.',
+        q: 'What should be in the middle of a dual-monitor wallpaper?',
+        a: 'Something that can be cut without harm, such as sky, water, a wall or open ground. The two monitor frames meet exactly there, so a car or planet in the middle would be split in half. Most pictures here keep the main subject to one side, but check the preview before you download.',
       },
     ],
     match: (w) => w.data.orientation === 'landscape' && w.data.width / w.data.height >= 3.0,
@@ -2000,7 +2001,7 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
     seoDescription: (n) =>
       `Download ${n} native 21:9 ultrawide wallpapers (3840×1600 & 3440×1440) for 34" & 38" curved monitors. True panoramic framing, sharp at 100% zoom, no login.`,
     intro:
-      'Cropping a standard 16:9 photo onto a 34-inch 3440×1440 or 38-inch 3840×1600 ultrawide monitor throws away nearly a quarter of the vertical frame. Every wallpaper in this hub is composed natively in wide 21:9 cinema proportions—from rainy nocturnal coastal piers and brutalist concrete galleries to emerald moss gardens and glass prisms—preserving sweeping horizon perspective and crisp detail across curved QD-OLED and IPS panels.',
+      'A normal 16:9 picture loses about a quarter of its height on a 34-inch 3440×1440 or 38-inch 3840×1600 monitor. Every wallpaper in this hub is a 3840×1600 file. That is an exact fit for 38-inch screens and almost the same shape as 3440×1440, so next to nothing is cut off. The pictures range from rainy Kyoto alleys and concrete pavilions to fjords, moss gardens and mountain roads.',
     tipsHeading: 'Ultrawide framing & monitor calibration',
     tipsLead:
       'Explore all panoramic sizes, jump to 3440×1440 exact downloads, or read our Ultrawide monitor guide.',
@@ -2013,11 +2014,11 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
     faqs: [
       {
         q: 'Do 3840×1600 wallpapers fit 34-inch 3440×1440 monitors cleanly?',
-        a: 'Yes. 3840×1600 and 3440×1440 share virtually identical 21:9 cinema proportions, so 3840×1600 masters downscale onto 3440×1440 panels with razor-sharp edge clarity.',
+        a: 'Yes. The two shapes are almost identical (2.40:1 and 2.39:1), so a 3840×1600 file only has to shrink a little to fill a 3440×1440 screen, and it stays sharp.',
       },
       {
-        q: 'Are these 21:9 wallpapers cropped from 16:9 photos?',
-        a: 'No. Every entry in this hub is a native ultrawide composition (aspect ratio 2.0–2.9×) created specifically for wide 21:9 framing.',
+        q: 'Do these wallpapers fit a 49-inch 32:9 monitor?',
+        a: 'Not well. A 32:9 screen is much wider, so it would cut about a third off the height of a 3840×1600 picture and enlarge the rest. Use the 5120×1440 wallpapers on the Dual Monitor 32:9 or Odyssey G9 page instead.',
       },
       {
         q: 'Can I download exact 3440×1440 or 2560×1080 sizes?',
@@ -2087,7 +2088,7 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
       'Modern Windows 11 laptops pair sharp 16:9 and 16:10 high-DPI screens with 125% to 150% display scaling, which exposes blurry upscaling and JPEG banding immediately. Every widescreen wallpaper here is at least 3840 pixels wide, verified at 100% zoom, and framed with calm negative space on the left and bottom so desktop shortcuts, translucent taskbar icons, and the centered Start menu stay crisp without visual clutter.',
     tipsHeading: 'Keep Windows 11 laptop wallpapers sharp at 125%–150% DPI',
     tipsLead:
-      "Check your real physical panel pixels, set Fit to Fill, and bypass Windows' 85% JPEG wallpaper compression with our Windows guides and local tools.",
+      "Check your real panel pixels, choose Fill, and save dark gradients as PNG to avoid the extra JPEG compression Windows applies.",
     relatedLinks: [
       { href: '/guides/windows-11/', label: 'Windows 11 wallpaper setup guide' },
       { href: '/guides/windows-dpi-scaling-sharp-wallpaper-guide/', label: 'Keep wallpapers sharp on 125%–150% DPI' },
@@ -2101,7 +2102,7 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
       },
       {
         q: 'Why do dark gradients look banded after setting a JPG wallpaper on Windows 11?',
-        a: 'Windows re-encodes JPG wallpapers into a cached TranscodedWallpaper file at roughly 85% quality. Downloading high-detail 4K masters or exporting a lossless PNG through our local Wallpaper Maker keeps dark OLED and twilight gradients smooth.',
+        a: 'Windows saves its own copy of a JPG background in a file called TranscodedWallpaper, reportedly at about 85% quality. Downloading high-detail 4K masters or exporting a lossless PNG through our local Wallpaper Maker keeps dark OLED and twilight gradients smooth.',
       },
       {
         q: 'How do I set different wallpapers on my Windows 11 laptop screen and an external monitor?',
@@ -2150,7 +2151,7 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
       },
       {
         q: 'Can I use a separate wallpaper for Samsung DeX on an external monitor?',
-        a: "Yes. In Samsung DeX mode, right-click the external desktop and choose Wallpaper to assign a dedicated 4K landscape background independently from your tablet's built-in home and lock screen.",
+        a: "On versions before One UI 8, yes: the DeX desktop has its own wallpaper setting. Samsung redesigned DeX in One UI 8, and its current help does not describe the wallpaper steps, so check your tablet's home screen after you change it. A 3840x2160 landscape file fits most external monitors.",
       },
     ],
     match: (wp) =>
@@ -2641,7 +2642,20 @@ export const TOP_TAG_OVERRIDES: Record<string, TagSeoOverride> = {
     collections: [
       { href: '/devices/dual-monitor/', label: 'Dual Monitor 32:9 Hub' },
       { href: '/devices/odyssey-g9/', label: 'Odyssey G9 49" Hub' },
+      { href: '/tools/dual-monitor-splitter/', label: 'Dual-Monitor Splitter' },
       { href: '/collections/dual-monitor-panoramas/', label: 'Dual-Monitor Panoramas' },
+    ],
+  },
+  // Title and description repeat what the tag page builds by default; only the links are added.
+  '32-9': {
+    title: '32:9 Wallpapers – Free 4K Desktop Backgrounds',
+    description: (n, n4k) =>
+      `${n} free 32-9 wallpapers${n4k > 0 ? ` (${n4k} in 4K)` : ''} for desktop. Sharp, full-resolution downloads sized for your screen, no watermarks or sign-up.`,
+    collections: [
+      { href: '/devices/dual-monitor/', label: 'Dual Monitor 32:9 Hub' },
+      { href: '/devices/odyssey-g9/', label: 'Odyssey G9 49" Hub' },
+      { href: '/tools/dual-monitor-splitter/', label: 'Dual-Monitor Splitter' },
+      { href: '/guides/ultrawide/', label: 'Ultrawide Wallpaper Guide' },
     ],
   },
   botanical: {

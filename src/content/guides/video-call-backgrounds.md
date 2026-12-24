@@ -22,14 +22,14 @@ picks:
       maxRatio: 1.9999
       categories: ["minimal", "nature"]
       limit: 6
-quickAnswer: "Download a calm 16:9 landscape wallpaper (1920x1080 or 3840x2160) with soft, even mid-tones, no text, and an uncluttered center where your head and shoulders sit. Upload it in Zoom (Settings -> Background & Effects), Microsoft Teams (Video effects -> Add new), or Google Meet (Apply visual effects -> Upload)."
+quickAnswer: "Download a calm 16:9 landscape picture in the Full HD size (1920x1080), then add it in your app. Zoom: Settings -> Video & effects -> Virtual backgrounds. Teams: Effects and avatars -> More video effects -> Add new, on the screen before you join. Google Meet: Backgrounds and effects -> Backgrounds -> Add your own personal background. Avoid text, and avoid strong shapes where your head will be."
 faqs:
   - q: "Why does hair and shoulder cutout flicker over some virtual background wallpapers?"
     a: "Webcam segmentation struggles when the virtual background is bright white while your real room is dim, or when high-contrast tree branches sit right behind your head. Pick softly lit warm interiors, misty horizons, or muted plaster walls matching your room's brightness."
   - q: "Should I upload a 1080p or 4K wallpaper into Zoom, Teams, and Google Meet?"
-    a: "Either 1920x1080 (Full HD) or 3840x2160 (4K) in standard 16:9 works cleanly; avoid 21:9 ultrawide or vertical 9:16 phone wallpapers, which get cropped or pillarboxed inside a 16:9 webcam feed."
+    a: "Use 1920x1080. It matches a Full HD camera and the file is small. Zoom accepts images up to 15 MB and asks for at least 1280x720. A 4K file brings no visible gain in a call. Avoid ultrawide and upright phone wallpapers, because their shape does not match a 16:9 camera picture."
   - q: "Why does text on a virtual background appear backward during my video call?"
-    a: "Most video apps mirror your local self-preview like a bathroom mirror while sending normal unmirrored video to everyone else—still, text-free architectural or nature wallpapers always look cleaner and less distracting on camera."
+    a: "It is only mirrored for you. Google Meet, for example, flips your own preview while other people see the background the right way round. A picture without text avoids the distraction."
 faqId: "video-call-backgrounds-faq-heading"
 ---
 
@@ -39,40 +39,42 @@ The camera puts you in the middle of the frame, so the background has to leave t
 
 - **Soft, even light.** Blurry skies, fog, gradients and dim interiors hide cut-out edges around your hair and shoulders. Hard contrast and sharp detail make them flicker.
 - **No strong subject in the centre.** A lone tree or a bright moon behind your head looks like a hat. Wide, quiet scenes work better than focal points.
-- **No text.** Many apps mirror your own preview, so lettering looks reversed to you and distracts everyone else. Skip quote wallpapers.
+- **No text.** Your own preview is usually mirrored, so lettering looks reversed to you, and it distracts everyone else. Skip quote wallpapers.
 - **Colours that differ from your clothes.** A green or blue shirt on a green or blue background makes the cut-out fail in patches.
 
 ## Step 2: Use the right size
 
-Video call apps scale everything down, so a huge file does not help. Most use a 16:9 frame:
+A huge file does not help in a call. Most cameras use a 16:9 frame:
 
-- **1920×1080** is all the apps need. It matches a 1080p camera, and anything larger is scaled down.
-- **3840×2160 (4K)** files work, but Zoom and Teams shrink them and some limit upload size. If an upload is rejected, use a smaller copy.
-- **Ultrawide and portrait** files are cropped from the centre, so important parts may be lost. Stick to 16:9.
+- **1920×1080** is the size to use. It matches a Full HD camera. Zoom suggests 1920×1080 or 1280×720 for 16:9 cameras.
+- **3840×2160 (4K)** files are larger than a call needs. Zoom accepts up to 15 MB. If an app rejects your file, use a smaller copy.
+- **Ultrawide and portrait** files do not match the shape of the camera picture, so parts are lost or the frame is not filled. Stick to 16:9.
 
-Every landscape wallpaper on this site has a **More sizes** panel below Download. Pick **Full HD monitor** or **2K monitor** (2560×1440) for a lighter copy than the 4K file. The app scales it down to 1080p anyway. Not sure what your camera records? The [resolution guide](/guides/screen-resolutions/) explains the common sizes.
+Every landscape wallpaper on this site has a **More sizes** panel below Download. Pick **Full HD monitor** (1920×1080). Not sure what your camera records? The [resolution guide](/guides/screen-resolutions/) explains the common sizes.
 
 ## Step 3: Upload it in your app
 
 ### Zoom
 
-1. Open **Settings → Backgrounds & Effects**.
-2. Under **Virtual Backgrounds** click the **+** button and choose **Add Image**.
-3. Select your file. If your background is a solid colour or you have no green screen, leave **I have a green screen** off.
+1. Click your profile picture, then **Settings**, and open the **Video & effects** tab. During a meeting, click the arrow next to **Video** and choose **Video & effect settings**.
+2. Open **Virtual backgrounds**, click the add icon and upload your image. Zoom takes PNG and JPG files.
+3. Turn on **I have a green screen** only if there is a real, evenly coloured screen behind you.
 
 ### Microsoft Teams
 
-1. In the pre-join screen, or during a call via **More → Effects and avatars**, open **Video effects**.
-2. Click **Upload** (or **Add new**) under Backgrounds and pick your image.
-3. Select it once it appears in the list. It is saved for later meetings.
+1. Before you join, click **Effects and avatars**, then **More video effects**. During a meeting, open **More actions → Video effects and settings**, then **Video effects**.
+2. Click **Add new** and pick a JPG, PNG or BMP file.
+3. Select the picture and click **Apply**. It stays on in later meetings until you change it.
+
+Microsoft says background effects are not available for Teams users on Linux.
 
 ### Google Meet
 
-1. Click the **⋮ More options** button in the preview, then **Apply visual effects**.
-2. Under **Backgrounds**, click **+ Upload a background image**.
-3. Pick your file. Meet keeps uploaded images for next time.
+1. Before you join, click **Backgrounds and effects** at the bottom right of your video preview. During a call, open **Video settings** next to the microphone button, then **Backgrounds and effects**.
+2. On the **Backgrounds** tab, under **Blur and personal backgrounds**, choose **Add your own personal background**.
+3. Pick your file. Meet stores up to 30 backgrounds, so you can use it again.
 
-Menu names change with updates, but the idea stays the same: look for *Backgrounds*, *Effects* or *Visual effects* in the video settings.
+Menu names change with updates, but the idea stays the same: look for *Backgrounds* or *Effects* in the video settings. On a work or school account, the administrator may have turned custom backgrounds off.
 
 ## Step 4: Get a clean cut-out
 

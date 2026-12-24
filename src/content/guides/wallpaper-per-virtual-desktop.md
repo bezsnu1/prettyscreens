@@ -13,14 +13,14 @@ articleClass: "prose"
 picks:
   mode: "preset"
   device: "desktop"
-quickAnswer: "On Windows 11 (22H2+), press Win + Tab to open Task View, right-click any desktop thumbnail at the top, and select Choose background (using Picture mode, not Slideshow). On macOS, switch to each Mission Control Space, open System Settings -> Wallpaper, and toggle off 'Show on all Spaces' before picking its dedicated image."
+quickAnswer: "On Windows 11, press Win + Tab, right-click a desktop thumbnail, select Choose background and pick a picture. It must be a picture, because a slideshow or a solid colour is shared by all desktops. On a Mac, open System Settings -> Wallpaper and turn off Show on all Spaces. Then switch to each Space and choose its picture."
 faqs:
   - q: "Why does changing the wallpaper on Desktop 2 also change Desktop 1 in Windows 11?"
-    a: "Windows 11 shares one background across all virtual desktops whenever Background is set to Slideshow or Windows Spotlight. Switch Settings -> Personalization -> Background to Picture first, then right-click each desktop in Win + Tab."
+    a: "Only a picture can differ from desktop to desktop. A slideshow or a solid colour applies to all of them. Open Settings -> Personalization -> Background and set it to Picture, then right-click each desktop in Win + Tab and select Choose background. You can also right-click an image under Recent images and choose one desktop instead of Set for all desktops."
   - q: "How do I stop macOS Sonoma or Sequoia from applying my new wallpaper to every Space?"
     a: "Open System Settings -> Wallpaper and turn off the 'Show on all Spaces' switch right below the preview before clicking another image inside a specific Mission Control Space."
   - q: "Can Windows 10 or Linux GNOME set a different wallpaper on each virtual desktop?"
-    a: "Windows 10 and stock GNOME share a single wallpaper across workspaces natively (unlike Windows 11 and macOS Spaces), though KDE Plasma Activities allow separate per-activity desktop backgrounds and widget layouts."
+    a: "No, Windows 10 and standard GNOME share one wallpaper across all desktops. On Linux, Xfce can do it: untick 'Apply to all workspaces' in its Desktop settings. KDE Plasma uses Activities for this, and each Activity can have its own wallpaper."
 faqId: "virtual-desktop-faq-heading"
 ---
 
@@ -31,7 +31,7 @@ faqId: "virtual-desktop-faq-heading"
 3. Choose **Choose background**. Settings opens for that desktop only.
 4. Pick a picture or browse to a file you downloaded, and repeat for the other desktops.
 
-This option arrived in Windows 11 version 22H2, so on an older build, run Windows Update first. If the menu entry is missing, you are on a version that does not have it yet.
+This works only with **Picture**. A slideshow or a solid colour is shared by all desktops. Different pictures per monitor are also not available while you use several desktops, so you have to choose one or the other.
 
 ## Windows 10
 
@@ -39,19 +39,20 @@ Windows 10 uses one wallpaper for all virtual desktops, and there is no setting 
 
 ## Mac: Spaces
 
-1. Open Mission Control (swipe up with three or four fingers, or press F3) and switch to the Space you want to change.
-2. Open **System Settings, then Wallpaper** and choose a picture while you are on that Space.
-3. Repeat on each Space. With several displays, click the display name first, because each screen keeps its own choice.
+1. Open **System Settings → Wallpaper** and turn off **Show on all Spaces**.
+2. Control-click the System Settings icon in the Dock and choose **Options → All Desktops**. The window then follows you from Space to Space.
+3. Switch to the Space you want to change. Open Mission Control (swipe up with three or four fingers, or press F3) and click it at the top.
+4. Choose a picture in the Wallpaper settings, then repeat on each Space.
 
-Per-Space wallpapers work when "Displays have separate Spaces" is on, which is the default. If a picture jumps to every Space, check that the wallpaper is not set to appear on all Spaces. Details on sizes and settings are in the [macOS wallpaper guide](/guides/macos/).
+If a picture jumps to every Space, **Show on all Spaces** is still on. That switch covers every Space and every display. Details on sizes and settings are in the [macOS wallpaper guide](/guides/macos/).
 
 ## Linux
 
-GNOME and most other desktops share one wallpaper across workspaces by default. A few extensions and scripts can change it per workspace, but they depend on your desktop version, so check that one still supports it before you rely on it. See the [Linux wallpaper guide](/guides/linux/) for the basics.
+GNOME shares one wallpaper across all workspaces. A few extensions can change that, but they depend on your GNOME version, so check that one still supports it before you rely on it. Xfce can do it on its own: untick **Apply to all workspaces** in its Desktop settings. KDE Plasma uses **Activities** for this, and each Activity can have its own wallpaper. See the [Linux wallpaper guide](/guides/linux/) for the basics.
 
-## Phones have a version of this too
+## iPhone has a version of this too
 
-On iPhone, Lock Screens can be linked to Focus modes, so your Work Focus can show a calmer picture than your personal one. Android launchers vary, but many let you pick one picture per home screen page. The [lock screen vs home screen guide](/guides/lock-vs-home-screen/) explains how to choose a pair that works together.
+On iPhone, Lock Screens can be linked to Focus modes, so your Work Focus can show a calmer picture than your personal one. The [lock screen vs home screen guide](/guides/lock-vs-home-screen/) explains how to choose a pair that works together.
 
 ## Picking a set that works together
 

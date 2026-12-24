@@ -1,6 +1,6 @@
 ---
 title: "Set Custom Chromebook Wallpapers Without Blur or Crop"
-description: "Apply your own sharp 1080p, 16:10, or 4K wallpaper on ChromeOS via Set wallpaper & style, pick Center Cropped, and store files safely outside Downloads."
+description: "Apply your own sharp 1080p, 16:10, or 4K wallpaper on ChromeOS via Set wallpaper & style, pick Fill, and store files safely outside Downloads."
 h1: "How to change the wallpaper on a Chromebook"
 lead: "ChromeOS has its own wallpaper collections, but you can use any image you download. It takes under a minute from either the desktop menu or the Files app. Menu names below match recent ChromeOS versions and may differ slightly on older ones."
 breadcrumb: "Chromebook"
@@ -21,20 +21,20 @@ picks:
       minWidth: 3840
       offset: 12
       limit: 6
-quickAnswer: "Right-click an empty spot on the ChromeOS desktop, select Set wallpaper & style -> Wallpaper -> My images, and choose a downloaded JPG or PNG that matches your Chromebook's native 16:9, 16:10, or 3:2 resolution. Select Center Cropped so ChromeOS fills the screen without stretching proportions."
+quickAnswer: "Right-click an empty spot on the desktop, choose Set wallpaper & style -> Wallpaper -> My Images, and pick your downloaded JPG or PNG. Choose Fill (called Center Cropped on older versions) so the picture covers the screen without being stretched. If you cannot change the wallpaper on a school or work Chromebook, the administrator may have blocked it."
 faqs:
   - q: "How do I check my Chromebook's exact screen resolution before downloading a wallpaper?"
-    a: "Open ChromeOS Settings -> Device -> Displays and look for the native pixel count (often 1920x1080, 1920x1200, 2256x1504, or 2560x1600), or open our Screen Resolution Guide to detect it automatically."
-  - q: "Should I pick Center or Center Cropped for a Chromebook wallpaper?"
-    a: "Always choose Center Cropped. It works like Fill on Windows and macOS, expanding the image proportionally to cover the entire panel without distorting circles or faces, whereas Center can leave empty borders if dimensions differ."
-  - q: "Why did my custom Chromebook wallpaper disappear after clearing Downloads?"
-    a: "If you pick a file straight from the local Downloads folder and ChromeOS later purges old files when storage runs low, the source can vanish. Move favorite wallpapers into a dedicated Wallpapers folder inside My files or Google Drive."
+    a: "Look up your model in the maker's specifications, or open our Screen Resolution Finder in Chrome on the Chromebook. You can also skip this step: the Fit my screen exactly size on our wallpaper pages is cut for the device you are using. Common sizes are 1366x768, 1920x1080 and 1920x1200."
+  - q: "Should I pick Fill or Center for a Chromebook wallpaper?"
+    a: "Choose Fill. It enlarges the picture evenly until it covers the whole screen and crops what does not fit, so nothing is distorted. Center can leave empty borders when the picture has a different size. Older ChromeOS versions call the same option Center Cropped."
+  - q: "Why did my picture disappear from My Images on my Chromebook?"
+    a: "It was probably in the Downloads folder. ChromeOS can delete files there when the device runs low on space. Move wallpapers you want to keep to Google Drive or another folder in the Files app."
 faqId: "chromebook-faq-heading"
 ---
 
 ## Step 1: Check your screen size
 
-Many Chromebooks use 1366×768 or 1920×1080, while premium models such as 3:2 and 16:10 laptops go higher. To see yours, open **Settings → Device → Displays**. The wallpaper should be at least as large as the native resolution shown there, and ideally the same shape. Our [screen resolution guide](/guides/screen-resolutions/) can also detect it in the browser.
+Many Chromebooks use 1366×768 or 1920×1080, while 3:2 and 16:10 models often go higher. The [Screen Resolution Finder](/tools/screen-resolution/) shows your size when you open it on the Chromebook. The wallpaper should be at least that large, and ideally the same shape. The [screen resolution guide](/guides/screen-resolutions/) explains the common sizes.
 
 ## Step 2: Download the wallpaper
 
@@ -46,27 +46,29 @@ Many Chromebooks use 1366×768 or 1920×1080, while premium models such as 3:2 a
 
 1. Right-click an empty part of the desktop (tap with two fingers on the touchpad).
 2. Choose **Set wallpaper & style**, then **Wallpaper**.
-3. Open **My images** and pick the file you downloaded.
-4. If ChromeOS shows layout options, choose **Fill** to cover the screen. **Center** keeps the original size and can leave borders.
+3. Open **My Images** and pick the file you downloaded.
+4. If ChromeOS shows layout options, choose **Fill** to cover the screen (**Center Cropped** on older versions). **Center** can leave borders.
 
 ## Alternative: set it from the Files app
 
 1. Open the **Files** app and go to **Downloads**.
 2. Right-click the image and choose **Set as wallpaper**.
 
+ChromeOS can delete files in **Downloads** when space runs low, so move pictures you want to keep to Google Drive or another folder.
+
 ## Why does my Chromebook wallpaper look blurry?
 
-- **The file is smaller than the screen.** ChromeOS enlarges small images to fill the display. Download a bigger size; the 4K file always works.
-- **Display scaling changes nothing for the wallpaper.** Even if you use a larger text size in **Displays**, the wallpaper is drawn at the full native resolution, so choose the file by native size.
-- **Images copied from a chat app are compressed.** Download directly in Chrome instead.
+- **The file is smaller than the screen.** ChromeOS enlarges small images to fill the display. Download a bigger size. The 4K file is large enough for any of the screens above.
+- **You picked the size from the display settings.** The display size slider in **Settings → Device → Displays** changes how large things look, not how many pixels the screen has. Choose the file by the real pixel size.
+- **The picture came through a chat app.** Those copies are often compressed. Download directly in Chrome instead.
 
 More causes and fixes are in the [blurry or stretched wallpaper guide](/guides/blurry-wallpaper-fix/).
 
 ## Use more than one wallpaper
 
-ChromeOS's built-in collections offer a **Change daily** switch, and recent versions can also use an album from **Google Photos** as a rotating source. To rotate your own downloads, create an album in Google Photos, upload a few wallpapers from this site to it, then pick that album in **Set wallpaper & style → Wallpaper → Google Photos**. Choose images with similar brightness, so the text on your shelf and desktop stays readable whichever one is showing. If the Google Photos option is missing, your ChromeOS version or account type does not offer it; a single image from **My images** still works.
+ChromeOS's built-in collections offer a **Change daily** switch, and recent versions can also use an album from **Google Photos** as a rotating source. To rotate your own downloads, create an album in Google Photos, upload a few wallpapers from this site to it, then pick that album in **Set wallpaper & style → Wallpaper → Google Photos**. Choose images with similar brightness, so the text on your shelf and desktop stays readable whichever one is showing. If the Google Photos option is missing, your ChromeOS version or account type does not offer it; a single image from **My Images** still works.
 
 ## Tips
 
-- **Dark and light theme:** ChromeOS can pick system accent colours from your wallpaper. Images with one clear main colour give the most pleasant result.
+- **Accent colours:** under **Set wallpaper & style → Accent colors**, turn on **Use color sets that match your wallpaper**. Images with one clear main colour give the calmest result.
 - **External monitor:** when you connect a second display, ChromeOS scales the same wallpaper to it. If the monitor is 4K, use the 4K download so it stays sharp there as well.

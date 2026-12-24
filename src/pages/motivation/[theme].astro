@@ -3,23 +3,44 @@ import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
 import HubFaq from '../../components/HubFaq.astro';
-import { getWallpapers, img } from '../../lib/utils';
-import { builtThemes, type MotivationTheme } from '../../lib/motivation';
+import { getWallpapers, img, slugify } from '../../lib/utils';
+import { THEMES, builtThemes, relatedItems, type MotivationTheme } from '../../lib/motivation';
 
 // A theme page is only built when it has enough wallpapers (see lib/motivation.ts).
 export async function getStaticPaths() {
-  const built = builtThemes(await getWallpapers());
+  const all = await getWallpapers();
+  const built = builtThemes(all);
   const list = built.map(({ t }) => ({ slug: t.slug, name: t.name }));
-  return built.map(({ t, items }) => ({ params: { theme: t.slug }, props: { t, items, list } }));
+  return built.map(({ t, items }) => ({ params: { theme: t.slug }, props: { t, items, related: relatedItems(all, t), list } }));
 }
 
-const { t, items, list } = Astro.props as {
+type Items = Awaited<ReturnType<typeof getWallpapers>>;
+const { t, items, related, list } = Astro.props as {
   t: MotivationTheme;
-  items: Awaited<ReturnType<typeof getWallpapers>>;
+  items: Items;
+  related: Items;
   list: { slug: string; name: string }[];
 };
 const pageUrl = new URL(`/motivation/${t.slug}/`, Astro.site).href;
 const cover = items.find((w) => w.data.orientation === 'portrait') ?? items[0];
+
+// "8 wallpapers · 5 phone · 3 desktop" and the largest file for each screen, both read from the wallpapers.
+const byShape = (shape: string) => items.filter((w) => w.data.orientation === shape);
+const largest = (shape: string) => {
+  const best = byShape(shape).flatMap((w) => w.data.downloads).sort((a, b) => b.width * b.height - a.width * a.height)[0];
+  return best && `${best.width} × ${best.height}`;
+};
+const shapes = [
+  { label: 'phone', count: byShape('portrait').length, size: largest('portrait') },
+  { label: 'desktop', count: byShape('landscape').length, size: largest('landscape') },
+].filter((s) => s.count > 0);
+
+// Close themes: their own page when it is built, otherwise the tag page.
+const relatedThemes = THEMES.filter((o) => t.related.includes(o.slug) && related.some((w) => w.data.tags.includes(o.tag))).map((o) => ({
+  name: o.name,
+  href: list.some((l) => l.slug === o.slug) ? `/motivation/${o.slug}/` : `/tag/${slugify(o.tag)}/`,
+}));
+
 const jsonLd: object[] = [
   {
     '@context': 'https://schema.org',
@@ -29,6 +50,23 @@ const jsonLd: object[] = [
       { '@type': 'ListItem', position: 2, name: 'Motivation', item: new URL('/motivation/', Astro.site).href },
       { '@type': 'ListItem', position: 3, name: t.name, item: pageUrl },
     ],
+  },
+  // Only the theme's own wallpapers, same as the count next to the H1.
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: t.h1,
+    url: pageUrl,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items.slice(0, 20).map((w, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
+        name: w.data.title,
+      })),
+    },
   },
 ];
 if (t.faqs && t.faqs.length > 0) {
@@ -51,15 +89,38 @@ if (t.faqs && t.faqs.length > 0) {
   </nav>
   <div class="section-head">
     <h1>{t.h1}</h1>
-    <span class="section-count">{items.length} wallpapers</span>
+    <span class="section-count">{[`${items.length} wallpapers`, ...shapes.map((s) => `${s.count} ${s.label}`)].join(' · ')}</span>
   </div>
-  <div class="mot-intro">
+  <p class="muted prose mot-lead">
+    {t.lead} Free to download: {shapes.map((s) => `${s.label} files up to ${s.size}`).join(', ')}.
+  </p>
+  <Grid items={items} filterable={true} />
+
+  {related.length > 0 && (
+    <section aria-labelledby="mot-related-h">
+      <div class="section-head">
+        <h2 id="mot-related-h">Related quote wallpapers</h2>
+        <span class="section-count">{related.length} from other themes</span>
+      </div>
+      <p class="muted prose mot-lead">
+        Not part of the {t.name} set. These come from {relatedThemes.map((o, i) => (
+          <>{i > 0 && (i === relatedThemes.length - 1 ? ' and ' : ', ')}<a href={o.href}>{o.name}</a></>
+        ))}.
+      </p>
+      <Grid items={related} idKey="related" pageSize={12} eagerCount={0} />
+    </section>
+  )}
+
+  <section class="mot-intro" aria-labelledby="mot-about-h">
+    <h2 id="mot-about-h">About these wallpapers</h2>
     {t.intro.map((p) => <p class="muted prose">{p}</p>)}
+    <p class="muted prose">
+      See how a phone wallpaper looks behind your clock in the <a href="/tools/lock-screen-preview/">lock screen preview</a>.
+    </p>
     <p class="mot-cta-row">
       <a class="mot-cta-pill" href="/motivation/create/">Customize a {t.name} quote →</a>
     </p>
-  </div>
-  <Grid items={items} filterable={true} />
+  </section>
   {t.faqs && t.faqs.length > 0 && (
     <HubFaq items={t.faqs} id={t.faqId ?? `faq-motivation-${t.slug}`} />
   )}
@@ -71,7 +132,9 @@ if (t.faqs && t.faqs.length > 0) {
 </Base>
 
 <style>
-  .mot-intro { max-width: 72ch; margin-bottom: 1.5rem; }
+  .mot-lead { margin: 0 0 1.25rem; }
+  .mot-intro { max-width: 72ch; margin: 2.5rem 0 1.5rem; }
+  .mot-intro h2 { font-size: 1.15rem; margin: 0 0 0.75rem; }
   .mot-intro p { margin: 0 0 0.75rem; }
   .mot-cta-row { margin: 0.95rem 0 0; }
   .mot-cta-pill { display: inline-flex; align-items: center; min-height: 40px; padding: 0 1.05rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.88rem; font-weight: 550; text-decoration: none; transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease); }

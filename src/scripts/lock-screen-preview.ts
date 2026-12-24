@@ -14,6 +14,7 @@ import {
   type LockScreenPreviewMode,
 } from '../lib/lock-screen-math';
 import { buildZipArchive } from '../lib/tools-math';
+import { paintWithFilter } from '../lib/canvas-filter';
 
 interface GallerySample {
   slug: string;
@@ -108,9 +109,9 @@ if (root) {
       // Scale blur proportionally to output width (reference preview width = 440 px) and overscan to prevent edge halos.
       const scaledBlur = (opts.blurPx * w) / 440;
       const pad = Math.ceil(scaledBlur * 2.2);
-      ctx.filter = `blur(${scaledBlur.toFixed(1)}px)`;
-      ctx.drawImage(im, crop.sx, crop.sy, crop.sw, crop.sh, -pad, -pad, w + pad * 2, h + pad * 2);
-      ctx.filter = 'none';
+      paintWithFilter(ctx, `blur(${scaledBlur.toFixed(1)}px)`, w, h, (p) =>
+        p.drawImage(im, crop.sx, crop.sy, crop.sw, crop.sh, -pad, -pad, w + pad * 2, h + pad * 2),
+      );
     } else {
       ctx.drawImage(im, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, w, h);
     }
