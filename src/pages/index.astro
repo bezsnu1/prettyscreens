@@ -195,8 +195,10 @@ const organizationJsonLd = {
 const websiteJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
+  '@id': `${siteHomeUrl}#website`,
   name: SITE.name,
   url: siteHomeUrl,
+  inLanguage: 'en',
   description: SITE.description,
   publisher: { '@id': `${siteHomeUrl}#organization` },
   potentialAction: {

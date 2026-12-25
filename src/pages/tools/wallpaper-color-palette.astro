@@ -15,6 +15,7 @@ import {
   isMangaInkWallpaper,
 } from '../../lib/utils';
 import { isTrue4kWallpaper } from '../../lib/wallpaper-predicates.mjs';
+import { buildWebApplicationJsonLd, getToolCrossLinks } from '../../lib/seo-mesh';
 
 // Strict /motivation/ isolation via getBrowseWallpapers(); 12 sharp, color-diverse 4K wallpapers.
 const pool = curateOrder(
@@ -46,6 +47,7 @@ const ogImageAlt = pool[0]
 
 const seoEntry = (await getEntry('toolCopy', 'tools-wallpaper-color-palette'))!;
 const faqs = seoEntry.data.faqs;
+const relatedMesh = getToolCrossLinks('/tools/wallpaper-color-palette/');
 
 const pageUrl = new URL('/tools/wallpaper-color-palette/', Astro.site).href;
 const jsonLd = [
@@ -58,17 +60,19 @@ const jsonLd = [
       { '@type': 'ListItem', position: 3, name: 'Wallpaper Color Palette Matcher', item: pageUrl },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: 'Wallpaper Color Palette & RGB Desk Light Matcher',
-    url: pageUrl,
+  buildWebApplicationJsonLd(Astro.site, {
+    path: '/tools/wallpaper-color-palette/',
+    name: `${SITE.name} Wallpaper Color Palette & RGB Desk Light Matcher`,
+    description:
+      'Extract 5 dominant HEX, RGB, and HSL colors from any wallpaper locally in your browser to match Govee, Philips Hue, WLED bias lights, and OS accents.',
     applicationCategory: 'DesignApplication',
-    operatingSystem: 'Any (web browser)',
-    isAccessibleForFree: true,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
-  },
+    featureList: [
+      'Instant 5-color dominant HEX, RGB, and HSL swatch extraction',
+      'One-click copy for Govee, Philips Hue, WLED, and Windows 11 accents',
+      'Direct jump to color-matched 4K desktop and phone collections',
+    ],
+    relatedLinks: relatedMesh,
+  }),
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -189,11 +193,10 @@ const jsonLd = [
       Dial in comfortable bias lighting, keep desktop icons easy to scan, and pair your RGB desk setup with sharp 4K or OLED backgrounds.
     </p>
     <ul class="chips" style="margin-top:0.85rem;">
+      {relatedMesh.map((link) => (
+        <li><a href={link.href}>{link.label}</a></li>
+      ))}
       <li><a href="/color/">Browse all wallpapers by color</a></li>
-      <li><a href="/guides/light-and-dark-mode-wallpapers/">Light &amp; Dark Mode Wallpaper Guide</a></li>
-      <li><a href="/guides/wallpaper-for-desktop-icons/">Wallpapers for Desktop Icons</a></li>
-      <li><a href="/guides/best-4k-monitor-settings/">Best 4K Monitor Settings</a></li>
-      <li><a href="/guides/oled-burn-in/">OLED Burn-In &amp; True Black Guide</a></li>
       <li><a href="/tools/">All free local wallpaper tools</a></li>
     </ul>
   </section>

@@ -15,6 +15,10 @@
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
+  "android": {
+    "published": "2026-12-18",
+    "modified": "2026-12-24"
+  },
   "android-lock-screen-clock-wallpaper": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
@@ -27,10 +31,6 @@
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
-  "android": {
-    "published": "2026-12-18",
-    "modified": "2026-12-24"
-  },
   "aspect-ratios": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
@@ -38,6 +38,10 @@
   "best-4k-monitor-settings": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
+  },
+  "best-true-black-amoled-wallpapers-battery-life": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
   },
   "blurry-wallpaper-fix": {
     "published": "2026-12-18",
@@ -67,6 +71,10 @@
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
+  "dual-vs-triple-monitor-wallpaper-setup-guide": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
+  },
   "find-current-wallpaper-file": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
@@ -91,7 +99,19 @@
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
+  "how-to-spot-true-4k-avoid-ai-slop-wallpapers": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
+  },
+  "ios-26-liquid-glass-spatial-lock-screen-wallpapers": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
+  },
   "ipad": {
+    "published": "2026-12-18",
+    "modified": "2026-12-24"
+  },
+  "iphone": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
@@ -116,10 +136,6 @@
     "modified": "2026-12-24"
   },
   "iphone-standby-wallpaper": {
-    "published": "2026-12-18",
-    "modified": "2026-12-24"
-  },
-  "iphone": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
@@ -155,12 +171,12 @@
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
-  "macos-dual-monitor-span-wallpaper-fix": {
-    "published": "2026-12-19",
-    "modified": "2026-12-24"
-  },
   "macos": {
     "published": "2026-12-18",
+    "modified": "2026-12-24"
+  },
+  "macos-dual-monitor-span-wallpaper-fix": {
+    "published": "2026-12-19",
     "modified": "2026-12-24"
   },
   "match-accent-color-to-wallpaper": {
@@ -174,6 +190,10 @@
   "material-you-wallpaper-colors": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
+  },
+  "minimalist-desk-setup-wallpaper-matching": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
   },
   "odyssey-g9-5120x1440-super-ultrawide-wallpaper": {
     "published": "2026-12-18",
@@ -211,15 +231,15 @@
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
+  "samsung": {
+    "published": "2026-12-18",
+    "modified": "2026-12-24"
+  },
   "samsung-dex-wallpaper": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
   "samsung-galaxy-ultra-lock-screen-wallpaper": {
-    "published": "2026-12-18",
-    "modified": "2026-12-24"
-  },
-  "samsung": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },

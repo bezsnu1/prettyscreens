@@ -8,6 +8,7 @@ import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
 import { SITE } from '../../site.config.mjs';
 import { getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
 import { isAmoledWallpaper } from '../../lib/wallpaper-predicates.mjs';
+import { buildWebApplicationJsonLd, getToolCrossLinks } from '../../lib/seo-mesh';
 
 const browse = (await getBrowseWallpapers()).filter(
   (w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w) && isAmoledWallpaper(w),
@@ -32,6 +33,7 @@ const gallerySamples = orderedBrowse.slice(0, 12).map((w) => ({
 
 const seoEntry = (await getEntry('toolCopy', 'tools-amoled-black-checker'))!;
 const faqs = seoEntry.data.faqs;
+const relatedMesh = getToolCrossLinks('/tools/amoled-black-checker/');
 
 const pageUrl = new URL('/tools/amoled-black-checker/', Astro.site).href;
 const jsonLd = [
@@ -44,17 +46,19 @@ const jsonLd = [
       { '@type': 'ListItem', position: 3, name: 'AMOLED True Black Checker', item: pageUrl },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: 'AMOLED True Black % Checker & Pure Black OLED Converter',
-    url: pageUrl,
+  buildWebApplicationJsonLd(Astro.site, {
+    path: '/tools/amoled-black-checker/',
+    name: `${SITE.name} AMOLED True Black % Checker & Pure Black OLED Converter`,
+    description:
+      'Inspect the exact percentage of pure #000000 black pixels in any wallpaper and convert near-black shadow noise to true OLED black locally in your browser.',
     applicationCategory: 'UtilitiesApplication',
-    operatingSystem: 'Any',
-    isAccessibleForFree: true,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
-  },
+    featureList: [
+      'Exact pure #000000 OLED off-pixel percentage readout',
+      'Interactive emerald off-pixels mask inspection overlay',
+      'Adjustable near-black threshold cleaner with lossless PNG export',
+    ],
+    relatedLinks: relatedMesh,
+  }),
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -190,10 +194,10 @@ const jsonLd = [
       Start with a threshold of 6 to 12 to clean up JPEG shadow noise while preserving smooth highlights, then verify your off-pixel mask before exporting.
     </p>
     <ul class="chips" style="margin-top:0.85rem;">
-      <li><a href="/phone/amoled/">AMOLED phone wallpapers</a></li>
-      <li><a href="/amoled/">All AMOLED &amp; OLED wallpapers</a></li>
+      {relatedMesh.map((link) => (
+        <li><a href={link.href}>{link.label}</a></li>
+      ))}
       <li><a href="/collections/pure-black-amoled-essentials/">Pure Black AMOLED Essentials</a></li>
-      <li><a href="/guides/oled-burn-in/">OLED Burn-In &amp; True Black Battery Guide</a></li>
       <li><a href="/tools/">All free local wallpaper tools</a></li>
     </ul>
   </section>

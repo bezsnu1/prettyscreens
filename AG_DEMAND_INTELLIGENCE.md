@@ -1,7 +1,7 @@
 # PrettyScreens.com — Raport Inteligencji Popytowej, Audyt Serwisu i Strategia Fabryki Tapet (2025–2026)
 
 > **Data analizy:** 2026-12-25 | **Branch:** `ag-demand-research` (baza: `origin/wip-sync`)  
-> **Artefakt produkcyjny:** [`scripts/wallpaper-factory/bestseller_blueprints.json`](scripts/wallpaper-factory/bestseller_blueprints.json) (200 zwalidowanych blueprintów: Phone 9:16/19.5:9, Desktop 4K 16:9, Ultrawide 21:9, Dual Monitor 32:9, Triple Monitor 48:9 — zero tabletów).
+> **Artefakt produkcyjny (Fala 1 + Fala 2):** [`scripts/wallpaper-factory/bestseller_blueprints.json`](scripts/wallpaper-factory/bestseller_blueprints.json) (**500** zwalidowanych blueprintów v2.0.0: Phone 9:16/19.5:9, Desktop 4K 16:9, Ultrawide 21:9, Dual Monitor 32:9, Triple Monitor 48:9 — zero tabletów; **32** Multi-Device Setup Packs: 12 flagowych 5-formatowych + 20 komercyjnych 3–4 formatowych pod Lemon Squeezy / Ko-fi) + **5 nowych głębokich poradników SEO** (`84 → 89`) + **semantyczny graf linkowania i JSON-LD** ([`src/lib/seo-mesh.ts`](src/lib/seo-mesh.ts)).
 
 ---
 
@@ -279,3 +279,77 @@ Każdy blueprint z [`scripts/wallpaper-factory/bestseller_blueprints.json`](scri
 3. **Przepakuj 18 gotowych tapet z `src/content/premium/` w 3 paczki po 6 sztuk (`$9`) + pakiet zbiorczy (`$19`), podepnij Lemon Squeezy i włącz `premiumEnabled: true`.**
 4. **Zaktualizuj Live Mockup Preview ([`Palette.astro`](src/components/wallpaper/Palette.astro) + [`DevicePreview.astro`](src/components/wallpaper/DevicePreview.astro)):** zamień `iPad` na `32:9 Dual` i `48:9 Triple` z ramkami bezeli, dodaj przełącznik iOS 26 Liquid Glass i przycisk do `/tools/lock-screen-preview/?bg=<slug>` w [`DownloadPanel.astro`](src/components/wallpaper/DownloadPanel.astro).
 5. **Włącz `affiliateTag` + sekcję `gear:` w top 25 poradnikach sprzętowych** (4K, Odyssey G9, Dual/Triple Monitor, iPhone Pro Max, OLED Burn-In) oraz dodaj formularz newslettera (`newsletterUrl`) w stopce i panelu po pobraniu.
+
+---
+
+## 8. Fala 2 — Skalowanie do 500 blueprintów, 5 nowych poradników SEO i graf linkowania JSON-LD
+
+W Fali 2 rozszerzono infrastrukturę popytową i SEO serwisu bez modyfikacji istniejących 786 tapet i bez publikowania kolejki `inbox-tapety/`:
+
+### 8.1. Rozbudowa `bestseller_blueprints.json` (`200 → 500` w pełni unikalnych blueprintów, schema `2.0.0`)
+
+Całość przeszła restrykcyjną automatyczną walidację (0 duplikatów slugów/tytułów/opisów/promptów, 0 kolizji z istniejącymi `1 179` plikami JSON katalogu, 0 naruszeń `PHOTO_CLAIM`, 0 ostrzeżeń podobieństwa Jaccarda > `0,72` na wszystkich `124 750` parach opisów, 100% zgodności z limitami długości 30–60 znaków tytułu i 120–160 znaków opisu).
+
+| Wymiar | Fala 1 (`200`) | Fala 2 — stan łączny (`500`) | Udział / uwaga |
+| :--- | :---: | :---: | :--- |
+| **Phone `9:16` / `19.5:9` (`1440×3120`)** | 60 | **150** | 30,0% (czysta góra 30–34% pod zegar; **56** sztuk z `ios_depth_effect_ready: true`) |
+| **Desktop 4K `16:9` (`3840×2160`)** | 50 | **125** | 25,0% (spokojna lewa kolumna 25–30% pod ikony + czysty dół 8% pod pasek) |
+| **Ultrawide `21:9` (`3840×1600`)** | 35 | **90** | 18,0% (natywne 2.4:1 bez rozciągania, silny blok QD-OLED true black) |
+| **Dual Monitor `32:9` (`5120×1440`)** | 35 | **90** | 18,0% (twarda strefa bezela `44%–56%`, zero przecinanych bohaterów) |
+| **Triple Monitor `48:9` (`7680×1440`)** | 20 | **45** | 9,0% (twarde strefy bezeli `29%–37%` i `63%–71%`, bohater w ekranie `38%–62%`) |
+| **Tablety / iPad / Square** | 0 | **0** | Wykluczone zgodnie z priorytetem |
+| **True-Black AMOLED/OLED (`>=55–86% #000000`)** | 60 | **151** | 30,2% całej puli z flagą `--amoled` dla `qa-wallpaper.mjs` |
+| **Multi-Device Setup Packs (łącznie)** | 12 (60 szt.) | **32 (130 szt.)** | 12 flagowych 5-formatowych (`60`) + **20 komercyjnych 3–4 formatowych (`70`)** |
+| **Tapety Standalone** | 140 | **370** | 74,0% pod SEO, Pinterest RSS i darmowy ruch organiczny |
+
+**Rozkład po kategoriach (500 szt.):** `nature` (137), `architecture` (82), `minimal` (76), `abstract` (66), `dark` (50), `space` (47), `cars` (33), `sports` (9).  
+**Rozkład po rodzinach kolorów (500 szt.):** `blue` (111), `black` (75), `orange` (73), `green` (60), `gray` (58), `purple` (42), `red` (35), `white` (23), `pink` (23) — skutecznie przełamuje historyczny niedobór `purple`, `pink`, `red` i `green` oraz obniża udział zimy.
+
+#### 20 nowych komercyjnych Multi-Device Setup Packs (Lemon Squeezy / Ko-fi, `pack-13`..`pack-32`, 70 blueprintów)
+
+Każdy pakiet zawiera natywne, ręcznie zakomponowane warianty dla swoich formatów + plik palety HEX dla LED-ów biurka (Govee/Hue/WLED) + zblurowany companion pod Home Screen (dla pakietów z telefonem) + pre-split bezramkowy (dla 32:9 / 48:9):
+
+| # | Pack ID | Nazwa pakietu | Kategoria / Kolor | Formaty | AMOLED | Cena docelowa |
+| :---: | :--- | :--- | :--- | :--- | :---: | :---: |
+| 13 | `pack-13-amoled-emerald-prism` | Obsidian Emerald Prism — 4-Screen OLED Pack | `dark` / `green` | 4 (`9:16, 16:9, 21:9, 32:9`) | Tak | `$9–$12` |
+| 14 | `pack-14-dracula-plum-archipelago` | Dracula Plum Archipelago — 4-Screen Dev Pack | `nature` / `purple` | 4 (`9:16, 16:9, 21:9, 32:9`) | Nie | `$9–$12` |
+| 15 | `pack-15-japandi-hinoki-stone-shadow` | Japandi Hinoki & Limestone — 4-Screen Light Pack | `minimal` / `white` | 4 (`9:16, 16:9, 21:9, 32:9`) | Nie | `$9–$12` |
+| 16 | `pack-16-obsidian-crimson-lacquer` | Obsidian Crimson Lacquer — 4-Screen OLED Pack | `dark` / `red` | 4 (`9:16, 16:9, 21:9, 32:9`) | Tak | `$9–$12` |
+| 17 | `pack-17-liquid-glass-rose-quartz` | Liquid Glass Rose Quartz — 4-Screen Aesthetic Pack | `abstract` / `pink` | 4 (`9:16, 16:9, 21:9, 32:9`) | Nie | `$9–$12` |
+| 18 | `pack-18-kanagawa-indigo-woodblock-mist` | Prussian Indigo Woodblock — 4-Screen Japan Pack | `nature` / `blue` | 4 (`9:16, 16:9, 21:9, 32:9`) | Nie | `$9–$12` |
+| 19 | `pack-19-dark-academia-rainy-conservatory` | Rainy Botanical Study — 4-Screen Dark Academia Pack | `architecture` / `green` | 4 (`9:16, 16:9, 21:9, 32:9`) | Nie | `$9–$12` |
+| 20 | `pack-20-swiss-bauhaus-cobalt-charcoal` | Swiss Bauhaus Cobalt & Slate — 4-Screen Design Pack | `minimal` / `blue` | 4 (`9:16, 16:9, 21:9, 32:9`) | Nie | `$9–$12` |
+| 21 | `pack-21-amoled-sapphire-jellyfish-drift` | Abyssal Sapphire Medusae — 4-Screen OLED Pack | `dark` / `blue` | 4 (`9:16, 16:9, 21:9, 32:9`) | Tak | `$9–$12` |
+| 22 | `pack-22-alpine-silver-flat-six-dusk` | Alpine Silver Grand Tourer — 4-Screen Auto Pack | `cars` / `gray` | 4 (`9:16, 16:9, 21:9, 32:9`) | Nie | `$9–$12` |
+| 23 | `pack-23-solarized-petrol-dune-ridge` | Solarized Petrol Dunes — 3-Screen Dev Pack | `nature` / `blue` | 3 (`9:16, 16:9, 32:9`) | Nie | `$9` |
+| 24 | `pack-24-amoled-matte-titanium-louvers` | Stealth Titanium Louvers — 3-Screen OLED Pack | `minimal` / `black` | 3 (`9:16, 16:9, 32:9`) | Tak | `$9` |
+| 25 | `pack-25-gouache-rainy-coastal-tram` | Gouache Coastal Dusk Tram — 3-Screen Cozy Pack | `architecture` / `blue` | 3 (`9:16, 16:9, 32:9`) | Nie | `$9` |
+| 26 | `pack-26-terracotta-olive-courtyard-sun` | Terracotta & Olive Courtyard — 3-Screen Warm Pack | `architecture` / `orange` | 3 (`9:16, 16:9, 32:9`) | Nie | `$9` |
+| 27 | `pack-27-amoled-ruby-nebula-filament` | Crimson Veil Deep Space — 3-Screen OLED Pack | `space` / `red` | 3 (`9:16, 16:9, 32:9`) | Tak | `$9` |
+| 28 | `pack-28-sim-racing-wet-alpine-circuit` | Midnight Alpine Circuit — 3-Format Sim-Racing Pack | `cars` / `gray` | 3 (`16:9, 32:9, 48:9`) | Nie | `$9–$12` |
+| 29 | `pack-29-amoled-obsidian-eclipse-horizon` | Obsidian Silver Eclipse — 3-Format OLED Battlestation | `space` / `black` | 3 (`16:9, 32:9, 48:9`) | Tak | `$9–$12` |
+| 30 | `pack-30-cyber-brutalist-rain-monolith` | Neo-Brutalist Rain Citadel — 3-Format Sci-Fi Pack | `architecture` / `gray` | 3 (`16:9, 32:9, 48:9`) | Nie | `$9–$12` |
+| 31 | `pack-31-nordic-basalt-fjord-triptych` | Faroe Emerald Basalt — 3-Format Nature Pack | `nature` / `green` | 3 (`16:9, 32:9, 48:9`) | Nie | `$9` |
+| 32 | `pack-32-obsidian-bronze-topography` | Obsidian Bronze Topography — 3-Format OLED Desk Pack | `minimal` / `black` | 3 (`16:9, 32:9, 48:9`) | Tak | `$9–$12` |
+
+### 8.2. 5 nowych głębokich poradników SEO (`84 → 89` poradników)
+
+Wszystkie 5 poradników dodano w `src/content/guides/` wraz z wpisami w [`src/data/guide-dates.json`](src/data/guide-dates.json), blokami `quickAnswer`, tabelami porównawczymi, sekcjami FAQ (`FAQPage` JSON-LD), siatkami istniejących tapet (`picks`), sprzętem (`gear`) oraz wpisami do `llms.txt` (`llmsOrder: 42–46`):
+
+1. [`best-true-black-amoled-wallpapers-battery-life.md`](src/content/guides/best-true-black-amoled-wallpapers-battery-life.md) (`Phone`) — jak odróżnić prawdziwe `#000000` (55–90%) od podniesionej szarości `#121212`, tabela wpływu na baterię i AOD oraz workflow z `/tools/amoled-black-checker/` i `/tools/lock-screen-preview/`.
+2. [`dual-vs-triple-monitor-wallpaper-setup-guide.md`](src/content/guides/dual-vs-triple-monitor-wallpaper-setup-guide.md) (`Desktop`) — porównanie 32:9 vs 48:9 vs PLP, strefy bezeli (`44%–56%` vs `33,3%/66,7%`), utrata ostrości przy rozciąganiu 4K 16:9 oraz ścieżki do wszystkich splitterów.
+3. [`minimalist-desk-setup-wallpaper-matching.md`](src/content/guides/minimalist-desk-setup-wallpaper-matching.md) (`Desktop`) — dopasowanie tapet do materiałów biurka (orzech, Japandi, stealth OLED, beton) oraz 6 palet deweloperskich (Nord, Gruvbox, Catppuccin Mocha, Tokyo Night, Everforest, Dracula) z ekstrakcją HEX dla LED-ów w `/tools/wallpaper-color-palette/`.
+4. [`ios-26-liquid-glass-spatial-lock-screen-wallpapers.md`](src/content/guides/ios-26-liquid-glass-spatial-lock-screen-wallpapers.md) (`Phone`) — mapa stref pionowych dla półprzezroczystego zegara Liquid Glass (czyste górne 34%) i Spatial 3D / Depth Effect (`30%–36%`) z pre-testem w `/tools/lock-screen-preview/` i `/tools/depth-effect-crop-checker/`.
+5. [`how-to-spot-true-4k-avoid-ai-slop-wallpapers.md`](src/content/guides/how-to-spot-true-4k-avoid-ai-slop-wallpapers.md) (`Tips`) — 6-punktowy audyt jakości (test 100% zoomu, mikro-tekstura zamiast woskowego AI, kontrola neonów, negatywna przestrzeń UI, brak bandingu 8-bit i fałszywej czerni) spięty bezpośrednio z narzędziami walidacyjnymi serwisu.
+
+### 8.3. Zoptymalizowana architektura linkowania wewnętrznego i semantyczny graf JSON-LD
+
+Stworzono centralny, przetestowany jednostkowo moduł [`src/lib/seo-mesh.ts`](src/lib/seo-mesh.ts) (z testami w [`test/seo-mesh.test.mjs`](test/seo-mesh.test.mjs)), który łączy **poradniki ↔ narzędzia przeglądarkowe ↔ kategorie galerii ↔ huby flagowe** w jeden spójny graf HTML + Schema.org:
+
+- **Spójne identyfikatory encji (`@id`):**
+  - Strona główna [`src/pages/index.astro`](src/pages/index.astro): jawny `@id: "https://prettyscreens.com/#website"` oraz `#organization`.
+  - Narzędzia ([`SplitterToolPage.astro`](src/components/SplitterToolPage.astro), [`amoled-black-checker.astro`](src/pages/tools/amoled-black-checker.astro), [`lock-screen-preview.astro`](src/pages/tools/lock-screen-preview.astro), [`depth-effect-crop-checker.astro`](src/pages/tools/depth-effect-crop-checker.astro), [`wallpaper-color-palette.astro`](src/pages/tools/wallpaper-color-palette.astro), [`desktop-icon-organizer.astro`](src/pages/tools/desktop-icon-organizer.astro), [`screen-resolution.astro`](src/pages/tools/screen-resolution.astro)): ujednolicony `WebApplication` z `@id: "...#app"`, `publisher`, `isPartOf: #website`, `browserRequirements`, `featureList` oraz `isRelatedTo` (wskazującym dopasowane poradniki i kategorie).
+  - Poradniki ([`src/pages/guides/[slug].astro`](src/pages/guides/[slug].astro)): wszystkie **89** poradników zyskały automatyczną sekcję *„Related tools, galleries & setup guides”* dopasowaną tematycznie (bez samolinkowania) oraz wzbogacony JSON-LD `Article` o `@id`, `articleSection`, `isPartOf: #website` i tablicę `mentions` łączącą artykuł z encjami `WebApplication` (`#app`) i `CollectionPage` (`#collection`).
+  - Kategorie ([`src/pages/category/[category].astro`](src/pages/category/[category].astro)) i huby flagowe ([`amoled.astro`](src/pages/amoled.astro), [`dark.astro`](src/pages/dark.astro), [`minimal.astro`](src/pages/minimal.astro), [`ultrawide.astro`](src/pages/ultrawide.astro), [`4k/index.astro`](src/pages/4k/index.astro), [`iphone.astro`](src/pages/iphone.astro), [`tools/index.astro`](src/pages/tools/index.astro)): dodano brakujące wcześniej kontekstowe sekcje narzędzi i poradników oraz pełny `CollectionPage` JSON-LD (`@id: "...#collection"`, `inLanguage: "en"`, `isPartOf`, `publisher`, `relatedLink`).
+  - Usunięto również duplikat linku `/guides/dual-monitor/` w [`src/lib/splitter-pages.ts`](src/lib/splitter-pages.ts) i rozbudowano linki powiązane wszystkich 5 stron splitterów o nowe poradniki oraz kategorie panoramiczne.
+

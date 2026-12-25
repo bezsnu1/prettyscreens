@@ -3,9 +3,17 @@ import Base from '../../layouts/Base.astro';
 import '../../styles/tools.css';
 import ToolIcon from '../../components/ToolIcon.astro';
 import { SPLITTER_SETUPS, TOOL_GROUPS } from '../../lib/tool-list';
+import { buildCollectionPageJsonLd } from '../../lib/seo-mesh';
 
 const allTools = [...TOOL_GROUPS.flatMap((g) => g.tools), ...SPLITTER_SETUPS];
 const pageUrl = new URL('/tools/', Astro.site).href;
+const featuredGuideLinks = [
+  { href: '/guides/best-true-black-amoled-wallpapers-battery-life/', label: 'True Black AMOLED Battery Guide' },
+  { href: '/guides/dual-vs-triple-monitor-wallpaper-setup-guide/', label: 'Dual vs Triple Monitor Guide' },
+  { href: '/guides/minimalist-desk-setup-wallpaper-matching/', label: 'Minimalist Desk Matching Guide' },
+  { href: '/guides/ios-26-liquid-glass-spatial-lock-screen-wallpapers/', label: 'iOS 26 Liquid Glass Guide' },
+  { href: '/guides/how-to-spot-true-4k-avoid-ai-slop-wallpapers/', label: 'True 4K Quality Guide' },
+];
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -15,22 +23,18 @@ const jsonLd = [
       { '@type': 'ListItem', position: 2, name: 'Tools', item: pageUrl },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
+  buildCollectionPageJsonLd(Astro.site, {
+    path: '/tools/',
     name: 'Free Wallpaper Tools',
-    url: pageUrl,
-    mainEntity: {
-      '@type': 'ItemList',
-      numberOfItems: allTools.length,
-      itemListElement: allTools.map((t, i) => ({
-        '@type': 'ListItem',
-        position: i + 1,
-        name: t.name,
-        url: new URL(t.href, Astro.site).href,
-      })),
-    },
-  },
+    description:
+      'Free browser-based wallpaper tools with no login or uploads: split 32:9 dual-monitor images, detect your exact screen size, check true #000000 AMOLED black, or preview lock screens.',
+    numberOfItems: allTools.length,
+    items: allTools.map((t) => ({
+      name: t.name,
+      url: new URL(t.href, Astro.site).href,
+    })),
+    relatedHrefs: [...featuredGuideLinks.map((g) => g.href), '/4k/', '/amoled/', '/minimal/', '/ultrawide/'],
+  }),
 ];
 ---
 <Base
@@ -91,15 +95,21 @@ const jsonLd = [
   </section>
 
   <section class="device-guide-box prose" style="margin-top:2.25rem;" aria-labelledby="tools-browse-heading">
-    <h2 id="tools-browse-heading">Prefer ready-made 4K &amp; phone wallpapers?</h2>
-    <p>Every picture in the gallery is checked for sharpness at full size and ready for your screen.</p>
+    <h2 id="tools-browse-heading">Ready-made galleries &amp; setup guides</h2>
+    <p>Every picture in the gallery is checked for sharpness at full size and paired with practical setup guides.</p>
     <ul class="chips" style="margin-top:0.85rem;">
       <li><a href="/4k/">4K UHD (3840×2160)</a></li>
+      <li><a href="/amoled/">AMOLED &amp; OLED</a></li>
       <li><a href="/devices/dual-monitor/">Dual-Monitor 32:9</a></li>
-      <li><a href="/devices/">Browse by Device</a></li>
-      <li><a href="/resolution/">Browse by Resolution</a></li>
+      <li><a href="/ultrawide/">Ultrawide 21:9</a></li>
+      <li><a href="/minimal/">Minimalist Gallery</a></li>
+      <li><a href="/dark/">Dark Mode Gallery</a></li>
+      <li><a href="/category/architecture/">Architecture Category</a></li>
       <li><a href="/matching/">Matching Desktop &amp; Phone Sets</a></li>
-      <li><a href="/guides/">Setup Guides</a></li>
+      {featuredGuideLinks.map((g) => (
+        <li><a href={g.href}>{g.label}</a></li>
+      ))}
+      <li><a href="/guides/">All Setup Guides</a></li>
     </ul>
   </section>
 </Base>

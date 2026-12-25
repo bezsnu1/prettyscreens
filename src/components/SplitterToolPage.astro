@@ -8,6 +8,7 @@ import GuideQuickAnswer from './GuideQuickAnswer.astro';
 import HubFaq from './HubFaq.astro';
 import { curateOrder, getBrowseWallpapers, img } from '../lib/utils';
 import { getSplitterPage } from '../lib/splitter-pages';
+import { buildWebApplicationJsonLd } from '../lib/seo-mesh';
 import { SITE } from '../site.config.mjs';
 
 interface Props {
@@ -39,17 +40,19 @@ const jsonLd = [
       { '@type': 'ListItem', position: 3, name: page.breadcrumbLabel, item: pageUrl },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
+  buildWebApplicationJsonLd(Astro.site, {
+    path: page.url,
     name: `${SITE.name} ${page.webApplicationName}`,
-    url: pageUrl,
-    applicationCategory: 'DesignApplication',
-    operatingSystem: 'Any',
-    isAccessibleForFree: true,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     description: page.webApplicationDescription,
-  },
+    applicationCategory: 'DesignApplication',
+    featureList: [
+      'Physical PPI and diagonal inch matching for mixed monitors',
+      'Live bezel-gap dead-zone trimming across 2 or 3 displays',
+      'Lossless per-monitor PNG/JPG ZIP and Windows Single Span export',
+      '100% browser-local Canvas processing with zero file uploads',
+    ],
+    relatedLinks: page.relatedLinks,
+  }),
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
