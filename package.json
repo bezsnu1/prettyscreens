@@ -30,6 +30,7 @@
     "factory:drip": "node scripts/wallpaper-factory/prepare_drip_batch.mjs",
     "factory:r2": "node scripts/wallpaper-factory/r2_sync.mjs",
     "factory:packs": "node scripts/wallpaper-factory/generate-pack-bundles.mjs",
+    "audit:r2": "node scripts/wallpaper-factory/asset_budget_audit.mjs --write-md AG_R2_CAPACITY_AUDIT.md",
     "verify:deploy": "node scripts/verify-cloudflare-deploy.mjs"
   },
   "dependencies": {
