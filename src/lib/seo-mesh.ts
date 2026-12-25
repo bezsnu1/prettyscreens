@@ -1,0 +1,500 @@
+import { SITE } from '../site.config.mjs';
+
+export interface MeshLink {
+  href: string;
+  label: string;
+  kind: 'tool' | 'guide' | 'hub' | 'category';
+}
+
+export interface GuideCrossLinkBundle {
+  tools: MeshLink[];
+  galleries: MeshLink[];
+  guides: MeshLink[];
+}
+
+export interface CategoryCrossLinkBundle {
+  tools: MeshLink[];
+  guides: MeshLink[];
+}
+
+export interface WebApplicationSchemaOptions {
+  path: string;
+  name: string;
+  description: string;
+  applicationCategory: 'DesignApplication' | 'UtilitiesApplication';
+  operatingSystem?: string;
+  featureList?: string[];
+  relatedLinks?: ReadonlyArray<{ href: string; label: string }>;
+}
+
+export interface CollectionPageSchemaOptions {
+  path: string;
+  name: string;
+  description?: string;
+  numberOfItems: number;
+  items: ReadonlyArray<{ url: string; name: string; image?: string }>;
+  relatedHrefs?: ReadonlyArray<string>;
+}
+
+export function absUrl(site: URL | undefined, pathname: string): string {
+  const base = site ?? new URL(SITE.url);
+  return new URL(pathname, base).href;
+}
+
+export function organizationId(site: URL | undefined): string {
+  return `${absUrl(site, '/')}#organization`;
+}
+
+export function websiteId(site: URL | undefined): string {
+  return `${absUrl(site, '/')}#website`;
+}
+
+export function toolEntityId(site: URL | undefined, toolPath: string): string {
+  return `${absUrl(site, toolPath)}#app`;
+}
+
+export function collectionEntityId(site: URL | undefined, pagePath: string): string {
+  return `${absUrl(site, pagePath)}#collection`;
+}
+
+export function buildPublisherNode(site: URL | undefined) {
+  return {
+    '@type': 'Organization',
+    '@id': organizationId(site),
+    name: SITE.name,
+    url: absUrl(site, '/'),
+  };
+}
+
+export function buildWebApplicationJsonLd(site: URL | undefined, opts: WebApplicationSchemaOptions) {
+  const pageUrl = absUrl(site, opts.path);
+  const schema: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    '@id': toolEntityId(site, opts.path),
+    name: opts.name,
+    url: pageUrl,
+    description: opts.description,
+    applicationCategory: opts.applicationCategory,
+    operatingSystem: opts.operatingSystem ?? 'Any (web browser)',
+    browserRequirements: 'Requires HTML5 Canvas and JavaScript; runs locally in your browser',
+    inLanguage: 'en',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: buildPublisherNode(site),
+    isPartOf: { '@id': websiteId(site) },
+  };
+  if (opts.featureList && opts.featureList.length > 0) {
+    schema.featureList = opts.featureList;
+  }
+  if (opts.relatedLinks && opts.relatedLinks.length > 0) {
+    const deduped = dedupeLinks(opts.relatedLinks);
+    schema.isRelatedTo = deduped.map((link) => ({
+      '@type': 'WebPage',
+      name: link.label,
+      url: absUrl(site, link.href),
+    }));
+  }
+  return schema;
+}
+
+export function buildCollectionPageJsonLd(site: URL | undefined, opts: CollectionPageSchemaOptions) {
+  const pageUrl = absUrl(site, opts.path);
+  const schema: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': collectionEntityId(site, opts.path),
+    name: opts.name,
+    url: pageUrl,
+    inLanguage: 'en',
+    isPartOf: { '@id': websiteId(site) },
+    publisher: { '@id': organizationId(site) },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: opts.numberOfItems,
+      itemListElement: opts.items.map((item, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: item.name,
+        url: item.url,
+        ...(item.image ? { image: item.image } : {}),
+      })),
+    },
+  };
+  if (opts.description) {
+    schema.description = opts.description;
+  }
+  if (opts.relatedHrefs && opts.relatedHrefs.length > 0) {
+    const uniqueUrls = [...new Set(opts.relatedHrefs.map((h) => absUrl(site, h)))];
+    schema.relatedLink = uniqueUrls;
+  }
+  return schema;
+}
+
+export function buildGuideMentions(site: URL | undefined, bundle: GuideCrossLinkBundle) {
+  const mentions: Record<string, unknown>[] = [];
+  for (const t of bundle.tools) {
+    mentions.push({
+      '@type': 'WebApplication',
+      '@id': toolEntityId(site, t.href),
+      name: t.label,
+      url: absUrl(site, t.href),
+    });
+  }
+  for (const g of bundle.galleries) {
+    mentions.push({
+      '@type': 'CollectionPage',
+      '@id': collectionEntityId(site, g.href),
+      name: g.label,
+      url: absUrl(site, g.href),
+    });
+  }
+  return mentions;
+}
+
+function dedupeLinks<T extends { href: string }>(items: ReadonlyArray<T>): T[] {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    if (seen.has(item.href)) return false;
+    seen.add(item.href);
+    return true;
+  });
+}
+
+// --- Core Reusable Link Registry (every href corresponds to a verified built page) ---
+const TOOLS = {
+  amoled: { href: '/tools/amoled-black-checker/', label: 'AMOLED True Black Checker', kind: 'tool' as const },
+  lockScreen: { href: '/tools/lock-screen-preview/', label: 'Lock Screen Preview', kind: 'tool' as const },
+  depthCheck: { href: '/tools/depth-effect-crop-checker/', label: 'Depth-Effect Crop Checker', kind: 'tool' as const },
+  palette: { href: '/tools/wallpaper-color-palette/', label: 'Wallpaper Color Palette Extractor', kind: 'tool' as const },
+  iconOrg: { href: '/tools/desktop-icon-organizer/', label: 'Desktop Icon Organizer', kind: 'tool' as const },
+  dualSplit: { href: '/tools/dual-monitor-splitter/', label: 'Dual-Monitor Splitter', kind: 'tool' as const },
+  tripleSplit: { href: '/tools/triple-monitor-splitter/', label: 'Triple-Monitor Splitter', kind: 'tool' as const },
+  macSplit: { href: '/tools/mac-dual-monitor-wallpaper-splitter/', label: 'Mac Dual-Monitor Splitter', kind: 'tool' as const },
+  screenRes: { href: '/tools/screen-resolution/', label: 'Screen Resolution Finder', kind: 'tool' as const },
+  maker: { href: '/create/', label: 'Wallpaper Maker', kind: 'tool' as const },
+};
+
+const GUIDES = {
+  amoledBattery: {
+    href: '/guides/best-true-black-amoled-wallpapers-battery-life/',
+    label: 'Best True Black AMOLED Wallpapers for Battery Life',
+    kind: 'guide' as const,
+  },
+  oledBurnIn: {
+    href: '/guides/oled-burn-in/',
+    label: 'OLED Burn-In & True Black Guide',
+    kind: 'guide' as const,
+  },
+  dualVsTriple: {
+    href: '/guides/dual-vs-triple-monitor-wallpaper-setup-guide/',
+    label: 'Dual vs Triple Monitor Setup & Bezel Guide',
+    kind: 'guide' as const,
+  },
+  tripleSetup: {
+    href: '/guides/triple-monitor-wallpaper-setup-guide/',
+    label: 'Triple-Monitor Setup Guide',
+    kind: 'guide' as const,
+  },
+  dualSetup: {
+    href: '/guides/dual-monitor/',
+    label: 'Dual-Monitor Mixed Sizes Guide',
+    kind: 'guide' as const,
+  },
+  deskMatching: {
+    href: '/guides/minimalist-desk-setup-wallpaper-matching/',
+    label: 'Minimalist Desk Setup Wallpaper Matching',
+    kind: 'guide' as const,
+  },
+  liquidGlass: {
+    href: '/guides/ios-26-liquid-glass-spatial-lock-screen-wallpapers/',
+    label: 'iOS 26 Liquid Glass & Spatial Lock Screens',
+    kind: 'guide' as const,
+  },
+  depthEffect: {
+    href: '/guides/iphone-depth-effect/',
+    label: 'iPhone Depth Effect Wallpaper Guide',
+    kind: 'guide' as const,
+  },
+  true4kQuality: {
+    href: '/guides/how-to-spot-true-4k-avoid-ai-slop-wallpapers/',
+    label: 'True 4K vs Upscaled AI Slop Quality Guide',
+    kind: 'guide' as const,
+  },
+  desktopIcons: {
+    href: '/guides/wallpaper-for-desktop-icons/',
+    label: 'Wallpapers for Clean Desktop Icons',
+    kind: 'guide' as const,
+  },
+  best4kSettings: {
+    href: '/guides/best-4k-monitor-settings/',
+    label: 'Best 4K Monitor Settings',
+    kind: 'guide' as const,
+  },
+  lockVsHome: {
+    href: '/guides/lock-vs-home-screen/',
+    label: 'Lock Screen vs Home Screen Guide',
+    kind: 'guide' as const,
+  },
+  blurryFix: {
+    href: '/guides/blurry-wallpaper-fix/',
+    label: 'Fix Blurry or Stretched Wallpapers',
+    kind: 'guide' as const,
+  },
+  matchingDevices: {
+    href: '/guides/matching-phone-and-desktop-wallpapers/',
+    label: 'Matching Phone & Desktop Wallpapers',
+    kind: 'guide' as const,
+  },
+  focusWork: {
+    href: '/guides/wallpaper-for-focus-productivity/',
+    label: 'Wallpapers for Focus & Productivity',
+    kind: 'guide' as const,
+  },
+};
+
+const GALLERIES = {
+  amoled: { href: '/amoled/', label: 'AMOLED & OLED Gallery', kind: 'hub' as const },
+  phoneAmoled: { href: '/phone/amoled/', label: 'AMOLED Phone Wallpapers', kind: 'hub' as const },
+  fourK: { href: '/4k/', label: 'True 4K UHD Wallpapers', kind: 'hub' as const },
+  fourKOled: { href: '/4k/oled/', label: '4K OLED Desktop Hub', kind: 'hub' as const },
+  ultrawide: { href: '/ultrawide/', label: 'Ultrawide 21:9 Gallery', kind: 'hub' as const },
+  dualHub: { href: '/devices/dual-monitor/', label: 'Dual-Monitor 32:9 Hub', kind: 'hub' as const },
+  minimalHub: { href: '/minimal/', label: 'Minimalist Wallpapers', kind: 'hub' as const },
+  darkHub: { href: '/dark/', label: 'Dark Mode Wallpapers', kind: 'hub' as const },
+  iphoneHub: { href: '/iphone/', label: 'iPhone 4K Wallpapers', kind: 'hub' as const },
+  matchingHub: { href: '/matching/', label: 'Matching Phone + Desktop Sets', kind: 'hub' as const },
+  catArch: { href: '/category/architecture/', label: 'Architecture Category', kind: 'category' as const },
+  catAbstract: { href: '/category/abstract/', label: 'Abstract Category', kind: 'category' as const },
+  catNature: { href: '/category/nature/', label: 'Nature Category', kind: 'category' as const },
+  catSpace: { href: '/category/space/', label: 'Space Category', kind: 'category' as const },
+  catCars: { href: '/category/cars/', label: 'Cars Category', kind: 'category' as const },
+  catSports: { href: '/category/sports/', label: 'Sports Category', kind: 'category' as const },
+};
+
+const CATEGORY_MESH: Record<string, CategoryCrossLinkBundle> = {
+  dark: {
+    tools: [TOOLS.amoled, TOOLS.lockScreen, TOOLS.palette],
+    guides: [GUIDES.amoledBattery, GUIDES.oledBurnIn, GUIDES.true4kQuality],
+  },
+  minimal: {
+    tools: [TOOLS.iconOrg, TOOLS.palette, TOOLS.lockScreen],
+    guides: [GUIDES.deskMatching, GUIDES.liquidGlass, GUIDES.true4kQuality],
+  },
+  architecture: {
+    tools: [TOOLS.iconOrg, TOOLS.dualSplit, TOOLS.palette],
+    guides: [GUIDES.deskMatching, GUIDES.dualVsTriple, GUIDES.liquidGlass],
+  },
+  abstract: {
+    tools: [TOOLS.lockScreen, TOOLS.amoled, TOOLS.palette],
+    guides: [GUIDES.liquidGlass, GUIDES.amoledBattery, GUIDES.deskMatching],
+  },
+  nature: {
+    tools: [TOOLS.dualSplit, TOOLS.tripleSplit, TOOLS.depthCheck],
+    guides: [GUIDES.dualVsTriple, GUIDES.true4kQuality, GUIDES.depthEffect],
+  },
+  space: {
+    tools: [TOOLS.amoled, TOOLS.tripleSplit, TOOLS.depthCheck],
+    guides: [GUIDES.amoledBattery, GUIDES.dualVsTriple, GUIDES.oledBurnIn],
+  },
+  cars: {
+    tools: [TOOLS.dualSplit, TOOLS.tripleSplit, TOOLS.screenRes],
+    guides: [GUIDES.dualVsTriple, GUIDES.true4kQuality, GUIDES.best4kSettings],
+  },
+  sports: {
+    tools: [TOOLS.screenRes, TOOLS.iconOrg, TOOLS.lockScreen],
+    guides: [GUIDES.true4kQuality, GUIDES.deskMatching, GUIDES.blurryFix],
+  },
+  motivation: {
+    tools: [TOOLS.maker, TOOLS.lockScreen, TOOLS.iconOrg],
+    guides: [GUIDES.lockVsHome, GUIDES.focusWork, GUIDES.blurryFix],
+  },
+};
+
+export function getCategoryCrossLinks(category: string): CategoryCrossLinkBundle {
+  const key = category.trim().toLowerCase();
+  return (
+    CATEGORY_MESH[key] ?? {
+      tools: [TOOLS.screenRes, TOOLS.palette, TOOLS.lockScreen],
+      guides: [GUIDES.true4kQuality, GUIDES.deskMatching, GUIDES.blurryFix],
+    }
+  );
+}
+
+export function getGuideCrossLinks(slug: string, group: 'Phone' | 'Desktop' | 'Tips'): GuideCrossLinkBundle {
+  const selfHref = `/guides/${slug}/`;
+  const s = slug.toLowerCase();
+
+  let tools: MeshLink[];
+  let galleries: MeshLink[];
+  let guides: MeshLink[];
+
+  if (/oled|amoled|eye-comfort|always-on/.test(s)) {
+    tools = [TOOLS.amoled, TOOLS.lockScreen, TOOLS.palette];
+    galleries = [GALLERIES.amoled, GALLERIES.phoneAmoled, GALLERIES.darkHub, GALLERIES.fourKOled];
+    guides = [GUIDES.amoledBattery, GUIDES.oledBurnIn, GUIDES.liquidGlass, GUIDES.true4kQuality];
+  } else if (/dual|triple|ultrawide|odyssey|vertical|span/.test(s)) {
+    tools = [TOOLS.dualSplit, TOOLS.tripleSplit, TOOLS.macSplit, TOOLS.screenRes];
+    galleries = [GALLERIES.dualHub, GALLERIES.ultrawide, GALLERIES.catNature, GALLERIES.catSpace];
+    guides = [GUIDES.dualVsTriple, GUIDES.tripleSetup, GUIDES.dualSetup, GUIDES.deskMatching];
+  } else if (/liquid-glass|depth|iphone|lock-screen|android|samsung|pixel|xiaomi|oneplus|foldable/.test(s) || group === 'Phone') {
+    tools = [TOOLS.lockScreen, TOOLS.depthCheck, TOOLS.amoled];
+    galleries = [GALLERIES.iphoneHub, GALLERIES.phoneAmoled, GALLERIES.minimalHub, GALLERIES.catAbstract];
+    guides = [GUIDES.liquidGlass, GUIDES.depthEffect, GUIDES.amoledBattery, GUIDES.lockVsHome];
+  } else if (/desk|icon|color|accent|material-you|focus|matching|light-and-dark|mac|windows/.test(s)) {
+    tools = [TOOLS.iconOrg, TOOLS.palette, TOOLS.screenRes];
+    galleries = [GALLERIES.minimalHub, GALLERIES.fourK, GALLERIES.catArch, GALLERIES.matchingHub];
+    guides = [GUIDES.deskMatching, GUIDES.desktopIcons, GUIDES.true4kQuality, GUIDES.matchingDevices];
+  } else if (/4k|slop|blurry|banding|scaling|resolution|aspect|format|hdr|tv|qhd|1440p/.test(s)) {
+    tools = [TOOLS.screenRes, TOOLS.amoled, TOOLS.iconOrg];
+    galleries = [GALLERIES.fourK, GALLERIES.fourKOled, GALLERIES.darkHub, GALLERIES.minimalHub];
+    guides = [GUIDES.true4kQuality, GUIDES.best4kSettings, GUIDES.blurryFix, GUIDES.dualVsTriple];
+  } else {
+    tools = [TOOLS.screenRes, TOOLS.palette, TOOLS.dualSplit];
+    galleries = [GALLERIES.fourK, GALLERIES.minimalHub, GALLERIES.amoled, GALLERIES.catArch];
+    guides = [GUIDES.true4kQuality, GUIDES.deskMatching, GUIDES.amoledBattery, GUIDES.dualVsTriple];
+  }
+
+  return {
+    tools: dedupeLinks(tools),
+    galleries: dedupeLinks(galleries),
+    guides: dedupeLinks(guides).filter((g) => g.href !== selfHref).slice(0, 3),
+  };
+}
+
+const TOOL_MESH: Record<string, MeshLink[]> = {
+  '/tools/amoled-black-checker/': [
+    GUIDES.amoledBattery,
+    GUIDES.oledBurnIn,
+    GUIDES.true4kQuality,
+    GALLERIES.phoneAmoled,
+    GALLERIES.amoled,
+    GALLERIES.fourKOled,
+    GALLERIES.darkHub,
+    GALLERIES.catSpace,
+  ],
+  '/tools/lock-screen-preview/': [
+    GUIDES.liquidGlass,
+    GUIDES.depthEffect,
+    GUIDES.amoledBattery,
+    GUIDES.lockVsHome,
+    GALLERIES.iphoneHub,
+    GALLERIES.phoneAmoled,
+    GALLERIES.catAbstract,
+    GALLERIES.minimalHub,
+  ],
+  '/tools/depth-effect-crop-checker/': [
+    GUIDES.liquidGlass,
+    GUIDES.depthEffect,
+    GUIDES.lockVsHome,
+    TOOLS.lockScreen,
+    GALLERIES.iphoneHub,
+    GALLERIES.minimalHub,
+    GALLERIES.catNature,
+    GALLERIES.catArch,
+  ],
+  '/tools/wallpaper-color-palette/': [
+    GUIDES.deskMatching,
+    GUIDES.true4kQuality,
+    GUIDES.desktopIcons,
+    GUIDES.matchingDevices,
+    GALLERIES.minimalHub,
+    GALLERIES.catArch,
+    GALLERIES.darkHub,
+    GALLERIES.matchingHub,
+  ],
+  '/tools/desktop-icon-organizer/': [
+    GUIDES.deskMatching,
+    GUIDES.desktopIcons,
+    GUIDES.true4kQuality,
+    TOOLS.palette,
+    GALLERIES.minimalHub,
+    GALLERIES.fourK,
+    GALLERIES.catArch,
+    GALLERIES.catAbstract,
+  ],
+  '/tools/screen-resolution/': [
+    GUIDES.true4kQuality,
+    GUIDES.dualVsTriple,
+    GUIDES.best4kSettings,
+    TOOLS.dualSplit,
+    TOOLS.tripleSplit,
+    GALLERIES.fourK,
+    GALLERIES.ultrawide,
+    GALLERIES.iphoneHub,
+  ],
+};
+
+export function getToolCrossLinks(toolPath: string): MeshLink[] {
+  return dedupeLinks(
+    TOOL_MESH[toolPath] ?? [GUIDES.true4kQuality, GUIDES.deskMatching, GALLERIES.fourK, GALLERIES.minimalHub],
+  );
+}
+
+const HUB_MESH: Record<string, MeshLink[]> = {
+  '/amoled/': [
+    TOOLS.amoled,
+    TOOLS.lockScreen,
+    GUIDES.amoledBattery,
+    GUIDES.oledBurnIn,
+    GALLERIES.phoneAmoled,
+    GALLERIES.fourKOled,
+    GALLERIES.darkHub,
+    GALLERIES.catSpace,
+  ],
+  '/dark/': [
+    TOOLS.amoled,
+    TOOLS.palette,
+    GUIDES.amoledBattery,
+    GUIDES.deskMatching,
+    GUIDES.true4kQuality,
+    GALLERIES.amoled,
+    GALLERIES.fourKOled,
+    GALLERIES.catSpace,
+  ],
+  '/minimal/': [
+    TOOLS.iconOrg,
+    TOOLS.palette,
+    TOOLS.lockScreen,
+    GUIDES.deskMatching,
+    GUIDES.liquidGlass,
+    GALLERIES.catArch,
+    GALLERIES.catAbstract,
+  ],
+  '/ultrawide/': [
+    TOOLS.dualSplit,
+    TOOLS.tripleSplit,
+    TOOLS.screenRes,
+    GUIDES.dualVsTriple,
+    GUIDES.tripleSetup,
+    GUIDES.deskMatching,
+    GALLERIES.dualHub,
+    GALLERIES.catNature,
+  ],
+  '/4k/': [
+    TOOLS.screenRes,
+    TOOLS.iconOrg,
+    TOOLS.palette,
+    GUIDES.true4kQuality,
+    GUIDES.deskMatching,
+    GUIDES.dualVsTriple,
+    GALLERIES.fourKOled,
+    GALLERIES.minimalHub,
+  ],
+  '/iphone/': [
+    TOOLS.lockScreen,
+    TOOLS.depthCheck,
+    TOOLS.amoled,
+    GUIDES.liquidGlass,
+    GUIDES.depthEffect,
+    GUIDES.amoledBattery,
+    GALLERIES.phoneAmoled,
+    GALLERIES.catAbstract,
+  ],
+};
+
+export function getHubCrossLinks(hubPath: string): MeshLink[] {
+  return dedupeLinks(HUB_MESH[hubPath] ?? [TOOLS.screenRes, GUIDES.true4kQuality, GALLERIES.fourK]).filter(
+    (link) => link.href !== hubPath,
+  );
+}

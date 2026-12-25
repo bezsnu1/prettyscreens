@@ -6,6 +6,7 @@ import ToolsSwitcher from '../../components/ToolsSwitcher.astro';
 import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
 import { SITE } from '../../site.config.mjs';
 import { curateOrder, getBrowseWallpapers, img, isCodeArt, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
+import { buildWebApplicationJsonLd, getToolCrossLinks } from '../../lib/seo-mesh';
 
 const seoEntry = (await getEntry('toolCopy', 'tools-desktop-icon-organizer'))!;
 const pool = curateOrder(
@@ -33,6 +34,7 @@ const samples = pool.map((w) => ({
 
 const ogImage = pool[0]?.data.preview ? img(pool[0].data.preview) : '/og-4k.png';
 const pageUrl = new URL('/tools/desktop-icon-organizer/', Astro.site).href;
+const relatedMesh = getToolCrossLinks('/tools/desktop-icon-organizer/');
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -43,17 +45,18 @@ const jsonLd = [
       { '@type': 'ListItem', position: 3, name: 'Desktop Icon Organizer', item: pageUrl },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: 'Desktop Icon Organizer Wallpaper Maker',
-    url: pageUrl,
+  buildWebApplicationJsonLd(Astro.site, {
+    path: '/tools/desktop-icon-organizer/',
+    name: `${SITE.name} Desktop Icon Organizer Wallpaper Maker`,
+    description: seoEntry.data.description,
     applicationCategory: 'DesignApplication',
-    operatingSystem: 'Any (web browser)',
-    isAccessibleForFree: true,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
-  },
+    featureList: [
+      'Custom 4-zone desktop icon shelf layout with taskbar and Dock clearance',
+      'Minimal Dark, OLED Black, Warm Beige, Sage, and Dark Academia themes',
+      '4K, QHD 1440p, and MacBook Retina lossless PNG export',
+    ],
+    relatedLinks: relatedMesh,
+  }),
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -170,6 +173,19 @@ const jsonLd = [
         ))}
       </div>
     </div>
+  </section>
+
+  <section class="device-guide-box prose" style="margin-top:2rem;" aria-labelledby="org-guides-heading">
+    <h2 id="org-guides-heading">Minimalist desk setup guides &amp; galleries</h2>
+    <p>
+      Coordinate your organized desktop with matching desk materials, coding color palettes, and verified true-4K backgrounds.
+    </p>
+    <ul class="chips" style="margin-top:0.85rem;">
+      {relatedMesh.map((link) => (
+        <li><a href={link.href}>{link.label}</a></li>
+      ))}
+      <li><a href="/tools/">All free local wallpaper tools</a></li>
+    </ul>
   </section>
 
   <ToolSeoArticle entry={seoEntry} faqId="faq-desktop-icon-organizer" />

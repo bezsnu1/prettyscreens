@@ -1,0 +1,147 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  buildCollectionPageJsonLd,
+  buildGuideMentions,
+  buildWebApplicationJsonLd,
+  getCategoryCrossLinks,
+  getGuideCrossLinks,
+  getHubCrossLinks,
+  getToolCrossLinks,
+  organizationId,
+  toolEntityId,
+  websiteId,
+} from '../src/lib/seo-mesh.ts';
+
+const SITE = new URL('https://prettyscreens.com');
+
+test('getCategoryCrossLinks returns tools and guides for every active browse category', () => {
+  const categories = ['dark', 'minimal', 'architecture', 'abstract', 'nature', 'space', 'cars', 'sports', 'motivation'];
+  for (const cat of categories) {
+    const bundle = getCategoryCrossLinks(cat);
+    assert.ok(bundle.tools.length >= 2, `${cat} should have >=2 tool links`);
+    assert.ok(bundle.guides.length >= 2, `${cat} should have >=2 guide links`);
+    for (const link of [...bundle.tools, ...bundle.guides]) {
+      assert.match(link.href, /^\/.+\/$/, `${cat} link ${link.href} must use canonical trailing slash`);
+      assert.doesNotMatch(link.href, /\/resolution\/(5760x1080|7680x1440)\//, 'must not link to unbuilt 48:9 resolution routes');
+    }
+  }
+});
+
+test('getGuideCrossLinks excludes self-links and maps every new Wave 2 guide cleanly', () => {
+  const cases = [
+    { slug: 'best-true-black-amoled-wallpapers-battery-life', group: 'Phone', expectTool: '/tools/amoled-black-checker/' },
+    { slug: 'dual-vs-triple-monitor-wallpaper-setup-guide', group: 'Desktop', expectTool: '/tools/triple-monitor-splitter/' },
+    { slug: 'minimalist-desk-setup-wallpaper-matching', group: 'Desktop', expectTool: '/tools/wallpaper-color-palette/' },
+    { slug: 'ios-26-liquid-glass-spatial-lock-screen-wallpapers', group: 'Phone', expectTool: '/tools/lock-screen-preview/' },
+    { slug: 'how-to-spot-true-4k-avoid-ai-slop-wallpapers', group: 'Tips', expectTool: '/tools/screen-resolution/' },
+  ];
+  for (const c of cases) {
+    const bundle = getGuideCrossLinks(c.slug, c.group);
+    assert.ok(bundle.tools.some((t) => t.href === c.expectTool), `${c.slug} should include ${c.expectTool}`);
+    assert.ok(bundle.galleries.length >= 3, `${c.slug} should include >=3 gallery links`);
+    assert.ok(bundle.guides.length >= 2, `${c.slug} should include >=2 sibling guide links`);
+    assert.ok(
+      bundle.guides.every((g) => g.href !== `/guides/${c.slug}/`),
+      `${c.slug} must not self-link in related guides`,
+    );
+  }
+});
+
+test('buildWebApplicationJsonLd emits linked @id, publisher, isPartOf, and isRelatedTo', () => {
+  const related = getToolCrossLinks('/tools/amoled-black-checker/');
+  const schema = buildWebApplicationJsonLd(SITE, {
+    path: '/tools/amoled-black-checker/',
+    name: 'AMOLED True Black % Checker',
+    description: 'Check true #000000 black pixels locally.',
+    applicationCategory: 'UtilitiesApplication',
+    featureList: ['Exact #000000 true-black percentage readout'],
+    relatedLinks: related,
+  });
+
+  assert.equal(schema['@type'], 'WebApplication');
+  assert.equal(schema['@id'], toolEntityId(SITE, '/tools/amoled-black-checker/'));
+  assert.equal(schema.isPartOf['@id'], websiteId(SITE));
+  assert.equal(schema.publisher['@id'], organizationId(SITE));
+  assert.equal(schema.inLanguage, 'en');
+  assert.ok(Array.isArray(schema.isRelatedTo) && schema.isRelatedTo.length >= 4);
+  assert.ok(schema.isRelatedTo.every((n) => n['@type'] === 'WebPage' && n.url.startsWith('https://prettyscreens.com/')));
+});
+
+test('buildCollectionPageJsonLd emits linked @id, publisher, isPartOf, and deduplicated relatedLink', () => {
+  const hubLinks = getHubCrossLinks('/amoled/');
+  const schema = buildCollectionPageJsonLd(SITE, {
+    path: '/amoled/',
+    name: 'True Black AMOLED & OLED Wallpapers',
+    description: 'Curated OLED backgrounds.',
+    numberOfItems: 42,
+    items: [{ url: 'https://prettyscreens.com/wallpaper/sample/', name: 'Sample' }],
+    relatedHrefs: [...hubLinks.map((l) => l.href), hubLinks[0].href],
+  });
+
+  assert.equal(schema['@type'], 'CollectionPage');
+  assert.equal(schema['@id'], 'https://prettyscreens.com/amoled/#collection');
+  assert.equal(schema.isPartOf['@id'], websiteId(SITE));
+  assert.equal(schema.publisher['@id'], organizationId(SITE));
+  assert.equal(schema.relatedLink.length, hubLinks.length, 'relatedLink should deduplicate URLs');
+});
+
+test('buildGuideMentions links Article nodes to WebApplication and CollectionPage @ids', () => {
+  const bundle = getGuideCrossLinks('dual-vs-triple-monitor-wallpaper-setup-guide', 'Desktop');
+  const mentions = buildGuideMentions(SITE, bundle);
+  const apps = mentions.filter((m) => m['@type'] === 'WebApplication');
+  const cols = mentions.filter((m) => m['@type'] === 'CollectionPage');
+  assert.equal(apps.length, bundle.tools.length);
+  assert.equal(cols.length, bundle.galleries.length);
+  assert.ok(apps.every((a) => String(a['@id']).endsWith('#app')));
+  assert.ok(cols.every((c) => String(c['@id']).endsWith('#collection')));
+});
+
+test('seo-mesh never emits non-canonical /category/dark/ or /category/minimal/ URLs or hub self-links', () => {
+  const hubs = ['/amoled/', '/dark/', '/minimal/', '/ultrawide/', '/4k/', '/iphone/'];
+  for (const h of hubs) {
+    const links = getHubCrossLinks(h);
+    assert.ok(links.every((l) => l.href !== h), `${h} must not self-link`);
+    for (const l of links) {
+      assert.doesNotMatch(l.href, /^\/category\/(dark|minimal)\/$/, `non-canonical category href: ${l.href}`);
+    }
+  }
+  const tools = [
+    '/tools/amoled-black-checker/',
+    '/tools/lock-screen-preview/',
+    '/tools/depth-effect-crop-checker/',
+    '/tools/wallpaper-color-palette/',
+    '/tools/desktop-icon-organizer/',
+    '/tools/screen-resolution/',
+  ];
+  for (const t of tools) {
+    for (const l of getToolCrossLinks(t)) {
+      assert.doesNotMatch(l.href, /^\/category\/(dark|minimal)\/$/, `non-canonical category href on ${t}: ${l.href}`);
+    }
+  }
+});
+
+test('500 bestseller blueprints JSON passes structural uniqueness & format invariants', () => {
+  const bpPath = path.join(process.cwd(), 'scripts/wallpaper-factory/bestseller_blueprints.json');
+  const data = JSON.parse(fs.readFileSync(bpPath, 'utf8'));
+  assert.equal(data.summary.total_blueprints, 500);
+  assert.equal(data.blueprints.length, 500);
+  assert.equal(data.setup_packs.length, 32);
+  assert.equal(data.summary.flagship_5_format_packs, 12);
+  assert.equal(data.summary.commercial_3_4_format_packs, 20);
+
+  const slugs = new Set();
+  const titles = new Set();
+  for (const bp of data.blueprints) {
+    assert.ok(!slugs.has(bp.slug), `duplicate slug: ${bp.slug}`);
+    assert.ok(!titles.has(bp.title.toLowerCase()), `duplicate title: ${bp.title}`);
+    assert.ok(bp.title.length >= 30 && bp.title.length <= 60, `title length out of bounds: ${bp.slug}`);
+    assert.ok(!/\bwallpapers?\b/i.test(bp.title), `title contains "wallpaper": ${bp.slug}`);
+    assert.ok(bp.description.length >= 120 && bp.description.length <= 160, `description length out of bounds: ${bp.slug}`);
+    assert.ok(bp.tags.length >= 5 && bp.tags.length <= 8, `tags length out of bounds: ${bp.slug}`);
+    slugs.add(bp.slug);
+    titles.add(bp.title.toLowerCase());
+  }
+});

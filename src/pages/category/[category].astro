@@ -7,6 +7,7 @@ import { getIndexableTagSlugs, MIN_INDEXABLE_TAG_COUNT } from '../../lib/tags';
 import { tagHref } from '../../lib/theme-pages';
 import { isTrue4kWallpaper } from '../../lib/wallpaper-predicates.mjs';
 import { buildCategoryCtrDescription, CATEGORY_SEO_TITLES, getBuilt4kHubs, getBuiltPhoneHubs } from '../../lib/seo-hubs';
+import { buildCollectionPageJsonLd, getCategoryCrossLinks } from '../../lib/seo-mesh';
 
 export async function getStaticPaths() {
   const all = await getWallpapers();
@@ -99,6 +100,7 @@ const thin = items.length < 5;
 
 const pageUrl = new URL(`/category/${catSlug}/`, Astro.site).href;
 const pageDescription = buildCategoryCtrDescription(name, items.length, count4k);
+const categoryMesh = getCategoryCrossLinks(name);
 
 const jsonLd = [
   {
@@ -110,24 +112,23 @@ const jsonLd = [
       { '@type': 'ListItem', position: 3, name: label, item: pageUrl },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
+  buildCollectionPageJsonLd(Astro.site, {
+    path: `/category/${catSlug}/`,
     name: `${label} Wallpapers`,
     description: pageDescription,
-    url: pageUrl,
-    mainEntity: {
-      '@type': 'ItemList',
-      numberOfItems: items.length,
-      itemListElement: items.slice(0, 20).map((w, i) => ({
-        '@type': 'ListItem',
-        position: i + 1,
-        url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
-        name: w.data.title,
-        image: new URL(img(w.data.thumb), Astro.site).href,
-      })),
-    },
-  },
+    numberOfItems: items.length,
+    items: items.slice(0, 20).map((w) => ({
+      url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
+      name: w.data.title,
+      image: new URL(img(w.data.thumb), Astro.site).href,
+    })),
+    relatedHrefs: [
+      ...categoryMesh.tools.map((t) => t.href),
+      ...categoryMesh.guides.map((g) => g.href),
+      ...(active4kHub ? [`/4k/${active4kHub.hub.slug}/`] : []),
+      ...(activePhoneHub ? [`/phone/${activePhoneHub.hub.slug}/`] : []),
+    ],
+  }),
 ];
 ---
 <Base
@@ -168,6 +169,20 @@ const jsonLd = [
       </ul>
     </section>
   )}
+  <section class="device-guide-box prose" style="margin-top:2rem;" aria-labelledby="cat-tools-guides-heading">
+    <h2 id="cat-tools-guides-heading">Tools &amp; setup guides for {label.toLowerCase()} wallpapers</h2>
+    <p>
+      Verify true OLED blacks, preview lock-screen clock framing, split panoramic scenes across multiple monitors, or match desk lighting locally in your browser.
+    </p>
+    <ul class="chips" style="margin-top:0.85rem;">
+      {categoryMesh.tools.map((t) => (
+        <li><a href={t.href}>{t.label}</a></li>
+      ))}
+      {categoryMesh.guides.map((g) => (
+        <li><a href={g.href}>{g.label}</a></li>
+      ))}
+    </ul>
+  </section>
   {otherCats.length > 0 && (
     <section style="margin-top:2rem;" aria-label="Other categories">
       <h2 style="font-size:1rem;margin-bottom:0.65rem;">More categories</h2>

@@ -4,6 +4,7 @@ import Grid from '../components/Grid.astro';
 import HubColorLinks from '../components/HubColorLinks.astro';
 import Ad from '../components/Ad.astro';
 import { getBrowseWallpapers, img } from '../lib/utils';
+import { buildCollectionPageJsonLd, getHubCrossLinks } from '../lib/seo-mesh';
 
 const all = await getBrowseWallpapers();
 const isDarkHex = (hex: string) => {
@@ -22,6 +23,9 @@ const items = all.filter(
     isDarkHex(w.data.color),
 );
 const pageUrl = new URL('/dark/', Astro.site).href;
+const pageDesc =
+  'Free dark aesthetic and low-glare dark mode wallpapers in true 4K and QHD+. Crisp icon contrast, OLED-friendly deep shadows, zero watermarks or sign-up.';
+const hubMesh = getHubCrossLinks('/dark/');
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -31,27 +35,22 @@ const jsonLd = [
       { '@type': 'ListItem', position: 2, name: 'Dark Wallpapers', item: pageUrl },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
+  buildCollectionPageJsonLd(Astro.site, {
+    path: '/dark/',
     name: 'Dark Mode 4K Desktop & Phone Wallpapers',
-    url: pageUrl,
-    mainEntity: {
-      '@type': 'ItemList',
-      numberOfItems: items.length,
-      itemListElement: items.slice(0, 20).map((w, i) => ({
-        '@type': 'ListItem',
-        position: i + 1,
-        url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
-        name: w.data.title,
-      })),
-    },
-  },
+    description: pageDesc,
+    numberOfItems: items.length,
+    items: items.slice(0, 20).map((w) => ({
+      url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
+      name: w.data.title,
+    })),
+    relatedHrefs: hubMesh.map((l) => l.href),
+  }),
 ];
 ---
 <Base
   title="Dark Aesthetic & OLED 4K Wallpapers – Desktop & Phone"
-  description="Free dark aesthetic and low-glare dark mode wallpapers in true 4K and QHD+. Crisp icon contrast, OLED-friendly deep shadows, zero watermarks or sign-up."
+  description={pageDesc}
   image={items[0] ? img(items[0].data.preview) : undefined}
   jsonLd={jsonLd}
 >
@@ -66,7 +65,7 @@ const jsonLd = [
     <span class="section-count">{items.length} low-glare backgrounds</span>
   </div>
   <p class="muted prose">
-    Deep charcoal, midnight blue, and obsidian wallpapers that cut screen glare during late-night sessions and pair naturally with dark OS themes. Looking for pitch-black OLED pixels? Check our <a href="/amoled/">AMOLED hub</a> and <a href="/guides/oled-burn-in/">OLED battery guide</a>. Reading at night? See <a href="/guides/wallpaper-eye-comfort-night/">wallpapers and eye comfort at night</a>.
+    Deep charcoal, midnight blue, and obsidian wallpapers that cut screen glare during late-night sessions and pair naturally with dark OS themes. Looking for pitch-black OLED pixels? Check our <a href="/amoled/">AMOLED hub</a> and <a href="/guides/best-true-black-amoled-wallpapers-battery-life/">True Black AMOLED Battery Guide</a>. Reading at night? See <a href="/guides/wallpaper-eye-comfort-night/">wallpapers and eye comfort at night</a>.
   </p>
 
   <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />
@@ -74,8 +73,13 @@ const jsonLd = [
   <section class="device-guide-box prose" aria-labelledby="dark-tip-heading">
     <h2 id="dark-tip-heading">Choosing a dark wallpaper that stays readable</h2>
     <p>
-      Dark does not have to mean black. Charcoal and midnight blue keep a little shape in the shadows, so icons and widgets still separate from the background, while pure black suits OLED phones and a dark lock-screen clock. On a desktop, pick a picture with the brightest area away from your icon columns. On a phone, keep the top third calm so the clock stays sharp. Prefer a flat look? Try <a href="/minimal/">minimalist wallpapers</a>, or make your own in the <a href="/create/">Wallpaper Maker</a>.
+      Dark does not have to mean black. Charcoal and midnight blue keep a little shape in the shadows, so icons and widgets still separate from the background, while pure black suits OLED phones and a dark lock-screen clock. Check exact true-black coverage in our <a href="/tools/amoled-black-checker/">AMOLED Black Checker</a>, extract matching desk HEX codes with the <a href="/tools/wallpaper-color-palette/">Color Palette Extractor</a>, or try <a href="/minimal/">minimalist wallpapers</a>.
     </p>
+    <ul class="chips" style="margin-top:0.85rem;">
+      {hubMesh.map((link) => (
+        <li><a href={link.href}>{link.label}</a></li>
+      ))}
+    </ul>
   </section>
 
   <HubColorLinks families={['black', 'gray', 'blue', 'purple', 'green']} links={[{ href: '/amoled/', label: 'AMOLED' }, { href: '/light/', label: 'Light' }, { href: '/minimal/', label: 'Minimalist' }]} />

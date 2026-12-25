@@ -6,6 +6,7 @@ import ToolsSwitcher from '../../components/ToolsSwitcher.astro';
 import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
 import { SITE } from '../../site.config.mjs';
 import { curateOrder, getBrowseWallpapers, img, isCodeArt, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
+import { buildWebApplicationJsonLd, getToolCrossLinks } from '../../lib/seo-mesh';
 
 const seoEntry = (await getEntry('toolCopy', 'tools-depth-effect-crop-checker'))!;
 const clearSubject = (id: string) => (/spire/.test(id) ? 3 : /lighthouse/.test(id) ? 2 : /peak|summit/.test(id) ? 1 : 0);
@@ -38,6 +39,7 @@ const samples = pool.map((w) => ({
 
 const ogImage = pool[0]?.data.preview ? img(pool[0].data.preview) : '/og-create.png';
 const pageUrl = new URL('/tools/depth-effect-crop-checker/', Astro.site).href;
+const relatedMesh = getToolCrossLinks('/tools/depth-effect-crop-checker/');
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -48,17 +50,18 @@ const jsonLd = [
       { '@type': 'ListItem', position: 3, name: 'Depth-Effect Crop Checker', item: pageUrl },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: 'Phone Lock Screen Depth-Effect Crop Checker',
-    url: pageUrl,
+  buildWebApplicationJsonLd(Astro.site, {
+    path: '/tools/depth-effect-crop-checker/',
+    name: `${SITE.name} Phone Lock Screen Depth-Effect Crop Checker`,
+    description: seoEntry.data.description,
     applicationCategory: 'DesignApplication',
-    operatingSystem: 'Any (web browser)',
-    isAccessibleForFree: true,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
-  },
+    featureList: [
+      'Live 30%–36% iOS Depth Effect & Spatial 3D crest band overlay',
+      'Exact 1320×2868 Pro Max & QHD+ zoom/pan framing with PNG export',
+      '100% browser-local processing with zero image uploads',
+    ],
+    relatedLinks: relatedMesh,
+  }),
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -168,6 +171,19 @@ const jsonLd = [
         ))}
       </div>
     </div>
+  </section>
+
+  <section class="device-guide-box prose" style="margin-top:2rem;" aria-labelledby="dep-guides-heading">
+    <h2 id="dep-guides-heading">Lock Screen Depth Effect guides &amp; galleries</h2>
+    <p>
+      Test iOS 26/27 Liquid Glass readability, verify clock placement, or browse crisp vertical subjects framed cleanly for Depth Effect.
+    </p>
+    <ul class="chips" style="margin-top:0.85rem;">
+      {relatedMesh.map((link) => (
+        <li><a href={link.href}>{link.label}</a></li>
+      ))}
+      <li><a href="/tools/">All free local wallpaper tools</a></li>
+    </ul>
   </section>
 
   <ToolSeoArticle entry={seoEntry} faqId="faq-depth-effect-crop-checker" />

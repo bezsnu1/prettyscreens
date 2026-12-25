@@ -13,6 +13,7 @@ import { SITE } from '../../site.config.mjs';
 import { curateOrder, getBrowseWallpapers, getPickWallpapers, img, type WallpaperEntry } from '../../lib/utils';
 import { resolveGuidePicks } from '../../lib/guides';
 import { resolveGuideDates } from '../../lib/guide-dates';
+import { buildGuideMentions, getGuideCrossLinks, websiteId } from '../../lib/seo-mesh';
 
 export async function getStaticPaths() {
   const [guides, browsePool, pickPool] = await Promise.all([
@@ -47,6 +48,7 @@ interface Props {
 const { guide, gridPicks, datePublished, dateModified } = Astro.props;
 const { data } = guide;
 const { Content } = await render(guide);
+const crossLinks = getGuideCrossLinks(guide.id, data.group);
 
 const siteHomeUrl = new URL('/', Astro.site).href;
 const pageUrl = new URL(`/guides/${guide.id}/`, Astro.site).href;
@@ -76,17 +78,21 @@ const jsonLd: Record<string, unknown>[] = [
   {
     '@context': 'https://schema.org',
     '@type': 'Article',
+    '@id': `${pageUrl}#article`,
     headline: data.article?.headline ?? data.title,
     description: data.article?.description ?? data.description,
+    articleSection: data.group,
     url: pageUrl,
     mainEntityOfPage: pageUrl,
     inLanguage: 'en',
     isAccessibleForFree: true,
+    isPartOf: { '@id': websiteId(Astro.site) },
     image: articleImageUrl,
     datePublished,
     dateModified,
     author: orgRef,
     publisher: orgRef,
+    mentions: buildGuideMentions(Astro.site, crossLinks),
   },
 ];
 
@@ -159,4 +165,22 @@ const gridSectionId = data.picks?.mode === 'grid' ? (data.picks.sectionId ?? 'pi
   )}
 
   {data.picks?.mode === 'matching-pairs' && <GuideMatchingPairs count={data.picks.count} />}
+
+  <section class="device-guide-box prose" style="margin-top:2rem;" aria-labelledby="guide-mesh-heading">
+    <h2 id="guide-mesh-heading">Related tools, galleries &amp; setup guides</h2>
+    <p>
+      Test your wallpaper framing locally in your browser, browse curated galleries for this setup, or continue with a related guide.
+    </p>
+    <ul class="chips" style="margin-top:0.85rem;">
+      {crossLinks.tools.map((t) => (
+        <li><a href={t.href}>{t.label}</a></li>
+      ))}
+      {crossLinks.galleries.map((g) => (
+        <li><a href={g.href}>{g.label}</a></li>
+      ))}
+      {crossLinks.guides.map((g) => (
+        <li><a href={g.href}>{g.label}</a></li>
+      ))}
+    </ul>
+  </section>
 </Base>

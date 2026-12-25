@@ -6,6 +6,7 @@ import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
 import HubFaq from '../../components/HubFaq.astro';
 import { curateOrder, getBrowseWallpapers, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
 import { isTrue4kWallpaper } from '../../lib/wallpaper-predicates.mjs';
+import { buildWebApplicationJsonLd, getToolCrossLinks } from '../../lib/seo-mesh';
 import { SITE } from '../../site.config.mjs';
 
 // Strict /motivation/ isolation via getBrowseWallpapers(); 6 crisp 4K desktop + 6 crisp QHD+ phone picks.
@@ -52,6 +53,7 @@ const faqs = [
 ];
 
 const pageUrl = new URL('/tools/screen-resolution/', Astro.site).href;
+const relatedMesh = getToolCrossLinks('/tools/screen-resolution/');
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -62,18 +64,19 @@ const jsonLd = [
       { '@type': 'ListItem', position: 3, name: 'Screen Resolution & Wallpaper Size Finder', item: pageUrl },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
+  buildWebApplicationJsonLd(Astro.site, {
+    path: '/tools/screen-resolution/',
     name: `${SITE.name} Screen Resolution & Wallpaper Size Finder`,
-    url: pageUrl,
-    applicationCategory: 'UtilitiesApplication',
-    operatingSystem: 'Any',
-    isAccessibleForFree: true,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     description:
       'Instantly detect your physical screen resolution, Retina/Windows DPR scaling, aspect ratio, and ideal wallpaper size locally in your browser.',
-  },
+    applicationCategory: 'UtilitiesApplication',
+    featureList: [
+      'Instant physical pixel grid and Retina/Windows DPR detection',
+      'Aspect-ratio calculation for 16:9, 21:9, 32:9, and 19.5:9 displays',
+      'Direct links to 1:1 matching resolution and device wallpaper hubs',
+    ],
+    relatedLinks: relatedMesh,
+  }),
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -197,6 +200,19 @@ const jsonLd = [
       </section>
     )}
   </div>
+
+  <section class="device-guide-box prose" style="margin-top:2rem;" aria-labelledby="sr-mesh-heading">
+    <h2 id="sr-mesh-heading">Related resolution tools, galleries &amp; quality guides</h2>
+    <p>
+      Split panoramas across dual or triple displays, verify true 4K sharpness, or jump directly to your matched wallpaper hub.
+    </p>
+    <ul class="chips" style="margin-top:0.85rem;">
+      {relatedMesh.map((link) => (
+        <li><a href={link.href}>{link.label}</a></li>
+      ))}
+      <li><a href="/tools/">All free local wallpaper tools</a></li>
+    </ul>
+  </section>
 
   <HubFaq items={faqs} id="screen-res-faq-heading" />
 
