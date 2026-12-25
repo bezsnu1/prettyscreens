@@ -21,6 +21,9 @@ export function pickPrimaryImageDownload(d: ImageSeoInput) {
   })[0];
 }
 
+/** From this ratio up a panorama spans three 16:9 monitors (48:9 = 5.33), not two (32:9 = 3.56). */
+const TRIPLE_RATIO = 4.4;
+
 /**
  * 1) Full descriptive alt for #wp-main-img, lightbox, og:image:alt, and ImageObject.name.
  * Always includes scene title + exact format/device + "Wallpaper".
@@ -37,7 +40,9 @@ export function buildImageSeoTitle(d: ImageSeoInput): string {
   const dims = `${d.width}×${d.height}`;
 
   let suffix: string;
-  if (ratio >= 3.0) {
+  if (ratio >= TRIPLE_RATIO) {
+    suffix = `48:9 Triple-Monitor Wallpaper (${dims})`;
+  } else if (ratio >= 3.0) {
     suffix = `32:9 Dual-Monitor Wallpaper (${dims})`;
   } else if (ratio >= 2.0) {
     suffix = `21:9 Ultrawide Desktop Wallpaper (${dims})`;
@@ -71,6 +76,7 @@ export function buildCardImageAlt(d: ImageSeoInput): string {
   const ratio = d.height > 0 ? d.width / d.height : 1;
   const bothAxes4k = d.width >= 3840 && d.height >= 2160;
 
+  if (ratio >= TRIPLE_RATIO) return `${title} — 48:9 Triple-Monitor Wallpaper`;
   if (ratio >= 3.0) return `${title} — 32:9 Dual-Monitor Wallpaper`;
   if (ratio >= 2.0) return `${title} — 21:9 Ultrawide Wallpaper`;
   if (d.orientation === 'portrait') {
@@ -95,7 +101,9 @@ export function buildWallpaperPageTitle(d: ImageSeoInput, maxLen = 60): string {
   const hasAmoled = /\bamoled\b/i.test(t);
 
   const suffixes =
-    ratio >= 3.0
+    ratio >= TRIPLE_RATIO
+      ? ['– 48:9 Triple-Monitor Wallpaper', '– 48:9 Triple Wallpaper', '– 48:9 Wallpaper']
+      : ratio >= 3.0
       ? ['– 32:9 Dual-Monitor Wallpaper', '– 32:9 Dual Wallpaper', '– Dual Monitor Wallpaper', '– 32:9 Wallpaper']
       : ratio >= 2.0
         ? ['– 21:9 Ultrawide Wallpaper', '– Ultrawide Wallpaper', '– 21:9 Wallpaper']
@@ -125,6 +133,9 @@ export function buildWallpaperPageTitle(d: ImageSeoInput, maxLen = 60): string {
  */
 export function buildImageFigcaption(d: ImageSeoInput): string {
   const ratio = d.height > 0 ? d.width / d.height : 1;
+  if (ratio >= TRIPLE_RATIO) {
+    return `${d.title} — free ${d.width}×${d.height} (48:9) triple-monitor wallpaper. Instant download, no watermark.`;
+  }
   if (ratio >= 3.0) {
     return `${d.title} — free ${d.width}×${d.height} (32:9) dual-monitor wallpaper. Instant download, no watermark.`;
   }

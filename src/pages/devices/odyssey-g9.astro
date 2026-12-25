@@ -7,7 +7,7 @@ import { luma } from '../../lib/collections';
 import { isAmoledWallpaper } from '../../lib/wallpaper-predicates.mjs';
 
 const all = await getBrowseWallpapers();
-const native32x9 = all.filter((w) => w.data.width >= 5120 && w.data.width / w.data.height >= 3.0);
+const native32x9 = all.filter((w) => w.data.width >= 5120 && w.data.width / w.data.height >= 3.0 && w.data.width / w.data.height < 4.4);
 const darkOled = curateOrder(native32x9.filter((w) => isAmoledWallpaper(w) || luma(w) < 60));
 const darkIds = new Set(darkOled.map((w) => w.id));
 const other32x9 = curateOrder(native32x9.filter((w) => !darkIds.has(w.id)));

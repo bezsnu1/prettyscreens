@@ -4422,6 +4422,20 @@
     "thumb.avif": 4425,
     "thumb.webp": 4914
   },
+  "dual-monitor-california-hillside-racing-circuit-dusk-32x9": {
+    "detail-2400.avif": 93226,
+    "dual-monitor-california-hillside-racing-circuit-dusk-32x9-1920x1080.jpg": 355775,
+    "dual-monitor-california-hillside-racing-circuit-dusk-32x9-2560x1080.jpg": 467050,
+    "dual-monitor-california-hillside-racing-circuit-dusk-32x9-2560x1440.jpg": 597090,
+    "dual-monitor-california-hillside-racing-circuit-dusk-32x9-3440x1440.jpg": 794767,
+    "dual-monitor-california-hillside-racing-circuit-dusk-32x9-3840x1080.jpg": 718771,
+    "dual-monitor-california-hillside-racing-circuit-dusk-32x9-5120x1440.jpg": 1369476,
+    "pin.jpg": 159099,
+    "preview.avif": 48774,
+    "preview.webp": 74524,
+    "thumb.avif": 8362,
+    "thumb.webp": 10264
+  },
   "dual-monitor-california-malibu-surfing-sunset-wave-32x9": {
     "detail-2400.avif": 147113,
     "dual-monitor-california-malibu-surfing-sunset-wave-32x9-1920x1080.jpg": 551289,
@@ -4520,6 +4534,20 @@
     "thumb.avif": 5948,
     "thumb.webp": 6356
   },
+  "dual-monitor-hoover-dam-black-canyon-sunrise-32x9": {
+    "detail-2400.avif": 118815,
+    "dual-monitor-hoover-dam-black-canyon-sunrise-32x9-1920x1080.jpg": 450945,
+    "dual-monitor-hoover-dam-black-canyon-sunrise-32x9-2560x1080.jpg": 592733,
+    "dual-monitor-hoover-dam-black-canyon-sunrise-32x9-2560x1440.jpg": 741860,
+    "dual-monitor-hoover-dam-black-canyon-sunrise-32x9-3440x1440.jpg": 1015860,
+    "dual-monitor-hoover-dam-black-canyon-sunrise-32x9-3840x1080.jpg": 934066,
+    "dual-monitor-hoover-dam-black-canyon-sunrise-32x9-5120x1440.jpg": 1785934,
+    "pin.jpg": 172595,
+    "preview.avif": 58945,
+    "preview.webp": 104870,
+    "thumb.avif": 8446,
+    "thumb.webp": 11434
+  },
   "dual-monitor-mont-saint-michel-tidal-flats-dawn-32x9": {
     "detail-2400.avif": 70537,
     "dual-monitor-mont-saint-michel-tidal-flats-dawn-32x9-1920x1080.jpg": 263590,
@@ -4561,6 +4589,20 @@
     "preview.webp": 35992,
     "thumb.avif": 5373,
     "thumb.webp": 5790
+  },
+  "dual-monitor-valletta-bastions-malta-harbor-dawn-32x9": {
+    "detail-2400.avif": 75612,
+    "dual-monitor-valletta-bastions-malta-harbor-dawn-32x9-1920x1080.jpg": 289940,
+    "dual-monitor-valletta-bastions-malta-harbor-dawn-32x9-2560x1080.jpg": 345226,
+    "dual-monitor-valletta-bastions-malta-harbor-dawn-32x9-2560x1440.jpg": 477819,
+    "dual-monitor-valletta-bastions-malta-harbor-dawn-32x9-3440x1440.jpg": 573883,
+    "dual-monitor-valletta-bastions-malta-harbor-dawn-32x9-3840x1080.jpg": 611120,
+    "dual-monitor-valletta-bastions-malta-harbor-dawn-32x9-5120x1440.jpg": 1140988,
+    "pin.jpg": 180387,
+    "preview.avif": 39921,
+    "preview.webp": 63746,
+    "thumb.avif": 7106,
+    "thumb.webp": 8562
   },
   "dual-monitor-zakynthos-navagio-limestone-cove-dawn-32x9": {
     "detail-2400.avif": 151023,
@@ -6101,6 +6143,17 @@
     "thumb.avif": 20855,
     "thumb.webp": 32014
   },
+  "grand-canyon-horseshoe-bend-colorado-sunset-triple-48x9": {
+    "detail-2400.avif": 109277,
+    "grand-canyon-horseshoe-bend-colorado-sunset-triple-48x9-1920x1080.jpg": 491525,
+    "grand-canyon-horseshoe-bend-colorado-sunset-triple-48x9-3840x1080.jpg": 970926,
+    "grand-canyon-horseshoe-bend-colorado-sunset-triple-48x9-5760x1080.jpg": 1653030,
+    "pin.jpg": 162425,
+    "preview.avif": 55378,
+    "preview.webp": 99312,
+    "thumb.avif": 8318,
+    "thumb.webp": 12116
+  },
   "graphite-90s-gt-coupe-urban-rooftop-rain-phone": {
     "graphite-90s-gt-coupe-urban-rooftop-rain-phone-1080x1920.jpg": 341125,
     "graphite-90s-gt-coupe-urban-rooftop-rain-phone-1290x2796.jpg": 564395,
@@ -7394,6 +7447,17 @@
     "thumb.avif": 19446,
     "thumb.webp": 37680
   },
+  "manhattan-skyline-aerial-golden-hour-35mm-4k": {
+    "detail-2400.avif": 247816,
+    "manhattan-skyline-aerial-golden-hour-35mm-4k-1920x1080.jpg": 528668,
+    "manhattan-skyline-aerial-golden-hour-35mm-4k-2560x1440.jpg": 909737,
+    "manhattan-skyline-aerial-golden-hour-35mm-4k-3840x2160.jpg": 2154266,
+    "pin.jpg": 183409,
+    "preview.avif": 134770,
+    "preview.webp": 266084,
+    "thumb.avif": 17820,
+    "thumb.webp": 27574
+  },
   "mars-rust-crescent-dust-canyon-amoled-phone": {
     "hero-1200.avif": 12048,
     "hero-900.avif": 6987,
@@ -8076,6 +8140,19 @@
     "thumb.avif": 1176,
     "thumb.webp": 1092
   },
+  "minimal-red-namib-dune-s-curve-shadow-phone": {
+    "hero-1200.avif": 27544,
+    "hero-900.avif": 18569,
+    "minimal-red-namib-dune-s-curve-shadow-phone-1080x1920.jpg": 143960,
+    "minimal-red-namib-dune-s-curve-shadow-phone-1290x2796.jpg": 205744,
+    "minimal-red-namib-dune-s-curve-shadow-phone-1440x2560.jpg": 231970,
+    "minimal-red-namib-dune-s-curve-shadow-phone-original.jpg": 274750,
+    "pin.jpg": 77527,
+    "preview.avif": 60200,
+    "preview.webp": 88356,
+    "thumb.avif": 16152,
+    "thumb.webp": 18010
+  },
   "minimal-sage-mist-layered-hills-4k": {
     "detail-2400.avif": 5199,
     "minimal-sage-mist-layered-hills-4k-1920x1080.jpg": 20459,
@@ -8412,6 +8489,19 @@
     "preview.webp": 224892,
     "thumb.avif": 34584,
     "thumb.webp": 42996
+  },
+  "modern-black-carbon-skis-alpine-terrace-snow-phone": {
+    "hero-1200.avif": 116905,
+    "hero-900.avif": 71364,
+    "modern-black-carbon-skis-alpine-terrace-snow-phone-1080x1920.jpg": 426393,
+    "modern-black-carbon-skis-alpine-terrace-snow-phone-1290x2796.jpg": 588643,
+    "modern-black-carbon-skis-alpine-terrace-snow-phone-1440x2560.jpg": 703683,
+    "modern-black-carbon-skis-alpine-terrace-snow-phone-original.jpg": 787051,
+    "pin.jpg": 170004,
+    "preview.avif": 255922,
+    "preview.webp": 376576,
+    "thumb.avif": 52723,
+    "thumb.webp": 82340
   },
   "modern-glass-house-ocean-cliff-blue-hour-4k": {
     "detail-2400.avif": 147568,
@@ -12925,6 +13015,19 @@
     "ultrawide-crimson-dusk-ridge-21-9-1920x1080.jpg": 22415,
     "ultrawide-crimson-dusk-ridge-21-9-2560x1440.jpg": 32744,
     "ultrawide-crimson-dusk-ridge-21-9-original.jpg": 51013
+  },
+  "ultrawide-dark-burgundy-dolomites-alpenglow-peaks-21x9": {
+    "detail-2400.avif": 106024,
+    "pin.jpg": 108651,
+    "preview.avif": 59059,
+    "preview.webp": 88162,
+    "thumb.avif": 8986,
+    "thumb.webp": 9820,
+    "ultrawide-dark-burgundy-dolomites-alpenglow-peaks-21x9-1920x1080.jpg": 299697,
+    "ultrawide-dark-burgundy-dolomites-alpenglow-peaks-21x9-2560x1080.jpg": 400022,
+    "ultrawide-dark-burgundy-dolomites-alpenglow-peaks-21x9-2560x1440.jpg": 504977,
+    "ultrawide-dark-burgundy-dolomites-alpenglow-peaks-21x9-3440x1440.jpg": 679032,
+    "ultrawide-dark-burgundy-dolomites-alpenglow-peaks-21x9-original.jpg": 926974
   },
   "ultrawide-emerald-fjord-dawn-21-9": {
     "detail-2400.avif": 5775,

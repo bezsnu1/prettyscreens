@@ -1778,7 +1778,7 @@ export const STATIC_DEVICE_SUMMARIES: StaticDeviceSummary[] = [
     resolutionBadge: '5120×1440 · 32:9',
     summary: 'Exact 5120×1440 panoramas for the 49-inch G9 and OLED G9, darkest first, most with the subject to one side.',
     guideHref: '/guides/odyssey-g9-5120x1440-super-ultrawide-wallpaper/',
-    match: (w) => w.data.width >= 5120 && w.data.width / w.data.height >= 3.0,
+    match: (w) => w.data.width >= 5120 && w.data.width / w.data.height >= 3.0 && w.data.width / w.data.height < 4.4,
   },
 ];
 

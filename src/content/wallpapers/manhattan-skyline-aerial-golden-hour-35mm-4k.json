@@ -1,0 +1,51 @@
+{
+  "title": "Golden Hour Manhattan Skyline Aerial",
+  "description": "Crisp 35mm-style aerial view of Lower Manhattan skyscrapers and the calm Hudson River bathed in warm golden-hour sunlight. Classic 4K desktop vista.",
+  "category": "architecture",
+  "tags": [
+    "desktop",
+    "4k",
+    "cityscape",
+    "architecture",
+    "manhattan",
+    "sunset",
+    "aerial",
+    "warm"
+  ],
+  "color": "#080808",
+  "family": "orange",
+  "palette": [
+    "#080808",
+    "#c0c0c0",
+    "#786048",
+    "#604830",
+    "#303018"
+  ],
+  "orientation": "landscape",
+  "width": 3840,
+  "height": 2160,
+  "thumb": "/wallpapers/manhattan-skyline-aerial-golden-hour-35mm-4k/thumb.webp",
+  "preview": "/wallpapers/manhattan-skyline-aerial-golden-hour-35mm-4k/preview.webp",
+  "downloads": [
+    {
+      "label": "4K",
+      "width": 3840,
+      "height": 2160,
+      "file": "/wallpapers/manhattan-skyline-aerial-golden-hour-35mm-4k/manhattan-skyline-aerial-golden-hour-35mm-4k-3840x2160.jpg"
+    },
+    {
+      "label": "2K QHD",
+      "width": 2560,
+      "height": 1440,
+      "file": "/wallpapers/manhattan-skyline-aerial-golden-hour-35mm-4k/manhattan-skyline-aerial-golden-hour-35mm-4k-2560x1440.jpg"
+    },
+    {
+      "label": "Full HD",
+      "width": 1920,
+      "height": 1080,
+      "file": "/wallpapers/manhattan-skyline-aerial-golden-hour-35mm-4k/manhattan-skyline-aerial-golden-hour-35mm-4k-1920x1080.jpg"
+    }
+  ],
+  "added": "2026-12-25T00:33:49Z",
+  "story": "Warm late-afternoon sun washes across the dense towers of Lower Manhattan, turning glass facades and classic brick high-rises amber as the tallest tapered glass spire anchors the center skyline. Along the entire left third of the frame, the Hudson River stretches smoothly in cool slate-blue tones toward the distant horizon. That calm, open expanse of water keeps desktop icons organized and easy to scan without obscuring the city architecture."
+}

@@ -165,3 +165,24 @@ test('motivation RSS description escapes XML once (no double &amp;apos; entities
   assert.equal(out.includes('&amp;amp;'), false, 'must never double-escape ampersands');
   assert.match(out, /Seneca&apos;s reminder &amp; focus/);
 });
+
+test('48:9 triple-monitor panoramas are never labelled as 32:9 dual-monitor', () => {
+  const triple = {
+    title: 'Horseshoe Bend Canyon at Sunset Glow',
+    width: 5760,
+    height: 1080,
+    orientation: 'landscape',
+    category: 'nature',
+    tags: ['triple-monitor', '48-9'],
+  };
+  assert.equal(
+    buildImageSeoTitle(triple),
+    'Horseshoe Bend Canyon at Sunset Glow — 48:9 Triple-Monitor Wallpaper (5760×1080)',
+  );
+  assert.equal(buildCardImageAlt(triple), 'Horseshoe Bend Canyon at Sunset Glow — 48:9 Triple-Monitor Wallpaper');
+  assert.match(buildImageFigcaption(triple), /5760×1080 \(48:9\) triple-monitor wallpaper/);
+
+  const pageTitle = buildWallpaperPageTitle(triple);
+  assert.ok(pageTitle.length <= 60, `Expected <= 60, got ${pageTitle.length}: ${pageTitle}`);
+  assert.match(pageTitle, /48:9 Triple Wallpaper$/);
+});
