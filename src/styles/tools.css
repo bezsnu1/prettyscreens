@@ -1019,8 +1019,9 @@ html[data-theme='light'] .split-sharp-toggle[aria-pressed='true'] {
   font-size: 0.8rem;
 }
 
-.split-picker-search:focus {
-  outline: none;
+.split-picker-search:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
   border-color: var(--brand);
 }
 
@@ -1937,12 +1938,23 @@ html[data-theme='light'] .am-grade-badge.is-warn { color: #92400e; }
 }
 
 @media (max-width: 420px) {
+  .vb-stage-col,
+  .vb-controls,
+  .vb-card {
+    min-width: 0;
+    max-width: 100%;
+  }
   .vb-card {
     padding: 0.85rem;
   }
   .vb-seg-grid .split-pill {
     padding: 0.45rem 0.55rem;
   }
+}
+
+.vb-canvas:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {

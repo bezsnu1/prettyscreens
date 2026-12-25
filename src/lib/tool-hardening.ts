@@ -1,0 +1,289 @@
+// Shared client-side security, file validation, XSS sanitization, ObjectURL lifecycle,
+// and Canvas performance helpers used across all 12 PrettyScreens browser tools.
+
+export const MAX_LOCAL_IMAGE_BYTES = 25 * 1024 * 1024; // 25 MB hard cap to prevent browser OOM / DoS
+export const MAX_IMAGE_EDGE_PX = 16384;
+export const MAX_IMAGE_TOTAL_PIXELS = 80_000_000; // 80 MP decompression-bomb guard
+export const SAFE_IMAGE_ACCEPT = 'image/png,image/jpeg,image/webp,image/avif,image/gif';
+
+export const ALLOWED_IMAGE_MIME_TYPES = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/jpg',
+  'image/webp',
+  'image/avif',
+  'image/gif',
+]);
+
+const ALLOWED_IMAGE_EXT_RE = /\.(png|jpe?g|webp|avif|gif)$/i;
+const BLOCKED_SVG_RE = /\.svgz?$/i;
+
+export interface FileLike {
+  name: string;
+  type: string;
+  size: number;
+}
+
+export type FileValidationResult =
+  | { ok: true; safeName: string }
+  | { ok: false; code: 'missing' | 'svg' | 'mime' | 'empty' | 'too_large'; reason: string };
+
+/**
+ * Escapes all 5 HTML special characters (&, <, >, ", ') for safe template interpolation.
+ */
+export function escapeHtml(raw: unknown): string {
+  return String(raw ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * Strictly validates a wallpaper/preset slug from URL query parameters (?slug=, ?bg=, ?preset=).
+ * Rejects XSS payloads, path traversal, protocol prefixes, whitespace, and oversized strings.
+ */
+export function sanitizeSlugParam(raw: unknown, maxLen = 120): string {
+  const s = String(raw ?? '').trim();
+  if (!s || s.length > maxLen) return '';
+  if (!/^[a-z0-9][a-z0-9-]*$/i.test(s)) return '';
+  return s.toLowerCase();
+}
+
+/**
+ * Sanitizes a free-text display label passed via URL query params (?label=) or local filename.
+ * Strips control chars and HTML/quote metacharacters to guarantee zero XSS or attribute breakout.
+ */
+export function sanitizeLabelParam(raw: unknown, maxLen = 28, fallback = ''): string {
+  const cleaned = String(raw ?? '')
+    .replace(/[\u0000-\u001F\u007F<>`"'\\]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen)
+    .trim();
+  return cleaned || fallback;
+}
+
+/**
+ * Parses and clamps a numeric pixel dimension from untrusted URL parameters (?w=, ?h=).
+ */
+export function sanitizePixelDimParam(raw: unknown, fallback: number, min = 320, max = 11520): number {
+  const str = String(raw ?? '').trim();
+  if (!/^\d{1,6}(\.\d+)?$/.test(str)) return fallback;
+  const num = Number(str);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.max(min, Math.min(max, Math.round(num)));
+}
+
+/**
+ * Validates URLs before writing them into href/src attributes.
+ * Blocks javascript:, data:, vbscript:, and protocol-relative //evil.com URLs.
+ */
+export function sanitizeSafeUrl(raw: unknown, options: { allowBlob?: boolean } = {}): string {
+  const s = String(raw ?? '').trim();
+  if (!s || /[\u0000-\u001F\u007F]/.test(s)) return '';
+  if (s.startsWith('/') && !s.startsWith('//')) return s;
+  if (/^https?:\/\//i.test(s)) return s;
+  if (options.allowBlob && /^blob:/i.test(s)) return s;
+  return '';
+}
+
+/**
+ * Sanitizes a download filename stem so local filenames cannot inject path separators or control chars.
+ */
+export function sanitizeDownloadFilename(raw: unknown, fallback = 'wallpaper'): string {
+  const stem = String(raw ?? '')
+    .replace(/\.[^./\\]+$/, '')
+    .replace(/[^a-z0-9-_]+/gi, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .toLowerCase()
+    .slice(0, 80);
+  return stem || fallback;
+}
+
+/**
+ * Validates a locally uploaded image file before calling URL.createObjectURL().
+ * Blocks SVG (image/svg+xml), non-raster files, empty files, and >25 MB DoS payloads.
+ */
+export function validateLocalImageFile(
+  file: FileLike | null | undefined,
+  maxBytes = MAX_LOCAL_IMAGE_BYTES,
+): FileValidationResult {
+  if (!file) {
+    return { ok: false, code: 'missing', reason: 'No image file was selected.' };
+  }
+  const mime = String(file.type || '').trim().toLowerCase();
+  const name = String(file.name || '').trim();
+
+  if (mime === 'image/svg+xml' || BLOCKED_SVG_RE.test(name)) {
+    return {
+      ok: false,
+      code: 'svg',
+      reason: 'SVG files are blocked for security. Please upload a raster PNG, JPG, WebP, or AVIF image.',
+    };
+  }
+
+  const mimeAllowed = mime ? ALLOWED_IMAGE_MIME_TYPES.has(mime) : ALLOWED_IMAGE_EXT_RE.test(name);
+  if (!mimeAllowed) {
+    return {
+      ok: false,
+      code: 'mime',
+      reason: 'Unsupported file type. Please choose a PNG, JPG, WebP, or AVIF image.',
+    };
+  }
+
+  if (!Number.isFinite(file.size) || file.size <= 0) {
+    return { ok: false, code: 'empty', reason: 'That image file appears to be empty.' };
+  }
+
+  if (file.size > maxBytes) {
+    const mb = Math.round(maxBytes / (1024 * 1024));
+    return {
+      ok: false,
+      code: 'too_large',
+      reason: `Image is too large (max ${mb} MB) to process safely in the browser.`,
+    };
+  }
+
+  const safeName = sanitizeLabelParam(name, 80, 'local-image');
+  return { ok: true, safeName };
+}
+
+/**
+ * Guards decoded HTMLImageElement dimensions against decompression bombs before Canvas allocation.
+ */
+export function validateDecodedImageDimensions(
+  width: number,
+  height: number,
+  maxEdge = MAX_IMAGE_EDGE_PX,
+  maxPixels = MAX_IMAGE_TOTAL_PIXELS,
+): { ok: true } | { ok: false; reason: string } {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    return { ok: false, reason: 'Image has invalid dimensions.' };
+  }
+  if (width > maxEdge || height > maxEdge || width * height > maxPixels) {
+    return {
+      ok: false,
+      reason: `Image resolution (${width}×${height}) exceeds the safe browser Canvas limit (${Math.round(maxPixels / 1_000_000)} MP).`,
+    };
+  }
+  return { ok: true };
+}
+
+/**
+ * Zero-leak ObjectURL lifecycle tracker for single-slot or multi-slot local uploads.
+ * Automatically revokes replaced URLs immediately and cleans everything on pagehide/beforeunload.
+ */
+export interface ObjectUrlManager {
+  /** Creates a new upload ObjectURL for a named slot, revoking any previous URL in that slot. */
+  replace(file: Blob, slot?: string): string;
+  /** Explicitly revokes one slot's ObjectURL. */
+  revokeSlot(slot?: string): void;
+  /** Revokes all tracked ObjectURLs (call on pagehide / beforeunload). */
+  revokeAll(): void;
+}
+
+export function createObjectUrlManager(): ObjectUrlManager {
+  const slots = new Map<string, string>();
+
+  const revokeUrl = (url: string) => {
+    try {
+      URL.revokeObjectURL(url);
+    } catch {
+      /* ignore already-revoked URLs */
+    }
+  };
+
+  const manager: ObjectUrlManager = {
+    replace(file: Blob, slot = 'default'): string {
+      const prev = slots.get(slot);
+      if (prev) revokeUrl(prev);
+      const next = URL.createObjectURL(file);
+      slots.set(slot, next);
+      return next;
+    },
+    revokeSlot(slot = 'default'): void {
+      const prev = slots.get(slot);
+      if (prev) {
+        revokeUrl(prev);
+        slots.delete(slot);
+      }
+    },
+    revokeAll(): void {
+      for (const u of slots.values()) revokeUrl(u);
+      slots.clear();
+    },
+  };
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pagehide', () => manager.revokeAll());
+  }
+
+  return manager;
+}
+
+/**
+ * Creates a safe download anchor for a Blob and guarantees URL.revokeObjectURL runs afterward.
+ */
+export function triggerSafeBlobDownload(blob: Blob, filename: string, revokeDelayMs = 5000): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => {
+    try {
+      URL.revokeObjectURL(url);
+    } catch {
+      /* noop */
+    }
+  }, revokeDelayMs);
+}
+
+/**
+ * Coalesces rapid slider / pointermove / wheel callbacks into at most 1 render per animation frame.
+ */
+export function createRafScheduler(fn: () => void): { schedule: () => void; cancel: () => void } {
+  let rafId = 0;
+  return {
+    schedule() {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        fn();
+      });
+    },
+    cancel() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    },
+  };
+}
+
+/**
+ * Yields one browser paint frame so status updates and disabled buttons paint before heavy Canvas work.
+ */
+export function yieldToMain(): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => window.setTimeout(resolve, 0));
+    } else {
+      setTimeout(resolve, 0);
+    }
+  });
+}
+
+/**
+ * Immediately releases backing-store RAM of an offscreen HTMLCanvasElement.
+ */
+export function releaseCanvas(canvas: HTMLCanvasElement | null | undefined): void {
+  if (!canvas) return;
+  canvas.width = 0;
+  canvas.height = 0;
+}

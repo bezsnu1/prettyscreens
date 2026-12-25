@@ -170,7 +170,7 @@ const jsonLd = [
       <div class="vb-stage-col">
         <div class="vb-stage-bar">
           <div class="vb-stage-actions">
-            <input id="cc-file" type="file" accept="image/*" hidden />
+            <input id="cc-file" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" hidden />
             <button type="button" class="split-pill" id="cc-upload-btn">Upload local image</button>
             <button type="button" class="split-pill" id="cc-reset-btn">Reset framing</button>
             <a id="cc-rgb-link" class="split-pill cc-rgb-link" href="/tools/desk-rgb-theme-matcher/">Match Desk RGB &amp; Theme →</a>
@@ -184,8 +184,9 @@ const jsonLd = [
             class="vb-canvas cc-canvas"
             width="840"
             height="360"
+            tabindex="0"
             role="img"
-            aria-label="Interactive multi-monitor wallpaper crop preview with bezel and safe-zone guides"
+            aria-label="Interactive multi-monitor wallpaper crop preview. Drag or use arrow keys to pan, scroll or press plus and minus to zoom, press 0 to reset."
           ></canvas>
           <div class="vb-stage-foot">
             <span id="cc-source-meta">Loading sample…</span>
@@ -389,6 +390,10 @@ const jsonLd = [
     height: auto;
     border-radius: 10px;
   }
+  .cc-canvas:focus-visible {
+    outline: 2px solid var(--brand, #6366f1);
+    outline-offset: 3px;
+  }
   .cc-canvas.is-dragging {
     cursor: grabbing;
   }
@@ -408,8 +413,21 @@ const jsonLd = [
     border-color: rgba(245, 158, 11, 0.55);
     color: #fcd34d;
   }
+  :global(html[data-theme='light']) .cc-sharp-badge[data-level='sharp'] {
+    border-color: rgba(4, 120, 87, 0.4);
+    color: #047857;
+  }
+  :global(html[data-theme='light']) .cc-sharp-badge[data-level='good'] {
+    border-color: rgba(3, 105, 161, 0.4);
+    color: #0369a1;
+  }
+  :global(html[data-theme='light']) .cc-sharp-badge[data-level='soft'] {
+    border-color: rgba(180, 83, 9, 0.4);
+    color: #9a3412;
+  }
   .cc-screens-card {
     margin-top: 1rem;
+    min-width: 0;
   }
   .cc-card-head {
     display: flex;
@@ -433,66 +451,73 @@ const jsonLd = [
     flex-wrap: wrap;
     gap: 0.45rem;
     align-items: center;
+    max-width: 100%;
   }
   .cc-screens-editor {
     display: grid;
     gap: 0.65rem;
+    min-width: 0;
   }
-  .cc-screen-row {
+  .cc-app :global(.cc-screen-row) {
     padding: 0.65rem;
     border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--surface, rgba(255, 255, 255, 0.02));
     display: grid;
     gap: 0.5rem;
+    min-width: 0;
   }
-  .cc-screen-row-head {
+  .cc-app :global(.cc-screen-row-head) {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.45rem;
     align-items: center;
   }
-  .cc-name-in {
-    flex: 1;
-    min-width: 110px;
+  .cc-app :global(.cc-name-in) {
+    flex: 1 1 120px;
+    min-width: 0;
   }
-  .cc-screen-dims {
+  .cc-app :global(.cc-screen-dims) {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.45rem;
     align-items: end;
   }
-  .cc-screen-dims label {
+  .cc-app :global(.cc-screen-dims label) {
     display: grid;
     gap: 0.2rem;
     font-size: 0.75rem;
     color: var(--muted, #9ca3af);
+    min-width: 0;
   }
-  .cc-end-note {
+  .cc-app :global(.cc-end-note) {
     font-size: 0.75rem;
     color: var(--muted, #9ca3af);
     text-align: center;
     padding-bottom: 0.45rem;
   }
-  .cc-input,
-  .cc-select {
+  .cc-app :global(.cc-input),
+  .cc-app :global(.cc-select) {
     background: var(--bg, #0d0f14);
     color: var(--text, #f3f4f6);
-    border: 1px solid var(--border, rgba(255, 255, 255, 0.16));
+    border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.16));
     border-radius: 7px;
     padding: 0.36rem 0.5rem;
     font-size: 0.84rem;
     min-width: 0;
+    max-width: 100%;
   }
-  .cc-rm-btn {
+  .cc-app :global(.cc-rm-btn) {
     background: transparent;
     color: var(--muted, #9ca3af);
-    border: 1px solid var(--border, rgba(255, 255, 255, 0.16));
+    border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.16));
     border-radius: 7px;
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
     cursor: pointer;
     font-size: 1rem;
     line-height: 1;
+    flex-shrink: 0;
   }
   .cc-bezel-calc {
     display: flex;
@@ -511,6 +536,7 @@ const jsonLd = [
   }
   .cc-inline-label {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
@@ -532,7 +558,7 @@ const jsonLd = [
     flex-wrap: wrap;
     gap: 0.4rem;
   }
-  .cc-screen-dl-btn {
+  .cc-app :global(.cc-screen-dl-btn) {
     font-size: 0.78rem;
   }
   .cc-picker-head {
@@ -543,10 +569,10 @@ const jsonLd = [
     gap: 0.75rem;
   }
   .cc-search-in {
-    min-width: 230px;
+    min-width: 220px;
   }
   @media (max-width: 640px) {
-    .cc-screen-dims {
+    .cc-app :global(.cc-screen-dims) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .cc-search-in {

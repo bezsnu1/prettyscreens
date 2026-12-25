@@ -4,6 +4,16 @@ import {
   clampBlackThreshold,
   type AmoledBlackMetrics,
 } from '../lib/amoled-checker';
+import {
+  createObjectUrlManager,
+  releaseCanvas,
+  sanitizeDownloadFilename,
+  sanitizeSafeUrl,
+  triggerSafeBlobDownload,
+  validateDecodedImageDimensions,
+  validateLocalImageFile,
+  yieldToMain,
+} from '../lib/tool-hardening';
 
 interface GallerySample {
   slug: string;
@@ -60,7 +70,8 @@ if (root) {
   let loadSeq = 0;
   let sliderRaf = 0;
   let measureTimer = 0;
-  const objectUrls: string[] = [];
+  let idleHandle = 0;
+  const urlManager = createObjectUrlManager();
 
   const updateKpis = (metrics: AmoledBlackMetrics, origW: number, origH: number, exact: boolean) => {
     const about = exact ? '' : '≈ ';
@@ -74,13 +85,18 @@ if (root) {
   };
 
   // The preview is a smaller copy, and scaling blends neighboring pixels, so it only gives a rough share.
-  // The exact numbers come from every pixel of the original, once the slider has stopped.
+  // The exact numbers come from every pixel of the original once the slider stops, scheduled during idle time.
   const measureFullSize = () => {
     window.clearTimeout(measureTimer);
+    if (idleHandle && typeof window.cancelIdleCallback === 'function') {
+      window.cancelIdleCallback(idleHandle);
+      idleHandle = 0;
+    }
     const im = currentImage;
     // Above this size phones refuse the canvas, and the rough share stays on screen.
     if (!im || im.naturalWidth * im.naturalHeight > 16_777_216) return;
-    measureTimer = window.setTimeout(() => {
+    const runExact = () => {
+      idleHandle = 0;
       if (im !== currentImage || exporting) return;
       const w = im.naturalWidth;
       const h = im.naturalHeight;
@@ -96,7 +112,14 @@ if (root) {
       } catch {
         /* not enough memory: keep the rough share */
       } finally {
-        off.width = off.height = 0;
+        releaseCanvas(off);
+      }
+    };
+    measureTimer = window.setTimeout(() => {
+      if (typeof window.requestIdleCallback === 'function') {
+        idleHandle = window.requestIdleCallback(runExact, { timeout: 600 });
+      } else {
+        runExact();
       }
     }, 220);
   };
@@ -127,23 +150,37 @@ if (root) {
     const off = document.createElement('canvas');
     off.width = previewW;
     off.height = previewH;
-    const ctx = off.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return;
-    ctx.drawImage(im, 0, 0, previewW, previewH);
-    previewSrcRgba = new Uint8ClampedArray(ctx.getImageData(0, 0, previewW, previewH).data);
-    off.width = 0;
-    off.height = 0;
+    try {
+      const ctx = off.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return;
+      ctx.drawImage(im, 0, 0, previewW, previewH);
+      previewSrcRgba = new Uint8ClampedArray(ctx.getImageData(0, 0, previewW, previewH).data);
+    } finally {
+      releaseCanvas(off);
+    }
   };
 
-  const loadSource = (src: string, label: string, slugName: string) => {
+  const loadSource = (src: string, label: string, slugName: string, isLocal = false) => {
+    const safeSrc = sanitizeSafeUrl(src, { allowBlob: isLocal });
+    if (!safeSrc) {
+      if (statusEl) statusEl.textContent = 'Blocked invalid image URL.';
+      return;
+    }
     const seq = ++loadSeq;
     if (statusEl) statusEl.textContent = `Loading “${label}”…`;
     const im = new Image();
     im.crossOrigin = 'anonymous';
     im.onload = () => {
       if (seq !== loadSeq) return;
+      const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
+      if (!dimCheck.ok) {
+        if (isLocal) urlManager.revokeSlot('upload');
+        if (statusEl) statusEl.textContent = dimCheck.reason;
+        return;
+      }
       currentImage = im;
-      currentName = slugName;
+      currentName = sanitizeDownloadFilename(slugName, 'amoled-wallpaper');
+      if (!isLocal) urlManager.revokeSlot('upload');
       preparePreviewBuffer(im);
       if (sourceMetaEl) sourceMetaEl.textContent = `${label} · ${im.naturalWidth}×${im.naturalHeight}`;
       if (statusEl) statusEl.textContent = 'Done. Move the slider to add more true black, or download the PNG.';
@@ -151,21 +188,22 @@ if (root) {
     };
     im.onerror = () => {
       if (seq !== loadSeq) return;
+      if (isLocal) urlManager.revokeSlot('upload');
       if (statusEl) statusEl.textContent = 'Could not load image. Try uploading a local PNG or JPG file.';
     };
-    im.src = src;
+    im.src = safeSrc;
   };
 
   const handleFile = (file: File) => {
-    if (!file.type.startsWith('image/')) {
-      if (statusEl) statusEl.textContent = 'Please drop a PNG, JPG, or WebP image.';
+    const check = validateLocalImageFile(file);
+    if (!check.ok) {
+      if (statusEl) statusEl.textContent = check.reason;
       return;
     }
-    const url = URL.createObjectURL(file);
-    objectUrls.push(url);
+    const url = urlManager.replace(file, 'upload');
     pickBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
-    const cleanName = file.name.replace(/\.[^.]+$/, '') || 'amoled-wallpaper';
-    loadSource(url, file.name, cleanName);
+    const cleanName = sanitizeDownloadFilename(check.safeName, 'amoled-wallpaper');
+    loadSource(url, check.safeName, cleanName, true);
   };
 
   uploadBtn?.addEventListener('click', () => fileInput?.click());
@@ -223,7 +261,7 @@ if (root) {
       const hit = samples.find((s) => s.slug === slug);
       if (!hit) return;
       pickBtns.forEach((other) => other.setAttribute('aria-pressed', String(other === b)));
-      loadSource(hit.full, hit.title, hit.slug);
+      loadSource(hit.full, hit.title, hit.slug, false);
     }),
   );
 
@@ -234,6 +272,7 @@ if (root) {
     const w = currentImage.naturalWidth;
     const h = currentImage.naturalHeight;
     if (statusEl) statusEl.textContent = `Processing full ${w}×${h} lossless PNG…`;
+    await yieldToMain();
 
     const off = document.createElement('canvas');
     off.width = w;
@@ -248,14 +287,7 @@ if (root) {
       ctx.putImageData(srcData, 0, 0);
       const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
       if (!blob) throw new Error('Export failed');
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${currentName}-true-black-${Math.round(metrics.trueBlackPct)}pct.png`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      triggerSafeBlobDownload(blob, `${currentName}-true-black-${Math.round(metrics.trueBlackPct)}pct.png`);
       updateKpis(metrics, w, h, true);
       if (statusEl) {
         statusEl.textContent = `Downloaded ${w}×${h} lossless PNG (${metrics.trueBlackPct.toFixed(2)}% true #000000 black).`;
@@ -264,18 +296,20 @@ if (root) {
     } catch {
       if (statusEl) statusEl.textContent = 'Could not export PNG. Try a smaller image or another browser tab.';
     } finally {
-      off.width = 0;
-      off.height = 0;
+      releaseCanvas(off);
       exporting = false;
       downloadBtn.disabled = false;
     }
   });
 
   window.addEventListener('pagehide', () => {
-    objectUrls.forEach((u) => URL.revokeObjectURL(u));
+    window.clearTimeout(measureTimer);
+    if (sliderRaf) cancelAnimationFrame(sliderRaf);
+    if (idleHandle && typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idleHandle);
+    urlManager.revokeAll();
   });
 
   if (samples[0]) {
-    loadSource(samples[0].full, samples[0].title, samples[0].slug);
+    loadSource(samples[0].full, samples[0].title, samples[0].slug, false);
   }
 }

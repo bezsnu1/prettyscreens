@@ -31,6 +31,11 @@ import {
   type SplitterSetupTarget,
 } from '../lib/splitter-pool';
 import { escHtml, getSearchIndexUrl, type SearchIndexItem } from './shared';
+import {
+  sanitizeDownloadFilename,
+  validateDecodedImageDimensions,
+  validateLocalImageFile,
+} from '../lib/tool-hardening';
 
 interface ScreenDetailedLike {
   left: number;
@@ -531,7 +536,16 @@ if (root) {
     const im = new Image();
     if (!isObjectUrl) im.crossOrigin = 'anonymous';
     im.onload = () => {
-      if (seq !== loadSeq) return;
+      if (seq !== loadSeq) {
+        if (isObjectUrl) URL.revokeObjectURL(src);
+        return;
+      }
+      const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
+      if (!dimCheck.ok) {
+        if (isObjectUrl) URL.revokeObjectURL(src);
+        setStatus(dimCheck.reason);
+        return;
+      }
       if (currentUrl && currentUrl !== src) {
         URL.revokeObjectURL(currentUrl);
         currentUrl = null;
@@ -539,7 +553,7 @@ if (root) {
       if (isObjectUrl) currentUrl = src;
       currentImg = im;
       currentIsCatalog = !isObjectUrl;
-      currentSlug = slug.replace(/[^a-z0-9-]+/gi, '-').replace(/(^-|-$)/g, '') || 'dual-monitor';
+      currentSlug = sanitizeDownloadFilename(slug, 'dual-monitor');
       if (sourceMetaEl) {
         sourceMetaEl.textContent = `Source: ${im.naturalWidth}×${im.naturalHeight} px`;
       }
@@ -547,6 +561,7 @@ if (root) {
       renderPreview();
     };
     im.onerror = () => {
+      if (isObjectUrl) URL.revokeObjectURL(src);
       if (seq !== loadSeq) return;
       setStatus('Could not load that image. Try another panorama or drop a local file.');
     };
@@ -680,15 +695,23 @@ if (root) {
   // ---- File upload & full-stage drag-and-drop ----------------------------------------------
   const handleFile = (file: File | null | undefined) => {
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      setStatus('Please choose an image file (PNG, JPG, WebP, or AVIF).');
+    const check = validateLocalImageFile(file);
+    if (!check.ok) {
+      setStatus(check.reason);
       return;
     }
     pickerGrid?.querySelectorAll('[data-split-pick]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
-    const baseName = file.name.replace(/\.[^.]+$/, '') || 'custom-wallpaper';
+    const baseName = sanitizeDownloadFilename(check.safeName, 'custom-wallpaper');
     const url = URL.createObjectURL(file);
-    loadImageSource(url, baseName, file.name, true);
+    loadImageSource(url, baseName, check.safeName, true);
   };
+
+  window.addEventListener('pagehide', () => {
+    if (currentUrl) {
+      URL.revokeObjectURL(currentUrl);
+      currentUrl = null;
+    }
+  });
 
   fileInput?.addEventListener('change', () => {
     handleFile(fileInput.files?.[0]);

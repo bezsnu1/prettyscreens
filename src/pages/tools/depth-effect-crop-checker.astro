@@ -108,17 +108,17 @@ const jsonLd = [
             <button type="button" class="split-pill" data-dep-size="1344x2992" aria-pressed="false">Pixel 9 Pro XL</button>
           </div>
           <div class="vb-stage-actions">
-            <input id="dep-file" type="file" accept="image/*" hidden />
+            <input id="dep-file" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" hidden />
             <button type="button" class="split-pill" id="dep-upload-btn">Upload photo</button>
             <button type="button" class="split-pill" id="dep-reset-btn">Reset</button>
           </div>
         </div>
 
         <div class="vb-stage" style="display:flex;flex-direction:column;align-items:center;">
-          <canvas id="dep-canvas" class="vb-canvas" width="440" height="956" style="width:auto;cursor:grab;touch-action:none;" role="img" aria-label="Lock Screen Depth Effect crop preview"></canvas>
+          <canvas id="dep-canvas" class="vb-canvas" width="440" height="956" tabindex="0" style="width:auto;cursor:grab;touch-action:none;" role="img" aria-label="Lock Screen Depth Effect crop preview. Drag or use arrow keys to position, press plus and minus to zoom, 0 to reset."></canvas>
           <div class="vb-stage-foot" style="width:100%;">
             <span id="dep-meta">1320×2868 · Green band: 21–26% from the top</span>
-            <span class="muted">Drag the picture until the tip touches the green band</span>
+            <span class="muted">Drag or use arrow keys until the tip touches the green band</span>
           </div>
         </div>
       </div>
@@ -174,6 +174,16 @@ const jsonLd = [
 
   <script>
     import { computeCoverCrop, panAfterDrag, zoomForDrag } from '../../lib/lock-screen-math';
+    import {
+      createObjectUrlManager,
+      createRafScheduler,
+      releaseCanvas,
+      sanitizeSafeUrl,
+      triggerSafeBlobDownload,
+      validateDecodedImageDimensions,
+      validateLocalImageFile,
+      yieldToMain,
+    } from '../../lib/tool-hardening';
 
     type Sample = { slug: string; title: string; thumb: string; full: string; color: string; start: [number, number] };
     const root = document.getElementById('dep-app');
@@ -194,6 +204,8 @@ const jsonLd = [
       let outW = 1320;
       let outH = 2868;
       let imgEl: HTMLImageElement | null = null;
+      let loadSeq = 0;
+      const urlManager = createObjectUrlManager();
 
       const cropFor = (im: HTMLImageElement, W: number, H: number) =>
         computeCoverCrop(im.naturalWidth, im.naturalHeight, W, H, Number(zoomIn.value), -Number(xIn.value), -Number(yIn.value));
@@ -274,6 +286,7 @@ const jsonLd = [
         metaEl.textContent = `${outW}×${outH} · Green band: 21–26% from the top`;
         dlBtn.textContent = `Download PNG (${outW}×${outH})`;
       };
+      const renderScheduler = createRafScheduler(render);
 
       const setView = (zoom: number, y: number) => {
         zoomIn.value = String(zoom);
@@ -281,17 +294,36 @@ const jsonLd = [
         yIn.value = String(y);
       };
 
-      const loadImage = (src: string, label: string, start: [number, number] = [100, 0]) => {
+      const loadImage = (src: string, label: string, start: [number, number] = [100, 0], isLocal = false) => {
+        const safeSrc = sanitizeSafeUrl(src, { allowBlob: isLocal });
+        if (!safeSrc) {
+          statusEl.textContent = 'Blocked invalid image URL.';
+          return;
+        }
+        const seq = ++loadSeq;
         statusEl.textContent = `Loading ${label}…`;
         const im = new Image();
         im.crossOrigin = 'anonymous';
         im.onload = () => {
+          if (seq !== loadSeq) return;
+          const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
+          if (!dimCheck.ok) {
+            if (isLocal) urlManager.revokeSlot('upload');
+            statusEl.textContent = dimCheck.reason;
+            return;
+          }
           imgEl = im;
+          if (!isLocal) urlManager.revokeSlot('upload');
           setView(...start);
           statusEl.textContent = `${label} is ready.`;
-          render();
+          renderScheduler.schedule();
         };
-        im.src = src;
+        im.onerror = () => {
+          if (seq !== loadSeq) return;
+          if (isLocal) urlManager.revokeSlot('upload');
+          statusEl.textContent = 'Could not load that image. Please try another PNG, JPG, or WebP.';
+        };
+        im.src = safeSrc;
       };
 
       root.querySelectorAll<HTMLButtonElement>('[data-dep-size]').forEach((b) => {
@@ -300,7 +332,7 @@ const jsonLd = [
           outW = w;
           outH = h;
           root.querySelectorAll<HTMLButtonElement>('[data-dep-size]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-          render();
+          renderScheduler.schedule();
         });
       });
 
@@ -309,7 +341,7 @@ const jsonLd = [
           const s = samples.find((x) => x.slug === b.dataset.depPick);
           if (!s) return;
           root.querySelectorAll<HTMLButtonElement>('[data-dep-pick]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-          loadImage(s.full, s.title, s.start);
+          loadImage(s.full, s.title, s.start, false);
         });
       });
 
@@ -317,17 +349,22 @@ const jsonLd = [
       document.getElementById('dep-upload-btn')?.addEventListener('click', () => fileIn.click());
       fileIn.addEventListener('change', () => {
         const f = fileIn.files?.[0];
-        if (!f || !f.type.startsWith('image/')) return;
-        loadImage(URL.createObjectURL(f), f.name);
         fileIn.value = '';
+        if (!f) return;
+        const check = validateLocalImageFile(f);
+        if (!check.ok) {
+          statusEl.textContent = check.reason;
+          return;
+        }
+        loadImage(urlManager.replace(f, 'upload'), check.safeName, [100, 0], true);
       });
 
       document.getElementById('dep-reset-btn')?.addEventListener('click', () => {
         setView(100, 0);
-        render();
+        renderScheduler.schedule();
       });
 
-      // Drag to pan directly on canvas
+      // Drag or keyboard-pan directly on canvas (coalesced via rAF)
       let dragging = false;
       let startX = 0;
       let startY = 0;
@@ -351,37 +388,70 @@ const jsonLd = [
         const crop = cropFor(imgEl, outW, outH);
         xIn.value = String(-panAfterDrag(-baseX, moveX / Math.max(1, box.width), imgEl.naturalWidth, crop.sw));
         yIn.value = String(-panAfterDrag(-baseY, moveY / Math.max(1, box.height), imgEl.naturalHeight, crop.sh));
-        render();
+        renderScheduler.schedule();
       });
       const endDrag = () => { dragging = false; };
       canvas.addEventListener('pointerup', endDrag);
       canvas.addEventListener('pointercancel', endDrag);
+      canvas.addEventListener('keydown', (e) => {
+        const step = e.shiftKey ? 10 : 3;
+        const clampNum = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+        if (e.key === 'ArrowLeft') {
+          makeRoom('x');
+          xIn.value = String(clampNum(Number(xIn.value) - step, -100, 100));
+        } else if (e.key === 'ArrowRight') {
+          makeRoom('x');
+          xIn.value = String(clampNum(Number(xIn.value) + step, -100, 100));
+        } else if (e.key === 'ArrowUp') {
+          makeRoom('y');
+          yIn.value = String(clampNum(Number(yIn.value) - step, -100, 100));
+        } else if (e.key === 'ArrowDown') {
+          makeRoom('y');
+          yIn.value = String(clampNum(Number(yIn.value) + step, -100, 100));
+        } else if (e.key === '+' || e.key === '=') {
+          zoomIn.value = String(clampNum(Number(zoomIn.value) + 5, 100, 220));
+        } else if (e.key === '-' || e.key === '_') {
+          zoomIn.value = String(clampNum(Number(zoomIn.value) - 5, 100, 220));
+        } else if (e.key === '0') {
+          setView(100, 0);
+        } else {
+          return;
+        }
+        e.preventDefault();
+        renderScheduler.schedule();
+      });
 
-      zoomIn.addEventListener('input', render);
-      xIn.addEventListener('input', () => { makeRoom('x'); render(); });
-      yIn.addEventListener('input', () => { makeRoom('y'); render(); });
-      guidesIn.addEventListener('change', render);
+      zoomIn.addEventListener('input', () => renderScheduler.schedule());
+      xIn.addEventListener('input', () => { makeRoom('x'); renderScheduler.schedule(); });
+      yIn.addEventListener('input', () => { makeRoom('y'); renderScheduler.schedule(); });
+      guidesIn.addEventListener('change', () => renderScheduler.schedule());
 
       dlBtn.addEventListener('click', async () => {
         dlBtn.disabled = true;
         statusEl.textContent = `Saving ${outW}×${outH} PNG…`;
+        await yieldToMain();
         const off = document.createElement('canvas');
-        draw(off, outW, outH, false);
-        const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
-        off.width = off.height = 0;
-        dlBtn.disabled = false;
-        if (!blob) return;
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `depth-effect-${outW}x${outH}.png`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-        statusEl.textContent = `Downloaded ${outW}×${outH} PNG (no guide lines).`;
+        try {
+          draw(off, outW, outH, false);
+          const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
+          if (!blob) {
+            statusEl.textContent = 'Could not export PNG. Try again.';
+            return;
+          }
+          triggerSafeBlobDownload(blob, `depth-effect-${outW}x${outH}.png`);
+          statusEl.textContent = `Downloaded ${outW}×${outH} PNG (no guide lines).`;
+        } finally {
+          releaseCanvas(off);
+          dlBtn.disabled = false;
+        }
       });
 
-      if (samples[0]) loadImage(samples[0].full, samples[0].title, samples[0].start);
+      window.addEventListener('pagehide', () => {
+        renderScheduler.cancel();
+        urlManager.revokeAll();
+      });
+
+      if (samples[0]) loadImage(samples[0].full, samples[0].title, samples[0].start, false);
       else render();
     }
   </script>

@@ -11,6 +11,11 @@ import {
   type VisionFormatId,
   type VisionLayoutCount,
 } from '../lib/vision-board';
+import {
+  createObjectUrlManager,
+  validateLocalImageFile,
+  yieldToMain,
+} from '../lib/tool-hardening';
 
 interface CatalogPhoto {
   slug: string;
@@ -84,7 +89,7 @@ if (root) {
   let renderSeq = 0;
 
   const imageCache = new Map<string, Promise<HTMLImageElement>>();
-  const objectUrls: string[] = [];
+  const urlManager = createObjectUrlManager();
 
   const toSlot = (p: CatalogPhoto): SlotItem => ({
     kind: 'catalog',
@@ -303,27 +308,36 @@ if (root) {
   };
 
   const applyFiles = (files: FileList | File[]) => {
-    const list = Array.from(files).filter((f) => f.type.startsWith('image/'));
-    if (!list.length) {
-      if (statusEl) statusEl.textContent = 'Please select PNG, JPG, or WebP image files.';
+    const valid: { file: File; safeName: string }[] = [];
+    let firstReject = '';
+    for (const file of Array.from(files)) {
+      const check = validateLocalImageFile(file);
+      if (check.ok) valid.push({ file, safeName: check.safeName });
+      else if (!firstReject) firstReject = check.reason;
+    }
+    if (!valid.length) {
+      if (statusEl) statusEl.textContent = firstReject || 'Please select PNG, JPG, WebP, or AVIF image files (max 25 MB).';
       return;
     }
     let idx = selectedSlot;
-    for (const file of list) {
-      const url = URL.createObjectURL(file);
-      objectUrls.push(url);
+    for (const { file, safeName } of valid) {
+      const prevSrc = slots[idx]?.kind === 'upload' ? slots[idx].src : '';
+      if (prevSrc) imageCache.delete(prevSrc);
+      const url = urlManager.replace(file, `slot-${idx}`);
       slots[idx] = {
         kind: 'upload',
         src: url,
         thumb: url,
-        title: file.name.replace(/\.[^.]+$/, ''),
+        title: safeName.replace(/\.[^.]+$/, ''),
         color: '#18181b',
       };
       idx = (idx + 1) % tileCount;
     }
     selectedSlot = idx;
     if (statusEl) {
-      statusEl.textContent = `Added ${list.length} local photo${list.length > 1 ? 's' : ''} (stays 100% on your device).`;
+      const skipped = files.length - valid.length;
+      const skipNote = skipped > 0 ? ` (${skipped} skipped: ${firstReject})` : '';
+      statusEl.textContent = `Added ${valid.length} local photo${valid.length > 1 ? 's' : ''}${skipNote} (stays 100% on your device).`;
     }
     syncUi();
     renderPreview();
@@ -481,6 +495,7 @@ if (root) {
     if (statusEl) statusEl.textContent = `Rendering full ${fmt.width}×${fmt.height} PNG…`;
     const off = document.createElement('canvas');
     try {
+      await yieldToMain();
       await renderBoard(off, fmt.width, fmt.height, true);
       const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
       if (!blob) throw new Error('Export failed');
@@ -505,7 +520,7 @@ if (root) {
   });
 
   window.addEventListener('pagehide', () => {
-    objectUrls.forEach((u) => URL.revokeObjectURL(u));
+    urlManager.revokeAll();
   });
 
   syncUi();

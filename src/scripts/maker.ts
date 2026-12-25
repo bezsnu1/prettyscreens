@@ -29,6 +29,10 @@ import {
   type MakerSizeGroup,
   type MakerStepTab,
 } from '../lib/maker-state';
+import {
+  validateDecodedImageDimensions,
+  validateLocalImageFile,
+} from '../lib/tool-hardening';
 
 type Src = {
   slug: string;
@@ -1386,14 +1390,20 @@ function init(app: HTMLElement) {
 
   // ---------- local photo upload + drag-and-drop dropzone
   const loadLocalFile = (f: File) => {
-    if (!f.type.startsWith('image/')) {
-      status.textContent = 'Please choose an image file (JPG, PNG, or WebP).';
+    const check = validateLocalImageFile(f);
+    if (!check.ok) {
+      status.textContent = check.reason;
       return;
     }
     const url = URL.createObjectURL(f);
     const im = new Image();
     im.onload = () => {
       URL.revokeObjectURL(url);
+      const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
+      if (!dimCheck.ok) {
+        status.textContent = dimCheck.reason;
+        return;
+      }
       myPhoto = im;
       activePreset = '';
       st.bg = 'mine';
