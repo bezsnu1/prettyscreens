@@ -114,3 +114,48 @@ Kontynuacja na branchu **`ag-custom-cropper-tool`** (100% client-side HTML5 Canv
   - `npm run audit`: **0 broken links, 0 błędów obrazów, 0 błędów JSON-LD i bezpieczeństwa** (Global CSS bez zmian: `36.2 KB`)
   - Skan sekretów: **0 trafień**
 
+---
+
+# Podsumowanie Fali 5 — Monitor PPI & Resolution Finder + Day/Night Pair Builder + 3 Poradniki SEO (`ag-custom-cropper-tool`)
+
+Kontynuacja na branchu **`ag-custom-cropper-tool`** (100% client-side, zero sekretów, bez wywołań generatora obrazów).
+
+---
+
+## 1. Nowe narzędzie 100% client-side: Monitor PPI & Ideal Wallpaper Resolution Finder + Day/Night Pair Builder
+
+- **URL:** `/tools/monitor-resolution-finder/`
+- **Pliki:**
+  - [`src/lib/monitor-ppi-math.ts`](src/lib/monitor-ppi-math.ts) — czysty, bezależnościowy silnik optyczny i parowania (0 importów DOM/Astro): 12 presetów ekranów (`24" 1080p`, `27" 1440p`, `27" 4K`, `27" 5K Retina`, `32" 4K OLED`, `34" Ultrawide 21:9`, `49" Odyssey G9 32:9`, `MacBook Pro 14"/16"`, `iPhone Pro Max`, `Pixel Pro XL`, `Galaxy Ultra`), dokładne wyliczanie **PPI**, **pixel pitch (mm)**, wymiarów fizycznych panelu (`cm` / `"`), progu ostrości **Retina (`3438 / PPI`)**, tłumaczenia skalowania OS **HiDPI / DPI (`100%–300%`)** na minimalną i zalecaną rozdzielczość tapety bez rozmycia, porównywarka niezgodności PPI dwóch monitorów (`compareDualMonitorPpi`) oraz silnik par **Day / Night OLED** (`buildDayNightPairs`, `buildAutoSwitchGuideText`).
+  - [`src/scripts/monitor-resolution-finder.ts`](src/scripts/monitor-resolution-finder.ts) — interaktywny kalkulator PPI + lokalne wykrywanie bieżącego ekranu (`Detect My Screen`), porównywarka PPI drugiego monitora, 1-klikowe przejście do dopasowanego hubu rozdzielczości `/resolution/.../` oraz głęboki link do Multi-Monitor Studio (`?w=...&h=...&label=...&kind=...`), a także interaktywny **Day / Night Pair Builder** z suwakiem kurtyny na żywo na HTML5 Canvas (`Day 100%` ↔ `50/50` ↔ `Night OLED 100%`) i instrukcjami automatycznego przełączania (Windows 11 Auto Dark Mode / macOS Shortcuts / iPhone & Android Routines).
+  - [`src/pages/tools/monitor-resolution-finder.astro`](src/pages/tools/monitor-resolution-finder.astro) — strona SEO z pełnym JSON-LD (`BreadcrumbList`, `WebApplication`, `HowTo`, `FAQPage`), zbalansowaną pulą jasnych i ciemnych tapet (16:9, 21:9, 32:9, Phone) oraz izolowanym CSS (zero wzrostu `Global CSS`).
+  - [`src/content/tool-copy/tools-monitor-resolution-finder.md`](src/content/tool-copy/tools-monitor-resolution-finder.md) — tabela referencyjna PPI i odległości Retina dla popularnych ekranów oraz 5 pytań FAQ.
+
+### Integracja i głębokie linki `?w=&h=`
+- [`src/scripts/custom-cropper.ts`](src/scripts/custom-cropper.ts) — dodano obsługę parametrów URL `?w=<px>&h=<px>&label=<name>&kind=<desktop|phone>` (obok `?slug=`), dzięki czemu kliknięcie **„Open in Multi-Monitor Studio →”** lub **„Crop Day / Night →”** otwiera studio skonfigurowane co do piksela pod wybrany ekran i tapetę.
+- Nawigacja i linkowanie wewnętrzne: [`src/lib/tool-list.ts`](src/lib/tool-list.ts), [`src/components/ToolsSwitcher.astro`](src/components/ToolsSwitcher.astro) (12 narzędzi) oraz [`src/pages/tools/screen-resolution.astro`](src/pages/tools/screen-resolution.astro).
+
+---
+
+## 2. Trzy nowe sprzętowe poradniki SEO z pełnym JSON-LD
+
+Wszystkie 3 poradniki generują automatycznie JSON-LD `BreadcrumbList`, `Article` oraz `FAQPage` przez [`src/pages/guides/[slug].astro`](src/pages/guides/%5Bslug%5D.astro) i mają deterministyczne daty w [`src/data/guide-dates.json`](src/data/guide-dates.json):
+
+1. **`/guides/best-wallpaper-resolution-27-inch-1440p-vs-4k-monitors/`** ([`best-wallpaper-resolution-27-inch-1440p-vs-4k-monitors.md`](src/content/guides/best-wallpaper-resolution-27-inch-1440p-vs-4k-monitors.md), `order: 92`, `llmsOrder: 44`) — porównanie `108.8 PPI` vs `163.2 PPI`, odległość Retina (`31.6"` vs `21.1"`), pułapka skalowania Windows `150%` i macOS `5K` framebuffer.
+2. **`/guides/prevent-oled-monitor-burn-in-dark-wallpapers/`** ([`prevent-oled-monitor-burn-in-dark-wallpapers.md`](src/content/guides/prevent-oled-monitor-burn-in-dark-wallpapers.md), `order: 93`, `llmsOrder: 45`) — ochrona desktopowych monitorów QD-OLED i WOLED (APL, realna czerń `#000000`, harmonogramy Day/Night, ukrywanie paska zadań i ikon, limity SDR w HDR).
+3. **`/guides/matching-dual-monitor-wallpapers-different-resolutions/`** ([`matching-dual-monitor-wallpapers-different-resolutions.md`](src/content/guides/matching-dual-monitor-wallpapers-different-resolutions.md), `order: 94`, `llmsOrder: 46`) — rozwiązywanie skoku gęstości PPI (`4K + 1440p` = `1.5×`, `34" Ultrawide + 27" 1440p` = `1.01×`, laptop Retina + monitor zewnętrzny) metodą wycinków z Multi-Monitor Studio i par komplementarnych z Desk RGB Matcher.
+
+---
+
+## 3. Testy jednostkowe i końcowa weryfikacja Fali 5
+
+- **Nowy zestaw testów:** [`test/monitor-ppi-math.test.mjs`](test/monitor-ppi-math.test.mjs) — **8 testów jednostkowych** weryfikujących presety ekranów, obliczenia PPI / pixel pitch / Retina distance, clamping i niezmienniki HiDPI, klasyfikację proporcji (`9:19.5` vs `9:20`, `21:9`, `32:9`, `48:9`), porównywarkę PPI dwóch monitorów, silnik par Day/Night OLED, instrukcje auto-switch oraz integrację `?w=&h=` i 3 poradników.
+- **Zaktualizowany test nawigacji:** [`test/adsense-readiness.test.mjs`](test/adsense-readiness.test.mjs) (12 linków w `ToolsSwitcher.astro` + weryfikacja użycia na `monitor-resolution-finder.astro`).
+- **Wyniki pełnego pipeline'u weryfikacji:**
+  - `npm run check` (`astro check`): **0 błędów**
+  - `npm test`: **217/217 testów PASS, 0 FAIL**
+  - `npm run build` (`check-content.mjs` + `astro build`): **2 051 stron zbudowanych poprawnie**
+  - `npm run audit`: **0 broken links, 0 błędów obrazów, 0 błędów JSON-LD i bezpieczeństwa** (Global CSS bez zmian: `36.2 KB`)
+  - Skan sekretów: **0 trafień**
+
+

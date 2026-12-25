@@ -83,14 +83,15 @@ test('Legal pages include Cloudflare Web Analytics, CCPA, COPPA, local tools pri
   assert.ok(contact.includes('Copyright / DMCA'));
 });
 
-test('Shared ToolsSwitcher defines all 11 tool links and is used across all tool pages', () => {
+test('Shared ToolsSwitcher defines all 12 tool links and is used across all tool pages', () => {
   const switcher = read('src/components/ToolsSwitcher.astro');
   const hrefs = [...switcher.matchAll(/href:\s*'([^']+)'/g)].map((m) => m[1]);
-  assert.equal(hrefs.length, 11, `ToolsSwitcher should define 11 links, got ${hrefs.length}`);
+  assert.equal(hrefs.length, 12, `ToolsSwitcher should define 12 links, got ${hrefs.length}`);
   for (const required of [
     '/create/',
     '/tools/multi-monitor-cropper/',
     '/tools/desk-rgb-theme-matcher/',
+    '/tools/monitor-resolution-finder/',
     '/tools/dual-monitor-splitter/',
     '/tools/lock-screen-preview/',
     '/tools/wallpaper-color-palette/',
@@ -107,6 +108,7 @@ test('Shared ToolsSwitcher defines all 11 tool links and is used across all tool
     'src/pages/create.astro',
     'src/pages/tools/multi-monitor-cropper.astro',
     'src/pages/tools/desk-rgb-theme-matcher.astro',
+    'src/pages/tools/monitor-resolution-finder.astro',
     'src/components/SplitterToolPage.astro',
     'src/pages/tools/lock-screen-preview.astro',
     'src/pages/tools/wallpaper-color-palette.astro',
