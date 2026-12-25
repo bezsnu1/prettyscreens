@@ -30,7 +30,49 @@ test('getCategoryCrossLinks returns tools and guides for every active browse cat
   }
 });
 
-test('getGuideCrossLinks excludes self-links and maps every Wave 2 & Wave 3 guide cleanly', () => {
+const BROWSE_CAT_HREFS = new Set([
+  '/dark/',
+  '/minimal/',
+  '/category/abstract/',
+  '/category/architecture/',
+  '/category/cars/',
+  '/category/motivation/',
+  '/category/nature/',
+  '/category/space/',
+  '/category/sports/',
+]);
+
+test('all 100 guides on disk sync with guide-dates.json and emit >=2 tools, >=2 categories, and 0 self-links', () => {
+  const guidesDir = path.join(process.cwd(), 'src/content/guides');
+  const guideFiles = fs.readdirSync(guidesDir).filter((f) => f.endsWith('.md')).sort();
+  assert.equal(guideFiles.length, 100, `Expected exactly 100 guides, found ${guideFiles.length}`);
+
+  const guideDates = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src/data/guide-dates.json'), 'utf8'));
+  assert.equal(Object.keys(guideDates).length, 100, 'guide-dates.json must contain all 100 guide slugs');
+
+  for (const f of guideFiles) {
+    const slug = f.replace(/\.md$/, '');
+    assert.ok(guideDates[slug], `guide-dates.json missing entry for ${slug}`);
+    const raw = fs.readFileSync(path.join(guidesDir, f), 'utf8');
+    const groupMatch = raw.match(/^group:\s*"?(Phone|Desktop|Tips)"?/m);
+    assert.ok(groupMatch, `guide ${slug} missing valid group`);
+    const bundle = getGuideCrossLinks(slug, groupMatch[1]);
+    assert.ok(bundle.tools.length >= 2, `${slug} must link to >=2 tools`);
+    const catCount = bundle.galleries.filter((g) => BROWSE_CAT_HREFS.has(g.href)).length;
+    assert.ok(catCount >= 2, `${slug} must link to >=2 browse categories, got ${catCount}`);
+    assert.ok(bundle.guides.length >= 2, `${slug} must link to >=2 sibling guides`);
+    assert.ok(
+      bundle.guides.every((g) => g.href !== `/guides/${slug}/`),
+      `${slug} must not self-link in related guides`,
+    );
+    for (const l of [...bundle.tools, ...bundle.galleries, ...bundle.guides]) {
+      assert.doesNotMatch(l.href, /^\/category\/(dark|minimal)\/$/, `non-canonical category href on ${slug}: ${l.href}`);
+      assert.doesNotMatch(l.href, /\/resolution\/(5760x1080|7680x1440)\//, `unbuilt resolution href on ${slug}: ${l.href}`);
+    }
+  }
+});
+
+test('getGuideCrossLinks maps every Wave 2, Wave 3 & Wave 4 flagship guide to its primary tool cleanly', () => {
   const cases = [
     { slug: 'best-true-black-amoled-wallpapers-battery-life', group: 'Phone', expectTool: '/tools/amoled-black-checker/' },
     { slug: 'dual-vs-triple-monitor-wallpaper-setup-guide', group: 'Desktop', expectTool: '/tools/triple-monitor-splitter/' },
@@ -42,6 +84,12 @@ test('getGuideCrossLinks excludes self-links and maps every Wave 2 & Wave 3 guid
     { slug: 'best-minimalist-wallpaper-color-palettes-eye-strain-focus', group: 'Tips', expectTool: '/tools/wallpaper-color-palette/' },
     { slug: 'iphone-android-lock-screen-depth-effect-framing-guide', group: 'Phone', expectTool: '/tools/depth-effect-crop-checker/' },
     { slug: 'webp-vs-avif-vs-png-4k-wallpapers', group: 'Tips', expectTool: '/tools/screen-resolution/' },
+    { slug: 'iphone-16-17-pro-lock-screen-depth-effect-guide', group: 'Phone', expectTool: '/tools/depth-effect-crop-checker/' },
+    { slug: '3440x1440-vs-3840x1600-ultrawide-wallpaper-comparison', group: 'Desktop', expectTool: '/tools/screen-resolution/' },
+    { slug: 'best-minimalist-dark-wallpapers-coding-focus', group: 'Desktop', expectTool: '/tools/wallpaper-color-palette/' },
+    { slug: 'match-dual-vertical-horizontal-monitor-wallpapers', group: 'Desktop', expectTool: '/tools/vertical-horizontal-wallpaper-splitter/' },
+    { slug: 'true-black-oled-vs-dark-grey-battery-test-explained', group: 'Phone', expectTool: '/tools/amoled-black-checker/' },
+    { slug: '4k-wallpaper-compression-avoiding-gradient-banding-hdr', group: 'Tips', expectTool: '/tools/screen-resolution/' },
   ];
   for (const c of cases) {
     const bundle = getGuideCrossLinks(c.slug, c.group);

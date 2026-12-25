@@ -80,6 +80,7 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
       { href: '/tools/screen-resolution/', label: 'Check Screen Resolution' },
       { href: '/devices/dual-monitor/', label: 'Dual-Monitor 32:9 Hub' },
       { href: '/resolution/5120x1440/', label: '5120×1440 Panoramas' },
+      { href: '/guides/5120x1440-super-ultrawide-setup-scaling-guide/', label: '5120×1440 Scaling Guide' },
       { href: '/guides/dual-vs-triple-monitor-wallpaper-setup-guide/', label: 'Dual vs Triple Bezel Guide' },
       { href: '/guides/dual-monitor/', label: 'Mixed Monitor & Bezel Guide' },
       { href: '/dark/', label: 'Dark Mode Wallpapers' },
@@ -128,8 +129,9 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
     ],
     relatedLinks: [
       { href: '/tools/dual-monitor-splitter/', label: 'Core Dual-Monitor Splitter' },
+      { href: '/guides/match-dual-vertical-horizontal-monitor-wallpapers/', label: 'Vertical + Horizontal Matching Guide' },
       { href: '/guides/vertical-portrait-monitor-wallpapers/', label: 'Vertical Monitor Guide' },
-      { href: '/guides/dual-vs-triple-monitor-wallpaper-setup-guide/', label: 'Dual vs Triple Bezel Guide' },
+      { href: '/guides/3440x1440-vs-3840x1600-ultrawide-wallpaper-comparison/', label: '3440×1440 vs 3840×1600 Guide' },
       { href: '/guides/minimalist-desk-setup-wallpaper-matching/', label: 'Minimalist Desk Matching Guide' },
       { href: '/resolution/3840x2160/', label: 'True 4K UHD Wallpapers' },
       { href: '/minimal/', label: 'Minimalist Wallpapers' },
