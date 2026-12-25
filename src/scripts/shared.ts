@@ -168,6 +168,8 @@ export type HitEvent = 'download' | 'save';
 
 export function trackHit(slug: string, event: HitEvent, variant = ''): void {
   try {
+    // Branch previews and local builds intentionally have no analytics database.
+    if (location.hostname !== 'prettyscreens.com' && location.hostname !== 'www.prettyscreens.com') return;
     if (shouldSkipTracking()) return;
     if (!slug || !/^[a-z0-9-]{2,120}$/.test(slug)) return;
     const devPrefix =

@@ -3,6 +3,10 @@
   "name": "prettyscreens",
   "main": "worker/index.js",
   "workers_dev": false,
+  // Branch previews serve the gallery without access to production analytics.
+  "previews": {
+    "d1_databases": []
+  },
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist",
