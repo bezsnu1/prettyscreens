@@ -21,7 +21,9 @@
     "upscale": "node scripts/upscale-lowres.mjs",
     "premium:preview": "node scripts/premium-preview.mjs",
     "qa:wallpaper": "node scripts/qa-wallpaper.mjs",
-    "similar": "node scripts/similar-check.mjs"
+    "similar": "node scripts/similar-check.mjs",
+    "compute:amoled": "node scripts/compute-amoled-scores.mjs",
+    "pins:generate": "node scripts/generate-pinterest-pins.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
