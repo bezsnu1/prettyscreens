@@ -264,6 +264,64 @@ Kontynuacja na branchu **`ag-custom-cropper-tool`** (zero sekretów, bez wywoła
   - `npm run audit`: **0 broken links, 0 błędów obrazów, 0 błędów JSON-LD i bezpieczeństwa** (Global CSS bez zmian: **`36.2 KB`**, najcięższy JS: **`43.4 KB`**)
   - Skan sekretów: **0 trafień**
 
+---
+
+# Podsumowanie Fali 9 — Sitemap Sharding, IndexNow Submitter, CWV Budget Guard (5 000+ Tapet) i Cloudflare Edge Cache (`ag-custom-cropper-tool`)
+
+Kontynuacja na branchu **`ag-custom-cropper-tool`** (repo publiczne — zero sekretów, klucz IndexNow wyłącznie z `.env`, bez wywołań generatora obrazów).
+
+---
+
+## 1. Sitemap Sharding pod skalę 5 000+ tapet (`astro.config.mjs`)
+
+- W [`astro.config.mjs`](astro.config.mjs) ustawiono `entryLimit: 1000` w integracji `@astrojs/sitemap`:
+  - Już przy obecnych 1 097 zindeksowanych stronach `dist/sitemap-index.xml` dzieli się czysto na **2 shardy**: `dist/sitemap-0.xml` (`1 000` URL, `93 KB`) + `dist/sitemap-1.xml` (`97` URL, `11 KB`), przy zachowaniu wykluczenia `retired.json` oraz stron pomocniczych (`/saved/`, `/search/`, `/offline/`, `/home-more/`, `/cards-all/`).
+  - Przy wzroście katalogu do **5 000+ tapet** mapa dzieli się automatycznie na 6 lekkich shardów `≤ 1 000 URL` (~95 KB/plik), bez mega-XML blokujących crawl budget.
+
+---
+
+## 2. Bezpieczny eksporter / submitter IndexNow (`scripts/submit-indexnow.mjs`)
+
+- **Pliki:** [`scripts/submit-indexnow.mjs`](scripts/submit-indexnow.mjs), komenda `npm run indexnow` w [`package.json`](package.json), placeholder `# INDEXNOW_KEY=` w [`.env.example`](.env.example) oraz 7 testów z lokalnym mock serwerem HTTP w [`test/submit-indexnow.test.mjs`](test/submit-indexnow.test.mjs).
+- **Bezpieczeństwo i funkcjonalność:**
+  - Domyślnie działa w bezpiecznym trybie **`--dry-run`** (zero żądań sieciowych, dopóki nie zostanie jawnie podany parametr `--submit` / `--live`).
+  - Czyta `INDEXNOW_KEY` wyłącznie z `process.env.INDEXNOW_KEY` / `.env`, waliduje format (`8–128 [a-zA-Z0-9-]`), maskuje klucz w logach (`abcd****7890`) i ostrzega o brakującym pliku weryfikacyjnym `public/<key>.txt`.
+  - Obsługuje 3 źródła URL: zshardowany `dist/sitemap-index.xml` (`--source=sitemap`, domyślnie), przyrostowe nowe tapety drip-feed (`--source=recent --days=7`) oraz jawne listy (`--urls` / `--url-file`), dzieląc paczki po maks. `10 000` URL na żądanie z retry/backoff dla HTTP `429` / `5xx`.
+
+---
+
+## 3. Twardy strażnik budżetów CWV (`tests/cwv-budget.test.mjs`)
+
+- **Plik:** [`tests/cwv-budget.test.mjs`](tests/cwv-budget.test.mjs) (włączony w `npm test` w [`package.json`](package.json): `node --test test/*.test.mjs tests/*.test.mjs`).
+- Pilnuje przy skalowaniu z 786 do 5 000+ tapet:
+  - **Global CSS (`Base.*.css`):** twardy sufit `≤ 38.0 KB` (obecnie **`36.2 KB`**),
+  - **Maksymalny chunk JS:** twardy sufit `≤ 48.0 KB` (obecnie **`43.4 KB`**),
+  - **Maksymalny rozmiar strony HTML:** twardy sufit `≤ 275.0 KB` (obecnie **`251.6 KB`**, plus sufit Brotli `≤ 96 KB` dla fragmentów `/cards-all/` i `/home-more/`),
+  - **0 render-blocking external fonts / external stylesheets:** zakaz Google Fonts / Typekit / zewnętrznych arkuszy CSS w `Base.astro` i zbudowanym `dist/`, wymóg `font-display:swap` i `rel="preconnect"` do R2,
+  - **Prawidłowy zshardowany `sitemap-index.xml` i `sitemap-images.xml`:** ≥ 2 shardy (`≤ 1 000 URL`/shard), 0 duplikatów, 0 `retired.json`, 0 stron utility, 786 aktywnych tapet w `sitemap-images.xml`, limit plików `< 18 000` (poniżej limitu 20 000 Cloudflare Workers Assets).
+
+---
+
+## 4. Optymalizacja edge cache Cloudflare Pages + R2 (`public/_headers`)
+
+- W [`public/_headers`](public/_headers) wdrożono (z zachowaniem 100% CSP i reguł `/ads.txt`):
+  - Jawny `CDN-Cache-Control: public, max-age=3600, stale-while-revalidate=86400` dla HTML (`/*`) oraz `CDN-Cache-Control: public, max-age=31536000, immutable` dla `/_astro/*`, `/wallpapers/*`, `/premium/*` i `/fonts/*`,
+  - Wildcard **`/sitemap-*.xml`** (zamiast sztywnego `/sitemap-0.xml` — teraz wszystkie shardy `sitemap-0..N.xml` i `sitemap-images.xml` mają pełny edge cache!),
+  - Dedykowany edge cache dla wszystkich 14 kanałów RSS Pinteresta (`/pinterest.xml` i `/pinterest-*.xml`), `/favicon.ico`, `/search-index.json` (`s-maxage=3600`), `/maker-sources.json` i `/discover-feed.json`,
+  - `CDN-Cache-Control: no-store` dla `/sw.js` oraz `Cross-Origin-Resource-Policy: cross-origin` + `Access-Control-Allow-Origin: *` dla preładowanych fontów `/fonts/*`.
+
+---
+
+## 5. Końcowa weryfikacja Fali 9
+
+- `npm run check` (`astro check`): **0 błędów, 0 ostrzeżeń** (257 plików)
+- `npm run build`: **2 052 stron HTML** + zshardowany `sitemap-index.xml` (`sitemap-0.xml` + `sitemap-1.xml`)
+- `npm test`: **252 / 252 testów PASS, 0 FAIL, 0 SKIPPED** (+10 nowych testów: 7 w `test/submit-indexnow.test.mjs` + 3 w `tests/cwv-budget.test.mjs`)
+- `npm run audit`: **0 broken links, 0 błędów obrazów, 0 błędów JSON-LD i bezpieczeństwa** (Global CSS **`36.2 KB`**, najcięższy JS **`43.4 KB`**, najcięższy HTML **`251.6 KB`**)
+- `npm run indexnow`: bezpieczny `DRY-RUN` (`1 097 URL` z `sitemap-0.xml, sitemap-1.xml`, `0` odrzuconych, `0` wysłanych HTTP)
+- Skan sekretów: **0 trafień**
+
+
 
 
 

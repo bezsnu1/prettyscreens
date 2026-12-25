@@ -8,7 +8,7 @@
     "build": "npm run check:content && astro build",
     "check": "astro check",
     "audit": "node scripts/audit-dist.mjs",
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test test/*.test.mjs tests/*.test.mjs",
     "verify": "node scripts/stamp-added.mjs && npm run check && npm test && npm run build && npm run audit",
     "stats": "node scripts/stats.mjs",
     "stats:hits": "node scripts/hit-stats.mjs",
@@ -23,7 +23,8 @@
     "qa:wallpaper": "node scripts/qa-wallpaper.mjs",
     "similar": "node scripts/similar-check.mjs",
     "pinterest:csv": "node scripts/export-pinterest-csv.mjs",
-    "audit:r2": "node scripts/wallpaper-factory/asset_budget_audit.mjs --write-md AG_R2_CAPACITY_AUDIT.md"
+    "audit:r2": "node scripts/wallpaper-factory/asset_budget_audit.mjs --write-md AG_R2_CAPACITY_AUDIT.md",
+    "indexnow": "node --env-file-if-exists=.env scripts/submit-indexnow.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
