@@ -218,5 +218,52 @@ Kontynuacja na branchu **`ag-custom-cropper-tool`** (zero sekretów, bez wywoła
   - `npm run audit`: **0 broken links, 0 błędów obrazów, 0 błędów JSON-LD i bezpieczeństwa** (Global CSS bez zmian: **`36.2 KB`**, najcięższy JS: **`43.4 KB`**)
   - Skan sekretów: **0 trafień**
 
+---
+
+# Podsumowanie Fali 8 — Print & Poster DPI Checker + Audyt Budżetu Zasobów Cloudflare R2 (`ag-custom-cropper-tool`)
+
+Kontynuacja na branchu **`ag-custom-cropper-tool`** (zero sekretów, bez wywołań generatora obrazów, 100% client-side narzędzie + deterministyczny audyt R2).
+
+---
+
+## 1. Nowe lekkie narzędzie klienckie: Print & Poster DPI Checker (`/tools/print-dpi-checker/`)
+
+- **URL:** `/tools/print-dpi-checker/` (13. narzędzie w nawigacji [`src/lib/tool-list.ts`](src/lib/tool-list.ts) i [`src/components/ToolsSwitcher.astro`](src/components/ToolsSwitcher.astro))
+- **Pliki:**
+  - [`src/lib/print-dpi-math.ts`](src/lib/print-dpi-math.ts) — czysty silnik matematyki druku i optyki (0 importów DOM/Astro): 11 standardowych formatów (`5×7″`, `8×10″`, `A4`, `A3`, `12×18″`, `16×20″`, `A2`, `18×24″`, `24×36″`, `A1`, `12×36″ Panorama`), kalkulator własnych ramek (`in` / `cm`), tryb **Borderless Fill** (z wyliczeniem % uciętych krawędzi) vs **White Mat Fit** (`0%` straty kadru), optyczna minimalna odległość oglądania (`3438 / DPI`), wymagane piksele i współczynnik upscalingu dla **300 DPI** (galeria) i **150 DPI** (plakat ścienny).
+  - [`src/scripts/print-dpi-checker.ts`](src/scripts/print-dpi-checker.ts) — lekki silnik Canvas (**18.4 KB raw / 7.0 KB gzip**) z podglądem oprawionego plakatu na żywo, 8 szybkimi presetami (`4K`, `5K`, `8K`, `32:9`, `48:9`, `21:9`, `Phone QHD+`, `1080p`), wyszukiwarką po wszystkich 786 tapetach (`/search-index.json`), lokalnym uploadem i drag-and-drop w pełni zabezpieczonym przez [`src/lib/tool-hardening.ts`](src/lib/tool-hardening.ts) (`validateLocalImageFile`, `validateDecodedImageDimensions`, `createObjectUrlManager`, `createRafScheduler`, `pagehide`).
+  - [`src/pages/tools/print-dpi-checker.astro`](src/pages/tools/print-dpi-checker.astro) + [`src/content/tool-copy/tools-print-dpi-checker.md`](src/content/tool-copy/tools-print-dpi-checker.md) — pełny JSON-LD (`BreadcrumbList`, `WebApplication`, `HowTo`, `FAQPage`), bezpośrednie linki do **Custom Multi-Monitor Studio** (`?slug=` / `?w=&h=`), hubów **True 4K** (`/4k/`, `/resolution/3840x2160/`) i panoram (`/resolution/5120x1440/`, `/collections/dual-monitor-panoramas/`, `/ultrawide/`), pełne nadpisania WCAG AA dla Light Mode i **0.0 KB wzrostu `Global CSS`**.
+
+---
+
+## 2. Audyt budżetu zasobów i pojemności Cloudflare R2 (`scripts/wallpaper-factory/asset_budget_audit.mjs`)
+
+- **Pliki:** [`scripts/wallpaper-factory/asset_budget_audit.mjs`](scripts/wallpaper-factory/asset_budget_audit.mjs), komenda `npm run audit:r2` w [`package.json`](package.json) oraz wygenerowany raport [`AG_R2_CAPACITY_AUDIT.md`](AG_R2_CAPACITY_AUDIT.md).
+- **Najważniejsze ustalenia na żywym katalogu (786 aktywnych + 393 wycofanych = 1 179 slugów z `media-manifest.json`):**
+  - **Łączne zużycie R2:** **`2.63 GB` / `10.00 GB` darmowego Free Tier (`26.3%`, `$0.00/mies.`, `$0.00` egress)** — aktywne 786 tapet zajmują **`2 008.16 MB`** (śr. `2.55 MB`/tapetę), a 393 wycofane z `retired.json` aż **`497.77 MB`** (`19.9%` całego bucketu!).
+  - **Empiryczna przewaga AVIF nad WebP:** na wszystkich 786 parach w katalogu `preview.avif` jest o **-38.8% mniejszy** niż `preview.webp` (`88.63 MB` vs `144.86 MB`), a `thumb.avif` o **-26.7% mniejszy** niż `thumb.webp` (`17.62 MB` vs `24.03 MB`).
+  - **Pojemność darmowego limitu 10 GB R2 (`$0/mies.`):**
+    - Stan obecny: **3 537 aktywnych tapet**,
+    - Quick Win (usunięcie ciężkich JPG z 393 `retired.json`, `-408.64 MB`): **3 697 tapet**,
+    - Hybryda (prune retired + drop `preview.webp` + WebP Q88 dla wtórnych rozmiarów, `-836.60 MB`): **4 699 tapet**,
+    - Pełny WebP Q90 dla pobrań + AVIF UI (`-1 007.54 MB`): **5 269 tapet**,
+    - Master AVIF + 1 uniwersalny JPG (`-1 366.64 MB`): **7 071 tapet** w `$0.00/mies.` (a przy 10 000 tapet zaledwie **`$0.06/mies.`**!).
+
+---
+
+## 3. Testy jednostkowe i końcowa weryfikacja Fali 8
+
+- **Nowe i zaktualizowane testy (+7 nowych testów):**
+  - [`test/print-dpi-math.test.mjs`](test/print-dpi-math.test.mjs) (4 testy): dokładność DPI 300/150 dla 4K vs 8K na `A3`/`24×36″`, `cover` crop-loss vs `fit`, auto-orientacja portretu, `in ↔ cm`, integracja linków.
+  - [`test/r2-asset-budget-audit.test.mjs`](test/r2-asset-budget-audit.test.mjs) (3 testy): klasyfikacja wszystkich wariantów plików/formatów, kalkulator kosztów R2 (`$0` do 10 GB, `$0.015/GB`), pełny audyt 786 aktywnych + 393 retired z bilansem bajtów i weryfikacją `AG_R2_CAPACITY_AUDIT.md`.
+  - Zaktualizowano strażniki regresji w [`test/adsense-readiness.test.mjs`](test/adsense-readiness.test.mjs) (13 narzędzi w `ToolsSwitcher`) oraz [`test/tool-hardening.test.mjs`](test/tool-hardening.test.mjs) (13 narzędzi objętych strażnikami uploadu/ObjectURL/WCAG AA).
+- **Wyniki pełnego pipeline'u weryfikacji:**
+  - `npm run check` (`astro check`): **0 błędów, 0 ostrzeżeń** (254 pliki)
+  - `npm test`: **242 / 242 testów PASS, 0 FAIL**
+  - `npm run build` (`check-content.mjs` + `astro build`): **2 052 stron HTML zbudowanych poprawnie**
+  - `npm run audit`: **0 broken links, 0 błędów obrazów, 0 błędów JSON-LD i bezpieczeństwa** (Global CSS bez zmian: **`36.2 KB`**, najcięższy JS: **`43.4 KB`**)
+  - Skan sekretów: **0 trafień**
+
+
 
 

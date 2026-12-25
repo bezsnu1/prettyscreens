@@ -162,13 +162,14 @@ test('createObjectUrlManager immediately revokes replaced upload URLs with zero 
   }
 });
 
-test('All 12 interactive tools enforce raster upload guards, ObjectURL cleanup, and WCAG AA focus/contrast rules', () => {
+test('All 13 interactive tools enforce raster upload guards, ObjectURL cleanup, and WCAG AA focus/contrast rules', () => {
   const uploadPages = [
     'src/components/Maker.astro',
     'src/components/DualSplitterApp.astro',
     'src/components/CalendarMakerApp.astro',
     'src/pages/tools/multi-monitor-cropper.astro',
     'src/pages/tools/desk-rgb-theme-matcher.astro',
+    'src/pages/tools/print-dpi-checker.astro',
     'src/pages/tools/amoled-black-checker.astro',
     'src/pages/tools/lock-screen-preview.astro',
     'src/pages/tools/wallpaper-color-palette.astro',
@@ -188,6 +189,7 @@ test('All 12 interactive tools enforce raster upload guards, ObjectURL cleanup, 
     'src/components/CalendarMakerApp.astro',
     'src/scripts/custom-cropper.ts',
     'src/scripts/desk-rgb-matcher.ts',
+    'src/scripts/print-dpi-checker.ts',
     'src/scripts/amoled-checker.ts',
     'src/scripts/lock-screen-preview.ts',
     'src/scripts/color-palette.ts',
@@ -214,6 +216,7 @@ test('All 12 interactive tools enforce raster upload guards, ObjectURL cleanup, 
     'src/pages/tools/multi-monitor-cropper.astro',
     'src/pages/tools/desk-rgb-theme-matcher.astro',
     'src/pages/tools/monitor-resolution-finder.astro',
+    'src/pages/tools/print-dpi-checker.astro',
   ]) {
     assert.ok(read(rel).includes("html[data-theme='light']"), `${rel} missing Light Mode WCAG AA contrast overrides`);
   }
