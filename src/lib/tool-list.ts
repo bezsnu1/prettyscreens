@@ -84,6 +84,14 @@ const splitter: ToolItem = {
   desc: 'Spread one picture across two or three monitors, even of different sizes. The edges of the monitors are taken into account.',
   icon: '<rect x="2.5" y="5" width="8.5" height="11" rx="1.8"/><rect x="13" y="5" width="8.5" height="11" rx="1.8"/><path d="M5.5 19h2.5M16 19h2.5"/>',
 };
+const customCropper: ToolItem = {
+  href: '/tools/multi-monitor-cropper/',
+  name: 'Custom Multi-Monitor Studio & Bezel Cropper',
+  short: 'Custom Bezel Cropper',
+  line: 'Exact pixels & bezel trim for any desk',
+  desc: 'Crop any gallery wallpaper or local photo to mixed horizontal, vertical, phone + desktop, ultrawide, or triple-screen setups with live bezel and UI guides.',
+  icon: '<rect x="2" y="6" width="11.5" height="9" rx="1.5"/><rect x="15.5" y="3.5" width="6.5" height="14" rx="1.5"/><path d="M14.5 5v12" stroke-dasharray="2 2"/>',
+};
 const organizer: ToolItem = {
   href: '/tools/desktop-icon-organizer/',
   name: 'Desktop Icon Organizer',
@@ -112,7 +120,7 @@ const screenSize: ToolItem = {
 export const TOOL_GROUPS: ToolGroup[] = [
   { id: 'make', title: 'Make your own wallpaper', lead: 'Start from our pictures or your own photo.', tools: [maker, quotes, calendar, visionBoard] },
   { id: 'phone', title: 'Check it on your phone', lead: 'See the result before you download it.', tools: [lockScreen, depth, amoled] },
-  { id: 'desk', title: 'Set up your desk', lead: 'For one, two or three monitors.', tools: [splitter, organizer, palette, screenSize] },
+  { id: 'desk', title: 'Set up your desk', lead: 'For one, two, three or mixed screens.', tools: [customCropper, splitter, organizer, palette, screenSize] },
 ];
 
 /** The splitter, already set up for a common desk. */
@@ -124,4 +132,4 @@ export const SPLITTER_SETUPS = [
 ];
 
 /** Header menu. The maker has its own Create button there. */
-export const MENU_TOOLS: ToolItem[] = [splitter, lockScreen, calendar, visionBoard, palette, amoled, depth, organizer, screenSize];
+export const MENU_TOOLS: ToolItem[] = [customCropper, splitter, lockScreen, calendar, visionBoard, palette, amoled, depth, organizer, screenSize];
