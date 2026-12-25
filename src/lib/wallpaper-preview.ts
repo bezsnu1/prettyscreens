@@ -1,5 +1,5 @@
-export type PreviewMode = 'original' | 'desktop' | 'phone' | 'ipad' | 'ultrawide' | 'dual' | 'crop';
-export type PreviewTabMode = 'original' | 'desktop' | 'phone' | 'ipad' | 'ultrawide';
+export type PreviewMode = 'original' | 'desktop' | 'phone' | 'ipad' | 'ultrawide' | 'dual' | 'triple' | 'crop';
+export type PreviewTabMode = 'original' | 'desktop' | 'phone' | 'dual' | 'triple' | 'ipad' | 'ultrawide';
 
 export interface SizePreviewInput {
   value: string;
@@ -47,16 +47,22 @@ export function resolveSizePreview(input: SizePreviewInput): SizePreviewResult {
       if (ratio >= 0.65) return { mode: 'ipad', activeTab: 'ipad', aspectRatio: ar, orientation };
       return { mode: 'phone', activeTab: 'phone', aspectRatio: ar, orientation };
     }
-    if (ratio >= 3.0) return { mode: 'dual', activeTab: null, aspectRatio: ar, orientation };
+    if (ratio >= 4.4) return { mode: 'triple', activeTab: 'triple', aspectRatio: ar, orientation };
+    if (ratio >= 3.0) return { mode: 'dual', activeTab: 'dual', aspectRatio: ar, orientation };
     return { mode: 'crop', activeTab: null, aspectRatio: ar, orientation };
   }
 
-  // 2. Dual-monitor 32:9 & triple-monitor 48:9 formats (3840x1080, 5120x1440, 5760x1080, 7680x1440)
-  if (/\bthree monitors\b|\btriple\b|\btwo monitors\b|\bdual\b/.test(lbl) || ratio >= 3.0) {
-    return { mode: 'dual', activeTab: null, aspectRatio: ar, orientation: 'landscape' };
+  // 2. Triple-monitor 48:9 formats (5760x1080, 7680x1440, 11520x2160)
+  if (/\bthree monitors\b|\btriple\b/.test(lbl) || ratio >= 4.4) {
+    return { mode: 'triple', activeTab: 'triple', aspectRatio: ar, orientation: 'landscape' };
   }
 
-  // 3. Ultrawide 21:9 formats (3440x1440, 2560x1080, 3840x1600)
+  // 3. Dual-monitor 32:9 formats (3840x1080, 5120x1440)
+  if (/\btwo monitors\b|\bdual\b/.test(lbl) || ratio >= 3.0) {
+    return { mode: 'dual', activeTab: 'dual', aspectRatio: ar, orientation: 'landscape' };
+  }
+
+  // 4. Ultrawide 21:9 formats (3440x1440, 2560x1080, 3840x1600)
   if (/\bultrawide\b/.test(lbl) || (input.value.startsWith('crop:') && ratio >= 2.1)) {
     return { mode: 'ultrawide', activeTab: 'ultrawide', aspectRatio: ar, orientation: 'landscape' };
   }

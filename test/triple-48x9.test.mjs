@@ -317,7 +317,8 @@ test('Pinterest dual-ultrawide feed and wallpaper preview support 48:9 triple-mo
     sourceH: 1440,
     label: 'Three monitors (3 × 2K)',
   });
-  assert.equal(preview.mode, 'dual');
+  assert.equal(preview.mode, 'triple');
+  assert.equal(preview.activeTab, 'triple');
   assert.equal(preview.aspectRatio, '7680 / 1440');
 });
 

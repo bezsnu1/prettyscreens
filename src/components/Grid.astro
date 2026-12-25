@@ -8,6 +8,7 @@ import { cardScope } from '../lib/card-index';
 import { SEASONS, matchesSeason } from '../lib/seasons';
 import { screenBucketOf } from '../lib/home-gallery';
 import { matchesToneFilter } from '../lib/wallpaper-predicates.mjs';
+import { DESK_LED_PRESETS } from '../lib/color-match';
 import type { ScreenProfile } from '../lib/tools-math';
 
 interface Props {
@@ -283,6 +284,31 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
                       <span class="sr-only">{c.label}</span>
                     </button>
                   ))}
+                </div>
+              </div>
+            )}
+
+            {showColorFilter && (
+              <div class="fbar-drawer-row" role="group" aria-label="Match Desk LED or HEX color">
+                <span class="fbar-label">Desk LED</span>
+                <div class="fbar-hex-wrap">
+                  <label class="fbar-hex-input-box" title="Pick a Desk LED or accent HEX color">
+                    <input type="color" value="#00e5ff" data-filter-hex-picker aria-label="Pick Desk LED HEX color" />
+                    <input type="text" value="" placeholder="#HEX" maxlength="7" data-filter-hex-input aria-label="Enter Desk LED HEX code" spellcheck="false" autocomplete="off" />
+                  </label>
+                  {DESK_LED_PRESETS.map((p) => (
+                    <button
+                      type="button"
+                      class="fbar-btn fbar-hex-chip"
+                      data-filter-hex-preset={p.hex}
+                      aria-pressed="false"
+                      title={`Match ${p.label} (${p.hex})`}
+                    >
+                      <i style={`--dot:${p.hex}`} aria-hidden="true"></i>
+                      <span>{p.label}</span>
+                    </button>
+                  ))}
+                  <button type="button" class="fbar-clear" data-filter-hex-clear hidden>Clear</button>
                 </div>
               </div>
             )}

@@ -14,14 +14,18 @@ const { palette = [], fullUrl, slug, thumbUrl } = Astro.props;
     <div class="wp-preview-group">
       <div class="preview-tabs" role="tablist" aria-label="Preview mode">
         <button type="button" class="preview-tab is-active" role="tab" aria-selected="true" data-mode="original">Original</button>
+        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="phone">iPhone</button>
         <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="desktop">Desktop</button>
-        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="phone">Phone</button>
-        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="ipad">iPad</button>
-        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="ultrawide">21:9</button>
+        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="dual">Dual 32:9</button>
+        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-mode="triple">Triple 48:9</button>
       </div>
-      <div class="phone-subtoggle" id="phone-subtoggle" role="group" aria-label="Phone screen view" hidden>
+      <div class="phone-subtoggle" id="phone-subtoggle" role="group" aria-label="iPhone screen view" hidden>
         <button type="button" class="phone-sub-btn is-active" data-phone-view="lock" aria-pressed="true">Lock</button>
         <button type="button" class="phone-sub-btn" data-phone-view="home" aria-pressed="false">Icons</button>
+      </div>
+      <div class="phone-subtoggle" id="desktop-subtoggle" role="group" aria-label="Desktop OS taskbar" hidden>
+        <button type="button" class="phone-sub-btn is-active" data-desktop-os="mac" aria-pressed="true">macOS</button>
+        <button type="button" class="phone-sub-btn" data-desktop-os="win" aria-pressed="false">Windows</button>
       </div>
     </div>
     <button

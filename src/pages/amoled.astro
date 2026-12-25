@@ -5,9 +5,12 @@ import HubFaq from '../components/HubFaq.astro';
 import HubColorLinks from '../components/HubColorLinks.astro';
 import { getBrowseWallpapers } from '../lib/utils';
 import { isAmoledWallpaper } from '../lib/wallpaper-predicates.mjs';
+import { getAmoledScore } from '../lib/amoled-score';
 
 const all = await getBrowseWallpapers();
 const items = all.filter((w) => isAmoledWallpaper(w));
+const ultraCount = items.filter((w) => (getAmoledScore(w.id)?.tb ?? 0) >= 70).length;
+const trueAmoledCount = items.filter((w) => (getAmoledScore(w.id)?.tb ?? 0) >= 45).length;
 
 const faqs = [
   {
@@ -63,7 +66,7 @@ const jsonLd = [
 ---
 <Base
   title="Dark AMOLED Wallpapers for Phones & OLED Monitors"
-  description={`Browse ${items.length} dark AMOLED wallpapers for phone lock screens and OLED monitors. Preview each design, compare sizes and download free without a watermark.`}
+  description={`Browse ${items.length} dark AMOLED wallpapers with measured True Black % battery-saver scores for phone lock screens and OLED monitors. Free, zero watermarks.`}
   image="/og-amoled.png"
   jsonLd={jsonLd}
 >
@@ -77,10 +80,13 @@ const jsonLd = [
     <div>
       <h1>AMOLED &amp; OLED Dark Wallpapers</h1>
       <p class="muted prose">
-        {items.length} deep obsidian and true-black backgrounds curated for OLED smartphones and monitors. Pure dark pixels switch off completely for infinite contrast, reduced night glare, and lower display power draw.
+        {items.length} deep obsidian and true-black backgrounds measured pixel-by-pixel for OLED battery savings ({trueAmoledCount} verified ≥45% True Black, {ultraCount} Ultra Saver ≥70% at &lt;3% luminance). Pure dark pixels switch off completely for infinite contrast.
       </p>
     </div>
-    <a class="btn secondary" href="/discover/?collection=pure-black-amoled-essentials" style="flex-shrink:0;">Swipe AMOLED Feed →</a>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;flex-shrink:0;">
+      <a class="btn secondary" href="/tools/amoled-black-checker/">AMOLED Black Checker</a>
+      <a class="btn secondary" href="/discover/?collection=pure-black-amoled-essentials">Swipe AMOLED Feed →</a>
+    </div>
   </div>
 
   <Grid items={items} filterable order="featured" maxSsrItems={Math.max(items.length, 96)} />

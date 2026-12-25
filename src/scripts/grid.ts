@@ -1,6 +1,7 @@
 import { RECENT_KEY, readStringList } from './shared';
 import { classifyScreenProfile, type ScreenProfile } from '../lib/tools-math';
 import { clearTasteProfile, hasEnoughTasteSignal, rankHomeCards, readTasteProfile, type HomeRankableCard } from '../lib/home-rank';
+import { bestPaletteDeltaE, DEFAULT_HEX_MAX_DELTA_E, normalizeHex } from '../lib/color-match';
 
 const SCREEN_STORAGE_KEY = 'wh_screen_profile_v1';
 const isValidScreen = (v: string | null | undefined): v is ScreenProfile =>
@@ -67,6 +68,7 @@ function initGrid(root: HTMLElement): void {
   let season = (params.get('season') || 'all').toLowerCase();
   let resolution = params.get('res') || 'all';
   let colorFamily = params.get('color') || 'all';
+  let deskHex = normalizeHex(params.get('hex')) || '';
   // The search page calls it "category"; both names work here, so a copied address keeps its filters.
   let category = (params.get('cat') || params.get('category') || 'all').toLowerCase();
   const defaultSort = root.getAttribute('data-default-sort') || 'newest';
@@ -86,6 +88,10 @@ function initGrid(root: HTMLElement): void {
   const seasonGroup = root.querySelector<HTMLElement>('[data-season-group]');
   const resBtns = root.querySelectorAll<HTMLElement>('[data-filter-resolution]');
   const colorBtns = root.querySelectorAll<HTMLElement>('[data-filter-color]');
+  const hexPicker = root.querySelector<HTMLInputElement>('[data-filter-hex-picker]');
+  const hexInput = root.querySelector<HTMLInputElement>('[data-filter-hex-input]');
+  const hexPresetBtns = root.querySelectorAll<HTMLButtonElement>('[data-filter-hex-preset]');
+  const hexClearBtn = root.querySelector<HTMLButtonElement>('[data-filter-hex-clear]');
   const catBtns = root.querySelectorAll<HTMLElement>('[data-filter-category]');
   const qualityGroup = root.querySelector<HTMLElement>('[data-quality-group]');
   const sortBtns = root.querySelectorAll<HTMLElement>('[data-sort-btn]');
@@ -106,6 +112,7 @@ function initGrid(root: HTMLElement): void {
   season = offered(seasonBtns, 'data-filter-season', season);
   resolution = offered(resBtns, 'data-filter-resolution', resolution);
   colorFamily = offered(colorBtns, 'data-filter-color', colorFamily);
+  if (!hexPicker && !hexInput && hexPresetBtns.length === 0) deskHex = '';
   category = offered(catBtns, 'data-filter-category', category);
   if (!Array.from(sortBtns).some((b) => b.getAttribute('data-sort-btn') === sortBy)) sortBy = defaultSort;
 
@@ -128,6 +135,7 @@ function initGrid(root: HTMLElement): void {
       tone !== 'all' ||
       season !== 'all' ||
       resolution !== 'all' ||
+      Boolean(deskHex) ||
       (!stripEl && (colorFamily !== 'all' || category !== 'all'));
     if (hasUrlFilter) {
       syncStripTwins();
@@ -166,6 +174,7 @@ function initGrid(root: HTMLElement): void {
     setOrDel('season', season, 'all');
     setOrDel('res', resolution, 'all');
     setOrDel('color', colorFamily, 'all');
+    setOrDel('hex', deskHex ? deskHex.slice(1) : '', '');
     next.delete('category');
     setOrDel('cat', category, 'all');
     setOrDel('sort', sortBy, defaultSort);
@@ -177,6 +186,7 @@ function initGrid(root: HTMLElement): void {
   const countActiveDrawerFilters = () => {
     let n = 0;
     if (colorFamily !== 'all') n += 1;
+    if (deskHex) n += 1;
     if (category !== 'all') n += 1;
     if (aspect !== 'all') n += 1;
     if (tone !== 'all') n += 1;
@@ -262,6 +272,14 @@ function initGrid(root: HTMLElement): void {
       // A colour that no wallpaper of the chosen device has would only lead to an empty grid.
       b.hidden = !active && !offeredHere(b);
     });
+    hexPresetBtns.forEach((b) => {
+      const active = Boolean(deskHex) && (b.getAttribute('data-filter-hex-preset') || '').toLowerCase() === deskHex;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    if (hexPicker && deskHex) hexPicker.value = deskHex;
+    if (hexInput && document.activeElement !== hexInput) hexInput.value = deskHex ? deskHex.toUpperCase() : '';
+    if (hexClearBtn) hexClearBtn.hidden = !deskHex;
     catBtns.forEach((b) => {
       const val = (b.getAttribute('data-filter-category') || 'all').toLowerCase();
       const active = val === category;
@@ -289,6 +307,7 @@ function initGrid(root: HTMLElement): void {
       const q = new URLSearchParams();
       if (category !== 'all') q.set('category', category);
       if (colorFamily !== 'all') q.set('color', colorFamily);
+      if (deskHex) q.set('hex', deskHex.slice(1));
       if (tone !== 'all') q.set('tone', tone);
       if (season !== 'all') q.set('season', season);
       if (resolution !== 'all') q.set('res', resolution.toLowerCase());
@@ -363,6 +382,7 @@ function initGrid(root: HTMLElement): void {
     season !== 'all' ||
     resolution !== 'all' ||
     colorFamily !== 'all' ||
+    Boolean(deskHex) ||
     category !== 'all' ||
     (!deviceDefault && orientation !== 'all');
   // Filters and other sort orders need the whole list. Another screen tab on Home does not: the cards of
@@ -509,10 +529,30 @@ function initGrid(root: HTMLElement): void {
     baseRank: Number(card.getAttribute('data-rank') || 0),
   });
 
+  const hexDeltaCache = new Map<string, Map<HTMLElement, number>>();
+  const cardHexDelta = (card: HTMLElement, targetHex: string): number => {
+    let cache = hexDeltaCache.get(targetHex);
+    if (!cache) {
+      cache = new Map();
+      hexDeltaCache.set(targetHex, cache);
+    }
+    const hit = cache.get(card);
+    if (hit !== undefined) return hit;
+    const raw = card.getAttribute('data-hexes') || '';
+    const list = raw ? raw.split(',').map((h) => `#${h}`) : [];
+    const d = bestPaletteDeltaE(targetHex, list);
+    cache.set(card, d);
+    return d;
+  };
+
   const apply = (pushUrl = false, opts: { fromFetchMore?: boolean; forceRerank?: boolean } = {}) => {
     const num = (card: HTMLElement, attr: string) => Number(card.getAttribute(attr) || 0);
     const sorted = [...cards].sort((a, b) => {
       const byRank = num(a, 'data-rank') - num(b, 'data-rank');
+      if (deskHex && sortBy === defaultSort) {
+        const diff = cardHexDelta(a, deskHex) - cardHexDelta(b, deskHex);
+        if (Math.abs(diff) > 0.5) return diff;
+      }
       if (sortBy === 'newest') return num(b, 'data-added') - num(a, 'data-added');
       // Many files share one size, so equal ones keep the curated order.
       if (sortBy === 'resolution') return num(b, 'data-pixels') - num(a, 'data-pixels') || byRank;
@@ -595,8 +635,9 @@ function initGrid(root: HTMLElement): void {
       const matchesSeason = season === 'all' || cSeasons.split(' ').includes(season);
       const matchesRes = resolution === 'all' || cRes === resolution;
       const matchesCol = colorFamily === 'all' || cCol === colorFamily;
+      const matchesHex = !deskHex || cardHexDelta(card, deskHex) <= DEFAULT_HEX_MAX_DELTA_E;
       const matchesCat = category === 'all' || cCat === category;
-      const matchesRest = matchesOrient && matchesAspect && matchesTone && matchesSeason && matchesRes && matchesCol;
+      const matchesRest = matchesOrient && matchesAspect && matchesTone && matchesSeason && matchesRes && matchesCol && matchesHex;
       if (matchesRest) perCategory.set(cCat, (perCategory.get(cCat) ?? 0) + 1);
 
       if (matchesRest && matchesCat) {
@@ -648,12 +689,13 @@ function initGrid(root: HTMLElement): void {
     const outOf = partial ? pageTotal : matchedCount;
     if (countEl) {
       countEl.classList.remove('by-screen');
+      const hexNote = deskHex ? ` matching ${deskHex.toUpperCase()}` : '';
       countEl.textContent =
         partial && hasFilter()
           ? `Showing ${shownCount}. The rest did not load, try “Load more”.`
           : shownCount === outOf
-            ? `${outOf} ${outOf === 1 ? 'wallpaper' : 'wallpapers'}`
-            : `Showing ${shownCount} of ${outOf}`;
+            ? `${outOf} ${outOf === 1 ? 'wallpaper' : 'wallpapers'}${hexNote}`
+            : `Showing ${shownCount} of ${outOf}${hexNote}`;
     }
     if (emptyEl) emptyEl.hidden = matchedCount > 0 || partial;
     // While more cards wait on the server, keep the button: the next fetch may add matches.
@@ -708,6 +750,29 @@ function initGrid(root: HTMLElement): void {
   bindFilter(colorBtns, 'data-filter-color', () => colorFamily, (v) => (colorFamily = v));
   bindFilter(catBtns, 'data-filter-category', () => category, (v) => (category = v));
 
+  const setDeskHex = (val: string) => {
+    const norm = normalizeHex(val) || '';
+    if (norm === deskHex) return;
+    deskHex = norm;
+    refresh();
+  };
+  hexPresetBtns.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const target = normalizeHex(btn.getAttribute('data-filter-hex-preset')) || '';
+      setDeskHex(target === deskHex ? '' : target);
+    }),
+  );
+  hexPicker?.addEventListener('input', () => setDeskHex(hexPicker.value));
+  hexInput?.addEventListener('input', () => {
+    const raw = hexInput.value.trim();
+    if (!raw) setDeskHex('');
+    else {
+      const norm = normalizeHex(raw);
+      if (norm) setDeskHex(norm);
+    }
+  });
+  hexClearBtn?.addEventListener('click', () => setDeskHex(''));
+
   sortBtns.forEach((btn) =>
     btn.addEventListener('click', () => {
       sortBy = btn.getAttribute('data-sort-btn') || defaultSort;
@@ -742,6 +807,7 @@ function initGrid(root: HTMLElement): void {
       // The screen tab on Home is not a filter: someone browsing phone wallpapers on a computer stays there.
       if (!deviceDefault) orientation = 'all';
       aspect = tone = season = resolution = colorFamily = category = 'all';
+      deskHex = '';
       sortBy = defaultSort;
       refresh();
     });

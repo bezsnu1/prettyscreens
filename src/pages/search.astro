@@ -4,8 +4,10 @@ import '../styles/search.css';
 import '../styles/filter-pills.css';
 import { COLOR_META, getBrowseWallpapers, getSearchIndexUrl, titleCase, type ColorFamily } from '../lib/utils';
 import { builtSeasons } from '../lib/seasons';
+import { DESK_LED_PRESETS } from '../lib/color-match';
 import { SITE } from '../site.config.mjs';
 
+const deskLedPresets = DESK_LED_PRESETS;
 const colorFilters: ColorFamily[] = ['black', 'blue', 'purple', 'green', 'orange', 'red', 'pink', 'gray', 'white'];
 const browseAll = await getBrowseWallpapers();
 const searchIndexUrl = await getSearchIndexUrl();
@@ -175,6 +177,22 @@ const seasonFilters = builtSeasons(browseAll).map(({ s }) => ({ slug: s.slug, la
           </select>
         </div>
       )}
+    </div>
+    <div class="search-facets-row" role="group" aria-label="Match Desk LED or HEX color">
+      <span class="search-facet-label">Desk LED</span>
+      <div class="fbar-hex-wrap">
+        <label class="fbar-hex-input-box" title="Pick a Desk LED or accent HEX color">
+          <input type="color" id="search-hex-picker" value="#00e5ff" aria-label="Pick Desk LED HEX color" />
+          <input type="text" id="search-hex-input" value="" placeholder="#HEX" maxlength="7" aria-label="Enter Desk LED HEX code" spellcheck="false" autocomplete="off" />
+        </label>
+        {deskLedPresets.map((p) => (
+          <button type="button" class="fbar-btn fbar-hex-chip" data-search-hex={p.hex} aria-pressed="false" title={`Match ${p.label} (${p.hex})`}>
+            <i style={`--dot:${p.hex}`} aria-hidden="true"></i>
+            <span>{p.label}</span>
+          </button>
+        ))}
+        <button type="button" class="fbar-clear" id="search-hex-clear" hidden>Clear</button>
+      </div>
     </div>
     <p class="muted search-facets-note">
       Looking for quote wallpapers? <a href="/motivation/">Browse Motivation →</a>

@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import { familyOf, getResolutionTier, img, titleCase } from '../lib/utils';
 import { SEASONS, matchesSeason } from '../lib/seasons';
 import { buildCardImageAlt } from '../lib/image-seo';
+import { getAmoledScore } from '../lib/amoled-score';
 
 interface Props {
   wp: CollectionEntry<'wallpapers'>;
@@ -19,7 +20,7 @@ interface Props {
 
 const FILTER_TAGS = new Set(['amoled', 'oled', 'minimal', 'space']);
 const { wp, eager = false, lowPriority = false, hidden = false, rank = 0, filterMeta = true, seoAlt = true } = Astro.props;
-const { title, thumb, preview, downloads, color, width, height, orientation, category, tags, added } = wp.data;
+const { title, thumb, preview, downloads, color, palette, width, height, orientation, category, tags, added } = wp.data;
 // Row span unit for the Grid.astro layout: 1/200 of a column width (see gallery.css).
 const rows = Math.ceil((200 * height) / width);
 // 2x candidate: the existing 1600px preview, so retina screens get sharp cards without new files
@@ -28,6 +29,8 @@ const previewH = Math.round((previewW * height) / width);
 const cardAlt = seoAlt ? buildCardImageAlt(wp.data) : title;
 const cardSizes = '(max-width: 640px) 50vw, (max-width: 1100px) 34vw, 25vw';
 const tier = getResolutionTier(width, height);
+const amoledScore = getAmoledScore(wp.id);
+const oledBadge = amoledScore && amoledScore.tb >= 45 ? `${amoledScore.tb}% OLED` : '';
 const ratio = width / Math.max(1, height);
 const aspect = filterMeta ? (ratio >= 4.5 ? '48-9' : ratio >= 2.85 ? '32-9' : ratio >= 2.0 ? '21-9' : '') : '';
 const screenBucket = filterMeta
@@ -43,6 +46,9 @@ const cardSeasons = filterMeta ? SEASONS.filter((s) => matchesSeason(s, wp)).map
 const filterTags = filterMeta ? tags.map((t) => t.toLowerCase()).filter((t) => FILTER_TAGS.has(t)).join(',') : '';
 const colorFamily = filterMeta ? familyOf(wp) : undefined;
 const hex = color.replace('#', '');
+const cardHexes = filterMeta
+  ? [...new Set([color, ...(palette ?? []).slice(0, 4)].map((c) => c.replace('#', '').toLowerCase()).filter((c) => /^[0-9a-f]{6}$/.test(c)))].join(',')
+  : undefined;
 const luma =
   filterMeta && hex.length === 6
     ? Math.round(
@@ -61,6 +67,7 @@ const dlFile = downloads[0].file.split('/').pop() || downloads[0].file;
   data-aspect={aspect || undefined}
   data-resolution={filterMeta ? (tier ?? '') : undefined}
   data-color-family={colorFamily}
+  data-hexes={cardHexes || undefined}
   data-category={filterMeta ? category : undefined}
   data-tags={filterTags || undefined}
   data-seasons={cardSeasons || undefined}
@@ -90,9 +97,10 @@ const dlFile = downloads[0].file.split('/').pop() || downloads[0].file;
         decoding="async"
       />
     </picture>
-    {tier && (
+    {(tier || oledBadge) && (
       <span class="card-badges" aria-hidden="true">
-        <span class="badge badge-res">{tier}</span>
+        {tier && <span class="badge badge-res">{tier}</span>}
+        {oledBadge && <span class="badge badge-oled">{oledBadge}</span>}
       </span>
     )}
     <span class="card-overlay">
