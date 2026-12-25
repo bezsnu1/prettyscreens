@@ -73,7 +73,7 @@ test('MONTH_DEFINITIONS sums cleanly to 12 months, 3,000 blueprints (250/mo), an
   });
 });
 
-test('editorial_calendar_12m.json stays deterministically synced with all 3,000 blueprints, 150 packs, and 100 SEO guides', () => {
+test('editorial_calendar_12m.json stays deterministically synced with all 3,000 blueprints, 150 packs, and all >=100 SEO guides', () => {
   const blueprintsData = JSON.parse(fs.readFileSync(BLUEPRINTS_PATH, 'utf8'));
   const catalogData = JSON.parse(fs.readFileSync(CATALOG_PATH, 'utf8'));
   const diskCalendar = JSON.parse(fs.readFileSync(CALENDAR_PATH, 'utf8'));
@@ -82,6 +82,7 @@ test('editorial_calendar_12m.json stays deterministically synced with all 3,000 
     .filter((f) => f.endsWith('.md'))
     .map((f) => f.replace(/\.md$/, ''))
     .sort();
+  assert.ok(guideSlugs.length >= 100, `Expected at least 100 SEO guides, found ${guideSlugs.length}`);
 
   const rebuilt = buildEditorialCalendar(blueprintsData, catalogData, guideSlugs);
   assert.deepEqual(diskCalendar, rebuilt, 'editorial_calendar_12m.json must match deterministic generator output');
@@ -93,7 +94,7 @@ test('editorial_calendar_12m.json stays deterministically synced with all 3,000 
   assert.equal(diskCalendar.summary.total_flagship_packs_scheduled, 30);
   assert.equal(diskCalendar.summary.total_commercial_packs_scheduled, 120);
   assert.equal(diskCalendar.summary.total_pinterest_pack_pins_scheduled, 300);
-  assert.equal(diskCalendar.summary.total_seo_guides_mapped, 100);
+  assert.equal(diskCalendar.summary.total_seo_guides_mapped, guideSlugs.length);
   assert.equal(diskCalendar.summary.total_pack_retail_value_usd, 990);
 
   const validBpIds = new Set(blueprintsData.blueprints.map((b) => b.id));
@@ -158,5 +159,5 @@ test('editorial_calendar_12m.json stays deterministically synced with all 3,000 
 
   assert.equal(scheduledBps.size, 3000);
   assert.equal(scheduledPacks.size, 150);
-  assert.equal(scheduledGuides.size, 100);
+  assert.equal(scheduledGuides.size, guideSlugs.length);
 });

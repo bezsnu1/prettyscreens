@@ -25,7 +25,7 @@
     "total_flagship_packs_scheduled": 30,
     "total_commercial_packs_scheduled": 120,
     "total_pinterest_pack_pins_scheduled": 300,
-    "total_seo_guides_mapped": 100,
+    "total_seo_guides_mapped": 107,
     "total_pack_retail_value_usd": 990,
     "monthly_blueprint_counts": {
       "2027-01": 250,
@@ -83,8 +83,8 @@
         "/guides/best-minimalist-dark-wallpapers-coding-focus/",
         "/guides/best-minimalist-wallpaper-color-palettes-eye-strain-focus/",
         "/guides/hdr-wallpaper-windows-11-macos/",
-        "/guides/linux/",
         "/guides/minimalist-desk-setup-wallpaper-matching/",
+        "/guides/mixed-horizontal-vertical-monitor-wallpaper-windows-11/",
         "/guides/wallpaper-for-desktop-icons/",
         "/guides/wallpaper-for-focus-productivity/",
         "/guides/wallpaper-per-virtual-desktop/",
@@ -761,9 +761,9 @@
         "/guides/android-lock-screen-clock-wallpaper/",
         "/guides/best-true-black-amoled-wallpapers-battery-life/",
         "/guides/calibrate-oled-wallpapers-true-black-zero-burn-in/",
-        "/guides/match-dual-vertical-horizontal-monitor-wallpapers/",
         "/guides/oled-burn-in/",
         "/guides/oneplus-oppo-realme-wallpaper/",
+        "/guides/prevent-oled-monitor-burn-in-dark-wallpapers/",
         "/guides/true-black-oled-vs-dark-grey-battery-test-explained/"
       ],
       "metrics": {
@@ -1421,11 +1421,11 @@
         "/guides/iphone-photo-shuffle-lock-screen/",
         "/guides/light-and-dark-mode-wallpapers/",
         "/guides/match-accent-color-to-wallpaper/",
+        "/guides/match-dual-vertical-horizontal-monitor-wallpapers/",
         "/guides/material-you-wallpaper-colors/",
+        "/guides/mixed-resolution-bezel-wallpaper-setup-macos/",
         "/guides/rotate-wallpapers/",
-        "/guides/samsung/",
-        "/guides/seasonal-wallpaper-refresh/",
-        "/guides/xbox-custom-background/"
+        "/guides/seasonal-wallpaper-refresh/"
       ],
       "metrics": {
         "total_blueprints": 250,
@@ -2098,7 +2098,7 @@
         "/guides/mac-dock-menu-bar-wallpaper/",
         "/guides/mac-menu-bar-notch-wallpaper/",
         "/guides/macos/",
-        "/guides/samsung-galaxy-ultra-lock-screen-wallpaper/",
+        "/guides/samsung/",
         "/guides/wallpaper-file-formats/",
         "/guides/windows-dpi-scaling-sharp-wallpaper-guide/"
       ],
@@ -2752,11 +2752,12 @@
       ],
       "seo_guides_to_refresh": [
         "/guides/3440x1440-vs-3840x1600-ultrawide-wallpaper-comparison/",
-        "/guides/5120x1440-super-ultrawide-setup-scaling-guide/",
         "/guides/carplay-android-auto-wallpaper/",
         "/guides/dual-vs-triple-monitor-wallpaper-setup-guide/",
         "/guides/gaming-handheld-wallpapers/",
+        "/guides/sim-racing-triple-monitor-wallpaper-setup/",
         "/guides/steam-deck/",
+        "/guides/triple-monitor-48x9-resolutions/",
         "/guides/triple-monitor-wallpaper-setup-guide/",
         "/guides/ultrawide/"
       ],
@@ -3428,6 +3429,7 @@
       "seo_guides_to_refresh": [
         "/guides/home-screen-widget-spacing/",
         "/guides/ios-26-liquid-glass-spatial-lock-screen-wallpapers/",
+        "/guides/iphone/",
         "/guides/iphone-16-17-pro-lock-screen-depth-effect-guide/",
         "/guides/iphone-android-lock-screen-depth-effect-framing-guide/",
         "/guides/iphone-depth-effect/",
@@ -4088,6 +4090,7 @@
         "/guides/aspect-ratios/",
         "/guides/blurry-wallpaper-fix/",
         "/guides/photo-to-wallpaper/",
+        "/guides/samsung-galaxy-ultra-lock-screen-wallpaper/",
         "/guides/save-wallpaper-to-device/",
         "/guides/screen-resolutions/",
         "/guides/wallpaper-usage-rights/",
@@ -4760,6 +4763,7 @@
         "/guides/chromebook/",
         "/guides/dual-monitor/",
         "/guides/macos-dual-monitor-span-wallpaper-fix/",
+        "/guides/matching-dual-monitor-wallpapers-different-resolutions/",
         "/guides/matching-phone-and-desktop-wallpapers/",
         "/guides/powerpoint-google-slides-background/",
         "/guides/remote-desktop-virtual-machine-wallpaper/",
@@ -5417,8 +5421,9 @@
         "/pinterest-amoled.xml"
       ],
       "seo_guides_to_refresh": [
-        "/guides/4k-tv-ambient-wallpaper-setup-guide/",
+        "/guides/best-wallpaper-resolution-27-inch-1440p-vs-4k-monitors/",
         "/guides/foldable-phone-wallpapers/",
+        "/guides/ipad/",
         "/guides/iphone-focus-lock-screens/",
         "/guides/iphone-pro-max-lock-screen-wallpaper/",
         "/guides/live-vs-static-wallpaper/",
@@ -6099,7 +6104,8 @@
         "/guides/wallpaper-colors-look-washed-out/",
         "/guides/webp-vs-avif-vs-png-4k-wallpapers/",
         "/guides/windows-10/",
-        "/guides/windows-lock-screen-wallpaper/"
+        "/guides/windows-lock-screen-wallpaper/",
+        "/guides/xbox-custom-background/"
       ],
       "metrics": {
         "total_blueprints": 250,
@@ -6752,9 +6758,10 @@
       ],
       "seo_guides_to_refresh": [
         "/guides/1440p-qhd-27-inch-monitor-wallpaper/",
+        "/guides/4k-tv-ambient-wallpaper-setup-guide/",
         "/guides/4k-wallpaper-compression-avoiding-gradient-banding-hdr/",
+        "/guides/5120x1440-super-ultrawide-setup-scaling-guide/",
         "/guides/best-4k-monitor-settings/",
-        "/guides/iphone/",
         "/guides/odyssey-g9-5120x1440-super-ultrawide-wallpaper/",
         "/guides/smart-tv/",
         "/guides/windows-spotlight-desktop-wallpaper/",
@@ -7429,7 +7436,7 @@
         "/guides/android-tablet-wallpaper/",
         "/guides/android-wallpaper-scrolling/",
         "/guides/display-scaling/",
-        "/guides/ipad/",
+        "/guides/linux/",
         "/guides/old-tablet-photo-frame/",
         "/guides/samsung-dex-wallpaper/",
         "/guides/wallpaper-as-screensaver/",

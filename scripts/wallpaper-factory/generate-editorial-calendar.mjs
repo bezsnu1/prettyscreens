@@ -379,7 +379,9 @@ function scoreBlueprintForMonth(bp, month) {
 
 function assignGuidesToMonths(guideSlugs) {
   const buckets = MONTH_DEFINITIONS.map(() => []);
-  const targets = MONTH_DEFINITIONS.map((_, i) => (i < 4 ? 9 : 8)); // 4*9 + 8*8 = 36 + 64 = 100 exact!
+  const baseQuota = Math.floor(guideSlugs.length / MONTH_DEFINITIONS.length);
+  const extraSlots = guideSlugs.length % MONTH_DEFINITIONS.length;
+  const targets = MONTH_DEFINITIONS.map((_, i) => baseQuota + (i < extraSlots ? 1 : 0));
   const remaining = [...guideSlugs].sort();
 
   // Pass 1: score each guide against all 12 months by keyword relevance
