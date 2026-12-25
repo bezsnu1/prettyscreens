@@ -545,6 +545,12 @@ const QUICK_SIZES = [
   @media (min-width: 900px) {
     .cal { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 2.5rem; }
     .cal-preview-wrap { position: sticky; top: 84px; }
-    .cal-preview { max-height: clamp(300px, calc(100vh - 340px), 76vh); }
+    .cal-preview {
+      width: 100%;
+      height: clamp(300px, calc(100vh - 340px), 76vh);
+      max-height: clamp(300px, calc(100vh - 340px), 76vh);
+      object-fit: contain;
+      background: #0c0c0e;
+    }
   }
 </style>

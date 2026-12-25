@@ -22,10 +22,34 @@ export interface CropperPreset {
   id: string;
   name: string;
   shortLabel: string;
+  /** Compact resolution and aspect badge rendered on Visual Desk Preset Cards. */
+  badge: string;
   summary: string;
+  /** Flagship desk layouts highlighted first in the Multi-Monitor Desk Configurator. */
+  flagship?: boolean;
   defaultAlign: VerticalAlignMode;
   defaultBezelPx: number;
   screens: ReadonlyArray<CropperScreenInput>;
+}
+
+export interface PresetSchematicBox {
+  index: number;
+  kind: ScreenKind;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  isPortrait: boolean;
+  bezelLineX?: number;
+  bezelLineY1?: number;
+  bezelLineY2?: number;
+}
+
+export interface PresetSchematicResult {
+  viewW: number;
+  viewH: number;
+  horizonY: number;
+  boxes: PresetSchematicBox[];
 }
 
 export interface CropperLayoutInput {
@@ -140,9 +164,67 @@ export const MAX_SCREENS = 4;
 
 export const CROPPER_PRESETS: ReadonlyArray<CropperPreset> = [
   {
+    id: 'dual-32x9-1440p',
+    name: 'Dual 16:9 + 16:9 (2× 27" 1440p — 5120×1440)',
+    shortLabel: 'Dual 16:9 + 16:9',
+    badge: '5120×1440 · 2× 1440p',
+    summary: 'Two 27-inch 2560×1440 (16:9) monitors side-by-side (5120×1440) with center bezel compensation.',
+    flagship: true,
+    defaultAlign: 'center',
+    defaultBezelPx: 40,
+    screens: [
+      { id: 's1', label: 'Left 27" 1440p', width: 2560, height: 1440, kind: 'desktop', bezelRightPx: 40, offsetY: 0 },
+      { id: 's2', label: 'Right 27" 1440p', width: 2560, height: 1440, kind: 'desktop', bezelRightPx: 0, offsetY: 0 },
+    ],
+  },
+  {
+    id: 'ultrawide-34-plus-vertical-27',
+    name: 'Ultrawide 34″ + Vertical 27″ (3440×1440 + 1440×2560)',
+    shortLabel: 'Ultrawide 34″ + Vertical 27″',
+    badge: '3440×1440 + 1440×2560',
+    summary: '34-inch 21:9 ultrawide main display (3440×1440) paired with a rotated 27-inch vertical 1440×2560 side monitor and 44px bezel cut.',
+    flagship: true,
+    defaultAlign: 'center',
+    defaultBezelPx: 44,
+    screens: [
+      { id: 's1', label: 'Ultrawide 34"', width: 3440, height: 1440, kind: 'desktop', bezelRightPx: 44, offsetY: 0 },
+      { id: 's2', label: 'Vertical 27" 1440p', width: 1440, height: 2560, kind: 'desktop', bezelRightPx: 0, offsetY: 0 },
+    ],
+  },
+  {
+    id: 'triple-48x9-1440p',
+    name: 'Triple 48:9 (3× 27" 1440p — 7680×1440)',
+    shortLabel: 'Triple 48:9',
+    badge: '7680×1440 · 3× 1440p',
+    summary: 'Three side-by-side 2560×1440 displays spanning 7680×1440 with dual physical bezel compensation.',
+    flagship: true,
+    defaultAlign: 'center',
+    defaultBezelPx: 44,
+    screens: [
+      { id: 's1', label: 'Left 1440p', width: 2560, height: 1440, kind: 'desktop', bezelRightPx: 44, offsetY: 0 },
+      { id: 's2', label: 'Center 1440p', width: 2560, height: 1440, kind: 'desktop', bezelRightPx: 44, offsetY: 0 },
+      { id: 's3', label: 'Right 1440p', width: 2560, height: 1440, kind: 'desktop', bezelRightPx: 0, offsetY: 0 },
+    ],
+  },
+  {
+    id: 'iphone-16-pm-desktop-4k',
+    name: 'iPhone 16 Pro Max + 4K Desktop (1320×2868 + 3840×2160)',
+    shortLabel: 'iPhone 16 Pro Max + 4K',
+    badge: '1320×2868 + 3840×2160',
+    summary: 'Paired iPhone 16 Pro Max Lock Screen (1320×2868) matched directly with a 3840×2160 4K desktop display.',
+    flagship: true,
+    defaultAlign: 'center',
+    defaultBezelPx: 32,
+    screens: [
+      { id: 's1', label: 'iPhone 16 Pro Max', width: 1320, height: 2868, kind: 'phone', bezelRightPx: 32, offsetY: 0 },
+      { id: 's2', label: 'Desktop 4K UHD', width: 3840, height: 2160, kind: 'desktop', bezelRightPx: 0, offsetY: 0 },
+    ],
+  },
+  {
     id: 'dual-1440p-vertical-1080p',
     name: 'Dual 27" 1440p + Vertical 1080p',
     shortLabel: 'Dual 1440p + Vertical',
+    badge: '2× 1440p + 1080×1920',
     summary: 'Two horizontal 2560×1440 monitors paired with a rotated 1080×1920 side coding display.',
     defaultAlign: 'center',
     defaultBezelPx: 44,
@@ -153,34 +235,10 @@ export const CROPPER_PRESETS: ReadonlyArray<CropperPreset> = [
     ],
   },
   {
-    id: 'iphone-16-pm-desktop-1440p',
-    name: 'iPhone 16 Pro Max + Desktop 2560×1440',
-    shortLabel: 'iPhone 16 PM + 1440p',
-    summary: 'Paired lock-screen phone slice (1320×2868) matched directly with a 2560×1440 QHD desktop.',
-    defaultAlign: 'center',
-    defaultBezelPx: 32,
-    screens: [
-      { id: 's1', label: 'iPhone 16 Pro Max', width: 1320, height: 2868, kind: 'phone', bezelRightPx: 32, offsetY: 0 },
-      { id: 's2', label: 'Desktop 2560×1440', width: 2560, height: 1440, kind: 'desktop', bezelRightPx: 0, offsetY: 0 },
-    ],
-  },
-  {
-    id: 'triple-48x9-1440p',
-    name: 'Triple 48:9 (3× 27" 1440p — 7680×1440)',
-    shortLabel: 'Triple 48:9',
-    summary: 'Three side-by-side 2560×1440 displays spanning 7680×1440 with dual bezel compensation.',
-    defaultAlign: 'center',
-    defaultBezelPx: 44,
-    screens: [
-      { id: 's1', label: 'Left 1440p', width: 2560, height: 1440, kind: 'desktop', bezelRightPx: 44, offsetY: 0 },
-      { id: 's2', label: 'Center 1440p', width: 2560, height: 1440, kind: 'desktop', bezelRightPx: 44, offsetY: 0 },
-      { id: 's3', label: 'Right 1440p', width: 2560, height: 1440, kind: 'desktop', bezelRightPx: 0, offsetY: 0 },
-    ],
-  },
-  {
     id: 'ultrawide-3440x1440',
     name: 'Ultrawide 21:9 (3440×1440)',
-    shortLabel: 'Ultrawide 3440×1440',
+    shortLabel: 'Ultrawide 21:9',
+    badge: '3440×1440 · 21:9',
     summary: 'Single 34-inch curved or QD-OLED 3440×1440 monitor with live taskbar & icon zone preview.',
     defaultAlign: 'center',
     defaultBezelPx: 0,
@@ -189,21 +247,10 @@ export const CROPPER_PRESETS: ReadonlyArray<CropperPreset> = [
     ],
   },
   {
-    id: 'dual-32x9-1440p',
-    name: 'Dual 27" 1440p (32:9 — 5120×1440)',
-    shortLabel: 'Dual 32:9 (5120×1440)',
-    summary: 'Two 2560×1440 monitors side-by-side or a 49-inch Odyssey G9 with optional center bezel cut.',
-    defaultAlign: 'center',
-    defaultBezelPx: 40,
-    screens: [
-      { id: 's1', label: 'Left 1440p', width: 2560, height: 1440, kind: 'desktop', bezelRightPx: 40, offsetY: 0 },
-      { id: 's2', label: 'Right 1440p', width: 2560, height: 1440, kind: 'desktop', bezelRightPx: 0, offsetY: 0 },
-    ],
-  },
-  {
     id: '4k-plus-vertical-1080p',
     name: '4K Main + Vertical 1080p Coding Desk',
     shortLabel: '4K + Vertical 1080p',
+    badge: '3840×2160 + 1080×1920',
     summary: '3840×2160 primary monitor alongside a 1080×1920 vertical terminal and documentation screen.',
     defaultAlign: 'center',
     defaultBezelPx: 48,
@@ -215,13 +262,31 @@ export const CROPPER_PRESETS: ReadonlyArray<CropperPreset> = [
   {
     id: 'macbook-14-plus-4k',
     name: 'MacBook Pro 14" + External 27" 4K',
-    shortLabel: 'MacBook 14" + 4K',
+    shortLabel: 'MacBook 14″ + 27″ 4K',
+    badge: '3024×1964 + 3840×2160',
     summary: 'Bottom-aligned 3024×1964 Retina laptop screen next to a 3840×2160 external studio monitor.',
     defaultAlign: 'bottom',
     defaultBezelPx: 52,
     screens: [
       { id: 's1', label: 'MacBook Pro 14"', width: 3024, height: 1964, kind: 'desktop', bezelRightPx: 52, offsetY: 0 },
       { id: 's2', label: 'External 27" 4K', width: 3840, height: 2160, kind: 'desktop', bezelRightPx: 0, offsetY: 0 },
+    ],
+  },
+];
+
+/** Backward-compatible preset definitions retained for existing deep-links and unit tests. */
+export const LEGACY_CROPPER_PRESETS: ReadonlyArray<CropperPreset> = [
+  {
+    id: 'iphone-16-pm-desktop-1440p',
+    name: 'iPhone 16 Pro Max + Desktop 2560×1440',
+    shortLabel: 'iPhone 16 PM + 1440p',
+    badge: '1320×2868 + 2560×1440',
+    summary: 'Paired lock-screen phone slice (1320×2868) matched directly with a 2560×1440 QHD desktop.',
+    defaultAlign: 'center',
+    defaultBezelPx: 32,
+    screens: [
+      { id: 's1', label: 'iPhone 16 Pro Max', width: 1320, height: 2868, kind: 'phone', bezelRightPx: 32, offsetY: 0 },
+      { id: 's2', label: 'Desktop 2560×1440', width: 2560, height: 1440, kind: 'desktop', bezelRightPx: 0, offsetY: 0 },
     ],
   },
 ];
@@ -267,8 +332,106 @@ export function bezelMmToPixels(bezelMm: number, widthPx: number, heightPx: numb
   return clampBezelPx(Math.round((mm / 25.4) * ppi));
 }
 
+export function isKnownCropperPreset(id: string | undefined): boolean {
+  if (!id) return false;
+  return CROPPER_PRESETS.some((p) => p.id === id) || LEGACY_CROPPER_PRESETS.some((p) => p.id === id);
+}
+
 export function resolveCropperPreset(id: string | undefined): CropperPreset {
-  return CROPPER_PRESETS.find((p) => p.id === id) || CROPPER_PRESETS[0];
+  return (
+    CROPPER_PRESETS.find((p) => p.id === id) ||
+    LEGACY_CROPPER_PRESETS.find((p) => p.id === id) ||
+    CROPPER_PRESETS[0]
+  );
+}
+
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+/**
+ * Computes proportional inline SVG mini-schematic coordinates for a Visual Desk Preset Card.
+ * Preserves exact screen aspect ratios, vertical alignment, phone vs monitor form factor, and bezel seams.
+ */
+export function computePresetSchematicBoxes(
+  preset: Pick<CropperPreset, 'screens' | 'defaultAlign'>,
+  viewW = 112,
+  viewH = 46,
+): PresetSchematicResult {
+  const list = (preset.screens.length ? preset.screens : CROPPER_PRESETS[0].screens).slice(0, MAX_SCREENS);
+  const padX = 6;
+  const padTop = 4;
+  const padBottom = 7;
+  const innerW = Math.max(20, viewW - padX * 2);
+  const innerH = Math.max(16, viewH - padTop - padBottom);
+  const gapPx = list.length > 1 ? 4 : 0;
+  const totalGaps = Math.max(0, list.length - 1) * gapPx;
+
+  const rawTotalW = list.reduce((acc, s) => acc + clampScreenDim(s.width, 2560), 0);
+  const rawMaxH = Math.max(...list.map((s) => clampScreenDim(s.height, 1440)));
+  const scale = Math.min((innerW - totalGaps) / Math.max(1, rawTotalW), innerH / Math.max(1, rawMaxH));
+
+  const scaledTotalW = rawTotalW * scale + totalGaps;
+  const scaledMaxH = rawMaxH * scale;
+  const startX = (viewW - scaledTotalW) / 2;
+  const startY = padTop + (innerH - scaledMaxH) / 2;
+
+  let curX = startX;
+  const rawBoxes = list.map((s, index) => {
+    const sw = clampScreenDim(s.width, 2560);
+    const sh = clampScreenDim(s.height, 1440);
+    const w = Math.max(6, sw * scale);
+    const h = Math.max(8, sh * scale);
+    const kind: ScreenKind =
+      s.kind === 'phone' || s.kind === 'desktop' ? s.kind : sh > sw * 1.55 ? 'phone' : 'desktop';
+    const yOffset =
+      preset.defaultAlign === 'top'
+        ? 0
+        : preset.defaultAlign === 'bottom'
+          ? scaledMaxH - h
+          : (scaledMaxH - h) / 2;
+    const x = curX;
+    const y = startY + yOffset;
+    curX += w + gapPx;
+    return {
+      index,
+      kind,
+      x,
+      y,
+      w,
+      h,
+      isPortrait: sh > sw,
+      hasBezelAfter: index < list.length - 1 && (s.bezelRightPx ?? 0) > 0,
+    };
+  });
+
+  const boxes: PresetSchematicBox[] = rawBoxes.map((b, i) => {
+    const next = rawBoxes[i + 1];
+    const hasBezel = b.hasBezelAfter && next !== undefined;
+    return {
+      index: b.index,
+      kind: b.kind,
+      x: round2(b.x),
+      y: round2(b.y),
+      w: round2(b.w),
+      h: round2(b.h),
+      isPortrait: b.isPortrait,
+      ...(hasBezel
+        ? {
+            bezelLineX: round2(b.x + b.w + gapPx / 2),
+            bezelLineY1: round2(Math.min(b.y, next.y)),
+            bezelLineY2: round2(Math.max(b.y + b.h, next.y + next.h)),
+          }
+        : {}),
+    };
+  });
+
+  return {
+    viewW,
+    viewH,
+    horizonY: round2(startY + scaledMaxH * 0.56),
+    boxes,
+  };
 }
 
 function classifySharpness(ratio: number): 'sharp' | 'good' | 'soft' {

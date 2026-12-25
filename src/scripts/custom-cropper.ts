@@ -12,6 +12,7 @@ import {
   clampZoom,
   computeMultiScreenCropLayout,
   computeScreenOverlays,
+  isKnownCropperPreset,
   resolveCropperPreset,
   type CropperLayoutResult,
   type CropperScreenInput,
@@ -78,6 +79,7 @@ if (root) {
   const resetBtn = document.getElementById('cc-reset-btn') as HTMLButtonElement | null;
   const rgbLink = document.getElementById('cc-rgb-link') as HTMLAnchorElement | null;
   const presetBar = document.getElementById('cc-presets');
+  const presetSummaryEl = document.getElementById('cc-preset-summary');
   const screensEditor = document.getElementById('cc-screens-editor');
   const addMonitorBtn = document.getElementById('cc-add-monitor') as HTMLButtonElement | null;
   const addPhoneBtn = document.getElementById('cc-add-phone') as HTMLButtonElement | null;
@@ -217,16 +219,19 @@ if (root) {
       });
       kindIn?.addEventListener('change', () => {
         screens[idx].kind = kindIn.value === 'phone' ? 'phone' : 'desktop';
+        markCustomPreset();
         scheduleCanvasRender();
       });
       wIn?.addEventListener('change', () => {
         screens[idx].width = clampScreenDim(Number(wIn.value), screens[idx].width);
         wIn.value = String(screens[idx].width);
+        markCustomPreset();
         scheduleCanvasRender();
       });
       hIn?.addEventListener('change', () => {
         screens[idx].height = clampScreenDim(Number(hIn.value), screens[idx].height);
         hIn.value = String(screens[idx].height);
+        markCustomPreset();
         scheduleCanvasRender();
       });
       oyIn?.addEventListener('change', () => {
@@ -243,8 +248,7 @@ if (root) {
         if (screens.length <= 1) return;
         screens.splice(idx, 1);
         screens[screens.length - 1].bezelRightPx = 0;
-        activePresetId = 'custom';
-        updatePresetButtons();
+        markCustomPreset();
         renderScreensEditor();
         scheduleCanvasRender();
       });
@@ -256,11 +260,28 @@ if (root) {
     if (addPhoneBtn) addPhoneBtn.disabled = screens.length >= MAX_SCREENS;
   };
 
-  const updatePresetButtons = () => {
-    if (!presetBar) return;
-    for (const btn of presetBar.querySelectorAll<HTMLButtonElement>('[data-cc-preset]')) {
-      btn.setAttribute('aria-pressed', btn.dataset.ccPreset === activePresetId ? 'true' : 'false');
+  const updatePresetSummary = () => {
+    if (!presetSummaryEl) return;
+    if (activePresetId === 'custom') {
+      const count = screens.length;
+      presetSummaryEl.textContent = `Custom layout (${count} ${count === 1 ? 'screen' : 'screens'}) — adjust exact pixel sizes, offsets, and bezel cuts below.`;
+      return;
     }
+    presetSummaryEl.textContent = resolveCropperPreset(activePresetId).summary;
+  };
+
+  const updatePresetButtons = () => {
+    if (presetBar) {
+      for (const btn of presetBar.querySelectorAll<HTMLButtonElement>('[data-cc-preset]')) {
+        btn.setAttribute('aria-pressed', btn.dataset.ccPreset === activePresetId ? 'true' : 'false');
+      }
+    }
+    updatePresetSummary();
+  };
+
+  const markCustomPreset = () => {
+    activePresetId = 'custom';
+    updatePresetButtons();
   };
 
   const renderDownloadButtons = (layout: CropperLayoutResult, force = false) => {
@@ -786,8 +807,8 @@ if (root) {
     fileInput.value = '';
   });
 
-  resetBtn?.addEventListener('click', () => {
-    const preset = resolveCropperPreset(activePresetId === 'custom' ? CROPPER_PRESETS[0].id : activePresetId);
+  const applyPreset = (presetId: string, resetFlip = false) => {
+    const preset = resolveCropperPreset(presetId);
     activePresetId = preset.id;
     screens = preset.screens.map((s) => ({ ...s }));
     align = preset.defaultAlign;
@@ -796,28 +817,21 @@ if (root) {
     zoom = 100;
     panX = 0;
     panY = 0;
-    flipH = false;
+    if (resetFlip) flipH = false;
     updatePresetButtons();
     syncControlReadouts();
     renderScreensEditor();
-    scheduleCanvasRender();
+    renderCanvas();
+  };
+
+  resetBtn?.addEventListener('click', () => {
+    applyPreset(activePresetId === 'custom' ? CROPPER_PRESETS[0].id : activePresetId, true);
   });
 
   presetBar?.addEventListener('click', (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-cc-preset]');
     if (!btn) return;
-    const preset = resolveCropperPreset(btn.dataset.ccPreset);
-    activePresetId = preset.id;
-    screens = preset.screens.map((s) => ({ ...s }));
-    align = preset.defaultAlign;
-    globalBezelPx = preset.defaultBezelPx;
-    zoom = 100;
-    panX = 0;
-    panY = 0;
-    updatePresetButtons();
-    syncControlReadouts();
-    renderScreensEditor();
-    scheduleCanvasRender();
+    applyPreset(btn.dataset.ccPreset || CROPPER_PRESETS[0].id);
   });
 
   addMonitorBtn?.addEventListener('click', () => {
@@ -832,10 +846,9 @@ if (root) {
       bezelRightPx: 0,
       offsetY: 0,
     });
-    activePresetId = 'custom';
-    updatePresetButtons();
+    markCustomPreset();
     renderScreensEditor();
-    scheduleCanvasRender();
+    renderCanvas();
   });
 
   addPhoneBtn?.addEventListener('click', () => {
@@ -850,10 +863,9 @@ if (root) {
       bezelRightPx: 0,
       offsetY: 0,
     });
-    activePresetId = 'custom';
-    updatePresetButtons();
+    markCustomPreset();
     renderScreensEditor();
-    scheduleCanvasRender();
+    renderCanvas();
   });
 
   zoomInput?.addEventListener('input', () => {
@@ -1024,9 +1036,17 @@ if (root) {
     urlManager.revokeAll();
   });
 
-  // Boot initial studio state (supporting strictly sanitized deep-links: ?w=2560&h=1440&label=...&kind=...&slug=...)
+  // Boot initial studio state (supporting strictly sanitized deep-links: ?preset=...&w=2560&h=1440&label=...&kind=...&slug=...)
   const bootStudio = async () => {
     const params = new URLSearchParams(window.location.search);
+    const presetParam = sanitizeSlugParam(params.get('preset'));
+    if (presetParam && isKnownCropperPreset(presetParam)) {
+      const preset = resolveCropperPreset(presetParam);
+      activePresetId = preset.id;
+      screens = preset.screens.map((s) => ({ ...s }));
+      align = preset.defaultAlign;
+      globalBezelPx = preset.defaultBezelPx;
+    }
     const rawW = params.get('w');
     const rawH = params.get('h');
     if (rawW && rawH) {

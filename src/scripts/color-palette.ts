@@ -46,6 +46,7 @@ if (root) {
   const catalogLinksEl = document.getElementById('cp-catalog-links');
   const copyCssBtn = document.getElementById('cp-copy-css') as HTMLButtonElement | null;
   const copyAllBtn = document.getElementById('cp-copy-all') as HTMLButtonElement | null;
+  const copyAllHexBtn = document.getElementById('cp-copy-all-hex') as HTMLButtonElement | null;
   const downloadBtn = document.getElementById('cp-download-card') as HTMLButtonElement | null;
   const pickBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-cp-pick]'));
 
@@ -56,21 +57,74 @@ if (root) {
   let loadSeq = 0;
   let exporting = false;
   const urlManager = createObjectUrlManager();
+  const copyTimers = new WeakMap<HTMLElement, number>();
 
-  const copyText = async (value: string, label: string, triggerBtn?: HTMLButtonElement) => {
+  const flashCopiedBtn = (btn: HTMLButtonElement | null | undefined, copiedText = 'Copied ✓', ms = 1600) => {
+    if (!btn) return;
+    if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent || '';
+    const prev = copyTimers.get(btn);
+    if (prev) window.clearTimeout(prev);
+    btn.classList.add('is-copied-btn');
+    btn.textContent = copiedText;
+    copyTimers.set(
+      btn,
+      window.setTimeout(() => {
+        btn.classList.remove('is-copied-btn');
+        if (btn.dataset.origLabel !== undefined) btn.textContent = btn.dataset.origLabel;
+        copyTimers.delete(btn);
+      }, ms),
+    );
+  };
+
+  const flashCopiedCard = (card: HTMLElement | null | undefined, ms = 1600) => {
+    if (!card) return;
+    const prev = copyTimers.get(card);
+    if (prev) window.clearTimeout(prev);
+    card.classList.add('is-copied');
+    copyTimers.set(
+      card,
+      window.setTimeout(() => {
+        card.classList.remove('is-copied');
+        copyTimers.delete(card);
+      }, ms),
+    );
+  };
+
+  const writeClipboard = async (value: string): Promise<boolean> => {
     try {
       await navigator.clipboard.writeText(value);
-      if (triggerBtn) {
-        const orig = triggerBtn.textContent || '';
-        triggerBtn.textContent = 'Copied!';
-        window.setTimeout(() => {
-          triggerBtn.textContent = orig;
-        }, 1200);
+      return true;
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = value;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        return document.execCommand('copy');
+      } catch {
+        return false;
+      } finally {
+        ta.remove();
       }
+    }
+  };
+
+  const copyText = async (
+    value: string,
+    label: string,
+    triggerBtn?: HTMLButtonElement,
+    options?: { copiedText?: string; swatchCard?: HTMLElement },
+  ) => {
+    const ok = await writeClipboard(value);
+    if (ok) {
+      if (triggerBtn) flashCopiedBtn(triggerBtn, options?.copiedText || 'Copied ✓');
+      if (options?.swatchCard) flashCopiedCard(options.swatchCard);
       if (statusEl) statusEl.textContent = `Copied ${label}: ${value}`;
       win.whToast?.(`Copied ${label}`);
-    } catch {
-      if (statusEl) statusEl.textContent = `${label}: ${value}`;
+    } else if (statusEl) {
+      statusEl.textContent = `${label}: ${value}`;
     }
   };
 
@@ -96,10 +150,14 @@ if (root) {
       const card = document.createElement('div');
       card.className = 'cp-swatch';
 
-      const chip = document.createElement('div');
+      const chip = document.createElement('button');
+      chip.type = 'button';
       chip.className = 'cp-swatch-fill';
+      chip.dataset.ink = sw.textColor.toLowerCase() === '#ffffff' ? 'light' : 'dark';
       chip.style.background = sw.hex;
       chip.style.color = sw.textColor;
+      chip.title = `Click to copy ${sw.hex}`;
+      chip.setAttribute('aria-label', `Copy ${sw.role} HEX color ${sw.hex}`);
 
       const roleEl = document.createElement('span');
       roleEl.className = 'cp-swatch-role';
@@ -113,7 +171,21 @@ if (root) {
       hexEl.className = 'cp-swatch-hex';
       hexEl.textContent = sw.hex;
 
-      chip.append(roleEl, pctEl, hexEl);
+      const pillWrap = document.createElement('span');
+      pillWrap.className = 'cp-swatch-pill';
+      const hintEl = document.createElement('span');
+      hintEl.className = 'cp-swatch-hint';
+      hintEl.textContent = 'Click to copy HEX';
+      const copiedEl = document.createElement('span');
+      copiedEl.className = 'cp-swatch-copied';
+      copiedEl.setAttribute('aria-hidden', 'true');
+      copiedEl.textContent = 'Copied ✓';
+      pillWrap.append(hintEl, copiedEl);
+
+      chip.append(roleEl, pctEl, hexEl, pillWrap);
+      chip.addEventListener('click', () => {
+        void copyText(sw.hex, `${sw.role} HEX`, undefined, { swatchCard: card });
+      });
 
       const btns = document.createElement('div');
       btns.className = 'cp-swatch-btns';
@@ -125,7 +197,9 @@ if (root) {
         b.textContent = `${prefix} ${val}`;
         b.setAttribute('aria-label', `Copy ${prefix} ${val} for ${sw.role}`);
         b.addEventListener('click', () => {
-          void copyText(val, `${sw.role} ${prefix}`, b);
+          void copyText(val, `${sw.role} ${prefix}`, b, {
+            swatchCard: prefix === 'HEX' ? card : undefined,
+          });
         });
         return b;
       };
@@ -397,6 +471,11 @@ if (root) {
   copyAllBtn?.addEventListener('click', () => {
     const preset = buildDeskLedPreset(currentPalette);
     if (preset) void copyText(preset.plainText, 'Full palette', copyAllBtn);
+  });
+  copyAllHexBtn?.addEventListener('click', () => {
+    if (!currentPalette.length) return;
+    const allHex = currentPalette.map((s) => s.hex).join(', ');
+    void copyText(allHex, 'All 5 HEX codes', copyAllHexBtn);
   });
   downloadBtn?.addEventListener('click', () => {
     void exportPaletteCard();

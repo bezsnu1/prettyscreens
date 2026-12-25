@@ -189,7 +189,7 @@ const jsonLd = [
           <div class="vb-stage-actions">
             <input id="dr-file" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" hidden />
             <button type="button" class="split-pill" id="dr-upload-btn">Upload local image</button>
-            <button type="button" class="btn split-pill-sm" id="dr-download-card">Download Desk Mood Card (.PNG)</button>
+            <button type="button" class="btn dr-export-card-btn" id="dr-download-card">Export Shareable Desk Setup Card (.PNG)</button>
           </div>
           <span class="am-grade-badge dr-mode-pill" id="dr-mode-pill">Analyzing…</span>
         </div>
@@ -212,14 +212,54 @@ const jsonLd = [
             role="img"
             aria-label="Live desk setup and ambient room lighting visualizer showing monitor wallpaper, rear bias LED glow, backlit keyboard, and matched phone wallpaper"
           ></canvas>
-          <div class="dr-ambient-readout" id="dr-ambient-readout" aria-live="polite">
-            <span class="dr-comfort-badge" id="dr-comfort-badge" data-tone="optimal">Night Eye-Comfort</span>
-            <span class="dr-ambient-text" id="dr-ambient-text">Evaluating room contrast and glare…</span>
+          <div class="dr-summary-strip">
+            <div class="dr-ambient-readout" id="dr-ambient-readout" aria-live="polite">
+              <span class="dr-comfort-badge" id="dr-comfort-badge" data-tone="optimal">Night Eye-Comfort</span>
+              <span class="dr-ambient-text" id="dr-ambient-text">Evaluating room contrast and glare…</span>
+            </div>
+            <div class="dr-oled-strip" id="dr-oled-strip" aria-live="polite">
+              <div class="dr-oled-head">
+                <span class="dr-oled-kicker">OLED True Black</span>
+                <strong class="dr-oled-pct" id="dr-oled-pct">0.0%</strong>
+                <span class="dr-oled-grade" id="dr-oled-grade" data-tone="neutral">Scanning…</span>
+              </div>
+              <div
+                class="dr-oled-meter"
+                id="dr-oled-meter"
+                role="img"
+                aria-label="OLED true black meter: 0% pure black and near-black"
+              >
+                <span class="dr-oled-seg dr-oled-seg-pure" id="dr-oled-seg-pure" data-empty="true" style="width:0%"></span>
+                <span class="dr-oled-seg dr-oled-seg-near" id="dr-oled-seg-near" data-empty="true" style="width:0%"></span>
+                <span class="dr-oled-seg dr-oled-seg-lit" id="dr-oled-seg-lit" data-empty="false" style="width:100%"></span>
+              </div>
+              <div class="dr-oled-foot">
+                <span class="dr-oled-meta" id="dr-oled-meta">Pure #000: 0.0% · ≤12 luma: 0.0%</span>
+                <button
+                  type="button"
+                  class="dr-oled-led-pill"
+                  id="dr-oled-led-pill"
+                  title="Click to copy Desk Bias LED HEX"
+                  aria-label="Copy Desk Bias LED HEX"
+                >
+                  <span class="dr-oled-led-dot" id="dr-oled-led-dot" aria-hidden="true"></span>
+                  <span id="dr-oled-led-text">LED #3B82F6</span>
+                </button>
+              </div>
+            </div>
           </div>
           <div class="vb-stage-foot">
             <span id="dr-source-meta">Loading wallpaper…</span>
             <span class="muted">Drop any PNG, JPG, WebP, or AVIF onto the desk preview</span>
           </div>
+        </div>
+
+        <div class="dr-swatches-bar">
+          <div class="dr-swatches-title">
+            <h2>5 Desk LED RGB &amp; HEX Swatches</h2>
+            <span class="muted">Click any swatch tile to copy HEX instantly</span>
+          </div>
+          <button type="button" class="split-pill dr-copy-all-hex" id="dr-copy-all-hex">Copy All 5 HEX</button>
         </div>
 
         <div class="dr-swatches" id="dr-swatches" aria-label="5 dominant HEX colors and accent"></div>
@@ -328,6 +368,7 @@ const jsonLd = [
     justify-content: space-between;
     gap: 0.6rem;
     margin-bottom: 1rem;
+    min-width: 0;
   }
   .dr-mood-group,
   .dr-top-actions,
@@ -337,13 +378,22 @@ const jsonLd = [
     flex-wrap: wrap;
     align-items: center;
     gap: 0.45rem;
+    min-width: 0;
   }
   .dr-bridge-link {
     text-decoration: none;
     border-color: rgba(99, 102, 241, 0.55);
   }
+  .dr-export-card-btn {
+    min-height: 40px;
+    padding: 0.42rem 0.92rem;
+    font-size: 0.82rem;
+    font-weight: 650;
+    border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(0, 113, 227, 0.25);
+  }
   .dr-stage.is-drop-over {
-    outline: 2px dashed var(--accent, #6366f1);
+    outline: 2px dashed var(--brand, #0071e3);
     outline-offset: 4px;
   }
   .dr-canvas {
@@ -357,7 +407,8 @@ const jsonLd = [
     align-items: center;
     justify-content: space-between;
     gap: 0.45rem;
-    margin-bottom: 0.65rem;
+    width: 100%;
+    margin-bottom: 0.2rem;
     min-width: 0;
   }
   .dr-room-label {
@@ -377,16 +428,22 @@ const jsonLd = [
   .dr-bias-btn[aria-pressed='false'] {
     opacity: 0.78;
   }
+  .dr-summary-strip {
+    width: 100%;
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+  }
   .dr-ambient-readout {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-    margin-top: 0.6rem;
-    padding: 0.48rem 0.68rem;
-    border-radius: 8px;
+    padding: 0.52rem 0.72rem;
+    min-height: 44px;
+    border-radius: 10px;
     border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
-    background: var(--surface, rgba(255, 255, 255, 0.02));
+    background: var(--surface, #161618);
     font-size: 0.8rem;
     line-height: 1.4;
     min-width: 0;
@@ -397,10 +454,10 @@ const jsonLd = [
   }
   .dr-comfort-badge {
     font-size: 0.72rem;
-    font-weight: 600;
-    padding: 0.18rem 0.52rem;
+    font-weight: 650;
+    padding: 0.18rem 0.54rem;
     border-radius: 999px;
-    border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+    border: 1px solid var(--border-strong);
     flex-shrink: 0;
   }
   .dr-comfort-badge[data-tone='optimal'] {
@@ -416,16 +473,159 @@ const jsonLd = [
     color: #fcd34d;
   }
   :global(html[data-theme='light']) .dr-comfort-badge[data-tone='optimal'] {
-    border-color: rgba(4, 120, 87, 0.4);
+    border-color: rgba(4, 120, 87, 0.45);
+    background: #ecfdf5;
     color: #047857;
   }
   :global(html[data-theme='light']) .dr-comfort-badge[data-tone='good'] {
-    border-color: rgba(3, 105, 161, 0.4);
+    border-color: rgba(3, 105, 161, 0.45);
+    background: #f0f9ff;
     color: #0369a1;
   }
   :global(html[data-theme='light']) .dr-comfort-badge[data-tone='caution'] {
     border-color: rgba(180, 83, 9, 0.45);
+    background: #fffbeb;
     color: #9a3412;
+  }
+
+  /* OLED True Black % mini-meter bar inside live Desk Setup summary strip */
+  .dr-oled-strip {
+    display: grid;
+    gap: 0.42rem;
+    padding: 0.58rem 0.75rem;
+    min-height: 92px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.07), var(--surface) 48%);
+    min-width: 0;
+  }
+  .dr-oled-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+  .dr-oled-kicker {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .dr-oled-pct {
+    font-family: var(--font-mono);
+    font-size: 0.96rem;
+    font-weight: 750;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .dr-oled-grade {
+    font-size: 0.7rem;
+    font-weight: 650;
+    padding: 0.14rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    margin-left: auto;
+  }
+  .dr-oled-grade[data-tone='oled'] {
+    border-color: rgba(16, 185, 129, 0.55);
+    background: rgba(16, 185, 129, 0.14);
+    color: #6ee7b7;
+  }
+  .dr-oled-grade[data-tone='good'] {
+    border-color: rgba(56, 189, 248, 0.5);
+    background: rgba(56, 189, 248, 0.12);
+    color: #bae6fd;
+  }
+  .dr-oled-meter {
+    display: flex;
+    width: 100%;
+    height: 12px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #1d2332;
+    border: 1px solid var(--border-strong);
+    padding: 1.5px;
+    gap: 2px;
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  .dr-oled-seg {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    min-width: 0;
+    transition: width 0.28s var(--ease);
+  }
+  .dr-oled-seg[data-empty='true'] {
+    display: none;
+  }
+  .dr-oled-seg-pure {
+    background: #020406;
+    border: 1.5px solid #10b981;
+    box-shadow: inset 0 0 6px rgba(16, 185, 129, 0.45);
+    box-sizing: border-box;
+  }
+  .dr-oled-seg-near {
+    background: #475569;
+  }
+  .dr-oled-seg-lit {
+    background: #647099;
+  }
+  .dr-oled-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+    min-width: 0;
+  }
+  .dr-oled-meta {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+  }
+  .dr-oled-led-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.36rem;
+    min-height: 32px;
+    padding: 0.2rem 0.58rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease);
+  }
+  .dr-oled-led-pill:hover {
+    border-color: var(--brand);
+    background: var(--surface-hover);
+  }
+  .dr-oled-led-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: #3b82f6;
+    flex-shrink: 0;
+  }
+
+  .dr-mode-pill {
+    text-align: center;
+    justify-content: center;
+  }
+  @media (min-width: 640px) {
+    .dr-mode-pill {
+      min-width: 204px;
+    }
   }
   .dr-mode-pill[data-mode='dark'] {
     border-color: rgba(129, 140, 248, 0.5);
@@ -437,81 +637,211 @@ const jsonLd = [
   }
   :global(html[data-theme='light']) .dr-mode-pill[data-mode='dark'] {
     border-color: rgba(55, 48, 163, 0.4);
+    background: #eef2ff;
     color: #3730a3;
   }
   :global(html[data-theme='light']) .dr-mode-pill[data-mode='light'] {
     border-color: rgba(180, 83, 9, 0.4);
+    background: #fffbeb;
     color: #9a3412;
+  }
+
+  /* Swatches header + 5 HEX Swatch Cards */
+  .dr-swatches-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+    margin-top: 0.45rem;
+    min-width: 0;
+  }
+  .dr-swatches-title {
+    display: grid;
+    gap: 0.08rem;
+    min-width: 0;
+  }
+  .dr-swatches-title h2 {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 650;
+  }
+  .dr-swatches-title .muted {
+    font-size: 0.76rem;
+  }
+  .dr-copy-all-hex {
+    font-weight: 650;
+    border-color: var(--border-strong);
   }
   .dr-swatches {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0.55rem;
-    margin-top: 0.9rem;
+    margin-top: 0.35rem;
+    min-height: 230px;
     min-width: 0;
   }
   .dr-app :global(.dr-swatch) {
     display: grid;
-    gap: 0.35rem;
-    border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
-    border-radius: 10px;
-    padding: 0.35rem;
-    background: rgba(255, 255, 255, 0.02);
+    gap: 0.38rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.38rem;
+    background: var(--bg-elevated);
+    min-width: 0;
+    transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease), transform 0.16s var(--ease);
+  }
+  .dr-app :global(.dr-swatch:hover) {
+    border-color: var(--border-strong);
   }
   .dr-app :global(.dr-swatch.is-accent) {
-    border-color: rgba(129, 140, 248, 0.7);
-    box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.35);
+    border-color: rgba(129, 140, 248, 0.72);
+    box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.32);
+  }
+  .dr-app :global(.dr-swatch.is-copied) {
+    border-color: #10b981;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.34);
   }
   .dr-app :global(.dr-swatch-chip) {
-    border: 0;
-    border-radius: 7px;
-    padding: 0.7rem 0.55rem;
-    min-height: 82px;
+    position: relative;
+    border: 1px solid rgba(128, 128, 128, 0.18);
+    border-radius: 8px;
+    padding: 0.62rem 0.55rem;
+    min-height: 108px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     align-items: flex-start;
+    gap: 0.35rem;
     text-align: left;
     cursor: pointer;
     width: 100%;
+    min-width: 0;
+    transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease);
+  }
+  .dr-app :global(.dr-swatch-chip:hover) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.24);
+  }
+  .dr-app :global(.dr-swatch-chip:focus-visible),
+  .dr-app :global(.dr-mini-copy:focus-visible),
+  .dr-oled-led-pill:focus-visible,
+  .dr-copy-all-hex:focus-visible,
+  .dr-export-card-btn:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  .dr-app :global(.dr-swatch-top) {
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.25rem;
+    min-width: 0;
   }
   .dr-app :global(.dr-swatch-role) {
-    font-size: 0.68rem;
-    font-weight: 600;
-    opacity: 0.9;
-    line-height: 1.2;
-  }
-  .dr-app :global(.dr-swatch-hex) {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.88rem;
-    letter-spacing: 0.02em;
+    font-size: 0.67rem;
+    font-weight: 650;
+    opacity: 0.94;
+    line-height: 1.22;
+    min-width: 0;
   }
   .dr-app :global(.dr-swatch-share) {
-    font-size: 0.7rem;
-    opacity: 0.82;
+    font-size: 0.68rem;
+    font-weight: 650;
+    opacity: 0.86;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .dr-app :global(.dr-swatch-hex) {
+    font-family: var(--font-mono);
+    font-size: 0.94rem;
+    font-weight: 750;
+    letter-spacing: 0.02em;
+  }
+  .dr-app :global(.dr-swatch-pill) {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+  }
+  .dr-app :global(.dr-swatch-hint) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.44rem;
+    border-radius: 999px;
+    font-size: 0.66rem;
+    font-weight: 650;
+    line-height: 1.2;
+    white-space: nowrap;
+    opacity: 0.86;
+    transition: opacity 0.15s var(--ease), transform 0.15s var(--ease);
+  }
+  .dr-app :global(.dr-swatch-chip[data-ink='light'] .dr-swatch-hint) {
+    background: rgba(0, 0, 0, 0.36);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+  }
+  .dr-app :global(.dr-swatch-chip[data-ink='dark'] .dr-swatch-hint) {
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid rgba(10, 10, 12, 0.22);
+    color: #0a0a0c;
+  }
+  .dr-app :global(.dr-swatch-chip:hover .dr-swatch-hint),
+  .dr-app :global(.dr-swatch-chip:focus-visible .dr-swatch-hint) {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+  .dr-app :global(.dr-swatch-copied) {
+    display: none;
+    align-items: center;
+    padding: 0.16rem 0.5rem;
+    border-radius: 999px;
+    background: #047857;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.2;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+  .dr-app :global(.dr-swatch-chip.is-copied .dr-swatch-hint) {
+    display: none;
+  }
+  .dr-app :global(.dr-swatch-chip.is-copied .dr-swatch-copied) {
+    display: inline-flex;
   }
   .dr-app :global(.dr-swatch-meta) {
     display: grid;
-    gap: 0.25rem;
+    gap: 0.28rem;
+    min-width: 0;
   }
   .dr-app :global(.dr-mini-copy) {
-    background: transparent;
-    color: var(--muted, #9ca3af);
-    border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
-    border-radius: 6px;
-    padding: 0.22rem 0.38rem;
-    font-size: 0.68rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    min-height: 34px;
+    padding: 0.26rem 0.44rem;
+    font-size: 0.69rem;
+    font-family: var(--font-mono);
     text-align: left;
     cursor: pointer;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    min-width: 0;
+    transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease), color 0.15s var(--ease);
   }
   .dr-app :global(.dr-mini-copy:hover) {
-    color: var(--text, #f3f4f6);
-    border-color: rgba(255, 255, 255, 0.28);
+    border-color: var(--border-strong);
+    background: var(--surface-hover);
   }
+  .dr-app :global(.is-copied-btn) {
+    border-color: #10b981 !important;
+    background: rgba(16, 185, 129, 0.16) !important;
+    color: #6ee7b7 !important;
+  }
+
   .dr-side-title {
     margin: 0 0 0.7rem;
     font-size: 0.98rem;
@@ -520,19 +850,30 @@ const jsonLd = [
   .dr-led-grid {
     display: grid;
     gap: 0.65rem;
+    min-width: 0;
+  }
+  .dr-os-card {
+    min-height: 296px;
+    align-content: start;
+  }
+  .dr-led-grid {
+    min-height: 400px;
+    align-content: start;
   }
   .dr-app :global(.dr-os-row) {
     display: grid;
     gap: 0.5rem;
     padding: 0.65rem;
     border-radius: 9px;
-    border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
-    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    min-width: 0;
   }
   .dr-app :global(.dr-os-info) {
     display: flex;
     align-items: center;
     gap: 0.55rem;
+    min-width: 0;
   }
   .dr-app :global(.dr-os-title) {
     font-size: 0.85rem;
@@ -543,7 +884,7 @@ const jsonLd = [
     height: 22px;
     border-radius: 999px;
     flex-shrink: 0;
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    border: 1px solid var(--border-strong);
     display: inline-block;
   }
   .dr-app :global(.dr-dot-sm) {
@@ -552,9 +893,9 @@ const jsonLd = [
     margin-left: -6px;
   }
   .dr-app :global(.dr-mono) {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: var(--font-mono);
     font-size: 0.77rem;
-    color: var(--muted, #9ca3af);
+    color: var(--muted);
     word-break: break-all;
   }
   .dr-app :global(.dr-btn-row) {
@@ -572,7 +913,7 @@ const jsonLd = [
     font-size: 0.72rem;
     padding: 0.2rem 0.48rem;
     border-radius: 999px;
-    border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+    border: 1px solid var(--border-strong);
   }
   .dr-app :global(.dr-wcag-pill[data-tone='aaa']) {
     border-color: rgba(34, 197, 94, 0.55);
@@ -587,22 +928,25 @@ const jsonLd = [
     color: #fcd34d;
   }
   :global(html[data-theme='light']) .dr-app :global(.dr-wcag-pill[data-tone='aaa']) {
-    border-color: rgba(4, 120, 87, 0.4);
+    border-color: rgba(4, 120, 87, 0.45);
+    background: #ecfdf5;
     color: #047857;
   }
   :global(html[data-theme='light']) .dr-app :global(.dr-wcag-pill[data-tone='aa']) {
-    border-color: rgba(3, 105, 161, 0.4);
+    border-color: rgba(3, 105, 161, 0.45);
+    background: #f0f9ff;
     color: #0369a1;
   }
   :global(html[data-theme='light']) .dr-app :global(.dr-wcag-pill[data-tone='warn']) {
-    border-color: rgba(180, 83, 9, 0.4);
+    border-color: rgba(180, 83, 9, 0.45);
+    background: #fffbeb;
     color: #9a3412;
   }
   .dr-app :global(.dr-led-card) {
     padding: 0.65rem;
     border-radius: 9px;
-    border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
-    background: var(--surface, rgba(255, 255, 255, 0.02));
+    border: 1px solid var(--border);
+    background: var(--surface);
     display: grid;
     gap: 0.35rem;
     min-width: 0;
@@ -621,12 +965,12 @@ const jsonLd = [
     font-weight: 600;
   }
   .dr-app :global(.dr-led-main) {
-    color: var(--text, #f3f4f6);
+    color: var(--text);
   }
   .dr-app :global(.dr-led-sub) {
     font-size: 0.74rem;
-    color: var(--muted, #9ca3af);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--muted);
+    font-family: var(--font-mono);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -662,8 +1006,8 @@ const jsonLd = [
     padding: 0.65rem;
     border-radius: 8px;
     background: #0d1117;
-    border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.14));
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    border: 1px solid var(--border-strong);
+    font-family: var(--font-mono);
     font-size: 0.74rem;
     line-height: 1.48;
     overflow-x: auto;
@@ -689,12 +1033,13 @@ const jsonLd = [
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.85rem;
+    min-height: 320px;
   }
   .dr-app :global(.dr-phone-card) {
-    border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+    border: 1px solid var(--border);
     border-radius: 12px;
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--surface);
     display: flex;
     flex-direction: column;
   }
@@ -740,7 +1085,7 @@ const jsonLd = [
   .dr-app :global(.dr-phone-reason) {
     margin: 0;
     font-size: 0.75rem;
-    color: var(--muted, #9ca3af);
+    color: var(--muted);
   }
   .dr-app :global(.dr-phone-actions) {
     display: flex;
@@ -762,17 +1107,61 @@ const jsonLd = [
   }
   .dr-input,
   .dr-select {
-    background: var(--bg, #0d0f14);
-    color: var(--text, #f3f4f6);
-    border: 1px solid var(--border, rgba(255, 255, 255, 0.16));
-    border-radius: 7px;
-    padding: 0.36rem 0.5rem;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    min-height: 38px;
+    padding: 0.36rem 0.55rem;
     font-size: 0.84rem;
     min-width: 0;
   }
   .dr-search-in {
     min-width: 230px;
   }
+
+  /* Light Theme WCAG AA Overrides */
+  :global(html[data-theme='light']) .dr-oled-strip {
+    background: linear-gradient(90deg, rgba(4, 120, 87, 0.08), #f8fafc 52%);
+    border-color: rgba(15, 23, 42, 0.16);
+  }
+  :global(html[data-theme='light']) .dr-oled-grade[data-tone='oled'] {
+    border-color: rgba(4, 120, 87, 0.42);
+    background: #ecfdf5;
+    color: #065f46;
+  }
+  :global(html[data-theme='light']) .dr-oled-grade[data-tone='good'] {
+    border-color: rgba(3, 105, 161, 0.42);
+    background: #f0f9ff;
+    color: #075985;
+  }
+  :global(html[data-theme='light']) .dr-oled-meter {
+    background: #e2e8f0;
+    border-color: rgba(15, 23, 42, 0.18);
+  }
+  :global(html[data-theme='light']) .dr-oled-seg-pure {
+    background: #05070a;
+    border-color: #059669;
+  }
+  :global(html[data-theme='light']) .dr-oled-seg-near {
+    background: #475569;
+  }
+  :global(html[data-theme='light']) .dr-oled-seg-lit {
+    background: #818cf8;
+  }
+  :global(html[data-theme='light']) .dr-oled-led-dot {
+    border-color: rgba(15, 23, 42, 0.24);
+  }
+  :global(html[data-theme='light']) .dr-app :global(.dr-swatch.is-accent) {
+    border-color: rgba(55, 48, 163, 0.55);
+    box-shadow: 0 0 0 1px rgba(55, 48, 163, 0.2);
+  }
+  :global(html[data-theme='light']) .dr-app :global(.is-copied-btn) {
+    border-color: #047857 !important;
+    background: #ecfdf5 !important;
+    color: #065f46 !important;
+  }
+
   @media (max-width: 960px) {
     .dr-swatches {
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -782,6 +1171,22 @@ const jsonLd = [
     }
     .dr-phone-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 768px) {
+    .dr-top-bar .split-pill,
+    .vb-stage-actions .split-pill,
+    .dr-room-bar .split-pill,
+    .dr-export-card-btn,
+    .dr-copy-all-hex,
+    .dr-oled-led-pill,
+    .dr-app :global(.dr-mini-copy),
+    .dr-app :global(.dr-led-copy),
+    .dr-app :global(.dr-os-row .split-pill),
+    .dr-snippet-head .split-pill,
+    .dr-input,
+    .dr-select {
+      min-height: 44px;
     }
   }
   @media (max-width: 560px) {
@@ -794,6 +1199,21 @@ const jsonLd = [
     .dr-search-in {
       min-width: 0;
       width: 100%;
+    }
+    .dr-export-card-btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dr-oled-seg,
+    .dr-app :global(.dr-swatch),
+    .dr-app :global(.dr-swatch-chip),
+    .dr-app :global(.dr-swatch-hint) {
+      transition: none;
+    }
+    .dr-app :global(.dr-swatch-chip:hover) {
+      transform: none;
     }
   }
 </style>

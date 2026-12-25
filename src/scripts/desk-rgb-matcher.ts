@@ -75,6 +75,17 @@ if (root) {
   const biasToggleBtn = document.getElementById('dr-bias-toggle') as HTMLButtonElement | null;
   const comfortBadgeEl = document.getElementById('dr-comfort-badge');
   const ambientTextEl = document.getElementById('dr-ambient-text');
+  const oledPctEl = document.getElementById('dr-oled-pct');
+  const oledGradeEl = document.getElementById('dr-oled-grade');
+  const oledMeterEl = document.getElementById('dr-oled-meter');
+  const oledSegPureEl = document.getElementById('dr-oled-seg-pure');
+  const oledSegNearEl = document.getElementById('dr-oled-seg-near');
+  const oledSegLitEl = document.getElementById('dr-oled-seg-lit');
+  const oledMetaEl = document.getElementById('dr-oled-meta');
+  const oledLedPillBtn = document.getElementById('dr-oled-led-pill') as HTMLButtonElement | null;
+  const oledLedDotEl = document.getElementById('dr-oled-led-dot');
+  const oledLedTextEl = document.getElementById('dr-oled-led-text');
+  const copyAllHexBtn = document.getElementById('dr-copy-all-hex') as HTMLButtonElement | null;
   const swatchesEl = document.getElementById('dr-swatches');
   const osCardEl = document.getElementById('dr-os-card');
   const ledGridEl = document.getElementById('dr-led-grid');
@@ -90,6 +101,15 @@ if (root) {
   const pickerGrid = document.getElementById('dr-picker-grid');
   const pickerCountEl = document.getElementById('dr-picker-count');
 
+  interface SampleOledMetrics {
+    pureBlackPct: number;
+    nearBlackPct: number;
+    oledBlackPct: number;
+    litPct: number;
+    grade: string;
+    tone: 'oled' | 'good' | 'neutral';
+  }
+
   let currentImg: HTMLImageElement | null = null;
   let currentPhoneImg: HTMLImageElement | null = null;
   let currentPhoneSlug = '';
@@ -102,12 +122,21 @@ if (root) {
   let currentSwatches: PaletteSwatch[] = [];
   let currentBundle: DeskThemeBundle | null = null;
   let currentMatches: RankedPhoneMatch[] = [];
+  let currentOled: SampleOledMetrics = {
+    pureBlackPct: 0,
+    nearBlackPct: 0,
+    oledBlackPct: 0,
+    litPct: 100,
+    grade: 'Scanning…',
+    tone: 'neutral',
+  };
 
   let loadSeq = 0;
   let phoneLoadSeq = 0;
   let fullCatalog: SearchIndexItem[] | null = null;
   let catalogLoading = false;
   const urlManager = createObjectUrlManager();
+  const copyTimers = new WeakMap<HTMLElement, number>();
 
   const setStatus = (msg: string) => {
     if (statusEl) statusEl.textContent = msg;
@@ -118,10 +147,113 @@ if (root) {
     if (win.whToast) win.whToast(msg);
   };
 
-  const copyText = async (text: string, label: string) => {
+  const flashButtonCopied = (btn: HTMLButtonElement | null | undefined, copiedText = 'Copied ✓', ms = 1600) => {
+    if (!btn) return;
+    if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent || '';
+    const prev = copyTimers.get(btn);
+    if (prev) window.clearTimeout(prev);
+    btn.classList.add('is-copied-btn');
+    btn.textContent = copiedText;
+    copyTimers.set(
+      btn,
+      window.setTimeout(() => {
+        btn.classList.remove('is-copied-btn');
+        if (btn.dataset.origLabel !== undefined) btn.textContent = btn.dataset.origLabel;
+        copyTimers.delete(btn);
+      }, ms),
+    );
+  };
+
+  const flashSwatchCopied = (card: HTMLElement, chip: HTMLButtonElement, ms = 1600) => {
+    const prev = copyTimers.get(chip);
+    if (prev) window.clearTimeout(prev);
+    card.classList.add('is-copied');
+    chip.classList.add('is-copied');
+    copyTimers.set(
+      chip,
+      window.setTimeout(() => {
+        card.classList.remove('is-copied');
+        chip.classList.remove('is-copied');
+        copyTimers.delete(chip);
+      }, ms),
+    );
+  };
+
+  const measureSampleOledBlack = (rgba: Uint8ClampedArray): SampleOledMetrics => {
+    let total = 0;
+    let pure = 0;
+    let near = 0;
+    for (let i = 0; i < rgba.length; i += 4) {
+      if (rgba[i + 3] < 128) continue;
+      total++;
+      const r = rgba[i];
+      const g = rgba[i + 1];
+      const b = rgba[i + 2];
+      if (r === 0 && g === 0 && b === 0) {
+        pure++;
+      } else if (0.2126 * r + 0.7152 * g + 0.0722 * b <= 12) {
+        near++;
+      }
+    }
+    if (total === 0) {
+      return { pureBlackPct: 0, nearBlackPct: 0, oledBlackPct: 0, litPct: 100, grade: 'Bright / Lit', tone: 'neutral' };
+    }
+    const pureBlackPct = Number(((pure / total) * 100).toFixed(1));
+    const nearBlackPct = Number(((near / total) * 100).toFixed(1));
+    const oledBlackPct = Math.min(100, Number((((pure + near) / total) * 100).toFixed(1)));
+    const litPct = Math.max(0, Number((100 - oledBlackPct).toFixed(1)));
+    const grade =
+      oledBlackPct >= 45
+        ? 'True OLED'
+        : oledBlackPct >= 20
+          ? 'OLED Friendly'
+          : oledBlackPct >= 8
+            ? 'Dark Accent'
+            : 'Bright / Lit';
+    const tone: SampleOledMetrics['tone'] = oledBlackPct >= 45 ? 'oled' : oledBlackPct >= 20 ? 'good' : 'neutral';
+    return { pureBlackPct, nearBlackPct, oledBlackPct, litPct, grade, tone };
+  };
+
+  const renderOledStrip = (metrics: SampleOledMetrics, bundle: DeskThemeBundle | null) => {
+    if (oledPctEl) oledPctEl.textContent = `${metrics.oledBlackPct.toFixed(1)}%`;
+    if (oledGradeEl) {
+      oledGradeEl.textContent = metrics.grade;
+      oledGradeEl.dataset.tone = metrics.tone;
+    }
+    if (oledMeterEl) {
+      oledMeterEl.setAttribute(
+        'aria-label',
+        `OLED true black meter: ${metrics.oledBlackPct.toFixed(1)}% total OLED black (${metrics.pureBlackPct.toFixed(1)}% pure #000000, ${metrics.nearBlackPct.toFixed(1)}% near-black <= 12 luma, ${metrics.litPct.toFixed(1)}% lit)`,
+      );
+    }
+    const setSeg = (el: HTMLElement | null, pct: number) => {
+      if (!el) return;
+      el.dataset.empty = pct <= 0.1 ? 'true' : 'false';
+      el.style.width = `${pct}%`;
+    };
+    setSeg(oledSegPureEl, metrics.pureBlackPct);
+    setSeg(oledSegNearEl, metrics.nearBlackPct);
+    setSeg(oledSegLitEl, metrics.litPct);
+    if (oledMetaEl) {
+      oledMetaEl.textContent = `Pure #000: ${metrics.pureBlackPct.toFixed(1)}% · ≤12 luma: ${metrics.nearBlackPct.toFixed(1)}%`;
+    }
+    if (bundle) {
+      const hex = bundle.led.ambientBias.hex;
+      if (oledLedDotEl) oledLedDotEl.style.background = hex;
+      if (oledLedTextEl) oledLedTextEl.textContent = `LED ${hex}`;
+      if (oledLedPillBtn) {
+        oledLedPillBtn.dataset.origLabel = '';
+        oledLedPillBtn.title = `Click to copy Desk Bias LED ${hex}`;
+        oledLedPillBtn.setAttribute('aria-label', `Copy Desk Bias LED HEX ${hex}`);
+      }
+    }
+  };
+
+  const copyText = async (text: string, label: string): Promise<boolean> => {
     try {
       await navigator.clipboard.writeText(text);
       notify(`Copied ${label}`);
+      return true;
     } catch {
       // Fallback for non-HTTPS or restricted clipboard contexts
       const ta = document.createElement('textarea');
@@ -133,8 +265,10 @@ if (root) {
       try {
         document.execCommand('copy');
         notify(`Copied ${label}`);
+        return true;
       } catch {
         notify(`Copy failed — select ${label} manually`);
+        return false;
       } finally {
         ta.remove();
       }
@@ -605,19 +739,27 @@ if (root) {
     swatchesEl.innerHTML = '';
     for (const s of bundle.swatches) {
       const isAccent = s.hex === bundle.accentSwatch.hex && s.role === bundle.accentSwatch.role;
+      const inkMode = s.textColor.toLowerCase() === '#ffffff' ? 'light' : 'dark';
       const card = document.createElement('div');
       card.className = `dr-swatch${isAccent ? ' is-accent' : ''}`;
       card.innerHTML = `
         <button
           type="button"
           class="dr-swatch-chip"
+          data-ink="${inkMode}"
           style="background:${s.hex};color:${s.textColor}"
-          title="Copy ${s.hex}"
-          aria-label="Copy ${s.role} HEX color ${s.hex}"
+          title="Click to copy ${s.hex}"
+          aria-label="Copy ${escapeHtml(s.role)} HEX color ${s.hex}"
         >
-          <span class="dr-swatch-role">${escapeHtml(s.role)}</span>
+          <span class="dr-swatch-top">
+            <span class="dr-swatch-role">${escapeHtml(s.role)}</span>
+            <span class="dr-swatch-share">${s.sharePct}%</span>
+          </span>
           <strong class="dr-swatch-hex">${s.hex}</strong>
-          <span class="dr-swatch-share">${s.sharePct}%</span>
+          <span class="dr-swatch-pill">
+            <span class="dr-swatch-hint">Click to copy HEX</span>
+            <span class="dr-swatch-copied" aria-hidden="true">Copied ✓</span>
+          </span>
         </button>
         <div class="dr-swatch-meta">
           <button type="button" class="dr-mini-copy" data-copy="rgb(${s.rgbLabel})" data-label="RGB (${s.rgbLabel})">RGB ${s.rgbLabel}</button>
@@ -625,9 +767,17 @@ if (root) {
         </div>
       `;
       const mainBtn = card.querySelector<HTMLButtonElement>('.dr-swatch-chip');
-      mainBtn?.addEventListener('click', () => void copyText(s.hex, `${s.role} HEX ${s.hex}`));
+      mainBtn?.addEventListener('click', async () => {
+        if (await copyText(s.hex, `${s.role} HEX ${s.hex}`)) {
+          flashSwatchCopied(card, mainBtn, 1600);
+        }
+      });
       for (const b of card.querySelectorAll<HTMLButtonElement>('.dr-mini-copy')) {
-        b.addEventListener('click', () => void copyText(b.dataset.copy || '', b.dataset.label || 'color'));
+        b.addEventListener('click', async () => {
+          if (await copyText(b.dataset.copy || '', b.dataset.label || 'color')) {
+            flashButtonCopied(b, 'Copied ✓', 1600);
+          }
+        });
       }
       swatchesEl.appendChild(card);
     }
@@ -684,7 +834,11 @@ if (root) {
     `;
 
     for (const btn of osCardEl.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
-      btn.addEventListener('click', () => void copyText(btn.dataset.copy || '', btn.dataset.label || 'accent'));
+      btn.addEventListener('click', async () => {
+        if (await copyText(btn.dataset.copy || '', btn.dataset.label || 'accent')) {
+          flashButtonCopied(btn, 'Copied ✓', 1600);
+        }
+      });
     }
   };
 
@@ -750,8 +904,11 @@ if (root) {
         <div class="dr-led-sub">${escapeHtml(c.sub)}</div>
         <button type="button" class="split-pill dr-led-copy">${escapeHtml(c.btnText)}</button>
       `;
-      el.querySelector<HTMLButtonElement>('.dr-led-copy')?.addEventListener('click', () => {
-        void copyText(c.copyVal, c.copyLabel);
+      const copyBtn = el.querySelector<HTMLButtonElement>('.dr-led-copy');
+      copyBtn?.addEventListener('click', async () => {
+        if (await copyText(c.copyVal, c.copyLabel)) {
+          flashButtonCopied(copyBtn, 'Copied ✓', 1600);
+        }
       });
       ledGridEl.appendChild(el);
     }
@@ -802,6 +959,7 @@ if (root) {
       excludeSlug: isLocalUpload ? '' : currentSlug,
       limit: 4,
     });
+    renderOledStrip(currentOled, currentBundle);
     renderSwatches(currentBundle);
     renderOsCard(currentBundle);
     renderLedEcosystems(currentBundle);
@@ -834,6 +992,7 @@ if (root) {
       releaseCanvas(off);
     }
 
+    currentOled = measureSampleOledBlack(data);
     const bundle = analyzeRgbaForDeskTheme(data, { mood: currentMood, title: currentTitle, count: 5 });
     currentSwatches = bundle.swatches;
     currentBundle = bundle;
@@ -845,6 +1004,7 @@ if (root) {
     if (sourceMetaEl) {
       sourceMetaEl.textContent = `${currentTitle} · ${iw}×${ih} px`;
     }
+    renderOledStrip(currentOled, bundle);
     renderSwatches(bundle);
     renderOsCard(bundle);
     renderLedEcosystems(bundle);
@@ -917,7 +1077,7 @@ if (root) {
   const downloadDeskCard = async () => {
     if (!currentBundle || !canvas) return;
     if (cardBtn) cardBtn.disabled = true;
-    setStatus('Rendering 1200×675 Desk Mood Card PNG…');
+    setStatus('Rendering 1200×675 Shareable Desk Setup Card PNG…');
     await yieldToMain();
 
     const out = document.createElement('canvas');
@@ -927,15 +1087,86 @@ if (root) {
       const ctx = out.getContext('2d');
       if (!ctx) return;
 
-      ctx.fillStyle = '#0A0C12';
+      const room = evaluateAmbientLighting(currentSwatches, currentRoomMode, {
+        biasLedOn,
+        mood: currentMood,
+      });
+
+      ctx.fillStyle = '#080A10';
       ctx.fillRect(0, 0, out.width, out.height);
 
-      // Draw live desk preview on top
-      ctx.drawImage(canvas, 36, 28, 1128, 444);
+      // Top metadata strip: title + Room Lighting pill + OLED True Black % badge
+      const oledLabel = `OLED Black ${currentOled.oledBlackPct.toFixed(1)}%`;
+      const roomLabel = room.label;
+      ctx.font = '700 13px ui-sans-serif, system-ui, sans-serif';
+      const oledPillW = Math.ceil(ctx.measureText(oledLabel).width) + 34;
+      const roomPillW = Math.ceil(ctx.measureText(roomLabel).width) + 26;
+      const oledPillX = 1164 - oledPillW;
+      const roomPillX = oledPillX - roomPillW - 10;
 
-      // Bottom palette strip + setup codes
+      // Left title clipped cleanly before pills
+      const maxTitleW = Math.max(240, roomPillX - 52);
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = '700 17px ui-sans-serif, system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      let headerTitle = currentTitle;
+      while (headerTitle.length > 10 && ctx.measureText(headerTitle).width > maxTitleW) {
+        headerTitle = `${headerTitle.slice(0, -2)}…`;
+      }
+      ctx.fillText(headerTitle, 36, 32);
+
+      // Active Room Lighting mode pill
+      drawRoundedRect(ctx, roomPillX, 18, roomPillW, 28, 999);
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.36)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#E2E8F0';
+      ctx.font = '600 12.5px ui-sans-serif, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(roomLabel, roomPillX + roomPillW / 2, 32.5);
+
+      // OLED True Black % badge
+      const oledTint =
+        currentOled.tone === 'oled'
+          ? { bg: 'rgba(16, 185, 129, 0.18)', border: '#10B981', ink: '#6EE7B7', dot: '#10B981' }
+          : currentOled.tone === 'good'
+            ? { bg: 'rgba(56, 189, 248, 0.16)', border: '#38BDF8', ink: '#BAE6FD', dot: '#38BDF8' }
+            : { bg: 'rgba(148, 163, 184, 0.14)', border: '#64748B', ink: '#E2E8F0', dot: '#94A3B8' };
+      drawRoundedRect(ctx, oledPillX, 18, oledPillW, 28, 999);
+      ctx.fillStyle = oledTint.bg;
+      ctx.fill();
+      ctx.strokeStyle = oledTint.border;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = '#020406';
+      ctx.beginPath();
+      ctx.arc(oledPillX + 14, 32, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = oledTint.dot;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = oledTint.ink;
+      ctx.font = '700 12.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(oledLabel, oledPillX + 24, 32.5);
+
+      // Rounded live desk setup preview
+      ctx.save();
+      drawRoundedRect(ctx, 36, 56, 1128, 420, 14);
+      ctx.clip();
+      ctx.drawImage(canvas, 36, 56, 1128, 420);
+      ctx.restore();
+      drawRoundedRect(ctx, 36, 56, 1128, 420, 14);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+
+      // 5 Dominant HEX swatch strip
       const swY = 492;
-      const swH = 88;
+      const swH = 96;
       const swGap = 14;
       const swCount = currentBundle.swatches.length;
       const swW = (1128 - swGap * (swCount - 1)) / Math.max(1, swCount);
@@ -944,37 +1175,49 @@ if (root) {
         drawRoundedRect(ctx, sx, swY, swW, swH, 10);
         ctx.fillStyle = s.hex;
         ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
         ctx.fillStyle = s.textColor;
-        ctx.font = '700 18px ui-monospace, SFMono-Regular, monospace';
+        ctx.font = '700 19px ui-monospace, SFMono-Regular, monospace';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
         ctx.fillText(s.hex, sx + 14, swY + 14);
-        ctx.font = '500 12px ui-sans-serif, system-ui, sans-serif';
-        ctx.fillText(s.role, sx + 14, swY + 42);
-        ctx.fillText(`RGB(${s.rgbLabel})`, sx + 14, swY + 62);
+
+        ctx.font = '600 12px ui-sans-serif, system-ui, sans-serif';
+        ctx.fillText(s.role, sx + 14, swY + 44);
+        ctx.font = '500 12px ui-monospace, SFMono-Regular, monospace';
+        ctx.fillText(`RGB(${s.rgbLabel})`, sx + 14, swY + 66);
+
+        ctx.textAlign = 'right';
+        ctx.font = '700 12px ui-monospace, SFMono-Regular, monospace';
+        ctx.fillText(`${s.sharePct}%`, sx + swW - 12, swY + 18);
       });
 
-      // Footer bar
+      // Clean footer bar
       ctx.fillStyle = '#E5E7EB';
-      ctx.font = '600 15px ui-sans-serif, system-ui, sans-serif';
+      ctx.font = '600 14.5px ui-sans-serif, system-ui, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(
-        `${currentTitle} — Win11 Accent ${currentBundle.osTheme.windows11AccentHex} · macOS ${currentBundle.osTheme.macOsClosestAccent.name} · LED ${currentBundle.led.ambientBias.hex} (${currentBundle.led.ambientBias.rgbLabel})`,
-        36,
-        608,
-      );
+      ctx.textBaseline = 'alphabetic';
+      const specLine = `Win11 Accent ${currentBundle.osTheme.windows11AccentHex}  ·  macOS ${currentBundle.osTheme.macOsClosestAccent.name}  ·  Bias LED ${currentBundle.led.ambientBias.hex} (${currentBundle.led.ambientBias.rgbLabel})  ·  OLED ${currentOled.oledBlackPct.toFixed(1)}%`;
+      ctx.fillText(specLine, 36, 619);
+
       ctx.fillStyle = '#9CA3AF';
+      ctx.font = '500 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillText('prettyscreens.com/tools/desk-rgb-theme-matcher/', 36, 648);
+      ctx.textAlign = 'right';
       ctx.font = '500 13px ui-sans-serif, system-ui, sans-serif';
-      ctx.fillText('Generated locally on prettyscreens.com/tools/desk-rgb-theme-matcher/', 36, 636);
+      ctx.fillText(`Room: ${roomLabel} · 100% Local Browser Canvas`, 1164, 648);
 
       const blob = await new Promise<Blob | null>((resolve) => out.toBlob(resolve, 'image/png'));
       if (!blob) {
-        notify('Could not export Desk Mood Card PNG.');
+        notify('Could not export Desk Setup Card PNG.');
         return;
       }
       const stem = sanitizeDownloadFilename(currentSlug || 'desk-setup', 'desk-setup');
       triggerSafeBlobDownload(blob, `${stem}-desk-rgb-card.png`);
-      notify('Downloaded Desk RGB Setup Card (.PNG)');
+      notify('Exported Shareable Desk Setup Card (.PNG)');
     } finally {
       releaseCanvas(out);
       if (cardBtn) cardBtn.disabled = false;
@@ -1003,6 +1246,33 @@ if (root) {
     fileInput.value = '';
   });
   cardBtn?.addEventListener('click', () => void downloadDeskCard());
+
+  oledLedPillBtn?.addEventListener('click', async () => {
+    if (!currentBundle) return;
+    const hex = currentBundle.led.ambientBias.hex;
+    if (await copyText(hex, `Desk Bias LED ${hex}`)) {
+      const prev = copyTimers.get(oledLedPillBtn);
+      if (prev) window.clearTimeout(prev);
+      oledLedPillBtn.classList.add('is-copied-btn');
+      if (oledLedTextEl) oledLedTextEl.textContent = 'Copied ✓';
+      copyTimers.set(
+        oledLedPillBtn,
+        window.setTimeout(() => {
+          oledLedPillBtn.classList.remove('is-copied-btn');
+          if (oledLedTextEl && currentBundle) oledLedTextEl.textContent = `LED ${currentBundle.led.ambientBias.hex}`;
+          copyTimers.delete(oledLedPillBtn);
+        }, 1600),
+      );
+    }
+  });
+
+  copyAllHexBtn?.addEventListener('click', async () => {
+    if (!currentBundle) return;
+    const hexList = currentBundle.swatches.map((s) => s.hex).join(', ');
+    if (await copyText(hexList, 'all 5 HEX colors')) {
+      flashButtonCopied(copyAllHexBtn, 'Copied 5 HEX ✓', 1600);
+    }
+  });
 
   moodGroup?.addEventListener('click', (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-dr-mood]');
@@ -1036,16 +1306,21 @@ if (root) {
     notify(biasLedOn ? 'Rear Bias LED glow enabled' : 'Rear Bias LED glow turned off');
   });
 
-  copyCssBtn?.addEventListener('click', () => {
-    if (currentBundle) void copyText(currentBundle.cssSnippet, 'CSS :root theme tokens');
+  copyCssBtn?.addEventListener('click', async () => {
+    if (currentBundle && (await copyText(currentBundle.cssSnippet, 'CSS :root theme tokens'))) {
+      flashButtonCopied(copyCssBtn, 'Copied ✓', 1600);
+    }
   });
-  copyVscodeBtn?.addEventListener('click', () => {
-    if (currentBundle) void copyText(currentBundle.vsCodeSnippet, 'VS Code colorCustomizations JSON');
+  copyVscodeBtn?.addEventListener('click', async () => {
+    if (currentBundle && (await copyText(currentBundle.vsCodeSnippet, 'VS Code colorCustomizations JSON'))) {
+      flashButtonCopied(copyVscodeBtn, 'Copied ✓', 1600);
+    }
   });
-  copySummaryBtn?.addEventListener('click', () => {
+  copySummaryBtn?.addEventListener('click', async () => {
     if (!currentBundle) return;
     const summary = [
       `Desk Setup Palette — ${currentTitle}`,
+      `OLED True Black: ${currentOled.oledBlackPct.toFixed(1)}% (Pure #000: ${currentOled.pureBlackPct.toFixed(1)}%, ≤12 luma: ${currentOled.nearBlackPct.toFixed(1)}%)`,
       `5 Dominant HEX: ${currentBundle.swatches.map((s) => `${s.hex} (${s.role})`).join(' | ')}`,
       `Windows 11 Accent: ${currentBundle.osTheme.windows11AccentHex} (RGB ${currentBundle.osTheme.windows11AccentRgb})`,
       `macOS Accent: ${currentBundle.osTheme.macOsClosestAccent.name} (${currentBundle.osTheme.macOsClosestAccent.systemHex})`,
@@ -1054,7 +1329,9 @@ if (root) {
       `WLED JSON: ${currentBundle.led.wledJson}`,
       currentBundle.led.razerChroma.summary,
     ].join('\n');
-    void copyText(summary, 'complete Desk RGB & OS setup summary');
+    if (await copyText(summary, 'complete Desk RGB & OS setup summary')) {
+      flashButtonCopied(copySummaryBtn, 'Copied ✓', 1600);
+    }
   });
 
   // Full 786+ gallery picker via lazy /search-index.json

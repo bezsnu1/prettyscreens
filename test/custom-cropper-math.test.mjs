@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   CROPPER_PRESETS,
+  LEGACY_CROPPER_PRESETS,
   applyDragDeltaToPan,
   bezelMmToPixels,
   buildScreenExportFilename,
@@ -12,27 +13,93 @@ import {
   clampScreenDim,
   clampZoom,
   computeMultiScreenCropLayout,
+  computePresetSchematicBoxes,
   computeScreenOverlays,
+  isKnownCropperPreset,
   resolveCropperPreset,
 } from '../src/lib/custom-cropper-math.ts';
 
 describe('Custom Multi-Monitor Studio — Presets & Clamping', () => {
-  it('ships all flagship presets with valid non-empty dimensions', () => {
-    assert.ok(CROPPER_PRESETS.length >= 7);
+  it('ships all 4 flagship desk presets first plus classic desktop presets with valid badges and dimensions', () => {
+    assert.ok(CROPPER_PRESETS.length >= 8);
+    assert.deepEqual(
+      CROPPER_PRESETS.slice(0, 4).map((p) => p.id),
+      [
+        'dual-32x9-1440p',
+        'ultrawide-34-plus-vertical-27',
+        'triple-48x9-1440p',
+        'iphone-16-pm-desktop-4k',
+      ],
+    );
+
     const ids = new Set(CROPPER_PRESETS.map((p) => p.id));
     assert.ok(ids.has('dual-1440p-vertical-1080p'));
-    assert.ok(ids.has('iphone-16-pm-desktop-1440p'));
-    assert.ok(ids.has('triple-48x9-1440p'));
     assert.ok(ids.has('ultrawide-3440x1440'));
-    assert.ok(ids.has('dual-32x9-1440p'));
+    assert.ok(ids.has('4k-plus-vertical-1080p'));
+    assert.ok(ids.has('macbook-14-plus-4k'));
 
     for (const p of CROPPER_PRESETS) {
+      assert.ok(p.badge && p.badge.length >= 8, `preset ${p.id} missing compact resolution badge`);
       assert.ok(p.screens.length >= 1 && p.screens.length <= 4);
       for (const s of p.screens) {
         assert.ok(s.width >= 320 && s.height >= 320);
       }
     }
+
+    // Backward-compatible resolution for legacy preset IDs and safe unknown fallback
+    assert.equal(isKnownCropperPreset('iphone-16-pm-desktop-1440p'), true);
+    assert.equal(resolveCropperPreset('iphone-16-pm-desktop-1440p').id, 'iphone-16-pm-desktop-1440p');
+    assert.equal(isKnownCropperPreset('unknown-id'), false);
     assert.equal(resolveCropperPreset('unknown-id').id, CROPPER_PRESETS[0].id);
+  });
+
+  it('contains ZERO tablet presets across visible and legacy presets (phones and monitors only)', () => {
+    const tabletPattern = /\b(tablet|ipad|galaxy\s*tab|surface\s*pro|slate)\b/i;
+    for (const p of [...CROPPER_PRESETS, ...LEGACY_CROPPER_PRESETS]) {
+      const hay = `${p.id} ${p.name} ${p.shortLabel} ${p.badge} ${p.summary}`;
+      assert.equal(tabletPattern.test(hay), false, `Found forbidden tablet preset reference in ${p.id}`);
+      for (const s of p.screens) {
+        assert.ok(s.kind === 'desktop' || s.kind === 'phone', `Unexpected screen kind ${String(s.kind)} in ${p.id}`);
+        assert.equal(tabletPattern.test(s.label), false, `Found forbidden tablet screen label "${s.label}" in ${p.id}`);
+      }
+    }
+  });
+
+  it('computes non-overlapping proportional inline SVG mini-schematics for every desk preset', () => {
+    for (const p of CROPPER_PRESETS) {
+      const schematic = computePresetSchematicBoxes(p);
+      assert.equal(schematic.boxes.length, p.screens.length);
+      for (let i = 0; i < schematic.boxes.length; i++) {
+        const b = schematic.boxes[i];
+        assert.ok(b.x >= 0 && b.y >= 0 && b.w > 0 && b.h > 0);
+        assert.ok(b.x + b.w <= schematic.viewW);
+        assert.ok(b.y + b.h <= schematic.viewH);
+        if (i < schematic.boxes.length - 1) {
+          const next = schematic.boxes[i + 1];
+          assert.ok(b.x + b.w < next.x, `Expected gap between schematic boxes in ${p.id}`);
+          if (b.bezelLineX !== undefined) {
+            assert.ok(b.bezelLineX > b.x + b.w && b.bezelLineX < next.x);
+          }
+        }
+      }
+    }
+
+    const uwVert = computePresetSchematicBoxes(resolveCropperPreset('ultrawide-34-plus-vertical-27'));
+    assert.equal(uwVert.boxes[0].isPortrait, false);
+    assert.equal(uwVert.boxes[1].isPortrait, true);
+    assert.ok(uwVert.boxes[0].w > uwVert.boxes[1].w);
+    assert.ok(uwVert.boxes[1].h > uwVert.boxes[0].h);
+    assert.ok(uwVert.boxes[0].bezelLineX !== undefined);
+
+    const phone4k = computePresetSchematicBoxes(resolveCropperPreset('iphone-16-pm-desktop-4k'));
+    assert.equal(phone4k.boxes[0].kind, 'phone');
+    assert.equal(phone4k.boxes[0].isPortrait, true);
+    assert.equal(phone4k.boxes[1].kind, 'desktop');
+    assert.equal(phone4k.boxes[1].isPortrait, false);
+
+    const triple = computePresetSchematicBoxes(resolveCropperPreset('triple-48x9-1440p'));
+    assert.equal(triple.boxes.length, 3);
+    assert.ok(triple.boxes[0].bezelLineX !== undefined && triple.boxes[1].bezelLineX !== undefined);
   });
 
   it('clamps dimensions, bezel width, vertical offsets, zoom, and pan cleanly', () => {

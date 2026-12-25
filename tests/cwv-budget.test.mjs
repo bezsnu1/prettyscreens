@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import test from 'node:test';
 import { parseLocUrlsFromXml } from '../scripts/submit-indexnow.mjs';
+import * as cropperMath from '../src/lib/custom-cropper-math.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -12,7 +14,7 @@ const ASTRO_ASSETS = path.join(DIST, '_astro');
 /** Hard Core Web Vitals & 5,000+ wallpaper scale budgets. */
 const BUDGETS = Object.freeze({
   globalCssMaxBytes: 38 * 1024, // 38.0 KB hard ceiling (current ~36.2 KB)
-  maxJsChunkBytes: 48 * 1024, // 48.0 KB hard ceiling per JS chunk (current ~43.4 KB)
+  maxJsChunkBytes: 45 * 1024, // 45.0 KB hard ceiling per JS chunk (strict < 45 KB; current ~43.4 KB)
   maxHtmlPageBytes: 275 * 1024, // 275.0 KB hard ceiling for full HTML pages (current ~251.6 KB)
   maxFragmentBrotliBytes: 96 * 1024, // 96.0 KB compressed cap for on-demand fragments (/cards-all/, /home-more/)
   sitemapMaxEntriesPerShard: 1000, // Guarantees multi-shard scaling from 786 to 5,000+ wallpapers
@@ -24,6 +26,14 @@ const EXTERNAL_FONT_OR_CSS_RE =
 
 const EXTERNAL_STYLESHEET_RE =
   /<link[^>]+rel=["']stylesheet["'][^>]+href=["']https?:\/\//i;
+
+const SECRET_LEAK_RE =
+  /(?:\bsk-(?:proj-|live-|test-|ant-)?[A-Za-z0-9_-]{20,}(?![A-Za-z0-9_-])|\bAIza[0-9A-Za-z_-]{35}(?![A-Za-z0-9_-])|\bghp_[A-Za-z0-9]{36}\b|\bAKIA[0-9A-Z]{16}\b|BEGIN(?: [A-Z]+)? PRIVATE KEY)/;
+
+const TEXT_SOURCE_EXT_RE =
+  /\.(?:ts|js|mjs|cjs|astro|json|css|md|sh|html|txt|yml|yaml|svg)$/i;
+
+const TABLET_PRESET_RE = /\b(tablet|ipad|galaxy\s*tab|surface\s*pro)\b/i;
 
 function walkFiles(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -88,8 +98,8 @@ test('Built dist/ respects hard CWV budgets (Global CSS, max JS, max HTML, 0 ren
     if (bytes > heaviestJs.bytes) heaviestJs = { file: f, bytes };
   }
   assert.ok(
-    heaviestJs.bytes <= BUDGETS.maxJsChunkBytes,
-    `Heaviest JS chunk ${heaviestJs.file} (${(heaviestJs.bytes / 1024).toFixed(1)} KB) exceeded ${BUDGETS.maxJsChunkBytes / 1024} KB budget`,
+    heaviestJs.bytes < BUDGETS.maxJsChunkBytes,
+    `Heaviest JS chunk ${heaviestJs.file} (${(heaviestJs.bytes / 1024).toFixed(1)} KB) must stay strictly under ${BUDGETS.maxJsChunkBytes / 1024} KB budget`,
   );
 
   // 3. Max HTML size + 0 render-blocking external fonts across built pages
@@ -202,3 +212,98 @@ test('Built dist/sitemap-index.xml is valid, sharded for 5,000+ wallpapers, and 
   const imgPageUrls = parseLocUrlsFromXml(imgXml);
   assert.equal(imgPageUrls.length, 786, `Expected 786 active wallpapers in sitemap-images.xml, got ${imgPageUrls.length}`);
 });
+
+test('Security & scope guard: zero hardcoded secrets in src/ & scripts/, no tracked .env, zero tablet presets', () => {
+  // 0. Sanity-check secret detector against synthetic patterns so regex cannot silently rot
+  const syntheticSecrets = [
+    `${'sk'}-${'a1B2'.repeat(6)}`,
+    `${'AIza'}${'X9_y-'.repeat(7)}`,
+    `${'ghp_'}${'9aBc'.repeat(9)}`,
+    `${'AKIA'}${'ABCD'.repeat(4)}`,
+    `-----${'BEGIN'} ${'PRIVATE KEY'}-----`,
+  ];
+  for (const sample of syntheticSecrets) {
+    assert.equal(SECRET_LEAK_RE.test(sample), true, 'SECRET_LEAK_RE failed to match synthetic secret pattern');
+  }
+
+  // 1. Zero hardcoded API keys / private keys across src/ and scripts/ (plus .env.example)
+  const scanDirs = [path.join(ROOT, 'src'), path.join(ROOT, 'scripts')];
+  const candidateFiles = scanDirs
+    .filter((d) => fs.existsSync(d))
+    .flatMap((d) => walkFiles(d))
+    .filter((f) => TEXT_SOURCE_EXT_RE.test(f));
+  const envExample = path.join(ROOT, '.env.example');
+  if (fs.existsSync(envExample)) candidateFiles.push(envExample);
+
+  assert.ok(candidateFiles.length > 50, `Expected >50 source files to scan, got ${candidateFiles.length}`);
+  const secretHits = [];
+  for (const file of candidateFiles) {
+    const text = fs.readFileSync(file, 'utf8');
+    if (SECRET_LEAK_RE.test(text)) {
+      secretHits.push(path.relative(ROOT, file));
+    }
+  }
+  assert.deepEqual(
+    secretHits,
+    [],
+    `Potential hardcoded API key or private key detected in: ${secretHits.join(', ')}`,
+  );
+
+  // 2. No .env file tracked in git (example/sample/template templates only) + .gitignore protects .env
+  const trackedFiles = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' })
+    .split(/\r?\n/)
+    .filter(Boolean);
+  const trackedEnvFiles = trackedFiles.filter((rel) => {
+    const base = path.posix.basename(rel);
+    return /^\.env(?:\.(?!example$|sample$|template$).*)?$/i.test(base);
+  });
+  assert.deepEqual(
+    trackedEnvFiles,
+    [],
+    `Sensitive .env file(s) must never be tracked in git: ${trackedEnvFiles.join(', ')}`,
+  );
+  const gitignore = fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8');
+  assert.match(gitignore, /(?:^|\r?\n)\.env(?:\r?\n|$)/, '.gitignore must explicitly exclude .env');
+
+  // 3. Zero tablet presets in src/lib/custom-cropper-math.ts (desktop + phone scope only)
+  assert.ok(Array.isArray(cropperMath.CROPPER_PRESETS) && cropperMath.CROPPER_PRESETS.length > 0);
+  for (const preset of cropperMath.CROPPER_PRESETS) {
+    const presetText = [
+      preset.id,
+      preset.name,
+      preset.shortLabel,
+      preset.summary,
+      ...preset.screens.map((s) => `${s.label} ${s.kind ?? ''}`),
+    ].join(' ');
+    assert.equal(
+      TABLET_PRESET_RE.test(presetText),
+      false,
+      `Tablet preset is out of scope in CROPPER_PRESETS: ${preset.id} (${preset.name})`,
+    );
+    for (const screen of preset.screens) {
+      assert.ok(
+        screen.kind === undefined || screen.kind === 'desktop' || screen.kind === 'phone',
+        `Unsupported screen kind "${String(screen.kind)}" in preset ${preset.id} (only desktop/phone allowed)`,
+      );
+    }
+  }
+
+  for (const [exportName, exportVal] of Object.entries(cropperMath)) {
+    if (!/(preset|screen)/i.test(exportName) || !exportVal || typeof exportVal !== 'object') continue;
+    assert.equal(
+      TABLET_PRESET_RE.test(JSON.stringify(exportVal)),
+      false,
+      `Tablet preset/entry detected in custom-cropper-math.ts export "${exportName}"`,
+    );
+  }
+
+  const cropperMathSrc = fs.readFileSync(path.join(ROOT, 'src', 'lib', 'custom-cropper-math.ts'), 'utf8');
+  const screenKindMatch = /export\s+type\s+ScreenKind\s*=\s*([^;]+);/.exec(cropperMathSrc);
+  assert.ok(screenKindMatch, 'custom-cropper-math.ts must export ScreenKind');
+  assert.equal(
+    /['"]tablet['"]/i.test(screenKindMatch[1]),
+    false,
+    `ScreenKind must exclude tablet (found: ${screenKindMatch[1].trim()})`,
+  );
+});
+

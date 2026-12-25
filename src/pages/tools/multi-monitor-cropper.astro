@@ -6,8 +6,14 @@ import ToolsSwitcher from '../../components/ToolsSwitcher.astro';
 import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
 import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
 import { SITE } from '../../site.config.mjs';
-import { CROPPER_PRESETS } from '../../lib/custom-cropper-math';
+import { CROPPER_PRESETS, computePresetSchematicBoxes } from '../../lib/custom-cropper-math';
 import { getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
+
+const presetCards = CROPPER_PRESETS.map((preset) => ({
+  preset,
+  schematic: computePresetSchematicBoxes(preset),
+}));
+const defaultPreset = CROPPER_PRESETS[0];
 
 const browse = (await getBrowseWallpapers()).filter((w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w));
 
@@ -73,7 +79,7 @@ const jsonLd = [
     isAccessibleForFree: true,
     featureList: [
       '100% client-side HTML5 Canvas processing with zero server uploads',
-      'Presets for Dual 1440p + Vertical 1080p, iPhone 16 Pro Max + Desktop, Triple 48:9, and Ultrawide 3440x1440',
+      'Visual Desk Presets for Dual 16:9 + 16:9 (5120x1440), Ultrawide 34-inch + Vertical 27-inch (3440x1440 + 1440x2560), Triple 48:9 (7680x1440), and iPhone 16 Pro Max + 4K Desktop (1320x2868 + 3840x2160)',
       'Custom 1-to-4 screen builder with exact pixel dimensions, vertical offsets, and physical bezel compensation',
       'Live Lock Screen clock, Windows 11 taskbar, macOS Dock, and desktop icon safe-zone overlays',
       'Pixel-exact PNG and WebP exports per screen, all-in-one ZIP archive, or single wide span',
@@ -95,7 +101,7 @@ const jsonLd = [
       {
         '@type': 'HowToStep',
         name: 'Configure screen resolutions and bezel gap',
-        text: 'Select a preset (such as Dual 27-inch 1440p + Vertical 1080p or iPhone 16 Pro Max + 2560x1440) or enter custom screen pixel widths, heights, vertical offsets, and bezel width in pixels.',
+        text: 'Select a Visual Desk Preset (such as Dual 16:9 + 16:9, Ultrawide 34-inch + Vertical 27-inch, Triple 48:9, or iPhone 16 Pro Max + 4K Desktop) or enter custom screen pixel widths, heights, vertical offsets, and bezel width in pixels.',
       },
       {
         '@type': 'HowToStep',
@@ -152,18 +158,106 @@ const jsonLd = [
     data-image-base={imageBase}
     aria-label="Custom Multi-Monitor Wallpaper Studio"
   >
-    <div class="cc-preset-bar" id="cc-presets" role="group" aria-label="Multi-monitor configuration presets">
-      {CROPPER_PRESETS.map((p, idx) => (
-        <button
-          type="button"
-          class="split-pill"
-          data-cc-preset={p.id}
-          aria-pressed={idx === 0 ? 'true' : 'false'}
-          title={p.summary}
-        >
-          {p.shortLabel}
-        </button>
-      ))}
+    <div class="cc-presets-wrap">
+      <div class="cc-presets-head">
+        <span class="cc-presets-eyebrow">Desk layout presets</span>
+        <span class="cc-preset-summary" id="cc-preset-summary">{defaultPreset.summary}</span>
+      </div>
+      <div class="cc-presets cc-preset-bar" id="cc-presets" role="group" aria-label="Multi-monitor desk configuration presets">
+        {presetCards.map(({ preset: p, schematic }, idx) => (
+          <button
+            type="button"
+            class="cc-preset-card"
+            data-cc-preset={p.id}
+            data-flagship={p.flagship ? 'true' : undefined}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            title={p.summary}
+          >
+            <span class="cc-preset-visual" aria-hidden="true">
+              <svg
+                class="cc-preset-svg"
+                viewBox={`0 0 ${schematic.viewW} ${schematic.viewH}`}
+                width={schematic.viewW}
+                height={schematic.viewH}
+                focusable="false"
+              >
+                {schematic.boxes.map((b) => (
+                  <g>
+                    <rect
+                      class={b.kind === 'phone' ? 'cc-svg-screen cc-svg-phone' : 'cc-svg-screen'}
+                      x={b.x}
+                      y={b.y}
+                      width={b.w}
+                      height={b.h}
+                      rx={b.kind === 'phone' ? 3 : 2}
+                    />
+                    {schematic.horizonY > b.y + 3 && schematic.horizonY < b.y + b.h - 3 && (
+                      <line
+                        class="cc-svg-horizon"
+                        x1={Number((b.x + 1.4).toFixed(2))}
+                        y1={schematic.horizonY}
+                        x2={Number((b.x + b.w - 1.4).toFixed(2))}
+                        y2={schematic.horizonY}
+                      />
+                    )}
+                    {b.kind === 'phone' ? (
+                      <>
+                        <rect
+                          class="cc-svg-detail"
+                          x={Number((b.x + b.w / 2 - 2.4).toFixed(2))}
+                          y={Number((b.y + 2).toFixed(2))}
+                          width="4.8"
+                          height="1.3"
+                          rx="0.65"
+                        />
+                        <rect
+                          class="cc-svg-detail"
+                          x={Number((b.x + b.w / 2 - 3).toFixed(2))}
+                          y={Number((b.y + b.h - 2.3).toFixed(2))}
+                          width="6"
+                          height="1"
+                          rx="0.5"
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <line
+                          class="cc-svg-taskbar"
+                          x1={Number((b.x + 2).toFixed(2))}
+                          y1={Number((b.y + b.h - 2.2).toFixed(2))}
+                          x2={Number((b.x + b.w - 2).toFixed(2))}
+                          y2={Number((b.y + b.h - 2.2).toFixed(2))}
+                        />
+                        <rect
+                          class="cc-svg-stand"
+                          x={Number((b.x + b.w / 2 - Math.min(7, b.w * 0.22)).toFixed(2))}
+                          y={Number((b.y + b.h + 1.8).toFixed(2))}
+                          width={Number((Math.min(14, b.w * 0.44)).toFixed(2))}
+                          height="1.5"
+                          rx="0.75"
+                        />
+                      </>
+                    )}
+                    {b.bezelLineX !== undefined && b.bezelLineY1 !== undefined && b.bezelLineY2 !== undefined && (
+                      <line
+                        class="cc-svg-bezel"
+                        x1={b.bezelLineX}
+                        y1={b.bezelLineY1}
+                        x2={b.bezelLineX}
+                        y2={b.bezelLineY2}
+                      />
+                    )}
+                  </g>
+                ))}
+              </svg>
+            </span>
+            <span class="cc-preset-meta">
+              <span class="cc-preset-title">{p.shortLabel}</span>
+              <span class="cc-preset-badge">{p.badge}</span>
+            </span>
+          </button>
+        ))}
+      </div>
     </div>
 
     <div class="vb-workspace cc-workspace">
@@ -179,15 +273,17 @@ const jsonLd = [
         </div>
 
         <div class="vb-stage cc-stage" id="cc-stage">
-          <canvas
-            id="cc-canvas"
-            class="vb-canvas cc-canvas"
-            width="840"
-            height="360"
-            tabindex="0"
-            role="img"
-            aria-label="Interactive multi-monitor wallpaper crop preview. Drag or use arrow keys to pan, scroll or press plus and minus to zoom, press 0 to reset."
-          ></canvas>
+          <div class="cc-canvas-frame">
+            <canvas
+              id="cc-canvas"
+              class="vb-canvas cc-canvas"
+              width="950"
+              height="330"
+              tabindex="0"
+              role="img"
+              aria-label="Interactive multi-monitor wallpaper crop preview. Drag or use arrow keys to pan, scroll or press plus and minus to zoom, press 0 to reset."
+            ></canvas>
+          </div>
           <div class="vb-stage-foot">
             <span id="cc-source-meta">Loading sample…</span>
             <span id="cc-span-meta" class="muted">Drag preview to pan · Scroll to zoom</span>
@@ -224,8 +320,8 @@ const jsonLd = [
               <input id="cc-pan-y" type="range" min="-100" max="100" step="1" value="0" />
             </label>
             <label class="vb-slider">
-              <span class="vb-slider-head"><span>Bezel Width (All Gaps)</span><strong id="cc-bezel-out">44 px</strong></span>
-              <input id="cc-bezel" type="range" min="0" max="240" step="2" value="44" />
+              <span class="vb-slider-head"><span>Bezel Width (All Gaps)</span><strong id="cc-bezel-out">{defaultPreset.defaultBezelPx} px</strong></span>
+              <input id="cc-bezel" type="range" min="0" max="240" step="2" value={defaultPreset.defaultBezelPx} />
             </label>
           </div>
 
@@ -377,16 +473,317 @@ const jsonLd = [
     text-decoration: none;
     border-color: rgba(99, 102, 241, 0.55);
   }
-  .cc-preset-bar {
+  .cc-presets-wrap {
+    margin-bottom: 1.05rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .cc-presets-head {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
-    margin-bottom: 1rem;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    margin-bottom: 0.55rem;
+    min-width: 0;
+  }
+  .cc-presets-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted, #a1a1a6);
+  }
+  .cc-preset-summary {
+    font-size: 0.82rem;
+    color: var(--muted, #a1a1a6);
+    line-height: 1.4;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+  .cc-presets {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.6rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .cc-preset-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.48rem;
+    padding: 0.58rem 0.66rem 0.62rem;
+    min-height: 44px;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: left;
+    border-radius: 12px;
+    border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.18));
+    background: var(--bg-elevated, #0c0c0e);
+    color: var(--text, #f5f5f7);
+    font: inherit;
+    cursor: pointer;
+    transition:
+      border-color 0.16s ease,
+      background-color 0.16s ease,
+      box-shadow 0.16s ease,
+      transform 0.16s ease;
+  }
+  .cc-preset-card:hover {
+    border-color: rgba(255, 255, 255, 0.34);
+    background: var(--surface, #161618);
+    transform: translateY(-1px);
+  }
+  .cc-preset-card:focus-visible {
+    outline: 2.5px solid #38a0ff;
+    outline-offset: 2px;
+  }
+  .cc-preset-card[aria-pressed='true'] {
+    border-color: #38a0ff;
+    background: rgba(0, 113, 227, 0.18);
+    box-shadow:
+      0 0 0 1px rgba(56, 160, 255, 0.45),
+      0 8px 20px rgba(0, 113, 227, 0.18);
+  }
+  .cc-preset-card[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #38a0ff;
+    box-shadow: 0 0 0 3px rgba(56, 160, 255, 0.28);
+  }
+  .cc-preset-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 48px;
+    padding: 2px 6px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  .cc-preset-card[aria-pressed='true'] .cc-preset-visual {
+    background: rgba(10, 28, 48, 0.55);
+    border-color: rgba(56, 160, 255, 0.38);
+  }
+  .cc-preset-svg {
+    display: block;
+    width: 100%;
+    max-width: 112px;
+    height: 44px;
+  }
+  .cc-svg-screen {
+    fill: rgba(255, 255, 255, 0.06);
+    stroke: #9aa3b2;
+    stroke-width: 1.25;
+  }
+  .cc-svg-horizon {
+    stroke: rgba(255, 255, 255, 0.22);
+    stroke-width: 0.9;
+  }
+  .cc-svg-detail {
+    fill: #9aa3b2;
+  }
+  .cc-svg-taskbar {
+    stroke: rgba(255, 255, 255, 0.34);
+    stroke-width: 1;
+    stroke-linecap: round;
+  }
+  .cc-svg-stand {
+    fill: rgba(255, 255, 255, 0.3);
+  }
+  .cc-svg-bezel {
+    stroke: #f59e0b;
+    stroke-width: 1;
+    stroke-dasharray: 2 1.8;
+    opacity: 0.85;
+  }
+  .cc-preset-card[aria-pressed='true'] .cc-svg-screen {
+    fill: rgba(56, 160, 255, 0.24);
+    stroke: #7cc4ff;
+  }
+  .cc-preset-card[aria-pressed='true'] .cc-svg-horizon {
+    stroke: rgba(186, 230, 253, 0.62);
+  }
+  .cc-preset-card[aria-pressed='true'] .cc-svg-detail {
+    fill: #e0f2fe;
+  }
+  .cc-preset-card[aria-pressed='true'] .cc-svg-taskbar {
+    stroke: rgba(224, 242, 254, 0.78);
+  }
+  .cc-preset-card[aria-pressed='true'] .cc-svg-stand {
+    fill: rgba(124, 196, 255, 0.78);
+  }
+  .cc-preset-card[aria-pressed='true'] .cc-svg-bezel {
+    stroke: #fbbf24;
+    opacity: 1;
+  }
+  .cc-preset-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.24rem;
+    min-width: 0;
+  }
+  .cc-preset-title {
+    font-size: 0.83rem;
+    font-weight: 650;
+    line-height: 1.24;
+    color: var(--text, #f5f5f7);
+    overflow-wrap: break-word;
+  }
+  .cc-preset-card[aria-pressed='true'] .cc-preset-title {
+    color: #ffffff;
+  }
+  .cc-preset-badge {
+    display: inline-block;
+    align-self: flex-start;
+    max-width: 100%;
+    padding: 0.14rem 0.42rem;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #d1d5db;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.69rem;
+    font-weight: 550;
+    line-height: 1.25;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .cc-preset-card[aria-pressed='true'] .cc-preset-badge {
+    background: rgba(41, 151, 255, 0.28);
+    color: #e0f2fe;
+  }
+  :global(html[data-theme='light']) .cc-presets-eyebrow,
+  :global(html[data-theme='light']) .cc-preset-summary {
+    color: #4b5563;
+  }
+  :global(html[data-theme='light']) .cc-preset-card {
+    background: #ffffff;
+    border-color: rgba(29, 29, 31, 0.16);
+    color: #1d1d1f;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+  :global(html[data-theme='light']) .cc-preset-card:hover {
+    background: #f8fafc;
+    border-color: rgba(29, 29, 31, 0.3);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+  }
+  :global(html[data-theme='light']) .cc-preset-card:focus-visible {
+    outline-color: #0055b3;
+  }
+  :global(html[data-theme='light']) .cc-preset-card[aria-pressed='true'] {
+    background: #eef6ff;
+    border-color: #0066cc;
+    box-shadow:
+      0 0 0 1px rgba(0, 102, 204, 0.28),
+      0 6px 16px rgba(0, 102, 204, 0.12);
+  }
+  :global(html[data-theme='light']) .cc-preset-card[aria-pressed='true']::after {
+    background: #0066cc;
+    box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.2);
+  }
+  :global(html[data-theme='light']) .cc-preset-visual {
+    background: #f4f6f9;
+    border-color: rgba(29, 29, 31, 0.09);
+  }
+  :global(html[data-theme='light']) .cc-preset-card[aria-pressed='true'] .cc-preset-visual {
+    background: #dceeff;
+    border-color: rgba(0, 102, 204, 0.3);
+  }
+  :global(html[data-theme='light']) .cc-svg-screen {
+    fill: #ffffff;
+    stroke: #374151;
+  }
+  :global(html[data-theme='light']) .cc-svg-horizon {
+    stroke: rgba(0, 102, 204, 0.25);
+  }
+  :global(html[data-theme='light']) .cc-svg-detail {
+    fill: #374151;
+  }
+  :global(html[data-theme='light']) .cc-svg-taskbar {
+    stroke: rgba(55, 65, 81, 0.45);
+  }
+  :global(html[data-theme='light']) .cc-svg-stand {
+    fill: rgba(55, 65, 81, 0.45);
+  }
+  :global(html[data-theme='light']) .cc-svg-bezel {
+    stroke: #b45309;
+    opacity: 0.95;
+  }
+  :global(html[data-theme='light']) .cc-preset-card[aria-pressed='true'] .cc-svg-screen {
+    fill: #ffffff;
+    stroke: #0055b3;
+  }
+  :global(html[data-theme='light']) .cc-preset-card[aria-pressed='true'] .cc-svg-horizon {
+    stroke: rgba(0, 85, 179, 0.38);
+  }
+  :global(html[data-theme='light']) .cc-preset-card[aria-pressed='true'] .cc-svg-detail,
+  :global(html[data-theme='light']) .cc-preset-card[aria-pressed='true'] .cc-svg-stand {
+    fill: #0055b3;
+  }
+  :global(html[data-theme='light']) .cc-preset-card[aria-pressed='true'] .cc-svg-taskbar {
+    stroke: rgba(0, 85, 179, 0.65);
+  }
+  :global(html[data-theme='light']) .cc-preset-title {
+    color: #1d1d1f;
+  }
+  :global(html[data-theme='light']) .cc-preset-card[aria-pressed='true'] .cc-preset-title {
+    color: #0b2545;
+  }
+  :global(html[data-theme='light']) .cc-preset-badge {
+    background: #eef1f5;
+    color: #374151;
+  }
+  :global(html[data-theme='light']) .cc-preset-card[aria-pressed='true'] .cc-preset-badge {
+    background: #dbeafe;
+    color: #004494;
+  }
+  @media (max-width: 959px) {
+    .cc-presets {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cc-preset-card {
+      transition: none;
+    }
+    .cc-preset-card:hover {
+      transform: none;
+    }
+  }
+  .cc-canvas-frame {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+  }
+  @media (min-width: 768px) {
+    .cc-canvas-frame {
+      min-height: 360px;
+    }
+    .cc-sharp-badge {
+      min-width: 176px;
+      text-align: center;
+      justify-content: center;
+    }
   }
   .cc-canvas {
     cursor: grab;
     touch-action: none;
-    max-width: 100%;
+    width: 100%;
+    max-width: 950px;
     height: auto;
     border-radius: 10px;
   }
@@ -457,6 +854,7 @@ const jsonLd = [
     display: grid;
     gap: 0.65rem;
     min-width: 0;
+    min-height: 210px;
   }
   .cc-app :global(.cc-screen-row) {
     padding: 0.65rem;
@@ -512,12 +910,15 @@ const jsonLd = [
     color: var(--muted, #9ca3af);
     border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.16));
     border-radius: 7px;
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     cursor: pointer;
     font-size: 1rem;
     line-height: 1;
     flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
   .cc-bezel-calc {
     display: flex;
@@ -557,6 +958,7 @@ const jsonLd = [
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
+    min-height: 38px;
   }
   .cc-app :global(.cc-screen-dl-btn) {
     font-size: 0.78rem;
@@ -571,7 +973,41 @@ const jsonLd = [
   .cc-search-in {
     min-width: 220px;
   }
+  @media (max-width: 768px) {
+    .cc-app .split-pill,
+    .cc-app :global(.cc-screen-dl-btn),
+    .cc-app :global(.cc-input),
+    .cc-app :global(.cc-select) {
+      min-height: 40px;
+    }
+    .cc-app :global(.cc-rm-btn) {
+      width: 42px;
+      height: 42px;
+    }
+  }
   @media (max-width: 640px) {
+    .cc-presets {
+      gap: 0.45rem;
+    }
+    .cc-preset-card {
+      padding: 0.48rem 0.52rem 0.52rem;
+      gap: 0.38rem;
+      border-radius: 10px;
+    }
+    .cc-preset-visual {
+      height: 42px;
+      padding: 2px 4px;
+    }
+    .cc-preset-svg {
+      height: 38px;
+    }
+    .cc-preset-title {
+      font-size: 0.78rem;
+    }
+    .cc-preset-badge {
+      font-size: 0.65rem;
+      padding: 0.12rem 0.34rem;
+    }
     .cc-app :global(.cc-screen-dims) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }

@@ -6,10 +6,33 @@ import ToolsSwitcher from '../../components/ToolsSwitcher.astro';
 import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
 import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
 import { SITE } from '../../site.config.mjs';
-import { DISPLAY_PRESETS } from '../../lib/monitor-ppi-math';
+import {
+  DISPLAY_PRESETS,
+  analyzeDisplayMetrics,
+  compareDualMonitorPpi,
+  resolveDisplayPreset,
+} from '../../lib/monitor-ppi-math';
 import { curateOrder, getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
 import { hexToRgb } from '../../lib/desk-rgb-math';
 import { relativeLuminance } from '../../lib/color-palette-math';
+
+const defaultPreset = resolveDisplayPreset('27-1440p');
+const defaultDualSecond = resolveDisplayPreset('27-4k');
+const defaultMetrics = analyzeDisplayMetrics({
+  width: defaultPreset.width,
+  height: defaultPreset.height,
+  diagonalInches: defaultPreset.diagonalInches,
+  scalePct: defaultPreset.defaultScalePct,
+  viewingInches: defaultPreset.typicalViewingInches,
+  label: defaultPreset.shortLabel,
+});
+const defaultDualCmp = compareDualMonitorPpi(
+  { width: defaultPreset.width, height: defaultPreset.height, diagonalInches: defaultPreset.diagonalInches },
+  { width: defaultDualSecond.width, height: defaultDualSecond.height, diagonalInches: defaultDualSecond.diagonalInches },
+);
+const defaultTierText = defaultMetrics.isRetinaAtViewingDistance
+  ? `${defaultMetrics.sharpnessTier} · Retina-Sharp at ${defaultMetrics.viewingInches}"`
+  : `${defaultMetrics.sharpnessTier} · Pixels visible < ${defaultMetrics.retinaDistanceInches}"`;
 
 const browse = curateOrder(
   (await getBrowseWallpapers()).filter((w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w)),
@@ -235,7 +258,12 @@ const jsonLd = [
               ))}
             </select>
           </label>
-          <div id="mrf-dual-result"></div>
+          <div id="mrf-dual-result">
+            <div class="mrf-dual-summary" data-tone={defaultDualCmp.matchedPhysically ? 'good' : 'warn'}>
+              <strong>{defaultDualCmp.ppiA} PPI vs {defaultDualCmp.ppiB} PPI ({defaultDualCmp.ppiRatio}× ratio · {defaultDualCmp.percentDiff}% diff)</strong>
+              <p>{defaultDualCmp.advice}</p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -243,40 +271,44 @@ const jsonLd = [
         <div class="mrf-hero-top">
           <div>
             <span class="muted mrf-kicker">Exact Pixel Density</span>
-            <div class="mrf-ppi-big" id="mrf-ppi-val">108.8 PPI</div>
+            <div class="mrf-ppi-big" id="mrf-ppi-val">{defaultMetrics.ppi} PPI</div>
           </div>
-          <span class="am-grade-badge mrf-tier-badge" id="mrf-tier-badge">Calculating…</span>
+          <span
+            class="am-grade-badge mrf-tier-badge"
+            id="mrf-tier-badge"
+            data-retina={defaultMetrics.isRetinaAtViewingDistance ? 'yes' : 'no'}
+          >{defaultTierText}</span>
         </div>
 
         <div class="mrf-metrics-grid">
           <div class="mrf-stat">
             <span>Aspect Ratio</span>
-            <strong id="mrf-aspect-val">16:9</strong>
+            <strong id="mrf-aspect-val">{defaultMetrics.aspectLabel} ({defaultMetrics.aspectDecimal}:1)</strong>
           </div>
           <div class="mrf-stat">
             <span>Retina Distance &amp; Pitch</span>
-            <strong id="mrf-retina-val">31.6&quot;</strong>
+            <strong id="mrf-retina-val">{defaultMetrics.retinaDistanceInches}&quot; ({defaultMetrics.retinaDistanceCm} cm) · Pitch {defaultMetrics.pixelPitchMm} mm</strong>
           </div>
           <div class="mrf-stat">
             <span>Physical Screen Area</span>
-            <strong id="mrf-physical-val">59.8 × 33.6 cm</strong>
+            <strong id="mrf-physical-val">{defaultMetrics.physicalWidthCm} × {defaultMetrics.physicalHeightCm} cm ({defaultMetrics.physicalWidthIn}&quot; × {defaultMetrics.physicalHeightIn}&quot;) · {defaultMetrics.totalMegapixels} MP</strong>
           </div>
           <div class="mrf-stat">
             <span>Minimum Blur-Free Size</span>
-            <strong id="mrf-min-res">2560 × 1440 px</strong>
+            <strong id="mrf-min-res">{defaultMetrics.minWallpaperWidth} × {defaultMetrics.minWallpaperHeight} px</strong>
           </div>
         </div>
 
         <div class="mrf-rec-box">
           <span class="muted">Recommended HiDPI / Retina-Safe Wallpaper Master</span>
-          <div class="mrf-ideal-val" id="mrf-ideal-res">3840 × 2160 px</div>
-          <p class="mrf-note" id="mrf-ideal-note">Calculating optimal wallpaper resolution…</p>
-          <p class="mrf-note muted" id="mrf-hidpi-advice"></p>
+          <div class="mrf-ideal-val" id="mrf-ideal-res">{defaultMetrics.idealWallpaperWidth} × {defaultMetrics.idealWallpaperHeight} px</div>
+          <p class="mrf-note" id="mrf-ideal-note">{defaultMetrics.idealWallpaperNote}</p>
+          <p class="mrf-note muted" id="mrf-hidpi-advice">{defaultMetrics.hidpiAdvice}</p>
         </div>
 
         <div class="mrf-cta-row">
-          <a id="mrf-gallery-cta" class="btn" href="/resolution/2560x1440/">Browse 2560×1440 Wallpapers →</a>
-          <a id="mrf-cropper-cta" class="btn secondary" href="/tools/multi-monitor-cropper/?w=2560&h=1440">Open in Multi-Monitor Studio →</a>
+          <a id="mrf-gallery-cta" class="btn" href={defaultMetrics.galleryHub.href}>Browse {defaultMetrics.galleryHub.label} →</a>
+          <a id="mrf-cropper-cta" class="btn secondary" href={defaultMetrics.cropperHref}>Open {defaultMetrics.width}×{defaultMetrics.height} in Multi-Monitor Studio →</a>
           <button type="button" class="split-pill" id="mrf-copy-specs">Copy Specs</button>
         </div>
         <p class="split-status" id="mrf-status" aria-live="polite">All calculations happen locally in your browser.</p>
@@ -537,6 +569,7 @@ const jsonLd = [
     flex-wrap: wrap;
     gap: 0.4rem;
     margin: 0.7rem 0;
+    min-height: 40px;
   }
   .mrf-app :global(.mrf-pair-actions a) {
     text-decoration: none;
@@ -556,6 +589,8 @@ const jsonLd = [
   .mrf-pair-list {
     display: grid;
     gap: 0.55rem;
+    min-height: 420px;
+    align-content: start;
   }
   .mrf-app :global(.mrf-pair-card) {
     display: grid;
