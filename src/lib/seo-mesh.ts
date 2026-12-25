@@ -175,6 +175,7 @@ const TOOLS = {
   vertSplit: { href: '/tools/vertical-horizontal-wallpaper-splitter/', label: 'Vertical + Horizontal Splitter', kind: 'tool' as const },
   macSplit: { href: '/tools/mac-dual-monitor-wallpaper-splitter/', label: 'Mac Dual-Monitor Splitter', kind: 'tool' as const },
   ppiFinder: { href: '/tools/monitor-resolution-finder/', label: 'Monitor PPI & Resolution Finder', kind: 'tool' as const },
+  printDpi: { href: '/tools/print-dpi-checker/', label: 'Print & Poster DPI Checker', kind: 'tool' as const },
   screenRes: { href: '/tools/screen-resolution/', label: 'Screen Resolution Finder', kind: 'tool' as const },
   maker: { href: '/create/', label: 'Wallpaper Maker', kind: 'tool' as const },
 };
@@ -459,11 +460,25 @@ export function getGuideCrossLinks(slug: string, group: 'Phone' | 'Desktop' | 'T
 }
 
 const TOOL_MESH: Record<string, MeshLink[]> = {
+  '/tools/print-dpi-checker/': [
+    TOOLS.customCropper,
+    TOOLS.ppiFinder,
+    TOOLS.deskRgb,
+    TOOLS.screenRes,
+    GUIDES.true4kQuality,
+    GUIDES.hdrBanding4k,
+    GUIDES.webpAvifPng,
+    GUIDES.ppi1440vs4k,
+    GALLERIES.fourK,
+    GALLERIES.ultrawide,
+    GALLERIES.dualHub,
+  ],
   '/tools/monitor-resolution-finder/': [
     GUIDES.ppi1440vs4k,
     GUIDES.oledMonitorBurnIn,
     GUIDES.dualDiffRes,
     GUIDES.oledCalibrate,
+    TOOLS.printDpi,
     TOOLS.customCropper,
     TOOLS.deskRgb,
     TOOLS.screenRes,
@@ -488,6 +503,7 @@ const TOOL_MESH: Record<string, MeshLink[]> = {
   ],
   '/tools/multi-monitor-cropper/': [
     TOOLS.ppiFinder,
+    TOOLS.printDpi,
     TOOLS.deskRgb,
     GUIDES.dualDiffRes,
     GUIDES.mixedVerticalHorizontal,
@@ -565,6 +581,7 @@ const TOOL_MESH: Record<string, MeshLink[]> = {
   ],
   '/tools/screen-resolution/': [
     TOOLS.ppiFinder,
+    TOOLS.printDpi,
     GUIDES.ppi1440vs4k,
     GUIDES.uw3440vs3840,
     GUIDES.superUltrawide,
@@ -644,6 +661,7 @@ const HUB_MESH: Record<string, MeshLink[]> = {
   ],
   '/4k/': [
     TOOLS.ppiFinder,
+    TOOLS.printDpi,
     TOOLS.screenRes,
     TOOLS.customCropper,
     TOOLS.deskRgb,

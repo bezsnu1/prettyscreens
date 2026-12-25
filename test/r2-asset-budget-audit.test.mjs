@@ -12,6 +12,7 @@ import {
 } from '../scripts/wallpaper-factory/asset_budget_audit.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
+const RETIRED = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'data', 'retired.json'), 'utf8')));
 
 test('classifyAssetFile and classifyWallpaperFormat accurately categorize all PrettyScreens variants', () => {
   assert.deepEqual(classifyAssetFile('thumb.avif'), { role: 'thumb.avif', group: 'ui-avif', ext: 'avif' });
@@ -36,11 +37,16 @@ test('calculateR2MonthlyCostUsd enforces 10 GB Free Tier ($0) and $0.015/GB over
   assert.equal(calculateR2MonthlyCostUsd(110_000_000_000), 1.5);
 });
 
-test('runAssetBudgetAudit audits all 786 active + 393 retired wallpapers with exact accounting and valid Markdown report', () => {
+test('runAssetBudgetAudit audits all active + retired wallpapers with exact accounting and valid Markdown report', () => {
+  const expectedActive = fs
+    .readdirSync(path.join(ROOT, 'src', 'content', 'wallpapers'))
+    .filter((f) => f.endsWith('.json') && !RETIRED.has(f.replace(/\.json$/, ''))).length;
+  assert.ok(expectedActive >= 786, `Expected >=786 active wallpapers, got ${expectedActive}`);
+
   const report = runAssetBudgetAudit(ROOT);
 
-  assert.equal(report.counts.activeWallpapers, 786);
-  assert.equal(report.counts.retiredWallpapers, 393);
+  assert.equal(report.counts.activeWallpapers, expectedActive);
+  assert.equal(report.counts.retiredWallpapers, RETIRED.size);
   assert.equal(report.counts.orphanSlugs, 0);
   assert.equal(
     report.storage.activeTotalBytes + report.storage.retiredTotalBytes + report.storage.orphanTotalBytes,
@@ -49,9 +55,9 @@ test('runAssetBudgetAudit audits all 786 active + 393 retired wallpapers with ex
   );
   assert.ok(report.storage.freeTierUsedPctDecimal > 10 && report.storage.freeTierUsedPctDecimal < 50);
 
-  // Empirical AVIF vs WebP savings on the real 786 corpus
-  assert.equal(report.empiricalCompression.thumbPairs, 786);
-  assert.equal(report.empiricalCompression.previewPairs, 786);
+  // Empirical AVIF vs WebP savings on the real active corpus
+  assert.equal(report.empiricalCompression.thumbPairs, expectedActive);
+  assert.equal(report.empiricalCompression.previewPairs, expectedActive);
   assert.ok(report.empiricalCompression.thumbAvifSavingsPct > 15, 'AVIF thumbs should beat WebP by >15%');
   assert.ok(report.empiricalCompression.previewAvifSavingsPct > 25, 'AVIF previews should beat WebP by >25%');
 
@@ -67,6 +73,6 @@ test('runAssetBudgetAudit audits all 786 active + 393 retired wallpapers with ex
   // Markdown report exists and contains core sections
   const md = renderAuditMarkdown(report);
   assert.ok(md.includes('Cloudflare R2 Free Tier (10 GB'));
-  assert.ok(md.includes('786'));
+  assert.ok(md.includes(String(expectedActive)));
   assert.ok(fs.existsSync(path.join(ROOT, 'AG_R2_CAPACITY_AUDIT.md')));
 });

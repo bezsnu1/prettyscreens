@@ -171,6 +171,7 @@ test('seo-mesh never emits non-canonical /category/dark/ or /category/minimal/ U
     }
   }
   const tools = [
+    '/tools/print-dpi-checker/',
     '/tools/monitor-resolution-finder/',
     '/tools/desk-rgb-theme-matcher/',
     '/tools/multi-monitor-cropper/',

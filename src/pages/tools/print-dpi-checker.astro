@@ -6,6 +6,7 @@ import ToolsSwitcher from '../../components/ToolsSwitcher.astro';
 import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
 import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
 import { SITE } from '../../site.config.mjs';
+import { buildWebApplicationJsonLd, getToolCrossLinks } from '../../lib/seo-mesh';
 import { curateOrder, getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
 import { IMAGE_RES_PRESETS } from '../../lib/print-dpi-math';
 
@@ -45,6 +46,7 @@ const seoEntry = (await getEntry('toolCopy', 'tools-print-dpi-checker'))!;
 const faqs = seoEntry.data.faqs;
 const ogImage = curated[0]?.data.preview ? img(curated[0].data.preview) : '/og-create.png';
 const pageUrl = new URL('/tools/print-dpi-checker/', Astro.site).href;
+const toolMesh = getToolCrossLinks('/tools/print-dpi-checker/');
 
 const jsonLd = [
   {
@@ -56,16 +58,12 @@ const jsonLd = [
       { '@type': 'ListItem', position: 3, name: 'Print & Poster DPI Checker', item: pageUrl },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
+  buildWebApplicationJsonLd(Astro.site, {
+    path: '/tools/print-dpi-checker/',
     name: 'Print & Poster DPI Checker (300 / 150 DPI)',
-    url: pageUrl,
     description: seoEntry.data.description,
     applicationCategory: 'DesignApplication',
-    operatingSystem: 'Any',
-    browserRequirements: 'Requires HTML5 Canvas support',
-    isAccessibleForFree: true,
+    operatingSystem: 'Any (web browser)',
     featureList: [
       'Exact 300 DPI gallery print and 150 DPI wall poster maximum dimension calculator',
       'Instant DPI matrix for A4, A3, A2, A1, 8x10, 12x18, 16x20, 18x24, 24x36 inch, and 12x36 panoramic canvases',
@@ -73,9 +71,8 @@ const jsonLd = [
       'Optical minimum viewing distance (3438 / DPI) and 4K/5K/8K upscale factor calculator',
       '100% client-side local photo check with zero uploads and 1-click handoff to Multi-Monitor Studio',
     ],
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
-  },
+    relatedLinks: toolMesh,
+  }),
   {
     '@context': 'https://schema.org',
     '@type': 'HowTo',
@@ -291,12 +288,9 @@ const jsonLd = [
       Need pixel-exact framing for mixed displays, monitor PPI checks, or matched desk LED lighting? Jump directly into our browser tools or browse native 4K and panoramic hubs.
     </p>
     <ul class="chips" style="margin-top:0.85rem;">
-      <li><a href="/tools/multi-monitor-cropper/">Custom Multi-Monitor Studio &amp; Bezel Cropper</a></li>
-      <li><a href="/tools/monitor-resolution-finder/">Monitor PPI &amp; Ideal Resolution Finder</a></li>
-      <li><a href="/tools/desk-rgb-theme-matcher/">Desk RGB &amp; OS Theme Matcher</a></li>
-      <li><a href="/4k/">True 4K UHD Wallpapers</a></li>
-      <li><a href="/resolution/5120x1440/">5120×1440 Panoramic Wallpapers</a></li>
-      <li><a href="/ultrawide/">Ultrawide 21:9 Wallpapers</a></li>
+      {toolMesh.map((link) => (
+        <li><a href={link.href}>{link.label}</a></li>
+      ))}
       <li><a href="/tools/">All Free Browser Tools</a></li>
     </ul>
   </section>

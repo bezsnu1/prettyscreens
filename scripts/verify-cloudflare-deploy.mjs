@@ -31,6 +31,7 @@ export const CORE_HTML_ROUTES = [
   '/tools/multi-monitor-cropper/',
   '/tools/desk-rgb-theme-matcher/',
   '/tools/monitor-resolution-finder/',
+  '/tools/print-dpi-checker/',
   '/tools/triple-monitor-splitter/',
   '/tools/amoled-black-checker/',
 ];

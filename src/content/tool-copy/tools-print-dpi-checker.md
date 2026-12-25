@@ -1,7 +1,7 @@
 ---
 route: "/tools/print-dpi-checker/"
 title: "Print & Poster DPI Checker: Exact A3, A2 & 24×36″ Sharpness"
-description: "Check how large any 4K, 8K, or local wallpaper prints at 300 DPI or 150 DPI without pixelation. Compare A4, A3, A2, 24×36″ posters and crop loss in your browser."
+description: "Check how large any 4K, 8K, or local wallpaper prints at 300 or 150 DPI without pixelation. Compare A4, A3, A2, 24×36″ posters and crop loss in your browser."
 h1: "Print & Poster DPI Checker (300 / 150 DPI Calculator)"
 lead: "Test any PrettyScreens 4K wallpaper, 8K master, or local photo against A4, A3, A2, 18×24″, 24×36″, and panoramic canvas sizes to see exact effective DPI, edge crop loss, and crisp viewing distance before ordering a print."
 faqs:
