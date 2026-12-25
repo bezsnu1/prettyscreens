@@ -73,6 +73,7 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
       },
     ],
     relatedLinks: [
+      { href: '/tools/multi-monitor-cropper/', label: 'Custom Multi-Monitor Studio' },
       { href: '/tools/vertical-horizontal-wallpaper-splitter/', label: 'Vertical + Horizontal Splitter' },
       { href: '/tools/mac-dual-monitor-wallpaper-splitter/', label: 'Mac Dual-Monitor Splitter' },
       { href: '/tools/triple-monitor-splitter/', label: 'Triple-Monitor Splitter' },
@@ -128,7 +129,9 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
       },
     ],
     relatedLinks: [
+      { href: '/tools/multi-monitor-cropper/', label: 'Custom Multi-Monitor Studio' },
       { href: '/tools/dual-monitor-splitter/', label: 'Core Dual-Monitor Splitter' },
+      { href: '/guides/mixed-horizontal-vertical-monitor-wallpaper-windows-11/', label: 'Mixed Horizontal + Vertical (Win 11)' },
       { href: '/guides/vertical-portrait-monitor-wallpapers/', label: 'Vertical Monitor Guide' },
       { href: '/guides/dual-vs-triple-monitor-wallpaper-setup-guide/', label: 'Dual vs Triple Bezel Guide' },
       { href: '/guides/minimalist-desk-setup-wallpaper-matching/', label: 'Minimalist Desk Matching Guide' },
@@ -178,6 +181,8 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
       },
     ],
     relatedLinks: [
+      { href: '/tools/multi-monitor-cropper/', label: 'Custom Multi-Monitor Studio' },
+      { href: '/guides/mixed-resolution-bezel-wallpaper-setup-macos/', label: 'Mixed-Resolution macOS Guide' },
       { href: '/guides/macos-dual-monitor-span-wallpaper-fix/', label: 'macOS Dual-Monitor Span Fix' },
       { href: '/guides/minimalist-desk-setup-wallpaper-matching/', label: 'Minimalist Desk Matching Guide' },
       { href: '/devices/macbook-pro/', label: 'MacBook Pro 14" & 16" Hub' },
@@ -230,6 +235,7 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
     ],
     relatedLinks: [
       { href: '/devices/triple-monitor/', label: 'Triple-Monitor 48:9 Hub' },
+      { href: '/tools/multi-monitor-cropper/', label: 'Custom Multi-Monitor Studio' },
       { href: '/guides/dual-vs-triple-monitor-wallpaper-setup-guide/', label: 'Dual vs Triple Monitor Guide' },
       { href: '/guides/triple-monitor-wallpaper-setup-guide/', label: 'Triple-Monitor Setup Guide' },
       { href: '/guides/triple-monitor-48x9-resolutions/', label: '48:9 Resolutions (5760 to 11520)' },
@@ -284,6 +290,7 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
       },
     ],
     relatedLinks: [
+      { href: '/tools/multi-monitor-cropper/', label: 'Custom Multi-Monitor Studio' },
       { href: '/tools/dual-monitor-splitter/', label: 'Side-by-Side Dual Splitter' },
       { href: '/tools/mac-dual-monitor-wallpaper-splitter/', label: 'MacBook + External Splitter' },
       { href: '/guides/dual-vs-triple-monitor-wallpaper-setup-guide/', label: 'Dual vs Triple Monitor Guide' },

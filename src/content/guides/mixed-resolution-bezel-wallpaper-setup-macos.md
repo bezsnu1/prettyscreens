@@ -8,7 +8,7 @@ group: "Desktop"
 badge: "macOS Mixed"
 indexTitle: "Mixed-Resolution & Bezel Wallpaper Setup on macOS"
 summary: "Slice pixel-exact wallpapers for MacBook Retina + 4K or vertical external monitors on macOS Sonoma and Sequoia with clean bezel alignment."
-order: 91
+order: 98
 article:
   headline: "How to Align Mixed-Resolution and Bezel-Compensated Wallpapers on macOS"
 quickAnswer: "On macOS Sonoma and Sequoia, always assign a dedicated pixel-exact image to each display rather than trying to stretch one panorama across screens. Open the Custom Multi-Monitor Wallpaper Studio, pick MacBook 14\" + 4K (or add your exact external horizontal/vertical resolutions), enable bezel compensation and the macOS Menu Bar + Dock overlay, export separate PNG or WebP slices, then open System Settings → Wallpaper, turn OFF Show on all Spaces, and assign each slice to its matching display preview."
@@ -36,7 +36,7 @@ picks:
       limit: 6
 llmsTitle: "Mixed-Resolution & Bezel Wallpapers on macOS"
 llmsSummary: "How to slice and assign bezel-compensated Retina + external horizontal/vertical monitor wallpapers on macOS Sonoma and Sequoia"
-llmsOrder: 43
+llmsOrder: 48
 ---
 
 ## Why mixed Mac setups need native per-display slices

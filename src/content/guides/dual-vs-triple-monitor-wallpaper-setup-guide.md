@@ -8,7 +8,7 @@ group: "Desktop"
 badge: "Multi-Screen · 6 min"
 indexTitle: "Dual vs Triple Monitor Wallpaper Setup & Bezel Guide"
 summary: "Side-by-side comparison of 32:9 dual vs 48:9 triple and PLP wallpaper canvases, bezel-safe composition rules, and crisp per-monitor export workflows."
-order: 91
+order: 93
 articleClass: "prose guide-article"
 article:
   headline: "Dual vs Triple Monitor Wallpaper Setup Guide: Resolutions, Bezel Dead Zones, and Crisp Alignment"

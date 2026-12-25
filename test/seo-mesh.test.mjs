@@ -34,6 +34,8 @@ test('getGuideCrossLinks excludes self-links and maps every new Wave 2 guide cle
   const cases = [
     { slug: 'best-true-black-amoled-wallpapers-battery-life', group: 'Phone', expectTool: '/tools/amoled-black-checker/' },
     { slug: 'dual-vs-triple-monitor-wallpaper-setup-guide', group: 'Desktop', expectTool: '/tools/triple-monitor-splitter/' },
+    { slug: 'mixed-horizontal-vertical-monitor-wallpaper-windows-11', group: 'Desktop', expectTool: '/tools/multi-monitor-cropper/' },
+    { slug: 'mixed-resolution-bezel-wallpaper-setup-macos', group: 'Desktop', expectTool: '/tools/multi-monitor-cropper/' },
     { slug: 'minimalist-desk-setup-wallpaper-matching', group: 'Desktop', expectTool: '/tools/wallpaper-color-palette/' },
     { slug: 'ios-26-liquid-glass-spatial-lock-screen-wallpapers', group: 'Phone', expectTool: '/tools/lock-screen-preview/' },
     { slug: 'how-to-spot-true-4k-avoid-ai-slop-wallpapers', group: 'Tips', expectTool: '/tools/screen-resolution/' },
@@ -109,6 +111,7 @@ test('seo-mesh never emits non-canonical /category/dark/ or /category/minimal/ U
     }
   }
   const tools = [
+    '/tools/multi-monitor-cropper/',
     '/tools/amoled-black-checker/',
     '/tools/lock-screen-preview/',
     '/tools/depth-effect-crop-checker/',

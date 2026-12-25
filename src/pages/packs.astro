@@ -4,6 +4,7 @@ import HubFaq from '../components/HubFaq.astro';
 import { getBrowseWallpapers, img } from '../lib/utils';
 import { resolveSetupPacks } from '../lib/setup-packs';
 import { getAmoledScore } from '../lib/amoled-score';
+import { buildCollectionPageJsonLd } from '../lib/seo-mesh';
 import { SITE } from '../site.config.mjs';
 
 const browse = await getBrowseWallpapers();
@@ -29,6 +30,8 @@ const faqs = [
 
 const abs = (p: string) => new URL(p, Astro.site).href;
 const pageUrl = abs('/packs/');
+const pageDesc =
+  'Cohesive multi-device wallpaper setup packs: matching 4K desktop, 32:9 dual or 48:9 triple-monitor panoramas, iPhone lock screens, and copyable HEX palettes.';
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -38,22 +41,24 @@ const jsonLd = [
       { '@type': 'ListItem', position: 2, name: 'Setup Packs', item: pageUrl },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
+  buildCollectionPageJsonLd(Astro.site, {
+    path: '/packs/',
     name: 'Complete Multi-Device Wallpaper Setup Packs',
-    url: pageUrl,
-    mainEntity: {
-      '@type': 'ItemList',
-      numberOfItems: packs.length,
-      itemListElement: packs.map((p, i) => ({
-        '@type': 'ListItem',
-        position: i + 1,
-        name: p.title,
-        url: `${pageUrl}#${p.slug}`,
-      })),
-    },
-  },
+    description: pageDesc,
+    numberOfItems: packs.length,
+    items: packs.map((p) => ({
+      name: p.title,
+      url: `${pageUrl}#${p.slug}`,
+    })),
+    relatedHrefs: [
+      '/tools/multi-monitor-cropper/',
+      '/tools/triple-monitor-splitter/',
+      '/tools/wallpaper-color-palette/',
+      '/devices/triple-monitor/',
+      '/amoled/',
+      '/guides/minimalist-desk-setup-wallpaper-matching/',
+    ],
+  }),
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -67,7 +72,7 @@ const jsonLd = [
 ---
 <Base
   title="Complete Setup Packs – Multi-Device 4K, 48:9 & Phone"
-  description="Cohesive multi-device wallpaper setup packs: matching 4K desktop, 32:9 dual or 48:9 triple-monitor panoramas, iPhone lock screens, and copyable HEX palettes."
+  description={pageDesc}
   image={packs[0] ? img(packs[0].desktop.data.preview) : '/og-4k.png'}
   noindex={!live}
   noAds
@@ -99,6 +104,7 @@ const jsonLd = [
         </a>
       )}
       <a class="btn secondary" href="/matching/">All 2-Screen Pairs</a>
+      <a class="btn secondary" href="/tools/multi-monitor-cropper/">Custom Bezel Cropper</a>
       <a class="btn secondary" href="/tools/triple-monitor-splitter/">48:9 Splitter</a>
     </div>
   </header>

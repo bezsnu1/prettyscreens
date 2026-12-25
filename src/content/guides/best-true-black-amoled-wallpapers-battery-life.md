@@ -8,7 +8,7 @@ group: "Phone"
 badge: "AMOLED · 5 min"
 indexTitle: "Best True Black AMOLED Wallpapers for Battery Life"
 summary: "What percentage of true #000000 pixels matters on OLED phones, how to catch fake dark grays, and the cleanest styles for battery life and clock legibility."
-order: 90
+order: 92
 articleClass: "prose guide-article"
 article:
   headline: "Best True Black AMOLED Wallpapers for Battery Life: How to Test and Choose True #000000 Backgrounds"

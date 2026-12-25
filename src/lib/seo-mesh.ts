@@ -170,6 +170,7 @@ const TOOLS = {
   iconOrg: { href: '/tools/desktop-icon-organizer/', label: 'Desktop Icon Organizer', kind: 'tool' as const },
   dualSplit: { href: '/tools/dual-monitor-splitter/', label: 'Dual-Monitor Splitter', kind: 'tool' as const },
   tripleSplit: { href: '/tools/triple-monitor-splitter/', label: 'Triple-Monitor Splitter', kind: 'tool' as const },
+  customCropper: { href: '/tools/multi-monitor-cropper/', label: 'Custom Multi-Monitor Studio', kind: 'tool' as const },
   macSplit: { href: '/tools/mac-dual-monitor-wallpaper-splitter/', label: 'Mac Dual-Monitor Splitter', kind: 'tool' as const },
   screenRes: { href: '/tools/screen-resolution/', label: 'Screen Resolution Finder', kind: 'tool' as const },
   maker: { href: '/create/', label: 'Wallpaper Maker', kind: 'tool' as const },
@@ -189,6 +190,21 @@ const GUIDES = {
   dualVsTriple: {
     href: '/guides/dual-vs-triple-monitor-wallpaper-setup-guide/',
     label: 'Dual vs Triple Monitor Setup & Bezel Guide',
+    kind: 'guide' as const,
+  },
+  triple48x9: {
+    href: '/guides/triple-monitor-48x9-resolutions/',
+    label: '48:9 Triple-Monitor Resolutions Guide',
+    kind: 'guide' as const,
+  },
+  mixedWin11: {
+    href: '/guides/mixed-horizontal-vertical-monitor-wallpaper-windows-11/',
+    label: 'Mixed Horizontal + Vertical Setup (Windows 11)',
+    kind: 'guide' as const,
+  },
+  mixedMacos: {
+    href: '/guides/mixed-resolution-bezel-wallpaper-setup-macos/',
+    label: 'Mixed-Resolution & Bezel Setup (macOS)',
     kind: 'guide' as const,
   },
   tripleSetup: {
@@ -260,6 +276,8 @@ const GALLERIES = {
   fourKOled: { href: '/4k/oled/', label: '4K OLED Desktop Hub', kind: 'hub' as const },
   ultrawide: { href: '/ultrawide/', label: 'Ultrawide 21:9 Gallery', kind: 'hub' as const },
   dualHub: { href: '/devices/dual-monitor/', label: 'Dual-Monitor 32:9 Hub', kind: 'hub' as const },
+  tripleHub: { href: '/devices/triple-monitor/', label: 'Triple-Monitor 48:9 Hub', kind: 'hub' as const },
+  packsHub: { href: '/packs/', label: 'Complete Setup Packs', kind: 'hub' as const },
   minimalHub: { href: '/minimal/', label: 'Minimalist Wallpapers', kind: 'hub' as const },
   darkHub: { href: '/dark/', label: 'Dark Mode Wallpapers', kind: 'hub' as const },
   iphoneHub: { href: '/iphone/', label: 'iPhone 4K Wallpapers', kind: 'hub' as const },
@@ -282,7 +300,7 @@ const CATEGORY_MESH: Record<string, CategoryCrossLinkBundle> = {
     guides: [GUIDES.deskMatching, GUIDES.liquidGlass, GUIDES.true4kQuality],
   },
   architecture: {
-    tools: [TOOLS.iconOrg, TOOLS.dualSplit, TOOLS.palette],
+    tools: [TOOLS.iconOrg, TOOLS.customCropper, TOOLS.dualSplit, TOOLS.palette],
     guides: [GUIDES.deskMatching, GUIDES.dualVsTriple, GUIDES.liquidGlass],
   },
   abstract: {
@@ -290,15 +308,15 @@ const CATEGORY_MESH: Record<string, CategoryCrossLinkBundle> = {
     guides: [GUIDES.liquidGlass, GUIDES.amoledBattery, GUIDES.deskMatching],
   },
   nature: {
-    tools: [TOOLS.dualSplit, TOOLS.tripleSplit, TOOLS.depthCheck],
+    tools: [TOOLS.customCropper, TOOLS.dualSplit, TOOLS.tripleSplit, TOOLS.depthCheck],
     guides: [GUIDES.dualVsTriple, GUIDES.true4kQuality, GUIDES.depthEffect],
   },
   space: {
-    tools: [TOOLS.amoled, TOOLS.tripleSplit, TOOLS.depthCheck],
+    tools: [TOOLS.amoled, TOOLS.tripleSplit, TOOLS.customCropper, TOOLS.depthCheck],
     guides: [GUIDES.amoledBattery, GUIDES.dualVsTriple, GUIDES.oledBurnIn],
   },
   cars: {
-    tools: [TOOLS.dualSplit, TOOLS.tripleSplit, TOOLS.screenRes],
+    tools: [TOOLS.dualSplit, TOOLS.tripleSplit, TOOLS.customCropper, TOOLS.screenRes],
     guides: [GUIDES.dualVsTriple, GUIDES.true4kQuality, GUIDES.best4kSettings],
   },
   sports: {
@@ -333,17 +351,17 @@ export function getGuideCrossLinks(slug: string, group: 'Phone' | 'Desktop' | 'T
     tools = [TOOLS.amoled, TOOLS.lockScreen, TOOLS.palette];
     galleries = [GALLERIES.amoled, GALLERIES.phoneAmoled, GALLERIES.darkHub, GALLERIES.fourKOled];
     guides = [GUIDES.amoledBattery, GUIDES.oledBurnIn, GUIDES.liquidGlass, GUIDES.true4kQuality];
-  } else if (/dual|triple|ultrawide|odyssey|vertical|span/.test(s)) {
-    tools = [TOOLS.dualSplit, TOOLS.tripleSplit, TOOLS.macSplit, TOOLS.screenRes];
-    galleries = [GALLERIES.dualHub, GALLERIES.ultrawide, GALLERIES.catNature, GALLERIES.catSpace];
-    guides = [GUIDES.dualVsTriple, GUIDES.tripleSetup, GUIDES.dualSetup, GUIDES.deskMatching];
+  } else if (/dual|triple|ultrawide|odyssey|vertical|span|mixed|bezel|48x9|sim-racing/.test(s)) {
+    tools = [TOOLS.customCropper, TOOLS.dualSplit, TOOLS.tripleSplit, TOOLS.macSplit, TOOLS.screenRes];
+    galleries = [GALLERIES.dualHub, GALLERIES.tripleHub, GALLERIES.ultrawide, GALLERIES.catNature];
+    guides = [GUIDES.dualVsTriple, GUIDES.mixedWin11, GUIDES.mixedMacos, GUIDES.triple48x9, GUIDES.tripleSetup];
   } else if (/liquid-glass|depth|iphone|lock-screen|android|samsung|pixel|xiaomi|oneplus|foldable/.test(s) || group === 'Phone') {
     tools = [TOOLS.lockScreen, TOOLS.depthCheck, TOOLS.amoled];
     galleries = [GALLERIES.iphoneHub, GALLERIES.phoneAmoled, GALLERIES.minimalHub, GALLERIES.catAbstract];
     guides = [GUIDES.liquidGlass, GUIDES.depthEffect, GUIDES.amoledBattery, GUIDES.lockVsHome];
   } else if (/desk|icon|color|accent|material-you|focus|matching|light-and-dark|mac|windows/.test(s)) {
-    tools = [TOOLS.iconOrg, TOOLS.palette, TOOLS.screenRes];
-    galleries = [GALLERIES.minimalHub, GALLERIES.fourK, GALLERIES.catArch, GALLERIES.matchingHub];
+    tools = [TOOLS.iconOrg, TOOLS.palette, TOOLS.customCropper, TOOLS.screenRes];
+    galleries = [GALLERIES.minimalHub, GALLERIES.fourK, GALLERIES.catArch, GALLERIES.packsHub];
     guides = [GUIDES.deskMatching, GUIDES.desktopIcons, GUIDES.true4kQuality, GUIDES.matchingDevices];
   } else if (/4k|slop|blurry|banding|scaling|resolution|aspect|format|hdr|tv|qhd|1440p/.test(s)) {
     tools = [TOOLS.screenRes, TOOLS.amoled, TOOLS.iconOrg];
@@ -363,6 +381,18 @@ export function getGuideCrossLinks(slug: string, group: 'Phone' | 'Desktop' | 'T
 }
 
 const TOOL_MESH: Record<string, MeshLink[]> = {
+  '/tools/multi-monitor-cropper/': [
+    GUIDES.mixedWin11,
+    GUIDES.mixedMacos,
+    GUIDES.dualVsTriple,
+    GUIDES.triple48x9,
+    TOOLS.dualSplit,
+    TOOLS.tripleSplit,
+    GALLERIES.dualHub,
+    GALLERIES.tripleHub,
+    GALLERIES.ultrawide,
+    GALLERIES.packsHub,
+  ],
   '/tools/amoled-black-checker/': [
     GUIDES.amoledBattery,
     GUIDES.oledBurnIn,
@@ -400,7 +430,7 @@ const TOOL_MESH: Record<string, MeshLink[]> = {
     GUIDES.matchingDevices,
     GALLERIES.minimalHub,
     GALLERIES.catArch,
-    GALLERIES.darkHub,
+    GALLERIES.packsHub,
     GALLERIES.matchingHub,
   ],
   '/tools/desktop-icon-organizer/': [
@@ -417,11 +447,12 @@ const TOOL_MESH: Record<string, MeshLink[]> = {
     GUIDES.true4kQuality,
     GUIDES.dualVsTriple,
     GUIDES.best4kSettings,
+    TOOLS.customCropper,
     TOOLS.dualSplit,
     TOOLS.tripleSplit,
     GALLERIES.fourK,
     GALLERIES.ultrawide,
-    GALLERIES.iphoneHub,
+    GALLERIES.tripleHub,
   ],
 };
 
@@ -440,7 +471,7 @@ const HUB_MESH: Record<string, MeshLink[]> = {
     GALLERIES.phoneAmoled,
     GALLERIES.fourKOled,
     GALLERIES.darkHub,
-    GALLERIES.catSpace,
+    GALLERIES.packsHub,
   ],
   '/dark/': [
     TOOLS.amoled,
@@ -459,27 +490,27 @@ const HUB_MESH: Record<string, MeshLink[]> = {
     GUIDES.deskMatching,
     GUIDES.liquidGlass,
     GALLERIES.catArch,
-    GALLERIES.catAbstract,
+    GALLERIES.packsHub,
   ],
   '/ultrawide/': [
+    TOOLS.customCropper,
     TOOLS.dualSplit,
     TOOLS.tripleSplit,
     TOOLS.screenRes,
     GUIDES.dualVsTriple,
-    GUIDES.tripleSetup,
-    GUIDES.deskMatching,
+    GUIDES.triple48x9,
     GALLERIES.dualHub,
-    GALLERIES.catNature,
+    GALLERIES.tripleHub,
   ],
   '/4k/': [
     TOOLS.screenRes,
-    TOOLS.iconOrg,
+    TOOLS.customCropper,
     TOOLS.palette,
     GUIDES.true4kQuality,
     GUIDES.deskMatching,
     GUIDES.dualVsTriple,
     GALLERIES.fourKOled,
-    GALLERIES.minimalHub,
+    GALLERIES.packsHub,
   ],
   '/iphone/': [
     TOOLS.lockScreen,

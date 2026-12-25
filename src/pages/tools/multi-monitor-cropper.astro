@@ -7,11 +7,12 @@ import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
 import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
 import { SITE } from '../../site.config.mjs';
 import { CROPPER_PRESETS } from '../../lib/custom-cropper-math';
+import { buildWebApplicationJsonLd, getToolCrossLinks } from '../../lib/seo-mesh';
 import { getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
 
 const browse = (await getBrowseWallpapers()).filter((w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w));
 
-// Build a balanced 16-item curated starter strip covering 32:9, 21:9, 4K desktop, and AMOLED phone
+// Build a balanced 16-item curated starter strip covering 48:9/32:9, 21:9, 4K desktop, and AMOLED phone
 const duals = browse.filter((w) => w.data.width / Math.max(1, w.data.height) >= 3.0).slice(0, 6);
 const ultrawides = browse
   .filter((w) => {
@@ -49,6 +50,7 @@ const gallerySamples = curated.map((w) => ({
 const imageBase = (import.meta.env.PUBLIC_IMAGE_BASE || SITE.imageBase || '').replace(/\/+$/, '');
 const seoEntry = (await getEntry('toolCopy', 'tools-multi-monitor-cropper'))!;
 const faqs = seoEntry.data.faqs;
+const toolMesh = getToolCrossLinks('/tools/multi-monitor-cropper/');
 
 const pageUrl = new URL('/tools/multi-monitor-cropper/', Astro.site).href;
 const jsonLd = [
@@ -61,16 +63,11 @@ const jsonLd = [
       { '@type': 'ListItem', position: 3, name: 'Custom Multi-Monitor Studio', item: pageUrl },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
+  buildWebApplicationJsonLd(Astro.site, {
+    path: '/tools/multi-monitor-cropper/',
     name: 'Custom Multi-Monitor Wallpaper Studio & Exact Bezel Cropper',
-    url: pageUrl,
     description: seoEntry.data.description,
     applicationCategory: 'DesignApplication',
-    operatingSystem: 'Any',
-    browserRequirements: 'Requires HTML5 Canvas support',
-    isAccessibleForFree: true,
     featureList: [
       '100% client-side HTML5 Canvas processing with zero server uploads',
       'Presets for Dual 1440p + Vertical 1080p, iPhone 16 Pro Max + Desktop, Triple 48:9, and Ultrawide 3440x1440',
@@ -78,9 +75,8 @@ const jsonLd = [
       'Live Lock Screen clock, Windows 11 taskbar, macOS Dock, and desktop icon safe-zone overlays',
       'Pixel-exact PNG and WebP exports per screen, all-in-one ZIP archive, or single wide span',
     ],
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
-  },
+    relatedLinks: toolMesh,
+  }),
   {
     '@context': 'https://schema.org',
     '@type': 'HowTo',
@@ -90,7 +86,7 @@ const jsonLd = [
       {
         '@type': 'HowToStep',
         name: 'Choose a gallery wallpaper or upload your own photo',
-        text: 'Pick any wallpaper from the curated strip, search across all 786 PrettyScreens wallpapers, or drop a local PNG, JPG, or WebP file onto the preview canvas.',
+        text: `Pick any wallpaper from the curated strip, search across all ${browse.length} PrettyScreens wallpapers, or drop a local PNG, JPG, or WebP file onto the preview canvas.`,
       },
       {
         '@type': 'HowToStep',
@@ -322,14 +318,14 @@ const jsonLd = [
       <div class="vb-picker-head cc-picker-head">
         <div>
           <h2>Pick any wallpaper from the PrettyScreens gallery</h2>
-          <span class="muted" id="cc-picker-count">Showing 16 curated picks — type to search all 786 wallpapers</span>
+          <span class="muted" id="cc-picker-count">Showing 16 curated picks — type to search all {browse.length} wallpapers</span>
         </div>
         <div class="cc-search-controls">
           <input
             id="cc-gallery-search"
             type="search"
             class="cc-input cc-search-in"
-            placeholder="Search all 786 wallpapers (e.g. ocean, amoled, kyoto)…"
+            placeholder={`Search all ${browse.length} wallpapers (e.g. ocean, amoled, kyoto)…`}
             aria-label="Search PrettyScreens wallpaper gallery"
           />
           <select id="cc-gallery-filter" class="cc-select" aria-label="Filter gallery by aspect ratio">
@@ -353,11 +349,9 @@ const jsonLd = [
       Once your pixel-exact files are exported, follow our platform guides to prevent Windows 11 Span distortion or macOS HiDPI blur across mismatched displays.
     </p>
     <ul class="chips" style="margin-top:0.85rem;">
-      <li><a href="/guides/mixed-horizontal-vertical-monitor-wallpaper-windows-11/">Mixed Horizontal + Vertical Setup (Windows 11)</a></li>
-      <li><a href="/guides/mixed-resolution-bezel-wallpaper-setup-macos/">Mixed-Resolution &amp; Bezel Setup (macOS)</a></li>
-      <li><a href="/resolution/5120x1440/">5120×1440 Dual-Monitor Wallpapers</a></li>
-      <li><a href="/resolution/3440x1440/">3440×1440 Ultrawide Wallpapers</a></li>
-      <li><a href="/tools/dual-monitor-splitter/">Classic Dual-Monitor Splitter</a></li>
+      {toolMesh.map((link) => (
+        <li><a href={link.href}>{link.label}</a></li>
+      ))}
       <li><a href="/tools/">All Free Browser Tools</a></li>
     </ul>
   </section>

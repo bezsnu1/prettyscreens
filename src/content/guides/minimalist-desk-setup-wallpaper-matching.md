@@ -1,6 +1,6 @@
 ---
 title: "Minimalist Desk Setup Wallpaper & Color Matching"
-description: "Match your desktop wallpaper to walnut wood, matte black, or Japandi desks, sync Nord/Gruvbox/Catppuccin code themes, and extract exact HEX codes for LED strips."
+description: "Match your desktop wallpaper to walnut, matte black, or Japandi desks, sync Nord/Gruvbox/Catppuccin code themes, and extract exact HEX codes for LED strips."
 h1: "Minimalist desk setup wallpaper matching: wood, matte black & coding palettes"
 lead: "The fastest way to make an expensive desk setup look disjointed is pairing warm walnut wood and brushed aluminum with a loud neon wallpaper. Matching your background to your physical desk materials, your editor color scheme, and your bias lighting turns your monitor into a deliberate part of the room instead of visual noise."
 breadcrumb: "Minimalist Desk Wallpaper Matching"
@@ -8,7 +8,7 @@ group: "Desktop"
 badge: "Desk Setup · 6 min"
 indexTitle: "Minimalist Desk Setup Wallpaper & Color Matching Guide"
 summary: "How to coordinate 4K and ultrawide wallpapers with desk materials, developer themes (Nord, Gruvbox, Catppuccin, Tokyo Night), bias LEDs, and calm desktop icons."
-order: 92
+order: 94
 articleClass: "prose guide-article"
 article:
   headline: "Minimalist Desk Setup Wallpaper Matching: Materials, Coding Palettes, and Bias Lighting"

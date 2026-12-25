@@ -8,7 +8,7 @@ group: "Phone"
 badge: "iOS 26 · 5 min"
 indexTitle: "iOS 26 Liquid Glass & Spatial Lock Screen Wallpapers"
 summary: "How translucent Liquid Glass clocks and Spatial 3D parallax interact with your wallpaper, the 34% quiet-top rule, and pre-testing tools for iPhone."
-order: 93
+order: 95
 articleClass: "prose guide-article"
 article:
   headline: "iOS 26 and iOS 27 Liquid Glass & Spatial Lock Screen Wallpapers: Framing and Readability Guide"

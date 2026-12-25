@@ -1,6 +1,6 @@
 ---
 title: "True 4K vs Upscaled AI Slop Wallpapers: Quality Guide"
-description: "Spot fake upscaled 4K and over-processed AI slop wallpapers in seconds. Use this 6-point checklist for native sharpness, natural texture, and clean screen framing."
+description: "Spot fake upscaled 4K and waxy AI slop wallpapers in seconds. Use this 6-point checklist for native sharpness, natural texture, and clean screen framing."
 h1: "How to spot true 4K wallpapers and avoid upscaled AI slop"
 lead: "Thousands of '8K Ultra HD' wallpapers circulating online today are blurry 1080p images run through aggressive sharpeners or over-saturated AI generators—complete with waxy plastic surfaces, clipped neon highlights, and cluttered centers that bury your clock and desktop icons. Here is the exact 6-point quality test to tell genuine craft apart in ten seconds."
 breadcrumb: "True 4K vs AI Slop Guide"
@@ -8,7 +8,7 @@ group: "Tips"
 badge: "4K Quality · 6 min"
 indexTitle: "True 4K vs Upscaled AI Slop Wallpapers: Quality Guide"
 summary: "A practical 6-point inspection checklist to detect fake 4K upscales, waxy AI artifacts, clipped HDR neon, sky banding, and bad clock/icon framing."
-order: 94
+order: 96
 articleClass: "prose guide-article"
 article:
   headline: "How to Spot True 4K Wallpapers and Avoid Upscaled AI Slop: A 6-Point Visual Quality Checklist"

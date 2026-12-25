@@ -8,7 +8,7 @@ group: "Desktop"
 badge: "Mixed Desk"
 indexTitle: "Mixed Horizontal + Vertical Wallpaper Setup on Windows 11"
 summary: "Fix mismatched horizons, DPI blur, and bezel jumps on horizontal + vertical Windows 11 monitor setups using exact per-screen crops."
-order: 90
+order: 97
 article:
   headline: "How to Set One Aligned Wallpaper on Mixed Horizontal and Vertical Monitors in Windows 11"
 quickAnswer: "Do not use Windows 11 Span mode across a horizontal main monitor and a rotated vertical side monitor—different pixel heights force uneven scaling and broken horizons. Instead, open the Custom Multi-Monitor Wallpaper Studio, select Dual 1440p + Vertical 1080p (or 4K + Vertical 1080p), enter your physical bezel gap in pixels, export separate per-screen PNG or WebP files, and right-click each thumbnail in Windows 11 Settings → Personalization → Background to choose Set for monitor 1, 2, or 3 with Fill mode."
@@ -36,7 +36,7 @@ picks:
       limit: 6
 llmsTitle: "Mixed Horizontal + Vertical Wallpapers on Windows 11"
 llmsSummary: "How to align continuous bezel-compensated wallpapers across mixed horizontal and vertical monitors on Windows 11 without Span distortion"
-llmsOrder: 42
+llmsOrder: 47
 ---
 
 ## Why mixed horizontal + vertical desks break Windows 11 Span mode
