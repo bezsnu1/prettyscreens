@@ -1,7 +1,7 @@
 # PrettyScreens.com — Raport Inteligencji Popytowej, Audyt Serwisu i Strategia Fabryki Tapet (2025–2026)
 
 > **Data analizy:** 2026-12-25 | **Branch:** `ag-demand-research` (baza: `origin/wip-sync`)  
-> **Artefakty produkcyjne (Fale 1–6):** [`scripts/wallpaper-factory/bestseller_blueprints.json`](scripts/wallpaper-factory/bestseller_blueprints.json) (**2 000** w pełni unikalnych, zwalidowanych blueprintów v4.0.0: Phone 9:16/19.5:9, Desktop 4K 16:9, Ultrawide 21:9, Dual Monitor 32:9, Triple Monitor 48:9 — zero tabletów; **100** Multi-Device Setup Packs: 20 flagowych 5-formatowych + **80** komercyjnych 3–4 formatowych) + [`scripts/wallpaper-factory/pack_catalog_ready.json`](scripts/wallpaper-factory/pack_catalog_ready.json) (v2.0.0: gotowy katalog sprzedażowy Lemon Squeezy / Ko-fi dla wszystkich **100 paczek**, `380` masterów i `200` Pinów Pinterest; [`AG_LAUNCH_MONETIZATION_KIT.md`](AG_LAUNCH_MONETIZATION_KIT.md)) + **16 nowych głębokich poradników SEO** (`84 → 100`) + **semantyczny graf linkowania, JSON-LD i zautomatyzowany audyt 0 orphan pages** ([`src/lib/seo-mesh.ts`](src/lib/seo-mesh.ts), [`scripts/audit-dist.mjs`](scripts/audit-dist.mjs)).
+> **Artefakty produkcyjne (Fale 1–7):** [`scripts/wallpaper-factory/bestseller_blueprints.json`](scripts/wallpaper-factory/bestseller_blueprints.json) (**3 000** w pełni unikalnych, zwalidowanych blueprintów v5.0.0: Phone 9:16/19.5:9, Desktop 4K 16:9, Ultrawide 21:9, Dual Monitor 32:9, Triple Monitor 48:9 — zero tabletów; **150** Multi-Device Setup Packs: 30 flagowych 5-formatowych + **120** komercyjnych 3–4 formatowych) + [`scripts/wallpaper-factory/pack_catalog_ready.json`](scripts/wallpaper-factory/pack_catalog_ready.json) (v3.0.0: gotowy katalog sprzedażowy Lemon Squeezy / Ko-fi dla wszystkich **150 paczek**, `570` masterów i `300` Pinów Pinterest; [`AG_LAUNCH_MONETIZATION_KIT.md`](AG_LAUNCH_MONETIZATION_KIT.md)) + **12-miesięczny kalendarz Drip-Feed** ([`scripts/wallpaper-factory/editorial_calendar_12m.json`](scripts/wallpaper-factory/editorial_calendar_12m.json) i [`AG_12M_DROP_CALENDAR.md`](AG_12M_DROP_CALENDAR.md)) + **16 nowych głębokich poradników SEO** (`84 → 100`) + **semantyczny graf linkowania, JSON-LD i zautomatyzowany audyt 0 orphan pages** ([`src/lib/seo-mesh.ts`](src/lib/seo-mesh.ts), [`scripts/audit-dist.mjs`](scripts/audit-dist.mjs)).
 
 ---
 
@@ -522,6 +522,86 @@ Rozszerzenie obejmuje **8 nowych flagowych paczek 5-formatowych** (`pack-53`–`
 | `pack-99-harbor-crane-misty-blue-hour` | Harbor Crane Blue Hour — 3-Format Noir Pack | 3 (16:9, 32:9, 48:9) | architecture / blue | Nie | `$4 / $5` |
 | `pack-100-amoled-obsidian-titanium-isobars` | Obsidian Titanium Isobars — 3-Format OLED | 3 (16:9, 32:9, 48:9) | minimal / gray | Tak | `$4 / $5` |
 
+---
 
+## 12. Fala 7 — Skalowanie do 3 000 unikalnych blueprintów, 150 Setup Packs i 12-miesięcznego kalendarza Drip-Feed
 
+W **Fali 7** rozbudowano bazę produkcyjną z `2 000` do pełnych **`3 000` w pełni unikalnych blueprintów** (`schema_version: "5.0.0"`, `0` duplikatów slugów/tytułów/opisów/promptów, `0` błędów i `0` ostrzeżeń walidatora), rozszerzono ofertę komercyjną ze `100` do **`150` Multi-Device Setup Packs** (odświeżając [`scripts/wallpaper-factory/pack_catalog_ready.json`](scripts/wallpaper-factory/pack_catalog_ready.json) `v3.0.0` — `570` masterów, `1 830` plików ZIP, `300` unikalnych Pinów Pinterest, wartość detaliczna `$990`) oraz zbudowano deterministyczny **12-miesięczny kalendarz publikacji Drip-Feed & sezonowych dropów** ([`scripts/wallpaper-factory/generate-editorial-calendar.mjs`](scripts/wallpaper-factory/generate-editorial-calendar.mjs) → [`editorial_calendar_12m.json`](scripts/wallpaper-factory/editorial_calendar_12m.json) + [`AG_12M_DROP_CALENDAR.md`](AG_12M_DROP_CALENDAR.md)).
+
+### 12.1. Rozkład końcowy 3 000 blueprintów (`bestseller_blueprints.json` v5.0.0)
+
+| Format | Rozdzielczość master | Fale 1–3 | Fala 6 | **Fala 7 (NOWE)** | **Razem (v5.0.0)** | Udział | Kluczowa zasada anty-slop |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Phone `9:16` / `19.5:9`** | `1440×3120` | 300 | +300 | **+300** | **900** | 30,0% | Czyste górne `34%` pod zegar iOS 26/27 / Android; **240** kadrów Depth Effect (`30%–36%`) |
+| **Desktop 4K `16:9`** | `3840×2160` | 250 | +250 | **+250** | **750** | 25,0% | Spokojna lewa kolumna `25%–30%` pod ikony + czysty pasek dolny `8%` |
+| **Ultrawide `21:9`** | `3840×1600` | 180 | +180 | **+180** | **540** | 18,0% | Natywny kadr `2.4:1` (bez obcinania góry/dołu), mocne pokrycie QD-OLED |
+| **Dual Monitor `32:9`** | `5120×1440` | 180 | +180 | **+180** | **540** | 18,0% | Strefa bezela `44%–56%` wolna od obiektów focalnych, 2 równoważne akcenty (`24%`/`75%`) |
+| **Triple Monitor `48:9`** | `7680×1440` | 90 | +90 | **+90** | **270** | 9,0% | Czyste łączenia bezeli `29%–37%` i `63%–71%`, główny bohater na ekranie centralnym (`38%–62%`) |
+| **RAZEM (zero tabletów)** | — | **1 000** | **+1 000** | **+1 000** | **3 000** | **100%** | **`0` błędów, `0` ostrzeżeń, `0` duplikatów, `0` zimowego bloatu w Fali 7** |
+
+**Kluczowe metryki jakości 3 000 blueprintów:**
+- **Paczki vs Standalone:** **150** Multi-Device Setup Packs (**30** flagowych 5-formatowych = `150` blueprintów + **120** komercyjnych 3–4 formatowych = `420` blueprintów, łącznie **`570` blueprintów w paczkach**) + **`2 430` unikalnych blueprintów standalone** = **`3 000`**.
+- **Prawdziwy AMOLED/OLED (`#000000` >= 55%):** **`908` blueprintów** (`30,3%` całej bazy) i **`48` pakietów OLED**, wszystkie ze zweryfikowanym bazowym `#000000`.
+- **iOS 26/27 Depth Effect & Spatial 3D:** **`240` dedykowanych blueprintów** (`26,7%` całej bazy mobilnej `9:16`) i **`40` paczek Depth-ready**.
+- **Rozkład kategorii:** `nature` (`794`), `architecture` (`600`), `minimal` (`485`), `abstract` (`423`), `dark` (`291`), `space` (`228`), `cars` (`136`), `sports` (`43`).
+- **Rozkład rodzin kolorów (pełne domknięcie deficytów Pinterest):** `blue` (`535`), `orange` (`492`), `green` (`446`), `gray` (`315`), `red` (`267`), `purple` (`265`), `white` (`249`), `black` (`236`), `pink` (`195`) — każda z 9 rodzin ma już `>= 195` unikalnych blueprintów!
+- **Rygor tagów i czystości:** `150` spójnych tagów (liczba tagów singleton spadła z `12` do `8`), `0` błędów gramatycznych, `0` kolizji z `1 179` istniejącymi plikami katalogu, `0` wzmianek o tabletach i `0` zimowych/śnieżnych motywów w całym przyroście Fali 7.
+- **12-miesięczny kalendarz publikacji:** pełny harmonogram 48 tygodni w [`editorial_calendar_12m.json`](scripts/wallpaper-factory/editorial_calendar_12m.json) i [`AG_12M_DROP_CALENDAR.md`](AG_12M_DROP_CALENDAR.md) (`250` blueprintów/miesiąc dokładnie × 12 miesięcy = `3 000`, `12–13` Setup Packs/miesiąc = `150`, `100/100` poradników SEO zmapowanych 1:1 bez sierot, weryfikowane automatycznie w [`test/editorial-calendar.test.mjs`](test/editorial-calendar.test.mjs)).
+
+### 12.2. 50 nowych Multi-Device Setup Packs z Fali 7 (`pack-101` – `pack-150`, łącznie 150 paczek)
+
+Rozszerzenie dodaje **10 nowych flagowych paczek 5-formatowych** (`pack-101`–`pack-110`, `50` blueprintów, cena `$7 / $9`) oraz **40 nowych komercyjnych paczek 3–4 formatowych** (`pack-111`–`pack-150`: `20×4-fmt` = `80` blueprintów po `$5 / $7` oraz `20×3-fmt` = `60` blueprintów po `$4 / $5`):
+
+| Pack ID | Nazwa pakietu | Formaty | Kategoria / Kolor | AMOLED | Launch / Regular |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| `pack-101-poimandres-teal-obsidian-grid` | Poimandres Teal Obsidian — Complete Setup Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | dark / blue | Tak | `$7 / $9` |
+| `pack-102-vesper-espresso-amber-monolith` | Vesper Espresso Amber — Complete Setup Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | dark / orange | Tak | `$7 / $9` |
+| `pack-103-nightfox-dusk-fjord-harbor` | Nightfox Dusk Harbor — Complete Setup Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | nature / blue | Nie | `$7 / $9` |
+| `pack-104-horizon-coral-obsidian-dune` | Horizon Coral Obsidian — Complete Setup Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | nature / pink | Tak | `$7 / $9` |
+| `pack-105-palenight-indigo-arch-courtyard` | Palenight Indigo Courtyard — Complete Setup Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | architecture / purple | Nie | `$7 / $9` |
+| `pack-106-carrara-marble-bronze-colonnade` | Carrara Marble & Bronze — Complete Setup Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | architecture / white | Nie | `$7 / $9` |
+| `pack-107-murano-ruby-smoked-fluted-oled` | Murano Ruby Fluted OLED — Complete Setup Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | abstract / red | Tak | `$7 / $9` |
+| `pack-108-kyoto-bamboo-paper-screen-dawn` | Kyoto Shoji Bamboo Dawn — Complete Setup Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | minimal / green | Nie | `$7 / $9` |
+| `pack-109-deep-nebula-emerald-pillar-oled` | Carina Emerald Pillar OLED — Complete Setup Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | space / green | Tak | `$7 / $9` |
+| `pack-110-bauhaus-vermilion-linen-geometry` | Bauhaus Vermilion Linen — Complete Setup Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | minimal / red | Nie | `$7 / $9` |
+| `pack-111-kanagawa-lotus-parchment-bay` | Kanagawa Lotus Parchment — 4-Screen Dev Pack | 4 (9:16, 16:9, 21:9, 32:9) | minimal / white | Nie | `$5 / $7` |
+| `pack-112-nordic-birch-acoustic-slat-calm` | Nordic Birch Slat Calm — 4-Screen Light Pack | 4 (9:16, 16:9, 21:9, 32:9) | minimal / white | Nie | `$5 / $7` |
+| `pack-113-amoled-malachite-vein-obsidian` | Obsidian Malachite Vein — 4-Screen OLED Pack | 4 (9:16, 16:9, 21:9, 32:9) | dark / green | Tak | `$5 / $7` |
+| `pack-114-amoled-rose-gold-astrolabe-arc` | Obsidian Rose-Gold Arc — 4-Screen OLED Pack | 4 (9:16, 16:9, 21:9, 32:9) | dark / pink | Tak | `$5 / $7` |
+| `pack-115-liquid-glass-lavender-refraction` | Liquid Glass Lavender Wave — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | abstract / purple | Nie | `$5 / $7` |
+| `pack-116-liquid-glass-terracotta-prism` | Liquid Glass Terracotta — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | abstract / orange | Nie | `$5 / $7` |
+| `pack-117-lisbon-azulejo-chalk-shadow` | Lisbon Limestone Shadow — 4-Screen Light Pack | 4 (9:16, 16:9, 21:9, 32:9) | architecture / blue | Nie | `$5 / $7` |
+| `pack-118-dolomites-autumn-larch-meadow` | Dolomites Autumn Meadow — 4-Screen Nature Pack | 4 (9:16, 16:9, 21:9, 32:9) | nature / orange | Nie | `$5 / $7` |
+| `pack-119-scottish-heather-moor-mist` | Highland Heather Mist — 4-Screen Nature Pack | 4 (9:16, 16:9, 21:9, 32:9) | nature / purple | Nie | `$5 / $7` |
+| `pack-120-amoled-abyssal-comb-jelly-ribbon` | Abyssal Comb Jelly OLED — 4-Screen Dark Pack | 4 (9:16, 16:9, 21:9, 32:9) | nature / blue | Tak | `$5 / $7` |
+| `pack-121-tokyo-retro-cassette-deck-walnut` | Analog Walnut Tape Deck — 4-Screen Retro Pack | 4 (9:16, 16:9, 21:9, 32:9) | minimal / orange | Nie | `$5 / $7` |
+| `pack-122-herbarium-pressed-fern-vellum` | Herbarium Maidenhair Vellum — 4-Screen Light Pack | 4 (9:16, 16:9, 21:9, 32:9) | minimal / green | Nie | `$5 / $7` |
+| `pack-123-shin-hanga-indigo-crane-marsh` | Shin-Hanga Indigo Marsh — 4-Screen Japan Pack | 4 (9:16, 16:9, 21:9, 32:9) | nature / blue | Nie | `$5 / $7` |
+| `pack-124-pixel-art-rooftop-greenhouse-rain` | Pixel Art Rainy Greenhouse — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | architecture / green | Nie | `$5 / $7` |
+| `pack-125-dark-academia-observatory-brass` | Brass Observatory Study — 4-Screen Academia Pack | 4 (9:16, 16:9, 21:9, 32:9) | architecture / orange | Nie | `$5 / $7` |
+| `pack-126-rose-pine-dawn-sandstone-cove` | Rosé Pine Dawn Sandstone — 4-Screen Dev Pack | 4 (9:16, 16:9, 21:9, 32:9) | nature / pink | Nie | `$5 / $7` |
+| `pack-127-amoled-obsidian-citrine-slit` | Obsidian Citrine Fluted — 4-Screen OLED Pack | 4 (9:16, 16:9, 21:9, 32:9) | abstract / orange | Tak | `$5 / $7` |
+| `pack-128-oaxaca-terracotta-limewash-arch` | Oaxaca Limewash Arch — 4-Screen Warm Pack | 4 (9:16, 16:9, 21:9, 32:9) | architecture / red | Nie | `$5 / $7` |
+| `pack-129-gouache-amalfi-lemon-terrace` | Gouache Citrus Terrace — 4-Screen Cozy Pack | 4 (9:16, 16:9, 21:9, 32:9) | nature / green | Nie | `$5 / $7` |
+| `pack-130-amoled-stealth-forged-titanium-grid` | Forged Titanium Grid — 4-Screen OLED Pack | 4 (9:16, 16:9, 21:9, 32:9) | dark / gray | Tak | `$5 / $7` |
+| `pack-131-everforest-light-sage-valley` | Everforest Sage Valley — 3-Screen Dev Pack | 3 (9:16, 16:9, 32:9) | nature / green | Nie | `$4 / $5` |
+| `pack-132-amoled-crimson-calla-chiaroscuro` | Crimson Calla Noir — 3-Screen OLED Pack | 3 (9:16, 16:9, 32:9) | nature / red | Tak | `$4 / $5` |
+| `pack-133-fluted-smoked-plum-glass-panel` | Smoked Plum Fluted Glass — 3-Screen Pack | 3 (9:16, 16:9, 32:9) | abstract / purple | Nie | `$4 / $5` |
+| `pack-134-raw-terrazzo-brass-inlay-minimal` | Honed Terrazzo & Brass — 3-Screen Light Pack | 3 (9:16, 16:9, 32:9) | minimal / white | Nie | `$4 / $5` |
+| `pack-135-amoled-europa-ice-fracture-limb` | Europa Orbital Limb — 3-Screen OLED Pack | 3 (9:16, 16:9, 32:9) | space / blue | Tak | `$4 / $5` |
+| `pack-136-retro-modular-synth-matte-aluminum` | Modular Patch Matrix — 3-Screen Retro Pack | 3 (9:16, 16:9, 32:9) | minimal / gray | Nie | `$4 / $5` |
+| `pack-137-kyoto-wet-cobblestone-cedar-eave` | Kyoto Wet Slate Eaves — 3-Screen Japan Pack | 3 (9:16, 16:9, 32:9) | architecture / gray | Nie | `$4 / $5` |
+| `pack-138-pastel-sage-layered-paper-topo` | Sage Paper Topography — 3-Screen Light Pack | 3 (9:16, 16:9, 32:9) | minimal / green | Nie | `$4 / $5` |
+| `pack-139-amoled-obsidian-orchid-silk-arc` | Obsidian Orchid Silk — 3-Screen OLED Pack | 3 (9:16, 16:9, 32:9) | abstract / pink | Tak | `$4 / $5` |
+| `pack-140-midnight-gt-rainy-tunnel-amber` | Midnight Tunnel GT — 3-Screen Auto Pack | 3 (9:16, 16:9, 32:9) | cars / orange | Nie | `$4 / $5` |
+| `pack-141-sim-racing-suzuka-twilight-esses` | Twilight Esses Circuit — 3-Format Sim Pack | 3 (16:9, 32:9, 48:9) | cars / red | Nie | `$4 / $5` |
+| `pack-142-flight-sim-patagonia-cloud-ridge` | Austral Ridge Flight Deck — 3-Format Flight | 3 (16:9, 32:9, 48:9) | nature / blue | Nie | `$4 / $5` |
+| `pack-143-amoled-orbital-ring-station-void` | Orbital Ring Station — 3-Format OLED Pack | 3 (16:9, 32:9, 48:9) | space / black | Tak | `$4 / $5` |
+| `pack-144-amoled-obsidian-emerald-bathymetry` | Emerald Trench Isobars — 3-Format OLED Pack | 3 (16:9, 32:9, 48:9) | minimal / green | Tak | `$4 / $5` |
+| `pack-145-tokyo-night-storm-harbor-cranes` | Tokyo Night Storm Docks — 3-Format Dev Pack | 3 (16:9, 32:9, 48:9) | architecture / blue | Nie | `$4 / $5` |
+| `pack-146-gruvbox-dark-canyon-overlook` | Gruvbox Redrock Overlook — 3-Format Dev Pack | 3 (16:9, 32:9, 48:9) | nature / orange | Nie | `$4 / $5` |
+| `pack-147-pixel-art-harbor-ferry-twilight` | Pixel Art Twilight Ferry — 3-Format Rig Pack | 3 (16:9, 32:9, 48:9) | architecture / purple | Nie | `$4 / $5` |
+| `pack-148-shin-hanga-misty-bamboo-river` | Shin-Hanga Bamboo River — 3-Format Japan Pack | 3 (16:9, 32:9, 48:9) | nature / green | Nie | `$4 / $5` |
+| `pack-149-gouache-cornwall-chalk-headland` | Gouache Coastal Headland — 3-Format Cozy Pack | 3 (16:9, 32:9, 48:9) | nature / blue | Nie | `$4 / $5` |
+| `pack-150-minimal-clay-tennis-stadium-dawn` | Terracotta Court Colonnade — 3-Format Sports | 3 (16:9, 32:9, 48:9) | sports / red | Nie | `$4 / $5` |
 
