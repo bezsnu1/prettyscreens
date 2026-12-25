@@ -37,6 +37,10 @@ Przed zaprojektowaniem matrycy różnorodności wykonano pełny audyt `src/conte
   6. Pomiar prawdziwej czerni AMOLED: jednocześnie **dokładne `#000000` (`RGB === 0`)** oraz próg wygaszenia pikseli OLED (`RGB <= 10`, zgodny z `qa-wallpaper.mjs`).
   7. Deduplikację przez dopisywany strumieniowo [`manifest.jsonl`](scripts/wallpaper-factory/manifest.jsonl) (SHA-256 + `concept_id` + 128-bit H+V dHash z lustrem poziomym + kalibracja dark-AMOLED) oraz opcjonalnie `--check-catalog` przeciwko całemu katalogowi live.
 - [`stitch_panorama.mjs`](scripts/wallpaper-factory/stitch_panorama.mjs) — bezszwowy zszywacz panoram (`21:9`, `32:9`, `48:9`) z automatycznym dopasowaniem zakładki (`overlap`), korekcją dryfu ekspozycji wiersz-po-wierszu i płynnym crossfade cosinusowym $C^1$.
+- [`upscale_and_package.mjs`](scripts/wallpaper-factory/upscale_and_package.mjs) — **Fala 2:** pipeline upscalingu surowych obrazów z Google Drive / Nano Banana 3 do prawdziwego 4K/5K/8K (integracja `realesrgan-ncnn-vulkan` + progresywny fallback `sharp`/Lanczos3 z adaptacyjnym wyostrzaniem), automatyczne pakowanie WebP + AVIF + responsywnych miniatur (`thumb`, `preview`, `detail-2400`, `hero-900/1200`), kontrola proporcji / zszywanie kafelków `21:9`/`32:9`/`48:9`, ekstrakcja 5 kolorów HEX i ocena AMOLED `#000000` (klasa `S`/`A`/`B`/`C`).
+- [`prepare_drip_batch.mjs`](scripts/wallpaper-factory/prepare_drip_batch.mjs) — **Fala 2:** automatyczny importer Drip-Feed wybierający N najlepszych zatwierdzonych tapet z `manifest.jsonl` z mikserem różnorodności (formaty + kategorie + rodziny kolorów), pełną ochroną przed duplikatami (katalog live, `retired.json`, `queued-ledger.jsonl`, dHash) i generacją kompletnych metadanych SEO 1:1 z `prettyscreens` (`title`, `description`, `story`, `alt`, `card_alt`, `page_title`, `figcaption`, `astro-drafts/*.json`).
+- [`r2_sync.mjs`](scripts/wallpaper-factory/r2_sync.mjs) + [`CLOUDFLARE_R2_MIGRATION.md`](CLOUDFLARE_R2_MIGRATION.md) — **Fala 2:** bezależnościowy toolkit S3-compatible sync dla Cloudflare R2 (natywny AWS SigV4 w `node:crypto`, darmowe 10 GB, \$0 egress), obsługujący osobne profile `--target live` (`immutable` cache) i `--target vault` (`private, no-store`) wyłącznie przez zmienne `.env`, z automatyczną aktualizacją `src/data/media-manifest.json` i audytem wolnego miejsca.
+- [`test/wallpaper-factory.test.mjs`](test/wallpaper-factory.test.mjs) — **Fala 2:** pełny zestaw testów jednostkowych (uruchamiany w `npm test`) weryfikujący taksonomię, QA, upscaler (Real-ESRGAN mock + Sharp fallback + 32:9 stitching), Drip-Feed SEO/dedup oraz lokalny mock serwera S3 dla `r2_sync.mjs`.
 
 ---
 
@@ -141,35 +145,53 @@ Dodatkowe limity w każdej paczce 8 tapet:
 - Minimum **5 różnych rodzin kolorów** (`family`).
 - Maksymalnie **1 tapeta** z motywem zimowym/śnieżnym na 5 kolejnych paczek (tj. `<= 2,5%`).
 
-### Procedura operacyjna (od Vaultu do publikacji live)
+### Procedura operacyjna Fali 2 (Google Drive → Upscaler 4K/5K/8K → R2 Vault → Drip-Feed → Live)
+
+Pełna instrukcja konfiguracji bucketów Cloudflare R2 i zmiennych `.env` znajduje się w [`CLOUDFLARE_R2_MIGRATION.md`](CLOUDFLARE_R2_MIGRATION.md).
 
 ```bash
-# 1. Pobierz z prywatnego R2 Vaultu 10 kandydatów (8 docelowych + 2 zapasowe) do recenzji człowieka
-rclone copy r2vault:prettyscreens-vault-private/03-ready-queue/batch-018/ ../prettyscreens-team/do-akceptacji/
+# 0. Sprawdź konfigurację .env i połączenie z obydwoma bucketami Cloudflare R2 (live + prywatny vault)
+node scripts/wallpaper-factory/r2_sync.mjs check --target live
+node scripts/wallpaper-factory/r2_sync.mjs check --target vault
 
-# 2. Człowiek przegląda 10 plików (2 minuty):
-#    - Zaakceptowane 8 plików trafia do ../prettyscreens-team/inbox-tapety/
-#    - Odrzucone trafiają do ../prettyscreens-team/odrzucone/ (automatycznie blokują klony w similar-check.mjs)
+# 1. Przeskaluj surowe zrzuty z Google Drive (Nano Banana 3) do prawdziwego 4K/5K/8K
+#    (automatycznie używa Real-ESRGAN z REALESRGAN_BIN, z czystym fallbackiem Sharp Lanczos3)
+node scripts/wallpaper-factory/upscale_and_package.mjs "$GDRIVE_RAW_DIR" \
+  --out ./tmp-packaged \
+  --include-5k \
+  --record-manifest scripts/wallpaper-factory/manifest.jsonl
 
-# 3. Uruchom pełną bramkę QA Fabryki + katalogu live (bez --pilot: wymusza pełne 4K/UW/32:9/48:9!)
-node scripts/wallpaper-factory/qa_check.mjs ../prettyscreens-team/inbox-tapety/ \
-  --manifest ../prettyscreens-team/vault-state/manifest.jsonl \
+# 2. Wyślij paczki masterów 4K/5K/8K i manifest.jsonl do prywatnego Cloudflare R2 Vaultu (0 MB w GitHubie)
+node scripts/wallpaper-factory/r2_sync.mjs push ./tmp-packaged --prefix 02-packaged-4k-8k/ --target vault
+
+# 3. Wybierz automatycznie zbalansowaną paczkę Drip-Feed (8 tapet) z kompletnym SEO, alt-ami i ochroną duplikatów
+node scripts/wallpaper-factory/prepare_drip_batch.mjs \
+  --count 8 \
+  --source-dir ./tmp-packaged \
+  --out-dir ../prettyscreens-team/inbox-tapety/drip-pack-018 \
+  --state-file ../prettyscreens-team/vault-state/queued-ledger.jsonl \
+  --mark-queued
+
+# 4. Zweryfikuj wybraną paczkę pełną bramką QA (bez --pilot: wymusza pełne wymiary 4K/UW/32:9/48:9!)
+node scripts/wallpaper-factory/qa_check.mjs ../prettyscreens-team/inbox-tapety/drip-pack-018/images \
+  --manifest scripts/wallpaper-factory/manifest.jsonl \
   --check-catalog \
   --strict
 
-# 4. Przetwórz przez istniejący pipeline PrettyScreens (generuje public/wallpapers/<slug>/ + JSON-y)
-#    (lub jednostkowo przez: npm run process -- ../prettyscreens-team/inbox-tapety/<plik>.png <slug>)
-npm run process -- ../prettyscreens-team/inbox-tapety/<plik>.png <slug>
+# 5. Przetwórz zaakceptowane obrazy przez istniejący pipeline PrettyScreens (public/wallpapers/<slug>/ + JSON)
+npm run process -- ../prettyscreens-team/inbox-tapety/drip-pack-018/images/<slug>.webp <slug>
 
-# 5. Wyślij wygenerowane pliki graficzne wyłącznie na publiczny Cloudflare R2 (nigdy do Gita!)
-rclone copy public/wallpapers/ r2live:prettyscreens-img/wallpapers/ --checksum --fast-list
+# 6. Wyślij wygenerowane pliki na publiczny Cloudflare R2 (immutable CDN cache) i zaktualizuj media-manifest.json
+node scripts/wallpaper-factory/r2_sync.mjs push public/wallpapers \
+  --prefix wallpapers/ \
+  --target live \
+  --update-manifest
 
-# 6. Zaktualizuj manifest R2 w repozytorium i zweryfikuj cały build + testy + audyt
-npm run manifest:update
+# 7. Audyt limitu 10 GB R2 + pełna weryfikacja Astro (testy, check-content, build, audit-dist)
+node scripts/wallpaper-factory/r2_sync.mjs status --prefix wallpapers/ --target live
 npm run verify
 
-# 7. Zapisz nowe wpisy w manifest.jsonl Vaultu, przenieś źródła w R2 Vault do 04-published-archive/,
-#    a do publicznego repo wypchnij wyłącznie lekkie zmiany tekstowe (JSON-y + media-manifest.json)
+# 8. Wypchnij do publicznego repo WYŁĄCZNIE lekkie pliki tekstowe (JSON-y + media-manifest.json)
 git add src/content/wallpapers/ src/data/media-manifest.json
 git commit -m "Publish Drip-Feed pack #18 (8 wallpapers: 2x Phone, 2x 4K, 2x 21:9, 1x 32:9, 1x 48:9)"
 git push origin main
