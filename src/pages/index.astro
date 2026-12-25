@@ -5,6 +5,8 @@ import Base from '../layouts/Base.astro';
 import '../styles/home.css';
 import Grid from '../components/Grid.astro';
 import Ad from '../components/Ad.astro';
+import ToolsQuickDock from '../components/ToolsQuickDock.astro';
+import LiveFilterBar from '../components/LiveFilterBar.astro';
 import { SITE } from '../site.config.mjs';
 import {
   categoryHref,
@@ -23,6 +25,7 @@ import { homeGallery, HOME_MORE_URL, HOME_PAGE_SIZES } from '../lib/home-gallery
 import { getMatchingSets } from '../lib/pairs';
 import { HOME_SEO } from '../lib/seo-hubs';
 import { getLiveThemes } from '../lib/theme-pages';
+import { countByAspectChip } from '../lib/similar-pack';
 
 const all = await getBrowseWallpapers();
 const guidesCount = (await getCollection('guides')).length;
@@ -58,16 +61,8 @@ const homeGuides = [
     desc: 'Keep desktop backgrounds razor-sharp at 125%–150% Windows 11/10 display scaling.',
   },
 ];
-// One slim row; the full descriptions live on /tools/.
-const homeTools = [
-  { href: '/create/', title: 'Wallpaper Maker', icon: '<path d="M12 5v14M5 12h14" />' },
-  { href: '/calendar/', title: 'Calendar Maker', icon: '<rect x="3.25" y="4.75" width="17.5" height="15.5" rx="2.6" /><path d="M7.5 3v3.5M16.5 3v3.5M3.25 9.5h17.5" />' },
-  { href: '/tools/vision-board-2027/', title: '2027 Vision Board', icon: '<rect x="3" y="3" width="8" height="8" rx="1.8" /><rect x="13" y="3" width="8" height="8" rx="1.8" /><rect x="3" y="13" width="8" height="8" rx="1.8" /><rect x="13" y="13" width="8" height="8" rx="1.8" />' },
-  { href: '/tools/dual-monitor-splitter/', title: 'Multi-Monitor Splitter', icon: '<rect x="2.5" y="5" width="8.5" height="11" rx="1.8" /><rect x="13" y="5" width="8.5" height="11" rx="1.8" /><path d="M5.5 19h2.5M16 19h2.5" />' },
-  { href: '/tools/amoled-black-checker/', title: 'AMOLED Black Checker', icon: '<circle cx="12" cy="12" r="8.5" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" />' },
-  { href: '/tools/screen-resolution/', title: 'Screen Size Finder', icon: '<rect x="3" y="4.5" width="18" height="12.5" rx="2" /><path d="M8.5 20h7M12 17v3M8 9.5l-1.5 1.5L8 12.5M16 9.5l1.5 1.5L16 12.5" />' },
-];
 const homeAll = all.filter((w) => !isExcludedFromHome(w));
+const aspectCounts = countByAspectChip(homeAll);
 const matchingSets = await getMatchingSets();
 const featuredPairs = matchingSets
   .filter(({ desktop, phone }) => !isExcludedFromHome(desktop) && !isExcludedFromHome(phone))
@@ -298,6 +293,8 @@ const websiteJsonLd = {
     )}
   </section>
 
+  <ToolsQuickDock variant="home" />
+
   <section aria-labelledby="latest-heading" class="home-gallery">
     <h2 id="latest-heading" class="sr-only">Wallpaper gallery</h2>
     <div class="home-screen-note" id="home-screen-note">
@@ -310,6 +307,7 @@ const websiteJsonLd = {
       </span>
       <a class="home-screen-splitter" id="home-screen-splitter" href="/tools/dual-monitor-splitter/">Dual or multi-monitor? Open Splitter →</a>
     </div>
+    <LiveFilterBar counts={aspectCounts} />
     <Grid items={homeAll} ranked={gallery.ssr} moreSrc={HOME_MORE_URL} moreCount={gallery.more.length} pageSize={24} pageSizes={HOME_PAGE_SIZES} quickFilters={true} searchNote={false} filterable={true} deviceDefault={true} order="featured" hideDevice={true} showRandom={true} stickyBar={true}>
       <div slot="bar-lead" class="fbar-lead">
         <div class="text-tabs" id="home-device-bar" role="group" aria-label="Screen format">
@@ -387,19 +385,6 @@ const websiteJsonLd = {
       </div>
     </section>
   )}
-
-  <section aria-labelledby="home-tools-heading" class="home-tools-strip">
-    <h2 id="home-tools-heading">Free tools</h2>
-    <div class="home-tools-row">
-      {homeTools.map((t) => (
-        <a href={t.href}>
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={t.icon} />
-          {t.title}
-        </a>
-      ))}
-    </div>
-    <a class="section-link" href="/tools/">All tools →</a>
-  </section>
 
   <section aria-labelledby="home-guides-heading" class="home-guides">
     <div class="section-head">

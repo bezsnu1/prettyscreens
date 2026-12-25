@@ -1,0 +1,116 @@
+---
+import ToolIcon from './ToolIcon.astro';
+import {
+  buildToolHref,
+  QUICK_DOCK_TOOLS,
+  type ToolHrefContext,
+  type WallpaperOrientation,
+} from '../lib/tool-dock';
+
+interface Props {
+  variant?: 'home' | 'wallpaper';
+  wallpaperSlug?: string;
+  wallpaperWidth?: number;
+  wallpaperHeight?: number;
+  wallpaperTitle?: string;
+  wallpaperOrientation?: WallpaperOrientation;
+  heading?: string;
+}
+
+const {
+  variant = 'home',
+  wallpaperSlug,
+  wallpaperWidth,
+  wallpaperHeight,
+  wallpaperTitle,
+  wallpaperOrientation,
+  heading,
+} = Astro.props;
+
+const headingId = variant === 'wallpaper' ? 'wp-tools-dock-heading' : 'home-tools-dock-heading';
+const resolvedHeading =
+  heading ?? (variant === 'wallpaper' ? 'Open in 13+ Free Browser Tools' : '13+ Free Browser Tools');
+
+const hrefCtx: ToolHrefContext | undefined =
+  wallpaperSlug || (wallpaperWidth && wallpaperHeight)
+    ? {
+        slug: wallpaperSlug,
+        width: wallpaperWidth,
+        height: wallpaperHeight,
+        orientation: wallpaperOrientation,
+      }
+    : undefined;
+
+const items = QUICK_DOCK_TOOLS.map((tool) => ({
+  ...tool,
+  resolvedHref: buildToolHref(tool, hrefCtx),
+}));
+---
+<section class:list={['tqd', `tqd-${variant}`]} aria-labelledby={headingId}>
+  <div class="tqd-head">
+    <div class="tqd-title-wrap">
+      <h2 id={headingId}>{resolvedHeading}</h2>
+      <span class="tqd-trust">
+        <i class="tqd-dot" aria-hidden="true"></i>Zero upload · Runs in browser
+      </span>
+    </div>
+    <a class="section-link tqd-all" href="/tools/">All tools →</a>
+  </div>
+  {variant === 'wallpaper' && wallpaperTitle && (
+    <p class="tqd-sub muted">
+      Launch “{wallpaperTitle}” straight into multi-monitor splitters, lock screen mockups, AMOLED black check, or RGB desk matching.
+    </p>
+  )}
+  <ul class="tqd-list" role="list">
+    {items.map((tool) => (
+      <li class="tqd-li">
+        <a
+          class:list={['tqd-pill', tool.featured && 'is-featured']}
+          href={tool.resolvedHref}
+          title={tool.shortDesc}
+        >
+          <span class="tqd-ic" aria-hidden="true">
+            <ToolIcon shapes={tool.icon} size={16} />
+          </span>
+          <span class="tqd-label">{tool.label}</span>
+          {tool.badge && <span class="tqd-badge">{tool.badge}</span>}
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+.tqd,.tqd-badge{background:var(--bg-elevated)}
+.tqd,.tqd-pill,.tqd-badge{border:1px solid var(--border)}
+.tqd-dot,.tqd-pill,.tqd-badge{border-radius:999px}
+.tqd-dot,.tqd-all,.tqd-ic{flex-shrink:0}
+.tqd-all,.tqd-pill{white-space:nowrap}
+.tqd-trust,.tqd-pill{display:inline-flex;align-items:center}
+.tqd-head,.tqd-title-wrap,.tqd-list{display:flex;flex-wrap:wrap}
+.tqd-pill.is-featured .tqd-ic,.tqd-badge{color:var(--brand-link)}
+.tqd{margin-top:1.5rem;padding:.9rem 1rem;border-radius:var(--radius);max-width:100%;overflow:hidden}
+.tqd-wallpaper{margin-top:1.85rem}
+.tqd-head{align-items:center;justify-content:space-between;gap:.4rem .8rem;margin-bottom:.65rem}
+.tqd-title-wrap{align-items:center;gap:.4rem .65rem;min-width:0}
+.tqd h2{margin:0;font-size:1.02rem;font-weight:650;letter-spacing:-.018em;color:var(--text)}
+.tqd-trust{gap:.35rem;font-size:.76rem;font-weight:500;color:var(--muted)}
+.tqd-dot{width:7px;height:7px;background:#10b981}
+.tqd-sub{margin:-.2rem 0 .7rem;font-size:.84rem;line-height:1.45}
+.tqd-list{list-style:none;margin:0;padding:0;gap:.42rem}
+.tqd-li{min-width:0}
+.tqd-pill{gap:.38rem;min-height:38px;padding:.3rem .68rem;background:var(--surface);color:var(--text);font-size:.84rem;font-weight:550;line-height:1.2;text-decoration:none;transition:.15s}
+.tqd-pill.is-featured,.tqd-pill:hover{border-color:var(--border-strong)}
+.tqd-pill:hover{background:var(--surface-hover);opacity:1}
+.tqd-pill:active{transform:scale(.98)}
+.tqd-pill:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.tqd-ic{display:inline-flex;color:var(--muted)}
+.tqd-badge{padding:.1rem .36rem;font-size:.69rem;font-weight:700;line-height:1.25}
+@media(max-width:720px){
+.tqd{padding:.8rem}
+.tqd-list{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:0 .7rem 2px 0}
+.tqd-list::-webkit-scrollbar{display:none}
+.tqd-li{flex:0 0 auto;scroll-snap-align:start}
+.tqd-pill{min-height:44px;padding:.4rem .8rem}
+}
+</style>

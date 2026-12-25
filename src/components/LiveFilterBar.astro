@@ -1,0 +1,607 @@
+---
+import { ASPECT_RATIO_CHIPS, LIVE_COLOR_DOTS, type AspectChipId } from '../lib/similar-pack';
+
+interface Props {
+  counts?: Partial<Record<AspectChipId, number>>;
+}
+
+const { counts } = Astro.props;
+---
+<div class="lfb" role="region" data-live-filter-bar aria-label="Quick screen format and color filters">
+  <div class="lfb-row lfb-ratios">
+    <span class="lfb-label" id="lfb-ratio-label">Screen</span>
+    <div class="lfb-scroll lfb-chips" role="group" aria-labelledby="lfb-ratio-label">
+      {ASPECT_RATIO_CHIPS.map((chip) => (
+        <button
+          type="button"
+          class:list={['lfb-chip', chip.id === 'desktop' && 'is-active']}
+          data-live-ratio={chip.id}
+          data-live-screen={chip.screen}
+          data-live-aspect={chip.aspect}
+          data-live-fallback={chip.fallbackHref}
+          aria-pressed={chip.id === 'desktop' ? 'true' : 'false'}
+        >
+          <span>{chip.label}</span>
+          {counts?.[chip.id] !== undefined && (
+            <span class="lfb-count">{counts[chip.id]}</span>
+          )}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="lfb-row lfb-colors">
+    <span class="lfb-label" id="lfb-color-label">Color</span>
+    <div class="lfb-scroll lfb-dots" role="group" aria-labelledby="lfb-color-label">
+      <button
+        type="button"
+        class="lfb-all is-active"
+        data-live-color="all"
+        aria-pressed="true"
+        title="All colors"
+      >
+        All
+      </button>
+      {LIVE_COLOR_DOTS.map((dot) => (
+        <button
+          type="button"
+          class="lfb-dot"
+          data-live-color={dot.id}
+          aria-pressed="false"
+          title={dot.label}
+          aria-label={`Filter by ${dot.label}`}
+          style={`--lfb-dot:${dot.hex};--lfb-ring:${dot.ring}`}
+        >
+          <span class="sr-only">{dot.label}</span>
+        </button>
+      ))}
+    </div>
+    <div class="lfb-utils">
+      <button type="button" class="lfb-reset" data-live-reset hidden>Reset</button>
+      <a class="lfb-led" href="/tools/desk-rgb-theme-matcher/">Desk LED HEX →</a>
+    </div>
+  </div>
+
+  <div class="lfb-triple-bar" data-live-triple-banner role="status" aria-live="polite" hidden>
+    <span class="lfb-triple-text">
+      Showing native <strong>Triple 48:9</strong> panoramas (5760×1080+).
+    </span>
+    <span class="lfb-triple-links">
+      <a href="/devices/triple-monitor/">Triple-Monitor 48:9 Hub →</a>
+      <a href="/tools/triple-monitor-splitter/">48:9 Bezel Splitter →</a>
+    </span>
+  </div>
+</div>
+
+<script>
+  const bars = document.querySelectorAll<HTMLElement>('[data-live-filter-bar]');
+
+  bars.forEach((bar) => {
+    if (bar.dataset.lfbInit === '1') return;
+
+    const section = bar.parentElement?.closest('section');
+    const gridWrapper =
+      section?.querySelector<HTMLElement>('[data-grid-wrapper]') ||
+      document.querySelector<HTMLElement>('[data-grid-wrapper]');
+    const deviceBar = document.getElementById('home-device-bar');
+    const ratioBtns = Array.from(bar.querySelectorAll<HTMLButtonElement>('[data-live-ratio]'));
+    const colorBtns = Array.from(bar.querySelectorAll<HTMLButtonElement>('[data-live-color]'));
+    const resetBtn = bar.querySelector<HTMLButtonElement>('[data-live-reset]');
+    const tripleBanner = bar.querySelector<HTMLElement>('[data-live-triple-banner]');
+
+    let tripleMode = false;
+    let switchingToTriple = false;
+    let prevScreen = 'desktop';
+    let activeScreen = 'desktop';
+    let activeColor = 'all';
+    let countObserver: MutationObserver | null = null;
+    const countEl = gridWrapper?.querySelector<HTMLElement>('[data-filter-count]') ?? null;
+
+    const readActiveScreen = (): string => {
+      const pressed = deviceBar
+        ?.querySelector<HTMLElement>('[data-screen][aria-pressed="true"]')
+        ?.getAttribute('data-screen');
+      if (pressed) return pressed;
+      const htmlAttr = document.documentElement.getAttribute('data-home-screen');
+      if (htmlAttr) return htmlAttr;
+      return 'desktop';
+    };
+
+    const readActiveColor = (): string => {
+      const pressed = gridWrapper
+        ?.querySelector<HTMLElement>('[data-filter-color][aria-pressed="true"]')
+        ?.getAttribute('data-filter-color');
+      return pressed || 'all';
+    };
+
+    const syncUi = () => {
+      ratioBtns.forEach((btn) => {
+        const id = btn.getAttribute('data-live-ratio') || '';
+        const active = tripleMode ? id === 'triple' : id === activeScreen;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+      colorBtns.forEach((btn) => {
+        const col = btn.getAttribute('data-live-color') || 'all';
+        const active = col === activeColor;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+      if (tripleBanner) tripleBanner.hidden = !tripleMode;
+      if (resetBtn) resetBtn.hidden = !(tripleMode || activeColor !== 'all');
+    };
+
+    const syncTripleGrid = () => {
+      if (!gridWrapper) return;
+      if (!tripleMode) {
+        gridWrapper.removeAttribute('data-live-aspect');
+        return;
+      }
+      gridWrapper.setAttribute('data-live-aspect', '48-9');
+      const cards = Array.from(gridWrapper.querySelectorAll<HTMLElement>('[data-grid-container] .card'));
+      const visible48 = cards.filter((c) => c.getAttribute('data-aspect') === '48-9' && !c.hidden);
+      const emptyEl = gridWrapper.querySelector<HTMLElement>('[data-filter-empty]');
+      const loadMoreWrap = gridWrapper.querySelector<HTMLElement>('[data-load-more-wrap]');
+      if (countEl) {
+        const nextText =
+          visible48.length === 1
+            ? '1 wallpaper · Triple 48:9'
+            : `${visible48.length} wallpapers · Triple 48:9`;
+        if (countEl.classList.contains('by-screen')) countEl.classList.remove('by-screen');
+        if (countEl.textContent !== nextText) {
+          countObserver?.disconnect();
+          countEl.textContent = nextText;
+          countObserver?.observe(countEl, { childList: true, characterData: true, subtree: true });
+        }
+      }
+      if (emptyEl) emptyEl.hidden = visible48.length > 0;
+      if (loadMoreWrap) loadMoreWrap.hidden = true;
+    };
+
+    const triggerScreen = (screen: string) => {
+      const targetBtn = deviceBar?.querySelector<HTMLButtonElement>(`button[data-screen="${screen}"]`);
+      if (targetBtn) {
+        targetBtn.click();
+        return;
+      }
+      window.dispatchEvent(new CustomEvent('wh-grid-screen', { detail: { screen } }));
+    };
+
+    const clearTripleMode = () => {
+      if (!tripleMode) return;
+      tripleMode = false;
+      gridWrapper?.removeAttribute('data-live-aspect');
+      const allAspectBtn = gridWrapper?.querySelector<HTMLButtonElement>('[data-filter-aspect="all"]');
+      if (allAspectBtn) allAspectBtn.click();
+    };
+
+    ratioBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const screen = btn.getAttribute('data-live-screen') || 'desktop';
+        const aspect = btn.getAttribute('data-live-aspect') || '';
+        const fallback = btn.getAttribute('data-live-fallback') || '';
+
+        if (!gridWrapper && !deviceBar) {
+          if (fallback) window.location.href = fallback;
+          return;
+        }
+
+        if (aspect === '48-9') {
+          if (!tripleMode) prevScreen = activeScreen;
+          tripleMode = true;
+          activeScreen = 'dual';
+          const nativeAspectBtn = gridWrapper?.querySelector<HTMLButtonElement>('[data-filter-aspect="48-9"]');
+          if (nativeAspectBtn) {
+            if (nativeAspectBtn.getAttribute('aria-pressed') !== 'true') nativeAspectBtn.click();
+          } else {
+            switchingToTriple = true;
+            triggerScreen('dual');
+            switchingToTriple = false;
+          }
+          syncUi();
+          syncTripleGrid();
+          requestAnimationFrame(syncTripleGrid);
+          return;
+        }
+
+        clearTripleMode();
+        activeScreen = screen;
+        triggerScreen(screen);
+        syncUi();
+      });
+    });
+
+    colorBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const col = btn.getAttribute('data-live-color') || 'all';
+        if (!gridWrapper) return;
+        if (col === 'all') {
+          if (activeColor !== 'all') {
+            const allBtn = gridWrapper.querySelector<HTMLButtonElement>('[data-filter-color="all"]');
+            if (allBtn) allBtn.click();
+            else {
+              gridWrapper.querySelector<HTMLButtonElement>(`[data-filter-color="${activeColor}"]`)?.click();
+            }
+          }
+        } else {
+          const target = gridWrapper.querySelector<HTMLButtonElement>(`[data-filter-color="${col}"]`);
+          if (target) target.click();
+        }
+        queueMicrotask(() => {
+          activeColor = readActiveColor();
+          syncUi();
+          if (tripleMode) {
+            syncTripleGrid();
+            requestAnimationFrame(syncTripleGrid);
+          }
+        });
+      });
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      const wasTriple = tripleMode;
+      clearTripleMode();
+      if (activeColor !== 'all') {
+        gridWrapper?.querySelector<HTMLButtonElement>('[data-filter-color="all"]')?.click();
+      }
+      if (wasTriple) {
+        activeScreen = prevScreen || 'desktop';
+        triggerScreen(activeScreen);
+      }
+      queueMicrotask(() => {
+        activeScreen = readActiveScreen();
+        activeColor = readActiveColor();
+        syncUi();
+      });
+    });
+
+    window.addEventListener('wh-grid-screen', (e) => {
+      const next = (e as CustomEvent<{ screen?: string }>).detail?.screen;
+      if (!switchingToTriple) {
+        tripleMode = false;
+        gridWrapper?.removeAttribute('data-live-aspect');
+        if (next) activeScreen = next;
+      }
+      queueMicrotask(() => {
+        activeColor = readActiveColor();
+        syncUi();
+        if (tripleMode) syncTripleGrid();
+      });
+    });
+
+    gridWrapper?.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (target.closest('[data-filter-reset], [data-filter-reset-inline], [data-filter-reset-drawer]')) {
+        tripleMode = false;
+        gridWrapper.removeAttribute('data-live-aspect');
+      }
+      queueMicrotask(() => {
+        activeScreen = readActiveScreen();
+        activeColor = readActiveColor();
+        syncUi();
+        if (tripleMode) {
+          syncTripleGrid();
+          requestAnimationFrame(syncTripleGrid);
+        }
+      });
+    });
+
+    if (countEl && 'MutationObserver' in window) {
+      countObserver = new MutationObserver(() => {
+        if (!tripleMode) return;
+        syncTripleGrid();
+      });
+      countObserver.observe(countEl, { childList: true, characterData: true, subtree: true });
+    }
+
+    const syncFromGrid = () => {
+      activeScreen = readActiveScreen();
+      activeColor = readActiveColor();
+      syncUi();
+    };
+
+    syncFromGrid();
+    bar.dataset.lfbInit = '1';
+    requestAnimationFrame(syncFromGrid);
+  });
+</script>
+
+<style>
+  .lfb {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin: 0 0 0.85rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .lfb-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem 0.7rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .lfb-label {
+    flex: 0 0 auto;
+    min-width: 48px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .lfb-scroll {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .lfb-dots {
+    gap: 0.48rem;
+  }
+
+  .lfb-chip,
+  .lfb-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.36rem;
+    min-height: 34px;
+    padding: 0 0.78rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 550;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    flex: 0 0 auto;
+    transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease), transform 0.14s var(--ease);
+  }
+
+  .lfb-chip:hover,
+  .lfb-all:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
+  }
+
+  .lfb-chip:active,
+  .lfb-all:active,
+  .lfb-dot:active {
+    transform: scale(0.96);
+  }
+
+  .lfb-chip.is-active,
+  .lfb-chip[aria-pressed='true'] {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: var(--brand-ink);
+    font-weight: 600;
+  }
+
+  .lfb-count {
+    font-size: 0.72rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    padding: 0.12rem 0.38rem;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+  }
+
+  .lfb-chip.is-active .lfb-count,
+  .lfb-chip[aria-pressed='true'] .lfb-count {
+    color: var(--brand-ink);
+    background: rgba(0, 0, 0, 0.2);
+  }
+
+  .lfb-all.is-active,
+  .lfb-all[aria-pressed='true'] {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+    font-weight: 600;
+  }
+
+  .lfb-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--lfb-ring, var(--border-strong));
+    background: var(--lfb-dot);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    cursor: pointer;
+    padding: 0;
+    flex: 0 0 auto;
+    transition: transform 0.14s var(--ease), outline-color 0.14s var(--ease);
+  }
+
+  .lfb-dot:hover {
+    transform: scale(1.1);
+  }
+
+  .lfb-dot.is-active,
+  .lfb-dot[aria-pressed='true'] {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+    transform: scale(1.08);
+  }
+
+  .lfb-utils {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+
+  .lfb-reset {
+    border: 0;
+    background: transparent;
+    padding: 0.25rem 0.35rem;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .lfb-reset:hover {
+    color: var(--brand-link);
+  }
+
+  .lfb-reset[hidden] {
+    display: none;
+  }
+
+  .lfb-led {
+    color: var(--brand-link);
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .lfb-led:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .lfb-triple-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 0.9rem;
+    padding: 0.52rem 0.72rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    font-size: 0.82rem;
+    color: var(--text);
+  }
+
+  .lfb-triple-bar[hidden] {
+    display: none;
+  }
+
+  .lfb-triple-links {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.9rem;
+  }
+
+  .lfb-triple-links a {
+    color: var(--brand-link);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .lfb-triple-links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Pre-JS screen sync so the visitor's detected format lights up with zero flash */
+  :global(html[data-home-screen='phone']) .lfb:not([data-lfb-init='1']) [data-live-ratio='desktop'],
+  :global(html[data-home-screen='ultrawide']) .lfb:not([data-lfb-init='1']) [data-live-ratio='desktop'],
+  :global(html[data-home-screen='dual']) .lfb:not([data-lfb-init='1']) [data-live-ratio='desktop'] {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+    font-weight: 550;
+  }
+
+  :global(html[data-home-screen='phone']) .lfb:not([data-lfb-init='1']) [data-live-ratio='desktop'] .lfb-count,
+  :global(html[data-home-screen='ultrawide']) .lfb:not([data-lfb-init='1']) [data-live-ratio='desktop'] .lfb-count,
+  :global(html[data-home-screen='dual']) .lfb:not([data-lfb-init='1']) [data-live-ratio='desktop'] .lfb-count {
+    color: var(--muted);
+    background: var(--bg-elevated);
+  }
+
+  :global(html[data-home-screen='phone']) .lfb:not([data-lfb-init='1']) [data-live-ratio='phone'],
+  :global(html[data-home-screen='ultrawide']) .lfb:not([data-lfb-init='1']) [data-live-ratio='ultrawide'],
+  :global(html[data-home-screen='dual']) .lfb:not([data-lfb-init='1']) [data-live-ratio='dual'] {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: var(--brand-ink);
+    font-weight: 600;
+  }
+
+  :global(html[data-home-screen='phone']) .lfb:not([data-lfb-init='1']) [data-live-ratio='phone'] .lfb-count,
+  :global(html[data-home-screen='ultrawide']) .lfb:not([data-lfb-init='1']) [data-live-ratio='ultrawide'] .lfb-count,
+  :global(html[data-home-screen='dual']) .lfb:not([data-lfb-init='1']) [data-live-ratio='dual'] .lfb-count {
+    color: var(--brand-ink);
+    background: rgba(0, 0, 0, 0.2);
+  }
+
+  /* Non-destructive Triple 48:9 filter applied to sibling [data-grid-wrapper] */
+  :global([data-grid-wrapper][data-live-aspect='48-9'] [data-grid-container] .card:not([data-aspect='48-9'])) {
+    display: none !important;
+  }
+
+  @media (max-width: 720px) {
+    .lfb {
+      padding: 0.55rem 0.65rem;
+      gap: 0.5rem;
+    }
+
+    .lfb-row {
+      flex-wrap: wrap;
+      gap: 0.35rem 0.5rem;
+    }
+
+    .lfb-label {
+      display: none;
+    }
+
+    .lfb-scroll {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding: 3px 2px;
+      width: 100%;
+    }
+
+    .lfb-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .lfb-chip,
+    .lfb-all {
+      min-height: 36px;
+      padding: 0 0.72rem;
+      font-size: 0.8rem;
+    }
+
+    .lfb-dot {
+      width: 30px;
+      height: 30px;
+    }
+
+    .lfb-utils {
+      width: 100%;
+      margin-left: 0;
+      justify-content: space-between;
+    }
+  }
+</style>

@@ -115,7 +115,9 @@ const jsonLd = [
         </div>
 
         <div class="vb-stage" id="am-stage">
-          <canvas id="am-canvas" class="vb-canvas" width="720" height="1280" role="img" aria-label="AMOLED true black preview"></canvas>
+          <div style="display:flex;align-items:center;justify-content:center;width:100%;min-height:min(540px,62vh);">
+            <canvas id="am-canvas" class="vb-canvas" width="720" height="1280" role="img" aria-label="AMOLED true black preview"></canvas>
+          </div>
           <div class="vb-stage-foot">
             <span id="am-source-meta">Loading sample…</span>
             <span class="muted">Drop any PNG, JPG, or WebP onto the preview</span>

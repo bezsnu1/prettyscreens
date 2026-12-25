@@ -175,15 +175,17 @@ const jsonLd = [
         </div>
 
         <div class="vb-stage cc-stage" id="cc-stage">
-          <canvas
-            id="cc-canvas"
-            class="vb-canvas cc-canvas"
-            width="840"
-            height="360"
-            tabindex="0"
-            role="img"
-            aria-label="Interactive multi-monitor wallpaper crop preview. Drag or use arrow keys to pan, scroll or press plus and minus to zoom, press 0 to reset."
-          ></canvas>
+          <div class="cc-canvas-slot">
+            <canvas
+              id="cc-canvas"
+              class="vb-canvas cc-canvas"
+              width="840"
+              height="440"
+              tabindex="0"
+              role="img"
+              aria-label="Interactive multi-monitor wallpaper crop preview. Drag or use arrow keys to pan, scroll or press plus and minus to zoom, press 0 to reset."
+            ></canvas>
+          </div>
           <div class="vb-stage-foot">
             <span id="cc-source-meta">Loading sample…</span>
             <span id="cc-span-meta" class="muted">Drag preview to pan · Scroll to zoom</span>
@@ -376,6 +378,11 @@ const jsonLd = [
     gap: 0.45rem;
     margin-bottom: 1rem;
   }
+  .cc-stage { min-height: 490px; }
+  .cc-canvas-slot { display: flex; align-items: flex-start; justify-content: flex-start; width: 100%; min-height: 452px; }
+  .cc-sharp-badge { min-width: 170px; text-align: center; }
+  @media (max-width: 720px) { .cc-stage { min-height: 0; } .cc-canvas-slot { min-height: 220px; justify-content: center; } }
+  .cc-screens-editor { min-height: 112px; }
   .cc-canvas {
     cursor: grab;
     touch-action: none;

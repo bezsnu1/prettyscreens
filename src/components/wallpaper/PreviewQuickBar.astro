@@ -1,0 +1,63 @@
+---
+import { buildWallpaperPreviewActions, type WallpaperOrientation } from '../../lib/tool-dock';
+
+interface Props {
+  slug: string;
+  width: number;
+  height: number;
+  orientation: WallpaperOrientation;
+  amoledTrueBlackPct?: number | null;
+  amoledSavePct?: number | null;
+}
+
+const { slug, width, height, orientation, amoledTrueBlackPct, amoledSavePct } = Astro.props;
+const actions = buildWallpaperPreviewActions({
+  slug,
+  width,
+  height,
+  orientation,
+  amoledTrueBlackPct,
+  amoledSavePct,
+});
+---
+<section class="wp-stage-bar pqb" aria-label="Preview this wallpaper and open in tools">
+  <div class="palette-bar">
+    <span class="palette-label">Preview this wallpaper</span>
+    <div class="palette-exports">
+      {actions.instantModes.map((item) => (
+        <button
+          type="button"
+          class="copy-hex-btn pqb-p"
+          data-quick-preview-mode={item.mode}
+          aria-pressed="false"
+          aria-label={item.ariaLabel}
+        >
+          {item.label}
+        </button>
+      ))}
+    </div>
+  </div>
+  <div class="palette-bar">
+    <span class="palette-label">Open in tool</span>
+    <div class="palette-exports">
+      {actions.toolLinks.map((link) => (
+        <a class="copy-hex-btn pqb-p" href={link.href} title={link.title}>
+          <span>{link.label}</span>
+          {link.badge && <b class="pqb-b">{link.badge}</b>}
+          <span class="muted" aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+.pqb{padding:.6rem .75rem;border-radius:14px;background:var(--surface);border:1px solid var(--border)}
+.pqb-p{display:inline-flex;align-items:center;gap:.25rem;color:var(--text);text-decoration:none;border-radius:999px}
+.pqb-p[aria-pressed='true']{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.pqb-b{color:var(--brand-link)}
+</style>
+
+<script is:inline>
+{let d=document,s=x=>d.querySelector(x),q=d.querySelectorAll('[data-quick-preview-mode]');q.forEach(b=>b.addEventListener('click',()=>{s(`.preview-tab[data-mode="${b.dataset.quickPreviewMode}"]`)?.click();q.forEach(x=>x.setAttribute('aria-pressed',x===b));s('#wp-preview-frame')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'})}))}
+</script>
