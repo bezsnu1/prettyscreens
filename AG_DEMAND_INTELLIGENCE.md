@@ -1,7 +1,7 @@
 # PrettyScreens.com — Raport Inteligencji Popytowej, Audyt Serwisu i Strategia Fabryki Tapet (2025–2026)
 
 > **Data analizy:** 2026-12-25 | **Branch:** `ag-demand-research` (baza: `origin/wip-sync`)  
-> **Artefakt produkcyjny (Fala 1 + Fala 2 + Fala 3):** [`scripts/wallpaper-factory/bestseller_blueprints.json`](scripts/wallpaper-factory/bestseller_blueprints.json) (**1 000** zwalidowanych blueprintów v3.0.0: Phone 9:16/19.5:9, Desktop 4K 16:9, Ultrawide 21:9, Dual Monitor 32:9, Triple Monitor 48:9 — zero tabletów; **52** Multi-Device Setup Packs: 12 flagowych 5-formatowych + **40** komercyjnych 3–4 formatowych pod Lemon Squeezy / Ko-fi) + **10 nowych głębokich poradników SEO** (`84 → 94`) + **semantyczny graf linkowania i JSON-LD** ([`src/lib/seo-mesh.ts`](src/lib/seo-mesh.ts)).
+> **Artefakt produkcyjny (Fale 1–4):** [`scripts/wallpaper-factory/bestseller_blueprints.json`](scripts/wallpaper-factory/bestseller_blueprints.json) (**1 000** zwalidowanych blueprintów v3.0.0: Phone 9:16/19.5:9, Desktop 4K 16:9, Ultrawide 21:9, Dual Monitor 32:9, Triple Monitor 48:9 — zero tabletów; **52** Multi-Device Setup Packs: 12 flagowych 5-formatowych + **40** komercyjnych 3–4 formatowych pod Lemon Squeezy / Ko-fi) + **16 nowych głębokich poradników SEO** (`84 → 100`) + **semantyczny graf linkowania, JSON-LD i zautomatyzowany audyt 0 orphan pages** ([`src/lib/seo-mesh.ts`](src/lib/seo-mesh.ts), [`scripts/audit-dist.mjs`](scripts/audit-dist.mjs)).
 
 ---
 
@@ -416,5 +416,30 @@ Wszystkie 5 nowych poradników napisano w naturalnym angielskim, zarejestrowano 
 3. [`best-minimalist-wallpaper-color-palettes-eye-strain-focus.md`](src/content/guides/best-minimalist-wallpaper-color-palettes-eye-strain-focus.md) — 8 przetestowanych ergonomicznych palet HEX (Alabaster, Eucalyptus Sage, Everforest, Gruvbox, Nord, Catppuccin Mocha, Rosé Pine, OLED Charcoal), zjawisko halacji przy astygmatyzmie na czystym `#000000` i dwutrybowa rutyna dzień/wieczór z `/tools/wallpaper-color-palette/`.
 4. [`iphone-android-lock-screen-depth-effect-framing-guide.md`](src/content/guides/iphone-android-lock-screen-depth-effect-framing-guide.md) — międzyplatformowa geometria strefy `30%–36%` dla iPhone Depth Effect / Spatial 3D oraz Androida (Samsung One UI, Xiaomi HyperOS, OxygenOS, Pixel), 6 najczęstszych przyczyn awarii segmentacji oraz walidacja w `/tools/depth-effect-crop-checker/` i `/tools/lock-screen-preview/`.
 5. [`webp-vs-avif-vs-png-4k-wallpapers.md`](src/content/guides/webp-vs-avif-vs-png-4k-wallpapers.md) — techniczny benchmark formatów przy `3840×2160`: podpróbkowanie chrominancji (`4:4:4` vs `4:2:0`), banding gradientów 8-bit vs 10-bit, wierność `#000000` OLED i obejście 85% transkodera JPEG Windows 11 (`TranscodedWallpaper`).
+
+---
+
+## 10. Fala 4 — Równe 100 poradników SEO + pełny audyt linkowania wewnętrznego (0 orphan pages)
+
+W **Fali 4** domknięto bazę wiedzy serwisu do równych **100 autorytatywnych poradników SEO** (`94 → 100`) oraz wbudowano na stałe audyt grafu linkowania wewnętrznego w [`scripts/audit-dist.mjs`](scripts/audit-dist.mjs) i [`test/seo-mesh.test.mjs`](test/seo-mesh.test.mjs).
+
+### 10.1. 6 nowych poradników SEO z Fali 4 (`94 → 100`)
+
+Wszystkie 6 poradników zarejestrowano w [`src/data/guide-dates.json`](src/data/guide-dates.json) (`100` wpisów 1:1 z `src/content/guides/*.md`) i wpięto obustronnie w [`src/lib/seo-mesh.ts`](src/lib/seo-mesh.ts) oraz [`src/lib/splitter-pages.ts`](src/lib/splitter-pages.ts):
+
+1. [`iphone-16-17-pro-lock-screen-depth-effect-guide.md`](src/content/guides/iphone-16-17-pro-lock-screen-depth-effect-guide.md) — dokładna mapa pikselowa 6,3" `1206×2622`, strefa Dynamic Island (`0–215 px`), linia Depth Effect `30%–36%` (`y = 786–944 px`) i zachowanie ProMotion 1 Hz Always-On Display.
+2. [`3440x1440-vs-3840x1600-ultrawide-wallpaper-comparison.md`](src/content/guides/3440x1440-vs-3840x1600-ultrawide-wallpaper-comparison.md) — techniczne porównanie 34" `3440×1440` (`2.389:1`) vs 38" `3840×1600` (`2.400:1`, `110 PPI`), matematyka jednokierunkowego downscalingu (`0,46%` różnicy proporcji) oraz kompozycja dla QD-OLED vs IPS.
+3. [`best-minimalist-dark-wallpapers-coding-focus.md`](src/content/guides/best-minimalist-dark-wallpapers-coding-focus.md) — dopasowanie ciemnych minimalistycznych tapet do motywów VS Code / Neovim / terminali półprzezroczystych (Tokyo Night, Catppuccin Mocha, Gruvbox, Nord, Everforest, Kanagawa, Dracula, One Dark Pro).
+4. [`match-dual-vertical-horizontal-monitor-wallpapers.md`](src/content/guides/match-dual-vertical-horizontal-monitor-wallpapers.md) — geometria L-kształtnych stanowisk poziom + pion (`27" 1440p + 24" 1080p` / `27" 1440p`), dlaczego Windows `Span` zawodzi, wyrównanie PPI w `/tools/vertical-horizontal-wallpaper-splitter/` vs parowanie paletowe.
+5. [`true-black-oled-vs-dark-grey-battery-test-explained.md`](src/content/guides/true-black-oled-vs-dark-grey-battery-test-explained.md) — fizyka poboru mocy AMOLED (`#000000` vs `#121212` vs `#282A36` vs `#FFFFFF`), krzywa gamma `2.2` (`~0,55%` emisji liniowej dla `#121212`), próg bazowy backplane TFT/DDIC i realna przewaga `#000000` przy 1 Hz AOD i w ciemnym pokoju.
+6. [`4k-wallpaper-compression-avoiding-gradient-banding-hdr.md`](src/content/guides/4k-wallpaper-compression-avoiding-gradient-banding-hdr.md) — eliminacja schodkowego bandingu w niebie 4K na monitorach HDR10/OLED i telewizorach 4K: 8-bit vs 10-bit `RGB 4:4:4 Full`, rola mikroziarna ditheringu i bezstratny eksport PNG.
+
+### 10.2. Wyniki audytu linkowania wewnętrznego i trwałe bramki CI
+
+Audyt całego zbudowanego drzewa `dist/` wykrył przed poprawkami dwa subtelne braki, które w Fali 4 wyeliminowano u źródła:
+- **Domknięcie luki kategorii na poradnikach OLED:** gałąź OLED w [`getGuideCrossLinks`](src/lib/seo-mesh.ts) linkowała wcześniej tylko do 1 kategorii (`/dark/`) + 3 hubów — po dodaniu `/category/space/` **wszystkie `100/100` poradników** linkują w `<main>` do **>= 2 narzędzi** (faktycznie `>= 3`) i **>= 2 kategorii galerii** (kanonicznych `/dark/`, `/minimal/`, `/category/*/`).
+- **Wzmocnienie 5 słabo linkowanych poradników („semi-orphans”):** strony `4k-tv-ambient-wallpaper-setup-guide`, `browser-new-tab-wallpaper`, `carplay-android-auto-wallpaper`, `chromebook` oraz `xbox-custom-background` miały wcześniej tylko 1 link przychodzący z indeksu `/guides/`. Po wpięciu naturalnych linków kontekstowych z nowych poradników Fali 4 **każdy ze 100 poradników ma `>= 2` linki przychodzące**, a w całym indeksowalnym serwisie jest **dokładnie `0` orphan pages**.
+- **Stała straż w [`scripts/audit-dist.mjs`](scripts/audit-dist.mjs) i [`test/seo-mesh.test.mjs`](test/seo-mesh.test.mjs):** każdy przyszły build automatycznie blokuje indeksowalne strony-sieroty, poradniki z `< 2` linkami przychodzącymi lub `< 2` linkami do narzędzi / kategorii oraz weryfikuje wszystkie **1 000** blueprintów i **52** Setup Packs.
+
 
 

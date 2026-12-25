@@ -521,6 +521,71 @@ if (maxThumb > 120 * 1024) {
   warnings.push(`Largest thumb.webp (${maxThumbSlug}: ${(maxThumb / 1024).toFixed(1)} KB) exceeds 120 KB`);
 }
 
+// Internal link-graph audit: 0 indexable orphans & every guide links to >=2 tools, >=2 categories, and has >=2 inlinks
+const BROWSE_CAT_ROUTES = new Set([
+  '/dark/',
+  '/minimal/',
+  '/category/abstract/',
+  '/category/architecture/',
+  '/category/cars/',
+  '/category/motivation/',
+  '/category/nature/',
+  '/category/space/',
+  '/category/sports/',
+]);
+const routeGraph = new Map();
+for (const file of htmlFiles) {
+  let route = '/' + path.relative(DIST, file).replace(/\\/g, '/');
+  if (route === '/index.html') route = '/';
+  else if (route.endsWith('/index.html')) route = route.slice(0, -10);
+  const html = fs.readFileSync(file, 'utf8');
+  const isFragment = /<html\b[^>]*\bdata-page-fragment\b/i.test(html);
+  const noindex = /<meta[^>]*name="robots"[^>]*content="[^"]*noindex/i.test(html);
+  routeGraph.set(route, { file, isFragment, noindex, inlinks: new Set(), toolLinks: new Set(), catLinks: new Set() });
+}
+for (const [route, info] of routeGraph) {
+  const html = fs.readFileSync(info.file, 'utf8');
+  const noScripts = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  const mainHtml = noScripts.match(/<main[\s\S]*?<\/main>/i)?.[0] ?? noScripts;
+  for (const m of noScripts.matchAll(/<a\b[^>]*href="(\/[^"#?]*)"/gi)) {
+    const target = m[1];
+    if (target !== route && routeGraph.has(target)) routeGraph.get(target).inlinks.add(route);
+  }
+  for (const m of mainHtml.matchAll(/<a\b[^>]*href="(\/[^"#?]*)"/gi)) {
+    const target = m[1];
+    if ((target.startsWith('/tools/') && target !== '/tools/') || target === '/create/') info.toolLinks.add(target);
+    if (BROWSE_CAT_ROUTES.has(target)) info.catLinks.add(target);
+  }
+}
+
+let indexableOrphans = 0;
+let guideDetailCount = 0;
+let guidesLowTools = 0;
+let guidesLowCats = 0;
+let guidesLowInlinks = 0;
+for (const [route, info] of routeGraph) {
+  if (route === '/' || route === '/404.html' || info.isFragment) continue;
+  if (!info.noindex && info.inlinks.size === 0) {
+    indexableOrphans++;
+    errors.push(`Indexable orphan page (0 incoming internal links): ${route}`);
+  }
+  if (/^\/guides\/[^/]+\/$/.test(route)) {
+    guideDetailCount++;
+    if (info.toolLinks.size < 2) {
+      guidesLowTools++;
+      errors.push(`Guide ${route} links to only ${info.toolLinks.size} tool(s) inside <main> (minimum 2 required)`);
+    }
+    if (info.catLinks.size < 2) {
+      guidesLowCats++;
+      errors.push(`Guide ${route} links to only ${info.catLinks.size} browse category page(s) inside <main> (minimum 2 required)`);
+    }
+    if (info.inlinks.size < 2) {
+      guidesLowInlinks++;
+      errors.push(`Guide ${route} has only ${info.inlinks.size} incoming internal link (needs >=2: index + contextual link)`);
+    }
+  }
+}
+
 const totalDistBytes = allDistFiles.reduce((sum, f) => sum + fs.statSync(f).size, 0);
 
 warnings.forEach((w) => console.warn('⚠', w));
@@ -536,7 +601,7 @@ const maxPrevKB = (maxPrev / 1024).toFixed(1);
 const avifSavePct = thumbSum > 0 && avifSum > 0 ? (((thumbSum - avifSum) / thumbSum) * 100).toFixed(1) : '0.0';
 
 console.log(
-  `✓ Audit passed: ${htmlFiles.length} HTML pages, 0 broken links, 0 img issues, 0 unsafe external links, 0 JSON-LD/security issues`
+  `✓ Audit passed: ${htmlFiles.length} HTML pages, 0 broken links, 0 indexable orphans, ${guideDetailCount}/${guideDetailCount} guides (>=2 tools, >=2 categories, >=2 inlinks), 0 img issues, 0 unsafe external links, 0 JSON-LD/security issues`
 );
 console.log(
   `  Budgets: Global CSS ${(baseCssBytes / 1024).toFixed(1)} KB | Wallpaper CSS ${(wpCssBytes / 1024).toFixed(1)} KB | Studio CSS ${(studioCssBytes / 1024).toFixed(1)} KB | Discover CSS ${(discoverCssBytes / 1024).toFixed(1)} KB | Total CSS ${(totalCssBytes / 1024).toFixed(1)} KB | search-index ${searchIdxKB} KB`
