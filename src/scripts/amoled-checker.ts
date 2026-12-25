@@ -1,3 +1,5 @@
+import { fetchSearchIndex } from './shared';
+import { resolveColorPaletteBgFromIndex } from '../lib/color-palette-math';
 import { setToolWallpaper } from './tool-wallpaper';
 import {
   applyTrueBlackThreshold,
@@ -10,6 +12,7 @@ import {
   releaseCanvas,
   sanitizeDownloadFilename,
   sanitizeSafeUrl,
+  sanitizeSlugParam,
   triggerSafeBlobDownload,
   validateDecodedImageDimensions,
   validateLocalImageFile,
@@ -700,7 +703,22 @@ if (root) {
     urlManager.revokeAll();
   });
 
-  if (samples[0]) {
-    loadSource(samples[0].full, samples[0].title, samples[0].slug, false);
+  async function openInitialWallpaper() {
+    const requested = sanitizeSlugParam(new URLSearchParams(location.search).get('bg'));
+    let photo = samples.find(item => item.slug === requested);
+    if (requested && !photo) {
+      try {
+        photo = resolveColorPaletteBgFromIndex(requested, await fetchSearchIndex()) ?? undefined;
+      } catch {
+        // The default sample still works without the catalog.
+      }
+    }
+    // A user-selected file or sample takes priority over a slow catalog fetch.
+    if (loadSeq !== 0) return;
+    photo ??= samples[0];
+    if (!photo) return;
+    pickBtns.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.amPick === photo.slug)));
+    loadSource(photo.full, photo.title, photo.slug, false);
   }
+  void openInitialWallpaper();
 }
