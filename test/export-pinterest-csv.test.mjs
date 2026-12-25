@@ -150,14 +150,19 @@ test('classifyWallpaperBoard strictly isolates motivation quotes and monochrome 
   assert.equal(classifyWallpaperBoard(amoledPhoneWp), 'Pure Black AMOLED iPhone Wallpapers');
 });
 
-test('loadCatalogAndBuildRows exports all 786 active wallpapers + matching pairs + live collections with strict Pinterest compliance', () => {
+test('loadCatalogAndBuildRows exports all active wallpapers + matching pairs + live collections with strict Pinterest compliance', () => {
+  const expectedActive = fs
+    .readdirSync(path.join(ROOT, 'src', 'content', 'wallpapers'))
+    .filter((f) => f.endsWith('.json') && !RETIRED.has(f.replace(/\.json$/, ''))).length;
+  assert.ok(expectedActive >= 786, `Expected >=786 active wallpapers, got ${expectedActive}`);
+
   const { rows, stats } = loadCatalogAndBuildRows({
     scheduleStart: '2027-01-01',
     pinsPerDay: 5,
   });
 
-  assert.equal(stats.activeWallpapersCount, 786, 'Should load all 786 active wallpapers');
-  assert.equal(stats.countsByType.wallpaper, 786, 'Should export all 786 active wallpapers');
+  assert.equal(stats.activeWallpapersCount, expectedActive, `Should load all ${expectedActive} active wallpapers`);
+  assert.equal(stats.countsByType.wallpaper, expectedActive, `Should export all ${expectedActive} active wallpapers`);
   assert.ok(stats.countsByType['matching-pair'] >= 40, 'Should export active matching desktop+phone setup pairs');
   assert.ok(stats.countsByType.collection >= 30, 'Should export live curated collections');
   assert.equal(stats.nativePinPct, 100, 'Every exported row should resolve to a verified native pin.jpg');
@@ -327,9 +332,9 @@ test('serializePinterestCsv and CLI produce valid RFC 4180 CSV across bulk, pint
       ],
       { encoding: 'utf8' },
     );
-    assert.match(stdout, /Exported 867 Pinterest pins/);
+    assert.match(stdout, new RegExp(`Exported ${rows.length} Pinterest pins`));
     const parsedCli = parseCsv(fs.readFileSync(tmpOut, 'utf8'));
-    assert.equal(parsedCli.length, 868); // 1 header + 867 rows
+    assert.equal(parsedCli.length, rows.length + 1); // 1 header + all active pin rows
     assert.equal(parsedCli[0].length, 8);
   } finally {
     if (fs.existsSync(tmpOut)) fs.unlinkSync(tmpOut);
