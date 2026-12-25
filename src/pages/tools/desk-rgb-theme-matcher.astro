@@ -7,6 +7,7 @@ import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
 import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
 import { SITE } from '../../site.config.mjs';
 import { curateOrder, getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
+import { buildWebApplicationJsonLd, getToolCrossLinks } from '../../lib/seo-mesh';
 
 const browse = curateOrder(
   (await getBrowseWallpapers()).filter((w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w)),
@@ -63,6 +64,7 @@ const phoneCandidates = browse
 const imageBase = (import.meta.env.PUBLIC_IMAGE_BASE || SITE.imageBase || '').replace(/\/+$/, '');
 const seoEntry = (await getEntry('toolCopy', 'tools-desk-rgb-theme-matcher'))!;
 const faqs = seoEntry.data.faqs;
+const toolMesh = getToolCrossLinks('/tools/desk-rgb-theme-matcher/');
 
 const ogImage = curated[0]?.data.preview ? img(curated[0].data.preview) : '/og-create.png';
 const pageUrl = new URL('/tools/desk-rgb-theme-matcher/', Astro.site).href;
@@ -77,16 +79,11 @@ const jsonLd = [
       { '@type': 'ListItem', position: 3, name: 'Desk RGB & OS Theme Matcher', item: pageUrl },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
+  buildWebApplicationJsonLd(Astro.site, {
+    path: '/tools/desk-rgb-theme-matcher/',
     name: 'Wallpaper-to-Desk RGB & OS Theme Matcher',
-    url: pageUrl,
     description: seoEntry.data.description,
     applicationCategory: 'DesignApplication',
-    operatingSystem: 'Any',
-    browserRequirements: 'Requires HTML5 Canvas support',
-    isAccessibleForFree: true,
     featureList: [
       '100% client-side HTML5 Canvas 5-color dominant palette and accent extractor',
       'WCAG 2.1 AA/AAA verified Windows 11 and macOS accent color recommendations',
@@ -95,9 +92,8 @@ const jsonLd = [
       'Ready-to-paste CSS :root custom properties and VS Code workbench.colorCustomizations snippets',
       'Automatic best-matching portrait phone wallpaper recommender from the PrettyScreens gallery',
     ],
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
-  },
+    relatedLinks: toolMesh,
+  }),
   {
     '@context': 'https://schema.org',
     '@type': 'HowTo',
@@ -107,7 +103,7 @@ const jsonLd = [
       {
         '@type': 'HowToStep',
         name: 'Select a gallery wallpaper or upload your own image',
-        text: 'Choose from curated 4K and ultrawide picks, search all 786 PrettyScreens wallpapers, or drop a local PNG, JPG, WebP, or AVIF image onto the desk preview.',
+        text: `Choose from curated 4K and ultrawide picks, search all ${browse.length} PrettyScreens wallpapers, or drop a local PNG, JPG, WebP, or AVIF image onto the desk preview.`,
       },
       {
         '@type': 'HowToStep',
@@ -258,14 +254,14 @@ const jsonLd = [
       <div class="vb-picker-head dr-picker-head">
         <div>
           <h2>Pick any wallpaper from the PrettyScreens gallery</h2>
-          <span class="muted" id="dr-picker-count">Showing 16 curated picks — type to search all 786 wallpapers</span>
+          <span class="muted" id="dr-picker-count">Showing 16 curated picks — type to search all {browse.length} wallpapers</span>
         </div>
         <div class="dr-search-controls">
           <input
             id="dr-gallery-search"
             type="search"
             class="dr-input dr-search-in"
-            placeholder="Search all 786 wallpapers (e.g. neon, forest, amoled)…"
+            placeholder={`Search all ${browse.length} wallpapers (e.g. neon, forest, amoled)…`}
             aria-label="Search PrettyScreens wallpaper gallery"
           />
           <select id="dr-gallery-filter" class="dr-select" aria-label="Filter gallery by aspect ratio">
@@ -289,12 +285,9 @@ const jsonLd = [
       Pair your matched RGB lighting and OS theme with pixel-exact multi-monitor cropping, OLED black verification, and eye-comfort guides.
     </p>
     <ul class="chips" style="margin-top:0.85rem;">
-      <li><a href="/tools/multi-monitor-cropper/">Custom Multi-Monitor Studio &amp; Bezel Cropper</a></li>
-      <li><a href="/tools/wallpaper-color-palette/">Simple 5-Color Swatch Extractor</a></li>
-      <li><a href="/tools/amoled-black-checker/">AMOLED True-Black Checker</a></li>
-      <li><a href="/guides/mixed-horizontal-vertical-monitor-wallpaper-windows-11/">Mixed Monitor Setup (Windows 11)</a></li>
-      <li><a href="/guides/mixed-resolution-bezel-wallpaper-setup-macos/">Mixed-Resolution Setup (macOS)</a></li>
-      <li><a href="/guides/match-accent-color-to-wallpaper/">Match Accent Color to Wallpaper Guide</a></li>
+      {toolMesh.map((link) => (
+        <li><a href={link.href}>{link.label}</a></li>
+      ))}
       <li><a href="/tools/">All Free Browser Tools</a></li>
     </ul>
   </section>

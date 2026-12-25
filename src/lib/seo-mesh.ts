@@ -167,6 +167,7 @@ const TOOLS = {
   lockScreen: { href: '/tools/lock-screen-preview/', label: 'Lock Screen Preview', kind: 'tool' as const },
   depthCheck: { href: '/tools/depth-effect-crop-checker/', label: 'Depth-Effect Crop Checker', kind: 'tool' as const },
   palette: { href: '/tools/wallpaper-color-palette/', label: 'Wallpaper Color Palette Extractor', kind: 'tool' as const },
+  deskRgb: { href: '/tools/desk-rgb-theme-matcher/', label: 'Desk RGB LED & OS Theme Matcher', kind: 'tool' as const },
   iconOrg: { href: '/tools/desktop-icon-organizer/', label: 'Desktop Icon Organizer', kind: 'tool' as const },
   dualSplit: { href: '/tools/dual-monitor-splitter/', label: 'Dual-Monitor Splitter', kind: 'tool' as const },
   tripleSplit: { href: '/tools/triple-monitor-splitter/', label: 'Triple-Monitor Splitter', kind: 'tool' as const },
@@ -220,6 +221,11 @@ const GUIDES = {
   deskMatching: {
     href: '/guides/minimalist-desk-setup-wallpaper-matching/',
     label: 'Minimalist Desk Setup Wallpaper Matching',
+    kind: 'guide' as const,
+  },
+  matchAccent: {
+    href: '/guides/match-accent-color-to-wallpaper/',
+    label: 'Match Accent Color to Wallpaper Guide',
     kind: 'guide' as const,
   },
   liquidGlass: {
@@ -292,19 +298,19 @@ const GALLERIES = {
 
 const CATEGORY_MESH: Record<string, CategoryCrossLinkBundle> = {
   dark: {
-    tools: [TOOLS.amoled, TOOLS.lockScreen, TOOLS.palette],
+    tools: [TOOLS.amoled, TOOLS.deskRgb, TOOLS.lockScreen, TOOLS.palette],
     guides: [GUIDES.amoledBattery, GUIDES.oledBurnIn, GUIDES.true4kQuality],
   },
   minimal: {
-    tools: [TOOLS.iconOrg, TOOLS.palette, TOOLS.lockScreen],
+    tools: [TOOLS.deskRgb, TOOLS.iconOrg, TOOLS.palette, TOOLS.lockScreen],
     guides: [GUIDES.deskMatching, GUIDES.liquidGlass, GUIDES.true4kQuality],
   },
   architecture: {
-    tools: [TOOLS.iconOrg, TOOLS.customCropper, TOOLS.dualSplit, TOOLS.palette],
+    tools: [TOOLS.iconOrg, TOOLS.customCropper, TOOLS.deskRgb, TOOLS.dualSplit],
     guides: [GUIDES.deskMatching, GUIDES.dualVsTriple, GUIDES.liquidGlass],
   },
   abstract: {
-    tools: [TOOLS.lockScreen, TOOLS.amoled, TOOLS.palette],
+    tools: [TOOLS.lockScreen, TOOLS.amoled, TOOLS.deskRgb, TOOLS.palette],
     guides: [GUIDES.liquidGlass, GUIDES.amoledBattery, GUIDES.deskMatching],
   },
   nature: {
@@ -333,7 +339,7 @@ export function getCategoryCrossLinks(category: string): CategoryCrossLinkBundle
   const key = category.trim().toLowerCase();
   return (
     CATEGORY_MESH[key] ?? {
-      tools: [TOOLS.screenRes, TOOLS.palette, TOOLS.lockScreen],
+      tools: [TOOLS.screenRes, TOOLS.deskRgb, TOOLS.palette, TOOLS.lockScreen],
       guides: [GUIDES.true4kQuality, GUIDES.deskMatching, GUIDES.blurryFix],
     }
   );
@@ -348,11 +354,11 @@ export function getGuideCrossLinks(slug: string, group: 'Phone' | 'Desktop' | 'T
   let guides: MeshLink[];
 
   if (/oled|amoled|eye-comfort|always-on/.test(s)) {
-    tools = [TOOLS.amoled, TOOLS.lockScreen, TOOLS.palette];
+    tools = [TOOLS.amoled, TOOLS.deskRgb, TOOLS.lockScreen, TOOLS.palette];
     galleries = [GALLERIES.amoled, GALLERIES.phoneAmoled, GALLERIES.darkHub, GALLERIES.fourKOled];
     guides = [GUIDES.amoledBattery, GUIDES.oledBurnIn, GUIDES.liquidGlass, GUIDES.true4kQuality];
   } else if (/dual|triple|ultrawide|odyssey|vertical|span|mixed|bezel|48x9|sim-racing/.test(s)) {
-    tools = [TOOLS.customCropper, TOOLS.dualSplit, TOOLS.tripleSplit, TOOLS.macSplit, TOOLS.screenRes];
+    tools = [TOOLS.customCropper, TOOLS.deskRgb, TOOLS.dualSplit, TOOLS.tripleSplit, TOOLS.macSplit];
     galleries = [GALLERIES.dualHub, GALLERIES.tripleHub, GALLERIES.ultrawide, GALLERIES.catNature];
     guides = [GUIDES.dualVsTriple, GUIDES.mixedWin11, GUIDES.mixedMacos, GUIDES.triple48x9, GUIDES.tripleSetup];
   } else if (/liquid-glass|depth|iphone|lock-screen|android|samsung|pixel|xiaomi|oneplus|foldable/.test(s) || group === 'Phone') {
@@ -360,15 +366,15 @@ export function getGuideCrossLinks(slug: string, group: 'Phone' | 'Desktop' | 'T
     galleries = [GALLERIES.iphoneHub, GALLERIES.phoneAmoled, GALLERIES.minimalHub, GALLERIES.catAbstract];
     guides = [GUIDES.liquidGlass, GUIDES.depthEffect, GUIDES.amoledBattery, GUIDES.lockVsHome];
   } else if (/desk|icon|color|accent|material-you|focus|matching|light-and-dark|mac|windows/.test(s)) {
-    tools = [TOOLS.iconOrg, TOOLS.palette, TOOLS.customCropper, TOOLS.screenRes];
+    tools = [TOOLS.deskRgb, TOOLS.palette, TOOLS.iconOrg, TOOLS.customCropper, TOOLS.screenRes];
     galleries = [GALLERIES.minimalHub, GALLERIES.fourK, GALLERIES.catArch, GALLERIES.packsHub];
-    guides = [GUIDES.deskMatching, GUIDES.desktopIcons, GUIDES.true4kQuality, GUIDES.matchingDevices];
+    guides = [GUIDES.deskMatching, GUIDES.matchAccent, GUIDES.desktopIcons, GUIDES.true4kQuality, GUIDES.matchingDevices];
   } else if (/4k|slop|blurry|banding|scaling|resolution|aspect|format|hdr|tv|qhd|1440p/.test(s)) {
     tools = [TOOLS.screenRes, TOOLS.amoled, TOOLS.iconOrg];
     galleries = [GALLERIES.fourK, GALLERIES.fourKOled, GALLERIES.darkHub, GALLERIES.minimalHub];
     guides = [GUIDES.true4kQuality, GUIDES.best4kSettings, GUIDES.blurryFix, GUIDES.dualVsTriple];
   } else {
-    tools = [TOOLS.screenRes, TOOLS.palette, TOOLS.dualSplit];
+    tools = [TOOLS.screenRes, TOOLS.deskRgb, TOOLS.palette, TOOLS.dualSplit];
     galleries = [GALLERIES.fourK, GALLERIES.minimalHub, GALLERIES.amoled, GALLERIES.catArch];
     guides = [GUIDES.true4kQuality, GUIDES.deskMatching, GUIDES.amoledBattery, GUIDES.dualVsTriple];
   }
@@ -381,7 +387,20 @@ export function getGuideCrossLinks(slug: string, group: 'Phone' | 'Desktop' | 'T
 }
 
 const TOOL_MESH: Record<string, MeshLink[]> = {
+  '/tools/desk-rgb-theme-matcher/': [
+    TOOLS.customCropper,
+    TOOLS.palette,
+    TOOLS.amoled,
+    GUIDES.deskMatching,
+    GUIDES.matchAccent,
+    GUIDES.mixedWin11,
+    GUIDES.mixedMacos,
+    GALLERIES.packsHub,
+    GALLERIES.darkHub,
+    GALLERIES.minimalHub,
+  ],
   '/tools/multi-monitor-cropper/': [
+    TOOLS.deskRgb,
     GUIDES.mixedWin11,
     GUIDES.mixedMacos,
     GUIDES.dualVsTriple,
@@ -397,11 +416,11 @@ const TOOL_MESH: Record<string, MeshLink[]> = {
     GUIDES.amoledBattery,
     GUIDES.oledBurnIn,
     GUIDES.true4kQuality,
+    TOOLS.deskRgb,
     GALLERIES.phoneAmoled,
     GALLERIES.amoled,
     GALLERIES.fourKOled,
     GALLERIES.darkHub,
-    GALLERIES.catSpace,
   ],
   '/tools/lock-screen-preview/': [
     GUIDES.liquidGlass,
@@ -424,16 +443,17 @@ const TOOL_MESH: Record<string, MeshLink[]> = {
     GALLERIES.catArch,
   ],
   '/tools/wallpaper-color-palette/': [
+    TOOLS.deskRgb,
+    TOOLS.customCropper,
     GUIDES.deskMatching,
+    GUIDES.matchAccent,
     GUIDES.true4kQuality,
-    GUIDES.desktopIcons,
-    GUIDES.matchingDevices,
     GALLERIES.minimalHub,
-    GALLERIES.catArch,
     GALLERIES.packsHub,
     GALLERIES.matchingHub,
   ],
   '/tools/desktop-icon-organizer/': [
+    TOOLS.deskRgb,
     GUIDES.deskMatching,
     GUIDES.desktopIcons,
     GUIDES.true4kQuality,
@@ -441,7 +461,6 @@ const TOOL_MESH: Record<string, MeshLink[]> = {
     GALLERIES.minimalHub,
     GALLERIES.fourK,
     GALLERIES.catArch,
-    GALLERIES.catAbstract,
   ],
   '/tools/screen-resolution/': [
     GUIDES.true4kQuality,
@@ -465,31 +484,31 @@ export function getToolCrossLinks(toolPath: string): MeshLink[] {
 const HUB_MESH: Record<string, MeshLink[]> = {
   '/amoled/': [
     TOOLS.amoled,
+    TOOLS.deskRgb,
     TOOLS.lockScreen,
     GUIDES.amoledBattery,
     GUIDES.oledBurnIn,
     GALLERIES.phoneAmoled,
     GALLERIES.fourKOled,
-    GALLERIES.darkHub,
     GALLERIES.packsHub,
   ],
   '/dark/': [
     TOOLS.amoled,
+    TOOLS.deskRgb,
     TOOLS.palette,
     GUIDES.amoledBattery,
     GUIDES.deskMatching,
     GUIDES.true4kQuality,
     GALLERIES.amoled,
     GALLERIES.fourKOled,
-    GALLERIES.catSpace,
   ],
   '/minimal/': [
+    TOOLS.deskRgb,
     TOOLS.iconOrg,
     TOOLS.palette,
     TOOLS.lockScreen,
     GUIDES.deskMatching,
     GUIDES.liquidGlass,
-    GALLERIES.catArch,
     GALLERIES.packsHub,
   ],
   '/ultrawide/': [
@@ -505,7 +524,7 @@ const HUB_MESH: Record<string, MeshLink[]> = {
   '/4k/': [
     TOOLS.screenRes,
     TOOLS.customCropper,
-    TOOLS.palette,
+    TOOLS.deskRgb,
     GUIDES.true4kQuality,
     GUIDES.deskMatching,
     GUIDES.dualVsTriple,

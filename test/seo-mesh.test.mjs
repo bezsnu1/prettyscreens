@@ -111,6 +111,7 @@ test('seo-mesh never emits non-canonical /category/dark/ or /category/minimal/ U
     }
   }
   const tools = [
+    '/tools/desk-rgb-theme-matcher/',
     '/tools/multi-monitor-cropper/',
     '/tools/amoled-black-checker/',
     '/tools/lock-screen-preview/',
