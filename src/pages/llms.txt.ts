@@ -80,6 +80,9 @@ export const GET: APIRoute = async ({ site }) => {
     `- [2027 Vision Board Wallpaper Maker](${abs('/tools/vision-board-2027/')}): Build a private 4, 6, or 9-tile 2027 vision board wallpaper for iPhone, Android, iPad, or 4K desktop locally in your browser`,
     `- [AMOLED True Black % Checker & Pure Black Converter](${abs('/tools/amoled-black-checker/')}): Measure exact #000000 true-black pixel percentage and convert near-black shadows into pure OLED black PNG locally in your browser`,
     `- [Matching Desktop & Phone Sets](${abs('/matching/')}): Coordinated desktop and mobile pairs from the same visual theme`,
+    ...(SITE.packsEnabled
+      ? [`- [Complete Multi-Device Setup Packs](${abs('/packs/')}): Cohesive 4K Desktop + Dual 32:9 / Triple 48:9 + Phone Lock Screen setups with copyable Desk LED HEX palettes`]
+      : []),
     `- [Curated Collections](${abs('/collections/')}): Hand-picked mood sets including OLED Gaming 4K, Cozy Aesthetic, Dual-Monitor Panoramas, and Calm Minimal`,
     `- [Wallpaper Guides](${abs('/guides/')}): Practical technical guides on screen resolutions, OLED care, scaling, and device setup`,
     '',

@@ -72,6 +72,7 @@ const navLinksBefore = [
   { href: '/collections/', label: 'Collections', match: '/collections/' },
 ];
 const navLinksAfter = [
+  ...(SITE.packsEnabled ? [{ href: '/packs/', label: 'Packs', match: '/packs/' }] : []),
   { href: '/guides/', label: 'Guides', match: '/guides/' },
   { href: '/motivation/', label: 'Motivation', match: '/motivation/' },
   ...(SITE.premiumEnabled ? [{ href: '/premium/', label: 'Premium', match: '/premium/' }] : []),
@@ -398,7 +399,9 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
             <a href="/amoled/">AMOLED</a>
             <a href="/ultrawide/">Ultrawide</a>
             <a href="/devices/odyssey-g9/">Dual 32:9</a>
+            <a href="/devices/triple-monitor/">Triple 48:9</a>
             <a href="/matching/">Matching sets</a>
+            {SITE.packsEnabled && <a href="/packs/">Setup Packs</a>}
             <a href="/collections/">Collections</a>
             <a href="/create/">Wallpaper Maker</a>
             <a href="/tools/">Tools</a>

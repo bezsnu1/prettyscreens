@@ -1,0 +1,326 @@
+---
+import Base from '../layouts/Base.astro';
+import HubFaq from '../components/HubFaq.astro';
+import { getBrowseWallpapers, img } from '../lib/utils';
+import { resolveSetupPacks } from '../lib/setup-packs';
+import { getAmoledScore } from '../lib/amoled-score';
+import { SITE } from '../site.config.mjs';
+
+const browse = await getBrowseWallpapers();
+const packs = resolveSetupPacks(browse);
+const live = Boolean(SITE.packsEnabled) && packs.length > 0;
+const storeUrl = (SITE.packsStoreUrl || '').trim();
+const supportUrl = (SITE.supportUrl || '').trim();
+
+const faqs = [
+  {
+    q: 'What is included in each Complete Setup Pack?',
+    a: 'Every setup combines three natively framed wallpapers — a 4K 16:9 desktop file, a wide 32:9 dual-monitor or 48:9 triple-monitor panorama, and a portrait phone lock screen — plus a 5-color HEX desk LED palette.',
+  },
+  {
+    q: 'Are the individual wallpapers free to download?',
+    a: 'Yes. Every individual wallpaper in the free showcase can be opened and downloaded at full resolution with zero watermarks or sign-up. Optional Pro Packs on Lemon Squeezy bundle lossless multi-device archives in one click.',
+  },
+  {
+    q: 'How do I match my RGB desk lights to a setup palette?',
+    a: 'Click any HEX swatch in a setup card to copy the color code for Philips Hue, Govee, WLED, or Nanoleaf, or click "Match LED in gallery" to filter more wallpapers around that exact HEX accent.',
+  },
+];
+
+const abs = (p: string) => new URL(p, Astro.site).href;
+const pageUrl = abs('/packs/');
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: abs('/') },
+      { '@type': 'ListItem', position: 2, name: 'Setup Packs', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Complete Multi-Device Wallpaper Setup Packs',
+    url: pageUrl,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: packs.length,
+      itemListElement: packs.map((p, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: p.title,
+        url: `${pageUrl}#${p.slug}`,
+      })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base
+  title="Complete Setup Packs – Multi-Device 4K, 48:9 & Phone"
+  description="Cohesive multi-device wallpaper setup packs: matching 4K desktop, 32:9 dual or 48:9 triple-monitor panoramas, iPhone lock screens, and copyable HEX palettes."
+  image={packs[0] ? img(packs[0].desktop.data.preview) : '/og-4k.png'}
+  noindex={!live}
+  noAds
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Setup Packs</span>
+  </nav>
+
+  <header class="packs-hero">
+    <div class="packs-hero-copy">
+      <p class="packs-eyebrow">Multi-Device Desk Aesthetics</p>
+      <h1>Complete Wallpaper Setup Packs</h1>
+      <p class="muted prose">
+        Cohesive setups across every screen on your desk: <strong>4K Desktop</strong> + <strong>Dual 32:9 / Triple 48:9 Panorama</strong> + <strong>Phone Lock Screen</strong> + a <strong>1-click HEX LED Palette</strong> for your desk lights.
+      </p>
+    </div>
+    <div class="packs-hero-actions">
+      {storeUrl && (
+        <a class="btn" href={storeUrl} target="_blank" rel="noopener noreferrer">
+          Get All-Access Bundle →
+        </a>
+      )}
+      {supportUrl && (
+        <a class="btn secondary" href={supportUrl} target="_blank" rel="noopener noreferrer">
+          Support on Ko-fi
+        </a>
+      )}
+      <a class="btn secondary" href="/matching/">All 2-Screen Pairs</a>
+      <a class="btn secondary" href="/tools/triple-monitor-splitter/">48:9 Splitter</a>
+    </div>
+  </header>
+
+  <div class="packs-filter" role="group" aria-label="Filter setup packs">
+    <button type="button" class="fbar-btn is-active" data-pack-filter="all" aria-pressed="true">All Setups ({packs.length})</button>
+    <button type="button" class="fbar-btn" data-pack-filter="amoled" aria-pressed="false">AMOLED / OLED</button>
+    <button type="button" class="fbar-btn" data-pack-filter="multi-monitor" aria-pressed="false">32:9 &amp; 48:9 Multi-Monitor</button>
+    <button type="button" class="fbar-btn" data-pack-filter="calm" aria-pressed="false">Warm &amp; Calm Desk</button>
+  </div>
+
+  <div class="packs-grid" id="packs-grid">
+    {packs.map((pack, idx) => {
+      const oledDesktop = getAmoledScore(pack.desktop.id);
+      const oledPhone = getAmoledScore(pack.phone.id);
+      const bestOled = Math.max(oledDesktop?.tb ?? 0, oledPhone?.tb ?? 0);
+      const checkoutUrl = pack.buyUrl.trim() || storeUrl;
+      const accentHex = pack.palette[2];
+      return (
+        <article class="pack-card" id={pack.slug} data-pack-cat={pack.category}>
+          <div class="pack-stage" style={`--pack-bg:${pack.palette[0]};--pack-accent:${accentHex}`}>
+            <a class="pack-screen pack-screen--wide" href={`/wallpaper/${pack.wide.id}/`} aria-label={`Open ${pack.wide.data.title} (${pack.wideLabel})`}>
+              <img
+                src={img(pack.wide.data.preview)}
+                alt={`${pack.title} — ${pack.wideLabel} panorama`}
+                width="900"
+                height={Math.round((900 * pack.wide.data.height) / pack.wide.data.width)}
+                loading={idx < 2 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+              <span class="pack-screen-tag">{pack.wideLabel}</span>
+            </a>
+
+            <div class="pack-stage-bottom">
+              <a class="pack-screen pack-screen--desk" href={`/wallpaper/${pack.desktop.id}/`} aria-label={`Open ${pack.desktop.data.title} (4K Desktop)`}>
+                <img
+                  src={img(pack.desktop.data.thumb)}
+                  alt={`${pack.title} — 4K desktop screen`}
+                  width="600"
+                  height={Math.round((600 * pack.desktop.data.height) / pack.desktop.data.width)}
+                  loading={idx < 2 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+                <span class="pack-screen-tag">4K Desktop</span>
+              </a>
+
+              <a class="pack-screen pack-screen--phone" href={`/wallpaper/${pack.phone.id}/`} aria-label={`Open ${pack.phone.data.title} (Phone Lock Screen)`}>
+                <img
+                  src={img(pack.phone.data.thumb)}
+                  alt={`${pack.title} — Phone Lock Screen`}
+                  width="320"
+                  height={Math.round((320 * pack.phone.data.height) / pack.phone.data.width)}
+                  loading={idx < 2 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+                <span class="pack-phone-clock" aria-hidden="true">09:41</span>
+                <span class="pack-screen-tag">Phone</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="pack-body">
+            <div class="pack-badges">
+              <span class="pack-pill">{pack.badge}</span>
+              {bestOled >= 45 && <span class="pack-pill pack-pill--oled">{bestOled}% True Black OLED</span>}
+              <span class="pack-pill pack-pill--muted">{pack.deskLedLabel}</span>
+            </div>
+
+            <h2>{pack.title}</h2>
+            <p class="muted pack-desc">{pack.description}</p>
+
+            <div class="pack-palette" aria-label={`Copyable HEX desk palette for ${pack.title}`}>
+              <div class="pack-swatches">
+                {pack.palette.map((hex) => (
+                  <button
+                    type="button"
+                    class="pack-swatch"
+                    data-pack-copy={hex}
+                    aria-label={`Copy ${hex} color code`}
+                    title={`Copy ${hex}`}
+                  >
+                    <i style={`background:${hex}`} aria-hidden="true"></i>
+                    <code>{hex}</code>
+                  </button>
+                ))}
+              </div>
+              <div class="pack-palette-actions">
+                <button
+                  type="button"
+                  class="pack-copy-all"
+                  data-pack-copy={pack.palette.join(', ')}
+                >
+                  Copy all HEX
+                </button>
+                <a class="pack-copy-all" href={`/search/?hex=${accentHex.slice(1)}`}>
+                  Match LED in gallery →
+                </a>
+              </div>
+            </div>
+
+            <div class="pack-links">
+              <a href={`/wallpaper/${pack.desktop.id}/`}>4K Desktop ({pack.desktop.data.width}×{pack.desktop.data.height})</a>
+              <a href={`/wallpaper/${pack.wide.id}/`}>{pack.wideLabel}</a>
+              <a href={`/wallpaper/${pack.phone.id}/`}>Phone Lock Screen</a>
+            </div>
+
+            <div class="pack-cta">
+              {checkoutUrl ? (
+                <a class="btn pack-cta-btn" href={checkoutUrl} target="_blank" rel="noopener noreferrer">
+                  Get Complete Bundle ({pack.bundlePrice})
+                </a>
+              ) : (
+                <a class="btn secondary pack-cta-btn" href={`/wallpaper/${pack.wide.id}/`}>
+                  Open Setup Free (3 screens) →
+                </a>
+              )}
+              {supportUrl && (
+                <a class="pack-tip-link" href={supportUrl} target="_blank" rel="noopener noreferrer">
+                  Tip on Ko-fi
+                </a>
+              )}
+            </div>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+
+  <section class="packs-monetize-note prose" aria-labelledby="packs-pro-heading">
+    <h2 id="packs-pro-heading">One-click Pro Bundles &amp; Studio Support</h2>
+    <p>
+      Every individual wallpaper above is free for personal screens with zero watermarks. Want uncompressed lossless archives, extra bezel-compensated 48:9 triple-monitor slices, and exclusive drops?
+      {SITE.premiumEnabled ? (
+        <> Explore our <a href="/premium/">Premium Collection</a> delivered instantly via Lemon Squeezy.</>
+      ) : (
+        <> Curated lossless multi-device bundles (4K, 32:9, and 48:9) are prepared for instant delivery via Lemon Squeezy — individual files stay free right here.</>
+      )}
+      {supportUrl && (
+        <> You can also <a href={supportUrl} target="_blank" rel="noopener noreferrer">support {SITE.name} on Ko-fi</a>.</>
+      )}
+    </p>
+  </section>
+
+  <HubFaq items={faqs} id="packs-faq-heading" />
+</Base>
+
+<script>
+  const filterBtns = document.querySelectorAll<HTMLButtonElement>('[data-pack-filter]');
+  const packCards = document.querySelectorAll<HTMLElement>('.pack-card');
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.getAttribute('data-pack-filter') || 'all';
+      filterBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      packCards.forEach((card) => {
+        card.hidden = cat !== 'all' && card.getAttribute('data-pack-cat') !== cat;
+      });
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-pack-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const val = btn.getAttribute('data-pack-copy') || '';
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        (window as Window & { whToast?: (msg: string) => void }).whToast?.(`Copied ${val}`);
+      } catch {
+        // Clipboard unavailable in restricted contexts
+      }
+    });
+  });
+</script>
+
+<style>
+  .packs-hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.25rem; margin: 1.2rem 0 1.5rem; }
+  .packs-hero-copy { max-width: 68ch; }
+  .packs-eyebrow { margin: 0 0 0.35rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand); }
+  .packs-hero h1 { margin: 0 0 0.5rem; }
+  .packs-hero-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+  .packs-filter { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.5rem; }
+  .packs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 1.75rem; }
+  .pack-card { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); overflow: hidden; box-shadow: var(--shadow-card); }
+  .pack-card[hidden] { display: none; }
+  .pack-stage { padding: 1rem; background: radial-gradient(circle at 80% 10%, color-mix(in srgb, var(--pack-accent) 26%, transparent), transparent 60%), var(--pack-bg); display: flex; flex-direction: column; gap: 0.65rem; border-bottom: 1px solid var(--border); }
+  .pack-screen { position: relative; display: block; overflow: hidden; border: 3px solid #141418; background: #0c0c0f; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42); }
+  .pack-screen img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s var(--ease); }
+  .pack-screen:hover img { transform: scale(1.03); }
+  .pack-screen--wide { border-radius: 10px; aspect-ratio: 32 / 9; }
+  .pack-stage-bottom { display: grid; grid-template-columns: 1fr 94px; gap: 0.65rem; align-items: end; }
+  .pack-screen--desk { border-radius: 10px; aspect-ratio: 16 / 9; }
+  .pack-screen--phone { border-radius: 18px; border-width: 4px; aspect-ratio: 9 / 19.5; }
+  .pack-phone-clock { position: absolute; top: 14%; left: 0; right: 0; text-align: center; font-size: 0.95rem; font-weight: 700; color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65); pointer-events: none; }
+  .pack-screen-tag { position: absolute; left: 7px; bottom: 7px; padding: 2px 7px; border-radius: 999px; font-size: 0.66rem; font-weight: 600; color: #fff; background: rgba(10, 10, 14, 0.72); backdrop-filter: blur(8px); }
+  .pack-body { padding: 1.15rem 1.25rem 1.25rem; display: flex; flex-direction: column; gap: 0.7rem; flex: 1; }
+  .pack-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .pack-pill { font-size: 0.72rem; font-weight: 600; padding: 0.22rem 0.6rem; border-radius: 999px; background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text); }
+  .pack-pill--oled { color: #a7f3d0; background: rgba(6, 78, 59, 0.55); border-color: rgba(52, 211, 153, 0.4); }
+  .pack-pill--muted { color: var(--muted); }
+  .pack-body h2 { margin: 0; font-size: 1.2rem; }
+  .pack-desc { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+  .pack-palette { display: flex; flex-direction: column; gap: 0.45rem; padding: 0.7rem; border-radius: 12px; background: var(--bg-elevated); border: 1px solid var(--border); }
+  .pack-swatches { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .pack-swatch { display: inline-flex; align-items: center; gap: 0.32rem; padding: 0.24rem 0.48rem; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+  .pack-swatch:hover { border-color: var(--border-strong); }
+  .pack-swatch i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(255, 255, 255, 0.22); }
+  .pack-swatch code { font-family: var(--font-mono); font-size: 0.7rem; }
+  .pack-palette-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.76rem; }
+  .pack-copy-all { border: 0; padding: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .pack-copy-all:hover { color: var(--text); }
+  .pack-links { display: flex; flex-wrap: wrap; gap: 0.45rem 1rem; font-size: 0.84rem; }
+  .pack-links a { text-decoration: underline; text-underline-offset: 3px; }
+  .pack-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: auto; padding-top: 0.4rem; }
+  .pack-cta-btn { flex: 1; text-align: center; justify-content: center; }
+  .pack-tip-link { font-size: 0.84rem; font-weight: 600; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+  .packs-monetize-note { margin: 2.5rem 0 2rem; padding: 1.25rem 1.4rem; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); max-width: 76ch; }
+  .packs-monetize-note h2 { margin: 0 0 0.45rem; font-size: 1.1rem; }
+  .packs-monetize-note p { margin: 0; }
+  @media (max-width: 520px) {
+    .pack-stage-bottom { grid-template-columns: 1fr 74px; }
+  }
+</style>
