@@ -6,6 +6,7 @@ import { rgbToHex, rgbToHsl } from '../src/lib/color-palette-math.ts';
 import {
   analyzeRgbaForDeskTheme,
   buildDeskThemeBundle,
+  evaluateAmbientLighting,
   hexToRgb,
   hslToRgb,
   matchMacOsSystemAccent,
@@ -274,3 +275,64 @@ test('Desk RGB Theme Matcher is integrated with navigation and Multi-Monitor Stu
   assert.ok(read('src/pages/tools/multi-monitor-cropper.astro').includes('/tools/desk-rgb-theme-matcher/'));
   assert.ok(read('src/pages/tools/desk-rgb-theme-matcher.astro').includes('/tools/multi-monitor-cropper/'));
 });
+
+test('evaluateAmbientLighting models dark bias LED, dim studio, and bright daylight office glare accurately', () => {
+  const darkSwatches = analyzeRgbaForDeskTheme(
+    makeSolidRegionRgba([
+      { rgb: [6, 8, 12], pixels: 900 },
+      { rgb: [22, 42, 74], pixels: 320 },
+      { rgb: [45, 198, 224], pixels: 180 },
+    ]),
+  ).swatches;
+
+  const brightSwatches = analyzeRgbaForDeskTheme(
+    makeSolidRegionRgba([
+      { rgb: [242, 240, 232], pixels: 950 },
+      { rgb: [216, 226, 236], pixels: 350 },
+      { rgb: [64, 132, 186], pixels: 150 },
+    ]),
+  ).swatches;
+
+  // Dark wallpaper in dark room with bias LED ON vs OFF
+  const darkBiasOn = evaluateAmbientLighting(darkSwatches, 'dark-bias', { biasLedOn: true, mood: 'balanced' });
+  const darkBiasOff = evaluateAmbientLighting(darkSwatches, 'dark-bias', { biasLedOn: false, mood: 'balanced' });
+  assert.equal(darkBiasOn.comfortGrade, 'optimal');
+  assert.ok(darkBiasOn.ledGlowAlpha >= 0.5);
+  assert.equal(darkBiasOn.screenGlareAlpha, 0);
+  assert.equal(darkBiasOff.comfortGrade, 'caution');
+  assert.equal(darkBiasOff.ledGlowAlpha, 0);
+  assert.equal(darkBiasOff.recommendedBiasLedPct, 0);
+
+  // Dark vs bright wallpaper in bright daylight office
+  const darkInOffice = evaluateAmbientLighting(darkSwatches, 'bright-office', { biasLedOn: true });
+  const brightInOffice = evaluateAmbientLighting(brightSwatches, 'bright-office', { biasLedOn: true });
+  assert.equal(darkInOffice.comfortGrade, 'caution');
+  assert.equal(brightInOffice.comfortGrade, 'optimal');
+  assert.ok(darkInOffice.screenGlareAlpha > brightInOffice.screenGlareAlpha, 'Dark screens reflect more visible daytime glare');
+  assert.ok(darkInOffice.ledGlowAlpha < darkBiasOn.ledGlowAlpha, 'Daylight washes out rear LED bias glow');
+  assert.ok(darkInOffice.recommendedMonitorBrightnessPct > darkBiasOn.recommendedMonitorBrightnessPct);
+
+  // Bright wallpaper in dark room warns about high glare
+  const brightInDark = evaluateAmbientLighting(brightSwatches, 'dark-bias', { biasLedOn: true });
+  assert.equal(brightInDark.comfortGrade, 'caution');
+
+  // Dim evening studio sits cleanly between dark and daylight
+  const dimEvening = evaluateAmbientLighting(darkSwatches, 'dim-studio', { biasLedOn: true, mood: 'warm-cinema' });
+  assert.equal(dimEvening.comfortGrade, 'optimal');
+  assert.ok(dimEvening.ledGlowAlpha > darkInOffice.ledGlowAlpha && dimEvening.ledGlowAlpha < darkBiasOn.ledGlowAlpha);
+});
+
+test('Ambient Room Lighting Simulator UI controls and Light Mode WCAG overrides exist in Desk RGB page', () => {
+  const root = process.cwd();
+  const astro = fs.readFileSync(path.join(root, 'src/pages/tools/desk-rgb-theme-matcher.astro'), 'utf8');
+  const script = fs.readFileSync(path.join(root, 'src/scripts/desk-rgb-matcher.ts'), 'utf8');
+
+  assert.ok(astro.includes('data-dr-room="dark-bias"'));
+  assert.ok(astro.includes('data-dr-room="dim-studio"'));
+  assert.ok(astro.includes('data-dr-room="bright-office"'));
+  assert.ok(astro.includes('id="dr-bias-toggle"'));
+  assert.ok(astro.includes("html[data-theme='light']) .dr-comfort-badge"));
+  assert.ok(script.includes('evaluateAmbientLighting'));
+  assert.ok(script.includes('createRafScheduler'));
+});
+

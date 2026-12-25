@@ -21,7 +21,8 @@
     "upscale": "node scripts/upscale-lowres.mjs",
     "premium:preview": "node scripts/premium-preview.mjs",
     "qa:wallpaper": "node scripts/qa-wallpaper.mjs",
-    "similar": "node scripts/similar-check.mjs"
+    "similar": "node scripts/similar-check.mjs",
+    "pinterest:csv": "node scripts/export-pinterest-csv.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
