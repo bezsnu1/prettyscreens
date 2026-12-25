@@ -89,6 +89,7 @@ const jsonLd = [
       'WCAG 2.1 AA/AAA verified Windows 11 and macOS accent color recommendations',
       '1-click RGB LED codes for Govee, Philips Hue CIE 1931 xy, WLED JSON API, and Razer Chroma / OpenRGB',
       'Live Desk Setup visualizer with monitor wall-wash glow, keyboard LEDs, and matched phone preview',
+      'Ambient Room Lighting Simulator comparing Dark Room + Bias LED, Dim Evening Studio, and Bright Daylight Office glare',
       'Ready-to-paste CSS :root custom properties and VS Code workbench.colorCustomizations snippets',
       'Automatic best-matching portrait phone wallpaper recommender from the PrettyScreens gallery',
     ],
@@ -190,14 +191,27 @@ const jsonLd = [
         </div>
 
         <div class="vb-stage dr-stage" id="dr-stage">
+          <div class="dr-room-bar">
+            <span class="dr-room-label">Room Lighting Simulator</span>
+            <div class="dr-room-group" id="dr-room-group" role="group" aria-label="Ambient room lighting simulator">
+              <button type="button" class="split-pill" data-dr-room="dark-bias" aria-pressed="true">Dark Room + Bias LED</button>
+              <button type="button" class="split-pill" data-dr-room="dim-studio" aria-pressed="false">Dim Evening</button>
+              <button type="button" class="split-pill" data-dr-room="bright-office" aria-pressed="false">Bright Daylight Office</button>
+            </div>
+            <button type="button" class="split-pill dr-bias-btn" id="dr-bias-toggle" aria-pressed="true">Bias LED: On</button>
+          </div>
           <canvas
             id="dr-canvas"
             class="vb-canvas dr-canvas"
             width="920"
             height="460"
             role="img"
-            aria-label="Live desk setup visualizer showing monitor wallpaper, ambient LED wall glow, backlit keyboard, and matched phone wallpaper"
+            aria-label="Live desk setup and ambient room lighting visualizer showing monitor wallpaper, rear bias LED glow, backlit keyboard, and matched phone wallpaper"
           ></canvas>
+          <div class="dr-ambient-readout" id="dr-ambient-readout" aria-live="polite">
+            <span class="dr-comfort-badge" id="dr-comfort-badge" data-tone="optimal">Night Eye-Comfort</span>
+            <span class="dr-ambient-text" id="dr-ambient-text">Evaluating room contrast and glare…</span>
+          </div>
           <div class="vb-stage-foot">
             <span id="dr-source-meta">Loading wallpaper…</span>
             <span class="muted">Drop any PNG, JPG, WebP, or AVIF onto the desk preview</span>
@@ -329,6 +343,82 @@ const jsonLd = [
     width: 100%;
     height: auto;
     border-radius: 10px;
+  }
+  .dr-room-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+    margin-bottom: 0.65rem;
+    min-width: 0;
+  }
+  .dr-room-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--muted, #9ca3af);
+  }
+  .dr-room-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+  .dr-bias-btn[aria-pressed='false'] {
+    opacity: 0.78;
+  }
+  .dr-ambient-readout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+    padding: 0.48rem 0.68rem;
+    border-radius: 8px;
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+    background: var(--surface, rgba(255, 255, 255, 0.02));
+    font-size: 0.8rem;
+    line-height: 1.4;
+    min-width: 0;
+  }
+  .dr-ambient-text {
+    color: var(--text, #e5e7eb);
+    min-width: 0;
+  }
+  .dr-comfort-badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.18rem 0.52rem;
+    border-radius: 999px;
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+    flex-shrink: 0;
+  }
+  .dr-comfort-badge[data-tone='optimal'] {
+    border-color: rgba(34, 197, 94, 0.55);
+    color: #86efac;
+  }
+  .dr-comfort-badge[data-tone='good'] {
+    border-color: rgba(56, 189, 248, 0.55);
+    color: #7dd3fc;
+  }
+  .dr-comfort-badge[data-tone='caution'] {
+    border-color: rgba(245, 158, 11, 0.55);
+    color: #fcd34d;
+  }
+  :global(html[data-theme='light']) .dr-comfort-badge[data-tone='optimal'] {
+    border-color: rgba(4, 120, 87, 0.4);
+    color: #047857;
+  }
+  :global(html[data-theme='light']) .dr-comfort-badge[data-tone='good'] {
+    border-color: rgba(3, 105, 161, 0.4);
+    color: #0369a1;
+  }
+  :global(html[data-theme='light']) .dr-comfort-badge[data-tone='caution'] {
+    border-color: rgba(180, 83, 9, 0.45);
+    color: #9a3412;
   }
   .dr-mode-pill[data-mode='dark'] {
     border-color: rgba(129, 140, 248, 0.5);

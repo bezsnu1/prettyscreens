@@ -158,4 +158,65 @@ Wszystkie 3 poradniki generują automatycznie JSON-LD `BreadcrumbList`, `Article
   - `npm run audit`: **0 broken links, 0 błędów obrazów, 0 błędów JSON-LD i bezpieczeństwa** (Global CSS bez zmian: `36.2 KB`)
   - Skan sekretów: **0 trafień**
 
+---
+
+# Podsumowanie Fali 6 — Audyt Bezpieczeństwa, WCAG AA i Wydajności 12 Narzędzi (`ag-custom-cropper-tool`)
+
+Pełny raport audytu i hardeningu wszystkich 12 narzędzi przeglądarkowych zapisano w [`AG_TOOLS_HARDENING_AUDIT.md`](AG_TOOLS_HARDENING_AUDIT.md) (moduł [`src/lib/tool-hardening.ts`](src/lib/tool-hardening.ts) `3.0 KB` raw / `1.5 KB` gzip + 9 testów regresji w [`test/tool-hardening.test.mjs`](test/tool-hardening.test.mjs), `226/226 PASS`).
+
+---
+
+# Podsumowanie Fali 7 — Pinterest Bulk-Upload CSV Exporter + Live Ambient Room Lighting Simulator (`ag-custom-cropper-tool`)
+
+Kontynuacja na branchu **`ag-custom-cropper-tool`** (zero sekretów, bez wywołań generatora obrazów, bez ciężkich plików w publicznym repo).
+
+---
+
+## 1. Eksporter Pinterest Bulk-Upload & Tailwind CSV (`scripts/export-pinterest-csv.mjs`)
+
+- **Plik:** [`scripts/export-pinterest-csv.mjs`](scripts/export-pinterest-csv.mjs) + komenda npm `npm run pinterest:csv` w [`package.json`](package.json) (folder wyjściowy `exports/` dodany do [`.gitignore`](.gitignore), aby wygenerowane paczki CSV nie zaśmiecały publicznego repo).
+- **Zakres eksportu (867 gotowych Pinów out-of-the-box + automatyczne wykrywanie dedykowanych paczek Setup Packs):**
+  - **786 aktywnych tapet** (`src/content/wallpapers/*.json` z automatycznym wykluczeniem `src/data/retired.json`),
+  - **47 aktywnych par Desktop 4K + Phone Lock Screen** (`src/data/pairs.json`),
+  - **34 aktywne kolekcje tematyczne / Setup Packs** (`src/lib/collections.ts`),
+  - **Automatyczne wykrywanie przyszłych Setup Packs** (`src/data/setup-packs.json`, `src/content/setup-packs/*.json`, `src/content/packs/*.json` lub `--packs-file` / `--packs-dir` — gotowe pod 52/100+ dedykowanych paczek bez zmian w kodzie).
+- **Zgodność z limitami i formatami Pinterest / Tailwind:**
+  - **3 formaty wyjściowe (`--format`):**
+    - `bulk` (domyślny): `Title, Description, Board Name, Destination URL, Media URL, Pin Path, Alt Text, Keywords, Publish Date, Item Type`,
+    - `pinterest`: dokładny 8-kolumnowy nagłówek **Pinterest Business Bulk Create** (`Title, Media URL, Pinterest board, Thumbnail, Description, Link, Publish date, Keywords`),
+    - `tailwind`: nagłówek **Tailwind Bulk CSV** (`Title, Description, Board Name, Destination URL, Image URL, Alt Text, Keywords, Schedule Date`).
+  - **Twarde limity znaków i jakość SEO:** `Title ≤ 100` (maks. `94/100` na żywym katalogu), `Description ≤ 500` (maks. `405/500`), `Alt Text ≤ 500` (maks. `309/500`), `100%` pokrycia natywnymi pionowymi obrazami `1000×1500 pin.jpg` z `media-manifest.json` (`867/867`).
+  - **17 tablic tematycznych z pełną izolacją:** cytaty `/motivation/` trafiają wyłącznie na `Motivation & Quote Wallpapers`, a monochromatyczne ilustracje manga-ink wyłącznie na `Monochrome Manga & Ink Wallpapers`.
+  - **Harmonogram na wiele miesięcy:** przeplot round-robin między tablicami (`interleaveByBoard`) + harmonogramowanie UTC (`--schedule-start=2027-01-01 --pins-per-day=5` → prawie 6 miesięcy ciągłego ruchu do `2027-06-23`), opcjonalne parametry UTM (`--utm-source` / `--utm-medium` / `--utm-campaign`), ucieczka RFC 4180 + ochrona przed **CSV Formula Injection** (`=`, `+`, `-`, `@`) i opcjonalny BOM UTF-8 (`--bom`).
+
+---
+
+## 2. Live Ambient Room Lighting Simulator w Desk RGB & Theme Matcher
+
+- **URL:** `/tools/desk-rgb-theme-matcher/`
+- **Pliki:** [`src/lib/desk-rgb-math.ts`](src/lib/desk-rgb-math.ts), [`src/pages/tools/desk-rgb-theme-matcher.astro`](src/pages/tools/desk-rgb-theme-matcher.astro), [`src/scripts/desk-rgb-matcher.ts`](src/scripts/desk-rgb-matcher.ts)
+- **Kluczowe funkcje symulatora (100% client-side HTML5 Canvas + rAF coalescing):**
+  - **3 realistyczne scenariusze oświetlenia pokoju:**
+    1. **Dark Room + Bias LED** — ciemna ściana z pełną poświatą LED za monitorem i odbiciem na krawędzi biurka,
+    2. **Dim Evening** — półmrok wieczornego stanowiska z miękkim ciepłym światłem otoczenia i zbalansowanym bias LED,
+    3. **Bright Daylight Office** — jasne, nasłonecznione biuro z wiązką światła dziennego, realistycznym refleksyjnym odblaskiem okna na ekranie monitora/telefonu (silniejszym dla ciemnych/AMOLED tapet) oraz wygaszoną widocznością pasków LED.
+  - **Przełącznik `Bias LED: On / Off`:** pozwala jednym kliknięciem porównać ciemny pokój z włączonym vs wyłączonym podświetleniem za monitorem (symulacja kontrastu i zmęczenia oczu).
+  - **Live odczyt komfortu wzrokowego (`evaluateAmbientLighting`):** wylicza na podstawie ważonej luminancji tapety rekomendowaną jasność monitora (`%`), jasność tylnego paska Bias LED (`%`), ocenę komfortu (`Night Eye-Comfort` / `Daylight Optimal` / `Glare Alert` / `Eye-Strain Risk`) oraz konkretną wskazówkę ergonomiczno-sprzętową.
+  - **WCAG AA i wydajność:** pełne nadpisania kontrastu dla `html[data-theme='light']`, przełączniki `aria-pressed`, `aria-live="polite"`, `createRafScheduler` + `cancel()` na `pagehide`, **0.0 KB wzrostu `Global CSS`** (`36.2 KB` bez zmian) i zaledwie `+0.8 KB gzip` w skrypcie strony (`desk-rgb-theme-matcher`: `23.8 KB` raw / `8.0 KB` gzip).
+
+---
+
+## 3. Testy jednostkowe i końcowa weryfikacja Fali 7
+
+- **Nowe testy (+9 testów jednostkowych):**
+  - [`test/export-pinterest-csv.test.mjs`](test/export-pinterest-csv.test.mjs) — **7 testów**: ochrona CSV Formula Injection & RFC 4180, cięcie limitów na granicy słów, izolacja tablic `motivation`/`manga-ink`, pełny eksport 786 aktywnych tapet + 47 par + 34 kolekcji bez wycieku `retired.json`, przeplot round-robin i harmonogram UTC, auto-wykrywanie dedykowanych Setup Packs JSON + UTM, oraz test end-to-end CLI i parsera CSV dla wszystkich 3 formatów (`bulk`, `pinterest`, `tailwind`).
+  - [`test/desk-rgb-math.test.mjs`](test/desk-rgb-math.test.mjs) — **+2 testy**: fizyka oświetlenia i odblasków dziennych `evaluateAmbientLighting` (Dark + Bias ON/OFF, Dim Evening, Bright Daylight Office dla ciemnych vs jasnych tapet) oraz obecność kontrolek UI i kontrastów Light Mode.
+- **Wyniki pełnego pipeline'u weryfikacji:**
+  - `npm run check` (`astro check`): **0 błędów, 0 ostrzeżeń** (248 plików)
+  - `npm test`: **235 / 235 testów PASS, 0 FAIL**
+  - `npm run build` (`check-content.mjs` + `astro build`): **2 051 stron HTML zbudowanych poprawnie**
+  - `npm run audit`: **0 broken links, 0 błędów obrazów, 0 błędów JSON-LD i bezpieczeństwa** (Global CSS bez zmian: **`36.2 KB`**, najcięższy JS: **`43.4 KB`**)
+  - Skan sekretów: **0 trafień**
+
+
 

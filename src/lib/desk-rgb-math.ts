@@ -11,7 +11,37 @@ import {
 
 export type RgbTuple = [number, number, number];
 export type LedMoodMode = 'balanced' | 'vibrant' | 'warm-cinema';
+export type RoomLightingMode = 'dark-bias' | 'dim-studio' | 'bright-office';
+export type AmbientComfortGrade = 'optimal' | 'good' | 'caution';
 export type WcagGrade = 'AAA' | 'AA' | 'AA Large' | 'Fail';
+
+export interface AmbientLightingProfile {
+  roomMode: RoomLightingMode;
+  biasLedOn: boolean;
+  label: string;
+  wallTopHex: string;
+  wallMidHex: string;
+  wallBottomHex: string;
+  deskTopHex: string;
+  deskBottomHex: string;
+  matFillHex: string;
+  standHex: string;
+  standFootHex: string;
+  chassisHex: string;
+  kbFillHex: string;
+  ledGlowAlpha: number;
+  deskEdgeAlpha: number;
+  keyGlowAlpha: number;
+  screenGlareAlpha: number;
+  daylightBeamAlpha: number;
+  shadowAlpha: number;
+  weightedLuminance: number;
+  recommendedMonitorBrightnessPct: number;
+  recommendedBiasLedPct: number;
+  comfortGrade: AmbientComfortGrade;
+  comfortBadge: string;
+  verdict: string;
+}
 
 export interface WcagContrastResult {
   ratio: number;
@@ -460,3 +490,178 @@ export function rankMatchingPhoneWallpapers(
 
   return scored.sort((a, b) => a.distance - b.distance || a.slug.localeCompare(b.slug)).slice(0, limit);
 }
+
+/**
+ * Computes realistic room surfaces, rear bias LED visibility, daytime window glare,
+ * and an eye-comfort verdict for simulating how a wallpaper reads in:
+ *  - Dark Room + Bias LED (on or off)
+ *  - Dim Evening Studio
+ *  - Bright Daylight Office
+ */
+export function evaluateAmbientLighting(
+  swatches: ReadonlyArray<PaletteSwatch>,
+  roomMode: RoomLightingMode = 'dark-bias',
+  options: { biasLedOn?: boolean; mood?: LedMoodMode } = {},
+): AmbientLightingProfile {
+  const mode: RoomLightingMode =
+    roomMode === 'bright-office' || roomMode === 'dim-studio' ? roomMode : 'dark-bias';
+  const biasLedOn = options.biasLedOn !== false;
+  const mood: LedMoodMode =
+    options.mood === 'vibrant' || options.mood === 'warm-cinema' ? options.mood : 'balanced';
+
+  const weightedLuminance =
+    swatches.length > 0
+      ? Math.round(
+          clamp(
+            swatches.reduce((acc, s) => acc + s.luminance * (s.sharePct / 100), 0),
+            0,
+            1,
+          ) * 1000,
+        ) / 1000
+      : 0.12;
+
+  const isDarkWallpaper = weightedLuminance < 0.2;
+  const isBrightWallpaper = weightedLuminance > 0.42;
+  const moodBoost = mood === 'vibrant' ? 1.18 : mood === 'warm-cinema' ? 0.84 : 1.0;
+
+  if (mode === 'bright-office') {
+    const ledGlowAlpha = biasLedOn ? Math.round(clamp(0.11 * moodBoost, 0.07, 0.15) * 100) / 100 : 0;
+    const screenGlareAlpha = isDarkWallpaper ? 0.23 : isBrightWallpaper ? 0.11 : 0.16;
+    const recommendedMonitorBrightnessPct = isDarkWallpaper ? 90 : isBrightWallpaper ? 75 : 85;
+    const comfortGrade: AmbientComfortGrade = isDarkWallpaper ? 'caution' : isBrightWallpaper ? 'optimal' : 'good';
+    const comfortBadge =
+      comfortGrade === 'optimal'
+        ? 'Daylight Optimal'
+        : comfortGrade === 'good'
+          ? 'Daylight Ready'
+          : 'Glare Alert';
+    const verdict = isDarkWallpaper
+      ? 'Dark scenes show window reflection in sunlit rooms — use matte glass or boost brightness to ~90%.'
+      : isBrightWallpaper
+        ? 'Airy luminance stays crisp against bright office windows with minimal perceived glare.'
+        : 'Midtone balance holds up well in daylight; rear RGB LEDs wash out so save power during the day.';
+
+    return {
+      roomMode: mode,
+      biasLedOn,
+      label: 'Bright Daylight Office',
+      wallTopHex: '#E5ECF4',
+      wallMidHex: '#D7E0EC',
+      wallBottomHex: '#C4D0DF',
+      deskTopHex: '#D8CFC2',
+      deskBottomHex: '#C2B7A6',
+      matFillHex: '#3A414E',
+      standHex: '#94A3B8',
+      standFootHex: '#7B8AA0',
+      chassisHex: '#181C24',
+      kbFillHex: '#2A303C',
+      ledGlowAlpha,
+      deskEdgeAlpha: biasLedOn ? 0.16 : 0,
+      keyGlowAlpha: biasLedOn ? 0.22 : 0.08,
+      screenGlareAlpha,
+      daylightBeamAlpha: 0.34,
+      shadowAlpha: 0.28,
+      weightedLuminance,
+      recommendedMonitorBrightnessPct,
+      recommendedBiasLedPct: 0,
+      comfortGrade,
+      comfortBadge,
+      verdict,
+    };
+  }
+
+  if (mode === 'dim-studio') {
+    const baseLed = biasLedOn ? clamp(0.36 * moodBoost, 0.24, 0.48) : 0;
+    const recommendedMonitorBrightnessPct = isDarkWallpaper ? 58 : isBrightWallpaper ? 45 : 52;
+    const recommendedBiasLedPct = biasLedOn ? (mood === 'warm-cinema' ? 38 : 48) : 0;
+    const comfortGrade: AmbientComfortGrade = biasLedOn ? 'optimal' : 'good';
+    const comfortBadge = biasLedOn ? 'Evening Optimal' : 'Evening Balanced';
+    const verdict = biasLedOn
+      ? 'Soft warm room fill + rear bias lighting keeps OLED shadows rich without pupil fatigue.'
+      : 'Dim room stays comfortable for midtones; enabling rear bias LEDs deepens perceived screen contrast.';
+
+    return {
+      roomMode: mode,
+      biasLedOn,
+      label: biasLedOn ? 'Dim Evening Studio' : 'Dim Studio (LED Off)',
+      wallTopHex: '#1B1E28',
+      wallMidHex: '#232430',
+      wallBottomHex: '#2C2A35',
+      deskTopHex: '#332C28',
+      deskBottomHex: '#1F1B19',
+      matFillHex: '#13161E',
+      standHex: '#333A48',
+      standFootHex: '#3D4556',
+      chassisHex: '#0C0E13',
+      kbFillHex: '#1A1F2A',
+      ledGlowAlpha: Math.round(baseLed * 100) / 100,
+      deskEdgeAlpha: biasLedOn ? 0.38 : 0,
+      keyGlowAlpha: biasLedOn ? 0.52 : 0.18,
+      screenGlareAlpha: 0.04,
+      daylightBeamAlpha: 0.08,
+      shadowAlpha: 0.52,
+      weightedLuminance,
+      recommendedMonitorBrightnessPct,
+      recommendedBiasLedPct,
+      comfortGrade,
+      comfortBadge,
+      verdict,
+    };
+  }
+
+  // Dark Room + Bias LED (default)
+  const baseLed = biasLedOn ? clamp(0.58 * moodBoost, 0.36, 0.72) : 0;
+  const recommendedMonitorBrightnessPct = isDarkWallpaper ? 36 : isBrightWallpaper ? 24 : 30;
+  const recommendedBiasLedPct = biasLedOn ? (mood === 'warm-cinema' ? 42 : mood === 'vibrant' ? 68 : 55) : 0;
+
+  let comfortGrade: AmbientComfortGrade;
+  let comfortBadge: string;
+  let verdict: string;
+
+  if (!biasLedOn) {
+    comfortGrade = 'caution';
+    comfortBadge = 'Eye-Strain Risk';
+    verdict = isBrightWallpaper
+      ? 'Harsh bright monitor against pitch-dark wall — turn on rear Bias LED or switch to a dark wallpaper.'
+      : 'Pitch-dark room spikes screen-to-wall contrast; enable rear Bias LED at 40–55% to relax eye strain.';
+  } else if (isBrightWallpaper) {
+    comfortGrade = 'caution';
+    comfortBadge = 'High Screen Glare';
+    verdict = 'Bright wallpaper in a dark room feels intense — dim monitor to ~25% or pick a dark OLED scene.';
+  } else {
+    comfortGrade = 'optimal';
+    comfortBadge = 'Night Eye-Comfort';
+    verdict = isDarkWallpaper
+      ? 'Ideal dark-room OLED pairing — rear bias LED softens eye strain while pure blacks stay ink-deep.'
+      : 'Balanced dark-room framing — rear bias glow anchors peripheral vision and sharpens perceived contrast.';
+  }
+
+  return {
+    roomMode: mode,
+    biasLedOn,
+    label: biasLedOn ? 'Dark Room + Bias LED' : 'Dark Room (LED Off)',
+    wallTopHex: '#080A0F',
+    wallMidHex: '#0D1017',
+    wallBottomHex: '#131722',
+    deskTopHex: '#171B24',
+    deskBottomHex: '#0B0D13',
+    matFillHex: '#0A0C12',
+    standHex: '#1E232F',
+    standFootHex: '#252B39',
+    chassisHex: '#090B0F',
+    kbFillHex: '#151922',
+    ledGlowAlpha: Math.round(baseLed * 100) / 100,
+    deskEdgeAlpha: biasLedOn ? 0.55 : 0,
+    keyGlowAlpha: biasLedOn ? 0.68 : 0.24,
+    screenGlareAlpha: 0,
+    daylightBeamAlpha: 0,
+    shadowAlpha: 0.74,
+    weightedLuminance,
+    recommendedMonitorBrightnessPct,
+    recommendedBiasLedPct,
+    comfortGrade,
+    comfortBadge,
+    verdict,
+  };
+}
+

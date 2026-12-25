@@ -24,10 +24,13 @@
     "similar": "node scripts/similar-check.mjs",
     "compute:amoled": "node scripts/compute-amoled-scores.mjs",
     "pins:generate": "node scripts/generate-pinterest-pins.mjs",
+    "pinterest:csv": "node scripts/export-pinterest-csv.mjs",
     "factory:qa": "node scripts/wallpaper-factory/qa_check.mjs",
     "factory:upscale": "node scripts/wallpaper-factory/upscale_and_package.mjs",
     "factory:drip": "node scripts/wallpaper-factory/prepare_drip_batch.mjs",
-    "factory:r2": "node scripts/wallpaper-factory/r2_sync.mjs"
+    "factory:r2": "node scripts/wallpaper-factory/r2_sync.mjs",
+    "factory:packs": "node scripts/wallpaper-factory/generate-pack-bundles.mjs",
+    "verify:deploy": "node scripts/verify-cloudflare-deploy.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",

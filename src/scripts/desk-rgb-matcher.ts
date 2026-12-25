@@ -2,15 +2,18 @@ import { type PaletteSwatch } from '../lib/color-palette-math';
 import {
   analyzeRgbaForDeskTheme,
   buildDeskThemeBundle,
+  evaluateAmbientLighting,
   rankMatchingPhoneWallpapers,
   type DeskThemeBundle,
   type LedMoodMode,
   type PhoneWallpaperCandidate,
   type RankedPhoneMatch,
+  type RoomLightingMode,
   type WcagContrastResult,
 } from '../lib/desk-rgb-math';
 import {
   createObjectUrlManager,
+  createRafScheduler,
   escapeHtml,
   releaseCanvas,
   sanitizeDownloadFilename,
@@ -68,6 +71,10 @@ if (root) {
   const statusEl = document.getElementById('dr-status');
 
   const moodGroup = document.getElementById('dr-mood-group');
+  const roomGroup = document.getElementById('dr-room-group');
+  const biasToggleBtn = document.getElementById('dr-bias-toggle') as HTMLButtonElement | null;
+  const comfortBadgeEl = document.getElementById('dr-comfort-badge');
+  const ambientTextEl = document.getElementById('dr-ambient-text');
   const swatchesEl = document.getElementById('dr-swatches');
   const osCardEl = document.getElementById('dr-os-card');
   const ledGridEl = document.getElementById('dr-led-grid');
@@ -90,6 +97,8 @@ if (root) {
   let currentTitle = initialSamples[0]?.title || 'Wallpaper';
   let isLocalUpload = false;
   let currentMood: LedMoodMode = 'balanced';
+  let currentRoomMode: RoomLightingMode = 'dark-bias';
+  let biasLedOn = true;
   let currentSwatches: PaletteSwatch[] = [];
   let currentBundle: DeskThemeBundle | null = null;
   let currentMatches: RankedPhoneMatch[] = [];
@@ -192,48 +201,88 @@ if (root) {
     const keyHex = bundle?.led.keyAccent.hex || '#8B5CF6';
     const winHex = bundle?.osTheme.windows11AccentHex || '#6366F1';
     const inkHex = bundle?.osTheme.inkOnAccent || '#FFFFFF';
-    const briAlpha = bundle ? Math.min(0.68, Math.max(0.24, (bundle.led.recommendedBrightnessPct / 100) * 0.68)) : 0.4;
 
-    // 1. Dark room wall backdrop
+    const room = evaluateAmbientLighting(currentSwatches, currentRoomMode, {
+      biasLedOn,
+      mood: currentMood,
+    });
+
+    if (comfortBadgeEl) {
+      comfortBadgeEl.textContent = room.comfortBadge;
+      comfortBadgeEl.dataset.tone = room.comfortGrade;
+    }
+    if (ambientTextEl) {
+      const ledHint = room.recommendedBiasLedPct > 0 ? `Bias LED ~${room.recommendedBiasLedPct}%` : 'Bias LED Off (daylight)';
+      ambientTextEl.textContent = `${room.label} · Monitor ~${room.recommendedMonitorBrightnessPct}% · ${ledHint} — ${room.verdict}`;
+    }
+
+    // 1. Room wall backdrop (Dark / Dim Studio / Bright Daylight Office)
     const wallGrad = ctx.createLinearGradient(0, 0, 0, H);
-    wallGrad.addColorStop(0, '#090B10');
-    wallGrad.addColorStop(0.72, '#0E1118');
-    wallGrad.addColorStop(1, '#141822');
+    wallGrad.addColorStop(0, room.wallTopHex);
+    wallGrad.addColorStop(0.72, room.wallMidHex);
+    wallGrad.addColorStop(1, room.wallBottomHex);
     ctx.fillStyle = wallGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // 2. Ambient LED wall-wash bias glow behind monitor
-    ctx.save();
-    ctx.globalAlpha = briAlpha;
-    const leftGlow = ctx.createRadialGradient(W * 0.34, H * 0.42, 24, W * 0.36, H * 0.42, W * 0.42);
-    leftGlow.addColorStop(0, ambientHex);
-    leftGlow.addColorStop(0.55, `${ambientHex}66`);
-    leftGlow.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = leftGlow;
-    ctx.fillRect(0, 0, W, H);
+    // 1b. Daylight window beam or warm evening lamp falloff
+    if (room.daylightBeamAlpha > 0) {
+      ctx.save();
+      const beam = ctx.createLinearGradient(0, 0, W * 0.72, H * 0.85);
+      if (room.roomMode === 'bright-office') {
+        beam.addColorStop(0, `rgba(255, 252, 240, ${room.daylightBeamAlpha})`);
+        beam.addColorStop(0.45, `rgba(255, 255, 255, ${(room.daylightBeamAlpha * 0.42).toFixed(3)})`);
+        beam.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      } else {
+        beam.addColorStop(0, `rgba(255, 198, 132, ${room.daylightBeamAlpha})`);
+        beam.addColorStop(0.55, `rgba(255, 178, 102, ${(room.daylightBeamAlpha * 0.3).toFixed(3)})`);
+        beam.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      }
+      ctx.fillStyle = beam;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
 
-    const rightGlow = ctx.createRadialGradient(W * 0.64, H * 0.45, 20, W * 0.62, H * 0.45, W * 0.34);
-    rightGlow.addColorStop(0, keyHex);
-    rightGlow.addColorStop(0.5, `${keyHex}44`);
-    rightGlow.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = rightGlow;
-    ctx.fillRect(0, 0, W, H);
-    ctx.restore();
+    // 2. Ambient LED wall-wash bias glow behind monitor
+    if (room.ledGlowAlpha > 0) {
+      ctx.save();
+      ctx.globalAlpha = room.ledGlowAlpha;
+      const leftGlow = ctx.createRadialGradient(W * 0.34, H * 0.42, 24, W * 0.36, H * 0.42, W * 0.42);
+      leftGlow.addColorStop(0, ambientHex);
+      leftGlow.addColorStop(0.55, `${ambientHex}66`);
+      leftGlow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = leftGlow;
+      ctx.fillRect(0, 0, W, H);
+
+      const rightGlow = ctx.createRadialGradient(W * 0.64, H * 0.45, 20, W * 0.62, H * 0.45, W * 0.34);
+      rightGlow.addColorStop(0, keyHex);
+      rightGlow.addColorStop(0.5, `${keyHex}44`);
+      rightGlow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rightGlow;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
 
     // 3. Desk surface + desk pad LED strip
     const deskY = Math.round(H * 0.77);
     const deskGrad = ctx.createLinearGradient(0, deskY, 0, H);
-    deskGrad.addColorStop(0, '#171B24');
-    deskGrad.addColorStop(1, '#0C0E14');
+    deskGrad.addColorStop(0, room.deskTopHex);
+    deskGrad.addColorStop(1, room.deskBottomHex);
     ctx.fillStyle = deskGrad;
     ctx.fillRect(0, deskY, W, H - deskY);
 
     // Subtle LED desk edge reflection
-    ctx.save();
-    ctx.fillStyle = ambientHex;
-    ctx.globalAlpha = 0.55;
-    ctx.fillRect(0, deskY, W, 2.5);
-    ctx.restore();
+    if (room.deskEdgeAlpha > 0) {
+      ctx.save();
+      ctx.fillStyle = ambientHex;
+      ctx.globalAlpha = room.deskEdgeAlpha;
+      ctx.fillRect(0, deskY, W, 2.5);
+      ctx.restore();
+    } else if (room.roomMode === 'bright-office') {
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.fillRect(0, deskY, W, 1.5);
+      ctx.restore();
+    }
 
     // Desk mat
     const matX = Math.round(W * 0.12);
@@ -242,12 +291,18 @@ if (root) {
     const matH = H - matY - 12;
     ctx.save();
     drawRoundedRect(ctx, matX, matY, matW, matH, 10);
-    ctx.fillStyle = '#0B0D13';
+    ctx.fillStyle = room.matFillHex;
     ctx.fill();
-    ctx.strokeStyle = ambientHex;
-    ctx.globalAlpha = 0.75;
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    if (room.deskEdgeAlpha > 0) {
+      ctx.strokeStyle = ambientHex;
+      ctx.globalAlpha = Math.min(0.75, room.deskEdgeAlpha + 0.18);
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else {
+      ctx.strokeStyle = room.roomMode === 'bright-office' ? 'rgba(15, 23, 42, 0.16)' : 'rgba(255, 255, 255, 0.08)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
     ctx.restore();
 
     // 4. Monitor stand & frame
@@ -257,19 +312,19 @@ if (root) {
     const monY = Math.round(deskY - monH - 42);
 
     // Stand neck + foot
-    ctx.fillStyle = '#1E232F';
+    ctx.fillStyle = room.standHex;
     ctx.fillRect(monX + monW / 2 - 22, monY + monH, 44, 38);
     drawRoundedRect(ctx, monX + monW / 2 - 74, deskY - 6, 148, 12, 5);
-    ctx.fillStyle = '#252B39';
+    ctx.fillStyle = room.standFootHex;
     ctx.fill();
 
     // Monitor outer bezel shadow + chassis
     ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
-    ctx.shadowBlur = 28;
+    ctx.shadowColor = `rgba(0, 0, 0, ${room.shadowAlpha})`;
+    ctx.shadowBlur = room.roomMode === 'bright-office' ? 20 : 28;
     ctx.shadowOffsetY = 12;
     drawRoundedRect(ctx, monX - 7, monY - 7, monW + 14, monH + 14, 12);
-    ctx.fillStyle = '#0A0C10';
+    ctx.fillStyle = room.chassisHex;
     ctx.fill();
     ctx.restore();
 
@@ -282,6 +337,31 @@ if (root) {
     } else {
       ctx.fillStyle = '#141926';
       ctx.fillRect(monX, monY, monW, monH);
+    }
+
+    // Realistic daylight window reflection & ambient contrast veil on screen
+    if (room.screenGlareAlpha > 0) {
+      const glareGrad = ctx.createLinearGradient(monX, monY, monX + monW * 0.85, monY + monH);
+      glareGrad.addColorStop(0, `rgba(255, 255, 255, ${(room.screenGlareAlpha * 1.15).toFixed(3)})`);
+      glareGrad.addColorStop(0.32, `rgba(241, 245, 249, ${(room.screenGlareAlpha * 0.58).toFixed(3)})`);
+      glareGrad.addColorStop(0.55, `rgba(255, 255, 255, ${(room.screenGlareAlpha * 0.14).toFixed(3)})`);
+      glareGrad.addColorStop(1, `rgba(226, 232, 240, ${(room.screenGlareAlpha * 0.25).toFixed(3)})`);
+      ctx.fillStyle = glareGrad;
+      ctx.fillRect(monX, monY, monW, monH);
+
+      // Subtle diagonal window sheen band in bright office mode
+      if (room.roomMode === 'bright-office') {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(monX + monW * 0.06, monY);
+        ctx.lineTo(monX + monW * 0.34, monY);
+        ctx.lineTo(monX + monW * 0.14, monY + monH);
+        ctx.lineTo(monX - monW * 0.08, monY + monH);
+        ctx.closePath();
+        ctx.fillStyle = `rgba(255, 255, 255, ${(room.screenGlareAlpha * 0.45).toFixed(3)})`;
+        ctx.fill();
+        ctx.restore();
+      }
     }
 
     // Simulated OS Taskbar with matched Windows 11 accent highlight
@@ -331,20 +411,22 @@ if (root) {
     const kbY = matY + Math.max(10, Math.round((matH - kbH) / 2));
 
     ctx.save();
-    ctx.shadowColor = keyHex;
-    ctx.shadowBlur = 18;
+    if (room.keyGlowAlpha > 0.15) {
+      ctx.shadowColor = keyHex;
+      ctx.shadowBlur = room.roomMode === 'bright-office' ? 6 : 18;
+    }
     drawRoundedRect(ctx, kbX, kbY, kbW, kbH, 6);
-    ctx.fillStyle = '#151922';
+    ctx.fillStyle = room.kbFillHex;
     ctx.fill();
-    ctx.strokeStyle = keyHex;
+    ctx.strokeStyle = room.keyGlowAlpha > 0.15 ? keyHex : 'rgba(148, 163, 184, 0.35)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.restore();
 
     // Keycap backlit rows
     ctx.save();
-    ctx.fillStyle = keyHex;
-    ctx.globalAlpha = 0.65;
+    ctx.fillStyle = room.keyGlowAlpha > 0.15 ? keyHex : '#64748B';
+    ctx.globalAlpha = Math.max(0.28, room.keyGlowAlpha);
     const cols = 13;
     const rows = 3;
     const padX = 8;
@@ -364,15 +446,17 @@ if (root) {
     const mouseX = kbX + kbW + 26;
     const mouseY = kbY + 4;
     ctx.save();
-    ctx.shadowColor = ambientHex;
-    ctx.shadowBlur = 12;
+    if (room.ledGlowAlpha > 0.15) {
+      ctx.shadowColor = ambientHex;
+      ctx.shadowBlur = 12;
+    }
     drawRoundedRect(ctx, mouseX, mouseY, 24, 32, 11);
-    ctx.fillStyle = '#171C26';
+    ctx.fillStyle = room.kbFillHex;
     ctx.fill();
-    ctx.strokeStyle = keyHex;
+    ctx.strokeStyle = room.keyGlowAlpha > 0.15 ? keyHex : 'rgba(148, 163, 184, 0.35)';
     ctx.lineWidth = 1.2;
     ctx.stroke();
-    ctx.fillStyle = keyHex;
+    ctx.fillStyle = room.keyGlowAlpha > 0.15 ? keyHex : '#94A3B8';
     ctx.fillRect(mouseX + 10.5, mouseY + 6, 3, 7);
     ctx.restore();
 
@@ -384,17 +468,17 @@ if (root) {
 
     // Phone dock base
     drawRoundedRect(ctx, phX - 8, phY + phH - 4, phW + 16, 12, 5);
-    ctx.fillStyle = '#232836';
+    ctx.fillStyle = room.standFootHex;
     ctx.fill();
 
     // Phone bezel
     ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.65)';
+    ctx.shadowColor = `rgba(0,0,0,${Math.max(0.25, room.shadowAlpha - 0.1)})`;
     ctx.shadowBlur = 20;
     drawRoundedRect(ctx, phX - 5, phY - 5, phW + 10, phH + 10, 18);
-    ctx.fillStyle = '#090B0F';
+    ctx.fillStyle = room.chassisHex;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.strokeStyle = room.roomMode === 'bright-office' ? 'rgba(15,23,42,0.28)' : 'rgba(255,255,255,0.16)';
     ctx.lineWidth = 1;
     ctx.stroke();
     ctx.restore();
@@ -410,6 +494,13 @@ if (root) {
       pGrad.addColorStop(0, currentMatches[0]?.color || '#0F172A');
       pGrad.addColorStop(1, ambientHex);
       ctx.fillStyle = pGrad;
+      ctx.fillRect(phX, phY, phW, phH);
+    }
+    if (room.screenGlareAlpha > 0) {
+      const pGlare = ctx.createLinearGradient(phX, phY, phX + phW, phY + phH * 0.8);
+      pGlare.addColorStop(0, `rgba(255,255,255,${(room.screenGlareAlpha * 0.95).toFixed(3)})`);
+      pGlare.addColorStop(0.55, 'rgba(255,255,255,0)');
+      ctx.fillStyle = pGlare;
       ctx.fillRect(phX, phY, phW, phH);
     }
     // Dynamic Island + Lock Screen Clock
@@ -429,10 +520,10 @@ if (root) {
     // Phone match caption badge
     if (currentMatches[0]) {
       ctx.save();
-      ctx.fillStyle = 'rgba(10,12,18,0.82)';
+      ctx.fillStyle = 'rgba(10,12,18,0.84)';
       drawRoundedRect(ctx, phX - 10, phY - 30, phW + 20, 20, 999);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
       ctx.lineWidth = 1;
       ctx.stroke();
       ctx.fillStyle = '#E5E7EB';
@@ -443,29 +534,37 @@ if (root) {
       ctx.restore();
     }
 
-    // Top-left live LED legend pill
+    // Top-left live Room + LED legend pill
     ctx.save();
-    ctx.fillStyle = 'rgba(10,12,18,0.78)';
-    drawRoundedRect(ctx, 14, 14, 214, 26, 999);
+    ctx.font = '600 11px ui-sans-serif, system-ui, sans-serif';
+    const briLabel = room.biasLedOn
+      ? bundle
+        ? `${bundle.led.recommendedBrightnessPct}% LED`
+        : 'LED On'
+      : 'LED Off';
+    const legendText = `${room.label} · Wall ${ambientHex} · ${briLabel}`;
+    const pillW = Math.min(W - 28, Math.max(244, Math.ceil(ctx.measureText(legendText).width) + 64));
+    ctx.fillStyle = 'rgba(10,12,18,0.84)';
+    drawRoundedRect(ctx, 14, 14, pillW, 26, 999);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
     ctx.stroke();
-    ctx.fillStyle = ambientHex;
+    ctx.fillStyle = room.biasLedOn ? ambientHex : '#6B7280';
     ctx.beginPath();
     ctx.arc(28, 27, 5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = keyHex;
+    ctx.fillStyle = room.biasLedOn ? keyHex : '#4B5563';
     ctx.beginPath();
     ctx.arc(41, 27, 5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#E5E7EB';
-    ctx.font = '600 11px ui-sans-serif, system-ui, sans-serif';
+    ctx.fillStyle = '#F3F4F6';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    const briLabel = bundle ? `${bundle.led.recommendedBrightnessPct}% LED` : 'LED Bias';
-    ctx.fillText(`Wall ${ambientHex} · Key ${keyHex} · ${briLabel}`, 53, 27.5);
+    ctx.fillText(legendText, 53, 27.5);
     ctx.restore();
   };
+
+  const renderScheduler = createRafScheduler(renderDeskCanvas);
 
   const loadTopPhonePreview = (match: RankedPhoneMatch | undefined) => {
     if (!match) {
@@ -917,6 +1016,26 @@ if (root) {
     notify(`LED mood set to ${btn.textContent?.trim() || currentMood}`);
   });
 
+  roomGroup?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-dr-room]');
+    if (!btn) return;
+    const r = btn.dataset.drRoom;
+    currentRoomMode = r === 'bright-office' || r === 'dim-studio' ? r : 'dark-bias';
+    for (const el of roomGroup.querySelectorAll<HTMLButtonElement>('[data-dr-room]')) {
+      el.setAttribute('aria-pressed', el.dataset.drRoom === currentRoomMode ? 'true' : 'false');
+    }
+    renderScheduler.schedule();
+    notify(`Room lighting: ${btn.textContent?.trim() || currentRoomMode}`);
+  });
+
+  biasToggleBtn?.addEventListener('click', () => {
+    biasLedOn = !biasLedOn;
+    biasToggleBtn.setAttribute('aria-pressed', biasLedOn ? 'true' : 'false');
+    biasToggleBtn.textContent = biasLedOn ? 'Bias LED: On' : 'Bias LED: Off';
+    renderScheduler.schedule();
+    notify(biasLedOn ? 'Rear Bias LED glow enabled' : 'Rear Bias LED glow turned off');
+  });
+
   copyCssBtn?.addEventListener('click', () => {
     if (currentBundle) void copyText(currentBundle.cssSnippet, 'CSS :root theme tokens');
   });
@@ -1017,6 +1136,10 @@ if (root) {
   });
   filterSelect?.addEventListener('change', () => void runGalleryFilter());
 
+  window.addEventListener('pagehide', () => {
+    renderScheduler.cancel();
+    urlManager.revokeAll();
+  });
   window.addEventListener('beforeunload', () => urlManager.revokeAll());
 
   // Boot: support strictly sanitized deep-linking via ?slug=<wallpaper-slug> from Multi-Monitor Studio or gallery
