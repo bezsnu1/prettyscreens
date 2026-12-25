@@ -9,6 +9,7 @@ import { getAmoledScore } from '../lib/amoled-score';
 interface Props {
   wp: CollectionEntry<'wallpapers'>;
   eager?: boolean;
+  highPriority?: boolean;
   /** Below the first screen: fetched after text, fonts and the visible cards. */
   lowPriority?: boolean;
   hidden?: boolean;
@@ -20,7 +21,7 @@ interface Props {
 }
 
 const FILTER_TAGS = new Set(['amoled', 'oled', 'minimal', 'space']);
-const { wp, eager = false, lowPriority = false, hidden = false, rank = 0, filterMeta = true, seoAlt = true } = Astro.props;
+const { wp, eager = false, highPriority = false, lowPriority = false, hidden = false, rank = 0, filterMeta = true, seoAlt = true } = Astro.props;
 const { title, thumb, preview, downloads, color, palette, width, height, orientation, category, tags, added } = wp.data;
 // Row span unit for the Grid.astro layout: 1/200 of a column width (see gallery.css).
 const rows = Math.ceil((200 * height) / width);
@@ -28,7 +29,10 @@ const rows = Math.ceil((200 * height) / width);
 const previewW = Math.min(1600, width);
 const previewH = Math.round((previewW * height) / width);
 const cardAlt = seoAlt ? buildCardImageAlt(wp.data) : title;
-const cardSizes = width / height >= 4.4 ? '100vw' : width / height >= 2.85 ? '(max-width: 800px) 100vw, 50vw' : '(max-width: 640px) 50vw, (max-width: 1100px) 34vw, 25vw';
+// Mixed grids use the same column width for portraits and panoramas. Lazy cards
+// can use their rendered width, including full-width home panoramas and large mode.
+const columnSizes = '(max-width: 920px) 50vw, (max-width: 1220px) 34vw, 25vw';
+const cardSizes = eager ? columnSizes : 'auto, ' + columnSizes;
 const tier = getResolutionTier(width, height);
 const amoledScore = getAmoledScore(wp.id);
 const oledBadge = amoledScore && amoledScore.tb >= 45 ? `${amoledScore.tb}% OLED` : '';
@@ -86,7 +90,7 @@ const dlFile = downloads[0].file.split('/').pop() || downloads[0].file;
         width={previewW}
         height={previewH}
         loading={eager ? 'eager' : 'lazy'}
-        fetchpriority={lowPriority ? 'low' : undefined}
+        fetchpriority={highPriority ? 'high' : lowPriority ? 'low' : undefined}
         decoding="async"
       />
     </picture>

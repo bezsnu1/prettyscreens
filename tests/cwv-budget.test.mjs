@@ -152,6 +152,21 @@ test('Built dist/ respects hard CWV budgets (Global CSS, max JS, max HTML, 0 ren
   }
 });
 
+test('Mixed gallery loads one priority image and sizes panorama cards by column', (t) => {
+  const file = path.join(DIST, 'category/architecture/index.html');
+  if (!fs.existsSync(file)) return t.skip('Build first to check rendered card hints');
+  const html = fs.readFileSync(file, 'utf8');
+  const cards = html.match(/<img\b[^>]*class="card-img"[^>]*>/g) ?? [];
+  const priority = cards.filter(card => card.includes('fetchpriority="high"'));
+  assert.equal(priority.length, 1);
+  assert.match(priority[0], /loading="eager"/);
+  assert.ok(cards.indexOf(priority[0]) < 6);
+  for (const card of cards.filter(card => card.includes('loading="eager"'))) {
+    assert.match(card, /sizes="\(max-width: 920px\) 50vw,/);
+  }
+  assert.ok(cards.some(card => card.includes('loading="lazy"') && card.includes('sizes="auto, ')));
+});
+
 test('Built dist/sitemap-index.xml is valid, sharded for 5,000+ wallpapers, and excludes retired/utility URLs', (t) => {
   const indexPath = path.join(DIST, 'sitemap-index.xml');
   if (!fs.existsSync(indexPath)) {

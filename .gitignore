@@ -18,6 +18,8 @@ exports/
 # Local artwork, calibration batches and private publishing state
 /inbox-tapety/
 /ag-pilot-wallpapers/
+/drip-batch-staging/
+/factory-packaged/
 /scripts/wallpaper-factory/manifest.jsonl
 /scripts/wallpaper-factory/queued-ledger.jsonl
 .env.*

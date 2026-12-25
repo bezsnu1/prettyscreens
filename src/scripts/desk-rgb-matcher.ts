@@ -524,7 +524,7 @@ if (root) {
     // Floating mini active window header tinted with accent
     const chipW = 112;
     const chipH = 20;
-    const chipX = monX + 14;
+    const chipX = monX + monW - chipW - 14;
     const chipY = monY + 12;
     drawRoundedRect(ctx, chipX, chipY, chipW, chipH, 6);
     ctx.fillStyle = winHex;
@@ -1153,16 +1153,55 @@ if (root) {
       ctx.textAlign = 'left';
       ctx.fillText(oledLabel, oledPillX + 24, 32.5);
 
-      // Rounded live desk setup preview
+      // Use one scale for both axes so the monitor and phone retain their shape.
+      const scale = Math.min(840 / canvas.width, 420 / canvas.height);
+      const previewW = canvas.width * scale;
+      const previewH = canvas.height * scale;
+      const previewX = 36 + (840 - previewW) / 2;
+      const previewY = 56 + (420 - previewH) / 2;
       ctx.save();
-      drawRoundedRect(ctx, 36, 56, 1128, 420, 14);
+      drawRoundedRect(ctx, previewX, previewY, previewW, previewH, 14);
       ctx.clip();
-      ctx.drawImage(canvas, 36, 56, 1128, 420);
+      ctx.drawImage(canvas, previewX, previewY, previewW, previewH);
       ctx.restore();
-      drawRoundedRect(ctx, 36, 56, 1128, 420, 14);
+      drawRoundedRect(ctx, previewX, previewY, previewW, previewH, 14);
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
       ctx.lineWidth = 1.25;
       ctx.stroke();
+
+      // Keep the actionable colors beside the preview, separate from the source palette.
+      const { osTheme, led } = currentBundle;
+      const settings = [
+        ['Windows 11 accent', osTheme.windows11AccentHex],
+        ['macOS ' + osTheme.macOsClosestAccent.name, osTheme.macOsClosestAccent.systemHex],
+        ['Bias lighting', led.ambientBias.hex],
+        ['Keyboard', led.razerChroma.primaryHex],
+      ];
+      drawRoundedRect(ctx, 892, 56, 272, 420, 14);
+      ctx.fillStyle = '#10141E';
+      ctx.fill();
+      ctx.stroke();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = '700 19px system-ui, sans-serif';
+      ctx.fillText('Setup colors', 916, 91);
+      settings.forEach(([label, hex], index) => {
+        const y = 144 + index * 75;
+        drawRoundedRect(ctx, 916, y - 22, 44, 44, 10);
+        ctx.fillStyle = hex;
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#B9C4D5';
+        ctx.font = '500 14px system-ui, sans-serif';
+        ctx.fillText(label, 976, y - 11);
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = '700 19px ui-monospace, monospace';
+        ctx.fillText(hex, 976, y + 12);
+      });
+      ctx.fillStyle = '#B9C4D5';
+      ctx.font = '600 14px system-ui, sans-serif';
+      ctx.fillText(room.biasLedOn ? 'LED brightness ' + led.recommendedBrightnessPct + '%' : 'Bias lighting off', 916, 439);
 
       // 5 Dominant HEX swatch strip
       const swY = 492;
@@ -1200,7 +1239,7 @@ if (root) {
       ctx.font = '600 14.5px ui-sans-serif, system-ui, sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
-      const specLine = `Win11 Accent ${currentBundle.osTheme.windows11AccentHex}  ·  macOS ${currentBundle.osTheme.macOsClosestAccent.name}  ·  Bias LED ${currentBundle.led.ambientBias.hex} (${currentBundle.led.ambientBias.rgbLabel})  ·  OLED ${currentOled.oledBlackPct.toFixed(1)}%`;
+      const specLine = `Windows RGB (${osTheme.windows11AccentRgb})  ·  Bias LED RGB (${led.ambientBias.rgbLabel})  ·  Keyboard RGB (${led.razerChroma.rgbLabel})`;
       ctx.fillText(specLine, 36, 619);
 
       ctx.fillStyle = '#9CA3AF';

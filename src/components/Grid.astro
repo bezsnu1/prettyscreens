@@ -53,6 +53,10 @@ const totalCount = rawItems.length;
 const featured = order === 'featured';
 const entries = ranked ?? (featured ? curateOrder(rawItems) : rawItems).slice(0, maxSsrItems).map((wp, rank) => ({ wp, rank }));
 const items = entries.map((e) => e.wp);
+// A portrait just after a short row of panoramas can still dominate the first screen.
+// Prioritize one visible candidate only. Home decides its own layout by device.
+const firstPortrait = items.slice(0, Math.min(pageSize, eagerCount + 2)).findIndex(wp => wp.data.height > wp.data.width);
+const priorityIndex = !deviceDefault && eagerCount > 0 ? Math.max(0, firstPortrait) : -1;
 const shownTotal = items.length + (moreSrc ? moreCount : 0);
 // Long lists: filters and sorting fetch the rest, so they search everything on this page, not a slice.
 const scope = filterable && totalCount > shownTotal ? await cardScope(new Set(rawItems.map((w) => w.id))) : undefined;
@@ -456,7 +460,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
     <div class="grid-box" data-grid-head-box>
       <div class="grid" data-grid-container data-grid-head data-density="balanced">
         {/* With deviceDefault the first SSR cards may be hidden for this device, so none are eager */}
-        {headCards.map(({ wp, rank, i, initialHidden }) => <WallpaperCard wp={wp} eager={!deviceDefault && i < eagerCount} lowPriority={i >= eagerCount} hidden={initialHidden} rank={rank} filterMeta={interactive} />)}
+        {headCards.map(({ wp, rank, i, initialHidden }) => <WallpaperCard wp={wp} eager={!deviceDefault && (i < eagerCount || i === priorityIndex)} highPriority={i === priorityIndex} lowPriority={i >= eagerCount} hidden={initialHidden} rank={rank} filterMeta={interactive} />)}
       </div>
     </div>
   )}
@@ -470,7 +474,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
   <div class="grid-box" data-grid-tail-box>
     <div class="grid" data-grid-container data-grid-tail data-density="balanced">
       {/* With deviceDefault the first SSR cards may be hidden for this device, so none are eager */}
-      {tailCards.map(({ wp, rank, i, initialHidden }) => <WallpaperCard wp={wp} eager={!deviceDefault && i < eagerCount} lowPriority={i >= eagerCount} hidden={initialHidden} rank={rank} filterMeta={interactive} />)}
+      {tailCards.map(({ wp, rank, i, initialHidden }) => <WallpaperCard wp={wp} eager={!deviceDefault && (i < eagerCount || i === priorityIndex)} highPriority={i === priorityIndex} lowPriority={i >= eagerCount} hidden={initialHidden} rank={rank} filterMeta={interactive} />)}
     </div>
   </div>
 
