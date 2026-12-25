@@ -2,7 +2,7 @@
 
 > **Data wygenerowania:** 2026-12-25 | **Branch:** `ag-demand-research`  
 > **Generator kalendarza:** [`scripts/wallpaper-factory/generate-editorial-calendar.mjs`](scripts/wallpaper-factory/generate-editorial-calendar.mjs) (testy: [`test/editorial-calendar.test.mjs`](test/editorial-calendar.test.mjs))  
-> **Harmonogram maszynowy JSON (12 miesięcy / 48 tygodni / 3 000 blueprintów / 150 paczek / 100 poradników):** [`scripts/wallpaper-factory/editorial_calendar_12m.json`](scripts/wallpaper-factory/editorial_calendar_12m.json)  
+> **Harmonogram maszynowy JSON (12 miesięcy / 48 tygodni / 3 000 blueprintów / 150 paczek / 107 poradników):** [`scripts/wallpaper-factory/editorial_calendar_12m.json`](scripts/wallpaper-factory/editorial_calendar_12m.json)  
 > **Źródła:** [`bestseller_blueprints.json`](scripts/wallpaper-factory/bestseller_blueprints.json) (`v5.0.0`, `3 000` blueprintów) + [`pack_catalog_ready.json`](scripts/wallpaper-factory/pack_catalog_ready.json) (`v3.0.0`, `150` paczek, `300` Pinów Pinterest)
 
 ---
@@ -14,7 +14,7 @@ Jednorazowa publikacja 3 000 obrazów zabija budżet indeksowania Google, marnuj
 Kalendarz dzieli całą fabrykę na **48 precyzyjnych tygodni produkcyjnych** (12 miesięcy × 4 fale tygodniowe):
 - **Stała kadencja SEO i RSS:** dokładnie **`250` blueprintów w każdym miesiącu** (`62–63` tygodniowo, średnio `~8,3` tapety dziennie) z zachowaniem pełnej proporcji 5 formatów co miesiąc (`75` Phone `9:16`, `62–63` Desktop 4K `16:9`, `45` Ultrawide `21:9`, `45` Dual `32:9`, `22–23` Triple `48:9` — **zero tabletów**).
 - **150 Multi-Device Setup Packs w cyklu rocznym:** **`12–13` paczek miesięcznie** (`3–4` paczki w każdy piątek), w tym **`2–3` flagowe paczki 5-formatowe miesięcznie** (łącznie `30` flagowych + `120` komercyjnych = wartość detaliczna `$990` + `300` unikalnych Pinów Pinterest).
-- **100% pokrycia 100 poradników SEO:** każdy ze **100 poradników** w `src/content/guides/` jest przypisany dokładnie raz do swojego najlepszego okna sezonowego (`8–9` poradników/miesiąc) do odświeżenia linków wewnętrznych, dodania nowych miniatur i podbicia affiliate (`RecommendedGear`).
+- **100% pokrycia 107 poradników SEO:** każdy ze **107 poradników** w `src/content/guides/` jest przypisany dokładnie raz do swojego najlepszego okna sezonowego (`8–9` poradników/miesiąc) do odświeżenia linków wewnętrznych, dodania nowych miniatur i podbicia affiliate (`RecommendedGear`).
 - **Twarda blokada nadmiaru zimy (Anti-Winter-Bloat):** obecny katalog ma już `35,3%` motywów zimowych/śnieżnych, dlatego cały rok 2027 dostarcza wyłącznie motywy całoroczne, wiosenno-letnio-jesienne, architektoniczne, deweloperskie i true-black OLED (w grudniu zamiast kolejnej zimowej chatki publikujemy kolekcjonerskie kintsugi OLED, kosmos i ciepły minimalizm dark-room).
 
 ---
@@ -494,7 +494,7 @@ Przed startem każdego miesiąca (`25.` dnia miesiąca poprzedzającego):
 - **Główne motory popytu:**
   - Highest monitor upgrade volume of the year (49" Odyssey G9 5120x1440, 32" 4K OLED, triple 27" QHD)
   - Peak digital-bundle conversion week (Black Friday / Cyber Monday anchor vault sale)
-  - High-CPM Q4 hardware affiliate window across 100 SEO guides (`RecommendedGear`)
+  - High-CPM Q4 hardware affiliate window across 100+ SEO guides (`RecommendedGear`)
 - **Polityka anty-zimowa:** Hardware-first positioning: bezel-safe 32:9 & 48:9 rigs, high-contrast OLED gaming/automotive/space panoramas, and zero generic holiday clutter.
 - **Kampania promocyjna / monetyzacja:** Black Friday / Cyber Monday Vault Event (150-Pack Studio Vault $99 + 30-Pack Flagship $49 + Amazon Affiliate push)
 - **Wolumen miesiąca:** **250 blueprintów** (`~8.3/dzień`; Phone `75`, Desktop 4K `63`, Ultrawide `45`, Dual 32:9 `45`, Triple 48:9 `22`), **13 Setup Packs** (3 flagowych + 10 komercyjnych, wartość detaliczna `$77`, **26 Pinów**), **145** AMOLED, **2** iOS Depth Effect.

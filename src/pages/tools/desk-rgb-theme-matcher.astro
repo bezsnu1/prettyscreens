@@ -445,6 +445,8 @@ const jsonLd = [
   }
   .dr-app :global(.dr-swatch) {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
     gap: 0.35rem;
     border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
     border-radius: 10px;
@@ -471,7 +473,7 @@ const jsonLd = [
   .dr-app :global(.dr-swatch-role) {
     font-size: 0.68rem;
     font-weight: 600;
-    opacity: 0.9;
+    opacity: 1;
     line-height: 1.2;
   }
   .dr-app :global(.dr-swatch-hex) {
@@ -481,10 +483,12 @@ const jsonLd = [
   }
   .dr-app :global(.dr-swatch-share) {
     font-size: 0.7rem;
-    opacity: 0.82;
+    opacity: 1;
   }
   .dr-app :global(.dr-swatch-meta) {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
     gap: 0.25rem;
   }
   .dr-app :global(.dr-mini-copy) {
@@ -500,10 +504,11 @@ const jsonLd = [
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    max-width: 100%;
   }
   .dr-app :global(.dr-mini-copy:hover) {
     color: var(--text, #f3f4f6);
-    border-color: rgba(255, 255, 255, 0.28);
+    border-color: var(--border-strong, rgba(255, 255, 255, 0.28));
   }
   .dr-side-title {
     margin: 0 0 0.7rem;
@@ -512,6 +517,8 @@ const jsonLd = [
   .dr-os-card,
   .dr-led-grid {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
     gap: 0.65rem;
   }
   .dr-app :global(.dr-os-row) {

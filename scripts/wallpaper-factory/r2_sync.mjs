@@ -127,6 +127,9 @@ export function maskSecret(val) {
 export function isBlockedPath(relPath) {
   const parts = String(relPath).replace(/\\/g, '/').split('/').filter(Boolean);
   if (!parts.length) return true;
+  for (const seg of parts) {
+    if (seg === '.' || seg === '..') return true;
+  }
   for (const seg of parts.slice(0, -1)) {
     if (BLOCKED_SEGMENTS.has(seg)) return true;
   }
@@ -498,7 +501,8 @@ export async function syncPull(client, prefix, localDir, { dryRun = false, concu
   for (const obj of remoteList) {
     const rel = normPrefix && obj.key.startsWith(normPrefix) ? obj.key.slice(normPrefix.length) : obj.key;
     if (!rel || rel.endsWith('/') || isBlockedPath(rel)) continue;
-    const destPath = path.join(outRoot, rel);
+    const destPath = path.resolve(outRoot, rel);
+    if (!destPath.startsWith(outRoot + path.sep)) continue;
     const localMatch = await fs
       .readFile(destPath)
       .then((buf) => buf.length === obj.size && crypto.createHash('md5').update(buf).digest('hex') === obj.etag)

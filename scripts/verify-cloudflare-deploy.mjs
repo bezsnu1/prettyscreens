@@ -98,11 +98,13 @@ export function extractHtmlDiagnostics(html) {
   }
 
   const astroCss = html.match(/href=["'](\/_astro\/[^"']+\.css)["']/i)?.[1] ?? null;
-  const webpAsset = html.match(/(?:src|srcset|href)=["']((?:\/|https?:\/\/[^"'\s]+)\/wallpapers\/[^"'\s,]+\.webp)["']/i)?.[1]
-    ?? html.match(/(?:src|srcset)=["'](\/[^"'\s,]+\.webp)["']/i)?.[1]
+  const webpAsset =
+    html.match(/(?:src|srcset|href)=["'][^"']*?((?:\/|https?:\/\/[^"'\s,]+)\/wallpapers\/[^"'\s,]+\.webp)(?=[\s,"'])/i)?.[1]
+    ?? html.match(/(?:src|srcset)=["'][^"']*?(\/[^"'\s,]+\.webp)(?=[\s,"'])/i)?.[1]
     ?? null;
-  const avifAsset = html.match(/(?:src|srcset)=["']((?:\/|https?:\/\/[^"'\s]+)\/wallpapers\/[^"'\s,]+\.avif)["']/i)?.[1]
-    ?? html.match(/(?:src|srcset)=["'](\/[^"'\s,]+\.avif)["']/i)?.[1]
+  const avifAsset =
+    html.match(/(?:src|srcset)=["'][^"']*?((?:\/|https?:\/\/[^"'\s,]+)\/wallpapers\/[^"'\s,]+\.avif)(?=[\s,"'])/i)?.[1]
+    ?? html.match(/(?:src|srcset)=["'][^"']*?(\/[^"'\s,]+\.avif)(?=[\s,"'])/i)?.[1]
     ?? null;
 
   return {

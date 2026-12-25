@@ -188,8 +188,18 @@ test('submitIndexNowBatches posts valid batched JSON payloads and retries HTTP 4
 });
 
 test('submit-indexnow.mjs CLI defaults safely to --dry-run and collectRecentWallpaperUrls works on active catalog', () => {
+  const retired = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'data', 'retired.json'), 'utf8')));
+  const expectedActive = fs
+    .readdirSync(path.join(ROOT, 'src', 'content', 'wallpapers'))
+    .filter((f) => f.endsWith('.json') && !retired.has(f.replace(/\.json$/, ''))).length;
+  assert.ok(expectedActive >= 786, `Expected >= 786 active wallpapers, got ${expectedActive}`);
+
   const recent = collectRecentWallpaperUrls(ROOT, { days: 3650 });
-  assert.ok(recent.recentWallpapersCount === 786, `Expected 786 active wallpapers, got ${recent.recentWallpapersCount}`);
+  assert.equal(
+    recent.recentWallpapersCount,
+    expectedActive,
+    `Expected ${expectedActive} active wallpapers, got ${recent.recentWallpapersCount}`,
+  );
 
   const out = execFileSync(
     process.execPath,

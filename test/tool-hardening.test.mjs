@@ -201,16 +201,33 @@ test('All 13 interactive tools enforce raster upload guards, ObjectURL cleanup, 
     const src = read(rel);
     assert.ok(src.includes('validateLocalImageFile'), `${rel} must validate local uploads via validateLocalImageFile`);
     assert.ok(
+      src.includes('validateDecodedImageDimensions'),
+      `${rel} must guard decoded dimensions against decompression bombs via validateDecodedImageDimensions`,
+    );
+    assert.ok(
       src.includes('createObjectUrlManager') || src.includes('revokeObjectURL'),
       `${rel} must clean up ObjectURLs to prevent memory leaks`,
     );
   }
+
+  // Verify print-dpi-checker calls 4-argument sanitizePixelDimParam(raw, fallback, min, max)
+  const printDpiSrc = read('src/scripts/print-dpi-checker.ts');
+  assert.equal(
+    /sanitizePixelDimParam\([^,]+,\s*64\s*,\s*32768\s*\)/.test(printDpiSrc),
+    false,
+    'print-dpi-checker.ts must pass 4 arguments (raw, fallback, min, max) to sanitizePixelDimParam',
+  );
+  assert.ok(printDpiSrc.includes(', 0, 64, 32768)'), 'print-dpi-checker.ts should pass fallback=0, min=64, max=32768');
 
   // WCAG AA focus-visible and Light Mode contrast guards
   const toolsCss = read('src/styles/tools.css');
   assert.equal(/\.split-picker-search:focus\s*\{\s*outline:\s*none;/.test(toolsCss), false, 'tools.css must not strip focus outline');
   assert.ok(toolsCss.includes('.split-picker-search:focus-visible'), 'tools.css should style .split-picker-search:focus-visible');
   assert.ok(toolsCss.includes('.vb-canvas:focus-visible'), 'tools.css should style .vb-canvas:focus-visible');
+
+  const makerAstro = read('src/components/Maker.astro');
+  assert.equal(/\.mk-search:focus\s*\{[^}]*outline:\s*none/.test(makerAstro), false, 'Maker.astro must not strip focus outline on .mk-search');
+  assert.equal(/textarea:focus[^{]*\{[^}]*outline:\s*none/.test(makerAstro), false, 'Maker.astro must not strip focus outline on inputs/textarea');
 
   for (const rel of [
     'src/pages/tools/multi-monitor-cropper.astro',
@@ -221,9 +238,11 @@ test('All 13 interactive tools enforce raster upload guards, ObjectURL cleanup, 
     assert.ok(read(rel).includes("html[data-theme='light']"), `${rel} missing Light Mode WCAG AA contrast overrides`);
   }
 
-  // Keyboard accessibility on interactive crop canvases
+  // Keyboard accessibility on interactive crop & collage canvases
   assert.ok(read('src/pages/tools/multi-monitor-cropper.astro').includes('tabindex="0"'));
   assert.ok(read('src/scripts/custom-cropper.ts').includes("addEventListener('keydown'"));
   assert.ok(read('src/pages/tools/depth-effect-crop-checker.astro').includes('tabindex="0"'));
   assert.ok(read('src/pages/tools/depth-effect-crop-checker.astro').includes("addEventListener('keydown'"));
+  assert.ok(read('src/pages/tools/vision-board-2027.astro').includes('tabindex="0"'));
+  assert.ok(read('src/scripts/vision-board.ts').includes("addEventListener('keydown'"));
 });

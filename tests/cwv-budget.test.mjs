@@ -200,5 +200,13 @@ test('Built dist/sitemap-index.xml is valid, sharded for 5,000+ wallpapers, and 
   const imgXml = fs.readFileSync(imgSitemapPath, 'utf8');
   assert.match(imgXml, /xmlns:image="http:\/\/www\.google\.com\/schemas\/sitemap-image\/1\.1"/);
   const imgPageUrls = parseLocUrlsFromXml(imgXml);
-  assert.equal(imgPageUrls.length, 786, `Expected 786 active wallpapers in sitemap-images.xml, got ${imgPageUrls.length}`);
+  const expectedActive = fs
+    .readdirSync(path.join(ROOT, 'src', 'content', 'wallpapers'))
+    .filter((f) => f.endsWith('.json') && !retired.has(f.replace(/\.json$/, ''))).length;
+  assert.ok(expectedActive >= 786, `Expected >= 786 active wallpapers, got ${expectedActive}`);
+  assert.equal(
+    imgPageUrls.length,
+    expectedActive,
+    `Expected ${expectedActive} active wallpapers in sitemap-images.xml, got ${imgPageUrls.length}`,
+  );
 });

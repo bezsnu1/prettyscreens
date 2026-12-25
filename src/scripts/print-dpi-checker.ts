@@ -472,8 +472,8 @@ if (root) {
 
   // Pixel input & 4K/5K/8K preset controls
   const applyManualPixels = () => {
-    const w = sanitizePixelDimParam(widthInEl?.value || '', 64, 32768);
-    const h = sanitizePixelDimParam(heightInEl?.value || '', 64, 32768);
+    const w = sanitizePixelDimParam(widthInEl?.value || '', 0, 64, 32768);
+    const h = sanitizePixelDimParam(heightInEl?.value || '', 0, 64, 32768);
     if (!w || !h) return;
     imgW = w;
     imgH = h;
@@ -488,8 +488,8 @@ if (root) {
   resPresetGroup?.addEventListener('click', (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-pdc-w]');
     if (!btn) return;
-    const w = sanitizePixelDimParam(btn.dataset.pdcW || '', 64, 32768);
-    const h = sanitizePixelDimParam(btn.dataset.pdcH || '', 64, 32768);
+    const w = sanitizePixelDimParam(btn.dataset.pdcW || '', 0, 64, 32768);
+    const h = sanitizePixelDimParam(btn.dataset.pdcH || '', 0, 64, 32768);
     if (!w || !h) return;
     imgW = w;
     imgH = h;
@@ -581,7 +581,7 @@ if (root) {
     const filter = filterSelect?.value || 'all';
     if (q || filter !== 'all') await ensureCatalogLoaded();
     if (!fullCatalog) {
-      renderPickerCards(initialSamples, `Showing ${initialSamples.length} curated picks — type to search all 786 wallpapers`);
+      renderPickerCards(initialSamples, `Showing ${initialSamples.length} curated picks — type to search the full gallery`);
       return;
     }
     const tokens = q.split(/\s+/).filter(Boolean);
@@ -623,13 +623,13 @@ if (root) {
 
   // Boot with sanitized ?slug= or ?w=&h= deep-links
   const boot = async () => {
-    renderPickerCards(initialSamples, `Showing ${initialSamples.length} curated picks — type to search all 786 wallpapers`);
+    renderPickerCards(initialSamples, `Showing ${initialSamples.length} curated picks — type to search the full gallery`);
     const params = new URLSearchParams(window.location.search);
     const slugParam = sanitizeSlugParam(params.get('slug'));
-    const wParam = sanitizePixelDimParam(params.get('w'), 64, 32768);
-    const hParam = sanitizePixelDimParam(params.get('h'), 64, 32768);
+    const wParam = sanitizePixelDimParam(params.get('w'), 0, 64, 32768);
+    const hParam = sanitizePixelDimParam(params.get('h'), 0, 64, 32768);
 
-    if (wParam && hParam && !slugParam) {
+    if (params.has('w') && params.has('h') && wParam && hParam && !slugParam) {
       imgW = wParam;
       imgH = hParam;
       isCustomDimensionsOnly = true;

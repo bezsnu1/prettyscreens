@@ -10,13 +10,13 @@
 
 ## 1. Architektura przychodu: od darmowego ruchu SEO/Pinterest do płatnych Setup Packs
 
-`prettyscreens.com` ma kompletną infrastrukturę pod wielokanałową monetyzację (**100 poradników SEO**, **0 orphan pages**, **13 darmowych narzędzi przeglądarkowych zero-upload**, **3 000 zwalidowanych blueprintów**, **150 spójnych pakietów Multi-Device**, **12-miesięczny kalendarz Drip-Feed**), przy wyłączonych obecnie przełącznikach w [`src/site.config.mjs`](src/site.config.mjs) (`premiumEnabled: false`, `supportUrl: ''`, `affiliateTag: ''`, `adsenseClient: ''`).
+`prettyscreens.com` ma kompletną infrastrukturę pod wielokanałową monetyzację (**107 poradników SEO**, **0 orphan pages**, **13 darmowych narzędzi przeglądarkowych zero-upload**, **3 000 zwalidowanych blueprintów**, **150 spójnych pakietów Multi-Device**, **12-miesięczny kalendarz Drip-Feed**), przy wyłączonych obecnie przełącznikach w [`src/site.config.mjs`](src/site.config.mjs) (`premiumEnabled: false`, `supportUrl: ''`, `affiliateTag: ''`, `adsenseClient: ''`).
 
 | Filar | Platforma / Przełącznik | Kiedy włączyć | Szacowany model przychodu |
 | :--- | :--- | :--- | :--- |
 | **1. Multi-Device Setup Packs (Główny)** | **Lemon Squeezy** (`premiumEnabled: true` + `buyUrl`) | **Tydzień 1** (od pierwszych paczek Wave 1 / Stycznia) | `$4–$9` za paczkę + upsell `$15` (3-Pack) / `$49` (30 Flagship) / `$99` (150-Pack Studio Vault); VAT/podatki rozlicza Lemon Squeezy jako Merchant of Record |
 | **2. Impulse Shop & Napiwki** | **Ko-fi Shop** (`supportUrl: 'https://ko-fi.com/...'`) | **Tydzień 1** (równolegle z Lemon Squeezy) | PWYW `$3+` / `$4+` / `$6+` dla paczek 3–5 formatowych + przycisk „Support” po pobraniu darmowej tapety |
-| **3. Affiliate w 100 poradnikach** | **Amazon Associates** (`affiliateTag`) | **Tydzień 2** | Blok `RecommendedGear` (ramiona 49", kable DP 2.1 / HDMI 2.1, lightbary, kalibratory OLED, podstawki MagSafe) działa już automatycznie w poradnikach |
+| **3. Affiliate w 107 poradnikach** | **Amazon Associates** (`affiliateTag`) | **Tydzień 2** | Blok `RecommendedGear` (ramiona 49", kable DP 2.1 / HDMI 2.1, lightbary, kalibratory OLED, podstawki MagSafe) działa już automatycznie w poradnikach |
 | **4. Reklamy display (lekki format)** | **Google AdSense** (`adsenseClient`) | **Gdy ruch > 10k sesji/mies.** | Zgody CMP gotowe w [`docs/CONSENT_CMP.md`](docs/CONSENT_CMP.md); nie włączać wcześniej, żeby nie obniżać konwersji pierwszych paczek |
 
 ---

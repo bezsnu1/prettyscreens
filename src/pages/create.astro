@@ -7,29 +7,27 @@ import Maker from '../components/Maker.astro';
 import ToolsSwitcher from '../components/ToolsSwitcher.astro';
 import ToolSeoArticle from '../components/ToolSeoArticle.astro';
 import { SITE } from '../site.config.mjs';
+import { buildWebApplicationJsonLd } from '../lib/seo-mesh';
 import { makerSources } from '../lib/maker-sources';
 
 const seoEntry = (await getEntry('toolCopy', 'create-wallpaper-maker'))!;
 const sources = await makerSources();
-const pageUrl = new URL('/create/', Astro.site).href;
 const jsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
+  buildWebApplicationJsonLd(Astro.site, {
+    path: '/create/',
     name: `${SITE.name} Wallpaper Maker`,
-    url: pageUrl,
     applicationCategory: 'DesignApplication',
     operatingSystem: 'Any (web browser)',
-    isAccessibleForFree: true,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    publisher: {
-      '@type': 'Organization',
-      name: SITE.name,
-      url: new URL('/', Astro.site).href,
-    },
     description:
       'Make your own wallpaper: pick a photo, a soft color or your own picture, add words in a clean style and download it sized for your phone, tablet, 4K monitor, ultrawide or two monitors.',
-  },
+    relatedLinks: [
+      { href: '/tools/multi-monitor-cropper/', label: 'Custom Multi-Monitor Studio' },
+      { href: '/tools/desk-rgb-theme-matcher/', label: 'Desk RGB LED & OS Theme Matcher' },
+      { href: '/tools/print-dpi-checker/', label: 'Print & Poster DPI Checker' },
+      { href: '/tools/lock-screen-preview/', label: 'Lock Screen Preview' },
+      { href: '/4k/', label: 'True 4K UHD Wallpapers' },
+    ],
+  }),
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',

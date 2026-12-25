@@ -811,7 +811,7 @@ const MOBILE_SIZES = [
     border: 1px solid var(--border); background: var(--bg); color: var(--text);
     font: inherit; font-size: 0.88rem; box-sizing: border-box;
   }
-  .mk-search:focus { border-color: var(--brand, #0071e3); outline: none; }
+  .mk-search:focus-visible { border-color: var(--brand, #0071e3); outline: 2px solid var(--brand, #0071e3); outline-offset: 2px; }
   .mk-chip-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
   .mk-chip {
     min-height: 32px; padding: 0 0.75rem; border-radius: 999px;
@@ -859,7 +859,7 @@ const MOBILE_SIZES = [
     font: inherit; font-size: 0.92rem; box-sizing: border-box;
     transition: border-color 0.16s var(--ease);
   }
-  .mk-card textarea:focus, .mk-field input:not([type='range']):not([type='color']):focus { border-color: var(--brand, #0071e3); outline: none; }
+  .mk-card textarea:focus-visible, .mk-field input:not([type='range']):not([type='color']):focus-visible { border-color: var(--brand, #0071e3); outline: 2px solid var(--brand, #0071e3); outline-offset: 2px; }
   .mk-card textarea { resize: vertical; line-height: 1.4; }
   .mk-field { display: grid; gap: 0.24rem; font-size: 0.82rem; color: var(--muted); min-width: 0; }
   .mk-field input[type='range'] { width: 100%; min-height: 32px; accent-color: var(--brand, #0071e3); margin: 0; }

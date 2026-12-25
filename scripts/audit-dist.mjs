@@ -324,7 +324,8 @@ for (const file of htmlFiles) {
   if (/<ins\b[^>]*class="[^"]*\badsbygoogle\b[^"]*"[^>]*data-ad-slot=""/i.test(html)) {
     errors.push(`Empty AdSense data-ad-slot="" rendered in ${rel}`);
   }
-  if ((rel === '404.html' || rel === 'saved/index.html' || rel === 'search/index.html') && html.includes('adsbygoogle.js')) {
+  const distRel = rel.replace(/^dist\//, '');
+  if ((distRel === '404.html' || distRel === 'saved/index.html' || distRel === 'search/index.html') && html.includes('adsbygoogle.js')) {
     errors.push(`AdSense script must not load on utility/error page ${rel}`);
   }
 }

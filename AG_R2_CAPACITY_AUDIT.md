@@ -25,7 +25,7 @@
 
 ---
 
-## 2. Rozkład przestrzeni według formatu ekranu (786 aktywnych tapet)
+## 2. Rozkład przestrzeni według formatu ekranu (794 aktywnych tapet)
 
 | Format | Liczba tapet | Pliki / tapetę | Łączny rozmiar | Średnio / tapetę | Udział |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -37,7 +37,7 @@
 
 ---
 
-## 3. Rozkład według roli pliku w R2 (786 aktywnych tapet)
+## 3. Rozkład według roli pliku w R2 (794 aktywnych tapet)
 
 | Rola pliku | Liczba plików | Łączny rozmiar | Średni rozmiar pliku | Udział |
 | --- | ---: | ---: | ---: | ---: |
@@ -82,7 +82,7 @@
 
 | Skala katalogu | Stan obecny (GB / koszt) | Hybryda WebP wtórne (GB / koszt) | Pełny WebP Q90 (GB / koszt) | Master AVIF + 1 JPG (GB / koszt) |
 | ---: | ---: | ---: | ---: | ---: |
-| **786 tapet** | 2.64 GB ($0.00) | 1.76 GB ($0.00) | 1.58 GB ($0.00) | 1.20 GB ($0.00) |
+| **794 tapet** | 2.66 GB ($0.00) | 1.78 GB ($0.00) | 1.59 GB ($0.00) | 1.21 GB ($0.00) |
 | **1,500 tapet** | 4.56 GB ($0.00) | 3.27 GB ($0.00) | 2.93 GB ($0.00) | 2.20 GB ($0.00) |
 | **2,500 tapet** | 7.25 GB ($0.00) | 5.39 GB ($0.00) | 4.81 GB ($0.00) | 3.61 GB ($0.00) |
 | **5,000 tapet** | 13.97 GB ($0.06) | 10.68 GB ($0.01) | 9.53 GB ($0.00) | 7.13 GB ($0.00) |

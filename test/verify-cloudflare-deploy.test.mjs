@@ -36,7 +36,8 @@ function buildMockHtml(baseUrl, route) {
 </head>
 <body>
   <picture>
-    <source type="image/avif" srcset="/wallpapers/sample/thumb.avif">
+    <source type="image/avif" srcset="/wallpapers/sample/hero-900.avif 900w, /wallpapers/sample/hero-1200.avif 1200w">
+    <source type="image/webp" srcset="/wallpapers/sample/hero-900.webp 900w, /wallpapers/sample/thumb.webp 600w">
     <img src="/wallpapers/sample/thumb.webp" alt="Sample wallpaper">
   </picture>
 </body>
@@ -168,8 +169,8 @@ test('extractHtmlDiagnostics parses canonical, description, JSON-LD, and asset U
   assert.equal(diag.jsonLdCount, 1);
   assert.deepEqual(diag.jsonLdErrors, []);
   assert.equal(diag.astroCss, '/_astro/global.abc123.css');
-  assert.equal(diag.webpAsset, '/wallpapers/sample/thumb.webp');
-  assert.equal(diag.avifAsset, '/wallpapers/sample/thumb.avif');
+  assert.equal(diag.webpAsset, '/wallpapers/sample/hero-900.webp');
+  assert.equal(diag.avifAsset, '/wallpapers/sample/hero-900.avif');
 });
 
 test('verifyDeployment passes 100% against compliant Cloudflare Workers mock server', async () => {

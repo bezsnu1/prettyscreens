@@ -1,5 +1,5 @@
 // Shared client-side security, file validation, XSS sanitization, ObjectURL lifecycle,
-// and Canvas performance helpers used across all 12 PrettyScreens browser tools.
+// and Canvas performance helpers used across all 13 PrettyScreens browser tools.
 
 export const MAX_LOCAL_IMAGE_BYTES = 25 * 1024 * 1024; // 25 MB hard cap to prevent browser OOM / DoS
 export const MAX_IMAGE_EDGE_PX = 16384;

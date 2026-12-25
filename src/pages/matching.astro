@@ -20,8 +20,11 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
+    '@id': `${abs('/matching/')}#collection`,
     name: 'Matching desktop and phone wallpapers',
     url: abs('/matching/'),
+    isPartOf: { '@id': `${abs('/')}#website` },
+    publisher: { '@id': `${abs('/')}#organization` },
     hasPart: sets.flatMap(({ desktop, phone }) =>
       [desktop, phone].map((w) => ({ '@type': 'ImageObject', name: w.data.title, url: abs(`/wallpaper/${w.id}/`) })),
     ),

@@ -130,13 +130,24 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
+    '@id': `${pageUrl}#app`,
     name: '2027 Vision Board Wallpaper Maker',
     url: pageUrl,
+    description:
+      'Create a crisp 2027 vision board wallpaper for iPhone, Android, or 4K desktop in your browser. Mix your photos with 4K picks—zero uploads or watermarks.',
     applicationCategory: 'DesignApplication',
     operatingSystem: 'Any (web browser)',
+    inLanguage: 'en',
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
+    publisher: { '@type': 'Organization', '@id': `${new URL('/', Astro.site).href}#organization`, name: SITE.name, url: new URL('/', Astro.site).href },
+    isPartOf: { '@id': `${new URL('/', Astro.site).href}#website` },
+    isRelatedTo: [
+      { '@type': 'WebPage', name: 'Wallpaper Maker', url: new URL('/create/', Astro.site).href },
+      { '@type': 'WebPage', name: '2027 Calendar Wallpaper Maker', url: new URL('/calendar/', Astro.site).href },
+      { '@type': 'WebPage', name: 'Lock Screen Preview', url: new URL('/tools/lock-screen-preview/', Astro.site).href },
+      { '@type': 'WebPage', name: 'Minimalist Wallpapers', url: new URL('/minimal/', Astro.site).href },
+    ],
   },
   {
     '@context': 'https://schema.org',
@@ -201,10 +212,10 @@ const jsonLd = [
         </div>
 
         <div class="vb-stage" id="vb-stage">
-          <canvas id="vb-canvas" class="vb-canvas" width="660" height="1434" role="img" aria-label="2027 vision board wallpaper preview"></canvas>
+          <canvas id="vb-canvas" class="vb-canvas" width="660" height="1434" tabindex="0" role="img" aria-label="2027 vision board wallpaper preview. Click or press arrow keys to select a tile."></canvas>
           <div class="vb-stage-foot">
             <span id="vb-slot-meta">Tile 1 of 6 selected</span>
-            <span class="muted">Click any tile or drop photos to replace</span>
+            <span class="muted">Click any tile, use arrow keys, or drop photos to replace</span>
           </div>
         </div>
       </div>

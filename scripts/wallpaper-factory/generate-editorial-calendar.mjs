@@ -299,7 +299,7 @@ export const MONTH_DEFINITIONS = [
     search_intent_drivers: [
       'Highest monitor upgrade volume of the year (49" Odyssey G9 5120x1440, 32" 4K OLED, triple 27" QHD)',
       'Peak digital-bundle conversion week (Black Friday / Cyber Monday anchor vault sale)',
-      'High-CPM Q4 hardware affiliate window across 100 SEO guides (`RecommendedGear`)',
+      'High-CPM Q4 hardware affiliate window across 100+ SEO guides (`RecommendedGear`)',
     ],
     anti_winter_policy:
       'Hardware-first positioning: bezel-safe 32:9 & 48:9 rigs, high-contrast OLED gaming/automotive/space panoramas, and zero generic holiday clutter.',

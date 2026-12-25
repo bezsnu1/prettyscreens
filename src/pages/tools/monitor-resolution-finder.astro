@@ -587,16 +587,25 @@ const jsonLd = [
     font-weight: 600;
     color: var(--brand-link, #60a5fa);
   }
+  .mrf-select {
+    width: 100%;
+    max-width: 100%;
+  }
+  .mrf-dual-box,
+  .mrf-dual-head {
+    min-width: 0;
+    max-width: 100%;
+  }
   @media (max-width: 900px) {
     .mrf-grid,
     .mrf-pair-workspace {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
   @media (max-width: 560px) {
     .mrf-fields,
     .mrf-metrics-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

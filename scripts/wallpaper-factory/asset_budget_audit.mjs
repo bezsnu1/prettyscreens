@@ -320,7 +320,7 @@ export function runAssetBudgetAudit(rootDir = DEFAULT_ROOT) {
   const scenarios = [
     {
       id: 'current-as-is',
-      name: 'Stan obecny (JPG downloads + WebP/AVIF UI + 393 retired)',
+      name: `Stan obecny (JPG downloads + WebP/AVIF UI + ${retiredSlugsCount} retired)`,
       perWpBytes: currentPerWpBytes,
       currentTotalBytes: totalR2Bytes,
       immediateSavingsBytes: 0,
@@ -328,7 +328,7 @@ export function runAssetBudgetAudit(rootDir = DEFAULT_ROOT) {
     },
     {
       id: 'quick-win-prune-retired',
-      name: 'Quick Win 1: Usunięcie ciężkich JPG dla 393 retired (zostają same miniatury)',
+      name: `Quick Win 1: Usunięcie ciężkich JPG dla ${retiredSlugsCount} retired (zostają same miniatury)`,
       perWpBytes: currentPerWpBytes,
       currentTotalBytes: totalR2Bytes - savingsPruneRetiredDownloads,
       immediateSavingsBytes: savingsPruneRetiredDownloads,
@@ -364,7 +364,7 @@ export function runAssetBudgetAudit(rootDir = DEFAULT_ROOT) {
   ];
 
   // Scaling forecast at key catalog milestones
-  const milestones = [786, 1500, 2500, 5000, 10000];
+  const milestones = [activeCount, 1500, 2500, 5000, 10000];
   const scaleForecast = milestones.map((count) => {
     const currentBytes = retiredTotalBytes + count * currentPerWpBytes;
     const hybridBytes = (retiredTotalBytes - retiredDownloadBytes) + count * optPrunedAndWebpSecondaryPerWpBytes;
@@ -487,11 +487,11 @@ export function renderAuditMarkdown(report) {
     `1. **Darmowy limit 10 GB R2 ma jeszcze duży zapas (${formatGBDecimal(s.freeTierRemainingBytesDecimal)} wolne):** przy obecnym profilu (**${formatMB(s.activePerWallpaper.avgBytes)}/tapetę**) w darmowym pakiecie \$0/mies. zmieści się jeszcze **${report.scenarios[0].maxActiveIn10GbFreeTier.toLocaleString('en-US')}** aktywnych tapet (ok. **${(report.scenarios[0].maxActiveIn10GbFreeTier - c.activeWallpapers).toLocaleString('en-US')}** nowych tapet ponad obecne ${c.activeWallpapers}).`,
     `2. **Pliki JPG do pobrania zajmują ${((s.activeDownloadBytes / s.activeTotalBytes) * 100).toFixed(1)}% przestrzeni aktywnej (${formatMB(s.activeDownloadBytes)}):** same miniatury i podglądy AVIF są ultralekkie, podczas gdy wielorozdzielczościowe kopie JPEG (\`3840×2160\`, \`2560×1440\`, \`1920×1080\`, warianty telefonowe) dominują budżet.`,
     `3. **Natychmiastowy „Quick Win” bez żadnej straty dla użytkowników:** usunięcie ciężkich plików pobierania dla ${c.retiredWallpapers} wycofanych (\`noindex\`) tapet z \`retired.json\` (zostawiając lekkie \`thumb\`/\`preview\`) zwalnia od ręki **${formatMB(s.retiredDownloadBytes)}** w R2.`,
-    `4. **AVIF bije WebP na żywym katalogu o ${ec.previewAvifSavingsPct}% na podglądach (${formatMB(ec.previewAvifBytes)} vs ${formatMB(ec.previewWebpBytes)}) i ${ec.thumbAvifSavingsPct}% na miniaturach (${formatMB(ec.thumbAvifBytes)} vs ${formatMB(ec.thumbWebpBytes)}):** wygaszenie dublowanego \`preview.webp\` oszczędza kolejne **${formatMB(ec.previewWebpBytes)}** (ok. 7.2% aktywnej wagi).`,
+    `4. **AVIF bije WebP na żywym katalogu o ${ec.previewAvifSavingsPct}% na podglądach (${formatMB(ec.previewAvifBytes)} vs ${formatMB(ec.previewWebpBytes)}) i ${ec.thumbAvifSavingsPct}% na miniaturach (${formatMB(ec.thumbAvifBytes)} vs ${formatMB(ec.thumbWebpBytes)}):** wygaszenie dublowanego \`preview.webp\` oszczędza kolejne **${formatMB(ec.previewWebpBytes)}** (ok. ${((ec.previewWebpBytes / s.activeTotalBytes) * 100).toFixed(1)}% aktywnej wagi).`,
     '',
     '---',
     '',
-    '## 2. Rozkład przestrzeni według formatu ekranu (786 aktywnych tapet)',
+    `## 2. Rozkład przestrzeni według formatu ekranu (${c.activeWallpapers} aktywnych tapet)`,
     '',
     '| Format | Liczba tapet | Pliki / tapetę | Łączny rozmiar | Średnio / tapetę | Udział |',
     '| --- | ---: | ---: | ---: | ---: | ---: |',
@@ -502,7 +502,7 @@ export function renderAuditMarkdown(report) {
     '',
     '---',
     '',
-    '## 3. Rozkład według roli pliku w R2 (786 aktywnych tapet)',
+    `## 3. Rozkład według roli pliku w R2 (${c.activeWallpapers} aktywnych tapet)`,
     '',
     '| Rola pliku | Liczba plików | Łączny rozmiar | Średni rozmiar pliku | Udział |',
     '| --- | ---: | ---: | ---: | ---: |',
@@ -557,7 +557,7 @@ export function renderAuditMarkdown(report) {
     '',
     '## 7. Rekomendowany plan wdrożenia (bez psucia SEO ani linków)',
     '',
-    '1. **Natychmiast (0 ryzyka):** Oczyścić na R2 niepotrzebne ciężkie pliki `*-original.jpg` / `*-3840x2160.jpg` / `pin.jpg` z 393 stron `retired.json` (oszczędność **' +
+    `1. **Natychmiast (0 ryzyka):** Oczyścić na R2 niepotrzebne ciężkie pliki \`*-original.jpg\` / \`*-3840x2160.jpg\` / \`pin.jpg\` z ${c.retiredWallpapers} stron \`retired.json\` (oszczędność **` +
       formatMB(s.retiredDownloadBytes) +
       '**), pozostawiając `thumb` + `preview` pod istniejące noindex URL.',
     '2. **Przy zbliżaniu się do 2 500–3 000 tapet:** Przejść na **WebP Q88** dla wariantów wtórnych (`2560×1440`, `1920×1080`, warianty telefonowe) oraz zrezygnować z dublowania `preview.webp` (AVIF obsługuje już >96% przeglądarek, oszczędność łączna podnosi darmowy limit R2 do **' +
