@@ -116,6 +116,14 @@ const palette: ToolItem = {
   desc: 'Get the five main colors of any picture as codes for your desk lights, Windows accent color or design work.',
   icon: '<circle cx="12" cy="12" r="8.5"/><g fill="currentColor"><circle cx="9.2" cy="10" r="1.1"/><circle cx="14.5" cy="9.5" r="1.1"/><circle cx="15.2" cy="14.2" r="1.1"/><circle cx="9.5" cy="14.8" r="1.1"/></g>',
 };
+const monitorPpiFinder: ToolItem = {
+  href: '/tools/monitor-resolution-finder/',
+  name: 'Monitor PPI & Ideal Wallpaper Resolution Finder',
+  short: 'Monitor PPI Finder',
+  line: 'PPI, Retina distance, HiDPI size & Day/Night pairs',
+  desc: 'Pick any monitor or phone diagonal and resolution to calculate exact PPI, Retina viewing distance, blur-free HiDPI wallpaper size, and matched Day/Night OLED pairs.',
+  icon: '<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20h7M12 16.5v3.5M6.5 8.5h4M6.5 12h7M15.5 8.5l2 2-2 2"/>',
+};
 const screenSize: ToolItem = {
   href: '/tools/screen-resolution/',
   name: 'Screen Size Finder',
@@ -128,7 +136,7 @@ const screenSize: ToolItem = {
 export const TOOL_GROUPS: ToolGroup[] = [
   { id: 'make', title: 'Make your own wallpaper', lead: 'Start from our pictures or your own photo.', tools: [maker, quotes, calendar, visionBoard] },
   { id: 'phone', title: 'Check it on your phone', lead: 'See the result before you download it.', tools: [lockScreen, depth, amoled] },
-  { id: 'desk', title: 'Set up your desk', lead: 'For one, two, three or mixed screens.', tools: [customCropper, deskRgbMatcher, splitter, organizer, palette, screenSize] },
+  { id: 'desk', title: 'Set up your desk', lead: 'For one, two, three or mixed screens.', tools: [customCropper, deskRgbMatcher, monitorPpiFinder, splitter, organizer, palette, screenSize] },
 ];
 
 /** The splitter, already set up for a common desk. */
@@ -140,4 +148,4 @@ export const SPLITTER_SETUPS = [
 ];
 
 /** Header menu. The maker has its own Create button there. */
-export const MENU_TOOLS: ToolItem[] = [customCropper, deskRgbMatcher, splitter, lockScreen, calendar, visionBoard, palette, amoled, depth, organizer, screenSize];
+export const MENU_TOOLS: ToolItem[] = [customCropper, deskRgbMatcher, monitorPpiFinder, splitter, lockScreen, calendar, visionBoard, palette, amoled, depth, organizer, screenSize];

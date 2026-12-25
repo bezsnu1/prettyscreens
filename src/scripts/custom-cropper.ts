@@ -963,14 +963,37 @@ if (root) {
     for (const u of objectUrls) URL.revokeObjectURL(u);
   });
 
-  // Boot initial studio state (supporting deep-links like ?slug=<wallpaper-slug> from Desk RGB Matcher)
+  // Boot initial studio state (supporting deep-links: ?w=2560&h=1440&label=...&kind=... and ?slug=<wallpaper-slug>)
   const bootStudio = async () => {
+    const params = new URLSearchParams(window.location.search);
+    const paramW = Number(params.get('w'));
+    const paramH = Number(params.get('h'));
+    if (Number.isFinite(paramW) && Number.isFinite(paramH) && paramW >= 320 && paramH >= 320) {
+      const w = clampScreenDim(paramW, 2560);
+      const h = clampScreenDim(paramH, 1440);
+      const kind: ScreenKind = params.get('kind') === 'phone' || (h > w && w <= 1600) ? 'phone' : 'desktop';
+      const customLabel = (params.get('label') || `${w}×${h}`).trim().slice(0, 28) || `${w}×${h}`;
+      activePresetId = 'custom';
+      screens = [
+        {
+          id: 's1',
+          label: customLabel,
+          width: w,
+          height: h,
+          kind,
+          bezelRightPx: 0,
+          offsetY: 0,
+        },
+      ];
+      globalBezelPx = 0;
+    }
+
     updatePresetButtons();
     syncControlReadouts();
     renderScreensEditor();
     renderPickerCards(initialSamples, `Showing ${initialSamples.length} curated picks — type to search all 786 wallpapers`);
 
-    const slugParam = new URLSearchParams(window.location.search).get('slug')?.trim() || '';
+    const slugParam = params.get('slug')?.trim() || '';
     if (slugParam) {
       const direct = initialSamples.find((s) => s.slug === slugParam);
       if (direct) {
