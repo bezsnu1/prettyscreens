@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Automated Multi-Device Setup Pack Bundler & Storefront Catalog Generator for PrettyScreens.com
-// Reads scripts/wallpaper-factory/bestseller_blueprints.json (100 setup packs) and outputs
+// Reads scripts/wallpaper-factory/bestseller_blueprints.json (150 setup packs) and outputs
 // scripts/wallpaper-factory/pack_catalog_ready.json (plus optional local ZIP-ready staging folders).
 
 import fs from 'node:fs/promises';
@@ -99,24 +99,24 @@ export const BUNDLE_UPSELL_TIERS = [
     positioning: 'Ideal checkout upsell for desk-setup enthusiasts rotating daylight + night OLED + weekend packs.',
   },
   {
-    tier_id: 'bundle-20-flagship-collection',
-    name: 'Complete 20-Pack Flagship Collection (100 Masters, All 5 Formats)',
-    price_usd: 39,
-    price_display: '$39',
-    compare_at_usd: 180,
-    savings_pct: 78,
+    tier_id: 'bundle-30-flagship-collection',
+    name: 'Complete 30-Pack Flagship Collection (150 Masters, All 5 Formats)',
+    price_usd: 49,
+    price_display: '$49',
+    compare_at_usd: 270,
+    savings_pct: 82,
     channels: ['Lemon Squeezy', 'Ko-fi'],
-    positioning: 'All 20 flagship 5-format packs (Phone 9:16 through Triple 48:9) in one studio archive.',
+    positioning: 'All 30 flagship 5-format packs (Phone 9:16 through Triple 48:9) in one studio archive.',
   },
   {
-    tier_id: 'bundle-100-studio-vault',
-    name: 'PrettyScreens Complete 100-Pack Studio Vault (380 Native Masters)',
-    price_usd: 79,
-    price_display: '$79',
-    compare_at_usd: 660,
-    savings_pct: 88,
+    tier_id: 'bundle-150-studio-vault',
+    name: 'PrettyScreens Complete 150-Pack Studio Vault (570 Native Masters)',
+    price_usd: 99,
+    price_display: '$99',
+    compare_at_usd: 990,
+    savings_pct: 90,
     channels: ['Lemon Squeezy'],
-    positioning: 'Anchor lifetime archive unlocking all 100 Multi-Device Setup Packs, pre-split bezel sets, and HEX desk palettes.',
+    positioning: 'Anchor lifetime archive unlocking all 150 Multi-Device Setup Packs, pre-split bezel sets, and HEX desk palettes.',
   },
 ];
 
@@ -484,7 +484,7 @@ export function buildStorefrontListings(pack, resolutions, pricing, palette, zip
       shop_title: `${baseName} (${pack.format_count}-Format Setup Pack)`,
       summary: `${pack.format_count} native lossless PNGs (${resolutions.map((r) => r.master_resolution).join(', ')}) + HEX desk palette.`,
       markdown_description: kofiMarkdown,
-      pwyw_note: `Suggested minimum ${pricing.kofi_pwyw_label} — or unlock all 20 Flagship Packs in our $39 Collector Bundle.`,
+      pwyw_note: `Suggested minimum ${pricing.kofi_pwyw_label} — or unlock all 30 Flagship Packs in our $49 Collector Bundle.`,
     },
   };
 }
@@ -583,7 +583,7 @@ export function buildPinterestPins(pack, sku, resolutions, palette, pricing, fun
   ];
 }
 
-export function assignLaunchWave(commercialIdx, pack, flagshipCount = 20, totalPacks = 100) {
+export function assignLaunchWave(commercialIdx, pack, flagshipCount = 30, totalPacks = 150) {
   if (pack.pack_tier === 'flagship_5_format') return 1;
   const waveSize = Math.ceil(totalPacks / 4);
   const w1CommercialSlots = Math.max(0, waveSize - flagshipCount);
@@ -740,9 +740,9 @@ export function buildPackCatalog(sourceData) {
   }, {});
 
   return {
-    schema_version: '2.0.0',
+    schema_version: '3.0.0',
     generated_at: '2026-12-25',
-    source_blueprints_version: sourceData.schema_version || '4.0.0',
+    source_blueprints_version: sourceData.schema_version || '5.0.0',
     storefront_brand: 'PrettyScreens',
     storefront_url: 'https://prettyscreens.com',
     summary: {
