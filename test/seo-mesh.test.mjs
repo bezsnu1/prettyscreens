@@ -176,21 +176,21 @@ test('seo-mesh never emits non-canonical /category/dark/ or /category/minimal/ U
   }
 });
 
-test('1,000 bestseller blueprints JSON passes structural uniqueness, anti-slop & format invariants', () => {
+test('2,000 bestseller blueprints JSON passes structural uniqueness, anti-slop & format invariants', () => {
   const bpPath = path.join(process.cwd(), 'scripts/wallpaper-factory/bestseller_blueprints.json');
   const data = JSON.parse(fs.readFileSync(bpPath, 'utf8'));
-  assert.equal(data.schema_version, '3.0.0');
-  assert.equal(data.summary.total_blueprints, 1000);
-  assert.equal(data.blueprints.length, 1000);
-  assert.equal(data.setup_packs.length, 52);
-  assert.equal(data.summary.flagship_5_format_packs, 12);
-  assert.equal(data.summary.commercial_3_4_format_packs, 40);
+  assert.equal(data.schema_version, '4.0.0');
+  assert.equal(data.summary.total_blueprints, 2000);
+  assert.equal(data.blueprints.length, 2000);
+  assert.equal(data.setup_packs.length, 100);
+  assert.equal(data.summary.flagship_5_format_packs, 20);
+  assert.equal(data.summary.commercial_3_4_format_packs, 80);
   assert.deepEqual(data.summary.by_format, {
-    phone_9x16: 300,
-    desktop_16x9: 250,
-    ultrawide_21x9: 180,
-    dual_32x9: 180,
-    triple_48x9: 90,
+    phone_9x16: 600,
+    desktop_16x9: 500,
+    ultrawide_21x9: 360,
+    dual_32x9: 360,
+    triple_48x9: 180,
   });
 
   const PHOTO_CLAIM = /\bphotographed\b|\bthis photo(?:graph)?\b|\breal photo(?:graph)?\b|\bshot on\b|\bcaptured (?:on|with) (?:a |an )?(?:camera|film|drone|dslr)\b/i;
