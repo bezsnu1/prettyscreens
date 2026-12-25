@@ -136,7 +136,7 @@
   z-index: 31;
   width: 100%;
   /* Generous showcase proportion while keeping the gallery bar and first full row above the fold on 1080p+. */
-  min-height: clamp(340px, 42vh, 430px);
+  min-height: clamp(298px, 34vh, 398px);
   display: flex;
   align-items: flex-end;
   color: #f5f5f7;
@@ -360,8 +360,9 @@ html[data-screen-profile='phone'] .hero-links [data-hero-link='matching'] { orde
 }
 @media (max-width: 720px) {
   .hero { min-height: 0; padding-top: 0; }
+  .hero-img { object-position: 50% 70%; }
   /* Lighter scrim on phones so the AMOLED hero photo stays visible; text keeps a soft shadow. */
-  .hero-scrim { background: linear-gradient(to top, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.38) 55%, rgba(0, 0, 0, 0.14) 100%); }
+  .hero-scrim { background: linear-gradient(to top, #000b, #0007 55%, #0008); }
   .hero h1, .hero-lead { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7); }
   .hero-inner { padding: 0.85rem 14px 0.95rem; }
   .hero h1 { font-size: clamp(1.5rem, 6.2vw, 1.9rem); margin-bottom: 0.25rem; letter-spacing: -0.032em; max-width: none; }
@@ -397,9 +398,7 @@ html[data-screen-profile='phone'] .hero-links [data-hero-link='matching'] { orde
   .home-gallery .fbar-count { flex: 0 0 auto; margin-left: auto; font-size: 0.78rem; }
 }
 @media (max-width: 640px) {
-  /* Deterministic 2-row sticky bar on phones: Row 1 = 4 screen tabs, Row 2 = Sort + Filters + Random + Count (CLS = 0). */
   .home-gallery .fbar { gap: 0.38rem 0.36rem; }
-  .home-gallery .fbar-lead { order: 1; flex: 1 0 100%; min-width: 0; }
   .home-gallery .fbar-sort,
   .home-gallery .fbar-toggle,
   .home-gallery .fbar-random,
@@ -414,11 +413,12 @@ html[data-screen-profile='phone'] .hero-links [data-hero-link='matching'] { orde
 
 .home-gallery { margin-top: 0.65rem; }
 .home-gallery .grid-wrapper { scroll-margin-top: var(--header-h, 60px); }
-/* Numbers for the visitor's screen type: the HTML carries all four, so they are right before any script runs. */
+/* Numbers for the visitor's screen type: the HTML carries all five, so they are right before any script runs. */
 .by-screen::after { content: attr(data-desktop); }
 html[data-home-screen='phone'] .by-screen::after { content: attr(data-phone); }
 html[data-home-screen='ultrawide'] .by-screen::after { content: attr(data-ultrawide); }
 html[data-home-screen='dual'] .by-screen::after { content: attr(data-dual); }
+html[data-home-screen='triple'] .by-screen::after { content: attr(data-triple); }
 /* Categories and colors in the open, between the sticky bar and the first cards. */
 .home-gallery .fbar-strip {
   display: flex;
@@ -429,12 +429,11 @@ html[data-home-screen='dual'] .by-screen::after { content: attr(data-dual); }
   margin: 0 0 1rem;
 }
 .home-gallery .fbar-strip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
-.home-gallery .fbar-strip-dots { gap: 0.55rem; }
 .home-gallery .fbar-strip .fbar-btn { min-height: 34px; height: 34px; padding: 0 0.8rem; font-size: 0.84rem; font-weight: 500; }
 .home-gallery .fbar-strip .fbar-btn.is-empty:not([aria-pressed='true']) { opacity: 0.48; }
 .home-gallery .fbar-n { margin-left: 0.2rem; font-size: 0.76rem; font-weight: 400; opacity: 0.66; font-variant-numeric: tabular-nums; }
 @media (max-width: 720px) {
-  /* Two swipe rows; the last item fades out as a "more this way" hint. */
+  /* Swipeable categories; the last item fades out as a "more this way" hint. */
   .home-gallery .fbar-strip { display: block; margin: 0 0 0.7rem; }
   .home-gallery .fbar-strip-row {
     flex-wrap: nowrap;
@@ -446,8 +445,6 @@ html[data-home-screen='dual'] .by-screen::after { content: attr(data-dual); }
   }
   .home-gallery .fbar-strip-row::-webkit-scrollbar { display: none; }
   .home-gallery .fbar-strip .fbar-btn { flex: 0 0 auto; }
-  .home-gallery .fbar-strip-dots { gap: 0.75rem; margin-top: 0.3rem; padding-block: 5px; padding-left: 5px; }
-  .home-gallery .fbar-strip .fbar-dot { width: 28px; height: 28px; }
 }
 .home-screen-note {
   display: flex;
@@ -505,20 +502,6 @@ html[data-home-screen='dual'] .by-screen::after { content: attr(data-dual); }
   opacity: 1;
 }
 html[data-screen-profile='phone'] .home-screen-splitter { display: none; }
-html[data-home-screen='phone'] #home-device-bar:not([data-tabs-init='1']) [data-screen='desktop'],
-html[data-home-screen='ultrawide'] #home-device-bar:not([data-tabs-init='1']) [data-screen='desktop'],
-html[data-home-screen='dual'] #home-device-bar:not([data-tabs-init='1']) [data-screen='desktop'] {
-  background: transparent;
-  color: var(--muted);
-  font-weight: 500;
-}
-html[data-home-screen='phone'] #home-device-bar:not([data-tabs-init='1']) [data-screen='phone'],
-html[data-home-screen='ultrawide'] #home-device-bar:not([data-tabs-init='1']) [data-screen='ultrawide'],
-html[data-home-screen='dual'] #home-device-bar:not([data-tabs-init='1']) [data-screen='dual'] {
-  background: var(--brand);
-  color: var(--brand-ink);
-  font-weight: 600;
-}
 .home-collections {
   margin-top: 2.4rem;
 }
@@ -805,5 +788,60 @@ html[data-home-screen='dual'] #home-device-bar:not([data-tabs-init='1']) [data-s
   }
   .mini-cat-card:hover img, .home-col-card:hover img, .hero-links a:active, .text-tabs button:active {
     transform: none;
+  }
+}
+
+/* Let the action rail scroll independently of the gallery on narrow displays. */
+#home-tools {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: .65rem;
+  padding: .38rem 0 .72rem;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+#home-tools .tqd-head { display: contents; }
+#home-tools .tqd-title-wrap { flex: none; }
+#home-tools .tqd-trust { display: none; }
+#home-tools .tqd-all { order: 2; font-size: .85rem; }
+#home-tools .tqd-list {
+  flex: 1;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  padding: 3px 1.65rem 4px 3px;
+  mask-image: linear-gradient(90deg, black calc(100% - 1.5rem), transparent);
+}
+#home-tools .tqd-li { flex: none; scroll-snap-align: start; scroll-margin-left: 3px; }
+#home-tools .tqd-pill { min-height: 36px; }
+@media (max-width: 720px) {
+  #home-tools { gap: .6rem; margin-top: .2rem; padding-bottom: .28rem; }
+  #home-tools .tqd-title-wrap { display: none; }
+  #home-tools .tqd-list { scrollbar-width: none; }
+  #home-tools .tqd-pill { min-height: 40px; }
+  #home-tools .tqd-all { font-size: .8rem; }
+}
+html[data-home-screen='dual'] .home-gallery .grid[data-grid-container] { --c: 2; --k: 5; }
+html[data-home-screen='triple'] .home-gallery .grid[data-grid-container] { --c: 1; --k: 3; }
+@media (max-width: 800px) {
+  html:is([data-home-screen='ultrawide'], [data-home-screen='dual'], [data-home-screen='triple']) .home-gallery .grid[data-grid-container] { --c: 1; --k: 6; }
+}
+/* Keep the quick preview reachable on phones without covering the save button. */
+@media (hover: none) {
+  .home-gallery .card-preview-btn {
+    display: inline-flex;
+    opacity: .9;
+    top: auto;
+    bottom: 8px;
+    left: 8px;
+    right: auto;
+    min-width: 36px;
+    min-height: 36px;
   }
 }

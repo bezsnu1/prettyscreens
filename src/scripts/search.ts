@@ -2,6 +2,7 @@ import type { DeviceFilter, SearchFilterState, SortMode } from '../lib/search-ma
 import { closestSearches, countLabel, loadSearchBundle, matchAutocomplete, relatedLink, runSearchQuery, screenOf, type SearchBundle } from './search-client';
 import { SAVED_KEY, escHtml, readStringList, safeHex, visitorScreen, type SearchIndexItem } from './shared';
 import { isExcludedFromHome, isMangaInkWallpaper, isMotivationItem } from '../lib/wallpaper-predicates.mjs';
+import { bestPaletteDeltaE, DEFAULT_HEX_MAX_DELTA_E, normalizeHex } from '../lib/color-match';
 
 const RECENT_SEARCH_KEY = 'wh_recent_searches_v1';
 const DEBOUNCE_MS = 90;
@@ -22,6 +23,10 @@ const relatedWrap = document.getElementById('search-related');
 const deviceBtns = document.querySelectorAll<HTMLButtonElement>('[data-search-device]');
 const categoryBtns = document.querySelectorAll<HTMLButtonElement>('[data-search-category]');
 const colorBtns = document.querySelectorAll<HTMLButtonElement>('[data-search-color]');
+const hexPicker = document.getElementById('search-hex-picker') as HTMLInputElement | null;
+const hexInput = document.getElementById('search-hex-input') as HTMLInputElement | null;
+const hexPresetBtns = document.querySelectorAll<HTMLButtonElement>('[data-search-hex]');
+const hexClearBtn = document.getElementById('search-hex-clear') as HTMLButtonElement | null;
 const toneBtns = document.querySelectorAll<HTMLButtonElement>('[data-search-tone]');
 const seasonSelect = document.getElementById('search-season') as HTMLSelectElement | null;
 const toggle4kBtn = document.getElementById('search-toggle-4k') as HTMLButtonElement | null;
@@ -49,13 +54,14 @@ const DEVICE_LABELS: Record<DeviceFilter, string> = {
   desktop: 'Desktop',
   ultrawide: 'Ultrawide 21:9',
   dual: 'Dual 32:9',
+  triple: 'Triple 48:9',
   phone: 'Phone',
 };
 
 const TONE_LABELS: Record<ToneFilter, string> = { all: 'Any', dark: 'Dark', light: 'Light' };
 
 /** How the status line names the visitor's own screen. */
-const SCREEN_NAMES: Record<string, string> = { phone: 'phone', desktop: 'desktop', ultrawide: 'ultrawide monitor', dual: 'dual-width monitor' };
+const SCREEN_NAMES: Record<string, string> = { phone: 'phone', desktop: 'desktop', ultrawide: 'ultrawide monitor', dual: 'multi-monitor screen' };
 
 const SORT_LABELS: Record<SortMode, string> = {
   best: 'Best match',
@@ -63,13 +69,14 @@ const SORT_LABELS: Record<SortMode, string> = {
   resolution: 'Highest resolution',
 };
 
-const VALID_DEVICES = new Set<string>(['all', 'desktop', 'ultrawide', 'dual', 'phone']);
+const VALID_DEVICES = new Set<string>(['all', 'desktop', 'ultrawide', 'dual', 'triple', 'phone']);
 const VALID_SORTS = new Set<string>(['best', 'newest', 'resolution']);
 
 if (form && input && status && results) {
   let activeDevice: DeviceFilter = 'all';
   let activeCategory = 'all';
   let activeColor = 'all';
+  let activeHex = '';
   let activeRes: 'all' | '4k' = 'all';
   let activeAmoled = false;
   let activeTone: ToneFilter = 'all';
@@ -159,6 +166,14 @@ if (form && input && status && results) {
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-pressed', String(active));
     });
+    hexPresetBtns.forEach((b) => {
+      const active = Boolean(activeHex) && (b.getAttribute('data-search-hex') || '').toLowerCase() === activeHex;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    if (hexPicker && activeHex) hexPicker.value = activeHex;
+    if (hexInput && document.activeElement !== hexInput) hexInput.value = activeHex ? activeHex.toUpperCase() : '';
+    if (hexClearBtn) hexClearBtn.hidden = !activeHex;
     toneBtns.forEach((b) => {
       const active = b.getAttribute('data-search-tone') === activeTone;
       b.classList.toggle('is-active', active);
@@ -184,6 +199,7 @@ if (form && input && status && results) {
       (activeDevice !== 'all' ? 1 : 0) +
       (activeCategory !== 'all' ? 1 : 0) +
       (activeColor !== 'all' ? 1 : 0) +
+      (activeHex ? 1 : 0) +
       (activeRes === '4k' ? 1 : 0) +
       (activeAmoled ? 1 : 0) +
       (activeTone !== 'all' ? 1 : 0) +
@@ -220,6 +236,7 @@ if (form && input && status && results) {
     if (activeColor !== 'all') {
       pills.push({ key: 'color', label: `Color: ${colorLabels.get(activeColor) || activeColor}` });
     }
+    if (activeHex) pills.push({ key: 'hex', label: `Desk LED: ${activeHex.toUpperCase()}` });
     if (activeTone !== 'all') pills.push({ key: 'tone', label: `Tone: ${TONE_LABELS[activeTone]}` });
     if (activeSeason !== 'all') pills.push({ key: 'season', label: `Season: ${seasonLabels.get(activeSeason) || activeSeason}` });
     if (activeSort !== 'best') pills.push({ key: 'sort', label: `Sort: ${SORT_LABELS[activeSort]}` });
@@ -255,6 +272,7 @@ if (form && input && status && results) {
       device: activeDevice === 'all' ? '' : activeDevice,
       category: activeCategory === 'all' ? '' : activeCategory,
       color: activeColor === 'all' ? '' : activeColor,
+      hex: activeHex ? activeHex.slice(1) : '',
       res: activeRes === '4k' ? '4k' : '',
       amoled: activeAmoled ? '1' : '',
       tone: activeTone === 'all' ? '' : activeTone,
@@ -291,6 +309,7 @@ if (form && input && status && results) {
     if (rawDevice === 'landscape') activeDevice = 'desktop';
     else if (rawDevice === 'portrait') activeDevice = 'phone';
     else if (['32:9', '32-9', '32x9', 'dual-monitor', 'superwide'].includes(rawDevice)) activeDevice = 'dual';
+    else if (['48:9', '48-9', '48x9', 'triple-monitor'].includes(rawDevice)) activeDevice = 'triple';
     else activeDevice = VALID_DEVICES.has(rawDevice) ? (rawDevice as DeviceFilter) : 'all';
 
     const rawCat = (params.get('category') || params.get('cat') || 'all').toLowerCase();
@@ -298,6 +317,8 @@ if (form && input && status && results) {
 
     const rawColor = (params.get('color') || 'all').toLowerCase();
     activeColor = validColors.has(rawColor) ? rawColor : 'all';
+
+    activeHex = normalizeHex(params.get('hex')) || '';
 
     const rawRes = (params.get('res') || 'all').toLowerCase();
     activeRes = rawRes === '4k' ? '4k' : 'all';
@@ -322,7 +343,9 @@ if (form && input && status && results) {
     return items
       .map((item) => {
         const thumbH = Math.round((600 * item.height) / item.width);
-        const badge = item.tier ? `<span class="badge badge-res">${escHtml(item.tier)}</span>` : '';
+        const badge =
+          (item.tier ? `<span class="badge badge-res">${escHtml(item.tier)}</span>` : '') +
+          (item.oled && item.oled >= 45 ? `<span class="badge badge-oled">${item.oled}% OLED</span>` : '');
         const isSaved = savedSet.has(item.slug);
         const dlHref = item.dl ? item.thumb.replace(/thumb\.webp$/, item.dl) : item.thumb.replace(/thumb\.webp$/, 'preview.webp');
         return `
@@ -383,6 +406,7 @@ if (form && input && status && results) {
     if (activeRes === '4k') notes.push('4K+');
     if (activeAmoled) notes.push('AMOLED');
     if (activeColor !== 'all') notes.push(colorLabels.get(activeColor) || activeColor);
+    if (activeHex) notes.push(`Desk LED ${activeHex.toUpperCase()}`);
     if (activeTone !== 'all') notes.push(TONE_LABELS[activeTone]);
     if (activeSeason !== 'all') notes.push(seasonLabels.get(activeSeason) || activeSeason);
     const noteStr = notes.length ? ` (${notes.join(', ')})` : '';
@@ -434,7 +458,7 @@ if (form && input && status && results) {
       }
       const ql = query.toLowerCase();
       const wantPhone = activeDevice === 'phone' || /\b(phone|iphone|android|samsung|galaxy|pixel|mobile|vertical)\b/.test(ql);
-      const wantDesk = activeDevice === 'desktop' || activeDevice === 'ultrawide' || activeDevice === 'dual' || /\b(desktop|4k|ultrawide|dual|mac|monitor|g9)\b/.test(ql);
+      const wantDesk = activeDevice === 'desktop' || activeDevice === 'ultrawide' || activeDevice === 'dual' || activeDevice === 'triple' || /\b(desktop|4k|ultrawide|dual|triple|mac|monitor|g9)\b/.test(ql);
       const wantDark = activeAmoled || activeColor === 'black' || /\b(dark|black|amoled|oled|night)\b/.test(ql);
       const safePrepared = bundle.items.filter(
         (p) => !isMotivationItem(p.item) && !isExcludedFromHome(p.item) && !isMangaInkWallpaper(p.item),
@@ -488,8 +512,20 @@ if (form && input && status && results) {
       };
       const { ranked, corrected } = runSearchQuery(bundle, state);
 
+      let finalItems = ranked.items;
+      if (activeHex) {
+        const scored = finalItems
+          .map((item) => {
+            const hexList = [item.color, ...(item.palette ?? []).map((h) => `#${h}`)];
+            return { item, dist: bestPaletteDeltaE(activeHex, hexList) };
+          })
+          .filter((x) => x.dist <= DEFAULT_HEX_MAX_DELTA_E);
+        if (activeSort === 'best') scored.sort((a, b) => a.dist - b.dist);
+        finalItems = scored.map((x) => x.item);
+      }
+
       updateCategoryCounts(ranked.categoryCounts, ranked.totalBeforeCategory);
-      render(ranked.items, corrected || query, bundle, state, ranked.fitFirst);
+      render(finalItems, corrected || query, bundle, state, ranked.fitFirst);
       if (corrected) status.textContent = `No match for "${query}". Showing ${status.textContent}`;
     } catch {
       if (seq !== runCounter) return;
@@ -505,6 +541,7 @@ if (form && input && status && results) {
     activeDevice = 'all';
     activeCategory = 'all';
     activeColor = 'all';
+    activeHex = '';
     activeRes = 'all';
     activeAmoled = false;
     activeTone = 'all';
@@ -535,6 +572,7 @@ if (form && input && status && results) {
     else if (key === 'device') activeDevice = 'all';
     else if (key === 'category') activeCategory = 'all';
     else if (key === 'color') activeColor = 'all';
+    else if (key === 'hex') activeHex = '';
     else if (key === 'res') activeRes = 'all';
     else if (key === 'amoled') activeAmoled = false;
     else if (key === 'tone') activeTone = 'all';
@@ -605,6 +643,29 @@ if (form && input && status && results) {
       applyStep();
     });
   });
+
+  const setSearchHex = (raw: string) => {
+    const norm = normalizeHex(raw) || '';
+    if (norm === activeHex) return;
+    activeHex = norm;
+    applyStep();
+  };
+  hexPresetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = normalizeHex(btn.getAttribute('data-search-hex')) || '';
+      setSearchHex(target === activeHex ? '' : target);
+    });
+  });
+  hexPicker?.addEventListener('input', () => setSearchHex(hexPicker.value));
+  hexInput?.addEventListener('input', () => {
+    const raw = hexInput.value.trim();
+    if (!raw) setSearchHex('');
+    else {
+      const norm = normalizeHex(raw);
+      if (norm) setSearchHex(norm);
+    }
+  });
+  hexClearBtn?.addEventListener('click', () => setSearchHex(''));
 
   toneBtns.forEach((btn) => {
     btn.addEventListener('click', () => {

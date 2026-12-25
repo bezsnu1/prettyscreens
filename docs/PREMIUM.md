@@ -7,8 +7,8 @@ Na stronie są tylko **podglądy ze znakiem wodnym**. Oryginały trzymasz poza r
 2. Gdy pierwszy produkt będzie gotowy, w `src/site.config.mjs` ustaw `premiumEnabled: true` — pojawi się link „Premium” w menu i strona `/premium/` zacznie być indeksowana.
 
 ## Każda nowa tapeta premium
-1. Oryginał zapisz w `C:\Users\opalu\OpenBot\Shared\tapety-premium\` (NIE w repo).
-2. Zrób podgląd: `npm run premium:preview -- "C:\Users\opalu\OpenBot\Shared\tapety-premium\plik.png" nazwa-tapety "ścieżka-do-wersji-na-telefon.png"` (trzeci argument jest opcjonalny)
+1. Oryginał zapisz w lokalnym folderze poza repo, np. `../prettyscreens-premium/` (NIE w repo).
+2. Zrób podgląd: `npm run premium:preview -- "../prettyscreens-premium/plik.png" nazwa-tapety "ścieżka-do-wersji-na-telefon.png"` (trzeci argument jest opcjonalny)
    – skrypt zapisze `public/premium/nazwa-tapety/preview.webp` i `thumb.webp` (ze znakiem wodnym) i wypisze JSON.
 3. W Lemon Squeezy: **Products → New product**, nazwa, cena, w **Files** wgraj oryginał. Zapisz i skopiuj **link do checkoutu** (Share → Checkout link).
 4. Zapisz wypisany JSON jako `src/content/premium/nazwa-tapety.json`, uzupełnij `title`, `description`, `price` i wklej link do `buyUrl`.

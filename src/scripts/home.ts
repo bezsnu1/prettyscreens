@@ -1,10 +1,8 @@
 import { RECENT_KEY, SAVED_KEY, escHtml, fetchSearchIndex, readStringList, safeHex, type SearchIndexItem } from './shared';
-import { analyzeScreenMetrics, type ScreenProfile } from '../lib/tools-math';
+import { analyzeScreenMetrics, isValidScreen, type ScreenProfile } from '../lib/tools-math';
 import { isExcludedFromHome, isMangaInkWallpaper, isMotivationItem } from '../lib/wallpaper-predicates.mjs';
 
 const SCREEN_STORAGE_KEY = 'wh_screen_profile_v1';
-const isValidScreen = (v: string | null | undefined): v is ScreenProfile =>
-  v === 'desktop' || v === 'phone' || v === 'ultrawide' || v === 'dual';
 
 // Seasonal hero link: show the first in-season page (links are pre-sorted by priority).
 {
@@ -47,17 +45,23 @@ const syncScreenText = () => {
   screenTextEl.textContent =
     window.innerWidth <= 520
       ? `Your screen: ${metrics.physicalW}×${metrics.physicalH}`
-      : `Matched to your display: ${metrics.physicalW}×${metrics.physicalH} (${metrics.aspectRatio})`;
+      : `Your display: ${metrics.physicalW}×${metrics.physicalH} (${metrics.aspectRatio})`;
 };
 syncScreenText();
 window.addEventListener('resize', syncScreenText, { passive: true });
 
-// 4-tab screen profile switcher (Desktop 16:9, Phone, Ultrawide 21:9, Dual 32:9).
+// One profile per gallery format, shared with the grid and the page URL.
 const dev = document.getElementById('home-device-bar');
 if (dev) {
   const dBtns = dev.querySelectorAll<HTMLElement>('[data-screen]');
   const setDev = (val: ScreenProfile) => {
-    dBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-screen') === val)));
+    dBtns.forEach((b) => {
+      const active = b.dataset.screen === val;
+      b.setAttribute('aria-pressed', String(active));
+      b.classList.toggle('is-active', active);
+    });
+    const banner = document.querySelector<HTMLElement>('[data-live-triple-banner]');
+    if (banner) banner.hidden = val !== 'triple';
     document.documentElement.setAttribute('data-home-screen', val);
   };
   const resolveInitialScreen = (): ScreenProfile => {

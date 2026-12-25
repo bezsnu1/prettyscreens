@@ -91,12 +91,13 @@ const DESKTOP_SIZES = [
   { id: '2560x1600', name: 'MacBook / Laptop', sub: '2560×1600' },
   { id: '3440x1440', name: 'Ultrawide', sub: '3440×1440' },
   { id: '5120x1440', name: 'Two monitors', sub: '5120×1440' },
+  { id: '5760x1080', name: 'Triple 1080p', sub: '5760×1080' },
+  { id: '7680x1440', name: 'Triple 1440p', sub: '7680×1440' },
 ];
 
 const MOBILE_SIZES = [
   { id: '1290x2796', name: 'iPhone', sub: '1290×2796' },
   { id: '1440x3200', name: 'Android', sub: '1440×3200' },
-  { id: '2048x2732', name: 'iPad / tablet', sub: '2048×2732' },
 ];
 ---
 <div
@@ -318,7 +319,7 @@ const MOBILE_SIZES = [
 
         <div class="mk-subpanel" data-panel="mine" role="tabpanel" hidden>
           <label class="mk-dropzone" id="mk-dropzone">
-            <input type="file" accept="image/*" id="mk-file" class="sr-only" />
+            <input type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" id="mk-file" class="sr-only" />
             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 15V4m0 0-4 4m4-4 4 4" />
               <path d="M4 15v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2" />
@@ -338,7 +339,7 @@ const MOBILE_SIZES = [
 
         <div class="mk-tabs" role="tablist" aria-label="Screen size category">
           <button type="button" role="tab" aria-selected="true" data-size-group="desktop">Desktop</button>
-          <button type="button" role="tab" aria-selected="false" data-size-group="mobile">Phone &amp; Tablet</button>
+          <button type="button" role="tab" aria-selected="false" data-size-group="mobile">Phone</button>
           <button type="button" role="tab" aria-selected="false" data-size-group="custom">Custom</button>
         </div>
 
@@ -354,7 +355,7 @@ const MOBILE_SIZES = [
         </div>
 
         <div class="mk-subpanel" data-size-panel="mobile" role="tabpanel" hidden>
-          <div class="mk-sizes" role="group" aria-label="Phone and tablet sizes">
+          <div class="mk-sizes" role="group" aria-label="Phone sizes">
             {MOBILE_SIZES.map((s) => (
               <button type="button" class="mk-size" data-size={s.id} aria-pressed="false">
                 <strong>{s.name}</strong>
@@ -368,11 +369,11 @@ const MOBILE_SIZES = [
           <div class="mk-custom-dims" id="mk-custom-dims">
             <label class="mk-field">
               <span>Width (px)</span>
-              <input type="number" id="mk-cw" min="480" max="5120" step="1" value="1920" />
+              <input type="number" id="mk-cw" min="480" max="7680" step="1" value="1920" />
             </label>
             <label class="mk-field">
               <span>Height (px)</span>
-              <input type="number" id="mk-ch" min="480" max="5120" step="1" value="1080" />
+              <input type="number" id="mk-ch" min="480" max="7680" step="1" value="1080" />
             </label>
           </div>
         </div>
@@ -605,7 +606,8 @@ const MOBILE_SIZES = [
   import '../scripts/maker';
 </script>
 
-<style>
+<!-- All selectors are mk-prefixed. Avoid repeating a scope attribute on every editor control. -->
+<style is:global>
   .mk { display: grid; gap: 1.5rem; grid-template-columns: 1fr; align-items: start; }
   .mk-stage { display: grid; gap: 0.8rem; justify-items: center; min-width: 0; }
   .mk-inspector { display: grid; gap: 0.75rem; min-width: 0; }
@@ -809,7 +811,7 @@ const MOBILE_SIZES = [
     border: 1px solid var(--border); background: var(--bg); color: var(--text);
     font: inherit; font-size: 0.88rem; box-sizing: border-box;
   }
-  .mk-search:focus { border-color: var(--brand, #0071e3); outline: none; }
+  .mk-search:focus-visible { border-color: var(--brand, #0071e3); outline: 2px solid var(--brand, #0071e3); outline-offset: 2px; }
   .mk-chip-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
   .mk-chip {
     min-height: 32px; padding: 0 0.75rem; border-radius: 999px;
@@ -857,7 +859,7 @@ const MOBILE_SIZES = [
     font: inherit; font-size: 0.92rem; box-sizing: border-box;
     transition: border-color 0.16s var(--ease);
   }
-  .mk-card textarea:focus, .mk-field input:not([type='range']):not([type='color']):focus { border-color: var(--brand, #0071e3); outline: none; }
+  .mk-card textarea:focus-visible, .mk-field input:not([type='range']):not([type='color']):focus-visible { border-color: var(--brand, #0071e3); outline: 2px solid var(--brand, #0071e3); outline-offset: 2px; }
   .mk-card textarea { resize: vertical; line-height: 1.4; }
   .mk-field { display: grid; gap: 0.24rem; font-size: 0.82rem; color: var(--muted); min-width: 0; }
   .mk-field input[type='range'] { width: 100%; min-height: 32px; accent-color: var(--brand, #0071e3); margin: 0; }

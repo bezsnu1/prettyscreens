@@ -900,7 +900,6 @@ if (shell && feed) {
 
     addCrop(phoneOpts, 'iPhone Pro Max', 1290, 2796);
     addCrop(phoneOpts, 'Android QHD+', 1440, 3200);
-    addCrop(phoneOpts, 'iPad / Tablet', 2048, 2732);
 
     if (w.orientation !== 'portrait') {
       addCrop(desktopOpts, '4K UHD', 3840, 2160);
@@ -908,6 +907,8 @@ if (shell && feed) {
       addCrop(ultraOpts, 'Ultrawide 21:9', 3440, 1440);
       addCrop(ultraOpts, 'Dual Monitor 2×FHD', 3840, 1080);
       addCrop(ultraOpts, 'Dual Monitor 2×2K', 5120, 1440);
+      if (maxSrc.width >= 3840) addCrop(ultraOpts, 'Triple Monitor 3×FHD', 5760, 1080);
+      if (maxSrc.width >= 5760) addCrop(ultraOpts, 'Triple Monitor 3×2K', 7680, 1440);
     }
 
     const groupBlock = (title: string, list: string[]) =>
@@ -917,8 +918,8 @@ if (shell && feed) {
 
     const groupsHtml =
       w.orientation === 'portrait'
-        ? groupBlock('Phone & Tablet', phoneOpts)
-        : `${groupBlock('Desktop & 4K', desktopOpts)}${groupBlock('Ultrawide & Dual', ultraOpts)}${groupBlock('Phone & Tablet crops', phoneOpts)}`;
+        ? groupBlock('Phone', phoneOpts)
+        : `${groupBlock('Desktop & 4K', desktopOpts)}${groupBlock('Ultrawide & multi-monitor', ultraOpts)}${groupBlock('Phone crops', phoneOpts)}`;
 
     const pal = (w.palette && w.palette.length ? w.palette : [w.color]).slice(0, 5);
     const fam = (w.colorFamily || '').toLowerCase();

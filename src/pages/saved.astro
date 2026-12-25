@@ -1,4 +1,5 @@
 ---
+import WallpaperCompare from '../components/WallpaperCompare.astro';
 import Base from '../layouts/Base.astro';
 import '../styles/filter-pills.css';
 import { getSearchIndexUrl } from '../lib/utils';
@@ -6,7 +7,7 @@ const searchIndexUrl = await getSearchIndexUrl();
 ---
 <Base
   title="Saved Wallpapers"
-  description="View and organize your saved 4K, AMOLED, and phone wallpapers locally in your browser. Create folders and export collections with zero account required."
+  description="Compare two wallpapers on five screen shapes, see how much of each image fits, and organize your saved backgrounds in local folders. No account needed."
   noindex={true}
   noAds
 >
@@ -33,6 +34,8 @@ const searchIndexUrl = await getSearchIndexUrl();
     </div>
     <input type="file" id="import-saved-file" accept=".json,application/json" hidden />
   </div>
+
+  <WallpaperCompare />
 
   <div class="shared-list-banner" id="shared-list-banner" hidden style="display:none;margin:0.75rem 0 1.25rem;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
     <p style="margin:0;" id="shared-list-text">Shared collection received.</p>
@@ -102,6 +105,8 @@ const searchIndexUrl = await getSearchIndexUrl();
   </script>
 
   <style>
+    /* Keep the footer below the viewport while the local collection loads. */
+    :global(main:has(#saved-grid)) { min-height: calc(100svh - var(--header-h)); }
     .shared-list-banner {
       padding: 0.9rem 1.1rem;
       border: 1px solid var(--border);

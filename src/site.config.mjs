@@ -24,6 +24,10 @@ export const SITE = {
   sameAs: ['https://www.pinterest.com/prettyscreens/'],
   // Premium wallpapers sold via Lemon Squeezy (see docs/PREMIUM.md). false = /premium/ is not linked.
   premiumEnabled: false,
+  // Multi-Device Complete Setup Packs showcase (/packs/). false = hidden from nav and noindex.
+  packsEnabled: true,
+  // Optional Lemon Squeezy bundle store / All-Access pack checkout URL for /packs/. Empty = free links only.
+  packsStoreUrl: '',
   // Optional monetization switches (README → "Monetyzacja"). Empty = hidden everywhere.
   // Ko-fi / Buy Me a Coffee page, e.g. 'https://ko-fi.com/yourname' – button after download + footer link.
   supportUrl: '',

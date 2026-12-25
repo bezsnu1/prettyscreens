@@ -147,6 +147,8 @@ test('analyzeScreenMetrics detects Retina MacBooks, 4K Windows 150% DPI, ultrawi
   assert.equal(classifyScreenProfile(2560, 1440), 'desktop');
   assert.equal(classifyScreenProfile(3440, 1440), 'ultrawide');
   assert.equal(classifyScreenProfile(5120, 1440), 'dual');
+  assert.equal(classifyScreenProfile(5760, 1080), 'triple');
+  assert.equal(classifyScreenProfile(7680, 1440), 'triple');
 });
 
 test('analyzeScreenMetrics tells near-identical MacBook Pro panels apart', () => {

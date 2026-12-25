@@ -1,0 +1,148 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatWallpaperBadge, type SetupPackMatch } from '../../lib/similar-pack';
+import { img } from '../../lib/utils';
+
+interface Props {
+  packMatch: SetupPackMatch | null;
+  vibeItems: CollectionEntry<'wallpapers'>[];
+  currentSlug: string;
+  packsEnabled?: boolean;
+}
+
+const { packMatch, vibeItems, currentSlug, packsEnabled = true } = Astro.props;
+const pack = packMatch?.pack ?? null;
+const items = vibeItems.slice(0, 4);
+const screens = pack
+  ? [
+      { wp: pack.desktop, label: '4K 16:9', role: 'Desktop 4K', tw: 480 },
+      { wp: pack.wide, label: formatWallpaperBadge(pack.wide), role: pack.wideLabel, tw: 480 },
+      { wp: pack.phone, label: 'iPhone 9:16', role: 'Phone Lock Screen', tw: 320 },
+    ]
+  : [];
+---
+{(pack || items.length > 0) && (
+  <section class="wp-explore" aria-labelledby="svp-heading">
+    <div class="section-head">
+      <h2 id="svp-heading">Similar Vibe &amp; Matching Setup Pack</h2>
+      {packsEnabled && pack && (
+        <a class="section-link" href="/packs/">All Setup Packs →</a>
+      )}
+    </div>
+
+    <div class={pack && items.length > 0 ? 'svp-g' : undefined}>
+      {pack && packMatch && (
+        <article class="wp-colors-panel" aria-label={`Matched setup pack: ${pack.title}`}>
+          <div class="palette-swatches" style="align-items:center">
+            <span class="wp-pill wp-pill-feed" style="min-height:0;padding:.18rem .6rem;font-size:.74rem">{pack.badge}</span>
+            <span class="muted" style="font-size:.8rem">{packMatch.reason}</span>
+          </div>
+
+          <div>
+            <h3 class="svp-h">{pack.title}</h3>
+            <p class="muted" style="margin:.2rem 0 0;font-size:.86rem">{pack.tagline}</p>
+          </div>
+
+          <div class="svp-s" aria-label="Included multi-device screens">
+            {screens.map(({ wp, label, role, tw }) => {
+              const th = Math.round((tw * wp.data.height) / Math.max(1, wp.data.width));
+              const isCurrent = wp.id === currentSlug;
+              return (
+                <a
+                  class="wp-quick-card"
+                  href={`/wallpaper/${wp.id}/`}
+                  aria-current={isCurrent ? 'page' : undefined}
+                  aria-label={`${wp.data.title} (${role})`}
+                  style={`background:${wp.data.color}${isCurrent ? ';outline:2px solid var(--brand);outline-offset:1px' : ''}`}
+                >
+                  <img
+                    src={img(wp.data.thumb)}
+                    alt={`${pack.title} — ${role}`}
+                    width={tw}
+                    height={th}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="wp-quick-badge" aria-hidden="true">{label}</span>
+                </a>
+              );
+            })}
+          </div>
+
+          <div class="palette-swatches" style="align-items:center" aria-label={`Copyable HEX palette for ${pack.title}`}>
+            <span class="swatch-strip" aria-hidden="true">
+              {pack.palette.map((c) => <span class="swatch" style={`background:${c}`}></span>)}
+            </span>
+            {pack.palette.map((hex) => (
+              <button
+                type="button"
+                class="copy-hex-btn"
+                data-hex={hex}
+                style={`box-shadow:inset 8px 0 0 ${hex};padding-left:13px`}
+                aria-label={`Copy ${hex} desk LED color`}
+                title={`Copy ${hex}`}
+              >
+                {hex}
+              </button>
+            ))}
+          </div>
+
+          <div class="palette-swatches" style="align-items:center;justify-content:space-between">
+            <span class="muted" style="font-size:.78rem">Desk LED: {pack.deskLedLabel}</span>
+            <a
+              class="btn secondary"
+              style="padding:.48rem .95rem;font-size:.84rem"
+              href={packsEnabled ? `/packs/#${pack.slug}` : `/wallpaper/${pack.wide.id}/`}
+            >
+              {packsEnabled ? 'Open Setup Pack →' : 'View Matching Wide →'}
+            </a>
+          </div>
+        </article>
+      )}
+
+      {items.length > 0 && (
+        <div class={pack ? 'svp-v' : undefined}>
+          <div class="wp-quick-head">
+            <h3 class="svp-h">Similar vibe across screens</h3>
+            <a class="wp-quick-all" href="#keep-exploring">Keep exploring ↓</a>
+          </div>
+          <div class="wp-quick-grid">
+            {items.map((item) => {
+              const tw = 480;
+              const th = Math.round((tw * item.data.height) / Math.max(1, item.data.width));
+              const badge = formatWallpaperBadge(item);
+              return (
+                <a
+                  class="wp-quick-card"
+                  href={`/wallpaper/${item.id}/`}
+                  style={`background:${item.data.color}`}
+                  aria-label={`${item.data.title} (${badge})`}
+                >
+                  <img
+                    src={img(item.data.thumb)}
+                    alt={item.data.title}
+                    width={tw}
+                    height={th}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="wp-quick-badge" aria-hidden="true">{badge}</span>
+                  <span class="wp-quick-title">{item.data.title}</span>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+<style is:global>
+.svp-g{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:1rem;align-items:start}
+.svp-s{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,3fr);gap:.45rem}
+.svp-s a{aspect-ratio:auto;height:82px}
+.svp-v .wp-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.svp-h{margin:0;font-size:1rem}
+@media(max-width:900px){.svp-g{grid-template-columns:1fr}}
+</style>

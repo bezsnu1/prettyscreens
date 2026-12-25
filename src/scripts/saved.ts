@@ -1,3 +1,4 @@
+import { createComparison } from './compare';
 import { FOLDERS_KEY, RECENT_KEY, SAVED_KEY, escHtml, getSearchIndexUrl, readStringList, safeHex, type SearchIndexItem } from './shared';
 import { isExcludedFromHome, isMangaInkWallpaper, isMotivationItem } from '../lib/wallpaper-predicates.mjs';
 
@@ -45,6 +46,7 @@ const actionsEl = document.getElementById('saved-actions');
 const moreMenu = document.getElementById('saved-more') as HTMLDetailsElement | null;
 
 if (grid && status && emptyEl) {
+  const compare = createComparison(document.querySelector<HTMLDetailsElement>('#compare')!);
   let activeOrient = 'all';
   let activeFolder = 'all';
   let searchQuery = '';
@@ -195,6 +197,8 @@ if (grid && status && emptyEl) {
     const sharedItems = parseSharedSlugs()
       .map((s) => bySlug.get(s))
       .filter((w): w is SearchIndexItem => Boolean(w));
+    const recentItems = recentSlugs.map((s) => bySlug.get(s)).filter((w): w is SearchIndexItem => Boolean(w));
+    compare(all, savedItems, recentItems, sharedItems);
     activeSharedSlugs = sharedItems.map((item) => item.slug);
     if (sharedBanner && sharedGrid && sharedText) {
       if (sharedItems.length > 0) {
@@ -259,7 +263,6 @@ if (grid && status && emptyEl) {
       }
     }
 
-    const recentItems = recentSlugs.map((s) => bySlug.get(s)).filter((w): w is SearchIndexItem => Boolean(w));
     if (recentSection && recentGrid) {
       if (recentItems.length === 0) {
         recentSection.hidden = true;

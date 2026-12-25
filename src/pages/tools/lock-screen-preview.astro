@@ -15,6 +15,7 @@ import {
   isMangaInkWallpaper,
 } from '../../lib/utils';
 import { LOCK_SCREEN_PRESETS } from '../../lib/lock-screen-math';
+import { buildWebApplicationJsonLd, getToolCrossLinks } from '../../lib/seo-mesh';
 
 // Strict /motivation/ isolation via getBrowseWallpapers(); 12 sharp photographic portrait wallpapers.
 const portraitPool = curateOrder(
@@ -46,6 +47,7 @@ const ogImageAlt = portraitPool[0]
 
 const seoEntry = (await getEntry('toolCopy', 'tools-lock-screen-preview'))!;
 const faqs = seoEntry.data.faqs;
+const relatedMesh = getToolCrossLinks('/tools/lock-screen-preview/');
 
 const pageUrl = new URL('/tools/lock-screen-preview/', Astro.site).href;
 const jsonLd = [
@@ -58,17 +60,19 @@ const jsonLd = [
       { '@type': 'ListItem', position: 3, name: 'Lock Screen Previewer', item: pageUrl },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: 'iPhone & Android Lock Screen Wallpaper Previewer',
-    url: pageUrl,
+  buildWebApplicationJsonLd(Astro.site, {
+    path: '/tools/lock-screen-preview/',
+    name: `${SITE.name} iPhone & Android Lock Screen Wallpaper Previewer`,
+    description:
+      'Preview vertical wallpapers behind the iPhone Dynamic Island or Android lock clock, check top-third contrast, add a subtle clock dimmer, and export a matching blurred Home Screen PNG or ZIP.',
     applicationCategory: 'DesignApplication',
-    operatingSystem: 'Any (web browser)',
-    isAccessibleForFree: true,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
-  },
+    featureList: [
+      'Live iPhone Dynamic Island & Android clock readability preview',
+      'Automatic top-third clock contrast check & subtle top dimmer',
+      'Matched blurred Home Screen companion generator & ZIP export',
+    ],
+    relatedLinks: relatedMesh,
+  }),
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -145,7 +149,7 @@ const jsonLd = [
       <aside class="vb-controls" aria-label="Lock screen framing and export controls">
         <div class="vb-card">
           <div class="ls-action-row">
-            <input id="ls-file" type="file" accept="image/*" hidden />
+            <input id="ls-file" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" hidden />
             <button type="button" class="split-pill" id="ls-upload-btn">Upload photo</button>
             <button type="button" class="split-pill" id="ls-reset-btn">Reset</button>
           </div>
@@ -240,11 +244,10 @@ const jsonLd = [
       Pairing a crisp, clock-safe Lock Screen with a softly blurred Home Screen keeps your app labels legible without losing your color palette.
     </p>
     <ul class="chips" style="margin-top:0.85rem;">
-      <li><a href="/phone/">All vertical phone wallpapers</a></li>
+      {relatedMesh.map((link) => (
+        <li><a href={link.href}>{link.label}</a></li>
+      ))}
       <li><a href="/devices/iphone-pro-max/">iPhone 16 &amp; 17 Pro Max (1320×2868)</a></li>
-      <li><a href="/guides/iphone/">How to change iPhone wallpaper (no blur)</a></li>
-      <li><a href="/guides/lock-vs-home-screen/">Lock Screen vs Home Screen setup guide</a></li>
-      <li><a href="/guides/blurry-wallpaper-fix/">Fix blurry or stretched wallpapers</a></li>
       <li><a href="/tools/">All free local wallpaper tools</a></li>
     </ul>
   </section>

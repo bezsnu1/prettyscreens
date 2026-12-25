@@ -15,6 +15,7 @@ import {
   isMangaInkWallpaper,
 } from '../../lib/utils';
 import { isTrue4kWallpaper } from '../../lib/wallpaper-predicates.mjs';
+import { buildWebApplicationJsonLd, getToolCrossLinks } from '../../lib/seo-mesh';
 
 // Strict /motivation/ isolation via getBrowseWallpapers(); 12 sharp, color-diverse 4K wallpapers.
 const pool = curateOrder(
@@ -46,6 +47,7 @@ const ogImageAlt = pool[0]
 
 const seoEntry = (await getEntry('toolCopy', 'tools-wallpaper-color-palette'))!;
 const faqs = seoEntry.data.faqs;
+const relatedMesh = getToolCrossLinks('/tools/wallpaper-color-palette/');
 
 const pageUrl = new URL('/tools/wallpaper-color-palette/', Astro.site).href;
 const jsonLd = [
@@ -58,17 +60,19 @@ const jsonLd = [
       { '@type': 'ListItem', position: 3, name: 'Wallpaper Color Palette Matcher', item: pageUrl },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: 'Wallpaper Color Palette & RGB Desk Light Matcher',
-    url: pageUrl,
+  buildWebApplicationJsonLd(Astro.site, {
+    path: '/tools/wallpaper-color-palette/',
+    name: `${SITE.name} Wallpaper Color Palette & RGB Desk Light Matcher`,
+    description:
+      'Extract 5 dominant HEX, RGB, and HSL colors from any wallpaper locally in your browser to match Govee, Philips Hue, WLED bias lights, and OS accents.',
     applicationCategory: 'DesignApplication',
-    operatingSystem: 'Any (web browser)',
-    isAccessibleForFree: true,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
-  },
+    featureList: [
+      'Instant 5-color dominant HEX, RGB, and HSL swatch extraction',
+      'One-click copy for Govee, Philips Hue, WLED, and Windows 11 accents',
+      'Direct jump to color-matched 4K desktop and phone collections',
+    ],
+    relatedLinks: relatedMesh,
+  }),
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -117,12 +121,15 @@ const jsonLd = [
       <div class="vb-stage-col">
         <div class="vb-stage-bar">
           <div class="vb-stage-actions">
-            <input id="cp-file" type="file" accept="image/*" hidden />
+            <input id="cp-file" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" hidden />
             <button type="button" class="split-pill" id="cp-upload-btn">Upload wallpaper</button>
             <button type="button" class="split-pill" id="cp-copy-all">Copy All Palette</button>
             <button type="button" class="split-pill" id="cp-copy-css">Copy CSS</button>
           </div>
-          <button type="button" class="btn split-pill-sm" id="cp-download-card">Download Palette Card (.PNG)</button>
+          <div class="cp-export-actions">
+            <button type="button" class="split-pill cp-copy-hex-all" id="cp-copy-all-hex">Copy All 5 HEX</button>
+            <button type="button" class="btn split-pill-sm cp-export-card-btn" id="cp-download-card">Download Palette Card (.PNG)</button>
+          </div>
         </div>
 
         <div class="vb-stage" id="cp-stage">
@@ -189,11 +196,10 @@ const jsonLd = [
       Dial in comfortable bias lighting, keep desktop icons easy to scan, and pair your RGB desk setup with sharp 4K or OLED backgrounds.
     </p>
     <ul class="chips" style="margin-top:0.85rem;">
+      {relatedMesh.map((link) => (
+        <li><a href={link.href}>{link.label}</a></li>
+      ))}
       <li><a href="/color/">Browse all wallpapers by color</a></li>
-      <li><a href="/guides/light-and-dark-mode-wallpapers/">Light &amp; Dark Mode Wallpaper Guide</a></li>
-      <li><a href="/guides/wallpaper-for-desktop-icons/">Wallpapers for Desktop Icons</a></li>
-      <li><a href="/guides/best-4k-monitor-settings/">Best 4K Monitor Settings</a></li>
-      <li><a href="/guides/oled-burn-in/">OLED Burn-In &amp; True Black Guide</a></li>
       <li><a href="/tools/">All free local wallpaper tools</a></li>
     </ul>
   </section>
@@ -204,3 +210,133 @@ const jsonLd = [
     import '../../scripts/color-palette';
   </script>
 </Base>
+
+<style>
+  .cp-export-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.42rem;
+    min-width: 0;
+  }
+  .cp-copy-hex-all {
+    font-weight: 650;
+    border-color: var(--border-strong);
+  }
+  .cp-export-card-btn {
+    min-height: 36px;
+    border-radius: 999px;
+    font-weight: 650;
+  }
+
+  #color-palette-app :global(.cp-swatch) {
+    min-width: 0;
+    transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+  }
+  #color-palette-app :global(.cp-swatch.is-copied) {
+    border-color: #10b981;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.32);
+  }
+  #color-palette-app :global(button.cp-swatch-fill) {
+    width: 100%;
+    border: 1px solid rgba(128, 128, 128, 0.18);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    min-height: 102px;
+    min-width: 0;
+    transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease);
+  }
+  #color-palette-app :global(button.cp-swatch-fill:hover) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+  }
+  #color-palette-app :global(button.cp-swatch-fill:focus-visible),
+  #color-palette-app :global(.cp-copy-chip:focus-visible),
+  .cp-copy-hex-all:focus-visible,
+  .cp-export-card-btn:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  #color-palette-app :global(.cp-swatch-pill) {
+    grid-column: 1 / -1;
+    display: inline-flex;
+    align-items: center;
+    margin-top: 0.15rem;
+  }
+  #color-palette-app :global(.cp-swatch-hint) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.14rem 0.44rem;
+    border-radius: 999px;
+    font-size: 0.66rem;
+    font-weight: 650;
+    line-height: 1.2;
+    opacity: 0.86;
+    transition: opacity 0.15s var(--ease);
+  }
+  #color-palette-app :global(button.cp-swatch-fill[data-ink='light'] .cp-swatch-hint) {
+    background: rgba(0, 0, 0, 0.36);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+  }
+  #color-palette-app :global(button.cp-swatch-fill[data-ink='dark'] .cp-swatch-hint) {
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid rgba(10, 10, 12, 0.22);
+    color: #0a0a0c;
+  }
+  #color-palette-app :global(button.cp-swatch-fill:hover .cp-swatch-hint),
+  #color-palette-app :global(button.cp-swatch-fill:focus-visible .cp-swatch-hint) {
+    opacity: 1;
+  }
+  #color-palette-app :global(.cp-swatch-copied) {
+    display: none;
+    align-items: center;
+    padding: 0.16rem 0.5rem;
+    border-radius: 999px;
+    background: #047857;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.2;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  }
+  #color-palette-app :global(.cp-swatch.is-copied .cp-swatch-hint) {
+    display: none;
+  }
+  #color-palette-app :global(.cp-swatch.is-copied .cp-swatch-copied) {
+    display: inline-flex;
+  }
+  #color-palette-app :global(.is-copied-btn) {
+    border-color: #10b981 !important;
+    background: rgba(16, 185, 129, 0.16) !important;
+    color: #6ee7b7 !important;
+  }
+
+  :global(html[data-theme='light']) #color-palette-app :global(.is-copied-btn) {
+    border-color: #047857 !important;
+    background: #ecfdf5 !important;
+    color: #065f46 !important;
+  }
+
+  @media (max-width: 768px) {
+    .vb-stage-actions .split-pill,
+    .cp-export-actions .split-pill,
+    .cp-export-card-btn,
+    #color-palette-app :global(.cp-copy-chip),
+    #color-palette-app :global(.cp-led-card .split-pill) {
+      min-height: 44px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #color-palette-app :global(.cp-swatch),
+    #color-palette-app :global(button.cp-swatch-fill),
+    #color-palette-app :global(.cp-swatch-hint) {
+      transition: none;
+    }
+    #color-palette-app :global(button.cp-swatch-fill:hover) {
+      transform: none;
+    }
+  }
+</style>

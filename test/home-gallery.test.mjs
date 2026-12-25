@@ -47,12 +47,13 @@ function loadActiveCatalog() {
     .filter((w) => !retired.has(w.id));
 }
 
-test('homeGalleryPure excludes excludeFromHome wallpapers across all 4 screen buckets (ssr and more)', () => {
+test('homeGalleryPure excludes excludeFromHome wallpapers across all 5 screen buckets (ssr and more)', () => {
   const normalItems = [
     mkWp('alpine-valley-4k', { category: 'nature', width: 3840, height: 2160, orientation: 'landscape' }),
     mkWp('brutalist-arch-4k', { category: 'architecture', width: 3840, height: 2160, orientation: 'landscape' }),
     mkWp('fjord-mist-phone', { category: 'nature', width: 1440, height: 3120, orientation: 'portrait' }),
     mkWp('aurora-fjord-ultrawide', { category: 'nature', width: 3840, height: 1600, orientation: 'landscape' }),
+    mkWp('basalt-sea-triple-48x9', { category: 'dark', width: 5760, height: 1080 }),
     mkWp('basalt-sea-dual-32x9', { category: 'dark', width: 5120, height: 1440, orientation: 'landscape' }),
   ];
 
@@ -143,7 +144,11 @@ test('existing active catalog works in homeGalleryPure and excludes excludeFromH
 
   const { ssr, more } = homeGalleryPure(browse);
   // The page carries exactly the cards shown before "Load more", for every screen type.
-  assert.equal(ssr.length, Object.values(HOME_PAGE_SIZES).reduce((sum, n) => sum + n, 0));
+  for (const [screen, limit] of Object.entries(HOME_PAGE_SIZES)) {
+    const available = browse.filter((w) => !isExcludedFromHome(w) && screenBucketOf(w) === screen);
+    const page = ssr.filter(({ wp }) => screenBucketOf(wp) === screen);
+    assert.equal(page.length, Math.min(available.length, limit), screen);
+  }
   assert.ok(more.length > 0, 'expected /home-more/ cards');
 
   const combined = [...ssr, ...more].map((r) => r.wp);

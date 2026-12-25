@@ -144,6 +144,17 @@ const qpDim = document.getElementById('wh-qp-dim');
 const qpOpen = document.getElementById('wh-qp-open');
 const qpDl = document.getElementById('wh-qp-dl');
 const qpSave = document.getElementById('wh-qp-save');
+const qpCompare = document.querySelector<HTMLAnchorElement>('#wh-qp-compare');
+qpCompare?.addEventListener('click', () => {
+  if (location.pathname === '/saved/') {
+    closeQp(false);
+    const comparison = document.querySelector<HTMLDetailsElement>('#compare');
+    if (comparison) {
+      comparison.open = true;
+      comparison.scrollIntoView({ block: 'center' });
+    }
+  }
+});
 const qpRemix = document.getElementById('wh-qp-remix');
 
 const qpClose = document.getElementById('wh-qp-close');
@@ -242,6 +253,10 @@ document.addEventListener('click', (e) => {
   if (qpSave) {
     qpSave.setAttribute('data-quick-save', slug);
     qpSave.hidden = !slug;
+  }
+  if (qpCompare) {
+    qpCompare.hidden = !slug;
+    qpCompare.href = '/saved/#compare=' + encodeURIComponent(slug);
   }
   if (qpRemix) {
     qpRemix.setAttribute(
@@ -514,7 +529,20 @@ const openRandomWallpaper = async (triggerEl?: HTMLElement | null) => {
     const currentMatch = window.location.pathname.match(/^\/wallpaper\/([^/]+)\/?$/);
     const currentSlug = currentMatch ? decodeURIComponent(currentMatch[1]) : '';
     const orientation = resolveRandomOrientation(triggerEl);
-    const { pick, nextSeen } = pickRandomWallpaper(index, { orientation, seenSlugs, currentSlug });
+    const gallery = document.querySelector<HTMLButtonElement>('[data-device-default="1"] [data-random-wallpaper]');
+    if (gallery?.disabled) {
+      win.whToast?.('No matching wallpapers found');
+      return;
+    }
+    const matches = gallery?.dataset.matching;
+    const slugs = matches ? new Set(matches.split(' ')) : null;
+    const pool = gallery ? index.filter((item) => {
+      if (slugs) return slugs.has(item.slug);
+      const ratio = item.width / Math.max(1, item.height);
+      const profile = item.orientation === 'portrait' ? 'phone' : ratio >= 4.4 ? 'triple' : ratio >= 2.85 ? 'dual' : ratio >= 2 ? 'ultrawide' : 'desktop';
+      return profile === visitorScreen();
+    }) : index;
+    const { pick, nextSeen } = pickRandomWallpaper(pool, { orientation, seenSlugs, currentSlug });
     if (!pick) {
       win.whToast?.('No matching wallpapers found');
       return;

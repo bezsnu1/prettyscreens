@@ -72,6 +72,7 @@ const navLinksBefore = [
   { href: '/collections/', label: 'Collections', match: '/collections/' },
 ];
 const navLinksAfter = [
+  ...(SITE.packsEnabled ? [{ href: '/packs/', label: 'Packs', match: '/packs/' }] : []),
   { href: '/guides/', label: 'Guides', match: '/guides/' },
   { href: '/motivation/', label: 'Motivation', match: '/motivation/' },
   ...(SITE.premiumEnabled ? [{ href: '/premium/', label: 'Premium', match: '/premium/' }] : []),
@@ -157,12 +158,12 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
           const sw = Math.max(320, Math.round((window.screen?.width || window.innerWidth || 1920) * dpr));
           const sh = Math.max(320, Math.round((window.screen?.height || window.innerHeight || 1080) * dpr));
           const r = sw / sh;
-          const det = r < 0.95 ? 'phone' : r >= 2.85 ? 'dual' : r >= 2.05 ? 'ultrawide' : 'desktop';
+          const det = r < 0.95 ? 'phone' : r >= 4.4 ? 'triple' : r >= 2.85 ? 'dual' : r >= 2.05 ? 'ultrawide' : 'desktop';
           const root = document.documentElement;
           root.setAttribute('data-screen-profile', det);
           const q = new URLSearchParams(location.search).get('screen');
           const savedScreen = sessionStorage.getItem('wh_screen_profile_v1');
-          const ok = (v) => v === 'desktop' || v === 'phone' || v === 'ultrawide' || v === 'dual';
+          const ok = (v) => v === 'desktop' || v === 'phone' || v === 'ultrawide' || v === 'dual' || v === 'triple';
           root.setAttribute('data-home-screen', ok(q) ? q : ok(savedScreen) ? savedScreen : det);
         } catch {}
       })();
@@ -348,6 +349,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
               <a href="/desktop/">Desktop</a>
               <a href="/phone/">Phone</a>
               <a href="/collections/">Collections</a>
+              {SITE.packsEnabled && <a href="/packs/">Setup Packs</a>}
               <a href="/matching/">Matching Sets</a>
               <a href="/motivation/">Motivation</a>
               <a href="/guides/">Guides</a>
@@ -357,7 +359,12 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
             <span class="mob-menu-label">Tools</span>
             <div class="mob-menu-links">
               <a href="/create/">Wallpaper Maker</a>
+              <a href="/tools/multi-monitor-cropper/">Custom Bezel Cropper</a>
+              <a href="/tools/desk-rgb-theme-matcher/">Desk RGB &amp; OS Matcher</a>
+              <a href="/tools/monitor-resolution-finder/">Monitor PPI Finder</a>
+              <a href="/tools/print-dpi-checker/">Print &amp; Poster DPI</a>
               <a href="/tools/dual-monitor-splitter/">Multi-Monitor Splitter</a>
+              <a href="/tools/triple-monitor-splitter/">Triple 48:9 Splitter</a>
               <a href="/tools/lock-screen-preview/">Lock Screen Previewer</a>
               <a href="/tools/wallpaper-color-palette/">Color Palette Matcher</a>
               <a href="/tools/amoled-black-checker/">AMOLED Checker</a>
@@ -398,7 +405,9 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
             <a href="/amoled/">AMOLED</a>
             <a href="/ultrawide/">Ultrawide</a>
             <a href="/devices/odyssey-g9/">Dual 32:9</a>
+            <a href="/devices/triple-monitor/">Triple 48:9</a>
             <a href="/matching/">Matching sets</a>
+            {SITE.packsEnabled && <a href="/packs/">Setup Packs</a>}
             <a href="/collections/">Collections</a>
             <a href="/create/">Wallpaper Maker</a>
             <a href="/tools/">Tools</a>
@@ -511,6 +520,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
           <span class="muted" id="wh-qp-dim" style="font-size:0.82rem;"></span>
           <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
             <button type="button" id="wh-qp-save" class="btn secondary" data-quick-save="">Save</button>
+            <a id="wh-qp-compare" class="btn secondary" href="/saved/">Compare</a>
             <a id="wh-qp-remix" class="btn secondary" href="/create/">Remix</a>
             <a id="wh-qp-open" class="btn secondary" href="/">Details</a>
             <a id="wh-qp-dl" class="btn" href="/" download>Download</a>

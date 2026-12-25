@@ -1,0 +1,88 @@
+---
+import { COMPARE_FORMATS } from '../lib/comparison';
+---
+<details class="compare" id="compare">
+  <summary>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M12 2v20M8 10l-2 2 2 2m8-4 2 2-2 2"/>
+    </svg>
+    Compare two wallpapers
+  </summary>
+  <div class="compare-body">
+    <div class="compare-top">
+      <label>Screen
+        <select data-compare-format aria-label="Screen format">
+          {COMPARE_FORMATS.map(({ id, label, width, height }) => <option value={id}>{label} {width}:{height}</option>)}
+        </select>
+      </label>
+      <button type="button" class="btn secondary" data-compare-copy>Copy link</button>
+    </div>
+    <p class="muted" data-compare-message aria-live="polite"></p>
+    <div class="compare-stage" data-compare-stage>
+      <div class="compare-frame">
+        <img data-compare-img="b" alt="" width="1600" height="900" draggable="false" />
+        <img data-compare-img="a" alt="" width="1600" height="900" draggable="false" />
+        <span class="divider" aria-hidden="true"></span>
+        <input type="range" min="0" max="100" step="1" value="50" data-compare-range aria-label="Reveal wallpaper A over B" />
+      </div>
+    </div>
+    <div class="compare-controls">
+      {['a','b'].map((side) => (
+        <div class="compare-side">
+          <label>
+            <span class="letter">{side.toUpperCase()}</span>
+            <select data-compare-side={side} aria-label={`Wallpaper ${side.toUpperCase()}`}></select>
+          </label>
+          <div class="compare-info">
+            <span data-compare-stats={side}></span>
+            <a data-compare-link={side} href="/" aria-label={`Open wallpaper ${side.toUpperCase()}`}>Open {side.toUpperCase()} →</a>
+          </div>
+        </div>
+      ))}
+    </div>
+    <p class="muted">Drag the divider or use the arrow keys. Each preview fills the screen with a centered crop. The percentage shows how much of the original image stays visible.</p>
+  </div>
+</details>
+
+<style>
+  .compare { margin: 0 0 1.15rem; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); }
+  summary, .compare-top, label, .compare-info { display: flex; align-items: center; gap: .6rem; }
+  summary { padding: .9rem 1rem; font-weight: 600; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary svg, .compare-info a { color: var(--brand-link); }
+  summary::after { content: '+'; margin-left: auto; font-size: 1.25rem; }
+  [open] summary::after { content: '−'; }
+  .compare-body { padding: 0 1rem 1rem; max-width: 1170px; margin: auto; }
+  .compare-top, .compare-info { justify-content: space-between; flex-wrap: wrap; font-size: .85rem; }
+  label { min-width: 0; font-weight: 550; }
+  select { min-width: 0; flex: 1; background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border-strong); border-radius: .65rem; min-height: 42px; font: inherit; padding: 0 .4rem; text-overflow: ellipsis; }
+  .compare-stage { background: var(--bg); border-radius: 12px; margin: .8rem 0 1rem; padding: .6rem; }
+  .compare-frame {
+    position: relative; margin: auto; width: min(100%, calc(50vh * var(--ratio, 1.7778)));
+    aspect-ratio: var(--ratio, 1.7778); border-radius: 9px; overflow: hidden; background: #141416;
+  }
+  .compare-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+  [data-compare-img='a'] { clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0); }
+  .divider { position: absolute; inset: 0 auto 0 var(--split, 50%); width: 2px; transform: translateX(-50%); background: white; box-shadow: 0 0 4px #000; }
+  .divider::before {
+    content: '↔'; display: grid; place-items: center; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 36px; height: 36px; border-radius: 50%; background: white; color: #141416; font-size: 1.2rem; box-shadow: 0 3px 12px #0006;
+  }
+  .compare-frame input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+  .compare-frame:focus-within { outline: 3px solid var(--brand); outline-offset: 3px; }
+  .compare-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+  .letter { display: grid; place-items: center; width: 30px; height: 30px; font-weight: 650; color: var(--brand-ink); background: var(--brand); border-radius: 50%; }
+  .compare-info { margin: .4rem 0 0 2.45rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .compare-info a { font-weight: 600; }
+  .compare p { margin: .85rem 0 0; font-size: .83rem; }
+  .compare p:empty { display: none; }
+  @media (max-width: 760px) {
+    .compare-controls { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+    .compare-body { padding: 0 .65rem .85rem; }
+    .compare-stage { padding: .2rem; }
+    .compare-info { font-size: .76rem; margin-left: 0; }
+    .compare-top label { font-size: 0; gap: 0; }
+    .compare-top select, .compare-side select { font-size: 1rem; }
+    .compare-top button { font-size: .8rem; padding-inline: .75rem; }
+  }
+</style>

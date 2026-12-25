@@ -198,6 +198,20 @@ export const RESOLUTIONS: Resolution[] = [
     minMatches: 4,
   },
   {
+    slug: '11520x2160',
+    width: 11520,
+    height: 2160,
+    name: 'Triple 4K / 48:9',
+    seoTitle: 'Free 11520x2160 Wallpapers: 48:9 Triple 4K UHD',
+    seoDescription:
+      'Download free 11520x2160 (48:9) triple-4K panoramas for three side-by-side 27-inch or 32-inch 4K UHD monitors. Bezel-safe framing, zero watermarks.',
+    devices: 'three 27-inch or 32-inch 4K UHD monitors side by side',
+    intro:
+      '11520×2160 (48:9) spans three side-by-side 4K UHD displays—nearly 25 megapixels across one continuous horizon. Because standard 16:9 files lose two-thirds of their height at this width, this page lists only true 48:9 panoramas framed around both 33% and 66% bezel seams. Use Windows Span mode for three identical aligned screens, or export bezel-trimmed left, center, and right crops in our Triple-Monitor Splitter.',
+    guide: { href: '/guides/triple-monitor-48x9-resolutions/', label: '48:9 Triple-Monitor Resolution Guide' },
+    minMatches: 4,
+  },
+  {
     slug: '1366x768',
     width: 1366,
     height: 768,

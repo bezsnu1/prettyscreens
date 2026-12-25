@@ -27,15 +27,25 @@ const fallbackSrcset =
 const fallbackSizes = fallbackSrcset ? (sizes ?? '(max-width: 900px) 100vw, 1200px') : undefined;
 ---
 <figure class="wp-figure">
-<div class={`wp-image ${orientation}`} id="wp-preview-frame" data-mode="original" data-phone-view="lock" data-orig-w={origW ?? previewW} data-orig-h={origH ?? previewH} style={`background:${color};--wp-ar:${(previewW / previewH).toFixed(4)}`}>
+<div class={`wp-image ${orientation}`} id="wp-preview-frame" data-mode="original" data-phone-view="lock" data-desktop-os="mac" data-orig-w={origW ?? previewW} data-orig-h={origH ?? previewH} style={`background:${color};--wp-ar:${(previewW / previewH).toFixed(4)}`}>
   <div class="device-chrome device-desktop-bar" aria-hidden="true" data-nosnippet>
     <span class="device-dots"><i></i><i></i><i></i></span>
     <span class="device-clock" data-live-time data-nosnippet>09:41</span>
   </div>
   <div class="device-chrome device-phone-notch" aria-hidden="true" data-nosnippet>
     <span class="phone-island"></span>
+    <span class="phone-date" data-live-date data-nosnippet>Friday, December 25</span>
     <span class="phone-time" data-live-time data-nosnippet>09:41</span>
-    <span class="phone-date" data-live-date data-nosnippet>Monday, June 12</span>
+    <div class="phone-widgets">
+      <span>☀ 21°</span>
+      <span>94%</span>
+      <span>3 events</span>
+    </div>
+  </div>
+  <div class="device-chrome device-phone-bottom" aria-hidden="true" data-nosnippet>
+    <span class="phone-lock-btn"></span>
+    <span class="phone-home-bar"></span>
+    <span class="phone-lock-btn"></span>
   </div>
   <div class="device-chrome device-phone-home" aria-hidden="true">
     <span class="phone-island"></span>
@@ -68,7 +78,19 @@ const fallbackSizes = fallbackSrcset ? (sizes ?? '(max-width: 900px) 100vw, 1200
   <div class="device-chrome device-desktop-dock" aria-hidden="true">
     <span></span><span></span><span></span><span></span><span></span>
   </div>
+  <div class="device-chrome device-win-bar" aria-hidden="true" data-nosnippet>
+    <div class="win-apps">
+      <i class="win-start"></i>
+      <i class="win-search"></i>
+      <i></i><i></i><i></i>
+    </div>
+    <div class="win-tray">
+      <span data-live-time>09:41</span>
+      <span data-live-short-date>12/25/2026</span>
+    </div>
+  </div>
   <div class="device-chrome device-dual-split" aria-hidden="true"></div>
+  <div class="device-chrome device-triple-split" aria-hidden="true"><i></i><i></i></div>
   <div class="wp-image-tools" role="toolbar" aria-label="Image view">
     <button type="button" class="wp-tool" id="wp-zoom-btn" aria-pressed="false" aria-label="Toggle 100% detail zoom" title="100% zoom">
       <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">

@@ -5,10 +5,12 @@ import HubFaq from '../../components/HubFaq.astro';
 import { getBrowseWallpapers } from '../../lib/utils';
 import { isTrue4kWallpaper } from '../../lib/wallpaper-predicates.mjs';
 import { getBuilt4kHubs } from '../../lib/seo-hubs';
+import { buildCollectionPageJsonLd, getHubCrossLinks } from '../../lib/seo-mesh';
 
 const all = await getBrowseWallpapers();
 const items = all.filter((w) => isTrue4kWallpaper(w));
 const fourkHubs = getBuilt4kHubs(all);
+const hubMesh = getHubCrossLinks('/4k/');
 
 const faqs = [
   {
@@ -26,6 +28,7 @@ const faqs = [
 ];
 
 const pageUrl = new URL('/4k/', Astro.site).href;
+const pageDesc = `Find ${items.length} free 3840×2160 wallpapers for 16:9 monitors and TVs. Checked at 100% zoom, preview sizes and download without a watermark or account.`;
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -35,22 +38,17 @@ const jsonLd = [
       { '@type': 'ListItem', position: 2, name: '4K UHD Wallpapers', item: pageUrl },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
+  buildCollectionPageJsonLd(Astro.site, {
+    path: '/4k/',
     name: '4K UHD Wallpapers (3840×2160)',
-    url: pageUrl,
-    mainEntity: {
-      '@type': 'ItemList',
-      numberOfItems: items.length,
-      itemListElement: items.slice(0, 12).map((w, i) => ({
-        '@type': 'ListItem',
-        position: i + 1,
-        name: w.data.title,
-        url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
-      })),
-    },
-  },
+    description: pageDesc,
+    numberOfItems: items.length,
+    items: items.slice(0, 12).map((w) => ({
+      name: w.data.title,
+      url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
+    })),
+    relatedHrefs: hubMesh.map((l) => l.href),
+  }),
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -64,7 +62,7 @@ const jsonLd = [
 ---
 <Base
   title="4K UHD Wallpapers for 3840×2160 Screens"
-  description={`Find ${items.length} free 3840×2160 wallpapers for 16:9 monitors and TVs. Checked at 100% zoom, preview sizes and download without a watermark or account.`}
+  description={pageDesc}
   image="/og-4k.png"
   jsonLd={jsonLd}
 >
@@ -103,8 +101,13 @@ const jsonLd = [
   <section class="device-guide-box prose" aria-labelledby="fourk-tip-heading">
     <h2 id="fourk-tip-heading">Getting the sharpest look on 4K &amp; panoramic displays</h2>
     <p>
-      Always download the 3840×2160 tier for 27–32″ UHD monitors, browse our curated <a href="/4k/green/">Green 4K Desktop Wallpapers</a>, or jump to <a href="/ultrawide/">21:9 ultrawide</a> and <a href="/devices/odyssey-g9/">5120×1440 Odyssey G9 32:9 panoramas</a> for super-wide screens. You can also use our <a href="/create/">Wallpaper Maker</a> to frame your own photo at any exact resolution, or read our <a href="/guides/best-4k-monitor-settings/">4K monitor settings</a>, <a href="/guides/windows-11/">Windows 11</a>, and <a href="/guides/macos/">macOS</a> setup guides.
+      Always download the 3840×2160 tier for 27–32″ UHD monitors, verify sharpness with our <a href="/guides/how-to-spot-true-4k-avoid-ai-slop-wallpapers/">True 4K vs Upscaled AI Slop Quality Guide</a>, or match your desk materials and coding palette with our <a href="/guides/minimalist-desk-setup-wallpaper-matching/">Minimalist Desk Setup Guide</a>. Running super-wide monitors? Jump to <a href="/ultrawide/">21:9 ultrawide</a> or <a href="/devices/odyssey-g9/">5120×1440 Odyssey G9 32:9 panoramas</a>, or check your real pixel grid in our <a href="/tools/screen-resolution/">Screen Resolution Finder</a>.
     </p>
+    <ul class="chips" style="margin-top:0.85rem;">
+      {hubMesh.map((link) => (
+        <li><a href={link.href}>{link.label}</a></li>
+      ))}
+    </ul>
   </section>
 
   <HubFaq items={faqs} id="fourk-faq-heading" />

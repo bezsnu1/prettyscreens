@@ -3,15 +3,31 @@
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
+  "3440x1440-vs-3840x1600-ultrawide-wallpaper-comparison": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
+  },
   "4k-tv-ambient-wallpaper-setup-guide": {
     "published": "2026-12-21",
     "modified": "2026-12-24"
+  },
+  "4k-wallpaper-compression-avoiding-gradient-banding-hdr": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
+  },
+  "5120x1440-super-ultrawide-setup-scaling-guide": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
   },
   "add-text-to-wallpaper": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
   "always-on-display-wallpaper": {
+    "published": "2026-12-18",
+    "modified": "2026-12-24"
+  },
+  "android": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
@@ -27,10 +43,6 @@
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
-  "android": {
-    "published": "2026-12-18",
-    "modified": "2026-12-24"
-  },
   "aspect-ratios": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
@@ -39,6 +51,22 @@
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
+  "best-minimalist-dark-wallpapers-coding-focus": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
+  },
+  "best-minimalist-wallpaper-color-palettes-eye-strain-focus": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
+  },
+  "best-true-black-amoled-wallpapers-battery-life": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
+  },
+  "best-wallpaper-resolution-27-inch-1440p-vs-4k-monitors": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
+  },
   "blurry-wallpaper-fix": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
@@ -46,6 +74,10 @@
   "browser-new-tab-wallpaper": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
+  },
+  "calibrate-oled-wallpapers-true-black-zero-burn-in": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
   },
   "carplay-android-auto-wallpaper": {
     "published": "2026-12-18",
@@ -66,6 +98,10 @@
   "dual-monitor": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
+  },
+  "dual-vs-triple-monitor-wallpaper-setup-guide": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
   },
   "find-current-wallpaper-file": {
     "published": "2026-12-18",
@@ -91,9 +127,29 @@
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
+  "how-to-spot-true-4k-avoid-ai-slop-wallpapers": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
+  },
+  "ios-26-liquid-glass-spatial-lock-screen-wallpapers": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
+  },
   "ipad": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
+  },
+  "iphone": {
+    "published": "2026-12-18",
+    "modified": "2026-12-24"
+  },
+  "iphone-16-17-pro-lock-screen-depth-effect-guide": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
+  },
+  "iphone-android-lock-screen-depth-effect-framing-guide": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
   },
   "iphone-depth-effect": {
     "published": "2026-12-18",
@@ -116,10 +172,6 @@
     "modified": "2026-12-24"
   },
   "iphone-standby-wallpaper": {
-    "published": "2026-12-18",
-    "modified": "2026-12-24"
-  },
-  "iphone": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
@@ -155,17 +207,25 @@
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
-  "macos-dual-monitor-span-wallpaper-fix": {
-    "published": "2026-12-19",
-    "modified": "2026-12-24"
-  },
   "macos": {
     "published": "2026-12-18",
+    "modified": "2026-12-24"
+  },
+  "macos-dual-monitor-span-wallpaper-fix": {
+    "published": "2026-12-19",
     "modified": "2026-12-24"
   },
   "match-accent-color-to-wallpaper": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
+  },
+  "match-dual-vertical-horizontal-monitor-wallpapers": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
+  },
+  "matching-dual-monitor-wallpapers-different-resolutions": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
   },
   "matching-phone-and-desktop-wallpapers": {
     "published": "2026-12-18",
@@ -174,6 +234,18 @@
   "material-you-wallpaper-colors": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
+  },
+  "minimalist-desk-setup-wallpaper-matching": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
+  },
+  "mixed-horizontal-vertical-monitor-wallpaper-windows-11": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
+  },
+  "mixed-resolution-bezel-wallpaper-setup-macos": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
   },
   "odyssey-g9-5120x1440-super-ultrawide-wallpaper": {
     "published": "2026-12-18",
@@ -203,6 +275,10 @@
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
+  "prevent-oled-monitor-burn-in-dark-wallpapers": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
+  },
   "remote-desktop-virtual-machine-wallpaper": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
@@ -211,15 +287,15 @@
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
+  "samsung": {
+    "published": "2026-12-18",
+    "modified": "2026-12-24"
+  },
   "samsung-dex-wallpaper": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
   "samsung-galaxy-ultra-lock-screen-wallpaper": {
-    "published": "2026-12-18",
-    "modified": "2026-12-24"
-  },
-  "samsung": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
@@ -235,6 +311,10 @@
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
+  "sim-racing-triple-monitor-wallpaper-setup": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
+  },
   "smart-tv": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
@@ -247,9 +327,17 @@
     "published": "2026-12-18",
     "modified": "2026-12-24"
   },
+  "triple-monitor-48x9-resolutions": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
+  },
   "triple-monitor-wallpaper-setup-guide": {
     "published": "2026-12-19",
-    "modified": "2026-12-24"
+    "modified": "2026-12-25"
+  },
+  "true-black-oled-vs-dark-grey-battery-test-explained": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
   },
   "ultrawide": {
     "published": "2026-12-18",
@@ -302,6 +390,10 @@
   "wallpaper-zoomed-or-cropped": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
+  },
+  "webp-vs-avif-vs-png-4k-wallpapers": {
+    "published": "2026-12-25",
+    "modified": "2026-12-25"
   },
   "windows-10": {
     "published": "2026-12-18",

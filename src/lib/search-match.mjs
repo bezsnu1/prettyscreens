@@ -49,6 +49,9 @@ const STOP_WORDS = new Set([
 const PHRASE_ALIASES = [
   [/\b(?:samsung\s+)?odyssey\s+(?:oled\s+)?g9\b/g, 'dual-monitor'],
   [/\b49[\s-]*(?:inch|in|")\b/g, 'dual-monitor'],
+  [/\b(?:triple|three|3)[\s-]+(?:monitors?|screens?|displays?)\b/g, 'triple-monitor'],
+  [/\b(?:nvidia\s+)?surround\b/g, 'triple-monitor'],
+  [/\b(?:amd\s+)?eyefinity\b/g, 'triple-monitor'],
   [/\b(?:dual|two)\s+monitors?\b/g, 'dual-monitor'],
   [/\bsuper[\s-]+ultrawide\b/g, 'dual-monitor'],
   [/\b(?:samsung\s+)?galaxy\s+(?:book|tab)(?:\s*[a-z]?\d+)?\b/g, 'tablet'],
@@ -67,7 +70,7 @@ const PHRASE_ALIASES = [
   [/\b(?:google\s+)?pixel\s*(?:[4-9]|1\d)(?:\s*(?:pro\s*xl|pro|a|xl))?(?![a-z0-9])/g, 'portrait'],
   [/\b(?:xiaomi|redmi|huawei|motorola|nothing\s+phone|oppo|vivo|realme)(?:\s+(?:note\s+)?\d+[a-z]?)?(?:\s+(?:pro|ultra|plus|lite))*\b/g, 'portrait'],
   [/\boneplus\s*\d*\b/g, 'portrait'],
-  // Single wide screens: the 16:9 / 16:10 family, not the 21:9 and 32:9 panoramas.
+  // Single wide screens: the 16:9 / 16:10 family, not the 21:9, 32:9, and 48:9 panoramas.
   [/\bmacbook(?:\s+(?:pro|air))?(?:\s+(?:m[1-9]|1[3-6]))*\b/g, '16:9'],
   [/\b(?:imac|laptops?|chromebook|studio\s+display|steam\s+deck)\b/g, '16:9'],
   [/\bwindows\s+(?:10|11|12)\b/g, '16:9'],
@@ -84,6 +87,7 @@ const PHRASE_ALIASES = [
   [/\b(?:2560x1440|1920x1080|1920x1200|2560x1600|2880x1800|3024x1964|5120x2880|1366x768|1440p|1080p)\b/g, '16:9'],
   [/\b(?:3440x1440|3840x1600|2560x1080)\b/g, '21:9-only'],
   [/\b(?:5120x1440|3840x1080)\b/g, 'dual-monitor'],
+  [/\b(?:5760x1080|7680x1440|11520x2160)\b/g, 'triple-monitor'],
 ];
 
 /**
@@ -95,7 +99,7 @@ export function normalizeSearchQuery(rawQuery) {
   let q = String(rawQuery || '')
     .toLowerCase()
     .replace(/["“”‘’'`]/g, ' ')
-    .replace(/(\d{3,4})\s*[×x*]\s*(\d{3,4})/g, '$1x$2')
+    .replace(/(\d{3,5})\s*[×x*]\s*(\d{3,5})/g, '$1x$2')
     .replace(/#/g, ' ')
     .replace(/[,;!?()]+/g, ' ')
     .replace(/\s+/g, ' ')
@@ -150,6 +154,14 @@ const SYNONYMS = {
   '32x9': ['32:9', 'dual', 'dual-monitor', '5120x1440', '3840x1080', 'superwide'],
   '5120x1440': ['32:9', 'dual', 'dual-monitor', '3840x1080', 'superwide', 'super-ultrawide'],
   '3840x1080': ['32:9', 'dual', 'dual-monitor', '5120x1440', 'superwide', 'super-ultrawide'],
+  triple: ['triple-monitor', '48:9', '48-9', '48x9', '5760x1080', '7680x1440', '11520x2160', 'panorama'],
+  'triple-monitor': ['triple', '48:9', '48-9', '48x9', '5760x1080', '7680x1440', '11520x2160'],
+  '48:9': ['triple', 'triple-monitor', '48-9', '48x9', '5760x1080', '7680x1440', '11520x2160'],
+  '48-9': ['48:9', 'triple', 'triple-monitor', '48x9', '5760x1080', '7680x1440', '11520x2160'],
+  '48x9': ['48:9', 'triple', 'triple-monitor', '48-9', '5760x1080', '7680x1440', '11520x2160'],
+  '5760x1080': ['48:9', 'triple', 'triple-monitor', '7680x1440', '11520x2160'],
+  '7680x1440': ['48:9', 'triple', 'triple-monitor', '5760x1080', '11520x2160'],
+  '11520x2160': ['48:9', 'triple', 'triple-monitor', '5760x1080', '7680x1440'],
   superwide: ['32:9', 'dual', 'dual-monitor', '5120x1440', '3840x1080', 'super-ultrawide', 'ultrawide'],
   'super-ultrawide': ['32:9', 'dual', 'dual-monitor', '5120x1440', '3840x1080', 'superwide'],
   // Quality & display
@@ -474,6 +486,8 @@ export function correctWord(term, counts) {
  *   width: number,
  *   height: number,
  *   color: string,
+ *   palette?: string[],
+ *   oled?: number,
  *   family?: string,
  *   thumb: string,
  *   dl?: string,
@@ -495,6 +509,7 @@ export function correctWord(term, counts) {
  *   bucket: 'desktop' | 'ultrawide' | 'dual' | 'phone' | 'square',
  *   isUltrawide: boolean,
  *   isDual: boolean,
+ *   isTriple: boolean,
  *   is4k: boolean,
  *   isAmoled: boolean,
  *   pixels: number,
@@ -516,12 +531,15 @@ export function isGeneralSearchItem(item) {
   return true;
 }
 
-/** @param {string} orientation @param {boolean} isUltrawide @param {boolean} isDual @param {number} width @param {number} height */
-function orientAlias(orientation, isUltrawide, isDual, width, height) {
+/** @param {string} orientation @param {boolean} isUltrawide @param {boolean} isDual @param {boolean} isTriple @param {number} width @param {number} height */
+function orientAlias(orientation, isUltrawide, isDual, isTriple, width, height) {
   const tabletTag = Math.max(width, height) >= 2560 ? ' tablet ipad' : '';
   const foldableTag = (orientation === 'portrait' && width >= 1440) || (width >= 3840 && height >= 2160) ? ' foldable' : '';
   if (orientation === 'portrait') return `portrait phone mobile vertical${tabletTag}${foldableTag}`;
   if (orientation === 'landscape') {
+    if (isTriple) {
+      return `landscape desktop widescreen horizontal triple triple-monitor 48:9 48-9 48x9 5760x1080 7680x1440 11520x2160 superwide ultrawide panoramic${tabletTag}`;
+    }
     if (isDual) {
       return `landscape desktop widescreen horizontal dual dual-monitor 32:9 32-9 5120x1440 3840x1080 superwide super-ultrawide ultrawide panoramic odyssey g9${tabletTag}`;
     }
@@ -571,8 +589,10 @@ export function prepareSearchIndex(rawItems) {
     const familyLower = String(item.family || '').toLowerCase();
     const width = Number(item.width) || 0;
     const height = Number(item.height) || 0;
+    const aspect = width / Math.max(1, height);
     const bucket = screenOf(item);
-    const isDual = bucket === 'dual';
+    const isTriple = item.orientation === 'landscape' && aspect >= 4.4;
+    const isDual = bucket === 'dual' && !isTriple;
     const isUltrawide = bucket === 'ultrawide';
     const is4k = isTrue4kWallpaper(item);
     const isAmoled = isAmoledWallpaper(item);
@@ -584,7 +604,7 @@ export function prepareSearchIndex(rawItems) {
       tagsText,
       categoryLower,
       descLower,
-      orientAlias(item.orientation, isUltrawide, isDual, width, height),
+      orientAlias(item.orientation, isUltrawide, isDual, isTriple, width, height),
       tierLower,
       familyLower,
       qualityAlias,
@@ -605,6 +625,7 @@ export function prepareSearchIndex(rawItems) {
       bucket,
       isUltrawide,
       isDual,
+      isTriple,
       is4k,
       isAmoled,
       pixels: width * height,
@@ -680,7 +701,7 @@ export function scoreItem(prepared, groups, rawQueryLower = '') {
 }
 
 /**
- * @typedef {'all' | 'desktop' | 'ultrawide' | 'dual' | 'phone'} DeviceFilter
+ * @typedef {'all' | 'desktop' | 'ultrawide' | 'dual' | 'triple' | 'phone'} DeviceFilter
  * @typedef {'best' | 'newest' | 'resolution'} SortMode
  * @typedef {{
  *   query?: string,
@@ -704,7 +725,7 @@ export function scoreItem(prepared, groups, rawQueryLower = '') {
 const SCREEN_WORDS = new Set([
   'portrait', 'phone', 'phones', 'mobile', 'iphone', 'android', 'samsung', 'vertical', 'landscape', 'desktop', 'pc', 'computer', 'monitor', 'mac', 'windows',
   'widescreen', 'horizontal', '16:9', '16x9', '16-9', 'ultrawide', '21:9', '21x9', '21:9-only', '3440', 'dual', 'dual-monitor', '32:9', '32x9', '32-9', 'superwide',
-  'super-ultrawide', 'g9', 'odyssey', 'tablet', 'ipad', 'foldable',
+  'super-ultrawide', 'g9', 'odyssey', 'triple', 'triple-monitor', '48:9', '48x9', '48-9', '5760x1080', '7680x1440', '11520x2160', 'tablet', 'ipad', 'foldable',
 ]);
 /** Lifts a tag match on the visitor's screen just above a title match on another one. */
 const FIT_BOOST = 1.8;
@@ -738,9 +759,10 @@ export function filterAndRank(preparedItems, state = {}) {
   const scored = [];
 
   for (const entry of preparedItems) {
-    if (device === 'desktop' && (entry.item.orientation !== 'landscape' || entry.isUltrawide || entry.isDual)) continue;
+    if (device === 'desktop' && (entry.item.orientation !== 'landscape' || entry.isUltrawide || entry.isDual || entry.isTriple)) continue;
     if (device === 'ultrawide' && !entry.isUltrawide) continue;
     if (device === 'dual' && !entry.isDual) continue;
+    if (device === 'triple' && !entry.isTriple) continue;
     if (device === 'phone' && entry.item.orientation !== 'portrait') continue;
     if (color !== 'all' && entry.familyLower !== color) continue;
     if (res === '4k' && !entry.is4k) continue;

@@ -586,6 +586,7 @@ export const THEME_PAGES: ThemePage[] = [
     related: ['ocean', 'mist', 'desert', 'blue-hour'],
     links: [
       { href: '/devices/dual-monitor/', label: 'Dual Monitor 32:9 Hub' },
+      { href: '/devices/triple-monitor/', label: 'Triple Monitor 48:9 Hub' },
       { href: '/devices/odyssey-g9/', label: 'Odyssey G9 49" Hub' },
       { href: '/tools/dual-monitor-splitter/', label: 'Dual-Monitor Splitter' },
       { href: '/resolution/5120x1440/', label: '5120×1440 Wallpapers' },
@@ -685,6 +686,7 @@ export const TAG_REDIRECTS: Readonly<Record<string, string>> = {
   'northern-lights': '/tag/aurora/', 'black-and-white': '/tag/monochrome/', meadow: '/tag/field/', hills: '/tag/field/',
   countryside: '/tag/field/', 'frozen-lake': '/tag/lake/', 'mountain-lake': '/tag/lake/', river: '/tag/lake/', stream: '/tag/lake/',
   '32x9': '/tag/32-9/', 'super-ultrawide': '/tag/32-9/', 'dual-monitor': '/devices/dual-monitor/',
+  'triple-monitor': '/devices/triple-monitor/', '48x9': '/devices/triple-monitor/', '48-9': '/devices/triple-monitor/',
   japanese: '/tag/japan/', kyoto: '/tag/japan/', 'japanese-garden': '/tag/japan/', 'zen-garden': '/tag/japan/', bamboo: '/tag/japan/',
   animals: '/tag/wildlife/', birds: '/tag/wildlife/', bird: '/tag/wildlife/',
 };

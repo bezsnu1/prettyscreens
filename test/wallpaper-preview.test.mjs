@@ -26,14 +26,24 @@ test('resolveSizePreview maps More sizes device presets to exact preview modes a
     { mode: 'ultrawide', activeTab: 'ultrawide', aspectRatio: '3440 / 1440', orientation: 'landscape' },
   );
 
-  // Two monitors 32:9 -> dedicated dual mode
+  // Two monitors 32:9 -> dedicated dual tab
   assert.deepEqual(
     resolveSizePreview({ value: 'crop:3840x1080', targetW: 3840, targetH: 1080, sourceW: 3840, sourceH: 2160, label: 'Two monitors (2 × Full HD)' }),
-    { mode: 'dual', activeTab: null, aspectRatio: '3840 / 1080', orientation: 'landscape' },
+    { mode: 'dual', activeTab: 'dual', aspectRatio: '3840 / 1080', orientation: 'landscape' },
   );
   assert.deepEqual(
     resolveSizePreview({ value: 'dl:0', targetW: 5120, targetH: 1440, sourceW: 5120, sourceH: 1440, label: 'Two monitors (2 × 2K)' }),
-    { mode: 'dual', activeTab: null, aspectRatio: '5120 / 1440', orientation: 'landscape' },
+    { mode: 'dual', activeTab: 'dual', aspectRatio: '5120 / 1440', orientation: 'landscape' },
+  );
+
+  // Three monitors 48:9 -> dedicated triple tab
+  assert.deepEqual(
+    resolveSizePreview({ value: 'crop:5760x1080', targetW: 5760, targetH: 1080, sourceW: 5760, sourceH: 1080, label: 'Three monitors (3 × Full HD)' }),
+    { mode: 'triple', activeTab: 'triple', aspectRatio: '5760 / 1080', orientation: 'landscape' },
+  );
+  assert.deepEqual(
+    resolveSizePreview({ value: 'crop:11520x2160', targetW: 11520, targetH: 2160, sourceW: 11520, sourceH: 2160, label: 'Three monitors (3 × 4K)' }),
+    { mode: 'triple', activeTab: 'triple', aspectRatio: '11520 / 2160', orientation: 'landscape' },
   );
 
   // MacBook / laptop -> desktop 16:10

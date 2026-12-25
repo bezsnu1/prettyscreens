@@ -68,17 +68,21 @@ interface ExploreConfig {
 
 const win = window as WindowWithToast;
 
-// Live clock for Desktop & Phone device preview frames
+// Live clock for Desktop (macOS / Windows) & iPhone Lock Screen preview frames
 const updateClock = () => {
   const now = new Date();
   const hh = String(now.getHours()).padStart(2, '0');
   const mm = String(now.getMinutes()).padStart(2, '0');
   const dateStr = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  const shortDate = `${now.getMonth() + 1}/${now.getDate()}/${now.getFullYear()}`;
   document.querySelectorAll('[data-live-time]').forEach((el) => {
     el.textContent = `${hh}:${mm}`;
   });
   document.querySelectorAll('[data-live-date]').forEach((el) => {
     el.textContent = dateStr;
+  });
+  document.querySelectorAll('[data-live-short-date]').forEach((el) => {
+    el.textContent = shortDate;
   });
 };
 updateClock();
@@ -87,6 +91,8 @@ setInterval(updateClock, 60000);
 const frame = document.getElementById('wp-preview-frame');
 const phoneSubtoggle = document.getElementById('phone-subtoggle');
 const phoneViewBtns = document.querySelectorAll<HTMLButtonElement>('[data-phone-view]');
+const desktopSubtoggle = document.getElementById('desktop-subtoggle');
+const desktopOsBtns = document.querySelectorAll<HTMLButtonElement>('[data-desktop-os]');
 const tabs = document.querySelectorAll<HTMLButtonElement>('.preview-tab');
 const zoomBtn = document.getElementById('wp-zoom-btn');
 const zoomScroller = frame?.querySelector<HTMLElement>('picture') || null;
@@ -128,7 +134,11 @@ const setPreviewMode = (
     }
   }
   if (phoneSubtoggle) phoneSubtoggle.hidden = mode !== 'phone';
+  if (desktopSubtoggle) desktopSubtoggle.hidden = mode !== 'desktop';
   const tabTarget = opts && 'activeTab' in opts ? opts.activeTab : mode;
+  document.querySelectorAll<HTMLElement>('[data-quick-preview-mode]').forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.quickPreviewMode === tabTarget));
+  });
   tabs.forEach((t) => {
     const active = tabTarget !== null && t.getAttribute('data-mode') === tabTarget;
     t.classList.toggle('is-active', active);
@@ -160,6 +170,19 @@ phoneViewBtns.forEach((btn) => {
     if (frame) frame.setAttribute('data-phone-view', view);
     showPreview();
     phoneViewBtns.forEach((b) => {
+      const active = b === btn;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+  });
+});
+
+desktopOsBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const os = btn.getAttribute('data-desktop-os') || 'mac';
+    if (frame) frame.setAttribute('data-desktop-os', os);
+    showPreview();
+    desktopOsBtns.forEach((b) => {
       const active = b === btn;
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-pressed', String(active));
@@ -954,32 +977,37 @@ pinBgBtn?.addEventListener('click', () => {
   win.whToast?.(active ? 'Pinned as header backdrop' : 'Header backdrop cleared');
 });
 
-// AMOLED Black % calculation on 32x32 sample canvas
+// AMOLED True Black % fallback (runs only when SSR amoled-scores.json had no entry)
 const amoledEl = document.getElementById('wp-amoled-pct');
-if (amoledEl && mainImg) {
+if (amoledEl && amoledEl.hidden && mainImg) {
   const measureBlack = () => {
     try {
       const c = document.createElement('canvas');
-      c.width = 32;
-      c.height = 32;
+      c.width = 48;
+      c.height = 48;
       const ctx = c.getContext('2d');
       if (!ctx) return;
-      ctx.drawImage(mainImg, 0, 0, 32, 32);
-      const data = ctx.getImageData(0, 0, 32, 32).data;
-      let darkPx = 0;
+      ctx.drawImage(mainImg, 0, 0, 48, 48);
+      const data = ctx.getImageData(0, 0, 48, 48).data;
+      let trueBlack = 0;
       const total = data.length / 4;
+      const lumaLimit = 0.03 * 255;
       for (let i = 0; i < data.length; i += 4) {
-        const luma = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-        if (luma <= 18) darkPx++;
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+        if ((r === 0 && g === 0 && b === 0) || 0.2126 * r + 0.7152 * g + 0.0722 * b < lumaLimit) {
+          trueBlack++;
+        }
       }
-      const pct = Math.round((darkPx / total) * 100);
-      // Only worth a row when the picture has real dark OLED areas; "0%" is noise.
-      if (pct < 20) return;
-      amoledEl.textContent = pct >= 40 ? `${pct}% near-black (OLED friendly)` : `${pct}% near-black`;
+      const tb = Math.round((trueBlack / total) * 100);
+      if (tb < 20) return;
+      const save = Math.min(60, Math.round(tb * 0.6));
+      amoledEl.textContent = `${tb}% True Black · ~${save}% OLED battery saver`;
       amoledEl.hidden = false;
       if (amoledEl.previousElementSibling) (amoledEl.previousElementSibling as HTMLElement).hidden = false;
     } catch {
-      // The row stays hidden if the picture cannot be read.
+      // Stays hidden if image pixels cannot be read.
     }
   };
   if (mainImg.complete && mainImg.naturalWidth) measureBlack();

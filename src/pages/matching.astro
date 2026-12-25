@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { getMatchingSets } from '../lib/pairs';
 import { img } from '../lib/utils';
 import { buildCardImageAlt } from '../lib/image-seo';
+import { SITE } from '../site.config.mjs';
 
 const sets = [...(await getMatchingSets())].reverse();
 const abs = (p: string) => new URL(p, Astro.site).href;
@@ -19,8 +20,11 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
+    '@id': `${abs('/matching/')}#collection`,
     name: 'Matching desktop and phone wallpapers',
     url: abs('/matching/'),
+    isPartOf: { '@id': `${abs('/')}#website` },
+    publisher: { '@id': `${abs('/')}#organization` },
     hasPart: sets.flatMap(({ desktop, phone }) =>
       [desktop, phone].map((w) => ({ '@type': 'ImageObject', name: w.data.title, url: abs(`/wallpaper/${w.id}/`) })),
     ),
@@ -41,7 +45,12 @@ const jsonLd = [
 
   <header class="match-head">
     <h1>Matching 4K desktop &amp; phone wallpaper sets</h1>
-    <p class="muted">{sets.length} scenes, each composed twice. Not a crop: the phone version is framed for an upright screen.</p>
+    <p class="muted">
+      {sets.length} scenes, each composed twice. Not a crop: the phone version is framed for an upright screen.
+      {SITE.packsEnabled && (
+        <> Want Desktop + 32:9/48:9 + Phone + Desk LED HEX palettes together? <a href="/packs/" style="text-decoration:underline;">Explore Complete Setup Packs →</a></>
+      )}
+    </p>
   </header>
 
   <ul class="match-list">

@@ -6,6 +6,17 @@ import {
   type ColorPaletteBgIndexItem,
   type PaletteSwatch,
 } from '../lib/color-palette-math';
+import {
+  createObjectUrlManager,
+  releaseCanvas,
+  sanitizeDownloadFilename,
+  sanitizeSafeUrl,
+  sanitizeSlugParam,
+  triggerSafeBlobDownload,
+  validateDecodedImageDimensions,
+  validateLocalImageFile,
+  yieldToMain,
+} from '../lib/tool-hardening';
 
 interface GallerySample {
   slug: string;
@@ -35,6 +46,7 @@ if (root) {
   const catalogLinksEl = document.getElementById('cp-catalog-links');
   const copyCssBtn = document.getElementById('cp-copy-css') as HTMLButtonElement | null;
   const copyAllBtn = document.getElementById('cp-copy-all') as HTMLButtonElement | null;
+  const copyAllHexBtn = document.getElementById('cp-copy-all-hex') as HTMLButtonElement | null;
   const downloadBtn = document.getElementById('cp-download-card') as HTMLButtonElement | null;
   const pickBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-cp-pick]'));
 
@@ -44,22 +56,75 @@ if (root) {
   let currentPalette: PaletteSwatch[] = [];
   let loadSeq = 0;
   let exporting = false;
-  const objectUrls: string[] = [];
+  const urlManager = createObjectUrlManager();
+  const copyTimers = new WeakMap<HTMLElement, number>();
 
-  const copyText = async (value: string, label: string, triggerBtn?: HTMLButtonElement) => {
+  const flashCopiedBtn = (btn: HTMLButtonElement | null | undefined, copiedText = 'Copied ✓', ms = 1600) => {
+    if (!btn) return;
+    if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent || '';
+    const prev = copyTimers.get(btn);
+    if (prev) window.clearTimeout(prev);
+    btn.classList.add('is-copied-btn');
+    btn.textContent = copiedText;
+    copyTimers.set(
+      btn,
+      window.setTimeout(() => {
+        btn.classList.remove('is-copied-btn');
+        if (btn.dataset.origLabel !== undefined) btn.textContent = btn.dataset.origLabel;
+        copyTimers.delete(btn);
+      }, ms),
+    );
+  };
+
+  const flashCopiedCard = (card: HTMLElement | null | undefined, ms = 1600) => {
+    if (!card) return;
+    const prev = copyTimers.get(card);
+    if (prev) window.clearTimeout(prev);
+    card.classList.add('is-copied');
+    copyTimers.set(
+      card,
+      window.setTimeout(() => {
+        card.classList.remove('is-copied');
+        copyTimers.delete(card);
+      }, ms),
+    );
+  };
+
+  const writeClipboard = async (value: string): Promise<boolean> => {
     try {
       await navigator.clipboard.writeText(value);
-      if (triggerBtn) {
-        const orig = triggerBtn.textContent || '';
-        triggerBtn.textContent = 'Copied!';
-        window.setTimeout(() => {
-          triggerBtn.textContent = orig;
-        }, 1200);
+      return true;
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = value;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        return document.execCommand('copy');
+      } catch {
+        return false;
+      } finally {
+        ta.remove();
       }
+    }
+  };
+
+  const copyText = async (
+    value: string,
+    label: string,
+    triggerBtn?: HTMLButtonElement,
+    options?: { copiedText?: string; swatchCard?: HTMLElement },
+  ) => {
+    const ok = await writeClipboard(value);
+    if (ok) {
+      if (triggerBtn) flashCopiedBtn(triggerBtn, options?.copiedText || 'Copied ✓');
+      if (options?.swatchCard) flashCopiedCard(options.swatchCard);
       if (statusEl) statusEl.textContent = `Copied ${label}: ${value}`;
       win.whToast?.(`Copied ${label}`);
-    } catch {
-      if (statusEl) statusEl.textContent = `${label}: ${value}`;
+    } else if (statusEl) {
+      statusEl.textContent = `${label}: ${value}`;
     }
   };
 
@@ -85,10 +150,14 @@ if (root) {
       const card = document.createElement('div');
       card.className = 'cp-swatch';
 
-      const chip = document.createElement('div');
+      const chip = document.createElement('button');
+      chip.type = 'button';
       chip.className = 'cp-swatch-fill';
+      chip.dataset.ink = sw.textColor.toLowerCase() === '#ffffff' ? 'light' : 'dark';
       chip.style.background = sw.hex;
       chip.style.color = sw.textColor;
+      chip.title = `Click to copy ${sw.hex}`;
+      chip.setAttribute('aria-label', `Copy ${sw.role} HEX color ${sw.hex}`);
 
       const roleEl = document.createElement('span');
       roleEl.className = 'cp-swatch-role';
@@ -102,7 +171,21 @@ if (root) {
       hexEl.className = 'cp-swatch-hex';
       hexEl.textContent = sw.hex;
 
-      chip.append(roleEl, pctEl, hexEl);
+      const pillWrap = document.createElement('span');
+      pillWrap.className = 'cp-swatch-pill';
+      const hintEl = document.createElement('span');
+      hintEl.className = 'cp-swatch-hint';
+      hintEl.textContent = 'Click to copy HEX';
+      const copiedEl = document.createElement('span');
+      copiedEl.className = 'cp-swatch-copied';
+      copiedEl.setAttribute('aria-hidden', 'true');
+      copiedEl.textContent = 'Copied ✓';
+      pillWrap.append(hintEl, copiedEl);
+
+      chip.append(roleEl, pctEl, hexEl, pillWrap);
+      chip.addEventListener('click', () => {
+        void copyText(sw.hex, `${sw.role} HEX`, undefined, { swatchCard: card });
+      });
 
       const btns = document.createElement('div');
       btns.className = 'cp-swatch-btns';
@@ -114,7 +197,9 @@ if (root) {
         b.textContent = `${prefix} ${val}`;
         b.setAttribute('aria-label', `Copy ${prefix} ${val} for ${sw.role}`);
         b.addEventListener('click', () => {
-          void copyText(val, `${sw.role} ${prefix}`, b);
+          void copyText(val, `${sw.role} ${prefix}`, b, {
+            swatchCard: prefix === 'HEX' ? card : undefined,
+          });
         });
         return b;
       };
@@ -207,7 +292,8 @@ if (root) {
     }
   };
 
-  const analyzeImage = (im: HTMLImageElement) => {
+  const analyzeImage = async (im: HTMLImageElement) => {
+    await yieldToMain();
     const maxDim = 160;
     const scale = Math.min(1, maxDim / Math.max(1, im.naturalWidth, im.naturalHeight));
     const sw = Math.max(1, Math.round(im.naturalWidth * scale));
@@ -224,43 +310,55 @@ if (root) {
       renderSwatches(currentPalette);
       renderLedAndLinks(currentPalette);
     } finally {
-      off.width = 0;
-      off.height = 0;
+      releaseCanvas(off);
     }
   };
 
-  const loadSource = (src: string, label: string, slugName: string) => {
+  const loadSource = (src: string, label: string, slugName: string, isLocal = false) => {
+    const safeSrc = sanitizeSafeUrl(src, { allowBlob: isLocal });
+    if (!safeSrc) {
+      if (statusEl) statusEl.textContent = 'Blocked invalid image URL.';
+      return;
+    }
     const seq = ++loadSeq;
     if (statusEl) statusEl.textContent = `Analyzing “${label}”…`;
     const im = new Image();
     im.crossOrigin = 'anonymous';
-    im.onload = () => {
+    im.onload = async () => {
       if (seq !== loadSeq) return;
+      const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
+      if (!dimCheck.ok) {
+        if (isLocal) urlManager.revokeSlot('upload');
+        if (statusEl) statusEl.textContent = dimCheck.reason;
+        return;
+      }
       currentImage = im;
       currentTitle = label;
-      currentSlug = slugName;
+      currentSlug = sanitizeDownloadFilename(slugName, 'palette');
+      if (!isLocal) urlManager.revokeSlot('upload');
       renderPreviewCanvas(im);
-      analyzeImage(im);
+      await analyzeImage(im);
       if (sourceMetaEl) sourceMetaEl.textContent = `${label} · ${im.naturalWidth}×${im.naturalHeight}`;
       if (statusEl) statusEl.textContent = 'Here are the 5 main colors. Click any code to copy it.';
     };
     im.onerror = () => {
       if (seq !== loadSeq) return;
+      if (isLocal) urlManager.revokeSlot('upload');
       if (statusEl) statusEl.textContent = 'Could not load image. Try uploading a local PNG, JPG, or WebP.';
     };
-    im.src = src;
+    im.src = safeSrc;
   };
 
   const handleFile = (file: File) => {
-    if (!file.type.startsWith('image/')) {
-      if (statusEl) statusEl.textContent = 'Please drop a PNG, JPG, WebP, or AVIF image.';
+    const check = validateLocalImageFile(file);
+    if (!check.ok) {
+      if (statusEl) statusEl.textContent = check.reason;
       return;
     }
-    const url = URL.createObjectURL(file);
-    objectUrls.push(url);
+    const url = urlManager.replace(file, 'upload');
     pickBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
-    const cleanName = file.name.replace(/\.[^.]+$/, '').replace(/[^a-z0-9-_]+/gi, '-').toLowerCase() || 'palette';
-    loadSource(url, file.name, cleanName);
+    const cleanName = sanitizeDownloadFilename(check.safeName, 'palette');
+    loadSource(url, check.safeName, cleanName, true);
   };
 
   const exportPaletteCard = async () => {
@@ -268,6 +366,7 @@ if (root) {
     exporting = true;
     if (downloadBtn) downloadBtn.disabled = true;
     if (statusEl) statusEl.textContent = 'Rendering 1200×630 Palette Card PNG…';
+    await yieldToMain();
     const out = document.createElement('canvas');
     out.width = 1200;
     out.height = 630;
@@ -325,21 +424,13 @@ if (root) {
 
       const blob = await new Promise<Blob | null>((resolve) => out.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('PNG encode failed');
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${currentSlug}-color-palette-card.png`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+      triggerSafeBlobDownload(blob, `${currentSlug}-color-palette-card.png`);
       if (statusEl) statusEl.textContent = `Downloaded ${currentSlug}-color-palette-card.png (1200×630).`;
       win.whToast?.('Saved Palette Card PNG');
     } catch {
       if (statusEl) statusEl.textContent = 'Could not export palette card. Try again.';
     } finally {
-      out.width = 0;
-      out.height = 0;
+      releaseCanvas(out);
       exporting = false;
       if (downloadBtn) downloadBtn.disabled = false;
     }
@@ -369,7 +460,7 @@ if (root) {
       const sample = samples.find((s) => s.slug === slug);
       if (!sample) return;
       pickBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      loadSource(sample.full, sample.title, sample.slug);
+      loadSource(sample.full, sample.title, sample.slug, false);
     });
   });
 
@@ -381,22 +472,22 @@ if (root) {
     const preset = buildDeskLedPreset(currentPalette);
     if (preset) void copyText(preset.plainText, 'Full palette', copyAllBtn);
   });
+  copyAllHexBtn?.addEventListener('click', () => {
+    if (!currentPalette.length) return;
+    const allHex = currentPalette.map((s) => s.hex).join(', ');
+    void copyText(allHex, 'All 5 HEX codes', copyAllHexBtn);
+  });
   downloadBtn?.addEventListener('click', () => {
     void exportPaletteCard();
   });
 
-  window.addEventListener('pagehide', () => {
-    objectUrls.forEach((u) => URL.revokeObjectURL(u));
-    objectUrls.length = 0;
-  });
-
   const init = async () => {
-    const bgParam = new URLSearchParams(window.location.search).get('bg')?.trim() || '';
+    const bgParam = sanitizeSlugParam(new URLSearchParams(window.location.search).get('bg'));
     if (bgParam) {
       const localMatch = samples.find((s) => s.slug === bgParam);
       if (localMatch) {
         pickBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cpPick === localMatch.slug)));
-        loadSource(localMatch.full, localMatch.title, localMatch.slug);
+        loadSource(localMatch.full, localMatch.title, localMatch.slug, false);
         return;
       }
       try {
@@ -407,7 +498,7 @@ if (root) {
           const resolved = resolveColorPaletteBgFromIndex(bgParam, items);
           if (resolved) {
             pickBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
-            loadSource(resolved.full, resolved.title, resolved.slug);
+            loadSource(resolved.full, resolved.title, resolved.slug, false);
             return;
           }
         }
@@ -416,7 +507,7 @@ if (root) {
       }
     }
     if (samples[0]) {
-      loadSource(samples[0].full, samples[0].title, samples[0].slug);
+      loadSource(samples[0].full, samples[0].title, samples[0].slug, false);
     }
   };
   void init();

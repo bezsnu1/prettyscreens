@@ -183,7 +183,7 @@ details[open] > :not(summary) {
 /* Mobile 1-col vs 2-col density (Item 55) */
 @media (max-width: 640px) {
   .grid[data-density="large"] { grid-template-columns: 1fr !important; }
-  .grid[data-density="balanced"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid[data-density="balanced"] { grid-template-columns: repeat(var(--c, 2), minmax(0, 1fr)); }
 }
 
 /* Unified focus ring & bookmark pop */

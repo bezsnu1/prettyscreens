@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { curateOrder, familyOf, getResolutionTier, getWallpapers, img, isCodeArt } from '../lib/utils';
 import { SEASONS, matchesSeason } from '../lib/seasons';
+import { getAmoledScore } from '../lib/amoled-score';
 
 export const GET: APIRoute = async () => {
   // Default order = the curated one used on Home/Desktop/Phone (best, most varied first; no near-twins side by side).
@@ -8,6 +9,8 @@ export const GET: APIRoute = async () => {
   const payload = all.map((wp) => {
     const d = wp.data;
     const seasons = SEASONS.filter((s) => matchesSeason(s, wp)).map((s) => s.slug);
+    const oled = getAmoledScore(wp.id);
+    const pal = [...new Set((d.palette ?? []).slice(0, 4).map((c) => c.replace('#', '').toLowerCase()).filter((c) => /^[0-9a-f]{6}$/.test(c)))];
     return {
       slug: wp.id,
       title: d.title,
@@ -20,6 +23,8 @@ export const GET: APIRoute = async () => {
       height: d.height,
       orientation: d.orientation,
       color: d.color,
+      ...(pal.length ? { palette: pal } : {}),
+      ...(oled && oled.tb >= 45 ? { oled: oled.tb } : {}),
       family: familyOf(wp),
       tier: getResolutionTier(d.width, d.height),
       date: d.added.toISOString().slice(0, 10),

@@ -5,9 +5,14 @@ import HubFaq from '../components/HubFaq.astro';
 import HubColorLinks from '../components/HubColorLinks.astro';
 import { getBrowseWallpapers } from '../lib/utils';
 import { isAmoledWallpaper } from '../lib/wallpaper-predicates.mjs';
+import { getAmoledScore } from '../lib/amoled-score';
+import { buildCollectionPageJsonLd, getHubCrossLinks } from '../lib/seo-mesh';
 
 const all = await getBrowseWallpapers();
 const items = all.filter((w) => isAmoledWallpaper(w));
+const ultraCount = items.filter((w) => (getAmoledScore(w.id)?.tb ?? 0) >= 70).length;
+const trueAmoledCount = items.filter((w) => (getAmoledScore(w.id)?.tb ?? 0) >= 45).length;
+const hubMesh = getHubCrossLinks('/amoled/');
 
 const faqs = [
   {
@@ -25,6 +30,7 @@ const faqs = [
 ];
 
 const pageUrl = new URL('/amoled/', Astro.site).href;
+const pageDesc = `Browse ${items.length} dark AMOLED wallpapers with measured True Black % battery-saver scores for phone lock screens and OLED monitors. Free, zero watermarks.`;
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -34,22 +40,17 @@ const jsonLd = [
       { '@type': 'ListItem', position: 2, name: 'AMOLED & OLED Dark', item: pageUrl },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
+  buildCollectionPageJsonLd(Astro.site, {
+    path: '/amoled/',
     name: 'True Black AMOLED & OLED Wallpapers',
-    url: pageUrl,
-    mainEntity: {
-      '@type': 'ItemList',
-      numberOfItems: items.length,
-      itemListElement: items.slice(0, 12).map((w, i) => ({
-        '@type': 'ListItem',
-        position: i + 1,
-        name: w.data.title,
-        url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
-      })),
-    },
-  },
+    description: pageDesc,
+    numberOfItems: items.length,
+    items: items.slice(0, 12).map((w) => ({
+      name: w.data.title,
+      url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
+    })),
+    relatedHrefs: hubMesh.map((l) => l.href),
+  }),
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -63,7 +64,7 @@ const jsonLd = [
 ---
 <Base
   title="Dark AMOLED Wallpapers for Phones & OLED Monitors"
-  description={`Browse ${items.length} dark AMOLED wallpapers for phone lock screens and OLED monitors. Preview each design, compare sizes and download free without a watermark.`}
+  description={pageDesc}
   image="/og-amoled.png"
   jsonLd={jsonLd}
 >
@@ -77,10 +78,13 @@ const jsonLd = [
     <div>
       <h1>AMOLED &amp; OLED Dark Wallpapers</h1>
       <p class="muted prose">
-        {items.length} deep obsidian and true-black backgrounds curated for OLED smartphones and monitors. Pure dark pixels switch off completely for infinite contrast, reduced night glare, and lower display power draw.
+        {items.length} deep obsidian and true-black backgrounds measured pixel-by-pixel for OLED battery savings ({trueAmoledCount} verified ≥45% True Black, {ultraCount} Ultra Saver ≥70% at &lt;3% luminance). Pure dark pixels switch off completely for infinite contrast.
       </p>
     </div>
-    <a class="btn secondary" href="/discover/?collection=pure-black-amoled-essentials" style="flex-shrink:0;">Swipe AMOLED Feed →</a>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;flex-shrink:0;">
+      <a class="btn secondary" href="/tools/amoled-black-checker/">AMOLED Black Checker</a>
+      <a class="btn secondary" href="/discover/?collection=pure-black-amoled-essentials">Swipe AMOLED Feed →</a>
+    </div>
   </div>
 
   <Grid items={items} filterable order="featured" maxSsrItems={Math.max(items.length, 96)} />
@@ -88,8 +92,13 @@ const jsonLd = [
   <section class="device-guide-box prose" aria-labelledby="amoled-tip-heading">
     <h2 id="amoled-tip-heading">Why dark wallpapers shine on OLED screens</h2>
     <p>
-      Unlike LCD panels with an always-on backlight, OLED and AMOLED displays illuminate each pixel individually. Choosing a deep black backdrop with crisp accents lowers power draw and keeps your Lock Screen clock sharp. Using a flagship Samsung or iPhone? Browse <a href="/devices/samsung-galaxy-ultra/">Samsung Galaxy S25 &amp; S26 Ultra</a>, <a href="/devices/iphone-pro-max/">iPhone 16 &amp; 17 Pro Max</a>, or <a href="/collections/deep-space-cosmos/">Deep Space &amp; Cosmos</a>. Want a pure black screen with your own words? Pick <em>OLED</em> in the <a href="/create/">Wallpaper Maker</a>. Concerned about wear? See <a href="/guides/oled-burn-in/">what really causes OLED burn-in</a>.
+      Unlike LCD panels with an always-on backlight, OLED and AMOLED displays illuminate each pixel individually. Choosing a deep black backdrop with crisp accents lowers power draw and keeps your Lock Screen clock sharp. Verify any download's exact <code>#000000</code> share in our <a href="/tools/amoled-black-checker/">AMOLED True Black Checker</a>, or read our <a href="/guides/best-true-black-amoled-wallpapers-battery-life/">True Black AMOLED Battery Guide</a> and <a href="/guides/oled-burn-in/">OLED Burn-In Guide</a>. Using a flagship phone? Browse <a href="/devices/samsung-galaxy-ultra/">Samsung Galaxy S25 &amp; S26 Ultra</a>, <a href="/devices/iphone-pro-max/">iPhone 16 &amp; 17 Pro Max</a>, or <a href="/collections/deep-space-cosmos/">Deep Space &amp; Cosmos</a>.
     </p>
+    <ul class="chips" style="margin-top:0.85rem;">
+      {hubMesh.map((link) => (
+        <li><a href={link.href}>{link.label}</a></li>
+      ))}
+    </ul>
   </section>
 
   <HubColorLinks families={['black', 'gray', 'blue', 'purple']} links={[{ href: '/dark/', label: 'Dark mode' }, { href: '/minimal/', label: 'Minimalist' }, { href: '/phone/', label: 'Phone' }]} />

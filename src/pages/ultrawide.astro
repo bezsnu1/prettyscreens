@@ -3,13 +3,18 @@ import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
 import Ad from '../components/Ad.astro';
 import { curateOrder, getBrowseWallpapers, img } from '../lib/utils';
+import { buildCollectionPageJsonLd, getHubCrossLinks } from '../lib/seo-mesh';
 
 const all = await getBrowseWallpapers();
-// Real panoramas only (21:9 and wider). Plain 16:9 images have their own desktop and 4K pages.
+// Real panoramas only (21:9, 32:9, and 48:9). Plain 16:9 images have their own desktop and 4K pages.
 const items = curateOrder(all.filter((w) => w.data.width >= 2560 && w.data.width / w.data.height >= 2));
-const count32x9 = items.filter((w) => w.data.width / w.data.height >= 3).length;
-const count21x9 = items.length - count32x9;
+const count48x9 = items.filter((w) => w.data.width / w.data.height >= 4.4).length;
+const count32x9 = items.filter((w) => w.data.width / w.data.height >= 3 && w.data.width / w.data.height < 4.4).length;
+const count21x9 = items.length - count32x9 - count48x9;
 const pageUrl = new URL('/ultrawide/', Astro.site).href;
+const pageDesc =
+  'Download sharp 21:9 ultrawide (3440×1440), 32:9 dual (5120×1440), and 48:9 triple-monitor (5760×1080 / 7680×1440) panoramas. Zero watermarks.';
+const hubMesh = getHubCrossLinks('/ultrawide/');
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -19,27 +24,22 @@ const jsonLd = [
       { '@type': 'ListItem', position: 2, name: 'Ultrawide Wallpapers', item: pageUrl },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
+  buildCollectionPageJsonLd(Astro.site, {
+    path: '/ultrawide/',
     name: 'Ultrawide & Panoramic 4K Wallpapers',
-    url: pageUrl,
-    mainEntity: {
-      '@type': 'ItemList',
-      numberOfItems: items.length,
-      itemListElement: items.slice(0, 20).map((w, i) => ({
-        '@type': 'ListItem',
-        position: i + 1,
-        url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
-        name: w.data.title,
-      })),
-    },
-  },
+    description: pageDesc,
+    numberOfItems: items.length,
+    items: items.slice(0, 20).map((w) => ({
+      url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
+      name: w.data.title,
+    })),
+    relatedHrefs: hubMesh.map((l) => l.href),
+  }),
 ];
 ---
 <Base
-  title="Ultrawide Wallpapers – 21:9 (3440×1440) & 32:9 Dual 4K"
-  description="Download sharp 21:9 ultrawide (3440×1440) and 32:9 dual-monitor (5120×1440) wallpapers. Bezel-safe horizons, zero stretching, no watermarks or sign-up."
+  title="Ultrawide Wallpapers – 21:9, 32:9 Dual & 48:9 Triple"
+  description={pageDesc}
   image={items[0] ? img(items[0].data.preview) : undefined}
   jsonLd={jsonLd}
 >
@@ -54,12 +54,25 @@ const jsonLd = [
     <span class="section-count">{items.length} panoramas</span>
   </div>
   <p class="muted prose">
-    Only real panoramas are listed here: {count21x9} in 21:9 for 34-inch and 38-inch ultrawide monitors, and {count32x9} in 32:9 for two monitors side by side or one 49-inch screen. Ordinary 16:9 wallpapers are left out, because a 21:9 monitor cuts off about a quarter of their height and a 32:9 one cuts off half.
+    Only real panoramas are listed here: {count21x9} in 21:9 for 34-inch and 38-inch ultrawide monitors, {count32x9} in 32:9 for two monitors side by side or one 49-inch screen{count48x9 > 0 ? `, and ${count48x9} in native 48:9 for three monitors side by side` : ''}. Ordinary 16:9 wallpapers are left out, because a 21:9 monitor cuts off about a quarter of their height, a 32:9 one cuts off half, and a 48:9 triple desk cuts off two thirds.
   </p>
   <p class="muted prose">
-    With a single ultrawide monitor, start with the <a href="/devices/ultrawide-34-inch/">34-inch gallery</a> or the exact <a href="/resolution/3440x1440/">3440×1440 size</a>. For a 49-inch Samsung, open the <a href="/devices/odyssey-g9/">Odyssey G9 gallery</a>. For two screens, use the <a href="/devices/dual-monitor/">dual-monitor gallery</a>, or cut one picture into a file per screen with the <a href="/tools/dual-monitor-splitter/">dual-monitor splitter</a>. The <a href="/guides/ultrawide/">ultrawide wallpaper guide</a> explains which size to download, and the <a href="/create/">Wallpaper Maker</a> crops your own photo to 3440×1440 or 5120×1440.
+    With a single ultrawide monitor, start with the <a href="/devices/ultrawide-34-inch/">34-inch gallery</a> or the exact <a href="/resolution/3440x1440/">3440×1440 size</a>. For a 49-inch Samsung, open the <a href="/devices/odyssey-g9/">Odyssey G9 gallery</a>. For two or three screens, use our <a href="/devices/dual-monitor/">dual-monitor gallery</a>, <a href="/devices/triple-monitor/">triple-monitor 48:9 hub</a>, <a href="/tools/dual-monitor-splitter/">Dual-Monitor Splitter</a>, or <a href="/tools/triple-monitor-splitter/">Triple-Monitor Splitter</a>, and read our <a href="/guides/dual-vs-triple-monitor-wallpaper-setup-guide/">Dual vs Triple Setup Guide</a> and <a href="/guides/triple-monitor-48x9-resolutions/">48:9 resolution guide</a>. The <a href="/create/">Wallpaper Maker</a> also exports custom sizes up to 7680 px wide.
   </p>
 
   <Grid items={items} ranked={items.slice(0, 48).map((wp, rank) => ({ wp, rank }))} filterable={true} order="featured" />
+
+  <section class="device-guide-box prose" style="margin-top:2rem;" aria-labelledby="uw-mesh-heading">
+    <h2 id="uw-mesh-heading">Panoramic tools, setup guides &amp; multi-screen hubs</h2>
+    <p>
+      Align bezels across 32:9 or 48:9 rigs, verify your display's real pixel width, or match your curved monitor to your desk lighting.
+    </p>
+    <ul class="chips" style="margin-top:0.85rem;">
+      {hubMesh.map((link) => (
+        <li><a href={link.href}>{link.label}</a></li>
+      ))}
+    </ul>
+  </section>
+
   <Ad placement="top-banner" />
 </Base>

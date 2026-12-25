@@ -21,6 +21,8 @@ export interface SearchIndexItem {
   width: number;
   height: number;
   color: string;
+  palette?: string[];
+  oled?: number;
   family?: string;
   thumb: string;
   dl?: string;

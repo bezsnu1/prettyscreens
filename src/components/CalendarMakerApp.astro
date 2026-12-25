@@ -98,7 +98,7 @@ const QUICK_SIZES = [
       <button type="button" class="cal-bg cal-black" data-bg="black" aria-pressed="false" title="Black (AMOLED)"><span class="sr-only">Black</span></button>
       <button type="button" class="cal-bg cal-paper" data-bg="paper" aria-pressed="false" title="Warm Beige Paper"><span class="sr-only">Warm Beige</span></button>
       <button type="button" class="cal-bg cal-sage" data-bg="botanical" aria-pressed="false" title="Botanical Sage"><span class="sr-only">Botanical Sage</span></button>
-      <input type="file" id="cal-file" accept="image/*" hidden />
+      <input type="file" id="cal-file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" hidden />
       <button type="button" class="cal-bg cal-upload" id="cal-upload-btn" data-bg="custom-upload" aria-pressed="false" title="Use your own photo (it stays on your device)">
         <span>My photo</span>
       </button>
@@ -115,6 +115,11 @@ const QUICK_SIZES = [
 <script>
   import { resolveCalendarBgFromIndex, type CalendarSearchIndexItem } from '../lib/calendar-bg';
   import { getSearchIndexUrl } from '../scripts/shared';
+  import {
+    sanitizeSlugParam,
+    validateDecodedImageDimensions,
+    validateLocalImageFile,
+  } from '../lib/tool-hardening';
 
   type Bg = { slug: string; title: string; thumb: string; wide: string; tall: string; color: string };
   type StyleId = 'minimal' | 'warm-beige' | 'dark-oled' | 'productivity' | 'botanical';
@@ -168,7 +173,15 @@ const QUICK_SIZES = [
           new Promise((resolve, reject) => {
             const im = new Image();
             im.crossOrigin = 'anonymous';
-            im.onload = () => resolve(im);
+            im.onload = () => {
+              const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
+              if (!dimCheck.ok) {
+                cache.delete(src);
+                reject(new Error(dimCheck.reason));
+                return;
+              }
+              resolve(im);
+            };
             im.onerror = (e) => {
               cache.delete(src);
               reject(e);
@@ -369,21 +382,33 @@ const QUICK_SIZES = [
     const calFileInput = document.getElementById('cal-file') as HTMLInputElement | null;
     let customPhotoUrl: string | null = null;
     const useOwnPhoto = (file?: File | null) => {
-      if (!file || !file.type.startsWith('image/')) return;
+      if (!file) return;
+      const check = validateLocalImageFile(file);
+      if (!check.ok) {
+        status.textContent = check.reason;
+        return;
+      }
       if (customPhotoUrl) {
         cache.delete(customPhotoUrl);
         URL.revokeObjectURL(customPhotoUrl);
       }
       customPhotoUrl = URL.createObjectURL(file);
       const existingIdx = backgrounds.findIndex((b) => b.slug === 'custom-upload');
-      const entry: Bg = { slug: 'custom-upload', title: file.name, thumb: customPhotoUrl, wide: customPhotoUrl, tall: customPhotoUrl, color: '#111111' };
+      const entry: Bg = { slug: 'custom-upload', title: check.safeName, thumb: customPhotoUrl, wide: customPhotoUrl, tall: customPhotoUrl, color: '#111111' };
       if (existingIdx >= 0) backgrounds[existingIdx] = entry;
       else backgrounds.push(entry);
       bg = 'custom-upload';
-      status.textContent = `Loaded local photo: ${file.name} (100% in browser).`;
+      status.textContent = `Loaded local photo: ${check.safeName} (100% in browser).`;
       sync();
-      render();
+      void render();
     };
+    window.addEventListener('pagehide', () => {
+      if (customPhotoUrl) {
+        cache.delete(customPhotoUrl);
+        URL.revokeObjectURL(customPhotoUrl);
+        customPhotoUrl = null;
+      }
+    });
     calFileInput?.addEventListener('change', () => {
       useOwnPhoto(calFileInput.files?.[0]);
       calFileInput.value = '';
@@ -440,7 +465,7 @@ const QUICK_SIZES = [
     const st = hashParams.get('st') as StyleId | null;
     if (st && ['minimal', 'warm-beige', 'dark-oled', 'productivity', 'botanical'].includes(st)) styleId = st;
 
-    const wantedBg = (searchParams.get('bg') || hashParams.get('bg') || '').trim();
+    const wantedBg = sanitizeSlugParam(searchParams.get('bg') || hashParams.get('bg'));
     const isBuiltIn = (slug: string) => getBgButtons().some((b) => b.dataset.bg === slug);
 
     const initBg = async () => {
@@ -520,6 +545,12 @@ const QUICK_SIZES = [
   @media (min-width: 900px) {
     .cal { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 2.5rem; }
     .cal-preview-wrap { position: sticky; top: 84px; }
-    .cal-preview { max-height: clamp(300px, calc(100vh - 340px), 76vh); }
+    .cal-preview {
+      width: 100%;
+      height: clamp(300px, calc(100vh - 340px), 76vh);
+      max-height: clamp(300px, calc(100vh - 340px), 76vh);
+      object-fit: contain;
+      background: #0c0c0e;
+    }
   }
 </style>

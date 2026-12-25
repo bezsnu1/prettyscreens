@@ -134,7 +134,8 @@
 html[data-home-screen='phone'] [data-device-default='1']:not([data-grid-init='1']) .card:not([data-screen-bucket='phone']),
 html[data-home-screen='desktop'] [data-device-default='1']:not([data-grid-init='1']) .card:not([data-screen-bucket='desktop']),
 html[data-home-screen='ultrawide'] [data-device-default='1']:not([data-grid-init='1']) .card:not([data-screen-bucket='ultrawide']),
-html[data-home-screen='dual'] [data-device-default='1']:not([data-grid-init='1']) .card:not([data-screen-bucket='dual']) {
+html[data-home-screen='dual'] [data-device-default='1']:not([data-grid-init='1']) .card:not([data-screen-bucket='dual']),
+html[data-home-screen='triple'] [data-device-default='1']:not([data-grid-init='1']) .card:not([data-screen-bucket='triple']) {
   display: none;
 }
 @media (max-aspect-ratio: 1/1) {
@@ -199,6 +200,7 @@ html[data-home-screen='dual'] [data-device-default='1']:not([data-grid-init='1']
   border: 1px solid rgba(255, 255, 255, 0.14);
   backdrop-filter: saturate(180%) blur(12px);
 }
+.badge-oled { color: #a7f3d0; background: rgba(6, 78, 59, 0.78); border-color: rgba(52, 211, 153, 0.42); }
 
 
 

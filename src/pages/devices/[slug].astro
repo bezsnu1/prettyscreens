@@ -52,9 +52,12 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
+    '@id': `${pageUrl}#collection`,
     name: hub.h1,
     description,
     url: pageUrl,
+    isPartOf: { '@id': `${new URL('/', Astro.site).href}#website` },
+    publisher: { '@id': `${new URL('/', Astro.site).href}#organization` },
     mainEntity: {
       '@type': 'ItemList',
       numberOfItems: items.length,

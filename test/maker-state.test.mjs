@@ -18,7 +18,8 @@ import { buildEditQuoteHref } from '../src/lib/motivation-sources.ts';
 
 test('clampCustomDim and clampZoom enforce safe bounds cleanly', () => {
   assert.equal(clampCustomDim(120, 1920), 480);
-  assert.equal(clampCustomDim(99999, 1920), 5120);
+  assert.equal(clampCustomDim(99999, 1920), 7680);
+  assert.equal(clampCustomDim('5760', 1920), 5760);
   assert.equal(clampCustomDim('2560', 1920), 2560);
   assert.equal(clampCustomDim('not-a-number', 1440), 1440);
 
@@ -131,7 +132,7 @@ test('serializeMakerHash and parseMakerState round-trip Maker 3.0 fields and pre
   assert.equal(legacy.size, '3840x2160');
   assert.equal(legacy.grade, 'none');
   assert.equal(legacy.fmt, 'png');
-  assert.equal(legacy.cw, 5120);
+  assert.equal(legacy.cw, 7680);
   assert.equal(legacy.ch, 480);
   assert.equal(legacy.ox, 1);
   assert.equal(legacy.oy, -1);
@@ -221,7 +222,15 @@ test('MakerHistory supports undo, redo, deduplication, and branching cleanly', (
   assert.deepEqual(h.undo(), { text: 'B', dim: 30 });
 });
 
-test('inferMakerSizeForSource picks matching canvas presets for 32:9, 21:9, portrait, and 4K sources', () => {
+test('inferMakerSizeForSource picks matching canvas presets for 48:9, 32:9, 21:9, portrait, and 4K sources', () => {
+  assert.equal(
+    inferMakerSizeForSource({ o: 'landscape', w: 5760, h: 1080 }, false),
+    '5760x1080',
+  );
+  assert.equal(
+    inferMakerSizeForSource({ o: 'landscape', w: 7680, h: 1440 }, false),
+    '7680x1440',
+  );
   assert.equal(
     inferMakerSizeForSource({ o: 'landscape', w: 5120, h: 1440 }, false),
     '5120x1440',
@@ -258,11 +267,15 @@ test('inferMakerSizeForSource picks matching canvas presets for 32:9, 21:9, port
   assert.equal(remixBg.bg, dualSlug);
   assert.equal(remixBg.remix, '');
 
-  // New Full HD & 2K QHD presets round-trip as presets (not custom)
+  // Full HD, 2K QHD, and Triple 48:9 presets round-trip as presets (not custom)
   const fhd = parseMakerState('', '#s=1920x1080', base, () => true);
   const qhd = parseMakerState('', '#s=2560x1440', base, () => true);
+  const triple1080 = parseMakerState('', '#s=5760x1080', base, () => true);
+  const triple1440 = parseMakerState('', '#s=7680x1440', base, () => true);
   assert.equal(fhd.size, '1920x1080');
   assert.equal(qhd.size, '2560x1440');
+  assert.equal(triple1080.size, '5760x1080');
+  assert.equal(triple1440.size, '7680x1440');
 
   // Contextual start tabs and size groups
   assert.equal(resolveMakerInitialTab({ hasBgParam: false, hasTextParam: false, hasAuthorParam: false }), 'photo');

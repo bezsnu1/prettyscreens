@@ -1,0 +1,646 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import '../../styles/tools.css';
+import ToolsSwitcher from '../../components/ToolsSwitcher.astro';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
+import { buildWebApplicationJsonLd, getToolCrossLinks } from '../../lib/seo-mesh';
+import {
+  DISPLAY_PRESETS,
+  analyzeDisplayMetrics,
+  compareDualMonitorPpi,
+  resolveDisplayPreset,
+} from '../../lib/monitor-ppi-math';
+import { curateOrder, getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
+import { hexToRgb } from '../../lib/desk-rgb-math';
+import { relativeLuminance } from '../../lib/color-palette-math';
+
+const defaultPreset = resolveDisplayPreset('27-1440p');
+const defaultDualSecond = resolveDisplayPreset('27-4k');
+const defaultMetrics = analyzeDisplayMetrics({
+  width: defaultPreset.width,
+  height: defaultPreset.height,
+  diagonalInches: defaultPreset.diagonalInches,
+  scalePct: defaultPreset.defaultScalePct,
+  viewingInches: defaultPreset.typicalViewingInches,
+  label: defaultPreset.shortLabel,
+});
+const defaultDualCmp = compareDualMonitorPpi(
+  { width: defaultPreset.width, height: defaultPreset.height, diagonalInches: defaultPreset.diagonalInches },
+  { width: defaultDualSecond.width, height: defaultDualSecond.height, diagonalInches: defaultDualSecond.diagonalInches },
+);
+const defaultTierText = defaultMetrics.isRetinaAtViewingDistance
+  ? `${defaultMetrics.sharpnessTier} · Retina-Sharp at ${defaultMetrics.viewingInches}"`
+  : `${defaultMetrics.sharpnessTier} · Pixels visible < ${defaultMetrics.retinaDistanceInches}"`;
+
+const browse = curateOrder(
+  (await getBrowseWallpapers()).filter((w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w)),
+);
+
+const largestFile = (w: (typeof browse)[number]) =>
+  img([...w.data.downloads].sort((a, b) => b.width * b.height - a.width * a.height)[0].file);
+
+const lumOf = (hex: string) => {
+  const rgb = hexToRgb(hex);
+  return rgb ? relativeLuminance(rgb[0], rgb[1], rgb[2]) : 0.15;
+};
+
+// Build a balanced ~64-item Day/Night pairing pool covering bright + dark picks across 16:9, 21:9, 32:9, and Portrait Phone
+const landscape = browse.filter((w) => w.data.orientation === 'landscape');
+const portrait = browse.filter((w) => w.data.orientation === 'portrait');
+
+const pickBalanced = (arr: typeof browse, brightCount: number, darkCount: number) => {
+  const bright = [...arr].sort((a, b) => lumOf(b.data.color) - lumOf(a.data.color)).slice(0, brightCount);
+  const dark = [...arr].sort((a, b) => lumOf(a.data.color) - lumOf(b.data.color)).slice(0, darkCount);
+  return [...bright, ...dark];
+};
+
+const wide169 = landscape.filter((w) => w.data.width / Math.max(1, w.data.height) < 2.05);
+const wide219 = landscape.filter((w) => {
+  const r = w.data.width / Math.max(1, w.data.height);
+  return r >= 2.05 && r < 3.0;
+});
+const wide329 = landscape.filter((w) => w.data.width / Math.max(1, w.data.height) >= 3.0);
+
+const seen = new Set<string>();
+const pairPoolRaw = [
+  ...pickBalanced(wide169, 12, 12),
+  ...pickBalanced(wide219, 8, 8),
+  ...pickBalanced(wide329, 6, 6),
+  ...pickBalanced(portrait, 10, 10),
+].filter((w) => {
+  if (seen.has(w.id)) return false;
+  seen.add(w.id);
+  return true;
+});
+
+const pairPool = pairPoolRaw.map((w) => ({
+  slug: w.id,
+  title: w.data.title,
+  thumb: img(w.data.thumb),
+  full: largestFile(w),
+  color: w.data.color,
+  width: w.data.width,
+  height: w.data.height,
+  orientation: w.data.orientation,
+  category: w.data.category,
+  tags: (w.data.tags || []).slice(0, 6),
+}));
+
+const seoEntry = (await getEntry('toolCopy', 'tools-monitor-resolution-finder'))!;
+const faqs = seoEntry.data.faqs;
+const pageUrl = new URL('/tools/monitor-resolution-finder/', Astro.site).href;
+const toolMesh = getToolCrossLinks('/tools/monitor-resolution-finder/');
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Tools', item: new URL('/tools/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'Monitor PPI & Resolution Finder', item: pageUrl },
+    ],
+  },
+  buildWebApplicationJsonLd(Astro.site, {
+    path: '/tools/monitor-resolution-finder/',
+    name: 'Monitor PPI Calculator, Ideal Wallpaper Resolution Finder & Day/Night Pair Builder',
+    description: seoEntry.data.description,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any (web browser)',
+    featureList: [
+      'Exact PPI, pixel pitch (mm), physical panel size, and Apple 1-arcminute Retina viewing distance calculator',
+      'Presets for 24-inch 1080p, 27-inch 1440p/4K/5K, 32-inch 4K OLED, 34-inch 21:9, 49-inch 32:9, MacBook Retina, iPhone, Pixel, and Galaxy Ultra',
+      'Windows DPI and macOS Retina HiDPI scaling translator showing real physical blur-free wallpaper dimensions',
+      'Dual-monitor PPI mismatch ratio checker for mixed-resolution setups',
+      '1-click deep-links to matching PrettyScreens resolution hubs and Custom Multi-Monitor Studio (?w=&h=)',
+      'Interactive Day/Night OLED wallpaper pair builder with split-curtain preview and Windows/macOS/phone auto-switch guides',
+    ],
+    relatedLinks: toolMesh,
+  }),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: 'How to Find Your Ideal Blur-Free Wallpaper Resolution and Build a Day/Night OLED Pair',
+    description: 'Calculate exact monitor or phone PPI, check Retina sharpness, and match crisp Day and Night wallpapers locally in your browser.',
+    step: [
+      {
+        '@type': 'HowToStep',
+        name: 'Select your monitor or phone preset (or enter custom specs)',
+        text: 'Choose a preset such as 27-inch 1440p, 32-inch 4K OLED, 34-inch Ultrawide, 49-inch 32:9, or iPhone Pro Max—or type custom pixels, diagonal inches, and OS scaling.',
+      },
+      {
+        '@type': 'HowToStep',
+        name: 'Review PPI, Retina distance, and HiDPI wallpaper size',
+        text: 'Inspect your physical PPI, pixel pitch, Retina sharpness threshold, and recommended blur-free wallpaper master resolution.',
+      },
+      {
+        '@type': 'HowToStep',
+        name: 'Jump to matched wallpapers or exact studio crop',
+        text: 'Click Browse Matching Wallpapers to open the exact PrettyScreens resolution hub or click Open in Multi-Monitor Studio to crop custom pixel dimensions.',
+      },
+      {
+        '@type': 'HowToStep',
+        name: 'Preview and pair a Day/Night OLED wallpaper set',
+        text: 'Slide the interactive Day/Night split preview to compare daylight readability against dark OLED comfort, then copy Windows, macOS, or phone auto-switch instructions.',
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base
+  title={seoEntry.data.title}
+  description={seoEntry.data.description}
+  image="/og-4k.png"
+  imageAlt="PrettyScreens Monitor PPI Calculator, Ideal Wallpaper Resolution Finder and Day/Night Pair Builder"
+  jsonLd={jsonLd}
+>
+  <ToolsSwitcher current="/tools/monitor-resolution-finder/" />
+
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/tools/">Tools</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Monitor PPI &amp; Resolution Finder</span>
+  </nav>
+
+  <header class="tool-head tool-head-compact">
+    <div class="tool-head-copy">
+      <h1>{seoEntry.data.h1}</h1>
+      <p class="tool-lead">{seoEntry.data.lead}</p>
+    </div>
+    <span class="tool-privacy-note">100% client-side math · Zero uploads · Free</span>
+  </header>
+
+  <section
+    id="monitor-ppi-app"
+    class="vb-app mrf-app"
+    data-pair-pool={JSON.stringify(pairPool)}
+    aria-label="Monitor PPI Calculator and Day/Night Wallpaper Pair Builder"
+  >
+    <div class="mrf-preset-bar" id="mrf-presets" role="group" aria-label="Monitor, laptop, and phone display presets">
+      {DISPLAY_PRESETS.map((p) => (
+        <button
+          type="button"
+          class="split-pill"
+          data-mrf-preset={p.id}
+          aria-pressed={p.id === '27-1440p' ? 'true' : 'false'}
+          title={`${p.name} — ${p.width}×${p.height} at ${p.diagonalInches}"`}
+        >
+          {p.shortLabel}
+        </button>
+      ))}
+    </div>
+
+    <div class="mrf-grid">
+      <div class="vb-card mrf-input-card">
+        <div class="mrf-card-head">
+          <h2>Display Specs &amp; HiDPI Scaling</h2>
+          <button type="button" class="split-pill" id="mrf-detect-btn">Detect My Screen</button>
+        </div>
+
+        <div class="mrf-fields">
+          <label class="mrf-field">
+            <span>Diagonal (inches)</span>
+            <input id="mrf-diag" type="number" class="mrf-input" min="4" max="98" step="0.1" value="27" />
+          </label>
+          <label class="mrf-field">
+            <span>Width (physical px)</span>
+            <input id="mrf-width" type="number" class="mrf-input" min="320" max="15360" step="10" value="2560" />
+          </label>
+          <label class="mrf-field">
+            <span>Height (physical px)</span>
+            <input id="mrf-height" type="number" class="mrf-input" min="320" max="8640" step="10" value="1440" />
+          </label>
+          <label class="mrf-field">
+            <span>OS HiDPI / DPI Scaling</span>
+            <select id="mrf-scale" class="mrf-select">
+              <option value="100" selected>100% (1× Native)</option>
+              <option value="125">125% (Windows 4K 32&quot;)</option>
+              <option value="150">150% (Windows 4K 27&quot;)</option>
+              <option value="175">175% (High DPI Laptop)</option>
+              <option value="200">200% (2× macOS Retina)</option>
+              <option value="300">300% (3× Flagship Phone)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="vb-sliders" style="margin-top:0.8rem;">
+          <label class="vb-slider">
+            <span class="vb-slider-head"><span>Viewing Distance</span><strong id="mrf-view-out">26&quot; (66 cm)</strong></span>
+            <input id="mrf-view-dist" type="range" min="8" max="72" step="1" value="26" />
+          </label>
+        </div>
+
+        <div class="mrf-dual-box">
+          <label class="mrf-dual-head">
+            <span>Compare against a 2nd monitor (Dual-Monitor PPI check):</span>
+            <select id="mrf-dual-select" class="mrf-select" aria-label="Select second monitor for PPI comparison">
+              {DISPLAY_PRESETS.map((p) => (
+                <option value={p.id} selected={p.id === '27-4k'}>
+                  {p.name} ({p.width}×{p.height})
+                </option>
+              ))}
+            </select>
+          </label>
+          <div id="mrf-dual-result">
+            <div class="mrf-dual-summary" data-tone={defaultDualCmp.matchedPhysically ? 'good' : 'warn'}>
+              <strong>{defaultDualCmp.ppiA} PPI vs {defaultDualCmp.ppiB} PPI ({defaultDualCmp.ppiRatio}× ratio · {defaultDualCmp.percentDiff}% diff)</strong>
+              <p>{defaultDualCmp.advice}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vb-card mrf-result-card">
+        <div class="mrf-hero-top">
+          <div>
+            <span class="muted mrf-kicker">Exact Pixel Density</span>
+            <div class="mrf-ppi-big" id="mrf-ppi-val">{defaultMetrics.ppi} PPI</div>
+          </div>
+          <span
+            class="am-grade-badge mrf-tier-badge"
+            id="mrf-tier-badge"
+            data-retina={defaultMetrics.isRetinaAtViewingDistance ? 'yes' : 'no'}
+          >{defaultTierText}</span>
+        </div>
+
+        <div class="mrf-metrics-grid">
+          <div class="mrf-stat">
+            <span>Aspect Ratio</span>
+            <strong id="mrf-aspect-val">{defaultMetrics.aspectLabel} ({defaultMetrics.aspectDecimal}:1)</strong>
+          </div>
+          <div class="mrf-stat">
+            <span>Retina Distance &amp; Pitch</span>
+            <strong id="mrf-retina-val">{defaultMetrics.retinaDistanceInches}&quot; ({defaultMetrics.retinaDistanceCm} cm) · Pitch {defaultMetrics.pixelPitchMm} mm</strong>
+          </div>
+          <div class="mrf-stat">
+            <span>Physical Screen Area</span>
+            <strong id="mrf-physical-val">{defaultMetrics.physicalWidthCm} × {defaultMetrics.physicalHeightCm} cm ({defaultMetrics.physicalWidthIn}&quot; × {defaultMetrics.physicalHeightIn}&quot;) · {defaultMetrics.totalMegapixels} MP</strong>
+          </div>
+          <div class="mrf-stat">
+            <span>Minimum Blur-Free Size</span>
+            <strong id="mrf-min-res">{defaultMetrics.minWallpaperWidth} × {defaultMetrics.minWallpaperHeight} px</strong>
+          </div>
+        </div>
+
+        <div class="mrf-rec-box">
+          <span class="muted">Recommended HiDPI / Retina-Safe Wallpaper Master</span>
+          <div class="mrf-ideal-val" id="mrf-ideal-res">{defaultMetrics.idealWallpaperWidth} × {defaultMetrics.idealWallpaperHeight} px</div>
+          <p class="mrf-note" id="mrf-ideal-note">{defaultMetrics.idealWallpaperNote}</p>
+          <p class="mrf-note muted" id="mrf-hidpi-advice">{defaultMetrics.hidpiAdvice}</p>
+        </div>
+
+        <div class="mrf-cta-row">
+          <a id="mrf-gallery-cta" class="btn" href={defaultMetrics.galleryHub.href}>Browse {defaultMetrics.galleryHub.label} →</a>
+          <a id="mrf-cropper-cta" class="btn secondary" href={defaultMetrics.cropperHref}>Open {defaultMetrics.width}×{defaultMetrics.height} in Multi-Monitor Studio →</a>
+          <button type="button" class="split-pill" id="mrf-copy-specs">Copy Specs</button>
+        </div>
+        <p class="split-status" id="mrf-status" aria-live="polite">All calculations happen locally in your browser.</p>
+      </div>
+    </div>
+
+    <div class="vb-card mrf-pair-section" aria-labelledby="mrf-pair-heading">
+      <div class="mrf-pair-head">
+        <div>
+          <h2 id="mrf-pair-heading">Day / Night Dynamic Wallpaper Pair Builder (OLED-Safe)</h2>
+          <p class="muted" id="mrf-pair-meta">Matched to your selected display orientation and aspect ratio</p>
+        </div>
+        <div class="mrf-split-pills" role="group" aria-label="Quick Day/Night preview position">
+          <button type="button" class="split-pill" data-mrf-split="100">Day 100%</button>
+          <button type="button" class="split-pill" data-mrf-split="50">50 / 50 Split</button>
+          <button type="button" class="split-pill" data-mrf-split="0">Night OLED 100%</button>
+        </div>
+      </div>
+
+      <div class="mrf-pair-workspace">
+        <div class="mrf-pair-stage">
+          <canvas
+            id="mrf-pair-canvas"
+            class="vb-canvas mrf-pair-canvas"
+            width="860"
+            height="420"
+            role="img"
+            aria-label="Interactive split preview comparing bright daytime wallpaper against dark OLED night wallpaper"
+          ></canvas>
+          <div class="vb-sliders" style="margin-top:0.65rem;">
+            <label class="vb-slider">
+              <span class="vb-slider-head"><span>Day ↔ Night Curtain</span><strong id="mrf-split-out">50% Day / 50% Night</strong></span>
+              <input id="mrf-split-slider" type="range" min="0" max="100" step="1" value="50" />
+            </label>
+          </div>
+          <div id="mrf-pair-actions" class="mrf-pair-actions"></div>
+          <div class="mrf-autoswitch-row">
+            <span class="muted">Copy auto-switch instructions:</span>
+            <button type="button" class="split-pill" id="mrf-copy-win">Windows 11</button>
+            <button type="button" class="split-pill" id="mrf-copy-mac">macOS</button>
+            <button type="button" class="split-pill" id="mrf-copy-phone">iPhone / Android</button>
+          </div>
+        </div>
+
+        <div class="mrf-pair-sidebar">
+          <h3 class="mrf-pair-sub">Curated Pairs for This Aspect Ratio</h3>
+          <div id="mrf-pair-list" class="mrf-pair-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <GuideQuickAnswer text="Select your monitor or phone diagonal and native resolution (or click Detect My Screen) to compute exact PPI, pixel pitch, Retina sharpness viewing distance, and the minimum blur-free HiDPI wallpaper size. Jump directly into matching PrettyScreens resolution hubs, send exact ?w=&h= dimensions to Custom Multi-Monitor Studio, or build an OLED-friendly Day/Night wallpaper pair." />
+
+  <section class="tools-section prose" aria-labelledby="mrf-links-heading">
+    <h2 id="mrf-links-heading">Hardware display guides &amp; companion browser tools</h2>
+    <p>
+      Go deeper on 1440p vs 4K pixel density, QD-OLED/WOLED desktop burn-in prevention, mixed-resolution multi-monitor scaling, and synchronized desk RGB lighting.
+    </p>
+    <ul class="chips" style="margin-top:0.85rem;">
+      {toolMesh.map((link) => (
+        <li><a href={link.href}>{link.label}</a></li>
+      ))}
+    </ul>
+  </section>
+
+  <ToolSeoArticle entry={seoEntry} faqId="faq-monitor-resolution-finder" />
+
+  <script>
+    import '../../scripts/monitor-resolution-finder';
+  </script>
+</Base>
+
+<style>
+  .mrf-preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+  }
+  .mrf-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 1rem;
+    align-items: start;
+  }
+  .mrf-card-head,
+  .mrf-hero-top,
+  .mrf-pair-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.8rem;
+  }
+  .mrf-card-head h2,
+  .mrf-pair-head h2 {
+    margin: 0;
+    font-size: 1.02rem;
+  }
+  .mrf-pair-head p {
+    margin: 0.2rem 0 0;
+    font-size: 0.84rem;
+  }
+  .mrf-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+  .mrf-field {
+    display: grid;
+    gap: 0.28rem;
+    font-size: 0.8rem;
+    color: var(--muted, #9ca3af);
+  }
+  .mrf-input,
+  .mrf-select {
+    background: var(--bg, #0d0f14);
+    color: var(--text, #f3f4f6);
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.16));
+    border-radius: 7px;
+    padding: 0.42rem 0.55rem;
+    font-size: 0.88rem;
+    min-width: 0;
+  }
+  .mrf-kicker {
+    display: block;
+    font-size: 0.78rem;
+  }
+  .mrf-ppi-big {
+    font-size: clamp(1.7rem, 3vw, 2.25rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .mrf-tier-badge[data-retina='yes'] {
+    border-color: rgba(34, 197, 94, 0.55);
+    color: #86efac;
+  }
+  .mrf-tier-badge[data-retina='no'] {
+    border-color: rgba(251, 191, 36, 0.55);
+    color: #fde68a;
+  }
+  :global(html[data-theme='light']) .mrf-tier-badge[data-retina='yes'] {
+    border-color: rgba(4, 120, 87, 0.4);
+    color: #047857;
+  }
+  :global(html[data-theme='light']) .mrf-tier-badge[data-retina='no'] {
+    border-color: rgba(180, 83, 9, 0.4);
+    color: #9a3412;
+  }
+  .mrf-input-card,
+  .mrf-result-card,
+  .mrf-pair-stage,
+  .mrf-pair-sidebar {
+    min-width: 0;
+  }
+  .mrf-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+    margin-bottom: 0.85rem;
+  }
+  .mrf-stat {
+    padding: 0.6rem 0.7rem;
+    border-radius: 9px;
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+    background: rgba(255, 255, 255, 0.02);
+    display: grid;
+    gap: 0.2rem;
+  }
+  .mrf-stat span {
+    font-size: 0.74rem;
+    color: var(--muted, #9ca3af);
+  }
+  .mrf-stat strong {
+    font-size: 0.9rem;
+  }
+  .mrf-rec-box {
+    padding: 0.75rem 0.85rem;
+    border-radius: 10px;
+    border: 1px solid rgba(99, 102, 241, 0.45);
+    background: rgba(99, 102, 241, 0.08);
+    margin-bottom: 0.85rem;
+  }
+  .mrf-ideal-val {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0.18rem 0 0.3rem;
+  }
+  .mrf-note {
+    margin: 0.25rem 0 0;
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+  .mrf-cta-row,
+  .mrf-split-pills,
+  .mrf-autoswitch-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .mrf-cta-row a {
+    text-decoration: none;
+  }
+  .mrf-dual-box {
+    margin-top: 0.95rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+    display: grid;
+    gap: 0.55rem;
+  }
+  .mrf-dual-head {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    color: var(--muted, #9ca3af);
+  }
+  .mrf-app :global(.mrf-dual-summary) {
+    padding: 0.6rem 0.7rem;
+    border-radius: 9px;
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+    background: rgba(255, 255, 255, 0.02);
+    font-size: 0.82rem;
+  }
+  .mrf-app :global(.mrf-dual-summary[data-tone='good']) {
+    border-color: rgba(34, 197, 94, 0.45);
+  }
+  .mrf-app :global(.mrf-dual-summary[data-tone='warn']) {
+    border-color: rgba(245, 158, 11, 0.5);
+  }
+  .mrf-app :global(.mrf-dual-summary p) {
+    margin: 0.25rem 0 0;
+    color: var(--muted, #9ca3af);
+  }
+  .mrf-pair-section {
+    margin-top: 1.1rem;
+  }
+  .mrf-pair-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr);
+    gap: 1rem;
+    align-items: start;
+  }
+  .mrf-pair-canvas {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+  }
+  .mrf-pair-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.7rem 0;
+    min-height: 40px;
+  }
+  .mrf-app :global(.mrf-pair-actions a) {
+    text-decoration: none;
+    font-size: 0.78rem;
+  }
+  .mrf-app :global(.mrf-bridge-pill) {
+    border-color: rgba(99, 102, 241, 0.55);
+  }
+  .mrf-autoswitch-row {
+    font-size: 0.8rem;
+    margin-top: 0.4rem;
+  }
+  .mrf-pair-sub {
+    margin: 0 0 0.6rem;
+    font-size: 0.9rem;
+  }
+  .mrf-pair-list {
+    display: grid;
+    gap: 0.55rem;
+    min-height: 420px;
+    align-content: start;
+  }
+  .mrf-app :global(.mrf-pair-card) {
+    display: grid;
+    gap: 0.45rem;
+    text-align: left;
+    padding: 0.5rem;
+    border-radius: 10px;
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+    background: rgba(255, 255, 255, 0.02);
+    color: inherit;
+    cursor: pointer;
+    width: 100%;
+  }
+  .mrf-app :global(.mrf-pair-card[aria-pressed='true']) {
+    border-color: rgba(129, 140, 248, 0.75);
+    box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.35);
+  }
+  .mrf-app :global(.mrf-pair-thumbs) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.3rem;
+  }
+  .mrf-app :global(.mrf-pair-thumbs img) {
+    width: 100%;
+    height: 66px;
+    object-fit: cover;
+    border-radius: 6px;
+    display: block;
+  }
+  .mrf-app :global(.mrf-pair-info) {
+    display: grid;
+    gap: 0.15rem;
+    font-size: 0.77rem;
+  }
+  .mrf-app :global(.mrf-pair-score) {
+    font-size: 0.69rem;
+    font-weight: 600;
+    color: var(--brand-link, #60a5fa);
+  }
+  .mrf-select {
+    width: 100%;
+    max-width: 100%;
+  }
+  .mrf-dual-box,
+  .mrf-dual-head {
+    min-width: 0;
+    max-width: 100%;
+  }
+  @media (max-width: 900px) {
+    .mrf-grid,
+    .mrf-pair-workspace {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    .mrf-fields,
+    .mrf-metrics-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

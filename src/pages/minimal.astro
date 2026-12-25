@@ -4,6 +4,7 @@ import Grid from '../components/Grid.astro';
 import HubColorLinks from '../components/HubColorLinks.astro';
 import Ad from '../components/Ad.astro';
 import { getBrowseWallpapers, img } from '../lib/utils';
+import { buildCollectionPageJsonLd, getHubCrossLinks } from '../lib/seo-mesh';
 
 const all = await getBrowseWallpapers();
 const items = all.filter(
@@ -13,6 +14,9 @@ const items = all.filter(
     w.data.tags.includes('calm'),
 );
 const pageUrl = new URL('/minimal/', Astro.site).href;
+const pageDesc =
+  'Download free minimalist 4K desktop and QHD+ phone wallpapers for distraction-free setups: limewash plaster, calm horizons, and readable icon margins.';
+const hubMesh = getHubCrossLinks('/minimal/');
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -22,27 +26,22 @@ const jsonLd = [
       { '@type': 'ListItem', position: 2, name: 'Minimalist Wallpapers', item: pageUrl },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
+  buildCollectionPageJsonLd(Astro.site, {
+    path: '/minimal/',
     name: 'Minimalist 4K & Phone Wallpapers',
-    url: pageUrl,
-    mainEntity: {
-      '@type': 'ItemList',
-      numberOfItems: items.length,
-      itemListElement: items.slice(0, 20).map((w, i) => ({
-        '@type': 'ListItem',
-        position: i + 1,
-        url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
-        name: w.data.title,
-      })),
-    },
-  },
+    description: pageDesc,
+    numberOfItems: items.length,
+    items: items.slice(0, 20).map((w) => ({
+      url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
+      name: w.data.title,
+    })),
+    relatedHrefs: hubMesh.map((l) => l.href),
+  }),
 ];
 ---
 <Base
   title="Free Minimalist 4K Wallpapers: Clean Desktop & Phone"
-  description="Download free minimalist 4K desktop and QHD+ phone wallpapers for distraction-free setups: limewash plaster, calm horizons, and readable icon margins."
+  description={pageDesc}
   image={items[0] ? img(items[0].data.preview) : undefined}
   jsonLd={jsonLd}
 >
@@ -57,7 +56,7 @@ const jsonLd = [
     <span class="section-count">{items.length} clean designs</span>
   </div>
   <p class="muted prose">
-    Quiet, clutter-free backgrounds with generous negative space so desktop icons and lock-screen clocks stay effortlessly readable. Not sure what keeps labels readable? See <a href="/guides/wallpaper-for-desktop-icons/">the desktop icons guide</a>. Studying or working? Read <a href="/guides/wallpaper-for-focus-productivity/">wallpapers for focus</a>. Also explore <a href="/dark/">Dark Mode</a> and <a href="/amoled/">AMOLED OLED</a> picks.
+    Quiet, clutter-free backgrounds with generous negative space so desktop icons and lock-screen clocks stay effortlessly readable. Matching walnut, oak, or coding palettes? See our <a href="/guides/minimalist-desk-setup-wallpaper-matching/">Minimalist Desk Setup Matching Guide</a> or organize shortcuts with the <a href="/tools/desktop-icon-organizer/">Desktop Icon Organizer</a>. Also explore <a href="/dark/">Dark Mode</a> and <a href="/amoled/">AMOLED OLED</a> picks.
   </p>
 
   <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />
@@ -65,8 +64,13 @@ const jsonLd = [
   <section class="device-guide-box prose" aria-labelledby="minimal-tip-heading">
     <h2 id="minimal-tip-heading">What makes a minimalist wallpaper work</h2>
     <p>
-      A good minimal background has one clear subject, a restrained palette and plenty of empty space. That empty space is what keeps icons, widgets and the lock-screen clock easy to read. Soft gradients and quiet horizons are the safest picks for a busy desktop, while a single bold shape works well on a phone with few apps on the home screen. Need a darker mood? See <a href="/dark/">dark wallpapers</a> and <a href="/amoled/">AMOLED picks</a>, or browse brighter ones on the <a href="/light/">light page</a>.
+      A good minimal background has one clear subject, a restrained palette and plenty of empty space. That empty space keeps icons, widgets and the lock-screen clock effortless to scan. Extract exact HEX codes for desk lighting with the <a href="/tools/wallpaper-color-palette/">Color Palette Extractor</a>, preview phone clock contrast in our <a href="/tools/lock-screen-preview/">Lock Screen Preview</a>, or browse <a href="/light/">light minimal wallpapers</a>.
     </p>
+    <ul class="chips" style="margin-top:0.85rem;">
+      {hubMesh.map((link) => (
+        <li><a href={link.href}>{link.label}</a></li>
+      ))}
+    </ul>
   </section>
 
   <HubColorLinks families={['white', 'gray', 'black', 'blue', 'green']} links={[{ href: '/light/', label: 'Light' }, { href: '/dark/', label: 'Dark mode' }, { href: '/amoled/', label: 'AMOLED' }]} />

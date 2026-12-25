@@ -32,6 +32,7 @@ const SIZES = {
     { label: 'Full HD', width: 1920, height: 1080 },
   ],
   triple: [
+    { label: 'Triple 4K', width: 11520, height: 2160 },
     { label: 'Triple 1440p', width: 7680, height: 1440 },
     { label: 'Triple 1080p', width: 5760, height: 1080 },
     { label: 'Dual 1440p', width: 5120, height: 1440 },

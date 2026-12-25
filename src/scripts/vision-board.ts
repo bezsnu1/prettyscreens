@@ -11,6 +11,12 @@ import {
   type VisionFormatId,
   type VisionLayoutCount,
 } from '../lib/vision-board';
+import {
+  createObjectUrlManager,
+  validateDecodedImageDimensions,
+  validateLocalImageFile,
+  yieldToMain,
+} from '../lib/tool-hardening';
 
 interface CatalogPhoto {
   slug: string;
@@ -84,7 +90,7 @@ if (root) {
   let renderSeq = 0;
 
   const imageCache = new Map<string, Promise<HTMLImageElement>>();
-  const objectUrls: string[] = [];
+  const urlManager = createObjectUrlManager();
 
   const toSlot = (p: CatalogPhoto): SlotItem => ({
     kind: 'catalog',
@@ -126,7 +132,15 @@ if (root) {
         new Promise((resolve, reject) => {
           const im = new Image();
           im.crossOrigin = 'anonymous';
-          im.onload = () => resolve(im);
+          im.onload = () => {
+            const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
+            if (!dimCheck.ok) {
+              imageCache.delete(src);
+              reject(new Error(dimCheck.reason));
+              return;
+            }
+            resolve(im);
+          };
           im.onerror = (e) => {
             imageCache.delete(src);
             reject(e);
@@ -302,34 +316,78 @@ if (root) {
     void renderBoard(canvas, Math.round(fmt.width * k), Math.round(fmt.height * k), false);
   };
 
-  const applyFiles = (files: FileList | File[]) => {
-    const list = Array.from(files).filter((f) => f.type.startsWith('image/'));
-    if (!list.length) {
-      if (statusEl) statusEl.textContent = 'Please select PNG, JPG, or WebP image files.';
+  const revokeSlotIfUpload = (idx: number) => {
+    const prev = slots[idx];
+    if (prev?.kind === 'upload') {
+      imageCache.delete(prev.src);
+      urlManager.revokeSlot(`slot-${idx}`);
+    }
+  };
+
+  const revokeAllUploads = () => {
+    for (let i = 0; i < slots.length; i++) {
+      if (slots[i]?.kind === 'upload') imageCache.delete(slots[i].src);
+    }
+    urlManager.revokeAll();
+  };
+
+  const applyFiles = async (files: FileList | File[]) => {
+    const valid: { file: File; safeName: string }[] = [];
+    let firstReject = '';
+    let rejectedCount = 0;
+    for (const file of Array.from(files)) {
+      const check = validateLocalImageFile(file);
+      if (check.ok) valid.push({ file, safeName: check.safeName });
+      else {
+        rejectedCount++;
+        if (!firstReject) firstReject = check.reason;
+      }
+    }
+    if (!valid.length) {
+      if (statusEl) statusEl.textContent = firstReject || 'Please select PNG, JPG, WebP, or AVIF image files (max 25 MB).';
       return;
     }
     let idx = selectedSlot;
-    for (const file of list) {
-      const url = URL.createObjectURL(file);
-      objectUrls.push(url);
-      slots[idx] = {
-        kind: 'upload',
-        src: url,
-        thumb: url,
-        title: file.name.replace(/\.[^.]+$/, ''),
-        color: '#18181b',
-      };
-      idx = (idx + 1) % tileCount;
+    let added = 0;
+    for (const { file, safeName } of valid) {
+      const prevSlot = slots[idx];
+      const slotKey = `slot-${idx}`;
+      const url = urlManager.replace(file, slotKey);
+      try {
+        await loadImage(url);
+        if (prevSlot?.kind === 'upload') imageCache.delete(prevSlot.src);
+        slots[idx] = {
+          kind: 'upload',
+          src: url,
+          thumb: url,
+          title: safeName.replace(/\.[^.]+$/, ''),
+          color: '#18181b',
+        };
+        added++;
+        idx = (idx + 1) % tileCount;
+      } catch (err) {
+        urlManager.revokeSlot(slotKey);
+        imageCache.delete(url);
+        rejectedCount++;
+        if (!firstReject) {
+          firstReject = err instanceof Error ? err.message : 'Image failed dimension or decode check.';
+        }
+      }
     }
     selectedSlot = idx;
     if (statusEl) {
-      statusEl.textContent = `Added ${list.length} local photo${list.length > 1 ? 's' : ''} (stays 100% on your device).`;
+      if (!added) {
+        statusEl.textContent = firstReject || 'Uploaded image failed validation.';
+      } else {
+        const skipNote = rejectedCount > 0 ? ` (${rejectedCount} skipped: ${firstReject})` : '';
+        statusEl.textContent = `Added ${added} local photo${added > 1 ? 's' : ''}${skipNote} (stays 100% on your device).`;
+      }
     }
     syncUi();
     renderPreview();
   };
 
-  // Click a tile directly on the preview canvas to select it
+  // Click or arrow-key navigate tiles directly on the preview canvas
   canvas?.addEventListener('click', (e) => {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
@@ -353,6 +411,20 @@ if (root) {
     }
   });
 
+  canvas?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      selectedSlot = (selectedSlot + 1) % tileCount;
+      syncUi();
+      renderPreview();
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      selectedSlot = (selectedSlot - 1 + tileCount) % tileCount;
+      syncUi();
+      renderPreview();
+    }
+  });
+
   // Drag & drop local images onto the stage
   stageDrop?.addEventListener('dragover', (e) => {
     e.preventDefault();
@@ -364,12 +436,12 @@ if (root) {
   stageDrop?.addEventListener('drop', (e) => {
     e.preventDefault();
     stageDrop.classList.remove('is-dragover');
-    if (e.dataTransfer?.files?.length) applyFiles(e.dataTransfer.files);
+    if (e.dataTransfer?.files?.length) void applyFiles(e.dataTransfer.files);
   });
 
   uploadBtn?.addEventListener('click', () => fileInput?.click());
   fileInput?.addEventListener('change', () => {
-    if (fileInput.files?.length) applyFiles(fileInput.files);
+    if (fileInput.files?.length) void applyFiles(fileInput.files);
     fileInput.value = '';
   });
 
@@ -436,6 +508,7 @@ if (root) {
       const preset = presets.find((p) => p.id === b.dataset.vbPreset);
       if (!preset) return;
       presetBtns.forEach((other) => other.setAttribute('aria-pressed', String(other === b)));
+      revokeAllUploads();
       slots = buildDefaultSlots(preset);
       bgId = preset.bg;
       titleText = preset.title;
@@ -453,6 +526,7 @@ if (root) {
       const j = Math.floor(Math.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
+    revokeAllUploads();
     slots = pool.slice(0, 9).map(toSlot);
     presetBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
     if (statusEl) statusEl.textContent = 'Shuffled curated PrettyScreens photos.';
@@ -465,6 +539,7 @@ if (root) {
       const slug = b.dataset.vbPick || '';
       const photo = bySlug.get(slug);
       if (!photo) return;
+      revokeSlotIfUpload(selectedSlot);
       slots[selectedSlot] = toSlot(photo);
       selectedSlot = (selectedSlot + 1) % tileCount;
       if (statusEl) statusEl.textContent = `Placed “${photo.title}”.`;
@@ -481,6 +556,7 @@ if (root) {
     if (statusEl) statusEl.textContent = `Rendering full ${fmt.width}×${fmt.height} PNG…`;
     const off = document.createElement('canvas');
     try {
+      await yieldToMain();
       await renderBoard(off, fmt.width, fmt.height, true);
       const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
       if (!blob) throw new Error('Export failed');
@@ -505,7 +581,7 @@ if (root) {
   });
 
   window.addEventListener('pagehide', () => {
-    objectUrls.forEach((u) => URL.revokeObjectURL(u));
+    urlManager.revokeAll();
   });
 
   syncUi();

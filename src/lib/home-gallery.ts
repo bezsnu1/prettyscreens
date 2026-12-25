@@ -22,7 +22,7 @@ export function diversifyTopDesktop<T extends WallpaperEntry>(desktopCurated: T[
 }
 
 /**
- * Homepage gallery split across 4 physical screen buckets (desktop 16:9, phone, ultrawide 21:9, dual 32:9).
+ * Homepage gallery split across 5 physical screen buckets (desktop 16:9, phone, ultrawide 21:9, dual 32:9, triple 48:9).
  * Both the homepage and /home-more/ call this in the same build, so Featured ranks match seamlessly.
  */
 export function homeGallery<T extends WallpaperEntry>(all: T[]) {

@@ -333,6 +333,12 @@
 .fbar-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border-strong); background: var(--dot); cursor: pointer; padding: 0; flex: 0 0 auto; transition: transform 0.14s var(--ease); }
 .fbar-dot:hover { transform: scale(1.08); }
 .fbar-dot[aria-pressed='true'] { outline: 2px solid var(--text); outline-offset: 2px; }
+.fbar-hex-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0.38rem; }
+.fbar-hex-input-box { display: inline-flex; align-items: center; gap: 0.32rem; height: 34px; padding: 0 0.55rem 0 0.3rem; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-elevated); }
+.fbar-hex-input-box input[type='color'] { width: 22px; height: 22px; border: 0; padding: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.fbar-hex-input-box input[type='text'] { width: 72px; border: 0; background: transparent; color: var(--text); font: 600 0.8rem var(--font-mono); text-transform: uppercase; outline: none; }
+.fbar-hex-chip { display: inline-flex; align-items: center; gap: 0.34rem; }
+.fbar-hex-chip i { width: 11px; height: 11px; border-radius: 50%; background: var(--dot); border: 1px solid rgba(255,255,255,0.28); flex-shrink: 0; }
 .fbar-drawer-foot { margin-top: 0.75rem; padding-top: 0.65rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
 .fbar-drawer-foot[hidden] { display: none; }
 @media (max-width: 640px) {

@@ -51,7 +51,7 @@ export interface NormalizedSimilarItem {
   isIndoor: boolean;
   isMangaInk: boolean;
   excludeFromHome: boolean;
-  aspectBucket: '32-9' | '21-9' | 'standard';
+  aspectBucket: '48-9' | '32-9' | '21-9' | 'standard';
 }
 
 export interface ContextPill {
@@ -151,12 +151,14 @@ export function normalizeSimilarItem(wp: SimilarWallpaperInput): NormalizedSimil
   const height = Number(d.height) || 1;
   const orientation = String(d.orientation || (height > width ? 'portrait' : 'landscape')).toLowerCase();
   const ratio = width / Math.max(1, height);
-  const aspectBucket: '32-9' | '21-9' | 'standard' =
-    orientation === 'landscape' && ratio >= 3.0
-      ? '32-9'
-      : orientation === 'landscape' && ratio >= 2.0
-        ? '21-9'
-        : 'standard';
+  const aspectBucket: '48-9' | '32-9' | '21-9' | 'standard' =
+    orientation === 'landscape' && ratio >= 4.4
+      ? '48-9'
+      : orientation === 'landscape' && ratio >= 3.0
+        ? '32-9'
+        : orientation === 'landscape' && ratio >= 2.0
+          ? '21-9'
+          : 'standard';
   const hay = `${slug} ${title} ${tags.join(' ')}`.toLowerCase().replace(/-/g, ' ');
 
   return {
@@ -221,7 +223,13 @@ export function scoreSimilarPair(
 
   let score = specificShared * 4 + (genericShared > 0 ? 0.5 : 0);
 
-  if (target.aspectBucket === '32-9' && candidate.aspectBucket === '32-9') score += 3;
+  if (target.aspectBucket === '48-9' && candidate.aspectBucket === '48-9') score += 3.5;
+  else if (
+    (target.aspectBucket === '48-9' && candidate.aspectBucket === '32-9') ||
+    (target.aspectBucket === '32-9' && candidate.aspectBucket === '48-9')
+  ) {
+    score += 2;
+  } else if (target.aspectBucket === '32-9' && candidate.aspectBucket === '32-9') score += 3;
   else if (target.aspectBucket === '21-9' && candidate.aspectBucket === '21-9') score += 2.5;
 
   if (target.isAmoled && candidate.isAmoled) score += 2.5;
@@ -346,6 +354,9 @@ export function resolveContextPill(target: SimilarWallpaperInput): ContextPill {
   if (norm.isMangaInk) {
     return { id: 'context', label: 'More Manga Ink', kind: 'manga-ink', value: 'manga-ink' };
   }
+  if (norm.aspectBucket === '48-9') {
+    return { id: 'context', label: 'Triple 48:9', kind: 'aspect', value: '48-9' };
+  }
   if (norm.aspectBucket === '32-9') {
     return { id: 'context', label: 'Dual 32:9', kind: 'aspect', value: '32-9' };
   }
@@ -371,7 +382,10 @@ export function matchesContextPill(target: SimilarWallpaperInput, candidate: Sim
   if (!tNorm.isMangaInk && cNorm.isMangaInk) return false;
   if (!tNorm.isMangaInk && !tNorm.excludeFromHome && cNorm.excludeFromHome) return false;
   if (pill.kind === 'manga-ink') return cNorm.isMangaInk;
-  if (pill.kind === 'aspect') return cNorm.aspectBucket === pill.value;
+  if (pill.kind === 'aspect') {
+    if (pill.value === '48-9') return cNorm.aspectBucket === '48-9' || cNorm.aspectBucket === '32-9';
+    return cNorm.aspectBucket === pill.value;
+  }
   if (pill.kind === 'amoled') return cNorm.isAmoled || cNorm.category === 'dark';
   if (pill.kind === 'tag') return cNorm.tags.includes(pill.value);
   return cNorm.category === pill.value;

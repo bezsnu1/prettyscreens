@@ -8,6 +8,7 @@ import { cardScope } from '../lib/card-index';
 import { SEASONS, matchesSeason } from '../lib/seasons';
 import { screenBucketOf } from '../lib/home-gallery';
 import { matchesToneFilter } from '../lib/wallpaper-predicates.mjs';
+import { DESK_LED_PRESETS } from '../lib/color-match';
 import type { ScreenProfile } from '../lib/tools-math';
 
 interface Props {
@@ -73,7 +74,7 @@ const initialCountText = countText(Math.min(items.length, pageSize), scope ? tot
 
 // One page for every screen type (Home): numbers differ per screen, so the HTML carries all of them and CSS
 // shows the visitor's own (.by-screen in home.css). They are right before the script runs and nothing jumps.
-const SCREENS: ScreenProfile[] = ['desktop', 'phone', 'ultrawide', 'dual'];
+const SCREENS: ScreenProfile[] = ['desktop', 'phone', 'ultrawide', 'dual', 'triple'];
 const perScreen = (text: (screen: ScreenProfile) => string | number) =>
   Object.fromEntries(SCREENS.map((s) => [`data-${s}`, String(text(s))]));
 const countOn = (screen: ScreenProfile, list = rawItems) => list.filter((wp) => screenBucketOf(wp) === screen).length;
@@ -214,6 +215,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
   data-all-src={scope?.src}
   data-all-mask={scope?.mask}
 >
+  <slot name="quick-formats" />
   {filterable && items.length > 0 && (
     <div class:list={['fbar-wrap', stickyBar && 'is-sticky']} role="region" aria-label="Sort and filter wallpapers">
       <div class="fbar">
@@ -283,6 +285,31 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
                       <span class="sr-only">{c.label}</span>
                     </button>
                   ))}
+                </div>
+              </div>
+            )}
+
+            {showColorFilter && (
+              <div class="fbar-drawer-row" role="group" aria-label="Match Desk LED or HEX color">
+                <span class="fbar-label">Desk LED</span>
+                <div class="fbar-hex-wrap">
+                  <label class="fbar-hex-input-box" title="Pick a Desk LED or accent HEX color">
+                    <input type="color" value="#00e5ff" data-filter-hex-picker aria-label="Pick Desk LED HEX color" />
+                    <input type="text" value="" placeholder="#HEX" maxlength="7" data-filter-hex-input aria-label="Enter Desk LED HEX code" spellcheck="false" autocomplete="off" />
+                  </label>
+                  {DESK_LED_PRESETS.map((p) => (
+                    <button
+                      type="button"
+                      class="fbar-btn fbar-hex-chip"
+                      data-filter-hex-preset={p.hex}
+                      aria-pressed="false"
+                      title={`Match ${p.label} (${p.hex})`}
+                    >
+                      <i style={`--dot:${p.hex}`} aria-hidden="true"></i>
+                      <span>{p.label}</span>
+                    </button>
+                  ))}
+                  <button type="button" class="fbar-clear" data-filter-hex-clear hidden>Clear</button>
                 </div>
               </div>
             )}
@@ -418,15 +445,6 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
           {availableCategories.map((cat) => (
             <button type="button" class="fbar-btn" data-filter-category={cat.slug} data-orients={cat.orients} aria-pressed="false">
               {cat.label} <span class="fbar-n by-screen" {...perScreen((s) => countOn(s, cat.items))}></span>
-            </button>
-          ))}
-        </div>
-      )}
-      {showColorFilter && (
-        <div class="fbar-strip-row fbar-strip-dots" role="group" aria-label="Color">
-          {colorDots.map((c) => (
-            <button type="button" class="fbar-dot" data-filter-color={c.fam} data-orients={c.orients} aria-pressed="false" title={c.label} style={`--dot:${c.swatch}`}>
-              <span class="sr-only">{c.label}</span>
             </button>
           ))}
         </div>

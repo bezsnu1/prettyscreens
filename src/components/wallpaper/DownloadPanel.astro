@@ -37,8 +37,10 @@ const makerRel = makerHref.includes('?') ? 'nofollow' : undefined;
 // Original files download as they are; the other sizes are cropped in the browser from the largest file.
 const src = [...downloads].sort((x, y) => y.width * y.height - x.width * x.height)[0];
 const portrait = src.height > src.width;
-const canSplitMulti = !isQuote && !portrait && (src.width >= 3840 || src.width / Math.max(1, src.height) >= 2.0);
-const splitHref = `/tools/dual-monitor-splitter/?bg=${encodeURIComponent(slug)}`;
+const srcRatio = src.width / Math.max(1, src.height);
+const isTripleSource = !portrait && srcRatio >= 4.4;
+const canSplitMulti = !isQuote && !portrait && (src.width >= 3840 || srcRatio >= 2.0);
+const splitHref = `${isTripleSource ? '/tools/triple-monitor-splitter/' : '/tools/dual-monitor-splitter/'}?bg=${encodeURIComponent(slug)}`;
 const calendarHref = `/calendar/?bg=${encodeURIComponent(slug)}`;
 const isSoft = (w: number, h: number) => Math.max(w / src.width, h / src.height) > 1.15;
 const friendly = (label: string) =>
@@ -48,22 +50,24 @@ const friendly = (label: string) =>
       : `Phone ${label}`
     : label === '4K'
       ? '4K monitor'
-      : label === 'Triple 1440p'
-        ? 'Three monitors (3 × 2K)'
-        : label === 'Triple 1080p'
-          ? 'Three monitors (3 × Full HD)'
-          : label === 'Dual 1440p'
-            ? 'Two monitors (2 × 2K)'
-            : label === 'Dual 1080p'
-              ? 'Two monitors (2 × Full HD)'
-              : label === 'Ultrawide'
-                ? 'Ultrawide monitor'
-                : /2K/.test(label)
-                  ? '2K monitor'
-                  : label === 'Full HD'
-                    ? 'Full HD monitor'
-                    : label;
-const isWideSource = !portrait && (src.width >= 3840 || src.width / Math.max(1, src.height) >= 2.0);
+      : label === 'Triple 4K'
+        ? 'Three monitors (3 × 4K)'
+        : label === 'Triple 1440p'
+          ? 'Three monitors (3 × 2K)'
+          : label === 'Triple 1080p'
+            ? 'Three monitors (3 × Full HD)'
+            : label === 'Dual 1440p'
+              ? 'Two monitors (2 × 2K)'
+              : label === 'Dual 1080p'
+                ? 'Two monitors (2 × Full HD)'
+                : label === 'Ultrawide'
+                  ? 'Ultrawide monitor'
+                  : /2K/.test(label)
+                    ? '2K monitor'
+                    : label === 'Full HD'
+                      ? 'Full HD monitor'
+                      : label;
+const isWideSource = !portrait && (src.width >= 3840 || srcRatio >= 2.0);
 const CROPS_DESKTOP = [
   { v: '2880x1800', name: 'MacBook / laptop' },
   { v: '3440x1440', name: 'Ultrawide monitor' },
@@ -73,13 +77,13 @@ const CROPS_DESKTOP = [
     ? [
         { v: '5760x1080', name: 'Three monitors (3 × Full HD)' },
         { v: '7680x1440', name: 'Three monitors (3 × 2K)' },
+        ...(src.width >= 5760 ? [{ v: '11520x2160', name: 'Three monitors (3 × 4K)' }] : []),
       ]
     : []),
 ];
 const CROPS_MOBILE = [
   { v: '1290x2796', name: 'iPhone' },
   { v: '1440x3200', name: 'Android' },
-  { v: '2048x2732', name: 'iPad / tablet' },
 ];
 const crops = portrait ? CROPS_MOBILE : [...CROPS_DESKTOP, ...CROPS_MOBILE];
 const cropOpt = (c: { v: string; name: string }) => {
@@ -91,11 +95,11 @@ const groups = [
   { name: 'Your screen', opts: [{ value: 'crop:auto', name: 'Fit my screen exactly', dims: 'Cut to this device', soft: false }] },
   ...(portrait
     ? [
-        { name: 'Phone & tablet', opts: [...originals, ...CROPS_MOBILE.filter((c) => !downloads.some((dl) => `${dl.width}x${dl.height}` === c.v)).map(cropOpt)] },
+        { name: 'Phone', opts: [...originals, ...CROPS_MOBILE.filter((c) => !downloads.some((dl) => `${dl.width}x${dl.height}` === c.v)).map(cropOpt)] },
       ]
     : [
         { name: 'Computer', opts: [...originals, ...CROPS_DESKTOP.filter((c) => !downloads.some((dl) => `${dl.width}x${dl.height}` === c.v)).map(cropOpt)] },
-        { name: 'Phone & tablet', opts: CROPS_MOBILE.map(cropOpt) },
+        { name: 'Phone', opts: CROPS_MOBILE.map(cropOpt) },
       ]),
 ];
 

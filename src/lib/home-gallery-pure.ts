@@ -6,7 +6,7 @@ import type { ScreenProfile } from './tools-math';
  * Cards per screen type rendered into the homepage HTML, which is also what a visitor sees before
  * "Load more" (the rest load from /home-more/). Phones show two tall columns, so fewer cards fill more.
  */
-export const HOME_PAGE_SIZES: Record<ScreenProfile, number> = { desktop: 24, phone: 16, ultrawide: 16, dual: 16 };
+export const HOME_PAGE_SIZES: Record<ScreenProfile, number> = { desktop: 24, phone: 16, ultrawide: 16, dual: 16, triple: 12 };
 /** Cards per bucket available on the homepage in total (the rest load from /home-more/). */
 export const HOME_MAX_PER_DEVICE = 48;
 /** Static fragment with the remaining homepage cards, fetched on demand by grid.ts. */
@@ -32,13 +32,15 @@ export interface HomeGalleryOptions<T extends HomeGalleryWallpaper> {
 export function screenBucketOf(wp: Pick<HomeGalleryWallpaper, 'data'>): ScreenProfile {
   if (wp.data.orientation === 'portrait') return 'phone';
   const ratio = wp.data.width / Math.max(1, wp.data.height);
+  if (ratio >= 4.4) return 'triple';
   if (ratio >= 2.85) return 'dual';
   if (ratio >= 2.0) return 'ultrawide';
   return 'desktop';
 }
 
-// Variants of one image (…-4k / …-phone / …-21-9) appear only once per bucket.
-const baseKey = (id: string) => id.replace(/-(4k|phone|mobile|desktop|21-9|ultrawide|tablet|uhd|dual-32x9)$/, '');
+// Variants of one image (…-4k / …-phone / …-21-9 / …-dual-32x9 / …-triple-48x9) appear only once per bucket.
+const baseKey = (id: string) =>
+  id.replace(/-(4k|phone|mobile|desktop|21-9|ultrawide|tablet|uhd|dual-32x9|triple-48x9|48x9|48-9)$/, '');
 const dedupe = <T extends HomeGalleryWallpaper>(list: T[]) => {
   const seen = new Set<string>();
   return list.filter((w) => !seen.has(baseKey(w.id)) && Boolean(seen.add(baseKey(w.id))));
@@ -233,7 +235,7 @@ export function diversifyTopBucketPure<T extends HomeGalleryWallpaper>(
 }
 
 /**
- * Pure homepage gallery split across 4 physical screen buckets (desktop 16:9, phone, ultrawide 21:9, dual 32:9).
+ * Pure homepage gallery split across 5 physical screen buckets (desktop 16:9, phone, ultrawide 21:9, dual 32:9, triple 48:9).
  * Automatically excludes /motivation/ quotes and wallpapers marked `excludeFromHome: true`.
  */
 export function homeGalleryPure<T extends HomeGalleryWallpaper>(
@@ -260,14 +262,20 @@ export function homeGalleryPure<T extends HomeGalleryWallpaper>(
     opts,
   );
 
-  // Interleave all four screen buckets while preserving each bucket's exact curated order.
+  const triple = diversifyTopBucketPure(
+    curate(dedupe(eligible.filter((w) => screenBucketOf(w) === 'triple'))),
+    opts,
+  );
+
+  // Interleave all five screen buckets while preserving each bucket's exact curated order.
   const merged: T[] = [];
-  const maxLen = Math.max(desktop.length, phone.length, ultrawide.length, dual.length);
+  const maxLen = Math.max(desktop.length, phone.length, ultrawide.length, dual.length, triple.length);
   for (let i = 0; i < maxLen; i++) {
     if (i < desktop.length) merged.push(desktop[i]);
     if (i < phone.length) merged.push(phone[i]);
     if (i < ultrawide.length) merged.push(ultrawide[i]);
     if (i < dual.length) merged.push(dual[i]);
+    if (i < triple.length) merged.push(triple[i]);
   }
 
   const perBucket = new Map<ScreenProfile, number>();

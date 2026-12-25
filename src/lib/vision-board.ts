@@ -1,4 +1,4 @@
-export type VisionFormatId = 'iphone' | 'android' | 'story9x16' | 'desktop' | 'ipad';
+export type VisionFormatId = 'iphone' | 'android' | 'story9x16' | 'desktop';
 export type VisionLayoutCount = 4 | 6 | 9;
 export type VisionBgId = 'black' | 'paper' | 'charcoal';
 export type VisionFontId = 'serif' | 'sans';
@@ -17,7 +17,6 @@ export const VISION_FORMATS: readonly VisionFormatSpec[] = [
   { id: 'story9x16', label: 'Phone 9:16 Vertical', shortLabel: '9:16 Phone', width: 1080, height: 1920, orientation: 'portrait' },
   { id: 'android', label: 'Android QHD+', shortLabel: 'Android', width: 1440, height: 3120, orientation: 'portrait' },
   { id: 'desktop', label: 'MacBook / 4K 16:9', shortLabel: '16:9 4K', width: 3840, height: 2160, orientation: 'landscape' },
-  { id: 'ipad', label: 'iPad Pro', shortLabel: 'iPad', width: 2732, height: 2048, orientation: 'landscape' },
 ];
 
 export const VISION_BACKGROUNDS: Readonly<Record<VisionBgId, { id: VisionBgId; label: string; hex: string; ink: string; subtleInk: string }>> = {

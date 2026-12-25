@@ -8,6 +8,7 @@ import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
 import { SITE } from '../../site.config.mjs';
 import { getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
 import { isAmoledWallpaper } from '../../lib/wallpaper-predicates.mjs';
+import { buildWebApplicationJsonLd, getToolCrossLinks } from '../../lib/seo-mesh';
 
 const browse = (await getBrowseWallpapers()).filter(
   (w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w) && isAmoledWallpaper(w),
@@ -32,6 +33,7 @@ const gallerySamples = orderedBrowse.slice(0, 12).map((w) => ({
 
 const seoEntry = (await getEntry('toolCopy', 'tools-amoled-black-checker'))!;
 const faqs = seoEntry.data.faqs;
+const relatedMesh = getToolCrossLinks('/tools/amoled-black-checker/');
 
 const pageUrl = new URL('/tools/amoled-black-checker/', Astro.site).href;
 const jsonLd = [
@@ -44,17 +46,19 @@ const jsonLd = [
       { '@type': 'ListItem', position: 3, name: 'AMOLED True Black Checker', item: pageUrl },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: 'AMOLED True Black % Checker & Pure Black OLED Converter',
-    url: pageUrl,
+  buildWebApplicationJsonLd(Astro.site, {
+    path: '/tools/amoled-black-checker/',
+    name: `${SITE.name} AMOLED True Black % Checker & Pure Black OLED Converter`,
+    description:
+      'Inspect the exact percentage of pure #000000 black pixels in any wallpaper and convert near-black shadow noise to true OLED black locally in your browser.',
     applicationCategory: 'UtilitiesApplication',
-    operatingSystem: 'Any',
-    isAccessibleForFree: true,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
-  },
+    featureList: [
+      'Exact pure #000000 OLED off-pixel percentage readout',
+      'Interactive emerald off-pixels mask inspection overlay',
+      'Adjustable near-black threshold cleaner with lossless PNG export',
+    ],
+    relatedLinks: relatedMesh,
+  }),
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -103,7 +107,7 @@ const jsonLd = [
       <div class="vb-stage-col">
         <div class="vb-stage-bar">
           <div class="vb-stage-actions">
-            <input id="am-file" type="file" accept="image/*" hidden />
+            <input id="am-file" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" hidden />
             <button type="button" class="split-pill" id="am-upload-btn">Upload image</button>
             <button type="button" class="split-pill" id="am-reset-btn">Reset</button>
           </div>
@@ -111,7 +115,9 @@ const jsonLd = [
         </div>
 
         <div class="vb-stage" id="am-stage">
-          <canvas id="am-canvas" class="vb-canvas" width="720" height="1280" role="img" aria-label="AMOLED true black preview"></canvas>
+          <div style="display:flex;align-items:center;justify-content:center;width:100%;min-height:min(540px,62vh);">
+            <canvas id="am-canvas" class="vb-canvas" width="720" height="1280" role="img" aria-label="AMOLED true black preview"></canvas>
+          </div>
           <div class="vb-stage-foot">
             <span id="am-source-meta">Loading sample…</span>
             <span class="muted">Drop any PNG, JPG, or WebP onto the preview</span>
@@ -121,13 +127,68 @@ const jsonLd = [
 
       <aside class="vb-controls" aria-label="AMOLED checker metrics and controls">
         <div class="vb-card">
+          <div class="am-breakdown" id="am-breakdown" data-grade="scan">
+            <div class="am-breakdown-head">
+              <div class="am-breakdown-title-wrap">
+                <span class="am-breakdown-kicker">OLED True Black %</span>
+                <span class="am-breakdown-sub">Pixels physically switched off</span>
+              </div>
+              <div class="am-hero-metric">
+                <strong id="am-hero-pct">0.00%</strong>
+                <span class="am-hero-hex">#000000</span>
+              </div>
+            </div>
+
+            <div
+              class="am-bar"
+              id="am-bar"
+              role="img"
+              aria-label="OLED pixel breakdown: 0% pure black #000000, 0% convertible near-black, 100% lit pixels"
+            >
+              <span class="am-seg am-seg-pure" id="am-seg-pure" data-empty="true" style="width:0%"></span>
+              <span class="am-seg am-seg-near" id="am-seg-near" data-empty="true" style="width:0%"></span>
+              <span class="am-seg am-seg-lit" id="am-seg-lit" data-empty="false" style="width:100%"></span>
+            </div>
+
+            <ul class="am-legend" aria-label="OLED pixel breakdown legend">
+              <li class="am-legend-item">
+                <span class="am-dot am-dot-pure" aria-hidden="true"></span>
+                <span class="am-legend-copy">
+                  <span class="am-legend-name">Pure Black <code>#000000</code></span>
+                  <span class="am-legend-desc">OLED Pixels Off</span>
+                </span>
+                <strong class="am-legend-val" id="am-leg-pure">0.00%</strong>
+              </li>
+              <li class="am-legend-item">
+                <span class="am-dot am-dot-near" aria-hidden="true"></span>
+                <span class="am-legend-copy">
+                  <span class="am-legend-name">Near-Black <code>#01–#0F</code></span>
+                  <span class="am-legend-desc">Convertible Dark Gray</span>
+                </span>
+                <strong class="am-legend-val" id="am-leg-near">0.00%</strong>
+              </li>
+              <li class="am-legend-item">
+                <span class="am-dot am-dot-lit" aria-hidden="true"></span>
+                <span class="am-legend-copy">
+                  <span class="am-legend-name">Lit Pixels</span>
+                  <span class="am-legend-desc">Active screen emitters</span>
+                </span>
+                <strong class="am-legend-val" id="am-leg-lit">100.00%</strong>
+              </li>
+            </ul>
+
+            <p class="am-verdict" id="am-verdict" data-tone="neutral" aria-live="polite">
+              Scanning OLED power-saving efficiency…
+            </p>
+          </div>
+
           <div class="am-kpis">
             <div class="am-kpi">
               <span>True black</span>
               <strong id="am-kpi-true">0.00%</strong>
             </div>
             <div class="am-kpi">
-              <span>Almost black</span>
+              <span>All dark (≤#10)</span>
               <strong id="am-kpi-near">0.00%</strong>
             </div>
             <div class="am-kpi am-kpi-wide">
@@ -143,17 +204,22 @@ const jsonLd = [
             </label>
           </div>
 
-          <label class="vb-check">
+          <label class="vb-check am-check">
             <input id="am-feather" type="checkbox" checked />
             <span>Keep dark edges smooth</span>
           </label>
 
-          <label class="vb-check">
+          <label class="vb-check am-check">
             <input id="am-mask" type="checkbox" />
             <span>Show the true black areas in green</span>
           </label>
 
-          <button type="button" class="btn vb-download-btn" id="am-download-btn">Download true black PNG</button>
+          <div class="am-export-stack">
+            <button type="button" class="btn vb-download-btn" id="am-download-btn">Download true black PNG</button>
+            <button type="button" class="split-pill am-scorecard-btn" id="am-scorecard-btn">
+              Download Shareable OLED Score Card (.PNG)
+            </button>
+          </div>
           <p class="split-status" id="am-status" aria-live="polite">Your picture stays on this device.</p>
         </div>
       </aside>
@@ -190,10 +256,10 @@ const jsonLd = [
       Start with a threshold of 6 to 12 to clean up JPEG shadow noise while preserving smooth highlights, then verify your off-pixel mask before exporting.
     </p>
     <ul class="chips" style="margin-top:0.85rem;">
-      <li><a href="/phone/amoled/">AMOLED phone wallpapers</a></li>
-      <li><a href="/amoled/">All AMOLED &amp; OLED wallpapers</a></li>
+      {relatedMesh.map((link) => (
+        <li><a href={link.href}>{link.label}</a></li>
+      ))}
       <li><a href="/collections/pure-black-amoled-essentials/">Pure Black AMOLED Essentials</a></li>
-      <li><a href="/guides/oled-burn-in/">OLED Burn-In &amp; True Black Battery Guide</a></li>
       <li><a href="/tools/">All free local wallpaper tools</a></li>
     </ul>
   </section>
@@ -204,3 +270,326 @@ const jsonLd = [
     import '../../scripts/amoled-checker';
   </script>
 </Base>
+
+<style>
+  .am-breakdown {
+    display: grid;
+    gap: 0.72rem;
+    padding: 0.85rem 0.9rem;
+    border-radius: 14px;
+    border: 1px solid var(--border-strong);
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.06), rgba(6, 182, 212, 0.02) 55%, var(--surface));
+    min-width: 0;
+  }
+  .am-breakdown[data-grade='ready'] {
+    border-color: rgba(16, 185, 129, 0.45);
+    box-shadow: inset 0 1px 0 rgba(16, 185, 129, 0.16);
+  }
+  .am-breakdown-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+  .am-breakdown-title-wrap {
+    display: grid;
+    gap: 0.14rem;
+    min-width: 0;
+  }
+  .am-breakdown-kicker {
+    font-size: 0.73rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .am-breakdown-sub {
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.3;
+  }
+  .am-hero-metric {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.18rem;
+    flex-shrink: 0;
+  }
+  .am-hero-metric strong {
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    font-weight: 750;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .am-breakdown[data-grade='ready'] .am-hero-metric strong {
+    color: #34d399;
+  }
+  .am-hero-hex {
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    font-weight: 650;
+    padding: 0.12rem 0.42rem;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.36);
+    color: #6ee7b7;
+  }
+
+  .am-bar {
+    display: flex;
+    width: 100%;
+    height: 18px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #1e2433;
+    border: 1px solid var(--border-strong);
+    padding: 2px;
+    gap: 2px;
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  .am-seg {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    min-width: 0;
+    transition: width 0.32s var(--ease);
+  }
+  .am-seg[data-empty='true'] {
+    display: none;
+  }
+  .am-seg-pure {
+    background: #020406;
+    border: 1.5px solid #10b981;
+    box-shadow: inset 0 0 8px rgba(16, 185, 129, 0.45), 0 0 8px rgba(6, 182, 212, 0.32);
+    box-sizing: border-box;
+  }
+  .am-seg-near {
+    background: linear-gradient(90deg, #334155, #475569);
+  }
+  .am-seg-lit {
+    background: linear-gradient(90deg, #525c86, #6d78a6);
+  }
+
+  .am-legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.42rem;
+    min-width: 0;
+  }
+  .am-legend-item {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.52rem;
+    font-size: 0.78rem;
+    min-width: 0;
+  }
+  .am-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+  }
+  .am-dot-pure {
+    background: #020406;
+    border: 1.5px solid #10b981;
+    box-shadow: 0 0 6px rgba(16, 185, 129, 0.45);
+  }
+  .am-dot-near {
+    background: #475569;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .am-dot-lit {
+    background: #636d99;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .am-legend-copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.12rem 0.4rem;
+    min-width: 0;
+  }
+  .am-legend-name {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .am-legend-name code {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .am-legend-desc {
+    color: var(--muted);
+    font-size: 0.71rem;
+  }
+  .am-legend-val {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .am-verdict {
+    margin: 0;
+    padding: 0.5rem 0.65rem;
+    min-height: 48px;
+    border-radius: 10px;
+    font-size: 0.76rem;
+    line-height: 1.42;
+    font-weight: 550;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text);
+  }
+  @media (min-width: 640px) {
+    .am-grade-badge {
+      min-width: 170px;
+      text-align: center;
+      justify-content: center;
+    }
+  }
+  .am-verdict[data-tone='ready'] {
+    background: rgba(16, 185, 129, 0.12);
+    border-color: rgba(16, 185, 129, 0.38);
+    color: #a7f3d0;
+  }
+  .am-verdict[data-tone='good'] {
+    background: rgba(56, 189, 248, 0.12);
+    border-color: rgba(56, 189, 248, 0.36);
+    color: #bae6fd;
+  }
+
+  .am-check {
+    min-height: 36px;
+  }
+  .am-export-stack {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .am-scorecard-btn {
+    width: 100%;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border-color: rgba(16, 185, 129, 0.48);
+    background: rgba(16, 185, 129, 0.1);
+    color: #a7f3d0;
+    font-weight: 650;
+  }
+  .am-scorecard-btn:hover {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: #10b981;
+  }
+  .am-scorecard-btn:focus-visible,
+  .vb-stage-actions button:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  .am-scorecard-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  :global(html[data-theme='light']) .am-breakdown {
+    background: linear-gradient(180deg, rgba(5, 150, 105, 0.06), rgba(8, 145, 178, 0.02) 55%, #f8fafc);
+    border-color: rgba(15, 23, 42, 0.16);
+  }
+  :global(html[data-theme='light']) .am-breakdown[data-grade='ready'] {
+    border-color: rgba(4, 120, 87, 0.45);
+  }
+  :global(html[data-theme='light']) .am-breakdown[data-grade='ready'] .am-hero-metric strong {
+    color: #047857;
+  }
+  :global(html[data-theme='light']) .am-hero-hex {
+    background: rgba(4, 120, 87, 0.1);
+    border-color: rgba(4, 120, 87, 0.35);
+    color: #065f46;
+  }
+  :global(html[data-theme='light']) .am-bar {
+    background: #e2e8f0;
+    border-color: rgba(15, 23, 42, 0.18);
+  }
+  :global(html[data-theme='light']) .am-seg-pure {
+    background: #05070a;
+    border-color: #059669;
+    box-shadow: inset 0 0 6px rgba(16, 185, 129, 0.4);
+  }
+  :global(html[data-theme='light']) .am-seg-near {
+    background: linear-gradient(90deg, #475569, #64748b);
+  }
+  :global(html[data-theme='light']) .am-seg-lit {
+    background: linear-gradient(90deg, #818cf8, #94a3b8);
+  }
+  :global(html[data-theme='light']) .am-dot-pure {
+    background: #05070a;
+    border-color: #059669;
+  }
+  :global(html[data-theme='light']) .am-dot-near {
+    background: #475569;
+    border-color: rgba(15, 23, 42, 0.25);
+  }
+  :global(html[data-theme='light']) .am-dot-lit {
+    background: #818cf8;
+    border-color: rgba(15, 23, 42, 0.18);
+  }
+  :global(html[data-theme='light']) .am-verdict[data-tone='ready'] {
+    background: #ecfdf5;
+    border-color: rgba(4, 120, 87, 0.35);
+    color: #065f46;
+  }
+  :global(html[data-theme='light']) .am-verdict[data-tone='good'] {
+    background: #f0f9ff;
+    border-color: rgba(3, 105, 161, 0.35);
+    color: #075985;
+  }
+  :global(html[data-theme='light']) .am-scorecard-btn {
+    border-color: rgba(4, 120, 87, 0.45);
+    background: #ecfdf5;
+    color: #065f46;
+  }
+  :global(html[data-theme='light']) .am-scorecard-btn:hover {
+    background: #d1fae5;
+    border-color: #047857;
+  }
+
+  @media (max-width: 768px) {
+    .vb-stage-actions .split-pill,
+    .am-check,
+    .am-scorecard-btn {
+      min-height: 44px;
+    }
+    .am-check input {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .am-breakdown {
+      padding: 0.72rem;
+    }
+    .am-hero-metric strong {
+      font-size: 1.35rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .am-seg {
+      transition: none;
+    }
+  }
+</style>

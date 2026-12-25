@@ -16,6 +16,14 @@ import {
 } from '../lib/lock-screen-math';
 import { buildZipArchive } from '../lib/tools-math';
 import { paintWithFilter } from '../lib/canvas-filter';
+import {
+  createObjectUrlManager,
+  sanitizeDownloadFilename,
+  sanitizeSafeUrl,
+  sanitizeSlugParam,
+  validateDecodedImageDimensions,
+  validateLocalImageFile,
+} from '../lib/tool-hardening';
 
 interface GallerySample {
   slug: string;
@@ -80,7 +88,7 @@ if (root) {
   let dragStartY = 0;
   let dragOrigPanX = 0;
   let dragOrigPanY = 0;
-  const objectUrls: string[] = [];
+  const urlManager = createObjectUrlManager();
 
   const drawTopClockDimmer = (ctx: CanvasRenderingContext2D, w: number, h: number, pct: number) => {
     if (pct <= 0) return;
@@ -465,15 +473,27 @@ if (root) {
     }
   };
 
-  const loadSource = (src: string, label: string, slugName: string) => {
+  const loadSource = (src: string, label: string, slugName: string, isLocal = false) => {
+    const safeSrc = sanitizeSafeUrl(src, { allowBlob: isLocal });
+    if (!safeSrc) {
+      if (statusEl) statusEl.textContent = 'Blocked invalid image URL.';
+      return;
+    }
     const seq = ++loadSeq;
     if (statusEl) statusEl.textContent = `Loading “${label}”…`;
     const im = new Image();
     im.crossOrigin = 'anonymous';
     im.onload = () => {
       if (seq !== loadSeq) return;
+      const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
+      if (!dimCheck.ok) {
+        if (isLocal) urlManager.revokeSlot('upload');
+        if (statusEl) statusEl.textContent = dimCheck.reason;
+        return;
+      }
       currentImage = im;
-      currentName = slugName;
+      currentName = sanitizeDownloadFilename(slugName, 'lock-screen-wallpaper');
+      if (!isLocal) urlManager.revokeSlot('upload');
       zoomPct = 100;
       panX = 0;
       panY = 0;
@@ -483,21 +503,22 @@ if (root) {
     };
     im.onerror = () => {
       if (seq !== loadSeq) return;
+      if (isLocal) urlManager.revokeSlot('upload');
       if (statusEl) statusEl.textContent = 'Could not load image. Try uploading a local PNG, JPG, or WebP.';
     };
-    im.src = src;
+    im.src = safeSrc;
   };
 
   const handleFile = (file: File) => {
-    if (!file.type.startsWith('image/')) {
-      if (statusEl) statusEl.textContent = 'Please drop a PNG, JPG, WebP, or AVIF image.';
+    const check = validateLocalImageFile(file);
+    if (!check.ok) {
+      if (statusEl) statusEl.textContent = check.reason;
       return;
     }
-    const url = URL.createObjectURL(file);
-    objectUrls.push(url);
+    const url = urlManager.replace(file, 'upload');
     pickBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
-    const cleanName = file.name.replace(/\.[^.]+$/, '').replace(/[^a-z0-9-_]+/gi, '-').toLowerCase() || 'lock-screen';
-    loadSource(url, file.name, cleanName);
+    const cleanName = sanitizeDownloadFilename(check.safeName, 'lock-screen');
+    loadSource(url, check.safeName, cleanName, true);
   };
 
   // Presets
@@ -640,13 +661,13 @@ if (root) {
   dlZipBtn?.addEventListener('click', () => { void handleZipExport(); });
 
   window.addEventListener('pagehide', () => {
-    objectUrls.forEach((u) => URL.revokeObjectURL(u));
-    objectUrls.length = 0;
+    if (renderRaf) cancelAnimationFrame(renderRaf);
+    urlManager.revokeAll();
   });
 
-  // Initial load: honor ?bg=<slug> (validated against /motivation/), else load first curated portrait sample.
+  // Initial load: honor sanitized ?bg=<slug> (validated against /motivation/), else load first curated portrait sample.
   const init = async () => {
-    const bgParam = new URLSearchParams(window.location.search).get('bg')?.trim() || '';
+    const bgParam = sanitizeSlugParam(new URLSearchParams(window.location.search).get('bg'));
     if (bgParam) {
       const localMatch = samples.find((s) => s.slug === bgParam);
       if (localMatch) {

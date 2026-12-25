@@ -3,10 +3,10 @@ route: "/tools/vision-board-2027/"
 title: "2027 Vision Board Wallpaper Maker (Free 9:16 & 16:9)"
 description: "Build a free 2027 vision board wallpaper for iPhone (9:16) and 4K desktop (16:9) with 5 ready templates: Career, Fitness, Travel, Study, Quiet Luxury."
 h1: "Free 2027 Vision Board Wallpaper Maker (Phone & Desktop)"
-lead: "Turn your 2027 goals into a picture board you see every time you unlock your phone or open your laptop. Pick one of 5 templates, add your own photos and a short heading, and save a PNG for your phone, tablet, or desktop."
+lead: "Turn your 2027 goals into a picture board you see every time you unlock your phone or open your laptop. Pick one of 5 templates, add your own photos and a short heading, and save a PNG for your phone or desktop."
 faqs:
   - q: "What aspect ratio should I choose for a 2027 vision board wallpaper?"
-    a: "Match the shape of your screen. For a recent iPhone choose iPhone (1320x2868), for tall Android phones choose Android (1440x3120), and for older 16:9 phones choose 9:16 Phone (1080x1920). For monitors and laptops choose 16:9 4K (3840x2160). There is also a landscape iPad size, 2732x2048."
+    a: "Match the shape of your screen. For a recent iPhone choose iPhone (1320x2868), for tall Android phones choose Android (1440x3120), and for older 16:9 phones choose 9:16 Phone (1080x1920). For monitors and laptops choose 16:9 4K (3840x2160)."
   - q: "How many images work best on a clean vision board wallpaper without looking cluttered?"
     a: "Four or six on a phone, six or nine on a desktop. The maker offers grids of 4, 6, and 9 equal tiles. Fewer, larger pictures are easier to recognize behind app icons and notifications."
   - q: "Are my personal goal photos uploaded to a server when I build my 2027 board?"
@@ -70,12 +70,6 @@ The board has one heading of up to 32 characters. It does not add a caption to e
 <td>16:9 4K</td>
 <td><code>3840x2160</code></td>
 <td>Monitors, laptops, and TVs</td>
-<td>2x2, 3x2, or 3x3</td>
-</tr>
-<tr>
-<td>iPad</td>
-<td><code>2732x2048</code></td>
-<td>iPad held sideways</td>
 <td>2x2, 3x2, or 3x3</td>
 </tr>
 </tbody>

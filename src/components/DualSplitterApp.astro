@@ -37,6 +37,26 @@ const m2 = initialMonitors[2] ?? { label: 'Right', width: 2560, height: 1440, di
 const presetGroupOf = (p: (typeof SPLITTER_PRESETS)[number]) =>
   p.arrangement === 'stacked' ? 'stacked' : p.monitors.length >= 3 ? 'triple' : 'dual';
 
+// Compute exact initial canvas dimensions matching dual-splitter.ts renderPreview() for 0 CLS
+const initTotalW =
+  activePreset.arrangement === 'stacked'
+    ? Math.max(...initialMonitors.map((m) => m.width))
+    : initialMonitors.reduce((acc, m) => acc + m.width, 0) + initialBezel * Math.max(0, initialMonitors.length - 1);
+const initTotalH =
+  activePreset.arrangement === 'stacked'
+    ? initialMonitors.reduce((acc, m) => acc + m.height, 0) + initialBezel * Math.max(0, initialMonitors.length - 1)
+    : Math.max(...initialMonitors.map((m) => m.height));
+const initMaxH = activePreset.arrangement === 'stacked' ? 440 : 380;
+const initPadX = defaultStageMode === 'arrange' ? 40 : 24;
+const initPadTop = defaultStageMode === 'arrange' ? 32 : 22;
+const initPadBottom = 36;
+const initScale = Math.min(
+  (920 - initPadX * 2) / Math.max(1, initTotalW),
+  (initMaxH - initPadTop - initPadBottom) / Math.max(1, initTotalH),
+);
+const initialCw = Math.max(240, Math.round(initTotalW * initScale)) + initPadX * 2;
+const initialCh = Math.max(130, Math.round(initTotalH * initScale)) + initPadTop + initPadBottom;
+
 // Strict /motivation/ isolation via getBrowseWallpapers(), excluding legacy procedural code art.
 const allCurated = curateOrder(await getBrowseWallpapers())
   .filter((w) => !isCodeArt(w.id))
@@ -159,7 +179,7 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
 
           <label class="split-pill split-pill-sm split-upload-btn" for="split-file">
             Upload Photo
-            <input type="file" id="split-file" accept="image/*" class="sr-only" />
+            <input type="file" id="split-file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" class="sr-only" />
           </label>
           <button type="button" class="split-pill split-pill-sm" id="split-detect-btn">Detect Screen</button>
           <button type="button" class="split-pill split-pill-sm" id="split-swap-btn" title="Swap monitor order">Swap</button>
@@ -167,12 +187,13 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
         </div>
       </div>
 
-      <div class="split-preview-wrap" id="split-dropzone" data-mode={defaultStageMode}>
+      <div class="split-preview-wrap" id="split-dropzone" data-mode={defaultStageMode} style="min-height:360px;display:flex;align-items:center;justify-content:center;">
         <canvas
           class="split-preview-canvas"
           id="split-preview-canvas"
-          width="920"
-          height="360"
+          width={initialCw}
+          height={initialCh}
+          style={`max-width:${initialCw}px;aspect-ratio:${initialCw} / ${initialCh};`}
           aria-label="Live interactive multi-monitor split preview"
         ></canvas>
         <div class="split-drop-overlay" aria-hidden="true">

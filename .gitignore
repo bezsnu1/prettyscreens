@@ -13,3 +13,12 @@ lhci-report/
 .lighthouseci/
 
 .wrangler/
+exports/
+
+# Local artwork, calibration batches and private publishing state
+/inbox-tapety/
+/ag-pilot-wallpapers/
+/scripts/wallpaper-factory/manifest.jsonl
+/scripts/wallpaper-factory/queued-ledger.jsonl
+.env.*
+!.env.example

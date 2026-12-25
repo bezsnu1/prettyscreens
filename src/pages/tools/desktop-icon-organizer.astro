@@ -6,6 +6,7 @@ import ToolsSwitcher from '../../components/ToolsSwitcher.astro';
 import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
 import { SITE } from '../../site.config.mjs';
 import { curateOrder, getBrowseWallpapers, img, isCodeArt, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
+import { buildWebApplicationJsonLd, getToolCrossLinks } from '../../lib/seo-mesh';
 
 const seoEntry = (await getEntry('toolCopy', 'tools-desktop-icon-organizer'))!;
 const pool = curateOrder(
@@ -33,6 +34,7 @@ const samples = pool.map((w) => ({
 
 const ogImage = pool[0]?.data.preview ? img(pool[0].data.preview) : '/og-4k.png';
 const pageUrl = new URL('/tools/desktop-icon-organizer/', Astro.site).href;
+const relatedMesh = getToolCrossLinks('/tools/desktop-icon-organizer/');
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -43,17 +45,18 @@ const jsonLd = [
       { '@type': 'ListItem', position: 3, name: 'Desktop Icon Organizer', item: pageUrl },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: 'Desktop Icon Organizer Wallpaper Maker',
-    url: pageUrl,
+  buildWebApplicationJsonLd(Astro.site, {
+    path: '/tools/desktop-icon-organizer/',
+    name: `${SITE.name} Desktop Icon Organizer Wallpaper Maker`,
+    description: seoEntry.data.description,
     applicationCategory: 'DesignApplication',
-    operatingSystem: 'Any (web browser)',
-    isAccessibleForFree: true,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
-  },
+    featureList: [
+      'Custom 4-zone desktop icon shelf layout with taskbar and Dock clearance',
+      'Minimal Dark, OLED Black, Warm Beige, Sage, and Dark Academia themes',
+      '4K, QHD 1440p, and MacBook Retina lossless PNG export',
+    ],
+    relatedLinks: relatedMesh,
+  }),
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -102,7 +105,7 @@ const jsonLd = [
             <button type="button" class="split-pill" data-org-theme="dark-academia" aria-pressed="false">Dark Academia</button>
           </div>
           <div class="vb-stage-actions">
-            <input id="org-file" type="file" accept="image/*" hidden />
+            <input id="org-file" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" hidden />
             <button type="button" class="split-pill" id="org-upload-btn">Upload photo</button>
             <button type="button" class="split-pill" id="org-clear-bg">Solid theme</button>
           </div>
@@ -172,9 +175,33 @@ const jsonLd = [
     </div>
   </section>
 
+  <section class="device-guide-box prose" style="margin-top:2rem;" aria-labelledby="org-guides-heading">
+    <h2 id="org-guides-heading">Minimalist desk setup guides &amp; galleries</h2>
+    <p>
+      Coordinate your organized desktop with matching desk materials, coding color palettes, and verified true-4K backgrounds.
+    </p>
+    <ul class="chips" style="margin-top:0.85rem;">
+      {relatedMesh.map((link) => (
+        <li><a href={link.href}>{link.label}</a></li>
+      ))}
+      <li><a href="/tools/">All free local wallpaper tools</a></li>
+    </ul>
+  </section>
+
   <ToolSeoArticle entry={seoEntry} faqId="faq-desktop-icon-organizer" />
 
   <script>
+    import {
+      createObjectUrlManager,
+      createRafScheduler,
+      releaseCanvas,
+      sanitizeSafeUrl,
+      triggerSafeBlobDownload,
+      validateDecodedImageDimensions,
+      validateLocalImageFile,
+      yieldToMain,
+    } from '../../lib/tool-hardening';
+
     type Sample = { slug: string; title: string; thumb: string; full: string; color: string };
     type ThemeId = 'minimal-dark' | 'warm-beige' | 'oled-black' | 'sage-botanical' | 'dark-academia';
 
@@ -202,6 +229,8 @@ const jsonLd = [
       let outW = 3840;
       let outH = 2160;
       let bgImg: HTMLImageElement | null = null;
+      let loadSeq = 0;
+      const urlManager = createObjectUrlManager();
 
       const drawOrganizer = (target: HTMLCanvasElement, W: number, H: number) => {
         target.width = W;
@@ -309,12 +338,13 @@ const jsonLd = [
         metaEl.textContent = `${outW}×${outH} · ${bgImg ? 'Photo backdrop' : theme}`;
         dlBtn.textContent = `Download Organizer PNG (${outW}×${outH})`;
       };
+      const renderScheduler = createRafScheduler(render);
 
       root.querySelectorAll<HTMLButtonElement>('[data-org-theme]').forEach((b) => {
         b.addEventListener('click', () => {
           theme = b.dataset.orgTheme as ThemeId;
           root.querySelectorAll<HTMLButtonElement>('[data-org-theme]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-          render();
+          renderScheduler.schedule();
         });
       });
 
@@ -324,65 +354,96 @@ const jsonLd = [
           outW = w;
           outH = h;
           root.querySelectorAll<HTMLButtonElement>('[data-org-size]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-          render();
+          renderScheduler.schedule();
         });
       });
 
-      const loadImage = (src: string, label: string) => {
+      const loadImage = (src: string, label: string, isLocal = false) => {
+        const safeSrc = sanitizeSafeUrl(src, { allowBlob: isLocal });
+        if (!safeSrc) {
+          statusEl.textContent = 'Blocked invalid image URL.';
+          return;
+        }
+        const seq = ++loadSeq;
         statusEl.textContent = `Loading ${label}…`;
         const im = new Image();
         im.crossOrigin = 'anonymous';
         im.onload = () => {
+          if (seq !== loadSeq) return;
+          const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
+          if (!dimCheck.ok) {
+            if (isLocal) urlManager.revokeSlot('upload');
+            statusEl.textContent = dimCheck.reason;
+            return;
+          }
           bgImg = im;
+          if (!isLocal) urlManager.revokeSlot('upload');
           statusEl.textContent = `${label} is ready.`;
-          render();
+          renderScheduler.schedule();
         };
-        im.src = src;
+        im.onerror = () => {
+          if (seq !== loadSeq) return;
+          if (isLocal) urlManager.revokeSlot('upload');
+          statusEl.textContent = 'Could not load that image. Please try another PNG, JPG, or WebP.';
+        };
+        im.src = safeSrc;
       };
 
       root.querySelectorAll<HTMLButtonElement>('[data-org-pick]').forEach((b) => {
         b.addEventListener('click', () => {
           const s = samples.find((x) => x.slug === b.dataset.orgPick);
-          if (s) loadImage(s.full, s.title);
+          if (s) loadImage(s.full, s.title, false);
         });
       });
 
       document.getElementById('org-clear-bg')?.addEventListener('click', () => {
         bgImg = null;
+        urlManager.revokeSlot('upload');
         statusEl.textContent = 'Switched to solid aesthetic theme.';
-        render();
+        renderScheduler.schedule();
       });
 
       const fileIn = document.getElementById('org-file') as HTMLInputElement;
       document.getElementById('org-upload-btn')?.addEventListener('click', () => fileIn.click());
       fileIn.addEventListener('change', () => {
         const f = fileIn.files?.[0];
-        if (!f || !f.type.startsWith('image/')) return;
-        loadImage(URL.createObjectURL(f), f.name);
         fileIn.value = '';
+        if (!f) return;
+        const check = validateLocalImageFile(f);
+        if (!check.ok) {
+          statusEl.textContent = check.reason;
+          return;
+        }
+        loadImage(urlManager.replace(f, 'upload'), check.safeName, true);
       });
 
-      opInput.addEventListener('input', render);
-      calCheck.addEventListener('change', render);
-      zInputs.forEach((inp) => inp.addEventListener('input', render));
+      opInput.addEventListener('input', () => renderScheduler.schedule());
+      calCheck.addEventListener('change', () => renderScheduler.schedule());
+      zInputs.forEach((inp) => inp.addEventListener('input', () => renderScheduler.schedule()));
 
       dlBtn.addEventListener('click', async () => {
         dlBtn.disabled = true;
         statusEl.textContent = `Rendering ${outW}×${outH} PNG…`;
+        await yieldToMain();
         const off = document.createElement('canvas');
-        drawOrganizer(off, outW, outH);
-        const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
-        off.width = off.height = 0;
-        dlBtn.disabled = false;
-        if (!blob) return;
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `desktop-organizer-${outW}x${outH}.png`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-        statusEl.textContent = `Downloaded ${outW}×${outH} lossless PNG.`;
+        try {
+          drawOrganizer(off, outW, outH);
+          const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
+          if (!blob) {
+            statusEl.textContent = 'Could not export PNG. Try again.';
+            return;
+          }
+          triggerSafeBlobDownload(blob, `desktop-organizer-${outW}x${outH}.png`);
+          statusEl.textContent = `Downloaded ${outW}×${outH} lossless PNG.`;
+        } finally {
+          releaseCanvas(off);
+          dlBtn.disabled = false;
+        }
+      });
+
+      window.addEventListener('pagehide', () => {
+        renderScheduler.cancel();
+        urlManager.revokeAll();
       });
 
       render();

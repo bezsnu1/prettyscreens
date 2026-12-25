@@ -82,14 +82,14 @@ You can start in three ways, all under **1. Photo**:
 <td>Phones with other sizes scale it down</td>
 </tr>
 <tr>
-<td>iPad</td>
-<td><code>2048x2732</code></td>
-<td>Portrait; the iPad crops it when you turn it sideways</td>
+<td>Three monitors side by side (48:9)</td>
+<td><code>5760x1080</code> or <code>7680x1440</code></td>
+<td>Keep text in the center screen, away from both bezels</td>
 </tr>
 <tr>
 <td>Any other screen</td>
 <td>Custom</td>
-<td>480 to 5120 pixels per side</td>
+<td>480 to 7680 pixels per side</td>
 </tr>
 </tbody>
 </table>
