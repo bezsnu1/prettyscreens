@@ -8,7 +8,7 @@
     "build": "npm run check:content && astro build",
     "check": "astro check",
     "audit": "node scripts/audit-dist.mjs",
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test test/*.test.mjs tests/*.test.mjs",
     "verify": "node scripts/stamp-added.mjs && npm run check && npm test && npm run build && npm run audit",
     "stats": "node scripts/stats.mjs",
     "stats:hits": "node scripts/hit-stats.mjs",
@@ -31,7 +31,8 @@
     "factory:r2": "node scripts/wallpaper-factory/r2_sync.mjs",
     "factory:packs": "node scripts/wallpaper-factory/generate-pack-bundles.mjs",
     "audit:r2": "node scripts/wallpaper-factory/asset_budget_audit.mjs --write-md AG_R2_CAPACITY_AUDIT.md",
-    "verify:deploy": "node scripts/verify-cloudflare-deploy.mjs"
+    "verify:deploy": "node scripts/verify-cloudflare-deploy.mjs",
+    "indexnow": "node --env-file-if-exists=.env scripts/submit-indexnow.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
