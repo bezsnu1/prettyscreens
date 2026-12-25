@@ -104,6 +104,7 @@ function initGrid(root: HTMLElement): void {
   const inlineResetBtn = root.querySelector<HTMLButtonElement>('[data-filter-reset-inline]');
   const drawerFoot = root.querySelector<HTMLElement>('[data-drawer-foot]');
   const drawerToggle = root.querySelector<HTMLButtonElement>('[data-filter-drawer-toggle]');
+  const applyFilters = root.querySelector<HTMLButtonElement>("[data-filter-close]");
   const drawerBadge = root.querySelector<HTMLElement>('[data-filter-badge]');
   const drawerEl = root.querySelector<HTMLElement>('[data-filter-drawer]');
 
@@ -146,16 +147,29 @@ function initGrid(root: HTMLElement): void {
       resolution !== 'all' ||
       Boolean(deskHex) ||
       (!stripEl && (colorFamily !== 'all' || category !== 'all'));
-    if (hasUrlFilter) {
+    if (hasUrlFilter && !deviceDefault) {
       syncStripTwins();
       drawerEl.hidden = false;
       drawerToggle.setAttribute('aria-expanded', 'true');
       drawerToggle.classList.add('is-active');
     }
+    const closeFilters = () => {
+      if (drawerEl.hidden) return;
+      drawerToggle.click();
+      drawerToggle.focus({ preventScroll: true });
+    };
+    applyFilters?.addEventListener("click", closeFilters);
+    root.addEventListener("keydown", (e) => { if (e.key === "Escape") closeFilters(); });
     drawerToggle.addEventListener('click', () => {
       const open = Boolean(drawerEl.hidden);
       if (open) syncStripTwins();
       drawerEl.hidden = !open;
+      if (open && deviceDefault) {
+        drawerEl.scrollTop = 0;
+        const top = stickyBar?.getBoundingClientRect().top ?? 0;
+        const offset = stickyBar ? parseFloat(getComputedStyle(stickyBar).top) || 0 : 0;
+        if (top > offset + 1) window.scrollBy({top: top - offset, behavior: "instant"});
+      }
       drawerToggle.setAttribute('aria-expanded', String(open));
       drawerToggle.classList.toggle('is-active', open);
     });
@@ -700,6 +714,7 @@ function initGrid(root: HTMLElement): void {
     const partial = Boolean(moreSrc || allSrc);
     const pageTotal = (deviceDefault ? screenTotals[screenProfile] : total) || matchedCount;
     const outOf = partial ? pageTotal : matchedCount;
+    if (applyFilters) applyFilters.textContent = partial && hasFilter() ? "Show results" : outOf ? "Show " + outOf + (outOf === 1 ? " wallpaper" : " wallpapers") : "No matches";
     if (countEl) {
       countEl.classList.remove('by-screen');
       const hexNote = deskHex ? ` matching ${deskHex.toUpperCase()}` : '';

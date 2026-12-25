@@ -1,13 +1,23 @@
 ---
-import { ASPECT_RATIO_CHIPS, LIVE_COLOR_DOTS, type AspectChipId } from '../lib/similar-pack';
+import { ASPECT_RATIO_CHIPS, type AspectChipId } from '../lib/similar-pack';
 
 interface Props {
+  links?: boolean;
   counts: Record<AspectChipId, number>;
 }
 
-const { counts } = Astro.props;
+const { counts, links = false } = Astro.props;
 ---
-<div class="lfb" data-live-filter-bar role="region" aria-label="Quick wallpaper filters">
+{links ? (
+ <div class="screen-links">
+  <a href="/tools/desk-rgb-theme-matcher/">Match desk lighting</a>
+  <div data-live-triple-banner hidden>
+    <a href="/devices/triple-monitor/">Triple monitor guide</a>
+    <a href="/tools/triple-monitor-splitter/">Split across 3 displays →</a>
+  </div>
+ </div>
+) : (
+ <div class="lfb" data-live-filter-bar>
   <div id="home-device-bar" role="group" aria-label="Screen format">
     {ASPECT_RATIO_CHIPS.map((chip) => (
       <button type="button" class="lfb-chip"
@@ -18,88 +28,21 @@ const { counts } = Astro.props;
         aria-label={`${chip.label}, ${counts[chip.id]} ${counts[chip.id] === 1 ? 'wallpaper' : 'wallpapers'}`}
         aria-pressed={chip.id === 'desktop' ? 'true' : 'false'}>
         <span>{chip.label.split(' ')[0]}</span>
-        <span class="lfb-ratio">{chip.ratio}</span>
-        <span class="lfb-count">{counts[chip.id]}</span>
       </button>
     ))}
   </div>
-  <div class="lfb-colors" role="group" aria-label="Color">
-    <button class="lfb-all" type="button" data-filter-color="all" data-live-color="all" aria-pressed="true" aria-label="All colors">All</button>
-    {LIVE_COLOR_DOTS.map((dot) => (
-      <button class="lfb-dot" type="button" data-live-color={dot.id} data-filter-color={dot.id}
-        title={dot.label} aria-label={`Filter by ${dot.label}`} aria-pressed="false"
-        style={`--swatch:${dot.hex}`} />
-    ))}
-    <a class="lfb-led" href="/tools/desk-rgb-theme-matcher/" title="Match your desk lighting">Desk RGB →</a>
-  </div>
-  <div data-live-triple-banner hidden>
-    <a href="/devices/triple-monitor/">Triple monitor guide</a>
-    <a href="/tools/triple-monitor-splitter/">Split across 3 displays →</a>
-  </div>
-</div>
-
+  <select id="home-format" aria-label="Screen format">
+    {ASPECT_RATIO_CHIPS.map(chip => <option value={chip.screen}>{chip.label}</option>)}
+  </select>
+ </div>
+)}
 <style>
-  .lfb, .lfb-colors, #home-device-bar, .lfb-chip {
-    display: flex;
-    align-items: center;
-  }
-  .lfb { flex-wrap: wrap; justify-content: space-between; gap: .65rem; margin-block: .7rem .4rem; }
-  #home-device-bar { gap: .38rem; }
-  .lfb button { cursor: pointer; font: inherit; font-size: .82rem; font-weight: 550; }
-  .lfb-chip, .lfb-all {
-    color: var(--text);
-    gap: .3rem;
-    min-height: 38px;
-    padding: .3rem .72rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-  }
-  .lfb-chip:hover, .lfb-all:hover { border-color: var(--border-strong); }
-  .lfb-chip[aria-pressed='true'] { color: var(--brand-ink); background: var(--brand); border-color: transparent; }
-  .lfb-chip[aria-pressed='false'] .lfb-ratio { color: var(--muted); }
-  .lfb-count {
-    min-width: 1.5em;
-    font-variant-numeric: tabular-nums;
-    background: var(--bg-elevated);
-    font-size: .73rem;
-    border-radius: 1rem;
-    padding: .05rem .3rem;
-  }
-  [aria-pressed='true'] .lfb-count { background: rgb(0 0 0 / 22%); }
-  .lfb-all { min-height: 32px; padding: 0 .58rem; margin-right: .25rem; }
-  .lfb-all[aria-pressed='true'] { background: var(--text); color: var(--bg); }
-  .lfb-dot {
-    color: var(--text);
-    padding: 0;
-    width: 32px;
-    height: 36px;
-    background: transparent;
-    border: 0;
-  }
-  .lfb-dot::before {
-    content: '';
-    display: block;
-    margin: auto;
-    border-radius: 50%;
-    width: 21px;
-    height: 21px;
-    background: var(--swatch);
-    border: 1px solid var(--border-strong);
-  }
-  .lfb-dot[aria-pressed='true']::before, .lfb-dot:hover::before { outline: 2px solid currentColor; outline-offset: 2px; }
-  .lfb-led, [data-live-triple-banner] a { font-size: .8rem; color: var(--brand-link); font-weight: 550; }
-  .lfb-led { margin-inline-start: .55rem; }
-  [data-live-triple-banner] { width: 100%; }
-  [data-live-triple-banner] a { display: inline-block; margin-right: .85rem; }
-  .lfb [hidden] { display: none; }
-  @media (max-width: 760px) {
-    .lfb { gap: .36rem; margin-block: .36rem .1rem; }
-    #home-device-bar { display: grid; width: 100%; grid-template-columns: repeat(2, 1fr) 1.34fr repeat(2, 1fr); gap: .25rem; }
-    .lfb .lfb-chip { flex-direction: column; padding: .36rem 0; border-radius: 12px; font-size: clamp(.68rem, 3.2vw, .81rem); gap: .04rem; line-height: 1.32; }
-    .lfb-ratio { font-weight: 450; font-size: .74rem; }
-    .lfb-count, .lfb-led { display: none; }
-    .lfb-colors { width: 100%; }
-    .lfb-dot { flex: 1; min-width: 24px; max-width: 40px; height: 38px; }
-  }
+  .lfb { margin-right:auto; min-width:0 }
+  #home-device-bar {display:flex;gap:.45rem}
+  .lfb-chip {border:0; border-radius:12px; background:transparent; color:var(--muted); font:inherit; font-size:.94rem; font-weight:550; padding:0 1rem; min-height:42px; cursor:pointer}
+  .lfb-chip:hover {background:var(--surface);color:var(--text)}
+  .lfb-chip[aria-pressed=true] {background:var(--text);color:var(--bg)}
+  #home-format {display:none;color:var(--text);border:1px solid var(--border-strong);background:var(--bg-elevated);font:inherit;font-size:.88rem;font-weight:600;min-height:44px;border-radius:12px;padding:0 .6rem;width:100%;max-width:175px}
+  .screen-links a {color:var(--brand-link);font-size:.875rem;display:inline-block;padding:.45rem .8rem .45rem 0}
+  @media(max-width:900px){#home-device-bar{display:none} #home-format{display:block}}
 </style>

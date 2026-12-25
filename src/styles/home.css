@@ -294,24 +294,22 @@ html[data-screen-profile='phone'] .hero-suggest-pics img { aspect-ratio: 3 / 4; 
   gap: 0.32rem;
   padding: 0.34rem 0.8rem;
   border-radius: 999px;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--text);
   font-weight: 500;
   font-size: 0.83rem;
   letter-spacing: -0.01em;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  backdrop-filter: saturate(170%) blur(14px);
+  background: var(--surface);
+  border: 1px solid var(--border);
   transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.16s var(--ease);
 }
 .hero-links a:hover {
   opacity: 1;
-  background: rgba(255, 255, 255, 0.17);
-  border-color: rgba(255, 255, 255, 0.3);
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
 }
 .hero-links a:active { transform: scale(0.97); }
 .hero-links span {
-  color: rgba(255, 255, 255, 0.68);
+  color: inherit;
   font-weight: 400;
   font-size: 0.78rem;
 }
@@ -420,32 +418,6 @@ html[data-home-screen='ultrawide'] .by-screen::after { content: attr(data-ultraw
 html[data-home-screen='dual'] .by-screen::after { content: attr(data-dual); }
 html[data-home-screen='triple'] .by-screen::after { content: attr(data-triple); }
 /* Categories and colors in the open, between the sticky bar and the first cards. */
-.home-gallery .fbar-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem 1.25rem;
-  margin: 0 0 1rem;
-}
-.home-gallery .fbar-strip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
-.home-gallery .fbar-strip .fbar-btn { min-height: 34px; height: 34px; padding: 0 0.8rem; font-size: 0.84rem; font-weight: 500; }
-.home-gallery .fbar-strip .fbar-btn.is-empty:not([aria-pressed='true']) { opacity: 0.48; }
-.home-gallery .fbar-n { margin-left: 0.2rem; font-size: 0.76rem; font-weight: 400; opacity: 0.66; font-variant-numeric: tabular-nums; }
-@media (max-width: 720px) {
-  /* Swipeable categories; the last item fades out as a "more this way" hint. */
-  .home-gallery .fbar-strip { display: block; margin: 0 0 0.7rem; }
-  .home-gallery .fbar-strip-row {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding-right: 1.5rem;
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
-  }
-  .home-gallery .fbar-strip-row::-webkit-scrollbar { display: none; }
-  .home-gallery .fbar-strip .fbar-btn { flex: 0 0 auto; }
-}
 .home-screen-note {
   display: flex;
   align-items: center;
@@ -845,3 +817,16 @@ html[data-home-screen='triple'] .home-gallery .grid[data-grid-container] { --c: 
     min-height: 36px;
   }
 }
+
+.home-explore { margin: 3rem 0 }
+.home-explore .hero-links {margin-block:1rem}
+.home-gallery .fbar-wrap.is-sticky {padding-block: .9rem; border:0; margin-bottom:0}
+.home-gallery .fbar {flex-wrap:nowrap}
+.home-gallery .fbar-count {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.home-gallery .fbar > .fbar-btn { min-height:44px; border-radius:12px }
+.home-gallery .fbar-random { min-width:44px }
+.home-filter-actions {display:flex;align-items:center;gap:1rem;justify-content:flex-end;position:sticky;bottom:-1rem;padding:.7rem 0 1rem;margin-bottom:-.9rem;background:var(--bg-elevated);box-shadow:0 -1px var(--border)}
+.home-gallery .home-apply {min-height:44px}
+.home-gallery .fbar-wrap.is-sticky .fbar-drawer {max-height:calc(100dvh - 222px - env(safe-area-inset-bottom,0px));overscroll-behavior:contain;background:var(--bg-elevated);scroll-padding-bottom:84px}
+
+@media (max-width:520px){.home-gallery .fbar {gap:6px}.home-gallery .fbar-clear[data-filter-reset-inline] {display:none}.home-gallery .fbar-wrap.is-sticky {padding-block:.65rem}.home-gallery .home-apply{flex:1}.home-filter-actions{bottom:-.75rem;margin-bottom:-.7rem}.home-gallery .home-filter-actions .fbar-clear{display:inline-flex;min-height:44px;align-items:center}.home-gallery .fbar-toggle{padding:0 .6rem}.home-gallery .fbar-drawer{padding:.75rem}}

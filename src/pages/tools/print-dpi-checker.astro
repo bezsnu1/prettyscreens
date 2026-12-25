@@ -67,7 +67,7 @@ const jsonLd = [
     featureList: [
       'Exact 300 DPI gallery print and 150 DPI wall poster maximum dimension calculator',
       'Instant DPI matrix for A4, A3, A2, A1, 8x10, 12x18, 16x20, 18x24, 24x36 inch, and 12x36 panoramic canvases',
-      'Borderless Cover crop-loss percentage vs White Mat Fit comparison on live framed wall preview',
+      'Borderless Cover crop-loss percentage vs White border comparison on live framed wall preview',
       'Optical minimum viewing distance (3438 / DPI) and 4K/5K/8K upscale factor calculator',
       '100% client-side local photo check with zero uploads and 1-click handoff to Multi-Monitor Studio',
     ],
@@ -86,7 +86,7 @@ const jsonLd = [
       },
       {
         '@type': 'HowToStep',
-        name: 'Select Borderless Fill or White Mat Fit',
+        name: 'Select Fill page or White border',
         text: 'Compare edge-to-edge borderless cropping against zero-crop white mat framing to see how aspect ratio affects effective DPI.',
       },
       {
@@ -126,10 +126,10 @@ const jsonLd = [
 
   <header class="tool-head tool-head-compact">
     <div class="tool-head-copy">
-      <h1>{seoEntry.data.h1}</h1>
-      <p class="tool-lead">{seoEntry.data.lead}</p>
+      <h1>Print size checker</h1>
+      <p class="tool-lead">Choose a photo and paper size to see how sharp your print will look.</p>
     </div>
-    <span class="tool-privacy-note">100% browser math · Zero upload · Free</span>
+    <span class="tool-privacy-note">Your photos stay on this device</span>
   </header>
 
   <section
@@ -139,6 +139,7 @@ const jsonLd = [
     data-image-base={imageBase}
     aria-label="Print and Poster DPI Checker"
   >
+    <details class="tool-options"><summary>Try a sample image size</summary>
     <div class="pdc-top-bar">
       <div class="pdc-res-presets" id="pdc-res-presets" role="group" aria-label="Quick 4K, 5K, and 8K resolution presets">
         {IMAGE_RES_PRESETS.map((p) => (
@@ -151,15 +152,16 @@ const jsonLd = [
       </div>
     </div>
 
+    </details>
     <div class="vb-workspace pdc-workspace">
       <div class="vb-stage-col">
         <div class="vb-stage-bar">
           <div class="vb-stage-actions">
             <input id="pdc-file" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" hidden />
-            <button type="button" class="split-pill" id="pdc-upload-btn">Upload local image</button>
+            <button type="button" class="split-pill" id="pdc-upload-btn">Choose photo</button>
             <div class="pdc-inline-group" id="pdc-fit-group" role="group" aria-label="Print framing fit mode">
-              <button type="button" class="split-pill" data-pdc-fit="cover" aria-pressed="true">Borderless Fill</button>
-              <button type="button" class="split-pill" data-pdc-fit="fit" aria-pressed="false">White Mat Fit</button>
+              <button type="button" class="split-pill" data-pdc-fit="cover" aria-pressed="true">Fill page</button>
+              <button type="button" class="split-pill" data-pdc-fit="fit" aria-pressed="false">White border</button>
             </div>
             <div class="pdc-inline-group" id="pdc-orient-group" role="group" aria-label="Print frame orientation">
               <button type="button" class="split-pill" data-pdc-orient="auto" aria-pressed="true">Auto</button>

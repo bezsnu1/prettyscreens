@@ -178,7 +178,7 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
           </div>
 
           <label class="split-pill split-pill-sm split-upload-btn" for="split-file">
-            Upload Photo
+            Choose photo
             <input type="file" id="split-file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" class="sr-only" />
           </label>
           <button type="button" class="split-pill split-pill-sm" id="split-detect-btn">Detect Screen</button>
@@ -187,7 +187,7 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
         </div>
       </div>
 
-      <div class="split-preview-wrap" id="split-dropzone" data-mode={defaultStageMode} style="min-height:360px;display:flex;align-items:center;justify-content:center;">
+      <div class="split-preview-wrap" id="split-dropzone" data-mode={defaultStageMode}>
         <canvas
           class="split-preview-canvas"
           id="split-preview-canvas"

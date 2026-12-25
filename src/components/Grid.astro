@@ -224,11 +224,13 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
     <div class:list={['fbar-wrap', stickyBar && 'is-sticky']} role="region" aria-label="Sort and filter wallpapers">
       <div class="fbar">
         <slot name="bar-lead" />
+        {!deviceDefault && (
         <div class="fbar-sort" role="group" aria-label="Sort">
           {featured && <button type="button" class="fbar-btn is-active" data-sort-btn="featured" aria-pressed="true">Featured</button>}
           <button type="button" class={`fbar-btn${featured ? '' : ' is-active'}`} data-sort-btn="newest" aria-pressed={featured ? 'false' : 'true'}>Newest</button>
           {showSizeSort && <button type="button" class="fbar-btn fbar-sort-size" data-sort-btn="resolution" aria-pressed="false" title="Highest resolution first">Largest</button>}
         </div>
+        )}
 
         {hasDrawerFilters && (
           <button
@@ -279,13 +281,22 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
       {hasDrawerFilters && (
         <div class="fbar-drawer" id={drawerId} data-filter-drawer hidden>
           <div class="fbar-drawer-grid">
+            {deviceDefault && (
+              <div class="fbar-drawer-row"><span class="fbar-label">Sort by</span>
+        <div class="fbar-opts" role="group" aria-label="Sort">
+          {featured && <button type="button" class="fbar-btn is-active" data-sort-btn="featured" aria-pressed="true">Featured</button>}
+          <button type="button" class={`fbar-btn${featured ? '' : ' is-active'}`} data-sort-btn="newest" aria-pressed={featured ? 'false' : 'true'}>Newest</button>
+          {showSizeSort && <button type="button" class="fbar-btn" data-sort-btn="resolution" aria-pressed="false" title="Highest resolution first">Largest</button>}
+        </div>
+              </div>
+            )}
             {showColorFilter && (
               <div class="fbar-drawer-row fbar-colors" data-in-strip={quickFilters ? '' : undefined} role="group" aria-label="Color">
                 <span class="fbar-label">Color</span>
                 <div class="fbar-opts">
-                  <button type="button" class="fbar-btn is-active" data-filter-color="all" aria-pressed="true">All</button>
+                  <button type="button" class="fbar-btn is-active" data-filter-color="all" data-live-color={deviceDefault ? "all" : undefined} aria-pressed="true">All</button>
                   {colorDots.map((c) => (
-                    <button type="button" class="fbar-dot" data-filter-color={c.fam} data-orients={c.orients} aria-pressed="false" title={c.label} style={`--dot:${c.swatch}`}>
+                    <button type="button" class="fbar-dot" data-filter-color={c.fam} data-live-color={deviceDefault ? c.fam : undefined} data-orients={c.orients} aria-pressed="false" title={c.label} style={`--dot:${c.swatch}`}>
                       <span class="sr-only">{c.label}</span>
                     </button>
                   ))}
@@ -293,30 +304,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
               </div>
             )}
 
-            {showColorFilter && (
-              <div class="fbar-drawer-row" role="group" aria-label="Match Desk LED or HEX color">
-                <span class="fbar-label">Desk LED</span>
-                <div class="fbar-hex-wrap">
-                  <label class="fbar-hex-input-box" title="Pick a Desk LED or accent HEX color">
-                    <input type="color" value="#00e5ff" data-filter-hex-picker aria-label="Pick Desk LED HEX color" />
-                    <input type="text" value="" placeholder="#HEX" maxlength="7" data-filter-hex-input aria-label="Enter Desk LED HEX code" spellcheck="false" autocomplete="off" />
-                  </label>
-                  {DESK_LED_PRESETS.map((p) => (
-                    <button
-                      type="button"
-                      class="fbar-btn fbar-hex-chip"
-                      data-filter-hex-preset={p.hex}
-                      aria-pressed="false"
-                      title={`Match ${p.label} (${p.hex})`}
-                    >
-                      <i style={`--dot:${p.hex}`} aria-hidden="true"></i>
-                      <span>{p.label}</span>
-                    </button>
-                  ))}
-                  <button type="button" class="fbar-clear" data-filter-hex-clear hidden>Clear</button>
-                </div>
-              </div>
-            )}
+
 
             {showCategoryFilter && (
               <div class="fbar-drawer-row" data-in-strip={quickFilters ? '' : undefined} role="group" aria-label="Category">
@@ -427,13 +415,45 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
                 </div>
               </div>
             )}
+            {showColorFilter && (
+              <div class="fbar-drawer-row" role="group" aria-label="Match Desk LED or HEX color">
+                <span class="fbar-label">Desk LED</span>
+                <div class="fbar-hex-wrap">
+                  <label class="fbar-hex-input-box" title="Pick a Desk LED or accent HEX color">
+                    <input type="color" value="#00e5ff" data-filter-hex-picker aria-label="Pick Desk LED HEX color" />
+                    <input type="text" value="" placeholder="#HEX" maxlength="7" data-filter-hex-input aria-label="Enter Desk LED HEX code" spellcheck="false" autocomplete="off" />
+                  </label>
+                  {DESK_LED_PRESETS.map((p) => (
+                    <button
+                      type="button"
+                      class="fbar-btn fbar-hex-chip"
+                      data-filter-hex-preset={p.hex}
+                      aria-pressed="false"
+                      title={`Match ${p.label} (${p.hex})`}
+                    >
+                      <i style={`--dot:${p.hex}`} aria-hidden="true"></i>
+                      <span>{p.label}</span>
+                    </button>
+                  ))}
+                  <button type="button" class="fbar-clear" data-filter-hex-clear hidden>Clear</button>
+                </div>
+              </div>
+            )}
+            <slot name="filter-links" />
+            <slot name="filter-info" />
           </div>
+          {deviceDefault && (
+            <div class="home-filter-actions">
+              <button type="button" class="fbar-clear" data-filter-reset>Reset</button>
+              <button type="button" class="btn home-apply" data-filter-close>Show wallpapers</button>
+            </div>
+          )}
 
-          <div class="fbar-drawer-foot" data-drawer-foot hidden>
+          {!deviceDefault && <div class="fbar-drawer-foot" data-drawer-foot hidden>
             <button type="button" class="fbar-clear" data-filter-reset-drawer>
               Reset filters
             </button>
-          </div>
+          </div>}
         </div>
       )}
     </div>

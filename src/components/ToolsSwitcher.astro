@@ -4,15 +4,15 @@ interface Props {
   className?: string;
 }
 
-const { current, className = 'vb-switcher' } = Astro.props;
+const { current } = Astro.props;
 
 const TOOL_LINKS = [
   { href: '/create/', label: 'Wallpaper Maker' },
   { href: '/tools/multi-monitor-cropper/', label: 'Custom Cropper' },
   { href: '/tools/desk-rgb-theme-matcher/', label: 'Desk RGB Theme' },
-  { href: '/tools/monitor-resolution-finder/', label: 'PPI & Day/Night' },
+  { href: '/tools/monitor-resolution-finder/', label: 'Screen resolution' },
   { href: '/tools/print-dpi-checker/', label: 'Print DPI' },
-  { href: '/tools/dual-monitor-splitter/', label: 'Splitter' },
+  { href: '/tools/dual-monitor-splitter/', label: 'Dual monitor splitter' },
   { href: '/tools/lock-screen-preview/', label: 'Lock Screen' },
   { href: '/tools/wallpaper-color-palette/', label: 'Color Palette' },
   { href: '/calendar/', label: 'Calendar 2027' },
@@ -21,23 +21,104 @@ const TOOL_LINKS = [
   { href: '/tools/desktop-icon-organizer/', label: 'Icon Organizer' },
   { href: '/tools/depth-effect-crop-checker/', label: 'Depth Crop' },
 ];
+const tips: Record<string, string[]> = {
+  "/tools/dual-monitor-splitter/": [
+    "Choose a photo or try the example.",
+    "Set the size of each monitor and drag the image into position.",
+    "Download the ZIP and use one file on each display."
+  ],
+  "/tools/lock-screen-preview/": [
+    "Choose a photo and select your phone model.",
+    "Check that the clock and notifications leave the subject visible.",
+    "Try Home Screen to check icon placement too."
+  ],
+  "/tools/desk-rgb-theme-matcher/": [
+    "Choose a photo or keep the example.",
+    "Open Lighting settings to change the mood or room brightness.",
+    "Copy a color value or save the setup as a PNG."
+  ],
+  "/tools/multi-monitor-cropper/": [
+    "Open Screen layout to choose the arrangement closest to your desk.",
+    "Choose a photo and drag it to line up the subject.",
+    "Download a ZIP for separate screens or one wide image."
+  ],
+  "/tools/monitor-resolution-finder/": [
+    "Choose Detect My Screen or select a monitor preset.",
+    "Check the diagonal size in inches and the pixel dimensions.",
+    "Use the recommended wallpaper size or copy the screen details."
+  ],
+  "/tools/print-dpi-checker/": [
+    "Choose a photo or enter its pixel dimensions.",
+    "Pick the paper size. Choose a white border to keep the entire image.",
+    "Check the print quality before sending the file to a printer."
+  ],
+  "/tools/wallpaper-color-palette/": [
+    "Choose a photo or try the sample.",
+    "Select a color to copy its code.",
+    "Save the palette card to keep the colors together."
+  ],
+  "/tools/amoled-black-checker/": [
+    "Choose a dark image.",
+    "Check the percentage of black pixels in the result.",
+    "Adjust the conversion if needed, then save the PNG."
+  ],
+  "/tools/desktop-icon-organizer/": [
+    "Choose a theme or photo.",
+    "Select your screen size and personalize the section names.",
+    "Save the PNG as your wallpaper and move your icons into the sections."
+  ],
+  "/tools/depth-effect-crop-checker/": [
+    "Select your phone and choose a photo.",
+    "Drag the subject into the green band below the clock.",
+    "Save the PNG and check the effect on your phone."
+  ],
+  "/tools/vision-board-2027/": [
+    "Pick a theme and add your photos.",
+    "Select your screen size and arrange the board.",
+    "Download the finished image as a PNG."
+  ],
+  "/calendar/": [
+    "Choose the month and first day of the week.",
+    "Pick a background and screen size.",
+    "Save the calendar as a PNG."
+  ],
+  "/create/": [
+    "Pick a picture or a background color.",
+    "Set your screen size, then adjust the crop or add text.",
+    "Choose a file format and download your wallpaper."
+  ]
+};
 ---
-<nav class={className} aria-label="Wallpaper tools">
-  {TOOL_LINKS.map((item) => (
-    <a href={item.href} aria-current={current === item.href ? 'page' : undefined}>{item.label}</a>
-  ))}
-</nav>
-<script is:inline>
-  // On phones the strip is wider than the screen: start with the current tool in view.
-  // Once now and once with the real font, because the labels get a little wider then.
-  {
-    const show = () => {
-      for (const a of document.querySelectorAll('nav[aria-label="Wallpaper tools"] a[aria-current]')) {
-        const nav = a.parentElement;
-        nav.scrollLeft = a.offsetLeft - nav.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2;
-      }
-    };
-    show();
-    document.fonts?.ready.then(show);
-  }
-</script>
+<div class="tool-nav">
+  <details name="tool-navigation">
+    <summary>All tools</summary>
+    <nav aria-label="Wallpaper tools">
+      {TOOL_LINKS.map((item) => (
+        <a href={item.href} aria-current={Astro.url.pathname === item.href ? 'page' : undefined}>{item.label}</a>
+      ))}
+      <a href="/tools/triple-monitor-splitter/" aria-current={Astro.url.pathname === '/tools/triple-monitor-splitter/' ? 'page' : undefined}>Triple monitor splitter</a>
+      <a href="/tools/">View all tools →</a>
+    </nav>
+  </details>
+  <details name="tool-navigation">
+    <summary>How to use</summary>
+    <ol>{tips[current]?.map(tip => <li>{tip}</li>)}</ol>
+  </details>
+</div>
+<style>
+  .tool-nav {display:grid;grid-template-columns:1fr auto;align-items:start;gap:0 12px;margin:6px 0}
+  details {display:contents}
+  summary {grid-row:1;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;width:fit-content;color:var(--muted);font-size:.875rem;font-weight:550;list-style:none}
+  summary::-webkit-details-marker {display:none}
+  summary::after {content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 4px 0 0}
+  details[open] summary::after {transform:rotate(225deg);margin-top:5px}
+  summary:hover, details[open] summary {color:var(--text)}
+  nav,ol {grid-column:1/-1;background:var(--surface);border:1px solid var(--border);border-radius:16px;margin:0 0 12px;padding:12px;line-height:1.55;font-size:.92rem}
+  nav {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:4px}
+  a {display:flex;align-items:center;min-height:44px;padding:6px 10px;border-radius:10px;color:var(--text)}
+  a:hover,a[aria-current] {background:var(--surface-hover);color:var(--brand-link)}
+  ol {padding:12px 20px 12px 40px}
+  li {padding:5px}
+  li::marker {color:var(--brand-link);font-weight:650}
+  .tool-nav + :global(.breadcrumbs) {display:none}
+</style>

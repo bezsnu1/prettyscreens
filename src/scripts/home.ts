@@ -54,7 +54,10 @@ window.addEventListener('resize', syncScreenText, { passive: true });
 const dev = document.getElementById('home-device-bar');
 if (dev) {
   const dBtns = dev.querySelectorAll<HTMLElement>('[data-screen]');
+  const select = document.querySelector<HTMLSelectElement>("#home-format");
+  select?.addEventListener("change", () => Array.from(dBtns).find(b => b.dataset.screen === select.value)?.click());
   const setDev = (val: ScreenProfile) => {
+    if (select) select.value = val;
     dBtns.forEach((b) => {
       const active = b.dataset.screen === val;
       b.setAttribute('aria-pressed', String(active));

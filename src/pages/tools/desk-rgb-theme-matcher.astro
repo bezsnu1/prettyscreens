@@ -89,7 +89,7 @@ const jsonLd = [
       'WCAG 2.1 AA/AAA verified Windows 11 and macOS accent color recommendations',
       '1-click RGB LED codes for Govee, Philips Hue CIE 1931 xy, WLED JSON API, and Razer Chroma / OpenRGB',
       'Live Desk Setup visualizer with monitor wall-wash glow, keyboard LEDs, and matched phone preview',
-      'Ambient Room Lighting Simulator comparing Dark Room + Bias LED, Dim Evening Studio, and Bright Daylight Office glare',
+      'Ambient Room lighting comparing Dark Room + Bias LED, Dim Evening Studio, and Bright Daylight Office glare',
       'Ready-to-paste CSS :root custom properties and VS Code workbench.colorCustomizations snippets',
       'Automatic best-matching portrait phone wallpaper recommender from the PrettyScreens gallery',
     ],
@@ -153,10 +153,10 @@ const jsonLd = [
 
   <header class="tool-head tool-head-compact">
     <div class="tool-head-copy">
-      <h1>{seoEntry.data.h1}</h1>
-      <p class="tool-lead">{seoEntry.data.lead}</p>
+      <h1>Desk lighting colors</h1>
+      <p class="tool-lead">Choose a photo to match your keyboard, lights and screen. Try the sample or save your colors as a PNG.</p>
     </div>
-    <span class="tool-privacy-note">100% browser Canvas · Zero server upload · Free</span>
+    <span class="tool-privacy-note">Your photos stay on this device</span>
   </header>
 
   <section
@@ -167,30 +167,19 @@ const jsonLd = [
     data-image-base={imageBase}
     aria-label="Wallpaper-to-Desk RGB and OS Theme Matcher"
   >
+    <details class="tool-options"><summary>Lighting settings</summary>
     <div class="dr-top-bar">
       <div class="dr-mood-group" id="dr-mood-group" role="group" aria-label="RGB LED lighting mood">
-        <button type="button" class="split-pill" data-dr-mood="balanced" aria-pressed="true">Balanced Bias LED</button>
-        <button type="button" class="split-pill" data-dr-mood="vibrant" aria-pressed="false">Vibrant Gaming RGB</button>
-        <button type="button" class="split-pill" data-dr-mood="warm-cinema" aria-pressed="false">Warm Cinema Glow</button>
+        <button type="button" class="split-pill" data-dr-mood="balanced" aria-pressed="true">Balanced</button>
+        <button type="button" class="split-pill" data-dr-mood="vibrant" aria-pressed="false">Vibrant</button>
+        <button type="button" class="split-pill" data-dr-mood="warm-cinema" aria-pressed="false">Warm</button>
       </div>
       <div class="dr-top-actions">
-        <button type="button" class="split-pill" id="dr-copy-summary">Copy Full Setup Spec</button>
-        <a id="dr-cropper-link" class="split-pill dr-bridge-link" href="/tools/multi-monitor-cropper/">Open in Multi-Monitor Studio →</a>
+        <button type="button" class="split-pill" id="dr-copy-summary">Copy settings</button>
+        <a id="dr-cropper-link" class="split-pill dr-bridge-link" href="/tools/multi-monitor-cropper/">Crop for monitors →</a>
       </div>
     </div>
 
-    <div class="vb-workspace dr-workspace">
-      <div class="vb-stage-col">
-        <div class="vb-stage-bar">
-          <div class="vb-stage-actions">
-            <input id="dr-file" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" hidden />
-            <button type="button" class="split-pill" id="dr-upload-btn">Upload local image</button>
-            <button type="button" class="btn dr-export-card-btn" id="dr-download-card">Export Shareable Desk Setup Card (.PNG)</button>
-          </div>
-          <span class="am-grade-badge dr-mode-pill" id="dr-mode-pill">Analyzing…</span>
-        </div>
-
-        <div class="vb-stage dr-stage" id="dr-stage">
           <div class="dr-room-bar">
             <span class="dr-room-label">Room Lighting Simulator</span>
             <div class="dr-room-group" id="dr-room-group" role="group" aria-label="Ambient room lighting simulator">
@@ -200,6 +189,19 @@ const jsonLd = [
             </div>
             <button type="button" class="split-pill dr-bias-btn" id="dr-bias-toggle" aria-pressed="true">Bias LED: On</button>
           </div>
+    </details>
+    <div class="vb-workspace dr-workspace">
+      <div class="vb-stage-col">
+        <div class="vb-stage-bar">
+          <div class="vb-stage-actions">
+            <input id="dr-file" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" hidden />
+            <button type="button" class="split-pill" id="dr-upload-btn">Choose photo</button>
+            <button type="button" class="btn dr-export-card-btn" id="dr-download-card">Save colors as PNG</button>
+          </div>
+          <span class="am-grade-badge dr-mode-pill" id="dr-mode-pill">Analyzing…</span>
+        </div>
+
+        <div class="vb-stage dr-stage" id="dr-stage">
           <canvas
             id="dr-canvas"
             class="vb-canvas dr-canvas"

@@ -286,9 +286,9 @@ if (root) {
     const cropStr =
       ev.fitMode === 'cover'
         ? ev.cropLossPct > 0.4
-          ? `Borderless Fill (${ev.cropLossPct}% edge crop)`
-          : 'Borderless Fill (exact ratio match)'
-        : 'White Mat Fit (0% crop)';
+          ? `Fill page (${ev.cropLossPct}% edge crop)`
+          : 'Fill page (exact ratio match)'
+        : 'White border (0% crop)';
     ctx.fillText(
       `${ev.gradeLabel} · Sharp past ${ev.minViewingDistanceIn}″ (${ev.minViewingDistanceCm} cm) · ${cropStr}`,
       W / 2,
@@ -338,7 +338,7 @@ if (root) {
           : `Below 150 DPI poster threshold (${active.required150W}×${active.required150H} px needed for 150 DPI / ${active.required300W}×${active.required300H} px for 300 DPI — ${active.upscaleTo150}× upscale needed).`;
 
       const cropWarn = active.heavyCrop
-        ? ` Note: borderless cover mode trims ${active.cropLossPct}% off edges — switch to White Mat Fit to keep the full scene.`
+        ? ` Note: borderless cover mode trims ${active.cropLossPct}% off edges — switch to White border to keep the full scene.`
         : '';
 
       selectedDetailEl.innerHTML = `

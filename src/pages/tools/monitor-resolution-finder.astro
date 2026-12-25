@@ -177,10 +177,10 @@ const jsonLd = [
 
   <header class="tool-head tool-head-compact">
     <div class="tool-head-copy">
-      <h1>{seoEntry.data.h1}</h1>
-      <p class="tool-lead">{seoEntry.data.lead}</p>
+      <h1>Find your screen resolution</h1>
+      <p class="tool-lead">Detect your display or choose a monitor to see which wallpaper size fits.</p>
     </div>
-    <span class="tool-privacy-note">100% client-side math · Zero uploads · Free</span>
+    <span class="tool-privacy-note">Checked on this device</span>
   </header>
 
   <section
@@ -189,6 +189,7 @@ const jsonLd = [
     data-pair-pool={JSON.stringify(pairPool)}
     aria-label="Monitor PPI Calculator and Day/Night Wallpaper Pair Builder"
   >
+    <details class="tool-options"><summary>Choose a monitor preset</summary>
     <div class="mrf-preset-bar" id="mrf-presets" role="group" aria-label="Monitor, laptop, and phone display presets">
       {DISPLAY_PRESETS.map((p) => (
         <button
@@ -203,11 +204,12 @@ const jsonLd = [
       ))}
     </div>
 
+    </details>
     <div class="mrf-grid">
       <div class="vb-card mrf-input-card">
         <div class="mrf-card-head">
-          <h2>Display Specs &amp; HiDPI Scaling</h2>
-          <button type="button" class="split-pill" id="mrf-detect-btn">Detect My Screen</button>
+          <h2>Display settings</h2>
+          <button type="button" class="split-pill" id="mrf-detect-btn">Detect my screen</button>
         </div>
 
         <div class="mrf-fields">

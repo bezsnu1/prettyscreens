@@ -241,7 +241,7 @@ const websiteJsonLd = {
     <div class="hero-inner">
       <h1 id="hero-heading">Wallpapers for your phone and desktop.</h1>
       <p class="hero-lead">
-        {all.length} free wallpapers, from AMOLED to triple monitors. No signup or watermark.
+        {all.length} free wallpapers. No signup or watermark.
       </p>
       <div class="hero-search-wrap">
         <form class="hero-search" id="hero-search" action="/search/" method="get" role="search">
@@ -266,18 +266,7 @@ const websiteJsonLd = {
         {/* Outside the form: its blur effect would clip and tint the list. Filled by home.ts while typing. */}
         <div class="hero-suggest" id="hero-suggest" role="listbox" aria-label="Search suggestions" hidden></div>
       </div>
-      <nav class="hero-links" aria-label="Featured wallpaper collections">
-        <a href="/4k/" data-hero-link="4k">4K UHD</a>
-        <a href="/amoled/" data-hero-link="amoled">AMOLED</a>
-        <a href="/collections/" data-hero-link="collections">Collections</a>
-        <a href="/matching/" data-hero-link="matching">Matching sets <span>{matchingSets.length}</span></a>
-        <a href="/calendar/" data-hero-link="calendar">Calendar</a>
-        {seasonLinks.map((s) => (
-          <a href={`/${s.slug}/`} data-season-months={s.months.join(',')} hidden={s !== buildSeason}>{s.name}</a>
-        ))}
-        <a href="/motivation/2027-goals/" data-inseason-months="11,12,1" hidden={![11, 12, 1].includes(buildMonth)}>2027 goals</a>
-        {SITE.premiumEnabled && <a href="/premium/">Premium</a>}
-      </nav>
+
     </div>
     {featured && (
       <div class="hero-credit-bar">
@@ -293,11 +282,15 @@ const websiteJsonLd = {
     )}
   </section>
 
-  <ToolsQuickDock variant="home" />
+
 
   <section aria-labelledby="latest-heading" class="home-gallery">
     <h2 id="latest-heading" class="sr-only">Wallpaper gallery</h2>
-    <div class="home-screen-note" id="home-screen-note">
+
+    <Grid items={homeAll} ranked={gallery.ssr} moreSrc={HOME_MORE_URL} moreCount={gallery.more.length} pageSize={24} pageSizes={HOME_PAGE_SIZES} quickFilters={false} searchNote={false} filterable={true} deviceDefault={true} order="featured" hideDevice={true} showRandom={true} stickyBar={true}>
+      <LiveFilterBar slot="bar-lead" counts={aspectCounts} />
+      <LiveFilterBar slot="filter-links" counts={aspectCounts} links />
+      <div slot="filter-info" class="home-screen-note" id="home-screen-note">
       <span class="home-screen-meta">
         <span class="home-screen-text" id="home-screen-text">Matched to your display</span>
         <span class="home-taste-note" id="home-taste-note" hidden>
@@ -307,14 +300,29 @@ const websiteJsonLd = {
       </span>
       <a class="home-screen-splitter" id="home-screen-splitter" href="/tools/dual-monitor-splitter/">Dual or multi-monitor? Open Splitter →</a>
     </div>
-    <Grid items={homeAll} ranked={gallery.ssr} moreSrc={HOME_MORE_URL} moreCount={gallery.more.length} pageSize={24} pageSizes={HOME_PAGE_SIZES} quickFilters={true} searchNote={false} filterable={true} deviceDefault={true} order="featured" hideDevice={true} showRandom={true} stickyBar={true}>
-      <LiveFilterBar slot="quick-formats" counts={aspectCounts} />
     </Grid>
     {all.length > 48 && (
       <div class="center-row">
         <a class="btn secondary" href="/search/" data-browse-all>Browse all {all.length} wallpapers</a>
       </div>
     )}
+  </section>
+
+  <section class="home-explore" aria-label="More ways to explore">
+    <h2>Explore more</h2>
+      <nav class="hero-links" aria-label="Featured wallpaper collections">
+        <a href="/4k/" data-hero-link="4k">4K UHD</a>
+        <a href="/amoled/" data-hero-link="amoled">AMOLED</a>
+        <a href="/collections/" data-hero-link="collections">Collections</a>
+        <a href="/matching/" data-hero-link="matching">Matching sets <span>{matchingSets.length}</span></a>
+        <a href="/calendar/" data-hero-link="calendar">Calendar</a>
+        {seasonLinks.map((s) => (
+          <a href={`/${s.slug}/`} data-season-months={s.months.join(',')} hidden={s !== buildSeason}>{s.name}</a>
+        ))}
+        <a href="/motivation/2027-goals/" data-inseason-months="11,12,1" hidden={![11, 12, 1].includes(buildMonth)}>2027 goals</a>
+        {SITE.premiumEnabled && <a href="/premium/">Premium</a>}
+      </nav>
+    <ToolsQuickDock variant="home" />
   </section>
 
   <!-- Below the gallery: it appears after a fetch, so above the fold it would push the gallery down (CLS). -->
