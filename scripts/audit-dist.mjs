@@ -4,11 +4,25 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { ROOT } from './lib.mjs';
+import { SITE } from '../src/site.config.mjs';
 
 const DIST = path.join(ROOT, 'dist');
+const SITE_ORIGIN = SITE.url.replace(/\/$/, '');
 if (!fs.existsSync(DIST)) {
   console.error('✗ dist/ not found. Run `npm run build` first.');
   process.exit(1);
+}
+
+function decodeHtmlEntities(s) {
+  return s
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(parseInt(n, 10)));
 }
 
 function walk(dir, out = []) {
@@ -56,6 +70,9 @@ let leakedSecrets = 0;
 let iconBtnsMissingLabel = 0;
 let titleOutOfRange = 0;
 let descOutOfRange = 0;
+let titleOver60 = 0;
+let descOver160 = 0;
+let descMissing = 0;
 let heaviestHtml = { file: '', size: 0 };
 let cardsAllKB = 0;
 let homeMoreKB = 0;
@@ -63,14 +80,22 @@ let homeMoreKB = 0;
 const SECRET_RE = /\b(sk-[A-Za-z0-9]{24,}|AIza[0-9A-Za-z\-_]{35}|ghp_[A-Za-z0-9]{36})\b/;
 
 let missingCanonical = 0;
+let badCanonical = 0;
 let missingOgLocale = 0;
 let missingTwitterMeta = 0;
 let badGuideArticle = 0;
+let badImageObject = 0;
 let missingOrgSameAs = 0;
 const seenTitles = new Map();
 const seenDescs = new Map();
+const seenIndexedTitles = new Map();
+const seenIndexedDescs = new Map();
 let dupTitles = 0;
 let dupDescs = 0;
+let dupIndexedTitles = 0;
+let dupIndexedDescs = 0;
+const noindexRoutes = new Set();
+const internalLinkChecks = [];
 
 for (const file of htmlFiles) {
   const rel = path.relative(ROOT, file);
@@ -103,13 +128,23 @@ for (const file of htmlFiles) {
   const isFragment = /<html\b[^>]*\bdata-page-fragment\b/i.test(html);
   if (h1Count !== 1 && !isFragment) badH1Pages++;
 
-  // Canonical link check
-  if (!isFragment && !/<link\s+rel="canonical"\s+href="https:\/\/[^"]+"/i.test(noScripts)) {
+  const isErrorPage = path.basename(file) === '404.html';
+  const relPosix = rel.replace(/\\/g, '/');
+  const route = isErrorPage ? '/404.html' : '/' + relPosix.replace(/^dist\//, '').replace(/index\.html$/, '');
+  const expectedCanonical = `${SITE_ORIGIN}${route}`;
+  const isNoindex = /<meta\s+name="robots"\s+content="[^"]*noindex/i.test(noScripts);
+  if (!isFragment && !isErrorPage && isNoindex) noindexRoutes.add(route);
+
+  // Canonical link check (presence + exact route match)
+  const canonicalMatch = noScripts.match(/<link\s+rel="canonical"\s+href="(https:\/\/[^"]+)"/i);
+  if (!isFragment && !canonicalMatch) {
     missingCanonical++;
+  } else if (!isFragment && !isErrorPage && canonicalMatch && canonicalMatch[1] !== expectedCanonical) {
+    badCanonical++;
+    errors.push(`Canonical mismatch in ${rel}: got ${canonicalMatch[1]}, expected ${expectedCanonical}`);
   }
 
   // OpenGraph locale & Twitter Card checks
-  const isErrorPage = path.basename(file) === '404.html';
   if (!isFragment && !isErrorPage) {
     if (
       !/<meta\s+property="og:locale"\s+content="en_US"/i.test(noScripts) ||
@@ -127,7 +162,6 @@ for (const file of htmlFiles) {
   }
 
   // Organization sameAs check on Home & About
-  const relPosix = rel.replace(/\\/g, '/');
   if (relPosix === 'dist/index.html' || relPosix === 'dist/about/index.html') {
     const org = parsedJsonLd.find((s) => s && s['@type'] === 'Organization');
     if (!org || !Array.isArray(org.sameAs) || org.sameAs.length === 0) {
@@ -156,23 +190,76 @@ for (const file of htmlFiles) {
     }
   }
 
+  // Wallpaper ImageObject JSON-LD completeness check (all wallpaper detail pages)
+  if (/^dist\/wallpaper\/[^/]+\/index\.html$/.test(relPosix)) {
+    const imgObj = parsedJsonLd.find((s) => s && s['@type'] === 'ImageObject');
+    const ok =
+      Boolean(imgObj) &&
+      typeof imgObj.name === 'string' && imgObj.name.trim().length > 0 &&
+      typeof imgObj.description === 'string' && imgObj.description.trim().length > 0 &&
+      imgObj.url === expectedCanonical &&
+      typeof imgObj.contentUrl === 'string' && imgObj.contentUrl.startsWith('https://') &&
+      typeof imgObj.thumbnailUrl === 'string' && imgObj.thumbnailUrl.startsWith('https://') &&
+      typeof imgObj.encodingFormat === 'string' && imgObj.encodingFormat.startsWith('image/') &&
+      typeof imgObj.width === 'number' && imgObj.width > 0 &&
+      typeof imgObj.height === 'number' && imgObj.height > 0 &&
+      typeof imgObj.datePublished === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(imgObj.datePublished) &&
+      typeof imgObj.license === 'string' && imgObj.license.startsWith('https://') &&
+      typeof imgObj.acquireLicensePage === 'string' && imgObj.acquireLicensePage.startsWith('https://') &&
+      typeof imgObj.creditText === 'string' && imgObj.creditText.trim().length > 0 &&
+      Boolean(imgObj.creator?.name);
+    if (!ok) {
+      badImageObject++;
+      errors.push(`Incomplete ImageObject JSON-LD in ${rel}`);
+    }
+  }
+
   // Title & meta description length + uniqueness checks (skip fragment endpoints like /home-more/ and /cards-all/)
-  if (!isFragment) {
+  if (!isFragment && !isErrorPage) {
     const titleMatch = noScripts.match(/<title>([^<]*)<\/title>/i);
     if (titleMatch) {
-      const tText = titleMatch[1].trim();
+      const tText = decodeHtmlEntities(titleMatch[1].trim());
       const tLen = tText.length;
-      if (tLen < 15 || tLen > 80) titleOutOfRange++;
+      if (tLen > 60) {
+        titleOver60++;
+        errors.push(`<title> exceeds 60 chars (${tLen}) in ${rel}: "${tText}"`);
+      } else if (!isNoindex && tLen < 25) {
+        titleOutOfRange++;
+      }
       if (seenTitles.has(tText)) dupTitles++;
       else seenTitles.set(tText, rel);
+      if (!isNoindex) {
+        if (seenIndexedTitles.has(tText)) {
+          dupIndexedTitles++;
+          errors.push(`Duplicate indexed <title> in ${rel} (same as ${seenIndexedTitles.get(tText)}): "${tText}"`);
+        } else {
+          seenIndexedTitles.set(tText, rel);
+        }
+      }
     }
     const descMatch = noScripts.match(/<meta\s+name="description"\s+content="([^"]*)"/i);
-    if (descMatch) {
-      const dText = descMatch[1].trim();
+    if (!descMatch || !descMatch[1].trim()) {
+      descMissing++;
+      errors.push(`Missing meta description in ${rel}`);
+    } else {
+      const dText = decodeHtmlEntities(descMatch[1].trim());
       const dLen = dText.length;
-      if (dLen < 80 || dLen > 200) descOutOfRange++;
+      if (dLen > 160) {
+        descOver160++;
+        errors.push(`Meta description exceeds 160 chars (${dLen}) in ${rel}`);
+      } else if (!isNoindex && dLen < 100) {
+        descOutOfRange++;
+      }
       if (seenDescs.has(dText)) dupDescs++;
       else seenDescs.set(dText, rel);
+      if (!isNoindex) {
+        if (seenIndexedDescs.has(dText)) {
+          dupIndexedDescs++;
+          errors.push(`Duplicate indexed meta description in ${rel} (same as ${seenIndexedDescs.get(dText)})`);
+        } else {
+          seenIndexedDescs.set(dText, rel);
+        }
+      }
     }
   }
 
@@ -191,6 +278,7 @@ for (const file of htmlFiles) {
     }
     if (rawHref.startsWith('/')) {
       const href = rawHref.split('#')[0].split('?')[0];
+      internalLinkChecks.push([rel, href]);
       const t1 = path.join(DIST, href);
       const t2 = path.join(DIST, href, 'index.html');
       if (!fs.existsSync(t1) && !fs.existsSync(t2)) {
@@ -294,19 +382,51 @@ for (const [from, to] of redirectRules) {
   }
 }
 
+// Internal links should point straight to canonical destinations, never through a 301 redirect.
+let redirectedInternalLinks = 0;
+for (const [rel, href] of internalLinkChecks) {
+  if (redirectSources.has(href)) {
+    redirectedInternalLinks++;
+    if (redirectedInternalLinks <= 10) errors.push(`Internal link hits _redirects rule in ${rel}: ${href}`);
+  }
+}
+if (redirectedInternalLinks > 10) {
+  errors.push(`${redirectedInternalLinks} total internal link(s) hit _redirects rules`);
+}
+
+// Sitemap must never list noindex or redirected URLs.
+let sitemapLeaks = 0;
+for (const sm of fs.readdirSync(DIST).filter((f) => /^sitemap-\d+\.xml$/.test(f))) {
+  const xml = fs.readFileSync(path.join(DIST, sm), 'utf8');
+  for (const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const route = m[1].startsWith(SITE_ORIGIN) ? m[1].slice(SITE_ORIGIN.length) : m[1];
+    if (noindexRoutes.has(route) || redirectSources.has(route)) {
+      sitemapLeaks++;
+      if (sitemapLeaks <= 10) errors.push(`Sitemap ${sm} leaks noindex/redirected URL: ${route}`);
+    }
+  }
+}
+
 if (missingAlt > 0) errors.push(`${missingAlt} <img> tag(s) missing alt attribute`);
 if (missingDims > 0) errors.push(`${missingDims} <img> tag(s) missing explicit width/height`);
 if (missingCanonical > 0) errors.push(`${missingCanonical} HTML page(s) missing <link rel="canonical">`);
+if (badCanonical > 0) errors.push(`${badCanonical} HTML page(s) have mismatched canonical URL`);
 if (missingOgLocale > 0) errors.push(`${missingOgLocale} HTML page(s) missing og:locale / og:locale:alternate`);
 if (missingTwitterMeta > 0) errors.push(`${missingTwitterMeta} HTML page(s) missing twitter:title/description/image`);
 if (badGuideArticle > 0) errors.push(`${badGuideArticle} guide page(s) have incomplete Article JSON-LD`);
+if (badImageObject > 0) errors.push(`${badImageObject} wallpaper page(s) have incomplete ImageObject JSON-LD`);
 if (missingOrgSameAs > 0) errors.push(`${missingOrgSameAs} page(s) missing Organization sameAs`);
-if (dupTitles > 0) warnings.push(`${dupTitles} duplicate <title> tag(s) across pages`);
-if (dupDescs > 0) warnings.push(`${dupDescs} duplicate <meta name="description"> across pages`);
+if (titleOver60 > 0) errors.push(`${titleOver60} page(s) have <title> over 60 chars`);
+if (descMissing > 0) errors.push(`${descMissing} page(s) missing <meta name="description">`);
+if (descOver160 > 0) errors.push(`${descOver160} page(s) have meta description over 160 chars`);
+if (dupIndexedTitles > 0) errors.push(`${dupIndexedTitles} duplicate indexed <title> tag(s)`);
+if (dupIndexedDescs > 0) errors.push(`${dupIndexedDescs} duplicate indexed meta description(s)`);
+if (dupTitles > 0 && dupIndexedTitles === 0) warnings.push(`${dupTitles} duplicate <title> tag(s) across pages`);
+if (dupDescs > 0 && dupIndexedDescs === 0) warnings.push(`${dupDescs} duplicate <meta name="description"> across pages`);
 if (badH1Pages > 0) warnings.push(`${badH1Pages} page(s) do not have exactly one <h1>`);
 if (iconBtnsMissingLabel > 0) warnings.push(`${iconBtnsMissingLabel} icon-only button(s) missing aria-label/title`);
-if (titleOutOfRange > 0) warnings.push(`${titleOutOfRange} page(s) have <title> outside 15-80 chars`);
-if (descOutOfRange > 0) warnings.push(`${descOutOfRange} page(s) have meta description outside 80-200 chars`);
+if (titleOutOfRange > 0) warnings.push(`${titleOutOfRange} indexed page(s) have <title> shorter than 25 chars`);
+if (descOutOfRange > 0) warnings.push(`${descOutOfRange} indexed page(s) have meta description shorter than 100 chars`);
 if (cardsAllKB > 150) errors.push(`/cards-all/ is ${cardsAllKB.toFixed(1)} KB compressed, over its 150 KB budget`);
 if (homeMoreKB > 80) errors.push(`/home-more/ is ${homeMoreKB.toFixed(1)} KB compressed, over its 80 KB budget`);
 if (heaviestHtml.size > 320 * 1024) errors.push(`Heaviest HTML (${heaviestHtml.file}: ${(heaviestHtml.size / 1024).toFixed(1)} KB) exceeds 320 KB hard budget`);
