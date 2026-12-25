@@ -37,8 +37,9 @@ export function screenBucketOf(wp: Pick<HomeGalleryWallpaper, 'data'>): ScreenPr
   return 'desktop';
 }
 
-// Variants of one image (…-4k / …-phone / …-21-9) appear only once per bucket.
-const baseKey = (id: string) => id.replace(/-(4k|phone|mobile|desktop|21-9|ultrawide|tablet|uhd|dual-32x9)$/, '');
+// Variants of one image (…-4k / …-phone / …-21-9 / …-dual-32x9 / …-triple-48x9) appear only once per bucket.
+const baseKey = (id: string) =>
+  id.replace(/-(4k|phone|mobile|desktop|21-9|ultrawide|tablet|uhd|dual-32x9|triple-48x9|48x9|48-9)$/, '');
 const dedupe = <T extends HomeGalleryWallpaper>(list: T[]) => {
   const seen = new Set<string>();
   return list.filter((w) => !seen.has(baseKey(w.id)) && Boolean(seen.add(baseKey(w.id))));

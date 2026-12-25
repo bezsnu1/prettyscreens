@@ -68,7 +68,7 @@ export const MAKER_GRADES: readonly MakerGrade[] = ['none', 'noir', 'warm', 'coo
 export const MAKER_FORMATS: readonly MakerFormat[] = ['png', 'jpg', 'webp'];
 
 export const CUSTOM_MIN_DIM = 480;
-export const CUSTOM_MAX_DIM = 5120;
+export const CUSTOM_MAX_DIM = 7680;
 
 export const SCALE_TO_FSIZE: Record<MakerScale, number> = {
   s: 76,
@@ -123,6 +123,7 @@ export function inferMakerSizeForSource(
   const h = Number(src.h) || 0;
   if (w > 0 && h > 0) {
     const ratio = w / h;
+    if (ratio >= 4.4) return w >= 6400 ? '7680x1440' : '5760x1080';
     if (ratio >= 2.85) return '5120x1440';
     if (ratio >= 2.05) return '3440x1440';
     if (h > w) return isPhoneViewport ? 'auto' : '1290x2796';
@@ -133,7 +134,16 @@ export function inferMakerSizeForSource(
   return 'auto';
 }
 
-export const MAKER_DESKTOP_SIZES = new Set(['1920x1080', '2560x1440', '3840x2160', '2560x1600', '3440x1440', '5120x1440']);
+export const MAKER_DESKTOP_SIZES = new Set([
+  '1920x1080',
+  '2560x1440',
+  '3840x2160',
+  '2560x1600',
+  '3440x1440',
+  '5120x1440',
+  '5760x1080',
+  '7680x1440',
+]);
 export const MAKER_MOBILE_SIZES = new Set(['1290x2796', '1440x3200', '2048x2732']);
 export const MAKER_PRESET_SIZES = new Set([...MAKER_DESKTOP_SIZES, ...MAKER_MOBILE_SIZES]);
 

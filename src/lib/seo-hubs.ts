@@ -1965,6 +1965,7 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
       { href: '/tools/mac-dual-monitor-wallpaper-splitter/', label: 'Mac Dual-Monitor Splitter' },
       { href: '/tools/triple-monitor-splitter/', label: 'Triple-Monitor Splitter' },
       { href: '/tools/stacked-monitor-wallpaper-splitter/', label: 'Stacked Monitor Splitter' },
+      { href: '/devices/triple-monitor/', label: 'Triple Monitor 48:9 Hub' },
       { href: '/devices/odyssey-g9/', label: 'Odyssey G9 49" Hub' },
       { href: '/ultrawide/', label: 'All Ultrawide Panoramas' },
       { href: '/resolution/5120x1440/', label: '5120×1440 Resolution' },
@@ -1986,8 +1987,52 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
         a: 'Something that can be cut without harm, such as sky, water, a wall or open ground. The two monitor frames meet exactly there, so a car or planet in the middle would be split in half. Most pictures here keep the main subject to one side, but check the preview before you download.',
       },
     ],
-    match: (w) => w.data.orientation === 'landscape' && w.data.width / w.data.height >= 3.0,
+    match: (w) => w.data.orientation === 'landscape' && w.data.width / w.data.height >= 3.0 && w.data.width / w.data.height < 4.4,
     priority: (w) => (isAmoledWallpaper(w) || hexLuma(w.data.color) < 60 ? 1 : 0),
+  },
+  {
+    slug: 'triple-monitor',
+    group: 'monitors-tv',
+    name: 'Triple Monitor 48:9',
+    resolutionBadge: '5760×1080 · 7680×1440 · 11520×2160',
+    countSuffix: '48:9 & wide panoramas',
+    parentBreadcrumb: { href: '/devices/', label: 'Devices' },
+    h1: 'Triple Monitor 48:9 Wallpapers (5760×1080, 7680×1440 & 11520×2160)',
+    seoTitle: 'Triple Monitor 48:9 Wallpapers – 5760×1080 & 7680×1440',
+    seoDescription: (n) =>
+      `Download ${n} triple-monitor 48:9 & super-wide wallpapers for 5760×1080, 7680×1440, and 11520×2160 desks. Bezel-safe framing, zero watermarks.`,
+    intro:
+      'Three side-by-side 16:9 monitors create a sweeping 48:9 (16:3) canvas: 5760×1080 on triple 1080p, 7680×1440 on triple 1440p, or 11520×2160 on triple 4K. Ordinary 16:9 images lose two-thirds of their height at this ratio. This hub puts native 48:9 panoramas first, followed by sharp 5120×1440 super-wide horizons with calm outer thirds ready for Windows Span or bezel-trimmed splitting.',
+    tipsHeading: 'Spanning one image across three monitors cleanly',
+    tipsLead:
+      'With three equal horizontal screens on Windows 11, align all three display boxes flush in Display Settings and pick Span—or open any scene in the Triple-Monitor Splitter to trim both physical bezel seams (40–90 px) and download a 3-file ZIP for macOS, angled sim-racing wings, or PLP vertical side screens.',
+    relatedLinks: [
+      { href: '/tools/triple-monitor-splitter/', label: 'Triple-Monitor Wallpaper Splitter' },
+      { href: '/guides/triple-monitor-wallpaper-setup-guide/', label: 'Triple-Monitor Setup Guide' },
+      { href: '/guides/triple-monitor-48x9-resolutions/', label: '48:9 Resolutions (5760 to 11520)' },
+      { href: '/guides/sim-racing-triple-monitor-wallpaper-setup/', label: 'Sim Racing 3-Screen Guide' },
+      { href: '/devices/dual-monitor/', label: 'Dual Monitor 32:9 Hub' },
+      { href: '/ultrawide/', label: 'All Ultrawide & Panoramic Art' },
+      { href: '/resolution/5120x1440/', label: '5120×1440 Super-Wide Downloads' },
+      { href: '/tools/screen-resolution/', label: 'Check Screen Resolution' },
+    ],
+    faqs: [
+      {
+        q: 'What resolution do I need for a triple-monitor 48:9 wallpaper?',
+        a: 'Multiply one monitor width by three while keeping the height: three Full HD displays use 5760×1080, three 27-inch QHD displays use 7680×1440, and three 4K UHD panels use 11520×2160. Every 48:9 and 32:9 image here also offers ready 5760×1080 and 7680×1440 exports under More sizes or in the Triple-Monitor Splitter.',
+      },
+      {
+        q: 'Should I use Windows 11 Span mode or three separate files from the Triple-Monitor Splitter?',
+        a: 'Use Windows 11 Span mode only when all three monitors have the exact same resolution and sit completely level side by side. For macOS, NVIDIA Surround with bezel correction, angled cockpit monitors, mixed resolutions, or rotated vertical side wings (PLP), export the 3-file ZIP and set each display to Fill.',
+      },
+      {
+        q: 'Where do the bezels land on a 48:9 triple-monitor wallpaper?',
+        a: 'Unlike a dual-monitor setup where one bezel cuts straight down the 50% center, a three-screen desk frames the main subject on the center monitor (33% to 66%) with two bezel seams flanking it. Panoramas with open sky, canyon walls, ridges, or dark space across those 33% and 66% joins look seamless across all three panels.',
+      },
+    ],
+    match: (w) => w.data.orientation === 'landscape' && w.data.width / w.data.height >= 3.0,
+    priority: (w) =>
+      (w.data.width / w.data.height >= 4.4 ? 10 : 0) + (isAmoledWallpaper(w) || hexLuma(w.data.color) < 60 ? 1 : 0),
   },
   {
     slug: 'ultrawide-34-inch',
@@ -2309,6 +2354,10 @@ export function resolveWallpaperHubLink(
       }
     }
     return { href: '/phone/', label: 'Phone Wallpapers' };
+  }
+
+  if (wp.data.orientation === 'landscape' && wp.data.width / Math.max(1, wp.data.height) >= 4.4) {
+    return { href: '/devices/triple-monitor/', label: 'Triple Monitor 48:9 Wallpapers' };
   }
 
   if (wp.data.orientation === 'landscape' && (isTrue4kWallpaper(wp) || wp.data.width >= 3840)) {

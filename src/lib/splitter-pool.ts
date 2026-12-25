@@ -239,7 +239,10 @@ export function resolveSplitterPool<T extends SplitterPoolCandidate>(
     if (!fallbackBase.length) {
       fallbackBase = eligible.filter((item) => item.width / Math.max(1, item.height) >= 2.0);
     }
-    fallbackNotice = `Showing widest 5120×1440 panoramas for ${sampleEval.totalW}px setup`;
+    const has48x9 = fallbackBase.some((item) => item.width / Math.max(1, item.height) >= 4.5);
+    fallbackNotice = has48x9
+      ? `Showing widest 48:9 & 5120×1440 panoramas for ${sampleEval.totalW}px setup`
+      : `Showing widest 5120×1440 panoramas for ${sampleEval.totalW}px setup`;
   } else {
     fallbackBase = eligible.filter((item) => item.width >= 3840 && item.height >= 2160);
     if (!fallbackBase.length) {

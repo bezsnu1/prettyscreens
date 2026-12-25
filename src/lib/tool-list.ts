@@ -119,7 +119,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
 export const SPLITTER_SETUPS = [
   { href: '/tools/vertical-horizontal-wallpaper-splitter/', name: 'Vertical and Horizontal Monitor Splitter', desc: 'One monitor turned on its side', icon: '<rect x="2.5" y="7" width="12" height="8.5" rx="1.6"/><rect x="16.5" y="3.5" width="5" height="16" rx="1.6"/>' },
   { href: '/tools/mac-dual-monitor-wallpaper-splitter/', name: 'Mac Dual-Monitor Splitter', desc: 'A MacBook with an extra screen', icon: '<rect x="2.5" y="4" width="11" height="8.5" rx="1.6"/><rect x="14" y="11" width="7.5" height="5.5" rx="1.2"/><path d="M12.5 19h10.5M6 15.5h4"/>' },
-  { href: '/tools/triple-monitor-splitter/', name: 'Triple-Monitor Splitter', desc: 'Three monitors in a row', icon: '<rect x="1.75" y="7" width="6.25" height="9" rx="1.3"/><rect x="8.9" y="7" width="6.25" height="9" rx="1.3"/><rect x="16" y="7" width="6.25" height="9" rx="1.3"/>' },
+  { href: '/tools/triple-monitor-splitter/', name: 'Triple-Monitor Splitter', desc: 'Three monitors in a row (48:9: 5760×1080, 7680×1440, 11520×2160)', icon: '<rect x="1.75" y="7" width="6.25" height="9" rx="1.3"/><rect x="8.9" y="7" width="6.25" height="9" rx="1.3"/><rect x="16" y="7" width="6.25" height="9" rx="1.3"/>' },
   { href: '/tools/stacked-monitor-wallpaper-splitter/', name: 'Stacked Monitor Splitter', desc: 'One monitor above the other', icon: '<rect x="4" y="3" width="16" height="8" rx="1.6"/><rect x="6.5" y="13.5" width="11" height="6.5" rx="1.6"/>' },
 ];
 

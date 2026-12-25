@@ -22,10 +22,18 @@ const defaultStageMode: 'frame' | 'arrange' =
     ? 'arrange'
     : 'frame';
 const all = await getBrowseWallpapers();
-const gridItems = curateOrder(
+const wideCandidates = curateOrder(
   page.defaultPickerTab === '4k'
     ? all.filter((w) => w.data.orientation === 'landscape' && w.data.width >= 3840 && w.data.width / Math.max(1, w.data.height) < 2.2)
     : all.filter((w) => w.data.orientation === 'landscape' && w.data.width / Math.max(1, w.data.height) >= 2.8),
+);
+const gridItems = (
+  page.slug === 'triple-monitor-splitter'
+    ? [
+        ...wideCandidates.filter((w) => w.data.width / Math.max(1, w.data.height) >= 4.4),
+        ...wideCandidates.filter((w) => w.data.width / Math.max(1, w.data.height) < 4.4),
+      ]
+    : wideCandidates
 ).slice(0, 12);
 
 const pageUrl = new URL(page.url, Astro.site).href;

@@ -34,6 +34,7 @@ faqs:
 <tr><td>16:10</td><td>Many Windows laptops; MacBooks are close to it</td><td><a href="/resolution/1920x1200/">1920×1200</a>, <a href="/resolution/2560x1600/">2560×1600</a>, <a href="/resolution/2880x1800/">2880×1800</a> (MacBook Air 13": 2560×1664)</td></tr>
 <tr><td>21:9</td><td>Ultrawide monitors</td><td><a href="/resolution/2560x1080/">2560×1080</a>, <a href="/resolution/3440x1440/">3440×1440</a></td></tr>
 <tr><td>32:9</td><td>Super-ultrawide, or two 16:9 screens side by side</td><td><a href="/resolution/3840x1080/">3840×1080</a>, <a href="/resolution/5120x1440/">5120×1440</a></td></tr>
+<tr><td>48:9</td><td>Three 16:9 monitors side by side (triple-monitor / sim rig)</td><td><a href="/devices/triple-monitor/">5760×1080, 7680×1440, 11520×2160</a></td></tr>
 <tr><td>9:19.5 to 9:20</td><td>Modern phones (portrait)</td><td><a href="/resolution/1080x2400/">1080×2400</a>, <a href="/resolution/1206x2622/">1206×2622</a>, <a href="/resolution/1440x3120/">1440×3120</a></td></tr>
 </tbody>
 </table>
@@ -48,6 +49,7 @@ Your system has three choices. It can **fill** (scale up until the screen is cov
 - **16:9 on 16:10:** about 10% of the width is cropped, 5% at each side. On a current MacBook it is about 13%. Harmless for most scenes.
 - **16:9 on 21:9:** about 25% of the height is cropped. Faces and horizons can be cut.
 - **16:9 on 32:9:** half of the height is cropped. Use a native 32:9 file instead.
+- **16:9 on 48:9:** two thirds of the height are cropped. Use a native 48:9 panorama or split a 32:9 master in our [Triple-Monitor Splitter](/tools/triple-monitor-splitter/).
 - **21:9 on 16:9:** either black bars at the top and bottom or a cropped centre.
 
 ## How to choose
@@ -55,13 +57,14 @@ Your system has three choices. It can **fill** (scale up until the screen is cov
 1. **Match the ratio first, then the resolution.** A sharp 4K file in the wrong ratio is still cropped.
 2. **Prefer a larger file over a smaller one.** Downscaling is clean, upscaling is not. See the [blurry wallpaper fix](/guides/blurry-wallpaper-fix/).
 3. **Keep the subject near the centre** if you often change ratio, for example when you move between a laptop and an external monitor.
-4. **Need an exact size?** The [Wallpaper Maker](/create/) exports at your own width and height, so no crop is needed.
+4. **Need an exact size?** The [Wallpaper Maker](/create/) exports at your own width and height up to 7680 px wide, so no crop is needed.
 
-## Two screens or an ultrawide
+## Two or three screens, or an ultrawide
 
-A 32:9 file works well across two 16:9 monitors only if the system "spans" it. Otherwise set a separate 16:9 wallpaper per screen. The [dual-monitor guide](/guides/dual-monitor/) and the [ultrawide guide](/guides/ultrawide/) have the exact steps.
+A 32:9 file works well across two 16:9 monitors, and a 48:9 file spans three 16:9 monitors (`5760×1080`, `7680×1440`, or `11520×2160`) when the system spans it or you export separate crops. Read our [dual-monitor guide](/guides/dual-monitor/), [48:9 triple-monitor resolution guide](/guides/triple-monitor-48x9-resolutions/), and [ultrawide guide](/guides/ultrawide/) for exact steps.
 
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
 <a href="/desktop/" class="btn">Browse desktop wallpapers</a>
 <a href="/ultrawide/" class="btn secondary">Browse ultrawide</a>
+<a href="/devices/triple-monitor/" class="btn secondary">Triple-monitor 48:9</a>
 </div>

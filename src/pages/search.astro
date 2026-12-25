@@ -20,8 +20,8 @@ const categoryFilters = [...catCounts.entries()]
 const seasonFilters = builtSeasons(browseAll).map(({ s }) => ({ slug: s.slug, label: s.name }));
 ---
 <Base
-  title="Search Free 4K, AMOLED, Phone & Dual Wallpapers"
-  description={`Search free HD, 2K, 4K, AMOLED, ultrawide, and 32:9 dual-monitor wallpapers on ${SITE.name} by subject, device, category, color, or tag.`}
+  title="Search Free 4K, AMOLED, Phone & Multi-Monitor"
+  description={`Search free HD, 2K, 4K, AMOLED, ultrawide, 32:9 dual, and 48:9 triple-monitor wallpapers on ${SITE.name} by subject, device, color, or tag.`}
   noindex={true}
   noAds
 >
@@ -64,7 +64,7 @@ const seasonFilters = builtSeasons(browseAll).map(({ s }) => ({ slug: s.slug, la
   <div class="search-suggestions" id="search-popular-wrap" aria-label="Suggested searches">
     <span class="filter-label">Popular</span>
     <div class="search-suggestion-chips">
-      {['quiet luxury', 'winter', 'cars', 'amoled', '4k', 'dual monitor', 'minimal', 'nature', 'phone'].map((term) => (
+      {['quiet luxury', 'winter', 'cars', 'amoled', '4k', 'dual monitor', 'triple monitor', 'minimal', 'nature', 'phone'].map((term) => (
         <button type="button" class="filter-pill" data-suggest={term}>{term}</button>
       ))}
     </div>
@@ -99,6 +99,7 @@ const seasonFilters = builtSeasons(browseAll).map(({ s }) => ({ slug: s.slug, la
         <button type="button" class="fbar-btn" data-search-device="desktop" aria-pressed="false">Desktop</button>
         <button type="button" class="fbar-btn" data-search-device="ultrawide" aria-pressed="false">Ultrawide</button>
         <button type="button" class="fbar-btn" data-search-device="dual" aria-pressed="false">Dual 32:9</button>
+        <button type="button" class="fbar-btn" data-search-device="triple" aria-pressed="false">Triple 48:9</button>
         <button type="button" class="fbar-btn" data-search-device="phone" aria-pressed="false">Phone</button>
       </div>
 

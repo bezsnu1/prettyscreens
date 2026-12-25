@@ -14,7 +14,7 @@ export interface SplitterPageDef {
   breadcrumbLabel: string;
   defaultPreset: string;
   defaultBezel: number;
-  defaultPickerTab: 'all' | '32-9' | '21-9' | '4k';
+  defaultPickerTab: 'all' | '48-9' | '32-9' | '21-9' | '4k';
   title: string;
   description: string;
   h1: string;
@@ -79,6 +79,7 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
       { href: '/tools/stacked-monitor-wallpaper-splitter/', label: 'Stacked Monitor Splitter' },
       { href: '/tools/screen-resolution/', label: 'Check Screen Resolution' },
       { href: '/devices/dual-monitor/', label: 'Dual-Monitor 32:9 Hub' },
+      { href: '/devices/triple-monitor/', label: 'Triple-Monitor 48:9 Hub' },
       { href: '/resolution/5120x1440/', label: '5120×1440 Panoramas' },
       { href: '/guides/dual-monitor/', label: 'Mixed Monitor & Bezel Guide' },
     ],
@@ -194,25 +195,25 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
     description:
       'Free browser tool to split wide wallpapers across 3 monitors (5760×1080, 7680×1440, 11520×2160) with bezel gap and drag framing. No uploads.',
     h1: 'Triple-Monitor Wallpaper Splitter',
-    lead: 'Cut one panorama for three monitors side by side: 5760×1080, 7680×1440, or an ultrawide with an upright screen on each side. The two frames between the screens are taken into account.',
+    lead: 'Cut one 48:9 panorama for three monitors side by side: 5760×1080, 7680×1440, 11520×2160, or a center screen flanked by upright wings. Both frame seams are accounted for.',
     webApplicationName: 'Triple-Monitor Wallpaper Splitter',
     webApplicationDescription:
       '100% client-side triple-monitor wallpaper splitter for 5760x1080, 7680x1440, 11520x2160, and mixed PLP 3-screen setups with dual bezel-gap trim and single-click ZIP download.',
     quickAnswerLabel: 'How to set a 3-screen wallpaper on Windows 11 & macOS',
     quickAnswerText:
-      'Select Triple 1080p (5760×1080), Triple 1440p (7680×1440), or enter custom sizes for Left, Center, and Right (including rotated 90° portrait wings), adjust Bezel Gap so straight lines pass naturally behind both frame seams, and click Download All (.ZIP). On Windows 11, either apply the Single Span export in Span mode for three identical aligned screens, or browse all three numbered crops and right-click each thumbnail to Set for monitor 1, 2, and 3 in Fill mode.',
-    gridHeading: 'Super-wide 5120×1440 panoramas ready for 3-screen splitting',
-    gridHref: '/devices/dual-monitor/',
-    gridLinkText: 'All Super-Wide Panoramas →',
+      'Select Triple 1080p (5760×1080), Triple 1440p (7680×1440), Triple 4K (11520×2160), or PLP Triple with rotated portrait wings, adjust Bezel Gap so straight lines pass naturally behind both frame seams, and click Download All (.ZIP). On Windows 11, either apply the Single Span export in Span mode for three identical aligned screens, or browse all three numbered crops and right-click each thumbnail to Set for monitor 1, 2, and 3 in Fill mode.',
+    gridHeading: 'Native 48:9 & super-wide 32:9 panoramas ready for 3-screen splitting',
+    gridHref: '/devices/triple-monitor/',
+    gridLinkText: 'All Triple-Monitor 48:9 →',
     faqId: 'triple-splitter-faq-heading',
     faqs: [
       {
         q: 'What combined wallpaper resolution do three monitors require?',
-        a: 'Three Full HD 1080p monitors span 5760×1080 (48:9), three QHD 1440p monitors span 7680×1440, and three 4K UHD panels reach 11520×2160. When your source photo is narrower than 7680px, choose atmospheric mountain horizons, dark OLED minimalism, or deep-space scenes that remain clean at mild zoom.',
+        a: 'Three Full HD 1080p monitors span 5760×1080 (48:9), three QHD 1440p monitors span 7680×1440, and three 4K UHD panels reach 11520×2160. When your source image is narrower than 7680px, choose atmospheric mountain horizons, dark OLED minimalism, or deep-space scenes that remain clean at mild zoom.',
       },
       {
         q: 'Can I split a wallpaper for a center ultrawide or 16:9 screen flanked by two vertical monitors?',
-        a: "Yes. Switch Monitor 1 (Left) and Monitor 3 (Right) to portrait dimensions such as 1080×1920 or click Rotate 90° while keeping Monitor 2 (Center) at 2560×1440 or 3440×1440. Exporting the 3-file ZIP lets Windows 11 and macOS fill a PLP ('Tie-Fighter') desk cleanly with zero distortion.",
+        a: "Yes. Pick the PLP Triple preset (or click Rotate 90° on Monitor 1 and Monitor 3) while keeping Monitor 2 (Center) at 2560×1440 or 3440×1440. Exporting the 3-file ZIP lets Windows 11 and macOS fill a PLP ('Tie-Fighter') desk cleanly with zero distortion.",
       },
       {
         q: 'Why does downloading a single ZIP work better than clicking three separate downloads?',
@@ -224,13 +225,14 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
       },
     ],
     relatedLinks: [
+      { href: '/devices/triple-monitor/', label: 'Triple-Monitor 48:9 Hub' },
       { href: '/guides/triple-monitor-wallpaper-setup-guide/', label: 'Triple-Monitor Setup Guide' },
+      { href: '/guides/triple-monitor-48x9-resolutions/', label: '48:9 Resolutions (5760 to 11520)' },
+      { href: '/guides/sim-racing-triple-monitor-wallpaper-setup/', label: 'Sim Racing 3-Screen Guide' },
       { href: '/tools/dual-monitor-splitter/', label: '2-Monitor Wallpaper Splitter' },
       { href: '/tools/vertical-horizontal-wallpaper-splitter/', label: 'Vertical + Horizontal Splitter' },
-      { href: '/devices/dual-monitor/', label: '32:9 & Super-Wide Panoramas' },
-      { href: '/devices/odyssey-g9/', label: '5120×1440 QD-OLED Hub' },
+      { href: '/devices/dual-monitor/', label: '32:9 Dual-Monitor Hub' },
       { href: '/resolution/5120x1440/', label: '5120×1440 Downloads' },
-      { href: '/ultrawide/', label: '21:9 Ultrawide Gallery' },
     ],
   },
   {

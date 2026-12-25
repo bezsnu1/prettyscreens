@@ -18,7 +18,8 @@ export const GET: APIRoute = async ({ site }) => {
   const countDesktop = browse.filter((w) => w.data.orientation === 'landscape').length;
   const countPhone = browse.filter((w) => w.data.orientation === 'portrait').length;
   const countUltrawide = browse.filter((w) => w.data.orientation === 'landscape' && w.data.width / w.data.height >= 2.0).length;
-  const countDual32x9 = browse.filter((w) => w.data.orientation === 'landscape' && w.data.width / w.data.height >= 3.0).length;
+  const countDual32x9 = browse.filter((w) => w.data.orientation === 'landscape' && w.data.width / w.data.height >= 3.0 && w.data.width / w.data.height < 4.4).length;
+  const countTriple48x9 = browse.filter((w) => w.data.orientation === 'landscape' && w.data.width / w.data.height >= 4.4).length;
   const countAmoled = browse.filter((w) => isAmoledWallpaper(w)).length;
   const built4kHubs = getBuilt4kHubs(browse);
   const builtPhoneHubs = getBuiltPhoneHubs(browse);
@@ -42,7 +43,7 @@ export const GET: APIRoute = async ({ site }) => {
   const lines = [
     `# ${SITE.name}`,
     '',
-    `> ${SITE.name} is an independent curated gallery of sharp 4K desktop, pure-black AMOLED, and 32:9 dual-monitor wallpapers (checked at 100% zoom), plus a free 100% local in-browser tool suite (Multi-Monitor Splitter with 2D Arrange Screens, Lock Screen Wallpaper Previewer, Wallpaper Color Palette & RGB Desk Light Matcher, AMOLED Black Checker, 2027 Vision Board Maker, Calendar Maker, Screen Size Finder, and Wallpaper Maker) with zero uploads, zero watermarks, and zero sign-up.`,
+    `> ${SITE.name} is an independent curated gallery of sharp 4K desktop, pure-black AMOLED, 32:9 dual-monitor, and 48:9 triple-monitor wallpapers (checked at 100% zoom), plus a free 100% local in-browser tool suite (Multi-Monitor Splitter with 2D Arrange Screens, Lock Screen Wallpaper Previewer, Wallpaper Color Palette & RGB Desk Light Matcher, AMOLED Black Checker, 2027 Vision Board Maker, Calendar Maker, Screen Size Finder, and Wallpaper Maker) with zero uploads, zero watermarks, and zero sign-up.`,
     '',
     '## Catalog Snapshot',
     '',
@@ -52,26 +53,26 @@ export const GET: APIRoute = async ({ site }) => {
     `- AMOLED & OLED dark: ${countAmoled}`,
     `- Desktop (landscape): ${countDesktop}`,
     `- Phone (portrait QHD / iPhone / Android): ${countPhone}`,
-    `- Ultrawide (21:9 & 32:9): ${countUltrawide} (including ${countDual32x9} native 5120x1440 dual-monitor 32:9 panoramas)`,
+    `- Panoramas (21:9, 32:9 & 48:9): ${countUltrawide} (including ${countDual32x9} native 5120x1440 dual-monitor 32:9 and ${countTriple48x9} native 48:9 triple-monitor panoramas)`,
     `- Setup & technical guides (/guides/): ${orderedGuides.length}`,
     `- Latest catalog update: ${updated}`,
     '',
     '## Main Hubs',
     '',
-    `- [Wallpapers by Device](${abs('/devices/')}): Dedicated hubs for iPhone Pro Max, Galaxy Ultra, Pixel, MacBook Pro/Air, iPad Pro, 34" Ultrawide, Dual 32:9, and 4K TV`,
+    `- [Wallpapers by Device](${abs('/devices/')}): Dedicated hubs for iPhone Pro Max, Galaxy Ultra, Pixel, MacBook Pro/Air, iPad Pro, 34" Ultrawide, Dual 32:9, Triple 48:9, and 4K TV`,
     `- [4K UHD Wallpapers (3840x2160)](${abs('/4k/')}): Verified 3840x2160+ widescreen backgrounds checked at 100% zoom`,
     `- [Desktop Wallpapers](${abs('/desktop/')}): Widescreen 4K, 2K QHD, and Full HD wallpapers for Windows, macOS, and Linux`,
     `- [Phone Wallpapers](${abs('/phone/')}): Vertical QHD and Full HD lock-screen and home-screen backgrounds for iPhone and Android`,
     `- [Foldable Phone Wallpapers](${abs('/foldable/')}): 4K inner-display and QHD+ cover-screen wallpapers for Galaxy Z Fold, Z Flip, and Pixel Fold`,
     `- [AMOLED & OLED Dark Wallpapers](${abs('/amoled/')}): Dark and true-black scenes built for OLED displays`,
-    `- [Ultrawide & Dual-Monitor Wallpapers](${abs('/ultrawide/')}): Continuous 21:9 (3440x1440) and 32:9 (5120x1440 / 3840x1080) panoramas`,
+    `- [Ultrawide, Dual & Triple-Monitor Wallpapers](${abs('/ultrawide/')}): Continuous 21:9 (3440x1440), 32:9 (5120x1440 / 3840x1080), and 48:9 (5760x1080 / 7680x1440 / 11520x2160) panoramas`,
     `- [Free Wallpaper Tools](${abs('/tools/')}): Complete private, zero-upload browser tool suite (Multi-Monitor Splitter, AMOLED Black Checker, 2027 Vision Board Maker, Calendar Maker, Screen Size Finder, and Wallpaper Maker) with zero watermarks`,
     `- [Dual-Monitor Wallpaper Splitter](${abs('/tools/dual-monitor-splitter/')}): Split 32:9 panoramas or custom photos across 2–3 identical or mixed monitors using 2D interactive Arrange Screens drag-and-drop (like Windows/macOS Display Settings), physical diagonal-inch PPI scaling, bezel gap compensation, and zero-upload local ZIP export`,
     `- [iPhone & Android Lock Screen Wallpaper Previewer](${abs('/tools/lock-screen-preview/')}): Preview any photo behind the iPhone Dynamic Island or Android lock clock, check clock contrast, add a subtle Top Clock Dimmer, generate a blurred Home Screen companion, and export native PNGs or a 2-file ZIP locally (supports \`?bg=<slug>\`)`,
     `- [Wallpaper Color Palette & RGB Desk Light Matcher](${abs('/tools/wallpaper-color-palette/')}): Extract 5 dominant HEX, RGB, and HSL colors from any wallpaper in the browser to match Govee, Philips Hue, Nanoleaf, and Windows 11 accents, export a 1200x630 Palette Card PNG, and jump to matching color hubs (supports \`?bg=<slug>\`)`,
     `- [Vertical + Horizontal Wallpaper Splitter](${abs('/tools/vertical-horizontal-wallpaper-splitter/')}): Align one continuous wallpaper across a horizontal main screen and vertical 9:16 side monitor`,
     `- [Mac Dual-Monitor Wallpaper Splitter](${abs('/tools/mac-dual-monitor-wallpaper-splitter/')}): Work around missing macOS Span mode for MacBook Liquid Retina + external 4K/1440p displays`,
-    `- [Triple-Monitor Wallpaper Splitter](${abs('/tools/triple-monitor-splitter/')}): Slice 5760x1080, 7680x1440, or PLP vertical-wing setups with dual bezel gaps and 3-file ZIP export`,
+    `- [Triple-Monitor Wallpaper Splitter](${abs('/tools/triple-monitor-splitter/')}): Slice 5760x1080, 7680x1440, 11520x2160 (Triple 4K), or PLP vertical-wing setups with dual bezel gaps and 3-file ZIP export`,
     `- [Stacked Monitor Wallpaper Splitter](${abs('/tools/stacked-monitor-wallpaper-splitter/')}): Split crisp top-and-bottom wallpapers for stacked displays or laptop-under-monitor desks`,
     `- [Screen Resolution & Wallpaper Size Finder](${abs('/tools/screen-resolution/')}): Instantly detect physical resolution, Retina/Windows DPR scaling, aspect ratio, and ideal wallpaper size`,
     `- [Wallpaper Maker](${abs('/create/')}): Free private in-browser tool to add text or crop photos for any screen size`,

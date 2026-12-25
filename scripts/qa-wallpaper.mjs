@@ -19,6 +19,7 @@ export const STANDARD_FORMATS = Object.freeze([
   { width: 3840, height: 2160, code: '4K-16:9', label: '4K Desktop 16:9', orientation: 'landscape' },
   { width: 3840, height: 1600, code: 'UW-21:9', label: 'Ultrawide 21:9', orientation: 'landscape' },
   { width: 5120, height: 1440, code: 'DUAL-32:9', label: 'Dual Monitor 32:9', orientation: 'landscape' },
+  { width: 11520, height: 2160, code: 'TRIPLE-4K-48:9', label: 'Triple Monitor 4K 48:9', orientation: 'landscape' },
   { width: 7680, height: 1440, code: 'TRIPLE-1440P-48:9', label: 'Triple Monitor 1440p 48:9', orientation: 'landscape' },
   { width: 5760, height: 1080, code: 'TRIPLE-1080P-48:9', label: 'Triple Monitor 1080p 48:9', orientation: 'landscape' },
   { width: 1440, height: 3120, code: 'PHONE-QHD+', label: 'Phone QHD+ 19.5:9', orientation: 'portrait' },

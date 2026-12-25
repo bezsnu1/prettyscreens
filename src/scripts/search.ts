@@ -49,13 +49,14 @@ const DEVICE_LABELS: Record<DeviceFilter, string> = {
   desktop: 'Desktop',
   ultrawide: 'Ultrawide 21:9',
   dual: 'Dual 32:9',
+  triple: 'Triple 48:9',
   phone: 'Phone',
 };
 
 const TONE_LABELS: Record<ToneFilter, string> = { all: 'Any', dark: 'Dark', light: 'Light' };
 
 /** How the status line names the visitor's own screen. */
-const SCREEN_NAMES: Record<string, string> = { phone: 'phone', desktop: 'desktop', ultrawide: 'ultrawide monitor', dual: 'dual-width monitor' };
+const SCREEN_NAMES: Record<string, string> = { phone: 'phone', desktop: 'desktop', ultrawide: 'ultrawide monitor', dual: 'multi-monitor screen' };
 
 const SORT_LABELS: Record<SortMode, string> = {
   best: 'Best match',
@@ -63,7 +64,7 @@ const SORT_LABELS: Record<SortMode, string> = {
   resolution: 'Highest resolution',
 };
 
-const VALID_DEVICES = new Set<string>(['all', 'desktop', 'ultrawide', 'dual', 'phone']);
+const VALID_DEVICES = new Set<string>(['all', 'desktop', 'ultrawide', 'dual', 'triple', 'phone']);
 const VALID_SORTS = new Set<string>(['best', 'newest', 'resolution']);
 
 if (form && input && status && results) {

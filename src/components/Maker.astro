@@ -91,6 +91,8 @@ const DESKTOP_SIZES = [
   { id: '2560x1600', name: 'MacBook / Laptop', sub: '2560×1600' },
   { id: '3440x1440', name: 'Ultrawide', sub: '3440×1440' },
   { id: '5120x1440', name: 'Two monitors', sub: '5120×1440' },
+  { id: '5760x1080', name: 'Triple 1080p', sub: '5760×1080' },
+  { id: '7680x1440', name: 'Triple 1440p', sub: '7680×1440' },
 ];
 
 const MOBILE_SIZES = [
@@ -368,11 +370,11 @@ const MOBILE_SIZES = [
           <div class="mk-custom-dims" id="mk-custom-dims">
             <label class="mk-field">
               <span>Width (px)</span>
-              <input type="number" id="mk-cw" min="480" max="5120" step="1" value="1920" />
+              <input type="number" id="mk-cw" min="480" max="7680" step="1" value="1920" />
             </label>
             <label class="mk-field">
               <span>Height (px)</span>
-              <input type="number" id="mk-ch" min="480" max="5120" step="1" value="1080" />
+              <input type="number" id="mk-ch" min="480" max="7680" step="1" value="1080" />
             </label>
           </div>
         </div>

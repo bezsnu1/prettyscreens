@@ -181,6 +181,9 @@ export interface ScreenAnalysis {
 }
 
 const STANDARD_GRIDS: ReadonlyArray<[number, number]> = [
+  [11520, 2160],
+  [7680, 1440],
+  [5760, 1080],
   [5120, 1440],
   [5120, 2880],
   [3840, 2160],
@@ -264,6 +267,7 @@ export function formatAspectRatio(w: number, h: number): string {
   const ratio = portrait ? safeH / safeW : safeW / safeH;
 
   const known: ReadonlyArray<[number, number, string, string]> = [
+    [48 / 9, 0.14, '48:9', '9:48'],
     [32 / 9, 0.08, '32:9', '9:32'],
     [21 / 9, 0.08, '21:9', '9:21'],
     [20 / 9, 0.055, '20:9', '9:20'],
@@ -339,6 +343,14 @@ function screenAdvice(w: number, h: number, dpr: number): { advice: string; ctaH
       advice: `Your screen is ${size}. Pick a tall picture with at least that many pixels. Our 1440×3120 phone pictures are large enough for most phones.`,
       ctaHref: '/phone/',
       ctaLabel: 'Browse Vertical Phone Wallpapers',
+    };
+  }
+
+  if (ratio >= 4.4) {
+    return {
+      advice: `Your canvas spans three monitors side by side (48:9, ${size}). Pick a native 48:9 panorama (5760×1080, 7680×1440, or 11520×2160) or trim both bezel gaps in our Triple-Monitor Splitter.`,
+      ctaHref: '/devices/triple-monitor/',
+      ctaLabel: 'Browse 48:9 Triple-Monitor Wallpapers',
     };
   }
 
@@ -703,6 +715,30 @@ export const SPLITTER_PRESETS: ReadonlyArray<SplitterPreset> = [
       { label: 'Left', width: 2560, height: 1440, diagonalIn: 27 },
       { label: 'Center', width: 2560, height: 1440, diagonalIn: 27 },
       { label: 'Right', width: 2560, height: 1440, diagonalIn: 27 },
+    ],
+  },
+  {
+    id: 'triple-4k',
+    label: 'Triple 4K',
+    arrangement: 'horizontal',
+    usePhysicalScale: false,
+    bezelGap: 48,
+    monitors: [
+      { label: 'Left', width: 3840, height: 2160, diagonalIn: 27 },
+      { label: 'Center', width: 3840, height: 2160, diagonalIn: 27 },
+      { label: 'Right', width: 3840, height: 2160, diagonalIn: 27 },
+    ],
+  },
+  {
+    id: 'triple-plp',
+    label: 'PLP Triple (Vertical Wings)',
+    arrangement: 'horizontal',
+    usePhysicalScale: true,
+    bezelGap: 48,
+    monitors: [
+      { label: 'Left Vertical', width: 1080, height: 1920, diagonalIn: 24 },
+      { label: 'Center 27"', width: 2560, height: 1440, diagonalIn: 27 },
+      { label: 'Right Vertical', width: 1080, height: 1920, diagonalIn: 24 },
     ],
   },
   {
