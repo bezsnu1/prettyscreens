@@ -8,7 +8,7 @@ group: "Desktop"
 badge: "Coding · 6 min"
 indexTitle: "Best Minimalist Dark Wallpapers for Coding & Focus"
 summary: "Match calm minimalist dark wallpapers to VS Code, Neovim, Hyprland, and Ghostty themes (Nord, Gruvbox, Tokyo Night, Catppuccin, Everforest) without glare or icon clutter."
-order: 102
+order: 109
 articleClass: "prose guide-article"
 article:
   headline: "Best Minimalist Dark Wallpapers for Coding & Focus: Matching VS Code, Neovim, and Tiling WMs"
@@ -47,7 +47,7 @@ picks:
   limit: 6
 llmsTitle: "Best Minimalist Dark Wallpapers for Coding & Focus"
 llmsSummary: "Match glare-free minimalist dark wallpapers to VS Code, Neovim, and terminal palettes (Tokyo Night, Catppuccin, Gruvbox, Nord, Everforest, Kanagawa) for deep focus"
-llmsOrder: 54
+llmsOrder: 59
 ---
 
 ## Why coding wallpapers need different rules than showcase wallpapers

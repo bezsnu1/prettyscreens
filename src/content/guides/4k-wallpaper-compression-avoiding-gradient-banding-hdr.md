@@ -8,7 +8,7 @@ group: "Tips"
 badge: "4K HDR · 6 min"
 indexTitle: "4K Wallpaper Compression: Avoiding Gradient Banding on HDR Monitors"
 summary: "Why 8-bit lossy 4K JPEGs band aggressively on HDR10 and OLED monitors, how fine dithering grain breaks contour steps, and exact 10-bit GPU & lossless PNG settings."
-order: 105
+order: 112
 articleClass: "prose guide-article"
 article:
   headline: "4K Wallpaper Compression: Avoiding Gradient Banding on HDR and OLED Monitors"
@@ -48,7 +48,7 @@ picks:
   limit: 6
 llmsTitle: "4K Wallpaper Compression: Avoiding Gradient Banding on HDR"
 llmsSummary: "Eliminate staircase gradient banding in 4K skies and dark HDR wallpapers via 10-bit RGB 4:4:4 GPU output, fine dithering micro-grain, and lossless PNG downloads"
-llmsOrder: 57
+llmsOrder: 62
 ---
 
 ## The 8-bit quantization math behind 4K sky banding

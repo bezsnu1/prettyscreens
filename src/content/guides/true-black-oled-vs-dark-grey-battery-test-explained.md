@@ -8,7 +8,7 @@ group: "Phone"
 badge: "OLED Lab · 6 min"
 indexTitle: "True Black OLED vs Dark Grey Battery Test Explained"
 summary: "Real OLED power physics comparing #000000 true black, #121212 Material Dark, #282A36 charcoal, and #FFFFFF white—covering APL curves, 1Hz Always-On Display, and dark-room glow."
-order: 104
+order: 111
 articleClass: "prose guide-article"
 article:
   headline: "True Black OLED (#000000) vs Dark Grey (#121212) Battery Test Explained: Real Power Math and APL Physics"
@@ -52,7 +52,7 @@ picks:
   limit: 6
 llmsTitle: "True Black OLED vs Dark Grey Battery Test Explained"
 llmsSummary: "Display physics comparing pure #000000 true black vs #121212 dark grey and #FFFFFF white on AMOLED phones—covering gamma linear light, APL power curves, and 1Hz AOD impact"
-llmsOrder: 56
+llmsOrder: 61
 ---
 
 ## The hidden math: why `#121212` is darker than it looks (and still glows)

@@ -8,7 +8,7 @@ group: "Phone"
 badge: "iPhone Pro · 6 min"
 indexTitle: "iPhone 16 & 17 Pro Lock Screen Depth Effect Guide"
 summary: "Exact 1206×2622 pixel map for 6.3-inch iPhone 16 Pro and 17 Pro screens, Dynamic Island clearance, 1Hz Always-On Display dimming, and reliable Depth Effect framing."
-order: 100
+order: 107
 articleClass: "prose guide-article"
 article:
   headline: "iPhone 16 & 17 Pro Lock Screen Wallpaper & Depth Effect Guide: Exact 1206×2622 Pixel Framing"
@@ -51,7 +51,7 @@ picks:
   limit: 6
 llmsTitle: "iPhone 16 & 17 Pro Lock Screen Depth Effect Guide"
 llmsSummary: "Exact 1206×2622 pixel specs, Dynamic Island clearance, 1Hz Always-On Display behavior, and 30%–36% Depth Effect tuning for 6.3-inch iPhone 16 Pro and 17 Pro"
-llmsOrder: 52
+llmsOrder: 57
 ---
 
 ## Exact pixel map: 6.3-inch Pro (`1206×2622`) vs Pro Max & standard models

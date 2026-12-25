@@ -8,7 +8,7 @@ group: "Desktop"
 badge: "Mixed Dual · 6 min"
 indexTitle: "How to Match Dual Vertical & Horizontal Monitor Wallpapers"
 summary: "Two clean strategies for mixed landscape + portrait dual monitor setups—continuous PPI-aligned splitting vs palette-matched companion pairing—plus Windows, macOS, and Linux steps."
-order: 103
+order: 110
 articleClass: "prose guide-article"
 article:
   headline: "How to Match Dual Vertical and Horizontal Monitor Wallpapers Without Cropping or Horizon Jumps"
@@ -47,7 +47,7 @@ picks:
   limit: 6
 llmsTitle: "Match Dual Vertical & Horizontal Monitor Wallpapers"
 llmsSummary: "Align wallpapers seamlessly across mixed horizontal main + vertical portrait side monitors using PPI scaling math, vertical offset splitting, or palette-matched companion pairing"
-llmsOrder: 55
+llmsOrder: 60
 ---
 
 ## Why mixed horizontal + vertical setups break standard multi-monitor wallpapers

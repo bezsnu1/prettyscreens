@@ -8,7 +8,7 @@ group: "Desktop"
 badge: "21:9 · 6 min"
 indexTitle: "3440×1440 vs 3840×1600 Ultrawide Wallpaper Comparison"
 summary: "Aspect ratio math (2.39:1 vs 2.40:1), why 3840×1600 downscales cleanly to 3440×1440 with zero blur, and how to pick sharp wallpapers for 34-inch QD-OLED and 38-inch IPS ultrawides."
-order: 101
+order: 108
 articleClass: "prose guide-article"
 article:
   headline: "3440×1440 vs 3840×1600 Ultrawide Wallpapers: Exact Aspect Ratios, Scaling Math, and Sharpness Guide"
@@ -48,7 +48,7 @@ picks:
   limit: 6
 llmsTitle: "3440×1440 vs 3840×1600 Ultrawide Wallpaper Comparison"
 llmsSummary: "Technical comparison of 34-inch 3440×1440 vs 38-inch 3840×1600 21:9 ultrawide wallpapers covering scaling direction, 110 PPI clarity, and QD-OLED vs IPS composition"
-llmsOrder: 53
+llmsOrder: 58
 ---
 
 ## Exact pixel, aspect-ratio, and PPI comparison across 21:9 monitors
