@@ -61,6 +61,7 @@ if (root) {
   const fileInput = document.getElementById('cc-file') as HTMLInputElement | null;
   const uploadBtn = document.getElementById('cc-upload-btn') as HTMLButtonElement | null;
   const resetBtn = document.getElementById('cc-reset-btn') as HTMLButtonElement | null;
+  const rgbLink = document.getElementById('cc-rgb-link') as HTMLAnchorElement | null;
   const presetBar = document.getElementById('cc-presets');
   const screensEditor = document.getElementById('cc-screens-editor');
   const addMonitorBtn = document.getElementById('cc-add-monitor') as HTMLButtonElement | null;
@@ -599,7 +600,24 @@ if (root) {
     }
   };
 
-  const loadImageSource = (srcUrl: string, slug: string, title: string, fallbackUrl?: string) => {
+  const updateRgbBridge = (isLocal: boolean) => {
+    if (!rgbLink) return;
+    if (!isLocal && currentSlug) {
+      rgbLink.href = `/tools/desk-rgb-theme-matcher/?slug=${encodeURIComponent(currentSlug)}`;
+      rgbLink.title = `Match Desk RGB LEDs & OS Theme to ${currentTitle}`;
+    } else {
+      rgbLink.href = '/tools/desk-rgb-theme-matcher/';
+      rgbLink.title = 'Open Desk RGB & OS Theme Matcher';
+    }
+  };
+
+  const loadImageSource = (
+    srcUrl: string,
+    slug: string,
+    title: string,
+    fallbackUrl?: string,
+    isLocal = false,
+  ) => {
     const seq = ++loadSeq;
     setStatus(`Loading ${title}…`);
     const im = new Image();
@@ -609,13 +627,14 @@ if (root) {
       currentImg = im;
       currentSlug = slug;
       currentTitle = title;
+      updateRgbBridge(isLocal);
       renderCanvas();
       setStatus('Drag preview to pan · Scroll to zoom · Everything stays in your browser.');
     };
     im.onerror = () => {
       if (seq !== loadSeq) return;
       if (fallbackUrl && fallbackUrl !== srcUrl) {
-        loadImageSource(fallbackUrl, slug, title);
+        loadImageSource(fallbackUrl, slug, title, undefined, isLocal);
       } else {
         setStatus('Could not load that image (try another wallpaper or upload a local file).');
       }
@@ -631,7 +650,7 @@ if (root) {
     const url = URL.createObjectURL(file);
     objectUrls.push(url);
     const cleanName = file.name.replace(/\.[^.]+$/, '') || 'local-photo';
-    loadImageSource(url, cleanName, file.name);
+    loadImageSource(url, cleanName, file.name, undefined, true);
   };
 
   // Interactive Canvas Pointer Drag-Pan + Wheel Zoom
@@ -944,14 +963,40 @@ if (root) {
     for (const u of objectUrls) URL.revokeObjectURL(u);
   });
 
-  // Boot initial studio state
-  updatePresetButtons();
-  syncControlReadouts();
-  renderScreensEditor();
-  renderPickerCards(initialSamples, `Showing ${initialSamples.length} curated picks — type to search all 786 wallpapers`);
-  if (initialSamples[0]) {
-    loadImageSource(initialSamples[0].full, initialSamples[0].slug, initialSamples[0].title, initialSamples[0].thumb);
-  } else {
-    renderCanvas();
-  }
+  // Boot initial studio state (supporting deep-links like ?slug=<wallpaper-slug> from Desk RGB Matcher)
+  const bootStudio = async () => {
+    updatePresetButtons();
+    syncControlReadouts();
+    renderScreensEditor();
+    renderPickerCards(initialSamples, `Showing ${initialSamples.length} curated picks — type to search all 786 wallpapers`);
+
+    const slugParam = new URLSearchParams(window.location.search).get('slug')?.trim() || '';
+    if (slugParam) {
+      const direct = initialSamples.find((s) => s.slug === slugParam);
+      if (direct) {
+        loadImageSource(direct.full, direct.slug, direct.title, direct.thumb, false);
+        return;
+      }
+      await ensureCatalogLoaded();
+      const catalogMatch = fullCatalog?.find((w) => w.slug === slugParam);
+      if (catalogMatch) {
+        loadImageSource(
+          `${imageBase}/wallpapers/${catalogMatch.slug}/${catalogMatch.dl}`,
+          catalogMatch.slug,
+          catalogMatch.title,
+          catalogMatch.thumb,
+          false,
+        );
+        return;
+      }
+    }
+
+    if (initialSamples[0]) {
+      loadImageSource(initialSamples[0].full, initialSamples[0].slug, initialSamples[0].title, initialSamples[0].thumb, false);
+    } else {
+      renderCanvas();
+    }
+  };
+
+  void bootStudio();
 }

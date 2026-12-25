@@ -173,6 +173,7 @@ const jsonLd = [
             <input id="cc-file" type="file" accept="image/*" hidden />
             <button type="button" class="split-pill" id="cc-upload-btn">Upload local image</button>
             <button type="button" class="split-pill" id="cc-reset-btn">Reset framing</button>
+            <a id="cc-rgb-link" class="split-pill cc-rgb-link" href="/tools/desk-rgb-theme-matcher/">Match Desk RGB &amp; Theme →</a>
           </div>
           <span class="am-grade-badge cc-sharp-badge" id="cc-sharpness-badge">Calculating…</span>
         </div>
@@ -353,6 +354,7 @@ const jsonLd = [
       Once your pixel-exact files are exported, follow our platform guides to prevent Windows 11 Span distortion or macOS HiDPI blur across mismatched displays.
     </p>
     <ul class="chips" style="margin-top:0.85rem;">
+      <li><a href="/tools/desk-rgb-theme-matcher/">Desk RGB LED &amp; OS Theme Matcher</a></li>
       <li><a href="/guides/mixed-horizontal-vertical-monitor-wallpaper-windows-11/">Mixed Horizontal + Vertical Setup (Windows 11)</a></li>
       <li><a href="/guides/mixed-resolution-bezel-wallpaper-setup-macos/">Mixed-Resolution &amp; Bezel Setup (macOS)</a></li>
       <li><a href="/resolution/5120x1440/">5120×1440 Dual-Monitor Wallpapers</a></li>
@@ -370,6 +372,10 @@ const jsonLd = [
 </Base>
 
 <style>
+  .cc-rgb-link {
+    text-decoration: none;
+    border-color: rgba(99, 102, 241, 0.55);
+  }
   .cc-preset-bar {
     display: flex;
     flex-wrap: wrap;

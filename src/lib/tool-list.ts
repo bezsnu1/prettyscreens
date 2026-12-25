@@ -100,6 +100,14 @@ const organizer: ToolItem = {
   desc: 'A wallpaper with labeled areas such as Inbox, Projects and To-Do, so the icons on your desktop stay in order.',
   icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16M15 12h6"/>',
 };
+const deskRgbMatcher: ToolItem = {
+  href: '/tools/desk-rgb-theme-matcher/',
+  name: 'Wallpaper-to-Desk RGB & OS Theme Matcher',
+  short: 'Desk RGB & Theme',
+  line: 'Govee, Hue, WLED, OS accent & VS Code match',
+  desc: 'Extract 5 dominant HEX colors and a WCAG-tuned Windows 11/macOS accent, copy Govee, Philips Hue xy, WLED JSON, Razer Chroma, CSS and VS Code theme codes, and pair a matching phone wallpaper.',
+  icon: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><circle cx="7.5" cy="9.5" r="1.4" fill="currentColor"/><circle cx="12" cy="9.5" r="1.4" fill="currentColor"/><circle cx="16.5" cy="9.5" r="1.4" fill="currentColor"/>',
+};
 const palette: ToolItem = {
   href: '/tools/wallpaper-color-palette/',
   name: 'Wallpaper Color Palette',
@@ -120,7 +128,7 @@ const screenSize: ToolItem = {
 export const TOOL_GROUPS: ToolGroup[] = [
   { id: 'make', title: 'Make your own wallpaper', lead: 'Start from our pictures or your own photo.', tools: [maker, quotes, calendar, visionBoard] },
   { id: 'phone', title: 'Check it on your phone', lead: 'See the result before you download it.', tools: [lockScreen, depth, amoled] },
-  { id: 'desk', title: 'Set up your desk', lead: 'For one, two, three or mixed screens.', tools: [customCropper, splitter, organizer, palette, screenSize] },
+  { id: 'desk', title: 'Set up your desk', lead: 'For one, two, three or mixed screens.', tools: [customCropper, deskRgbMatcher, splitter, organizer, palette, screenSize] },
 ];
 
 /** The splitter, already set up for a common desk. */
@@ -132,4 +140,4 @@ export const SPLITTER_SETUPS = [
 ];
 
 /** Header menu. The maker has its own Create button there. */
-export const MENU_TOOLS: ToolItem[] = [customCropper, splitter, lockScreen, calendar, visionBoard, palette, amoled, depth, organizer, screenSize];
+export const MENU_TOOLS: ToolItem[] = [customCropper, deskRgbMatcher, splitter, lockScreen, calendar, visionBoard, palette, amoled, depth, organizer, screenSize];

@@ -58,3 +58,59 @@ Oba poradniki wpisane do kolekcji `src/content/guides/` i zarejestrowane z deter
   - `npm run build` (`check-content.mjs` + `astro build`): **2 046 stron zbudowanych poprawnie**
   - `npm run audit`: **0 broken links, 0 błędów obrazów, 0 błędów JSON-LD i bezpieczeństwa** (Global CSS bez zmian: `36.2 KB`)
   - Skan sekretów: **0 trafień**
+
+---
+
+# Podsumowanie Fali 4 — Wallpaper-to-Desk RGB & OS Theme Matcher (`ag-custom-cropper-tool`)
+
+Kontynuacja na branchu **`ag-custom-cropper-tool`** (100% client-side HTML5 Canvas, zero backendu, zero sekretów, bez wywołań generatora obrazów).
+
+---
+
+## 1. Nowe narzędzie 100% client-side: Wallpaper-to-Desk RGB & OS Theme Matcher
+
+- **URL:** `/tools/desk-rgb-theme-matcher/`
+- **Pliki:**
+  - [`src/lib/desk-rgb-math.ts`](src/lib/desk-rgb-math.ts) — czysty, bezależnościowy silnik color science (0 importów DOM/Astro): ekstrakcja 5 dominujących barw HEX + koloru akcentu, konwersje `HEX ↔ RGB ↔ HSL`, obliczanie współrzędnych chromatycznych CIE 1931 `xy` D65 pod Philips Hue (`rgbToPhilipsHueXy`), pełny kalkulator kontrastu WCAG 2.1 (`wcagContrastRatio`, `pickAccessibleInk`, `tuneOsAccentRgb`), mapowanie natywnego akcentu macOS (`matchMacOsSystemAccent`), generowanie paczki kodów LED/OS/IDE (`buildDeskThemeBundle`, `analyzeRgbaForDeskTheme`) oraz ranking najlepiej dopasowanych tapet pionowych na telefon (`rankMatchingPhoneWallpapers`).
+  - [`src/scripts/desk-rgb-matcher.ts`](src/scripts/desk-rgb-matcher.ts) — interaktywny silnik przeglądarkowy: wizualizator biurka na żywo na HTML5 Canvas (poświata LED na ścianie za monitorem, podświetlenie klawiatury/myszy, pasek zadań w dobranym kolorze akcentu, podgląd topowej dopasowanej tapety na telefon na podstawce), pobieranie karty nastroju `1200×675` PNG, leniwa wyszukiwarka po całym katalogu 786 tapet (`/search-index.json`), drag & drop lokalnych obrazów, obsługa głębokich linków `?slug=` i kopiowanie 1-klikowe.
+  - [`src/pages/tools/desk-rgb-theme-matcher.astro`](src/pages/tools/desk-rgb-theme-matcher.astro) — strona SEO z pełnym JSON-LD (`BreadcrumbList`, `WebApplication`, `HowTo`, `FAQPage`), pulą 90 zróżnicowanych tapet telefonowych do natychmiastowego rankingu offline oraz izolowanym CSS (zero wzrostu `Global CSS`).
+  - [`src/content/tool-copy/tools-desk-rgb-theme-matcher.md`](src/content/tool-copy/tools-desk-rgb-theme-matcher.md) — instrukcja konfiguracji biurka krok po kroku, tabela referencyjna platform i 5 pytań FAQ.
+
+### Kluczowe możliwości narzędzia
+1. **5 dominujących barw HEX + automatyczny akcent:** klikalne próbki z rolą (`Shadow / OLED Base`, `Ambient / Wall Wash`, `Midtone`, `Primary Accent`, `Highlight`), procentowym udziałem w kadrze oraz 1-klikowym kopiowaniem `HEX`, `RGB` i `HSL`.
+2. **Windows 11 / macOS Accent z gwarancją kontrastu WCAG 2.1:**
+   - automatyczna rekomendacja trybu **Dark / Light OS Mode**,
+   - dostrojenie jasności akcentu pod co najmniej **WCAG 2.1 AA (`≥ 4.5:1`)** na docelowym interfejsie + automatyczny dobór koloru tekstu przycisku (`#FFFFFF` lub `#0A0A0C`) z widocznym współczynnikiem kontrastu,
+   - dopasowanie najbliższego natywnego koloru systemowego **macOS** (`Blue`, `Purple`, `Pink`, `Red`, `Orange`, `Yellow`, `Green`, `Graphite`).
+3. **1-klikowe kody pod ekosystemy RGB LED + 3 tryby nastroju (`Balanced Bias`, `Vibrant Gaming`, `Warm Cinema`):**
+   - **Govee** (`R, G, B` + `HEX` + sugerowana jasność `%`),
+   - **Philips Hue** (współrzędne `CIE 1931 xy` + `HEX` + `RGB`),
+   - **WLED** (gotowy payload JSON pod `POST /json/state` z 3 kolorami segmentu i `bri`),
+   - **Razer Chroma / OpenRGB** (Keycap Accent `HEX`/`RGB` + Desk Pad Glow `HEX`/`RGB`).
+4. **Gotowe snippety dla programistów:**
+   - zmienne **CSS `:root`** (`--desk-bg`, `--desk-surface`, `--desk-text`, `--desk-accent`, `--desk-accent-ink`, `--desk-led-ambient`, `--desk-led-key`, `--desk-highlight`),
+   - gotowy blok **VS Code `workbench.colorCustomizations`** do wklejenia w `settings.json`.
+5. **Dopasowanie tapety na telefon z galerii:** ranking top 4 pionowych tapet z katalogu PrettyScreens według ważonej odległości RGB (45% Accent, 35% Ambient, 20% Shadow) oraz spójności trybu ciemnego/AMOLED.
+
+---
+
+## 2. Integracja z nawigacją i Custom Multi-Monitor Studio
+
+- **Nawigacja:** dodano narzędzie do [`src/lib/tool-list.ts`](src/lib/tool-list.ts) (grupa `desk` + `MENU_TOOLS`), [`src/components/ToolsSwitcher.astro`](src/components/ToolsSwitcher.astro) (11 narzędzi) oraz linki krzyżowe w [`src/pages/tools/wallpaper-color-palette.astro`](src/pages/tools/wallpaper-color-palette.astro).
+- **Dwukierunkowy mostek z Custom Multi-Monitor Studio (`/tools/multi-monitor-cropper/`):**
+  - przycisk **„Match Desk RGB & Theme →”** w [`src/pages/tools/multi-monitor-cropper.astro`](src/pages/tools/multi-monitor-cropper.astro) i [`src/scripts/custom-cropper.ts`](src/scripts/custom-cropper.ts) przekazuje aktywny `?slug=<wallpaper>` wprost do Desk RGB Matcher,
+  - przyciski **„Open in Multi-Monitor Studio →”** i **„Crop Pair →”** na `/tools/desk-rgb-theme-matcher/` otwierają wybraną tapetę wprost w Multi-Monitor Studio dzięki nowej obsłudze `?slug=` przy starcie `custom-cropper.ts`.
+
+---
+
+## 3. Testy jednostkowe i końcowa weryfikacja Fali 4
+
+- **Nowy zestaw testów:** [`test/desk-rgb-math.test.mjs`](test/desk-rgb-math.test.mjs) — **10 testów jednostkowych** pokrywających round-trip `HEX ↔ RGB ↔ HSL`, dokładne współczynniki i klasy kontrastu WCAG 2.1 (`AAA`/`AA`/`Fail`), strojenie akcentu OS do WCAG AA `≥ 4.5:1`, konwersję Philips Hue CIE 1931 `xy` + fallback D65 dla `#000000`, mapowanie 8 akcentów macOS, pełną ekstrakcję z syntetycznych buforów RGBA (ciemnych i jasnych), poprawność JSON WLED i VS Code, 3 tryby LED, ranking tapet na telefon oraz integrację nawigacji.
+- **Zaktualizowany test nawigacji:** [`test/adsense-readiness.test.mjs`](test/adsense-readiness.test.mjs) (11 linków w `ToolsSwitcher.astro` + weryfikacja użycia na `desk-rgb-theme-matcher.astro`).
+- **Wyniki pełnego pipeline'u weryfikacji:**
+  - `npm run check` (`astro check`): **0 błędów**
+  - `npm test`: **209/209 testów PASS, 0 FAIL**
+  - `npm run build` (`check-content.mjs` + `astro build`): **2 047 stron zbudowanych poprawnie**
+  - `npm run audit`: **0 broken links, 0 błędów obrazów, 0 błędów JSON-LD i bezpieczeństwa** (Global CSS bez zmian: `36.2 KB`)
+  - Skan sekretów: **0 trafień**
+
