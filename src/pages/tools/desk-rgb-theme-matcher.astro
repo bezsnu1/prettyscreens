@@ -1,0 +1,682 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import '../../styles/tools.css';
+import ToolsSwitcher from '../../components/ToolsSwitcher.astro';
+import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
+import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
+import { SITE } from '../../site.config.mjs';
+import { curateOrder, getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
+
+const browse = curateOrder(
+  (await getBrowseWallpapers()).filter((w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w)),
+);
+
+const largestFile = (w: (typeof browse)[number]) =>
+  img([...w.data.downloads].sort((a, b) => b.width * b.height - a.width * a.height)[0].file);
+
+// Curate 16 color-diverse desktop/ultrawide starter picks
+const landscapePool = browse.filter((w) => w.data.orientation === 'landscape');
+const duals = landscapePool.filter((w) => w.data.width / Math.max(1, w.data.height) >= 3.0).slice(0, 4);
+const ultrawides = landscapePool
+  .filter((w) => {
+    const r = w.data.width / Math.max(1, w.data.height);
+    return r >= 2.0 && r < 3.0;
+  })
+  .slice(0, 4);
+const fourK = landscapePool.filter((w) => w.data.width >= 3840 && w.data.height >= 2160).slice(0, 8);
+
+const seen = new Set<string>();
+const curated = [...fourK, ...ultrawides, ...duals]
+  .filter((w) => {
+    if (seen.has(w.id)) return false;
+    seen.add(w.id);
+    return true;
+  })
+  .slice(0, 16);
+
+const gallerySamples = curated.map((w) => ({
+  slug: w.id,
+  title: w.data.title,
+  thumb: img(w.data.thumb),
+  full: largestFile(w),
+  color: w.data.color,
+  width: w.data.width,
+  height: w.data.height,
+}));
+
+// Compact pool of up to 90 diverse active portrait phone wallpapers with their true 5-color palettes
+// so phone matching runs instantaneously offline with zero extra API requests.
+const phoneCandidates = browse
+  .filter((w) => w.data.orientation === 'portrait')
+  .slice(0, 90)
+  .map((w) => ({
+    slug: w.id,
+    title: w.data.title,
+    thumb: img(w.data.thumb),
+    color: w.data.color,
+    palette: (w.data.palette || []).slice(0, 5),
+    category: w.data.category,
+    tags: (w.data.tags || []).slice(0, 4),
+  }));
+
+const imageBase = (import.meta.env.PUBLIC_IMAGE_BASE || SITE.imageBase || '').replace(/\/+$/, '');
+const seoEntry = (await getEntry('toolCopy', 'tools-desk-rgb-theme-matcher'))!;
+const faqs = seoEntry.data.faqs;
+
+const ogImage = curated[0]?.data.preview ? img(curated[0].data.preview) : '/og-create.png';
+const pageUrl = new URL('/tools/desk-rgb-theme-matcher/', Astro.site).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Tools', item: new URL('/tools/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'Desk RGB & OS Theme Matcher', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Wallpaper-to-Desk RGB & OS Theme Matcher',
+    url: pageUrl,
+    description: seoEntry.data.description,
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires HTML5 Canvas support',
+    isAccessibleForFree: true,
+    featureList: [
+      '100% client-side HTML5 Canvas 5-color dominant palette and accent extractor',
+      'WCAG 2.1 AA/AAA verified Windows 11 and macOS accent color recommendations',
+      '1-click RGB LED codes for Govee, Philips Hue CIE 1931 xy, WLED JSON API, and Razer Chroma / OpenRGB',
+      'Live Desk Setup visualizer with monitor wall-wash glow, keyboard LEDs, and matched phone preview',
+      'Ready-to-paste CSS :root custom properties and VS Code workbench.colorCustomizations snippets',
+      'Automatic best-matching portrait phone wallpaper recommender from the PrettyScreens gallery',
+    ],
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: 'How to Match Desk RGB LEDs, OS Accent, and VS Code Theme to Your Wallpaper',
+    description: 'Extract 5 dominant colors from any wallpaper locally in your browser to synchronize desk lighting, OS chrome, code editor themes, and your phone lock screen.',
+    step: [
+      {
+        '@type': 'HowToStep',
+        name: 'Select a gallery wallpaper or upload your own image',
+        text: 'Choose from curated 4K and ultrawide picks, search all 786 PrettyScreens wallpapers, or drop a local PNG, JPG, WebP, or AVIF image onto the desk preview.',
+      },
+      {
+        '@type': 'HowToStep',
+        name: 'Choose a desk lighting mood',
+        text: 'Pick Balanced Bias, Vibrant Gaming, or Warm Cinema to tune LED saturation and brightness for your room.',
+      },
+      {
+        '@type': 'HowToStep',
+        name: 'Copy OS Accent, RGB LED, and IDE theme codes',
+        text: 'Click once to copy WCAG-verified Windows 11 and macOS accent HEX codes, Govee RGB, Philips Hue xy, WLED JSON, Razer Chroma values, or CSS and VS Code theme snippets.',
+      },
+      {
+        '@type': 'HowToStep',
+        name: 'Pair with a matching phone wallpaper',
+        text: 'Download one of the top color-matched portrait phone wallpapers or open the wallpaper directly in the Custom Multi-Monitor Studio.',
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base
+  title={seoEntry.data.title}
+  description={seoEntry.data.description}
+  image={ogImage}
+  imageAlt="PrettyScreens Wallpaper-to-Desk RGB and OS Theme Matcher"
+  jsonLd={jsonLd}
+>
+  <ToolsSwitcher current="/tools/desk-rgb-theme-matcher/" />
+
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/tools/">Tools</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Desk RGB &amp; OS Theme Matcher</span>
+  </nav>
+
+  <header class="tool-head tool-head-compact">
+    <div class="tool-head-copy">
+      <h1>{seoEntry.data.h1}</h1>
+      <p class="tool-lead">{seoEntry.data.lead}</p>
+    </div>
+    <span class="tool-privacy-note">100% browser Canvas · Zero server upload · Free</span>
+  </header>
+
+  <section
+    id="desk-rgb-app"
+    class="vb-app dr-app"
+    data-samples={JSON.stringify(gallerySamples)}
+    data-phones={JSON.stringify(phoneCandidates)}
+    data-image-base={imageBase}
+    aria-label="Wallpaper-to-Desk RGB and OS Theme Matcher"
+  >
+    <div class="dr-top-bar">
+      <div class="dr-mood-group" id="dr-mood-group" role="group" aria-label="RGB LED lighting mood">
+        <button type="button" class="split-pill" data-dr-mood="balanced" aria-pressed="true">Balanced Bias LED</button>
+        <button type="button" class="split-pill" data-dr-mood="vibrant" aria-pressed="false">Vibrant Gaming RGB</button>
+        <button type="button" class="split-pill" data-dr-mood="warm-cinema" aria-pressed="false">Warm Cinema Glow</button>
+      </div>
+      <div class="dr-top-actions">
+        <button type="button" class="split-pill" id="dr-copy-summary">Copy Full Setup Spec</button>
+        <a id="dr-cropper-link" class="split-pill dr-bridge-link" href="/tools/multi-monitor-cropper/">Open in Multi-Monitor Studio →</a>
+      </div>
+    </div>
+
+    <div class="vb-workspace dr-workspace">
+      <div class="vb-stage-col">
+        <div class="vb-stage-bar">
+          <div class="vb-stage-actions">
+            <input id="dr-file" type="file" accept="image/*" hidden />
+            <button type="button" class="split-pill" id="dr-upload-btn">Upload local image</button>
+            <button type="button" class="btn split-pill-sm" id="dr-download-card">Download Desk Mood Card (.PNG)</button>
+          </div>
+          <span class="am-grade-badge dr-mode-pill" id="dr-mode-pill">Analyzing…</span>
+        </div>
+
+        <div class="vb-stage dr-stage" id="dr-stage">
+          <canvas
+            id="dr-canvas"
+            class="vb-canvas dr-canvas"
+            width="920"
+            height="460"
+            role="img"
+            aria-label="Live desk setup visualizer showing monitor wallpaper, ambient LED wall glow, backlit keyboard, and matched phone wallpaper"
+          ></canvas>
+          <div class="vb-stage-foot">
+            <span id="dr-source-meta">Loading wallpaper…</span>
+            <span class="muted">Drop any PNG, JPG, WebP, or AVIF onto the desk preview</span>
+          </div>
+        </div>
+
+        <div class="dr-swatches" id="dr-swatches" aria-label="5 dominant HEX colors and accent"></div>
+
+        <div class="dr-snippets-grid" aria-label="CSS and VS Code theme snippets">
+          <div class="vb-card dr-snippet-card">
+            <div class="dr-snippet-head">
+              <h2>CSS <code>:root</code> Theme Tokens</h2>
+              <button type="button" class="split-pill" id="dr-copy-css">Copy CSS</button>
+            </div>
+            <pre class="dr-code" id="dr-css-code">Extracting CSS variables…</pre>
+          </div>
+
+          <div class="vb-card dr-snippet-card">
+            <div class="dr-snippet-head">
+              <h2>VS Code <code>settings.json</code></h2>
+              <button type="button" class="split-pill" id="dr-copy-vscode">Copy VS Code JSON</button>
+            </div>
+            <pre class="dr-code" id="dr-vscode-code">Extracting VS Code theme…</pre>
+          </div>
+        </div>
+      </div>
+
+      <aside class="vb-controls dr-controls" aria-label="OS accents and RGB LED ecosystem codes">
+        <div class="vb-card">
+          <h2 class="dr-side-title">Windows 11 &amp; macOS Accent (WCAG 2.1)</h2>
+          <div id="dr-os-card" class="dr-os-card"></div>
+        </div>
+
+        <div class="vb-card">
+          <h2 class="dr-side-title">1-Click RGB LED Strip &amp; Peripheral Codes</h2>
+          <div id="dr-led-grid" class="dr-led-grid"></div>
+          <p class="split-status" id="dr-status" aria-live="polite">Your images never leave this device.</p>
+        </div>
+      </aside>
+    </div>
+
+    <div class="vb-card dr-phone-section" aria-labelledby="dr-phone-heading">
+      <div class="dr-phone-head">
+        <div>
+          <h2 id="dr-phone-heading">Best-Matching Phone Wallpapers from PrettyScreens</h2>
+          <span class="muted">Ranked locally by weighted Accent, Wall Wash &amp; Shadow harmony + OLED mood coherence</span>
+        </div>
+        <a class="split-pill" href="/phone/">Browse All Phone Wallpapers →</a>
+      </div>
+      <div id="dr-phone-matches" class="dr-phone-grid"></div>
+    </div>
+
+    <div class="vb-picker">
+      <div class="vb-picker-head dr-picker-head">
+        <div>
+          <h2>Pick any wallpaper from the PrettyScreens gallery</h2>
+          <span class="muted" id="dr-picker-count">Showing 16 curated picks — type to search all 786 wallpapers</span>
+        </div>
+        <div class="dr-search-controls">
+          <input
+            id="dr-gallery-search"
+            type="search"
+            class="dr-input dr-search-in"
+            placeholder="Search all 786 wallpapers (e.g. neon, forest, amoled)…"
+            aria-label="Search PrettyScreens wallpaper gallery"
+          />
+          <select id="dr-gallery-filter" class="dr-select" aria-label="Filter gallery by aspect ratio">
+            <option value="all">All formats</option>
+            <option value="4k">4K Desktop</option>
+            <option value="ultrawide">Ultrawide 21:9</option>
+            <option value="dual">Dual 32:9</option>
+            <option value="phone">Phone Portrait</option>
+          </select>
+        </div>
+      </div>
+      <div class="vb-picker-grid" id="dr-picker-grid"></div>
+    </div>
+  </section>
+
+  <GuideQuickAnswer text="Drop any wallpaper or pick one from the PrettyScreens gallery to extract 5 dominant HEX colors and an automatically WCAG-tuned OS accent locally in your browser. Copy 1-click RGB codes for Govee, Philips Hue (CIE xy), WLED JSON API, Razer Chroma, CSS :root tokens, and VS Code themes, then pair your desk with the best-matching phone wallpaper." />
+
+  <section class="tools-section prose" aria-labelledby="dr-links-heading">
+    <h2 id="dr-links-heading">Complete your desk setup</h2>
+    <p>
+      Pair your matched RGB lighting and OS theme with pixel-exact multi-monitor cropping, OLED black verification, and eye-comfort guides.
+    </p>
+    <ul class="chips" style="margin-top:0.85rem;">
+      <li><a href="/tools/multi-monitor-cropper/">Custom Multi-Monitor Studio &amp; Bezel Cropper</a></li>
+      <li><a href="/tools/wallpaper-color-palette/">Simple 5-Color Swatch Extractor</a></li>
+      <li><a href="/tools/amoled-black-checker/">AMOLED True-Black Checker</a></li>
+      <li><a href="/guides/mixed-horizontal-vertical-monitor-wallpaper-windows-11/">Mixed Monitor Setup (Windows 11)</a></li>
+      <li><a href="/guides/mixed-resolution-bezel-wallpaper-setup-macos/">Mixed-Resolution Setup (macOS)</a></li>
+      <li><a href="/guides/match-accent-color-to-wallpaper/">Match Accent Color to Wallpaper Guide</a></li>
+      <li><a href="/tools/">All Free Browser Tools</a></li>
+    </ul>
+  </section>
+
+  <ToolSeoArticle entry={seoEntry} faqId="faq-desk-rgb-theme-matcher" />
+
+  <script>
+    import '../../scripts/desk-rgb-matcher';
+  </script>
+</Base>
+
+<style>
+  .dr-top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+  .dr-mood-group,
+  .dr-top-actions,
+  .dr-search-controls,
+  .dr-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .dr-bridge-link {
+    text-decoration: none;
+    border-color: rgba(99, 102, 241, 0.55);
+  }
+  .dr-stage.is-drop-over {
+    outline: 2px dashed var(--accent, #6366f1);
+    outline-offset: 4px;
+  }
+  .dr-canvas {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+  }
+  .dr-mode-pill[data-mode='dark'] {
+    border-color: rgba(129, 140, 248, 0.5);
+    color: #c7d2fe;
+  }
+  .dr-mode-pill[data-mode='light'] {
+    border-color: rgba(251, 191, 36, 0.55);
+    color: #fde68a;
+  }
+  .dr-swatches {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.55rem;
+    margin-top: 0.9rem;
+  }
+  .dr-app :global(.dr-swatch) {
+    display: grid;
+    gap: 0.35rem;
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+    border-radius: 10px;
+    padding: 0.35rem;
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .dr-app :global(.dr-swatch.is-accent) {
+    border-color: rgba(129, 140, 248, 0.7);
+    box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.35);
+  }
+  .dr-app :global(.dr-swatch-chip) {
+    border: 0;
+    border-radius: 7px;
+    padding: 0.7rem 0.55rem;
+    min-height: 82px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    text-align: left;
+    cursor: pointer;
+    width: 100%;
+  }
+  .dr-app :global(.dr-swatch-role) {
+    font-size: 0.68rem;
+    font-weight: 600;
+    opacity: 0.9;
+    line-height: 1.2;
+  }
+  .dr-app :global(.dr-swatch-hex) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.88rem;
+    letter-spacing: 0.02em;
+  }
+  .dr-app :global(.dr-swatch-share) {
+    font-size: 0.7rem;
+    opacity: 0.82;
+  }
+  .dr-app :global(.dr-swatch-meta) {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .dr-app :global(.dr-mini-copy) {
+    background: transparent;
+    color: var(--muted, #9ca3af);
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+    border-radius: 6px;
+    padding: 0.22rem 0.38rem;
+    font-size: 0.68rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dr-app :global(.dr-mini-copy:hover) {
+    color: var(--text, #f3f4f6);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+  .dr-side-title {
+    margin: 0 0 0.7rem;
+    font-size: 0.98rem;
+  }
+  .dr-os-card,
+  .dr-led-grid {
+    display: grid;
+    gap: 0.65rem;
+  }
+  .dr-app :global(.dr-os-row) {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.65rem;
+    border-radius: 9px;
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .dr-app :global(.dr-os-info) {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .dr-app :global(.dr-os-title) {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .dr-app :global(.dr-dot) {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    display: inline-block;
+  }
+  .dr-app :global(.dr-dot-sm) {
+    width: 14px;
+    height: 14px;
+    margin-left: -6px;
+  }
+  .dr-app :global(.dr-mono) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.77rem;
+    color: var(--muted, #9ca3af);
+    word-break: break-all;
+  }
+  .dr-app :global(.dr-btn-row) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .dr-app :global(.dr-wcag-strip) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .dr-app :global(.dr-wcag-pill) {
+    font-size: 0.72rem;
+    padding: 0.2rem 0.48rem;
+    border-radius: 999px;
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+  }
+  .dr-app :global(.dr-wcag-pill[data-tone='aaa']) {
+    border-color: rgba(34, 197, 94, 0.55);
+    color: #86efac;
+  }
+  .dr-app :global(.dr-wcag-pill[data-tone='aa']) {
+    border-color: rgba(56, 189, 248, 0.55);
+    color: #7dd3fc;
+  }
+  .dr-app :global(.dr-wcag-pill[data-tone='warn']) {
+    border-color: rgba(245, 158, 11, 0.5);
+    color: #fcd34d;
+  }
+  .dr-app :global(.dr-led-card) {
+    padding: 0.65rem;
+    border-radius: 9px;
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+    background: rgba(255, 255, 255, 0.02);
+    display: grid;
+    gap: 0.35rem;
+  }
+  .dr-app :global(.dr-led-top) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .dr-app :global(.dr-led-dots) {
+    display: flex;
+    align-items: center;
+  }
+  .dr-app :global(.dr-led-title) {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .dr-app :global(.dr-led-main) {
+    color: var(--text, #f3f4f6);
+  }
+  .dr-app :global(.dr-led-sub) {
+    font-size: 0.74rem;
+    color: var(--muted, #9ca3af);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dr-app :global(.dr-led-copy) {
+    justify-self: start;
+    margin-top: 0.15rem;
+  }
+  .dr-snippets-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin-top: 0.95rem;
+  }
+  .dr-snippet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.55rem;
+  }
+  .dr-snippet-head h2 {
+    margin: 0;
+    font-size: 0.92rem;
+  }
+  .dr-code {
+    margin: 0;
+    padding: 0.65rem;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.74rem;
+    line-height: 1.48;
+    overflow-x: auto;
+    max-height: 230px;
+    color: #e5e7eb;
+  }
+  .dr-phone-section {
+    margin-top: 1.15rem;
+  }
+  .dr-phone-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-bottom: 0.85rem;
+  }
+  .dr-phone-head h2 {
+    margin: 0 0 0.2rem;
+    font-size: 1.05rem;
+  }
+  .dr-phone-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+  .dr-app :global(.dr-phone-card) {
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.02);
+    display: flex;
+    flex-direction: column;
+  }
+  .dr-app :global(.dr-phone-thumb) {
+    position: relative;
+    display: block;
+    aspect-ratio: 9 / 14;
+    overflow: hidden;
+  }
+  .dr-app :global(.dr-phone-thumb img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .dr-app :global(.dr-match-badge) {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    padding: 0.2rem 0.52rem;
+    border-radius: 999px;
+    background: rgba(9, 11, 16, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #f9fafb;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  .dr-app :global(.dr-phone-body) {
+    padding: 0.65rem;
+    display: grid;
+    gap: 0.35rem;
+    flex: 1;
+  }
+  .dr-app :global(.dr-phone-title) {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.3;
+  }
+  .dr-app :global(.dr-phone-title a) {
+    color: inherit;
+    text-decoration: none;
+  }
+  .dr-app :global(.dr-phone-reason) {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--muted, #9ca3af);
+  }
+  .dr-app :global(.dr-phone-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: auto;
+    padding-top: 0.3rem;
+  }
+  .dr-app :global(.dr-phone-actions a) {
+    text-decoration: none;
+    font-size: 0.74rem;
+  }
+  .dr-picker-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 0.75rem;
+  }
+  .dr-input,
+  .dr-select {
+    background: var(--bg, #0d0f14);
+    color: var(--text, #f3f4f6);
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.16));
+    border-radius: 7px;
+    padding: 0.36rem 0.5rem;
+    font-size: 0.84rem;
+    min-width: 0;
+  }
+  .dr-search-in {
+    min-width: 230px;
+  }
+  @media (max-width: 960px) {
+    .dr-swatches {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .dr-snippets-grid {
+      grid-template-columns: 1fr;
+    }
+    .dr-phone-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 560px) {
+    .dr-swatches {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .dr-phone-grid {
+      grid-template-columns: 1fr;
+    }
+    .dr-search-in {
+      min-width: 0;
+      width: 100%;
+    }
+  }
+</style>
