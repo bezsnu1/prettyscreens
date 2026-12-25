@@ -1,3 +1,4 @@
+import { setToolWallpaper } from './tool-wallpaper';
 import { type PaletteSwatch } from '../lib/color-palette-math';
 import {
   analyzeRgbaForDeskTheme,
@@ -1040,6 +1041,7 @@ if (root) {
         return;
       }
       currentImg = im;
+      setToolWallpaper(localFile ? undefined : slug, im.naturalHeight > im.naturalWidth);
       currentSlug = slug;
       currentTitle = title;
       isLocalUpload = localFile;

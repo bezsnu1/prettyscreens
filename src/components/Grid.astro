@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import CollectionScreen from './CollectionScreen.astro';
 import WallpaperCard from './WallpaperCard.astro';
 import Ad from './Ad.astro';
 import { ADSENSE_CLIENT, COLOR_META, curateOrder, familyOf, titleCase, type ColorFamily } from '../lib/utils';
@@ -14,6 +15,7 @@ import type { ScreenProfile } from '../lib/tools-math';
 interface Props {
   items: CollectionEntry<'wallpapers'>[];
   filterable?: boolean;
+  collectionScreens?: boolean;
   pageSize?: number;
   /** With `deviceDefault`: cards per page for each screen type (falls back to `pageSize`). */
   pageSizes?: Partial<Record<ScreenProfile, number>>;
@@ -84,9 +86,10 @@ const perScreen = (text: (screen: ScreenProfile) => string | number) =>
 const countOn = (screen: ScreenProfile, list = rawItems) => list.filter((wp) => screenBucketOf(wp) === screen).length;
 const screenCountText = (s: ScreenProfile) => countText(Math.min(bucketCounts.get(s) ?? 0, pageSizes?.[s] ?? pageSize), countOn(s));
 
-// What an option is offered for: the screen type on Home, the orientation elsewhere (grid.ts hides the rest).
+// What an option is offered for: the screen type on Home and collections, the orientation elsewhere (grid.ts hides the rest).
+const { collectionScreens } = Astro.props;
 const availableOn = (list: typeof rawItems) =>
-  [...new Set(list.map((w) => (deviceDefault ? screenBucketOf(w) : w.data.orientation)))].join(' ');
+  [...new Set(list.map((w) => (deviceDefault || collectionScreens ? screenBucketOf(w) : w.data.orientation)))].join(' ');
 const pathKey = Astro.url.pathname.replace(/[^a-z0-9]+/gi, '-').replace(/(^-|-$)/g, '') || 'home';
 const gridId = `grid-${pathKey}-${idKey ? `${idKey}-` : ''}${items.length}`;
 
@@ -177,12 +180,12 @@ const availableSeasons = SEASONS.map((s) => {
   };
 }).filter((s) => s.count >= 3 && s.count < rawItems.length);
 
-const showOrientFilter = availableOrientations.length > 1 && !hideDevice;
+const showOrientFilter = !collectionScreens && availableOrientations.length > 1 && !hideDevice;
 // Only a simple "4K only" switch, and only when some (not all) wallpapers are 4K.
 const show4kOnly = availableResolutions.includes('4K') && availableResolutions.length > 1;
 const showColorFilter = availableColors.length > 1;
 const showCategoryFilter = availableCategories.length > 1;
-const showAspectFilter = availableAspects.length > 0 && !deviceDefault;
+const showAspectFilter = !collectionScreens && availableAspects.length > 0 && !deviceDefault;
 const showToneFilter = availableTones.length === 2;
 const showSeasonFilter = availableSeasons.length >= 2;
 const hasDrawerFilters =
@@ -220,6 +223,9 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
   data-all-mask={scope?.mask}
 >
   <slot name="quick-formats" />
+  {collectionScreens && (
+    <CollectionScreen counts={Object.fromEntries(SCREENS.map(s => [s, countOn(s)]))} />
+  )}
   {filterable && items.length > 0 && (
     <div class:list={['fbar-wrap', stickyBar && 'is-sticky']} role="region" aria-label="Sort and filter wallpapers">
       <div class="fbar">

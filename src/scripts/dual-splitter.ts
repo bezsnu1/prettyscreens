@@ -1,3 +1,4 @@
+import { setToolWallpaper } from './tool-wallpaper';
 import {
   analyzeScreenMetrics,
   buildHowToSetWallpaperTxt,
@@ -553,6 +554,7 @@ if (root) {
       if (isObjectUrl) currentUrl = src;
       currentImg = im;
       currentIsCatalog = !isObjectUrl;
+      setToolWallpaper(isObjectUrl ? undefined : slug, im.naturalHeight > im.naturalWidth);
       currentSlug = sanitizeDownloadFilename(slug, 'dual-monitor');
       if (sourceMetaEl) {
         sourceMetaEl.textContent = `Source: ${im.naturalWidth}×${im.naturalHeight} px`;

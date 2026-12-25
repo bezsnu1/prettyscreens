@@ -1,3 +1,4 @@
+import { setToolWallpaper } from './tool-wallpaper';
 import {
   buildCatalogColorLinks,
   buildDeskLedPreset,
@@ -333,6 +334,7 @@ if (root) {
         return;
       }
       currentImage = im;
+      setToolWallpaper(isLocal ? undefined : slugName, im.naturalHeight > im.naturalWidth);
       currentTitle = label;
       currentSlug = sanitizeDownloadFilename(slugName, 'palette');
       if (!isLocal) urlManager.revokeSlot('upload');

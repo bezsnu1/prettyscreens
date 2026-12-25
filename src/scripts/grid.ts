@@ -31,6 +31,14 @@ function initGrid(root: HTMLElement): void {
   const deviceDefault = root.getAttribute('data-device-default') === '1';
 
   const params = new URLSearchParams(window.location.search);
+  const screenSelect = root.querySelector<HTMLSelectElement>('[data-collection-screen]');
+  if (screenSelect) {
+    const legacy = params.get('orient') === 'portrait' ? 'phone'
+      : ({ '21-9': 'ultrawide', '32-9': 'dual', '48-9': 'triple' } as Record<string, string>)[params.get('aspect') || ''];
+    const screen = params.get('screen') || legacy || (params.get('orient') === 'landscape' ? 'desktop' : 'all');
+    screenSelect.value = screen && Array.from(screenSelect.options).some(o => o.value === screen) ? screen : 'all';
+    screenSelect.hidden = false;
+  }
   const detectScreenProfile = (): ScreenProfile => {
     const attr = document.documentElement.getAttribute('data-screen-profile');
     if (isValidScreen(attr)) return attr;
@@ -191,6 +199,7 @@ function initGrid(root: HTMLElement): void {
       next.delete('orient');
     } else {
       setOrDel('orient', orientation, 'all');
+      if (screenSelect) setOrDel('screen', screenSelect.value, 'all');
     }
     setOrDel('aspect', aspect, 'all');
     setOrDel('tone', tone, 'all');
@@ -222,11 +231,15 @@ function initGrid(root: HTMLElement): void {
   // Options are offered per screen type on Home (its tabs), per orientation elsewhere.
   const offeredHere = (btn: HTMLElement): boolean => {
     const on = btn.getAttribute('data-orients');
-    const here = deviceDefault ? screenProfile : orientation;
+    const here = deviceDefault ? screenProfile : screenSelect?.value ?? orientation;
     return here === 'all' || on === null || on.split(' ').includes(here);
   };
 
   const syncButtons = () => {
+    if (screenSelect) {
+      const back = document.querySelector<HTMLAnchorElement>('[data-collection-back]');
+      if (back) back.search = screenSelect.value === 'all' ? '' : '?screen=' + screenSelect.value;
+    }
     orientBtns.forEach((b) => {
       const active = (b.getAttribute('data-filter-orientation') || 'all') === orientation;
       b.classList.toggle('is-active', active);
@@ -290,8 +303,8 @@ function initGrid(root: HTMLElement): void {
     });
     const offeredOnScreen = (buttons: NodeListOf<HTMLElement>, key: string, value: string) =>
       Array.from(buttons).some((b) => b.dataset[key] === value && offeredHere(b));
-    if (deviceDefault && !offeredOnScreen(colorBtns, 'filterColor', colorFamily)) colorFamily = 'all';
-    if (deviceDefault && !offeredOnScreen(catBtns, 'filterCategory', category)) category = 'all';
+    if ((deviceDefault || screenSelect) && !offeredOnScreen(colorBtns, 'filterColor', colorFamily)) colorFamily = 'all';
+    if ((deviceDefault || screenSelect) && !offeredOnScreen(catBtns, 'filterCategory', category)) category = 'all';
     colorBtns.forEach((b) => {
       const active = (b.getAttribute('data-filter-color') || 'all') === colorFamily;
       b.classList.toggle('is-active', active);
@@ -404,6 +417,7 @@ function initGrid(root: HTMLElement): void {
     return allPromise;
   };
   const hasFilter = () =>
+    (!!screenSelect && screenSelect.value !== 'all') ||
     aspect !== 'all' ||
     tone !== 'all' ||
     season !== 'all' ||
@@ -652,7 +666,8 @@ function initGrid(root: HTMLElement): void {
       const cSeasons = card.getAttribute('data-seasons') || '';
       const cLuma = Number(card.getAttribute('data-luma') || 128);
 
-      const matchesOrient = deviceDefault ? cBucket === screenProfile : orientation === 'all' || cOrient === orientation;
+      const matchesOrient = screenSelect ? screenSelect.value === 'all' || cBucket === screenSelect.value :
+        deviceDefault ? cBucket === screenProfile : orientation === 'all' || cOrient === orientation;
       const matchesAspect = deviceDefault ? true : aspect === 'all' || cAspect === aspect;
       const matchesTone =
         tone === 'all' ||
@@ -778,6 +793,7 @@ function initGrid(root: HTMLElement): void {
       }),
     );
 
+  screenSelect?.addEventListener('change', refresh);
   bindFilter(orientBtns, 'data-filter-orientation', () => orientation, (v) => (orientation = v));
   bindFilter(aspectBtns, 'data-filter-aspect', () => aspect, (v) => (aspect = v));
   bindFilter(toneBtns, 'data-filter-tone', () => tone, (v) => (tone = v));

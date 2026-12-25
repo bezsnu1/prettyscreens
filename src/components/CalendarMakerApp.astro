@@ -24,6 +24,7 @@ const largest = (w: Awaited<ReturnType<typeof getMatchingSets>>[number]['desktop
 const sets = await getMatchingSets();
 const backgrounds = PICKS.flatMap((id) => sets.filter((s) => s.desktop.id === id)).map(({ desktop, phone }) => ({
   slug: desktop.id,
+  tallSlug: phone.id,
   title: desktop.data.title,
   thumb: img(desktop.data.thumb),
   wide: largest(desktop),
@@ -113,6 +114,7 @@ const QUICK_SIZES = [
 </div>
 
 <script>
+  import { setToolWallpaper } from '../scripts/tool-wallpaper';
   import { resolveCalendarBgFromIndex, type CalendarSearchIndexItem } from '../lib/calendar-bg';
   import { getSearchIndexUrl } from '../scripts/shared';
   import {
@@ -121,7 +123,7 @@ const QUICK_SIZES = [
     validateLocalImageFile,
   } from '../lib/tool-hardening';
 
-  type Bg = { slug: string; title: string; thumb: string; wide: string; tall: string; color: string };
+  type Bg = { slug: string; tallSlug?: string; title: string; thumb: string; wide: string; tall: string; color: string };
   type StyleId = 'minimal' | 'warm-beige' | 'dark-oled' | 'productivity' | 'botanical';
 
   const app = document.querySelector<HTMLElement>('[data-calendar-app]');
@@ -213,6 +215,10 @@ const QUICK_SIZES = [
         document.fonts.load('600 40px "Inter Variable"'),
       ]).catch(() => {});
       if (target === canvas && mine !== token) return false;
+      if (target === canvas) {
+        const slug = portrait && photo?.tallSlug ? photo.tallSlug : photo?.slug;
+        setToolWallpaper(image && slug !== 'custom-upload' ? slug : undefined, !!image && image.naturalHeight > image.naturalWidth);
+      }
 
       target.width = W;
       target.height = H;

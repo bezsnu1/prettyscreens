@@ -1,0 +1,23 @@
+---
+import type { ScreenProfile } from '../lib/tools-math';
+interface Props { counts?: Partial<Record<ScreenProfile, number>> }
+const { counts } = Astro.props;
+const labels: Record<ScreenProfile, string> = {
+  phone: 'Phone', desktop: 'Desktop', ultrawide: 'Ultrawide', dual: 'Dual monitor', triple: 'Triple monitor'
+};
+---
+<select data-collection-screen aria-label="Screen format" autocomplete="off" hidden>
+  <option value="all">All screens</option>
+  {(Object.keys(labels) as ScreenProfile[]).map(key => (
+    (!counts || counts[key]) ? <option value={key}>{labels[key]}{counts ? ' (' + counts[key] + ')' : ''}</option> : null
+  ))}
+</select>
+<style>
+  select {
+    max-width:100%; min-height:42px; padding:0 12px; border-radius:12px;
+    color:var(--text); background:var(--surface); border:1px solid var(--border-strong);
+    cursor:pointer; font:inherit; font-size:.94rem; font-weight:550;
+  }
+  select:focus-visible {outline:2px solid var(--brand-link); outline-offset:2px}
+  option {background:var(--bg);color:var(--text)}
+</style>

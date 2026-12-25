@@ -1,3 +1,4 @@
+import { setToolWallpaper } from './tool-wallpaper';
 import {
   CROPPER_PRESETS,
   MAX_SCREENS,
@@ -684,6 +685,7 @@ if (root) {
         return;
       }
       currentImg = im;
+      setToolWallpaper(isLocal ? undefined : slug, im.naturalHeight > im.naturalWidth);
       currentSlug = slug;
       currentTitle = title;
       if (!isLocal) urlManager.revokeSlot('upload');

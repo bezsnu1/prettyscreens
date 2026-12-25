@@ -1,4 +1,6 @@
 ---
+import { QUICK_DOCK_TOOLS } from '../lib/tool-dock';
+
 interface Props {
   current: string;
   className?: string;
@@ -13,6 +15,7 @@ const TOOL_LINKS = [
   { href: '/tools/monitor-resolution-finder/', label: 'Screen resolution' },
   { href: '/tools/print-dpi-checker/', label: 'Print DPI' },
   { href: '/tools/dual-monitor-splitter/', label: 'Dual monitor splitter' },
+  { href: '/tools/triple-monitor-splitter/', label: 'Triple monitor splitter' },
   { href: '/tools/lock-screen-preview/', label: 'Lock Screen' },
   { href: '/tools/wallpaper-color-palette/', label: 'Color Palette' },
   { href: '/calendar/', label: 'Calendar 2027' },
@@ -20,7 +23,7 @@ const TOOL_LINKS = [
   { href: '/tools/amoled-black-checker/', label: 'AMOLED Checker' },
   { href: '/tools/desktop-icon-organizer/', label: 'Icon Organizer' },
   { href: '/tools/depth-effect-crop-checker/', label: 'Depth Crop' },
-];
+].map(item => ({...item, tool: QUICK_DOCK_TOOLS.find(t => t.href === item.href)}));
 const tips: Record<string, string[]> = {
   "/tools/dual-monitor-splitter/": [
     "Choose a photo or try the example.",
@@ -92,11 +95,14 @@ const tips: Record<string, string[]> = {
 <div class="tool-nav">
   <details name="tool-navigation">
     <summary>All tools</summary>
-    <nav aria-label="Wallpaper tools">
+    <nav aria-label="Wallpaper tools" data-tool-menu>
+      <span class="handoff-note">A blue dot means your wallpaper goes with you.</span>
       {TOOL_LINKS.map((item) => (
-        <a href={item.href} aria-current={Astro.url.pathname === item.href ? 'page' : undefined}>{item.label}</a>
+        <a href={item.href}
+          data-photo-param={item.tool?.paramMode === 'bg' || item.tool?.paramMode === 'slug' ? item.tool.paramMode : undefined}
+          data-wide-only={item.tool?.landscapeOnlyParam ? 'true' : undefined}
+          aria-current={Astro.url.pathname === item.href ? 'page' : undefined}>{item.label}</a>
       ))}
-      <a href="/tools/triple-monitor-splitter/" aria-current={Astro.url.pathname === '/tools/triple-monitor-splitter/' ? 'page' : undefined}>Triple monitor splitter</a>
       <a href="/tools/">View all tools →</a>
     </nav>
   </details>
@@ -106,16 +112,19 @@ const tips: Record<string, string[]> = {
   </details>
 </div>
 <style>
-  .tool-nav {display:grid;grid-template-columns:1fr auto;align-items:start;gap:0 12px;margin:6px 0}
-  details {display:contents}
-  summary {grid-row:1;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;width:fit-content;color:var(--muted);font-size:.875rem;font-weight:550;list-style:none}
+  .tool-nav {position:relative;padding-top:44px;margin:6px 0}
+  details:last-child summary {right:0;left:auto}
+  summary {position:absolute;top:0;left:0;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;width:fit-content;color:var(--muted);font-size:.875rem;font-weight:550;list-style:none}
   summary::-webkit-details-marker {display:none}
   summary::after {content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 4px 0 0}
   details[open] summary::after {transform:rotate(225deg);margin-top:5px}
   summary:hover, details[open] summary {color:var(--text)}
   nav,ol {grid-column:1/-1;background:var(--surface);border:1px solid var(--border);border-radius:16px;margin:0 0 12px;padding:12px;line-height:1.55;font-size:.92rem}
-  nav {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:4px}
-  a {display:flex;align-items:center;min-height:44px;padding:6px 10px;border-radius:10px;color:var(--text)}
+  .handoff-note {display:none;grid-column:1/-1;color:var(--muted);padding:4px 10px;font-size:.84rem}
+  nav:has([data-carries-photo]) .handoff-note {display:block}
+  a[data-carries-photo]::after {content:"";flex:none;width:7px;height:7px;background:var(--brand-link);border-radius:50%;margin-left:7px}
+  nav {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:4px}
+  a {display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:6px 10px;border-radius:10px;color:var(--text)}
   a:hover,a[aria-current] {background:var(--surface-hover);color:var(--brand-link)}
   ol {padding:12px 20px 12px 40px}
   li {padding:5px}

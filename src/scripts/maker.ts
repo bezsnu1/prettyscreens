@@ -1,3 +1,4 @@
+import { setToolWallpaper } from './tool-wallpaper';
 // Wallpaper Maker 3.0 (components/Maker.astro). Everything runs locally in the browser; nothing is uploaded.
 import { trackHit } from './shared';
 import { paintWithFilter } from '../lib/canvas-filter';
@@ -862,6 +863,8 @@ function init(app: HTMLElement) {
     inkCustomWrap.style.background = isCustomInk ? st.ink : '';
     inkCustomWrap.style.color = isCustomInk ? (hexLuma(st.ink) > 140 ? '#111' : '#fff') : '';
 
+    const wallpaper = bySlug.get(st.bg);
+    setToolWallpaper(wallpaper?.slug, wallpaper?.o === 'portrait');
     press('[data-bg]', 'data-bg', st.bg);
     press('[data-gtype]', 'data-gtype', st.gtype);
     press('[data-font]', 'data-font', st.font);

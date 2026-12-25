@@ -1,3 +1,4 @@
+import { setToolWallpaper } from './tool-wallpaper';
 import {
   applyTrueBlackThreshold,
   buildOffPixelsMask,
@@ -277,6 +278,7 @@ if (root) {
         return;
       }
       currentImage = im;
+      setToolWallpaper(isLocal ? undefined : slugName, im.naturalHeight > im.naturalWidth);
       currentTitle = label;
       currentName = sanitizeDownloadFilename(slugName, 'amoled-wallpaper');
       if (!isLocal) urlManager.revokeSlot('upload');

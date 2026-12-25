@@ -210,7 +210,7 @@ test('trackHit aborts before sendBeacon/fetch when ps_no_track=1 or navigator.we
 
   try {
     Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true });
-    Object.defineProperty(globalThis, 'location', { value: { search: '' }, configurable: true });
+    Object.defineProperty(globalThis, 'location', { value: { search: '', hostname: 'prettyscreens.com' }, configurable: true });
     Object.defineProperty(globalThis, 'fetch', {
       value: async (...args) => {
         fetchCalls.push(args);
@@ -250,8 +250,14 @@ test('trackHit aborts before sendBeacon/fetch when ps_no_track=1 or navigator.we
     assert.equal(beaconCalls.length, 0);
     assert.equal(fetchCalls.length, 0);
 
-    // Clear flag on human browser -> sends beacon
+    // Even a human browsing a branch preview must not send production events.
     storage.removeItem(NO_TRACK_KEY);
+    globalThis.location.hostname = 'wip-sync.example.workers.dev';
+    trackHit('quiet-lake-4k', 'save');
+    assert.equal(beaconCalls.length, 0);
+    assert.equal(fetchCalls.length, 0);
+
+    globalThis.location.hostname = 'prettyscreens.com';
     trackHit('quiet-lake-4k', 'save');
     assert.equal(beaconCalls.length, 1);
     assert.equal(beaconCalls[0][0], '/api/hit');

@@ -1,4 +1,6 @@
 ---
+import CollectionScreen from '../../components/CollectionScreen.astro';
+import { screenBucketOf } from '../../lib/home-gallery-pure';
 import Base from '../../layouts/Base.astro';
 import '../../styles/cat-cards.css';
 import { filterCollectionWallpapers, liveCollections } from '../../lib/collections';
@@ -60,7 +62,12 @@ const cards = live
     const rest = cand.filter((w) => w !== main);
     const thumbs = main ? [main, ...rest.slice(0, 2)] : [];
     thumbs.forEach((w) => used.add(w.id));
-    return { ...col, group: groupFor(col.slug), count: items.length, cover: main, thumbs };
+    const counts: Record<string, number> = { all: items.length };
+    for (const wp of items) {
+      const key = screenBucketOf(wp);
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    return { ...col, counts, group: groupFor(col.slug), count: items.length, cover: main, thumbs };
   })
   .filter((c) => c.count > 0);
 
@@ -85,24 +92,27 @@ const breadcrumbJsonLd = {
   </nav>
 
   <h1>Curated wallpaper collections</h1>
-  <p class="muted prose">
-    Browse hand-picked sets grouped by mood, lighting, and screen style—from OLED pitch-black backgrounds to serene minimalist architecture and Nordic twilight landscapes.
-  </p>
-  <p class="prose">
-    Want your computer and phone to match? See the <a href="/matching/">matching desktop and phone sets</a>.
-  </p>
+  <p class="muted prose">Choose a screen and a style, or explore <a href="/matching/">matching phone and desktop sets</a>.</p>
 
-  <div class="col-filter-bar" role="group" aria-label="Filter collections">
+  <div class="collection-controls">
+    <CollectionScreen />
+    <p role="status" id="collection-status" class="muted"></p>
+    <div class="col-filter-bar" role="group" aria-label="Filter collections">
     {FILTER_TABS.map((t) => (
       <button type="button" class="col-filter-pill" data-col-filter={t.id} aria-pressed={t.id === 'all' ? 'true' : 'false'}>
         {t.label}
       </button>
     ))}
+    </div>
   </div>
+  <p id="collection-empty" hidden>
+    <button class="btn" type="button">Show all collections</button>
+    <a href="/devices/triple-monitor/" hidden>Browse triple monitor wallpapers</a>
+  </p>
 
   <div class="cat-cards" id="collections-grid">
     {cards.map((col) => (
-      <a class="cat-card" data-col-group={col.group} href={`/collections/${col.slug}/`} style={col.cover ? `background-color:${col.cover.data.color}` : undefined}>
+      <a class="cat-card" data-col-group={col.group} data-counts={JSON.stringify(col.counts)} href={`/collections/${col.slug}/`} style={col.cover ? `background-color:${col.cover.data.color}` : undefined}>
         <span style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:2px;position:absolute;inset:0;">
           {col.thumbs[0] && (
             <img
@@ -146,29 +156,62 @@ const breadcrumbJsonLd = {
     ))}
   </div>
 
-  <script is:inline>
-    (() => {
-      const btns = Array.from(document.querySelectorAll('[data-col-filter]'));
-      const cards = Array.from(document.querySelectorAll('#collections-grid [data-col-group]'));
-      btns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const val = btn.getAttribute('data-col-filter') || 'all';
-          btns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-          cards.forEach((c) => {
-            c.hidden = val !== 'all' && c.getAttribute('data-col-group') !== val;
-          });
-        });
-      });
-    })();
+  <script>
+    const picker = document.querySelector<HTMLSelectElement>('[data-collection-screen]')!;
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-col-filter]'));
+    const cards = Array.from(document.querySelectorAll<HTMLAnchorElement>('#collections-grid [data-col-group]'), link => ({
+      link, counts: JSON.parse(link.dataset.counts!) as Record<string, number>,
+      label: link.querySelector<HTMLElement>('.cat-card-count')!,
+    }));
+    const status = document.getElementById('collection-status')!;
+    const empty = document.getElementById('collection-empty')!;
+    const url = new URL(location.href);
+    const requested = url.searchParams.get('screen');
+    if (Array.from(picker.options).some(o => o.value === requested)) picker.value = requested!;
+    let group = tabs.find(t => t.dataset.colFilter === url.searchParams.get('group'))?.dataset.colFilter ?? 'all';
+    function update() {
+      const screen = picker.value;
+      for (const [key, value] of [['group', group], ['screen', screen]]) {
+        if (value === 'all') url.searchParams.delete(key);
+        else url.searchParams.set(key, value);
+      }
+      history.replaceState(history.state, '', url);
+      tabs.forEach(t => t.setAttribute('aria-pressed', String(t.dataset.colFilter === group)));
+      let shown = 0;
+      for (const {link, label, counts} of cards) {
+        const n = counts[screen] ?? 0;
+        link.hidden = !n || (group !== 'all' && link.dataset.colGroup !== group);
+        link.search = screen === 'all' ? '' : '?screen=' + screen;
+        label.textContent = n + (n === 1 ? ' wallpaper' : ' wallpapers');
+        if (!link.hidden) shown++;
+      }
+      empty.hidden = !!shown;
+      empty.querySelector('a')!.hidden = screen !== 'triple';
+      status.textContent = shown ? shown + (shown === 1 ? ' collection' : ' collections') : 'No collections match. Try another screen or style.';
+    }
+    tabs.forEach(t => t.addEventListener('click', () => { group = t.dataset.colFilter!; update(); }));
+    picker.addEventListener('change', update);
+    empty.querySelector('button')!.addEventListener('click', () => {
+      picker.value = group = 'all';
+      update();
+      picker.focus();
+    });
+    picker.hidden = false;
+    update();
   </script>
 </Base>
 
 <style>
+  .collection-controls {display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:1rem 0}
+  #collection-status {font-size:.875rem;margin:0 0 0 auto;order:1}
+  @media(max-width:950px){.col-filter-bar{order:2;width:100%}}
+  #collection-empty a {display:inline-block;margin:12px 0}
+  #collection-empty a[hidden] {display:none}
   .col-filter-bar {
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    margin: 0.9rem 0 1.1rem;
+    margin: 0;
     overflow-x: auto;
     scrollbar-width: none;
     max-width: 100%;
@@ -177,7 +220,7 @@ const breadcrumbJsonLd = {
   .col-filter-bar::-webkit-scrollbar { display: none; }
   .col-filter-pill {
     flex: 0 0 auto;
-    min-height: 34px;
+    min-height: 40px;
     padding: 0.3rem 0.85rem;
     border-radius: 999px;
     border: 1px solid var(--border);

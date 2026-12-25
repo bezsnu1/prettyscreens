@@ -61,7 +61,7 @@ export interface WallpaperPreviewActions {
 
 /**
  * All 14 interactive browser-local tools: Triple 48:9 Splitter prominently first
- * plus all 13 canonical tools from ToolsSwitcher.astro. Every route maps directly
+ * plus the other 13 canonical tools from ToolsSwitcher.astro. Every route maps directly
  * to an existing page under src/pages/ with zero redirects or dead links.
  */
 export const QUICK_DOCK_TOOLS: readonly QuickDockTool[] = [

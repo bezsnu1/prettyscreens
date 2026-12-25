@@ -170,7 +170,7 @@ if (col.faqs && col.faqs.length > 0) {
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
     <span aria-hidden="true">›</span>
-    <a href="/collections/">Collections</a>
+    <a data-collection-back href="/collections/">Collections</a>
     <span aria-hidden="true">›</span>
     <span aria-current="page">{col.title}</span>
   </nav>
@@ -186,7 +186,9 @@ if (col.faqs && col.faqs.length > 0) {
     </a>
   </div>
 
-  <ul class="chips chips-scroll" style="margin-top:1rem;">
+  <details class="other-collections">
+    <summary>More collections</summary>
+    <ul class="chips">
     {[col, ...live.filter((c) => c.slug !== col.slug)].map((other) => (
       <li>
         <a
@@ -198,9 +200,10 @@ if (col.faqs && col.faqs.length > 0) {
         </a>
       </li>
     ))}
-  </ul>
+    </ul>
+  </details>
 
-  <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />
+  <Grid items={items} collectionScreens filterable={true} order="featured" maxSsrItems={48} />
   {col.intro && (
     <section aria-labelledby="about-heading" style="margin-top:2.5rem;">
       <h2 id="about-heading" style="font-size:1.15rem;">About this collection</h2>
@@ -220,3 +223,10 @@ if (col.faqs && col.faqs.length > 0) {
   )}
   <Ad placement="top-banner" />
 </Base>
+
+<style>
+  .other-collections {margin:8px 0 12px}
+  .other-collections summary {width:fit-content;color:var(--muted);cursor:pointer;padding:9px 0;font-weight:550;font-size:.92rem}
+  .other-collections summary:hover {color:var(--text)}
+  .other-collections ul {display:flex;flex-wrap:wrap;gap:8px}
+</style>

@@ -1,3 +1,4 @@
+import { setToolWallpaper } from './tool-wallpaper';
 import {
   analyzeClockZoneLuminance,
   buildLockScreenHowToTxt,
@@ -492,6 +493,7 @@ if (root) {
         return;
       }
       currentImage = im;
+      setToolWallpaper(isLocal ? undefined : slugName, im.naturalHeight > im.naturalWidth);
       currentName = sanitizeDownloadFilename(slugName, 'lock-screen-wallpaper');
       if (!isLocal) urlManager.revokeSlot('upload');
       zoomPct = 100;

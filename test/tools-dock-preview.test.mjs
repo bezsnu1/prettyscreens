@@ -19,7 +19,7 @@ function routeExistsInPages(route) {
 }
 
 test('QUICK_DOCK_TOOLS routes all resolve to real pages and never hit _redirects', () => {
-  assert.ok(QUICK_DOCK_TOOLS.length >= 13, `Expected at least 13 tools, found ${QUICK_DOCK_TOOLS.length}`);
+  assert.ok(QUICK_DOCK_TOOLS.length >= 14, `Expected at least 14 tools, found ${QUICK_DOCK_TOOLS.length}`);
 
   const redirectsRaw = fs.readFileSync(path.join(ROOT, 'public/_redirects'), 'utf8');
   const redirectSources = new Set(
@@ -49,7 +49,7 @@ test('QUICK_DOCK_TOOLS routes all resolve to real pages and never hit _redirects
   }
 });
 
-test('QUICK_DOCK_TOOLS includes Triple 48:9 first, all 8 flagship tools, and all 13 ToolsSwitcher tools', () => {
+test('QUICK_DOCK_TOOLS includes Triple 48:9 first, all 8 flagship tools, and all 14 ToolsSwitcher tools', () => {
   assert.equal(QUICK_DOCK_TOOLS[0].href, '/tools/triple-monitor-splitter/', 'Triple 48:9 Splitter must be prominently first');
 
   const hrefSet = new Set(QUICK_DOCK_TOOLS.map((t) => t.href));
@@ -70,7 +70,7 @@ test('QUICK_DOCK_TOOLS includes Triple 48:9 first, all 8 flagship tools, and all
   // Every canonical tool in ToolsSwitcher.astro must be 1-click reachable in QUICK_DOCK_TOOLS
   const switcherSrc = fs.readFileSync(path.join(ROOT, 'src/components/ToolsSwitcher.astro'), 'utf8');
   const switcherHrefs = [...switcherSrc.matchAll(/href:\s*'([^']+)'/g)].map((m) => m[1]);
-  assert.equal(switcherHrefs.length, 13, 'Expected 13 canonical tools in ToolsSwitcher.astro');
+  assert.equal(switcherHrefs.length, 14, 'Expected 14 canonical tools in ToolsSwitcher.astro');
   for (const href of switcherHrefs) {
     assert.ok(hrefSet.has(href), `ToolsSwitcher tool missing from QUICK_DOCK_TOOLS: ${href}`);
   }
