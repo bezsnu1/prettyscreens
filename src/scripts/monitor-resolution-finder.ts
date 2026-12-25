@@ -9,6 +9,12 @@ import {
   type DayNightPair,
   type DisplayMetricsResult,
 } from '../lib/monitor-ppi-math';
+import {
+  createRafScheduler,
+  escapeHtml,
+  sanitizeSafeUrl,
+  sanitizeSlugParam,
+} from '../lib/tool-hardening';
 
 interface WindowWithToast extends Window {
   whToast?: (msg: string) => void;
@@ -74,9 +80,6 @@ if (root) {
   let dayImg: HTMLImageElement | null = null;
   let nightImg: HTMLImageElement | null = null;
   let imgLoadSeq = 0;
-
-  const escapeHtml = (s: string) =>
-    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
   const notify = (msg: string) => {
     if (statusEl) statusEl.textContent = msg;
@@ -310,6 +313,8 @@ if (root) {
     if (pairListEl) {
       pairListEl.innerHTML = '';
       currentPairs.forEach((p, idx) => {
+        const dayThumb = sanitizeSafeUrl(p.day.thumb);
+        const nightThumb = sanitizeSafeUrl(p.night.thumb);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'mrf-pair-card';
@@ -317,8 +322,8 @@ if (root) {
         btn.setAttribute('aria-label', `Select Day and Night pair: ${p.day.title} and ${p.night.title}`);
         btn.innerHTML = `
           <div class="mrf-pair-thumbs">
-            <img src="${escapeHtml(p.day.thumb)}" alt="${escapeHtml(p.day.title)} day wallpaper" width="120" height="72" loading="lazy" decoding="async" />
-            <img src="${escapeHtml(p.night.thumb)}" alt="${escapeHtml(p.night.title)} night OLED wallpaper" width="120" height="72" loading="lazy" decoding="async" />
+            <img src="${escapeHtml(dayThumb)}" alt="${escapeHtml(p.day.title)} day wallpaper" width="120" height="72" loading="lazy" decoding="async" />
+            <img src="${escapeHtml(nightThumb)}" alt="${escapeHtml(p.night.title)} night OLED wallpaper" width="120" height="72" loading="lazy" decoding="async" />
           </div>
           <div class="mrf-pair-info">
             <span class="mrf-pair-score">${p.harmonyScore}% pair</span>
@@ -335,6 +340,8 @@ if (root) {
       });
     }
   };
+
+  const pairDrawScheduler = createRafScheduler(renderPairCanvas);
 
   const updateDualComparison = () => {
     if (!dualPresetSelect || !dualResultEl) return;
@@ -402,7 +409,7 @@ if (root) {
       renderPairDetails();
       loadActivePairImages();
     } else {
-      renderPairCanvas();
+      pairDrawScheduler.schedule();
     }
   };
 
@@ -461,11 +468,11 @@ if (root) {
   viewInput?.addEventListener('input', () => onManualInput(false));
   dualPresetSelect?.addEventListener('change', updateDualComparison);
 
-  // Split preview slider & quick mode buttons
+  // Split preview slider & quick mode buttons (coalesced via rAF)
   splitSlider?.addEventListener('input', () => {
     splitPct = Math.max(0, Math.min(100, Number(splitSlider.value) || 50));
     if (splitOut) splitOut.textContent = `${splitPct}% Day / ${100 - splitPct}% Night`;
-    renderPairCanvas();
+    pairDrawScheduler.schedule();
   });
 
   root.addEventListener('click', (e) => {
@@ -474,7 +481,7 @@ if (root) {
     splitPct = Number(btn.dataset.mrfSplit) || 0;
     if (splitSlider) splitSlider.value = String(splitPct);
     if (splitOut) splitOut.textContent = `${splitPct}% Day / ${100 - splitPct}% Night`;
-    renderPairCanvas();
+    pairDrawScheduler.schedule();
   });
 
   // Copy display specs & Day/Night Auto-Switch instructions
@@ -500,8 +507,10 @@ if (root) {
   copyAutoSwitchMac?.addEventListener('click', () => copyPairGuide('macos', 'macOS Auto Day/Night guide'));
   copyAutoSwitchPhone?.addEventListener('click', () => copyPairGuide('phone', 'Phone Focus Day/Night guide'));
 
-  // Boot with default 27" 1440p preset (or ?preset= query param)
-  const presetParam = new URLSearchParams(window.location.search).get('preset');
+  window.addEventListener('pagehide', () => pairDrawScheduler.cancel());
+
+  // Boot with default 27" 1440p preset (or sanitized ?preset= query param)
+  const presetParam = sanitizeSlugParam(new URLSearchParams(window.location.search).get('preset'));
   const startPreset = resolveDisplayPreset(presetParam || '27-1440p');
   activePresetId = startPreset.id;
   activeLabel = startPreset.shortLabel;

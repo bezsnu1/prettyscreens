@@ -9,6 +9,18 @@ import {
   type RankedPhoneMatch,
   type WcagContrastResult,
 } from '../lib/desk-rgb-math';
+import {
+  createObjectUrlManager,
+  escapeHtml,
+  releaseCanvas,
+  sanitizeDownloadFilename,
+  sanitizeSafeUrl,
+  sanitizeSlugParam,
+  triggerSafeBlobDownload,
+  validateDecodedImageDimensions,
+  validateLocalImageFile,
+  yieldToMain,
+} from '../lib/tool-hardening';
 
 interface GallerySample {
   slug: string;
@@ -86,14 +98,7 @@ if (root) {
   let phoneLoadSeq = 0;
   let fullCatalog: SearchIndexItem[] | null = null;
   let catalogLoading = false;
-  const objectUrls: string[] = [];
-
-  const escapeHtml = (str: string) =>
-    str
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+  const urlManager = createObjectUrlManager();
 
   const setStatus = (msg: string) => {
     if (statusEl) statusEl.textContent = msg;
@@ -708,7 +713,8 @@ if (root) {
     updateCropperBridge();
   };
 
-  const extractAndRender = (im: HTMLImageElement) => {
+  const extractAndRender = async (im: HTMLImageElement) => {
+    await yieldToMain();
     const sampleMax = 160;
     const iw = im.naturalWidth || im.width;
     const ih = im.naturalHeight || im.height;
@@ -719,10 +725,16 @@ if (root) {
     const off = document.createElement('canvas');
     off.width = sw;
     off.height = sh;
-    const ctx = off.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return;
-    ctx.drawImage(im, 0, 0, sw, sh);
-    const data = ctx.getImageData(0, 0, sw, sh).data;
+    let data: Uint8ClampedArray;
+    try {
+      const ctx = off.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return;
+      ctx.drawImage(im, 0, 0, sw, sh);
+      data = ctx.getImageData(0, 0, sw, sh).data;
+    } finally {
+      releaseCanvas(off);
+    }
+
     const bundle = analyzeRgbaForDeskTheme(data, { mood: currentMood, title: currentTitle, count: 5 });
     currentSwatches = bundle.swatches;
     currentBundle = bundle;
@@ -751,18 +763,30 @@ if (root) {
     fallbackUrl?: string,
     localFile = false,
   ) => {
+    const safeSrc = sanitizeSafeUrl(srcUrl, { allowBlob: localFile });
+    if (!safeSrc) {
+      setStatus('Blocked invalid image URL.');
+      return;
+    }
     const seq = ++loadSeq;
     setStatus(`Analyzing ${title}…`);
     const im = new Image();
     im.crossOrigin = 'anonymous';
-    im.onload = () => {
+    im.onload = async () => {
       if (seq !== loadSeq) return;
+      const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
+      if (!dimCheck.ok) {
+        if (localFile) urlManager.revokeSlot('upload');
+        notify(dimCheck.reason);
+        return;
+      }
       currentImg = im;
       currentSlug = slug;
       currentTitle = title;
       isLocalUpload = localFile;
+      if (!localFile) urlManager.revokeSlot('upload');
       try {
-        extractAndRender(im);
+        await extractAndRender(im);
         setStatus('100% browser Canvas extraction · Click any HEX, RGB, WLED, or VS Code button to copy.');
       } catch {
         setStatus('Could not read image pixels (try another wallpaper or upload a local file).');
@@ -773,83 +797,89 @@ if (root) {
       if (fallbackUrl && fallbackUrl !== srcUrl) {
         loadImageSource(fallbackUrl, slug, title, undefined, localFile);
       } else {
+        if (localFile) urlManager.revokeSlot('upload');
         setStatus('Could not load that image — pick another wallpaper or upload a local image.');
       }
     };
-    im.src = srcUrl;
+    im.src = safeSrc;
   };
 
   const handleLocalFile = (file: File) => {
-    if (!file.type.startsWith('image/')) {
-      notify('Please drop an image file (PNG, JPG, WebP, or AVIF).');
+    const check = validateLocalImageFile(file);
+    if (!check.ok) {
+      notify(check.reason);
       return;
     }
-    const url = URL.createObjectURL(file);
-    objectUrls.push(url);
-    const baseName = file.name.replace(/\.[^.]+$/, '') || 'Custom Wallpaper';
+    const url = urlManager.replace(file, 'upload');
+    const baseName = check.safeName.replace(/\.[^.]+$/, '') || 'Custom Wallpaper';
     loadImageSource(url, 'local-upload', baseName, undefined, true);
   };
 
-  const downloadDeskCard = () => {
+  const downloadDeskCard = async () => {
     if (!currentBundle || !canvas) return;
+    if (cardBtn) cardBtn.disabled = true;
+    setStatus('Rendering 1200×675 Desk Mood Card PNG…');
+    await yieldToMain();
+
     const out = document.createElement('canvas');
     out.width = 1200;
     out.height = 675;
-    const ctx = out.getContext('2d');
-    if (!ctx) return;
+    try {
+      const ctx = out.getContext('2d');
+      if (!ctx) return;
 
-    ctx.fillStyle = '#0A0C12';
-    ctx.fillRect(0, 0, out.width, out.height);
+      ctx.fillStyle = '#0A0C12';
+      ctx.fillRect(0, 0, out.width, out.height);
 
-    // Draw live desk preview on top
-    ctx.drawImage(canvas, 36, 28, 1128, 444);
+      // Draw live desk preview on top
+      ctx.drawImage(canvas, 36, 28, 1128, 444);
 
-    // Bottom palette strip + setup codes
-    const swY = 492;
-    const swH = 88;
-    const swGap = 14;
-    const swCount = currentBundle.swatches.length;
-    const swW = (1128 - swGap * (swCount - 1)) / Math.max(1, swCount);
-    currentBundle.swatches.forEach((s, idx) => {
-      const sx = 36 + idx * (swW + swGap);
-      drawRoundedRect(ctx, sx, swY, swW, swH, 10);
-      ctx.fillStyle = s.hex;
-      ctx.fill();
-      ctx.fillStyle = s.textColor;
-      ctx.font = '700 18px ui-monospace, SFMono-Regular, monospace';
+      // Bottom palette strip + setup codes
+      const swY = 492;
+      const swH = 88;
+      const swGap = 14;
+      const swCount = currentBundle.swatches.length;
+      const swW = (1128 - swGap * (swCount - 1)) / Math.max(1, swCount);
+      currentBundle.swatches.forEach((s, idx) => {
+        const sx = 36 + idx * (swW + swGap);
+        drawRoundedRect(ctx, sx, swY, swW, swH, 10);
+        ctx.fillStyle = s.hex;
+        ctx.fill();
+        ctx.fillStyle = s.textColor;
+        ctx.font = '700 18px ui-monospace, SFMono-Regular, monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(s.hex, sx + 14, swY + 14);
+        ctx.font = '500 12px ui-sans-serif, system-ui, sans-serif';
+        ctx.fillText(s.role, sx + 14, swY + 42);
+        ctx.fillText(`RGB(${s.rgbLabel})`, sx + 14, swY + 62);
+      });
+
+      // Footer bar
+      ctx.fillStyle = '#E5E7EB';
+      ctx.font = '600 15px ui-sans-serif, system-ui, sans-serif';
       ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.fillText(s.hex, sx + 14, swY + 14);
-      ctx.font = '500 12px ui-sans-serif, system-ui, sans-serif';
-      ctx.fillText(s.role, sx + 14, swY + 42);
-      ctx.fillText(`RGB(${s.rgbLabel})`, sx + 14, swY + 62);
-    });
+      ctx.fillText(
+        `${currentTitle} — Win11 Accent ${currentBundle.osTheme.windows11AccentHex} · macOS ${currentBundle.osTheme.macOsClosestAccent.name} · LED ${currentBundle.led.ambientBias.hex} (${currentBundle.led.ambientBias.rgbLabel})`,
+        36,
+        608,
+      );
+      ctx.fillStyle = '#9CA3AF';
+      ctx.font = '500 13px ui-sans-serif, system-ui, sans-serif';
+      ctx.fillText('Generated locally on prettyscreens.com/tools/desk-rgb-theme-matcher/', 36, 636);
 
-    // Footer bar
-    ctx.fillStyle = '#E5E7EB';
-    ctx.font = '600 15px ui-sans-serif, system-ui, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(
-      `${currentTitle} — Win11 Accent ${currentBundle.osTheme.windows11AccentHex} · macOS ${currentBundle.osTheme.macOsClosestAccent.name} · LED ${currentBundle.led.ambientBias.hex} (${currentBundle.led.ambientBias.rgbLabel})`,
-      36,
-      608,
-    );
-    ctx.fillStyle = '#9CA3AF';
-    ctx.font = '500 13px ui-sans-serif, system-ui, sans-serif';
-    ctx.fillText('Generated locally on prettyscreens.com/tools/desk-rgb-theme-matcher/', 36, 636);
-
-    out.toBlob((blob) => {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${(currentSlug || 'desk-setup').replace(/[^a-z0-9-_]+/gi, '-')}-desk-rgb-card.png`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+      const blob = await new Promise<Blob | null>((resolve) => out.toBlob(resolve, 'image/png'));
+      if (!blob) {
+        notify('Could not export Desk Mood Card PNG.');
+        return;
+      }
+      const stem = sanitizeDownloadFilename(currentSlug || 'desk-setup', 'desk-setup');
+      triggerSafeBlobDownload(blob, `${stem}-desk-rgb-card.png`);
       notify('Downloaded Desk RGB Setup Card (.PNG)');
-    }, 'image/png');
+    } finally {
+      releaseCanvas(out);
+      if (cardBtn) cardBtn.disabled = false;
+    }
   };
 
   // Drag & drop local files onto desk stage
@@ -873,7 +903,7 @@ if (root) {
     if (f) handleLocalFile(f);
     fileInput.value = '';
   });
-  cardBtn?.addEventListener('click', downloadDeskCard);
+  cardBtn?.addEventListener('click', () => void downloadDeskCard());
 
   moodGroup?.addEventListener('click', (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-dr-mood]');
@@ -914,6 +944,7 @@ if (root) {
     pickerGrid.innerHTML = '';
     if (pickerCountEl) pickerCountEl.textContent = totalLabel;
     for (const item of items) {
+      const thumbUrl = sanitizeSafeUrl(item.thumb);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'vb-pick';
@@ -921,7 +952,7 @@ if (root) {
       btn.setAttribute('aria-label', `Extract Desk RGB theme from ${item.title}`);
       btn.setAttribute('aria-pressed', !isLocalUpload && item.slug === currentSlug ? 'true' : 'false');
       btn.style.background = item.color || '#111827';
-      btn.innerHTML = `<img src="${escapeHtml(item.thumb)}" alt="${escapeHtml(item.title)}" width="160" height="110" loading="lazy" decoding="async" />`;
+      btn.innerHTML = `<img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(item.title)}" width="160" height="110" loading="lazy" decoding="async" />`;
       btn.addEventListener('click', () => {
         for (const el of pickerGrid.querySelectorAll('.vb-pick')) el.setAttribute('aria-pressed', 'false');
         btn.setAttribute('aria-pressed', 'true');
@@ -986,14 +1017,12 @@ if (root) {
   });
   filterSelect?.addEventListener('change', () => void runGalleryFilter());
 
-  window.addEventListener('beforeunload', () => {
-    for (const u of objectUrls) URL.revokeObjectURL(u);
-  });
+  window.addEventListener('beforeunload', () => urlManager.revokeAll());
 
-  // Boot: support deep-linking via ?slug=<wallpaper-slug> from Multi-Monitor Studio or gallery
+  // Boot: support strictly sanitized deep-linking via ?slug=<wallpaper-slug> from Multi-Monitor Studio or gallery
   const boot = async () => {
     renderPickerCards(initialSamples, `Showing ${initialSamples.length} curated picks — type to search all 786 wallpapers`);
-    const slugParam = new URLSearchParams(window.location.search).get('slug')?.trim() || '';
+    const slugParam = sanitizeSlugParam(new URLSearchParams(window.location.search).get('slug'));
     if (slugParam) {
       const direct = initialSamples.find((s) => s.slug === slugParam);
       if (direct) {

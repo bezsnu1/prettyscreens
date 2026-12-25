@@ -21,6 +21,21 @@ import {
   type VerticalAlignMode,
 } from '../lib/custom-cropper-math';
 import { buildHowToSetWallpaperTxt, buildZipArchive } from '../lib/tools-math';
+import {
+  createObjectUrlManager,
+  createRafScheduler,
+  escapeHtml,
+  releaseCanvas,
+  sanitizeDownloadFilename,
+  sanitizeLabelParam,
+  sanitizePixelDimParam,
+  sanitizeSafeUrl,
+  sanitizeSlugParam,
+  triggerSafeBlobDownload,
+  validateDecodedImageDimensions,
+  validateLocalImageFile,
+  yieldToMain,
+} from '../lib/tool-hardening';
 
 interface GallerySample {
   slug: string;
@@ -136,7 +151,8 @@ if (root) {
   let exporting = false;
   let fullCatalog: SearchIndexItem[] | null = null;
   let catalogLoading = false;
-  const objectUrls: string[] = [];
+  let lastDlSignature = '';
+  const urlManager = createObjectUrlManager();
 
   const setStatus = (msg: string) => {
     if (statusEl) statusEl.textContent = msg;
@@ -172,7 +188,7 @@ if (root) {
       const isLast = idx === screens.length - 1;
       row.innerHTML = `
         <div class="cc-screen-row-head">
-          <input type="text" class="cc-input cc-name-in" value="${s.label.replace(/"/g, '&quot;')}" aria-label="Screen ${idx + 1} label" maxlength="28" />
+          <input type="text" class="cc-input cc-name-in" value="${escapeHtml(s.label)}" aria-label="Screen ${idx + 1} label" maxlength="28" />
           <select class="cc-select cc-kind-in" aria-label="Screen ${idx + 1} type">
             <option value="desktop"${s.kind !== 'phone' ? ' selected' : ''}>Monitor</option>
             <option value="phone"${s.kind === 'phone' ? ' selected' : ''}>Phone</option>
@@ -196,32 +212,32 @@ if (root) {
       const rmBtn = row.querySelector<HTMLButtonElement>('.cc-rm-btn');
 
       nameIn?.addEventListener('input', () => {
-        screens[idx].label = nameIn.value.trim() || `Screen ${idx + 1}`;
-        renderCanvas();
+        screens[idx].label = sanitizeLabelParam(nameIn.value, 28, `Screen ${idx + 1}`);
+        scheduleCanvasRender();
       });
       kindIn?.addEventListener('change', () => {
         screens[idx].kind = kindIn.value === 'phone' ? 'phone' : 'desktop';
-        renderCanvas();
+        scheduleCanvasRender();
       });
       wIn?.addEventListener('change', () => {
         screens[idx].width = clampScreenDim(Number(wIn.value), screens[idx].width);
         wIn.value = String(screens[idx].width);
-        renderCanvas();
+        scheduleCanvasRender();
       });
       hIn?.addEventListener('change', () => {
         screens[idx].height = clampScreenDim(Number(hIn.value), screens[idx].height);
         hIn.value = String(screens[idx].height);
-        renderCanvas();
+        scheduleCanvasRender();
       });
       oyIn?.addEventListener('change', () => {
         screens[idx].offsetY = clampOffsetY(Number(oyIn.value));
         oyIn.value = String(screens[idx].offsetY);
-        renderCanvas();
+        scheduleCanvasRender();
       });
       bzIn?.addEventListener('change', () => {
         screens[idx].bezelRightPx = clampBezelPx(Number(bzIn.value));
         bzIn.value = String(screens[idx].bezelRightPx);
-        renderCanvas();
+        scheduleCanvasRender();
       });
       rmBtn?.addEventListener('click', () => {
         if (screens.length <= 1) return;
@@ -230,7 +246,7 @@ if (root) {
         activePresetId = 'custom';
         updatePresetButtons();
         renderScreensEditor();
-        renderCanvas();
+        scheduleCanvasRender();
       });
 
       screensEditor.appendChild(row);
@@ -247,10 +263,14 @@ if (root) {
     }
   };
 
-  const renderDownloadButtons = (layout: CropperLayoutResult) => {
+  const renderDownloadButtons = (layout: CropperLayoutResult, force = false) => {
     if (!perScreenActions) return;
-    perScreenActions.innerHTML = '';
     const ext = exportFormat.toUpperCase();
+    const sig = `${ext}|${layout.spanExport.width}x${layout.spanExport.height}|${layout.screens.map((s) => `${s.label}:${s.width}x${s.height}`).join(',')}`;
+    if (!force && sig === lastDlSignature) return;
+    lastDlSignature = sig;
+
+    perScreenActions.innerHTML = '';
     for (const s of layout.screens) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -497,6 +517,9 @@ if (root) {
     renderDownloadButtons(layout);
   };
 
+  const renderScheduler = createRafScheduler(renderCanvas);
+  const scheduleCanvasRender = () => renderScheduler.schedule();
+
   const canvasToBlob = (c: HTMLCanvasElement, format: ExportMimeFormat, qualityPct: number): Promise<Blob> =>
     new Promise((resolve, reject) => {
       const mime = format === 'webp' ? 'image/webp' : 'image/png';
@@ -507,17 +530,6 @@ if (root) {
       }, mime, q);
     });
 
-  const triggerDownload = (blob: Blob, filename: string) => {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
-  };
-
   const renderScreenToBlob = async (layout: CropperLayoutResult, screenIndex: number) => {
     const im = currentImg;
     if (!im) throw new Error('Image not loaded yet');
@@ -525,21 +537,33 @@ if (root) {
     const off = document.createElement('canvas');
     off.width = s.width;
     off.height = s.height;
-    const ctx = off.getContext('2d');
-    if (!ctx) throw new Error('Canvas 2D unavailable');
-    drawCroppedImage(ctx, im, s.src, 0, 0, s.width, s.height, layout.flipH);
-    const blob = await canvasToBlob(off, exportFormat, webpQuality);
-    const filename = buildScreenExportFilename(currentSlug, s.index, s.label, s.width, s.height, exportFormat);
-    return { blob, filename };
+    try {
+      const ctx = off.getContext('2d');
+      if (!ctx) throw new Error('Canvas 2D unavailable');
+      drawCroppedImage(ctx, im, s.src, 0, 0, s.width, s.height, layout.flipH);
+      const blob = await canvasToBlob(off, exportFormat, webpQuality);
+      const filename = buildScreenExportFilename(
+        sanitizeDownloadFilename(currentSlug, 'wallpaper'),
+        s.index,
+        s.label,
+        s.width,
+        s.height,
+        exportFormat,
+      );
+      return { blob, filename };
+    } finally {
+      releaseCanvas(off);
+    }
   };
 
   const exportSingleScreen = async (screenIndex: number) => {
     if (exporting || !lastLayout || !currentImg) return;
     exporting = true;
     setStatus(`Rendering screen ${screenIndex + 1} (${exportFormat.toUpperCase()})…`);
+    await yieldToMain();
     try {
       const { blob, filename } = await renderScreenToBlob(lastLayout, screenIndex);
-      triggerDownload(blob, filename);
+      triggerSafeBlobDownload(blob, filename);
       notify(`Saved ${filename}`);
     } catch (err) {
       notify(`Export failed: ${(err as Error).message}`);
@@ -552,6 +576,7 @@ if (root) {
     if (exporting || !lastLayout || !currentImg) return;
     exporting = true;
     setStatus(`Packing ${lastLayout.screens.length} exact screen files into ZIP…`);
+    await yieldToMain();
     try {
       const entries: { name: string; data: Uint8Array }[] = [];
       const fileNames: string[] = [];
@@ -563,8 +588,8 @@ if (root) {
       const txt = buildHowToSetWallpaperTxt(fileNames);
       entries.push({ name: 'HOW-TO-SET.txt', data: new TextEncoder().encode(txt) });
       const zipBytes = buildZipArchive(entries);
-      const zipName = `${currentSlug}-multi-monitor-pack.zip`;
-      triggerDownload(new Blob([zipBytes as BlobPart], { type: 'application/zip' }), zipName);
+      const zipName = `${sanitizeDownloadFilename(currentSlug, 'wallpaper')}-multi-monitor-pack.zip`;
+      triggerSafeBlobDownload(new Blob([zipBytes as BlobPart], { type: 'application/zip' }), zipName);
       notify(`Saved ${zipName} (${fileNames.length} screens)`);
     } catch (err) {
       notify(`ZIP export failed: ${(err as Error).message}`);
@@ -578,10 +603,11 @@ if (root) {
     exporting = true;
     const { width, height } = lastLayout.spanExport;
     setStatus(`Rendering single wide span ${width}×${height} (${exportFormat.toUpperCase()})…`);
+    await yieldToMain();
+    const off = document.createElement('canvas');
+    off.width = width;
+    off.height = height;
     try {
-      const off = document.createElement('canvas');
-      off.width = width;
-      off.height = height;
       const ctx = off.getContext('2d');
       if (!ctx) throw new Error('Canvas 2D unavailable');
       ctx.fillStyle = '#000000';
@@ -590,12 +616,13 @@ if (root) {
         drawCroppedImage(ctx, currentImg, s.src, s.spanDest.x, s.spanDest.y, s.spanDest.w, s.spanDest.h, lastLayout.flipH);
       }
       const blob = await canvasToBlob(off, exportFormat, webpQuality);
-      const filename = buildSpanExportFilename(currentSlug, width, height, exportFormat);
-      triggerDownload(blob, filename);
+      const filename = buildSpanExportFilename(sanitizeDownloadFilename(currentSlug, 'wallpaper'), width, height, exportFormat);
+      triggerSafeBlobDownload(blob, filename);
       notify(`Saved ${filename}`);
     } catch (err) {
       notify(`Span export failed: ${(err as Error).message}`);
     } finally {
+      releaseCanvas(off);
       exporting = false;
     }
   };
@@ -618,42 +645,55 @@ if (root) {
     fallbackUrl?: string,
     isLocal = false,
   ) => {
+    const safeSrc = sanitizeSafeUrl(srcUrl, { allowBlob: isLocal });
+    if (!safeSrc) {
+      setStatus('Blocked invalid image URL.');
+      return;
+    }
     const seq = ++loadSeq;
     setStatus(`Loading ${title}…`);
     const im = new Image();
     im.crossOrigin = 'anonymous';
     im.onload = () => {
       if (seq !== loadSeq) return;
+      const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
+      if (!dimCheck.ok) {
+        if (isLocal) urlManager.revokeSlot('upload');
+        notify(dimCheck.reason);
+        return;
+      }
       currentImg = im;
       currentSlug = slug;
       currentTitle = title;
+      if (!isLocal) urlManager.revokeSlot('upload');
       updateRgbBridge(isLocal);
       renderCanvas();
-      setStatus('Drag preview to pan · Scroll to zoom · Everything stays in your browser.');
+      setStatus('Drag or use arrow keys to pan · Scroll or +/- to zoom · Everything stays in your browser.');
     };
     im.onerror = () => {
       if (seq !== loadSeq) return;
       if (fallbackUrl && fallbackUrl !== srcUrl) {
         loadImageSource(fallbackUrl, slug, title, undefined, isLocal);
       } else {
+        if (isLocal) urlManager.revokeSlot('upload');
         setStatus('Could not load that image (try another wallpaper or upload a local file).');
       }
     };
-    im.src = srcUrl;
+    im.src = safeSrc;
   };
 
   const handleLocalFile = (file: File) => {
-    if (!file.type.startsWith('image/')) {
-      notify('Please pick an image file (PNG, JPG, WebP, or AVIF).');
+    const check = validateLocalImageFile(file);
+    if (!check.ok) {
+      notify(check.reason);
       return;
     }
-    const url = URL.createObjectURL(file);
-    objectUrls.push(url);
-    const cleanName = file.name.replace(/\.[^.]+$/, '') || 'local-photo';
-    loadImageSource(url, cleanName, file.name, undefined, true);
+    const url = urlManager.replace(file, 'upload');
+    const cleanName = sanitizeDownloadFilename(check.safeName, 'local-photo');
+    loadImageSource(url, cleanName, check.safeName, undefined, true);
   };
 
-  // Interactive Canvas Pointer Drag-Pan + Wheel Zoom
+  // Interactive Canvas Pointer Drag-Pan + Wheel Zoom + Keyboard Accessibility (WCAG 2.1.1)
   if (canvas) {
     let dragging = false;
     let lastX = 0;
@@ -676,7 +716,7 @@ if (root) {
       panX = next.panX;
       panY = next.panY;
       syncControlReadouts();
-      renderCanvas();
+      scheduleCanvasRender();
     });
     const endDrag = () => {
       dragging = false;
@@ -689,7 +729,7 @@ if (root) {
       panX = 0;
       panY = 0;
       syncControlReadouts();
-      renderCanvas();
+      scheduleCanvasRender();
     });
     canvas.addEventListener(
       'wheel',
@@ -698,10 +738,29 @@ if (root) {
         const step = e.deltaY < 0 ? 10 : -10;
         zoom = clampZoom(zoom + step);
         syncControlReadouts();
-        renderCanvas();
+        scheduleCanvasRender();
       },
       { passive: false },
     );
+    canvas.addEventListener('keydown', (e) => {
+      const step = e.shiftKey ? 15 : 5;
+      if (e.key === 'ArrowLeft') panX = clampPan(panX - step);
+      else if (e.key === 'ArrowRight') panX = clampPan(panX + step);
+      else if (e.key === 'ArrowUp') panY = clampPan(panY - step);
+      else if (e.key === 'ArrowDown') panY = clampPan(panY + step);
+      else if (e.key === '+' || e.key === '=') zoom = clampZoom(zoom + 10);
+      else if (e.key === '-' || e.key === '_') zoom = clampZoom(zoom - 10);
+      else if (e.key === '0') {
+        zoom = 100;
+        panX = 0;
+        panY = 0;
+      } else {
+        return;
+      }
+      e.preventDefault();
+      syncControlReadouts();
+      scheduleCanvasRender();
+    });
   }
 
   // Drag & Drop local files onto stage
@@ -741,7 +800,7 @@ if (root) {
     updatePresetButtons();
     syncControlReadouts();
     renderScreensEditor();
-    renderCanvas();
+    scheduleCanvasRender();
   });
 
   presetBar?.addEventListener('click', (e) => {
@@ -758,7 +817,7 @@ if (root) {
     updatePresetButtons();
     syncControlReadouts();
     renderScreensEditor();
-    renderCanvas();
+    scheduleCanvasRender();
   });
 
   addMonitorBtn?.addEventListener('click', () => {
@@ -776,7 +835,7 @@ if (root) {
     activePresetId = 'custom';
     updatePresetButtons();
     renderScreensEditor();
-    renderCanvas();
+    scheduleCanvasRender();
   });
 
   addPhoneBtn?.addEventListener('click', () => {
@@ -794,30 +853,30 @@ if (root) {
     activePresetId = 'custom';
     updatePresetButtons();
     renderScreensEditor();
-    renderCanvas();
+    scheduleCanvasRender();
   });
 
   zoomInput?.addEventListener('input', () => {
     zoom = clampZoom(Number(zoomInput.value));
     syncControlReadouts();
-    renderCanvas();
+    scheduleCanvasRender();
   });
   panXInput?.addEventListener('input', () => {
     panX = clampPan(Number(panXInput.value));
     syncControlReadouts();
-    renderCanvas();
+    scheduleCanvasRender();
   });
   panYInput?.addEventListener('input', () => {
     panY = clampPan(Number(panYInput.value));
     syncControlReadouts();
-    renderCanvas();
+    scheduleCanvasRender();
   });
   bezelInput?.addEventListener('input', () => {
     globalBezelPx = clampBezelPx(Number(bezelInput.value));
     for (let i = 0; i < screens.length - 1; i++) screens[i].bezelRightPx = globalBezelPx;
     syncControlReadouts();
     renderScreensEditor();
-    renderCanvas();
+    scheduleCanvasRender();
   });
   bezelCalcBtn?.addEventListener('click', () => {
     const mm = Number(bezelMmInput?.value || 10);
@@ -827,48 +886,48 @@ if (root) {
     for (let i = 0; i < screens.length - 1; i++) screens[i].bezelRightPx = globalBezelPx;
     syncControlReadouts();
     renderScreensEditor();
-    renderCanvas();
+    scheduleCanvasRender();
     notify(`Applied ${globalBezelPx}px bezel (${mm}mm on ${diag}" panel)`);
   });
   compensateCheck?.addEventListener('change', () => {
     compensateBezel = compensateCheck.checked;
-    renderCanvas();
+    scheduleCanvasRender();
   });
   flipCheck?.addEventListener('change', () => {
     flipH = flipCheck.checked;
-    renderCanvas();
+    scheduleCanvasRender();
   });
   alignSelect?.addEventListener('change', () => {
     const v = alignSelect.value;
     align = v === 'top' || v === 'bottom' ? v : 'center';
-    renderCanvas();
+    scheduleCanvasRender();
   });
 
   ovClockCheck?.addEventListener('change', () => {
     showClock = ovClockCheck.checked;
-    renderCanvas();
+    scheduleCanvasRender();
   });
   ovTaskbarCheck?.addEventListener('change', () => {
     showTaskbar = ovTaskbarCheck.checked;
-    renderCanvas();
+    scheduleCanvasRender();
   });
   ovIconsCheck?.addEventListener('change', () => {
     showIcons = ovIconsCheck.checked;
-    renderCanvas();
+    scheduleCanvasRender();
   });
   ovBezelCheck?.addEventListener('change', () => {
     showBezelGuides = ovBezelCheck.checked;
-    renderCanvas();
+    scheduleCanvasRender();
   });
   osSelect?.addEventListener('change', () => {
     taskbarOs = osSelect.value === 'macos' ? 'macos' : 'windows';
-    renderCanvas();
+    scheduleCanvasRender();
   });
 
   formatSelect?.addEventListener('change', () => {
     exportFormat = formatSelect.value === 'webp' ? 'webp' : 'png';
     syncControlReadouts();
-    if (lastLayout) renderDownloadButtons(lastLayout);
+    if (lastLayout) renderDownloadButtons(lastLayout, true);
   });
   qualityInput?.addEventListener('input', () => {
     webpQuality = Math.max(75, Math.min(100, Number(qualityInput.value) || 92));
@@ -884,6 +943,7 @@ if (root) {
     pickerGrid.innerHTML = '';
     if (pickerCountEl) pickerCountEl.textContent = totalLabel;
     for (const item of items) {
+      const safeThumb = sanitizeSafeUrl(item.thumb);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'vb-pick';
@@ -891,7 +951,7 @@ if (root) {
       btn.setAttribute('aria-label', `Load ${item.title} into Multi-Monitor Studio`);
       btn.setAttribute('aria-pressed', item.slug === currentSlug ? 'true' : 'false');
       btn.style.background = item.color || '#111827';
-      btn.innerHTML = `<img src="${item.thumb}" alt="${item.title.replace(/"/g, '&quot;')}" width="160" height="110" loading="lazy" decoding="async" />`;
+      btn.innerHTML = `<img src="${escapeHtml(safeThumb)}" alt="${escapeHtml(item.title)}" width="160" height="110" loading="lazy" decoding="async" />`;
       btn.addEventListener('click', () => {
         for (const el of pickerGrid.querySelectorAll('.vb-pick')) el.setAttribute('aria-pressed', 'false');
         btn.setAttribute('aria-pressed', 'true');
@@ -958,34 +1018,37 @@ if (root) {
   });
   filterSelect?.addEventListener('change', () => void runGalleryFilter());
 
-  window.addEventListener('resize', () => renderCanvas());
+  window.addEventListener('resize', scheduleCanvasRender);
   window.addEventListener('beforeunload', () => {
-    for (const u of objectUrls) URL.revokeObjectURL(u);
+    renderScheduler.cancel();
+    urlManager.revokeAll();
   });
 
-  // Boot initial studio state (supporting deep-links: ?w=2560&h=1440&label=...&kind=... and ?slug=<wallpaper-slug>)
+  // Boot initial studio state (supporting strictly sanitized deep-links: ?w=2560&h=1440&label=...&kind=...&slug=...)
   const bootStudio = async () => {
     const params = new URLSearchParams(window.location.search);
-    const paramW = Number(params.get('w'));
-    const paramH = Number(params.get('h'));
-    if (Number.isFinite(paramW) && Number.isFinite(paramH) && paramW >= 320 && paramH >= 320) {
-      const w = clampScreenDim(paramW, 2560);
-      const h = clampScreenDim(paramH, 1440);
-      const kind: ScreenKind = params.get('kind') === 'phone' || (h > w && w <= 1600) ? 'phone' : 'desktop';
-      const customLabel = (params.get('label') || `${w}×${h}`).trim().slice(0, 28) || `${w}×${h}`;
-      activePresetId = 'custom';
-      screens = [
-        {
-          id: 's1',
-          label: customLabel,
-          width: w,
-          height: h,
-          kind,
-          bezelRightPx: 0,
-          offsetY: 0,
-        },
-      ];
-      globalBezelPx = 0;
+    const rawW = params.get('w');
+    const rawH = params.get('h');
+    if (rawW && rawH) {
+      const w = sanitizePixelDimParam(rawW, 0, 320, 11520);
+      const h = sanitizePixelDimParam(rawH, 0, 320, 11520);
+      if (w >= 320 && h >= 320) {
+        const kind: ScreenKind = params.get('kind') === 'phone' || (h > w && w <= 1600) ? 'phone' : 'desktop';
+        const customLabel = sanitizeLabelParam(params.get('label'), 28, `${w}×${h}`);
+        activePresetId = 'custom';
+        screens = [
+          {
+            id: 's1',
+            label: customLabel,
+            width: w,
+            height: h,
+            kind,
+            bezelRightPx: 0,
+            offsetY: 0,
+          },
+        ];
+        globalBezelPx = 0;
+      }
     }
 
     updatePresetButtons();
@@ -993,7 +1056,7 @@ if (root) {
     renderScreensEditor();
     renderPickerCards(initialSamples, `Showing ${initialSamples.length} curated picks — type to search all 786 wallpapers`);
 
-    const slugParam = params.get('slug')?.trim() || '';
+    const slugParam = sanitizeSlugParam(params.get('slug'));
     if (slugParam) {
       const direct = initialSamples.find((s) => s.slug === slugParam);
       if (direct) {
