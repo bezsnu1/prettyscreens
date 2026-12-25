@@ -8,7 +8,7 @@ group: "Desktop"
 badge: "OLED · 6 min"
 indexTitle: "How to Calibrate OLED Wallpapers for True Black & Zero Burn-In"
 summary: "Fix Windows HDR raised blacks, switch GPU output to Full RGB 0–255, verify #000000 pixel-off coverage, and build a zero-burn-in rotation workflow for QD-OLED & WOLED screens."
-order: 95
+order: 99
 articleClass: "prose guide-article"
 article:
   headline: "How to Calibrate OLED Wallpapers for True Black & Zero Burn-In on Desktop Monitors and Phones"
@@ -54,7 +54,7 @@ picks:
   limit: 6
 llmsTitle: "Calibrate OLED Wallpapers for True Black & Zero Burn-In"
 llmsSummary: "Fix Windows HDR raised blacks and Limited RGB 16–235 output, verify #000000 pixel-off files, and configure burn-in-safe rotation on QD-OLED and WOLED displays"
-llmsOrder: 47
+llmsOrder: 49
 ---
 
 ## Why pure `#000000` files still glow on uncalibrated OLED screens

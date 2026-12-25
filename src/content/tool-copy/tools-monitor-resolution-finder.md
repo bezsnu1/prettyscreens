@@ -1,7 +1,7 @@
 ---
 route: "/tools/monitor-resolution-finder/"
 title: "Monitor PPI Calculator & Ideal Wallpaper Resolution Finder"
-description: "Calculate exact monitor or phone PPI, Retina viewing distance, and HiDPI wallpaper size without blur. Build matched Day/Night OLED pairs locally in your browser."
+description: "Calculate exact monitor or phone PPI, Retina viewing distance, and HiDPI wallpaper size without blur. Build matched Day/Night OLED pairs in your browser."
 h1: "Monitor PPI Calculator, Ideal Resolution Finder & Day/Night Pair Builder"
 lead: "Pick your screen diagonal and resolution—from 24-inch 1080p and 27-inch 1440p/4K to 34-inch ultrawide, 49-inch 32:9, MacBook Retina, and flagship phones—to compute exact PPI, Retina viewing distance, blur-free HiDPI wallpaper dimensions, and matched Day/Night OLED wallpaper pairs."
 faqs:

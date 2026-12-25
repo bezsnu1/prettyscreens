@@ -5,7 +5,7 @@ import '../../styles/tools.css';
 import ToolsSwitcher from '../../components/ToolsSwitcher.astro';
 import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
 import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
-import { SITE } from '../../site.config.mjs';
+import { buildWebApplicationJsonLd, getToolCrossLinks } from '../../lib/seo-mesh';
 import { DISPLAY_PRESETS } from '../../lib/monitor-ppi-math';
 import { curateOrder, getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
 import { hexToRgb } from '../../lib/desk-rgb-math';
@@ -68,6 +68,7 @@ const pairPool = pairPoolRaw.map((w) => ({
 const seoEntry = (await getEntry('toolCopy', 'tools-monitor-resolution-finder'))!;
 const faqs = seoEntry.data.faqs;
 const pageUrl = new URL('/tools/monitor-resolution-finder/', Astro.site).href;
+const toolMesh = getToolCrossLinks('/tools/monitor-resolution-finder/');
 
 const jsonLd = [
   {
@@ -79,16 +80,12 @@ const jsonLd = [
       { '@type': 'ListItem', position: 3, name: 'Monitor PPI & Resolution Finder', item: pageUrl },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
+  buildWebApplicationJsonLd(Astro.site, {
+    path: '/tools/monitor-resolution-finder/',
     name: 'Monitor PPI Calculator, Ideal Wallpaper Resolution Finder & Day/Night Pair Builder',
-    url: pageUrl,
     description: seoEntry.data.description,
     applicationCategory: 'UtilitiesApplication',
-    operatingSystem: 'Any',
-    browserRequirements: 'Requires JavaScript and HTML5 Canvas',
-    isAccessibleForFree: true,
+    operatingSystem: 'Any (web browser)',
     featureList: [
       'Exact PPI, pixel pitch (mm), physical panel size, and Apple 1-arcminute Retina viewing distance calculator',
       'Presets for 24-inch 1080p, 27-inch 1440p/4K/5K, 32-inch 4K OLED, 34-inch 21:9, 49-inch 32:9, MacBook Retina, iPhone, Pixel, and Galaxy Ultra',
@@ -97,9 +94,8 @@ const jsonLd = [
       '1-click deep-links to matching PrettyScreens resolution hubs and Custom Multi-Monitor Studio (?w=&h=)',
       'Interactive Day/Night OLED wallpaper pair builder with split-curtain preview and Windows/macOS/phone auto-switch guides',
     ],
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    publisher: { '@type': 'Organization', name: SITE.name, url: new URL('/', Astro.site).href },
-  },
+    relatedLinks: toolMesh,
+  }),
   {
     '@context': 'https://schema.org',
     '@type': 'HowTo',
@@ -337,13 +333,9 @@ const jsonLd = [
       Go deeper on 1440p vs 4K pixel density, QD-OLED/WOLED desktop burn-in prevention, mixed-resolution multi-monitor scaling, and synchronized desk RGB lighting.
     </p>
     <ul class="chips" style="margin-top:0.85rem;">
-      <li><a href="/guides/best-wallpaper-resolution-27-inch-1440p-vs-4k-monitors/">27&quot; 1440p vs 4K Wallpaper Resolution Guide</a></li>
-      <li><a href="/guides/prevent-oled-monitor-burn-in-dark-wallpapers/">Prevent OLED Monitor Burn-In with Dark Wallpapers</a></li>
-      <li><a href="/guides/matching-dual-monitor-wallpapers-different-resolutions/">Match Dual Monitors with Different Resolutions</a></li>
-      <li><a href="/tools/multi-monitor-cropper/">Custom Multi-Monitor Studio &amp; Bezel Cropper</a></li>
-      <li><a href="/tools/desk-rgb-theme-matcher/">Desk RGB LED &amp; OS Theme Matcher</a></li>
-      <li><a href="/tools/screen-resolution/">Instant Current Browser Screen Detector</a></li>
-      <li><a href="/tools/amoled-black-checker/">AMOLED True-Black Checker</a></li>
+      {toolMesh.map((link) => (
+        <li><a href={link.href}>{link.label}</a></li>
+      ))}
     </ul>
   </section>
 

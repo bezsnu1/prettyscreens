@@ -8,7 +8,7 @@ group: "Desktop"
 badge: "Mixed Res"
 indexTitle: "Match Dual Monitor Wallpapers with Different Resolutions"
 summary: "Solve PPI jumps, mismatched heights, and Windows Span distortion across 4K + 1440p, ultrawide + 1080p, and laptop + external dual-monitor desks."
-order: 94
+order: 106
 article:
   headline: "How to Match Dual Monitor Wallpapers with Different Resolutions and Pixel Densities"
 quickAnswer: "Never use raw Windows 11 Span mode across two monitors with different resolutions or PPIs—Span aligns by raw pixels instead of physical inches, causing stretched horizons and 30–50% size jumps across the bezel. Instead, check your dual-monitor PPI ratio in our Monitor PPI Finder, then open the Custom Multi-Monitor Wallpaper Studio to enter each screen's exact width, height, vertical offset, and bezel gap, exporting separate lossless files assigned individually to each monitor."
@@ -37,7 +37,7 @@ picks:
       limit: 6
 llmsTitle: "Matching Dual Monitor Wallpapers with Different Resolutions"
 llmsSummary: "How to align seamless wallpapers across dual monitors with mismatched resolutions and PPIs (4K + 1440p, 34-inch ultrawide + 24-inch 1080p, laptop + external)"
-llmsOrder: 46
+llmsOrder: 56
 ---
 
 ## Why pixel density (PPI) matters more than screen inches

@@ -8,7 +8,7 @@ group: "Desktop"
 badge: "32:9 · 6 min"
 indexTitle: "5120×1440 Super Ultrawide Setup & Scaling Guide"
 summary: "How to get native 5120×1440 sharpness across 49-inch curved 32:9 monitors and twin 27-inch 1440p rigs, covering Span vs Fill, 100% vs 125% DPI scaling, and bezel-safe framing."
-order: 96
+order: 100
 articleClass: "prose guide-article"
 article:
   headline: "5120×1440 Super Ultrawide Wallpaper & Scaling Guide for 49-Inch 32:9 and Dual 1440p Setups"
@@ -48,7 +48,7 @@ picks:
   limit: 6
 llmsTitle: "5120×1440 Super Ultrawide Setup & Scaling Guide"
 llmsSummary: "Configure crisp 5120×1440 32:9 wallpapers across 49-inch curved monitors and dual 27-inch QHD rigs, covering DPI scaling, 1000R vs 1800R curvature, and bezel-safe splits"
-llmsOrder: 48
+llmsOrder: 50
 ---
 
 ## One 49-inch panel vs two 27-inch QHD monitors: identical pixels, different rules

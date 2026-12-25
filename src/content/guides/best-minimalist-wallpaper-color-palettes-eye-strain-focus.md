@@ -8,7 +8,7 @@ group: "Tips"
 badge: "Focus · 6 min"
 indexTitle: "Best Minimalist Wallpaper Color Palettes for Eye Strain & Deep Focus"
 summary: "Exact HEX palettes for glare-free deep work—comparing warm alabaster, eucalyptus sage, Nord, Gruvbox, Everforest, and soft charcoal by room lighting and eye-strain ergonomics."
-order: 97
+order: 101
 articleClass: "prose guide-article"
 article:
   headline: "Best Minimalist Wallpaper Color Palettes for Reducing Eye Strain and Protecting Deep Focus"
@@ -52,7 +52,7 @@ picks:
   limit: 6
 llmsTitle: "Minimalist Wallpaper Palettes for Eye Strain & Focus"
 llmsSummary: "Compare low-glare minimalist HEX palettes—warm paper, muted sage, Nord, Gruvbox, Everforest, and soft charcoal—matched to ambient room light and astigmatism comfort"
-llmsOrder: 49
+llmsOrder: 51
 ---
 
 ## The ergonomics problem with extreme white and extreme black

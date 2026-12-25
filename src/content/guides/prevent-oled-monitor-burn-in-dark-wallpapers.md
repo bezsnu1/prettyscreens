@@ -8,7 +8,7 @@ group: "Desktop"
 badge: "OLED Care"
 indexTitle: "Prevent OLED Monitor Burn-In with Dark Wallpapers (PC)"
 summary: "Practical QD-OLED and WOLED desktop monitor burn-in prevention: true-black APL math, Day/Night wallpaper scheduling, taskbar auto-hide, and HDR luminance caps."
-order: 93
+order: 105
 article:
   headline: "How to Prevent OLED Monitor Burn-In with Dark Wallpapers on Windows 11 and macOS"
 quickAnswer: "Prevent desktop QD-OLED and WOLED burn-in by pairing a dark wallpaper with a high percentage of #000000 true black (low Average Picture Level), enabling taskbar/Dock auto-hide, hiding static desktop icons, setting a 3–5 minute screen sleep timer, and scheduling an automatic Day/Night or rotating dark wallpaper pack so no bright highlight stays locked onto the same subpixels all week."
@@ -37,7 +37,7 @@ picks:
       limit: 6
 llmsTitle: "Prevent OLED Monitor Burn-In with Dark Wallpapers on PC"
 llmsSummary: "Desktop QD-OLED and WOLED monitor burn-in prevention using true-black #000000 low-APL wallpapers, Day/Night schedules, taskbar auto-hide, and SDR brightness caps"
-llmsOrder: 45
+llmsOrder: 55
 ---
 
 ## Why Average Picture Level (APL) matters on QD-OLED &amp; WOLED monitors

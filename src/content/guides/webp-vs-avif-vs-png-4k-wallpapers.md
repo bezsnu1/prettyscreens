@@ -8,7 +8,7 @@ group: "Tips"
 badge: "Formats · 6 min"
 indexTitle: "WebP vs AVIF vs PNG for 4K Wallpapers: Banding & OS Guide"
 summary: "Technical comparison of PNG, WebP, AVIF, and JPEG at 3840×2160—covering 4:4:4 vs 4:2:0 chroma subsampling, sky gradient banding, OLED #000000 accuracy, and Windows/macOS compatibility."
-order: 99
+order: 103
 articleClass: "prose guide-article"
 article:
   headline: "WebP vs AVIF vs PNG for 4K Wallpapers: Technical Comparison of Banding, Chroma Subsampling, and OS Support"
@@ -48,7 +48,7 @@ picks:
   limit: 6
 llmsTitle: "WebP vs AVIF vs PNG for 4K Wallpapers: Banding Guide"
 llmsSummary: "Technical 3840×2160 format comparison of PNG, WebP, AVIF, and JPEG covering chroma subsampling (4:4:4 vs 4:2:0), gradient banding, OLED black fidelity, and Windows/macOS quirks"
-llmsOrder: 51
+llmsOrder: 53
 ---
 
 ## Why resolution alone never guarantees 4K crispness

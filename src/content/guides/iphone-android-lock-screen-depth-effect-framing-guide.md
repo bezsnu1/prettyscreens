@@ -8,7 +8,7 @@ group: "Phone"
 badge: "Lock Screen · 6 min"
 indexTitle: "iPhone & Android Lock Screen Depth Effect Framing Guide"
 summary: "Exact 30%–36% vertical subject placement, clean sky contrast, and cross-platform rules to trigger iPhone Depth Effect and Android depth clocks cleanly without trial and error."
-order: 98
+order: 102
 articleClass: "prose guide-article"
 article:
   headline: "iPhone & Android Lock Screen Depth Effect Framing Guide: The Exact 30%–36% Silhouette Rule"
@@ -51,7 +51,7 @@ picks:
   limit: 6
 llmsTitle: "iPhone & Android Lock Screen Depth Effect Framing Guide"
 llmsSummary: "Exact 30%–36% vertical crest geometry, clean sky contrast, and cross-platform troubleshooting to trigger iOS Depth Effect and Android depth clocks cleanly"
-llmsOrder: 50
+llmsOrder: 52
 ---
 
 ## Anatomy of a depth-ready phone lock screen (`9:19.5` & `9:16`)

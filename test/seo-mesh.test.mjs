@@ -44,6 +44,9 @@ test('getGuideCrossLinks excludes self-links and maps every Wave 2 & Wave 3 guid
     { slug: 'best-minimalist-wallpaper-color-palettes-eye-strain-focus', group: 'Tips', expectTool: '/tools/wallpaper-color-palette/' },
     { slug: 'iphone-android-lock-screen-depth-effect-framing-guide', group: 'Phone', expectTool: '/tools/depth-effect-crop-checker/' },
     { slug: 'webp-vs-avif-vs-png-4k-wallpapers', group: 'Tips', expectTool: '/tools/screen-resolution/' },
+    { slug: 'best-wallpaper-resolution-27-inch-1440p-vs-4k-monitors', group: 'Desktop', expectTool: '/tools/monitor-resolution-finder/' },
+    { slug: 'prevent-oled-monitor-burn-in-dark-wallpapers', group: 'Desktop', expectTool: '/tools/monitor-resolution-finder/' },
+    { slug: 'matching-dual-monitor-wallpapers-different-resolutions', group: 'Desktop', expectTool: '/tools/monitor-resolution-finder/' },
   ];
   for (const c of cases) {
     const bundle = getGuideCrossLinks(c.slug, c.group);
@@ -116,6 +119,7 @@ test('seo-mesh never emits non-canonical /category/dark/ or /category/minimal/ U
     }
   }
   const tools = [
+    '/tools/monitor-resolution-finder/',
     '/tools/desk-rgb-theme-matcher/',
     '/tools/multi-monitor-cropper/',
     '/tools/amoled-black-checker/',
@@ -126,7 +130,9 @@ test('seo-mesh never emits non-canonical /category/dark/ or /category/minimal/ U
     '/tools/screen-resolution/',
   ];
   for (const t of tools) {
-    for (const l of getToolCrossLinks(t)) {
+    const links = getToolCrossLinks(t);
+    assert.ok(links.length >= 6, `${t} should have >=6 cross-links`);
+    for (const l of links) {
       assert.doesNotMatch(l.href, /^\/category\/(dark|minimal)\/$/, `non-canonical category href on ${t}: ${l.href}`);
     }
   }
