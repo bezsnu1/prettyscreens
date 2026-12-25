@@ -3,8 +3,7 @@ import {
   diversifyTopDesktopPure,
   HOME_MAX_PER_DEVICE,
   HOME_MORE_URL,
-  HOME_SSR_PER_DEVICE,
-  HOME_SSR_WIDE,
+  HOME_PAGE_SIZES,
   homeGalleryPure,
   screenBucketOf,
   type RankedCard,
@@ -13,8 +12,7 @@ import {
 export {
   HOME_MAX_PER_DEVICE,
   HOME_MORE_URL,
-  HOME_SSR_PER_DEVICE,
-  HOME_SSR_WIDE,
+  HOME_PAGE_SIZES,
   screenBucketOf,
   type RankedCard,
 };

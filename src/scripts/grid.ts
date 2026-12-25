@@ -17,13 +17,21 @@ function initGrid(root: HTMLElement): void {
   const container = root.querySelector<HTMLElement>('[data-grid-tail]') || root.querySelector<HTMLElement>('[data-grid-container]');
   if (!container) return;
 
-  const pageSize = Number(root.getAttribute('data-page-size')) || 24;
+  const basePageSize = Number(root.getAttribute('data-page-size')) || 24;
+  const readScreenNumbers = (attr: string): Partial<Record<ScreenProfile, number>> => {
+    try {
+      return JSON.parse(root.getAttribute(attr) || '{}');
+    } catch {
+      return {};
+    }
+  };
+  const screenPageSizes = readScreenNumbers('data-page-sizes');
+  const screenTotals = readScreenNumbers('data-screen-totals');
   const total = Number(root.getAttribute('data-total')) || 0;
   const adEvery = Number(root.getAttribute('data-ad-every')) || 0;
   const deviceDefault = root.getAttribute('data-device-default') === '1';
 
   const params = new URLSearchParams(window.location.search);
-  let visibleLimit = pageSize;
   const detectScreenProfile = (): ScreenProfile => {
     const attr = document.documentElement.getAttribute('data-screen-profile');
     if (isValidScreen(attr)) return attr;
@@ -47,6 +55,8 @@ function initGrid(root: HTMLElement): void {
     return detectScreenProfile();
   };
   let screenProfile: ScreenProfile = deviceDefault ? resolveInitialScreen() : 'desktop';
+  const pageSize = (): number => (deviceDefault && screenPageSizes[screenProfile]) || basePageSize;
+  let visibleLimit = pageSize();
   let orientation = deviceDefault
     ? screenProfile === 'phone'
       ? 'portrait'
@@ -57,14 +67,10 @@ function initGrid(root: HTMLElement): void {
   let season = (params.get('season') || 'all').toLowerCase();
   let resolution = params.get('res') || 'all';
   let colorFamily = params.get('color') || 'all';
-  let category = (params.get('cat') || 'all').toLowerCase();
-  let quickTag = params.get('quick') || 'all';
+  // The search page calls it "category"; both names work here, so a copied address keeps its filters.
+  let category = (params.get('cat') || params.get('category') || 'all').toLowerCase();
   const defaultSort = root.getAttribute('data-default-sort') || 'newest';
-  const rawSort = (params.get('sort') || '').toLowerCase();
-  let sortBy =
-    rawSort && rawSort !== 'darkest' && (rawSort === 'newest' || (rawSort === 'featured' && defaultSort === 'featured') || rawSort === 'resolution' || rawSort === 'title' || rawSort === 'random')
-      ? rawSort
-      : defaultSort;
+  let sortBy = (params.get('sort') || defaultSort).toLowerCase();
 
   const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-grid-container] .card'));
   const emptyEl = root.querySelector<HTMLElement>('[data-filter-empty]');
@@ -82,9 +88,7 @@ function initGrid(root: HTMLElement): void {
   const colorBtns = root.querySelectorAll<HTMLElement>('[data-filter-color]');
   const catBtns = root.querySelectorAll<HTMLElement>('[data-filter-category]');
   const qualityGroup = root.querySelector<HTMLElement>('[data-quality-group]');
-  const sortSelect = root.querySelector<HTMLSelectElement>('[data-filter-sort]');
   const sortBtns = root.querySelectorAll<HTMLElement>('[data-sort-btn]');
-  const randomBtn = root.querySelector<HTMLButtonElement>('[data-grid-random]');
   const resetBtns = root.querySelectorAll<HTMLButtonElement>('[data-filter-reset], [data-filter-reset-inline], [data-filter-reset-drawer]');
   const inlineResetBtn = root.querySelector<HTMLButtonElement>('[data-filter-reset-inline]');
   const drawerFoot = root.querySelector<HTMLElement>('[data-drawer-foot]');
@@ -92,27 +96,57 @@ function initGrid(root: HTMLElement): void {
   const drawerBadge = root.querySelector<HTMLElement>('[data-filter-badge]');
   const drawerEl = root.querySelector<HTMLElement>('[data-filter-drawer]');
 
+  // Only values this page really offers: an old or mistyped address must not end in an empty gallery
+  // with no filter to switch off.
+  const offered = (btns: NodeListOf<HTMLElement>, attr: string, value: string): string =>
+    Array.from(btns, (b) => b.getAttribute(attr) || 'all').find((v) => v.toLowerCase() === value.toLowerCase()) ?? 'all';
+  if (!deviceDefault) orientation = offered(orientBtns, 'data-filter-orientation', orientation);
+  aspect = offered(aspectBtns, 'data-filter-aspect', aspect);
+  tone = offered(toneBtns, 'data-filter-tone', tone);
+  season = offered(seasonBtns, 'data-filter-season', season);
+  resolution = offered(resBtns, 'data-filter-resolution', resolution);
+  colorFamily = offered(colorBtns, 'data-filter-color', colorFamily);
+  category = offered(catBtns, 'data-filter-category', category);
+  if (!Array.from(sortBtns).some((b) => b.getAttribute('data-sort-btn') === sortBy)) sortBy = defaultSort;
+
+  const stickyBar = root.querySelector<HTMLElement>('.fbar-wrap.is-sticky');
+  // Home shows categories and colors in the open above the cards; "Filters" repeats them only once that strip
+  // has scrolled away under the sticky bar.
+  const stripEl = root.querySelector<HTMLElement>('[data-filter-strip]');
+  const stripTwins = root.querySelectorAll<HTMLElement>('[data-in-strip]');
+  const syncStripTwins = () => {
+    if (!stripEl) return;
+    const inView = stripEl.getBoundingClientRect().bottom > (stickyBar?.getBoundingClientRect().bottom ?? 0);
+    stripTwins.forEach((row) => (row.hidden = inView));
+  };
+
   if (drawerToggle && drawerEl) {
     // Open automatically only when the URL carries an explicit filter, not for automatic deviceDefault.
     const hasUrlFilter =
-      params.has('orient') ||
+      (!deviceDefault && orientation !== 'all') ||
       aspect !== 'all' ||
       tone !== 'all' ||
       season !== 'all' ||
       resolution !== 'all' ||
-      colorFamily !== 'all' ||
-      category !== 'all';
+      (!stripEl && (colorFamily !== 'all' || category !== 'all'));
     if (hasUrlFilter) {
+      syncStripTwins();
       drawerEl.hidden = false;
       drawerToggle.setAttribute('aria-expanded', 'true');
       drawerToggle.classList.add('is-active');
     }
     drawerToggle.addEventListener('click', () => {
       const open = Boolean(drawerEl.hidden);
+      if (open) syncStripTwins();
       drawerEl.hidden = !open;
       drawerToggle.setAttribute('aria-expanded', String(open));
       drawerToggle.classList.toggle('is-active', open);
     });
+    if (stripEl) {
+      window.addEventListener('scroll', () => {
+        if (!drawerEl.hidden) syncStripTwins();
+      }, { passive: true });
+    }
   }
 
   const syncUrl = () => {
@@ -132,8 +166,8 @@ function initGrid(root: HTMLElement): void {
     setOrDel('season', season, 'all');
     setOrDel('res', resolution, 'all');
     setOrDel('color', colorFamily, 'all');
+    next.delete('category');
     setOrDel('cat', category, 'all');
-    setOrDel('quick', quickTag, 'all');
     setOrDel('sort', sortBy, defaultSort);
     const qs = next.toString();
     const url = window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash;
@@ -150,6 +184,13 @@ function initGrid(root: HTMLElement): void {
     if (resolution !== 'all') n += 1;
     if (!deviceDefault && orientBtns.length > 0 && orientation !== 'all') n += 1;
     return n;
+  };
+
+  // Options are offered per screen type on Home (its tabs), per orientation elsewhere.
+  const offeredHere = (btn: HTMLElement): boolean => {
+    const on = btn.getAttribute('data-orients');
+    const here = deviceDefault ? screenProfile : orientation;
+    return here === 'all' || on === null || on.split(' ').includes(here);
   };
 
   const syncButtons = () => {
@@ -169,8 +210,7 @@ function initGrid(root: HTMLElement): void {
       btns.forEach((b) => {
         const val = (b.getAttribute(attr) || 'all').toLowerCase();
         if (val === 'all') return;
-        const orients = b.getAttribute('data-orients');
-        const disallowed = orientation !== 'all' && orients !== null && !orients.split(' ').includes(orientation);
+        const disallowed = !offeredHere(b);
         b.hidden = disallowed;
         if (disallowed && val === current) clear();
         if (!disallowed) visibleOptions += 1;
@@ -204,9 +244,8 @@ function initGrid(root: HTMLElement): void {
     });
     // No 4K file for the chosen device (phone screens stop short of 4K): hide Quality group, not an empty grid.
     resBtns.forEach((b) => {
-      const orients = b.getAttribute('data-orients');
-      if (orients === null) return;
-      const none = orientation !== 'all' && !orients.split(' ').includes(orientation);
+      if (!b.hasAttribute('data-orients')) return;
+      const none = !offeredHere(b);
       const groupEl = qualityGroup || b.parentElement;
       if (groupEl) groupEl.hidden = none;
       if (none) resolution = 'all';
@@ -221,18 +260,15 @@ function initGrid(root: HTMLElement): void {
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-pressed', String(active));
       // A colour that no wallpaper of the chosen device has would only lead to an empty grid.
-      const orients = b.getAttribute('data-orients');
-      b.hidden = !active && orientation !== 'all' && orients !== null && !orients.split(' ').includes(orientation);
+      b.hidden = !active && !offeredHere(b);
     });
     catBtns.forEach((b) => {
       const val = (b.getAttribute('data-filter-category') || 'all').toLowerCase();
       const active = val === category;
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-pressed', String(active));
-      const orients = b.getAttribute('data-orients');
-      b.hidden = !active && val !== 'all' && orientation !== 'all' && orients !== null && !orients.split(' ').includes(orientation);
+      b.hidden = !active && !offeredHere(b);
     });
-    if (sortSelect) sortSelect.value = sortBy;
     sortBtns.forEach((b) => {
       const active = b.getAttribute('data-sort-btn') === sortBy;
       b.classList.toggle('is-active', active);
@@ -248,7 +284,21 @@ function initGrid(root: HTMLElement): void {
     }
     if (inlineResetBtn) inlineResetBtn.hidden = activeCount === 0;
     if (drawerFoot) drawerFoot.hidden = activeCount === 0;
+    // "Browse all" under the Home gallery takes the chosen filters along.
+    if (browseLink) {
+      const q = new URLSearchParams();
+      if (category !== 'all') q.set('category', category);
+      if (colorFamily !== 'all') q.set('color', colorFamily);
+      if (tone !== 'all') q.set('tone', tone);
+      if (season !== 'all') q.set('season', season);
+      if (resolution !== 'all') q.set('res', resolution.toLowerCase());
+      const qs = q.toString();
+      browseLink.href = qs ? `/search/?${qs}` : '/search/';
+      browseLink.textContent = qs ? 'See these on every screen size' : browseText;
+    }
   };
+  const browseLink = deviceDefault ? document.querySelector<HTMLAnchorElement>('[data-browse-all]') : null;
+  const browseText = browseLink?.textContent || '';
 
   let matchedCards: HTMLElement[] = [];
 
@@ -307,24 +357,26 @@ function initGrid(root: HTMLElement): void {
       });
     return allPromise;
   };
-  const isFiltered = () =>
+  const hasFilter = () =>
     aspect !== 'all' ||
     tone !== 'all' ||
     season !== 'all' ||
     resolution !== 'all' ||
     colorFamily !== 'all' ||
     category !== 'all' ||
-    quickTag !== 'all' ||
-    sortBy !== defaultSort ||
-    (deviceDefault ? screenProfile !== detectScreenProfile() : orientation !== 'all');
-  const withMore = (fn: () => void) => {
-    fn();
-    if (allSrc && isFiltered()) {
+    (!deviceDefault && orientation !== 'all');
+  // Filters and other sort orders need the whole list. Another screen tab on Home does not: the cards of
+  // every screen type are in the page, already in order.
+  const needsWholeList = () => hasFilter() || sortBy !== defaultSort;
+  const withMore = (pushUrl: boolean) => {
+    apply(pushUrl);
+    const afterFetch = () => apply(pushUrl, { fromFetchMore: true });
+    if (allSrc && needsWholeList()) {
       // Don't flash "no matches" or a partial count while the full list is on its way.
       if (emptyEl) emptyEl.hidden = true;
       if (countEl) countEl.textContent = 'Searching all wallpapers…';
-      void fetchAll().then(fn);
-    } else if (moreSrc) void fetchMore().then(fn);
+      void fetchAll().then(afterFetch);
+    } else if (moreSrc) void fetchMore().then(afterFetch);
   };
 
   // In-feed ad tiles. Each tile is created once and only moved when the card
@@ -389,8 +441,9 @@ function initGrid(root: HTMLElement): void {
     const visible = Array.from(container.children).filter(
       (el): el is HTMLElement => el instanceof HTMLElement && el.classList.contains('card') && !el.hidden,
     );
-    // Small sets (e.g. seasonal pages) are mostly above the fold, so every card may move there.
-    const small = visible.length <= 16;
+    // Small sets (e.g. seasonal pages) are mostly above the fold, so every card may move there. A first page
+    // with more to load is not a small set: its end is not the end of the list.
+    const small = visible.length <= 16 && matchedCards.length <= visible.length && !moreSrc;
     // The row-wise grid packs cards densely by itself; only short sets still end ragged there.
     if (visible.length < 5 || (isGrid && !small)) return;
     const swap = (i: number, j: number) => {
@@ -457,41 +510,18 @@ function initGrid(root: HTMLElement): void {
   });
 
   const apply = (pushUrl = false, opts: { fromFetchMore?: boolean; forceRerank?: boolean } = {}) => {
-    const sorted = [...cards];
-    if (sortBy === 'random') {
-      for (let i = sorted.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [sorted[i], sorted[j]] = [sorted[j], sorted[i]];
-      }
-    } else {
-      sorted.sort((a, b) => {
-        if (sortBy === 'featured') {
-          return Number(a.getAttribute('data-rank') || 0) - Number(b.getAttribute('data-rank') || 0);
-        }
-        if (sortBy === 'resolution') {
-          return Number(b.getAttribute('data-pixels') || 0) - Number(a.getAttribute('data-pixels') || 0);
-        }
-        if (sortBy === 'title') {
-          const ta = a.querySelector('.card-title')?.textContent || '';
-          const tb = b.querySelector('.card-title')?.textContent || '';
-          return ta.localeCompare(tb);
-        }
-        return Number(b.getAttribute('data-added') || 0) - Number(a.getAttribute('data-added') || 0);
-      });
-    }
+    const num = (card: HTMLElement, attr: string) => Number(card.getAttribute(attr) || 0);
+    const sorted = [...cards].sort((a, b) => {
+      const byRank = num(a, 'data-rank') - num(b, 'data-rank');
+      if (sortBy === 'newest') return num(b, 'data-added') - num(a, 'data-added');
+      // Many files share one size, so equal ones keep the curated order.
+      if (sortBy === 'resolution') return num(b, 'data-pixels') - num(a, 'data-pixels') || byRank;
+      return byRank;
+    });
 
     // Gentle local taste personalization on Homepage (/) Featured view only.
     // Anti-flicker guard: never reshuffle already-visible cards after scroll or async /home-more/ fetch.
-    const canPersonalize =
-      deviceDefault &&
-      sortBy === 'featured' &&
-      aspect === 'all' &&
-      tone === 'all' &&
-      season === 'all' &&
-      resolution === 'all' &&
-      colorFamily === 'all' &&
-      category === 'all' &&
-      quickTag === 'all';
+    const canPersonalize = deviceDefault && sortBy === 'featured' && !hasFilter();
     let isPersonalized = false;
     if (canPersonalize) {
       const profile = readTasteProfile();
@@ -540,6 +570,7 @@ function initGrid(root: HTMLElement): void {
     matchedCards = [];
     let matchedCount = 0;
     let shownCount = 0;
+    const perCategory = new Map<string, number>();
     sorted.forEach((card) => {
       const cOrient = card.getAttribute('data-orientation') || '';
       const cAspect = card.getAttribute('data-aspect') || '';
@@ -565,14 +596,10 @@ function initGrid(root: HTMLElement): void {
       const matchesRes = resolution === 'all' || cRes === resolution;
       const matchesCol = colorFamily === 'all' || cCol === colorFamily;
       const matchesCat = category === 'all' || cCat === category;
-      let matchesQuick = true;
-      if (quickTag === '4k') matchesQuick = cRes === '4K';
-      else if (quickTag === 'amoled') matchesQuick = cTags.includes('amoled') || cTags.includes('oled') || cLuma < 24;
-      else if (quickTag === 'phone') matchesQuick = cOrient === 'portrait';
-      else if (quickTag === 'minimal') matchesQuick = cCat === 'minimal' || cTags.includes('minimal');
-      else if (quickTag === 'space') matchesQuick = cCat === 'space' || cTags.includes('space');
+      const matchesRest = matchesOrient && matchesAspect && matchesTone && matchesSeason && matchesRes && matchesCol;
+      if (matchesRest) perCategory.set(cCat, (perCategory.get(cCat) ?? 0) + 1);
 
-      if (matchesOrient && matchesAspect && matchesTone && matchesSeason && matchesRes && matchesCol && matchesCat && matchesQuick) {
+      if (matchesRest && matchesCat) {
         matchedCards.push(card);
         matchedCount += 1;
         const visible = matchedCount <= visibleLimit;
@@ -615,18 +642,31 @@ function initGrid(root: HTMLElement): void {
       if (tailBox) tailBox.hidden = shownCount <= midBreakAfter;
     }
 
+    // Until the whole list is here, count against the page's real total, which the HTML carries.
+    const partial = Boolean(moreSrc || allSrc);
+    const pageTotal = (deviceDefault ? screenTotals[screenProfile] : total) || matchedCount;
+    const outOf = partial ? pageTotal : matchedCount;
     if (countEl) {
+      countEl.classList.remove('by-screen');
       countEl.textContent =
-        matchedCount === shownCount
-          ? `${matchedCount} ${matchedCount === 1 ? 'wallpaper' : 'wallpapers'}`
-          : `Showing ${shownCount} of ${matchedCount}`;
+        partial && hasFilter()
+          ? `Showing ${shownCount}. The rest did not load, try “Load more”.`
+          : shownCount === outOf
+            ? `${outOf} ${outOf === 1 ? 'wallpaper' : 'wallpapers'}`
+            : `Showing ${shownCount} of ${outOf}`;
     }
-    if (emptyEl) emptyEl.hidden = matchedCount > 0;
+    if (emptyEl) emptyEl.hidden = matchedCount > 0 || partial;
     // While more cards wait on the server, keep the button: the next fetch may add matches.
-    if (loadMoreWrap) loadMoreWrap.hidden = matchedCount <= visibleLimit && !moreSrc && !allSrc;
-    // Until the whole list is here, count against the page's real total (unknown per device on Home).
-    if (countEl && (moreSrc || allSrc)) {
-      countEl.textContent = deviceDefault || !allSrc ? `Showing ${shownCount}` : `Showing ${shownCount} of ${total}`;
+    if (loadMoreWrap) loadMoreWrap.hidden = partial ? !hasFilter() && shownCount >= outOf : matchedCount <= visibleLimit;
+    // With the whole list here, the numbers next to categories follow the other filters.
+    if (stripEl && !partial) {
+      const all = [...perCategory.values()].reduce((sum, n) => sum + n, 0);
+      stripEl.querySelectorAll<HTMLElement>('[data-filter-category]').forEach((b) => {
+        const slug = b.getAttribute('data-filter-category') || 'all';
+        const n = slug === 'all' ? all : (perCategory.get(slug) ?? 0);
+        b.querySelector('.fbar-n')?.setAttribute(`data-${screenProfile}`, String(n));
+        b.classList.toggle('is-empty', slug !== 'all' && n === 0);
+      });
     }
     balanceTail();
     placeAds();
@@ -642,100 +682,43 @@ function initGrid(root: HTMLElement): void {
     if (pushUrl) syncUrl();
   };
 
-  orientBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      orientation = btn.getAttribute('data-filter-orientation') || 'all';
-      visibleLimit = pageSize;
-      syncButtons();
-      withMore(() => apply(true));
-    });
-  });
+  // Every change of filter, sort or screen starts a new list from its first page.
+  const refresh = () => {
+    visibleLimit = pageSize();
+    syncButtons();
+    withMore(true);
+    // Chosen in the sticky bar far down the page: go back to the first card instead of the end of a shorter list.
+    if (stickyBar && root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start' });
+  };
+  const bindFilter = (btns: NodeListOf<HTMLElement>, attr: string, current: () => string, set: (value: string) => void) =>
+    btns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const next = btn.getAttribute(attr) || 'all';
+        // A second tap on the active option switches it off (phones hide some "All" buttons).
+        set(next === current() ? 'all' : next);
+        refresh();
+      }),
+    );
 
-  aspectBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const next = btn.getAttribute('data-filter-aspect') || 'all';
-      aspect = next === aspect && next !== 'all' ? 'all' : next;
-      visibleLimit = pageSize;
-      syncButtons();
-      withMore(() => apply(true));
-    });
-  });
-
-  toneBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const next = btn.getAttribute('data-filter-tone') || 'all';
-      tone = next === tone && next !== 'all' ? 'all' : next;
-      visibleLimit = pageSize;
-      syncButtons();
-      withMore(() => apply(true));
-    });
-  });
-
-  seasonBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const next = (btn.getAttribute('data-filter-season') || 'all').toLowerCase();
-      season = next === season && next !== 'all' ? 'all' : next;
-      visibleLimit = pageSize;
-      syncButtons();
-      withMore(() => apply(true));
-    });
-  });
-
-  resBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      // A second tap on "4K only" switches it off (phones hide the "All sizes" button).
-      const value = btn.getAttribute('data-filter-resolution') || 'all';
-      resolution = value === resolution ? 'all' : value;
-      visibleLimit = pageSize;
-      syncButtons();
-      withMore(() => apply(true));
-    });
-  });
-
-  colorBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const next = btn.getAttribute('data-filter-color') || 'all';
-      colorFamily = next === colorFamily && next !== 'all' ? 'all' : next;
-      visibleLimit = pageSize;
-      syncButtons();
-      withMore(() => apply(true));
-    });
-  });
-
-  catBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const next = (btn.getAttribute('data-filter-category') || 'all').toLowerCase();
-      category = next === category && next !== 'all' ? 'all' : next;
-      visibleLimit = pageSize;
-      syncButtons();
-      withMore(() => apply(true));
-    });
-  });
+  bindFilter(orientBtns, 'data-filter-orientation', () => orientation, (v) => (orientation = v));
+  bindFilter(aspectBtns, 'data-filter-aspect', () => aspect, (v) => (aspect = v));
+  bindFilter(toneBtns, 'data-filter-tone', () => tone, (v) => (tone = v));
+  bindFilter(seasonBtns, 'data-filter-season', () => season, (v) => (season = v));
+  bindFilter(resBtns, 'data-filter-resolution', () => resolution, (v) => (resolution = v));
+  bindFilter(colorBtns, 'data-filter-color', () => colorFamily, (v) => (colorFamily = v));
+  bindFilter(catBtns, 'data-filter-category', () => category, (v) => (category = v));
 
   sortBtns.forEach((btn) =>
     btn.addEventListener('click', () => {
       sortBy = btn.getAttribute('data-sort-btn') || defaultSort;
-      syncButtons();
-      withMore(() => apply(true));
+      refresh();
     }),
   );
 
-  sortSelect?.addEventListener('change', () => {
-    sortBy = sortSelect.value;
-    withMore(() => apply(true));
-  });
-
-  randomBtn?.addEventListener('click', () => {
-    const pool = matchedCards.length ? matchedCards : cards;
-    const pick = pool[Math.floor(Math.random() * pool.length)];
-    const href = pick?.querySelector('.card-link')?.getAttribute('href');
-    if (href) window.location.href = href;
-  });
-
   loadMoreBtn?.addEventListener('click', () => {
-    visibleLimit += pageSize;
-    // The cards in the HTML (and the first extra batch) run out: fetch the page's whole list.
-    const needsAll = !moreSrc && Boolean(allSrc) && visibleLimit > matchedCards.length;
+    visibleLimit += pageSize();
+    // The cards in the HTML (and the first extra batch) run out, or an earlier fetch of the whole list failed.
+    const needsAll = Boolean(allSrc) && (needsWholeList() || (!moreSrc && visibleLimit > matchedCards.length));
     if (moreSrc || needsAll) {
       loadMoreBtn.disabled = true;
       void (needsAll ? fetchAll() : fetchMore()).then(() => {
@@ -756,55 +739,25 @@ function initGrid(root: HTMLElement): void {
 
   resetBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      screenProfile = deviceDefault ? detectScreenProfile() : 'desktop';
-      orientation = deviceDefault ? (screenProfile === 'phone' ? 'portrait' : 'landscape') : 'all';
-      aspect = 'all';
-      tone = 'all';
-      season = 'all';
-      resolution = 'all';
-      colorFamily = 'all';
-      category = 'all';
-      quickTag = 'all';
+      // The screen tab on Home is not a filter: someone browsing phone wallpapers on a computer stays there.
+      if (!deviceDefault) orientation = 'all';
+      aspect = tone = season = resolution = colorFamily = category = 'all';
       sortBy = defaultSort;
-      visibleLimit = pageSize;
-      syncButtons();
-      window.dispatchEvent(new CustomEvent('wh-grid-reset', { detail: { orient: orientation, screen: screenProfile } }));
-      withMore(() => apply(true));
+      refresh();
     });
   });
 
+  // The screen tabs above the Home gallery (home.ts).
   window.addEventListener('wh-grid-screen', (e) => {
     if (!deviceDefault) return;
     const detail = (e as CustomEvent<{ screen?: string }>).detail;
     screenProfile = isValidScreen(detail?.screen) ? detail.screen : 'desktop';
     orientation = screenProfile === 'phone' ? 'portrait' : 'landscape';
-    visibleLimit = pageSize;
-    syncButtons();
-    withMore(() => apply(true));
-  });
-
-  window.addEventListener('wh-grid-orient', (e) => {
-    const detail = (e as CustomEvent<{ orient?: string }>).detail;
-    if (deviceDefault) {
-      screenProfile = detail?.orient === 'portrait' ? 'phone' : 'desktop';
-      orientation = screenProfile === 'phone' ? 'portrait' : 'landscape';
-    } else {
-      orientation = detail?.orient || 'all';
-    }
-    visibleLimit = pageSize;
-    syncButtons();
-    withMore(() => apply(true));
-  });
-
-  window.addEventListener('wh-grid-quick-filter', (e) => {
-    const detail = (e as CustomEvent<{ quick?: string }>).detail;
-    quickTag = detail?.quick || 'all';
-    visibleLimit = pageSize;
-    withMore(() => apply(true));
+    refresh();
   });
 
   syncButtons();
-  if (allSrc && isFiltered()) withMore(() => apply(false));
+  if (allSrc && needsWholeList()) withMore(false);
   else apply(false);
 
   // Fetch the extra cards a little before the visitor reaches "Load more", so it feels instant.

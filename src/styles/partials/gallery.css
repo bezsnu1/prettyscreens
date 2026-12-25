@@ -395,6 +395,10 @@ html[data-home-screen='dual'] [data-device-default='1']:not([data-grid-init='1']
   transform: none;
 }
 
+.btn[hidden] {
+  display: none;
+}
+
 .btn-label {
   display: inline-flex;
   align-items: center;

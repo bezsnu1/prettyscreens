@@ -2,10 +2,11 @@ import { curateOrderPure, extractThemeClusters, familyOf, type CuratableWallpape
 import { isExcludedFromHome, isMotivationItem } from './wallpaper-predicates.mjs';
 import type { ScreenProfile } from './tools-math';
 
-/** Cards per primary device rendered into the homepage HTML (the rest load seamlessly from /home-more/). */
-export const HOME_SSR_PER_DEVICE = 8;
-/** Cards per ultrawide/dual bucket rendered into the homepage HTML. */
-export const HOME_SSR_WIDE = 4;
+/**
+ * Cards per screen type rendered into the homepage HTML, which is also what a visitor sees before
+ * "Load more" (the rest load from /home-more/). Phones show two tall columns, so fewer cards fill more.
+ */
+export const HOME_PAGE_SIZES: Record<ScreenProfile, number> = { desktop: 24, phone: 16, ultrawide: 16, dual: 16 };
 /** Cards per bucket available on the homepage in total (the rest load from /home-more/). */
 export const HOME_MAX_PER_DEVICE = 48;
 /** Static fragment with the remaining homepage cards, fetched on demand by grid.ts. */
@@ -103,6 +104,7 @@ export function diversifyTopDesktopPure<T extends HomeGalleryWallpaper>(
   const picked: T[] = [];
   const usedIds = new Set<string>();
   const usedSeries = new Set<string>();
+  const usedFamilies = new Set<string>();
 
   const tryPick = (pred: (w: T) => boolean) => {
     const prev = picked[picked.length - 1];
@@ -112,6 +114,7 @@ export function diversifyTopDesktopPure<T extends HomeGalleryWallpaper>(
       (w) => !usedIds.has(w.id) && !usedSeries.has(baseKey(w.id)) && pred(w),
     );
     const chosen =
+      candidates.find((w) => w.data.category !== prevCat && !usedFamilies.has(familyOf(w))) ??
       candidates.find((w) => w.data.category !== prevCat && familyOf(w) !== prevFam) ??
       candidates.find((w) => w.data.category !== prevCat) ??
       candidates[0];
@@ -119,6 +122,7 @@ export function diversifyTopDesktopPure<T extends HomeGalleryWallpaper>(
       picked.push(chosen);
       usedIds.add(chosen.id);
       usedSeries.add(baseKey(chosen.id));
+      usedFamilies.add(familyOf(chosen));
     }
   };
 
@@ -175,6 +179,7 @@ export function diversifyTopBucketPure<T extends HomeGalleryWallpaper>(
   const usedIds = new Set<string>();
   const usedSeries = new Set<string>();
   const usedThemes = new Set<string>();
+  const usedFamilies = new Set<string>();
 
   const hasOverlap = (a: Set<string>, b: Set<string>) => {
     for (const item of a) if (b.has(item)) return true;
@@ -190,6 +195,12 @@ export function diversifyTopBucketPure<T extends HomeGalleryWallpaper>(
       (w) => !usedIds.has(w.id) && !usedSeries.has(baseKey(w.id)) && pred(w),
     );
     const chosen =
+      candidates.find(
+        (w) =>
+          w.data.category !== prevCat &&
+          !usedFamilies.has(familyOf(w)) &&
+          !hasOverlap(themesOf(w), prevThemes),
+      ) ??
       candidates.find(
         (w) =>
           w.data.category !== prevCat &&
@@ -209,6 +220,7 @@ export function diversifyTopBucketPure<T extends HomeGalleryWallpaper>(
       picked.push(chosen);
       usedIds.add(chosen.id);
       usedSeries.add(baseKey(chosen.id));
+      usedFamilies.add(familyOf(chosen));
       for (const th of themesOf(chosen)) usedThemes.add(th);
     }
   };
@@ -265,8 +277,7 @@ export function homeGalleryPure<T extends HomeGalleryWallpaper>(
     const bucket = screenBucketOf(wp);
     const n = perBucket.get(bucket) ?? 0;
     perBucket.set(bucket, n + 1);
-    const ssrCap = bucket === 'desktop' || bucket === 'phone' ? HOME_SSR_PER_DEVICE : HOME_SSR_WIDE;
-    if (n < ssrCap) ssr.push({ wp, rank });
+    if (n < HOME_PAGE_SIZES[bucket]) ssr.push({ wp, rank });
     else if (n < HOME_MAX_PER_DEVICE) more.push({ wp, rank });
   });
   return { ssr, more };

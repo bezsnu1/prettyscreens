@@ -1,6 +1,6 @@
 import { pickRandomWallpaper, type RandomOrientation } from '../lib/random-wallpaper';
 import { matchPaletteCommands, PALETTE_COMMANDS, type PaletteCommandId } from '../lib/command-palette';
-import { getSearchIndexUrl, trackHit } from './shared';
+import { escHtml, fetchSearchIndex, safeHex, trackHit, visitorScreen } from './shared';
 import { handleCrossOriginDownload } from './download-helper';
 import { trackLocalTaste } from '../lib/home-rank';
 import { installImageRetry } from '../lib/image-retry';
@@ -9,18 +9,6 @@ installImageRetry();
 
 interface WindowWithChrome extends Window {
   whToast?: (msg: string) => void;
-}
-
-interface SearchIndexEntry {
-  slug: string;
-  title: string;
-  category: string;
-  tags?: string[];
-  orientation: string;
-  width: number;
-  height: number;
-  thumb: string;
-  excludeFromHome?: boolean;
 }
 
 const win = window as WindowWithChrome;
@@ -386,7 +374,8 @@ document.addEventListener('keydown', (e) => {
 const cmdModal = document.getElementById('wh-cmd-modal');
 const cmdInput = document.getElementById('wh-cmd-input') as HTMLInputElement | null;
 const cmdResults = document.getElementById('wh-cmd-results');
-let cmdIndex: SearchIndexEntry[] | null = null;
+/** The /search/ engine with its index, loaded when the palette opens for the first time. */
+let cmdSearch: { api: typeof import('./search-client'); bundle: import('./search-client').SearchBundle } | null = null;
 const quickRoutes = [
   { title: 'Random Wallpaper', sub: 'Jump to a surprise pick for your screen (R)', href: '#random-wallpaper' },
   { title: 'Feed', sub: 'Full-screen vertical wallpaper feed', href: '/discover/' },
@@ -403,8 +392,11 @@ const quickRoutes = [
   { title: 'Browse by Color', sub: 'Black, Blue, Purple, Red, Pink, Warm & Gold, Green, White', href: '/color/' },
   { title: 'Saved Wallpapers', sub: 'Your bookmarks & custom folders', href: '/saved/' },
 ];
-const escHtml = (s: string) =>
-  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const cmdSection = (title: string, rows: string[]) => (rows.length ? `<div class="wh-cmd-sec">${title}</div>${rows.join('')}` : '');
+const cmdRow = (href: string, title: string, sub: string, img = '') => {
+  const text = `<span><strong>${escHtml(title)}</strong><small>${escHtml(sub)}</small></span>`;
+  return `<a class="wh-cmd-item" href="${escHtml(href)}">${img ? `<span class="wh-cmd-pic">${img}${text}</span>` : text}<span aria-hidden="true">→</span></a>`;
+};
 
 const runPaletteCommand = (cmd: PaletteCommandId | string) => {
   closeCmd(false);
@@ -425,15 +417,14 @@ const runPaletteCommand = (cmd: PaletteCommandId | string) => {
   }
 };
 
+const cmdThumb = (w: { thumb: string; color: string }) =>
+  `<img src="${escHtml(w.thumb)}" alt="" width="48" height="32" loading="lazy" style="background:${safeHex(w.color)}" />`;
+
 const renderCmd = (q = '') => {
   if (!cmdResults) return;
   const clean = q.trim().toLowerCase();
   if (!clean) {
-    cmdResults.innerHTML =
-      '<div class="wh-cmd-sec">Quick jump</div>' +
-      quickRoutes
-        .map((r) => `<a class="wh-cmd-item" href="${r.href}"><span><strong>${r.title}</strong><small>${r.sub}</small></span><span>→</span></a>`)
-        .join('');
+    cmdResults.innerHTML = cmdSection('Quick jump', quickRoutes.map((r) => cmdRow(r.href, r.title, r.sub)));
     return;
   }
   const matchedCommands = matchPaletteCommands(q);
@@ -450,53 +441,40 @@ const renderCmd = (q = '') => {
         .join('');
     return;
   }
+  const typed = q.trim();
+  const searchUrl = (query: string) => `/search/?q=${encodeURIComponent(query)}`;
   const matchedRoutes = quickRoutes.filter((r) => `${r.title} ${r.sub}`.toLowerCase().includes(clean));
-  const matchedWps = (cmdIndex || [])
-    .filter((w) => `${w.title} ${w.category} ${(w.tags || []).join(' ')} ${w.orientation}`.toLowerCase().includes(clean))
-    .slice(0, 8);
-  let html = '';
-  if (matchedWps.length) {
-    html +=
-      '<div class="wh-cmd-sec">Wallpapers</div>' +
-      matchedWps
-        .map(
-          (w) =>
-            `<a class="wh-cmd-item" href="/wallpaper/${encodeURIComponent(w.slug)}/"><span style="display:flex;align-items:center;gap:0.65rem;"><img src="${escHtml(w.thumb)}" alt="" width="48" height="32" style="width:48px;height:32px;object-fit:cover;border-radius:6px;flex-shrink:0;" /><span><strong>${escHtml(w.title)}</strong><small>${escHtml(w.category)} · ${w.width}×${w.height}</small></span></span><span>→</span></a>`,
-        )
-        .join('');
+  const pages = cmdSection('Pages', matchedRoutes.map((r) => cmdRow(r.href, r.title, r.sub)));
+  // A page typed by name ("saved", "feed") opens on Enter; anything else opens the search.
+  const pageFirst = matchedRoutes.some((r) => r.title.toLowerCase().startsWith(clean));
+
+  let found = cmdRow(searchUrl(typed), `Search "${typed}"`, 'Open full search page');
+  if (cmdSearch) {
+    const { api, bundle } = cmdSearch;
+    const state = { query: typed, prefer: visitorScreen() };
+    const { ranked, corrected } = api.runSearchQuery(bundle, state);
+    const query = corrected || typed;
+    const link = api.relatedLink(typed);
+    const rows = link ? [cmdRow(link.href, link.label, 'Open page')] : [];
+    if (ranked.items.length) {
+      rows.push(cmdRow(searchUrl(query), `See all ${ranked.items.length} results for "${query}"`, corrected ? `No match for "${typed}"` : 'Open full search page'));
+      const pics = ranked.items
+        .slice(0, 8)
+        .map((w) => cmdRow(`/wallpaper/${encodeURIComponent(w.slug)}/`, w.title, `${w.category} · ${w.width}×${w.height}`, cmdThumb(w)));
+      found = rows.join('') + cmdSection('Wallpapers', pics);
+    } else {
+      const { options } = api.closestSearches(bundle, state);
+      const near = options.map((o) => cmdRow(searchUrl(o.query), o.label, api.countLabel(o.count), cmdThumb(o.items[0])));
+      found = near.length || rows.length
+        ? `${rows.join('')}${cmdSection(`No match for "${escHtml(typed)}". Closest searches`, near)}`
+        : cmdRow('/search/', `No match for "${typed}"`, 'Browse all wallpapers');
+    }
   }
-  if (matchedRoutes.length) {
-    html +=
-      '<div class="wh-cmd-sec">Pages</div>' +
-      matchedRoutes
-        .map((r) => `<a class="wh-cmd-item" href="${r.href}"><span><strong>${r.title}</strong><small>${r.sub}</small></span><span>→</span></a>`)
-        .join('');
-  }
-  if (!html) {
-    html = `<a class="wh-cmd-item" href="/search/?q=${encodeURIComponent(q.trim())}"><span><strong>Search "${escHtml(q.trim())}"</strong><small>Open full search page</small></span><span>→</span></a>`;
-  }
-  cmdResults.innerHTML = html;
+  cmdResults.innerHTML = pageFirst ? pages + found : found + pages;
 };
 
 let cmdLastFocused: HTMLElement | null = null;
-
-let cmdIndexPromise: Promise<SearchIndexEntry[] | null> | null = null;
-const loadSearchIndex = async (): Promise<SearchIndexEntry[] | null> => {
-  if (cmdIndex) return cmdIndex;
-  if (!cmdIndexPromise) {
-    cmdIndexPromise = fetch(getSearchIndexUrl())
-      .then((r) => (r.ok ? (r.json() as Promise<SearchIndexEntry[]>) : null))
-      .then((data) => {
-        if (Array.isArray(data)) cmdIndex = data;
-        return cmdIndex;
-      })
-      .catch(() => null)
-      .finally(() => {
-        cmdIndexPromise = null;
-      });
-  }
-  return cmdIndexPromise;
-};
+let cmdSelIdx = -1;
 
 const RANDOM_SEEN_KEY = 'wh_random_seen_v1';
 let randomBusy = false;
@@ -523,8 +501,8 @@ const openRandomWallpaper = async (triggerEl?: HTMLElement | null) => {
   randomBusy = true;
   triggerEl?.classList.add('is-loading');
   try {
-    const index = await loadSearchIndex();
-    if (!index || !index.length) {
+    const index = await fetchSearchIndex().catch(() => []);
+    if (!index.length) {
       win.whToast?.('Could not load wallpapers right now');
       return;
     }
@@ -567,11 +545,19 @@ const openCmd = async () => {
   cmdModal.hidden = false;
   document.body.style.overflow = 'hidden';
   cmdInput.value = '';
+  cmdSelIdx = -1;
   renderCmd('');
   cmdInput.focus();
-  if (!cmdIndex) {
-    const loaded = await loadSearchIndex();
-    if (loaded) renderCmd(cmdInput.value);
+  if (cmdSearch) return;
+  try {
+    const api = await import('./search-client');
+    cmdSearch = { api, bundle: await api.loadSearchBundle() };
+    if (!cmdModal.hidden && cmdInput.value.trim()) {
+      renderCmd(cmdInput.value);
+      syncCmdSel();
+    }
+  } catch {
+    // Offline or a dropped connection: the "Search …" row still opens the search page.
   }
 };
 
@@ -602,7 +588,6 @@ cmdModal?.addEventListener('click', (e) => {
   }
 });
 
-let cmdSelIdx = -1;
 const syncCmdSel = () => {
   const items = Array.from(cmdResults?.querySelectorAll<HTMLAnchorElement>('a.wh-cmd-item') || []);
   items.forEach((el, i) => el.classList.toggle('is-selected', i === cmdSelIdx));
@@ -610,13 +595,20 @@ const syncCmdSel = () => {
 };
 
 let cmdDebounce: ReturnType<typeof setTimeout> | undefined;
+const renderCmdNow = () => {
+  if (cmdDebounce) clearTimeout(cmdDebounce);
+  cmdDebounce = undefined;
+  if (cmdInput) renderCmd(cmdInput.value);
+};
 cmdInput?.addEventListener('input', () => {
   cmdSelIdx = -1;
   if (cmdDebounce) clearTimeout(cmdDebounce);
-  cmdDebounce = setTimeout(() => renderCmd(cmdInput.value), 80);
+  cmdDebounce = setTimeout(renderCmdNow, 80);
 });
 
 cmdInput?.addEventListener('keydown', (e) => {
+  // Enter right after the last letter must act on that word, not on the list from before it.
+  if (cmdDebounce && (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp')) renderCmdNow();
   const items = Array.from(cmdResults?.querySelectorAll<HTMLAnchorElement>('a.wh-cmd-item') || []);
   if (e.key === 'ArrowDown' && items.length) {
     e.preventDefault();

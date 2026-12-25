@@ -9,19 +9,20 @@
   display: flex;
   gap: 0.6rem;
   margin: 1.15rem 0 0.9rem;
-  max-width: 680px;
+  max-width: 760px;
 }
 
 .search-page-form input {
   flex: 1;
   min-width: 0;
-  padding: 0.78rem 1rem;
+  min-height: 52px;
+  padding: 0.78rem 1.1rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
   background: var(--bg-elevated);
   color: var(--text);
   font: inherit;
-  font-size: 0.98rem;
+  font-size: 1.05rem;
 }
 
 .search-page-form input:focus-visible {
@@ -78,6 +79,45 @@
   font-size: 0.75rem;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+}
+
+.search-recent-clear {
+  margin-left: auto;
+}
+
+.search-related {
+  margin: -0.35rem 0 0.95rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.search-related[hidden] {
+  display: none;
+}
+
+.search-closest {
+  justify-content: center;
+}
+
+.search-closest[hidden] {
+  display: none;
+}
+
+.search-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.search-suggested-title,
+.search-suggested {
+  width: 100%;
+  text-align: left;
+}
+
+.search-suggested-title {
+  margin-top: 1.5rem;
 }
 
 .search-mobile-bar {
@@ -230,8 +270,21 @@
 
 /* Colour dots row */
 .search-color-group {
-  width: 100%;
   gap: 0.45rem;
+}
+
+.search-facets-note {
+  margin: 0;
+  font-size: 0.78rem;
+}
+
+.search-facets-note a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.search-sort-select.is-active {
+  border-color: var(--text);
 }
 
 .search-color-dots {
@@ -340,7 +393,8 @@
     margin: 0.35rem 0 0.55rem;
   }
 
-  .search-filters-toggle {
+  .fbar-btn.search-filters-toggle {
+    height: auto;
     min-height: 40px;
     padding: 0 0.9rem;
     font-size: 0.86rem;
@@ -348,14 +402,21 @@
   }
 
   .search-facets {
-    display: none;
     padding: 0.75rem;
     gap: 0.6rem;
     margin: 0.25rem 0 0.75rem;
   }
 
-  .search-facets[data-open='true'] {
-    display: flex;
+  /* Closed panel: categories stay in reach as one swipe row, everything else waits for "Filters". */
+  .search-facets:not([data-open='true']) {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .search-facets:not([data-open='true']) > :not(.search-cats-row),
+  .search-facets:not([data-open='true']) .search-cats-row > .search-facet-label {
+    display: none;
   }
 
   .search-sort-wrap {

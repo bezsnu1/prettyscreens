@@ -264,6 +264,8 @@ details[open] > :not(summary) {
   .card:hover .card-badges { opacity: 1; }
 }
 
+.wh-cmd-pic { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+.wh-cmd-pic img { width: 48px; height: 32px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
 .wh-cmd-item.is-selected { background: var(--surface-hover); }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 

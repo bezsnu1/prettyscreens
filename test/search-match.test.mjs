@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  closestSearches,
   containsTerm,
+  containsWord,
   correctWord,
   filterAndRank,
   isGeneralSearchItem,
@@ -9,6 +11,8 @@ import {
   matchesGroup,
   normalizeSearchQuery,
   prepareSearchIndex,
+  relatedLink,
+  runSearchQuery,
   scoreItem,
   termGroups,
   wordCounts,
@@ -73,6 +77,15 @@ test('typos are corrected to the most common catalog word', () => {
   assert.equal(correctWord('aurura', counts), 'aurora');
   assert.equal(correctWord('anime', counts), null);
   assert.equal(correctWord('lake', counts), null);
+});
+
+test('a short typo gets its missed or swapped letter back, only for words the catalog uses often', () => {
+  const counts = new Map([['green', 60], ['pink', 40], ['heron', 2], ['lake', 50]]);
+  assert.equal(correctWord('gren', counts), 'green');
+  assert.equal(correctWord('pnik', counts), 'pink');
+  assert.equal(correctWord('hero', counts), null, 'rare words are not guessed');
+  assert.equal(correctWord('cake', counts), null, 'a different letter is a different word');
+  assert.equal(correctWord('gre', counts), null);
 });
 
 const SAMPLE_CATALOG = [
@@ -417,4 +430,120 @@ test('shared predicates enforce true 4K UHD (both axes >= 3840x2160) and unified
   assert.equal(isAmoledWallpaper({ category: 'dark', tags: [], family: 'black' }), true);
   assert.equal(isAmoledWallpaper({ category: 'dark', tags: ['oled'], family: 'blue' }), true);
   assert.equal(isAmoledWallpaper({ category: 'motivation', tags: ['motivation', 'amoled'], family: 'black' }), false);
+});
+
+const wp = (slug, title, tags, over = {}) => ({
+  slug,
+  title,
+  tags,
+  description: '',
+  category: 'nature',
+  orientation: 'landscape',
+  width: 3840,
+  height: 2160,
+  color: '#101010',
+  family: 'black',
+  thumb: `/${slug}/thumb.webp`,
+  ...over,
+});
+const shop = prepareSearchIndex([
+  wp('carving', 'Wood Carving Shadow', ['carafe', 'minimal']),
+  wp('red-car', 'Red Supercar at Dusk', ['cars', 'supercar'], { category: 'cars', family: 'red', color: '#a01010' }),
+  wp('suv', 'Black SUV in Snow', ['cars', 'winter'], { category: 'cars', seasons: ['winter'] }),
+  wp('car-phone', 'Silver Coupe', ['cars'], { category: 'cars', orientation: 'portrait', width: 1440, height: 3200, color: '#e8e8ee', family: 'white' }),
+  wp('peak', 'Snowy Mountain Peak', ['mountains', 'winter'], { seasons: ['winter'] }),
+  wp('g9', 'Desert Mountain Panorama', ['mountains'], { width: 5120, height: 1440 }),
+  wp('fox', 'Red Fox', ['wildlife', 'animals'], { category: 'wildlife' }),
+  wp('quote', 'Discipline Beats Motivation', ['motivation'], { category: 'motivation' }),
+]);
+const slugsOf = (state) => runSearchQuery(shop, state).ranked.items.map((i) => i.slug);
+
+test('a finished word finds its subject, not words that only start the same', () => {
+  assert.deepEqual(slugsOf({ query: 'car' }).sort(), ['car-phone', 'red-car', 'suv']);
+  assert.equal(containsWord('a stone hearth', 'earth'), false);
+  assert.equal(containsWord('ringed planets', 'plane'), false);
+  assert.ok(containsWord('snowy ridge', 'snow'));
+  assert.ok(containsWord('a wildflower field', 'flower'));
+});
+
+test('phone models and screen ratios are understood', () => {
+  assert.deepEqual(slugsOf({ query: 'samsung s25' }), ['car-phone']);
+  assert.deepEqual(slugsOf({ query: 'iphone 17 pro max' }), ['car-phone']);
+  assert.deepEqual(slugsOf({ query: '32:9' }), ['g9']);
+});
+
+test('the visitor\'s own screen comes first, but nothing is hidden and a named screen wins', () => {
+  assert.equal(slugsOf({ query: 'car', prefer: 'phone' })[0], 'car-phone');
+  assert.equal(slugsOf({ query: 'car', prefer: 'phone' }).length, 3);
+  assert.notEqual(slugsOf({ query: 'car', prefer: 'desktop' })[0], 'car-phone');
+  assert.equal(runSearchQuery(shop, { query: 'desktop car', prefer: 'phone' }).ranked.fitFirst, false);
+  assert.equal(runSearchQuery(shop, { query: 'car', prefer: 'phone', sort: 'newest' }).ranked.fitFirst, false);
+});
+
+test('tone and season filters narrow the results', () => {
+  assert.deepEqual(slugsOf({ tone: 'light' }), ['car-phone']);
+  assert.deepEqual(slugsOf({ season: 'winter' }).sort(), ['peak', 'suv']);
+  assert.deepEqual(slugsOf({ query: 'car', season: 'winter' }), ['suv']);
+});
+
+test('a typing mistake is corrected once, and a real word is left alone', () => {
+  const run = runSearchQuery(shop, { query: 'mountian' });
+  assert.equal(run.corrected, 'mountain');
+  assert.equal(run.ranked.items.length, 2);
+  assert.equal(runSearchQuery(shop, { query: 'mountian!' }).corrected, 'mountain');
+  assert.equal(runSearchQuery(shop, { query: 'mountain' }).corrected, '');
+});
+
+test('a search with no pictures offers the closest ones that exist', () => {
+  assert.equal(slugsOf({ query: 'red ferrari' }).length, 0);
+  const { options } = closestSearches(shop, { query: 'red ferrari' });
+  assert.equal(options[0].query, 'red cars');
+  assert.equal(options[0].items[0].slug, 'red-car');
+  assert.ok(options.every((o) => o.count > 0 && o.count === o.items.length));
+  assert.deepEqual(closestSearches(shop, { query: 'zzzz' }).options, []);
+});
+
+test('filters that hide every match are reported instead of a dead end', () => {
+  const state = { query: 'mountain', device: 'phone' };
+  assert.equal(slugsOf(state).length, 0);
+  assert.equal(closestSearches(shop, state).withoutFilters, 2);
+  assert.equal(closestSearches(shop, { query: 'mountian', device: 'phone' }).withoutFilters, 2);
+});
+
+test('quotes never appear in search; the search points to /motivation/ instead', () => {
+  assert.ok(!slugsOf({}).includes('quote'));
+  assert.ok(!slugsOf({ query: 'motivation' }).includes('quote'));
+  assert.equal(relatedLink('gym motivation')?.href, '/motivation/');
+  assert.equal(relatedLink('quotes')?.href, '/motivation/');
+  assert.equal(relatedLink('2027 calendar')?.href, '/calendar/');
+  assert.equal(relatedLink('mountain'), null);
+});
+
+test('black and white means monochrome pictures, not pictures that hold both words', () => {
+  const pic = (slug, title, tags) => ({ slug, title, tags, orientation: 'landscape', width: 3840, height: 2160, bucket: 'dark' });
+  const bundle = prepareSearchIndex([
+    pic('jet', 'Private Jet', ['black-and-white', 'cars']),
+    pic('dunes', 'Desert Dunes', ['monochrome']),
+    pic('lily', 'White Lily on Black', ['flower']),
+  ]);
+  const found = (query) => runSearchQuery(bundle, { query }).ranked.items.map((w) => w.slug).sort();
+  for (const query of ['black and white', 'Black & White', 'black-and-white', 'b&w', 'monochrome']) {
+    assert.deepEqual(found(query), ['dunes', 'jet'], query);
+  }
+});
+
+test('sci-fi finds planets and neon however it is written, and suggestions read like words', () => {
+  const pic = (slug, title, tags) => ({ slug, title, tags, orientation: 'landscape', width: 3840, height: 2160, bucket: 'dark' });
+  const bundle = prepareSearchIndex([
+    pic('outpost', 'Lunar Outpost', ['sci-fi', 'space']),
+    pic('neon', 'Neon City', ['city']),
+    pic('watch', 'Watch Movement Macro', ['gaming', 'carbon-fiber']),
+    pic('wide', 'Fog Bridge', ['32-9']),
+  ]);
+  for (const query of ['sci fi', 'sci-fi', 'scifi']) {
+    assert.deepEqual(runSearchQuery(bundle, { query }).ranked.items.map((w) => w.slug), ['outpost', 'neon'], query);
+  }
+  assert.deepEqual(matchAutocomplete(bundle.vocab, 'carb').map((v) => v.term), ['carbon fiber']);
+  assert.deepEqual(matchAutocomplete(bundle.vocab, '32').map((v) => v.term), ['32:9']);
+  assert.deepEqual(matchAutocomplete(bundle.vocab, 'sci').map((v) => v.term), ['sci-fi']);
 });

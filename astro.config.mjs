@@ -5,10 +5,6 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { SITE } from './src/site.config.mjs';
 
-/** @param {string} s */
-const slugify = (s) =>
-  s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-
 // Retired wallpapers keep their (noindex) page but stay out of the sitemap. See src/lib/utils.ts.
 const retired = new Set(JSON.parse(fs.readFileSync(path.resolve('src/data/retired.json'), 'utf8')));
 const retiredUrls = new Set([...retired].map((s) => `${SITE.url.replace(/\/$/, '')}/wallpaper/${s}/`));

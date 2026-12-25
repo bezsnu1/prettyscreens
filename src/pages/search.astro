@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import '../styles/search.css';
 import '../styles/filter-pills.css';
 import { COLOR_META, getBrowseWallpapers, getSearchIndexUrl, titleCase, type ColorFamily } from '../lib/utils';
+import { builtSeasons } from '../lib/seasons';
 import { SITE } from '../site.config.mjs';
 
 const colorFilters: ColorFamily[] = ['black', 'blue', 'purple', 'green', 'orange', 'red', 'pink', 'gray', 'white'];
@@ -16,6 +17,7 @@ for (const wp of browseAll) {
 const categoryFilters = [...catCounts.entries()]
   .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   .map(([slug, count]) => ({ slug, label: titleCase(slug), count }));
+const seasonFilters = builtSeasons(browseAll).map(({ s }) => ({ slug: s.slug, label: s.name }));
 ---
 <Base
   title="Search Free 4K, AMOLED, Phone & Dual Wallpapers"
@@ -39,7 +41,7 @@ const categoryFilters = [...catCounts.entries()]
       id="search-page-input"
       type="search"
       name="q"
-      placeholder="Try gaming, amoled, 4k"
+      placeholder="Try “red cars” or “snowy mountains”"
       autocomplete="off"
       autofocus
     />
@@ -56,7 +58,7 @@ const categoryFilters = [...catCounts.entries()]
   <div class="search-suggestions" id="search-recent-wrap" hidden aria-label="Recent searches">
     <span class="filter-label">Recent</span>
     <div class="search-suggestion-chips" id="search-recent-chips"></div>
-    <button type="button" class="copy-hex-btn" id="search-recent-clear" style="margin-left:auto;">Clear</button>
+    <button type="button" class="copy-hex-btn search-recent-clear" id="search-recent-clear">Clear</button>
   </div>
 
   <div class="search-suggestions" id="search-popular-wrap" aria-label="Suggested searches">
@@ -137,9 +139,6 @@ const categoryFilters = [...catCounts.entries()]
         ))}
       </div>
     </div>
-    <p class="muted" style="margin:0.15rem 0 0;font-size:0.78rem;">
-      Looking for quote wallpapers? <a href="/motivation/" style="text-decoration:underline;text-underline-offset:2px;">Browse Motivation →</a>
-    </p>
 
     <div class="search-facets-row search-colors-row">
       <div class="search-facet-group search-color-group" role="group" aria-label="Filter by color">
@@ -161,7 +160,24 @@ const categoryFilters = [...catCounts.entries()]
           ))}
         </div>
       </div>
+      <div class="search-facet-group" role="group" aria-label="Filter by brightness">
+        <span class="search-facet-label">Tone</span>
+        <button type="button" class="fbar-btn" data-search-tone="dark" aria-pressed="false">Dark</button>
+        <button type="button" class="fbar-btn" data-search-tone="light" aria-pressed="false">Light</button>
+      </div>
+      {seasonFilters.length > 0 && (
+        <div class="search-facet-group">
+          <label class="search-facet-label" for="search-season">Season</label>
+          <select id="search-season" class="search-sort-select">
+            <option value="all">Any season</option>
+            {seasonFilters.map((s) => <option value={s.slug}>{s.label}</option>)}
+          </select>
+        </div>
+      )}
     </div>
+    <p class="muted search-facets-note">
+      Looking for quote wallpapers? <a href="/motivation/">Browse Motivation →</a>
+    </p>
   </section>
 
   <!-- Active filter pills + Clear all -->
@@ -172,15 +188,18 @@ const categoryFilters = [...catCounts.entries()]
   </div>
 
   <p class="muted search-status" id="search-status" aria-live="polite">Loading wallpapers…</p>
+  <p class="search-related" id="search-related" hidden></p>
   <div class="filter-empty" id="search-empty" hidden>
     <p class="muted" id="search-empty-msg">No wallpapers matched your search.</p>
-    <div style="display:flex;flex-wrap:wrap;gap:0.5rem;justify-content:center;">
-      <button type="button" class="btn secondary" id="search-clear-btn">Clear all filters</button>
+    <div class="search-suggestion-chips search-closest" id="search-closest" hidden></div>
+    <div class="search-empty-actions">
+      <button type="button" class="btn" id="search-keep-query" hidden>Show without filters</button>
+      <button type="button" class="btn secondary" id="search-clear-btn">Clear search</button>
       <a href="/discover/" class="btn secondary">Try the swipe feed</a>
-      <a href="/create/" class="btn">Make your own wallpaper</a>
+      <a href="/create/" class="btn secondary">Make your own wallpaper</a>
     </div>
-    <h2 style="margin-top:1.5rem;width:100%;text-align:left;">Suggested wallpapers</h2>
-    <div class="grid" id="search-suggested" style="width:100%;text-align:left;"></div>
+    <h2 class="search-suggested-title" id="search-suggested-title">Suggested wallpapers</h2>
+    <div class="grid search-suggested" id="search-suggested"></div>
   </div>
   <div class="grid-box">
     <div class="grid" id="search-results">

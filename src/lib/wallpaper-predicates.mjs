@@ -82,3 +82,22 @@ export function isAmoledWallpaper(wp) {
   }
   return false;
 }
+
+/** @param {string} color @returns {number} perceived brightness 0-255 of the picture's main colour (128 when unknown) */
+export function lumaOf(color) {
+  const hex = String(color || '').replace('#', '').trim();
+  if (!/^[0-9a-f]{6}$/i.test(hex)) return 128;
+  return Math.round(0.299 * parseInt(hex.slice(0, 2), 16) + 0.587 * parseInt(hex.slice(2, 4), 16) + 0.114 * parseInt(hex.slice(4, 6), 16));
+}
+
+/**
+ * The "Tone" filter, shared by the gallery filters and /search/ so both show the same pictures.
+ * @param {any} wp @param {string} tone 'dark' | 'light' @param {string} [colorFamily] when the item carries no `family`
+ */
+export function matchesToneFilter(wp, tone, colorFamily = '') {
+  const { category, tags, family, color } = readFields(wp);
+  const luma = lumaOf(color);
+  if (tone === 'dark') return luma < 60 || category === 'dark' || tags.includes('amoled') || tags.includes('oled');
+  if (tone === 'light') return luma >= 120 || (colorFamily || family) === 'white';
+  return true;
+}

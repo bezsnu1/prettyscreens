@@ -1,7 +1,7 @@
 // Search engine for /search/: stop-word & device-model normalization, synonyms, plurals,
 // typo correction, pre-indexing, multi-level relevance scoring, faceted filtering, and autocomplete counts.
 // Pure ES module so node --test covers it directly.
-import { isAmoledWallpaper, isTrue4kWallpaper } from './wallpaper-predicates.mjs';
+import { isAmoledWallpaper, isTrue4kWallpaper, matchesToneFilter } from './wallpaper-predicates.mjs';
 
 // Generic intent words stripped during search matching so "green wallpaper 4k" matches "green 4k".
 // Note: "aesthetic" is intentionally NOT a stop-word because it is a curated catalog tag; "uhd" stays a 4K synonym.
@@ -29,6 +29,20 @@ const STOP_WORDS = new Set([
   'my',
   'screen',
   'screens',
+  'lockscreen',
+  'homescreen',
+  'with',
+  'and',
+  'of',
+  'in',
+  // Praise words say nothing about the picture ("cool wallpapers" is a request for the whole gallery).
+  'cool',
+  'awesome',
+  'amazing',
+  'beautiful',
+  'pretty',
+  'nice',
+  'epic',
 ]);
 
 /** @type {[RegExp, string][]} Multi-word device, model, and resolution aliases rewritten before tokenization. */
@@ -37,8 +51,10 @@ const PHRASE_ALIASES = [
   [/\b49[\s-]*(?:inch|in|")\b/g, 'dual-monitor'],
   [/\b(?:dual|two)\s+monitors?\b/g, 'dual-monitor'],
   [/\bsuper[\s-]+ultrawide\b/g, 'dual-monitor'],
-  [/\b(?:samsung\s+)?galaxy\s+s2[3-9](?:\s*(?:ultra|plus|\+))?\b/g, 'portrait'],
-  [/\bs2[3-9]\s*ultra\b/g, 'portrait'],
+  [/\b(?:samsung\s+)?galaxy\s+(?:book|tab)(?:\s*[a-z]?\d+)?\b/g, 'tablet'],
+  // "samsung galaxy s25 ultra", "samsung s25", bare "s24+", "galaxy a55"
+  [/\b(?:samsung\s+)?(?:galaxy\s+)?s(?:1\d|2\d|3\d)(?:\s*(?:ultra|plus|edge|fe|\+))?(?![a-z0-9+])/g, 'portrait'],
+  [/\b(?:samsung|galaxy|samsung\s+galaxy)\s+[am]\d{2}(?![a-z0-9])/g, 'portrait'],
   [/\bgalaxy\s+ultra\b/g, 'portrait'],
   [/\b(?:samsung\s+)?galaxy\s+z\s*flip(?:\s*\d+)?\b/g, 'portrait'],
   [/\bz\s*flip(?:\s*\d+)?\b/g, 'portrait'],
@@ -46,19 +62,27 @@ const PHRASE_ALIASES = [
   [/\bz\s*fold(?:\s*\d+)?\b/g, 'foldable'],
   [/\bpixel\s+fold(?:\s*\d+)?\b/g, 'foldable'],
   [/\bfoldable\s+phones?\b/g, 'foldable'],
-  [/\biphone\s+(?:1[2-9]|se)(?:\s*(?:pro\s*max|pro|plus|mini|air))?\b/g, 'portrait'],
-  [/\biphone\s+pro(?:\s*max)?\b/g, 'portrait'],
-  [/\b(?:google\s+)?pixel\s+(?:[7-9]|10)(?:\s*(?:pro\s*xl|pro|a))?\b/g, 'portrait'],
+  [/\biphone\s*(?:[7-9]|1\d|2\d|se|x[rs]?)(?:\s*(?:pro\s*max|pro|plus|mini|air|max|e))?(?![a-z0-9])/g, 'portrait'],
+  [/\biphone\s+(?:air|pro(?:\s*max)?)\b/g, 'portrait'],
+  [/\b(?:google\s+)?pixel\s*(?:[4-9]|1\d)(?:\s*(?:pro\s*xl|pro|a|xl))?(?![a-z0-9])/g, 'portrait'],
+  [/\b(?:xiaomi|redmi|huawei|motorola|nothing\s+phone|oppo|vivo|realme)(?:\s+(?:note\s+)?\d+[a-z]?)?(?:\s+(?:pro|ultra|plus|lite))*\b/g, 'portrait'],
   [/\boneplus\s*\d*\b/g, 'portrait'],
-  [/\bmacbook\s+(?:pro|air)\b/g, 'landscape'],
-  [/\bstudio\s+display\b/g, 'landscape'],
-  [/\bwindows\s+(?:10|11)\b/g, 'landscape'],
+  // Single wide screens: the 16:9 / 16:10 family, not the 21:9 and 32:9 panoramas.
+  [/\bmacbook(?:\s+(?:pro|air))?(?:\s+(?:m[1-9]|1[3-6]))*\b/g, '16:9'],
+  [/\b(?:imac|laptops?|chromebook|studio\s+display|steam\s+deck)\b/g, '16:9'],
+  [/\bwindows\s+(?:10|11|12)\b/g, '16:9'],
+  [/\b(?:ps[45]|playstation(?:\s*[45])?|xbox)\b/g, '16:9'],
   [/\bipad\s+(?:pro|air|mini)\b/g, 'tablet'],
   [/\b(?:pure|true|pitch)\s+black\b/g, 'amoled'],
+  [/\b(?:northern|polar)\s+lights?\b/g, 'aurora'],
+  [/\b(?:cherry|sakura)\s+blossoms?\b/g, 'sakura'],
+  // Black-and-white photos, not pictures that hold both words.
+  [/\bblack\s*(?:-|&|\+|\/|\s(?:and|n)\s|-and-)\s*white\b|\bb\s*[&/]\s*w\b/g, 'monochrome'],
+  [/\bsci[\s-]*fi\b/g, 'sci-fi'],
   [/\b(?:1320x2868|1290x2796|1440x3200|1440x3120|1179x2556|1170x2532|1080x2400)\b/g, 'portrait'],
-  [/\b3840x2160\b/g, '4k landscape'],
-  [/\b(?:2560x1440|1920x1080|2880x1800|3024x1964|5120x2880)\b/g, 'landscape'],
-  [/\b(?:3440x1440|3840x1600|2560x1080)\b/g, 'ultrawide'],
+  [/\b3840x2160\b/g, '4k 16:9'],
+  [/\b(?:2560x1440|1920x1080|1920x1200|2560x1600|2880x1800|3024x1964|5120x2880|1366x768|1440p|1080p)\b/g, '16:9'],
+  [/\b(?:3440x1440|3840x1600|2560x1080)\b/g, '21:9-only'],
   [/\b(?:5120x1440|3840x1080)\b/g, 'dual-monitor'],
 ];
 
@@ -70,7 +94,9 @@ const PHRASE_ALIASES = [
 export function normalizeSearchQuery(rawQuery) {
   let q = String(rawQuery || '')
     .toLowerCase()
-    .replace(/["""'']/g, ' ')
+    .replace(/["“”‘’'`]/g, ' ')
+    .replace(/(\d{3,4})\s*[×x*]\s*(\d{3,4})/g, '$1x$2')
+    .replace(/#/g, ' ')
     .replace(/[,;!?()]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -103,14 +129,14 @@ const SYNONYMS = {
   ipad: 'tablet',
   tablet: ['ipad', '2k', '4k'],
   pc: 'landscape',
-  laptop: 'landscape',
   monitor: 'landscape',
-  mac: 'landscape',
-  macbook: 'landscape',
-  imac: 'landscape',
-  windows: 'landscape',
+  mac: '16:9',
+  windows: '16:9',
   widescreen: 'landscape',
   horizontal: 'landscape',
+  '16x9': '16:9',
+  '16-9': '16:9',
+  '16:10': '16:9',
   g9: ['dual-monitor', '32:9', '5120x1440'],
   odyssey: ['dual-monitor', '32:9', '5120x1440'],
   ultrawide: ['21:9', '3440', 'panoramic'],
@@ -132,13 +158,12 @@ const SYNONYMS = {
   amoled: ['oled', 'true-black'],
   oled: ['amoled', 'true-black'],
   // Gaming niche
-  gaming: ['gamer', 'battlestation', 'setup', 'esports', 'scifi', 'sci-fi', 'arcade', 'oled', 'cyberpunk', 'jdm'],
-  gamer: ['gaming', 'battlestation', 'setup', 'esports', 'arcade'],
-  battlestation: ['gaming', 'gamer', 'setup', 'oled', 'dual'],
+  gaming: ['gamer', 'battlestation', 'esports', 'scifi', 'sci-fi', 'arcade', 'cyberpunk', 'neon'],
+  gamer: ['gaming', 'battlestation', 'esports', 'arcade', 'cyberpunk', 'neon'],
+  battlestation: ['gaming', 'gamer', 'setup'],
   setup: ['gaming', 'battlestation', 'desk', 'workspace', 'minimal'],
   esports: ['gaming', 'gamer', 'battlestation', 'arcade'],
-  scifi: ['sci-fi', 'gaming', 'cyberpunk', 'futuristic', 'monolith'],
-  'sci-fi': ['scifi', 'gaming', 'cyberpunk', 'futuristic'],
+  'sci-fi': ['cyberpunk', 'futuristic', 'neon', 'ringed', 'exoplanet', 'outpost'],
   arcade: ['gaming', 'gamer', 'neon', 'cyberpunk', 'synthwave'],
   // Aesthetic & editorial niche
   aesthetic: ['cozy', 'lofi', 'dreamy', 'pastel', 'vintage', 'analog', 'matcha', 'academia', 'wabi-sabi', 'editorial'],
@@ -152,6 +177,9 @@ const SYNONYMS = {
   matcha: ['sage', 'green', 'ceramic', 'wabi-sabi', 'aesthetic', 'tea'],
   academia: ['library', 'cozy', 'aesthetic', 'bookshop', 'vintage', 'dark'],
   // Style & visual themes
+  simple: ['minimal', 'clean'],
+  plain: ['minimal', 'clean'],
+  solid: ['minimal', 'clean'],
   minimalist: ['minimal', 'clean'],
   minimal: ['minimalist', 'clean'],
   clean: ['minimal', 'minimalist'],
@@ -159,9 +187,12 @@ const SYNONYMS = {
   japan: ['japanese', 'kyoto', 'tokyo'],
   kyoto: ['japan', 'japanese'],
   tokyo: ['japan', 'japanese'],
-  car: ['automotive', 'vehicle'],
-  cars: ['automotive', 'vehicle'],
-  automotive: ['car', 'vehicle'],
+  car: ['automotive', 'vehicle', 'supercar', 'hypercar', 'coupe', 'suv', 'roadster'],
+  cars: ['automotive', 'vehicle', 'supercar', 'hypercar', 'coupe', 'suv', 'roadster'],
+  automotive: ['car', 'cars', 'vehicle'],
+  supercar: ['hypercar', 'coupe'],
+  hypercar: ['supercar'],
+  sport: ['sports'],
   brutalist: ['brutalism', 'concrete'],
   brutalism: ['brutalist', 'concrete'],
   concrete: ['brutalist', 'brutalism'],
@@ -175,9 +206,38 @@ const SYNONYMS = {
   bright: 'light',
   xmas: 'christmas',
   fall: 'autumn',
-  sea: 'ocean',
+  sea: ['ocean', 'seascape', 'coast'],
   ocean: 'sea',
-  galaxy: ['space', 'nebula'],
+  sun: ['sunset', 'sunrise', 'sunlit', 'sunlight'],
+  moon: ['lunar', 'moonlit'],
+  mist: ['fog', 'foggy'],
+  fog: ['mist', 'misty'],
+  foggy: ['misty', 'mist'],
+  gold: 'golden',
+  city: ['cityscape', 'skyline', 'urban'],
+  skyline: ['cityscape', 'skyscrapers'],
+  flower: ['floral', 'blossom', 'bloom'],
+  tree: ['forest', 'woodland'],
+  galaxies: ['space', 'nebula'],
+  nebula: ['galaxy', 'space'],
+  universe: ['space', 'galaxy'],
+  cosmos: ['space', 'galaxy'],
+  snowy: ['snow', 'winter'],
+  holiday: ['christmas'],
+  oceans: 'sea',
+  plane: ['jet', 'aircraft'],
+  airplane: ['jet', 'aircraft'],
+  aircraft: ['jet', 'helicopter'],
+  boat: ['sailboat', 'yacht', 'superyacht', 'runabout'],
+  ship: ['superyacht', 'yacht', 'sailboat'],
+  yacht: ['superyacht'],
+  building: ['architecture', 'villa', 'skyscraper'],
+  animal: ['wildlife'],
+  star: ['starry', 'milky'],
+  sakura: ['blossom'],
+  grey: 'gray',
+  grayscale: 'monochrome',
+  monochrome: ['black-and-white', 'grayscale', 'noir'],
 };
 
 /** @param {string} word @returns {string[]} likely singular forms of an English plural */
@@ -208,8 +268,102 @@ export function containsTerm(text, term, whole = false) {
 }
 
 /**
- * @typedef {{ term: string, whole: boolean, synonym?: boolean }} TermVariant
+ * Popular searches the gallery has no pictures for, with the nearest thing it does have.
+ * Only used when a search finds nothing. Format: [words and phrases, chip label, query to run].
+ * @type {[string, string, string][]}
  */
+const RELATED = [
+  ['bmw|audi|mercedes|mercedes benz|amg|porsche|911|ferrari|lamborghini|lambo|bugatti|mclaren|tesla|mustang|corvette|camaro|dodge|nissan|gtr|skyline gtr|supra|toyota|honda|koenigsegg|pagani|rolls royce|bentley|aston martin|range rover|jeep|ford|kia|fiat|volkswagen|vw|subaru|mazda|lexus|maserati|volvo|g wagon|jdm|drift|drifting|f1|formula 1|formula one|nascar|racing|race car|sports car|muscle car|motorcycle|motorbike', 'Cars', 'cars'],
+  ['dog|dogs|puppy|puppies|cat|cats|kitten|kittens|lion|lions|tiger|tigers|wolf|wolves|bear|bears|fox|foxes|panda|leopard|panther|elephant|rabbit|bunny|monkey|gorilla|duck|frog|pet|pets|animal', 'Wildlife', 'wildlife'],
+  ['anime|manga|naruto|one piece|goku|dragon ball|jujutsu kaisen|demon slayer|attack on titan|studio ghibli|ghibli|samurai|ninja|japanese art', 'Japan', 'japan'],
+  ['minecraft|fortnite|valorant|roblox|call of duty|cod|gta|league of legends|pubg|csgo|counter strike|elden ring|god of war|pokemon|mario|zelda|gamers|video game|video games|ps5|xbox|playstation|nintendo', 'Gaming', 'gaming'],
+  ['star wars|interstellar|astronaut|nasa|alien|ufo|rocket|saturn|jupiter|mars', 'Space', 'space'],
+  ['marvel|spiderman|spider man|batman|superman|avengers|iron man|joker|harry potter|stranger things|cyberpunk 2077|matrix|vaporwave|synthwave|retrowave|outrun|80s|90s|retro|trippy|psychedelic', 'Neon', 'neon'],
+  ['new york|nyc|manhattan|paris|london|dubai|chicago|los angeles|las vegas|singapore|miami|hong kong|istanbul|berlin|toronto|san francisco|seoul|shanghai|downtown', 'City', 'city'],
+  ['football|soccer|messi|ronaldo|neymar|basketball|nba|nfl|jordan|lebron|kobe|lakers|cricket|tennis|baseball|hockey|golf|boxing|ufc|mma|gym|fitness|running|skateboard|skate', 'Sports', 'sports'],
+  ['cute|kawaii|girl|girls|girly|boy|love|hearts|valentine|valentines|valentines day|hello kitty|sanrio|preppy|baddie|y2k|coquette|barbie|princess|unicorn|butterfly|butterflies|couple|soft girl', 'Pastel', 'pastel'],
+  ['skull|skulls|horror|scary|creepy|ghost|gothic|goth|demon|devil|evil|death|grim reaper|grunge|emo|punk|vampire|zombie|halloween|spooky|sad|alone|lonely', 'Dark', 'dark'],
+  ['money|cash|dollar|dollars|rich|wealth|millionaire|billionaire|luxury lifestyle|rolex|louis vuitton|gucci|supreme|nike|designer', 'Quiet luxury', 'quiet luxury'],
+  ['8k|5k|6k|10k|16k|high resolution|high quality', '4K', '4k'],
+  ['rose|roses|tulip|tulips|sunflower|daisy|lily|bouquet|cherry blossom|cherry blossoms', 'Flowers', 'flowers'],
+  ['easter|thanksgiving|spring break|picnic', 'Spring', 'spring'],
+  ['smoke|fire|flames|lava|liquid|3d|geometry|gradient|gradients|pattern|patterns|fluid|holographic', 'Abstract', 'abstract'],
+  ['island|islands|palm trees|vacation|hawaii|maldives|bali|surf|surfing|underwater|fish|shark|dolphin|whale', 'Ocean', 'ocean'],
+  ['farm|field|grass|jungle|park|camping|hiking', 'Nature', 'nature'],
+];
+
+/** Searches answered by another page. Quotes live only in /motivation/ and never appear in search results. */
+const RELATED_LINKS = [
+  {
+    words: 'motivation|motivational|motivated|quote|quotes|inspirational|inspiration|inspiring|affirmation|affirmations|stoic|stoicism|discipline|mindset|hustle|success|goals|vision board|study motivation|gym motivation',
+    label: 'Quote wallpapers in Motivation',
+    href: '/motivation/',
+  },
+  { words: 'calendar|calendars|planner|2027 calendar', label: 'Make a calendar wallpaper', href: '/calendar/' },
+];
+
+/** @type {Map<string, { label: string, query: string }>} */
+const relatedByWord = new Map();
+for (const [words, label, query] of RELATED) {
+  for (const w of words.split('|')) if (!relatedByWord.has(w)) relatedByWord.set(w, { label, query });
+}
+const relatedPhrases = [...relatedByWord.keys()].sort((a, b) => b.length - a.length);
+
+/** @param {string} word True for a finished word of its own, so it is never "corrected" or treated as a beginning. */
+export const isRelatedWord = (word) => relatedByWord.has(word) || RELATED_LINKS.some((l) => l.words.split('|').includes(word));
+
+const hasPhrase = (/** @type {string} */ text, /** @type {string} */ phrase) => ` ${text} `.includes(` ${phrase} `);
+
+/** @param {string} rawQuery @returns {{ label: string, href: string } | null} the page that answers this search, if it is not /search/ */
+export function relatedLink(rawQuery) {
+  const q = String(rawQuery || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const hit = RELATED_LINKS.find((l) => l.words.split('|').some((w) => hasPhrase(q, w)));
+  return hit ? { label: hit.label, href: hit.href } : null;
+}
+
+/** Endings that keep the meaning of a short word: "snow" → snowy, snowfall; but not "car" → carving, "cat" → cathedral. */
+const SHORT_ENDINGS = new Set(
+  ('s es y gy ny ry ly en ed er lit light lights scape scapes side shore fall falls field fields set sets rise beam beams drop drops ' +
+    'top tops line lines capped berg bergs place flake flakes storm board boarder boarding land lands life work works mill sill').split(' '),
+);
+/** Pairs the endings rule would join although the two words have nothing in common. */
+const FALSE_FRIENDS = new Set([
+  'background', 'backgrounds', 'foreground', 'surround', 'surrounded', 'surrounding', 'finely', 'fireworks', 'firework', 'highlight', 'highlights', 'iced',
+  'twilight', 'antarctic', 'antarctica', 'starting', 'carry', 'caress', 'larches',
+]);
+
+/**
+ * Match for a finished word that the catalog knows. Unlike `containsTerm` it never crosses into an
+ * unrelated word: "car" finds cars, not carving; "earth" is not "hearth"; "plane" is not "planet".
+ * @param {string} text @param {string} term
+ */
+export function containsWord(text, term) {
+  for (let i = text.indexOf(term); i !== -1; i = text.indexOf(term, i + 1)) {
+    let from = i;
+    let to = i + term.length;
+    while (from > 0 && isWordChar(text[from - 1])) from--;
+    while (to < text.length && isWordChar(text[to])) to++;
+    const before = i - from;
+    const rest = text.slice(i + term.length, to);
+    if (before === 0 && rest === '') return true;
+    if (FALSE_FRIENDS.has(text.slice(from, to))) continue;
+    if (before === 0) {
+      if (SHORT_ENDINGS.has(rest)) return true;
+      if (term.length > 4 && (rest.length >= 3 || /^(?:d|n|al|ic|ing)$/.test(rest))) return true;
+      continue;
+    }
+    // The end of a compound: "wildflower", "limestone", "midnight".
+    if (term.length > 4 && before >= 3 && (rest === '' || SHORT_ENDINGS.has(rest))) return true;
+  }
+  return false;
+}
+
+/**
+ * @typedef {{ term: string, whole: boolean, synonym?: boolean, known?: boolean }} TermVariant
+ */
+
+/** @param {string} text @param {TermVariant} v */
+const hasVariant = (text, v) => (v.known ? containsWord(text, v.term) : containsTerm(text, v.term, v.whole));
 
 /** @param {string} key @returns {string[]} */
 function synonymList(key) {
@@ -218,8 +372,14 @@ function synonymList(key) {
   return Array.isArray(entry) ? entry : [entry];
 }
 
-/** @param {string} query lowercase words, each with the other spellings that also count @returns {TermVariant[][]} */
-export function termGroups(query) {
+/**
+ * Lowercase words of the query, each with the other spellings that also count.
+ * @param {string} query
+ * @param {Set<string>} [knownWords] whole catalog words. A typed word found here is finished, so it must
+ *   match as a word; anything else is treated as a word still being typed and matches as a beginning.
+ * @returns {TermVariant[][]}
+ */
+export function termGroups(query, knownWords) {
   const normalized = normalizeSearchQuery(query);
   if (!normalized) return [];
   return normalized
@@ -233,7 +393,8 @@ export function termGroups(query) {
       const push = (t, whole, synonym) => {
         if (!t || seen.has(t)) return;
         seen.add(t);
-        group.push({ term: t, whole, synonym });
+        const known = Boolean(knownWords) && (synonym || /** @type {Set<string>} */ (knownWords).has(t) || SYNONYMS[t] !== undefined || isRelatedWord(t));
+        group.push(known ? { term: t, whole, synonym, known } : { term: t, whole, synonym });
       };
 
       push(term, false, false);
@@ -253,7 +414,7 @@ export function termGroups(query) {
 }
 
 /** @param {string} text @param {TermVariant[]} group */
-export const matchesGroup = (text, group) => group.some((v) => containsTerm(text, v.term, v.whole));
+export const matchesGroup = (text, group) => group.some((v) => hasVariant(text, v));
 
 /** One typing mistake between two words: swapped neighbours, a missed or extra letter, or a wrong letter. */
 function oneMistake(/** @type {string} */ a, /** @type {string} */ b) {
@@ -282,18 +443,20 @@ export function wordCounts(texts) {
 
 /**
  * The catalog word a mistyped term most likely meant, or null.
- * Words under 5 letters are left alone, and 5-letter words are not given a different
- * letter ("anime" must not become "anise").
+ * 5-letter words are not given a different letter ("anime" must not become "anise"). 4-letter words are only
+ * given back a missed letter or a swapped pair, and only when the catalog uses that word often ("gren" → green).
+ * Shorter words are left alone.
  * @param {string} term @param {Map<string, number>} counts
  */
 export function correctWord(term, counts) {
-  if (term.length < 5 || counts.has(term)) return null;
+  if (term.length < 4 || counts.has(term) || isRelatedWord(term)) return null;
   let best = null;
   let bestCount = 0;
   for (const [word, count] of counts) {
     if (word[0] !== term[0] || count <= bestCount) continue;
     const kind = oneMistake(term, word);
     if (!kind || (kind === 'wrong' && term.length < 6)) continue;
+    if (term.length === 4 && (word.length < 4 || count < 10)) continue;
     best = word;
     bestCount = count;
   }
@@ -315,7 +478,8 @@ export function correctWord(term, counts) {
  *   thumb: string,
  *   dl?: string,
  *   tier?: string | null,
- *   date?: string
+ *   date?: string,
+ *   seasons?: string[]
  * }} RawSearchItem
  *
  * @typedef {{
@@ -328,6 +492,7 @@ export function correctWord(term, counts) {
  *   descLower: string,
  *   familyLower: string,
  *   haystack: string,
+ *   bucket: 'desktop' | 'ultrawide' | 'dual' | 'phone' | 'square',
  *   isUltrawide: boolean,
  *   isDual: boolean,
  *   is4k: boolean,
@@ -361,11 +526,22 @@ function orientAlias(orientation, isUltrawide, isDual, width, height) {
       return `landscape desktop widescreen horizontal dual dual-monitor 32:9 32-9 5120x1440 3840x1080 superwide super-ultrawide ultrawide panoramic odyssey g9${tabletTag}`;
     }
     return isUltrawide
-      ? `landscape desktop widescreen horizontal ultrawide 21:9 3440 panoramic${tabletTag}`
-      : `landscape desktop widescreen horizontal${tabletTag}${foldableTag}`;
+      ? `landscape desktop widescreen horizontal ultrawide 21:9 21:9-only 3440 panoramic${tabletTag}`
+      : `landscape desktop widescreen horizontal 16:9${tabletTag}${foldableTag}`;
   }
   return `square${tabletTag}${foldableTag}`;
 }
+
+/** @param {{ orientation: string, width: number, height: number }} item @returns {'desktop' | 'ultrawide' | 'dual' | 'phone' | 'square'} the screen a picture is made for */
+export function screenOf(item) {
+  if (item.orientation === 'portrait') return 'phone';
+  if (item.orientation !== 'landscape') return 'square';
+  const aspect = (Number(item.width) || 0) / Math.max(1, Number(item.height) || 0);
+  return aspect >= 2.85 ? 'dual' : aspect >= 2 ? 'ultrawide' : 'desktop';
+}
+
+/** @param {string} tag @returns {string} the tag as visitors write it */
+const tagLabel = (tag) => (tag === 'sci-fi' ? tag : tag.replace(/^(\d+)-(\d+)$/, '$1:$2').replace(/-/g, ' '));
 
 /**
  * Pre-index all general wallpapers once after loading search-index.json.
@@ -379,6 +555,8 @@ export function prepareSearchIndex(rawItems) {
   const termFreq = new Map();
   /** @type {string[]} */
   const wordTexts = [];
+  /** @type {Set<string>} */
+  const known = new Set();
 
   let idx = 0;
   for (const item of rawItems) {
@@ -393,9 +571,9 @@ export function prepareSearchIndex(rawItems) {
     const familyLower = String(item.family || '').toLowerCase();
     const width = Number(item.width) || 0;
     const height = Number(item.height) || 0;
-    const aspect = width / Math.max(1, height);
-    const isDual = item.orientation === 'landscape' && aspect >= 3.0;
-    const isUltrawide = item.orientation === 'landscape' && aspect >= 2.0 && aspect < 3.0;
+    const bucket = screenOf(item);
+    const isDual = bucket === 'dual';
+    const isUltrawide = bucket === 'ultrawide';
     const is4k = isTrue4kWallpaper(item);
     const isAmoled = isAmoledWallpaper(item);
     const tierLower = String(item.tier || '').toLowerCase();
@@ -424,6 +602,7 @@ export function prepareSearchIndex(rawItems) {
       descLower,
       familyLower,
       haystack,
+      bucket,
       isUltrawide,
       isDual,
       is4k,
@@ -433,12 +612,15 @@ export function prepareSearchIndex(rawItems) {
     });
 
     // Count unique terms per wallpaper so autocomplete counts match actual wallpaper counts
-    const uniqueTerms = new Set(tagsLower);
+    // and tags read like words: "carbon fiber", "32:9".
+    const uniqueTerms = new Set(tagsLower.map(tagLabel));
     if (categoryLower) uniqueTerms.add(categoryLower);
     for (const term of uniqueTerms) {
       termFreq.set(term, (termFreq.get(term) || 0) + 1);
     }
-    wordTexts.push(`${titleLower} ${tagsText} ${categoryLower}`);
+    const text = `${titleLower} ${tagsText} ${categoryLower}`;
+    wordTexts.push(text);
+    for (const word of text.match(/[a-z0-9]+/g) || []) known.add(word);
   }
 
   /** @type {VocabEntry[]} */
@@ -447,7 +629,7 @@ export function prepareSearchIndex(rawItems) {
     .sort((a, b) => b.count - a.count || a.term.localeCompare(b.term));
 
   const words = wordCounts(wordTexts);
-  return { items, vocab, words };
+  return { items, vocab, words, known };
 }
 
 /**
@@ -471,17 +653,17 @@ export function scoreItem(prepared, groups, rawQueryLower = '') {
       let s = 0;
       if (containsTerm(prepared.titleLower, v.term, true)) {
         s = isSyn ? 56 : 120;
-      } else if (containsTerm(prepared.titleLower, v.term, v.whole)) {
+      } else if (hasVariant(prepared.titleLower, v)) {
         s = isSyn ? 42 : 84;
       } else if (prepared.tagsLower.includes(v.term)) {
         s = isSyn ? 36 : 68;
-      } else if (containsTerm(prepared.tagsText, v.term, v.whole)) {
+      } else if (hasVariant(prepared.tagsText, v)) {
         s = isSyn ? 26 : 44;
-      } else if (prepared.categoryLower === v.term || containsTerm(prepared.categoryLower, v.term, v.whole)) {
+      } else if (prepared.categoryLower === v.term || hasVariant(prepared.categoryLower, v)) {
         s = isSyn ? 22 : 48;
-      } else if (containsTerm(prepared.descLower, v.term, v.whole)) {
+      } else if (hasVariant(prepared.descLower, v)) {
         s = isSyn ? 12 : 20;
-      } else if (containsTerm(prepared.haystack, v.term, v.whole)) {
+      } else if (hasVariant(prepared.haystack, v)) {
         s = isSyn ? 6 : 10;
       }
       if (s > best) best = s;
@@ -507,9 +689,25 @@ export function scoreItem(prepared, groups, rawQueryLower = '') {
  *   color?: string,
  *   res?: 'all' | '4k',
  *   amoled?: boolean,
- *   sort?: SortMode
+ *   tone?: 'all' | 'dark' | 'light',
+ *   season?: string,
+ *   sort?: SortMode,
+ *   prefer?: string,
+ *   known?: Set<string>
  * }} SearchFilterState
+ *
+ * `prefer` = the visitor's own screen: with "All devices" and "Best match", pictures that fit it come first.
+ * `known` = whole catalog words from prepareSearchIndex (see termGroups).
  */
+
+/** Words that already name a screen, so the visitor's own screen must not change the order. */
+const SCREEN_WORDS = new Set([
+  'portrait', 'phone', 'phones', 'mobile', 'iphone', 'android', 'samsung', 'vertical', 'landscape', 'desktop', 'pc', 'computer', 'monitor', 'mac', 'windows',
+  'widescreen', 'horizontal', '16:9', '16x9', '16-9', 'ultrawide', '21:9', '21x9', '21:9-only', '3440', 'dual', 'dual-monitor', '32:9', '32x9', '32-9', 'superwide',
+  'super-ultrawide', 'g9', 'odyssey', 'tablet', 'ipad', 'foldable',
+]);
+/** Lifts a tag match on the visitor's screen just above a title match on another one. */
+const FIT_BOOST = 1.8;
 
 /**
  * Filter, compute dynamic category counts, and sort pre-indexed wallpapers.
@@ -527,8 +725,12 @@ export function filterAndRank(preparedItems, state = {}) {
   const res = state.res || 'all';
   const amoled = Boolean(state.amoled);
   const sort = state.sort || 'best';
+  const tone = state.tone || 'all';
+  const season = String(state.season || 'all').toLowerCase();
 
-  const groups = termGroups(rawQuery);
+  const groups = termGroups(rawQuery, state.known);
+  const prefer =
+    device === 'all' && sort === 'best' && state.prefer && !normalizedQuery.split(' ').some((w) => SCREEN_WORDS.has(w)) ? state.prefer : '';
   /** @type {Map<string, number>} */
   const categoryCounts = new Map();
   let totalBeforeCategory = 0;
@@ -543,9 +745,12 @@ export function filterAndRank(preparedItems, state = {}) {
     if (color !== 'all' && entry.familyLower !== color) continue;
     if (res === '4k' && !entry.is4k) continue;
     if (amoled && !entry.isAmoled) continue;
+    if (tone !== 'all' && !matchesToneFilter(entry.item, tone)) continue;
+    if (season !== 'all' && !(entry.item.seasons || []).includes(season)) continue;
 
-    const score = groups.length ? scoreItem(entry, groups, normalizedQuery) : 1;
+    let score = groups.length ? scoreItem(entry, groups, normalizedQuery) : 1;
     if (score <= 0) continue;
+    if (prefer && entry.bucket === prefer) score *= FIT_BOOST;
 
     totalBeforeCategory++;
     if (entry.categoryLower) {
@@ -570,7 +775,7 @@ export function filterAndRank(preparedItems, state = {}) {
         (groups.length ? b.score - a.score : 0) ||
         a.entry.idx - b.entry.idx,
     );
-  } else if (groups.length) {
+  } else if (groups.length || prefer) {
     scored.sort((a, b) => b.score - a.score || a.entry.idx - b.entry.idx);
   } else {
     scored.sort((a, b) => a.entry.idx - b.entry.idx);
@@ -580,7 +785,81 @@ export function filterAndRank(preparedItems, state = {}) {
     items: scored.map((s) => s.entry.item),
     categoryCounts,
     totalBeforeCategory,
+    /** True when pictures for the visitor's own screen were put first. */
+    fitFirst: Boolean(prefer),
   };
+}
+
+/**
+ * One search as the visitor means it: when nothing matches, each unknown word is replaced with the
+ * catalog word it most likely meant and the search runs once more.
+ * @param {{ items: PreparedSearchItem[], words: Map<string, number>, known: Set<string> }} bundle
+ * @param {SearchFilterState} state
+ */
+export function runSearchQuery(bundle, state) {
+  const base = { ...state, known: bundle.known };
+  const ranked = filterAndRank(bundle.items, base);
+  const query = String(state.query || '').trim().toLowerCase().replace(/[,;!?()]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!query || ranked.items.length) return { ranked, corrected: '' };
+  const fixed = query
+    .split(/\s+/)
+    .map((term) => correctWord(term, bundle.words) || term)
+    .join(' ');
+  if (fixed === query) return { ranked, corrected: '' };
+  const retry = filterAndRank(bundle.items, { ...base, query: fixed });
+  return retry.items.length ? { ranked: retry, corrected: fixed } : { ranked, corrected: '' };
+}
+
+/**
+ * What to show when a search finds nothing: the nearest searches that do have pictures.
+ * Order: a related subject ("bmw" → cars, "red ferrari" → red cars), then the words that match on their own.
+ * @param {{ items: PreparedSearchItem[], known: Set<string>, words?: Map<string, number> }} bundle
+ * @param {SearchFilterState} state
+ * @param {number} [limit]
+ * @returns {{ options: { label: string, query: string, count: number, items: RawSearchItem[] }[], withoutFilters: number }}
+ */
+export function closestSearches(bundle, state, limit = 4) {
+  const run = (/** @type {string} */ query, /** @type {SearchFilterState} */ base = state) =>
+    filterAndRank(bundle.items, { ...base, query, known: bundle.known }).items;
+  const open = { sort: state.sort, prefer: state.prefer };
+  const raw = String(state.query || '').toLowerCase().replace(/[^a-z0-9:.-]+/g, ' ').trim();
+  const withoutFilters = bundle.words
+    ? runSearchQuery({ items: bundle.items, known: bundle.known, words: bundle.words }, { ...open, query: raw }).ranked.items.length
+    : run(raw, open).length;
+
+  /** @type {{ label: string, query: string }[]} */
+  const tries = [];
+  const add = (/** @type {string} */ query, /** @type {string} */ label = query) => {
+    const clean = query.replace(/\s+/g, ' ').trim();
+    if (clean && clean !== raw && !tries.some((t) => t.query === clean)) tries.push({ label: label === query ? clean : label, query: clean });
+  };
+
+  let rest = raw;
+  /** @type {{ label: string, query: string }[]} */
+  const subjects = [];
+  for (const phrase of relatedPhrases) {
+    if (!hasPhrase(rest, phrase)) continue;
+    const hit = /** @type {{ label: string, query: string }} */ (relatedByWord.get(phrase));
+    rest = ` ${rest} `.replace(` ${phrase} `, ' ').trim();
+    if (!subjects.some((x) => x.query === hit.query)) subjects.push(hit);
+  }
+  const restWords = normalizeSearchQuery(rest).split(' ').filter((w) => w && run(w, open).length > 0);
+  for (const subject of subjects) {
+    if (restWords.length) add(`${restWords.join(' ')} ${subject.query}`);
+    add(subject.query, subject.label);
+  }
+  if (restWords.length > 1) add(restWords.join(' '));
+  // Every word exists, but never together: the rarest word is usually the subject.
+  for (const w of [...restWords].sort((a, b) => run(a, open).length - run(b, open).length)) add(w);
+
+  /** @type {{ label: string, query: string, count: number, items: RawSearchItem[] }[]} */
+  const options = [];
+  for (const t of tries) {
+    if (options.length >= limit) break;
+    const items = run(t.query);
+    if (items.length) options.push({ ...t, count: items.length, items });
+  }
+  return { options, withoutFilters };
 }
 
 /**
@@ -597,10 +876,11 @@ export function matchAutocomplete(vocab, rawQuery, limit = 8) {
   const prefix = [];
   /** @type {VocabEntry[]} */
   const contains = [];
+  const wordRe = new RegExp(`[^a-z0-9]${q.replace(/[^a-z0-9]/g, '\\$&')}`);
   for (const entry of vocab) {
     if (entry.term === q) continue;
     if (entry.term.startsWith(q)) prefix.push(entry);
-    else if (entry.term.includes(q)) contains.push(entry);
+    else if (wordRe.test(entry.term)) contains.push(entry);
   }
   return [...prefix, ...contains].slice(0, limit);
 }

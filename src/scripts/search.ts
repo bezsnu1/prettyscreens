@@ -1,14 +1,6 @@
-import {
-  correctWord,
-  filterAndRank,
-  matchAutocomplete,
-  prepareSearchIndex,
-  type DeviceFilter,
-  type PreparedSearchItem,
-  type SortMode,
-  type VocabEntry,
-} from '../lib/search-match.mjs';
-import { SAVED_KEY, escHtml, getSearchIndexUrl, readStringList, safeHex, type SearchIndexItem } from './shared';
+import type { DeviceFilter, SearchFilterState, SortMode } from '../lib/search-match.mjs';
+import { closestSearches, countLabel, loadSearchBundle, matchAutocomplete, relatedLink, runSearchQuery, screenOf, type SearchBundle } from './search-client';
+import { SAVED_KEY, escHtml, readStringList, safeHex, visitorScreen, type SearchIndexItem } from './shared';
 import { isExcludedFromHome, isMangaInkWallpaper, isMotivationItem } from '../lib/wallpaper-predicates.mjs';
 
 const RECENT_SEARCH_KEY = 'wh_recent_searches_v1';
@@ -22,10 +14,16 @@ const results = document.getElementById('search-results');
 const emptyBox = document.getElementById('search-empty');
 const emptyMsg = document.getElementById('search-empty-msg');
 const clearBtn = document.getElementById('search-clear-btn');
+const suggestedTitle = document.getElementById('search-suggested-title');
 const suggestedGrid = document.getElementById('search-suggested');
+const closestChips = document.getElementById('search-closest');
+const keepQueryBtn = document.getElementById('search-keep-query') as HTMLButtonElement | null;
+const relatedWrap = document.getElementById('search-related');
 const deviceBtns = document.querySelectorAll<HTMLButtonElement>('[data-search-device]');
 const categoryBtns = document.querySelectorAll<HTMLButtonElement>('[data-search-category]');
 const colorBtns = document.querySelectorAll<HTMLButtonElement>('[data-search-color]');
+const toneBtns = document.querySelectorAll<HTMLButtonElement>('[data-search-tone]');
+const seasonSelect = document.getElementById('search-season') as HTMLSelectElement | null;
 const toggle4kBtn = document.getElementById('search-toggle-4k') as HTMLButtonElement | null;
 const toggleAmoledBtn = document.getElementById('search-toggle-amoled') as HTMLButtonElement | null;
 const sortSelect = document.getElementById('search-sort') as HTMLSelectElement | null;
@@ -44,11 +42,7 @@ const filtersToggle = document.getElementById('search-filters-toggle') as HTMLBu
 const filtersBadge = document.getElementById('search-filters-badge');
 const facetsPanel = document.getElementById('search-facets');
 
-interface PreparedBundle {
-  items: PreparedSearchItem[];
-  vocab: VocabEntry[];
-  words: Map<string, number>;
-}
+type ToneFilter = 'all' | 'dark' | 'light';
 
 const DEVICE_LABELS: Record<DeviceFilter, string> = {
   all: 'All',
@@ -57,6 +51,11 @@ const DEVICE_LABELS: Record<DeviceFilter, string> = {
   dual: 'Dual 32:9',
   phone: 'Phone',
 };
+
+const TONE_LABELS: Record<ToneFilter, string> = { all: 'Any', dark: 'Dark', light: 'Light' };
+
+/** How the status line names the visitor's own screen. */
+const SCREEN_NAMES: Record<string, string> = { phone: 'phone', desktop: 'desktop', ultrawide: 'ultrawide monitor', dual: 'dual-width monitor' };
 
 const SORT_LABELS: Record<SortMode, string> = {
   best: 'Best match',
@@ -73,9 +72,10 @@ if (form && input && status && results) {
   let activeColor = 'all';
   let activeRes: 'all' | '4k' = 'all';
   let activeAmoled = false;
+  let activeTone: ToneFilter = 'all';
+  let activeSeason = 'all';
   let activeSort: SortMode = 'best';
 
-  let indexPromise: Promise<PreparedBundle> | null = null;
   let inputDebounce: ReturnType<typeof setTimeout> | undefined;
 
   const validCategories = new Set<string>(['all']);
@@ -96,23 +96,8 @@ if (form && input && status && results) {
     colorLabels.set(id, b.getAttribute('data-color-label') || id);
   });
 
-  const indexUrl = form.getAttribute('data-index-url') || getSearchIndexUrl();
-  const fetchIndex = () =>
-    fetch(indexUrl).then((r) => {
-      if (!r.ok) throw new Error('Failed to load index');
-      return r.json() as Promise<SearchIndexItem[]>;
-    });
-
-  const loadIndex = (): Promise<PreparedBundle> => {
-    if (!indexPromise) {
-      // One retry for a dropped connection; failures are not cached so the next action retries.
-      indexPromise = fetchIndex()
-        .catch(() => new Promise((resolve) => setTimeout(resolve, 800)).then(fetchIndex))
-        .then((data) => prepareSearchIndex(data));
-      indexPromise.catch(() => (indexPromise = null));
-    }
-    return indexPromise;
-  };
+  const seasonLabels = new Map<string, string>();
+  for (const o of seasonSelect?.options || []) if (o.value !== 'all') seasonLabels.set(o.value, o.text);
 
   const readRecent = () => readStringList(RECENT_SEARCH_KEY).slice(0, 5);
 
@@ -135,14 +120,25 @@ if (form && input && status && results) {
     renderRecent();
   };
 
-  const renderAutocomplete = (vocab: VocabEntry[], raw: string) => {
+  /** Wallpapers a suggested word really finds, so the number on the chip is the number after the click. */
+  const termTotals = new Map<string, number>();
+  const termTotal = (bundle: SearchBundle, term: string) => {
+    let n = termTotals.get(term);
+    if (n === undefined) {
+      n = runSearchQuery(bundle, { query: term }).ranked.items.length;
+      termTotals.set(term, n);
+    }
+    return n;
+  };
+
+  const renderAutocomplete = (bundle: SearchBundle, raw: string) => {
     if (!acWrap || !acChips) return;
-    const matches = matchAutocomplete(vocab, raw, 8);
+    const matches = matchAutocomplete(bundle.vocab, raw, 8);
     acWrap.hidden = matches.length === 0;
     acChips.innerHTML = matches
       .map(
         (m) =>
-          `<button type="button" class="filter-pill search-ac-pill" data-ac-term="${escHtml(m.term)}"><span>#${escHtml(m.term)}</span><span class="search-ac-count">(${m.count})</span></button>`,
+          `<button type="button" class="filter-pill search-ac-pill" data-ac-term="${escHtml(m.term)}"><span>#${escHtml(m.term)}</span><span class="search-ac-count">(${termTotal(bundle, m.term)})</span></button>`,
       )
       .join('');
   };
@@ -163,6 +159,15 @@ if (form && input && status && results) {
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-pressed', String(active));
     });
+    toneBtns.forEach((b) => {
+      const active = b.getAttribute('data-search-tone') === activeTone;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    if (seasonSelect) {
+      seasonSelect.value = activeSeason;
+      seasonSelect.classList.toggle('is-active', activeSeason !== 'all');
+    }
     if (toggle4kBtn) {
       const active = activeRes === '4k';
       toggle4kBtn.classList.toggle('is-active', active);
@@ -181,6 +186,8 @@ if (form && input && status && results) {
       (activeColor !== 'all' ? 1 : 0) +
       (activeRes === '4k' ? 1 : 0) +
       (activeAmoled ? 1 : 0) +
+      (activeTone !== 'all' ? 1 : 0) +
+      (activeSeason !== 'all' ? 1 : 0) +
       (activeSort !== 'best' ? 1 : 0);
     if (filtersBadge) {
       filtersBadge.textContent = String(activeFacetCount);
@@ -213,6 +220,8 @@ if (form && input && status && results) {
     if (activeColor !== 'all') {
       pills.push({ key: 'color', label: `Color: ${colorLabels.get(activeColor) || activeColor}` });
     }
+    if (activeTone !== 'all') pills.push({ key: 'tone', label: `Tone: ${TONE_LABELS[activeTone]}` });
+    if (activeSeason !== 'all') pills.push({ key: 'season', label: `Season: ${seasonLabels.get(activeSeason) || activeSeason}` });
     if (activeSort !== 'best') pills.push({ key: 'sort', label: `Sort: ${SORT_LABELS[activeSort]}` });
 
     activeWrap.hidden = pills.length === 0;
@@ -234,44 +243,57 @@ if (form && input && status && results) {
     });
   };
 
-  const syncUrl = () => {
+  let typingEntry = false;
+  /**
+   * Put the search into the address bar. Every finished step (search, filter, chip) is one Back step;
+   * a word being typed is one step too, not one per letter.
+   */
+  const syncUrl = (typing = false) => {
     const url = new URL(window.location.href);
-    const q = input.value.trim();
-    if (q) url.searchParams.set('q', q);
-    else url.searchParams.delete('q');
+    const values: Record<string, string> = {
+      q: input.value.trim(),
+      device: activeDevice === 'all' ? '' : activeDevice,
+      category: activeCategory === 'all' ? '' : activeCategory,
+      color: activeColor === 'all' ? '' : activeColor,
+      res: activeRes === '4k' ? '4k' : '',
+      amoled: activeAmoled ? '1' : '',
+      tone: activeTone === 'all' ? '' : activeTone,
+      season: activeSeason === 'all' ? '' : activeSeason,
+      sort: activeSort === 'best' ? '' : activeSort,
+    };
+    // The homepage gallery uses other names for the same filters; keep one spelling here.
+    for (const alias of ['cat', 'screen', 'orient']) url.searchParams.delete(alias);
+    for (const [key, value] of Object.entries(values)) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    const same = url.searchParams.toString() === new URLSearchParams(window.location.search).toString();
+    const sameEntry = typing && typingEntry;
+    typingEntry = typing && (typingEntry || !same);
+    if (same) return;
+    if (sameEntry) window.history.replaceState({}, '', url);
+    else window.history.pushState({}, '', url);
+  };
 
-    if (activeDevice !== 'all') url.searchParams.set('device', activeDevice);
-    else url.searchParams.delete('device');
-
-    if (activeCategory !== 'all') url.searchParams.set('category', activeCategory);
-    else url.searchParams.delete('category');
-
-    if (activeColor !== 'all') url.searchParams.set('color', activeColor);
-    else url.searchParams.delete('color');
-
-    if (activeRes === '4k') url.searchParams.set('res', '4k');
-    else url.searchParams.delete('res');
-
-    if (activeAmoled) url.searchParams.set('amoled', '1');
-    else url.searchParams.delete('amoled');
-
-    if (activeSort !== 'best') url.searchParams.set('sort', activeSort);
-    else url.searchParams.delete('sort');
-
-    window.history.replaceState({}, '', url);
+  /** A filter, chip or button changed the search. */
+  const applyStep = () => {
+    if (inputDebounce) clearTimeout(inputDebounce);
+    syncControlUi();
+    syncUrl();
+    void runSearch();
   };
 
   const readStateFromUrl = () => {
     const params = new URLSearchParams(window.location.search);
     input.value = params.get('q') || '';
 
-    const rawDevice = (params.get('device') || 'all').toLowerCase();
+    const rawDevice = (params.get('device') || params.get('screen') || params.get('orient') || 'all').toLowerCase();
     if (rawDevice === 'landscape') activeDevice = 'desktop';
     else if (rawDevice === 'portrait') activeDevice = 'phone';
     else if (['32:9', '32-9', '32x9', 'dual-monitor', 'superwide'].includes(rawDevice)) activeDevice = 'dual';
     else activeDevice = VALID_DEVICES.has(rawDevice) ? (rawDevice as DeviceFilter) : 'all';
 
-    const rawCat = (params.get('category') || 'all').toLowerCase();
+    const rawCat = (params.get('category') || params.get('cat') || 'all').toLowerCase();
     activeCategory = validCategories.has(rawCat) ? rawCat : 'all';
 
     const rawColor = (params.get('color') || 'all').toLowerCase();
@@ -282,6 +304,12 @@ if (form && input && status && results) {
 
     const rawAmoled = (params.get('amoled') || '').toLowerCase();
     activeAmoled = rawAmoled === '1' || rawAmoled === 'true';
+
+    const rawTone = (params.get('tone') || 'all').toLowerCase();
+    activeTone = rawTone === 'dark' || rawTone === 'light' ? rawTone : 'all';
+
+    const rawSeason = (params.get('season') || 'all').toLowerCase();
+    activeSeason = seasonLabels.has(rawSeason) ? rawSeason : 'all';
 
     const rawSort = (params.get('sort') || 'best').toLowerCase();
     activeSort = VALID_SORTS.has(rawSort) ? (rawSort as SortMode) : 'best';
@@ -300,7 +328,7 @@ if (form && input && status && results) {
         return `
           <article class="card" style="background:${safeHex(item.color)};--r:${Math.ceil((200 * item.height) / item.width)}">
             <a class="card-link" href="/wallpaper/${encodeURIComponent(item.slug)}/" aria-label="${escHtml(item.title)}">
-              <img src="${escHtml(item.thumb)}" alt="${escHtml(item.title)}" width="600" height="${thumbH}" loading="lazy" decoding="async" />
+              <img class="card-img" src="${escHtml(item.thumb)}" alt="${escHtml(item.title)}" width="600" height="${thumbH}" loading="lazy" decoding="async" />
               <span class="card-badges" aria-hidden="true">${badge}</span>
               <span class="card-overlay">
                 <span class="card-title">${escHtml(item.title)}</span>
@@ -348,13 +376,15 @@ if (form && input && status && results) {
   };
   moreBtn?.addEventListener('click', showBatch);
 
-  const render = (items: SearchIndexItem[], query: string, allPrepared: PreparedSearchItem[]) => {
+  const render = (items: SearchIndexItem[], query: string, bundle: SearchBundle, state: SearchFilterState, fitFirst: boolean) => {
     const notes: string[] = [];
     if (activeDevice !== 'all') notes.push(DEVICE_LABELS[activeDevice]);
     if (activeCategory !== 'all') notes.push(categoryLabels.get(activeCategory) || activeCategory);
     if (activeRes === '4k') notes.push('4K+');
     if (activeAmoled) notes.push('AMOLED');
     if (activeColor !== 'all') notes.push(colorLabels.get(activeColor) || activeColor);
+    if (activeTone !== 'all') notes.push(TONE_LABELS[activeTone]);
+    if (activeSeason !== 'all') notes.push(seasonLabels.get(activeSeason) || activeSeason);
     const noteStr = notes.length ? ` (${notes.join(', ')})` : '';
 
     // With a query typed and results shown, starter chips stay out of the way on phones.
@@ -362,13 +392,14 @@ if (form && input && status && results) {
     if (popular) popular.hidden = Boolean(query) && items.length > 0;
     if (recentWrap) recentWrap.hidden = Boolean(query) || readRecent().length === 0;
 
-    if (!query) {
-      status.textContent = `Showing ${items.length} ${items.length === 1 ? 'wallpaper' : 'wallpapers'}${noteStr}. Type to filter instantly.`;
+    const screen = visitorScreen();
+    const fits = (item: SearchIndexItem) => screenOf(item) === screen;
+    const fitNote =
+      fitFirst && SCREEN_NAMES[screen] && items.some(fits) && !items.every(fits) ? ` Best fits for your ${SCREEN_NAMES[screen]} come first.` : '';
+    if (items.length === 0) {
+      status.textContent = query ? `No wallpapers matched "${query}"${noteStr}.` : `No wallpapers matched these filters${noteStr}.`;
     } else {
-      status.textContent =
-        items.length === 0
-          ? `No wallpapers matched "${query}"${noteStr}.`
-          : `Found ${items.length} ${items.length === 1 ? 'wallpaper' : 'wallpapers'} for "${query}"${noteStr}.`;
+      status.textContent = `${countLabel(items.length)}${query ? ` for "${query}"` : ''}${noteStr}.${fitNote}`;
     }
 
     if (items.length === 0 && emptyBox && suggestedGrid) {
@@ -376,14 +407,36 @@ if (form && input && status && results) {
       pending = [];
       if (moreWrap) moreWrap.hidden = true;
       emptyBox.hidden = false;
+
+      const { options, withoutFilters } = query ? closestSearches(bundle, state) : { options: [], withoutFilters: 0 };
+      if (keepQueryBtn) {
+        keepQueryBtn.hidden = withoutFilters === 0;
+        if (withoutFilters > 0) keepQueryBtn.textContent = `Show ${countLabel(withoutFilters)} for "${query}" without filters`;
+      }
+      if (closestChips) {
+        closestChips.hidden = options.length === 0;
+        closestChips.innerHTML = options
+          .map(
+            (o) =>
+              `<button type="button" class="filter-pill search-ac-pill" data-ac-term="${escHtml(o.query)}"><span>${escHtml(o.label)}</span><span class="search-ac-count">(${o.count})</span></button>`,
+          )
+          .join('');
+      }
       if (emptyMsg) {
-        emptyMsg.innerHTML = `Try loosening a filter, using a broader word (mountain, space, minimal, forest), or <a href="/create/">make your own →</a>`;
+        emptyMsg.innerHTML = options.length
+          ? 'The closest searches that have wallpapers:'
+          : `Try fewer filters, a broader word (mountain, space, minimal, forest), or <a href="/create/">make your own →</a>`;
+      }
+      if (suggestedTitle) suggestedTitle.textContent = options.length ? `Closest match: ${options[0].label}` : 'Suggested wallpapers';
+      if (options.length) {
+        suggestedGrid.innerHTML = renderCards(options[0].items.slice(0, 8));
+        return;
       }
       const ql = query.toLowerCase();
       const wantPhone = activeDevice === 'phone' || /\b(phone|iphone|android|samsung|galaxy|pixel|mobile|vertical)\b/.test(ql);
       const wantDesk = activeDevice === 'desktop' || activeDevice === 'ultrawide' || activeDevice === 'dual' || /\b(desktop|4k|ultrawide|dual|mac|monitor|g9)\b/.test(ql);
       const wantDark = activeAmoled || activeColor === 'black' || /\b(dark|black|amoled|oled|night)\b/.test(ql);
-      const safePrepared = allPrepared.filter(
+      const safePrepared = bundle.items.filter(
         (p) => !isMotivationItem(p.item) && !isExcludedFromHome(p.item) && !isMangaInkWallpaper(p.item),
       );
       let pool = safePrepared;
@@ -397,6 +450,7 @@ if (form && input && status && results) {
       suggestedGrid.innerHTML = renderCards(pool.slice(0, 6).map((p) => p.item));
     } else {
       if (emptyBox) emptyBox.hidden = true;
+      if (suggestedGrid) suggestedGrid.innerHTML = '';
       results.innerHTML = '';
       pending = items;
       showBatch();
@@ -408,64 +462,67 @@ if (form && input && status && results) {
     const seq = ++runCounter;
     const query = input.value.trim();
     renderActiveFilters(query);
+    const related = relatedLink(query);
+    if (relatedWrap) {
+      relatedWrap.hidden = !related;
+      relatedWrap.innerHTML = related ? `<a href="${related.href}">${escHtml(related.label)} →</a>` : '';
+    }
 
     try {
-      const bundle = await loadIndex();
+      const bundle = await loadSearchBundle();
       if (seq !== runCounter) return;
 
-      renderAutocomplete(bundle.vocab, query);
+      renderAutocomplete(bundle, query);
 
-      const baseState = {
+      const state: SearchFilterState = {
+        query,
         device: activeDevice,
         category: activeCategory,
         color: activeColor,
         res: activeRes,
         amoled: activeAmoled,
+        tone: activeTone,
+        season: activeSeason,
         sort: activeSort,
+        prefer: visitorScreen(),
       };
-
-      let ranked = filterAndRank(bundle.items, { ...baseState, query });
-      let corrected = '';
-
-      // Nothing found: try catalog words the mistyped query most likely meant.
-      if (query && ranked.items.length === 0) {
-        const fixed = query
-          .toLowerCase()
-          .split(/\s+/)
-          .map((term) => correctWord(term, bundle.words) || term)
-          .join(' ');
-        if (fixed !== query.toLowerCase()) {
-          const retry = filterAndRank(bundle.items, { ...baseState, query: fixed });
-          if (retry.items.length > 0) {
-            ranked = retry;
-            corrected = fixed;
-          }
-        }
-      }
+      const { ranked, corrected } = runSearchQuery(bundle, state);
 
       updateCategoryCounts(ranked.categoryCounts, ranked.totalBeforeCategory);
-      render(ranked.items, corrected || query, bundle.items);
-      if (corrected) status.textContent = `No match for "${query}". ${status.textContent}`;
+      render(ranked.items, corrected || query, bundle, state, ranked.fitFirst);
+      if (corrected) status.textContent = `No match for "${query}". Showing ${status.textContent}`;
     } catch {
+      if (seq !== runCounter) return;
       status.textContent = 'Search could not load. Check your connection and press Search to try again.';
       results.innerHTML = '';
+      pending = [];
+      if (moreWrap) moreWrap.hidden = true;
+      if (emptyBox) emptyBox.hidden = true;
     }
   };
 
-  const clearAllFilters = (focusInput = false) => {
-    if (inputDebounce) clearTimeout(inputDebounce);
-    input.value = '';
+  const resetFilters = () => {
     activeDevice = 'all';
     activeCategory = 'all';
     activeColor = 'all';
     activeRes = 'all';
     activeAmoled = false;
+    activeTone = 'all';
+    activeSeason = 'all';
     activeSort = 'best';
-    syncControlUi();
-    syncUrl();
-    void runSearch();
+  };
+
+  const clearAllFilters = (focusInput = false) => {
+    input.value = '';
+    resetFilters();
+    applyStep();
     if (focusInput) input.focus();
   };
+
+  keepQueryBtn?.addEventListener('click', () => {
+    resetFilters();
+    applyStep();
+  });
 
   clearBtn?.addEventListener('click', () => clearAllFilters(true));
   clearAllBtn?.addEventListener('click', () => clearAllFilters(false));
@@ -480,45 +537,42 @@ if (form && input && status && results) {
     else if (key === 'color') activeColor = 'all';
     else if (key === 'res') activeRes = 'all';
     else if (key === 'amoled') activeAmoled = false;
+    else if (key === 'tone') activeTone = 'all';
+    else if (key === 'season') activeSeason = 'all';
     else if (key === 'sort') activeSort = 'best';
-    syncControlUi();
-    syncUrl();
-    void runSearch();
+    applyStep();
   });
 
   input.addEventListener('input', () => {
     if (inputDebounce) clearTimeout(inputDebounce);
     inputDebounce = setTimeout(() => {
-      syncUrl();
+      syncUrl(true);
       void runSearch();
     }, DEBOUNCE_MS);
   });
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (inputDebounce) clearTimeout(inputDebounce);
     saveRecent(input.value);
-    syncUrl();
-    void runSearch();
+    applyStep();
   });
 
-  acChips?.addEventListener('click', (e) => {
+  const onTermClick = (e: Event) => {
     const btn = (e.target instanceof Element ? e.target : null)?.closest<HTMLElement>('[data-ac-term]');
     if (!btn) return;
     const term = btn.getAttribute('data-ac-term') || '';
     input.value = term;
     saveRecent(term);
-    syncUrl();
-    void runSearch();
-  });
+    applyStep();
+  };
+  acChips?.addEventListener('click', onTermClick);
+  closestChips?.addEventListener('click', onTermClick);
 
   recentChips?.addEventListener('click', (e) => {
     const btn = (e.target instanceof Element ? e.target : null)?.closest<HTMLElement>('[data-recent-q]');
     if (!btn) return;
-    const term = btn.getAttribute('data-recent-q') || '';
-    input.value = term;
-    syncUrl();
-    void runSearch();
+    input.value = btn.getAttribute('data-recent-q') || '';
+    applyStep();
   });
 
   recentClearBtn?.addEventListener('click', () => {
@@ -532,9 +586,7 @@ if (form && input && status && results) {
     btn.addEventListener('click', () => {
       const next = (btn.getAttribute('data-search-device') || 'all') as DeviceFilter;
       activeDevice = VALID_DEVICES.has(next) ? next : 'all';
-      syncControlUi();
-      syncUrl();
-      void runSearch();
+      applyStep();
     });
   });
 
@@ -542,9 +594,7 @@ if (form && input && status && results) {
     btn.addEventListener('click', () => {
       const next = (btn.getAttribute('data-search-category') || 'all').toLowerCase();
       activeCategory = activeCategory === next && next !== 'all' ? 'all' : next;
-      syncControlUi();
-      syncUrl();
-      void runSearch();
+      applyStep();
     });
   });
 
@@ -552,32 +602,37 @@ if (form && input && status && results) {
     btn.addEventListener('click', () => {
       const next = (btn.getAttribute('data-search-color') || 'all').toLowerCase();
       activeColor = activeColor === next && next !== 'all' ? 'all' : next;
-      syncControlUi();
-      syncUrl();
-      void runSearch();
+      applyStep();
     });
+  });
+
+  toneBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.getAttribute('data-search-tone') as ToneFilter;
+      activeTone = activeTone === next ? 'all' : next;
+      applyStep();
+    });
+  });
+
+  seasonSelect?.addEventListener('change', () => {
+    activeSeason = seasonLabels.has(seasonSelect.value) ? seasonSelect.value : 'all';
+    applyStep();
   });
 
   toggle4kBtn?.addEventListener('click', () => {
     activeRes = activeRes === '4k' ? 'all' : '4k';
-    syncControlUi();
-    syncUrl();
-    void runSearch();
+    applyStep();
   });
 
   toggleAmoledBtn?.addEventListener('click', () => {
     activeAmoled = !activeAmoled;
-    syncControlUi();
-    syncUrl();
-    void runSearch();
+    applyStep();
   });
 
   sortSelect?.addEventListener('change', () => {
     const next = sortSelect.value as SortMode;
     activeSort = VALID_SORTS.has(next) ? next : 'best';
-    syncControlUi();
-    syncUrl();
-    void runSearch();
+    applyStep();
   });
 
   suggestBtns.forEach((btn) => {
@@ -585,13 +640,15 @@ if (form && input && status && results) {
       const term = btn.getAttribute('data-suggest') || '';
       input.value = term;
       saveRecent(term);
-      syncUrl();
-      void runSearch();
-      input.focus();
+      applyStep();
+      // On touch screens focus would open the keyboard over the results.
+      if (!window.matchMedia('(pointer: coarse)').matches) input.focus();
     });
   });
 
   window.addEventListener('popstate', () => {
+    if (inputDebounce) clearTimeout(inputDebounce);
+    typingEntry = false;
     readStateFromUrl();
     void runSearch();
   });

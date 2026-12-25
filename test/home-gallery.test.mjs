@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { diversifyTopDesktopPure, homeGalleryPure, HOME_SSR_PER_DEVICE, HOME_SSR_WIDE } from '../src/lib/home-gallery-pure.ts';
+import { diversifyTopDesktopPure, homeGalleryPure, screenBucketOf, HOME_PAGE_SIZES } from '../src/lib/home-gallery-pure.ts';
+import { familyOf } from '../src/lib/curate.ts';
 import { isExcludedFromHome, isMotivationItem } from '../src/lib/wallpaper-predicates.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -120,6 +121,16 @@ test('homeGalleryPure excludes excludeFromHome wallpapers across all 4 screen bu
   assert.equal(isExcludedFromHome(top[0]), false);
 });
 
+test('the first two rows show a different color in (almost) every card', () => {
+  const { ssr } = homeGalleryPure(loadActiveCatalog());
+  for (const screen of Object.keys(HOME_PAGE_SIZES)) {
+    const top = ssr.map((r) => r.wp).filter((w) => screenBucketOf(w) === screen).slice(0, 8);
+    const perColor = new Map();
+    for (const w of top) perColor.set(familyOf(w), (perColor.get(familyOf(w)) ?? 0) + 1);
+    assert.ok(Math.max(...perColor.values()) <= 2, `${screen}: one color repeats in the first 8 cards: ${JSON.stringify([...perColor])}`);
+  }
+});
+
 test('existing active catalog works in homeGalleryPure and excludes excludeFromHome items', () => {
   const active = loadActiveCatalog();
   const browse = active.filter((w) => !isMotivationItem(w));
@@ -131,7 +142,8 @@ test('existing active catalog works in homeGalleryPure and excludes excludeFromH
   );
 
   const { ssr, more } = homeGalleryPure(browse);
-  assert.equal(ssr.length, HOME_SSR_PER_DEVICE * 2 + HOME_SSR_WIDE * 2);
+  // The page carries exactly the cards shown before "Load more", for every screen type.
+  assert.equal(ssr.length, Object.values(HOME_PAGE_SIZES).reduce((sum, n) => sum + n, 0));
   assert.ok(more.length > 0, 'expected /home-more/ cards');
 
   const combined = [...ssr, ...more].map((r) => r.wp);

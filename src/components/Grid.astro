@@ -7,11 +7,15 @@ import { SITE } from '../site.config.mjs';
 import { cardScope } from '../lib/card-index';
 import { SEASONS, matchesSeason } from '../lib/seasons';
 import { screenBucketOf } from '../lib/home-gallery';
+import { matchesToneFilter } from '../lib/wallpaper-predicates.mjs';
+import type { ScreenProfile } from '../lib/tools-math';
 
 interface Props {
   items: CollectionEntry<'wallpapers'>[];
   filterable?: boolean;
   pageSize?: number;
+  /** With `deviceDefault`: cards per page for each screen type (falls back to `pageSize`). */
+  pageSizes?: Partial<Record<ScreenProfile, number>>;
   maxSsrItems?: number;
   /** Default the Device filter to the visitor's screen (phone → portrait, computer → landscape). */
   deviceDefault?: boolean;
@@ -29,6 +33,10 @@ interface Props {
   showRandom?: boolean;
   /** Keep the control bar sticky below the site header while scrolling the gallery. */
   stickyBar?: boolean;
+  /** Show categories (with counts) and colors in the open, above the cards, not only inside "Filters". */
+  quickFilters?: boolean;
+  /** Show the "Search all wallpapers" line under the grid. */
+  searchNote?: boolean;
   /** Number of visible cards before rendering the optional `mid-break` slot. */
   midBreakAfter?: number;
   /** How many leading cards load eagerly (short pages where the whole grid is near the top). */
@@ -39,7 +47,7 @@ interface Props {
   idKey?: string;
 }
 
-const { items: rawItems, filterable = false, pageSize = 24, maxSsrItems = 72, deviceDefault = false, order = 'newest', ranked, moreSrc, moreCount = 0, hideDevice = false, showRandom = false, stickyBar = false, midBreakAfter = 12, eagerCount = 4, allowAds = true, idKey = '' } = Astro.props;
+const { items: rawItems, filterable = false, pageSize = 24, pageSizes, maxSsrItems = 72, deviceDefault = false, order = 'newest', ranked, moreSrc, moreCount = 0, hideDevice = false, showRandom = false, stickyBar = false, quickFilters = false, searchNote = true, midBreakAfter = 12, eagerCount = 4, allowAds = true, idKey = '' } = Astro.props;
 const totalCount = rawItems.length;
 const featured = order === 'featured';
 const entries = ranked ?? (featured ? curateOrder(rawItems) : rawItems).slice(0, maxSsrItems).map((wp, rank) => ({ wp, rank }));
@@ -53,18 +61,27 @@ const cardList = entries.map(({ wp, rank }, i) => {
   const n = bucketCounts.get(b) ?? 0;
   bucketCounts.set(b, n + 1);
   const posInDevice = deviceDefault ? n : i;
-  const initialHidden = posInDevice >= pageSize;
+  const initialHidden = posInDevice >= (deviceDefault ? (pageSizes?.[b] ?? pageSize) : pageSize);
   return { wp, rank, i, posInDevice, initialHidden };
 });
 const hasMidBreak = Astro.slots.has('mid-break');
 const headCards = hasMidBreak ? cardList.filter((c) => c.posInDevice < midBreakAfter) : [];
 const tailCards = hasMidBreak ? cardList.filter((c) => c.posInDevice >= midBreakAfter) : cardList;
-const initialShown = Math.min(items.length, pageSize);
-const initialCountText = moreSrc
-  ? `Showing ${initialShown}`
-  : items.length === initialShown
-    ? `${items.length} ${items.length === 1 ? 'wallpaper' : 'wallpapers'}`
-    : `Showing ${initialShown} of ${items.length}`;
+const countText = (shown: number, of: number) =>
+  shown === of ? `${of} ${of === 1 ? 'wallpaper' : 'wallpapers'}` : `Showing ${shown} of ${of}`;
+const initialCountText = countText(Math.min(items.length, pageSize), scope ? totalCount : items.length);
+
+// One page for every screen type (Home): numbers differ per screen, so the HTML carries all of them and CSS
+// shows the visitor's own (.by-screen in home.css). They are right before the script runs and nothing jumps.
+const SCREENS: ScreenProfile[] = ['desktop', 'phone', 'ultrawide', 'dual'];
+const perScreen = (text: (screen: ScreenProfile) => string | number) =>
+  Object.fromEntries(SCREENS.map((s) => [`data-${s}`, String(text(s))]));
+const countOn = (screen: ScreenProfile, list = rawItems) => list.filter((wp) => screenBucketOf(wp) === screen).length;
+const screenCountText = (s: ScreenProfile) => countText(Math.min(bucketCounts.get(s) ?? 0, pageSizes?.[s] ?? pageSize), countOn(s));
+
+// What an option is offered for: the screen type on Home, the orientation elsewhere (grid.ts hides the rest).
+const availableOn = (list: typeof rawItems) =>
+  [...new Set(list.map((w) => (deviceDefault ? screenBucketOf(w) : w.data.orientation)))].join(' ');
 const pathKey = Astro.url.pathname.replace(/[^a-z0-9]+/gi, '-').replace(/(^-|-$)/g, '') || 'home';
 const gridId = `grid-${pathKey}-${idKey ? `${idKey}-` : ''}${items.length}`;
 
@@ -102,11 +119,10 @@ for (const wp of rawItems) {
 }
 const availableCategories = [...categoryCounts.entries()]
   .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-  .map(([slug]) => ({
-    slug,
-    label: titleCase(slug),
-    orients: [...new Set(rawItems.filter((w) => w.data.category.toLowerCase() === slug).map((w) => w.data.orientation))].join(' '),
-  }));
+  .map(([slug]) => {
+    const inCategory = rawItems.filter((w) => w.data.category.toLowerCase() === slug);
+    return { slug, label: titleCase(slug), items: inCategory, orients: availableOn(inCategory) };
+  });
 
 const getAspect = (w: number, h: number) => {
   const r = w / h;
@@ -126,40 +142,22 @@ const availableAspects = aspectDefs
     return {
       ...a,
       count: matched.length,
-      orients: [...new Set(matched.map((w) => w.data.orientation))].join(' '),
+      orients: availableOn(matched),
     };
   })
   .filter((a) => a.count > 0 && a.count < rawItems.length);
 
-const getLuma = (hexStr: string) => {
-  const hex = hexStr.replace('#', '');
-  return hex.length === 6
-    ? Math.round(
-        0.299 * parseInt(hex.slice(0, 2), 16) +
-          0.587 * parseInt(hex.slice(2, 4), 16) +
-          0.114 * parseInt(hex.slice(4, 6), 16),
-      )
-    : 128;
-};
-const matchesTone = (wp: CollectionEntry<'wallpapers'>, tone: 'dark' | 'light') => {
-  const luma = getLuma(wp.data.color);
-  const tags = wp.data.tags.map((t) => t.toLowerCase());
-  if (tone === 'dark') {
-    return luma < 60 || wp.data.category === 'dark' || tags.includes('amoled') || tags.includes('oled');
-  }
-  return luma >= 120 || familyOf(wp) === 'white';
-};
 const toneDefs = [
   { value: 'dark' as const, label: 'AMOLED / Dark' },
   { value: 'light' as const, label: 'Light & Airy' },
 ];
 const availableTones = toneDefs
   .map((t) => {
-    const matched = rawItems.filter((wp) => matchesTone(wp, t.value));
+    const matched = rawItems.filter((wp) => matchesToneFilter(wp, t.value, familyOf(wp)));
     return {
       ...t,
       count: matched.length,
-      orients: [...new Set(matched.map((w) => w.data.orientation))].join(' '),
+      orients: availableOn(matched),
     };
   })
   .filter((t) => t.count > 0 && t.count < rawItems.length);
@@ -170,7 +168,7 @@ const availableSeasons = SEASONS.map((s) => {
     slug: s.slug,
     label: s.name,
     count: matched.length,
-    orients: [...new Set(matched.map((w) => w.data.orientation))].join(' '),
+    orients: availableOn(matched),
   };
 }).filter((s) => s.count >= 3 && s.count < rawItems.length);
 
@@ -185,6 +183,14 @@ const showSeasonFilter = availableSeasons.length >= 2;
 const hasDrawerFilters =
   showColorFilter || showCategoryFilter || showOrientFilter || showAspectFilter || showToneFilter || showSeasonFilter || show4kOnly;
 const drawerId = `${gridId}-drawer`;
+const colorDots = availableColors.map((fam) => ({
+  fam,
+  label: COLOR_META[fam].label,
+  swatch: COLOR_META[fam].swatch,
+  orients: availableOn(rawItems.filter((w) => familyOf(w) === fam)),
+}));
+// "Largest" only where the files differ in size.
+const showSizeSort = new Set(rawItems.map((w) => w.data.width * w.data.height)).size > 1;
 
 // In-feed ads: one tile after every AD_EVERY visible cards, placed client-side so
 // filtering/sorting never shows an ad as the last item or next to another ad.
@@ -197,6 +203,8 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
   class="grid-wrapper"
   data-grid-wrapper={gridId}
   data-page-size={pageSize}
+  data-page-sizes={deviceDefault && pageSizes ? JSON.stringify(pageSizes) : undefined}
+  data-screen-totals={deviceDefault ? JSON.stringify(Object.fromEntries(SCREENS.map((s) => [s, countOn(s)]))) : undefined}
   data-ad-every={adsInFeed ? AD_EVERY : 0}
   data-device-default={deviceDefault ? '1' : undefined}
   data-default-sort={featured ? 'featured' : 'newest'}
@@ -213,6 +221,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
         <div class="fbar-sort" role="group" aria-label="Sort">
           {featured && <button type="button" class="fbar-btn is-active" data-sort-btn="featured" aria-pressed="true">Featured</button>}
           <button type="button" class={`fbar-btn${featured ? '' : ' is-active'}`} data-sort-btn="newest" aria-pressed={featured ? 'false' : 'true'}>Newest</button>
+          {showSizeSort && <button type="button" class="fbar-btn fbar-sort-size" data-sort-btn="resolution" aria-pressed="false" title="Highest resolution first">Largest</button>}
         </div>
 
         {hasDrawerFilters && (
@@ -256,30 +265,22 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
           </button>
         )}
 
-        <span class="fbar-count" data-filter-count aria-live="polite">
-          {initialCountText}
-        </span>
+        {deviceDefault
+          ? <span class="fbar-count by-screen" data-filter-count aria-live="polite" {...perScreen(screenCountText)}></span>
+          : <span class="fbar-count" data-filter-count aria-live="polite">{initialCountText}</span>}
       </div>
 
       {hasDrawerFilters && (
         <div class="fbar-drawer" id={drawerId} data-filter-drawer hidden>
           <div class="fbar-drawer-grid">
             {showColorFilter && (
-              <div class="fbar-drawer-row fbar-colors" role="group" aria-label="Color">
+              <div class="fbar-drawer-row fbar-colors" data-in-strip={quickFilters ? '' : undefined} role="group" aria-label="Color">
                 <span class="fbar-label">Color</span>
                 <div class="fbar-opts">
                   <button type="button" class="fbar-btn is-active" data-filter-color="all" aria-pressed="true">All</button>
-                  {availableColors.map((fam) => (
-                    <button
-                      type="button"
-                      class="fbar-dot"
-                      data-filter-color={fam}
-                      data-orients={[...new Set(rawItems.filter((w) => familyOf(w) === fam).map((w) => w.data.orientation))].join(' ')}
-                      aria-pressed="false"
-                      title={COLOR_META[fam].label}
-                      style={`--dot:${COLOR_META[fam].swatch}`}
-                    >
-                      <span class="sr-only">{COLOR_META[fam].label}</span>
+                  {colorDots.map((c) => (
+                    <button type="button" class="fbar-dot" data-filter-color={c.fam} data-orients={c.orients} aria-pressed="false" title={c.label} style={`--dot:${c.swatch}`}>
+                      <span class="sr-only">{c.label}</span>
                     </button>
                   ))}
                 </div>
@@ -287,7 +288,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
             )}
 
             {showCategoryFilter && (
-              <div class="fbar-drawer-row" role="group" aria-label="Category">
+              <div class="fbar-drawer-row" data-in-strip={quickFilters ? '' : undefined} role="group" aria-label="Category">
                 <span class="fbar-label">Category</span>
                 <div class="fbar-opts">
                   <button type="button" class="fbar-btn is-active" data-filter-category="all" aria-pressed="true">All</button>
@@ -387,7 +388,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
                     type="button"
                     class="fbar-btn"
                     data-filter-resolution="4K"
-                    data-orients={[...new Set(rawItems.filter((w) => getTier(w.data.width, w.data.height) === '4K').map((w) => w.data.orientation))].join(' ')}
+                    data-orients={availableOn(rawItems.filter((w) => getTier(w.data.width, w.data.height) === '4K'))}
                     aria-pressed="false"
                   >
                     4K only
@@ -402,6 +403,32 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
               Reset filters
             </button>
           </div>
+        </div>
+      )}
+    </div>
+  )}
+
+  {quickFilters && filterable && (showCategoryFilter || showColorFilter) && (
+    <div class="fbar-strip" data-filter-strip>
+      {showCategoryFilter && (
+        <div class="fbar-strip-row fbar-strip-cats" role="group" aria-label="Category">
+          <button type="button" class="fbar-btn is-active" data-filter-category="all" aria-pressed="true">
+            All <span class="fbar-n by-screen" {...perScreen((s) => countOn(s))}></span>
+          </button>
+          {availableCategories.map((cat) => (
+            <button type="button" class="fbar-btn" data-filter-category={cat.slug} data-orients={cat.orients} aria-pressed="false">
+              {cat.label} <span class="fbar-n by-screen" {...perScreen((s) => countOn(s, cat.items))}></span>
+            </button>
+          ))}
+        </div>
+      )}
+      {showColorFilter && (
+        <div class="fbar-strip-row fbar-strip-dots" role="group" aria-label="Color">
+          {colorDots.map((c) => (
+            <button type="button" class="fbar-dot" data-filter-color={c.fam} data-orients={c.orients} aria-pressed="false" title={c.label} style={`--dot:${c.swatch}`}>
+              <span class="sr-only">{c.label}</span>
+            </button>
+          ))}
         </div>
       )}
     </div>
@@ -448,7 +475,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
     </div>
   )}
 
-  {totalCount > shownTotal && (
+  {searchNote && totalCount > shownTotal && (
     <p class="muted" data-partial-note style="text-align:center;margin-top:0.85rem;font-size:0.84rem;">
       {scope ? 'Looking for something specific?' : `Showing ${featured ? 'featured' : 'newest'} ${shownTotal} of ${totalCount}.`} <a href="/search/">Search all wallpapers →</a>
     </p>

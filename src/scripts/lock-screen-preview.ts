@@ -3,7 +3,6 @@ import {
   buildLockScreenHowToTxt,
   clampHomeBlurPx,
   clampHomeDimPct,
-  clampLockPanPct,
   clampLockZoomPct,
   clampTopDimmerPct,
   computeCoverCrop,

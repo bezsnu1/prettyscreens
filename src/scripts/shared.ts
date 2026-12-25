@@ -28,6 +28,8 @@ export interface SearchIndexItem {
   date?: string;
   excludeFromHome?: boolean;
   code?: boolean;
+  /** Season page slugs (winter, christmas, …) the picture belongs to. */
+  seasons?: string[];
 }
 
 export interface DiscoverDownload {
@@ -98,6 +100,31 @@ export function getSearchIndexUrl(): string {
     document.documentElement.getAttribute('data-search-index') ||
     '/search-index.json'
   );
+}
+
+let indexPromise: Promise<SearchIndexItem[]> | null = null;
+
+/**
+ * The wallpaper index, loaded once per page for every feature that needs it.
+ * One retry for a dropped connection; a failure is not kept, so the next action tries again.
+ */
+export function fetchSearchIndex(): Promise<SearchIndexItem[]> {
+  if (!indexPromise) {
+    const load = () =>
+      fetch(getSearchIndexUrl()).then((r) => {
+        if (!r.ok) throw new Error('Failed to load index');
+        return r.json() as Promise<SearchIndexItem[]>;
+      });
+    indexPromise = load().catch(() => new Promise((resolve) => setTimeout(resolve, 800)).then(load));
+    indexPromise.catch(() => (indexPromise = null));
+  }
+  return indexPromise;
+}
+
+/** The visitor's screen as set early in Base.astro: 'phone', 'desktop', 'ultrawide', 'dual' or ''. */
+export function visitorScreen(): string {
+  const root = document.documentElement;
+  return root.getAttribute('data-home-screen') || root.getAttribute('data-screen-profile') || '';
 }
 
 export interface TrackingEnv {

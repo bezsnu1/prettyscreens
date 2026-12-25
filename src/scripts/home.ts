@@ -1,4 +1,4 @@
-import { RECENT_KEY, SAVED_KEY, escHtml, getSearchIndexUrl, readStringList, safeHex, type SearchIndexItem } from './shared';
+import { RECENT_KEY, SAVED_KEY, escHtml, fetchSearchIndex, readStringList, safeHex, type SearchIndexItem } from './shared';
 import { analyzeScreenMetrics, type ScreenProfile } from '../lib/tools-math';
 import { isExcludedFromHome, isMangaInkWallpaper, isMotivationItem } from '../lib/wallpaper-predicates.mjs';
 
@@ -22,6 +22,14 @@ const isValidScreen = (v: string | null | undefined): v is ScreenProfile =>
   });
 }
 
+// Suggestions under the big search box: the engine and its index load when the visitor first enters it.
+{
+  const box = document.getElementById('hero-search-input');
+  const load = () => void import('./hero-suggest').catch(() => {});
+  if (box && document.activeElement === box) load();
+  else box?.addEventListener('focus', load, { once: true });
+}
+
 // Physical display detection (consistent with analyzeScreenMetrics, never fooled by narrowed desktop windows).
 const metrics = analyzeScreenMetrics({
   screenWidth: window.screen?.width || window.innerWidth,
@@ -38,7 +46,7 @@ const syncScreenText = () => {
   if (!screenTextEl) return;
   screenTextEl.textContent =
     window.innerWidth <= 520
-      ? `${metrics.physicalW}×${metrics.physicalH}`
+      ? `Your screen: ${metrics.physicalW}×${metrics.physicalH}`
       : `Matched to your display: ${metrics.physicalW}×${metrics.physicalH} (${metrics.aspectRatio})`;
 };
 syncScreenText();
@@ -81,32 +89,6 @@ if (dev) {
       window.dispatchEvent(new CustomEvent('wh-grid-screen', { detail: { screen: next } }));
     }),
   );
-
-  window.addEventListener('wh-grid-reset', (e) => {
-    const detail = (e as CustomEvent<{ screen?: string }>).detail;
-    const next: ScreenProfile = isValidScreen(detail?.screen) ? detail.screen : detectedProfile;
-    try {
-      sessionStorage.removeItem(SCREEN_STORAGE_KEY);
-    } catch {}
-    setDev(next);
-  });
-}
-
-// Quick filter tabs drive the Grid below.
-const bar = document.getElementById('home-quick-bar');
-if (bar) {
-  const btns = bar.querySelectorAll<HTMLElement>('[data-quick]');
-  const setActive = (val: string) =>
-    btns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-quick') === val)));
-  setActive(new URLSearchParams(window.location.search).get('quick') || 'all');
-  btns.forEach((b) =>
-    b.addEventListener('click', () => {
-      const q = b.getAttribute('data-quick') || 'all';
-      setActive(q);
-      window.dispatchEvent(new CustomEvent('wh-grid-quick-filter', { detail: { quick: q } }));
-    }),
-  );
-  window.addEventListener('wh-grid-reset', () => setActive('all'));
 }
 
 // "Picked for you" from saved + recently viewed (local only, nothing leaves the device).
@@ -115,11 +97,8 @@ const sec = document.getElementById('home-personal');
 const pGrid = document.getElementById('personal-grid');
 
 if (seeds.length && sec && pGrid) {
-  fetch(getSearchIndexUrl())
-    .then((r) => (r.ok ? r.json() : []))
-    .then((all: unknown) => {
-      if (!Array.isArray(all) || !all.length) return;
-      const items = all as SearchIndexItem[];
+  fetchSearchIndex()
+    .then((items) => {
       const bySlug = new Map(items.map((w) => [w.slug, w]));
       const seedItems = seeds.map((s) => bySlug.get(s)).filter((w): w is SearchIndexItem => Boolean(w));
       if (!seedItems.length) return;
