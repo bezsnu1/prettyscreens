@@ -1,7 +1,7 @@
 # PrettyScreens.com — Raport Inteligencji Popytowej, Audyt Serwisu i Strategia Fabryki Tapet (2025–2026)
 
 > **Data analizy:** 2026-12-25 | **Branch:** `ag-demand-research` (baza: `origin/wip-sync`)  
-> **Artefakty produkcyjne (Fale 1–7):** [`scripts/wallpaper-factory/bestseller_blueprints.json`](scripts/wallpaper-factory/bestseller_blueprints.json) (**3 000** w pełni unikalnych, zwalidowanych blueprintów v5.0.0: Phone 9:16/19.5:9, Desktop 4K 16:9, Ultrawide 21:9, Dual Monitor 32:9, Triple Monitor 48:9 — zero tabletów; **150** Multi-Device Setup Packs: 30 flagowych 5-formatowych + **120** komercyjnych 3–4 formatowych) + [`scripts/wallpaper-factory/pack_catalog_ready.json`](scripts/wallpaper-factory/pack_catalog_ready.json) (v3.0.0: gotowy katalog sprzedażowy Lemon Squeezy / Ko-fi dla wszystkich **150 paczek**, `570` masterów i `300` Pinów Pinterest; [`AG_LAUNCH_MONETIZATION_KIT.md`](AG_LAUNCH_MONETIZATION_KIT.md)) + **12-miesięczny kalendarz Drip-Feed** ([`scripts/wallpaper-factory/editorial_calendar_12m.json`](scripts/wallpaper-factory/editorial_calendar_12m.json) i [`AG_12M_DROP_CALENDAR.md`](AG_12M_DROP_CALENDAR.md)) + **16 nowych głębokich poradników SEO** (`84 → 100`) + **semantyczny graf linkowania, JSON-LD i zautomatyzowany audyt 0 orphan pages** ([`src/lib/seo-mesh.ts`](src/lib/seo-mesh.ts), [`scripts/audit-dist.mjs`](scripts/audit-dist.mjs)).
+> **Artefakty produkcyjne (Fale 1–8 / Finalny Blitz):** [`scripts/wallpaper-factory/bestseller_blueprints.json`](scripts/wallpaper-factory/bestseller_blueprints.json) (**5 000** w pełni unikalnych, zwalidowanych blueprintów v6.0.0: Phone 9:16/19.5:9, Desktop 4K 16:9, Ultrawide 21:9, Dual Monitor 32:9, Triple Monitor 48:9 — zero tabletów; **250** Multi-Device Setup Packs: 50 flagowych 5-formatowych + **200** komercyjnych 3–4 formatowych) + [`scripts/wallpaper-factory/pack_catalog_ready.json`](scripts/wallpaper-factory/pack_catalog_ready.json) (v4.0.0: gotowy katalog sprzedażowy Lemon Squeezy / Ko-fi dla wszystkich **250 paczek**, `950` masterów i `500` Pinów Pinterest; [`AG_LAUNCH_MONETIZATION_KIT.md`](AG_LAUNCH_MONETIZATION_KIT.md)) + **12-miesięczny kalendarz Drip-Feed** ([`editorial_calendar_12m.json`](scripts/wallpaper-factory/editorial_calendar_12m.json) v2.0.0 i [`AG_12M_DROP_CALENDAR.md`](AG_12M_DROP_CALENDAR.md)) + **Social Growth & Sales Engine** ([`AG_SOCIAL_GROWTH_ENGINE.md`](AG_SOCIAL_GROWTH_ENGINE.md): 60 scenariuszy/hooków TikTok, YouTube Shorts, Reddit i Pinterest + copywriting stron sprzedażowych i 5-mailowa sekwencja powitalna) + **100 poradników SEO** z audytem `0` orphan pages ([`src/lib/seo-mesh.ts`](src/lib/seo-mesh.ts), [`scripts/audit-dist.mjs`](scripts/audit-dist.mjs)).
 
 ---
 
@@ -604,4 +604,135 @@ Rozszerzenie dodaje **10 nowych flagowych paczek 5-formatowych** (`pack-101`–`
 | `pack-148-shin-hanga-misty-bamboo-river` | Shin-Hanga Bamboo River — 3-Format Japan Pack | 3 (16:9, 32:9, 48:9) | nature / green | Nie | `$4 / $5` |
 | `pack-149-gouache-cornwall-chalk-headland` | Gouache Coastal Headland — 3-Format Cozy Pack | 3 (16:9, 32:9, 48:9) | nature / blue | Nie | `$4 / $5` |
 | `pack-150-minimal-clay-tennis-stadium-dawn` | Terracotta Court Colonnade — 3-Format Sports | 3 (16:9, 32:9, 48:9) | sports / red | Nie | `$4 / $5` |
+
+---
+
+## 13. Finalny Blitz (Fala 8) — 5 000 unikalnych blueprintów, 250 Setup Packs i Social Viral Growth Engine
+
+W **Finalnym Blitzu (Fala 8)** osiągnięto pełną skalę fabryki tapet: rozbudowano [`bestseller_blueprints.json`](scripts/wallpaper-factory/bestseller_blueprints.json) z `3 000` do **`5 000` w pełni unikalnych, wolnych od AI-slopu blueprintów** (`schema_version: "6.0.0"`, `0` błędów, `0` ostrzeżeń i `0` duplikatów zweryfikowanych dokładnym indeksem odwróconym Jaccarda), rozszerzono ofertę ze `150` do **`250` Multi-Device Setup Packs** (odświeżając [`pack_catalog_ready.json`](scripts/wallpaper-factory/pack_catalog_ready.json) `v4.0.0` — `950` masterów, `3 050` plików ZIP, `500` unikalnych Pinów Pinterest, wartość katalogu `$1 650`), zsynchronizowano 12-miesięczny kalendarz [`editorial_calendar_12m.json`](scripts/wallpaper-factory/editorial_calendar_12m.json) (`v2.0.0`) oraz przygotowano kompletny silnik dystrybucji i konwersji [`AG_SOCIAL_GROWTH_ENGINE.md`](AG_SOCIAL_GROWTH_ENGINE.md).
+
+### 13.1. Rozkład końcowy 5 000 blueprintów (`bestseller_blueprints.json` v6.0.0)
+
+| Format | Rozdzielczość master | Fale 1–7 | **Finalny Blitz (NOWE)** | **Razem (v6.0.0)** | Udział | Kluczowa zasada anty-slop |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **Phone `9:16` / `19.5:9`** | `1440×3120` | 900 | **+600** | **1 500** | 30,0% | Czyste górne `34%` pod zegar iOS 26/27 / Android; **386** kadrów Depth Effect (`30%–36%`) |
+| **Desktop 4K `16:9`** | `3840×2160` | 750 | **+500** | **1 250** | 25,0% | Spokojna lewa kolumna `25%–30%` pod ikony + czysty pasek dolny `8%` |
+| **Ultrawide `21:9`** | `3840×1600` | 540 | **+360** | **900** | 18,0% | Natywny kadr `2.4:1` + szerokie pokrycie QD-OLED |
+| **Dual Monitor `32:9`** | `5120×1440` | 540 | **+360** | **900** | 18,0% | Strefa bezela `44%–56%` wolna od obiektów focalnych, 2 akcenty (`24%`/`75%`) |
+| **Triple Monitor `48:9`** | `7680×1440` | 270 | **+180** | **450** | 9,0% | Czyste łączenia bezeli `29%–37%` i `63%–71%`, główny bohater na ekranie centralnym (`38%–62%`) |
+| **RAZEM (zero tabletów)** | — | **3 000** | **+2 000** | **5 000** | **100%** | **`0` błędów, `0` ostrzeżeń, `0` duplikatów, `0` zimowego bloatu, `1` singleton na 150 tagów** |
+
+**Kluczowe metryki 5 000 blueprintów:**
+- **Paczki vs Standalone:** **250** Multi-Device Setup Packs (**50** flagowych 5-formatowych = `250` blueprintów + **200** komercyjnych 3–4 formatowych = `700` blueprintów, łącznie **`950` masterów w paczkach**) + **`4 050` unikalnych blueprintów standalone** = **`5 000`**.
+- **Prawdziwy AMOLED/OLED (`#000000` >= 55%):** **`1 516` blueprintów** (`30,3%` bazy) i **`82` pakiety OLED**; **`386`** kadrów iOS Depth Effect i **`66`** paczek Depth-ready.
+- **Rozkład kategorii:** `nature` (`1 227`), `architecture` (`1 012`), `minimal` (`938`), `abstract` (`703`), `dark` (`459`), `space` (`371`), `cars` (`216`), `sports` (`74`).
+- **Rozkład kolorów:** `blue` (`884`), `orange` (`871`), `green` (`760`), `gray` (`475`), `red` (`459`), `purple` (`456`), `white` (`425`), `pink` (`347`), `black` (`323`) — każda z 9 rodzin ma teraz `>= 323` unikalnych blueprintów!
+- **Social Viral & Conversion Engine:** pełne [`AG_SOCIAL_GROWTH_ENGINE.md`](AG_SOCIAL_GROWTH_ENGINE.md) z `60` gotowymi scenariuszami/hookami (`15` TikTok, `15` YouTube Shorts, `15` Reddit z twardą zgodnością `r/Amoledbackgrounds`, `15` Pinterest), kompletnym copywritingiem Lemon Squeezy / Ko-fi oraz 5-mailową sekwencją powitalną i upsellową dla kupujących.
+
+### 13.2. 100 nowych Multi-Device Setup Packs z Finalnego Blitzu (`pack-151` – `pack-250`, łącznie 250 paczek)
+
+Rozszerzenie dodaje **20 nowych flagowych paczek 5-formatowych** (`pack-151`–`pack-170`, `100` blueprintów po `$7 / $9`) oraz **80 nowych komercyjnych paczek 3–4 formatowych** (`pack-171`–`pack-250`: `40×4-fmt` po `$5 / $7` oraz `40×3-fmt` po `$4 / $5`):
+
+| Pack ID | Nazwa pakietu | Formaty | Kategoria / Kolor | AMOLED | Launch / Regular |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| `pack-151-cyberdream-obsidian-blade-grid` | Cyberdream Blade Grid — Complete Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | dark / blue | Tak | `$7 / $9` |
+| `pack-152-mellifluous-walnut-ridge-mist` | Mellifluous Ridge Mist — Complete Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | nature / gray | Nie | `$7 / $9` |
+| `pack-153-alabaster-light-skylight-atrium` | Alabaster Light Atrium — Complete Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | architecture / white | Nie | `$7 / $9` |
+| `pack-154-modus-vivendi-obsidian-fins` | Modus Vivendi Ribs — Complete Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | dark / blue | Tak | `$7 / $9` |
+| `pack-155-papercolor-washi-petrol-coast` | PaperColor Washi Coast — Complete Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | minimal / white | Nie | `$7 / $9` |
+| `pack-156-smoked-amber-quartz-monolith` | Smoked Amber Quartz — Complete Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | abstract / orange | Tak | `$7 / $9` |
+| `pack-157-kyoto-moss-bronze-belfry-rain` | Kyoto Moss Bell — Complete Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | architecture / green | Nie | `$7 / $9` |
+| `pack-158-marrakech-tadelakt-ochre-basin` | Marrakech Tadelakt — Complete Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | architecture / orange | Nie | `$7 / $9` |
+| `pack-159-patinated-bronze-ribbing-oled` | Patinated Bronze Ribs — Complete Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | minimal / orange | Tak | `$7 / $9` |
+| `pack-160-adriatic-limestone-barrel-vault` | Adriatic Limestone — Complete Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | architecture / blue | Nie | `$7 / $9` |
+| `pack-161-obsidian-nephrite-jade-wedge` | Obsidian Nephrite — Complete Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | abstract / green | Tak | `$7 / $9` |
+| `pack-162-hadal-seafan-nautilus-reef` | Abyssal Sea-Fan Reef — Complete Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | dark / blue | Tak | `$7 / $9` |
+| `pack-163-volcanic-calcite-mineral-seam` | Volcanic Calcite Seam — Complete Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | minimal / gray | Tak | `$7 / $9` |
+| `pack-164-espresso-walnut-joinery-arch` | Espresso Walnut Arch — Complete Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | architecture / orange | Nie | `$7 / $9` |
+| `pack-165-midnight-cobalt-dome-ridge` | Cobalt Observatory — Complete Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | space / blue | Nie | `$7 / $9` |
+| `pack-166-bauhaus-graphite-saffron-cut` | Bauhaus Saffron Cut — Complete Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | abstract / orange | Nie | `$7 / $9` |
+| `pack-167-lagrange-halo-beacon-dawn` | Lagrange Halo Ring — Complete Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | space / blue | Nie | `$7 / $9` |
+| `pack-168-goryeo-celadon-mist-vessel` | Goryeo Celadon Mist — Complete Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | minimal / green | Nie | `$7 / $9` |
+| `pack-169-velvet-garnet-silk-fold-oled` | Velvet Garnet Fold — Complete Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | abstract / red | Tak | `$7 / $9` |
+| `pack-170-rainy-harbor-tramway-bluehour` | Rainy Harbor Tramway — Complete Pack | 5 (9:16, 16:9, 21:9, 32:9, 48:9) | architecture / blue | Nie | `$7 / $9` |
+| `pack-171-nordic-soapstone-hearth-minimal` | Nordic Soapstone — 4-Screen Light Pack | 4 (9:16, 16:9, 21:9, 32:9) | architecture / gray | Nie | `$5 / $7` |
+| `pack-172-amoled-fluorite-teal-crystal` | Obsidian Fluorite — 4-Screen OLED Pack | 4 (9:16, 16:9, 21:9, 32:9) | abstract / green | Tak | `$5 / $7` |
+| `pack-173-fluted-glass-chartreuse-mist` | Fluted Chartreuse — 4-Screen Glass Pack | 4 (9:16, 16:9, 21:9, 32:9) | abstract / green | Nie | `$5 / $7` |
+| `pack-174-herbarium-pressed-maple-cotton` | Herbarium Maple Leaf — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | nature / red | Nie | `$5 / $7` |
+| `pack-175-shinhanga-cedar-ferry-mist` | Shin-Hanga Cedar Ferry — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | nature / blue | Nie | `$5 / $7` |
+| `pack-176-gouache-santorini-olive-wall` | Gouache Olive Terrace — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | nature / blue | Nie | `$5 / $7` |
+| `pack-177-pixel-art-midnight-bakery-rain` | Pixel Art Rainy Bakery — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | architecture / orange | Nie | `$5 / $7` |
+| `pack-178-academia-maproom-brass-globe` | Maproom Brass Globe — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | architecture / orange | Nie | `$5 / $7` |
+| `pack-179-retro-turntable-brushed-slate` | Analog Vinyl Platter — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | minimal / gray | Nie | `$5 / $7` |
+| `pack-180-amoled-helios-flare-coronagraph` | Solar Coronagraph — 4-Screen OLED Pack | 4 (9:16, 16:9, 21:9, 32:9) | space / orange | Tak | `$5 / $7` |
+| `pack-181-solarized-light-sandstone-mesa` | Solarized Light Mesa — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | nature / white | Nie | `$5 / $7` |
+| `pack-182-amoled-pyrite-cubic-monolith` | Obsidian Pyrite Cube — 4-Screen OLED | 4 (9:16, 16:9, 21:9, 32:9) | minimal / orange | Tak | `$5 / $7` |
+| `pack-183-fluted-glass-amber-honey-wave` | Fluted Honey Glass — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | abstract / orange | Nie | `$5 / $7` |
+| `pack-184-amoled-abyssal-lanternfish-arc` | Abyssal Lanternfish — 4-Screen OLED | 4 (9:16, 16:9, 21:9, 32:9) | dark / blue | Tak | `$5 / $7` |
+| `pack-185-cork-terracotta-acoustic-wall` | Raw Cork & Clay — 4-Screen Warm Pack | 4 (9:16, 16:9, 21:9, 32:9) | minimal / orange | Nie | `$5 / $7` |
+| `pack-186-amoled-obsidian-cobalt-topomap` | Obsidian Indigo Topo — 4-Screen OLED | 4 (9:16, 16:9, 21:9, 32:9) | minimal / blue | Tak | `$5 / $7` |
+| `pack-187-herbarium-pressed-olive-linen` | Herbarium Olive Sprig — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | nature / green | Nie | `$5 / $7` |
+| `pack-188-amoled-smoked-vermilion-prism` | Smoked Vermilion Lens — 4-Screen OLED | 4 (9:16, 16:9, 21:9, 32:9) | abstract / red | Tak | `$5 / $7` |
+| `pack-189-faroe-basalt-cliff-emerald-sea` | Faroe Sea Cliff Mist — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | nature / green | Nie | `$5 / $7` |
+| `pack-190-amoled-carbon-honeycomb-edge` | Forged Carbon Weave — 4-Screen OLED | 4 (9:16, 16:9, 21:9, 32:9) | dark / black | Tak | `$5 / $7` |
+| `pack-191-shinhanga-rain-temple-eaves` | Shin-Hanga Rain Eaves — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | architecture / blue | Nie | `$5 / $7` |
+| `pack-192-gouache-irish-stone-lighthouse` | Gouache Headland Light — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | nature / green | Nie | `$5 / $7` |
+| `pack-193-pixel-art-desert-motel-twilight` | Pixel Art Desert Sign — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | architecture / purple | Nie | `$5 / $7` |
+| `pack-194-amoled-rose-opal-iridescence` | Obsidian Fire Opal — 4-Screen OLED | 4 (9:16, 16:9, 21:9, 32:9) | abstract / pink | Tak | `$5 / $7` |
+| `pack-195-academia-rainy-violin-luthier` | Luthier Maple Bench — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | minimal / orange | Nie | `$5 / $7` |
+| `pack-196-retro-nixie-anodized-counter` | Analog Amber Dial — 4-Screen Retro | 4 (9:16, 16:9, 21:9, 32:9) | dark / orange | Nie | `$5 / $7` |
+| `pack-197-namib-apricot-clay-pan-dusk` | Namib Clay Pan Dusk — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | nature / orange | Nie | `$5 / $7` |
+| `pack-198-amoled-midnight-lotus-petals` | Obsidian Lotus Chiaro — 4-Screen OLED | 4 (9:16, 16:9, 21:9, 32:9) | nature / pink | Tak | `$5 / $7` |
+| `pack-199-dracula-soft-basalt-cathedral` | Dracula Basalt Vault — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | architecture / purple | Nie | `$5 / $7` |
+| `pack-200-amoled-titan-methane-crescent` | Titan Amber Crescent — 4-Screen OLED | 4 (9:16, 16:9, 21:9, 32:9) | space / orange | Tak | `$5 / $7` |
+| `pack-201-catppuccin-frappe-harbor-dusk` | Catppuccin Frappé Quay — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | nature / blue | Nie | `$5 / $7` |
+| `pack-202-amoled-obsidian-cobalt-silk` | Obsidian Cobalt Silk — 4-Screen OLED | 4 (9:16, 16:9, 21:9, 32:9) | abstract / blue | Tak | `$5 / $7` |
+| `pack-203-liquid-glass-apricot-veil` | Liquid Glass Apricot — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | abstract / orange | Nie | `$5 / $7` |
+| `pack-204-korean-seowon-pine-pavilion` | Korean Seowon Courtyard — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | architecture / green | Nie | `$5 / $7` |
+| `pack-205-amoled-obsidian-verdigris-rib` | Obsidian Verdigris Rib — 4-Screen OLED | 4 (9:16, 16:9, 21:9, 32:9) | minimal / green | Tak | `$5 / $7` |
+| `pack-206-nordic-linen-paper-topography` | Nordic Chalk Topo — 4-Screen Light Pack | 4 (9:16, 16:9, 21:9, 32:9) | minimal / white | Nie | `$5 / $7` |
+| `pack-207-amoled-ringed-cobalt-exoplanet` | Cobalt Exoplanet Ring — 4-Screen OLED | 4 (9:16, 16:9, 21:9, 32:9) | space / blue | Tak | `$5 / $7` |
+| `pack-208-vintage-medium-format-tlr-brass` | Analog Twin-Lens Macro — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | minimal / black | Nie | `$5 / $7` |
+| `pack-209-madeira-laurisilva-fern-mist` | Madeira Laurel Mist — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | nature / green | Nie | `$5 / $7` |
+| `pack-210-amoled-smoked-citrine-arch` | Smoked Topaz Prism — 4-Screen OLED | 4 (9:16, 16:9, 21:9, 32:9) | abstract / orange | Tak | `$5 / $7` |
+| `pack-211-kanagawa-dragon-bamboo-fog` | Kanagawa Dragon Fog — 3-Screen Dev Pack | 3 (9:16, 16:9, 32:9) | nature / green | Nie | `$4 / $5` |
+| `pack-212-amoled-abyssal-moon-jelly-halo` | Abyssal Moon Jelly — 3-Screen OLED Pack | 3 (9:16, 16:9, 32:9) | dark / purple | Tak | `$4 / $5` |
+| `pack-213-bauhaus-terracotta-chalk-arch` | Bauhaus Clay & Ink — 3-Screen Pack | 3 (9:16, 16:9, 32:9) | abstract / red | Nie | `$4 / $5` |
+| `pack-214-kyoto-raked-gravel-sand-garden` | Kyoto Raked Gravel — 3-Screen Zen Pack | 3 (9:16, 16:9, 32:9) | minimal / gray | Nie | `$4 / $5` |
+| `pack-215-amoled-obsidian-scarlet-maple` | Obsidian Scarlet Leaf — 3-Screen OLED | 3 (9:16, 16:9, 32:9) | nature / red | Tak | `$4 / $5` |
+| `pack-216-liquid-glass-celadon-ripple` | Liquid Glass Celadon — 3-Screen Pack | 3 (9:16, 16:9, 32:9) | abstract / green | Nie | `$4 / $5` |
+| `pack-217-gouache-provencal-stone-mill` | Gouache Ochre Mill — 3-Screen Cozy Pack | 3 (9:16, 16:9, 32:9) | architecture / orange | Nie | `$4 / $5` |
+| `pack-218-pixel-art-coastal-observatory` | Pixel Art Sea Dome — 3-Screen Pack | 3 (9:16, 16:9, 32:9) | space / blue | Nie | `$4 / $5` |
+| `pack-219-amoled-forged-brass-monolith` | Obsidian Brushed Brass — 3-Screen OLED | 3 (9:16, 16:9, 32:9) | minimal / orange | Tak | `$4 / $5` |
+| `pack-220-nord-light-quartz-dune-calm` | Nord Light Sea Bluff — 3-Screen Pack | 3 (9:16, 16:9, 32:9) | nature / white | Nie | `$4 / $5` |
+| `pack-221-herbarium-pressed-ginkgo-slate` | Herbarium Slate Ginkgo — 3-Screen Pack | 3 (9:16, 16:9, 32:9) | nature / gray | Nie | `$4 / $5` |
+| `pack-222-amoled-chrysocolla-mineral-arc` | Obsidian Chrysocolla — 3-Screen OLED | 3 (9:16, 16:9, 32:9) | abstract / green | Tak | `$4 / $5` |
+| `pack-223-shinhanga-twilight-pagoda-mist` | Shin-Hanga Pagoda Mist — 3-Screen Pack | 3 (9:16, 16:9, 32:9) | architecture / purple | Nie | `$4 / $5` |
+| `pack-224-academia-antique-chess-walnut` | Dark Academia Walnut — 3-Screen Pack | 3 (9:16, 16:9, 32:9) | minimal / orange | Nie | `$4 / $5` |
+| `pack-225-amoled-obsidian-silver-ripple` | Obsidian Mercury Arc — 3-Screen OLED | 3 (9:16, 16:9, 32:9) | abstract / gray | Tak | `$4 / $5` |
+| `pack-226-classic-green-gt-cypress-lane` | British Racing GT Dusk — 3-Screen Auto | 3 (9:16, 16:9, 32:9) | cars / green | Nie | `$4 / $5` |
+| `pack-227-terracotta-clay-terrace-steps` | Algarve Clay Steps — 3-Screen Warm Pack | 3 (9:16, 16:9, 32:9) | architecture / orange | Nie | `$4 / $5` |
+| `pack-228-amoled-deep-sapphire-eclipse` | Sapphire Lunar Rim — 3-Screen OLED Pack | 3 (9:16, 16:9, 32:9) | space / blue | Tak | `$4 / $5` |
+| `pack-229-fluted-glass-dusty-mauve-glow` | Fluted Mauve Glass — 3-Screen Pack | 3 (9:16, 16:9, 32:9) | abstract / pink | Nie | `$4 / $5` |
+| `pack-230-matte-basalt-ceramic-ikebana` | Basalt Ikebana Stem — 3-Screen Minimal | 3 (9:16, 16:9, 32:9) | minimal / black | Nie | `$4 / $5` |
+| `pack-231-sim-racing-monza-dawn-parabolica` | Autodromo Dawn Curve — 3-Format Sim | 3 (16:9, 32:9, 48:9) | cars / orange | Nie | `$4 / $5` |
+| `pack-232-sim-racing-wet-touge-night` | Midnight Touge Rain — 3-Format Sim | 3 (16:9, 32:9, 48:9) | cars / blue | Nie | `$4 / $5` |
+| `pack-233-flight-sim-grand-canyon-dawn` | Canyon Rim Flight — 3-Format Flight | 3 (16:9, 32:9, 48:9) | nature / orange | Nie | `$4 / $5` |
+| `pack-234-flight-sim-aegean-archipelago` | Aegean Sea Flight — 3-Format Flight | 3 (16:9, 32:9, 48:9) | nature / blue | Nie | `$4 / $5` |
+| `pack-235-orbital-martian-caldera-bridge` | Mars Caldera Bridge — 3-Format Sci-Fi | 3 (16:9, 32:9, 48:9) | space / red | Nie | `$4 / $5` |
+| `pack-236-orbital-jovian-cloud-observatory` | Jovian Deck Vista — 3-Format Sci-Fi | 3 (16:9, 32:9, 48:9) | space / orange | Nie | `$4 / $5` |
+| `pack-237-amoled-obsidian-gold-bathymetry` | Obsidian Gold Trench — 3-Format OLED | 3 (16:9, 32:9, 48:9) | minimal / orange | Tak | `$4 / $5` |
+| `pack-238-amoled-obsidian-ruby-topography` | Obsidian Ruby Ridge — 3-Format OLED | 3 (16:9, 32:9, 48:9) | minimal / red | Tak | `$4 / $5` |
+| `pack-239-amoled-void-kuiper-comet-tail` | Kuiper Silver Comet — 3-Format OLED | 3 (16:9, 32:9, 48:9) | space / white | Tak | `$4 / $5` |
+| `pack-240-amoled-stealth-splitter-tunnel` | Carbon Aero Tunnel — 3-Format OLED | 3 (16:9, 32:9, 48:9) | cars / black | Tak | `$4 / $5` |
+| `pack-241-amoled-tanzanite-crystal-seam` | Obsidian Tanzanite — 3-Format OLED | 3 (16:9, 32:9, 48:9) | abstract / purple | Tak | `$4 / $5` |
+| `pack-242-amoled-glass-squid-bioluminescence` | Hadal Squid Biolume — 3-Format OLED | 3 (16:9, 32:9, 48:9) | dark / purple | Tak | `$4 / $5` |
+| `pack-243-catppuccin-mocha-alpine-lake` | Catppuccin Mocha Tarn — 3-Format Dev | 3 (16:9, 32:9, 48:9) | nature / purple | Nie | `$4 / $5` |
+| `pack-244-nord-fjord-basalt-colonnade` | Nord Slate Pier — 3-Format Dev Pack | 3 (16:9, 32:9, 48:9) | architecture / blue | Nie | `$4 / $5` |
+| `pack-245-everforest-dark-cedar-ravine` | Everforest Moss Gorge — 3-Format Dev | 3 (16:9, 32:9, 48:9) | nature / green | Nie | `$4 / $5` |
+| `pack-246-shinhanga-moonlit-reed-bay` | Shin-Hanga Reed Bay — 3-Format Japan | 3 (16:9, 32:9, 48:9) | nature / blue | Nie | `$4 / $5` |
+| `pack-247-gouache-highland-stone-viaduct` | Gouache Moor Viaduct — 3-Format Cozy | 3 (16:9, 32:9, 48:9) | architecture / green | Nie | `$4 / $5` |
+| `pack-248-pixel-art-elevated-monorail-dusk` | Pixel Art Bay Rail — 3-Format Rig | 3 (16:9, 32:9, 48:9) | architecture / blue | Nie | `$4 / $5` |
+| `pack-249-minimal-coastal-golf-dunes-dawn` | Coastal Links Dunes — 3-Format Sport | 3 (16:9, 32:9, 48:9) | sports / green | Nie | `$4 / $5` |
+| `pack-250-minimal-olympic-lap-lanes-dawn` | Cobalt Lap Pool Dawn — 3-Format Sport | 3 (16:9, 32:9, 48:9) | sports / blue | Nie | `$4 / $5` |
 

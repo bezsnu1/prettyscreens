@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Deterministic 12-Month Drip-Feed & Seasonal Drop Editorial Calendar Generator for PrettyScreens.com
-// Maps all 3,000 blueprints (bestseller_blueprints.json), all 150 Multi-Device Setup Packs
-// (pack_catalog_ready.json), 300 Pinterest pins, and all 100 SEO guides (src/content/guides/*.md)
+// Maps all 5,000 blueprints (bestseller_blueprints.json), all 250 Multi-Device Setup Packs
+// (pack_catalog_ready.json), 500 Pinterest pins, and all 100 SEO guides (src/content/guides/*.md)
 // into a cohesive 12-month (48-week) publishing & monetization calendar without winter/snow bloat.
 
 import fs from 'node:fs/promises';
@@ -29,18 +29,18 @@ export const MONTH_DEFINITIONS = [
     search_intent_drivers: [
       'CES new 4K OLED & 5K2K ultrawide monitor announcements',
       'New Year desk makeover, coding setup, and clean productivity searches',
-      'Minimalist low-glare developer palettes (Nord, Poimandres, Vesper, Flexoki)',
+      'Minimalist low-glare developer palettes (Nord, Poimandres, Vesper, Flexoki, Cyberdream)',
     ],
     anti_winter_policy:
       'Zero added snowy cabins (existing catalog already holds 35.3% winter items); channel January demand into clean studio minimalism, dark coding palettes, and crisp architectural calm.',
-    pack_quota: 13,
-    flagship_quota: 3,
-    format_quotas: { phone_9x16: 75, desktop_16x9: 63, ultrawide_21x9: 45, dual_32x9: 45, triple_48x9: 22 },
+    pack_quota: 21,
+    flagship_quota: 4,
+    format_quotas: { phone_9x16: 125, desktop_16x9: 104, ultrawide_21x9: 75, dual_32x9: 75, triple_48x9: 37 },
     preferred_categories: ['minimal', 'dark', 'architecture'],
     preferred_colors: ['gray', 'blue', 'black', 'white'],
     preferred_clusters: ['dev-desk-palettes', 'oled-4k-desktop', 'quiet-luxury-desk-minimal', 'topographic-bauhaus-minimal'],
     amoled_bonus: 2,
-    amoled_cap: 80,
+    amoled_cap: 135,
     depth_bonus: 1,
     featured_tools: ['/tools/wallpaper-color-palette/', '/tools/desktop-icon-organizer/', '/tools/screen-resolution/'],
     featured_rss_feeds: ['/pinterest-minimal.xml', '/pinterest-matching.xml'],
@@ -60,14 +60,14 @@ export const MONTH_DEFINITIONS = [
     ],
     anti_winter_policy:
       'Zero icy snow landscapes; lean into deep `#000000` OLED obsidian, smoked ruby/rose fluted glass, and nocturnal chiaroscuro botanicals.',
-    pack_quota: 12,
-    flagship_quota: 2,
-    format_quotas: { phone_9x16: 75, desktop_16x9: 62, ultrawide_21x9: 45, dual_32x9: 45, triple_48x9: 23 },
+    pack_quota: 21,
+    flagship_quota: 4,
+    format_quotas: { phone_9x16: 125, desktop_16x9: 104, ultrawide_21x9: 75, dual_32x9: 75, triple_48x9: 38 },
     preferred_categories: ['dark', 'abstract', 'nature'],
     preferred_colors: ['black', 'red', 'pink', 'purple'],
     preferred_clusters: ['amoled-true-black', 'amoled-fluted-glass', 'oled-ultrawide-21x9'],
     amoled_bonus: 5,
-    amoled_cap: 125,
+    amoled_cap: 210,
     depth_bonus: 2,
     featured_tools: ['/tools/amoled-black-checker/', '/tools/lock-screen-preview/', '/tools/wallpaper-color-palette/'],
     featured_rss_feeds: ['/pinterest-amoled.xml', '/pinterest-phone.xml'],
@@ -87,14 +87,14 @@ export const MONTH_DEFINITIONS = [
     ],
     anti_winter_policy:
       'Complete seasonal pivot to spring moss, eucalyptus sage, celadon ceramics, and pressed herbarium vellum.',
-    pack_quota: 13,
-    flagship_quota: 2,
-    format_quotas: { phone_9x16: 75, desktop_16x9: 63, ultrawide_21x9: 45, dual_32x9: 45, triple_48x9: 22 },
+    pack_quota: 21,
+    flagship_quota: 4,
+    format_quotas: { phone_9x16: 125, desktop_16x9: 104, ultrawide_21x9: 75, dual_32x9: 75, triple_48x9: 37 },
     preferred_categories: ['nature', 'minimal', 'architecture'],
     preferred_colors: ['green', 'pink', 'white'],
     preferred_clusters: ['japanese-kyoto-zen', 'quiet-luxury-botanical', 'evergreen-non-winter-nature', 'painterly-gouache-lofi'],
     amoled_bonus: 0,
-    amoled_cap: 49,
+    amoled_cap: 80,
     depth_bonus: 3,
     featured_tools: ['/tools/lock-screen-preview/', '/tools/wallpaper-color-palette/', '/tools/depth-effect-crop-checker/'],
     featured_rss_feeds: ['/pinterest-nature.xml', '/pinterest-quiet-luxury.xml'],
@@ -114,14 +114,14 @@ export const MONTH_DEFINITIONS = [
     ],
     anti_winter_policy:
       'Warm daylight limestone, pale linen, honed travertine, and Swiss architectural geometry.',
-    pack_quota: 12,
-    flagship_quota: 2,
-    format_quotas: { phone_9x16: 75, desktop_16x9: 62, ultrawide_21x9: 45, dual_32x9: 45, triple_48x9: 23 },
+    pack_quota: 20,
+    flagship_quota: 4,
+    format_quotas: { phone_9x16: 125, desktop_16x9: 104, ultrawide_21x9: 75, dual_32x9: 75, triple_48x9: 38 },
     preferred_categories: ['architecture', 'minimal', 'abstract'],
     preferred_colors: ['white', 'gray', 'orange'],
     preferred_clusters: ['quiet-luxury-desk-minimal', 'topographic-swiss-bauhaus', 'topographic-bauhaus-minimal', 'retro-analog-tech', 'retro-analog-industrial'],
     amoled_bonus: 0,
-    amoled_cap: 49,
+    amoled_cap: 80,
     depth_bonus: 1,
     featured_tools: ['/tools/desktop-icon-organizer/', '/tools/wallpaper-color-palette/', '/tools/screen-resolution/'],
     featured_rss_feeds: ['/pinterest-quiet-luxury.xml', '/pinterest-minimal.xml'],
@@ -141,19 +141,19 @@ export const MONTH_DEFINITIONS = [
     ],
     anti_winter_policy:
       'Zero winter overlap; focus on wet-asphalt night motorsport, orbital horizons, and high-contrast QD-OLED 21:9 / 48:9 vistas.',
-    pack_quota: 13,
-    flagship_quota: 3,
-    format_quotas: { phone_9x16: 75, desktop_16x9: 63, ultrawide_21x9: 45, dual_32x9: 45, triple_48x9: 22 },
+    pack_quota: 21,
+    flagship_quota: 4,
+    format_quotas: { phone_9x16: 125, desktop_16x9: 105, ultrawide_21x9: 75, dual_32x9: 75, triple_48x9: 37 },
     preferred_categories: ['space', 'cars', 'dark'],
     preferred_colors: ['blue', 'black', 'red', 'gray'],
     preferred_clusters: ['triple-monitor-48x9', 'oled-ultrawide-21x9', 'automotive-jdm-motorsport', 'cyber-noir-scifi', 'cyberpunk-scifi-noir'],
     amoled_bonus: 3,
-    amoled_cap: 80,
+    amoled_cap: 135,
     depth_bonus: 0,
     featured_tools: ['/tools/triple-monitor-splitter/', '/tools/dual-monitor-splitter/', '/tools/screen-resolution/'],
     featured_rss_feeds: ['/pinterest-dual-ultrawide.xml', '/pinterest-cars.xml'],
     guide_keywords: ['ultrawide', '3440x1440', 'triple-monitor', 'dual-vs-triple', 'gaming', 'steam-deck', 'xbox', 'carplay', 'hdr'],
-    promo_campaign: 'Battlestation & Cockpit Drop (30-Pack Flagship Collection $49 push on r/WidescreenWallpaper)',
+    promo_campaign: 'Battlestation & Cockpit Drop (50-Pack Flagship Collection $69 push on r/WidescreenWallpaper)',
   },
   {
     month_number: 6,
@@ -168,14 +168,14 @@ export const MONTH_DEFINITIONS = [
     ],
     anti_winter_policy:
       'Pure optical glass, crystal refraction, and clear summer-sky Depth Effect silhouettes.',
-    pack_quota: 12,
-    flagship_quota: 3,
-    format_quotas: { phone_9x16: 75, desktop_16x9: 62, ultrawide_21x9: 45, dual_32x9: 45, triple_48x9: 23 },
+    pack_quota: 21,
+    flagship_quota: 4,
+    format_quotas: { phone_9x16: 125, desktop_16x9: 104, ultrawide_21x9: 75, dual_32x9: 75, triple_48x9: 38 },
     preferred_categories: ['abstract', 'minimal', 'nature'],
     preferred_colors: ['purple', 'blue', 'pink', 'green'],
     preferred_clusters: ['ios26-liquid-glass', 'depth-effect-spatial', 'amoled-fluted-glass'],
     amoled_bonus: 1,
-    amoled_cap: 50,
+    amoled_cap: 80,
     depth_bonus: 5,
     featured_tools: ['/tools/depth-effect-crop-checker/', '/tools/lock-screen-preview/', '/tools/wallpaper-color-palette/'],
     featured_rss_feeds: ['/pinterest-phone.xml', '/pinterest-matching.xml'],
@@ -195,14 +195,14 @@ export const MONTH_DEFINITIONS = [
     ],
     anti_winter_policy:
       '100% warm-season daylight & coastal dusk: Oaxaca terracotta, Amalfi citrus gouache, chalk headlands, clay courts, and azure surf.',
-    pack_quota: 13,
-    flagship_quota: 2,
-    format_quotas: { phone_9x16: 75, desktop_16x9: 63, ultrawide_21x9: 45, dual_32x9: 45, triple_48x9: 22 },
+    pack_quota: 21,
+    flagship_quota: 4,
+    format_quotas: { phone_9x16: 125, desktop_16x9: 104, ultrawide_21x9: 75, dual_32x9: 75, triple_48x9: 37 },
     preferred_categories: ['nature', 'sports', 'architecture'],
     preferred_colors: ['orange', 'red', 'blue', 'pink'],
     preferred_clusters: ['evergreen-non-winter-nature', 'architectural-sports-minimal', 'editorial-sports', 'painterly-gouache-lofi', 'wildlife-marine-minimal'],
     amoled_bonus: 0,
-    amoled_cap: 45,
+    amoled_cap: 80,
     depth_bonus: 3,
     featured_tools: ['/tools/lock-screen-preview/', '/tools/screen-resolution/', '/tools/wallpaper-color-palette/'],
     featured_rss_feeds: ['/pinterest-nature.xml', '/pinterest-quiet-luxury.xml'],
@@ -218,23 +218,23 @@ export const MONTH_DEFINITIONS = [
     search_intent_drivers: [
       'August student laptop + dual 27" monitor buying wave',
       'High-intent tutorials: matching phone+desktop, dual vertical+horizontal, eye-strain dark palettes',
-      'Clean IDE themes (Catppuccin, Everforest, Gruvbox, Tokyo Night, Solarized, One Dark)',
+      'Clean IDE themes (Catppuccin, Everforest, Gruvbox, Tokyo Night, Solarized, One Dark, Modus)',
     ],
     anti_winter_policy:
       'Clean matte productivity palettes tuned for 8–10h coding/study sessions without glare.',
-    pack_quota: 12,
-    flagship_quota: 2,
-    format_quotas: { phone_9x16: 75, desktop_16x9: 62, ultrawide_21x9: 45, dual_32x9: 45, triple_48x9: 23 },
+    pack_quota: 21,
+    flagship_quota: 4,
+    format_quotas: { phone_9x16: 125, desktop_16x9: 104, ultrawide_21x9: 75, dual_32x9: 75, triple_48x9: 38 },
     preferred_categories: ['minimal', 'architecture', 'nature'],
     preferred_colors: ['green', 'blue', 'gray', 'white'],
     preferred_clusters: ['dev-desk-palettes', 'dual-monitor-bezel-safe', 'quiet-luxury-desk-minimal', 'topographic-bauhaus-minimal'],
     amoled_bonus: 1,
-    amoled_cap: 50,
+    amoled_cap: 80,
     depth_bonus: 1,
     featured_tools: ['/tools/dual-monitor-splitter/', '/tools/vertical-horizontal-wallpaper-splitter/', '/tools/mac-dual-monitor-wallpaper-splitter/'],
     featured_rss_feeds: ['/pinterest-dual-ultrawide.xml', '/pinterest-minimal.xml'],
     guide_keywords: ['dual-monitor', 'vertical', 'matching-phone', 'eye-strain', 'eye-comfort', 'chromebook', 'powerpoint', 'video-call', 'remote-desktop'],
-    promo_campaign: 'Back-to-School Desk Bundle (`STUDENT20` / `SETUP20` on 4-Format Desk Packs $5 launch)',
+    promo_campaign: 'Back-to-School Desk Bundle (`SETUP20` on 4-Format Desk Packs $5 launch)',
   },
   {
     month_number: 9,
@@ -249,19 +249,19 @@ export const MONTH_DEFINITIONS = [
     ],
     anti_winter_policy:
       'Crisp autumn-transition granite peaks, brushed titanium hardware macros, and pure `#000000` Dynamic Island stealth backdrops.',
-    pack_quota: 13,
-    flagship_quota: 3,
-    format_quotas: { phone_9x16: 75, desktop_16x9: 63, ultrawide_21x9: 45, dual_32x9: 45, triple_48x9: 22 },
+    pack_quota: 21,
+    flagship_quota: 5,
+    format_quotas: { phone_9x16: 125, desktop_16x9: 104, ultrawide_21x9: 75, dual_32x9: 75, triple_48x9: 37 },
     preferred_categories: ['dark', 'abstract', 'nature'],
     preferred_colors: ['black', 'orange', 'purple', 'gray'],
     preferred_clusters: ['depth-effect-spatial', 'ios26-liquid-glass', 'amoled-true-black', 'retro-analog-tech'],
     amoled_bonus: 3,
-    amoled_cap: 80,
+    amoled_cap: 135,
     depth_bonus: 5,
     featured_tools: ['/tools/depth-effect-crop-checker/', '/tools/lock-screen-preview/', '/tools/amoled-black-checker/'],
     featured_rss_feeds: ['/pinterest-phone.xml', '/pinterest-amoled.xml'],
     guide_keywords: ['iphone-16-17', 'pro-max', 'focus-lock', 'iphone-android', 'foldable', 'live-vs-static', 'smartwatch', 'wont-change'],
-    promo_campaign: 'iPhone Launch Week Mega-Push (5 Flagship + Mobile OLED Packs + 26 Dedicated Lock Screen Pins)',
+    promo_campaign: 'iPhone Launch Week Mega-Push (5 Flagship + Mobile OLED Packs + 42 Dedicated Lock Screen Pins)',
   },
   {
     month_number: 10,
@@ -276,14 +276,14 @@ export const MONTH_DEFINITIONS = [
     ],
     anti_winter_policy:
       'Rich autumn copper, vermilion maple, espresso walnut, and rainy twilight — zero early winter snow.',
-    pack_quota: 12,
-    flagship_quota: 2,
-    format_quotas: { phone_9x16: 75, desktop_16x9: 62, ultrawide_21x9: 45, dual_32x9: 45, triple_48x9: 23 },
+    pack_quota: 20,
+    flagship_quota: 4,
+    format_quotas: { phone_9x16: 125, desktop_16x9: 104, ultrawide_21x9: 75, dual_32x9: 75, triple_48x9: 38 },
     preferred_categories: ['architecture', 'nature', 'dark'],
     preferred_colors: ['orange', 'red', 'purple', 'green'],
     preferred_clusters: ['cozy-dark-academia', 'cozy-academia-painterly', 'dark-fantasy-gothic', 'pixel-art-clean', 'japanese-kyoto-zen', 'cyber-noir-scifi'],
     amoled_bonus: 1,
-    amoled_cap: 50,
+    amoled_cap: 80,
     depth_bonus: 2,
     featured_tools: ['/tools/wallpaper-color-palette/', '/tools/lock-screen-preview/', '/tools/dual-monitor-splitter/'],
     featured_rss_feeds: ['/pinterest-monochrome-ink.xml', '/pinterest-nature.xml'],
@@ -303,19 +303,19 @@ export const MONTH_DEFINITIONS = [
     ],
     anti_winter_policy:
       'Hardware-first positioning: bezel-safe 32:9 & 48:9 rigs, high-contrast OLED gaming/automotive/space panoramas, and zero generic holiday clutter.',
-    pack_quota: 13,
-    flagship_quota: 3,
-    format_quotas: { phone_9x16: 75, desktop_16x9: 63, ultrawide_21x9: 45, dual_32x9: 45, triple_48x9: 22 },
+    pack_quota: 21,
+    flagship_quota: 5,
+    format_quotas: { phone_9x16: 125, desktop_16x9: 105, ultrawide_21x9: 75, dual_32x9: 75, triple_48x9: 37 },
     preferred_categories: ['space', 'cars', 'dark', 'minimal'],
     preferred_colors: ['black', 'blue', 'orange', 'red'],
     preferred_clusters: ['triple-monitor-48x9', 'dual-monitor-bezel-safe', 'oled-4k-desktop', 'automotive-jdm-motorsport', 'oled-ultrawide-21x9'],
     amoled_bonus: 4,
-    amoled_cap: 125,
+    amoled_cap: 210,
     depth_bonus: 0,
     featured_tools: ['/tools/dual-monitor-splitter/', '/tools/triple-monitor-splitter/', '/tools/amoled-black-checker/'],
     featured_rss_feeds: ['/pinterest-dual-ultrawide.xml', '/pinterest-gaming.xml'],
     guide_keywords: ['5120x1440', 'odyssey-g9', '1440p', 'best-4k-monitor', '4k-tv', 'smart-tv', 'compression', 'windows-taskbar', 'windows-spotlight'],
-    promo_campaign: 'Black Friday / Cyber Monday Vault Event (150-Pack Studio Vault $99 + 30-Pack Flagship $49 + Amazon Affiliate push)',
+    promo_campaign: 'Black Friday / Cyber Monday Vault Event (250-Pack Studio Vault $149 + 50-Pack Flagship $69 + Amazon Affiliate push)',
   },
   {
     month_number: 12,
@@ -330,19 +330,19 @@ export const MONTH_DEFINITIONS = [
     ],
     anti_winter_policy:
       'Deliberately skips snow/Christmas clichés (existing `/winter/` & `/christmas/` hubs are already saturated); delivers timeless obsidian-gold kintsugi, orbital astronomy, and warm nocturnal sanctuary aesthetics.',
-    pack_quota: 12,
-    flagship_quota: 3,
-    format_quotas: { phone_9x16: 75, desktop_16x9: 62, ultrawide_21x9: 45, dual_32x9: 45, triple_48x9: 23 },
+    pack_quota: 21,
+    flagship_quota: 4,
+    format_quotas: { phone_9x16: 125, desktop_16x9: 104, ultrawide_21x9: 75, dual_32x9: 75, triple_48x9: 38 },
     preferred_categories: ['space', 'dark', 'abstract', 'architecture'],
     preferred_colors: ['black', 'orange', 'purple', 'blue'],
     preferred_clusters: ['amoled-true-black', 'amoled-fluted-glass', 'wildlife-marine-minimal', 'dev-desk-palettes'],
     amoled_bonus: 4,
-    amoled_cap: 125,
+    amoled_cap: 210,
     depth_bonus: 2,
     featured_tools: ['/tools/amoled-black-checker/', '/tools/lock-screen-preview/', '/tools/triple-monitor-splitter/'],
     featured_rss_feeds: ['/pinterest-space.xml', '/pinterest-amoled.xml'],
     guide_keywords: ['screensaver', 'old-tablet', 'samsung-dex', 'android-tablet', 'android-wallpaper-scrolling', 'display-scaling', 'macos-dual'],
-    promo_campaign: 'Holiday Unboxing & Collector Archive Push (Giftable 150-Pack Studio Vault $99 + Free Unboxing Setup Tools)',
+    promo_campaign: 'Holiday Unboxing & Collector Archive Push (Giftable 250-Pack Studio Vault $149 + Free Unboxing Setup Tools)',
   },
 ];
 
@@ -600,10 +600,10 @@ export function buildEditorialCalendar(blueprintsData, catalogData, guideSlugs) 
     }
 
     // Rebalance pools lightly if Monday/Sunday/Wednesday differ wildly so every publishing day stays steady
-    while (mondayPool.length < 48 && sundayPool.length > 56) mondayPool.push(sundayPool.pop());
-    while (mondayPool.length < 48 && wednesdayPool.length > 56) mondayPool.push(wednesdayPool.pop());
-    while (sundayPool.length < 48 && mondayPool.length > 56) sundayPool.push(mondayPool.pop());
-    while (sundayPool.length < 48 && wednesdayPool.length > 56) sundayPool.push(wednesdayPool.pop());
+    while (mondayPool.length < 80 && sundayPool.length > 96) mondayPool.push(sundayPool.pop());
+    while (mondayPool.length < 80 && wednesdayPool.length > 96) mondayPool.push(wednesdayPool.pop());
+    while (sundayPool.length < 80 && mondayPool.length > 96) sundayPool.push(mondayPool.pop());
+    while (sundayPool.length < 80 && wednesdayPool.length > 96) sundayPool.push(wednesdayPool.pop());
 
     const weeks = [0, 1, 2, 3].map((wIdx) => {
       const globalWeek = idx * 4 + wIdx + 1;
@@ -715,20 +715,20 @@ export function buildEditorialCalendar(blueprintsData, catalogData, guideSlugs) 
   }
 
   return {
-    schema_version: '1.0.0',
+    schema_version: '2.0.0',
     generated_at: '2026-12-25',
     calendar_year: 2027,
-    source_blueprints_version: blueprintsData.schema_version || '5.0.0',
-    source_pack_catalog_version: catalogData.schema_version || '3.0.0',
+    source_blueprints_version: blueprintsData.schema_version || '6.0.0',
+    source_pack_catalog_version: catalogData.schema_version || '4.0.0',
     target_site: 'https://prettyscreens.com',
     cadence_strategy: {
       model: 'Evergreen Drip-Feed + Seasonal Hardware/Search Drop Windows (48 Weeks)',
-      monthly_blueprint_volume: 250,
-      weekly_blueprint_volume: '62–63 blueprints/week (~8.3/day average)',
+      monthly_blueprint_volume: '416–417 blueprints/month',
+      weekly_blueprint_volume: '104–105 blueprints/week (~13.7/day average)',
       weekly_schedule: {
         monday: 'Free SEO Hero Drop (Phone 9:16, 4K 16:9, Ultrawide 21:9) + Pinterest RSS syndication',
         wednesday: 'Multi-Monitor & Dev IDE Drop (Dual 32:9, Triple 48:9, coding palettes) + Reddit native-res community value share',
-        friday: 'Paid Multi-Device Setup Pack Launch (3–4 packs on Lemon Squeezy & Ko-fi) + free single-format lead magnet + 2 unique Pinterest Pins/pack',
+        friday: 'Paid Multi-Device Setup Pack Launch (5–6 packs on Lemon Squeezy & Ko-fi) + free single-format lead magnet + 2 unique Pinterest Pins/pack',
         sunday: 'AMOLED True-Black & iOS Depth Effect Community Drop + Weekly Newsletter/RSS roundup',
       },
       winter_bloat_guardrail:

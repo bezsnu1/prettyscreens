@@ -44,10 +44,11 @@ const VALID_RSS_FEEDS = new Set([
   '/pinterest-gaming.xml',
 ]);
 
-test('MONTH_DEFINITIONS sums cleanly to 12 months, 3,000 blueprints (250/mo), and 150 packs (30 flagship)', () => {
+test('MONTH_DEFINITIONS sums cleanly to 12 months, 5,000 blueprints (416–417/mo), and 250 packs (50 flagship)', () => {
   assert.equal(MONTH_DEFINITIONS.length, 12);
   let totalPacks = 0;
   let totalFlagship = 0;
+  let totalBps = 0;
   const fmtTotals = Object.fromEntries(FORMAT_ORDER.map((f) => [f, 0]));
 
   MONTH_DEFINITIONS.forEach((m, idx) => {
@@ -56,24 +57,26 @@ test('MONTH_DEFINITIONS sums cleanly to 12 months, 3,000 blueprints (250/mo), an
     totalPacks += m.pack_quota;
     totalFlagship += m.flagship_quota;
     const monthSum = FORMAT_ORDER.reduce((s, f) => s + m.format_quotas[f], 0);
-    assert.equal(monthSum, 250, `${m.month_id} format quotas must sum to 250`);
+    assert.ok(monthSum === 416 || monthSum === 417, `${m.month_id} format quotas must sum to 416 or 417, got ${monthSum}`);
+    totalBps += monthSum;
     for (const f of FORMAT_ORDER) fmtTotals[f] += m.format_quotas[f];
     for (const t of m.featured_tools) assert.ok(VALID_TOOLS.has(t), `Invalid tool ${t} in ${m.month_id}`);
     for (const r of m.featured_rss_feeds) assert.ok(VALID_RSS_FEEDS.has(r), `Invalid RSS feed ${r} in ${m.month_id}`);
   });
 
-  assert.equal(totalPacks, 150);
-  assert.equal(totalFlagship, 30);
+  assert.equal(totalBps, 5000);
+  assert.equal(totalPacks, 250);
+  assert.equal(totalFlagship, 50);
   assert.deepEqual(fmtTotals, {
-    phone_9x16: 900,
-    desktop_16x9: 750,
-    ultrawide_21x9: 540,
-    dual_32x9: 540,
-    triple_48x9: 270,
+    phone_9x16: 1500,
+    desktop_16x9: 1250,
+    ultrawide_21x9: 900,
+    dual_32x9: 900,
+    triple_48x9: 450,
   });
 });
 
-test('editorial_calendar_12m.json stays deterministically synced with all 3,000 blueprints, 150 packs, and 100 SEO guides', () => {
+test('editorial_calendar_12m.json stays deterministically synced with all 5,000 blueprints, 250 packs, and 100 SEO guides', () => {
   const blueprintsData = JSON.parse(fs.readFileSync(BLUEPRINTS_PATH, 'utf8'));
   const catalogData = JSON.parse(fs.readFileSync(CATALOG_PATH, 'utf8'));
   const diskCalendar = JSON.parse(fs.readFileSync(CALENDAR_PATH, 'utf8'));
@@ -86,15 +89,16 @@ test('editorial_calendar_12m.json stays deterministically synced with all 3,000 
   const rebuilt = buildEditorialCalendar(blueprintsData, catalogData, guideSlugs);
   assert.deepEqual(diskCalendar, rebuilt, 'editorial_calendar_12m.json must match deterministic generator output');
 
+  assert.equal(diskCalendar.schema_version, '2.0.0');
   assert.equal(diskCalendar.summary.total_months, 12);
   assert.equal(diskCalendar.summary.total_weeks, 48);
-  assert.equal(diskCalendar.summary.total_blueprints_scheduled, 3000);
-  assert.equal(diskCalendar.summary.total_setup_packs_scheduled, 150);
-  assert.equal(diskCalendar.summary.total_flagship_packs_scheduled, 30);
-  assert.equal(diskCalendar.summary.total_commercial_packs_scheduled, 120);
-  assert.equal(diskCalendar.summary.total_pinterest_pack_pins_scheduled, 300);
+  assert.equal(diskCalendar.summary.total_blueprints_scheduled, 5000);
+  assert.equal(diskCalendar.summary.total_setup_packs_scheduled, 250);
+  assert.equal(diskCalendar.summary.total_flagship_packs_scheduled, 50);
+  assert.equal(diskCalendar.summary.total_commercial_packs_scheduled, 200);
+  assert.equal(diskCalendar.summary.total_pinterest_pack_pins_scheduled, 500);
   assert.equal(diskCalendar.summary.total_seo_guides_mapped, 100);
-  assert.equal(diskCalendar.summary.total_pack_retail_value_usd, 990);
+  assert.equal(diskCalendar.summary.total_pack_retail_value_usd, 1650);
 
   const validBpIds = new Set(blueprintsData.blueprints.map((b) => b.id));
   const packToBpIds = new Map(
@@ -107,7 +111,10 @@ test('editorial_calendar_12m.json stays deterministically synced with all 3,000 
   const scheduledGuides = new Set();
 
   for (const month of diskCalendar.months) {
-    assert.equal(month.metrics.total_blueprints, 250, `${month.month_id} must schedule exactly 250 blueprints`);
+    assert.ok(
+      month.metrics.total_blueprints === 416 || month.metrics.total_blueprints === 417,
+      `${month.month_id} must schedule 416 or 417 blueprints`,
+    );
     assert.equal(month.weeks.length, 4, `${month.month_id} must contain 4 weekly drops`);
 
     const monthBpIds = new Set();
@@ -153,10 +160,10 @@ test('editorial_calendar_12m.json stays deterministically synced with all 3,000 
       }
     }
 
-    assert.equal(monthBpIds.size, 250, `Weekly drops in ${month.month_id} must sum to 250 unique blueprints`);
+    assert.equal(monthBpIds.size, month.metrics.total_blueprints, `Weekly drops in ${month.month_id} must match month total`);
   }
 
-  assert.equal(scheduledBps.size, 3000);
-  assert.equal(scheduledPacks.size, 150);
+  assert.equal(scheduledBps.size, 5000);
+  assert.equal(scheduledPacks.size, 250);
   assert.equal(scheduledGuides.size, 100);
 });
