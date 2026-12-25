@@ -23,7 +23,11 @@
     "qa:wallpaper": "node scripts/qa-wallpaper.mjs",
     "similar": "node scripts/similar-check.mjs",
     "compute:amoled": "node scripts/compute-amoled-scores.mjs",
-    "pins:generate": "node scripts/generate-pinterest-pins.mjs"
+    "pins:generate": "node scripts/generate-pinterest-pins.mjs",
+    "factory:qa": "node scripts/wallpaper-factory/qa_check.mjs",
+    "factory:upscale": "node scripts/wallpaper-factory/upscale_and_package.mjs",
+    "factory:drip": "node scripts/wallpaper-factory/prepare_drip_batch.mjs",
+    "factory:r2": "node scripts/wallpaper-factory/r2_sync.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",

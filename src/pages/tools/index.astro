@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import '../../styles/tools.css';
 import ToolIcon from '../../components/ToolIcon.astro';
 import { SPLITTER_SETUPS, TOOL_GROUPS } from '../../lib/tool-list';
+import { SITE } from '../../site.config.mjs';
 
 const allTools = [...TOOL_GROUPS.flatMap((g) => g.tools), ...SPLITTER_SETUPS];
 const pageUrl = new URL('/tools/', Astro.site).href;
@@ -35,7 +36,7 @@ const jsonLd = [
 ---
 <Base
   title="Free Wallpaper Tools – Maker, Splitter & Size Finder"
-  description="Free browser-based wallpaper tools with no login or uploads: split 32:9 dual-monitor images, detect your exact screen size, or design 4K lock screens."
+  description="Free browser-based wallpaper tools with no login or uploads: split 32:9 & 48:9 monitors, detect your exact screen size, or design 4K phone lock screens."
   image="/og-create.png"
   imageAlt="PrettyScreens free browser-based wallpaper tools: Multi-Monitor Splitter, AMOLED Checker, Vision Board 2027, Calendar Maker, and Screen Size Finder"
   jsonLd={jsonLd}
@@ -100,6 +101,7 @@ const jsonLd = [
       <li><a href="/devices/">Browse by Device</a></li>
       <li><a href="/resolution/">Browse by Resolution</a></li>
       <li><a href="/matching/">Matching Desktop &amp; Phone Sets</a></li>
+      {SITE.packsEnabled && <li><a href="/packs/">Complete Setup Packs</a></li>}
       <li><a href="/guides/">Setup Guides</a></li>
     </ul>
   </section>
