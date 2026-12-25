@@ -112,17 +112,19 @@ test('buildZipManifest includes Home Screen blur, bezel splits, palette, license
   assert.equal(manifest.total_files, manifest.files.length);
 });
 
-test('pack_catalog_ready.json stays deterministically synced with all 52 Setup Packs and passes SEO/funnel/uniqueness invariants', () => {
+test('pack_catalog_ready.json stays deterministically synced with all 100 Setup Packs and passes SEO/funnel/uniqueness invariants', () => {
   const sourceData = JSON.parse(fs.readFileSync(BLUEPRINTS_PATH, 'utf8'));
   const diskCatalog = JSON.parse(fs.readFileSync(CATALOG_PATH, 'utf8'));
   const rebuiltCatalog = buildPackCatalog(sourceData);
 
   assert.deepEqual(diskCatalog, rebuiltCatalog, 'pack_catalog_ready.json must match deterministic output of generate-pack-bundles.mjs');
-  assert.equal(diskCatalog.summary.total_packs, 52);
-  assert.equal(diskCatalog.summary.flagship_5_format_packs, 12);
-  assert.equal(diskCatalog.summary.commercial_3_4_format_packs, 40);
-  assert.equal(diskCatalog.summary.total_master_blueprints_bundled, 200);
-  assert.equal(diskCatalog.summary.total_pinterest_pins_ready, 104);
+  assert.equal(diskCatalog.schema_version, '2.0.0');
+  assert.equal(diskCatalog.summary.total_packs, 100);
+  assert.equal(diskCatalog.summary.flagship_5_format_packs, 20);
+  assert.equal(diskCatalog.summary.commercial_3_4_format_packs, 80);
+  assert.equal(diskCatalog.summary.total_master_blueprints_bundled, 380);
+  assert.equal(diskCatalog.summary.total_pinterest_pins_ready, 200);
+  assert.deepEqual(diskCatalog.summary.by_launch_wave, { wave_1: 25, wave_2: 25, wave_3: 25, wave_4: 25 });
   assert.deepEqual(diskCatalog.summary.price_range_usd, { min: 3, max: 9 });
   assert.equal(diskCatalog.bundle_upsell_tiers.length, BUNDLE_UPSELL_TIERS.length);
 
@@ -135,7 +137,7 @@ test('pack_catalog_ready.json stays deterministically synced with all 52 Setup P
   const seenPinTitles = new Set();
 
   for (const pack of diskCatalog.packs) {
-    assert.match(pack.sku, /^PS-PACK-\d{2}$/);
+    assert.match(pack.sku, /^PS-PACK-\d{2,3}$/);
     assert.ok(!seenSkus.has(pack.sku), `Duplicate SKU: ${pack.sku}`);
     seenSkus.add(pack.sku);
 

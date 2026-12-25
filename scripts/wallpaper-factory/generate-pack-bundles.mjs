@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Automated Multi-Device Setup Pack Bundler & Storefront Catalog Generator for PrettyScreens.com
-// Reads scripts/wallpaper-factory/bestseller_blueprints.json (52 setup packs) and outputs
+// Reads scripts/wallpaper-factory/bestseller_blueprints.json (100 setup packs) and outputs
 // scripts/wallpaper-factory/pack_catalog_ready.json (plus optional local ZIP-ready staging folders).
 
 import fs from 'node:fs/promises';
@@ -99,24 +99,24 @@ export const BUNDLE_UPSELL_TIERS = [
     positioning: 'Ideal checkout upsell for desk-setup enthusiasts rotating daylight + night OLED + weekend packs.',
   },
   {
-    tier_id: 'bundle-12-flagship-collection',
-    name: 'Complete 12-Pack Flagship Collection (60 Masters, All 5 Formats)',
-    price_usd: 29,
-    price_display: '$29',
-    compare_at_usd: 108,
-    savings_pct: 73,
+    tier_id: 'bundle-20-flagship-collection',
+    name: 'Complete 20-Pack Flagship Collection (100 Masters, All 5 Formats)',
+    price_usd: 39,
+    price_display: '$39',
+    compare_at_usd: 180,
+    savings_pct: 78,
     channels: ['Lemon Squeezy', 'Ko-fi'],
-    positioning: 'All 12 flagship 5-format packs (Phone 9:16 through Triple 48:9) in one studio archive.',
+    positioning: 'All 20 flagship 5-format packs (Phone 9:16 through Triple 48:9) in one studio archive.',
   },
   {
-    tier_id: 'bundle-52-studio-vault',
-    name: 'PrettyScreens Complete 52-Pack Studio Vault (200 Native Masters)',
-    price_usd: 49,
-    price_display: '$49',
-    compare_at_usd: 348,
-    savings_pct: 86,
+    tier_id: 'bundle-100-studio-vault',
+    name: 'PrettyScreens Complete 100-Pack Studio Vault (380 Native Masters)',
+    price_usd: 79,
+    price_display: '$79',
+    compare_at_usd: 660,
+    savings_pct: 88,
     channels: ['Lemon Squeezy'],
-    positioning: 'Anchor lifetime archive unlocking every single Multi-Device Setup Pack, pre-split bezel sets, and HEX desk palettes.',
+    positioning: 'Anchor lifetime archive unlocking all 100 Multi-Device Setup Packs, pre-split bezel sets, and HEX desk palettes.',
   },
 ];
 
@@ -484,7 +484,7 @@ export function buildStorefrontListings(pack, resolutions, pricing, palette, zip
       shop_title: `${baseName} (${pack.format_count}-Format Setup Pack)`,
       summary: `${pack.format_count} native lossless PNGs (${resolutions.map((r) => r.master_resolution).join(', ')}) + HEX desk palette.`,
       markdown_description: kofiMarkdown,
-      pwyw_note: `Suggested minimum ${pricing.kofi_pwyw_label} — or unlock all 12 Flagship Packs in our $29 Collector Bundle.`,
+      pwyw_note: `Suggested minimum ${pricing.kofi_pwyw_label} — or unlock all 20 Flagship Packs in our $39 Collector Bundle.`,
     },
   };
 }
@@ -583,13 +583,15 @@ export function buildPinterestPins(pack, sku, resolutions, palette, pricing, fun
   ];
 }
 
-export function assignLaunchWave(index, pack) {
-  if (pack.pack_tier === 'flagship_5_format') return 1; // Wave 1 (Week 1): 12 Flagship packs + 1 starter
-  const offset = index - 12;
-  if (offset < 1) return 1;
-  if (offset < 14) return 2; // Week 2: 13 commercial packs
-  if (offset < 27) return 3; // Week 3: 13 commercial packs
-  return 4; // Week 4: 13 commercial packs
+export function assignLaunchWave(commercialIdx, pack, flagshipCount = 20, totalPacks = 100) {
+  if (pack.pack_tier === 'flagship_5_format') return 1;
+  const waveSize = Math.ceil(totalPacks / 4);
+  const w1CommercialSlots = Math.max(0, waveSize - flagshipCount);
+  if (commercialIdx < w1CommercialSlots) return 1;
+  const rest = commercialIdx - w1CommercialSlots;
+  if (rest < waveSize) return 2;
+  if (rest < waveSize * 2) return 3;
+  return 4;
 }
 
 export function renderLicenseText(pack) {
@@ -660,6 +662,10 @@ export function buildPackCatalog(sourceData) {
   const seenStoreTitles = new Set();
   const seenPinTitles = new Set();
 
+  const totalPacks = sourceData.setup_packs.length;
+  const flagshipCount = sourceData.setup_packs.filter((p) => p.pack_tier === 'flagship_5_format').length;
+  let commercialRank = 0;
+
   sourceData.setup_packs.forEach((pack, idx) => {
     const sku = `PS-PACK-${String(idx + 1).padStart(2, '0')}`;
     const pricing = computePackPricing(pack);
@@ -669,7 +675,7 @@ export function buildPackCatalog(sourceData) {
     const funnel = resolveFunnelLinks(pack, resolutions);
     const listings = buildStorefrontListings(pack, resolutions, pricing, palette, zipManifest, funnel);
     const pinterestPins = buildPinterestPins(pack, sku, resolutions, palette, pricing, funnel);
-    const launchWave = assignLaunchWave(idx, pack);
+    const launchWave = assignLaunchWave(pack.pack_tier === 'flagship_5_format' ? -1 : commercialRank++, pack, flagshipCount, totalPacks);
 
     // Integrity assertions
     if (seenSkus.has(sku)) throw new Error(`Duplicate SKU: ${sku}`);
@@ -734,9 +740,9 @@ export function buildPackCatalog(sourceData) {
   }, {});
 
   return {
-    schema_version: '1.0.0',
+    schema_version: '2.0.0',
     generated_at: '2026-12-25',
-    source_blueprints_version: sourceData.schema_version || '3.0.0',
+    source_blueprints_version: sourceData.schema_version || '4.0.0',
     storefront_brand: 'PrettyScreens',
     storefront_url: 'https://prettyscreens.com',
     summary: {
