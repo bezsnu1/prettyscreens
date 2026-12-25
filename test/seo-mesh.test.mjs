@@ -30,7 +30,7 @@ test('getCategoryCrossLinks returns tools and guides for every active browse cat
   }
 });
 
-test('getGuideCrossLinks excludes self-links and maps every new Wave 2 guide cleanly', () => {
+test('getGuideCrossLinks excludes self-links and maps every Wave 2 & Wave 3 guide cleanly', () => {
   const cases = [
     { slug: 'best-true-black-amoled-wallpapers-battery-life', group: 'Phone', expectTool: '/tools/amoled-black-checker/' },
     { slug: 'dual-vs-triple-monitor-wallpaper-setup-guide', group: 'Desktop', expectTool: '/tools/triple-monitor-splitter/' },
@@ -39,6 +39,11 @@ test('getGuideCrossLinks excludes self-links and maps every new Wave 2 guide cle
     { slug: 'minimalist-desk-setup-wallpaper-matching', group: 'Desktop', expectTool: '/tools/wallpaper-color-palette/' },
     { slug: 'ios-26-liquid-glass-spatial-lock-screen-wallpapers', group: 'Phone', expectTool: '/tools/lock-screen-preview/' },
     { slug: 'how-to-spot-true-4k-avoid-ai-slop-wallpapers', group: 'Tips', expectTool: '/tools/screen-resolution/' },
+    { slug: 'calibrate-oled-wallpapers-true-black-zero-burn-in', group: 'Desktop', expectTool: '/tools/amoled-black-checker/' },
+    { slug: '5120x1440-super-ultrawide-setup-scaling-guide', group: 'Desktop', expectTool: '/tools/dual-monitor-splitter/' },
+    { slug: 'best-minimalist-wallpaper-color-palettes-eye-strain-focus', group: 'Tips', expectTool: '/tools/wallpaper-color-palette/' },
+    { slug: 'iphone-android-lock-screen-depth-effect-framing-guide', group: 'Phone', expectTool: '/tools/depth-effect-crop-checker/' },
+    { slug: 'webp-vs-avif-vs-png-4k-wallpapers', group: 'Tips', expectTool: '/tools/screen-resolution/' },
   ];
   for (const c of cases) {
     const bundle = getGuideCrossLinks(c.slug, c.group);
@@ -127,25 +132,44 @@ test('seo-mesh never emits non-canonical /category/dark/ or /category/minimal/ U
   }
 });
 
-test('500 bestseller blueprints JSON passes structural uniqueness & format invariants', () => {
+test('1,000 bestseller blueprints JSON passes structural uniqueness, anti-slop & format invariants', () => {
   const bpPath = path.join(process.cwd(), 'scripts/wallpaper-factory/bestseller_blueprints.json');
   const data = JSON.parse(fs.readFileSync(bpPath, 'utf8'));
-  assert.equal(data.summary.total_blueprints, 500);
-  assert.equal(data.blueprints.length, 500);
-  assert.equal(data.setup_packs.length, 32);
+  assert.equal(data.schema_version, '3.0.0');
+  assert.equal(data.summary.total_blueprints, 1000);
+  assert.equal(data.blueprints.length, 1000);
+  assert.equal(data.setup_packs.length, 52);
   assert.equal(data.summary.flagship_5_format_packs, 12);
-  assert.equal(data.summary.commercial_3_4_format_packs, 20);
+  assert.equal(data.summary.commercial_3_4_format_packs, 40);
+  assert.deepEqual(data.summary.by_format, {
+    phone_9x16: 300,
+    desktop_16x9: 250,
+    ultrawide_21x9: 180,
+    dual_32x9: 180,
+    triple_48x9: 90,
+  });
 
+  const PHOTO_CLAIM = /\bphotographed\b|\bthis photo(?:graph)?\b|\breal photo(?:graph)?\b|\bshot on\b|\bcaptured (?:on|with) (?:a |an )?(?:camera|film|drone|dslr)\b/i;
   const slugs = new Set();
   const titles = new Set();
+  const descs = new Set();
+  const prompts = new Set();
   for (const bp of data.blueprints) {
     assert.ok(!slugs.has(bp.slug), `duplicate slug: ${bp.slug}`);
     assert.ok(!titles.has(bp.title.toLowerCase()), `duplicate title: ${bp.title}`);
+    assert.ok(!descs.has(bp.description.toLowerCase()), `duplicate description: ${bp.slug}`);
+    assert.ok(!prompts.has(bp.prompt), `duplicate prompt: ${bp.slug}`);
     assert.ok(bp.title.length >= 30 && bp.title.length <= 60, `title length out of bounds: ${bp.slug}`);
     assert.ok(!/\bwallpapers?\b/i.test(bp.title), `title contains "wallpaper": ${bp.slug}`);
     assert.ok(bp.description.length >= 120 && bp.description.length <= 160, `description length out of bounds: ${bp.slug}`);
+    assert.doesNotMatch(`${bp.title} ${bp.description}`, PHOTO_CLAIM, `PHOTO_CLAIM violation: ${bp.slug}`);
     assert.ok(bp.tags.length >= 5 && bp.tags.length <= 8, `tags length out of bounds: ${bp.slug}`);
+    if (bp.is_amoled) {
+      assert.ok(bp.amoled_black_target_pct >= 55, `AMOLED black target < 55%: ${bp.slug}`);
+    }
     slugs.add(bp.slug);
     titles.add(bp.title.toLowerCase());
+    descs.add(bp.description.toLowerCase());
+    prompts.add(bp.prompt);
   }
 });

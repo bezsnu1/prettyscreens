@@ -1,7 +1,7 @@
 # PrettyScreens.com — Raport Inteligencji Popytowej, Audyt Serwisu i Strategia Fabryki Tapet (2025–2026)
 
 > **Data analizy:** 2026-12-25 | **Branch:** `ag-demand-research` (baza: `origin/wip-sync`)  
-> **Artefakt produkcyjny (Fala 1 + Fala 2):** [`scripts/wallpaper-factory/bestseller_blueprints.json`](scripts/wallpaper-factory/bestseller_blueprints.json) (**500** zwalidowanych blueprintów v2.0.0: Phone 9:16/19.5:9, Desktop 4K 16:9, Ultrawide 21:9, Dual Monitor 32:9, Triple Monitor 48:9 — zero tabletów; **32** Multi-Device Setup Packs: 12 flagowych 5-formatowych + 20 komercyjnych 3–4 formatowych pod Lemon Squeezy / Ko-fi) + **5 nowych głębokich poradników SEO** (`84 → 89`) + **semantyczny graf linkowania i JSON-LD** ([`src/lib/seo-mesh.ts`](src/lib/seo-mesh.ts)).
+> **Artefakt produkcyjny (Fala 1 + Fala 2 + Fala 3):** [`scripts/wallpaper-factory/bestseller_blueprints.json`](scripts/wallpaper-factory/bestseller_blueprints.json) (**1 000** zwalidowanych blueprintów v3.0.0: Phone 9:16/19.5:9, Desktop 4K 16:9, Ultrawide 21:9, Dual Monitor 32:9, Triple Monitor 48:9 — zero tabletów; **52** Multi-Device Setup Packs: 12 flagowych 5-formatowych + **40** komercyjnych 3–4 formatowych pod Lemon Squeezy / Ko-fi) + **10 nowych głębokich poradników SEO** (`84 → 94`) + **semantyczny graf linkowania i JSON-LD** ([`src/lib/seo-mesh.ts`](src/lib/seo-mesh.ts)).
 
 ---
 
@@ -352,4 +352,69 @@ Stworzono centralny, przetestowany jednostkowo moduł [`src/lib/seo-mesh.ts`](sr
   - Poradniki ([`src/pages/guides/[slug].astro`](src/pages/guides/[slug].astro)): wszystkie **89** poradników zyskały automatyczną sekcję *„Related tools, galleries & setup guides”* dopasowaną tematycznie (bez samolinkowania) oraz wzbogacony JSON-LD `Article` o `@id`, `articleSection`, `isPartOf: #website` i tablicę `mentions` łączącą artykuł z encjami `WebApplication` (`#app`) i `CollectionPage` (`#collection`).
   - Kategorie ([`src/pages/category/[category].astro`](src/pages/category/[category].astro)) i huby flagowe ([`amoled.astro`](src/pages/amoled.astro), [`dark.astro`](src/pages/dark.astro), [`minimal.astro`](src/pages/minimal.astro), [`ultrawide.astro`](src/pages/ultrawide.astro), [`4k/index.astro`](src/pages/4k/index.astro), [`iphone.astro`](src/pages/iphone.astro), [`tools/index.astro`](src/pages/tools/index.astro)): dodano brakujące wcześniej kontekstowe sekcje narzędzi i poradników oraz pełny `CollectionPage` JSON-LD (`@id: "...#collection"`, `inLanguage: "en"`, `isPartOf`, `publisher`, `relatedLink`).
   - Usunięto również duplikat linku `/guides/dual-monitor/` w [`src/lib/splitter-pages.ts`](src/lib/splitter-pages.ts) i rozbudowano linki powiązane wszystkich 5 stron splitterów o nowe poradniki oraz kategorie panoramiczne.
+
+---
+
+## 9. Fala 3 — Skalowanie do 1 000 blueprintów, 40 komercyjnych Setup Packs i 5 kolejnych poradników SEO
+
+W ramach **Fali 3** (`schema_version: "3.0.0"`) rozbudowano fabrykę bestsellerów do pełnych **1 000 unikalnych, zdeduplikowanych blueprintów** (bez tabletów), **52 spójnych Multi-Device Setup Packs** (12 flagowych 5-formatowych + **40 komercyjnych 3–4 formatowych** pod Lemon Squeezy / Ko-fi) oraz dopisano **5 kolejnych głębokich poradników SEO** (`89 → 94`), wpiętych w semantyczny graf [`src/lib/seo-mesh.ts`](src/lib/seo-mesh.ts).
+
+### 9.1. Struktura 1 000 zwalidowanych blueprintów (`bestseller_blueprints.json` v3.0.0)
+
+| Format docelowy | Natywna rozdzielczość | Liczba blueprintów (v3.0.0) | Udział | Kontrakt kompozycyjny (Anti-AI-Slop) |
+| :--- | :--- | :---: | :---: | :--- |
+| **Phone 9:16 / 19.5:9** | `1440×3120` | **300** | `30,0%` | Czyste górne 34% pod zegar iOS 26/27 Liquid Glass & Android (`97` gotowych pod **Depth Effect** na `30%–36%` wysokości) |
+| **Desktop 4K 16:9** | `3840×2160` | **250** | `25,0%` | Spokojny lewy pas `25%–30%` pod kolumny ikon, miękki dolny pasek `8%` pod taskbar/Dock |
+| **Ultrawide 21:9** | `3840×1600` | **180** | `18,0%` | Panoramiczny kadr natywny pod zakrzywione 34"–38" QD-OLED/IPS, spokojne lewe `22%–26%` |
+| **Dual Monitor 32:9** | `5120×1440` | **180** | `18,0%` | **Ścisła strefa bezel-free `44%–56%`** — dwa niezależne punkty ciężkości (`~25%` i `~75%`) albo osiowa kolumna dokładnie na szwie |
+| **Triple Monitor 48:9** | `7680×1440` | **90** | `9,0%` | **Ścisłe strefy bezel-free `29%–37%` i `63%–71%`** — główny motyw w ekranie centralnym (`38%–62%`), spokojne skrzydła boczne |
+| **RAZEM** | **5 formatów (0 tabletów)** | **1 000** | **100%** | **`304` True-Black AMOLED (`>=55%` `#000000`) · `200` w 52 Setup Packs + `800` standalone** |
+
+**Rozkład kategorii (1 000 blueprintów):** `nature` (305), `architecture` (177), `minimal` (145), `abstract` (130), `dark` (93), `space` (83), `cars` (53), `sports` (14).  
+**Rozkład rodzin kolorów (domknięcie luk CTR Pinteresta):** `blue` (221), `orange` (155), `black` (127), `gray` (125), `green` (118), `purple` (82), `red` (76), `white` (54), `pink` (42).  
+**Rozkład priorytetów:** `P0` = **619**, `P1` = **379**, `P2` = **2** (fale generowania: Wave 1 = `100`, Wave 2 = `342`, Wave 3 = `558`).
+
+**Wielowarstwowa weryfikacja deduplikacji i schematu (0 błędów, 0 ostrzeżeń):**
+- `0` duplikatów `slug`, `0` duplikatów `title`, `0` duplikatów `description`, `0` duplikatów `prompt`, `0` duplikatów `pack_id`.
+- `0` kolizji slugów i tytułów ze wszystkimi `1 179` istniejącymi plikami JSON w `src/content/wallpapers/`.
+- `0` nakładających się motywów w obrębie tego samego formatu (kontrola Jaccard dla tokenów tytułów `< 0,75`, opisów `<= 0,72` i promptów `<= 0,80`).
+- `100%` zgodności z [`scripts/check-content.mjs`](scripts/check-content.mjs): tytuły `30–60` znaków bez słowa „wallpaper”, opisy `120–160` znaków bez wyzwalania `PHOTO_CLAIM`, `5–8` znormalizowanych tagów lowercase, wszystkie blueprinty `is_amoled: true` z celem `>= 55%` prawdziwej czerni `#000000`, oraz pełna kontrola w testach jednostkowych [`test/seo-mesh.test.mjs`](test/seo-mesh.test.mjs).
+
+### 9.2. 20 nowych komercyjnych Setup Packs z Fali 3 (`pack-33` – `pack-52`, łącznie 40 komercyjnych + 12 flagowych = 52 pakiety)
+
+Każdy z **40 komercyjnych pakietów 3–4 formatowych** (`pack-13`..`pack-52`) zawiera 3–4 natywne formaty, zblurowany wariant Home Screen (tam gdzie jest telefon), gotowe pliki po podziale z kompensacją ramek (dla 32:9 / 48:9) oraz paletę HEX do synchronizacji Govee / Philips Hue / WLED / Windows Accent — gotowe do publikacji na Lemon Squeezy i Ko-fi (`$9–$12`):
+
+| Pack ID | Nazwa pakietu | Formaty | Kategoria / Kolor | AMOLED | Cena docelowa |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| `pack-33-amoled-obsidian-gold-kintsugi` | Obsidian Gold Kintsugi — 4-Screen OLED Pack | 4 (9:16, 16:9, 21:9, 32:9) | dark / orange | Tak | `$9–$12` |
+| `pack-34-rose-pine-moon-cedar-fjord` | Rosé Pine Moon Cove — 4-Screen Dev Pack | 4 (9:16, 16:9, 21:9, 32:9) | nature / purple | Nie | `$9–$12` |
+| `pack-35-catppuccin-latte-linen-arch` | Catppuccin Latte Plaster — 4-Screen Light Pack | 4 (9:16, 16:9, 21:9, 32:9) | architecture / white | Nie | `$9–$12` |
+| `pack-36-amoled-violet-crystal-prism` | Obsidian Amethyst Prism — 4-Screen OLED Pack | 4 (9:16, 16:9, 21:9, 32:9) | abstract / purple | Tak | `$9–$12` |
+| `pack-37-liquid-glass-glacier-teal` | Liquid Glass Glacier Jade — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | abstract / green | Nie | `$9–$12` |
+| `pack-38-monokai-pro-walnut-brutalist` | Monokai Walnut Brutalist — 4-Screen Desk Pack | 4 (9:16, 16:9, 21:9, 32:9) | architecture / orange | Nie | `$9–$12` |
+| `pack-39-shin-hanga-vermilion-harbor-fog` | Shin-Hanga Vermilion Harbor — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | nature / red | Nie | `$9–$12` |
+| `pack-40-pixel-art-midnight-train-viaduct` | Pixel Art Coastal Viaduct — 4-Screen Pack | 4 (9:16, 16:9, 21:9, 32:9) | architecture / blue | Nie | `$9–$12` |
+| `pack-41-amoled-bioluminescent-nautilus` | Abyssal Iridescent Nautilus — 4-Screen OLED | 4 (9:16, 16:9, 21:9, 32:9) | dark / blue | Tak | `$9–$12` |
+| `pack-42-retro-dieter-rams-anodized-dial` | Braun Anodized Studio — 4-Screen Retro Pack | 4 (9:16, 16:9, 21:9, 32:9) | minimal / gray | Nie | `$9–$12` |
+| `pack-43-amoled-velvet-peony-chiaroscuro` | Velvet Burgundy Peony — 3-Screen OLED Pack | 3 (9:16, 16:9, 32:9) | nature / red | Tak | `$9` |
+| `pack-44-one-dark-slate-sea-stacks` | One Dark Basalt Stacks — 3-Screen Dev Pack | 3 (9:16, 16:9, 32:9) | nature / gray | Nie | `$9` |
+| `pack-45-blush-travertine-desert-dusk` | Blush Travertine Dusk — 3-Screen Light Pack | 3 (9:16, 16:9, 32:9) | architecture / pink | Nie | `$9` |
+| `pack-46-gouache-provence-cypress-dawn` | Gouache Cypress Dawn — 3-Screen Cozy Pack | 3 (9:16, 16:9, 32:9) | nature / green | Nie | `$9` |
+| `pack-47-amoled-forged-carbon-copper` | Stealth Carbon & Copper — 3-Screen OLED Pack | 3 (9:16, 16:9, 32:9) | dark / black | Tak | `$9` |
+| `pack-48-amoled-saturn-cassini-void` | Cassini Saturn Void — 3-Format OLED Rig Pack | 3 (16:9, 32:9, 48:9) | space / black | Tak | `$9–$12` |
+| `pack-49-flight-sim-stratosphere-dawn` | Stratosphere Dawn Horizon — 3-Format Flight Pack | 3 (16:9, 32:9, 48:9) | nature / blue | Nie | `$9–$12` |
+| `pack-50-sim-racing-monaco-harbor-dusk` | Harbor Circuit Dusk — 3-Format Sim-Racing Pack | 3 (16:9, 32:9, 48:9) | cars / gray | Nie | `$9–$12` |
+| `pack-51-gruvbox-material-cedar-valley` | Gruvbox Material Cedar — 3-Format Dev Pack | 3 (16:9, 32:9, 48:9) | nature / orange | Nie | `$9` |
+| `pack-52-amoled-cobalt-topographic-trench` | Obsidian Cobalt Bathymetry — 3-Format OLED Pack | 3 (16:9, 32:9, 48:9) | minimal / blue | Tak | `$9–$12` |
+
+### 9.3. 5 kolejnych głębokich poradników SEO (`89 → 94`) i rozbudowa `seo-mesh.ts`
+
+Wszystkie 5 nowych poradników napisano w naturalnym angielskim, zarejestrowano w [`src/data/guide-dates.json`](src/data/guide-dates.json) i wpięto obustronnie w [`src/lib/seo-mesh.ts`](src/lib/seo-mesh.ts) (kategorie, narzędzia, huby, poradniki pokrewne oraz JSON-LD `Article` + `WebApplication` + `CollectionPage`):
+
+1. [`calibrate-oled-wallpapers-true-black-zero-burn-in.md`](src/content/guides/calibrate-oled-wallpapers-true-black-zero-burn-in.md) — diagnostyka podniesionej czerni na monitorach QD-OLED/WOLED (Limited RGB `16–235` vs Full `0–255`, Windows 11 SDR-in-HDR sRGB gamma lift, Black Stabilizer), protokół 5 nawyków zero burn-in i weryfikacja `#000000` w `/tools/amoled-black-checker/`.
+2. [`5120x1440-super-ultrawide-setup-scaling-guide.md`](src/content/guides/5120x1440-super-ultrawide-setup-scaling-guide.md) — konfiguracja natywnych tapet `5120×1440` dla monitorów 49" 32:9 i zestawów 2×27" QHD: skalowanie DPI (`100%` vs `125%`), DisplayPort 1.4 DSC + `4:4:4`, geometria krzywizny `1000R` vs `1800R` oraz podział bezel-safe w `/tools/dual-monitor-splitter/`.
+3. [`best-minimalist-wallpaper-color-palettes-eye-strain-focus.md`](src/content/guides/best-minimalist-wallpaper-color-palettes-eye-strain-focus.md) — 8 przetestowanych ergonomicznych palet HEX (Alabaster, Eucalyptus Sage, Everforest, Gruvbox, Nord, Catppuccin Mocha, Rosé Pine, OLED Charcoal), zjawisko halacji przy astygmatyzmie na czystym `#000000` i dwutrybowa rutyna dzień/wieczór z `/tools/wallpaper-color-palette/`.
+4. [`iphone-android-lock-screen-depth-effect-framing-guide.md`](src/content/guides/iphone-android-lock-screen-depth-effect-framing-guide.md) — międzyplatformowa geometria strefy `30%–36%` dla iPhone Depth Effect / Spatial 3D oraz Androida (Samsung One UI, Xiaomi HyperOS, OxygenOS, Pixel), 6 najczęstszych przyczyn awarii segmentacji oraz walidacja w `/tools/depth-effect-crop-checker/` i `/tools/lock-screen-preview/`.
+5. [`webp-vs-avif-vs-png-4k-wallpapers.md`](src/content/guides/webp-vs-avif-vs-png-4k-wallpapers.md) — techniczny benchmark formatów przy `3840×2160`: podpróbkowanie chrominancji (`4:4:4` vs `4:2:0`), banding gradientów 8-bit vs 10-bit, wierność `#000000` OLED i obejście 85% transkodera JPEG Windows 11 (`TranscodedWallpaper`).
+
 
