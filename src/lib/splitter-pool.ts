@@ -50,6 +50,7 @@ export interface SplitterPoolResult<T extends SplitterPoolCandidate> {
   items: T[];
   sharpCount: number;
   fallbackNotice: string | null;
+  effectiveCategory: SplitterPickerCategory;
 }
 
 export const SPLITTER_PICKER_CATEGORIES: ReadonlyArray<{ id: SplitterPickerCategory; label: string }> = [
@@ -64,6 +65,20 @@ export const SPLITTER_PICKER_CATEGORIES: ReadonlyArray<{ id: SplitterPickerCateg
   { id: 'architecture', label: 'Architecture' },
   { id: 'space', label: 'Space' },
 ];
+
+const FORMAT_CATEGORIES: ReadonlySet<SplitterPickerCategory> = new Set([
+  '48-9',
+  '32-9',
+  '21-9',
+  '4k',
+]);
+
+const CATEGORY_SHORT_LABELS: Partial<Record<SplitterPickerCategory, string>> = {
+  '48-9': '48:9',
+  '32-9': '32:9',
+  '21-9': '21:9',
+  '4k': '4K Desktop',
+};
 
 const CARS_LUXURY_RE =
   /\b(car|cars|automotive|coupe|gt|roadster|fastback|supercar|hypercar|suv|jet|yacht|superyacht|penthouse|st-moritz|quiet-luxury|chalet|helicopter)\b/i;
@@ -87,7 +102,21 @@ export function isEligibleSplitterWallpaper(item: SplitterPoolCandidate): boolea
 export function isWideSideBySideSetup(setup: SplitterSetupTarget): boolean {
   if (setup.arrangement === 'stacked') return false;
   if (!setup.monitors.length) return true;
-  return !setup.monitors.some((m) => m.height > m.width);
+  if (setup.monitors.some((m) => m.height > m.width)) return false;
+  if (setup.monitors.every((m) => m.posX !== undefined && m.posY !== undefined)) {
+    const layout = computeMultiSplitLayout({
+      imgW: 5120,
+      imgH: 1440,
+      monitors: [...setup.monitors],
+      arrangement: setup.arrangement,
+      bezelGap: setup.bezelGap ?? 40,
+      usePhysicalScale: Boolean(setup.usePhysicalScale),
+      align: setup.align ?? 'center',
+      zoom: 100,
+    });
+    if (layout.totalW / Math.max(1, layout.totalH) < 2.0) return false;
+  }
+  return true;
 }
 
 export function evaluateCandidateSharpness(
@@ -190,11 +219,28 @@ function sortByTier<T extends SplitterPoolCandidate>(items: readonly T[], catego
     .map((entry) => entry.item);
 }
 
+function describeFallbackItems<T extends SplitterPoolCandidate>(items: readonly T[], wideSideBySide: boolean): string {
+  if (wideSideBySide) {
+    const has48x9 = items.some((item) => item.width / Math.max(1, item.height) >= 4.5);
+    const has32x9 = items.some((item) => {
+      const r = item.width / Math.max(1, item.height);
+      return r >= 2.8 && r < 4.5 && item.width >= 5120;
+    });
+    if (has48x9 && has32x9) return 'widest 48:9 & 5120×1440 panoramas';
+    if (has48x9) return 'widest 48:9 panoramas';
+    if (has32x9) return 'widest 5120×1440 panoramas';
+    return 'widest 21:9 panoramas';
+  }
+  const allTall4k = items.every((item) => item.width >= 3840 && item.height >= 2160);
+  return allTall4k ? 'sharpest 4K wallpapers' : 'highest-resolution wide wallpapers';
+}
+
 /**
  * Resolves the active splitter wallpaper pool with optional dynamic 100% Sharp (1:1) filtering.
- * For extreme setups (e.g. Dual 4K 7680px, Triple 1440p) where no catalog image reaches 1:1 yet,
- * safely falls back to the sharpest native panoramas (32:9 5120×1440+ for wide, 4K for tall/stacked)
- * instead of showing an empty list or soft 16:9 crops.
+ * For extreme setups (e.g. Dual 4K 7680px, Triple 1440p, PLP Triple, Stacked 1440p) where no catalog
+ * image reaches 1:1 yet, falls back to the sharpest matching pool for the setup geometry, broadens
+ * only format filters that conflict with the fallback pool, and always reports required dimensions
+ * and upscaling honestly.
  */
 export function resolveSplitterPool<T extends SplitterPoolCandidate>(
   items: readonly T[],
@@ -216,10 +262,15 @@ export function resolveSplitterPool<T extends SplitterPoolCandidate>(
 
   if (!sharpOnly || !setup) {
     const filtered = eligible.filter((item) => matchesSplitterCategory(item, category) && matchesSplitterQuery(item, query));
+    const sorted = sortByTier(filtered, category, preferTall);
+    const sharpCount = setup
+      ? sorted.filter((item) => isSharpFitForSetup(item, setup, { allowStandardAspect: category === '4k' })).length
+      : sorted.length;
     return {
-      items: sortByTier(filtered, category, preferTall),
-      sharpCount: filtered.length,
+      items: sorted,
+      sharpCount,
       fallbackNotice: null,
+      effectiveCategory: category,
     };
   }
 
@@ -232,43 +283,74 @@ export function resolveSplitterPool<T extends SplitterPoolCandidate>(
       items: sortByTier(matched, category, preferTall),
       sharpCount: matched.length,
       fallbackNotice: null,
+      effectiveCategory: category,
     };
   }
 
-  // Extreme resolution fallback (e.g. Dual 4K 7680x2160, Triple 1440p, Stacked 1440p):
-  // never return an empty catalog and never mix in narrow/low-res images on wide setups.
+  // Extreme resolution fallback (e.g. Dual 4K 7680x2160, Triple 1440p, PLP Triple, Stacked 1440p):
+  // never hide resolution requirements, never present enlarged files as native, and distinguish
+  // genuine lack of matching files from an incompatible aspect-format filter.
   const wideSideBySide = isWideSideBySideSetup(setup);
-  const sampleEval = evaluateCandidateSharpness({ width: 5120, height: 1440 }, setup);
+  const setupMetrics = evaluateCandidateSharpness({ width: 5120, height: 1440 }, setup);
+  const setupDims = `${setupMetrics.totalW}×${setupMetrics.totalH}`;
   let fallbackBase: T[];
-  let fallbackNotice: string;
 
   if (wideSideBySide) {
     fallbackBase = eligible.filter((item) => item.width >= 5120 && item.width / Math.max(1, item.height) >= 2.8);
     if (!fallbackBase.length) {
       fallbackBase = eligible.filter((item) => item.width / Math.max(1, item.height) >= 2.0);
     }
-    const has48x9 = fallbackBase.some((item) => item.width / Math.max(1, item.height) >= 4.5);
-    fallbackNotice = has48x9
-      ? `Showing widest 48:9 & 5120×1440 panoramas for ${sampleEval.totalW}px setup`
-      : `Showing widest 5120×1440 panoramas for ${sampleEval.totalW}px setup`;
   } else {
     fallbackBase = eligible.filter((item) => item.width >= 3840 && item.height >= 2160);
     if (!fallbackBase.length) {
       fallbackBase = eligible.filter((item) => item.width >= 3840);
     }
-    fallbackNotice = `Showing sharpest 4K wallpapers for ${sampleEval.totalW}×${sampleEval.totalH} setup`;
   }
 
-  const matched = fallbackBase.filter((item) => matchesSplitterCategory(item, category) && matchesSplitterQuery(item, query));
+  let matched = fallbackBase.filter((item) => matchesSplitterCategory(item, category) && matchesSplitterQuery(item, query));
+  let effectiveCategory: SplitterPickerCategory = category;
+  let broadenedFromCategory: SplitterPickerCategory | null = null;
+
+  if (matched.length === 0 && fallbackBase.length > 0 && FORMAT_CATEGORIES.has(category)) {
+    const categoryExistsInCatalog = eligible.some((item) => matchesSplitterCategory(item, category));
+    const categoryCompatibleWithFallback = fallbackBase.some((item) => matchesSplitterCategory(item, category));
+    if (categoryExistsInCatalog && !categoryCompatibleWithFallback) {
+      const queryMatchedFallback = fallbackBase.filter((item) => matchesSplitterQuery(item, query));
+      if (queryMatchedFallback.length > 0) {
+        matched = queryMatchedFallback;
+        effectiveCategory = 'all';
+        broadenedFromCategory = category;
+      }
+    }
+  }
+
+  if (!matched.length) {
+    return {
+      items: [],
+      sharpCount: 0,
+      fallbackNotice: null,
+      effectiveCategory,
+    };
+  }
+
+  // A longer panorama can be too short for a Retina or vertical screen. Rank by
+  // the weakest monitor's pixel coverage, keeping the curated order for ties.
+  const ranked = sortByTier(matched, effectiveCategory, preferTall)
+    .map((item) => ({ item, eval: evaluateCandidateSharpness(item, setup) }))
+    .sort((a, b) => b.eval.ratio - a.eval.ratio);
+  const rankedItems = ranked.map((entry) => entry.item);
+  const bestLevel = ranked[0].eval.level;
+  const qualitySuffix = bestLevel === 'soft' ? '(enlarged · may look softer)' : '(enlarged)';
+  const fallbackDesc = describeFallbackItems(rankedItems, wideSideBySide);
+  const fallbackNotice = broadenedFromCategory
+    ? `No native ${setupDims} match in ${CATEGORY_SHORT_LABELS[broadenedFromCategory] ?? broadenedFromCategory} · Showing ${fallbackDesc} instead ${qualitySuffix}`
+    : `No native ${setupDims} match · Showing ${fallbackDesc} ${qualitySuffix}`;
+
   return {
-    // A longer panorama can be too short for a Retina screen. Rank by
-    // the weakest monitor's pixel coverage, keeping the curated order for ties.
-    items: sortByTier(matched, category, preferTall)
-      .map(item => ({item, ratio: evaluateCandidateSharpness(item, setup).ratio}))
-      .sort((a,b) => b.ratio - a.ratio)
-      .map(entry => entry.item),
+    items: rankedItems,
     sharpCount: 0,
     fallbackNotice,
+    effectiveCategory,
   };
 }
 

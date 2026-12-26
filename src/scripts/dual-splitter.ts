@@ -698,6 +698,7 @@ if (root) {
       } catch {}
       if (wasArrange) {
         renderPreview();
+        syncPoolForSetupChange();
         setStatus('Updated 2D screen arrangement.');
       }
     };
@@ -1410,7 +1411,9 @@ if (root) {
 
   const computeSetupKey = (): string => {
     const s = getCurrentSetupTarget();
-    const mons = s.monitors.map((m) => `${m.width}x${m.height}x${m.diagonalIn || 0}`).join('|');
+    const mons = s.monitors
+      .map((m) => `${m.width}x${m.height}x${m.diagonalIn || 0}o${m.offsetY || 0}@${m.posX ?? ''},${m.posY ?? ''}`)
+      .join('|');
     return `${s.arrangement}:${s.bezelGap}:${s.usePhysicalScale ? 1 : 0}:${mons}`;
   };
 
