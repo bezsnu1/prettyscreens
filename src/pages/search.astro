@@ -35,7 +35,6 @@ const seasonFilters = builtSeasons(browseAll).map(({ s }) => ({ slug: s.slug, la
   </nav>
 
   <h1>Search wallpapers</h1>
-  <p class="muted">Find wallpapers by subject, category, screen proportions, 4K resolution, AMOLED, color, or tag.</p>
 
   <form class="search-page-form" id="search-page-form" role="search" data-index-url={searchIndexUrl}>
     <label class="sr-only" for="search-page-input">Search wallpapers</label>
@@ -64,9 +63,9 @@ const seasonFilters = builtSeasons(browseAll).map(({ s }) => ({ slug: s.slug, la
   </div>
 
   <div class="search-suggestions" id="search-popular-wrap" aria-label="Suggested searches">
-    <span class="filter-label">Popular</span>
+    <span class="filter-label">Try</span>
     <div class="search-suggestion-chips">
-      {['quiet luxury', 'winter', 'cars', 'amoled', '4k', 'dual monitor', 'triple monitor', 'minimal', 'nature', 'phone'].map((term) => (
+      {['winter', 'cars', 'amoled', '4k'].map((term) => (
         <button type="button" class="filter-pill" data-suggest={term}>{term}</button>
       ))}
     </div>
@@ -91,6 +90,11 @@ const seasonFilters = builtSeasons(browseAll).map(({ s }) => ({ slug: s.slug, la
       <span>Filters</span>
       <span class="fbar-badge" id="search-filters-badge" hidden>0</span>
     </button>
+  <!-- Active filter pills + Clear all -->
+  <div class="search-active-bar" id="search-active-wrap" hidden role="region" aria-label="Active filters">
+    <div class="search-active-chips" id="search-active-chips"></div>
+    <button type="button" class="search-clear-all" id="search-clear-all">Reset filters</button>
+  </div>
   </div>
 
   <section class="search-facets" id="search-facets" data-open="false" aria-label="Filter and sort search results">
@@ -197,14 +201,8 @@ const seasonFilters = builtSeasons(browseAll).map(({ s }) => ({ slug: s.slug, la
     <p class="muted search-facets-note">
       Looking for quote wallpapers? <a href="/motivation/">Browse Motivation →</a>
     </p>
+    <button type="button" class="btn" id="search-done">Show results</button>
   </section>
-
-  <!-- Active filter pills + Clear all -->
-  <div class="search-active-bar" id="search-active-wrap" hidden role="region" aria-label="Active filters">
-    <span class="search-facet-label">Active</span>
-    <div class="search-active-chips" id="search-active-chips"></div>
-    <button type="button" class="search-clear-all" id="search-clear-all">Clear all</button>
-  </div>
 
   <p class="muted search-status" id="search-status" aria-live="polite">Loading wallpapers…</p>
   <p class="search-related" id="search-related" hidden></p>

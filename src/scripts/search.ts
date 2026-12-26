@@ -61,7 +61,7 @@ const DEVICE_LABELS: Record<DeviceFilter, string> = {
 const TONE_LABELS: Record<ToneFilter, string> = { all: 'Any', dark: 'Dark', light: 'Light' };
 
 /** How the status line names the visitor's own screen. */
-const SCREEN_NAMES: Record<string, string> = { phone: 'phone', desktop: 'desktop', ultrawide: 'ultrawide monitor', dual: 'multi-monitor screen' };
+const SCREEN_NAMES: Record<string, string> = { phone: 'phone', desktop: 'desktop', ultrawide: 'ultrawide monitor', dual: 'dual monitors', triple: 'triple monitors' };
 
 const SORT_LABELS: Record<SortMode, string> = {
   best: 'Best match',
@@ -127,27 +127,19 @@ if (form && input && status && results) {
     renderRecent();
   };
 
-  /** Wallpapers a suggested word really finds, so the number on the chip is the number after the click. */
-  const termTotals = new Map<string, number>();
-  const termTotal = (bundle: SearchBundle, term: string) => {
-    let n = termTotals.get(term);
-    if (n === undefined) {
-      n = runSearchQuery(bundle, { query: term }).ranked.items.length;
-      termTotals.set(term, n);
-    }
-    return n;
-  };
-
-  const renderAutocomplete = (bundle: SearchBundle, raw: string) => {
+  const distance = (item: SearchIndexItem) => bestPaletteDeltaE(activeHex, [item.color, ...(item.palette ?? []).map(h => '#' + h)]);
+  const renderAutocomplete = (bundle: SearchBundle, state: SearchFilterState) => {
     if (!acWrap || !acChips) return;
-    const matches = matchAutocomplete(bundle.vocab, raw, 8);
-    acWrap.hidden = matches.length === 0;
-    acChips.innerHTML = matches
-      .map(
-        (m) =>
-          `<button type="button" class="filter-pill search-ac-pill" data-ac-term="${escHtml(m.term)}"><span>#${escHtml(m.term)}</span><span class="search-ac-count">(${termTotal(bundle, m.term)})</span></button>`,
-      )
-      .join('');
+    const matches = [];
+    for (const {term} of matchAutocomplete(bundle.vocab, state.query || '', 8)) {
+      const {ranked, corrected} = runSearchQuery(bundle, {...state, query: term});
+      const count = activeHex ? ranked.items.filter(item => distance(item) <= DEFAULT_HEX_MAX_DELTA_E).length : ranked.items.length;
+      if (!count || corrected) continue;
+      matches.push(`<button type="button" class="filter-pill search-ac-pill" data-ac-term="${escHtml(term)}"><span>${escHtml(term)}</span><span class="search-ac-count">(${count})</span></button>`);
+      if (matches.length === 3) break;
+    }
+    acWrap.hidden = !matches.length;
+    acChips.innerHTML = matches.join('');
   };
 
   const syncControlUi = () => {
@@ -223,10 +215,18 @@ if (form && input && status && results) {
     });
   }
 
-  const renderActiveFilters = (query: string) => {
+  const closeFilters = () => {
+    if (filtersToggle?.getAttribute('aria-expanded') === 'true') {
+      filtersToggle.click();
+      filtersToggle.focus();
+    }
+  };
+  document.getElementById('search-done')?.addEventListener('click', closeFilters);
+  facetsPanel?.addEventListener('keydown', e => { if (e.key === 'Escape') closeFilters(); });
+
+  const renderActiveFilters = () => {
     if (!activeWrap || !activeChips) return;
     const pills: { key: string; label: string }[] = [];
-    if (query) pills.push({ key: 'q', label: `Search: "${query}"` });
     if (activeDevice !== 'all') pills.push({ key: 'device', label: `Device: ${DEVICE_LABELS[activeDevice]}` });
     if (activeCategory !== 'all') {
       pills.push({ key: 'category', label: `Category: ${categoryLabels.get(activeCategory) || activeCategory}` });
@@ -485,7 +485,7 @@ if (form && input && status && results) {
   const runSearch = async () => {
     const seq = ++runCounter;
     const query = input.value.trim();
-    renderActiveFilters(query);
+    renderActiveFilters();
     const related = relatedLink(query);
     if (relatedWrap) {
       relatedWrap.hidden = !related;
@@ -495,8 +495,6 @@ if (form && input && status && results) {
     try {
       const bundle = await loadSearchBundle();
       if (seq !== runCounter) return;
-
-      renderAutocomplete(bundle, query);
 
       const state: SearchFilterState = {
         query,
@@ -510,21 +508,21 @@ if (form && input && status && results) {
         sort: activeSort,
         prefer: visitorScreen(),
       };
+      renderAutocomplete(bundle, state);
       const { ranked, corrected } = runSearchQuery(bundle, state);
 
       let finalItems = ranked.items;
       if (activeHex) {
         const scored = finalItems
-          .map((item) => {
-            const hexList = [item.color, ...(item.palette ?? []).map((h) => `#${h}`)];
-            return { item, dist: bestPaletteDeltaE(activeHex, hexList) };
-          })
+          .map(item => ({ item, dist: distance(item) }))
           .filter((x) => x.dist <= DEFAULT_HEX_MAX_DELTA_E);
         if (activeSort === 'best') scored.sort((a, b) => a.dist - b.dist);
         finalItems = scored.map((x) => x.item);
       }
 
       updateCategoryCounts(ranked.categoryCounts, ranked.totalBeforeCategory);
+      const done = document.getElementById('search-done');
+      if (done) done.textContent = finalItems.length ? 'Show ' + countLabel(finalItems.length) : 'No matches';
       render(finalItems, corrected || query, bundle, state, ranked.fitFirst);
       if (corrected) status.textContent = `No match for "${query}". Showing ${status.textContent}`;
     } catch {
@@ -562,7 +560,11 @@ if (form && input && status && results) {
   });
 
   clearBtn?.addEventListener('click', () => clearAllFilters(true));
-  clearAllBtn?.addEventListener('click', () => clearAllFilters(false));
+  clearAllBtn?.addEventListener('click', () => {
+    resetFilters();
+    applyStep();
+    filtersToggle?.focus();
+  });
 
   activeChips?.addEventListener('click', (e) => {
     const btn = (e.target instanceof Element ? e.target : null)?.closest<HTMLElement>('[data-remove-filter]');

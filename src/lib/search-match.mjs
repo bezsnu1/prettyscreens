@@ -90,6 +90,20 @@ const PHRASE_ALIASES = [
   [/\b(?:5760x1080|7680x1440|11520x2160)\b/g, 'triple-monitor'],
 ];
 
+// Translate individual words before device and phrase expansion. Keep the typed query in the UI.
+const POLISH = new Map(Object.entries({
+  tapety: '', tapeta: '', tapete: '', tlo: '', tla: '', telefon: 'phone', telefonu: 'phone',
+  komputer: 'desktop', pulpit: 'desktop', monitorow: 'monitors', monitory: 'monitors',
+  niebieskie: 'blue', niebieska: 'blue', zielone: 'green', zielona: 'green',
+  czarne: 'black', czarna: 'black', czarny: 'black', ciemna: 'dark', ciemne: 'dark',
+  czerwone: 'red', czerwona: 'red', rozowe: 'pink', fioletowe: 'purple', biale: 'white',
+  gory: 'mountains', gorach: 'mountains', las: 'forest', lasy: 'forest', kosmos: 'space',
+  mglawica: 'nebula', galaktyka: 'galaxy', ksiezyc: 'moon', gwiazdy: 'stars',
+  samochody: 'cars', samochod: 'car', auta: 'cars', miasto: 'city', noc: 'night',
+  natura: 'nature', morze: 'sea', jezioro: 'lake', zima: 'winter', snieg: 'snow',
+  zorza: 'aurora', polarna: '', zachod: 'sunset', slonca: '', dwa: 'dual', trzy: 'triple',
+}));
+
 /**
  * Normalize a user search query: expand device/resolution model phrases and strip generic stop-words.
  * Returns empty string when only stop-words were entered (so the full gallery shows instead of 0 matches).
@@ -105,6 +119,9 @@ export function normalizeSearchQuery(rawQuery) {
     .replace(/\s+/g, ' ')
     .trim();
   if (!q) return '';
+  q = q.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l')
+    .replace(/\b(?:na|dla)\s+(?=telefon|komputer|pulpit|iphone|android|dwa|trzy|pc)/g, '')
+    .split(' ').map(word => POLISH.get(word) ?? word).filter(Boolean).join(' ');
   for (const [re, replacement] of PHRASE_ALIASES) {
     q = q.replace(re, replacement);
   }
@@ -506,7 +523,7 @@ export function correctWord(term, counts) {
  *   descLower: string,
  *   familyLower: string,
  *   haystack: string,
- *   bucket: 'desktop' | 'ultrawide' | 'dual' | 'phone' | 'square',
+ *   bucket: 'desktop' | 'ultrawide' | 'dual' | 'triple' | 'phone' | 'square',
  *   isUltrawide: boolean,
  *   isDual: boolean,
  *   isTriple: boolean,
@@ -550,12 +567,12 @@ function orientAlias(orientation, isUltrawide, isDual, isTriple, width, height) 
   return `square${tabletTag}${foldableTag}`;
 }
 
-/** @param {{ orientation: string, width: number, height: number }} item @returns {'desktop' | 'ultrawide' | 'dual' | 'phone' | 'square'} the screen a picture is made for */
+/** @param {{ orientation: string, width: number, height: number }} item @returns {'desktop' | 'ultrawide' | 'dual' | 'triple' | 'phone' | 'square'} the screen a picture is made for */
 export function screenOf(item) {
   if (item.orientation === 'portrait') return 'phone';
   if (item.orientation !== 'landscape') return 'square';
   const aspect = (Number(item.width) || 0) / Math.max(1, Number(item.height) || 0);
-  return aspect >= 2.85 ? 'dual' : aspect >= 2 ? 'ultrawide' : 'desktop';
+  return aspect >= 4.4 ? 'triple' : aspect >= 2.85 ? 'dual' : aspect >= 2 ? 'ultrawide' : 'desktop';
 }
 
 /** @param {string} tag @returns {string} the tag as visitors write it */
@@ -589,10 +606,9 @@ export function prepareSearchIndex(rawItems) {
     const familyLower = String(item.family || '').toLowerCase();
     const width = Number(item.width) || 0;
     const height = Number(item.height) || 0;
-    const aspect = width / Math.max(1, height);
     const bucket = screenOf(item);
-    const isTriple = item.orientation === 'landscape' && aspect >= 4.4;
-    const isDual = bucket === 'dual' && !isTriple;
+    const isTriple = bucket === 'triple';
+    const isDual = bucket === 'dual';
     const isUltrawide = bucket === 'ultrawide';
     const is4k = isTrue4kWallpaper(item);
     const isAmoled = isAmoledWallpaper(item);
@@ -750,6 +766,8 @@ export function filterAndRank(preparedItems, state = {}) {
   const season = String(state.season || 'all').toLowerCase();
 
   const groups = termGroups(rawQuery, state.known);
+  const wantsDual = /\b(?:dual(?:-monitor)?|32[:x-]9)\b/.test(normalizedQuery);
+  const wantsTriple = /\b(?:triple(?:-monitor)?|48[:x-]9)\b/.test(normalizedQuery);
   const prefer =
     device === 'all' && sort === 'best' && state.prefer && !normalizedQuery.split(' ').some((w) => SCREEN_WORDS.has(w)) ? state.prefer : '';
   /** @type {Map<string, number>} */
@@ -759,6 +777,8 @@ export function filterAndRank(preparedItems, state = {}) {
   const scored = [];
 
   for (const entry of preparedItems) {
+    if (wantsDual && !entry.isDual) continue;
+    if (wantsTriple && !entry.isTriple) continue;
     if (device === 'desktop' && (entry.item.orientation !== 'landscape' || entry.isUltrawide || entry.isDual || entry.isTriple)) continue;
     if (device === 'ultrawide' && !entry.isUltrawide) continue;
     if (device === 'dual' && !entry.isDual) continue;
@@ -904,5 +924,22 @@ export function matchAutocomplete(vocab, rawQuery, limit = 8) {
     if (entry.term.startsWith(q)) prefix.push(entry);
     else if (wordRe.test(entry.term)) contains.push(entry);
   }
-  return [...prefix, ...contains].slice(0, limit);
+  const matches = [...prefix, ...contains];
+  // Complete the unfinished word without dropping the subject or color already entered.
+  const space = q.lastIndexOf(' ');
+  if (space > 0 && q.length - space > 2 && matches.length < limit) {
+    const stem = q.slice(0, space + 1);
+    const last = q.slice(space + 1);
+    const seen = new Set(matches.map(m => m.term));
+    for (const entry of vocab) {
+      if (!entry.term.startsWith(last) || entry.term === last) continue;
+      const term = stem + entry.term;
+      if (!seen.has(term) && !stem.includes(entry.term + ' ')) {
+        matches.push({ term, count: entry.count });
+        seen.add(term);
+      }
+      if (matches.length >= limit) break;
+    }
+  }
+  return matches.slice(0, limit);
 }

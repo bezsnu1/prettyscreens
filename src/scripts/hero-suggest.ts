@@ -34,17 +34,21 @@ const suggestions = (bundle: SearchBundle, typed: string): string => {
   const link = relatedLink(typed);
   const linkRow = link ? row(link.href, link.label, 'Open page') : '';
 
+  const query = corrected || typed;
+  const phrases = matchAutocomplete(bundle.vocab, query, 3)
+    .map(({ term }) => {
+      const result = runSearchQuery(bundle, { query: term });
+      return { term, count: result.corrected ? 0 : result.ranked.items.length };
+    })
+    .filter((p) => p.count > 0)
+    .map((p) => row(searchHref(p.term), p.term, countLabel(p.count)));
   if (!ranked.items.length) {
+    if (phrases.length) return linkRow + phrases.join('');
     const near = closestSearches(bundle, state).options.map((o) => row(searchHref(o.query), o.label, countLabel(o.count), o.items[0]));
     if (!near.length && !link) return head(`No match for “${typed}”`) + row('/search/', 'Browse all wallpapers');
     return linkRow + (near.length ? head(`No match for “${typed}”. Closest searches:`) + near.join('') : '');
   }
 
-  const query = corrected || typed;
-  const phrases = matchAutocomplete(bundle.vocab, query, 3)
-    .map(({ term }) => ({ term, count: runSearchQuery(bundle, { query: term }).ranked.items.length }))
-    .filter((p) => p.count > 0)
-    .map((p) => row(searchHref(p.term), p.term, countLabel(p.count)));
   const pics = ranked.items
     .slice(0, 4)
     .map((w) => option(`/wallpaper/${encodeURIComponent(w.slug)}/`, 'hero-suggest-shot', thumbHtml(w, 'hero-suggest-img'), w.title));

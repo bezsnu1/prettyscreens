@@ -87,8 +87,8 @@ const splitter: ToolItem = {
 const customCropper: ToolItem = {
   href: '/tools/multi-monitor-cropper/',
   name: 'Custom Multi-Monitor Studio & Bezel Cropper',
-  short: 'Custom Bezel Cropper',
-  line: 'Exact pixels & bezel trim for any desk',
+  short: 'Custom Monitor Cropper',
+  line: 'Line up screens of different sizes',
   desc: 'Crop any gallery wallpaper or local photo to mixed horizontal, vertical, phone + desktop, ultrawide, or triple-screen setups with live bezel and UI guides.',
   icon: '<rect x="2" y="6" width="11.5" height="9" rx="1.5"/><rect x="15.5" y="3.5" width="6.5" height="14" rx="1.5"/><path d="M14.5 5v12" stroke-dasharray="2 2"/>',
 };
@@ -104,7 +104,7 @@ const deskRgbMatcher: ToolItem = {
   href: '/tools/desk-rgb-theme-matcher/',
   name: 'Wallpaper-to-Desk RGB & OS Theme Matcher',
   short: 'Desk RGB & Theme',
-  line: 'Govee, Hue, WLED, OS accent & VS Code match',
+  line: 'Match your desk lights to a photo',
   desc: 'Extract 5 dominant HEX colors and a WCAG-tuned Windows 11/macOS accent, copy Govee, Philips Hue xy, WLED JSON, Razer Chroma, CSS and VS Code theme codes, and pair a matching phone wallpaper.',
   icon: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><circle cx="7.5" cy="9.5" r="1.4" fill="currentColor"/><circle cx="12" cy="9.5" r="1.4" fill="currentColor"/><circle cx="16.5" cy="9.5" r="1.4" fill="currentColor"/>',
 };
@@ -120,7 +120,7 @@ const monitorPpiFinder: ToolItem = {
   href: '/tools/monitor-resolution-finder/',
   name: 'Monitor PPI & Ideal Wallpaper Resolution Finder',
   short: 'Monitor PPI Finder',
-  line: 'PPI, Retina distance, HiDPI size & Day/Night pairs',
+  line: 'Find a sharp size for your monitor',
   desc: 'Pick any monitor or phone diagonal and resolution to calculate exact PPI, Retina viewing distance, blur-free HiDPI wallpaper size, and matched Day/Night OLED pairs.',
   icon: '<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20h7M12 16.5v3.5M6.5 8.5h4M6.5 12h7M15.5 8.5l2 2-2 2"/>',
 };
@@ -128,7 +128,7 @@ const printDpiChecker: ToolItem = {
   href: '/tools/print-dpi-checker/',
   name: 'Print & Poster DPI Checker',
   short: 'Print DPI Checker',
-  line: 'Max A3, A2 & 24×36″ poster size at 300/150 DPI',
+  line: 'See how large you can print a picture',
   desc: 'Check how large any 4K, 8K, or local wallpaper prints at 300 DPI or 150 DPI without pixelation, with live A4/A3/A2/24×36″ crop previews.',
   icon: '<rect x="5" y="3" width="14" height="18" rx="1.8"/><path d="M8.5 7.5h7M8.5 11.5h7M8.5 15.5h4.5"/>',
 };
@@ -144,7 +144,8 @@ const screenSize: ToolItem = {
 export const TOOL_GROUPS: ToolGroup[] = [
   { id: 'make', title: 'Make your own wallpaper', lead: 'Start from our pictures or your own photo.', tools: [maker, quotes, calendar, visionBoard] },
   { id: 'phone', title: 'Check it on your phone', lead: 'See the result before you download it.', tools: [lockScreen, depth, amoled] },
-  { id: 'desk', title: 'Set up your desk', lead: 'For one, two, three or mixed screens.', tools: [customCropper, deskRgbMatcher, monitorPpiFinder, printDpiChecker, splitter, organizer, palette, screenSize] },
+  { id: 'desk', title: 'Fit a monitor', lead: 'Find the right size or split a picture across displays.', tools: [screenSize, splitter, customCropper, monitorPpiFinder] },
+  { id: 'finish', title: 'Colors, icons and prints', lead: 'Match your desk or check a print.', tools: [palette, deskRgbMatcher, organizer, printDpiChecker] },
 ];
 
 /** The splitter, already set up for a common desk. */
@@ -156,4 +157,4 @@ export const SPLITTER_SETUPS = [
 ];
 
 /** Header menu. The maker has its own Create button there. */
-export const MENU_TOOLS: ToolItem[] = [customCropper, deskRgbMatcher, monitorPpiFinder, printDpiChecker, splitter, lockScreen, calendar, visionBoard, palette, amoled, depth, organizer, screenSize];
+export const MENU_TOOLS: ToolItem[] = [screenSize, lockScreen, splitter, palette];

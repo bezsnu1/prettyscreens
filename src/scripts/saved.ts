@@ -1,3 +1,4 @@
+import { savedPicks } from '../lib/saved-picks.mjs';
 import { createComparison } from './compare';
 import { FOLDERS_KEY, RECENT_KEY, SAVED_KEY, escHtml, getSearchIndexUrl, readStringList, safeHex, type SearchIndexItem } from './shared';
 import { isExcludedFromHome, isMangaInkWallpaper, isMotivationItem } from '../lib/wallpaper-predicates.mjs';
@@ -176,6 +177,22 @@ if (grid && status && emptyEl) {
     ].join('');
   };
 
+  const similar = document.getElementById('saved-matches') as HTMLDetailsElement;
+  const matches = document.getElementById('saved-match-grid')!;
+  const next = document.getElementById('saved-next')!;
+  let picks: SearchIndexItem[] = [];
+  let offset = 0;
+  const renderPicks = () => {
+    matches.innerHTML = similar.open ? picks.slice(offset, offset + 4).map(w => cardHtml(w, false)).join('') : '';
+    next.hidden = picks.length <= 4;
+    next.textContent = offset + 4 >= picks.length ? 'Back to first matches' : 'Show other matches';
+  };
+  similar.addEventListener('toggle', renderPicks);
+  next.addEventListener('click', () => {
+    offset = offset + 4 >= picks.length ? 0 : offset + 4;
+    renderPicks();
+  });
+
   const render = async () => {
     const savedSlugs = readStringList(SAVED_KEY);
     const recentSlugs = readStringList(RECENT_KEY);
@@ -217,6 +234,8 @@ if (grid && status && emptyEl) {
     }
 
     renderFoldersBar(folders);
+    picks = [];
+    offset = 0;
 
     if (savedItems.length === 0) {
       grid.innerHTML = '';
@@ -259,10 +278,13 @@ if (grid && status && emptyEl) {
         grid.innerHTML =
           '<div class="filter-empty" style="grid-column:1 / -1;"><p class="muted">No saved wallpapers match these filters.</p><button type="button" class="btn secondary" data-reset-saved-filters>Reset filters</button></div>';
       } else {
+        picks = savedPicks(all, filtered, [...savedItems, ...recentItems, ...sharedItems]);
         grid.innerHTML = filtered.map((item) => cardHtml(item, true, true)).join('');
       }
     }
 
+    similar.hidden = !picks.length;
+    renderPicks();
     if (recentSection && recentGrid) {
       if (recentItems.length === 0) {
         recentSection.hidden = true;

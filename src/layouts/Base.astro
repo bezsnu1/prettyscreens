@@ -280,8 +280,6 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
                 </div>
                 <div class="nav-drop-foot">
                   <a href="/tools/">All tools →</a>
-                  <a href="/matching/">Matching Sets →</a>
-                  <a href="/discover/">Feed →</a>
                 </div>
               </div>
             </div>
@@ -359,20 +357,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
             <span class="mob-menu-label">Tools</span>
             <div class="mob-menu-links">
               <a href="/create/">Wallpaper Maker</a>
-              <a href="/tools/multi-monitor-cropper/">Custom Bezel Cropper</a>
-              <a href="/tools/desk-rgb-theme-matcher/">Desk RGB &amp; OS Matcher</a>
-              <a href="/tools/monitor-resolution-finder/">Monitor PPI Finder</a>
-              <a href="/tools/print-dpi-checker/">Print &amp; Poster DPI</a>
-              <a href="/tools/dual-monitor-splitter/">Multi-Monitor Splitter</a>
-              <a href="/tools/triple-monitor-splitter/">Triple 48:9 Splitter</a>
-              <a href="/tools/lock-screen-preview/">Lock Screen Previewer</a>
-              <a href="/tools/wallpaper-color-palette/">Color Palette Matcher</a>
-              <a href="/tools/amoled-black-checker/">AMOLED Checker</a>
-              <a href="/tools/vision-board-2027/">Vision Board 2027</a>
-              <a href="/calendar/">Calendar 2027</a>
-              <a href="/tools/desktop-icon-organizer/">Desktop Icon Organizer</a>
-              <a href="/tools/depth-effect-crop-checker/">Depth-Effect Crop</a>
-              <a href="/tools/screen-resolution/">Screen Size Finder</a>
+              {MENU_TOOLS.map((t) => <a href={t.href}>{t.short}</a>)}
               <a href="/tools/">All Tools →</a>
             </div>
           </div>

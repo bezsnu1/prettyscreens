@@ -1,6 +1,7 @@
 ---
 import CollectionScreen from '../../components/CollectionScreen.astro';
 import { screenBucketOf } from '../../lib/home-gallery-pure';
+import { buildCollectionPageJsonLd } from '../../lib/seo-mesh';
 import Base from '../../layouts/Base.astro';
 import '../../styles/cat-cards.css';
 import { filterCollectionWallpapers, liveCollections } from '../../lib/collections';
@@ -71,6 +72,14 @@ const cards = live
   })
   .filter((c) => c.count > 0);
 
+const collectionIndex = buildCollectionPageJsonLd(Astro.site, {
+  path: '/collections/', name: 'Curated wallpaper collections',
+  numberOfItems: cards.length,
+  items: cards.map(c => ({
+    name: c.title, url: new URL('/collections/' + c.slug + '/', Astro.site).href,
+    image: c.cover ? new URL(img(c.cover.data.thumb), Astro.site).href : undefined,
+  })),
+});
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -83,7 +92,7 @@ const breadcrumbJsonLd = {
 <Base
   title="Curated 4K Wallpaper Collections – AMOLED, Cozy & 32:9"
   description="Browse curated 4K and phone wallpaper collections: Pure Black AMOLED, OLED Gaming, Cozy Aesthetic, Dual-Monitor 32:9, and Brutalist Architecture. No sign-up."
-  jsonLd={breadcrumbJsonLd}
+  jsonLd={[breadcrumbJsonLd, collectionIndex]}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>

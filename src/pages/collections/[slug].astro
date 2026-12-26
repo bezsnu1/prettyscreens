@@ -5,7 +5,8 @@ import Ad from '../../components/Ad.astro';
 import HubFaq from '../../components/HubFaq.astro';
 import { filterCollectionWallpapers, liveCollections } from '../../lib/collections';
 import { filterLiveHubLinks, getBuilt4kHubs, getBuiltPhoneHubs } from '../../lib/seo-hubs';
-import { getBrowseWallpapers } from '../../lib/utils';
+import { buildCollectionPageJsonLd } from '../../lib/seo-mesh';
+import { curateOrder, img, getBrowseWallpapers } from '../../lib/utils';
 
 export async function getStaticPaths() {
   const all = await getBrowseWallpapers();
@@ -149,7 +150,16 @@ const breadcrumbJsonLd = {
     { '@type': 'ListItem', position: 3, name: col.title, item: new URL(`/collections/${col.slug}/`, Astro.site).href },
   ],
 };
-const jsonLd: object[] = [breadcrumbJsonLd];
+const collectionPage = buildCollectionPageJsonLd(Astro.site, {
+  path: '/collections/' + col.slug + '/', name: col.title, description: col.description,
+  numberOfItems: items.length,
+  items: curateOrder(items).slice(0, 12).map(w => ({
+    name: w.data.title,
+    url: new URL('/wallpaper/' + w.id + '/', Astro.site).href,
+    image: new URL(img(w.data.thumb), Astro.site).href,
+  })),
+});
+const jsonLd: object[] = [breadcrumbJsonLd, collectionPage];
 if (col.faqs && col.faqs.length > 0) {
   jsonLd.push({
     '@context': 'https://schema.org',

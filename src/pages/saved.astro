@@ -47,7 +47,9 @@ const searchIndexUrl = await getSearchIndexUrl();
   <div class="grid" id="shared-grid" style="margin-bottom:1.5rem;" hidden></div>
 
   <!-- Saved Filters, Search & Local Folders (Items 45, 46) -->
-  <div class="filter-bar" id="saved-controls" hidden style="margin-bottom:1rem;">
+  <details id="saved-controls" hidden>
+    <summary>Filter and organize</summary>
+    <div class="filter-bar" style="margin-bottom:1rem;">
     <div class="filter-group" role="group" aria-label="Filter saved by device">
       <span class="filter-label">Device</span>
       <button type="button" class="filter-pill is-active" data-saved-orient="all" aria-pressed="true">All</button>
@@ -63,7 +65,8 @@ const searchIndexUrl = await getSearchIndexUrl();
       <div id="saved-folder-pills" style="display:inline-flex;gap:0.35rem;flex-wrap:wrap;"></div>
       <button type="button" class="filter-pill" id="new-folder-btn">+ Folder</button>
     </div>
-  </div>
+    </div>
+  </details>
 
   <p class="muted" id="saved-status" aria-live="polite">Loading your saved wallpapers…</p>
 
@@ -92,6 +95,12 @@ const searchIndexUrl = await getSearchIndexUrl();
     <div class="grid" id="saved-suggested" style="width:100%;text-align:left;"></div>
   </div>
 
+  <details id="saved-matches" hidden>
+    <summary>Find similar wallpapers</summary>
+    <div class="grid" id="saved-match-grid"></div>
+    <button class="btn secondary" type="button" id="saved-next">Show other matches</button>
+  </details>
+
   <section class="recent-section" id="recent-section" aria-labelledby="recent-heading" hidden>
     <div class="section-head">
       <h2 id="recent-heading">Recently viewed</h2>
@@ -113,6 +122,9 @@ const searchIndexUrl = await getSearchIndexUrl();
       border-radius: var(--radius);
       background: var(--surface);
     }
+    #saved-matches {margin:1rem 0;border-block:1px solid var(--border);padding:.5rem 0}
+    #saved-controls summary, #saved-matches summary {cursor:pointer;font-weight:600;line-height:2.8}
+    #saved-next {margin:1rem 0}
     .saved-actions { display: flex; gap: 0.45rem; }
     .saved-actions[hidden], #saved-controls[hidden] { display: none; }
     .saved-more { position: relative; }

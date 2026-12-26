@@ -5,6 +5,7 @@ import { getWallpapers, isMotivation } from '../lib/utils';
 import { isAmoledWallpaper, isTrue4kWallpaper } from '../lib/wallpaper-predicates.mjs';
 import { getBuilt4kHubs, getBuiltDeviceHubs, getBuiltPhoneHubs, STATIC_DEVICE_SUMMARIES } from '../lib/seo-hubs';
 import { sortGuides } from '../lib/guides';
+import { liveCollections, filterCollectionWallpapers } from '../lib/collections';
 import { getLiveThemes } from '../lib/theme-pages';
 
 export const GET: APIRoute = async ({ site }) => {
@@ -18,7 +19,7 @@ export const GET: APIRoute = async ({ site }) => {
   const countDesktop = browse.filter((w) => w.data.orientation === 'landscape').length;
   const countPhone = browse.filter((w) => w.data.orientation === 'portrait').length;
   const countUltrawide = browse.filter((w) => w.data.orientation === 'landscape' && w.data.width / w.data.height >= 2.0).length;
-  const countDual32x9 = browse.filter((w) => w.data.orientation === 'landscape' && w.data.width / w.data.height >= 3.0 && w.data.width / w.data.height < 4.4).length;
+  const countDual32x9 = browse.filter((w) => w.data.orientation === 'landscape' && w.data.width / w.data.height >= 2.85 && w.data.width / w.data.height < 4.4).length;
   const countTriple48x9 = browse.filter((w) => w.data.orientation === 'landscape' && w.data.width / w.data.height >= 4.4).length;
   const countAmoled = browse.filter((w) => isAmoledWallpaper(w)).length;
   const built4kHubs = getBuilt4kHubs(browse);
@@ -53,7 +54,7 @@ export const GET: APIRoute = async ({ site }) => {
     `- AMOLED & OLED dark: ${countAmoled}`,
     `- Desktop (landscape): ${countDesktop}`,
     `- Phone (portrait QHD / iPhone / Android): ${countPhone}`,
-    `- Panoramas (21:9, 32:9 & 48:9): ${countUltrawide} (including ${countDual32x9} native 5120x1440 dual-monitor 32:9 and ${countTriple48x9} native 48:9 triple-monitor panoramas)`,
+    `- Panoramas (21:9, 32:9 & 48:9): ${countUltrawide} (including ${countDual32x9} dual-monitor 32:9 and ${countTriple48x9} native 48:9 triple-monitor panoramas)`,
     `- Setup & technical guides (/guides/): ${orderedGuides.length}`,
     `- Latest catalog update: ${updated}`,
     '',
@@ -77,7 +78,7 @@ export const GET: APIRoute = async ({ site }) => {
     `- [Mac Dual-Monitor Wallpaper Splitter](${abs('/tools/mac-dual-monitor-wallpaper-splitter/')}): Work around missing macOS Span mode for MacBook Liquid Retina + external 4K/1440p displays`,
     `- [Stacked Monitor Wallpaper Splitter](${abs('/tools/stacked-monitor-wallpaper-splitter/')}): Split crisp top-and-bottom wallpapers for stacked displays or laptop-under-monitor desks`,
     `- [iPhone & Android Lock Screen Wallpaper Previewer](${abs('/tools/lock-screen-preview/')}): Preview any photo behind the iPhone Dynamic Island or Android lock clock, check clock contrast, add a subtle Top Clock Dimmer, generate a blurred Home Screen companion, and export native PNGs or a 2-file ZIP locally (supports \`?bg=<slug>\`)`,
-    `- [Phone Lock Screen Depth-Effect Crop Checker](${abs('/tools/depth-effect-crop-checker/')}): Frame mountain peaks, buildings, or portraits into the 30%–36% iOS Depth Effect and Spatial 3D clock overlap band and export exact 1320x2868 Pro Max or QHD+ PNGs locally (supports \`?bg=<slug>\`)`,
+    `- [Phone Lock Screen Depth-Effect Crop Checker](${abs('/tools/depth-effect-crop-checker/')}): Frame mountain peaks, buildings, or portraits into the 30%–36% iOS Depth Effect and Spatial 3D clock overlap band and export exact 1320x2868 Pro Max or QHD+ PNGs locally`,
     `- [Wallpaper Color Palette & RGB Desk Light Matcher](${abs('/tools/wallpaper-color-palette/')}): Extract 5 dominant HEX, RGB, and HSL colors from any wallpaper in the browser to match Govee, Philips Hue, Nanoleaf, and Windows 11 accents, export a 1200x630 Palette Card PNG, and jump to matching color hubs (supports \`?bg=<slug>\`)`,
     `- [Desktop Icon Organizer Wallpaper Maker](${abs('/tools/desktop-icon-organizer/')}): Generate a 4-zone labeled desktop organizer wallpaper (Inbox, Projects, To-Do) with Windows taskbar and macOS Dock clearance, Minimal Dark, OLED Black, Warm Beige, and Sage themes, and lossless 4K, QHD, or MacBook Retina PNG export`,
     `- [Screen Resolution & Wallpaper Size Finder](${abs('/tools/screen-resolution/')}): Instantly detect physical resolution, Retina/Windows DPR scaling, aspect ratio, and ideal wallpaper size`,
@@ -92,6 +93,13 @@ export const GET: APIRoute = async ({ site }) => {
       : []),
     `- [Curated Collections](${abs('/collections/')}): Hand-picked mood sets including OLED Gaming 4K, Cozy Aesthetic, Dual-Monitor Panoramas, and Calm Minimal`,
     `- [Wallpaper Guides](${abs('/guides/')}): Practical technical guides (${orderedGuides.length} total) on screen resolutions, OLED care, scaling, and device setup`,
+    '',
+    '## Wallpaper collections by topic',
+    '',
+    ...liveCollections(browse).map(c => {
+      const count = filterCollectionWallpapers(c, browse).length;
+      return count ? '- [' + c.title + '](' + abs('/collections/' + c.slug + '/') + '): ' + count + ' wallpapers. ' + c.tagline : '';
+    }).filter(Boolean),
     '',
     '## Flagship Device Hubs',
     '',

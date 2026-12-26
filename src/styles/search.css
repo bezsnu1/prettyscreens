@@ -121,8 +121,16 @@
 }
 
 .search-mobile-bar {
-  display: none;
+  display:flex;
+  align-items:center;
+  gap:.65rem;
+  flex-wrap:wrap;
+  margin:.6rem 0 1rem;
 }
+.search-mobile-bar .search-active-bar {margin:0;gap:.6rem}
+.search-mobile-bar .search-filters-toggle {min-height:42px}
+.search-facets[data-open='false'] {display:none}
+#search-done {align-self:flex-start;min-height:42px}
 
 /* Calm gallery faceted filter panel */
 .search-facets {
@@ -255,7 +263,7 @@
 }
 
 .search-cat-btn.is-empty:not([aria-pressed='true']) {
-  opacity: 0.48;
+  display: none;
 }
 
 .search-facet-count {
@@ -405,18 +413,6 @@
     padding: 0.75rem;
     gap: 0.6rem;
     margin: 0.25rem 0 0.75rem;
-  }
-
-  /* Closed panel: categories stay in reach as one swipe row, everything else waits for "Filters". */
-  .search-facets:not([data-open='true']) {
-    padding: 0;
-    border: 0;
-    background: none;
-  }
-
-  .search-facets:not([data-open='true']) > :not(.search-cats-row),
-  .search-facets:not([data-open='true']) .search-cats-row > .search-facet-label {
-    display: none;
   }
 
   .search-sort-wrap {

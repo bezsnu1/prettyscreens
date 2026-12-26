@@ -61,48 +61,30 @@ const jsonLd = [
 
   <header class="tool-head">
     <h1>Free Wallpaper Tools</h1>
-    <p class="tool-lead">Make a wallpaper, check how it looks on your phone, or fit one picture across several monitors.</p>
+    <p class="tool-lead">What would you like to do? Choose a task below.</p>
     <span class="tool-privacy-note">Free · No account · Your photos never leave your device</span>
   </header>
 
-  {TOOL_GROUPS.map((group) => (
-    <section class="tools-group" aria-labelledby={`tools-${group.id}`}>
-      <div class="tools-group-head">
-        <h2 id={`tools-${group.id}`}>{group.title}</h2>
-        <p>{group.lead}</p>
-      </div>
-      <div class="tools-hub-grid">
-        {group.tools.map((t) => (
-          <a class="tool-hub-card" href={t.href}>
-            <span class="tool-hub-ic" aria-hidden="true"><ToolIcon shapes={t.icon} size={22} /></span>
-            <div class="tool-hub-txt">
-              <h3>{t.name}</h3>
-              <p>{t.desc}</p>
-            </div>
-          </a>
-        ))}
-      </div>
-    </section>
-  ))}
-
-  <section class="tools-group" aria-labelledby="tools-setups">
-    <div class="tools-group-head">
-      <h2 id="tools-setups">The splitter for your monitors</h2>
-      <p>The same tool, already set up for a common desk.</p>
-    </div>
-    <div class="tools-hub-grid tools-hub-grid-compact">
-      {SPLITTER_SETUPS.map((t) => (
-        <a class="tool-hub-card" href={t.href}>
-          <span class="tool-hub-ic" aria-hidden="true"><ToolIcon shapes={t.icon} size={22} /></span>
-          <div class="tool-hub-txt">
-            <h3>{t.name}</h3>
-            <p>{t.desc}</p>
-          </div>
-        </a>
-      ))}
-    </div>
-  </section>
-
+  <div class="task-groups">
+    {TOOL_GROUPS.map((group, i) => (
+      <details name="tool-task" open={i === 0} id={`tools-${group.id}`}>
+        <summary><span>{group.title}</span><small>{group.lead}</small></summary>
+        <div class="tools-hub-grid">
+          {group.tools.map((t) => (
+            <a class="tool-hub-card" href={t.href}>
+              <span class="tool-hub-ic" aria-hidden="true"><ToolIcon shapes={t.icon} size={22} /></span>
+              <div class="tool-hub-txt"><h3>{t.short}</h3><p>{t.line}</p></div>
+            </a>
+          ))}
+        </div>
+        {group.id === 'desk' && <nav aria-label="Monitor layouts">
+          <strong>Start with your layout</strong>
+          {SPLITTER_SETUPS.map(t => <a href={t.href}>{t.name}</a>)}
+        </nav>}
+      </details>
+    ))}
+  </div>
+  <details class="tool-reading"><summary>Related wallpapers and guides</summary>
   <section class="device-guide-box prose" style="margin-top:2.25rem;" aria-labelledby="tools-browse-heading">
     <h2 id="tools-browse-heading">Ready-made galleries &amp; setup guides</h2>
     <p>Every picture in the gallery is checked for sharpness at full size and paired with practical setup guides.</p>
@@ -125,4 +107,20 @@ const jsonLd = [
       <li><a href="/guides/">All Setup Guides</a></li>
     </ul>
   </section>
+  </details>
 </Base>
+<style>
+  .task-groups,.tool-reading {max-width:1000px;margin:1.5rem auto}
+  .task-groups details {border-bottom:1px solid var(--border)}
+  summary {cursor:pointer;padding:16px 0;font-weight:600;line-height:1.35}
+  .task-groups summary {list-style:none;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;font-size:1.15rem}
+  summary::-webkit-details-marker {display:none}
+  .task-groups summary::after {content:'+';grid-column:2;grid-row:1/3;font-size:1.5rem;color:var(--brand-link)}
+  .task-groups details[open] summary::after {content:'\2212'}
+  small,.tool-reading summary {font-size:.92rem;font-weight:450;color:var(--muted)}
+  .tools-hub-grid {grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 16px}
+  .tool-hub-card {padding:14px;gap:12px}
+  .task-groups nav {display:flex;flex-wrap:wrap;gap:12px 20px;margin:12px 0 20px;font-size:.92rem}
+  .task-groups nav a {color:var(--brand-link)}
+  @media(max-width:650px){.tools-hub-grid {grid-template-columns:1fr}.tool-hub-card{padding:10px 12px}}
+</style>
