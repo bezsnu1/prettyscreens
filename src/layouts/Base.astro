@@ -63,6 +63,16 @@ const fullTitle = title
   : `${SITE.name} – True 4K, AMOLED & Dual-Monitor Wallpapers`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
+const STATIC_OG_DIMS: Record<string, { w: number; h: number }> = {
+  '/og-default.png': { w: 1200, h: 630 },
+  '/og-4k.png': { w: 1200, h: 630 },
+  '/og-amoled.png': { w: 1200, h: 630 },
+  '/og-create.png': { w: 1200, h: 630 },
+  '/og-discover.png': { w: 1200, h: 630 },
+};
+const staticOgDims = image ? STATIC_OG_DIMS[image] : undefined;
+const resolvedImageWidth = imageWidth ?? staticOgDims?.w;
+const resolvedImageHeight = imageHeight ?? staticOgDims?.h;
 const resolvedImageAlt = imageAlt || fullTitle;
 const pathname = Astro.url.pathname;
 
@@ -138,8 +148,8 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
     <meta property="og:type" content={type} />
     <meta property="og:url" content={canonical} />
     {ogImage && <meta property="og:image" content={ogImage} />}
-    {ogImage && imageWidth && <meta property="og:image:width" content={String(imageWidth)} />}
-    {ogImage && imageHeight && <meta property="og:image:height" content={String(imageHeight)} />}
+    {ogImage && resolvedImageWidth && <meta property="og:image:width" content={String(resolvedImageWidth)} />}
+    {ogImage && resolvedImageHeight && <meta property="og:image:height" content={String(resolvedImageHeight)} />}
     {ogImage && resolvedImageAlt && <meta property="og:image:alt" content={resolvedImageAlt} />}
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
@@ -251,7 +261,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
         <div class="header-actions">
           <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
             <div class="nav-dropdown" data-nav-dropdown>
-              <button type="button" class:list={['nav-drop-trigger',browseLinks.some(l => inBrowse(l.href)) && 'active']} aria-expanded="false" aria-controls="browse-menu">
+              <button type="button" class:list={['nav-drop-trigger',browseLinks.some(l => inBrowse(l.href)) && 'active']} aria-expanded="false" aria-haspopup="true" aria-controls="browse-menu">
                 Wallpapers <svg class="nav-drop-chev" width="12" height="12" aria-hidden="true"><use href="#ic-chev" /></svg>
               </button>
               <div id="browse-menu" class="nav-drop-panel browse-menu" hidden>

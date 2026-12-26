@@ -28,14 +28,21 @@ test('resolvePinterestChannelPath falls back to /collections/ when a niche colle
   );
 });
 
-test('Base.astro uses semantic <nav> for footer link groups and emits fallback og:image:alt / twitter:image:alt', () => {
+test('Base.astro uses semantic <nav> for footer link groups and emits fallback og:image dimensions and alt', () => {
   const base = read('src/layouts/Base.astro');
   assert.doesNotMatch(base, /<p\s+class="footer-links/i, 'Footer link lists must not put aria-label on <p>');
   const navMatches = base.match(/<nav\s+class="footer-links[^"]*"\s+aria-label="[^"]+"/gi) ?? [];
   assert.equal(navMatches.length, 3, 'Expected 3 semantic <nav class="footer-links"> groups in footer');
   assert.match(base, /const resolvedImageAlt = imageAlt \|\| fullTitle;/);
+  assert.match(base, /const resolvedImageWidth = imageWidth \?\? staticOgDims\?\.w;/);
+  assert.match(base, /const resolvedImageHeight = imageHeight \?\? staticOgDims\?\.h;/);
   assert.match(base, /property="og:image:alt"\s+content=\{resolvedImageAlt\}/);
   assert.match(base, /name="twitter:image:alt"\s+content=\{resolvedImageAlt\}/);
+  const dropdownBtns = base.match(/<button\b[\s\S]*?nav-drop-trigger[\s\S]*?aria-controls="[^"]+"/g) ?? [];
+  assert.equal(dropdownBtns.length, 2, 'Expected 2 header dropdown triggers');
+  for (const btn of dropdownBtns) {
+    assert.match(btn, /aria-haspopup="true"/, 'Every header dropdown trigger should expose aria-haspopup="true"');
+  }
 });
 
 test('LCP priority and preload crossorigin alignment in motivation, category, discover, and screen-resolution pages', () => {
@@ -81,7 +88,12 @@ test('Accessible tablists, heading hierarchy, and modal coordination across chro
 
   const toolsIndex = read('src/pages/tools/index.astro');
   assert.doesNotMatch(toolsIndex, /<h3\b/, '/tools/ must not skip from <h1> to <h3>');
+  assert.doesNotMatch(toolsIndex, /id="tools-groups-heading"/, '/tools/ should not duplicate sr-only h2 when tool cards are h2');
   assert.match(toolsIndex, /<div class="tool-hub-txt"><h2>\{t\.short\}<\/h2>/);
+
+  const discoverPage = read('src/pages/discover.astro');
+  assert.match(discoverPage, /<div class="feed-lock" data-feed-lock aria-hidden="true">/);
+  assert.match(discoverPage, /<div class="feed-desk-os" data-feed-desk-os hidden aria-hidden="true">/);
 
   for (const rel of [
     'src/components/DualSplitterApp.astro',
@@ -157,6 +169,22 @@ test('Built dist/ passes LCP, A11y, BreadcrumbList, robots.txt, and Pinterest fe
 
   const createHtml = fs.readFileSync(path.join(DIST, 'create/index.html'), 'utf8');
   assert.match(createHtml, /"@type":"BreadcrumbList"/);
+
+  for (const rel of ['about/index.html', 'tools/index.html']) {
+    const html = fs.readFileSync(path.join(DIST, rel), 'utf8');
+    assert.match(html, /<meta property="og:image:width" content="1200"/i, `${rel} should expose static og:image:width=1200`);
+    assert.match(html, /<meta property="og:image:height" content="630"/i, `${rel} should expose static og:image:height=630`);
+  }
+
+  for (const rel of ['discover/index.html', 'create/index.html', 'saved/index.html', 'tools/multi-monitor-cropper/index.html']) {
+    const html = fs.readFileSync(path.join(DIST, rel), 'utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+    const badSvgs = [...html.matchAll(/<svg\b([^>]*)>([\s\S]*?)<\/svg>/gi)].filter((m) => {
+      const attrs = m[1];
+      const inner = m[2];
+      return !/\baria-hidden="true"/i.test(attrs) && !/\baria-label=/i.test(attrs) && !(/\brole="img"/i.test(attrs) && /<title>/i.test(inner));
+    });
+    assert.equal(badSvgs.length, 0, `${rel} has ${badSvgs.length} decorative SVG(s) missing aria-hidden="true"`);
+  }
 
   const robotsTxt = fs.readFileSync(path.join(DIST, 'robots.txt'), 'utf8');
   assert.ok(robotsTxt.includes('Disallow: /tools/*?*'));
