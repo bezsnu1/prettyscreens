@@ -536,6 +536,7 @@ const TOOL_MESH: Record<string, MeshLink[]> = {
     GALLERIES.darkHub,
   ],
   '/tools/lock-screen-preview/': [
+    GUIDES.lockVsHome,
     GUIDES.iphone1617ProDepth,
     GUIDES.depthFraming,
     GUIDES.liquidGlass,
@@ -678,6 +679,7 @@ const HUB_MESH: Record<string, MeshLink[]> = {
     TOOLS.lockScreen,
     TOOLS.depthCheck,
     TOOLS.amoled,
+    GUIDES.lockVsHome,
     GUIDES.iphone1617ProDepth,
     GUIDES.depthFraming,
     GUIDES.liquidGlass,

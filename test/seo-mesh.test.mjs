@@ -189,6 +189,14 @@ test('seo-mesh never emits non-canonical /category/dark/ or /category/minimal/ U
       assert.doesNotMatch(l.href, /^\/category\/(dark|minimal)\/$/, `non-canonical category href on ${t}: ${l.href}`);
     }
   }
+  assert.ok(
+    getToolCrossLinks('/tools/lock-screen-preview/').some((l) => l.href === '/guides/lock-vs-home-screen/'),
+    '/tools/lock-screen-preview/ should cross-link to /guides/lock-vs-home-screen/',
+  );
+  assert.ok(
+    getHubCrossLinks('/iphone/').some((l) => l.href === '/guides/lock-vs-home-screen/'),
+    '/iphone/ should cross-link to /guides/lock-vs-home-screen/',
+  );
 });
 
 test('5,000 bestseller blueprints JSON passes structural uniqueness, anti-slop & format invariants', () => {

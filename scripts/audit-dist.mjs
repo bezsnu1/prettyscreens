@@ -192,6 +192,8 @@ for (const file of htmlFiles) {
     const article = parsedJsonLd.find((s) => s && s['@type'] === 'Article');
     const validPub = typeof article?.datePublished === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(article.datePublished);
     const validMod = typeof article?.dateModified === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(article.dateModified);
+    const pubMetaMatch = noScripts.match(/<meta\s+property="article:published_time"\s+content="([^"]+)"/i);
+    const modMetaMatch = noScripts.match(/<meta\s+property="article:modified_time"\s+content="([^"]+)"/i);
     const ok =
       Boolean(article) &&
       article.inLanguage === 'en' &&
@@ -200,10 +202,12 @@ for (const file of htmlFiles) {
       Boolean(article.publisher?.name) &&
       validPub &&
       validMod &&
+      pubMetaMatch?.[1] === article.datePublished &&
+      modMetaMatch?.[1] === article.dateModified &&
       /<meta\s+property="og:type"\s+content="article"/i.test(noScripts);
     if (!ok) {
       badGuideArticle++;
-      errors.push(`Incomplete Article JSON-LD or og:type in ${rel}`);
+      errors.push(`Incomplete Article JSON-LD, og:type, or article:*_time meta in ${rel}`);
     }
   }
 
@@ -469,15 +473,33 @@ if (redirectedInternalLinks > 10) {
   errors.push(`${redirectedInternalLinks} total internal link(s) hit _redirects rules`);
 }
 
-// Sitemap must never list noindex or redirected URLs.
+// Sitemap must never list noindex or redirected URLs, and guide/wallpaper lastmod dates must stay valid.
 let sitemapLeaks = 0;
+let sitemapBadLastmod = 0;
+const guideDatesForSitemap = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'data', 'guide-dates.json'), 'utf8'));
 for (const sm of fs.readdirSync(DIST).filter((f) => /^sitemap-\d+\.xml$/.test(f))) {
   const xml = fs.readFileSync(path.join(DIST, sm), 'utf8');
-  for (const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
-    const route = m[1].startsWith(SITE_ORIGIN) ? m[1].slice(SITE_ORIGIN.length) : m[1];
+  for (const m of xml.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?<\/url>/g)) {
+    const loc = m[1];
+    const lastmod = m[2] ?? '';
+    const route = loc.startsWith(SITE_ORIGIN) ? loc.slice(SITE_ORIGIN.length) : loc;
     if (noindexRoutes.has(route) || redirectSources.has(route)) {
       sitemapLeaks++;
       if (sitemapLeaks <= 10) errors.push(`Sitemap ${sm} leaks noindex/redirected URL: ${route}`);
+    }
+    if (lastmod && !/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z)?$/.test(lastmod)) {
+      sitemapBadLastmod++;
+      if (sitemapBadLastmod <= 10) errors.push(`Sitemap ${sm} has invalid <lastmod> for ${route}: ${lastmod}`);
+    }
+    const guideMatch = route.match(/^\/guides\/([^/]+)\/$/);
+    if (guideMatch) {
+      const expected = guideDatesForSitemap[guideMatch[1]]?.modified;
+      if (expected && !lastmod.startsWith(expected)) {
+        sitemapBadLastmod++;
+        if (sitemapBadLastmod <= 10) {
+          errors.push(`Sitemap ${sm} missing/mismatched <lastmod> for ${route}: got "${lastmod}", expected prefix "${expected}"`);
+        }
+      }
     }
   }
 }

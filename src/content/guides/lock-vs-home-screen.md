@@ -1,16 +1,16 @@
 ---
-title: "Lock Screen vs Home Screen: Differences (iOS & Android)"
-description: "Lock screen vs home screen explained simply: see what each screen shows, why one photo rarely fits both, and how to set separate wallpapers fast."
-h1: "Lock screen vs home screen: how to pick a pair that works"
-lead: "Most people set one picture everywhere and wonder why it looks great on the lock screen but messy behind their apps. The two screens do different jobs, so they want slightly different pictures. Here is what each one needs and how to set a matching pair."
+title: "Lock Screen vs Home Screen: What's the Difference?"
+description: "Lock screen vs home screen vs wallpaper explained in 10 seconds: see which screen is which, what each shows, and how to set separate iOS & Android photos."
+h1: "Lock screen vs home screen: what is the difference?"
+lead: "The lock screen is the first screen you see when your phone wakes up, showing the clock and notifications. The home screen appears after you unlock it and holds your apps, folders, and widgets. Both use a wallpaper, and you can set a different picture on each."
 breadcrumb: "Lock vs home screen"
 group: "Phone"
 badge: "Phone · 4 min"
-indexTitle: "Lock Screen vs Home Screen: Pick a Pair"
-summary: "What each screen needs, three ways to build a matching pair, and how to set two different wallpapers on iPhone and Android."
+indexTitle: "Lock Screen vs Home Screen: What's the Difference?"
+summary: "See which screen is which, how a wallpaper relates to both, and how to set separate lock and home screen photos on iPhone and Android."
 order: 41
 articleClass: "prose"
-quickAnswer: "The lock screen is what you see when you wake your phone: the clock, the date and your notifications. The home screen comes after you unlock it and holds your apps, widgets and dock. Use a striking picture on the lock screen and a calm or blurred one behind your apps. To set two pictures, tap Customize Home Screen instead of Set as Wallpaper Pair on iPhone, or choose Lock screen or Home screen when you set the picture on Android."
+quickAnswer: "The lock screen is what you see when you wake your phone: the clock, the date, and your notifications. The home screen comes after you unlock it and holds your apps, widgets, and dock. A wallpaper is the background image behind either screen, and you can set a different picture on each—tap Customize Home Screen instead of Set as Wallpaper Pair on iPhone, or choose Lock screen or Home screen on Android."
 picks:
   mode: "grid"
   sectionId: "picks-heading"
@@ -30,8 +30,43 @@ faqs:
     a: "Open Settings, tap Wallpaper, and tap Customize under the Home Screen preview. Pick a color or a different photo, or select Blur to soften the picture behind your apps. Your Lock Screen picture stays as it is."
   - q: "Why does one single wallpaper rarely look right on both screens?"
     a: "A dramatic landscape or crisp subject makes a great Lock Screen centerpiece, but four rows of colorful app icons and labels turn that same detailed photo into visual clutter unless the Home Screen uses a blurred, minimal, or dark companion."
+  - q: "What is the difference between a wallpaper and a lock screen?"
+    a: "A lock screen is the screen itself that protects your phone before you unlock it, while a wallpaper is the background image displayed behind it. You can use one wallpaper on your lock screen and a different wallpaper on your home screen."
 faqId: "lock-vs-home-faq-heading"
 ---
+
+<div class="res-table-wrap" tabindex="0" role="group" aria-label="Lock screen, home screen, and wallpaper comparison">
+<table class="res-table">
+<thead>
+<tr>
+<th scope="col">Feature</th>
+<th scope="col">Lock screen</th>
+<th scope="col">Home screen</th>
+<th scope="col">Wallpaper</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>When you see it</strong></td>
+<td>Before unlocking your phone</td>
+<td>After unlocking your phone</td>
+<td>Background image behind either screen</td>
+</tr>
+<tr>
+<td><strong>Main elements</strong></td>
+<td>Clock, date, notifications, quick buttons</td>
+<td>App icons, folders, widgets, dock</td>
+<td>Photo, color, or gradient you choose</td>
+</tr>
+<tr>
+<td><strong>Best image style</strong></td>
+<td>Bold subject with a calm top third for the clock</td>
+<td>Quiet, minimal, or blurred so icon labels stay readable</td>
+<td>Native phone aspect ratio (or a matched pair)</td>
+</tr>
+</tbody>
+</table>
+</div>
 
 ## What the lock screen needs
 
@@ -53,9 +88,9 @@ The home screen is a background in the true sense: you look at your apps, not th
 
 A pair looks deliberate when the two pictures clearly belong together. Three approaches that work well:
 
-1. **Same picture, blurred at home.** Use your favourite wallpaper on the lock screen and a blurred or darkened version on the home screen. The colours carry over, the detail does not get in the way. Our free [Lock Screen Wallpaper Previewer](/tools/lock-screen-preview/) checks clock contrast, adds an optional Top Clock Dimmer, and exports both the crisp Lock Screen and blurred Home Screen PNGs in one ZIP.
-2. **Same palette, different picture.** Pick a detailed lock screen, for example from the [aesthetic phone wallpapers](/collections/aesthetic-phone-wallpapers/) or the [dark mode lock screens](/collections/dark-mode-lock-screens/), and a [minimal](/minimal/) home screen in the same colours. Every wallpaper page shows the palette; the [collections](/collections/) group pictures by mood and colour, which makes finding a partner easy.
-3. **Make one yourself.** In the [Wallpaper Maker](/create/) you can take the same photo or soft colour twice, with words for the lock screen and without them for the home screen.
+1. **Same picture, blurred at home.** Use your favorite wallpaper on the lock screen and a blurred or darkened version on the home screen. The colors carry over, the detail does not get in the way. Our free [Lock Screen Wallpaper Previewer](/tools/lock-screen-preview/) checks clock contrast, adds an optional Top Clock Dimmer, and exports both the crisp Lock Screen and blurred Home Screen PNGs in one ZIP.
+2. **Same palette, different picture.** Pick a detailed lock screen, for example from the [aesthetic phone wallpapers](/collections/aesthetic-phone-wallpapers/) or the [dark mode lock screens](/collections/dark-mode-lock-screens/), and a [minimal](/minimal/) home screen in the same colors. Every wallpaper page shows the palette; the [collections](/collections/) group pictures by mood and color, which makes finding a partner easy.
+3. **Make one yourself.** In the [Wallpaper Maker](/create/) you can take the same photo or soft color twice, with words for the lock screen and without them for the home screen.
 
 ## Setting two different wallpapers
 

@@ -4,10 +4,12 @@ import path from 'node:path';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { SITE } from './src/site.config.mjs';
+import { attachSitemapLastmod, loadSitemapLastmodMap } from './src/lib/sitemap-dates.mjs';
 
 // Retired wallpapers keep their (noindex) page but stay out of the sitemap. See src/lib/utils.ts.
 const retired = new Set(JSON.parse(fs.readFileSync(path.resolve('src/data/retired.json'), 'utf8')));
 const retiredUrls = new Set([...retired].map((s) => `${SITE.url.replace(/\/$/, '')}/wallpaper/${s}/`));
+const sitemapLastmodByPath = loadSitemapLastmodMap(process.cwd());
 
 const EXCLUDED_SITEMAP_PATHS = new Set([
   '/saved/',
@@ -60,6 +62,7 @@ export default defineConfig({
         if (!SITE.premiumEnabled && /\/premium\//.test(pathname)) return false;
         return true;
       },
+      serialize: (item) => attachSitemapLastmod(item, sitemapLastmodByPath),
     }),
   ],
 });

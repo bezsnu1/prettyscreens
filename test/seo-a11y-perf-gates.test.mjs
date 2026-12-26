@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { resolvePinterestChannelPath } from '../src/lib/pinterest-feeds.ts';
+import { attachSitemapLastmod, loadSitemapLastmodMap } from '../src/lib/sitemap-dates.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -191,4 +192,69 @@ test('Built dist/ passes LCP, A11y, BreadcrumbList, robots.txt, and Pinterest fe
   assert.ok(robotsTxt.includes('Disallow: /calendar/?*'));
   assert.ok(robotsTxt.includes('Disallow: /discover/?*'));
   assert.ok(robotsTxt.includes('Disallow: /search/?*'));
+
+  const lockGuideHtml = fs.readFileSync(path.join(DIST, 'guides/lock-vs-home-screen/index.html'), 'utf8');
+  assert.match(lockGuideHtml, /<title>Lock Screen vs Home Screen: What(?:&#39;|')s the Difference\?<\/title>/);
+  assert.match(lockGuideHtml, /<h1>Lock screen vs home screen: what is the difference\?<\/h1>/);
+  assert.match(lockGuideHtml, /<meta property="article:published_time" content="2026-12-18"/);
+  assert.match(lockGuideHtml, /<meta property="article:modified_time" content="2026-12-27"/);
+  assert.match(lockGuideHtml, /<table class="res-table">[\s\S]*?<th scope="col">Wallpaper<\/th>/);
+  const lockLds = [...lockGuideHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)].map((m) =>
+    JSON.parse(m[1]),
+  );
+  const lockArticle = lockLds.find((x) => x['@type'] === 'Article');
+  assert.equal(lockArticle?.dateModified, '2026-12-27');
+  const lockFaq = lockLds.find((x) => x['@type'] === 'FAQPage');
+  assert.equal(lockFaq?.mainEntity?.length, 4);
+  assert.ok(
+    lockFaq.mainEntity.some((q) => /wallpaper and a lock screen/i.test(q.name)),
+    'FAQPage JSON-LD should cover wallpaper vs lock screen intent',
+  );
+
+  const sitemapXml = fs
+    .readdirSync(DIST)
+    .filter((f) => /^sitemap-\d+\.xml$/.test(f))
+    .map((f) => fs.readFileSync(path.join(DIST, f), 'utf8'))
+    .join('\n');
+  assert.match(
+    sitemapXml,
+    /<url><loc>https:\/\/prettyscreens\.com\/guides\/lock-vs-home-screen\/<\/loc><lastmod>2026-12-27T00:00:00\.000Z<\/lastmod><\/url>/,
+    'Built sitemap must emit deterministic lastmod for /guides/lock-vs-home-screen/',
+  );
+  assert.match(
+    sitemapXml,
+    /<url><loc>https:\/\/prettyscreens\.com\/tools\/<\/loc><\/url>/,
+    'Built sitemap must omit synthetic lastmod on static hubs without a verified date',
+  );
+});
+
+test('lock-vs-home-screen guide aligns title, H1, table, FAQ, and en-US spelling with GSC intent', () => {
+  const raw = read('src/content/guides/lock-vs-home-screen.md');
+  const title = raw.match(/^title:\s*"([^"]+)"/m)?.[1] ?? '';
+  const desc = raw.match(/^description:\s*"([^"]+)"/m)?.[1] ?? '';
+  const h1 = raw.match(/^h1:\s*"([^"]+)"/m)?.[1] ?? '';
+  assert.equal(title, "Lock Screen vs Home Screen: What's the Difference?");
+  assert.ok(title.length <= 54, `Mobile SERP title budget <= 54 chars, got ${title.length}`);
+  assert.ok(desc.length >= 120 && desc.length <= 160, `Description must stay 120-160 chars, got ${desc.length}`);
+  assert.equal(h1, 'Lock screen vs home screen: what is the difference?');
+  assert.doesNotMatch(raw, /\b(favourite|favourites|colour|colours)\b/i, 'Guide copy must use en-US spelling');
+  assert.match(raw, /<div class="res-table-wrap"[^>]*role="group"[^>]*aria-label="[^"]+">/);
+  const thScopes = raw.match(/<th scope="col">/g) ?? [];
+  assert.equal(thScopes.length, 4, 'Comparison table should mark all 4 column headers with scope="col"');
+  assert.match(raw, /What is the difference between a wallpaper and a lock screen\?/);
+});
+
+test('sitemap-dates helper attaches deterministic lastmod only for verifiable guides and wallpapers', () => {
+  const map = loadSitemapLastmodMap(ROOT);
+  assert.equal(map.get('/guides/lock-vs-home-screen/'), '2026-12-27');
+  assert.ok(map.size >= 1000, `Expected guide + wallpaper dates in sitemap map, got ${map.size}`);
+
+  const guideItem = attachSitemapLastmod({ url: 'https://prettyscreens.com/guides/lock-vs-home-screen/' }, map);
+  assert.equal(guideItem.lastmod, '2026-12-27');
+
+  const hubItem = attachSitemapLastmod({ url: 'https://prettyscreens.com/tools/' }, map);
+  assert.equal(hubItem.lastmod, undefined);
+
+  const malformed = attachSitemapLastmod({ url: 'not-a-valid-url' }, map);
+  assert.equal(malformed.lastmod, undefined);
 });

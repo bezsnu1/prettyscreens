@@ -13,6 +13,7 @@ interface Props {
   imageHeight?: number;
   imageAlt?: string;
   publishedTime?: string;
+  modifiedTime?: string;
   preloadImage?: string;
   /** Responsive preload: must match the LCP image's srcset/sizes, or the image loads twice. */
   preloadSrcset?: string;
@@ -38,6 +39,7 @@ const {
   imageHeight,
   imageAlt,
   publishedTime,
+  modifiedTime,
   preloadImage,
   preloadSrcset,
   preloadSizes,
@@ -152,6 +154,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
     {ogImage && resolvedImageHeight && <meta property="og:image:height" content={String(resolvedImageHeight)} />}
     {ogImage && resolvedImageAlt && <meta property="og:image:alt" content={resolvedImageAlt} />}
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
