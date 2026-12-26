@@ -8,7 +8,7 @@ export const SITE = {
   // Base URL of images. Served from Cloudflare R2 custom domain (override via env PUBLIC_IMAGE_BASE).
   imageBase: 'https://img.prettyscreens.com', // can also be set via env PUBLIC_IMAGE_BASE
   // Google AdSense publisher id, e.g. 'ca-pub-1234567890123456'. Empty = no ads.
-  adsenseClient: '', // can also be set via env PUBLIC_ADSENSE_CLIENT
+  adsenseClient: 'ca-pub-7512960052175397', // can also be set via env PUBLIC_ADSENSE_CLIENT
   // Named AdSense ad-unit slot IDs (leave empty during AdSense review / Auto Ads so no empty <ins> frames render).
   adSlots: {
     topBanner: '',

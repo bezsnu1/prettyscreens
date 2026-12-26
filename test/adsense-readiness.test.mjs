@@ -16,8 +16,21 @@ test('SITE.adSlots defines all named placements as strings', () => {
 
 test('src/pages/ads.txt.ts formats valid publisher IDs and falls back to IAB comment', () => {
   const src = read('src/pages/ads.txt.ts');
+  assert.match(src, /trimmed\.match\(\/\^\(\?:ca-\)\?pub-\(\\d\+\)\$\/i\)/);
   assert.match(src, /google\.com, pub-\$\{match\[1\]\}, DIRECT, f08c47fec0942fa0/);
   assert.match(src, /# Authorized digital sellers will be published here once Google AdSense is enabled\./);
+
+  assert.equal(typeof SITE.adsenseClient, 'string', 'SITE.adsenseClient should be a string');
+  const trimmed = SITE.adsenseClient.trim();
+  if (trimmed) {
+    const match = trimmed.match(/^(?:ca-)?pub-(\d+)$/i);
+    assert.ok(match, `SITE.adsenseClient must match ads.txt.ts publisher pattern, got "${SITE.adsenseClient}"`);
+    assert.match(trimmed, /^ca-pub-\d{16}$/, `SITE.adsenseClient should use full ca-pub-<16 digits> format, got "${SITE.adsenseClient}"`);
+    assert.equal(
+      `google.com, pub-${match[1]}, DIRECT, f08c47fec0942fa0`,
+      `google.com, pub-${trimmed.slice(7)}, DIRECT, f08c47fec0942fa0`,
+    );
+  }
 });
 
 test('src/pages/robots.txt.ts explicitly allows Mediapartners-Google and Google-Display-Ads-Bot', () => {
@@ -48,6 +61,7 @@ test('public/_headers configures /ads.txt caching and AdSense/CMP CSP domains', 
 test('Base.astro, Ad.astro, and utility pages suppress ads on noindex/utility/empty-slot states', () => {
   const base = read('src/layouts/Base.astro');
   assert.match(base, /noAds\?:\s*boolean/);
+  assert.match(base, /ADSENSE_CLIENT\s*&&\s*<meta\s+name="google-adsense-account"\s+content=\{ADSENSE_CLIENT\}\s*\/>/);
   assert.match(base, /ADSENSE_CLIENT\s*&&\s*!noindex\s*&&\s*!noAds/);
 
   const ad = read('src/components/Ad.astro');

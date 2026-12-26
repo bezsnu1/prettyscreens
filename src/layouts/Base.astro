@@ -97,6 +97,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     {Astro.url.pathname === '/' && <meta name="google-site-verification" content="CAuxRnpURbNJmxIbzvG2YzZBbQinnH1yZQNJBZGHtNc" />}
     <meta name="p:domain_verify" content="b0adb389af4e425d075bd6ea6e47960c" />
+    {ADSENSE_CLIENT && <meta name="google-adsense-account" content={ADSENSE_CLIENT} />}
     <meta name="theme-color" content="#141416" id="meta-theme-color" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
