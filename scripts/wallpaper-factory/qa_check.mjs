@@ -121,6 +121,19 @@ const toHex = ({ r, g, b }) => '#' + [r, g, b].map((v) => v.toString(16).padStar
  * Explicitly rejects tablet / square aspect ratios (4:3, 3:2, 1:1, 4:5).
  */
 export function classifyFactoryDimensions(width, height, { expectedFormat = null, pilot = false } = {}) {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    return {
+      status: 'FAIL',
+      format: 'INVALID-DIMS',
+      label: 'Invalid dimensions',
+      orientation: 'unknown',
+      width,
+      height,
+      ratio: 0,
+      meetsProductionMaster: false,
+      reason: `invalid image dimensions ${width}x${height}`,
+    };
+  }
   const ratio = width / Math.max(1, height);
 
   // Explicit anti-tablet / anti-square guard (ratios between 0.65 and 1.62)
@@ -133,12 +146,26 @@ export function classifyFactoryDimensions(width, height, { expectedFormat = null
       width,
       height,
       ratio: +ratio.toFixed(4),
+      meetsProductionMaster: false,
       reason: `forbidden tablet/square aspect ratio ${width}x${height} (ratio ${ratio.toFixed(2)}; PrettyScreens excludes tablets)`,
     };
   }
 
   let matched = null;
-  if (expectedFormat && FACTORY_FORMATS[expectedFormat]) {
+  if (expectedFormat !== null && expectedFormat !== undefined && expectedFormat !== '') {
+    if (!FACTORY_FORMATS[expectedFormat]) {
+      return {
+        status: 'FAIL',
+        format: String(expectedFormat),
+        label: 'Unknown expected format',
+        orientation: ratio > 1 ? 'landscape' : 'portrait',
+        width,
+        height,
+        ratio: +ratio.toFixed(4),
+        meetsProductionMaster: false,
+        reason: `unknown expected format "${expectedFormat}" (allowed: ${Object.keys(FACTORY_FORMATS).join(', ')})`,
+      };
+    }
     const spec = FACTORY_FORMATS[expectedFormat];
     const bestDrift = Math.min(...spec.ratios.map((r) => Math.abs(ratio - r) / r));
     if (bestDrift > spec.ratioTol) {
@@ -150,6 +177,7 @@ export function classifyFactoryDimensions(width, height, { expectedFormat = null
         width,
         height,
         ratio: +ratio.toFixed(4),
+        meetsProductionMaster: false,
         reason: `aspect ratio mismatch for ${expectedFormat}: got ${width}x${height} (${ratio.toFixed(3)}), drift ${(bestDrift * 100).toFixed(1)}% > ${(spec.ratioTol * 100).toFixed(1)}%`,
       };
     }
@@ -359,7 +387,7 @@ export function analyzeFactoryComposition(rgb, width, height, formatCode) {
  */
 export function analyzeFactoryBorders(rgb, width, height) {
   const base = analyzeBorders(rgb, width, height);
-  if (base.status === 'FAIL') return base;
+  if (base.status === 'FAIL' || width < 16 || height < 16) return base;
 
   // Check outermost 2px frame ring for crisp solid white/gray synthetic border (e.g. AI gallery frames)
   const checkEdgeUniform = (side) => {
@@ -459,10 +487,15 @@ export async function loadManifest(manifestPath) {
   try {
     const raw = await fs.readFile(manifestPath, 'utf8');
     const records = [];
-    for (const line of raw.split(/\r?\n/)) {
-      const trimmed = line.trim();
+    const lines = raw.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      const trimmed = lines[i].trim();
       if (!trimmed) continue;
-      records.push(JSON.parse(trimmed));
+      try {
+        records.push(JSON.parse(trimmed));
+      } catch (err) {
+        throw new Error(`Invalid JSON in ${path.basename(manifestPath)} at line ${i + 1}: ${err.message}`);
+      }
     }
     return records;
   } catch (err) {
@@ -505,6 +538,15 @@ export function checkManifestDeduplication(candidate, manifestRecords) {
         matchType: 'duplicate-concept-id',
         distance: 0,
         reason: `concept_id "${candidate.conceptId}" already exists in manifest.jsonl ("${rec.slug || rec.file}")`,
+      };
+    }
+    if (candidate.slug && rec.slug && rec.slug === candidate.slug) {
+      return {
+        status: 'FAIL',
+        duplicateOf: rec.slug,
+        matchType: 'duplicate-slug',
+        distance: 0,
+        reason: `slug "${candidate.slug}" already exists in manifest.jsonl`,
       };
     }
     if (rec.signature && candidate.signature) {
@@ -565,45 +607,101 @@ export function checkManifestDeduplication(candidate, manifestRecords) {
   };
 }
 
+const ALLOWED_FACTORY_CATEGORIES = new Set([
+  'nature',
+  'minimal',
+  'dark',
+  'architecture',
+  'abstract',
+  'space',
+  'cars',
+  'sports',
+]);
+
 /**
  * Validates optional metadata.json entry against PrettyScreens SEO rules.
  */
 export function validateMetadataEntry(meta) {
   if (!meta) return { status: 'PASS', issues: [] };
+  if (typeof meta !== 'object' || Array.isArray(meta)) {
+    return { status: 'FAIL', issues: ['metadata entry must be an object'] };
+  }
   const issues = [];
   const warns = [];
   const PHOTO_CLAIM = /\bphotographed\b|\bthis photo(?:graph)?\b|\breal photo(?:graph)?\b|\bshot on\b|\bcaptured (?:on|with) (?:a |an )?(?:camera|film|drone|dslr)\b/i;
 
-  if (!meta.title || meta.title.length < 25 || meta.title.length > 60) {
-    issues.push(`title length must be 25-60 chars (got ${meta.title?.length || 0})`);
+  if (JSON.stringify(meta).includes('TODO')) {
+    issues.push('metadata contains TODO placeholder');
   }
-  if (/\bwallpapers?\b/i.test(meta.title || '')) {
+
+  const title = typeof meta.title === 'string' ? meta.title.trim() : '';
+  if (typeof meta.title !== 'string' || title.length < 25 || title.length > 60) {
+    issues.push(`title length must be 25-60 chars (got ${typeof meta.title === 'string' ? title.length : typeof meta.title})`);
+  }
+  if (/\bwallpapers?\b/i.test(title)) {
     issues.push('title must not contain the word "wallpaper"');
   }
-  if (!meta.description || meta.description.length < 110 || meta.description.length > 160) {
-    warns.push(`description should be 110-160 chars (got ${meta.description?.length || 0})`);
+
+  const description = typeof meta.description === 'string' ? meta.description.trim() : '';
+  if (typeof meta.description !== 'string' || !description) {
+    issues.push(`description must be a non-empty string (got ${typeof meta.description})`);
+  } else {
+    if (description.length < 110 || description.length > 160) {
+      warns.push(`description should be 110-160 chars (got ${description.length})`);
+    }
+    if (!/[.!?)"”]$/.test(description)) {
+      issues.push('description must end with full sentence punctuation');
+    }
   }
-  if (meta.description && !/[.!?)"”]$/.test(meta.description.trim())) {
-    issues.push('description must end with full sentence punctuation');
-  }
-  if (PHOTO_CLAIM.test(`${meta.title || ''} ${meta.description || ''} ${meta.story || ''}`)) {
+
+  const story = typeof meta.story === 'string' ? meta.story : '';
+  if (PHOTO_CLAIM.test(`${title} ${description} ${story}`)) {
     issues.push('metadata claims real photograph instead of digital artwork');
   }
+
   if (!Array.isArray(meta.tags) || meta.tags.length < 5 || meta.tags.length > 8) {
-    issues.push(`expected 5-8 lowercase SEO tags (got ${meta.tags?.length || 0})`);
-  } else if (meta.tags.some((t) => t !== String(t).toLowerCase())) {
-    issues.push('all tags must be lowercase');
+    issues.push(`expected 5-8 lowercase SEO tags (got ${Array.isArray(meta.tags) ? meta.tags.length : 0})`);
+  } else {
+    const cleanTags = [];
+    for (const t of meta.tags) {
+      if (typeof t !== 'string' || !t.trim()) {
+        issues.push('all tags must be non-empty strings');
+      } else if (t !== t.toLowerCase()) {
+        issues.push('all tags must be lowercase');
+      } else {
+        cleanTags.push(t.trim());
+      }
+    }
+    if (new Set(cleanTags).size !== meta.tags.length) {
+      issues.push('tags must not contain duplicates or blank entries');
+    }
   }
-  if (!meta.category || meta.category !== String(meta.category).toLowerCase()) {
+
+  if (typeof meta.category !== 'string' || !meta.category.trim() || meta.category !== meta.category.toLowerCase()) {
     issues.push('category must be a single lowercase string');
+  } else if (!ALLOWED_FACTORY_CATEGORIES.has(meta.category)) {
+    issues.push(`unsupported category "${meta.category}" (allowed: ${[...ALLOWED_FACTORY_CATEGORIES].join(', ')})`);
   }
-  if (!Array.isArray(meta.colors_hex) || meta.colors_hex.some((h) => !/^#[0-9a-fA-F]{6}$/.test(h))) {
-    issues.push('colors_hex must be valid #RRGGBB hex codes');
+
+  if (
+    !Array.isArray(meta.colors_hex) ||
+    meta.colors_hex.length === 0 ||
+    meta.colors_hex.some((h) => typeof h !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(h))
+  ) {
+    issues.push('colors_hex must be a non-empty array of valid #RRGGBB hex codes');
+  }
+
+  if (meta.slug !== undefined && (typeof meta.slug !== 'string' || !/^[a-z0-9-]+$/.test(meta.slug))) {
+    issues.push(`slug must be a valid lowercase slug (got ${JSON.stringify(meta.slug)})`);
+  }
+
+  if (meta.format !== undefined && (typeof meta.format !== 'string' || !FACTORY_FORMATS[meta.format])) {
+    issues.push(`unsupported format "${meta.format}" (allowed: ${Object.keys(FACTORY_FORMATS).join(', ')})`);
   }
 
   return {
     status: issues.length ? 'FAIL' : warns.length ? 'WARN' : 'PASS',
-    issues: [...issues, ...warns],
+    issues: [...new Set([...issues, ...warns])],
   };
 }
 
@@ -820,6 +918,10 @@ async function runCli(argv) {
     else if (a === '--amoled') amoled = true;
     else if (a === '--min-amoled') {
       minAmoledPct = Number(argv[++i]);
+      if (!Number.isFinite(minAmoledPct) || minAmoledPct < 0 || minAmoledPct > 100) {
+        console.error('Invalid --min-amoled percentage (expected 0..100).');
+        return 1;
+      }
       amoled = true;
     } else if (a === '--manifest') manifestPath = path.resolve(argv[++i]);
     else if (a === '--record') record = true;
@@ -865,19 +967,46 @@ async function runCli(argv) {
 
   for (const f of files) {
     const metaEntry = metaByFile.get(path.basename(f)) || null;
-    const res = await inspectFactoryWallpaper(f, {
-      format,
-      amoled,
-      minAmoledPct,
-      metaEntry,
-      manifestRecords: [...manifestRecords, ...toAppend],
-      checkCatalog,
-      catalogSignatures,
-      pilot,
-    });
-    results.push(res);
-    if (res.status !== 'FAIL') {
-      toAppend.push(buildManifestRecord(res));
+    try {
+      const res = await inspectFactoryWallpaper(f, {
+        format,
+        amoled,
+        minAmoledPct,
+        metaEntry,
+        manifestRecords: [...manifestRecords, ...toAppend],
+        checkCatalog,
+        catalogSignatures,
+        pilot,
+      });
+      results.push(res);
+      if (res.status !== 'FAIL') {
+        toAppend.push(buildManifestRecord(res));
+      }
+    } catch (err) {
+      results.push({
+        file: path.resolve(f),
+        name: path.basename(f),
+        slug: metaEntry?.slug || path.basename(f).replace(/\.[^.]+$/, ''),
+        concept_id: metaEntry?.concept_id || null,
+        bytes: 0,
+        sha256: null,
+        status: 'FAIL',
+        dimensions: { status: 'FAIL', format: 'ERROR', label: 'Unreadable image', orientation: 'unknown', width: 0, height: 0, ratio: 0, reason: err.message },
+        sharpness: { status: 'FAIL', topLap: 0, medianLap: 0, hfRatio: 0, activeTiles: 0, reason: null },
+        composition: { zone: 'unknown', status: 'FAIL', edgeGrad: 0, strongEdgePct: 0, reason: null },
+        amoled: { status: 'FAIL', required: amoled, exactZeroBlackPct: 0, oledBlackPct: 0, nearBlackPct: 0, reason: null },
+        tonal: { status: 'FAIL', range96: 0, range99: 0, std: 0, meanLuma: 0, trueBlackPct: 0, reason: null },
+        colorQuality: { status: 'FAIL', neonSlopPct: 0, extSatPct: 0, meanSat: 0, channelClipPct: 0, clipHiPct: 0, clipLoPct: 0, reason: null },
+        borders: { status: 'FAIL', kind: 'none', detectedSides: [], hasLetterbox: false, hasPillarbox: false, hasFullFrame: false, sides: {}, reason: null },
+        deduplication: { status: 'FAIL', duplicateOf: null, matchType: 'error', closest: null, reason: null },
+        catalogSimilarity: null,
+        metadataCheck: validateMetadataEntry(metaEntry),
+        dominantHex: null,
+        colorFamily: 'unknown',
+        palette: [],
+        reasons: [`failed to read image: ${err.message}`],
+        _signature: null,
+      });
     }
   }
 

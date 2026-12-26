@@ -918,7 +918,12 @@ async function runCli(argv) {
   if (opts.recordManifest && manifestAdditions.length) {
     const existing = await loadManifest(opts.recordManifest);
     const knownSha = new Set(existing.map((r) => r.sha256));
-    const fresh = manifestAdditions.filter((r) => !knownSha.has(r.sha256));
+    const fresh = [];
+    for (const r of manifestAdditions) {
+      if (r.qa_status === 'FAIL' || !r.sha256 || knownSha.has(r.sha256)) continue;
+      knownSha.add(r.sha256);
+      fresh.push(r);
+    }
     if (fresh.length) await appendManifestRecords(opts.recordManifest, fresh);
   }
 

@@ -9,9 +9,63 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
-import { INBOX_DIR, IMAGE_EXT, existingCategories, processImage, uniqueSlug } from './lib.mjs';
+import { INBOX_DIR, IMAGE_EXT, existingCategories, processImage, slugify, uniqueSlug } from './lib.mjs';
 import { assertWallpaperQuality } from './qa-wallpaper.mjs';
 import { loadCatalogSignatures } from './similar-check.mjs';
+
+const PHOTO_CLAIM_RE = /\bphotographed\b|\bthis photo(?:graph)?\b|\breal photo(?:graph)?\b|\bshot on\b|\bcaptured (?:on|with) (?:a |an )?(?:camera|film|drone|dslr)\b/i;
+
+/**
+ * Validates metadata returned by describeFn before writing files or removing the source from inbox.
+ */
+export function validateInboxMetadata(meta) {
+  const issues = [];
+  if (!meta || typeof meta !== 'object') {
+    return { valid: false, issues: ['metadata must be an object'] };
+  }
+  const title = typeof meta.title === 'string' ? meta.title.trim() : '';
+  const description = typeof meta.description === 'string' ? meta.description.trim() : '';
+  const category = typeof meta.category === 'string' ? meta.category.trim() : '';
+  const rawSlug = typeof meta.slug === 'string' ? meta.slug.trim() : '';
+
+  if (!title || title.length < 10 || title.length > 70) {
+    issues.push(`title must be a 10-70 char string (got ${title.length})`);
+  }
+  if (/\bwallpapers?\b/i.test(title)) {
+    issues.push('title must not include the word "wallpaper"');
+  }
+  if (!description || !/[.!?)"”]$/.test(description)) {
+    issues.push('description must be a full sentence ending with punctuation');
+  }
+  if (PHOTO_CLAIM_RE.test(`${title} ${description}`)) {
+    issues.push('metadata claims a real photograph instead of digital artwork');
+  }
+  if (!category || category !== category.toLowerCase() || !/^[a-z0-9-]+$/.test(category)) {
+    issues.push(`invalid lowercase category "${category}"`);
+  } else if (category === 'motivation') {
+    issues.push('category "motivation" is isolated and cannot be imported via auto-inbox');
+  }
+  if (!Array.isArray(meta.tags) || meta.tags.length < 3) {
+    issues.push('needs at least 3 tags');
+  } else {
+    const validTags = [];
+    for (const t of meta.tags) {
+      if (typeof t !== 'string' || !t.trim() || t !== t.toLowerCase()) {
+        issues.push(`invalid lowercase tag (${JSON.stringify(t)})`);
+      } else {
+        validTags.push(t.trim());
+      }
+    }
+    if (new Set(validTags).size < 3) issues.push('needs at least 3 distinct lowercase tags');
+  }
+  if (!rawSlug || /[\\/]|\.\./.test(rawSlug) || !slugify(rawSlug)) {
+    issues.push(`invalid slug "${rawSlug}"`);
+  }
+  if (JSON.stringify({ title, description, category, tags: meta.tags, slug: rawSlug }).includes('TODO')) {
+    issues.push('metadata contains TODO placeholder');
+  }
+  return { valid: issues.length === 0, issues };
+}
 
 const KEY = process.env.GEMINI_API_KEY;
 const MODEL = process.env.GEMINI_MODEL || 'gemini-flash-latest';
@@ -111,12 +165,17 @@ export async function processInboxBatch(files, opts = {}) {
       }
 
       const meta = await describeFn(full, await existingCategoriesFn());
+      const metaCheck = validateInboxMetadata(meta);
+      if (!metaCheck.valid) {
+        throw new Error(`Invalid metadata before import: ${metaCheck.issues.join('; ')}`);
+      }
       const slug = await uniqueSlugFn(meta.slug);
       await processImageFn(full, slug, meta);
       await fs.rm(full);
       if (qa.similarity?.signature) {
         similarityCatalog.push({
           slug,
+          source: 'inbox',
           orientation: qa.dimensions.orientation,
           sig: qa.similarity.signature,
         });

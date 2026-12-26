@@ -4,8 +4,22 @@
 // Fails with exit code 1 on QA FAIL or duplicate/too-similar image unless --force is passed.
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { processImage, uniqueSlug, exists, CONTENT_DIR } from './lib.mjs';
+import { processImage, slugify, uniqueSlug, exists, CONTENT_DIR } from './lib.mjs';
 import { assertWallpaperQuality, formatReport } from './qa-wallpaper.mjs';
+
+export function validateSlugArg(slugArg) {
+  if (typeof slugArg !== 'string' || !slugArg.trim()) {
+    throw new Error('Invalid slug: expected a non-empty lowercase slug');
+  }
+  if (/[\\/]|\.\./.test(slugArg)) {
+    throw new Error(`Invalid slug "${slugArg}": path separators and ".." are not allowed`);
+  }
+  const normalized = slugify(slugArg);
+  if (!normalized) {
+    throw new Error(`Invalid slug "${slugArg}": must contain alphanumeric characters`);
+  }
+  return normalized;
+}
 
 export function parseArgs(argv) {
   const positional = [];
@@ -37,9 +51,17 @@ export async function runProcessImage(argv) {
     return 1;
   }
 
+  let safeSlug;
+  try {
+    safeSlug = validateSlugArg(slugArg);
+  } catch (err) {
+    console.error(`✗ ${err.message}`);
+    return 1;
+  }
+
   // Re-processing an existing slug keeps its texts and excludes itself from similarity matching.
-  const isExisting = await exists(path.join(CONTENT_DIR, `${slugArg}.json`));
-  const slug = isExisting ? slugArg : await uniqueSlug(slugArg);
+  const isExisting = await exists(path.join(CONTENT_DIR, `${safeSlug}.json`));
+  const slug = isExisting ? safeSlug : await uniqueSlug(safeSlug);
 
   let report;
   try {

@@ -29,11 +29,29 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CONTENT_DIR, ROOT, selectDownloadPresets, slugify } from '../lib.mjs';
-import { signatureDistanceDetail } from '../similar-check.mjs';
+import {
+  SIMILAR_THRESHOLDS,
+  loadCatalogSignatures,
+  signatureDistanceDetail,
+  countSharedSpecificTokens,
+} from '../similar-check.mjs';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import { THRESHOLDS } from '../qa-wallpaper.mjs';
 import { DEFAULT_MANIFEST_PATH, loadManifest, classifyFactoryDimensions } from './qa_check.mjs';
+
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+
+function isInsideDir(baseDir, candidatePath) {
+  const rel = path.relative(path.resolve(baseDir), path.resolve(candidatePath));
+  return Boolean(rel) && !rel.startsWith('..') && !path.isAbsolute(rel);
+}
+
+function effectiveMetadataDims(meta) {
+  if (!meta?.width || !meta?.height) return null;
+  const swap = meta.orientation && meta.orientation >= 5;
+  return swap ? { width: meta.height, height: meta.width } : { width: meta.width, height: meta.height };
+}
 
 const THIS_DIR = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_TAXONOMY_PATH = path.join(THIS_DIR, 'wallpaper_taxonomy.json');
@@ -206,12 +224,26 @@ export async function loadQueuedState(stateFile) {
     const raw = await fs.readFile(stateFile, 'utf8');
     const trimmed = raw.trim();
     if (!trimmed) return { slugs, sha256s, conceptIds };
-    const entries = trimmed.startsWith('[')
-      ? JSON.parse(trimmed)
-      : trimmed
-          .split(/\r?\n/)
-          .filter(Boolean)
-          .map((line) => JSON.parse(line));
+    let entries;
+    if (trimmed.startsWith('[')) {
+      try {
+        entries = JSON.parse(trimmed);
+      } catch (err) {
+        throw new Error(`Invalid JSON in ${path.basename(stateFile)}: ${err.message}`);
+      }
+    } else {
+      entries = [];
+      const lines = raw.split(/\r?\n/);
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        try {
+          entries.push(JSON.parse(line));
+        } catch (err) {
+          throw new Error(`Invalid JSON in ${path.basename(stateFile)} at line ${i + 1}: ${err.message}`);
+        }
+      }
+    }
     for (const e of entries) {
       if (e.slug) slugs.add(e.slug);
       if (e.sha256) sha256s.add(e.sha256);
@@ -335,9 +367,12 @@ export function buildPrettyScreensDraft(candidate, { taxonomyById, taxonomyBySlu
   }
   usedBatch.slugs.add(slug);
 
-  // 2. Title (30-60 chars, Title Case, no word "wallpaper", unique)
-  let title = preMeta?.title
-    ? preMeta.title.replace(/\bwallpapers?\b/gi, '').replace(/\s+/g, ' ').trim()
+  // 2. Title (30-60 chars, Title Case, no word "wallpaper", unique, no TODO / photo claim)
+  const rawPreTitle = typeof preMeta?.title === 'string' ? preMeta.title.trim() : '';
+  const usablePreTitle =
+    rawPreTitle && !rawPreTitle.includes('TODO') && !PHOTO_CLAIM_RE.test(rawPreTitle) ? rawPreTitle : '';
+  let title = usablePreTitle
+    ? usablePreTitle.replace(/\bwallpapers?\b/gi, '').replace(/\s+/g, ' ').trim()
     : concept?.subject
       ? toTitleCase(`${isAmoled ? 'AMOLED ' : ''}${concept.subject} ${concept.variation_key?.replace(/-/g, ' ') || ''}`)
       : toTitleCase(slug.replace(/-/g, ' '));
@@ -354,9 +389,20 @@ export function buildPrettyScreensDraft(candidate, { taxonomyById, taxonomyBySlu
   }
   usedBatch.titles.add(title.toLowerCase());
 
-  // 3. Description (120-160 chars, natural English, full sentence, no photo claims, no invented dims)
-  let description = preMeta?.description ? String(preMeta.description).trim() : '';
-  if (!description || description.length < 110 || description.length > 160 || PHOTO_CLAIM_RE.test(description)) {
+  // 3. Description (120-160 chars, natural English, full sentence, no photo claims, no TODO, unique)
+  const isDuplicateDesc = (desc) => {
+    const norm = desc.trim().toLowerCase();
+    return Boolean(liveIndex.descriptions?.has(norm) || usedBatch.descriptions?.has(norm));
+  };
+  let description = typeof preMeta?.description === 'string' ? preMeta.description.trim() : '';
+  if (
+    !description ||
+    description.length < 110 ||
+    description.length > 160 ||
+    description.includes('TODO') ||
+    PHOTO_CLAIM_RE.test(description) ||
+    isDuplicateDesc(description)
+  ) {
     const subj = concept?.subject || title.toLowerCase();
     const setting = concept?.setting
       ? concept.setting.replace(/pure #000000/gi, 'pure black').replace(/\s+/g, ' ').trim()
@@ -369,11 +415,17 @@ export function buildPrettyScreensDraft(candidate, { taxonomyById, taxonomyBySlu
     }
   }
   if (!/[.!?)"”]$/.test(description)) description = `${description}.`;
+  let descBump = 2;
+  const baseDescBody = description.replace(/[.!?]+$/, '');
+  while (isDuplicateDesc(description)) {
+    const suffix = ` in ${copy.ratioLabel} edition ${descBump++}.`;
+    description = `${fitWords(baseDescBody, Math.max(100, 160 - suffix.length))}${suffix}`;
+  }
   usedBatch.descriptions.add(description.toLowerCase());
 
-  // 4. Editorial Story (60-110 words, zero photo claims)
-  let story = preMeta?.story ? String(preMeta.story).trim() : '';
-  if (!story || story.length < 80 || PHOTO_CLAIM_RE.test(story)) {
+  // 4. Editorial Story (60-110 words, zero photo claims, no TODO)
+  let story = typeof preMeta?.story === 'string' ? preMeta.story.trim() : '';
+  if (!story || story.length < 80 || story.includes('TODO') || PHOTO_CLAIM_RE.test(story)) {
     const subj = concept?.subject || title.toLowerCase();
     const toneDesc = isAmoled
       ? `Over ${Math.round(candidate.amoled_oled_black_pct || 65)}% of the canvas sits in deep OLED black so dark pixels switch off cleanly and keep glare away at night.`
@@ -383,7 +435,7 @@ export function buildPrettyScreensDraft(candidate, { taxonomyById, taxonomyBySlu
 
   // 5. Tags (5-8 lowercase English tags, 1-3 words each)
   const rawTags = [
-    ...(preMeta?.tags || []),
+    ...(Array.isArray(preMeta?.tags) ? preMeta.tags : []),
     ...(concept?.seo_tags || []),
     category,
     candidate.color_family || 'dark',
@@ -398,7 +450,8 @@ export function buildPrettyScreensDraft(candidate, { taxonomyById, taxonomyBySlu
             ? ['triple monitor', '48x9', 'desktop']
             : ['desktop', '4k']),
   ]
-    .map((t) => String(t).toLowerCase().trim())
+    .filter((t) => typeof t === 'string' && !t.includes('TODO'))
+    .map((t) => t.toLowerCase().trim())
     .filter((t) => t.length >= 2 && t !== 'none' && t !== 'unknown');
   const tags = [...new Set(rawTags)].slice(0, 8);
   while (tags.length < 5) {
@@ -408,15 +461,13 @@ export function buildPrettyScreensDraft(candidate, { taxonomyById, taxonomyBySlu
   }
 
   // 6. Colors & PrettyScreens download ladder (using scripts/lib.mjs selectDownloadPresets)
-  const color = /^#[0-9a-fA-F]{6}$/.test(candidate.dominant_hex || '') ? candidate.dominant_hex.toLowerCase() : '#111111';
-  const palette =
-    Array.isArray(preMeta?.colors_hex) && preMeta.colors_hex.length
-      ? preMeta.colors_hex
-      : Array.isArray(candidate.palette_hex) && candidate.palette_hex.length
-        ? candidate.palette_hex
-        : Array.isArray(concept?.palette_hex) && concept.palette_hex.length
-          ? concept.palette_hex
-          : [color];
+  const color = HEX_COLOR_RE.test(candidate.dominant_hex || '') ? candidate.dominant_hex.toLowerCase() : '#111111';
+  const validHexList = (list) =>
+    Array.isArray(list) ? list.filter((h) => typeof h === 'string' && HEX_COLOR_RE.test(h)).map((h) => h.toLowerCase()) : [];
+  const prePalette = validHexList(preMeta?.colors_hex);
+  const candPalette = validHexList(candidate.palette_hex);
+  const conceptPalette = validHexList(concept?.palette_hex);
+  const palette = prePalette.length ? prePalette : candPalette.length ? candPalette : conceptPalette.length ? conceptPalette : [color];
   const validFamilies = new Set(['black', 'gray', 'white', 'red', 'orange', 'green', 'blue', 'purple', 'pink']);
   const family = validFamilies.has(candidate.color_family) ? candidate.color_family : 'black';
 
@@ -468,21 +519,53 @@ export function buildPrettyScreensDraft(candidate, { taxonomyById, taxonomyBySlu
 /**
  * Validates generated Astro JSON strictly against scripts/check-content.mjs rules.
  */
-export function validatePrettyScreensDraft(draft) {
+export function validatePrettyScreensDraft(draft, { liveIndex = null } = {}) {
   const d = draft.astro_json;
   const errors = [];
+  if (JSON.stringify(d).includes('TODO')) errors.push('draft contains TODO placeholder');
   if (!/^[a-z0-9-]+$/.test(draft.slug)) errors.push(`invalid slug "${draft.slug}"`);
-  if (!d.title || d.title.length < 20 || d.title.length > 60) errors.push(`title length ${d.title?.length} outside 20-60`);
+  if (!d.title || typeof d.title !== 'string' || d.title.length < 20 || d.title.length > 60) {
+    errors.push(`title length ${d.title?.length} outside 20-60`);
+  }
   if (/\bwallpapers?\b/i.test(d.title || '')) errors.push('title contains banned word "wallpaper"');
-  if (!d.description || d.description.length < 100 || d.description.length > 160) {
+  if (!d.description || typeof d.description !== 'string' || d.description.length < 100 || d.description.length > 160) {
     errors.push(`description length ${d.description?.length} outside 100-160`);
   }
-  if (!/[.!?)"”]$/.test((d.description || '').trim())) errors.push('description missing ending punctuation');
+  if (typeof d.description === 'string' && !/[.!?)"”]$/.test(d.description.trim())) {
+    errors.push('description missing ending punctuation');
+  }
+  if (typeof d.description === 'string' && liveIndex?.descriptions?.has(d.description.trim().toLowerCase())) {
+    errors.push('duplicate description already exists in live catalog');
+  }
   if (PHOTO_CLAIM_RE.test(`${d.title} ${d.description} ${d.story || ''}`)) errors.push('contains banned photo claim');
-  if (!Array.isArray(d.tags) || d.tags.length < 5 || d.tags.length > 8) errors.push(`tags count ${d.tags?.length} outside 5-8`);
-  if (d.tags?.some((t) => t !== t.toLowerCase())) errors.push('tags contain uppercase characters');
+  if (!Array.isArray(d.tags) || d.tags.length < 5 || d.tags.length > 8) {
+    errors.push(`tags count ${d.tags?.length} outside 5-8`);
+  } else {
+    if (d.tags.some((t) => typeof t !== 'string' || !t.trim() || t !== t.toLowerCase())) {
+      errors.push('tags contain invalid or uppercase characters');
+    }
+    if (new Set(d.tags).size !== d.tags.length) errors.push('tags contain duplicate tags');
+  }
   if (!ALLOWED_SITE_CATEGORIES.has(d.category)) errors.push(`unexpected category "${d.category}"`);
-  if (!/^#[0-9a-fA-F]{6}$/.test(d.color || '')) errors.push(`invalid hex color "${d.color}"`);
+  if (!HEX_COLOR_RE.test(d.color || '')) errors.push(`invalid hex color "${d.color}"`);
+  if (!Array.isArray(d.palette) || !d.palette.length || d.palette.some((h) => typeof h !== 'string' || !HEX_COLOR_RE.test(h))) {
+    errors.push('palette must contain valid #RRGGBB hex colors');
+  }
+  if (!Number.isInteger(d.width) || d.width <= 0 || !Number.isInteger(d.height) || d.height <= 0) {
+    errors.push(`invalid dimensions ${d.width}x${d.height}`);
+  } else {
+    const ratio = d.width / d.height;
+    const expectedOrient = ratio > 1.15 ? 'landscape' : ratio < 0.87 ? 'portrait' : 'square';
+    if (d.orientation !== expectedOrient) {
+      errors.push(`orientation "${d.orientation}" mismatches ${d.width}x${d.height}`);
+    }
+    const known = new Set(['3440x1440', '2560x1080', `${d.width}x${d.height}`, ...(d.downloads ?? []).map((x) => `${x.width}x${x.height}`)]);
+    for (const field of ['description', 'story']) {
+      for (const m of String(d[field] ?? '').matchAll(/\b(\d{3,5})\s*[x×]\s*(\d{3,5})\b/g)) {
+        if (!known.has(`${m[1]}x${m[2]}`)) errors.push(`${field} mentions ${m[0]}, which is not a size of this wallpaper`);
+      }
+    }
+  }
   if (!Array.isArray(d.downloads) || d.downloads.length < 1) errors.push('missing downloads array');
   if (!draft.seo?.alt || !draft.seo?.card_alt || !draft.seo?.page_title) errors.push('missing SEO alt/page_title fields');
   if (draft.seo?.page_title?.length > 60) errors.push(`page_title exceeds 60 chars (${draft.seo.page_title.length})`);
@@ -491,15 +574,29 @@ export function validatePrettyScreensDraft(draft) {
 
 /** Return a review reason for any master that is not ready to queue. */
 export function productionHold(rec) {
+  if (!rec || typeof rec !== 'object') return 'Missing manifest record';
   if (rec.qa_status !== 'PASS') return 'QA review required (' + (rec.qa_status || 'unchecked') + ')';
-  if (!rec.sha256 || !rec.format || !Number.isInteger(rec.width) || !Number.isInteger(rec.height)) return 'Missing file identity or dimensions';
+  const badSlug = rec.slug !== undefined && (typeof rec.slug !== 'string' || !rec.slug.trim());
+  const hasSha = typeof rec.sha256 === 'string' && rec.sha256.trim().length > 0;
+  const hasFmt = typeof rec.format === 'string' && rec.format.trim().length > 0;
+  if (badSlug || !hasSha || !hasFmt || !Number.isInteger(rec.width) || !Number.isInteger(rec.height) || rec.width <= 0 || rec.height <= 0) {
+    return 'Missing file identity or dimensions';
+  }
   const size = classifyFactoryDimensions(rec.width, rec.height, { expectedFormat: rec.format });
   if (size.status !== 'PASS' || !size.meetsProductionMaster) return size.reason || 'Below production dimensions';
   // Older package records sometimes reported PASS even when measured detail was weak.
-  if (!(rec.sharpness_lap >= THRESHOLDS.sharpness.topLapWarn && rec.sharpness_hf >= THRESHOLDS.sharpness.hfRatioWarn)) {
+  const lapOk = typeof rec.sharpness_lap === 'number' && Number.isFinite(rec.sharpness_lap) && rec.sharpness_lap >= THRESHOLDS.sharpness.topLapWarn;
+  const hfOk = typeof rec.sharpness_hf === 'number' && Number.isFinite(rec.sharpness_hf) && rec.sharpness_hf >= THRESHOLDS.sharpness.hfRatioWarn;
+  if (!(lapOk && hfOk)) {
     return 'Inspect detail at 100% (weak or missing sharpness measurements)';
   }
-  if (rec.scale_factor > 2 || (rec.upscale_engine && !rec.scale_factor)) return 'Verify original resolution before using this upscale';
+  if (rec.scale_factor !== undefined && rec.scale_factor !== null) {
+    if (typeof rec.scale_factor !== 'number' || !Number.isFinite(rec.scale_factor) || rec.scale_factor <= 0 || rec.scale_factor > 2) {
+      return 'Verify original resolution before using this upscale';
+    }
+  } else if (rec.upscale_engine) {
+    return 'Verify original resolution before using this upscale';
+  }
   return null;
 }
 
@@ -516,31 +613,39 @@ export function selectDripCandidates(
     metaByFile = new Map(),
     liveIndex = { slugs: new Set(), titles: new Set(), descriptions: new Set(), descWordSets: [], retired: new Set() },
     queuedState = { slugs: new Set(), sha256s: new Set(), conceptIds: new Set() },
+    catalogSignatures = null,
   } = {},
 ) {
   const skipped = [];
   const eligible = [];
   const seenSha = new Set();
+  const seenConceptIds = new Set();
+  const seenEffectiveSlugs = new Set();
 
-  for (const rec of manifestRecords) {
+  // In append-only manifest.jsonl, the latest record for a slug supersedes earlier records.
+  const latestIndexBySlug = new Map();
+  for (let i = 0; i < manifestRecords.length; i++) {
+    const s = typeof manifestRecords[i]?.slug === 'string' ? manifestRecords[i].slug.trim() : '';
+    if (s) latestIndexBySlug.set(s, i);
+  }
+
+  for (let i = 0; i < manifestRecords.length; i++) {
+    const rec = manifestRecords[i];
+    const slugKey = typeof rec?.slug === 'string' ? rec.slug.trim() : '';
+    if (slugKey && latestIndexBySlug.get(slugKey) !== i) {
+      skipped.push({ slug: slugKey, reason: 'superseded by newer manifest record for same slug' });
+      continue;
+    }
+
     const hold = productionHold(rec);
     if (hold) {
-      skipped.push({slug: rec.slug, reason: hold});
+      skipped.push({ slug: slugKey || '(missing-slug)', reason: hold });
       continue;
     }
-    if (rec.sha256 && (queuedState.sha256s.has(rec.sha256) || seenSha.has(rec.sha256))) {
-      skipped.push({ slug: rec.slug, reason: 'duplicate or already queued sha256' });
+    if (!slugKey) {
+      skipped.push({ slug: '(missing-slug)', reason: 'Missing slug in manifest record' });
       continue;
     }
-    if (rec.concept_id && queuedState.conceptIds.has(rec.concept_id)) {
-      skipped.push({ slug: rec.slug, reason: `concept_id ${rec.concept_id} already queued` });
-      continue;
-    }
-    if (liveIndex.slugs.has(rec.slug) || liveIndex.retired.has(rec.slug) || queuedState.slugs.has(rec.slug)) {
-      skipped.push({ slug: rec.slug, reason: 'slug already exists in live, retired, or queued state' });
-      continue;
-    }
-    if (rec.sha256) seenSha.add(rec.sha256);
 
     const fileBase = path.basename(rec.file || `${rec.slug}.webp`);
     const preMeta = metaByFile.get(fileBase) || null;
@@ -549,6 +654,64 @@ export function selectDripCandidates(
       (preMeta?.concept_id && taxonomyById.get(preMeta.concept_id)) ||
       taxonomyBySlug.get(rec.slug) ||
       null;
+    const effectiveConceptId = rec.concept_id || preMeta?.concept_id || null;
+    const preSlug = typeof preMeta?.slug === 'string' && preMeta.slug.trim() ? slugify(preMeta.slug) : null;
+    const effectiveSlug = preSlug || rec.slug;
+
+    if (rec.sha256 && (queuedState.sha256s.has(rec.sha256) || seenSha.has(rec.sha256))) {
+      skipped.push({ slug: rec.slug, reason: 'duplicate or already queued sha256' });
+      continue;
+    }
+    if (effectiveConceptId && (queuedState.conceptIds.has(effectiveConceptId) || seenConceptIds.has(effectiveConceptId))) {
+      skipped.push({ slug: rec.slug, reason: `concept_id ${effectiveConceptId} already queued or duplicated in manifest` });
+      continue;
+    }
+    if (
+      liveIndex.slugs.has(rec.slug) ||
+      liveIndex.retired.has(rec.slug) ||
+      queuedState.slugs.has(rec.slug) ||
+      liveIndex.slugs.has(effectiveSlug) ||
+      liveIndex.retired.has(effectiveSlug) ||
+      queuedState.slugs.has(effectiveSlug) ||
+      seenEffectiveSlugs.has(effectiveSlug)
+    ) {
+      skipped.push({ slug: rec.slug, reason: 'slug already exists in live, retired, or queued state' });
+      continue;
+    }
+
+    if (Array.isArray(catalogSignatures) && catalogSignatures.length && rec.signature) {
+      let catalogClone = null;
+      for (const item of catalogSignatures) {
+        if (!item?.sig || item.slug === rec.slug || item.slug === effectiveSlug) continue;
+        const detail = signatureDistanceDetail(rec.signature, item.sig);
+        const sharedTokens = countSharedSpecificTokens(rec.slug, item.slug);
+        const source = item.source || 'live';
+        const visualFail = detail.distance < SIMILAR_THRESHOLDS.failDist && detail.structure <= SIMILAR_THRESHOLDS.failStructMax;
+        const rejectedFail =
+          source === 'rejected' &&
+          detail.distance < SIMILAR_THRESHOLDS.rejectedFailDist &&
+          detail.structure <= SIMILAR_THRESHOLDS.rejectedFailStructMax;
+        const hybridFail =
+          detail.distance < SIMILAR_THRESHOLDS.hybridFailDist &&
+          sharedTokens.length >= SIMILAR_THRESHOLDS.hybridMinTokens;
+        if (visualFail || rejectedFail || hybridFail) {
+          catalogClone = { slug: item.slug, source, distance: detail.distance };
+          break;
+        }
+      }
+      if (catalogClone) {
+        skipped.push({
+          slug: rec.slug,
+          reason: `perceptually too similar to catalog item "${catalogClone.slug}" [${catalogClone.source}] (distance ${catalogClone.distance.toFixed(3)})`,
+        });
+        continue;
+      }
+    }
+
+    if (rec.sha256) seenSha.add(rec.sha256);
+    if (effectiveConceptId) seenConceptIds.add(effectiveConceptId);
+    seenEffectiveSlugs.add(effectiveSlug);
+
     const siteCat = String(preMeta?.category || concept?.site_category || 'minimal').toLowerCase();
 
     // Composite priority score: catalog gap + QA quality + AMOLED precision
@@ -634,7 +797,10 @@ export async function prepareDripBatch(options = {}) {
     markQueued = false,
     maxPerCategory = 2,
     contentDir = CONTENT_DIR,
+    publicRoot,
     retiredPath = DEFAULT_RETIRED_PATH,
+    checkCatalog = false,
+    catalogSignatures = null,
     dryRun = false,
   } = options;
 
@@ -661,6 +827,10 @@ export async function prepareDripBatch(options = {}) {
 
   const liveIndex = await loadLiveCatalogIndex({ contentDir, retiredPath });
   const queuedState = await loadQueuedState(stateFile);
+  const resolvedCatalogSignatures =
+    checkCatalog
+      ? (catalogSignatures ?? (await loadCatalogSignatures({ contentDir, publicRoot, retiredPath })))
+      : null;
 
   // Do not stage a different file under a previously approved name.
   const unavailable = [];
@@ -673,19 +843,20 @@ export async function prepareDripBatch(options = {}) {
     const filename = rec.file || rec.slug + '.webp';
     const base = path.resolve(sourceDir);
     let ok = false;
-    for (const name of new Set([filename,path.basename(filename)])) {
-      const file = path.resolve(base,name);
-      if (!file.startsWith(base + path.sep)) continue;
+    for (const name of new Set([filename, path.basename(filename)])) {
+      const file = path.resolve(base, name);
+      if (!isInsideDir(base, file)) continue;
       const bytes = await fs.readFile(file).catch(() => null);
       if (!bytes || createHash('sha256').update(bytes).digest('hex') !== rec.sha256) continue;
-      const meta = await sharp(bytes).metadata().catch(() => null);
-      if (meta?.width === rec.width && meta.height === rec.height) {
-        verified.push({...rec, file:name});
+      const meta = await sharp(bytes, { limitInputPixels: 300_000_000 }).metadata().catch(() => null);
+      const dims = effectiveMetadataDims(meta);
+      if (dims && dims.width === rec.width && dims.height === rec.height) {
+        verified.push({ ...rec, file: name });
         ok = true;
         break;
       }
     }
-    if (!ok) unavailable.push({slug:rec.slug, reason:'Missing master or changed file. Run QA again.'});
+    if (!ok) unavailable.push({ slug: rec.slug, reason: 'Missing master or changed file. Run QA again.' });
   }
   const { selected, skipped } = selectDripCandidates(verified, {
     count,
@@ -695,6 +866,7 @@ export async function prepareDripBatch(options = {}) {
     metaByFile,
     liveIndex,
     queuedState,
+    catalogSignatures: resolvedCatalogSignatures,
   });
 
   skipped.push(...unavailable);
@@ -710,7 +882,7 @@ export async function prepareDripBatch(options = {}) {
       liveIndex,
       usedBatch,
     });
-    const check = validatePrettyScreensDraft(draft);
+    const check = validatePrettyScreensDraft(draft, { liveIndex });
     if (!check.valid) {
       validationErrors.push({ slug: draft.slug, errors: check.errors });
       continue;
@@ -741,11 +913,13 @@ export async function prepareDripBatch(options = {}) {
     for (const d of drafts) {
       await fs.writeFile(path.join(draftsOut, `${d.slug}.json`), JSON.stringify(d.astro_json, null, 2) + '\n', 'utf8');
       if (sourceDir && d.source_file) {
+        const base = path.resolve(sourceDir);
         const candidates = [
-          path.join(sourceDir, d.source_file),
-          path.join(sourceDir, path.basename(d.source_file)),
+          path.resolve(base, d.source_file),
+          path.resolve(base, path.basename(d.source_file)),
         ];
         for (const srcPath of candidates) {
+          if (!isInsideDir(base, srcPath)) continue;
           const exists = await fs.access(srcPath).then(() => true).catch(() => false);
           if (exists) {
             const ext = path.extname(srcPath) || '.webp';
@@ -819,6 +993,7 @@ async function runCli(argv) {
     stateFile: null,
     markQueued: false,
     maxPerCategory: 2,
+    checkCatalog: false,
     dryRun: false,
     json: false,
   };
@@ -826,7 +1001,7 @@ async function runCli(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--help' || a === '-h') {
-      console.log('Usage: node scripts/wallpaper-factory/prepare_drip_batch.mjs [--count 8] [--manifest <path>] [--metadata <path>] [--source-dir <dir>] [--out-dir <dir>] [--state-file <path>] [--mark-queued] [--dry-run] [--json]');
+      console.log('Usage: node scripts/wallpaper-factory/prepare_drip_batch.mjs [--count 8] [--manifest <path>] [--metadata <path>] [--source-dir <dir>] [--out-dir <dir>] [--state-file <path>] [--mark-queued] [--check-catalog] [--dry-run] [--json]');
       return 0;
     } else if (a === '--count') opts.count = Number(argv[++i]);
     else if (a === '--manifest') opts.manifestPath = path.resolve(argv[++i]);
@@ -837,6 +1012,7 @@ async function runCli(argv) {
     else if (a === '--state-file') opts.stateFile = path.resolve(argv[++i]);
     else if (a === '--mark-queued') opts.markQueued = true;
     else if (a === '--max-per-category') opts.maxPerCategory = Number(argv[++i]);
+    else if (a === '--check-catalog') opts.checkCatalog = true;
     else if (a === '--dry-run') opts.dryRun = true;
     else if (a === '--json') opts.json = true;
     else {

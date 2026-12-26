@@ -334,11 +334,12 @@ export async function loadCatalogSignatures(opts = {}) {
   let cacheDirty = false;
 
   const getCachedOrCompute = async (filePath) => {
-    const st = await fs.stat(filePath);
-    const key = `${path.basename(filePath)}:${Math.round(st.mtimeMs)}:${st.size}`;
+    const absFile = path.resolve(filePath);
+    const st = await fs.stat(absFile);
+    const key = `${absFile}:${Math.round(st.mtimeMs)}:${st.size}`;
     const hit = cache[key];
     if (isValidCachedSignature(hit)) return hit;
-    const sig = await computeSignature(filePath);
+    const sig = await computeSignature(absFile);
     if (cachePath) {
       cache[key] = sig;
       cacheDirty = true;
@@ -443,7 +444,12 @@ export async function checkSimilarity(input, opts = {}) {
     (await loadCatalogSignatures({
       contentDir: opts.contentDir,
       publicRoot: opts.publicRoot,
+      r2ThumbsDir: opts.r2ThumbsDir,
+      retiredPath: opts.retiredPath,
       includeRetired: opts.includeRetired,
+      includeLocalFolders: opts.includeLocalFolders,
+      extraDirs: opts.extraDirs,
+      cachePath: opts.cachePath,
     }));
 
   let candidateSig;

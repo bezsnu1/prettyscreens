@@ -119,6 +119,17 @@ const worstStatus = (...statuses) =>
  * @param {number} height
  */
 export function classifyDimensions(width, height) {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    return {
+      status: 'FAIL',
+      format: 'INVALID-DIMS',
+      label: 'Invalid dimensions',
+      orientation: 'unknown',
+      width,
+      height,
+      reason: `invalid image dimensions ${width}x${height}`,
+    };
+  }
   const exact = STANDARD_FORMATS.find((f) => f.width === width && f.height === height);
   if (exact) {
     return {
@@ -814,6 +825,12 @@ export async function inspectWallpaperFile(input, options = {}) {
       catalog: options.similarityCatalog,
       contentDir: options.contentDir,
       publicRoot: options.publicRoot,
+      r2ThumbsDir: options.r2ThumbsDir,
+      retiredPath: options.retiredPath,
+      includeRetired: options.includeRetired,
+      includeLocalFolders: options.includeLocalFolders,
+      extraDirs: options.extraDirs,
+      cachePath: options.cachePath,
     });
   }
 
@@ -1001,7 +1018,12 @@ async function runCli(argv) {
       }
       checkSimilar = true;
     } else if (arg === '--expect-color') {
-      expectColor = argv[++i];
+      const val = argv[++i];
+      if (!val || val.startsWith('-')) {
+        console.error('Missing color family after --expect-color.');
+        return 1;
+      }
+      expectColor = val;
     } else if (arg.startsWith('-')) {
       console.error(`Unknown option: ${arg}`);
       return 1;
