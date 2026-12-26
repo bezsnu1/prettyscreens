@@ -99,11 +99,11 @@ const jsonLd = [
       </div>
     </div>
     <div class="mot-sample" aria-hidden="true">
-      <img src={starters[0].thumb} alt="" width="600" height="1000" fetchpriority="high" />
+      <img src={starters[0].thumb} alt="" width="600" height="1000" crossorigin="anonymous" fetchpriority="high" decoding="async" />
       <span>{starters[0].lines[0]}</span>
     </div>
   </section>
-  <div class="mot-tools" aria-label="Motivation tools">
+  <nav class="mot-tools" aria-label="Motivation tools">
         <a class="mot-tool" href="/motivation/2027-goals/">
           <strong>2027 Goals</strong>
           <span>Up to five lock-screen goals</span>
@@ -116,7 +116,7 @@ const jsonLd = [
           <strong>Calendar</strong>
           <span>Monthly photo wallpaper</span>
         </a>
-  </div>
+  </nav>
   <section class="mot-ready">
     <h2>Ready to download</h2>
     <p class="muted">{items.length} wallpapers · {phones} for phone</p>
@@ -165,7 +165,7 @@ const jsonLd = [
     </section>
   )}
 
-  <Grid items={items} filterable={true} />
+  <Grid items={items} filterable={true} eagerCount={0} />
   <Ad placement="top-banner" />
 
   <section class="mot-about prose" aria-labelledby="mot-about-h">

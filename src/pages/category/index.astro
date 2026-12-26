@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import '../../styles/cat-cards.css';
 import Grid from '../../components/Grid.astro';
 import CategoryCard from '../../components/CategoryCard.astro';
-import { categoryHref, curateOrder, getBrowseWallpapers, isExcludedFromHome, isMangaInkWallpaper, slugify, titleCase } from '../../lib/utils';
+import { categoryHref, curateOrder, getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper, slugify, titleCase } from '../../lib/utils';
 import { getLiveThemes } from '../../lib/theme-pages';
 
 // General photography categories only; quote wallpapers remain strictly isolated in /motivation/.
@@ -76,6 +76,7 @@ const breadcrumbJsonLd = {
 <Base
   title="Browse Wallpaper Categories: 4K Nature, Dark & Minimal"
   description="Explore all free wallpaper categories in native 4K, 21:9, 32:9, and QHD+ phone sizes: Nature, Dark & OLED, Minimal, Architecture, Space, and Abstract."
+  image={cards[0]?.cover ? img(cards[0].cover.data.preview) : undefined}
   jsonLd={breadcrumbJsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -101,7 +102,7 @@ const breadcrumbJsonLd = {
   </ul>
 
   <div class="cat-cards">
-    {cards.map((card) => <CategoryCard {...card} />)}
+    {cards.map((card, i) => <CategoryCard {...card} eager={i < 4} highPriority={i === 0} />)}
   </div>
 
   <section aria-labelledby="themes">
@@ -134,7 +135,7 @@ const breadcrumbJsonLd = {
             View all {items.length} →
           </a>
         </div>
-        <Grid items={preview} />
+        <Grid items={preview} eagerCount={0} />
       </section>
     );
   })}

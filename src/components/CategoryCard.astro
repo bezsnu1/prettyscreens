@@ -7,8 +7,10 @@ interface Props {
   label: string;
   count: number;
   cover?: CollectionEntry<'wallpapers'>;
+  eager?: boolean;
+  highPriority?: boolean;
 }
-const { href, label, count, cover } = Astro.props;
+const { href, label, count, cover, eager = false, highPriority = false } = Astro.props;
 ---
 <a class="cat-card" href={href}>
   {cover && (
@@ -17,7 +19,8 @@ const { href, label, count, cover } = Astro.props;
       alt=""
       width="600"
       height={Math.round((600 * cover.data.height) / cover.data.width)}
-      loading="lazy"
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={highPriority ? 'high' : undefined}
       decoding="async"
     />
   )}

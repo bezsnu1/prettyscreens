@@ -57,6 +57,7 @@ const jsonLd = [
 <Base
   title="Wallpapers by Color Palette: Black, Green, Blue & 4K"
   description="Browse free 4K desktop and QHD+ phone wallpapers by dominant color palette: pure AMOLED black, emerald green, deep blue, violet, crimson, and warm cream."
+  image={families[0] ? img(coverFor(families[0][0], families[0][1]).data.preview) : undefined}
   jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">

@@ -334,7 +334,7 @@ const pageTitle = buildWallpaperPageTitle(d);
 
       <div class="wp-sidebar-details">
         {amoledScore && (
-          <div class="wp-amoled-card" aria-label="AMOLED True Black Battery Saver Score">
+          <div class="wp-amoled-card" role="region" aria-label="AMOLED True Black Battery Saver Score">
             <div class="wp-amoled-head">
               <span><i class="wp-amoled-dot" aria-hidden="true"></i>{amoledScore.tb}% True Black · {amoledScore.tier}</span>
               <span>~{amoledScore.save}% OLED saved</span>
@@ -342,7 +342,7 @@ const pageTitle = buildWallpaperPageTitle(d);
             <div class="wp-amoled-bar" aria-hidden="true"><i style={`width:${amoledScore.tb}%`}></i></div>
             <div class="wp-amoled-sub">
               <span>Pixels at #000000 or &lt;3% luminance ({amoledScore.pb}% pure #000)</span>
-              <a href={`/tools/amoled-black-checker/?bg=${wp.id}`}>Inspect →</a>
+              <a href={`/tools/amoled-black-checker/?bg=${wp.id}`} rel="nofollow">Inspect →</a>
             </div>
           </div>
         )}

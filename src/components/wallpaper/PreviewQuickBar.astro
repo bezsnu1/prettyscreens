@@ -41,7 +41,7 @@ const actions = buildWallpaperPreviewActions({
     <span class="palette-label">Open in tool</span>
     <div class="palette-exports">
       {actions.toolLinks.map((link) => (
-        <a class="copy-hex-btn pqb-p" href={link.href} title={link.title}>
+        <a class="copy-hex-btn pqb-p" href={link.href} rel={link.href.includes('?') ? 'nofollow' : undefined} title={link.title}>
           <span>{link.label}</span>
           {link.badge && <b class="pqb-b">{link.badge}</b>}
           <span class="muted" aria-hidden="true">↗</span>

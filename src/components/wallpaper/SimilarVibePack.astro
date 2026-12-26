@@ -43,7 +43,7 @@ const screens = pack
             <p class="muted" style="margin:.2rem 0 0;font-size:.86rem">{pack.tagline}</p>
           </div>
 
-          <div class="svp-s" aria-label="Included multi-device screens">
+          <div class="svp-s" role="group" aria-label="Included multi-device screens">
             {screens.map(({ wp, label, role, tw }) => {
               const th = Math.round((tw * wp.data.height) / Math.max(1, wp.data.width));
               const isCurrent = wp.id === currentSlug;
@@ -69,7 +69,7 @@ const screens = pack
             })}
           </div>
 
-          <div class="palette-swatches" style="align-items:center" aria-label={`Copyable HEX palette for ${pack.title}`}>
+          <div class="palette-swatches" role="group" style="align-items:center" aria-label={`Copyable HEX palette for ${pack.title}`}>
             <span class="swatch-strip" aria-hidden="true">
               {pack.palette.map((c) => <span class="swatch" style={`background:${c}`}></span>)}
             </span>

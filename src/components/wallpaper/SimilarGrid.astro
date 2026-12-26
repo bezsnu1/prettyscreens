@@ -75,13 +75,13 @@ const hasMore = totalPoolCount > quickStripSlugs.length + initialItems.length;
       </div>
       <div class="wp-explore-controls">
         <div class="wp-explore-pills" role="tablist" aria-label="Explore related wallpapers">
-          <button type="button" class="wp-pill is-active" role="tab" aria-selected="true" data-explore-tab="similar">
+          <button type="button" class="wp-pill is-active" role="tab" aria-selected="true" aria-controls="wp-explore-grid" data-explore-tab="similar">
             Similar
           </button>
-          <button type="button" class="wp-pill" role="tab" aria-selected="false" data-explore-tab="palette">
+          <button type="button" class="wp-pill" role="tab" aria-selected="false" aria-controls="wp-explore-grid" data-explore-tab="palette">
             Same palette
           </button>
-          <button type="button" class="wp-pill" role="tab" aria-selected="false" data-explore-tab="context">
+          <button type="button" class="wp-pill" role="tab" aria-selected="false" aria-controls="wp-explore-grid" data-explore-tab="context">
             {contextPill.label}
           </button>
         </div>

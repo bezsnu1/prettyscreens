@@ -188,7 +188,7 @@ const jsonLd = [
           <h2 id="sr-desktop-heading">Sharp 4K desktop &amp; laptop wallpapers</h2>
           <a class="section-link" href="/4k/">All 4K UHD →</a>
         </div>
-        <Grid items={desktopPicks} ranked={desktopPicks.map((wp, rank) => ({ wp, rank }))} filterable={false} order="featured" />
+        <Grid items={desktopPicks} ranked={desktopPicks.map((wp, rank) => ({ wp, rank }))} filterable={false} order="featured" eagerCount={0} />
       </section>
     )}
 
@@ -198,7 +198,7 @@ const jsonLd = [
           <h2 id="sr-phone-heading">Sharp QHD+ vertical phone wallpapers</h2>
           <a class="section-link" href="/phone/">All Phone Wallpapers →</a>
         </div>
-        <Grid items={phonePicks} ranked={phonePicks.map((wp, rank) => ({ wp, rank }))} filterable={false} order="featured" />
+        <Grid items={phonePicks} ranked={phonePicks.map((wp, rank) => ({ wp, rank }))} filterable={false} order="featured" eagerCount={0} />
       </section>
     )}
   </div>

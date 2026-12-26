@@ -38,6 +38,7 @@ const jsonLd = [
 <Base
   title="MacBook 4K & 5K Minimalist Wallpapers – Air, Pro & iMac"
   description={`Download ${items.length} sharp 4K Retina & minimalist wallpapers for MacBook Pro, Air, iMac & Studio Display. Dark-mode friendly, zero watermarks.`}
+  image={items[0] ? img(items[0].data.preview) : undefined}
   jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">

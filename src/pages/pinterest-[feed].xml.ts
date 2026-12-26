@@ -6,13 +6,14 @@ import type { CollectionEntry } from 'astro:content';
 import { SITE } from '../site.config.mjs';
 import { getWallpapers, img } from '../lib/utils';
 import { getMatchingSets } from '../lib/pairs';
-import { COLLECTIONS, matchesCollection } from '../lib/collections';
+import { COLLECTIONS, liveCollections, matchesCollection } from '../lib/collections';
 import { SEASONS, matchesSeason } from '../lib/seasons';
 import {
   PINTEREST_FEED_LIMIT,
   PINTEREST_FEEDS,
   filterPinterestFeedWallpapers,
   renderPinterestFeedXml,
+  resolvePinterestChannelPath,
   type PinterestFeedDefinition,
 } from '../lib/pinterest-feeds';
 
@@ -52,10 +53,16 @@ export const GET: APIRoute = async ({ site, props }) => {
     .slice(0, PINTEREST_FEED_LIMIT)
     .map(({ wp, pinRel }) => ({ wp, pinSizeBytes: mediaFileSize(pinRel) }));
 
+  const liveCollectionSlugs = new Set(liveCollections(wallpapers).map((c) => c.slug));
+  const resolvedFeed: PinterestFeedDefinition = {
+    ...feed,
+    channelPath: resolvePinterestChannelPath(feed, liveCollectionSlugs),
+  };
+
   const xml = renderPinterestFeedXml({
     siteName: SITE.name,
     baseUrl,
-    feed,
+    feed: resolvedFeed,
     items,
     resolvePinUrl: (wp) => new URL(img(`/wallpapers/${wp.id}/pin.jpg`), `${baseUrl}/`).href,
   });

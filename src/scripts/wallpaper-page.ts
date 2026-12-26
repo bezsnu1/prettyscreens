@@ -263,6 +263,7 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (lightbox && !lightbox.hidden) return;
+  if (e.defaultPrevented || document.activeElement?.closest('[role="tablist"]')) return;
   if (e.key === 'ArrowLeft') {
     const prev = document.getElementById('wp-prev-link');
     const href = prev?.getAttribute('href');

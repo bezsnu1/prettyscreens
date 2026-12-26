@@ -239,23 +239,23 @@ const MOBILE_SIZES = [
 
   <div class="mk-inspector">
     <div class="mk-step-nav" role="tablist" aria-label="Editor sections">
-      <button type="button" role="tab" aria-selected={startsWithText ? 'false' : 'true'} data-step-tab="photo" id="mk-tab-photo">Background</button>
-      <button type="button" role="tab" aria-selected="false" data-step-tab="size" id="mk-tab-size">Size &amp; crop</button>
-      <button type="button" role="tab" aria-selected="false" data-step-tab="look" id="mk-tab-look">Effects</button>
-      <button type="button" role="tab" aria-selected={startsWithText ? 'true' : 'false'} data-step-tab="text" id="mk-tab-text">Text</button>
+      <button type="button" role="tab" aria-selected={startsWithText ? 'false' : 'true'} aria-controls="mk-panel-photo" data-step-tab="photo" id="mk-tab-photo">Background</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="mk-panel-size" data-step-tab="size" id="mk-tab-size">Size &amp; crop</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="mk-panel-look" data-step-tab="look" id="mk-tab-look">Effects</button>
+      <button type="button" role="tab" aria-selected={startsWithText ? 'true' : 'false'} aria-controls="mk-panel-text" data-step-tab="text" id="mk-tab-text">Text</button>
     </div>
 
     <p class="mk-guidance" id="mk-guidance" aria-live="polite"></p>
     <form class="mk-card" id="mk-form" autocomplete="off">
       <!-- TAB 1: PHOTO -->
-      <section class="mk-pane" data-step-panel="photo" role="tabpanel" aria-labelledby="mk-tab-photo" hidden={startsWithText}>
+      <section class="mk-pane" id="mk-panel-photo" data-step-panel="photo" role="tabpanel" aria-labelledby="mk-tab-photo" hidden={startsWithText}>
         <div class="mk-tabs" role="tablist" aria-label="Background source">
-          <button type="button" role="tab" aria-selected="true" data-tab="photos">Photos</button>
-          <button type="button" role="tab" aria-selected="false" data-tab="colors">Colors</button>
-          <button type="button" role="tab" aria-selected="false" data-tab="mine">Upload</button>
+          <button type="button" role="tab" id="mk-bg-tab-photos" aria-selected="true" aria-controls="mk-bg-panel-photos" data-tab="photos">Photos</button>
+          <button type="button" role="tab" id="mk-bg-tab-colors" aria-selected="false" aria-controls="mk-bg-panel-colors" data-tab="colors">Colors</button>
+          <button type="button" role="tab" id="mk-bg-tab-mine" aria-selected="false" aria-controls="mk-bg-panel-mine" data-tab="mine">Upload</button>
         </div>
 
-        <div class="mk-subpanel" data-panel="photos" role="tabpanel">
+        <div class="mk-subpanel" id="mk-bg-panel-photos" data-panel="photos" role="tabpanel" aria-labelledby="mk-bg-tab-photos">
           <div class="mk-photo-tools">
             <input
               type="search"
@@ -300,7 +300,7 @@ const MOBILE_SIZES = [
           )}
         </div>
 
-        <div class="mk-subpanel" data-panel="colors" role="tabpanel" hidden>
+        <div class="mk-subpanel" id="mk-bg-panel-colors" data-panel="colors" role="tabpanel" aria-labelledby="mk-bg-tab-colors" hidden>
           <div class="mk-bgs" role="group" aria-label="Colors">
             {GRADIENTS.map((g) => (
               <button type="button" class="mk-bg mk-bg-color" data-bg={g.id} aria-pressed="false" style={`background:${g.css}`}>
@@ -335,7 +335,7 @@ const MOBILE_SIZES = [
           </div>
         </div>
 
-        <div class="mk-subpanel" data-panel="mine" role="tabpanel" hidden>
+        <div class="mk-subpanel" id="mk-bg-panel-mine" data-panel="mine" role="tabpanel" aria-labelledby="mk-bg-tab-mine" hidden>
           <label class="mk-dropzone" id="mk-dropzone">
             <input type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" id="mk-file" class="sr-only" />
             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -349,19 +349,19 @@ const MOBILE_SIZES = [
       </section>
 
       <!-- TAB 2: SIZE & CROP -->
-      <section class="mk-pane" data-step-panel="size" role="tabpanel" aria-labelledby="mk-tab-size" hidden>
+      <section class="mk-pane" id="mk-panel-size" data-step-panel="size" role="tabpanel" aria-labelledby="mk-tab-size" hidden>
         <button type="button" class="mk-size mk-size-auto" data-size="auto" aria-pressed="true">
           <strong>Fit my screen</strong>
           <span id="mk-auto-sub">Auto-fit</span>
         </button>
 
         <div class="mk-tabs" role="tablist" aria-label="Screen size category">
-          <button type="button" role="tab" aria-selected="true" data-size-group="desktop">Desktop</button>
-          <button type="button" role="tab" aria-selected="false" data-size-group="mobile">Phone</button>
-          <button type="button" role="tab" aria-selected="false" data-size-group="custom">Custom</button>
+          <button type="button" role="tab" id="mk-size-tab-desktop" aria-selected="true" aria-controls="mk-size-panel-desktop" data-size-group="desktop">Desktop</button>
+          <button type="button" role="tab" id="mk-size-tab-mobile" aria-selected="false" aria-controls="mk-size-panel-mobile" data-size-group="mobile">Phone</button>
+          <button type="button" role="tab" id="mk-size-tab-custom" aria-selected="false" aria-controls="mk-size-panel-custom" data-size-group="custom">Custom</button>
         </div>
 
-        <div class="mk-subpanel" data-size-panel="desktop" role="tabpanel">
+        <div class="mk-subpanel" id="mk-size-panel-desktop" data-size-panel="desktop" role="tabpanel" aria-labelledby="mk-size-tab-desktop">
           <div class="mk-sizes" role="group" aria-label="Desktop sizes">
             {DESKTOP_SIZES.map((s) => (
               <button type="button" class="mk-size" data-size={s.id} aria-pressed="false">
@@ -372,7 +372,7 @@ const MOBILE_SIZES = [
           </div>
         </div>
 
-        <div class="mk-subpanel" data-size-panel="mobile" role="tabpanel" hidden>
+        <div class="mk-subpanel" id="mk-size-panel-mobile" data-size-panel="mobile" role="tabpanel" aria-labelledby="mk-size-tab-mobile" hidden>
           <div class="mk-sizes" role="group" aria-label="Phone sizes">
             {MOBILE_SIZES.map((s) => (
               <button type="button" class="mk-size" data-size={s.id} aria-pressed="false">
@@ -383,7 +383,7 @@ const MOBILE_SIZES = [
           </div>
         </div>
 
-        <div class="mk-subpanel" data-size-panel="custom" role="tabpanel" hidden>
+        <div class="mk-subpanel" id="mk-size-panel-custom" data-size-panel="custom" role="tabpanel" aria-labelledby="mk-size-tab-custom" hidden>
           <div class="mk-custom-dims" id="mk-custom-dims">
             <label class="mk-field">
               <span>Width (px)</span>
@@ -407,7 +407,7 @@ const MOBILE_SIZES = [
       </section>
 
       <!-- TAB 4: TEXT -->
-      <section class="mk-pane" data-step-panel="text" role="tabpanel" aria-labelledby="mk-tab-text" hidden={!startsWithText}>
+      <section class="mk-pane" id="mk-panel-text" data-step-panel="text" role="tabpanel" aria-labelledby="mk-tab-text" hidden={!startsWithText}>
         <div class="mk-group">
           <label class="sr-only" for="mk-text">Your words</label>
           <textarea id="mk-text" name="text" rows="2" maxlength="160" placeholder="Type a quote or reminder, or leave empty for a clean photo"></textarea>
@@ -544,7 +544,7 @@ const MOBILE_SIZES = [
       </section>
 
       <!-- TAB 3: LOOK -->
-      <section class="mk-pane" data-step-panel="look" role="tabpanel" aria-labelledby="mk-tab-look" hidden>
+      <section class="mk-pane" id="mk-panel-look" data-step-panel="look" role="tabpanel" aria-labelledby="mk-tab-look" hidden>
         <div class="mk-group">
           <div class="mk-slider-head">
             <span class="mk-label">Photo tone</span>

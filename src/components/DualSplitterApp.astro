@@ -178,7 +178,7 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
       </div>
       <div id="split-crop-options" class="split-reveal" hidden>
       <!-- QUICK 1-CLICK CONTROLS: Zoom & Bezel right below preview -->
-      <div class="split-quick-bar" aria-label="Quick framing controls">
+      <div class="split-quick-bar" role="group" aria-label="Quick framing controls">
         <div class="split-quick-group">
           <span class="split-quick-label">Zoom</span>
           <div class="split-quick-seg" role="group" aria-label="Quick zoom">
@@ -211,16 +211,16 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
   <!-- BOTTOM TOOLS DOCK: 2 Compact Tabs -->
   <div class="split-dock">
     <div class="split-dock-tabs" role="tablist" aria-label="Splitter configuration tabs">
-      <button type="button" role="tab" aria-selected="true" data-dock-tab="layout" id="split-tab-layout">
+      <button type="button" role="tab" aria-selected="true" aria-controls="split-panel-layout" data-dock-tab="layout" id="split-tab-layout">
         1. Monitors &amp; Layout
       </button>
-      <button type="button" role="tab" aria-selected="false" data-dock-tab="framing" id="split-tab-framing">
+      <button type="button" role="tab" aria-selected="false" aria-controls="split-panel-framing" data-dock-tab="framing" id="split-tab-framing">
         2. Framing, Bezel &amp; Position
       </button>
     </div>
 
     <!-- TAB 1: MONITORS & LAYOUT (Compact single-row pills + presets) -->
-    <div class="split-dock-panel" data-dock-panel="layout" role="tabpanel" aria-labelledby="split-tab-layout">
+    <div class="split-dock-panel" id="split-panel-layout" data-dock-panel="layout" role="tabpanel" aria-labelledby="split-tab-layout">
       <div class="split-layout-row">
         <div class="split-layout-strip" role="group" aria-label="Monitor layout arrangement">
           <button
@@ -348,7 +348,7 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
     </div>
 
     <!-- TAB 2: FRAMING, BEZEL & POSITION -->
-    <div class="split-dock-panel" data-dock-panel="framing" role="tabpanel" aria-labelledby="split-tab-framing" hidden>
+    <div class="split-dock-panel" id="split-panel-framing" data-dock-panel="framing" role="tabpanel" aria-labelledby="split-tab-framing" hidden>
       <div class="split-slider-cards">
         <div class="split-slider-card">
           <label class="split-slider" for="split-bezel">

@@ -63,6 +63,7 @@ const fullTitle = title
   : `${SITE.name} – True 4K, AMOLED & Dual-Monitor Wallpapers`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
+const resolvedImageAlt = imageAlt || fullTitle;
 const pathname = Astro.url.pathname;
 
 const browseLinks = [
@@ -139,13 +140,13 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
     {ogImage && <meta property="og:image" content={ogImage} />}
     {ogImage && imageWidth && <meta property="og:image:width" content={String(imageWidth)} />}
     {ogImage && imageHeight && <meta property="og:image:height" content={String(imageHeight)} />}
-    {ogImage && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+    {ogImage && resolvedImageAlt && <meta property="og:image:alt" content={resolvedImageAlt} />}
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     {ogImage && <meta name="twitter:image" content={ogImage} />}
-    {ogImage && imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
+    {ogImage && resolvedImageAlt && <meta name="twitter:image:alt" content={resolvedImageAlt} />}
     <script is:inline>
       (() => {
         try {
@@ -389,7 +390,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
           <p class="footer-copy">© {new Date().getFullYear()} {SITE.name}. Curated high-resolution wallpapers, free for personal use.</p>
         </div>
         <div class="footer-navs">
-          <p class="footer-links footer-links-featured" aria-label="Popular hubs">
+          <nav class="footer-links footer-links-featured" aria-label="Popular hubs">
             <a href="/4k/">4K UHD</a>
             <a href="/amoled/">AMOLED</a>
             <a href="/ultrawide/">Ultrawide</a>
@@ -401,8 +402,8 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
             <a href="/create/">Wallpaper Maker</a>
             <a href="/tools/">Tools</a>
             <a href="/calendar/">Calendar</a>
-          </p>
-          <p class="footer-links" aria-label="Devices and browse">
+          </nav>
+          <nav class="footer-links" aria-label="Devices and browse">
             <a href="/desktop/">Desktop</a>
             <a href="/phone/">Phone</a>
             <a href="/devices/">Devices</a>
@@ -416,8 +417,8 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
             <a href="/resolution/">Resolutions</a>
             <a href="/motivation/">Motivation</a>
             <a href="/guides/">Guides</a>
-          </p>
-          <p class="footer-links" aria-label="Information">
+          </nav>
+          <nav class="footer-links" aria-label="Information">
             <a href="/about/">About</a>
             <a href="/license/">License</a>
             <a href="/privacy/">Privacy</a>
@@ -429,7 +430,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
             {SITE.supportUrl && <a href={SITE.supportUrl} target="_blank" rel="noopener noreferrer">Support us</a>}
             <button type="button" class="footer-kbd-btn" id="footer-theme-toggle">Theme</button>
             <button type="button" class="footer-kbd-btn" id="open-shortcuts-btn">Shortcuts (?)</button>
-          </p>
+          </nav>
         </div>
       </div>
     </footer>

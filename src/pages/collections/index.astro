@@ -92,6 +92,7 @@ const breadcrumbJsonLd = {
 <Base
   title="Curated 4K Wallpaper Collections – AMOLED, Cozy & 32:9"
   description="Browse curated 4K and phone wallpaper collections: Pure Black AMOLED, OLED Gaming, Cozy Aesthetic, Dual-Monitor 32:9, and Brutalist Architecture. No sign-up."
+  image={cards[0]?.cover ? img(cards[0].cover.data.preview) : undefined}
   jsonLd={[breadcrumbJsonLd, collectionIndex]}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">

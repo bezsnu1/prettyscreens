@@ -228,6 +228,7 @@ document.addEventListener('click', (e) => {
   e.stopPropagation();
   const wasHidden = qpModal.hidden;
   if (wasHidden) {
+    closeMobMenu(false);
     closeShortcuts(false);
     closeCmd(false);
     window.dispatchEvent(new CustomEvent('wh-close-lightbox'));
@@ -566,6 +567,7 @@ document.addEventListener('click', (e) => {
 
 const openCmd = async () => {
   if (!cmdModal || !cmdInput) return;
+  closeMobMenu(false);
   closeShortcuts(false);
   closeQp(false);
   window.dispatchEvent(new CustomEvent('wh-close-lightbox'));
@@ -739,6 +741,7 @@ mobMenuDialog?.addEventListener('click', (e) => {
 
 const openShortcuts = () => {
   if (!shortcutsDialog) return;
+  closeMobMenu(false);
   closeQp(false);
   closeCmd(false);
   window.dispatchEvent(new CustomEvent('wh-close-lightbox'));
@@ -783,6 +786,28 @@ const getActiveModal = (): HTMLElement | null => {
 };
 
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End') {
+    const tab = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[role="tab"]');
+    const list = tab?.closest<HTMLElement>('[role="tablist"]');
+    if (tab && list) {
+      const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>('[role="tab"]:not([disabled])')).filter(
+        (el) => !el.hidden && el.offsetParent !== null,
+      );
+      const idx = tabs.indexOf(tab);
+      if (idx >= 0 && tabs.length >= 2) {
+        e.preventDefault();
+        const nextIdx =
+          e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? tabs.length - 1
+              : (idx + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+        tabs[nextIdx].focus();
+        tabs[nextIdx].click();
+        return;
+      }
+    }
+  }
   if (e.key === 'Tab') {
     const modal = getActiveModal();
     if (modal && !modal.hasAttribute('data-feed-sheet')) {

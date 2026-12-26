@@ -67,6 +67,7 @@ const items = QUICK_DOCK_TOOLS.map((tool) => ({
         <a
           class:list={['tqd-pill', tool.featured && 'is-featured']}
           href={tool.resolvedHref}
+          rel={tool.resolvedHref.includes('?') ? 'nofollow' : undefined}
           title={tool.shortDesc}
         >
           <span class="tqd-ic" aria-hidden="true">

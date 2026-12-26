@@ -66,6 +66,7 @@ const jsonLd = [
 <Base
   title="Free Phone Wallpapers – Clock-Safe QHD+ & AMOLED Lock"
   description={`Download ${items.length} sharp vertical phone wallpapers in QHD+ for iPhone and Android. Clock-safe upper framing, pure-black AMOLED options, no watermarks or sign-up.`}
+  image={items[0] ? img(items[0].data.preview) : undefined}
   jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">

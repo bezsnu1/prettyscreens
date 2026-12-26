@@ -38,6 +38,7 @@ const jsonLd = [
 <Base
   title="iPad Pro OLED & Tablet 4K Wallpapers – Free No Sign-Up"
   description={`Download ${items.length} sharp 4K wallpapers for iPad Pro OLED, iPad Air & Android tablets. Clean framing in landscape and portrait rotation, zero watermarks.`}
+  image={items[0] ? img(items[0].data.preview) : undefined}
   jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">

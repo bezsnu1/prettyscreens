@@ -298,6 +298,21 @@ export function buildPinterestPinMeta(wp: PinterestWallpaper): { title: string; 
   };
 }
 
+/**
+ * Resolve a Pinterest feed's channel URL against built collections so feeds whose target
+ * collection has not yet reached its minItems threshold never emit a broken 404 <link>.
+ */
+export function resolvePinterestChannelPath(
+  feed: Pick<PinterestFeedDefinition, 'channelPath'>,
+  liveCollectionSlugs: ReadonlySet<string>,
+): string {
+  const match = /^\/collections\/([^/]+)\/$/.exec(feed.channelPath);
+  if (match && !liveCollectionSlugs.has(match[1])) {
+    return '/collections/';
+  }
+  return feed.channelPath;
+}
+
 export function renderPinterestFeedXml(opts: {
   siteName: string;
   baseUrl: string;

@@ -164,6 +164,7 @@ const tagDescription = override?.description
 <Base
   title={tagTitle}
   description={tagDescription}
+  image={items[0] ? img(items[0].data.preview) : undefined}
   noindex={!indexed}
   jsonLd={faqJsonLd ? [breadcrumbJsonLd, listJsonLd, faqJsonLd] : [breadcrumbJsonLd, listJsonLd]}
 >

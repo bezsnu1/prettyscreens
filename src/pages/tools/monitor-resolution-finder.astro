@@ -308,7 +308,7 @@ const jsonLd = [
 
         <div class="mrf-cta-row">
           <a id="mrf-gallery-cta" class="btn" href={defaultMetrics.galleryHub.href}>Browse {defaultMetrics.galleryHub.label} →</a>
-          <a id="mrf-cropper-cta" class="btn secondary" href={defaultMetrics.cropperHref}>Open {defaultMetrics.width}×{defaultMetrics.height} in Multi-Monitor Studio →</a>
+          <a id="mrf-cropper-cta" class="btn secondary" href={defaultMetrics.cropperHref} rel={defaultMetrics.cropperHref.includes('?') ? 'nofollow' : undefined}>Open {defaultMetrics.width}×{defaultMetrics.height} in Multi-Monitor Studio →</a>
           <button type="button" class="split-pill" id="mrf-copy-specs">Copy Specs</button>
         </div>
         <p class="split-status" id="mrf-status" aria-live="polite">All calculations happen locally in your browser.</p>

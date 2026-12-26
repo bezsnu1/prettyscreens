@@ -47,6 +47,7 @@ const jsonLd = [
 <Base
   title="Bright & Light Mode Wallpapers – Crisp 4K Backgrounds"
   description={`Download ${items.length} bright, airy, and pastel light-mode wallpapers in 4K. Clean porcelain, sand, stone, and daylight palettes for calm workspaces.`}
+  image={items[0] ? img(items[0].data.preview) : undefined}
   jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">

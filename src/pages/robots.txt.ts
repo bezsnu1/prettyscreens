@@ -14,6 +14,10 @@ const AI_SEARCH_BOTS = [
 const SHARED_DISALLOW = [
   'Disallow: /create/?*',
   'Disallow: /motivation/create/?*',
+  'Disallow: /tools/*?*',
+  'Disallow: /calendar/?*',
+  'Disallow: /discover/?*',
+  'Disallow: /search/?*',
   'Disallow: /home-more/',
   'Disallow: /cards-all/',
   'Disallow: /api/',

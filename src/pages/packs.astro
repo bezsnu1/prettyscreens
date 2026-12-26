@@ -161,7 +161,7 @@ const jsonLd = [
             <p class="muted pack-desc">{pack.description}</p>
 
             <details><summary>Desk colors</summary>
-            <div class="pack-palette" aria-label={`Copyable HEX desk palette for ${pack.title}`}>
+            <div class="pack-palette" role="group" aria-label={`Copyable HEX desk palette for ${pack.title}`}>
               <div class="pack-swatches">
                 {pack.palette.map((hex) => (
                   <button
@@ -184,7 +184,7 @@ const jsonLd = [
                 >
                   Copy all HEX
                 </button>
-                <a class="pack-copy-all" href={`/search/?hex=${accentHex.slice(1)}`}>
+                <a class="pack-copy-all" href={`/search/?hex=${accentHex.slice(1)}`} rel="nofollow">
                   Match LED in gallery →
                 </a>
               </div>

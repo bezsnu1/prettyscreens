@@ -12,7 +12,17 @@ import { makerSources } from '../lib/maker-sources';
 
 const seoEntry = (await getEntry('toolCopy', 'create-wallpaper-maker'))!;
 const sources = await makerSources();
+const pageUrl = new URL('/create/', Astro.site).href;
 const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Tools', item: new URL('/tools/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'Wallpaper Maker', item: pageUrl },
+    ],
+  },
   buildWebApplicationJsonLd(Astro.site, {
     path: '/create/',
     name: `${SITE.name} Wallpaper Maker`,

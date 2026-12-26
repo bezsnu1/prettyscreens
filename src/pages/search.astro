@@ -50,19 +50,19 @@ const seasonFilters = builtSeasons(browseAll).map(({ s }) => ({ slug: s.slug, la
   </form>
 
   <!-- Live Autocomplete suggestions with counts -->
-  <div class="search-suggestions" id="search-ac-wrap" hidden aria-label="Autocomplete suggestions">
+  <div class="search-suggestions" id="search-ac-wrap" hidden role="region" aria-label="Autocomplete suggestions">
     <span class="filter-label">Matches</span>
     <div class="search-suggestion-chips" id="search-ac-chips"></div>
   </div>
 
   <!-- Recent 5 searches -->
-  <div class="search-suggestions" id="search-recent-wrap" hidden aria-label="Recent searches">
+  <div class="search-suggestions" id="search-recent-wrap" hidden role="region" aria-label="Recent searches">
     <span class="filter-label">Recent</span>
     <div class="search-suggestion-chips" id="search-recent-chips"></div>
     <button type="button" class="copy-hex-btn search-recent-clear" id="search-recent-clear">Clear</button>
   </div>
 
-  <div class="search-suggestions" id="search-popular-wrap" aria-label="Suggested searches">
+  <div class="search-suggestions" id="search-popular-wrap" role="region" aria-label="Suggested searches">
     <span class="filter-label">Try</span>
     <div class="search-suggestion-chips">
       {['winter', 'cars', 'amoled', '4k'].map((term) => (

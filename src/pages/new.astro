@@ -50,6 +50,7 @@ const jsonLd = [
 <Base
   title="Newest Wallpapers – Fresh 4K & Phone Releases"
   description={`Explore the ${items.length} latest HD, 2K, and 4K wallpapers added to ${SITE.name}. Fresh AMOLED, minimal, space, and nature drops—free, sharp, no sign-up.`}
+  image={items[0] ? img(items[0].data.preview) : undefined}
   jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">

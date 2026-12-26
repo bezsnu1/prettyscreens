@@ -66,6 +66,7 @@ const jsonLd = [
   </header>
 
   <div class="task-groups">
+    <h2 id="tools-groups-heading" class="sr-only">Browse tools by task</h2>
     <input id="find-tool" type="search" aria-label="Find a tool" placeholder="Find a tool by task, e.g. split, print, quote" />
     <p id="tool-count" role="status"></p>
     {TOOL_GROUPS.map((group, i) => (
@@ -75,7 +76,7 @@ const jsonLd = [
           {group.tools.map((t) => (
             <a class="tool-hub-card" href={t.href}>
               <span class="tool-hub-ic" aria-hidden="true"><ToolIcon shapes={t.icon} size={22} /></span>
-              <div class="tool-hub-txt"><h3>{t.short}</h3><p>{t.line}</p></div>
+              <div class="tool-hub-txt"><h2>{t.short}</h2><p>{t.line}</p></div>
             </a>
           ))}
         </div>
@@ -141,6 +142,7 @@ const jsonLd = [
   .hub-heading {max-width:1000px;margin:1.9rem auto 1rem}
   .hub-heading .tool-privacy-note {padding:0;background:none;border:0;margin-top:.4rem;font-size:.88rem}
   .task-groups .tool-hub-card {border:none;background:var(--surface);border-radius:var(--radius);box-shadow:none;padding:18px}
+  .task-groups .tool-hub-card h2 {margin:0;font-size:1.05rem;font-weight:650;letter-spacing:-0.015em}
   .task-groups .tool-hub-card:hover{background:var(--surface-hover)}
   .task-groups .tool-hub-ic{color:var(--text);background:var(--bg)}
   #find-tool { width:100%; min-height:48px; padding:0 1rem; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:14px; font:inherit; }

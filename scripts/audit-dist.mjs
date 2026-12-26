@@ -83,9 +83,17 @@ let missingCanonical = 0;
 let badCanonical = 0;
 let missingOgLocale = 0;
 let missingTwitterMeta = 0;
+let missingImageAltMeta = 0;
 let badGuideArticle = 0;
 let badImageObject = 0;
 let missingOrgSameAs = 0;
+let missingBreadcrumbLd = 0;
+let ariaLabelOnGeneric = 0;
+let headingSkipPages = 0;
+let tabMissingControls = 0;
+let multiFetchPriorityHigh = 0;
+let preloadCrossoriginMismatch = 0;
+let queryLinksNoNofollow = 0;
 const seenTitles = new Map();
 const seenDescs = new Map();
 const seenIndexedTitles = new Map();
@@ -156,8 +164,17 @@ for (const file of htmlFiles) {
     const hasTwitterTitle = /<meta\s+name="twitter:title"\s+content="[^"]+"/i.test(noScripts);
     const hasTwitterDesc = /<meta\s+name="twitter:description"\s+content="[^"]+"/i.test(noScripts);
     const hasTwitterImg = !hasOgImage || /<meta\s+name="twitter:image"\s+content="https:\/\/[^"]+"/i.test(noScripts);
+    const hasOgImgAlt = !hasOgImage || /<meta\s+property="og:image:alt"\s+content="[^"]+"/i.test(noScripts);
+    const hasTwitterImgAlt = !hasOgImage || /<meta\s+name="twitter:image:alt"\s+content="[^"]+"/i.test(noScripts);
     if (!hasTwitterTitle || !hasTwitterDesc || !hasTwitterImg) {
       missingTwitterMeta++;
+    }
+    if (!hasOgImgAlt || !hasTwitterImgAlt) {
+      missingImageAltMeta++;
+    }
+    if (!isNoindex && route !== '/' && !parsedJsonLd.some((s) => s && s['@type'] === 'BreadcrumbList')) {
+      missingBreadcrumbLd++;
+      errors.push(`Indexed page missing BreadcrumbList JSON-LD: ${rel}`);
     }
   }
 
@@ -264,8 +281,9 @@ for (const file of htmlFiles) {
   }
 
   // Internal link & empty href check (Items 82)
-  for (const m of noScripts.matchAll(/<a\b[^>]*href="([^"]*)"/gi)) {
-    const rawHref = m[1].trim();
+  for (const m of noScripts.matchAll(/<a\b([^>]*href="([^"]*)"[^>]*)>/gi)) {
+    const anchorAttrs = m[1];
+    const rawHref = m[2].trim();
     if (!rawHref) {
       emptyHrefs++;
       errors.push(`Empty <a href=""> in ${rel}`);
@@ -284,6 +302,62 @@ for (const file of htmlFiles) {
       if (!fs.existsSync(t1) && !fs.existsSync(t2)) {
         brokenLinks++;
         errors.push(`Broken internal link in ${rel}: ${href}`);
+      }
+      if (!isFragment && !isNoindex && !isErrorPage && rawHref.includes('?') && !/\brel="[^"]*\bnofollow\b/i.test(anchorAttrs)) {
+        queryLinksNoNofollow++;
+        if (queryLinksNoNofollow <= 10) {
+          errors.push(`Parameterized internal link missing rel="nofollow" in ${rel}: ${rawHref}`);
+        }
+      }
+    }
+  }
+
+  // Functional A11y & LCP hygiene checks (skip fragments)
+  if (!isFragment) {
+    const cleanMarkup = noScripts
+      .replace(/<template\b[^>]*>[\s\S]*?<\/template>/gi, '')
+      .replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi, '')
+      .replace(/<!--[\s\S]*?-->/g, '');
+
+    for (const m of cleanMarkup.matchAll(/<(p|span|div)\b([^>]*)\baria-label="([^"]+)"([^>]*)>/gi)) {
+      const attrs = `${m[2]} ${m[4]}`;
+      if (!/\brole="/i.test(attrs)) {
+        ariaLabelOnGeneric++;
+        if (ariaLabelOnGeneric <= 10) {
+          errors.push(`Prohibited aria-label on <${m[1].toLowerCase()}> without role in ${rel}: "${m[3]}"`);
+        }
+      }
+    }
+
+    const headings = [...cleanMarkup.matchAll(/<h([1-6])\b/gi)].map((m) => Number(m[1]));
+    for (let i = 1; i < headings.length; i++) {
+      if (headings[i] > headings[i - 1] + 1) {
+        headingSkipPages++;
+        errors.push(`Heading level skip h${headings[i - 1]} -> h${headings[i]} in ${rel}`);
+        break;
+      }
+    }
+
+    for (const m of cleanMarkup.matchAll(/<button\b([^>]*\brole="tab"[^>]*)>/gi)) {
+      if (!/\baria-controls="/i.test(m[1])) {
+        tabMissingControls++;
+        if (tabMissingControls <= 10) errors.push(`Tab button missing aria-controls in ${rel}`);
+      }
+    }
+
+    const highPriorityImgs = [...cleanMarkup.matchAll(/<img\b[^>]*\bfetchpriority="high"[^>]*>/gi)];
+    if (highPriorityImgs.length > 1) {
+      multiFetchPriorityHigh++;
+      errors.push(`Multiple fetchpriority="high" images (${highPriorityImgs.length}) in ${rel}`);
+    }
+    const imgPreloads = [...cleanMarkup.matchAll(/<link\b[^>]*\brel="preload"[^>]*\bas="image"[^>]*>/gi)];
+    for (const pm of imgPreloads) {
+      if (highPriorityImgs.length === 0) break;
+      const preloadCo = /\bcrossorigin\b/i.test(pm[0]);
+      const anyMatchingCo = highPriorityImgs.some((im) => /\bcrossorigin\b/i.test(im[0]) === preloadCo);
+      if (!anyMatchingCo) {
+        preloadCrossoriginMismatch++;
+        errors.push(`Image preload crossorigin mismatch with high-priority <img> in ${rel}`);
       }
     }
   }
@@ -408,12 +482,37 @@ for (const sm of fs.readdirSync(DIST).filter((f) => /^sitemap-\d+\.xml$/.test(f)
   }
 }
 
+// XML RSS / Pinterest feeds must never emit 404 or redirected page links.
+for (const xmlFile of allDistFiles.filter((f) => f.endsWith('.xml') && !/sitemap/i.test(path.basename(f)))) {
+  const xmlRel = path.relative(ROOT, xmlFile);
+  const xml = fs.readFileSync(xmlFile, 'utf8');
+  for (const m of xml.matchAll(/<link>([^<]+)<\/link>/g)) {
+    const loc = m[1].trim();
+    if (!loc.startsWith(SITE_ORIGIN)) continue;
+    const targetPath = loc.slice(SITE_ORIGIN.length).split('?')[0].split('#')[0] || '/';
+    if (targetPath.startsWith('/wallpapers/')) continue;
+    if (redirectSources.has(targetPath)) {
+      errors.push(`Feed ${xmlRel} links to redirected URL: ${targetPath}`);
+    } else if (!fs.existsSync(path.join(DIST, targetPath)) && !fs.existsSync(path.join(DIST, targetPath, 'index.html'))) {
+      errors.push(`Feed ${xmlRel} links to missing 404 URL: ${targetPath}`);
+    }
+  }
+}
+
 if (missingAlt > 0) errors.push(`${missingAlt} <img> tag(s) missing alt attribute`);
 if (missingDims > 0) errors.push(`${missingDims} <img> tag(s) missing explicit width/height`);
 if (missingCanonical > 0) errors.push(`${missingCanonical} HTML page(s) missing <link rel="canonical">`);
 if (badCanonical > 0) errors.push(`${badCanonical} HTML page(s) have mismatched canonical URL`);
 if (missingOgLocale > 0) errors.push(`${missingOgLocale} HTML page(s) missing og:locale / og:locale:alternate`);
 if (missingTwitterMeta > 0) errors.push(`${missingTwitterMeta} HTML page(s) missing twitter:title/description/image`);
+if (missingImageAltMeta > 0) errors.push(`${missingImageAltMeta} HTML page(s) missing og:image:alt / twitter:image:alt`);
+if (missingBreadcrumbLd > 0) errors.push(`${missingBreadcrumbLd} indexed page(s) missing BreadcrumbList JSON-LD`);
+if (ariaLabelOnGeneric > 10) errors.push(`${ariaLabelOnGeneric} total element(s) with prohibited aria-label on <p>/<span>/<div> without role`);
+if (headingSkipPages > 0) errors.push(`${headingSkipPages} page(s) skip heading levels`);
+if (tabMissingControls > 10) errors.push(`${tabMissingControls} total role="tab" button(s) missing aria-controls`);
+if (multiFetchPriorityHigh > 0) errors.push(`${multiFetchPriorityHigh} page(s) set fetchpriority="high" on multiple images`);
+if (preloadCrossoriginMismatch > 0) errors.push(`${preloadCrossoriginMismatch} page(s) have image preload crossorigin mismatch`);
+if (queryLinksNoNofollow > 10) errors.push(`${queryLinksNoNofollow} total parameterized internal link(s) missing rel="nofollow"`);
 if (badGuideArticle > 0) errors.push(`${badGuideArticle} guide page(s) have incomplete Article JSON-LD`);
 if (badImageObject > 0) errors.push(`${badImageObject} wallpaper page(s) have incomplete ImageObject JSON-LD`);
 if (missingOrgSameAs > 0) errors.push(`${missingOrgSameAs} page(s) missing Organization sameAs`);

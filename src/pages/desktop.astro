@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
 import Ad from '../components/Ad.astro';
-import { getBrowseWallpapers } from '../lib/utils';
+import { getBrowseWallpapers, img } from '../lib/utils';
 
 const all = await getBrowseWallpapers();
 const items = all.filter((w) => w.data.orientation === 'landscape');
@@ -19,6 +19,7 @@ const breadcrumbJsonLd = {
 <Base
   title="Desktop Wallpapers for 16:9, Ultrawide & Dual Monitors"
   description="Choose a desktop wallpaper for a 16:9 display, 21:9 ultrawide or 32:9 dual monitor setup. Preview the framing and download the size that fits."
+  image={items[0] ? img(items[0].data.preview) : undefined}
   jsonLd={breadcrumbJsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">

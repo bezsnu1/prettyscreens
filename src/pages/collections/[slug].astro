@@ -141,6 +141,8 @@ const RELATED: Record<string, Link[]> = {
 };
 const related = filterLiveHubLinks(RELATED[col.slug] ?? [], new Set(active4kSlugs), new Set(activePhoneSlugs));
 
+const orderedItems = curateOrder(items);
+const coverItem = (col.coverFilter ? orderedItems.find(col.coverFilter) : undefined) ?? orderedItems[0];
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -153,7 +155,7 @@ const breadcrumbJsonLd = {
 const collectionPage = buildCollectionPageJsonLd(Astro.site, {
   path: '/collections/' + col.slug + '/', name: col.title, description: col.description,
   numberOfItems: items.length,
-  items: curateOrder(items).slice(0, 12).map(w => ({
+  items: orderedItems.slice(0, 12).map(w => ({
     name: w.data.title,
     url: new URL('/wallpaper/' + w.id + '/', Astro.site).href,
     image: new URL(img(w.data.thumb), Astro.site).href,
@@ -175,6 +177,7 @@ if (col.faqs && col.faqs.length > 0) {
 <Base
   title={col.seoTitle ?? `${col.title} Wallpapers`}
   description={col.description}
+  image={coverItem ? img(coverItem.data.preview) : undefined}
   jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -191,7 +194,7 @@ if (col.faqs && col.faqs.length > 0) {
       <p class="muted prose">{col.description}</p>
       <p class="muted" style="margin-top:.5rem;font-size:.9rem;">{items.length} wallpapers · {col.tagline}</p>
     </div>
-    <a class="btn" href={`/discover/?collection=${col.slug}`} style="flex-shrink:0;">
+    <a class="btn" href={`/discover/?collection=${col.slug}`} rel="nofollow" style="flex-shrink:0;">
       Swipe this collection →
     </a>
   </div>

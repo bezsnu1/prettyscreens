@@ -29,7 +29,8 @@
   background: var(--bg-elevated);
 }
 
-.site-footer p {
+.site-footer p,
+.footer-links {
   margin: 0.25rem 0;
 }
 
