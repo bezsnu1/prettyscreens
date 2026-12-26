@@ -4,7 +4,7 @@ import { setToolWallpaper } from './tool-wallpaper';
 import {
   analyzeScreenMetrics,
   buildHowToSetWallpaperTxt,
-  buildZipArchive,
+  buildZipParts,
   clampBezelGap,
   clampDiagonalIn,
   clampDimPct,
@@ -34,7 +34,11 @@ import {
 } from '../lib/splitter-pool';
 import { escHtml, getSearchIndexUrl, type SearchIndexItem } from './shared';
 import {
+  createObjectUrlManager,
+  releaseCanvas,
   sanitizeDownloadFilename,
+  sanitizeSafeUrl,
+  triggerSafeBlobDownload,
   validateDecodedImageDimensions,
   validateLocalImageFile,
 } from '../lib/tool-hardening';
@@ -133,8 +137,10 @@ if (root) {
 
   let currentImg: HTMLImageElement | null = null;
   let currentSlug = 'dual-monitor';
-  let currentUrl: string | null = null;
   let currentIsCatalog = true;
+  let loadState: 'loading' | 'ready' | 'error' = 'loading';
+  let pendingImg: HTMLImageElement | null = null;
+  const urlManager = createObjectUrlManager();
   let activePresetId = defaultPresetId;
   let arrangement: SplitArrangement = 'horizontal';
   let monitorCount: 2 | 3 = 2;
@@ -356,10 +362,15 @@ if (root) {
     }
     if (sharpnessEl) {
       const scale = Math.max(...layout.monitors.map(m => Math.max(m.width / m.src.sw, m.height / m.src.sh)));
-      sharpnessEl.textContent = !currentImg ? 'Loading…' : scale <= 1.00001
-        ? 'No enlargement'
-        : 'Enlarged ' + (scale < 1.01 ? '< 1%' : Math.round((scale - 1) * 100) + '%');
-      sharpnessEl.setAttribute('data-level', scale > 1.00001 && layout.sharpness.level === 'sharp' ? 'good' : layout.sharpness.level);
+      if (!currentImg) {
+        sharpnessEl.textContent = loadState === 'error' ? 'No image loaded' : 'Loading…';
+        sharpnessEl.setAttribute('data-level', loadState === 'error' ? 'soft' : 'sharp');
+      } else {
+        sharpnessEl.textContent = scale <= 1.00001
+          ? 'No enlargement'
+          : 'Enlarged ' + (scale < 1.01 ? '< 1%' : Math.round((scale - 1) * 100) + '%');
+        sharpnessEl.setAttribute('data-level', scale > 1.00001 && layout.sharpness.level === 'sharp' ? 'good' : layout.sharpness.level);
+      }
     }
   };
 
@@ -543,57 +554,114 @@ if (root) {
     }
   };
 
+  const cancelPendingImage = () => {
+    if (!pendingImg) return;
+    pendingImg.onload = null;
+    pendingImg.onerror = null;
+    pendingImg.src = '';
+    pendingImg = null;
+  };
+
+  const syncExportButtons = () => {
+    const unavailable = exporting || !currentImg || !currentImg.naturalWidth;
+    [dlZipBtn, dlSpanBtn, ...indivBtns].forEach((b) => {
+      if (b) {
+        b.disabled = unavailable;
+        b.setAttribute('aria-busy', String(exporting));
+      }
+    });
+    fmtBtns.forEach((b) => {
+      if (b) b.disabled = exporting;
+    });
+  };
+
+  const restoreSourceAfterFailure = (reason: string) => {
+    if (currentImg && currentImg.naturalWidth) {
+      loadState = 'ready';
+      inspect.disabled = false;
+      exportOpen.disabled = false;
+      highlightPickerSlug(currentIsCatalog ? currentSlug : '');
+    } else {
+      loadState = 'error';
+      inspect.disabled = true;
+      exportOpen.disabled = true;
+      highlightPickerSlug('');
+      if (sourceMetaEl) sourceMetaEl.textContent = 'Source: unavailable';
+      renderPreview();
+    }
+    syncExportButtons();
+    setStatus(reason);
+  };
+
   const loadImageSource = (src: string, slug: string, label: string, isObjectUrl = false) => {
+    const safeSrc = sanitizeSafeUrl(src, { allowBlob: isObjectUrl });
+    if (!safeSrc) {
+      if (isObjectUrl && src) urlManager.discard(src, 'upload');
+      restoreSourceAfterFailure('Blocked invalid image URL.');
+      return;
+    }
+    cancelPendingImage();
     const seq = ++loadSeq;
+    loadState = 'loading';
     inspect.disabled = exportOpen.disabled = true;
     setStatus(`Loading ${label}…`);
     const im = new Image();
+    pendingImg = im;
     if (!isObjectUrl) im.crossOrigin = 'anonymous';
     im.onload = () => {
+      if (pendingImg === im) pendingImg = null;
       if (seq !== loadSeq) {
-        if (isObjectUrl) URL.revokeObjectURL(src);
+        if (isObjectUrl) urlManager.discard(safeSrc, 'upload');
         return;
       }
       const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
       if (!dimCheck.ok) {
-        if (isObjectUrl) URL.revokeObjectURL(src);
-        inspect.disabled = exportOpen.disabled = !currentImg;
-        setStatus(dimCheck.reason);
+        if (isObjectUrl) urlManager.discard(safeSrc, 'upload');
+        restoreSourceAfterFailure(dimCheck.reason);
         return;
       }
-      if (currentUrl && currentUrl !== src) {
-        URL.revokeObjectURL(currentUrl);
-        currentUrl = null;
+      if (isObjectUrl) {
+        urlManager.commit(safeSrc, 'upload');
+      } else {
+        urlManager.revokeSlot('upload');
       }
-      if (isObjectUrl) currentUrl = src;
       // Derive a faint ambient tint from the decoded photo only once per selection.
       const sample = document.createElement('canvas');
       sample.width = sample.height = 1;
-      const tint = sample.getContext('2d');
-      if (tint) {
-        tint.drawImage(im,0,0,1,1);
-        const [r,g,b] = tint.getImageData(0,0,1,1).data;
-        dropzone?.style.setProperty('--photo-tint', 'rgba(' + [r,g,b,.36].join(',') + ')');
+      try {
+        const tint = sample.getContext('2d');
+        if (tint) {
+          tint.drawImage(im, 0, 0, 1, 1);
+          const [r, g, b] = tint.getImageData(0, 0, 1, 1).data;
+          dropzone?.style.setProperty('--photo-tint', 'rgba(' + [r, g, b, .36].join(',') + ')');
+        }
+      } catch {
+        /* ignore tainted canvas readback on tint sampling */
+      } finally {
+        releaseCanvas(sample);
       }
       currentImg = im;
+      loadState = 'ready';
       exportOpen.disabled = false;
       inspect.disabled = false;
       currentIsCatalog = !isObjectUrl;
       setToolWallpaper(isObjectUrl ? undefined : slug, im.naturalHeight > im.naturalWidth);
       currentSlug = sanitizeDownloadFilename(slug, 'dual-monitor');
+      highlightPickerSlug(currentIsCatalog ? currentSlug : '');
       if (sourceMetaEl) {
         sourceMetaEl.textContent = `Source: ${im.naturalWidth}×${im.naturalHeight} px`;
       }
+      syncExportButtons();
       setStatus('Ready to export');
       renderPreview();
     };
     im.onerror = () => {
-      if (isObjectUrl) URL.revokeObjectURL(src);
+      if (pendingImg === im) pendingImg = null;
+      if (isObjectUrl) urlManager.discard(safeSrc, 'upload');
       if (seq !== loadSeq) return;
-      inspect.disabled = exportOpen.disabled = !currentImg;
-      setStatus('Could not load that image. Try another panorama or drop a local file.');
+      restoreSourceAfterFailure('Could not load that image. Try another panorama or drop a local file.');
     };
-    im.src = src;
+    im.src = safeSrc;
   };
 
   // ---- Interactive canvas: Frame Photo (pan + zoom) & Arrange Screens (2D drag + snap) ----
@@ -729,17 +797,14 @@ if (root) {
       setStatus(check.reason);
       return;
     }
-    pickerGrid?.querySelectorAll('[data-split-pick]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
     const baseName = sanitizeDownloadFilename(check.safeName, 'custom-wallpaper');
-    const url = URL.createObjectURL(file);
+    const url = urlManager.stage(file, 'upload');
     loadImageSource(url, baseName, check.safeName, true);
   };
 
   window.addEventListener('pagehide', () => {
-    if (currentUrl) {
-      URL.revokeObjectURL(currentUrl);
-      currentUrl = null;
-    }
+    cancelPendingImage();
+    urlManager.revokeAll();
   });
 
   fileInput?.addEventListener('change', () => {
@@ -1183,22 +1248,9 @@ if (root) {
     })));
   });
 
-  const triggerDownload = (blob: Blob, fileName: string) => {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
-  };
-
   const setExportBusy = (busy: boolean) => {
     exporting = busy;
-    [dlZipBtn, dlSpanBtn, ...indivBtns, ...fmtBtns].forEach((b) => {
-      if (b) b.disabled = busy;
-    });
+    syncExportButtons();
   };
 
   const fileNameForMonitor = (idx: number, mon: { label: string; width: number; height: number }, slug: string, fmt: string) => {
@@ -1208,14 +1260,15 @@ if (root) {
 
   dlZipBtn?.addEventListener('click', async () => {
     if (exporting) return;
-    if (!currentImg || !currentImg.naturalWidth) {
+    const sourceImg = currentImg;
+    if (!sourceImg || !sourceImg.complete || !sourceImg.naturalWidth) {
       setStatus('Pick a panorama or drop an image first.');
       return;
     }
     const fmt = format;
     const slug = currentSlug;
     const st = getControlState();
-    const layout = computeMultiSplitLayout({ imgW: currentImg.naturalWidth, imgH: currentImg.naturalHeight, ...st });
+    const layout = computeMultiSplitLayout({ imgW: sourceImg.naturalWidth, imgH: sourceImg.naturalHeight, ...st });
     setExportBusy(true);
     setStatus(`Packing ${layout.monitors.length} monitors into ZIP…`);
     try {
@@ -1223,7 +1276,7 @@ if (root) {
       const imgNames: string[] = [];
       for (let i = 0; i < layout.monitors.length; i++) {
         const mon = layout.monitors[i];
-        const blob = await renderMonitorBlob(mon, currentImg, layout.flipH, layout.dimPct, fmt);
+        const blob = await renderMonitorBlob(mon, sourceImg, layout.flipH, layout.dimPct, fmt);
         if (!blob) throw new Error('Canvas export failed');
         const buf = new Uint8Array(await blob.arrayBuffer());
         const name = fileNameForMonitor(i, mon, slug, fmt);
@@ -1232,9 +1285,10 @@ if (root) {
       }
       const readme = new TextEncoder().encode(buildHowToSetWallpaperTxt(imgNames));
       entries.push({ name: 'how-to-set-wallpaper.txt', data: readme });
-      const zipBytes = buildZipArchive(entries);
-      const zipBlob = new Blob([zipBytes.buffer as ArrayBuffer], { type: 'application/zip' });
-      triggerDownload(zipBlob, `${slug}-${layout.monitors.length}x-monitors.zip`);
+      const zipParts = buildZipParts(entries);
+      const zipBlob = new Blob(zipParts as BlobPart[], { type: 'application/zip' });
+      entries.length = 0;
+      triggerSafeBlobDownload(zipBlob, `${slug}-${layout.monitors.length}x-monitors.zip`);
       setStatus(`Downloaded ZIP pack (${layout.monitors.length} screens + setup guide).`);
       win.whToast?.('Downloaded multi-monitor ZIP pack');
     } catch {
@@ -1246,14 +1300,15 @@ if (root) {
 
   dlSpanBtn?.addEventListener('click', async () => {
     if (exporting) return;
-    if (!currentImg || !currentImg.naturalWidth) {
+    const sourceImg = currentImg;
+    if (!sourceImg || !sourceImg.complete || !sourceImg.naturalWidth) {
       setStatus('Pick a panorama or drop an image first.');
       return;
     }
     const fmt = format;
     const slug = currentSlug;
     const st = getControlState();
-    const layout = computeMultiSplitLayout({ imgW: currentImg.naturalWidth, imgH: currentImg.naturalHeight, ...st });
+    const layout = computeMultiSplitLayout({ imgW: sourceImg.naturalWidth, imgH: sourceImg.naturalHeight, ...st });
     setExportBusy(true);
     setStatus('Rendering single combined span image…');
     const off = document.createElement('canvas');
@@ -1294,21 +1349,20 @@ if (root) {
           dx = layout.align === 'top' ? 0 : layout.align === 'bottom' ? outW - mw : Math.round((outW - mw) / 2);
           cursor += mh;
         }
-        drawCroppedImage(ctx, currentImg, mon.drawSx, mon.src.sy, mon.src.sw, mon.src.sh, dx, dy, mw, mh, layout.flipH, layout.dimPct);
+        drawCroppedImage(ctx, sourceImg, mon.drawSx, mon.src.sy, mon.src.sw, mon.src.sh, dx, dy, mw, mh, layout.flipH, layout.dimPct);
       }
 
       const mime = fmt === 'jpg' ? 'image/jpeg' : 'image/png';
       const quality = fmt === 'jpg' ? 0.95 : undefined;
       const blob = await new Promise<Blob | null>((res) => off.toBlob(res, mime, quality));
       if (!blob) throw new Error('Span export failed');
-      triggerDownload(blob, `${slug}-span-${outW}x${outH}.${fmt}`);
+      triggerSafeBlobDownload(blob, `${slug}-span-${outW}x${outH}.${fmt}`);
       setStatus(`Downloaded single span file (${outW}×${outH}).`);
       win.whToast?.(`Downloaded single span (${outW}×${outH})`);
     } catch {
       setStatus('Could not render single span image. Try JPG or ZIP export.');
     } finally {
-      off.width = 0;
-      off.height = 0;
+      releaseCanvas(off);
       setExportBusy(false);
     }
   });
@@ -1316,7 +1370,8 @@ if (root) {
   indivBtns.forEach((btn) => {
     btn.addEventListener('click', async () => {
       if (exporting) return;
-      if (!currentImg || !currentImg.naturalWidth) {
+      const sourceImg = currentImg;
+      if (!sourceImg || !sourceImg.complete || !sourceImg.naturalWidth) {
         setStatus('Pick a panorama or drop an image first.');
         return;
       }
@@ -1324,15 +1379,15 @@ if (root) {
       const fmt = format;
       const slug = currentSlug;
       const st = getControlState();
-      const layout = computeMultiSplitLayout({ imgW: currentImg.naturalWidth, imgH: currentImg.naturalHeight, ...st });
+      const layout = computeMultiSplitLayout({ imgW: sourceImg.naturalWidth, imgH: sourceImg.naturalHeight, ...st });
       const mon = layout.monitors[idx];
       if (!mon) return;
       setExportBusy(true);
       setStatus(`Rendering ${mon.label} monitor (${mon.width}×${mon.height})…`);
       try {
-        const blob = await renderMonitorBlob(mon, currentImg, layout.flipH, layout.dimPct, fmt);
+        const blob = await renderMonitorBlob(mon, sourceImg, layout.flipH, layout.dimPct, fmt);
         if (!blob) throw new Error('Render failed');
-        triggerDownload(blob, fileNameForMonitor(idx, mon, slug, fmt));
+        triggerSafeBlobDownload(blob, fileNameForMonitor(idx, mon, slug, fmt));
         setStatus(`Downloaded ${mon.label} monitor wallpaper (${mon.width}×${mon.height}).`);
         win.whToast?.(`Downloaded ${mon.label} wallpaper`);
       } catch {
@@ -1675,7 +1730,7 @@ if (root) {
         false,
       );
     } else {
-      renderPreview();
+      restoreSourceAfterFailure('Pick a wallpaper or drop a local photo to begin.');
     }
   };
 

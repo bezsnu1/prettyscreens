@@ -179,14 +179,25 @@ export function validateDecodedImageDimensions(
 export interface ObjectUrlManager {
   /** Creates a new upload ObjectURL for a named slot, revoking any previous URL in that slot. */
   replace(file: Blob, slot?: string): string;
-  /** Explicitly revokes one slot's ObjectURL. */
+  /**
+   * Stages a new ObjectURL for a named slot without revoking the currently committed URL yet.
+   * Any earlier staged (uncommitted) URL in the same slot is revoked immediately.
+   * Call `commit(url, slot)` after decoding succeeds, or `discard(url, slot)` on failure.
+   */
+  stage(file: Blob, slot?: string): string;
+  /** Promotes a staged ObjectURL to active for the slot and revokes the previous committed URL. */
+  commit(url: string, slot?: string): void;
+  /** Revokes a failed or superseded staged ObjectURL while leaving the committed URL intact. */
+  discard(url: string, slot?: string): void;
+  /** Explicitly revokes one slot's committed and staged ObjectURLs. */
   revokeSlot(slot?: string): void;
   /** Revokes all tracked ObjectURLs (call on pagehide / beforeunload). */
   revokeAll(): void;
 }
 
 export function createObjectUrlManager(): ObjectUrlManager {
-  const slots = new Map<string, string>();
+  const committed = new Map<string, string>();
+  const staged = new Map<string, string>();
 
   const revokeUrl = (url: string) => {
     try {
@@ -198,22 +209,62 @@ export function createObjectUrlManager(): ObjectUrlManager {
 
   const manager: ObjectUrlManager = {
     replace(file: Blob, slot = 'default'): string {
-      const prev = slots.get(slot);
+      const prevStaged = staged.get(slot);
+      if (prevStaged) {
+        revokeUrl(prevStaged);
+        staged.delete(slot);
+      }
+      const prev = committed.get(slot);
       if (prev) revokeUrl(prev);
       const next = URL.createObjectURL(file);
-      slots.set(slot, next);
+      committed.set(slot, next);
       return next;
     },
+    stage(file: Blob, slot = 'default'): string {
+      const prevStaged = staged.get(slot);
+      if (prevStaged) {
+        revokeUrl(prevStaged);
+        staged.delete(slot);
+      }
+      const next = URL.createObjectURL(file);
+      staged.set(slot, next);
+      return next;
+    },
+    commit(url: string, slot = 'default'): void {
+      if (staged.get(slot) === url) {
+        staged.delete(slot);
+      }
+      const prev = committed.get(slot);
+      if (prev && prev !== url) {
+        revokeUrl(prev);
+      }
+      committed.set(slot, url);
+    },
+    discard(url: string, slot = 'default'): void {
+      if (staged.get(slot) === url) {
+        staged.delete(slot);
+      }
+      if (committed.get(slot) !== url) {
+        revokeUrl(url);
+      }
+    },
     revokeSlot(slot = 'default'): void {
-      const prev = slots.get(slot);
+      const prevStaged = staged.get(slot);
+      if (prevStaged) {
+        revokeUrl(prevStaged);
+        staged.delete(slot);
+      }
+      const prev = committed.get(slot);
       if (prev) {
         revokeUrl(prev);
-        slots.delete(slot);
+        committed.delete(slot);
       }
     },
     revokeAll(): void {
-      for (const u of slots.values()) revokeUrl(u);
-      slots.clear();
+      for (const u of staged.values()) revokeUrl(u);
+      staged.clear();
+      for (const u of committed.values()) revokeUrl(u);
+      committed.clear();
     },
   };
 
@@ -224,24 +275,53 @@ export function createObjectUrlManager(): ObjectUrlManager {
   return manager;
 }
 
+const pendingDownloadUrls = new Map<string, ReturnType<typeof setTimeout>>();
+let downloadCleanupBound = false;
+
 /**
- * Creates a safe download anchor for a Blob and guarantees URL.revokeObjectURL runs afterward.
+ * Immediately revokes all pending temporary Blob URLs created by `triggerSafeBlobDownload`.
+ */
+export function revokePendingDownloadUrls(): void {
+  for (const [url, timer] of pendingDownloadUrls.entries()) {
+    clearTimeout(timer);
+    try {
+      URL.revokeObjectURL(url);
+    } catch {
+      /* noop */
+    }
+  }
+  pendingDownloadUrls.clear();
+}
+
+/**
+ * Creates a safe download anchor for a Blob and guarantees URL.revokeObjectURL runs afterward
+ * (both on timer expiry and on `pagehide`, even if clicking the anchor throws).
  */
 export function triggerSafeBlobDownload(blob: Blob, filename: string, revokeDelayMs = 5000): void {
+  if (!downloadCleanupBound && typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    downloadCleanupBound = true;
+    window.addEventListener('pagehide', revokePendingDownloadUrls);
+  }
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  window.setTimeout(() => {
+  const timer = setTimeout(() => {
+    pendingDownloadUrls.delete(url);
     try {
       URL.revokeObjectURL(url);
     } catch {
       /* noop */
     }
   }, revokeDelayMs);
+  pendingDownloadUrls.set(url, timer);
+
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  try {
+    document.body.appendChild(a);
+    a.click();
+  } finally {
+    a.remove();
+  }
 }
 
 /**

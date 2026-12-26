@@ -1142,18 +1142,30 @@ export function crc32(bytes: Uint8Array): number {
   return (c ^ 0xffffffff) >>> 0;
 }
 
+function sanitizeZipEntryName(raw: string, index: number): string {
+  const cleaned = String(raw ?? '')
+    .replace(/\\/g, '/')
+    .split('/')
+    .filter((seg) => seg.length > 0 && seg !== '.' && seg !== '..')
+    .join('/');
+  return cleaned || `file-${index + 1}.bin`;
+}
+
 /**
- * Packs files into a standard uncompressed (STORE, method 0) ZIP archive with valid CRC-32
- * checksums, local headers, central directory, and EOCD record. Zero external dependencies.
+ * Builds standard uncompressed (STORE, method 0) ZIP archive chunks with valid CRC-32 checksums,
+ * local headers, central directory, and EOCD record. Returns zero-copy Uint8Array parts suitable
+ * for `new Blob(parts, { type: 'application/zip' })` without duplicating large image buffers in RAM.
  */
-export function buildZipArchive(entries: ReadonlyArray<ZipEntryInput>): Uint8Array {
+export function buildZipParts(entries: ReadonlyArray<ZipEntryInput>): Uint8Array[] {
   const encoder = new TextEncoder();
   const localParts: Uint8Array[] = [];
   const centralParts: Uint8Array[] = [];
   let offset = 0;
 
-  for (const entry of entries) {
-    const nameBytes = encoder.encode(entry.name);
+  for (let i = 0; i < entries.length; i++) {
+    const entry = entries[i];
+    const safeName = sanitizeZipEntryName(entry.name, i);
+    const nameBytes = encoder.encode(safeName);
     const data = entry.data;
     const crc = crc32(data);
     const size = data.length;
@@ -1211,18 +1223,22 @@ export function buildZipArchive(entries: ReadonlyArray<ZipEntryInput>): Uint8Arr
   ev.setUint32(16, offset, true);
   ev.setUint16(20, 0, true);
 
-  const totalLen = offset + centralSize + eocd.length;
+  return [...localParts, ...centralParts, eocd];
+}
+
+/**
+ * Packs files into a standard uncompressed (STORE, method 0) ZIP archive with valid CRC-32
+ * checksums, local headers, central directory, and EOCD record. Zero external dependencies.
+ */
+export function buildZipArchive(entries: ReadonlyArray<ZipEntryInput>): Uint8Array {
+  const parts = buildZipParts(entries);
+  const totalLen = parts.reduce((sum, p) => sum + p.byteLength, 0);
   const out = new Uint8Array(totalLen);
   let pos = 0;
-  for (const part of localParts) {
+  for (const part of parts) {
     out.set(part, pos);
-    pos += part.length;
+    pos += part.byteLength;
   }
-  for (const part of centralParts) {
-    out.set(part, pos);
-    pos += part.length;
-  }
-  out.set(eocd, pos);
   return out;
 }
 

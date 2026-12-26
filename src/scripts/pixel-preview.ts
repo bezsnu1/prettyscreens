@@ -5,6 +5,10 @@ type Frame = { name: string; load: () => Promise<Blob | null> };
 // Inspect the exact encoded file. Keep only the selected monitor decoded.
 export function openPixelPreview(frames: Frame[]) {
   if (!frames.length) return;
+  document.querySelectorAll<HTMLDialogElement>('dialog.pixel-preview').forEach((existing) => {
+    if (existing.open) existing.close();
+    else existing.remove();
+  });
   const dialog = document.createElement('dialog');
   dialog.className = 'pixel-preview';
   dialog.setAttribute('aria-label', 'Full resolution detail');
@@ -23,13 +27,26 @@ export function openPixelPreview(frames: Frame[]) {
   select.hidden = frames.length === 1;
   frames.forEach(({name}, index) => select.add(new Option(name, String(index))));
   let generation = 0;
-  let current = '';
+  const activeUrls = new Set<string>();
   let image: HTMLImageElement | undefined;
+  const revokeAllUrls = () => {
+    for (const url of activeUrls) {
+      try {
+        URL.revokeObjectURL(url);
+      } catch {
+        /* ignore already-revoked URLs */
+      }
+    }
+    activeUrls.clear();
+  };
   function clearImage() {
+    if (image) {
+      image.src = '';
+      image.removeAttribute('src');
+    }
     viewport.replaceChildren();
     image = undefined;
-    if (current) URL.revokeObjectURL(current);
-    current = '';
+    revokeAllUrls();
   }
   function resize() {
     if (!image) return;
@@ -44,6 +61,7 @@ export function openPixelPreview(frames: Frame[]) {
     clearImage();
     status.textContent = 'Loading full resolution…';
     const frame = frames[select.selectedIndex];
+    let blobUrl = '';
     try {
       const blob = await frame.load();
       if (!dialog.open || request !== generation) return;
@@ -51,15 +69,27 @@ export function openPixelPreview(frames: Frame[]) {
       const next = new Image();
       next.alt = frame.name;
       next.draggable = false;
-      current = URL.createObjectURL(blob);
-      next.src = current;
+      blobUrl = URL.createObjectURL(blob);
+      activeUrls.add(blobUrl);
+      next.src = blobUrl;
       await next.decode();
-      if (!dialog.open || request !== generation) return;
+      if (!dialog.open || request !== generation) {
+        next.src = '';
+        if (activeUrls.delete(blobUrl)) URL.revokeObjectURL(blobUrl);
+        return;
+      }
       image = next;
       viewport.append(next);
       resize();
       status.textContent = next.naturalWidth + ' × ' + next.naturalHeight + ' · 100% · Drag or scroll to inspect';
     } catch {
+      if (blobUrl && activeUrls.delete(blobUrl)) {
+        try {
+          URL.revokeObjectURL(blobUrl);
+        } catch {
+          /* noop */
+        }
+      }
       if (request !== generation || !dialog.open) return;
       clearImage();
       status.textContent = 'Full resolution unavailable. Close and try again.';
@@ -78,16 +108,19 @@ export function openPixelPreview(frames: Frame[]) {
     viewport.scrollTop = drag.y - e.clientY;
   };
   viewport.onlostpointercapture = () => { drag = undefined; };
-  close.onclick = () => dialog.close();
-  dialog.onclose = () => {
+  const cleanup = () => {
     generation++;
-    window.removeEventListener('resize',resize);
+    window.removeEventListener('resize', resize);
+    window.removeEventListener('pagehide', cleanup);
     clearImage();
     dialog.remove();
   };
+  close.onclick = () => dialog.close();
+  dialog.onclose = cleanup;
   select.onchange = show;
   document.body.append(dialog);
   dialog.showModal();
-  window.addEventListener('resize',resize);
+  window.addEventListener('resize', resize);
+  window.addEventListener('pagehide', cleanup);
   void show();
 }

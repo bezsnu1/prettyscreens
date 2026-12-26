@@ -552,6 +552,11 @@ export function computeMultiScreenCropLayout(input: CropperLayoutInput): Cropper
     const detailRatio = Math.round(Math.min(sw / p.width, sh / p.height) * 1000) / 1000;
     if (detailRatio < worstRatio) worstRatio = detailRatio;
 
+    const roundedSx = Math.max(0, Math.min(imgW, Math.round(finalSx * 100) / 100));
+    const roundedSy = Math.max(0, Math.min(imgH, Math.round(clampedSy * 100) / 100));
+    const roundedSw = Math.max(0, Math.min(imgW - roundedSx, Math.round(sw * 100) / 100));
+    const roundedSh = Math.max(0, Math.min(imgH - roundedSy, Math.round(sh * 100) / 100));
+
     screens.push({
       index: p.index,
       id: p.id,
@@ -564,10 +569,10 @@ export function computeMultiScreenCropLayout(input: CropperLayoutInput): Cropper
       virtual,
       spanDest,
       src: {
-        sx: Math.round(finalSx * 100) / 100,
-        sy: Math.round(clampedSy * 100) / 100,
-        sw: Math.round(sw * 100) / 100,
-        sh: Math.round(sh * 100) / 100,
+        sx: roundedSx,
+        sy: roundedSy,
+        sw: roundedSw,
+        sh: roundedSh,
       },
       detailRatio,
       sharpnessLevel: classifySharpness(detailRatio),
@@ -631,6 +636,9 @@ export function computeMultiScreenCropLayout(input: CropperLayoutInput): Cropper
 
 /**
  * Converts pointer drag delta in preview canvas pixels into updated panX / panY percentages.
+ * Note: `originX` is in mirrored-viewport coordinates when `flipH` is enabled (the horizontal
+ * mirror is applied afterwards via `imgW - clampedSx - sw`), so dragging right always moves
+ * `panX` toward -100 to pull off-screen content from the left into view.
  */
 export function applyDragDeltaToPan(
   layout: Pick<CropperLayoutResult, 'virtualWidth' | 'virtualHeight' | 'srcPerVirt' | 'slackX' | 'slackY' | 'panX' | 'panY' | 'flipH'>,
@@ -638,13 +646,35 @@ export function applyDragDeltaToPan(
   deltaCanvasY: number,
   previewScaleVirtPerCanvasPx: number,
 ): { panX: number; panY: number } {
-  const dirX = layout.flipH ? -1 : 1;
   // Dragging image right moves crop window left (negative panX)
-  const srcDx = -deltaCanvasX * previewScaleVirtPerCanvasPx * layout.srcPerVirt * dirX;
+  const srcDx = -deltaCanvasX * previewScaleVirtPerCanvasPx * layout.srcPerVirt;
   const srcDy = -deltaCanvasY * previewScaleVirtPerCanvasPx * layout.srcPerVirt;
   const nextPanX = layout.slackX > 0.5 ? clampPan(layout.panX + (srcDx / layout.slackX) * 200) : layout.panX;
   const nextPanY = layout.slackY > 0.5 ? clampPan(layout.panY + (srcDy / layout.slackY) * 200) : layout.panY;
   return { panX: nextPanX, panY: nextPanY };
+}
+
+/**
+ * Caps a combined single-span export canvas within browser-safe edge (16384 px) and pixel
+ * (80 MP) budgets while preserving exact aspect ratio when 3–4 high-DPI screens exceed limits.
+ */
+export function computeSafeSpanCanvasSize(
+  spanWidth: number,
+  spanHeight: number,
+  maxEdgePx = 16384,
+  maxTotalPixels = 80_000_000,
+): { width: number; height: number; scale: number; capped: boolean } {
+  const safeW = Math.max(1, Math.round(Number(spanWidth) || 1));
+  const safeH = Math.max(1, Math.round(Number(spanHeight) || 1));
+  const edgeScale = Math.min(1, maxEdgePx / Math.max(safeW, safeH));
+  const areaScale = safeW * safeH > maxTotalPixels ? Math.sqrt(maxTotalPixels / (safeW * safeH)) : 1;
+  const scale = Math.min(edgeScale, areaScale);
+  if (scale >= 1) {
+    return { width: safeW, height: safeH, scale: 1, capped: false };
+  }
+  const width = Math.max(1, Math.min(maxEdgePx, Math.floor(safeW * scale)));
+  const height = Math.max(1, Math.min(maxEdgePx, Math.floor(safeH * scale)));
+  return { width, height, scale, capped: true };
 }
 
 /**

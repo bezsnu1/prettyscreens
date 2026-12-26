@@ -1,0 +1,426 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import sharp from 'sharp';
+import {
+  buildHowToSetWallpaperTxt,
+  buildZipArchive,
+  buildZipParts,
+  computeMultiSplitLayout,
+  crc32,
+  resolveSplitterPreset,
+} from '../src/lib/tools-math.ts';
+import {
+  applyDragDeltaToPan,
+  computeMultiScreenCropLayout,
+  computeSafeSpanCanvasSize,
+  resolveCropperPreset,
+} from '../src/lib/custom-cropper-math.ts';
+import {
+  MAX_IMAGE_EDGE_PX,
+  MAX_IMAGE_TOTAL_PIXELS,
+  createObjectUrlManager,
+  revokePendingDownloadUrls,
+  triggerSafeBlobDownload,
+} from '../src/lib/tool-hardening.ts';
+
+const ROOT = process.cwd();
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+
+/** Minimal independent ZIP parser checking EOCD, Central Directory, Local Headers, and CRC-32. */
+function parseZip(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  assert.ok(u8.length >= 22, 'ZIP shorter than EOCD');
+  const eocdOff = u8.length - 22;
+  assert.equal(dv.getUint32(eocdOff, true), 0x06054b50, 'Invalid EOCD signature');
+  const diskEntries = dv.getUint16(eocdOff + 8, true);
+  const totalEntries = dv.getUint16(eocdOff + 10, true);
+  assert.equal(diskEntries, totalEntries);
+  const cdSize = dv.getUint32(eocdOff + 12, true);
+  const cdOff = dv.getUint32(eocdOff + 16, true);
+  assert.equal(cdOff + cdSize, eocdOff, 'Central directory must end right at EOCD');
+
+  const dec = new TextDecoder();
+  const entries = [];
+  let pos = cdOff;
+  for (let i = 0; i < totalEntries; i++) {
+    assert.equal(dv.getUint32(pos, true), 0x02014b50, `Invalid CD header at entry ${i}`);
+    const flags = dv.getUint16(pos + 8, true);
+    const method = dv.getUint16(pos + 10, true);
+    const crc = dv.getUint32(pos + 16, true);
+    const compSize = dv.getUint32(pos + 20, true);
+    const uncompSize = dv.getUint32(pos + 24, true);
+    const nameLen = dv.getUint16(pos + 28, true);
+    const extraLen = dv.getUint16(pos + 30, true);
+    const commentLen = dv.getUint16(pos + 32, true);
+    const localOff = dv.getUint32(pos + 42, true);
+    const name = dec.decode(u8.subarray(pos + 46, pos + 46 + nameLen));
+
+    assert.equal(method, 0, 'Expected STORE compression method');
+    assert.equal(flags & 0x0800, 0x0800, 'Expected UTF-8 filename flag');
+    assert.equal(compSize, uncompSize, 'STORE compressed size must equal uncompressed size');
+
+    assert.equal(dv.getUint32(localOff, true), 0x04034b50, `Invalid local header at entry ${i}`);
+    assert.equal(dv.getUint32(localOff + 14, true), crc, `Local vs CD CRC mismatch at ${name}`);
+    assert.equal(dv.getUint32(localOff + 18, true), compSize);
+    assert.equal(dv.getUint32(localOff + 22, true), uncompSize);
+    const localNameLen = dv.getUint16(localOff + 26, true);
+    const localExtraLen = dv.getUint16(localOff + 28, true);
+    const localName = dec.decode(u8.subarray(localOff + 30, localOff + 30 + localNameLen));
+    assert.equal(localName, name, 'Local header filename must match central directory');
+
+    const dataStart = localOff + 30 + localNameLen + localExtraLen;
+    const data = u8.subarray(dataStart, dataStart + compSize);
+    assert.equal(crc32(data), crc, `CRC-32 mismatch for ${name}`);
+
+    entries.push({ name, data, size: uncompSize, crc });
+    pos += 46 + nameLen + extraLen + commentLen;
+  }
+  assert.equal(pos, cdOff + cdSize);
+  return entries;
+}
+
+/** Builds a synthetic RGB chart buffer with distinct left/center/right zones, yellow horizon, and magenta seam strips. */
+function makeSyntheticChartRaw(w, h) {
+  const buf = Buffer.alloc(w * h * 3);
+  const midY = Math.floor(h / 2);
+  const t1 = Math.floor(w / 3);
+  const t2 = Math.floor((2 * w) / 3);
+  for (let y = 0; y < h; y++) {
+    const horizon = y >= midY - 1 && y <= midY + 1;
+    for (let x = 0; x < w; x++) {
+      const idx = (y * w + x) * 3;
+      if (horizon) {
+        buf[idx] = 255; buf[idx + 1] = 230; buf[idx + 2] = 0;
+      } else if (Math.abs(x - t1) < 8 || Math.abs(x - t2) < 8) {
+        buf[idx] = 240; buf[idx + 1] = 0; buf[idx + 2] = 240;
+      } else if (x < t1) {
+        buf[idx] = 220; buf[idx + 1] = 40; buf[idx + 2] = 40;
+      } else if (x < t2) {
+        buf[idx] = 40; buf[idx + 1] = 200; buf[idx + 2] = 60;
+      } else {
+        buf[idx] = 40; buf[idx + 1] = 80; buf[idx + 2] = 230;
+      }
+    }
+  }
+  return buf;
+}
+
+test('buildZipParts produces zero-copy parts identical to buildZipArchive, handles subarrays and safe entry names', () => {
+  const backing = new Uint8Array([99, 99, 10, 20, 30, 40, 88, 88]);
+  const subarray = backing.subarray(2, 6); // [10, 20, 30, 40] with byteOffset = 2
+  const txt = new TextEncoder().encode('hello');
+
+  const input = [
+    { name: '../unsafe\\path//01-left.png', data: subarray },
+    { name: '02-right.png', data: txt },
+  ];
+  const parts = buildZipParts(input);
+  const archive = buildZipArchive(input);
+
+  // Concatenated parts must match buildZipArchive byte-for-byte
+  const totalLen = parts.reduce((sum, p) => sum + p.byteLength, 0);
+  assert.equal(totalLen, archive.byteLength);
+  const joined = new Uint8Array(totalLen);
+  let off = 0;
+  for (const p of parts) {
+    joined.set(p, off);
+    off += p.byteLength;
+  }
+  assert.deepEqual(joined, archive);
+
+  // Verify parsed ZIP integrity, safe entry names, and exact subarray payload bytes
+  const parsed = parseZip(archive);
+  assert.equal(parsed.length, 2);
+  assert.equal(parsed[0].name, 'unsafe/path/01-left.png');
+  assert.deepEqual(Array.from(parsed[0].data), [10, 20, 30, 40]);
+  assert.equal(parsed[1].name, '02-right.png');
+  assert.equal(new TextDecoder().decode(parsed[1].data), 'hello');
+
+  // Entry data parts are zero-copy references to input Uint8Arrays
+  assert.ok(parts.includes(subarray), 'buildZipParts should reference input data buffers without duplicating them');
+});
+
+test('Triple 48:9 ZIP export preserves monitor order, exact dimensions, bezel skip, horizon continuity, and flipH', async () => {
+  const imgW = 2880;
+  const imgH = 540;
+  const raw = makeSyntheticChartRaw(imgW, imgH);
+  const srcImg = sharp(raw, { raw: { width: imgW, height: imgH, channels: 3 } });
+
+  // 1. Triple 1080p with 48px bezel gap and flipH = true
+  const preset = resolveSplitterPreset('triple-1080p');
+  const layout = computeMultiSplitLayout({
+    imgW,
+    imgH,
+    monitors: preset.monitors.map((m, i) => ({ id: `m${i + 1}`, ...m })),
+    arrangement: preset.arrangement,
+    bezelGap: 48,
+    flipH: true,
+  });
+
+  const entries = [];
+  const names = [];
+  for (let i = 0; i < layout.monitors.length; i++) {
+    const mon = layout.monitors[i];
+    const left = Math.max(0, Math.min(imgW - 1, Math.round(mon.drawSx)));
+    const top = Math.max(0, Math.min(imgH - 1, Math.round(mon.src.sy)));
+    const width = Math.max(1, Math.min(imgW - left, Math.round(mon.src.sw)));
+    const height = Math.max(1, Math.min(imgH - top, Math.round(mon.src.sh)));
+    const pngBuf = await srcImg
+      .clone()
+      .extract({ left, top, width, height })
+      .flop() // flipH = true
+      .resize(mon.width, mon.height, { kernel: 'nearest' })
+      .png({ compressionLevel: 1 })
+      .toBuffer();
+    const name = `0${i + 1}-${mon.label.toLowerCase()}-chart-${mon.width}x${mon.height}.png`;
+    names.push(name);
+    entries.push({ name, data: new Uint8Array(pngBuf.buffer, pngBuf.byteOffset, pngBuf.byteLength) });
+  }
+  entries.push({ name: 'how-to-set-wallpaper.txt', data: new TextEncoder().encode(buildHowToSetWallpaperTxt(names)) });
+
+  const zip = buildZipArchive(entries);
+  const parsed = parseZip(zip);
+
+  assert.deepEqual(
+    parsed.map((e) => e.name),
+    [
+      '01-left-chart-1920x1080.png',
+      '02-center-chart-1920x1080.png',
+      '03-right-chart-1920x1080.png',
+      'how-to-set-wallpaper.txt',
+    ],
+  );
+
+  // Decode each PNG from the ZIP and verify exact 1920x1080 dimensions + flipped zones (Blue, Green, Red) + yellow horizon
+  const expectedZones = [
+    [40, 80, 230], // flipped Left = original Right (Blue)
+    [40, 200, 60], // flipped Center = original Center (Green)
+    [220, 40, 40], // flipped Right = original Left (Red)
+  ];
+  for (let i = 0; i < 3; i++) {
+    const { data, info } = await sharp(Buffer.from(parsed[i].data)).raw().toBuffer({ resolveWithObject: true });
+    assert.equal(info.width, 1920);
+    assert.equal(info.height, 1080);
+    const sample = (x, y) => {
+      const o = (y * info.width + x) * info.channels;
+      return [data[o], data[o + 1], data[o + 2]];
+    };
+    assert.deepEqual(sample(960, 270), expectedZones[i], `Zone color mismatch on monitor ${i + 1}`);
+    assert.deepEqual(sample(960, 540), [255, 230, 0], `Yellow horizon misaligned on monitor ${i + 1}`);
+    // Seam edges must skip the magenta bezel marker strip
+    assert.notDeepEqual(sample(1919, 270), [240, 0, 240], `Right seam leaked bezel strip on monitor ${i + 1}`);
+    assert.notDeepEqual(sample(0, 270), [240, 0, 240], `Left seam leaked bezel strip on monitor ${i + 1}`);
+  }
+  const readme = new TextDecoder().decode(parsed[3].data);
+  for (const n of names) assert.ok(readme.includes(n), `README missing ${n}`);
+});
+
+test('applyDragDeltaToPan drags in the natural direction when flipH is true and crop rects stay strictly within bounds', () => {
+  const preset = resolveCropperPreset('dual-32x9-1440p');
+  const flipped = computeMultiScreenCropLayout({
+    imgW: 5120,
+    imgH: 1440,
+    screens: preset.screens,
+    zoom: 200,
+    panX: 0,
+    panY: 0,
+    flipH: true,
+  });
+
+  // Dragging image RIGHT (+80 px) must pull the mirrored left side into view (decrease panX, increase finalSx)
+  const afterDragRight = applyDragDeltaToPan(flipped, 80, 0, 2);
+  assert.ok(
+    afterDragRight.panX < flipped.panX,
+    `Expected dragging right with flipH=true to decrease panX (< 0), got ${afterDragRight.panX}`,
+  );
+
+  const afterLayout = computeMultiScreenCropLayout({
+    imgW: 5120,
+    imgH: 1440,
+    screens: preset.screens,
+    zoom: 200,
+    panX: afterDragRight.panX,
+    panY: afterDragRight.panY,
+    flipH: true,
+  });
+  assert.ok(
+    afterLayout.screens[0].src.sx > flipped.screens[0].src.sx,
+    'Dragging right on a flipped image must move source crop window toward the right side of original (left side of mirror)',
+  );
+
+  // Strict bounds check on awkward odd source dimensions & extreme pan (+100 / -100)
+  for (const panX of [-100, 0, 100]) {
+    for (const panY of [-100, 0, 100]) {
+      for (const flipH of [false, true]) {
+        const odd = computeMultiScreenCropLayout({
+          imgW: 3841,
+          imgH: 2161,
+          screens: resolveCropperPreset('triple-48x9-1440p').screens,
+          zoom: 137,
+          panX,
+          panY,
+          flipH,
+        });
+        for (const s of odd.screens) {
+          assert.ok(s.src.sx >= 0 && s.src.sy >= 0, 'Crop origin must be >= 0');
+          assert.ok(s.src.sx + s.src.sw <= 3841, `Crop sx+sw (${s.src.sx + s.src.sw}) exceeded imgW (3841)`);
+          assert.ok(s.src.sy + s.src.sh <= 2161, `Crop sy+sh (${s.src.sy + s.src.sh}) exceeded imgH (2161)`);
+        }
+      }
+    }
+  }
+});
+
+test('computeSafeSpanCanvasSize caps oversized 4-screen span canvases proportionally within browser limits', () => {
+  // Normal Triple 1080p (5760x1080) & Triple 4K (11520x2160) remain untouched at scale 1
+  const t4k = computeSafeSpanCanvasSize(11520, 2160);
+  assert.deepEqual(t4k, { width: 11520, height: 2160, scale: 1, capped: false });
+
+  // Oversized 4x 5120x2160 (20480x2160) exceeds MAX_IMAGE_EDGE_PX (16384) -> proportionally scaled down
+  const huge = computeSafeSpanCanvasSize(20480, 2160);
+  assert.equal(huge.capped, true);
+  assert.ok(huge.width <= MAX_IMAGE_EDGE_PX);
+  assert.ok(huge.width * huge.height <= MAX_IMAGE_TOTAL_PIXELS);
+  assert.ok(Math.abs(huge.width / huge.height - 20480 / 2160) < 0.02, 'Aspect ratio must be preserved');
+
+  // Extreme pixel count (12000x8000 = 96 MP > 80 MP) -> capped within total pixel budget
+  const hugeArea = computeSafeSpanCanvasSize(12000, 8000);
+  assert.equal(hugeArea.capped, true);
+  assert.ok(hugeArea.width * hugeArea.height <= MAX_IMAGE_TOTAL_PIXELS);
+});
+
+test('ObjectUrlManager staged uploads preserve active URL on failed/corrupt upload and revoke all on cleanup', () => {
+  const origCreate = URL.createObjectURL;
+  const origRevoke = URL.revokeObjectURL;
+  let seq = 0;
+  const active = new Set();
+  const revoked = [];
+  URL.createObjectURL = () => {
+    const u = `blob:staged/${++seq}`;
+    active.add(u);
+    return u;
+  };
+  URL.revokeObjectURL = (u) => {
+    active.delete(u);
+    revoked.push(u);
+  };
+
+  try {
+    const mgr = createObjectUrlManager();
+    // 1. Valid upload A is staged and committed
+    const uA = mgr.stage(new Blob(['valid-a']), 'upload');
+    mgr.commit(uA, 'upload');
+    assert.ok(active.has(uA));
+
+    // 2. Corrupt upload B is staged and fails -> discarded; uA MUST remain alive!
+    const uB = mgr.stage(new Blob(['corrupt-b']), 'upload');
+    assert.ok(active.has(uA), 'Staging a new upload must not revoke the currently committed URL');
+    assert.ok(active.has(uB));
+    mgr.discard(uB, 'upload');
+    assert.ok(!active.has(uB), 'Discarded staged URL must be revoked');
+    assert.ok(active.has(uA), 'Previously committed URL must stay alive after a failed upload');
+
+    // 3. Rapid double-stage: C superseded by D before commit -> C revoked immediately, A still alive until D commits
+    const uC = mgr.stage(new Blob(['slow-c']), 'upload');
+    const uD = mgr.stage(new Blob(['fast-d']), 'upload');
+    assert.ok(!active.has(uC), 'Superseded staged URL must be revoked immediately');
+    assert.ok(active.has(uA), 'Committed URL stays alive until replacement commits');
+    assert.ok(active.has(uD));
+    mgr.commit(uD, 'upload');
+    assert.ok(!active.has(uA), 'Old committed URL must be revoked once replacement commits');
+    assert.deepEqual(Array.from(active), [uD]);
+
+    // 4. revokeAll cleans both committed and any pending staged URL
+    const uE = mgr.stage(new Blob(['inflight-e']), 'upload');
+    assert.equal(active.size, 2);
+    mgr.revokeAll();
+    assert.equal(active.size, 0);
+    assert.ok(revoked.includes(uD) && revoked.includes(uE));
+  } finally {
+    URL.createObjectURL = origCreate;
+    URL.revokeObjectURL = origRevoke;
+  }
+});
+
+test('triggerSafeBlobDownload cleans up repeated downloads via timer and immediate pagehide flush without leaks', async () => {
+  const origCreate = URL.createObjectURL;
+  const origRevoke = URL.revokeObjectURL;
+  const origDoc = globalThis.document;
+  const origWin = globalThis.window;
+
+  let seq = 0;
+  const active = new Set();
+  const clicks = [];
+  URL.createObjectURL = () => {
+    const u = `blob:dl/${++seq}`;
+    active.add(u);
+    return u;
+  };
+  URL.revokeObjectURL = (u) => {
+    active.delete(u);
+  };
+
+  let throwOnClick = false;
+  globalThis.window = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  globalThis.document = {
+    body: { appendChild() {} },
+    createElement() {
+      return {
+        href: '',
+        download: '',
+        click() {
+          clicks.push(this.download);
+          if (throwOnClick) throw new Error('simulated click error');
+        },
+        remove() {},
+      };
+    },
+  };
+
+  try {
+    // 3 repeated downloads with short revoke delay -> all 3 revoke automatically
+    triggerSafeBlobDownload(new Blob(['1']), 'pack-1.zip', 25);
+    triggerSafeBlobDownload(new Blob(['2']), 'pack-2.zip', 25);
+    triggerSafeBlobDownload(new Blob(['3']), 'pack-3.zip', 25);
+    assert.equal(active.size, 3);
+    assert.deepEqual(clicks, ['pack-1.zip', 'pack-2.zip', 'pack-3.zip']);
+
+    await new Promise((r) => setTimeout(r, 60));
+    assert.equal(active.size, 0, 'All repeated download ObjectURLs must be revoked after timeout');
+
+    // Immediate flush (pagehide) revokes long-lived pending download URLs cleanly
+    triggerSafeBlobDownload(new Blob(['4']), 'pack-4.zip', 60_000);
+    triggerSafeBlobDownload(new Blob(['5']), 'pack-5.zip', 60_000);
+    assert.equal(active.size, 2);
+    revokePendingDownloadUrls();
+    assert.equal(active.size, 0, 'revokePendingDownloadUrls must immediately release all pending download URLs');
+
+    // Even if a.click() throws, URL is still tracked and cleaned up
+    throwOnClick = true;
+    assert.throws(() => triggerSafeBlobDownload(new Blob(['6']), 'pack-6.zip', 60_000));
+    assert.equal(active.size, 1);
+    revokePendingDownloadUrls();
+    assert.equal(active.size, 0);
+  } finally {
+    revokePendingDownloadUrls();
+    URL.createObjectURL = origCreate;
+    URL.revokeObjectURL = origRevoke;
+    globalThis.document = origDoc;
+    globalThis.window = origWin;
+  }
+});
+
+test('Splitter, Cropper, Lock-Screen, and Pixel Preview scripts enforce staged uploads, zero-copy ZIP parts, and leak guards', () => {
+  for (const rel of ['src/scripts/dual-splitter.ts', 'src/scripts/custom-cropper.ts', 'src/scripts/lock-screen-preview.ts']) {
+    const src = read(rel);
+    assert.ok(src.includes('buildZipParts'), `${rel} should use buildZipParts to avoid 2x ZIP RAM duplication`);
+    assert.ok(src.includes('triggerSafeBlobDownload'), `${rel} should use triggerSafeBlobDownload for tracked download URL cleanup`);
+    assert.ok(src.includes('.stage(') && src.includes('.commit(') && src.includes('.discard('), `${rel} must use staged ObjectURL lifecycle so failed uploads never revoke active photo`);
+  }
+
+  const pixelSrc = read('src/scripts/pixel-preview.ts');
+  assert.ok(pixelSrc.includes('pagehide'), 'pixel-preview.ts must clean up active Blob URLs on pagehide');
+  assert.ok(pixelSrc.includes("image.src = ''") || pixelSrc.includes('removeAttribute'), 'pixel-preview.ts should clear decoded img src on cleanup');
+});

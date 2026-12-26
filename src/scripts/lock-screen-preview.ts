@@ -15,13 +15,15 @@ import {
   type LockScreenPreset,
   type LockScreenPreviewMode,
 } from '../lib/lock-screen-math';
-import { buildZipArchive } from '../lib/tools-math';
+import { buildZipParts } from '../lib/tools-math';
 import { paintWithFilter } from '../lib/canvas-filter';
 import {
   createObjectUrlManager,
+  releaseCanvas,
   sanitizeDownloadFilename,
   sanitizeSafeUrl,
   sanitizeSlugParam,
+  triggerSafeBlobDownload,
   validateDecodedImageDimensions,
   validateLocalImageFile,
 } from '../lib/tool-hardening';
@@ -80,6 +82,9 @@ if (root) {
 
   let currentImage: HTMLImageElement | null = null;
   let currentName = 'lock-screen-wallpaper';
+  let currentSlug = '';
+  let currentIsLocal = false;
+  let pendingImg: HTMLImageElement | null = null;
   let recommendedDimmerPct = 0;
   let exporting = false;
   let loadSeq = 0;
@@ -108,9 +113,25 @@ if (root) {
     im: HTMLImageElement,
     w: number,
     h: number,
-    opts: { applyDimmer: boolean; blurPx: number; dimPct: number },
+    opts: {
+      applyDimmer: boolean;
+      blurPx: number;
+      dimPct: number;
+      zoom?: number;
+      panX?: number;
+      panY?: number;
+      topDimmer?: number;
+    },
   ) => {
-    const crop = computeCoverCrop(im.naturalWidth, im.naturalHeight, w, h, zoomPct, panX, panY);
+    const crop = computeCoverCrop(
+      im.naturalWidth,
+      im.naturalHeight,
+      w,
+      h,
+      opts.zoom ?? zoomPct,
+      opts.panX ?? panX,
+      opts.panY ?? panY,
+    );
     ctx.save();
     ctx.fillStyle = '#050507';
     ctx.fillRect(0, 0, w, h);
@@ -131,7 +152,7 @@ if (root) {
       ctx.fillRect(0, 0, w, h);
     }
     if (opts.applyDimmer) {
-      drawTopClockDimmer(ctx, w, h, topDimmerPct);
+      drawTopClockDimmer(ctx, w, h, opts.topDimmer ?? topDimmerPct);
     }
     ctx.restore();
   };
@@ -379,64 +400,89 @@ if (root) {
     }
   };
 
-  const renderExportBlob = async (variant: 'lock' | 'home'): Promise<Blob | null> => {
-    if (!currentImage) return null;
+  interface ExportSnapshot {
+    img: HTMLImageElement;
+    preset: LockScreenPreset;
+    name: string;
+    zoom: number;
+    panX: number;
+    panY: number;
+    topDimmer: number;
+    homeBlur: number;
+    homeDim: number;
+  }
+
+  const renderExportBlob = async (variant: 'lock' | 'home', snap: ExportSnapshot): Promise<Blob | null> => {
     const out = document.createElement('canvas');
-    out.width = preset.width;
-    out.height = preset.height;
+    out.width = snap.preset.width;
+    out.height = snap.preset.height;
     try {
       const ctx = out.getContext('2d');
       if (!ctx) return null;
       if (variant === 'lock') {
-        drawWallpaperBase(ctx, currentImage, preset.width, preset.height, {
+        drawWallpaperBase(ctx, snap.img, snap.preset.width, snap.preset.height, {
           applyDimmer: true,
           blurPx: 0,
           dimPct: 0,
+          zoom: snap.zoom,
+          panX: snap.panX,
+          panY: snap.panY,
+          topDimmer: snap.topDimmer,
         });
       } else {
-        drawWallpaperBase(ctx, currentImage, preset.width, preset.height, {
+        drawWallpaperBase(ctx, snap.img, snap.preset.width, snap.preset.height, {
           applyDimmer: false,
-          blurPx: homeBlurPx,
-          dimPct: homeDimPct,
+          blurPx: snap.homeBlur,
+          dimPct: snap.homeDim,
+          zoom: snap.zoom,
+          panX: snap.panX,
+          panY: snap.panY,
+          topDimmer: snap.topDimmer,
         });
       }
       return await new Promise<Blob | null>((resolve) => out.toBlob(resolve, 'image/png'));
     } finally {
-      out.width = 0;
-      out.height = 0;
+      releaseCanvas(out);
     }
-  };
-
-  const triggerDownload = (blob: Blob, filename: string) => {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
   };
 
   const setExportBusy = (busy: boolean) => {
     exporting = busy;
-    if (dlLockBtn) dlLockBtn.disabled = busy;
-    if (dlHomeBtn) dlHomeBtn.disabled = busy;
-    if (dlZipBtn) dlZipBtn.disabled = busy;
+    const disabled = busy || !currentImage || !currentImage.naturalWidth;
+    if (dlLockBtn) dlLockBtn.disabled = disabled;
+    if (dlHomeBtn) dlHomeBtn.disabled = disabled;
+    if (dlZipBtn) dlZipBtn.disabled = disabled;
+  };
+
+  const snapshotExport = (): ExportSnapshot | null => {
+    if (!currentImage || !currentImage.complete || !currentImage.naturalWidth) return null;
+    return {
+      img: currentImage,
+      preset,
+      name: currentName,
+      zoom: zoomPct,
+      panX,
+      panY,
+      topDimmer: topDimmerPct,
+      homeBlur: homeBlurPx,
+      homeDim: homeDimPct,
+    };
   };
 
   const handleSingleExport = async (variant: 'lock' | 'home') => {
-    if (!currentImage || exporting) return;
+    if (exporting) return;
+    const snap = snapshotExport();
+    if (!snap) return;
     setExportBusy(true);
     const label = variant === 'lock' ? 'Lock Screen' : 'Blurred Home Screen';
-    if (statusEl) statusEl.textContent = `Rendering native ${preset.width}×${preset.height} ${label} PNG…`;
+    if (statusEl) statusEl.textContent = `Rendering native ${snap.preset.width}×${snap.preset.height} ${label} PNG…`;
     try {
-      const blob = await renderExportBlob(variant);
+      const blob = await renderExportBlob(variant, snap);
       if (!blob) throw new Error('Canvas export failed');
       const suffix = variant === 'lock' ? 'lock-screen' : 'home-screen-blur';
-      const fileName = `${currentName}-${preset.id}-${suffix}.png`;
-      triggerDownload(blob, fileName);
-      if (statusEl) statusEl.textContent = `Downloaded ${fileName} (${preset.width}×${preset.height} PNG).`;
+      const fileName = `${snap.name}-${snap.preset.id}-${suffix}.png`;
+      triggerSafeBlobDownload(blob, fileName, 4000);
+      if (statusEl) statusEl.textContent = `Downloaded ${fileName} (${snap.preset.width}×${snap.preset.height} PNG).`;
       win.whToast?.(`Saved ${label} PNG`);
     } catch {
       if (statusEl) statusEl.textContent = 'Export failed. Try a smaller image or reload.';
@@ -446,25 +492,26 @@ if (root) {
   };
 
   const handleZipExport = async () => {
-    if (!currentImage || exporting) return;
+    if (exporting) return;
+    const snap = snapshotExport();
+    if (!snap) return;
     setExportBusy(true);
-    if (statusEl) statusEl.textContent = `Packaging Lock + Home Screen ZIP (${preset.width}×${preset.height})…`;
+    if (statusEl) statusEl.textContent = `Packaging Lock + Home Screen ZIP (${snap.preset.width}×${snap.preset.height})…`;
     try {
-      const lockBlob = await renderExportBlob('lock');
-      const homeBlob = await renderExportBlob('home');
+      const lockBlob = await renderExportBlob('lock', snap);
+      const homeBlob = await renderExportBlob('home', snap);
       if (!lockBlob || !homeBlob) throw new Error('Canvas export failed');
       const lockBytes = new Uint8Array(await lockBlob.arrayBuffer());
       const homeBytes = new Uint8Array(await homeBlob.arrayBuffer());
-      const howToBytes = new TextEncoder().encode(buildLockScreenHowToTxt(preset));
-      const zipBytes = buildZipArchive([
+      const howToBytes = new TextEncoder().encode(buildLockScreenHowToTxt(snap.preset));
+      const zipParts = buildZipParts([
         { name: '01-lock-screen.png', data: lockBytes },
         { name: '02-home-screen-blur.png', data: homeBytes },
         { name: 'HOW-TO-SET.txt', data: howToBytes },
       ]);
-      const zipBuffer = zipBytes.buffer.slice(zipBytes.byteOffset, zipBytes.byteOffset + zipBytes.byteLength) as ArrayBuffer;
-      const zipBlob = new Blob([zipBuffer], { type: 'application/zip' });
-      const fileName = `${currentName}-${preset.id}-lock-home-pair.zip`;
-      triggerDownload(zipBlob, fileName);
+      const zipBlob = new Blob(zipParts as BlobPart[], { type: 'application/zip' });
+      const fileName = `${snap.name}-${snap.preset.id}-lock-home-pair.zip`;
+      triggerSafeBlobDownload(zipBlob, fileName, 4000);
       if (statusEl) statusEl.textContent = `Downloaded ${fileName} (Lock + Home PNGs + guide).`;
       win.whToast?.('Saved Lock + Home Screen ZIP');
     } catch {
@@ -474,38 +521,70 @@ if (root) {
     }
   };
 
+  const syncPickButtons = (slug: string) => {
+    pickBtns.forEach((b) => b.setAttribute('aria-pressed', String(!currentIsLocal && b.dataset.lsPick === slug)));
+  };
+
+  const cancelPendingImage = () => {
+    if (!pendingImg) return;
+    pendingImg.onload = null;
+    pendingImg.onerror = null;
+    pendingImg.src = '';
+    pendingImg = null;
+  };
+
   const loadSource = (src: string, label: string, slugName: string, isLocal = false) => {
     const safeSrc = sanitizeSafeUrl(src, { allowBlob: isLocal });
     if (!safeSrc) {
+      if (isLocal && src) urlManager.discard(src, 'upload');
+      syncPickButtons(currentSlug);
       if (statusEl) statusEl.textContent = 'Blocked invalid image URL.';
       return;
     }
+    cancelPendingImage();
     const seq = ++loadSeq;
     if (statusEl) statusEl.textContent = `Loading “${label}”…`;
     const im = new Image();
-    im.crossOrigin = 'anonymous';
+    pendingImg = im;
+    if (!isLocal) im.crossOrigin = 'anonymous';
     im.onload = () => {
-      if (seq !== loadSeq) return;
+      if (pendingImg === im) pendingImg = null;
+      if (seq !== loadSeq) {
+        if (isLocal) urlManager.discard(safeSrc, 'upload');
+        return;
+      }
       const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
       if (!dimCheck.ok) {
-        if (isLocal) urlManager.revokeSlot('upload');
+        if (isLocal) urlManager.discard(safeSrc, 'upload');
+        syncPickButtons(currentSlug);
         if (statusEl) statusEl.textContent = dimCheck.reason;
         return;
       }
+      if (isLocal) {
+        urlManager.commit(safeSrc, 'upload');
+      } else {
+        urlManager.revokeSlot('upload');
+      }
       currentImage = im;
+      currentIsLocal = isLocal;
+      currentSlug = isLocal ? '' : slugName;
       setToolWallpaper(isLocal ? undefined : slugName, im.naturalHeight > im.naturalWidth);
       currentName = sanitizeDownloadFilename(slugName, 'lock-screen-wallpaper');
-      if (!isLocal) urlManager.revokeSlot('upload');
+      syncPickButtons(currentSlug);
       zoomPct = 100;
       panX = 0;
       panY = 0;
       if (sourceMetaEl) sourceMetaEl.textContent = `${label} · ${im.naturalWidth}×${im.naturalHeight} → ${preset.width}×${preset.height}`;
       if (statusEl) statusEl.textContent = 'Drag the preview to move the picture. Nothing is uploaded.';
+      setExportBusy(exporting);
       renderPreview();
     };
     im.onerror = () => {
+      if (pendingImg === im) pendingImg = null;
+      if (isLocal) urlManager.discard(safeSrc, 'upload');
       if (seq !== loadSeq) return;
-      if (isLocal) urlManager.revokeSlot('upload');
+      syncPickButtons(currentSlug);
+      setExportBusy(exporting);
       if (statusEl) statusEl.textContent = 'Could not load image. Try uploading a local PNG, JPG, or WebP.';
     };
     im.src = safeSrc;
@@ -517,8 +596,7 @@ if (root) {
       if (statusEl) statusEl.textContent = check.reason;
       return;
     }
-    const url = urlManager.replace(file, 'upload');
-    pickBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    const url = urlManager.stage(file, 'upload');
     const cleanName = sanitizeDownloadFilename(check.safeName, 'lock-screen');
     loadSource(url, check.safeName, cleanName, true);
   };
