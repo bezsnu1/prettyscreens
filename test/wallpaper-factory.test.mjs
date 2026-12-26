@@ -9,11 +9,13 @@ import sharp from 'sharp';
 import {
   buildPrettyScreensDraft,
   prepareDripBatch,
+  productionHold,
   selectDripCandidates,
   validatePrettyScreensDraft,
 } from '../scripts/wallpaper-factory/prepare_drip_batch.mjs';
 import {
   buildManifestRecord,
+  FACTORY_FORMATS,
   checkManifestDeduplication,
   classifyFactoryDimensions,
   inspectFactoryWallpaper,
@@ -403,6 +405,15 @@ describe('Wallpaper Factory — 4K/5K/8K Upscaling & Packaging Pipeline', () => 
 });
 
 describe('Wallpaper Factory — Drip-Feed Batch Importer & SEO Validator', () => {
+  it('holds pilots, missing measurements, false PASS records and extreme enlargements', () => {
+    const ok = {format:'dual_32_9',width:5120,height:1440,sha256:'example',qa_status:'PASS',sharpness_lap:18,sharpness_hf:.53};
+    assert.equal(productionHold(ok), null);
+    for (const bad of [{width:1344,height:378},{qa_status:'WARN'},{qa_status:'FAIL'},{sharpness_lap:3},
+      {sharpness_hf:.4},{sharpness_hf:undefined},{scale_factor:3.81},{upscale_engine:'legacy'}]) {
+      assert.ok(productionHold({...ok,...bad}));
+    }
+  });
+
   it('excludes FAIL, retired, live, and queued duplicates while diversity-mixing formats & categories', () => {
     const records = [
       { slug: 'fail-one', sha256: 'sha-fail', format: 'desktop_16_9', qa_status: 'FAIL', color_family: 'blue' },
@@ -416,6 +427,10 @@ describe('Wallpaper Factory — Drip-Feed Batch Importer & SEO Validator', () =>
       { slug: 'dup-sha-copy', sha256: 'sha-1', format: 'desktop_16_9', qa_status: 'PASS', color_family: 'blue' },
     ];
 
+    for (const record of records) {
+      Object.assign(record, FACTORY_FORMATS[record.format].prodTarget, {sharpness_lap: 18});
+      record.sharpness_hf ??= 0.53;
+    }
     const { selected, skipped } = selectDripCandidates(records, {
       count: 4,
       liveIndex: { slugs: new Set(['already-live']), retired: new Set(['already-retired']), titles: new Set(), descriptions: new Set(), descWordSets: [] },
@@ -476,12 +491,14 @@ describe('Wallpaper Factory — Drip-Feed Batch Importer & SEO Validator', () =>
       const records = [];
       const metadata = [];
       for (let i = 0; i < 12; i++) {
-        const [format, width, height, category] = formats[i % formats.length];
+        const [format, , , category] = formats[i % formats.length];
+        const {width,height} = FACTORY_FORMATS[format].prodTarget;
         const slug = 'test-' + category + '-textured-geometric-composition-' + i;
         const file = slug + '.png';
-        const bytes = await makeTexturedPng(width, height, { seed: i + 1 });
+        const bytes = await sharp(await makeTexturedPng(160, 90, { seed: i + 1 }))
+          .resize(width, height, {fit:'fill', kernel:'nearest'}).png({compressionLevel:1}).toBuffer();
         await fs.writeFile(path.join(tmpDir, file), bytes);
-        records.push({ slug, file, width, height, format, qa_status: 'PASS', sha256: crypto.createHash('sha256').update(bytes).digest('hex') });
+        records.push({ slug, file, width, height, format, qa_status: 'PASS', sharpness_lap: 19, sharpness_hf: 0.55, sha256: crypto.createHash('sha256').update(bytes).digest('hex') });
         metadata.push({ file, slug, category });
       }
       await fs.writeFile(manifestPath, records.map((r) => JSON.stringify(r)).join('\n') + '\n');

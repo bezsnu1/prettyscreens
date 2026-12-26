@@ -30,7 +30,10 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CONTENT_DIR, ROOT, selectDownloadPresets, slugify } from '../lib.mjs';
 import { signatureDistanceDetail } from '../similar-check.mjs';
-import { DEFAULT_MANIFEST_PATH, loadManifest } from './qa_check.mjs';
+import { createHash } from 'node:crypto';
+import sharp from 'sharp';
+import { THRESHOLDS } from '../qa-wallpaper.mjs';
+import { DEFAULT_MANIFEST_PATH, loadManifest, classifyFactoryDimensions } from './qa_check.mjs';
 
 const THIS_DIR = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_TAXONOMY_PATH = path.join(THIS_DIR, 'wallpaper_taxonomy.json');
@@ -486,6 +489,20 @@ export function validatePrettyScreensDraft(draft) {
   return { valid: errors.length === 0, errors };
 }
 
+/** Return a review reason for any master that is not ready to queue. */
+export function productionHold(rec) {
+  if (rec.qa_status !== 'PASS') return 'QA review required (' + (rec.qa_status || 'unchecked') + ')';
+  if (!rec.sha256 || !rec.format || !Number.isInteger(rec.width) || !Number.isInteger(rec.height)) return 'Missing file identity or dimensions';
+  const size = classifyFactoryDimensions(rec.width, rec.height, { expectedFormat: rec.format });
+  if (size.status !== 'PASS' || !size.meetsProductionMaster) return size.reason || 'Below production dimensions';
+  // Older package records sometimes reported PASS even when measured detail was weak.
+  if (!(rec.sharpness_lap >= THRESHOLDS.sharpness.topLapWarn && rec.sharpness_hf >= THRESHOLDS.sharpness.hfRatioWarn)) {
+    return 'Inspect detail at 100% (weak or missing sharpness measurements)';
+  }
+  if (rec.scale_factor > 2 || (rec.upscale_engine && !rec.scale_factor)) return 'Verify original resolution before using this upscale';
+  return null;
+}
+
 /**
  * Scores and selects up to `count` approved candidates with strict dedup + diversity mixing.
  */
@@ -506,8 +523,9 @@ export function selectDripCandidates(
   const seenSha = new Set();
 
   for (const rec of manifestRecords) {
-    if (rec.qa_status === 'FAIL') {
-      skipped.push({ slug: rec.slug, reason: 'qa_status is FAIL' });
+    const hold = productionHold(rec);
+    if (hold) {
+      skipped.push({slug: rec.slug, reason: hold});
       continue;
     }
     if (rec.sha256 && (queuedState.sha256s.has(rec.sha256) || seenSha.has(rec.sha256))) {
@@ -535,7 +553,7 @@ export function selectDripCandidates(
 
     // Composite priority score: catalog gap + QA quality + AMOLED precision
     let score = 0;
-    score += rec.qa_status === 'PASS' ? 30 : 10;
+    score += 30;
     score += FORMAT_PRIORITY_SCORE[rec.format] ?? 10;
     score += CATEGORY_PRIORITY_SCORE[siteCat] ?? 10;
     if (Number(rec.sharpness_hf) >= 0.52) score += 10;
@@ -644,7 +662,32 @@ export async function prepareDripBatch(options = {}) {
   const liveIndex = await loadLiveCatalogIndex({ contentDir, retiredPath });
   const queuedState = await loadQueuedState(stateFile);
 
-  const { selected, skipped } = selectDripCandidates(manifestRecords, {
+  // Do not stage a different file under a previously approved name.
+  const unavailable = [];
+  const verified = [];
+  for (const rec of manifestRecords) {
+    if (!sourceDir || productionHold(rec)) {
+      verified.push(rec);
+      continue;
+    }
+    const filename = rec.file || rec.slug + '.webp';
+    const base = path.resolve(sourceDir);
+    let ok = false;
+    for (const name of new Set([filename,path.basename(filename)])) {
+      const file = path.resolve(base,name);
+      if (!file.startsWith(base + path.sep)) continue;
+      const bytes = await fs.readFile(file).catch(() => null);
+      if (!bytes || createHash('sha256').update(bytes).digest('hex') !== rec.sha256) continue;
+      const meta = await sharp(bytes).metadata().catch(() => null);
+      if (meta?.width === rec.width && meta.height === rec.height) {
+        verified.push({...rec, file:name});
+        ok = true;
+        break;
+      }
+    }
+    if (!ok) unavailable.push({slug:rec.slug, reason:'Missing master or changed file. Run QA again.'});
+  }
+  const { selected, skipped } = selectDripCandidates(verified, {
     count,
     maxPerCategory,
     taxonomyById,
@@ -654,6 +697,7 @@ export async function prepareDripBatch(options = {}) {
     queuedState,
   });
 
+  skipped.push(...unavailable);
   const usedBatch = { slugs: new Set(), titles: new Set(), descriptions: new Set() };
   const drafts = [];
   const validationErrors = [];

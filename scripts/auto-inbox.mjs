@@ -107,7 +107,7 @@ export async function processInboxBatch(files, opts = {}) {
         force: false,
       });
       if (qa.status === 'WARN') {
-        logger.warn(`  ⚠ QA WARN: ${qa.reasons.join('; ')}`);
+        throw new Error('Review required before import: ' + qa.reasons.join('; '));
       }
 
       const meta = await describeFn(full, await existingCategoriesFn());

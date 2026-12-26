@@ -60,7 +60,8 @@ export async function runProcessImage(argv) {
   if (report.status === 'FAIL' && force) {
     console.warn(`⚠ --force specified: bypassing quality gate FAIL for ${path.basename(input)}: ${report.reasons.join('; ')}`);
   } else if (report.status === 'WARN') {
-    console.warn(`⚠ Quality gate WARN for ${path.basename(input)}: ${report.reasons.join('; ')}`);
+    console.warn('Manual review required for ' + path.basename(input) + ': ' + report.reasons.join('; '));
+    if (!force) return 1;
   }
 
   const { jsonPath, data } = await processImage(input, slug);

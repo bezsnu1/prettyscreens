@@ -57,6 +57,7 @@ import { analyzeSharpness } from '../qa-wallpaper.mjs';
 import { computeSignature } from '../similar-check.mjs';
 import {
   FACTORY_FORMATS,
+  inspectFactoryWallpaper,
   appendManifestRecords,
   loadManifest,
   measureFactoryAmoled,
@@ -724,7 +725,14 @@ export async function packageWallpaper(inputOrTiles, options = {}) {
   const sha256 = crypto.createHash('sha256').update(masterWebpBytes).digest('hex');
   const analysis = await analyzePackagedMaster(masterWebpBytes, { isAmoled });
 
+  // Check the final encoded pixels, including borders, composition and color.
+  const finalQA = await inspectFactoryWallpaper(path.join(pkgDir, masterWebpName), {format:formatCode, amoled:isAmoled});
+  const qaStatus = finalQA.status === 'PASS' && up.scaleFactor > 2 ? 'WARN' : finalQA.status;
+  const qaReasons = [...finalQA.reasons];
+  if (up.scaleFactor > 2) qaReasons.push('Inspect at actual pixels before using an enlargement above 2x');
   const packageMeta = {
+    qa_status: qaStatus,
+    qa_reasons: qaReasons,
     schema_version: '2.0.0',
     packaged_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
     slug,
@@ -774,7 +782,11 @@ export async function packageWallpaper(inputOrTiles, options = {}) {
       height: targetH,
       bytes: masterWebpBytes.length,
       sha256,
-      qa_status: analysis.sharpness.status === 'FAIL' ? 'WARN' : 'PASS',
+      qa_status: qaStatus,
+      qa_reasons: qaReasons,
+      scale_factor: up.scaleFactor,
+      source_width: srcMeta.width,
+      source_height: srcMeta.height,
       sharpness_lap: analysis.sharpness.top_lap,
       sharpness_hf: analysis.sharpness.hf_ratio,
       amoled_exact_zero_pct: analysis.amoled_score.exact_zero_black_pct,
