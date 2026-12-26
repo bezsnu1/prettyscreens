@@ -6,7 +6,7 @@ import { pickPrimaryImageDownload } from '../lib/image-seo';
 import { SPLITTER_PRESETS, resolveSplitterPreset } from '../lib/tools-math';
 import {
   SPLITTER_PICKER_CATEGORIES,
-  classicOrder, previewName,
+  classicOrder, previewName, pickerSrcSet,
   resolveSplitterPool,
   type SplitterPickerCategory,
 } from '../lib/splitter-pool';
@@ -547,7 +547,7 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
           aria-label={`Load ${p.title} (${p.width}×${p.height}) into splitter`}
           title={`${p.title} (${p.width}×${p.height})`}
         >
-          <img src={p.thumb} alt={p.title} width="320" height="110" loading="lazy" decoding="async" />
+          <img src={p.thumb} srcset={pickerSrcSet(p) || undefined} alt={p.title} width="320" height="110" loading="lazy" decoding="async" />
           <span class="split-pick-name">{previewName(p)}</span>
         </button>
       ))}

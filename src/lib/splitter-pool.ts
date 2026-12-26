@@ -30,6 +30,14 @@ export interface SplitterPoolCandidate {
   code?: boolean;
 }
 
+// Cover-cropping a 600px-wide panorama leaves just 113px of height at 48:9.
+// Give both the initial grid and filtered results the same higher-resolution source.
+export function pickerSrcSet({ thumb, width, height }: { thumb: string; width: number; height: number }): string {
+  if (width < 3 * height || !thumb.endsWith('/thumb.webp')) return '';
+  const preview = thumb.slice(0, -'thumb.webp'.length) + 'preview.webp';
+  return width >= 4.5 * height ? preview + ' 1x' : preview + ' 2x';
+}
+
 export interface SplitterSetupTarget {
   monitors: readonly MonitorSpec[];
   arrangement: SplitArrangement;

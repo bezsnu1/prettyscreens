@@ -26,7 +26,7 @@ import {
 import { zoomForDrag } from '../lib/lock-screen-math';
 import {
   drawFromShuffleDeck,
-  resolveSplitterPool, classicOrder, previewName,
+  resolveSplitterPool, classicOrder, previewName, pickerSrcSet,
   shuffleList,
   stepInPool,
   type SplitterPickerCategory,
@@ -1460,7 +1460,7 @@ if (root) {
       .map((w) => {
         const full = fullUrlOf(w);
         const active = w.slug === currentSlug ? 'true' : 'false';
-        return `<button type="button" class="split-pick" data-split-pick data-src="${escHtml(full)}" data-slug="${escHtml(w.slug)}" data-title="${escHtml(w.title)}" aria-pressed="${active}" aria-label="Load ${escHtml(w.title)} (${w.width}×${w.height}) into splitter" title="${escHtml(w.title)} (${w.width}×${w.height})"><img src="${escHtml(w.thumb)}" alt="${escHtml(w.title)}" width="320" height="110" loading="lazy" decoding="async" /><span class="split-pick-name">${escHtml(previewName(w))}</span></button>`;
+        return `<button type="button" class="split-pick" data-split-pick data-src="${escHtml(full)}" data-slug="${escHtml(w.slug)}" data-title="${escHtml(w.title)}" aria-pressed="${active}" aria-label="Load ${escHtml(w.title)} (${w.width}×${w.height}) into splitter" title="${escHtml(w.title)} (${w.width}×${w.height})"><img src="${escHtml(w.thumb)}" srcset="${escHtml(pickerSrcSet(w))}" alt="${escHtml(w.title)}" width="320" height="110" loading="lazy" decoding="async" /><span class="split-pick-name">${escHtml(previewName(w))}</span></button>`;
       })
       .join('');
     bindPickerButtons();

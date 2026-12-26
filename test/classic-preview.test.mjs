@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {previewFrame} from '../src/lib/split-preview.ts';
-import {classicOrder, previewName} from '../src/lib/splitter-pool.ts';
+import {classicOrder, previewName, pickerSrcSet} from '../src/lib/splitter-pool.ts';
 
 test('the preview reserves room for the stands without scaling either axis independently', () => {
   for (const [width,height,tall] of [[5120,1440,false],[7680,1440,false],[2560,2880,true],[4000,2560,false]]) {
@@ -50,4 +50,12 @@ test('a MacBook with a 4K monitor favors detail over panorama width', async () =
   const list = [{...base,slug:'wide',width:5760,height:1080},{...base,slug:'taller',width:5120,height:1440}];
   const result = resolveSplitterPool(list,{category:'32-9',sharpOnly:true,setup});
   assert.equal(result.items[0].slug,'taller');
+});
+
+test('splitter keeps wide thumbnails sharp after cover cropping', () => {
+  const thumb = '/wallpapers/test/thumb.webp';
+  assert.equal(pickerSrcSet({thumb, width:5760, height:1080}), '/wallpapers/test/preview.webp 1x');
+  assert.equal(pickerSrcSet({thumb, width:5120, height:1440}), '/wallpapers/test/preview.webp 2x');
+  assert.equal(pickerSrcSet({thumb, width:3840, height:2160}), '');
+  assert.equal(pickerSrcSet({thumb:'/custom.webp', width:5760, height:1080}), '');
 });
