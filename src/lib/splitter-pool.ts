@@ -47,7 +47,7 @@ export interface SplitterPoolResult<T extends SplitterPoolCandidate> {
 export const SPLITTER_PICKER_CATEGORIES: ReadonlyArray<{ id: SplitterPickerCategory; label: string }> = [
   { id: 'all', label: 'Best Fit (100%)' },
   { id: '48-9', label: '48:9 Triple' },
-  { id: '32-9', label: '32:9 Dual' },
+  { id: '32-9', label: 'Panoramas · 32:9 and wider' },
   { id: '21-9', label: '21:9 Ultrawide' },
   { id: '4k', label: '4K Desktop' },
   { id: 'dark', label: 'Dark / OLED' },
@@ -253,7 +253,12 @@ export function resolveSplitterPool<T extends SplitterPoolCandidate>(
 
   const matched = fallbackBase.filter((item) => matchesSplitterCategory(item, category) && matchesSplitterQuery(item, query));
   return {
-    items: sortByTier(matched, category, preferTall),
+    // A longer panorama can be too short for a Retina screen. Rank by
+    // the weakest monitor's pixel coverage, keeping the curated order for ties.
+    items: sortByTier(matched, category, preferTall)
+      .map(item => ({item, ratio: evaluateCandidateSharpness(item, setup).ratio}))
+      .sort((a,b) => b.ratio - a.ratio)
+      .map(entry => entry.item),
     sharpCount: 0,
     fallbackNotice,
   };
@@ -316,4 +321,19 @@ export function stepInPool(poolSlugs: readonly string[], currentSlug: string, de
   if (idx < 0) return delta > 0 ? poolSlugs[0] : poolSlugs[poolSlugs.length - 1];
   const nextIdx = (idx + delta + poolSlugs.length) % poolSlugs.length;
   return poolSlugs[nextIdx];
+}
+
+// These full-size panoramas were inspected at 100%. Promote only eligible results.
+const classicPicks = new Map([
+  ['dolomite-golden-larches-limestone-misty-valley-dual-32x9','Dolomites'],
+  ['dual-nordic-icy-fjord-subtle-aurora-night-32x9','Northern lights'],
+  ['nordic-granite-fjord-headland-golden-dusk-mirror-dual-32x9','Golden fjord'],
+  ['dual-tokyo-rainy-skyline-panorama-32x9','Tokyo at dusk'],
+]);
+export function previewName(w: {slug:string; title:string}) {
+  return classicPicks.get(w.slug) ?? w.title;
+}
+export function classicOrder<T extends {slug:string}>(items: T[]) {
+  const picks = Array.from(classicPicks.keys()).flatMap(slug=>items.filter(w=>w.slug===slug));
+  return [...picks,...items.filter(w=>!classicPicks.has(w.slug))];
 }

@@ -1,10 +1,12 @@
 ---
+import { previewFrame } from '../lib/split-preview';
+import './split-classic.css';
 import { curateOrder, getBrowseWallpapers, img, isCodeArt } from '../lib/utils';
 import { pickPrimaryImageDownload } from '../lib/image-seo';
 import { SPLITTER_PRESETS, resolveSplitterPreset } from '../lib/tools-math';
 import {
   SPLITTER_PICKER_CATEGORIES,
-  getSplitterFormatBadge,
+  classicOrder, previewName,
   resolveSplitterPool,
   type SplitterPickerCategory,
 } from '../lib/splitter-pool';
@@ -46,16 +48,8 @@ const initTotalH =
   activePreset.arrangement === 'stacked'
     ? initialMonitors.reduce((acc, m) => acc + m.height, 0) + initialBezel * Math.max(0, initialMonitors.length - 1)
     : Math.max(...initialMonitors.map((m) => m.height));
-const initMaxH = activePreset.arrangement === 'stacked' ? 440 : 380;
-const initPadX = defaultStageMode === 'arrange' ? 40 : 24;
-const initPadTop = defaultStageMode === 'arrange' ? 32 : 22;
-const initPadBottom = 36;
-const initScale = Math.min(
-  (920 - initPadX * 2) / Math.max(1, initTotalW),
-  (initMaxH - initPadTop - initPadBottom) / Math.max(1, initTotalH),
-);
-const initialCw = Math.max(240, Math.round(initTotalW * initScale)) + initPadX * 2;
-const initialCh = Math.max(130, Math.round(initTotalH * initScale)) + initPadTop + initPadBottom;
+const {cw: initialCw, ch: initialCh} = previewFrame(initTotalW, initTotalH,
+  activePreset.arrangement === 'stacked', defaultStageMode === 'arrange');
 
 // Strict /motivation/ isolation via getBrowseWallpapers(), excluding legacy procedural code art.
 const allCurated = curateOrder(await getBrowseWallpapers())
@@ -72,7 +66,6 @@ const allCurated = curateOrder(await getBrowseWallpapers())
       full: img(primary.file),
       width: primary.width,
       height: primary.height,
-      badge: getSplitterFormatBadge(primary.width, primary.height),
     };
   });
 
@@ -81,10 +74,12 @@ const visiblePickerCategories = SPLITTER_PICKER_CATEGORIES.filter(
   (cat) => cat.id !== '48-9' || hasTriple48x9,
 );
 
+// Triple desks can try narrower panoramas after the native 48:9 picks.
+const initialSizeMatch = initialMonitors.length !== 3;
 const initialPoolResult = resolveSplitterPool(allCurated, {
   category: defaultPickerTab,
   preferTall,
-  sharpOnly: true,
+  sharpOnly: initialSizeMatch,
   setup: {
     monitors: initialMonitors.map((m, idx) => ({
       id: `m${idx + 1}`,
@@ -100,9 +95,10 @@ const initialPoolResult = resolveSplitterPool(allCurated, {
     align: 'center',
   },
 });
-const initialPool = initialPoolResult.items;
+const initialPool = defaultPreset === 'dual-1440p' && defaultPickerTab === 'all'
+  ? classicOrder(initialPoolResult.items) : initialPoolResult.items;
 const initialFallbackNotice = initialPoolResult.fallbackNotice;
-const INITIAL_SHOW = 24;
+const INITIAL_SHOW = 8;
 const pickerItems = initialPool.slice(0, INITIAL_SHOW);
 const initialTotal = initialPool.length;
 const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
@@ -116,10 +112,41 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
   data-default-stage-mode={defaultStageMode}
   aria-label={workspaceLabel}
 >
-  <!-- TOP WORKSPACE ROW: Left Interactive Stage (~67%) + Right Export Card (~33%) -->
   <div class="split-workspace">
-    <!-- LEFT: Interactive Stage -->
     <div class="split-stage-card">
+      <div id="split-detection" hidden>
+        <span role="status" id="split-detection-result"></span>
+        <div id="split-apply"></div>
+      </div>
+      <div class="split-preview-wrap" id="split-dropzone" data-mode={defaultStageMode}>
+        <canvas
+          class="split-preview-canvas"
+          id="split-preview-canvas"
+          width={initialCw}
+          height={initialCh}
+          style={`max-width:${initialCw}px;aspect-ratio:${initialCw} / ${initialCh};`}
+          aria-label="Live interactive multi-monitor split preview"
+        ></canvas>
+        <div class="split-drop-overlay" aria-hidden="true">
+          <strong>Drop image to load</strong>
+          <span>PNG, JPG, WebP, or AVIF · stays on your device</span>
+        </div>
+      </div>
+
+      <div class="split-classic-actions">
+        <button type="button" id="split-screens" aria-controls="split-screen-options" aria-expanded={defaultStageMode === 'arrange' ? 'true' : 'false'}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="5" width="10" height="12" rx="1.5"/><rect x="13" y="5" width="10" height="12" rx="1.5"/><path d="M4 20h4m8 0h4"/></svg>
+          <span id="split-screen-name">{activePreset.label}</span> ⌄
+        </button>
+        <button type="button" id="split-crop" aria-controls="split-crop-options" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2v15a2 2 0 0 0 2 2h15M2 5h15a2 2 0 0 1 2 2v15"/></svg>Adjust crop
+        </button>
+        <button type="button" id="split-icons" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M6 8h2m-2 4h2"/></svg><span>Show icons</span>
+        </button>
+      <button type="button" id="split-inspect" class="split-link-btn" aria-haspopup="dialog" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M7 10.5h7m-3.5-3.5v7"/></svg>Inspect at 100%</button>
+      </div>
+      <div id="split-screen-options" class="split-reveal" hidden={defaultStageMode !== 'arrange'}>
       <div class="split-stage-bar">
         <div class="split-mode-seg" role="group" aria-label="Canvas interaction mode">
           <button
@@ -141,67 +168,15 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
         </div>
 
         <div class="split-stage-actions">
-          <div class="split-nav-group" role="group" aria-label="Browse wallpapers">
-            <button
-              type="button"
-              class="split-pill split-pill-sm split-icon-btn"
-              id="split-prev-btn"
-              aria-label="Previous wallpaper"
-              title="Previous wallpaper"
-            >
-              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="10 3.5 5.5 8 10 12.5" /></svg>
-            </button>
-            <button
-              type="button"
-              class="split-pill split-pill-sm split-random-btn"
-              id="split-random-btn"
-              title="Load random wallpaper (Shortcut: R)"
-            >
-              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="11 2.5 13.5 5 11 7.5" />
-                <path d="M2.5 5h3.2c1.4 0 2.2.8 3 2.2l.8 1.4c.8 1.4 1.6 2.2 3 2.2h1" />
-                <polyline points="11 8.5 13.5 11 11 13.5" />
-                <path d="M2.5 11h3.2c.9 0 1.6-.4 2.2-1.1" />
-                <path d="M9.6 6.1C10.2 5.4 10.9 5 11.8 5h1.7" />
-              </svg>
-              <span>Random</span>
-            </button>
-            <button
-              type="button"
-              class="split-pill split-pill-sm split-icon-btn"
-              id="split-next-btn"
-              aria-label="Next wallpaper"
-              title="Next wallpaper"
-            >
-              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 3.5 10.5 8 6 12.5" /></svg>
-            </button>
-          </div>
-
-          <label class="split-pill split-pill-sm split-upload-btn" for="split-file">
-            Choose photo
-            <input type="file" id="split-file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" class="sr-only" />
-          </label>
-          <button type="button" class="split-pill split-pill-sm" id="split-detect-btn">Detect Screen</button>
+          <button type="button" class="split-pill split-pill-sm" id="split-detect-btn">Detect screens</button>
+          <button type="button" class="split-pill split-pill-sm" id="split-manual">Edit sizes</button>
           <button type="button" class="split-pill split-pill-sm" id="split-swap-btn" title="Swap monitor order">Swap</button>
           <button type="button" class="split-pill split-pill-sm" id="split-reset-btn">Reset</button>
         </div>
       </div>
 
-      <div class="split-preview-wrap" id="split-dropzone" data-mode={defaultStageMode}>
-        <canvas
-          class="split-preview-canvas"
-          id="split-preview-canvas"
-          width={initialCw}
-          height={initialCh}
-          style={`max-width:${initialCw}px;aspect-ratio:${initialCw} / ${initialCh};`}
-          aria-label="Live interactive multi-monitor split preview"
-        ></canvas>
-        <div class="split-drop-overlay" aria-hidden="true">
-          <strong>Drop image to load</strong>
-          <span>PNG, JPG, WebP, or AVIF · stays on your device</span>
-        </div>
       </div>
-
+      <div id="split-crop-options" class="split-reveal" hidden>
       <!-- QUICK 1-CLICK CONTROLS: Zoom & Bezel right below preview -->
       <div class="split-quick-bar" aria-label="Quick framing controls">
         <div class="split-quick-group">
@@ -230,69 +205,9 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
         </div>
       </div>
 
-      <div class="split-stage-foot">
-        <span id="split-source-meta">Source: loading panorama…</span>
-        <span class="split-stage-tip" id="split-stage-tip">
-          {defaultStageMode === 'arrange'
-            ? 'Drag any monitor to arrange · Edges snap automatically'
-            : 'Drag to move the picture · Zoom with + and − or the mouse wheel'}
-        </span>
       </div>
-    </div>
-
-    <!-- RIGHT: Always-visible Export Card -->
-    <aside class="split-export-card" aria-label="Export Wallpapers">
-      <div class="split-export-head">
-        <h2>Export Wallpapers</h2>
-        <span class="split-sharpness" id="split-sharpness" data-level="sharp">Sharp · 1:1</span>
-      </div>
-
-      <div class="split-summary-box">
-        <strong class="split-summary-screens" id="split-output-meta">Left 2560×1440 · Right 2560×1440</strong>
-        <div class="split-summary-chips" id="split-summary-chips">
-          <span>Bezel: <strong id="split-sum-bezel">{initialBezel}px</strong></span>
-          <span>Zoom: <strong id="split-sum-zoom">100%</strong></span>
-          <span>Format: <strong id="split-sum-fmt">PNG</strong></span>
-        </div>
-      </div>
-
-      <div class="split-group">
-        <span class="split-label">File Format</span>
-        <div class="split-fmt-seg" role="group" aria-label="Export image format">
-          <button type="button" class="split-mode-btn" data-split-fmt="png" aria-pressed="true">PNG (Lossless)</button>
-          <button type="button" class="split-mode-btn" data-split-fmt="jpg" aria-pressed="false">JPG (Smaller)</button>
-        </div>
-      </div>
-
-      <button type="button" class="btn split-cta-btn" id="split-dl-zip">
-        <span class="split-cta-title" id="split-dl-zip-title">Download All (.ZIP · {initialMonitors.length} files)</span>
-        <span class="split-cta-sub">Separate per-monitor files · Recommended</span>
-      </button>
-
-      <div class="split-group">
-        <span class="split-label">Or download one screen</span>
-        <div class="split-exports-indiv" id="split-indiv-exports">
-          <button type="button" class="split-pill split-pill-sm" data-dl-monitor="0">{m0.label}</button>
-          <button type="button" class="split-pill split-pill-sm" data-dl-monitor="1">{m1.label}</button>
-          <button type="button" class="split-pill split-pill-sm" data-dl-monitor="2" hidden={initialMonitors.length < 3 || undefined}>{m2.label}</button>
-        </div>
-      </div>
-
-      <button type="button" class="btn secondary split-span-btn" id="split-dl-span">
-        <span class="split-span-title" id="split-dl-span-title">Single Span Image</span>
-        <span class="split-span-sub">1 wide image · For Windows “Span” mode</span>
-      </button>
-      <p class="split-span-note" id="split-span-note" hidden>
-        Mixed screens or custom 2D layout detected — use ZIP above for sharp per-monitor fit.
-      </p>
-
-      <div class="split-export-foot">
-        <p class="split-status" id="split-status" aria-live="polite">Ready to export</p>
-        <button type="button" class="split-link-btn" id="split-share-btn">Copy Setup Link</button>
-      </div>
-    </aside>
-  </div>
-
+  <details id="split-options" hidden={defaultStageMode !== 'arrange'}>
+    <summary>Monitor sizes, layout &amp; framing</summary>
   <!-- BOTTOM TOOLS DOCK: 2 Compact Tabs -->
   <div class="split-dock">
     <div class="split-dock-tabs" role="tablist" aria-label="Splitter configuration tabs">
@@ -486,31 +401,112 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
     </div>
   </div>
 
-  <!-- ALWAYS-VISIBLE WIDE WALLPAPER GALLERY PICKER (400+ landscape wallpapers) -->
-  <div class="split-picker-bar">
+  </details>
+      <div id="split-message" role="status" hidden></div>
+      <div class="split-stage-foot">
+        <span class="split-sharpness" id="split-sharpness" data-level="sharp">Loading…</span>
+        <span id="split-source-meta">Source: loading panorama…</span>
+        <span class="split-stage-tip" id="split-stage-tip">
+          {defaultStageMode === 'arrange'
+            ? 'Drag any monitor to arrange · Edges snap automatically'
+            : 'Drag to move the picture · Zoom with + and − or the mouse wheel'}
+        </span>
+      </div>
+    </div>
+
+    <dialog id="split-output" aria-label="Export wallpapers">
+      <div class="split-export-card">
+      <div class="split-export-head">
+        <h2>Your download</h2>
+        <button id="split-close" type="button" class="split-link-btn" autofocus>Close</button>
+
+      </div>
+
+      <div class="split-summary-box">
+        <strong class="split-summary-screens" id="split-output-meta">Left 2560×1440 · Right 2560×1440</strong>
+        <div class="split-summary-chips" id="split-summary-chips">
+          <span>Bezel: <strong id="split-sum-bezel">{initialBezel}px</strong></span>
+          <span>Zoom: <strong id="split-sum-zoom">100%</strong></span>
+          <span>Format: <strong id="split-sum-fmt">PNG</strong></span>
+        </div>
+      </div>
+
+      <div class="split-group">
+        <span class="split-label">File Format</span>
+        <div class="split-fmt-seg" role="group" aria-label="Export image format">
+          <button type="button" class="split-mode-btn" data-split-fmt="png" aria-pressed="true">PNG (Lossless)</button>
+          <button type="button" class="split-mode-btn" data-split-fmt="jpg" aria-pressed="false">JPG (Smaller)</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn split-cta-btn" id="split-dl-zip">
+        <span class="split-cta-title" id="split-dl-zip-title">Download All (.ZIP · {initialMonitors.length} files)</span>
+        <span class="split-cta-sub">Separate per-monitor files · Recommended</span>
+      </button>
+
+      <details class="split-other">
+        <summary>Other download options</summary>
+      <div class="split-group">
+        <span class="split-label">One screen</span>
+        <div class="split-exports-indiv" id="split-indiv-exports">
+          <button type="button" class="split-pill split-pill-sm" data-dl-monitor="0">{m0.label}</button>
+          <button type="button" class="split-pill split-pill-sm" data-dl-monitor="1">{m1.label}</button>
+          <button type="button" class="split-pill split-pill-sm" data-dl-monitor="2" hidden={initialMonitors.length < 3 || undefined}>{m2.label}</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn secondary split-span-btn" id="split-dl-span">
+        <span class="split-span-title" id="split-dl-span-title">Single Span Image</span>
+        <span class="split-span-sub">1 wide image · For Windows “Span” mode</span>
+      </button>
+      <p class="split-span-note" id="split-span-note" hidden>
+        Mixed screens or custom 2D layout detected — use ZIP above for sharp per-monitor fit.
+      </p>
+
+      </details>
+      <div class="split-export-foot">
+        <p class="split-status" id="split-status" aria-live="polite">Ready to export</p>
+        <button type="button" class="split-link-btn" id="split-share-btn">Copy Setup Link</button>
+      </div>
+      </div>
+    </dialog>
+  </div>
+
+
+  <div id="split-gallery" class="split-picker-bar">
     <div class="split-picker-head">
       <div class="split-picker-top">
         <div class="split-picker-title-row">
-          <span class="split-label">Try a verified PrettyScreens wallpaper (1-click load)</span>
+          <span class="split-label">Choose a wallpaper</span>
+          <label class="split-pill split-pill-sm split-upload-btn" for="split-file">
+            Use my photo
+            <input type="file" id="split-file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" class="sr-only" />
+          </label>
           <span class="split-picker-count" id="split-picker-count">{initialTotal} {initialTotal === 1 ? 'wallpaper' : 'wallpapers'}</span>
+        </div>
+        <button type="button" id="split-filters" aria-controls="split-filter-fields" aria-expanded="false">Search &amp; filters ⌄</button>
+        <div id="split-filter-fields" hidden>
           <button
             type="button"
             class="split-pill split-pill-sm split-sharp-toggle"
             id="split-sharp-only"
-            aria-pressed="true"
-            title="Show only wallpapers that reach 100% native Sharp 1:1 on your selected monitors"
+            aria-pressed={initialSizeMatch ? "true" : "false"}
+            title="Prefer images close to your layout size before zoom"
           >
             <span class="split-sharp-dot" aria-hidden="true"></span>
-            <span>100% Sharp Only</span>
+            <span>Size match</span>
           </button>
-        </div>
-
         <div class="split-picker-controls">
+          <select id="split-category" aria-label="Wallpaper category">
+            {visiblePickerCategories.map(cat => (
+              <option value={cat.id} selected={cat.id === defaultPickerTab}>{cat.id === 'all' ? 'Best fit' : cat.label}</option>
+            ))}
+          </select>
           <input
             type="search"
             id="split-picker-search"
             class="split-picker-search"
-            placeholder="Search wallpapers (e.g. aurora, car, jet, forest)…"
+            placeholder="Search wallpapers"
             aria-label="Search wallpapers in splitter gallery"
             autocomplete="off"
           />
@@ -530,19 +526,7 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
             <span>Shuffle</span>
           </button>
         </div>
-      </div>
-
-      <div class="split-seg split-picker-tabs" role="group" aria-label="Filter built-in wallpapers">
-        {visiblePickerCategories.map((cat) => (
-          <button
-            type="button"
-            class="split-pill split-pill-sm"
-            data-picker-cat={cat.id}
-            aria-pressed={cat.id === defaultPickerTab ? 'true' : 'false'}
-          >
-            {cat.label}
-          </button>
-        ))}
+        </div>
       </div>
 
       <p class="split-picker-notice" id="split-picker-notice" hidden={!initialFallbackNotice || undefined}>
@@ -564,10 +548,46 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
           title={`${p.title} (${p.width}×${p.height})`}
         >
           <img src={p.thumb} alt={p.title} width="320" height="110" loading="lazy" decoding="async" />
-          <span class="split-pick-badge" aria-hidden="true">{p.badge}</span>
+          <span class="split-pick-name">{previewName(p)}</span>
         </button>
       ))}
     </div>
+
+          <div class="split-nav-group" role="group" aria-label="Browse wallpapers">
+            <button
+              type="button"
+              class="split-pill split-pill-sm split-icon-btn"
+              id="split-prev-btn"
+              aria-label="Previous wallpaper"
+              title="Previous wallpaper"
+            >
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="10 3.5 5.5 8 10 12.5" /></svg>
+            </button>
+            <button
+              type="button"
+              class="split-pill split-pill-sm split-random-btn"
+              id="split-random-btn"
+              title="Load random wallpaper (Shortcut: R)"
+            >
+              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="11 2.5 13.5 5 11 7.5" />
+                <path d="M2.5 5h3.2c1.4 0 2.2.8 3 2.2l.8 1.4c.8 1.4 1.6 2.2 3 2.2h1" />
+                <polyline points="11 8.5 13.5 11 11 13.5" />
+                <path d="M2.5 11h3.2c.9 0 1.6-.4 2.2-1.1" />
+                <path d="M9.6 6.1C10.2 5.4 10.9 5 11.8 5h1.7" />
+              </svg>
+              <span>Random</span>
+            </button>
+            <button
+              type="button"
+              class="split-pill split-pill-sm split-icon-btn"
+              id="split-next-btn"
+              aria-label="Next wallpaper"
+              title="Next wallpaper"
+            >
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 3.5 10.5 8 6 12.5" /></svg>
+            </button>
+          </div>
 
     <button
       type="button"
@@ -579,6 +599,8 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
       Show more ({initialRemaining} left)
     </button>
   </div>
+
+
 </section>
 
 <script>

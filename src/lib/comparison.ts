@@ -37,6 +37,15 @@ export function resolveComparison<T extends Candidate>(items: readonly T[], hash
   return { a, b, format, split, open: Boolean(left && left === a.slug) };
 }
 
-export function comparisonHash(a: Candidate, b: Candidate, format: CompareFormat, split: number) {
-  return '#' + new URLSearchParams({ compare: a.slug + ',' + b.slug, screen: format.id, split: String(split) });
+export type PreviewTone = 'off' | 'light' | 'dark';
+
+export function previewTone(hash: string): PreviewTone {
+  const tone = new URLSearchParams(hash.replace(/^#/, '')).get('preview');
+  return tone === 'light' || tone === 'dark' ? tone : 'off';
+}
+
+export function comparisonHash(a: Candidate, b: Candidate, format: CompareFormat, split: number, tone: PreviewTone = 'off') {
+  const params = new URLSearchParams({ compare: a.slug + ',' + b.slug, screen: format.id, split: String(split) });
+  if (tone !== 'off') params.set('preview', tone);
+  return '#' + params;
 }

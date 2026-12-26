@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { closestFormat, COMPARE_FORMATS, comparisonHash, resolveComparison, retainedPercent } from '../src/lib/comparison.ts';
+import { closestFormat, COMPARE_FORMATS, comparisonHash, previewTone, resolveComparison, retainedPercent } from '../src/lib/comparison.ts';
 
 const examples = [
   { slug: 'leaf', width: 1440, height: 3200 },
@@ -27,6 +27,20 @@ test('comparison links restore a pair, crop, and divider independently of local 
       assert.deepEqual(resolveComparison([...examples].reverse(), hash), { a, b, format, split, open: true });
     }
   }
+});
+
+test('optional overlays survive sharing and preserve legacy links by default', () => {
+  for (const screen of COMPARE_FORMATS) {
+    const args = [examples[0], examples[1], screen, 25];
+    assert.equal(comparisonHash(...args), comparisonHash(...args, 'off'));
+    assert.ok(!comparisonHash(...args).includes('preview'));
+    for (const tone of ['light', 'dark', 'off']) {
+      const link = comparisonHash(...args, tone);
+      assert.equal(previewTone(link), tone);
+      assert.equal(resolveComparison(examples, link).split, 25);
+    }
+  }
+  assert.equal(previewTone('#preview=unknown'), 'off');
 });
 
 test('a single quick preview prefers a second wallpaper with the same shape', () => {

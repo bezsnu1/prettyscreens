@@ -1,4 +1,4 @@
-import { COMPARE_FORMATS, comparisonHash, resolveComparison, retainedPercent } from '../lib/comparison';
+import { COMPARE_FORMATS, comparisonHash, previewTone, resolveComparison, retainedPercent, type PreviewTone } from '../lib/comparison';
 import type { SearchIndexItem } from './shared';
 
 type Photo = SearchIndexItem;
@@ -6,6 +6,8 @@ type Photo = SearchIndexItem;
 export function createComparison(root: HTMLDetailsElement) {
   const format = root.querySelector<HTMLSelectElement>('[data-compare-format]')!;
   const stage = root.querySelector<HTMLElement>('[data-compare-stage]')!;
+  const tone = root.querySelector<HTMLSelectElement>('[data-preview-tone]')!;
+  const label = root.querySelector<HTMLElement>('[data-preview-label]')!;
   const range = root.querySelector<HTMLInputElement>('[data-compare-range]')!;
   const copy = root.querySelector<HTMLButtonElement>('[data-compare-copy]')!;
   const message = root.querySelector<HTMLElement>('[data-compare-message]')!;
@@ -29,6 +31,9 @@ export function createComparison(root: HTMLDetailsElement) {
   };
   const display = () => {
     const target = screen();
+    stage.dataset.screen = target.id;
+    stage.dataset.tone = tone.value;
+    label.textContent = target.id === 'phone' ? 'Lock screen clock' : 'Desktop icons';
     stage.style.setProperty('--ratio', String(target.width / target.height));
     setSplit();
     message.textContent = '';
@@ -70,6 +75,7 @@ export function createComparison(root: HTMLDetailsElement) {
         select.dataset.previous = select.value;
       });
       format.value = pair.format.id;
+      tone.value = previewTone(pendingHash);
       range.value = String(pair.split);
       needsOptions = false;
     }
@@ -78,6 +84,7 @@ export function createComparison(root: HTMLDetailsElement) {
   root.addEventListener('toggle', show);
   range.addEventListener('input', setSplit);
   format.addEventListener('change', display);
+  tone.addEventListener('change', display);
   sides.forEach(({ select }, index) => {
     select.addEventListener('change', () => {
       const other = sides[1 - index].select;
@@ -90,7 +97,7 @@ export function createComparison(root: HTMLDetailsElement) {
     });
   });
   const linkHash = () => comparisonHash(
-    photos.get(sides[0].select.value)!, photos.get(sides[1].select.value)!, screen(), range.valueAsNumber,
+    photos.get(sides[0].select.value)!, photos.get(sides[1].select.value)!, screen(), range.valueAsNumber, tone.value as PreviewTone,
   );
   copy.addEventListener('click', async () => {
     const link = location.origin + location.pathname + linkHash();

@@ -588,11 +588,27 @@ function initGrid(root: HTMLElement): void {
 
   const apply = (pushUrl = false, opts: { fromFetchMore?: boolean; forceRerank?: boolean } = {}) => {
     const num = (card: HTMLElement, attr: string) => Number(card.getAttribute(attr) || 0);
+    const fitHome = deviceDefault && sortBy === 'featured' && !hasFilter();
+    const scales = new Map<HTMLElement, number>();
+    if (fitHome) {
+      const px = window.devicePixelRatio || 1;
+      for (const card of cards) {
+        const [w,h] = (card.dataset.native || '').split('x').map(Number);
+        if (!w || !h) continue;
+        const enlargement = Math.max(screen.width * px / w, screen.height * px / h);
+        scales.set(card, enlargement > 1.2 ? 1 : 0);
+      }
+    }
     const sorted = [...cards].sort((a, b) => {
       const byRank = num(a, 'data-rank') - num(b, 'data-rank');
       if (deskHex && sortBy === defaultSort) {
         const diff = cardHexDelta(a, deskHex) - cardHexDelta(b, deskHex);
         if (Math.abs(diff) > 0.5) return diff;
+      }
+      // Keep curated blocks in place and prefer a native fit inside each block.
+      if (fitHome && Math.floor(num(a,'data-rank')/12) === Math.floor(num(b,'data-rank')/12)) {
+        const delta = (scales.get(a) || 0) - (scales.get(b) || 0);
+        if (delta) return delta;
       }
       if (sortBy === 'newest') return num(b, 'data-added') - num(a, 'data-added');
       // Many files share one size, so equal ones keep the curated order.

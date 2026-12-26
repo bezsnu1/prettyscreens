@@ -830,3 +830,13 @@ html[data-home-screen='triple'] .home-gallery .grid[data-grid-container] { --c: 
 .home-gallery .fbar-wrap.is-sticky .fbar-drawer {max-height:calc(100dvh - 222px - env(safe-area-inset-bottom,0px));overscroll-behavior:contain;background:var(--bg-elevated);scroll-padding-bottom:84px}
 
 @media (max-width:520px){.home-gallery .fbar {gap:6px}.home-gallery .fbar-clear[data-filter-reset-inline] {display:none}.home-gallery .fbar-wrap.is-sticky {padding-block:.65rem}.home-gallery .home-apply{flex:1}.home-filter-actions{bottom:-.75rem;margin-bottom:-.7rem}.home-gallery .home-filter-actions .fbar-clear{display:inline-flex;min-height:44px;align-items:center}.home-gallery .fbar-toggle{padding:0 .6rem}.home-gallery .fbar-drawer{padding:.75rem}}
+
+/* Align the featured photograph and the first row of results. */
+.hero h1 {font-weight:650;letter-spacing:-.05em}
+@media(min-width:760px){
+  .hero{margin:clamp(18px,2.1vw,32px) auto 4px;width:min(91%,1304px);border-radius:var(--radius-lg);min-height:clamp(268px,34vh,370px)}
+  .hero-img,.hero-scrim{border-radius:inherit}
+  .hero .hero-inner{padding:clamp(26px,3vw,46px)}
+  .hero-search-wrap{max-width:550px}
+  .hero .hero-scrim{background:linear-gradient(90deg,#090b10ce,transparent 90%),linear-gradient(transparent 44%,#0303066b)}
+}

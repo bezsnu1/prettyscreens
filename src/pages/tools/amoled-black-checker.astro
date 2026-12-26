@@ -129,7 +129,7 @@ const jsonLd = [
             <div class="am-breakdown-head">
               <div class="am-breakdown-title-wrap">
                 <span class="am-breakdown-kicker">OLED True Black %</span>
-                <span class="am-breakdown-sub">Pixels physically switched off</span>
+                <span class="am-breakdown-sub">Share of pixels that are pure black</span>
               </div>
               <div class="am-hero-metric">
                 <strong id="am-hero-pct">0.00%</strong>
@@ -148,6 +148,7 @@ const jsonLd = [
               <span class="am-seg am-seg-lit" id="am-seg-lit" data-empty="false" style="width:100%"></span>
             </div>
 
+            <details class="classic-extra"><summary>Pixel breakdown</summary>
             <ul class="am-legend" aria-label="OLED pixel breakdown legend">
               <li class="am-legend-item">
                 <span class="am-dot am-dot-pure" aria-hidden="true"></span>
@@ -174,6 +175,7 @@ const jsonLd = [
                 <strong class="am-legend-val" id="am-leg-lit">100.00%</strong>
               </li>
             </ul>
+            </details>
 
             <p class="am-verdict" id="am-verdict" data-tone="neutral" aria-live="polite">
               Scanning OLED power-saving efficiency…

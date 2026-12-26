@@ -87,14 +87,17 @@ export const GENERIC_SIMILAR_TAGS: ReadonlySet<string> = new Set([
 const INDOOR_RE =
   /\b(interior|living room|bedroom|kitchen|reading nook|fireplace|desk|workspace|study|library|conservatory|attic|sauna|cafe|café|studio|lounge|atrium|indoor|kissaten|tea room|window seat)\b/;
 
+// Palette comparisons reuse the same small set of swatches across pages.
+const rgbCache = new Map<string, [number, number, number]>();
 function hexToRgb(hex: string): [number, number, number] {
+  const cached = rgbCache.get(hex);
+  if (cached) return cached;
   const clean = (hex || '').replace('#', '').trim();
   if (!/^[0-9a-f]{6}$/i.test(clean)) return [0, 0, 0];
-  return [
-    parseInt(clean.slice(0, 2), 16) || 0,
-    parseInt(clean.slice(2, 4), 16) || 0,
-    parseInt(clean.slice(4, 6), 16) || 0,
-  ];
+  const value = parseInt(clean, 16);
+  const rgb: [number, number, number] = [value >> 16, (value >> 8) & 255, value & 255];
+  if (rgbCache.size < 8192) rgbCache.set(hex, rgb);
+  return rgb;
 }
 
 export function colorDistance(a: string, b: string): number {
@@ -246,7 +249,17 @@ export function scoreSimilarPair(
     score -= 4;
   }
 
-  const dist = paletteDistance(target.palette, candidate.palette);
+  // A similar view and palette can break a near tie, but never outweigh a specific subject tag.
+  const forward = paletteDistance(target.palette, candidate.palette);
+  const dist = (forward + paletteDistance(candidate.palette, target.palette)) / 2;
+  if (target.palette.length && candidate.palette.length) score += Math.max(0, 1 - dist / 95);
+  if (target.aspectBucket === candidate.aspectBucket && target.orientation === candidate.orientation) score += 0.3;
+  const view = /\b(aerial|macro|silhouette|reflection|symmetry|panorama|close-up|minimal)\b/g;
+  const framing = target.slug.match(view);
+  if (framing) {
+    const other = candidate.slug.match(view);
+    if (other && framing.some(part => other.includes(part))) score += 0.75;
+  }
   return { score, dist };
 }
 

@@ -15,6 +15,14 @@ import { COMPARE_FORMATS } from '../lib/comparison';
           {COMPARE_FORMATS.map(({ id, label, width, height }) => <option value={id}>{label} {width}:{height}</option>)}
         </select>
       </label>
+      <label class="preview-picker">
+        <span data-preview-label>Desktop icons</span>
+        <select data-preview-tone>
+          <option value="off">Off</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
       <button type="button" class="btn secondary" data-compare-copy>Copy link</button>
     </div>
     <p class="muted" data-compare-message aria-live="polite"></p>
@@ -23,6 +31,19 @@ import { COMPARE_FORMATS } from '../lib/comparison';
         <img data-compare-img="b" alt="" width="1600" height="900" draggable="false" />
         <img data-compare-img="a" alt="" width="1600" height="900" draggable="false" />
         <span class="divider" aria-hidden="true"></span>
+        <div class="screen-ui" aria-hidden="true">
+          <div class="clock">09:41</div>
+          <div class="desktop-icons">
+            {['Work', 'Photos', 'Music'].map((name) => (
+              <span>
+                <svg viewBox="0 0 24 20" fill="currentColor">
+                  <path d="M1 3a2 2 0 0 1 2-2h6l3 3h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2Z"/>
+                </svg>
+                {name}
+              </span>
+            ))}
+          </div>
+        </div>
         <input type="range" min="0" max="100" step="1" value="50" data-compare-range aria-label="Reveal wallpaper A over B" />
       </div>
     </div>
@@ -54,6 +75,19 @@ import { COMPARE_FORMATS } from '../lib/comparison';
   [open] summary::after { content: '−'; }
   .compare-body { padding: 0 1rem 1rem; max-width: 1170px; margin: auto; }
   .compare-top, .compare-info { justify-content: space-between; flex-wrap: wrap; font-size: .85rem; }
+  .preview-picker { margin-right: auto; }
+  .screen-ui { position: absolute; inset: 0; pointer-events: none; user-select: none; container-type: size; display: none; }
+  [data-tone="light"] .screen-ui { display: block; color: white; text-shadow: 0 1px 3px #0005; }
+  [data-tone="dark"] .screen-ui { display: block; color: #141416; text-shadow: 0 1px 3px #fff4; }
+  .clock { display: none; position: absolute; top: 11%; width: 100%; text-align: center; font: 600 26cqw/1 system-ui; letter-spacing: -.055em; }
+  .desktop-icons { position: absolute; top: 5%; left: 2%; display: grid; gap: 4cqh; font: 500 min(3cqh, 1.8cqw)/1.2 system-ui; text-align: center; }
+  .desktop-icons svg { display: block; margin: 0 auto .3em; width: 2.4em; filter: drop-shadow(0 1px 2px #0003); }
+  [data-screen="phone"] .desktop-icons { display: none; }
+  [data-screen="phone"] .clock { display: block; }
+  [data-screen="phone"]:is([data-tone="light"], [data-tone="dark"]) .divider {
+    background: linear-gradient(white 10%, transparent 10% 30%, white 30%);
+    box-shadow: none;
+  }
   label { min-width: 0; font-weight: 550; }
   select { min-width: 0; flex: 1; background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border-strong); border-radius: .65rem; min-height: 42px; font: inherit; padding: 0 .4rem; text-overflow: ellipsis; }
   .compare-stage { background: var(--bg); border-radius: 12px; margin: .8rem 0 1rem; padding: .6rem; }
@@ -80,8 +114,13 @@ import { COMPARE_FORMATS } from '../lib/comparison';
     .compare-controls { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
     .compare-body { padding: 0 .65rem .85rem; }
     .compare-stage { padding: .2rem; }
+    :is([data-screen="dual"], [data-screen="triple"]) .divider::before {
+      width: 22px; height: 22px; font-size: .95rem;
+    }
     .compare-info { font-size: .76rem; margin-left: 0; }
     .compare-top label { font-size: 0; gap: 0; }
+    .compare-top .preview-picker { order: 1; width: 100%; font-size: .9rem; gap: .75rem; }
+    .preview-picker select { flex: 0 1 auto; margin-left: auto; }
     .compare-top select, .compare-side select { font-size: 1rem; }
     .compare-top button { font-size: .8rem; padding-inline: .75rem; }
   }

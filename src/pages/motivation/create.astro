@@ -46,8 +46,8 @@ const jsonLd = [
   </nav>
 
   <header class="qc-head">
-    <h1>Write your own quote wallpaper</h1>
-    <p class="qc-lead">Your words, set in good type on a calm picture, sized for your screen.</p>
+    <h1>Make a quote wallpaper</h1>
+    <p class="qc-lead">Edit the words and drag them into place.</p>
   </header>
 
   <Maker sources={sources} defaultText="Small steps, every day." defaultMode="motivation" />
@@ -75,4 +75,8 @@ const jsonLd = [
   .qc-about { max-width: 68ch; margin-top: 2.5rem; }
   .qc-about h2 { font-size: 1.1rem; margin: 1.4rem 0 0.6rem; }
   .qc-about p, .qc-about li { color: var(--muted); }
+  .mk-head, .qc-head { margin: .4rem 0 1.2rem; max-width: none; }
+  .mk-head h1, .qc-head h1 { font-size:clamp(1.65rem,3.3vw,2.55rem);font-weight:650;letter-spacing:-.05em;margin:0 0 .45rem; }
+  .mk-lead, .qc-lead { font-size: .96rem; }
+  @media(max-width: 700px) { .mk-lead, .qc-lead {display:none} .mk-head, .qc-head {margin:0 0 .65rem;} }
 </style>

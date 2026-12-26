@@ -680,7 +680,7 @@ export const SPLITTER_PRESETS: ReadonlyArray<SplitterPreset> = [
     label: 'Dual 1440p',
     arrangement: 'horizontal',
     usePhysicalScale: false,
-    bezelGap: 40,
+    bezelGap: 0,
     monitors: [
       { label: 'Left', width: 2560, height: 1440, diagonalIn: 27 },
       { label: 'Right', width: 2560, height: 1440, diagonalIn: 27 },
@@ -702,7 +702,7 @@ export const SPLITTER_PRESETS: ReadonlyArray<SplitterPreset> = [
     label: 'Triple 1080p',
     arrangement: 'horizontal',
     usePhysicalScale: false,
-    bezelGap: 40,
+    bezelGap: 0,
     monitors: [
       { label: 'Left', width: 1920, height: 1080, diagonalIn: 24 },
       { label: 'Center', width: 1920, height: 1080, diagonalIn: 24 },
@@ -714,7 +714,7 @@ export const SPLITTER_PRESETS: ReadonlyArray<SplitterPreset> = [
     label: 'Triple 1440p',
     arrangement: 'horizontal',
     usePhysicalScale: false,
-    bezelGap: 44,
+    bezelGap: 0,
     monitors: [
       { label: 'Left', width: 2560, height: 1440, diagonalIn: 27 },
       { label: 'Center', width: 2560, height: 1440, diagonalIn: 27 },
@@ -726,7 +726,7 @@ export const SPLITTER_PRESETS: ReadonlyArray<SplitterPreset> = [
     label: 'Triple 4K',
     arrangement: 'horizontal',
     usePhysicalScale: false,
-    bezelGap: 48,
+    bezelGap: 0,
     monitors: [
       { label: 'Left', width: 3840, height: 2160, diagonalIn: 27 },
       { label: 'Center', width: 3840, height: 2160, diagonalIn: 27 },

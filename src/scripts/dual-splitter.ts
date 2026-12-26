@@ -1,3 +1,5 @@
+import { previewFrame, drawDesktop, drawStand } from '../lib/split-preview';
+import { openPixelPreview } from './pixel-preview';
 import { setToolWallpaper } from './tool-wallpaper';
 import {
   analyzeScreenMetrics,
@@ -24,8 +26,7 @@ import {
 import { zoomForDrag } from '../lib/lock-screen-math';
 import {
   drawFromShuffleDeck,
-  getSplitterFormatBadge,
-  resolveSplitterPool,
+  resolveSplitterPool, classicOrder, previewName,
   shuffleList,
   stepInPool,
   type SplitterPickerCategory,
@@ -99,6 +100,7 @@ if (root) {
   const indivBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dl-monitor]'));
   const statusEl = document.getElementById('split-status');
   const sourceMetaEl = document.getElementById('split-source-meta');
+  const inspect = document.getElementById('split-inspect') as HTMLButtonElement;
   const sharpnessEl = document.getElementById('split-sharpness');
   const outputMetaEl = document.getElementById('split-output-meta');
   const pickerGrid = document.getElementById('split-picker-grid');
@@ -109,7 +111,7 @@ if (root) {
   const presetBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-split-preset]'));
   const alignBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-split-align]'));
   const fmtBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-split-fmt]'));
-  const pickerCatBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-picker-cat]'));
+  const categorySelect = document.getElementById('split-category') as HTMLSelectElement;
 
   const monCards = [0, 1, 2].map((idx) => ({
     card: root.querySelector<HTMLElement>(`[data-monitor-card="${idx}"]`),
@@ -148,7 +150,17 @@ if (root) {
   let catalogCache: SearchIndexItem[] | null = null;
   let catalogPromise: Promise<SearchIndexItem[]> | null = null;
 
+  let iconsOn = false;
+  let isClassicLayout = false;
+  const exportDialog = document.getElementById('split-output') as HTMLDialogElement;
+  const exportOpen = document.getElementById('split-export-open') as HTMLButtonElement;
+  const message = document.getElementById('split-message')!;
+  const screenName = document.getElementById('split-screen-name')!;
+  const iconToggle = document.getElementById('split-icons')!;
+  exportOpen.disabled = true;
   const setStatus = (msg: string) => {
+    message.hidden = exportDialog.open || msg === 'Ready to export' || msg.startsWith('Loading ') || msg === 'Default screens and framing restored.';
+    message.textContent = msg;
     if (statusEl) statusEl.textContent = msg;
   };
 
@@ -332,17 +344,22 @@ if (root) {
       spanNoteEl.hidden = !isMixedOr2D;
     }
 
+    const preset = resolveSplitterPreset(activePresetId);
+    const matches = !customPositions && preset.arrangement === layout.arrangement && layout.monitors.length === preset.monitors.length &&
+      layout.monitors.every((m,i) => m.width === preset.monitors[i].width && m.height === preset.monitors[i].height);
+    isClassicLayout = matches && activePresetId === 'dual-1440p';
+    screenName.textContent = matches && preset.label.length <= 18 ? preset.label : layout.monitors.length + ' screens';
+    screenName.parentElement!.setAttribute('aria-label', 'Screen settings · ' + screenName.textContent);
+    screenName.parentElement!.title = layout.monitors.map(m => m.width+'×'+m.height).join(' · ');
     if (outputMetaEl) {
       outputMetaEl.textContent = layout.monitors.map((m) => `${m.label} ${m.width}×${m.height}`).join(' · ');
     }
     if (sharpnessEl) {
-      sharpnessEl.textContent =
-        layout.sharpness.level === 'sharp'
-          ? 'Sharp · 1:1'
-          : layout.sharpness.level === 'good'
-            ? `Good · ${Math.round(layout.sharpness.ratio * 100)}%`
-            : `Upscaled · ${Math.round(layout.sharpness.ratio * 100)}%`;
-      sharpnessEl.setAttribute('data-level', layout.sharpness.level);
+      const scale = Math.max(...layout.monitors.map(m => Math.max(m.width / m.src.sw, m.height / m.src.sh)));
+      sharpnessEl.textContent = !currentImg ? 'Loading…' : scale <= 1.00001
+        ? 'No enlargement'
+        : 'Enlarged ' + (scale < 1.01 ? '< 1%' : Math.round((scale - 1) * 100) + '%');
+      sharpnessEl.setAttribute('data-level', scale > 1.00001 && layout.sharpness.level === 'sharp' ? 'good' : layout.sharpness.level);
     }
   };
 
@@ -386,21 +403,9 @@ if (root) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const maxPreviewW = 920;
-    const maxPreviewH = arrangement === 'stacked' || customPositions ? 440 : 380;
-    const padX = stageMode === 'arrange' ? 40 : 24;
-    const padTop = stageMode === 'arrange' ? 32 : 22;
-    const padBottom = 36;
-
-    const drawScale = Math.min(
-      (maxPreviewW - padX * 2) / Math.max(1, layout.totalW),
-      (maxPreviewH - padTop - padBottom) / Math.max(1, layout.totalH),
-    );
-
-    const contentW = Math.max(240, Math.round(layout.totalW * drawScale));
-    const contentH = Math.max(130, Math.round(layout.totalH * drawScale));
-    const cw = contentW + padX * 2;
-    const ch = contentH + padTop + padBottom;
+    const tall = arrangement === 'stacked' || !!customPositions;
+    const stands = !tall && stageMode === 'frame';
+    const {cw, ch, padX, padTop, drawScale} = previewFrame(layout.totalW, layout.totalH, tall, stageMode === 'arrange');
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(cw * dpr);
@@ -412,12 +417,11 @@ if (root) {
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
-    ctx.fillStyle = '#0a0a0c';
-    ctx.fillRect(0, 0, cw, ch);
+    const light = document.documentElement.dataset.theme === 'light';
 
     // Subtle dotted workspace grid in Arrange Screens mode
     if (stageMode === 'arrange') {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.fillStyle = light ? '#19191f24' : '#ffffff22';
       const step = 18;
       for (let gx = 12; gx < cw; gx += step) {
         for (let gy = 12; gy < ch; gy += step) {
@@ -436,7 +440,8 @@ if (root) {
       drawnRects.push({ idx, x, y, w, h, virt: mon.virt });
 
       const isSelected = stageMode === 'arrange' && idx === selectedMonitorIdx;
-      ctx.fillStyle = '#19191f';
+      if (stands) drawStand(ctx, x+w/2, y+h, w);
+      ctx.fillStyle = '#101013';
       ctx.strokeStyle = isSelected ? '#2997ff' : 'rgba(255,255,255,0.18)';
       ctx.lineWidth = isSelected ? 2.2 : 1.5;
       ctx.beginPath();
@@ -467,7 +472,13 @@ if (root) {
         ctx.fillStyle = '#181820';
         ctx.fillRect(x, y, w, h);
       }
+      if (iconsOn && stageMode === 'frame') drawDesktop(ctx, x, y, w, h);
       ctx.restore();
+      ctx.strokeStyle = isSelected ? '#3090ef' : '#121214';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 5);
+      ctx.stroke();
 
       // Subtle top drag handle (grip) in Arrange Screens mode
       if (stageMode === 'arrange') {
@@ -480,7 +491,8 @@ if (root) {
         ctx.fill();
       }
 
-      ctx.fillStyle = isSelected ? '#66b3ff' : 'rgba(245,245,247,0.84)';
+      if (stands) return;
+      ctx.fillStyle = light ? '#35353a' : '#efeff4';
       ctx.font = '600 11px system-ui, -apple-system, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(`${mon.label} (${mon.width}×${mon.height})`, x + w / 2, y + h + 18);
@@ -519,11 +531,11 @@ if (root) {
         if (layout.arrangement === 'horizontal') {
           const midX = padX + ((a.x + a.w + b.x) / 2) * drawScale;
           ctx.moveTo(midX, padTop);
-          ctx.lineTo(midX, padTop + contentH);
+          ctx.lineTo(midX, padTop + layout.totalH * drawScale);
         } else {
           const midY = padTop + ((a.y + a.h + b.y) / 2) * drawScale;
           ctx.moveTo(padX, midY);
-          ctx.lineTo(padX + contentW, midY);
+          ctx.lineTo(padX + layout.totalW * drawScale, midY);
         }
         ctx.stroke();
       }
@@ -533,6 +545,7 @@ if (root) {
 
   const loadImageSource = (src: string, slug: string, label: string, isObjectUrl = false) => {
     const seq = ++loadSeq;
+    inspect.disabled = exportOpen.disabled = true;
     setStatus(`Loading ${label}…`);
     const im = new Image();
     if (!isObjectUrl) im.crossOrigin = 'anonymous';
@@ -544,6 +557,7 @@ if (root) {
       const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
       if (!dimCheck.ok) {
         if (isObjectUrl) URL.revokeObjectURL(src);
+        inspect.disabled = exportOpen.disabled = !currentImg;
         setStatus(dimCheck.reason);
         return;
       }
@@ -552,7 +566,18 @@ if (root) {
         currentUrl = null;
       }
       if (isObjectUrl) currentUrl = src;
+      // Derive a faint ambient tint from the decoded photo only once per selection.
+      const sample = document.createElement('canvas');
+      sample.width = sample.height = 1;
+      const tint = sample.getContext('2d');
+      if (tint) {
+        tint.drawImage(im,0,0,1,1);
+        const [r,g,b] = tint.getImageData(0,0,1,1).data;
+        dropzone?.style.setProperty('--photo-tint', 'rgba(' + [r,g,b,.36].join(',') + ')');
+      }
       currentImg = im;
+      exportOpen.disabled = false;
+      inspect.disabled = false;
       currentIsCatalog = !isObjectUrl;
       setToolWallpaper(isObjectUrl ? undefined : slug, im.naturalHeight > im.naturalWidth);
       currentSlug = sanitizeDownloadFilename(slug, 'dual-monitor');
@@ -565,6 +590,7 @@ if (root) {
     im.onerror = () => {
       if (isObjectUrl) URL.revokeObjectURL(src);
       if (seq !== loadSeq) return;
+      inspect.disabled = exportOpen.disabled = !currentImg;
       setStatus('Could not load that image. Try another panorama or drop a local file.');
     };
     im.src = src;
@@ -753,6 +779,7 @@ if (root) {
   dockTabBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const tab = btn.getAttribute('data-dock-tab') === 'framing' ? 'framing' : 'layout';
+      options.open = true;
       setDockTab(tab);
     });
   });
@@ -904,7 +931,81 @@ if (root) {
     });
   });
 
+  let detectionId = 0;
+  const result = document.getElementById('split-detection-result')!;
+  const actions = document.getElementById('split-apply')!;
+  const detection = document.getElementById('split-detection')!;
+  const options = document.getElementById('split-options') as HTMLDetailsElement;
+  const screens = document.getElementById('split-screens')!;
+  const crop = document.getElementById('split-crop')!;
+  const filters = document.getElementById('split-filters')!;
+  const reveal = (button: HTMLElement, open: boolean) => {
+    const target = document.getElementById(button.getAttribute('aria-controls')!)!;
+    target.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+  };
+  filters.onclick = () => {
+    const opening = filters.getAttribute('aria-expanded') !== 'true';
+    reveal(filters, opening);
+    if (opening) document.getElementById('split-picker-search')?.focus({preventScroll:true});
+  };
+  for (const button of [screens, crop]) {
+    button.onclick = () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      reveal(screens, button === screens && open);
+      reveal(crop, button === crop && open);
+      options.hidden = !open;
+      options.open = open && button === screens;
+      if (button === crop || !open) cancelDetection();
+      setDockTab(button === screens ? 'layout' : 'framing');
+      if (button === crop || !open) setStageMode('frame');
+    };
+  }
+  iconToggle.onclick = () => {
+    iconsOn = !iconsOn;
+    iconToggle.setAttribute('aria-pressed', String(iconsOn));
+    iconToggle.querySelector('span')!.textContent = iconsOn ? 'Hide icons' : 'Show icons';
+    setStageMode('frame');
+  };
+  exportOpen.onclick = () => {
+    exportDialog.showModal();
+    exportDialog.scrollTop = 0;
+  };
+  document.getElementById('split-close')!.onclick = () => exportDialog.close();
+  exportDialog.onclick = e => { if (e.target === exportDialog) exportDialog.close(); };
+  new MutationObserver(() => renderPreview()).observe(document.documentElement, {attributes:true,attributeFilter:['data-theme']});
+  const report = (message: string) => {
+    detection.hidden = false;
+    result.textContent = message;
+    actions.replaceChildren();
+  };
+  const cancelDetection = () => {
+    detectionId++;
+    if (detectBtn) detectBtn.disabled = false;
+    detection.hidden = true;
+    actions.replaceChildren();
+  };
+  options.addEventListener('input', cancelDetection);
+  options.addEventListener('click', e => {
+    if ((e.target as Element).closest('button')) cancelDetection();
+  });
+  document.getElementById('split-manual')?.addEventListener('click', () => {
+    cancelDetection();
+    options.open = true;
+    setDockTab('layout');
+    const advanced = options.querySelector<HTMLDetailsElement>('[data-dock-panel="layout"] details');
+    if (advanced) advanced.open = true;
+    monCards[0].w?.focus();
+    options.scrollIntoView({ block: 'center' });
+  });
   resetBtn?.addEventListener('click', () => {
+    cancelDetection();
+    options.querySelectorAll('details').forEach(el => {el.open = false});
+    applyPreset(defaultPresetId, defaultBezelVal);
+    activeGuides = [];
+    selectedMonitorIdx = 0;
+    setStageMode(defaultStageMode);
+    setDockTab('layout');
     customPositions = null;
     if (bezelInput) bezelInput.value = String(defaultBezelVal);
     if (zoomInput) zoomInput.value = '100';
@@ -919,59 +1020,92 @@ if (root) {
     alignBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-split-align') === 'center')));
     renderPreview();
     syncPoolForSetupChange();
-    setStatus('Reset framing & screen positions to defaults.');
+    setStatus('Default screens and framing restored.');
+    report('Default screens and framing restored.');
   });
 
   detectBtn?.addEventListener('click', async () => {
+    const id = ++detectionId;
+    detectBtn.disabled = true;
+    report('Checking screens… Allow screen access if prompted.');
+    let screens: ScreenDetailedLike[] = [];
+    let reason = 'This browser only reports the current screen.';
     if (typeof win.getScreenDetails === 'function') {
+      let timer = 0;
       try {
-        const details = await win.getScreenDetails();
-        if (details?.screens?.length >= 2) {
-          const ordered = [...details.screens].sort((a, b) => a.left - b.left || a.top - b.top).slice(0, 3);
-          const xs = ordered.map((s) => s.left);
-          const ys = ordered.map((s) => s.top);
-          const spreadX = Math.max(...xs) - Math.min(...xs);
-          const spreadY = Math.max(...ys) - Math.min(...ys);
-          arrangement = spreadY > spreadX && ordered.length === 2 ? 'stacked' : 'horizontal';
-          monitorCount = ordered.length >= 3 ? 3 : 2;
-          customPositions = null;
-          ordered.forEach((s, idx) => {
-            const dpr = Math.max(1, Math.min(4, s.devicePixelRatio || 1));
-            const m = monCards[idx];
-            if (!m) return;
-            if (m.w) m.w.value = String(clampToolDim(Math.round(s.width * dpr), 2560));
-            if (m.h) m.h.value = String(clampToolDim(Math.round(s.height * dpr), 1440));
-          });
-          syncLayoutButtons();
-          syncPresetButtons('custom');
-          renderPreview();
-          syncPoolForSetupChange();
-          const msg = `Detected ${ordered.length} connected monitors automatically.`;
-          setStatus(msg);
-          win.whToast?.(msg);
-          return;
-        }
-      } catch {
-        // Fallback cleanly when permission is declined
+        const details = await Promise.race([
+          win.getScreenDetails(),
+          new Promise<never>((_, reject) => {
+            timer = window.setTimeout(() => reject(new Error('timeout')), 15000);
+          }),
+        ]);
+        screens = details.screens.filter(s => s.width > 0 && s.height > 0);
+        reason = 'Only one screen was reported.';
+      } catch (error) {
+        reason = error instanceof Error && error.name === 'NotAllowedError'
+          ? 'Screen access was denied.' : 'Could not read all screens.';
+      } finally {
+        clearTimeout(timer);
       }
     }
-
+    if (id !== detectionId) return;
+    detectBtn.disabled = false;
+    const offer = (label: string, apply: () => void) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'split-pill split-pill-sm';
+      button.textContent = label;
+      button.onclick = () => {
+        if (id !== detectionId) return;
+        apply();
+        customPositions = null;
+        if (ppiToggle) ppiToggle.checked = false;
+        monCards.forEach(m => { if (m.off) m.off.value = '0'; });
+        syncLayoutButtons();
+        syncPresetButtons('custom');
+        renderPreview();
+        syncPoolForSetupChange();
+        report('Screen sizes updated. Reset restores the default layout.');
+        detectBtn.focus();
+      };
+      actions.append(button);
+    };
+    const write = (idx: number, w: number, h: number) => {
+      const card = monCards[idx];
+      if (card.w) card.w.value = String(clampToolDim(w,1920));
+      if (card.h) card.h.value = String(clampToolDim(h,1080));
+    };
+    if (screens.length > 3) {
+      report('Detected more than three screens. Choose up to three in Edit sizes.');
+      return;
+    }
+    if (screens.length >= 2) {
+      const [a,b] = screens;
+      const stacked = screens.length === 2 &&
+        Math.abs(a.top - b.top + (a.height - b.height)/2) > Math.abs(a.left - b.left + (a.width - b.width)/2);
+      screens.sort((a,b) => stacked ? a.top - b.top : a.left - b.left || a.top - b.top);
+      const sizes = screens.map(s => {
+        const scale = s.devicePixelRatio || 1;
+        return { w: Math.round(s.width * scale), h: Math.round(s.height * scale) };
+      });
+      report((stacked ? 'Top to bottom' : 'Left to right') + ' · ' + sizes.map(s => s.w+'×'+s.h).join(' / '));
+      offer('Apply sizes', () => {
+        arrangement = stacked ? 'stacked' : 'horizontal';
+        monitorCount = sizes.length === 3 ? 3 : 2;
+        sizes.forEach((s,i) => write(i,s.w,s.h));
+      });
+      return;
+    }
     const m = analyzeScreenMetrics({
-      screenWidth: window.screen?.width || window.innerWidth,
-      screenHeight: window.screen?.height || window.innerHeight,
-      viewportWidth: window.innerWidth,
-      viewportHeight: window.innerHeight,
-      dpr: window.devicePixelRatio || 1,
+      screenWidth: screens[0]?.width || window.screen.width || window.innerWidth,
+      screenHeight: screens[0]?.height || window.screen.height || window.innerHeight,
+      viewportWidth: window.innerWidth, viewportHeight: window.innerHeight,
+      dpr: screens[0]?.devicePixelRatio || window.devicePixelRatio || 1,
     });
-    if (monCards[0].w) monCards[0].w.value = String(clampToolDim(m.physicalW, 1920));
-    if (monCards[0].h) monCards[0].h.value = String(clampToolDim(m.physicalH, 1080));
-    customPositions = null;
-    syncPresetButtons('custom');
-    renderPreview();
-    syncPoolForSetupChange();
-    const msg = `Applied your current screen (${m.physicalW}×${m.physicalH}, ${m.aspectRatio}) to Monitor 1.`;
-    setStatus(msg);
-    win.whToast?.(msg);
+    report(reason + ' Estimated ' + m.physicalW + '×' + m.physicalH + '. Choose where to use it.');
+    const labels = arrangement === 'stacked' ? ['Top','Bottom'] : monitorCount === 3 ? ['Left','Center','Right'] : ['Left','Right'];
+    labels.forEach((name, i) => offer(name, () => write(i,m.physicalW,m.physicalH)));
+    offer('All screens', () => labels.forEach((_,i) => write(i,m.physicalW,m.physicalH)));
   });
 
   shareBtn?.addEventListener('click', async () => {
@@ -1034,6 +1168,19 @@ if (root) {
       off.height = 0;
     }
   };
+
+  inspect.addEventListener('click', () => {
+    const source = currentImg;
+    if (!source) return;
+    const fmt = format;
+    const layout = computeMultiSplitLayout({
+      imgW: source.naturalWidth, imgH: source.naturalHeight, ...getControlState(),
+    });
+    openPixelPreview(layout.monitors.map(mon => ({
+      name: mon.label + ' · ' + fmt.toUpperCase(),
+      load: () => renderMonitorBlob(mon, source, layout.flipH, layout.dimPct, fmt),
+    })));
+  });
 
   const triggerDownload = (blob: Blob, fileName: string) => {
     const url = URL.createObjectURL(blob);
@@ -1240,10 +1387,10 @@ if (root) {
   bindPickerButtons();
 
   const pickerMoreBtn = document.getElementById('split-picker-more') as HTMLButtonElement | null;
-  const PICKER_PAGE_SIZE = 24;
+  const PICKER_PAGE_SIZE = 8;
   let activeCategory: SplitterPickerCategory = defaultPickerCat;
   let activeQuery = '';
-  let sharpOnly = true;
+  let sharpOnly = sharpOnlyBtn?.getAttribute('aria-pressed') !== 'false';
   let activeCatItems: SearchIndexItem[] = [];
   let activeFallbackNotice: string | null = null;
   let activeCatShown = PICKER_PAGE_SIZE;
@@ -1271,10 +1418,8 @@ if (root) {
     if (sharpOnlyBtn) {
       sharpOnlyBtn.setAttribute('aria-pressed', String(sharpOnly));
     }
-    const allCatBtn = pickerCatBtns.find((b) => b.getAttribute('data-picker-cat') === 'all');
-    if (allCatBtn) {
-      allCatBtn.textContent = sharpOnly ? 'Best Fit (100%)' : 'All Wide';
-    }
+    const all = categorySelect.querySelector('option[value="all"]');
+    if (all) all.textContent = sharpOnly ? 'Best fit' : 'All wide';
   };
 
   const highlightPickerSlug = (slug: string) => {
@@ -1301,9 +1446,9 @@ if (root) {
       const qLabel = activeQuery.trim();
       pickerGrid.innerHTML = `<p class="split-picker-empty">${
         qLabel
-          ? `No wallpapers match “${escHtml(qLabel)}”. Try another keyword or switch to ${sharpOnly ? 'Best Fit (100%)' : 'All Wide'}.`
+          ? `No wallpapers match “${escHtml(qLabel)}”. Try another keyword or switch to ${sharpOnly ? 'Best fit' : 'All Wide'}.`
           : sharpOnly && activeCategory !== 'all'
-            ? 'No wallpapers in this tab reach 100% Sharp (1:1) on your current monitors. Switch to Best Fit (100%) or turn off 100% Sharp Only.'
+            ? 'No wallpapers in this tab fit on your current monitors. Switch to Best fit or turn off Size match.'
             : 'No wallpapers in this category yet.'
       }</p>`;
       if (pickerMoreBtn) pickerMoreBtn.hidden = true;
@@ -1315,8 +1460,7 @@ if (root) {
       .map((w) => {
         const full = fullUrlOf(w);
         const active = w.slug === currentSlug ? 'true' : 'false';
-        const badge = getSplitterFormatBadge(w.width, w.height);
-        return `<button type="button" class="split-pick" data-split-pick data-src="${escHtml(full)}" data-slug="${escHtml(w.slug)}" data-title="${escHtml(w.title)}" aria-pressed="${active}" aria-label="Load ${escHtml(w.title)} (${w.width}×${w.height}) into splitter" title="${escHtml(w.title)} (${w.width}×${w.height})"><img src="${escHtml(w.thumb)}" alt="${escHtml(w.title)}" width="320" height="110" loading="lazy" decoding="async" /><span class="split-pick-badge" aria-hidden="true">${badge}</span></button>`;
+        return `<button type="button" class="split-pick" data-split-pick data-src="${escHtml(full)}" data-slug="${escHtml(w.slug)}" data-title="${escHtml(w.title)}" aria-pressed="${active}" aria-label="Load ${escHtml(w.title)} (${w.width}×${w.height}) into splitter" title="${escHtml(w.title)} (${w.width}×${w.height})"><img src="${escHtml(w.thumb)}" alt="${escHtml(w.title)}" width="320" height="110" loading="lazy" decoding="async" /><span class="split-pick-name">${escHtml(previewName(w))}</span></button>`;
       })
       .join('');
     bindPickerButtons();
@@ -1339,7 +1483,7 @@ if (root) {
       sharpOnly,
       setup: getCurrentSetupTarget(),
     });
-    activeCatItems = res.items;
+    activeCatItems = activeCategory === 'all' && !activeQuery && isClassicLayout ? classicOrder(res.items) : res.items;
     activeFallbackNotice = res.fallbackNotice;
     shuffleDeckQueue = [];
     if (render) {
@@ -1363,7 +1507,7 @@ if (root) {
     void rebuildActivePool(true);
     setStatus(
       sharpOnly
-        ? '100% Sharp Only enabled — showing native 1:1 fits for your monitors.'
+        ? 'Showing the closest sizes. Check the preview for any enlargement.'
         : 'Showing all wide wallpapers (some may upscale on large setups).',
     );
   });
@@ -1422,7 +1566,7 @@ if (root) {
   document.addEventListener(
     'keydown',
     (e) => {
-      if (e.key.toLowerCase() !== 'r' || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (document.querySelector('dialog[open]') || e.key.toLowerCase() !== 'r' || e.metaKey || e.ctrlKey || e.altKey) return;
       const activeEl = document.activeElement as HTMLElement | null;
       const tag = (activeEl?.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select' || activeEl?.isContentEditable) return;
@@ -1459,17 +1603,14 @@ if (root) {
     renderPickerSlice();
   });
 
-  pickerCatBtns.forEach((catBtn) => {
-    catBtn.addEventListener('click', () => {
-      activeCategory = (catBtn.getAttribute('data-picker-cat') || 'all') as SplitterPickerCategory;
-      pickerCatBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === catBtn)));
-      void rebuildActivePool(true);
-    });
+  categorySelect.addEventListener('change', () => {
+    activeCategory = categorySelect.value as SplitterPickerCategory;
+    void rebuildActivePool(true);
   });
 
   // ---- Initial state from preset + URL params (?bg=<slug>, ?preset=..., ?m=..., ?pos=...) --
   const urlState = parseSplitterState(window.location.search);
-  applyPreset(urlState.preset || defaultPresetId, urlState.bezelGap ?? defaultBezelVal);
+  applyPreset(urlState.preset || defaultPresetId, urlState.bezelGap ?? (urlState.preset ? undefined : defaultBezelVal));
 
   if (urlState.arrangement) arrangement = urlState.arrangement;
   if (urlState.monitors && urlState.monitors.length >= 2) {

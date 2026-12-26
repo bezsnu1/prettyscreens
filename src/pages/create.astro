@@ -19,7 +19,7 @@ const jsonLd = [
     applicationCategory: 'DesignApplication',
     operatingSystem: 'Any (web browser)',
     description:
-      'Make your own wallpaper: pick a photo, a soft color or your own picture, add words in a clean style and download it sized for your phone, desktop, ultrawide, dual or triple monitors.',
+      'Create a wallpaper: pick a photo, a soft color or your own picture, add words in a clean style and download it sized for your phone, desktop, ultrawide, dual or triple monitors.',
     relatedLinks: [
       { href: '/tools/multi-monitor-cropper/', label: 'Custom Multi-Monitor Studio' },
       { href: '/tools/desk-rgb-theme-matcher/', label: 'Desk RGB LED & OS Theme Matcher' },
@@ -48,8 +48,8 @@ const jsonLd = [
   <ToolsSwitcher current="/create/" />
 
   <header class="mk-head">
-    <h1 id="mk-page-h1">Make your own wallpaper</h1>
-    <p class="mk-lead" id="mk-page-lead">Pick a picture, size and crop it for your screen, and download free in seconds.</p>
+    <h1 id="mk-page-h1">Create a wallpaper</h1>
+    <p class="mk-lead" id="mk-page-lead">Drag the photo to frame it. Preview icons or a clock before downloading.</p>
   </header>
 
   <Maker sources={sources} />
@@ -64,4 +64,8 @@ const jsonLd = [
   .mk-about { max-width: 68ch; margin-top: 2.5rem; }
   .mk-about h2 { font-size: 1.15rem; margin: 0 0 0.6rem; }
   .mk-about li, .mk-about p { color: var(--muted); }
+  .mk-head, .qc-head { margin: .4rem 0 1.2rem; max-width: none; }
+  .mk-head h1, .qc-head h1 { font-size:clamp(1.65rem,3.3vw,2.55rem);font-weight:650;letter-spacing:-.05em;margin:0 0 .45rem; }
+  .mk-lead, .qc-lead { font-size: .96rem; }
+  @media(max-width: 700px) { .mk-lead, .qc-lead {display:none} .mk-head, .qc-head {margin:0 0 .65rem;} }
 </style>

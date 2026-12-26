@@ -112,16 +112,8 @@ const MOBILE_SIZES = [
 >
   <div class="mk-stage">
     <div class="mk-toolbar">
-      <div class="mk-seg mk-mockup-seg" role="group" aria-label="Screen preview overlay">
-        <button type="button" data-mockup="clean" aria-pressed="true">Clean</button>
-        <button type="button" data-mockup="desktop" aria-pressed="false">Desktop</button>
-        <button type="button" data-mockup="lock" aria-pressed="false">Lock screen</button>
-      </div>
+      <button id="mk-open-file" class="mk-upload" type="button">Use my photo</button>
       <div class="mk-tool-right">
-        <button type="button" class="mk-pill-btn" id="mk-safe-toggle" aria-pressed="false" title="Show lock-screen clock & dock safe-zone guides">
-          <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3" stroke-dasharray="2.5 2.5" /><line x1="3" y1="7.5" x2="17" y2="7.5" /><line x1="3" y1="14" x2="17" y2="14" /></svg>
-          <span>Safe zone</span>
-        </button>
         <div class="mk-history" role="group" aria-label="Edit history">
           <button type="button" class="mk-icon-btn" id="mk-undo" aria-label="Undo last change" title="Undo (Ctrl+Z)" disabled>
             <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5 3 9l4 4" /><path d="M3 9h8.5a4.5 4.5 0 1 1 0 9H9" /></svg>
@@ -200,19 +192,41 @@ const MOBILE_SIZES = [
       </div>
     </div>
 
+    <div class="mk-soft-warn" id="mk-soft-warn" hidden>
+      <span role="status" id="mk-scale-note"></span>
+      <button type="button" class="mk-link-btn" id="mk-fit-native" hidden>Use native crop size</button>
+    </div>
     <div class="mk-main-actions">
       <button type="button" class="btn mk-primary-btn" id="mk-download">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16" /></svg>
         <span>Download wallpaper</span>
       </button>
+      <button type="button" class="btn secondary mk-share-btn" id="mk-share" hidden>Share</button>
+    </div>
+    <div class="mk-preview-row">
+      <button type="button" class="mk-link-btn" id="mk-inspect" aria-haspopup="dialog">Inspect at 100%</button>
+      <details class="mk-view-settings">
+      <summary>Preview &amp; format</summary>
+      <div>
+      <div class="mk-seg mk-mockup-seg" role="group" aria-label="Screen preview overlay">
+        <button type="button" data-mockup="clean" aria-pressed="true">Plain</button>
+        <button type="button" data-mockup="desktop" aria-pressed="false">Desktop icons</button>
+        <button type="button" data-mockup="lock" aria-pressed="false">Lock screen</button>
+      </div>
+        <button type="button" class="mk-pill-btn" id="mk-safe-toggle" aria-pressed="false" title="Show lock-screen clock & dock safe-zone guides">
+          <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3" stroke-dasharray="2.5 2.5" /><line x1="3" y1="7.5" x2="17" y2="7.5" /><line x1="3" y1="14" x2="17" y2="14" /></svg>
+          <span>Safe zone</span>
+        </button>
       <div class="mk-seg mk-fmt-inline" role="group" aria-label="File format">
         <button type="button" data-fmt="png" aria-pressed="true">PNG</button>
         <button type="button" data-fmt="jpg" aria-pressed="false">JPG</button>
         <button type="button" data-fmt="webp" aria-pressed="false">WebP</button>
       </div>
-      <button type="button" class="btn secondary mk-share-btn" id="mk-share" hidden>Share</button>
+</div>
+      <p class="muted">Preview guides stay out of your download. Photos stay on this device.</p>
+      </details>
     </div>
-    <p class="muted mk-status" id="mk-status" aria-live="polite">Made locally in your browser. Nothing is uploaded.</p>
+    <p class="muted mk-status" id="mk-status" aria-live="polite"></p>
   </div>
 
   <div class="mk-mini" id="mk-mini" hidden>
@@ -225,19 +239,20 @@ const MOBILE_SIZES = [
 
   <div class="mk-inspector">
     <div class="mk-step-nav" role="tablist" aria-label="Editor sections">
-      <button type="button" role="tab" aria-selected={startsWithText ? 'false' : 'true'} data-step-tab="photo" id="mk-tab-photo">1. Photo</button>
-      <button type="button" role="tab" aria-selected="false" data-step-tab="size" id="mk-tab-size">2. Size<span class="mk-step-more"> &amp; Crop</span></button>
-      <button type="button" role="tab" aria-selected="false" data-step-tab="look" id="mk-tab-look">3. Look</button>
-      <button type="button" role="tab" aria-selected={startsWithText ? 'true' : 'false'} data-step-tab="text" id="mk-tab-text">4. Text</button>
+      <button type="button" role="tab" aria-selected={startsWithText ? 'false' : 'true'} data-step-tab="photo" id="mk-tab-photo">Background</button>
+      <button type="button" role="tab" aria-selected="false" data-step-tab="size" id="mk-tab-size">Size &amp; crop</button>
+      <button type="button" role="tab" aria-selected="false" data-step-tab="look" id="mk-tab-look">Effects</button>
+      <button type="button" role="tab" aria-selected={startsWithText ? 'true' : 'false'} data-step-tab="text" id="mk-tab-text">Text</button>
     </div>
 
+    <p class="mk-guidance" id="mk-guidance" aria-live="polite"></p>
     <form class="mk-card" id="mk-form" autocomplete="off">
       <!-- TAB 1: PHOTO -->
       <section class="mk-pane" data-step-panel="photo" role="tabpanel" aria-labelledby="mk-tab-photo" hidden={startsWithText}>
         <div class="mk-tabs" role="tablist" aria-label="Background source">
           <button type="button" role="tab" aria-selected="true" data-tab="photos">Photos</button>
           <button type="button" role="tab" aria-selected="false" data-tab="colors">Colors</button>
-          <button type="button" role="tab" aria-selected="false" data-tab="mine">My photo</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="mine">Upload</button>
         </div>
 
         <div class="mk-subpanel" data-panel="photos" role="tabpanel">
@@ -246,9 +261,12 @@ const MOBILE_SIZES = [
               type="search"
               id="mk-photo-q"
               class="mk-search"
-              placeholder="Search photos (linen, sage, aurora, dark…)"
+              placeholder="Find a photo"
               aria-label="Search background photos"
             />
+            <select id="mk-photo-type" aria-label="Filter photos">
+              {PHOTO_FILTERS.map(f => <option value={f.id}>{f.name}</option>)}
+            </select>
             <div class="mk-chip-row" role="group" aria-label="Filter photos">
               {PHOTO_FILTERS.map((f, i) => (
                 <button type="button" class="mk-chip" data-pfilter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>
@@ -386,7 +404,6 @@ const MOBILE_SIZES = [
           <button type="button" class="btn secondary mk-sm-btn" id="mk-center-crop">Center crop</button>
           <p class="muted mk-micro mk-crop-tip">Drag photo on preview to frame</p>
         </div>
-        <p class="mk-soft-warn" id="mk-soft-warn" hidden>Cropped closely — slightly softer at full size.</p>
       </section>
 
       <!-- TAB 4: TEXT -->
@@ -529,7 +546,10 @@ const MOBILE_SIZES = [
       <!-- TAB 3: LOOK -->
       <section class="mk-pane" data-step-panel="look" role="tabpanel" aria-labelledby="mk-tab-look" hidden>
         <div class="mk-group">
-          <span class="mk-label">Photo tone</span>
+          <div class="mk-slider-head">
+            <span class="mk-label">Photo tone</span>
+            <button type="button" class="mk-link-btn" id="mk-restore-look">Reset effects</button>
+          </div>
           <div class="mk-chip-row" role="group" aria-label="Photographic color profile">
             {GRADES.map((g, i) => (
               <button type="button" class="mk-chip" data-grade={g.id} aria-pressed={i === 0 ? 'true' : 'false'}>
@@ -612,14 +632,7 @@ const MOBILE_SIZES = [
   .mk-stage { display: grid; gap: 0.8rem; justify-items: center; min-width: 0; }
   .mk-inspector { display: grid; gap: 0.75rem; min-width: 0; }
 
-  /* Frosted Apple toolbar above preview */
-  .mk-toolbar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.45rem 0.6rem;
-    width: 100%; padding: 0.35rem 0.45rem; border-radius: 16px;
-    border: 1px solid var(--border); background: var(--glass-bg, var(--surface));
-    backdrop-filter: saturate(1.8) blur(18px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  }
+  .mk-toolbar { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.45rem .6rem;width:100% }
   .mk-tool-right { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-left: auto; }
   .mk-mockup-seg { flex: 0 1 auto; }
   .mk-mockup-seg button { padding-inline: 0.72rem; min-height: 34px; font-size: 0.8rem; white-space: nowrap; }
@@ -664,7 +677,7 @@ const MOBILE_SIZES = [
   .mk-canvas-wrap { position: relative; display: flex; justify-content: center; width: 100%; }
   .mk-screen {
     position: relative; display: inline-flex; max-width: 100%;
-    border-radius: 22px; border: 1px solid var(--border-strong); background: #000;
+    border-radius:var(--radius);background:#000;
     overflow: hidden; box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.55);
   }
   .mk-canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: 58vh; background: #000; touch-action: none; }
@@ -775,10 +788,7 @@ const MOBILE_SIZES = [
   }
 
   /* Inspector panel card */
-  .mk-card {
-    border: 1px solid var(--border); background: var(--surface); border-radius: 20px;
-    padding: 1.05rem; display: grid; gap: 0.9rem; min-width: 0;
-  }
+  .mk-card {display:grid;gap:.9rem;min-width:0}
   .mk-pane { display: grid; gap: 0.9rem; min-width: 0; }
   .mk-pane[hidden], .mk-subpanel[hidden] { display: none; }
   .mk-group { display: grid; gap: 0.45rem; min-width: 0; }
@@ -947,8 +957,6 @@ const MOBILE_SIZES = [
   .mk-size[aria-pressed='true'] { border-color: var(--brand, #0071e3); background: var(--brand-soft, rgba(0, 113, 227, 0.1)); }
   .mk-custom-dims { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
   .mk-custom-dims[hidden] { display: none; }
-  .mk-fmt-seg { max-width: 240px; }
-  .mk-export-actions { display: grid; gap: 0.5rem; }
 
   .mk-saved { border-top: 1px solid var(--border); padding-top: 0.85rem; display: grid; gap: 0.55rem; }
   .mk-saved[hidden] { display: none; }
@@ -984,7 +992,6 @@ const MOBILE_SIZES = [
     .mk-styles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .mk-step-nav { gap: 2px; padding: 3px; }
     .mk-step-nav button { font-size: 0.76rem; padding: 0 0.2rem; }
-    .mk-step-more { display: none; }
   }
   @media (max-width: 400px) {
     .mk-step-nav button { font-size: 0.7rem; padding: 0 0.14rem; }
@@ -1003,4 +1010,61 @@ const MOBILE_SIZES = [
       transition: none;
     }
   }
+
+  .mk-upload {background:none;border:0;padding:0 2px;color:var(--brand-link);font:550 .88rem var(--font-sans);cursor:pointer;min-height:44px}
+  .mk-view-settings {text-align:center}
+  .mk-view-settings[open]{width:100%}
+  .mk-view-settings summary {cursor:pointer;font-size:.86rem;padding:.45rem 0}
+  .mk-view-settings > div { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .6rem; padding: .5rem; }
+  .mk-inspector { gap: 1rem; }
+  .mk-step-nav { grid-template-columns: 1.32fr 1.16fr 1fr .75fr; }
+  .mk-step-nav button { min-height: 40px; padding: 0 .1rem; }
+  .mk-tabs { background: transparent; padding: 0; border: 0; gap: 1rem; display: flex; }
+  .mk-tabs button, .mk-tabs button[aria-selected="true"] { background: transparent; padding: 0 .1rem; font-size: .92rem; border-radius: 0; }
+  .mk-tabs button[aria-selected="true"] { color: var(--text); box-shadow: inset 0 -2px var(--brand); }
+  #mk-photo-grid { grid-template-columns: repeat(3,minmax(0,1fr));gap:12px; }
+  #mk-photo-grid .mk-bg { aspect-ratio:1.53;border:0; }
+  #mk-photo-grid .mk-bg[aria-pressed=true] { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .mk-drop-active { outline: 2px dashed var(--brand); }
+  #mk-fit-native { display:block; margin-top:.4rem; }
+  #mk-fit-native[hidden] {display:none;}
+  #mk-photo-type, .mk-status:empty { display: none; }
+  .mk-status[data-error] { color: var(--text); font-weight: 600; }
+  @media(max-width:959px) {
+    .mk { gap: 1rem; }
+    .mk-stage { gap: .32rem; }
+    .mk-canvas { max-height: 33svh; }
+    .mk-toolbar { gap: .15rem; }
+    .mk-upload { font-size: .78rem; padding: 0 .5rem; }
+    .mk-tool-right { gap: .1rem; }
+    .mk-out-badge { font-size: .72rem; padding: 0 .35rem; }
+    .mk-stage .mk-status { font-size: .75rem; }
+    .mk-photo-tools { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.4rem; }
+    .mk-photo-tools .mk-chip-row {display:none;}
+    #mk-photo-type { display:block; font:inherit; font-size:.88rem; padding:0 .45rem; color:var(--text); background:var(--surface); border-radius:12px; border:1px solid var(--border); }
+    .mk-photo-tools .mk-search { min-width:0; font-size:16px; }
+    .mk .mk-status { max-width:100%; }
+    .mk-stage .mk-view-settings:not([open]) summary {padding:.1rem;}
+    .mk-stage .mk-status {margin:0;}
+    .mk .mk-main-actions .mk-primary-btn { min-height:44px; }
+    .mk-subpanel[data-panel="photos"] {gap:.55rem;}
+    .mk-inspector { gap: .5rem; }
+  }
+  @media(max-width:355px) { .mk-toolbar { justify-content:center; } .mk-tool-right { margin: 0; } }
+
+  .mk-stage .mk-canvas-wrap {background:var(--surface);padding:clamp(14px,2.1vw,30px);border-radius:var(--radius-lg);align-items:center}
+  .mk-preview-row {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 20px}
+  .mk-preview-row #mk-inspect{min-height:40px;font-size:.86rem}
+  .mk-guidance {margin:0;color:var(--muted);font-size:.89rem;line-height:1.45;min-height:1.45em}
+  #mk-photo-grid .mk-bg[aria-pressed=true]::after {content:"✓";position:absolute;top:6px;right:6px;color:white;background:var(--brand);border-radius:50%;width:21px;height:21px;display:grid;place-items:center}
+  .mk-inspector .mk-chip[aria-pressed=true]{color:var(--text);background:var(--surface-hover);border-color:transparent;font-weight:650}
+  @media(max-width:959px){
+    .mk{gap:.9rem}
+    .mk-stage{gap:.32rem}
+    .mk-stage .mk-canvas-wrap{padding:10px}
+    .mk-preview-row{gap:0 18px}
+    .mk-inspector .mk-guidance{display:none}
+    .mk-view-settings summary{min-height:34px}
+  }
+  @media(max-width:390px){.mk-step-nav button{white-space:normal;line-height:1.1}}
 </style>

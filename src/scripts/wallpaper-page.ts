@@ -1,3 +1,4 @@
+import { openPixelPreview } from './pixel-preview';
 import { getSearchIndexUrl, trackHit } from './shared';
 import { handleCrossOriginDownload } from './download-helper';
 import { BROWSED_SIZE_KEY, browsedSizeOption, resolveBrowsedSize } from '../lib/browsed-size';
@@ -95,24 +96,8 @@ const desktopSubtoggle = document.getElementById('desktop-subtoggle');
 const desktopOsBtns = document.querySelectorAll<HTMLButtonElement>('[data-desktop-os]');
 const tabs = document.querySelectorAll<HTMLButtonElement>('.preview-tab');
 const zoomBtn = document.getElementById('wp-zoom-btn');
-const zoomScroller = frame?.querySelector<HTMLElement>('picture') || null;
 const origW = Number(frame?.getAttribute('data-orig-w') || 0);
 const origH = Number(frame?.getAttribute('data-orig-h') || 0);
-
-const setZoomState = (active: boolean) => {
-  if (!frame) return;
-  frame.classList.toggle('is-zoomed', active);
-  if (zoomBtn) {
-    zoomBtn.classList.toggle('is-saved', active);
-    zoomBtn.setAttribute('aria-pressed', String(active));
-  }
-  if (active && zoomScroller) {
-    requestAnimationFrame(() => {
-      zoomScroller.scrollLeft = Math.max(0, Math.round((zoomScroller.scrollWidth - zoomScroller.clientWidth) / 2));
-      zoomScroller.scrollTop = Math.max(0, Math.round((zoomScroller.scrollHeight - zoomScroller.clientHeight) / 2));
-    });
-  }
-};
 
 const setPreviewMode = (
   mode: PreviewMode,
@@ -122,7 +107,6 @@ const setPreviewMode = (
     orientation?: 'portrait' | 'landscape' | null;
   },
 ) => {
-  if (frame?.classList.contains('is-zoomed')) setZoomState(false);
   if (frame) {
     frame.setAttribute('data-mode', mode);
     if (opts?.aspectRatio) frame.style.setProperty('--crop-ar', opts.aspectRatio);
@@ -216,7 +200,6 @@ const closeLightbox = (restoreFocus = true) => {
 
 openBtn?.addEventListener('click', openLightbox);
 imgTrigger?.addEventListener('click', () => {
-  if (frame?.classList.contains('is-zoomed')) return;
   openLightbox();
 });
 closeBtn?.addEventListener('click', () => closeLightbox(true));
@@ -926,41 +909,18 @@ dimResetBtn?.addEventListener('click', () => {
   syncStyledUi();
 });
 
-// Zoom 100% toggle & drag-to-pan
 zoomBtn?.addEventListener('click', () => {
-  setZoomState(!frame?.classList.contains('is-zoomed'));
+  const full = zoomBtn.dataset.original;
+  if (!full) return;
+  openPixelPreview([{
+    name: 'Original download',
+    load: async () => {
+      const response = await fetch(full);
+      if (!response.ok) return null;
+      return response.blob();
+    },
+  }]);
 });
-if (zoomScroller && imgTrigger) {
-  let dragging = false;
-  let startX = 0;
-  let startY = 0;
-  let startScrollLeft = 0;
-  let startScrollTop = 0;
-  zoomScroller.addEventListener('pointerdown', (e) => {
-    if (!frame?.classList.contains('is-zoomed') || e.pointerType === 'touch' || e.button !== 0) return;
-    dragging = true;
-    startX = e.clientX;
-    startY = e.clientY;
-    startScrollLeft = zoomScroller.scrollLeft;
-    startScrollTop = zoomScroller.scrollTop;
-    imgTrigger.classList.add('is-dragging');
-    try {
-      zoomScroller.setPointerCapture(e.pointerId);
-    } catch {}
-  });
-  zoomScroller.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    zoomScroller.scrollLeft = startScrollLeft - (e.clientX - startX);
-    zoomScroller.scrollTop = startScrollTop - (e.clientY - startY);
-  });
-  const endPan = () => {
-    if (!dragging) return;
-    dragging = false;
-    imgTrigger.classList.remove('is-dragging');
-  };
-  zoomScroller.addEventListener('pointerup', endPan);
-  zoomScroller.addEventListener('pointercancel', endPan);
-}
 
 // Pin as site header backdrop
 const pinBgBtn = document.getElementById('wp-pin-backdrop');

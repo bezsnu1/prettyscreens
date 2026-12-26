@@ -65,22 +65,23 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
 const pathname = Astro.url.pathname;
 
-// Header: clean text navigation (Desktop, Phone, Collections, Tools dropdown, Motivation), calm glass "+ Create" CTA, Saved icon, and theme switch.
-const navLinksBefore = [
-  { href: '/desktop/', label: 'Desktop', match: '/desktop/' },
-  { href: '/phone/', label: 'Phone', match: '/phone/' },
-  { href: '/collections/', label: 'Collections', match: '/collections/' },
+const browseLinks = [
+  { href: '/', label: 'All wallpapers' },
+  { href: '/desktop/', label: 'Desktop' },
+  { href: '/phone/', label: 'Phone' },
+  { href: '/collections/', label: 'Collections' },
+  ...(SITE.packsEnabled ? [{ href: '/packs/', label: 'Wallpaper sets' }] : []),
+  { href: '/matching/', label: 'Matching sets' },
+  { href: '/guides/', label: 'Guides' },
 ];
+const inBrowse = (href: string) => href === '/' ? pathname === '/' : pathname.startsWith(href);
+const onSplit = pathname.endsWith('splitter/');
 const navLinksAfter = [
-  ...(SITE.packsEnabled ? [{ href: '/packs/', label: 'Packs', match: '/packs/' }] : []),
-  { href: '/guides/', label: 'Guides', match: '/guides/' },
   { href: '/motivation/', label: 'Motivation', match: '/motivation/' },
   ...(SITE.premiumEnabled ? [{ href: '/premium/', label: 'Premium', match: '/premium/' }] : []),
 ];
 const onTools =
-  pathname.startsWith('/tools/') ||
-  pathname.startsWith('/calendar/') ||
-  pathname.startsWith('/matching/');
+  (!onSplit && pathname.startsWith('/tools/')) || pathname.startsWith('/calendar/');
 const onSaved = pathname.startsWith('/saved/');
 const onCreate = pathname.startsWith('/create/') || pathname.startsWith('/motivation/create/');
 
@@ -96,7 +97,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     {Astro.url.pathname === '/' && <meta name="google-site-verification" content="CAuxRnpURbNJmxIbzvG2YzZBbQinnH1yZQNJBZGHtNc" />}
     <meta name="p:domain_verify" content="b0adb389af4e425d075bd6ea6e47960c" />
-    <meta name="theme-color" content="#000000" id="meta-theme-color" />
+    <meta name="theme-color" content="#141416" id="meta-theme-color" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta
@@ -151,7 +152,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
           const theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
           document.documentElement.setAttribute('data-theme', theme);
           const meta = document.getElementById('meta-theme-color');
-          if (meta) meta.setAttribute('content', theme === 'light' ? '#fbfbfd' : '#000000');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#ffffff' : '#141416');
         } catch {}
         try {
           const dpr = Math.max(1, Math.min(4, window.devicePixelRatio || 1));
@@ -247,14 +248,15 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
 
         <div class="header-actions">
           <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
-            {navLinksBefore.map((link) => {
-              const active = pathname.startsWith(link.match) && !onCreate;
-              return (
-                <a href={link.href} aria-current={active ? 'page' : undefined} class={active ? 'active' : undefined}>
-                  {link.label}
-                </a>
-              );
-            })}
+            <div class="nav-dropdown" data-nav-dropdown>
+              <button type="button" class:list={['nav-drop-trigger',browseLinks.some(l => inBrowse(l.href)) && 'active']} aria-expanded="false" aria-controls="browse-menu">
+                Wallpapers <svg class="nav-drop-chev" width="12" height="12" aria-hidden="true"><use href="#ic-chev" /></svg>
+              </button>
+              <div id="browse-menu" class="nav-drop-panel browse-menu" hidden>
+                {browseLinks.map(l => <a href={l.href} aria-current={pathname === l.href ? 'page' : undefined}>{l.label}</a>)}
+              </div>
+            </div>
+            <a href="/tools/dual-monitor-splitter/" class={onSplit ? 'active' : undefined} aria-current={pathname === '/tools/dual-monitor-splitter/' ? 'page' : undefined}>Splitter</a>
             <div class="nav-dropdown" data-nav-dropdown>
               <button
                 type="button"
@@ -347,7 +349,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
               <a href="/desktop/">Desktop</a>
               <a href="/phone/">Phone</a>
               <a href="/collections/">Collections</a>
-              {SITE.packsEnabled && <a href="/packs/">Setup Packs</a>}
+              {SITE.packsEnabled && <a href="/packs/">Wallpaper sets</a>}
               <a href="/matching/">Matching Sets</a>
               <a href="/motivation/">Motivation</a>
               <a href="/guides/">Guides</a>
@@ -357,6 +359,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
             <span class="mob-menu-label">Tools</span>
             <div class="mob-menu-links">
               <a href="/create/">Wallpaper Maker</a>
+              <a href="/tools/dual-monitor-splitter/">Dual monitor splitter</a>
               {MENU_TOOLS.map((t) => <a href={t.href}>{t.short}</a>)}
               <a href="/tools/">All Tools →</a>
             </div>

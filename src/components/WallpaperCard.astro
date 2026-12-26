@@ -54,6 +54,7 @@ const luma =
           0.114 * parseInt(hex.slice(4, 6), 16),
       )
     : undefined;
+const largest = downloads.reduce((a,b) => a.width*a.height >= b.width*b.height ? a : b);
 const dlFile = downloads[0].file.split('/').pop() || downloads[0].file;
 ---
 <article
@@ -71,7 +72,8 @@ const dlFile = downloads[0].file.split('/').pop() || downloads[0].file;
   data-luma={luma}
   data-added={filterMeta ? added.getTime() : undefined}
   data-rank={filterMeta ? rank : undefined}
-  data-pixels={filterMeta ? width * height : undefined}
+  data-pixels={filterMeta ? largest.width * largest.height : undefined}
+  data-native={filterMeta ? largest.width + 'x' + largest.height : undefined}
   hidden={hidden || undefined}
 >
   <a class="card-link" href={`/wallpaper/${wp.id}/`}>

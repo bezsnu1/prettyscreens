@@ -59,13 +59,15 @@ const jsonLd = [
     <span aria-current="page">Tools</span>
   </nav>
 
-  <header class="tool-head">
-    <h1>Free Wallpaper Tools</h1>
-    <p class="tool-lead">What would you like to do? Choose a task below.</p>
-    <span class="tool-privacy-note">Free · No account · Your photos never leave your device</span>
+  <header class="tool-head hub-heading">
+    <h1>Wallpaper tools</h1>
+    <p class="tool-lead">Choose a task or search by name.</p>
+    <span class="tool-privacy-note">Free to use · Your photos stay on this device</span>
   </header>
 
   <div class="task-groups">
+    <input id="find-tool" type="search" aria-label="Find a tool" placeholder="Find a tool by task, e.g. split, print, quote" />
+    <p id="tool-count" role="status"></p>
     {TOOL_GROUPS.map((group, i) => (
       <details name="tool-task" open={i === 0} id={`tools-${group.id}`}>
         <summary><span>{group.title}</span><small>{group.lead}</small></summary>
@@ -109,7 +111,42 @@ const jsonLd = [
   </section>
   </details>
 </Base>
+<script>
+  const field = document.querySelector<HTMLInputElement>('#find-tool')!;
+  const groups = Array.from(document.querySelectorAll<HTMLDetailsElement>('.task-groups details'));
+  let open = groups[0];
+  field.addEventListener('input', () => {
+    const terms = field.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let count = 0;
+    for (const group of groups) {
+      if (group.hasAttribute('name') && group.open) open = group;
+      group.removeAttribute('name');
+      let shown = 0;
+      group.querySelectorAll<HTMLElement>('.tool-hub-card, nav a').forEach(item => {
+        const text = (item.textContent+' '+item.getAttribute('href')+' '+group.querySelector('summary')?.textContent).toLowerCase().replaceAll('-', ' ');
+        item.hidden = !terms.every(term => text.includes(term));
+        if (!item.hidden) shown++;
+      });
+      const nav = group.querySelector('nav');
+      if (nav) nav.hidden = !nav.querySelector('a:not([hidden])');
+      group.hidden = !shown;
+      group.open = terms.length ? shown > 0 : group === open;
+      count += shown;
+    }
+    if (!terms.length) groups.forEach(group => group.setAttribute('name','tool-task'));
+    document.getElementById('tool-count')!.textContent = !terms.length ? '' : count ? count + (count===1?' result':' results') : 'No match. Try “screen”, “photo” or “color”.';
+  });
+</script>
 <style>
+  .hub-heading {max-width:1000px;margin:1.9rem auto 1rem}
+  .hub-heading .tool-privacy-note {padding:0;background:none;border:0;margin-top:.4rem;font-size:.88rem}
+  .task-groups .tool-hub-card {border:none;background:var(--surface);border-radius:var(--radius);box-shadow:none;padding:18px}
+  .task-groups .tool-hub-card:hover{background:var(--surface-hover)}
+  .task-groups .tool-hub-ic{color:var(--text);background:var(--bg)}
+  #find-tool { width:100%; min-height:48px; padding:0 1rem; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:14px; font:inherit; }
+  .task-groups [hidden] {display:none!important;}
+  #tool-count:empty {display:none}
+
   .task-groups,.tool-reading {max-width:1000px;margin:1.5rem auto}
   .task-groups details {border-bottom:1px solid var(--border)}
   summary {cursor:pointer;padding:16px 0;font-weight:600;line-height:1.35}

@@ -245,9 +245,10 @@ const jsonLd = [
           </label>
         </div>
 
+        <details class="classic-extra"><summary>Compare with another monitor</summary>
         <div class="mrf-dual-box">
           <label class="mrf-dual-head">
-            <span>Compare against a 2nd monitor (Dual-Monitor PPI check):</span>
+            <span>Second monitor</span>
             <select id="mrf-dual-select" class="mrf-select" aria-label="Select second monitor for PPI comparison">
               {DISPLAY_PRESETS.map((p) => (
                 <option value={p.id} selected={p.id === '27-4k'}>
@@ -263,6 +264,7 @@ const jsonLd = [
             </div>
           </div>
         </div>
+        </details>
       </div>
 
       <div class="vb-card mrf-result-card">

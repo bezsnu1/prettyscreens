@@ -74,9 +74,9 @@ h2 {
 }
 
 .wrap {
-  max-width: 1480px;
+  max-width: 1416px;
   margin: 0 auto;
-  padding: 0 clamp(14px, 3vw, 28px);
+  padding: 0 clamp(16px, 4.5vw, 56px);
 }
 
 .muted {

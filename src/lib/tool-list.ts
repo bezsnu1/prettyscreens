@@ -157,4 +157,4 @@ export const SPLITTER_SETUPS = [
 ];
 
 /** Header menu. The maker has its own Create button there. */
-export const MENU_TOOLS: ToolItem[] = [screenSize, lockScreen, splitter, palette];
+export const MENU_TOOLS: ToolItem[] = [screenSize, lockScreen, amoled, palette];

@@ -176,6 +176,16 @@ export function isSoftCrop(outW: number, outH: number, srcW: number, srcH: numbe
   return scale > 1.2;
 }
 
+/** Largest export within the crop, without inventing image pixels. */
+export function nativeCropSize(w: number, h: number, srcW: number, srcH: number, zoom: number): [number,number] | null {
+  if (![w,h,srcW,srcH,zoom].every(n => Number.isFinite(n) && n > 0)) return null;
+  const ratio = Math.min(1, Math.min(srcW/w, srcH/h) * 100 / clampZoom(zoom));
+  const width = Math.floor(w * ratio);
+  const height = Math.floor(h * ratio);
+  if (Math.min(width,height) < CUSTOM_MIN_DIM || Math.max(width,height) > CUSTOM_MAX_DIM || ratio >= 1) return null;
+  return [width,height];
+}
+
 export function createDefaultMakerState(defaultBg = 'g-night', defaultText = '', defaultAuthor = ''): MakerDesignState {
   return {
     bg: defaultBg,

@@ -7,6 +7,14 @@ import { THEMES, builtThemes, motivationItems, dailyOrder, dailyIndex, epochDay 
 import { buildEditQuoteHref } from '../../lib/motivation-sources';
 import { tagHref } from '../../lib/theme-pages';
 
+import { makerSources } from '../../lib/maker-sources';
+const photos = await makerSources();
+const starters = [
+  { name: 'Focus', photo: photos[3], lines: ['One thing deserves your attention.', 'Close a tab. Finish a thought.', 'Give this ten quiet minutes.'] },
+  { name: 'Calm', photo: photos[4], lines: ['You have time to breathe.', 'Unclench your hands.', 'Leave a little room for quiet.'] },
+  { name: 'Courage', photo: photos[1], lines: ['Begin before you feel ready.', 'Send the first draft.', 'A little nervous still counts as brave.'] },
+  { name: 'Consistency', photo: photos[2], lines: ['Keep one small promise.', 'Make room for tomorrow’s practice.', 'A missed day can end here.'] },
+].map(({name, photo, lines}) => ({ name, thumb: photo.thumb, slug: photo.slug, lines }));
 const all = await getWallpapers();
 const items = motivationItems(all);
 const built = new Set(builtThemes(all).map(({ t }) => t.slug));
@@ -66,7 +74,7 @@ const jsonLd = [
   title="Free Motivational Wallpapers: 4K & Phone Quotes"
   description="Download free motivational quote wallpapers for iPhone, Android, and 4K desktop. Clock-safe discipline, Stoic & focus lock screens, zero watermarks."
   image={hero ? img(hero.data.preview) : undefined}
-  preloadImage={hero ? img(hero.data.thumb.replace(/\.webp$/, '.avif')) : undefined}
+  preloadImage={starters[0].thumb}
   preloadMedia="(min-width: 641px)"
   jsonLd={jsonLd}
 >
@@ -79,22 +87,23 @@ const jsonLd = [
   <section class="mot-hero">
     <div class="mot-hero-copy">
       <h1>Motivational wallpapers</h1>
-      <p class="mot-lead">
-        One short line, set properly, on a quiet picture. Lock screens and desktops that nudge you to begin,
-        without the clip-art.
-      </p>
-      <p class="muted mot-sub">
-        {items.length} wallpapers · {phones} for phone · short lines, some from Seneca, Epictetus, Thoreau and Lao Tzu.
-        Free, no watermark.
-      </p>
-      <ul class="mot-themes" aria-label="Motivation themes">
-        {themes.map((t) => <li><a href={t.href}>{t.name}</a></li>)}
-      </ul>
-      <div class="mot-tools" aria-label="Motivation tools">
-        <a class="mot-tool" href="/motivation/create/">
-          <strong>Quote Editor</strong>
-          <span>Write your own quote</span>
-        </a>
+      <p class="mot-lead">Pick a mood or write a reminder for your screen.</p>
+      <div class="mot-choices" role="group" aria-label="Choose a mood">
+        {starters.map((s,i) => <button type="button" aria-pressed={i===0 ? 'true':'false'} data-idea={JSON.stringify(s)}>{s.name}</button>)}
+      </div>
+      <label for="mot-line">Your reminder</label>
+      <input id="mot-line" value={starters[0].lines[0]} maxlength="80" />
+      <div class="mot-choices">
+        <a id="mot-edit" class="btn" href="/motivation/create/">Customize wallpaper</a>
+        <button type="button" id="mot-next">Another line</button>
+      </div>
+    </div>
+    <div class="mot-sample" aria-hidden="true">
+      <img src={starters[0].thumb} alt="" width="600" height="1000" fetchpriority="high" />
+      <span>{starters[0].lines[0]}</span>
+    </div>
+  </section>
+  <div class="mot-tools" aria-label="Motivation tools">
         <a class="mot-tool" href="/motivation/2027-goals/">
           <strong>2027 Goals</strong>
           <span>Up to five lock-screen goals</span>
@@ -107,23 +116,13 @@ const jsonLd = [
           <strong>Calendar</strong>
           <span>Monthly photo wallpaper</span>
         </a>
-      </div>
-    </div>
-    {hero && (
-      <a class="mot-phone" href={`/wallpaper/${hero.id}/`} aria-label={`Open ${hero.data.title}`}>
-        <picture>
-          <source srcset={img(hero.data.thumb.replace(/\.webp$/, '.avif'))} type="image/avif" />
-          <img
-          src={img(hero.data.thumb)}
-          alt={hero.data.title}
-          width="600"
-          height={Math.round((600 * hero.data.height) / hero.data.width)}
-          fetchpriority="high"
-          decoding="async"
-          />
-        </picture>
-      </a>
-    )}
+  </div>
+  <section class="mot-ready">
+    <h2>Ready to download</h2>
+    <p class="muted">{items.length} wallpapers · {phones} for phone</p>
+    <ul class="mot-themes" aria-label="Motivation themes">
+      {themes.map((t) => <li><a href={t.href}>{t.name}</a></li>)}
+    </ul>
   </section>
 
   {todayPick && (
@@ -197,6 +196,35 @@ const jsonLd = [
 </Base>
 
 <script>
+  const choices = document.querySelectorAll<HTMLButtonElement>('[data-idea]');
+  const line = document.querySelector<HTMLInputElement>('#mot-line')!;
+  const link = document.querySelector<HTMLAnchorElement>('#mot-edit')!;
+  const sample = document.querySelector<HTMLElement>('.mot-sample')!;
+  const change = document.querySelector<HTMLButtonElement>('#mot-next')!;
+  let idea: {slug:string; thumb:string; lines:string[]};
+  let index = 0;
+  let draft = '';
+  function previewLine() {
+    sample.querySelector('span')!.textContent = line.value;
+    link.href = '/motivation/create/#' + new URLSearchParams({bg:idea.slug,t:line.value,d:'35'});
+    change.textContent = draft && draft !== line.value ? 'Use my line' : 'Another line';
+  }
+  function choose(button: HTMLButtonElement) {
+    idea = JSON.parse(button.dataset.idea!);
+    choices.forEach(b => b.setAttribute('aria-pressed',String(b===button)));
+    sample.querySelector('img')!.src = idea.thumb;
+    index = 0;
+    line.value = idea.lines[index];
+    previewLine();
+  }
+  choices.forEach(b => b.addEventListener('click',()=>choose(b)));
+  change.addEventListener('click',()=>{
+    index = (index + 1) % idea.lines.length;
+    line.value = draft && draft !== line.value ? draft : idea.lines[index];
+    previewLine();
+  });
+  line.addEventListener('input',()=>{ draft = line.value; previewLine(); });
+  choose(choices[0]);
   // Same formula as dailyIndex/epochDay in src/lib/motivation.ts, with the visitor's local date
   // (the RSS feed uses the full list; the page narrows it to the visitor's screen shape).
   const sec = document.querySelector<HTMLElement>('[data-daily]');
@@ -274,12 +302,21 @@ const jsonLd = [
   .mot-tool strong { font-size: 0.9rem; font-weight: 600; letter-spacing: -0.01em; }
   .mot-tool span { font-size: 0.78rem; color: var(--muted); line-height: 1.3; }
   .mot-tool:hover { border-color: var(--border-strong); background: var(--bg-elevated, var(--surface)); transform: translateY(-1px); }
-  .mot-phone { justify-self: center; width: min(46vw, 200px); border-radius: 30px; padding: 8px; background: #050506; border: 1px solid var(--border-strong); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); }
-  .mot-phone img { display: block; width: 100%; height: auto; border-radius: 27px; aspect-ratio: 9 / 16; object-fit: cover; }
+  .mot-choices { display:flex; flex-wrap:wrap; gap:.3rem; margin:.9rem 0; align-items:center; }
+  .mot-choices button { cursor:pointer; padding:.65rem .75rem; border:0; border-radius:12px; color:var(--text); background:var(--surface); font:inherit; font-size:.9rem; }
+  .mot-choices button[aria-pressed=true] { background:var(--text); color:var(--bg); }
+  .mot-hero-copy { min-width:0; }
+  @media(max-width:500px){.mot-sample {min-height:230px;}}
+  .mot-hero-copy label { font-size:.88rem; color:var(--muted); }
+  #mot-line { display:block; font:inherit; color:var(--text); background:var(--surface); border-radius:12px; border:1px solid var(--border); padding:.85rem; width:100%; margin-top:.4rem; }
+  .mot-sample { position:relative; isolation:isolate; display:grid; place-items:center; width:100%; max-height:430px; aspect-ratio:1.5; border-radius:24px; overflow:hidden; background:black; }
+  .mot-sample img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.65; z-index:-1; }
+  .mot-sample span { font: 500 clamp(1.3rem,2.4vw,2.4rem)/1.2 Georgia,serif; color:white; text-align:center; text-wrap:balance; overflow-wrap:anywhere; max-width:80%; text-shadow:0 2px 6px #0008; }
+  .mot-ready {margin:2rem 0 1rem}
   /* Phones: themes stay swipeable on one row and tool cards stay compact in a 2x2 grid. */
   @media (max-width: 640px) {
     .mot-hero { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-    .mot-phone { display: none; }
+    .mot-choices button {font-size:.8rem; padding:.65rem .45rem;}
     .mot-sub { margin-bottom: 0.9rem; }
     .mot-themes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 3px 0; mask-image: linear-gradient(90deg, #000 88%, #0000); }
     .mot-themes li { flex: none; white-space: nowrap; }
@@ -291,7 +328,13 @@ const jsonLd = [
   .mot-about p { margin: 0 0 0.75rem; color: var(--muted); }
   @media (min-width: 820px) {
     .mot-hero { grid-template-columns: 1.2fr 0.8fr; gap: 3rem; margin-bottom: 3rem; }
-    .mot-phone { width: min(100%, 290px); justify-self: end; margin-right: 4rem; }
+
   }
   @media (prefers-reduced-motion: reduce) { .mot-themes a, .mot-tool { transition: none; transform: none; } }
+  .mot-tools { max-width:none; margin:0; }
+  @media(min-width:820px) {
+    .mot-hero {grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap:5%; }
+    .mot-tools {grid-template-columns: repeat(3,minmax(0,1fr));}
+  }
+  @media(max-width:819px) { .mot-hero {gap:.4rem} .mot-tools {grid-template-columns:1fr;} .mot-tool span {display:none;} }
 </style>

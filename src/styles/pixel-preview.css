@@ -1,0 +1,36 @@
+.pixel-preview {
+  margin: auto;
+  padding: 1rem;
+  width: min(94vw, 1040px);
+  max-height: 94dvh;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--bg);
+  color: var(--text);
+}
+.pixel-preview::backdrop { background: rgb(0 0 0 / .66); }
+.pixel-preview header { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding-bottom: .75rem; }
+.pixel-preview :is(button,select) {
+  min-height: 44px;
+  padding: 0 .85rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  cursor: pointer;
+}
+.pixel-preview button { margin-left: auto; }
+.pixel-preview p { margin: .75rem 0 0; font-size: .88rem; color: var(--muted); }
+.pixel-window {
+  height: min(62dvh, 640px);
+  overflow: auto;
+  background: var(--surface);
+  border-radius: 10px;
+  overscroll-behavior: contain;
+  cursor: grab;
+  display: flex;
+}
+.pixel-window:active { cursor: grabbing; }
+.pixel-window img { margin: auto; flex: none; max-width: none; max-height: none; user-select: none; }
+@media(max-width: 470px) { .pixel-preview select:not([hidden]) { order: 2; width: 100%; } }

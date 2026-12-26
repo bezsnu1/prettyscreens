@@ -89,12 +89,15 @@ const jsonLd = [
     <span aria-current="page">{page.breadcrumbLabel}</span>
   </nav>
 
-  <header class="tool-head tool-head-compact">
-    <div class="tool-head-top">
-      <h1>{page.h1}</h1>
-      <span class="tool-privacy-note"><span class="tool-privacy-dot" aria-hidden="true"></span>Runs in your browser · Nothing is uploaded</span>
+  <header class="tool-head tool-head-compact split-heading">
+    <div>
+      <h1>{page.defaultPreset === 'dual-1440p' ? 'One view, two screens.' : page.h1}</h1>
+      <p class="tool-lead">Choose a wallpaper, then drag to frame it across your monitors.</p>
     </div>
-    <p class="tool-lead">Choose a photo, drag it across the screens and download a separate image for each monitor.</p>
+    <button class="btn" type="button" id="split-export-open" aria-haspopup="dialog" aria-controls="split-output">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+      Export options
+    </button>
   </header>
 
   <DualSplitterApp

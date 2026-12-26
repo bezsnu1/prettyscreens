@@ -309,15 +309,15 @@ const jsonLd = [
               <input id="cc-zoom" type="range" min="100" max="300" step="5" value="100" />
             </label>
             <label class="vb-slider">
-              <span class="vb-slider-head"><span>Pan Horizontal</span><strong id="cc-pan-x-out">0%</strong></span>
+              <span class="vb-slider-head"><span>Move left or right</span><strong id="cc-pan-x-out">0%</strong></span>
               <input id="cc-pan-x" type="range" min="-100" max="100" step="1" value="0" />
             </label>
             <label class="vb-slider">
-              <span class="vb-slider-head"><span>Pan Vertical</span><strong id="cc-pan-y-out">0%</strong></span>
+              <span class="vb-slider-head"><span>Move up or down</span><strong id="cc-pan-y-out">0%</strong></span>
               <input id="cc-pan-y" type="range" min="-100" max="100" step="1" value="0" />
             </label>
             <label class="vb-slider">
-              <span class="vb-slider-head"><span>Bezel Width (All Gaps)</span><strong id="cc-bezel-out">{defaultPreset.defaultBezelPx} px</strong></span>
+              <span class="vb-slider-head"><span>Gap between screens</span><strong id="cc-bezel-out">{defaultPreset.defaultBezelPx} px</strong></span>
               <input id="cc-bezel" type="range" min="0" max="240" step="2" value={defaultPreset.defaultBezelPx} />
             </label>
           </div>
@@ -352,8 +352,8 @@ const jsonLd = [
           </label>
         </div>
 
+        <details class="classic-extra"><summary>Preview guides</summary>
         <div class="vb-card">
-          <h2 class="cc-side-title">Live Safe-Zone Overlays (Preview Only)</h2>
           <label class="vb-check">
             <input id="cc-ov-clock" type="checkbox" checked />
             <span>Phone / Vertical Lock Screen Clock (Top 30%)</span>
@@ -381,6 +381,7 @@ const jsonLd = [
           </label>
         </div>
 
+        </details>
         <div class="vb-card">
           <h2 class="cc-side-title">Save your wallpaper</h2>
           <div class="cc-inline-row">

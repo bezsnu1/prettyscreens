@@ -275,7 +275,7 @@ const applyTheme = (next: 'light' | 'dark') => {
   const commit = () => {
     document.documentElement.setAttribute('data-theme', next);
     const meta = document.getElementById('meta-theme-color');
-    if (meta) meta.setAttribute('content', next === 'light' ? '#fbfbfd' : '#000000');
+    if (meta) meta.setAttribute('content', next === 'light' ? '#ffffff' : '#141416');
     try {
       localStorage.setItem('wh_theme_v1', next);
     } catch {}

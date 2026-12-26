@@ -132,6 +132,94 @@ export const SETUP_PACKS: readonly SetupPackDef[] = [
     bundlePrice: '$9',
     buyUrl: '',
   },
+  {
+    "slug": "northern-lights",
+    "title": "Northern lights",
+    "tagline": "Green aurora over Arctic peaks and quiet fjords.",
+    "description": "Green aurora over Arctic peaks and quiet fjords.",
+    "category": "calm",
+    "badge": "Dual 32:9",
+    "deskLedLabel": "Northern lights",
+    "palette": [
+      "#091824",
+      "#12344B",
+      "#1F7169",
+      "#42CCA7",
+      "#B1F1E3"
+    ],
+    "desktopSlug": "lofoten-winter-peaks-emerald-aurora-fjord",
+    "wideSlug": "dual-nordic-icy-fjord-subtle-aurora-night-32x9",
+    "wideLabel": "Dual 32:9 (5120×1440)",
+    "phoneSlug": "emerald-aurora-norwegian-fjord-night",
+    "bundlePrice": "$9",
+    "buyUrl": ""
+  },
+  {
+    "slug": "alpine-drive",
+    "title": "Alpine drive",
+    "tagline": "Silver cars, blue shadows and snow around St. Moritz.",
+    "description": "Silver cars, blue shadows and snow around St. Moritz.",
+    "category": "multi-monitor",
+    "badge": "Dual 32:9",
+    "deskLedLabel": "Alpine drive",
+    "palette": [
+      "#101928",
+      "#314157",
+      "#68819C",
+      "#BECFDB",
+      "#F0F4FA"
+    ],
+    "desktopSlug": "st-moritz-frozen-lake-hypercars-alpine-4k",
+    "wideSlug": "dual-st-moritz-snowy-pass-silver-coupe-dusk-32x9",
+    "wideLabel": "Dual 32:9 (5120×1440)",
+    "phoneSlug": "st-moritz-frozen-lake-hypercar-alpine-sun-phone",
+    "bundlePrice": "$9",
+    "buyUrl": ""
+  },
+  {
+    "slug": "forest-light",
+    "title": "Forest light",
+    "tagline": "A walk through redwoods and mossy river beds.",
+    "description": "A walk through redwoods and mossy river beds.",
+    "category": "calm",
+    "badge": "Dual 32:9",
+    "deskLedLabel": "Forest light",
+    "palette": [
+      "#111E16",
+      "#23482F",
+      "#537543",
+      "#92A856",
+      "#E8D9A4"
+    ],
+    "desktopSlug": "ancient-california-redwood-forest-sunbeams",
+    "wideSlug": "rainforest-emerald-river-mossy-basalt-cascades-dual-32x9",
+    "wideLabel": "Dual 32:9 (5120×1440)",
+    "phoneSlug": "redwood-fern-trail-misty-sunbeams-phone",
+    "bundlePrice": "$9",
+    "buyUrl": ""
+  },
+  {
+    "slug": "after-the-rain",
+    "title": "After the rain",
+    "tagline": "A quiet window, a cup of tea and a moss garden.",
+    "description": "A quiet window, a cup of tea and a moss garden.",
+    "category": "calm",
+    "badge": "Dual 32:9",
+    "deskLedLabel": "After the rain",
+    "palette": [
+      "#102019",
+      "#2A423C",
+      "#607E6C",
+      "#97B3A1",
+      "#E1E0CA"
+    ],
+    "desktopSlug": "celadon-tea-bowl-rainy-cedar-forest-window-4k",
+    "wideSlug": "velvet-moss-glade-bamboo-stone-basin-mist-dual-32x9",
+    "wideLabel": "Dual 32:9 (5120×1440)",
+    "phoneSlug": "celadon-tea-bowl-rainy-cedar-forest-window-phone",
+    "bundlePrice": "$9",
+    "buyUrl": ""
+  },
 ];
 
 export interface ResolvedSetupPack extends SetupPackDef {

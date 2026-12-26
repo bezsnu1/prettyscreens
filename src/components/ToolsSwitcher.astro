@@ -26,9 +26,9 @@ const TOOL_LINKS = [
 ].map(item => ({...item, tool: QUICK_DOCK_TOOLS.find(t => t.href === item.href)}));
 const tips: Record<string, string[]> = {
   "/tools/dual-monitor-splitter/": [
-    "Choose a photo or try the example.",
-    "Set the size of each monitor and drag the image into position.",
-    "Download the ZIP and use one file on each display."
+    "Choose a wallpaper or select Use my photo.",
+    "Open the screen selector below the preview to detect or edit sizes. Drag the photo to frame it.",
+    "Open Export options and download the ZIP. Set one file on each display."
   ],
   "/tools/lock-screen-preview/": [
     "Choose a photo and select your phone model.",
@@ -94,7 +94,7 @@ const tips: Record<string, string[]> = {
 ---
 <div class="tool-nav">
   <details name="tool-navigation">
-    <summary>All tools</summary>
+    <summary>Switch tool</summary>
     <nav aria-label="Wallpaper tools" data-tool-menu>
       <span class="handoff-note">A blue dot means your wallpaper goes with you.</span>
       {TOOL_LINKS.map((item) => (
@@ -112,7 +112,7 @@ const tips: Record<string, string[]> = {
   </details>
 </div>
 <style>
-  .tool-nav {position:relative;padding-top:44px;margin:6px 0}
+  .tool-nav {position:relative;padding-top:44px;margin:5px 0 10px}
   details:last-child summary {right:0;left:auto}
   summary {position:absolute;top:0;left:0;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;width:fit-content;color:var(--muted);font-size:.875rem;font-weight:550;list-style:none}
   summary::-webkit-details-marker {display:none}

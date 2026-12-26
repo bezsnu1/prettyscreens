@@ -37,7 +37,7 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
     url: '/tools/dual-monitor-splitter/',
     breadcrumbLabel: 'Dual-Monitor Splitter',
     defaultPreset: 'dual-1440p',
-    defaultBezel: 40,
+    defaultBezel: 0,
     defaultPickerTab: 'all',
     title: 'Dual-Monitor Wallpaper Splitter – Free 32:9 & Mixed Tool',
     description:
@@ -199,8 +199,8 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
     slug: 'triple-monitor-splitter',
     url: '/tools/triple-monitor-splitter/',
     breadcrumbLabel: 'Triple-Monitor Splitter',
-    defaultPreset: 'triple-1440p',
-    defaultBezel: 44,
+    defaultPreset: 'triple-1080p',
+    defaultBezel: 0,
     defaultPickerTab: '32-9',
     title: 'Triple-Monitor Wallpaper Splitter – 5760×1080 & 7680×1440',
     description:
@@ -212,7 +212,7 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
       '100% client-side triple-monitor wallpaper splitter for 5760x1080, 7680x1440, 11520x2160, and mixed PLP 3-screen setups with dual bezel-gap trim and single-click ZIP download.',
     quickAnswerLabel: 'How to set a 3-screen wallpaper on Windows 11 & macOS',
     quickAnswerText:
-      'Select Triple 1080p (5760×1080), Triple 1440p (7680×1440), Triple 4K (11520×2160), or PLP Triple with rotated portrait wings, adjust Bezel Gap so straight lines pass naturally behind both frame seams, and click Download All (.ZIP). On Windows 11, either apply the Single Span export in Span mode for three identical aligned screens, or browse all three numbered crops and right-click each thumbnail to Set for monitor 1, 2, and 3 in Fill mode.',
+      'Select Triple 1080p (5760×1080), Triple 1440p (7680×1440), Triple 4K (11520×2160), or PLP Triple with rotated portrait wings, adjust Bezel Gap so straight lines pass naturally behind both frame seams, then open Export options and click Download All (.ZIP). On Windows 11, either apply the Single Span export in Span mode for three identical aligned screens, or browse all three numbered crops and right-click each thumbnail to Set for monitor 1, 2, and 3 in Fill mode.',
     gridHeading: 'Native 48:9 & super-wide 32:9 panoramas ready for 3-screen splitting',
     gridHref: '/devices/triple-monitor/',
     gridLinkText: 'All Triple-Monitor 48:9 →',

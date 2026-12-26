@@ -17,6 +17,9 @@ const PICKS = [
   'sunlit-pool-caustics-floating-leaf-4k',
   'emerald-aurora-norwegian-fjord-night',
   'mount-fuji-mirror-reflection-pastel-twilight',
+  'red-cabin-frozen-lake-northern-lights-phone',
+  'lake-como-stone-terrace-morning-mist-alps-phone',
+  'frozen-icefall-mountain-wall-crescent-moon-stars-phone',
 ];
 
 const DARK_TAGS = new Set(['dark', 'amoled', 'oled', 'night', 'midnight']);
@@ -64,8 +67,8 @@ export async function makerSources(): Promise<MakerSource[]> {
       preview: img(w.data.preview),
       full: img(best(w).file),
       o: w.data.orientation,
-      w: w.data.width,
-      h: w.data.height,
+      w: best(w).width,
+      h: best(w).height,
       cat,
       k: tags.slice(0, 6).join(' '),
       ...(isDark ? { d: 1 as const } : {}),

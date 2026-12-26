@@ -20,7 +20,7 @@ const faqs = [
   },
   {
     q: 'Are the individual wallpapers free to download?',
-    a: 'Yes. Every individual wallpaper in the free showcase can be opened and downloaded at full resolution with zero watermarks or sign-up. Optional Pro Packs on Lemon Squeezy bundle lossless multi-device archives in one click.',
+    a: 'Yes. Select a screen to open its wallpaper. On free sets you can also download the three files together in a ZIP archive.',
   },
   {
     q: 'How do I match my RGB desk lights to a setup palette?',
@@ -87,34 +87,17 @@ const jsonLd = [
 
   <header class="packs-hero">
     <div class="packs-hero-copy">
-      <p class="packs-eyebrow">Multi-Device Desk Aesthetics</p>
-      <h1>Complete Wallpaper Setup Packs</h1>
-      <p class="muted prose">
-        Cohesive setups across every screen on your desk: <strong>4K Desktop</strong> + <strong>Dual 32:9 / Triple 48:9 Panorama</strong> + <strong>Phone Lock Screen</strong> + a <strong>1-click HEX LED Palette</strong> for your desk lights.
-      </p>
+      <h1>Matching wallpaper sets</h1>
+      <p class="muted prose">Each set includes three wallpapers in the same style. Download all three or pick one for your phone, desktop or multiple monitors.</p>
     </div>
-    <div class="packs-hero-actions">
-      {storeUrl && (
-        <a class="btn" href={storeUrl} target="_blank" rel="noopener noreferrer">
-          Get All-Access Bundle →
-        </a>
-      )}
-      {supportUrl && (
-        <a class="btn secondary" href={supportUrl} target="_blank" rel="noopener noreferrer">
-          Support on Ko-fi
-        </a>
-      )}
-      <a class="btn secondary" href="/matching/">All 2-Screen Pairs</a>
-      <a class="btn secondary" href="/tools/multi-monitor-cropper/">Custom Bezel Cropper</a>
-      <a class="btn secondary" href="/tools/triple-monitor-splitter/">48:9 Splitter</a>
-    </div>
+    <a href="/matching/">Only need a phone and desktop pair? →</a>
   </header>
 
   <div class="packs-filter" role="group" aria-label="Filter setup packs">
-    <button type="button" class="fbar-btn is-active" data-pack-filter="all" aria-pressed="true">All Setups ({packs.length})</button>
+    <button type="button" class="fbar-btn is-active" data-pack-filter="all" aria-pressed="true">All sets ({packs.length})</button>
     <button type="button" class="fbar-btn" data-pack-filter="amoled" aria-pressed="false">AMOLED / OLED</button>
-    <button type="button" class="fbar-btn" data-pack-filter="multi-monitor" aria-pressed="false">32:9 &amp; 48:9 Multi-Monitor</button>
-    <button type="button" class="fbar-btn" data-pack-filter="calm" aria-pressed="false">Warm &amp; Calm Desk</button>
+    <button type="button" class="fbar-btn" data-pack-filter="multi-monitor" aria-pressed="false">Panorama picks</button>
+    <button type="button" class="fbar-btn" data-pack-filter="calm" aria-pressed="false">Calm</button>
   </div>
 
   <div class="packs-grid" id="packs-grid">
@@ -177,6 +160,7 @@ const jsonLd = [
             <h2>{pack.title}</h2>
             <p class="muted pack-desc">{pack.description}</p>
 
+            <details><summary>Desk colors</summary>
             <div class="pack-palette" aria-label={`Copyable HEX desk palette for ${pack.title}`}>
               <div class="pack-swatches">
                 {pack.palette.map((hex) => (
@@ -206,21 +190,26 @@ const jsonLd = [
               </div>
             </div>
 
+            </details>
             <div class="pack-links">
               <a href={`/wallpaper/${pack.desktop.id}/`}>4K Desktop ({pack.desktop.data.width}×{pack.desktop.data.height})</a>
               <a href={`/wallpaper/${pack.wide.id}/`}>{pack.wideLabel}</a>
               <a href={`/wallpaper/${pack.phone.id}/`}>Phone Lock Screen</a>
             </div>
 
+            <p class="pack-result" role="status"></p>
             <div class="pack-cta">
               {checkoutUrl ? (
                 <a class="btn pack-cta-btn" href={checkoutUrl} target="_blank" rel="noopener noreferrer">
                   Get Complete Bundle ({pack.bundlePrice})
                 </a>
               ) : (
-                <a class="btn secondary pack-cta-btn" href={`/wallpaper/${pack.wide.id}/`}>
-                  Open Setup Free (3 screens) →
-                </a>
+                <button class="btn pack-cta-btn" type="button" data-set-zip={JSON.stringify(
+                  [pack.desktop, pack.wide, pack.phone].map(w => {
+                    const best = [...w.data.downloads].sort((a,b) => b.width*b.height-a.width*a.height)[0];
+                    return img(best.file);
+                  })
+                )}>Download all 3 · ZIP</button>
               )}
               {supportUrl && (
                 <a class="pack-tip-link" href={supportUrl} target="_blank" rel="noopener noreferrer">
@@ -234,25 +223,45 @@ const jsonLd = [
     })}
   </div>
 
-  <section class="packs-monetize-note prose" aria-labelledby="packs-pro-heading">
-    <h2 id="packs-pro-heading">One-click Pro Bundles &amp; Studio Support</h2>
-    <p>
-      Every individual wallpaper above is free for personal screens with zero watermarks. Want uncompressed lossless archives, extra bezel-compensated 48:9 triple-monitor slices, and exclusive drops?
-      {SITE.premiumEnabled ? (
-        <> Explore our <a href="/premium/">Premium Collection</a> delivered instantly via Lemon Squeezy.</>
-      ) : (
-        <> Curated lossless multi-device bundles (4K, 32:9, and 48:9) are prepared for instant delivery via Lemon Squeezy — individual files stay free right here.</>
-      )}
-      {supportUrl && (
-        <> You can also <a href={supportUrl} target="_blank" rel="noopener noreferrer">support {SITE.name} on Ko-fi</a>.</>
-      )}
-    </p>
-  </section>
-
   <HubFaq items={faqs} id="packs-faq-heading" />
 </Base>
 
 <script>
+  import { buildZipArchive } from '../lib/tools-math';
+  document.querySelectorAll<HTMLButtonElement>('[data-set-zip]').forEach(button => {
+    button.addEventListener('click', async () => {
+      const card = button.closest('article')!;
+      const status = card.querySelector<HTMLElement>('.pack-result')!;
+      button.disabled = true;
+      status.textContent = 'Preparing three wallpapers…';
+      const controller = new AbortController();
+      const timeout = setTimeout(()=>controller.abort(), 60000);
+      try {
+        const urls: string[] = JSON.parse(button.dataset.setZip!);
+        const entries = await Promise.all(urls.map(async (url,i) => {
+          const response = await fetch(url, { signal:controller.signal });
+          if (!response.ok || !response.headers.get('content-type')?.startsWith('image/')) throw new Error();
+          const data = new Uint8Array(await response.arrayBuffer());
+          if (!data.length) throw new Error();
+          return {name:['desktop','panorama','phone'][i]+'-'+url.split('/').pop(),data};
+        }));
+        const bytes = buildZipArchive(entries);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([bytes.buffer as ArrayBuffer], { type:'application/zip' }));
+        a.download = card.id + '.zip';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+        status.textContent = 'ZIP ready with three wallpapers.';
+      } catch {
+        controller.abort();
+        status.textContent = 'ZIP unavailable. Try again or open each screen above to download separately.';
+      } finally {
+        clearTimeout(timeout);
+        button.disabled = false;
+      }
+    });
+  });
+
   const filterBtns = document.querySelectorAll<HTMLButtonElement>('[data-pack-filter]');
   const packCards = document.querySelectorAll<HTMLElement>('.pack-card');
   filterBtns.forEach((btn) => {
@@ -284,6 +293,10 @@ const jsonLd = [
 </script>
 
 <style>
+  .pack-result:empty {display:none;}
+  .pack-result, .pack-card summary {font-size:.875rem; color:var(--muted); margin:0}
+  .pack-card summary {padding:.6rem 0; cursor:pointer;}
+
   .packs-hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.25rem; margin: 1.2rem 0 1.5rem; }
   .packs-hero-copy { max-width: 68ch; }
   .packs-eyebrow { margin: 0 0 0.35rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand); }

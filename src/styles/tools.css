@@ -6,8 +6,8 @@
 
 .tool-head h1 {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.034em;
+  font-weight: 650;
+  letter-spacing: -0.048em;
   font-size: clamp(1.9rem, 3.8vw, 2.85rem);
   line-height: 1.08;
   margin: 0 0 0.55rem;
@@ -46,7 +46,7 @@
 }
 
 .tool-head-compact {
-  margin: 0.45rem 0 0.85rem;
+  margin: .5rem 0 1.4rem;
   max-width: none;
 }
 
@@ -59,7 +59,7 @@
 }
 
 .tool-head-compact h1 {
-  font-size: clamp(1.45rem, 2.6vw, 2.05rem);
+  font-size:clamp(1.65rem,3.3vw,2.55rem);
   margin: 0;
 }
 
@@ -1119,7 +1119,7 @@ html[data-theme='light'] .split-sharp-toggle[aria-pressed='true'] {
 
 .split-picker-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.55rem;
 }
 
@@ -1130,7 +1130,7 @@ html[data-theme='light'] .split-sharp-toggle[aria-pressed='true'] {
   border: 2px solid transparent;
   border-radius: 10px;
   overflow: hidden;
-  aspect-ratio: 32 / 11;
+  aspect-ratio: 2.3;
   background: var(--surface);
   cursor: pointer;
   transition: border-color 0.15s var(--ease), transform 0.15s var(--ease);
@@ -1306,7 +1306,7 @@ html[data-theme='light'] .split-sharp-toggle[aria-pressed='true'] {
 .vb-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(300px, 380px);
-  gap: 1.25rem;
+  gap:clamp(20px,3vw,44px);
   align-items: start;
   min-width: 0;
 }
@@ -1978,4 +1978,70 @@ html[data-theme='light'] .am-grade-badge.is-warn { color: #92400e; }
   .vb-pick:hover {
     transform: none;
   }
+}
+
+.split-app-v2 .split-picker-bar, .split-app-v2 .split-stage-card {
+  background: transparent; padding: 0; border: 0; box-shadow: none;
+}
+.split-picker-title-row > .split-label { font-size: 1.15rem; text-transform: none; letter-spacing: -.025em; color: var(--text); }
+#split-options, .split-other { min-width: 0; }
+#split-options summary, .split-other summary { padding: .8rem 0; font-weight: 550; cursor:pointer; }
+.split-other summary { font-size:.9rem; }
+.split-other .split-span-btn { margin-top:.75rem; }
+#split-detection { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; font-size:.9rem; }
+#split-detection[hidden] {display:none;}
+#split-apply {display:flex; flex-wrap:wrap; gap:.35rem;}
+#split-apply:empty {display:none;}
+@media(max-width:850px) { .split-picker-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .split-pick { aspect-ratio: 1.9; } }
+
+.split-mobile-links { display:none; }
+#split-output, #split-gallery { scroll-margin-top: 85px; }
+#split-category { padding: .5rem; border: 1px solid var(--border); border-radius: 10px; background:var(--surface); color:var(--text); font:inherit; font-size:.85rem; }
+.split-picker-bar .split-nav-group { justify-self:center; }
+.split-app-v2 .split-summary-chips {display:none;}
+.split-app-v2 .split-summary-box, .split-app-v2 .split-quick-bar { border:0; background:none; padding:0; }
+.split-app-v2 .split-quick-bar { gap:.4rem; }
+.split-app-v2 .split-quick-group { width:100%; justify-content:space-between; }
+.split-app-v2 .split-pill, .split-app-v2 .split-mode-btn {border-radius:10px;}
+.split-stage-actions button.split-pill { background:transparent; border-color:transparent; }
+.split-stage-actions button.split-pill:hover { background:var(--surface); }
+.split-app-v2 .split-picker-search { border-radius: 10px; }
+.tool-head-compact .tool-lead {max-width:85ch;line-height:1.45}
+@media (max-width:959px) {
+  .split-mobile-links {display:flex; align-items:center; justify-content:space-between; gap:.3rem; font-size:.85rem;}
+  .split-mobile-links a {color:var(--brand-link); padding:.45rem 0;}
+  .split-stage-foot .split-stage-tip {display:none;}
+  .split-picker-bar .split-picker-search { flex-basis:100px; }
+  .split-picker-bar .split-picker-controls { justify-content:flex-start; }
+  .split-stage-actions { gap:.12rem; }
+  .split-stage-card .split-stage-actions button { padding:0 .4rem; }
+  .split-app-v2 .split-stage-card .split-stage-bar {justify-content:center;}
+}
+@media (max-width:500px) { .split-stage-actions .split-upload-btn {order:-1;} }
+
+/* Classic workspace shared by the standalone editors. */
+.vb-workspace .vb-stage:not(.is-dragover) {background:var(--surface);border-color:transparent;border-radius:var(--radius-lg)}
+.vb-workspace .vb-card {border:0;border-radius:var(--radius);box-shadow:none;padding:clamp(14px,1.5vw,24px)}
+.vb-workspace .vb-stage-foot,.vb-workspace .split-status {color:var(--muted);font-size:.84rem;line-height:1.45}
+.vb-workspace .vb-stage-foot {flex-wrap:wrap;overflow-wrap:anywhere}
+.vb-app .vb-picker {border:0;padding:0;background:transparent;margin-top:1rem}
+.vb-picker .vb-picker-head h2 {font-size:clamp(1.12rem,2vw,1.34rem);letter-spacing:-.037em}
+.vb-app .vb-picker-grid {gap:12px}
+.vb-app .vb-pick {border-radius:var(--radius);min-width:0}
+.vb-app .vb-pick[aria-pressed=true] {outline:2px solid var(--brand);outline-offset:2px;box-shadow:none}
+.vb-app .split-pill,.tool-options .split-pill {border-radius:var(--radius-sm);font-weight:530;min-height:40px}
+.vb-app .split-pill[aria-pressed=true],.tool-options .split-pill[aria-pressed=true] {color:var(--text);background:var(--accent-soft);border-color:var(--border-strong);font-weight:640}
+.vb-app .split-pill[aria-pressed=true] small {color:inherit}
+.vb-card :is(.vb-label,.ls-label,.split-label) {font-size:.9rem;font-weight:580;letter-spacing:-.01em;text-transform:none;color:var(--text)}
+.vb-app input[type=range] {accent-color:var(--text)}
+.vb-card .vb-download-btn {border-radius:24px;min-height:46px;font-weight:570;white-space:normal;line-height:1.3}
+.classic-extra summary {color:var(--text);font-size:.9rem;cursor:pointer;padding:.6rem 0;font-weight:550}
+.tool-head-compact .tool-lead {margin-top:.45rem;color:var(--muted);font-size:.97rem}
+.tool-head-compact .tool-privacy-note {font-size:.84rem}
+@media(max-width:740px) {
+  .vb-workspace .vb-stage {padding:.75rem}
+  .vb-app .split-pill {min-height:44px}
+  .vb-app input:not([type=range],[type=checkbox],[type=radio]),.vb-app select {font-size:16px}
+  .vb-stage-col,.vb-workspace .vb-card,.vb-app,.vb-workspace{min-width:0}
+  .tool-head-compact {margin:0 0 1rem}
 }

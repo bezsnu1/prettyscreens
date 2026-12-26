@@ -1,3 +1,4 @@
+import { openPixelPreview } from './pixel-preview';
 import { setToolWallpaper } from './tool-wallpaper';
 // Wallpaper Maker 3.0 (components/Maker.astro). Everything runs locally in the browser; nothing is uploaded.
 import { trackHit } from './shared';
@@ -11,6 +12,7 @@ import {
   filterMakerSources,
   inferMakerSizeForSource,
   isSoftCrop,
+  nativeCropSize,
   MakerHistory,
   parseMakerState,
   resolveMakerInitialTab,
@@ -52,43 +54,11 @@ type Src = {
 };
 type Grad = { id: string; name: string; css: string };
 type SavedDesign = { id: string; savedAt: number; label: string; thumb: string; state: Partial<MakerDesignState> };
-type IdeaMood = 'all' | 'dopamine' | 'focus' | 'stoic' | 'calm' | 'gym';
+import type { IdeaMood } from '../lib/maker-inspiration';
 
 const DESIGNS_KEY = 'wh_maker_designs_v1';
 const MAX_SAVED_DESIGNS = 12;
 const PHOTO_BATCH = 24;
-
-const IDEAS: { text: string; author: string; mood: Exclude<IdeaMood, 'all'> }[] = [
-  { text: 'Direction over speed.', author: '', mood: 'dopamine' },
-  { text: 'Start before you feel ready.', author: '', mood: 'dopamine' },
-  { text: 'Today is a clean page.', author: '', mood: 'dopamine' },
-  { text: 'Small steps compound.', author: '', mood: 'dopamine' },
-  { text: 'Nothing great was ever achieved without enthusiasm.', author: 'Ralph Waldo Emerson', mood: 'dopamine' },
-  { text: 'Good things take time.', author: '', mood: 'dopamine' },
-  { text: 'One honest hour.', author: '', mood: 'focus' },
-  { text: 'One task. One hour. Phone away.', author: '', mood: 'focus' },
-  { text: 'Less noise.\nMore focus.', author: '', mood: 'focus' },
-  { text: 'Done is better than perfect.', author: '', mood: 'focus' },
-  { text: 'Your future self is watching.', author: '', mood: 'focus' },
-  { text: 'Quietly unstoppable.', author: '', mood: 'focus' },
-  { text: 'The universe is transformation: life is opinion.', author: 'Marcus Aurelius', mood: 'stoic' },
-  { text: 'We suffer more often in imagination than in reality.', author: 'Seneca', mood: 'stoic' },
-  { text: 'No great thing is created suddenly.', author: 'Epictetus', mood: 'stoic' },
-  { text: 'A journey of a thousand miles begins with a single step.', author: 'Lao Tzu', mood: 'stoic' },
-  { text: 'Such as are thy habitual thoughts, such also will be the character of thy mind.', author: 'Marcus Aurelius', mood: 'stoic' },
-  { text: 'Things do not change; we change.', author: 'Henry David Thoreau', mood: 'stoic' },
-  { text: 'Protect your peace.', author: '', mood: 'calm' },
-  { text: 'Softly, keep going.', author: '', mood: 'calm' },
-  { text: 'Where attention goes, energy flows.', author: '', mood: 'calm' },
-  { text: 'Be gentle. Keep going.', author: '', mood: 'calm' },
-  { text: 'Rest is part of the work.', author: '', mood: 'calm' },
-  { text: 'Slow is still moving.', author: '', mood: 'calm' },
-  { text: 'Earned, not given.', author: '', mood: 'gym' },
-  { text: 'Show up. Lift. Repeat.', author: '', mood: 'gym' },
-  { text: 'Do it tired. Do it anyway.', author: '', mood: 'gym' },
-  { text: 'Strong is built one rep at a time.', author: '', mood: 'gym' },
-  { text: 'Keep the promise you made yourself.', author: '', mood: 'gym' },
-];
 
 const GRADE_SPEC: Record<MakerGrade, { filter: string; tint?: string }> = {
   none: { filter: '' },
@@ -180,7 +150,9 @@ function init(app: HTMLElement) {
   const zoomOut = document.getElementById('mk-zoom-out')!;
   const angleOut = document.getElementById('mk-angle-out')!;
 
-  const defaultBg = allSources[0]?.slug || 'g-night';
+  const defaultBg = (window.matchMedia('(max-width: 820px)').matches
+    ? allSources.find(s => s.h && s.w && s.h > s.w && s.h >= 2796)?.slug
+    : undefined) || allSources[0]?.slug || 'g-night';
   const defaults = { text: app.dataset.defaultText || '', author: app.dataset.defaultAuthor || '' };
   const st: MakerDesignState = createDefaultMakerState(defaultBg, defaults.text, defaults.author);
 
@@ -249,7 +221,7 @@ function init(app: HTMLElement) {
     try {
       return await loadImg(full ? s.full : s.preview);
     } catch {
-      return full ? loadImg(s.preview).catch(() => null) : null;
+      return null;
     }
   };
 
@@ -479,8 +451,29 @@ function init(app: HTMLElement) {
     const portrait = H >= W;
     const unit = Math.min(W, H) / 100;
 
-    const photo = isPhotoBg() ? await photoFor(full) : null;
+    if (!full && c === canvas) {
+      const current = bySlug.get(st.bg);
+      canvas.style.background = current ? 'url("' + current.thumb + '") center / cover' : '';
+    }
+    const needsPhoto = isPhotoBg();
+    const photo = needsPhoto ? await photoFor(full) : null;
+    if (needsPhoto && !photo) {
+      if (full) throw new Error('Original unavailable');
+      if (my === token) {
+        c.width = W;
+        c.height = H;
+        status.textContent = 'Preview unavailable. Choose another photo or try again.';
+        canvas.style.background = '';
+        status.dataset.error = 'preview';
+      }
+      return;
+    }
+    if (status.dataset.error === 'preview') {
+      delete status.dataset.error;
+      status.textContent = '';
+    }
     if (!full && my !== token) return;
+    if (!full && c === canvas) canvas.style.background = '';
     c.width = W;
     c.height = H;
     let drawPhoto: ((cx: CanvasRenderingContext2D, blurPx: number) => void) | null = null;
@@ -725,12 +718,31 @@ function init(app: HTMLElement) {
         }
       }
       softWarnEl.hidden = !isSoftCrop(w, h, srcW, srcH, st.zoom);
+      if (!softWarnEl.hidden) {
+        const scale = Math.max(w / srcW, h / srcH) * st.zoom / 100;
+        const suggested = nativeCropSize(w,h,srcW,srcH,st.zoom);
+        document.getElementById('mk-scale-note')!.textContent = 'This crop enlarges the photo ' + scale.toFixed(1) + '×. Detail may look soft.';
+        const fit = document.getElementById('mk-fit-native') as HTMLButtonElement;
+        fit.hidden = !suggested;
+        if (suggested) {
+          fit.textContent = 'Avoid enlargement · Use ' + suggested.join(' × ');
+          fit.onclick = () => {
+            [st.cw, st.ch] = suggested;
+            st.size = 'custom';
+            activePreset = '';
+            sync();
+            commitHistoryNow();
+            schedule(false);
+            outBadge.focus();
+          };
+        }
+      }
     }
   };
 
   const render = () => {
     const [w, h] = sizeOf(st.size);
-    const k = Math.min(1, 1100 / Math.max(w, h));
+    const k = Math.min(1, 1600 / Math.max(w, h));
     canvas.style.aspectRatio = `${w} / ${h}`;
     overlay.dataset.orient = h >= w ? 'portrait' : 'landscape';
     updateOutBadge();
@@ -738,9 +750,8 @@ function init(app: HTMLElement) {
       const pannable = isPhotoBg() && (lastGeom.ex > 2 || lastGeom.ey > 2);
       const hasText = Boolean(st.text.trim());
       canvas.classList.toggle('mk-pannable', pannable);
-      if (hasText && pannable) dragHint.textContent = 'Drag text to place · Drag photo to frame';
-      else if (hasText) dragHint.textContent = 'Drag text anywhere on preview';
-      else dragHint.textContent = 'Drag photo to frame';
+      if (hasText) dragHint.textContent = 'Drag text';
+      else dragHint.textContent = 'Drag photo';
       dragHint.hidden = !(pannable || hasText) || hintShown;
       afterRender();
     });
@@ -777,6 +788,14 @@ function init(app: HTMLElement) {
     app.querySelectorAll<HTMLElement>(sel).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(attr) === val)));
 
   const showStepTab = (step: MakerStepTab) => {
+    const help = {
+      photo: 'Choose a photo, a color or your own image.',
+      size: 'Choose your screen size. Drag the photo to frame it.',
+      look: 'Change the light and color. Undo restores the previous edit.',
+      text: 'Write a line, then drag it into place on the preview.',
+    };
+    document.getElementById('mk-guidance')!.textContent = help[step];
+    if (step === 'photo') refreshPhotoGrid();
     app.querySelectorAll<HTMLElement>('[data-step-tab]').forEach((t) =>
       t.setAttribute('aria-selected', String(t.dataset.stepTab === step)),
     );
@@ -876,7 +895,7 @@ function init(app: HTMLElement) {
     press('[data-size]', 'data-size', st.size);
     press('[data-fmt]', 'data-fmt', st.fmt);
     press('[data-preset]', 'data-preset', activePreset);
-    press('[data-mockup]', 'data-mockup', mockupMode);
+    press('button[data-mockup]', 'data-mockup', mockupMode);
     press('[data-pfilter]', 'data-pfilter', photoFilter);
     press('[data-mood]', 'data-mood', activeMood);
     syncPosGrid();
@@ -948,9 +967,18 @@ function init(app: HTMLElement) {
       }));
 
   const refreshPhotoGrid = () => {
+    photoType.value = photoFilter;
     const matched = filterMakerSources(allSources, photoQuery, photoFilter);
+    const [targetW, targetH] = sizeOf(st.size);
+    const fit = (s: Src) => s.w && s.h
+      ? Math.abs(Math.log((s.w / s.h) / (targetW / targetH))) + Math.max(0, targetW / s.w - 1, targetH / s.h - 1)
+      : 10;
+    matched.sort((a,b) => Math.round(fit(a)*5) - Math.round(fit(b)*5));
     const matchedSet = new Set(matched.slice(0, photoLimit).map((s) => s.slug));
-    for (const s of matched.slice(0, photoLimit)) ensureTile(s);
+    matched.slice(0, photoLimit).forEach((source, i) => {
+      const tile = ensureTile(source);
+      if (photoGrid.children[i] !== tile) photoGrid.insertBefore(tile, photoGrid.children[i] || null);
+    });
     if (!photoQuery && photoFilter === 'all' && bySlug.has(st.bg) && !matchedSet.has(st.bg)) {
       const selectedTile = ensureTile(bySlug.get(st.bg)!);
       if (selectedTile !== photoGrid.firstElementChild) photoGrid.prepend(selectedTile);
@@ -971,13 +999,19 @@ function init(app: HTMLElement) {
         moreBtn.textContent = `Show more pictures (${remaining} left)`;
       } else if (!catalogueComplete && !photoQuery && photoFilter === 'all') {
         moreBtn.hidden = false;
-        moreBtn.textContent = `Show ${Math.max(1, totalCatalogue - allSources.length)} more pictures`;
+        moreBtn.textContent = `Browse all ${totalCatalogue} photos`;
       } else {
         moreBtn.hidden = true;
       }
     }
   };
 
+  const photoType = document.getElementById('mk-photo-type') as HTMLSelectElement;
+  photoType.addEventListener('change', () => {
+    const filter = Array.from(app.querySelectorAll<HTMLButtonElement>('[data-pfilter]'))
+      .find(button => button.dataset.pfilter === photoType.value);
+    filter?.click();
+  });
   let searchTimer = 0;
   photoSearchEl.addEventListener('input', () => {
     clearTimeout(searchTimer);
@@ -1007,12 +1041,13 @@ function init(app: HTMLElement) {
     refreshPhotoGrid();
   });
 
+  // Keep the mock screen separate from the labels on the preview buttons.
   // ---------- screen mockup overlay & safe-zone toggle
-  app.querySelectorAll<HTMLElement>('[data-mockup]').forEach((btn) => {
+  app.querySelectorAll<HTMLElement>('button[data-mockup]').forEach((btn) => {
     btn.addEventListener('click', () => {
       mockupMode = btn.dataset.mockup || 'clean';
       overlay.dataset.mockup = mockupMode;
-      press('[data-mockup]', 'data-mockup', mockupMode);
+      press('button[data-mockup]', 'data-mockup', mockupMode);
     });
   });
 
@@ -1023,135 +1058,21 @@ function init(app: HTMLElement) {
   });
 
   // ---------- 6 quick starter presets (Dopamine, Quiet Focus, Editorial Calm, Stoic Lock, AMOLED Pure, Clean Photo)
-  const applyPreset = (id: string) => {
+  const loadInspiration = async () => {
+    try {
+      return await import('../lib/maker-inspiration');
+    } catch {
+      status.textContent = 'Could not load suggestions. Check your connection and try again.';
+      return null;
+    }
+  };
+  const applyPreset = async (id: string) => {
+    const inspiration = await loadInspiration();
+    if (!inspiration) return;
     activePreset = id;
     const firstPhoto = isPhotoBg() && st.bg !== 'mine' ? st.bg : defaultBg;
-    st.ox = 0;
-    st.oy = 0;
-    st.zoom = 100;
-    st.contrast = 100;
-    st.sat = 100;
-    st.topacity = 100;
-    st.twidth = 76;
-    if (id === 'dopamine') {
-      Object.assign(st, {
-        bg: 'g-peach',
-        text: 'Direction\nover speed.',
-        author: '',
-        font: 'italic',
-        scale: 'l',
-        fsize: 122,
-        pos: 'middle',
-        tx: 0.5,
-        ty: 0.48,
-        align: 'center',
-        ink: '#151515',
-        tback: 'none',
-        dim: 4,
-        blur: 0,
-        grade: 'warm',
-        vig: 8,
-        grain: 6,
-      });
-      showBgSubTab('colors');
-    } else if (id === 'quietfocus') {
-      Object.assign(st, {
-        bg: 'g-night',
-        text: 'focus mode:\none honest hour',
-        author: '',
-        font: 'mono',
-        scale: 'm',
-        fsize: 98,
-        pos: 'middle',
-        tx: 0.5,
-        ty: 0.5,
-        align: 'center',
-        ink: '#f3e9d8',
-        tback: 'none',
-        dim: 16,
-        blur: 0,
-        grade: 'none',
-        vig: 22,
-        grain: 4,
-      });
-      showBgSubTab('colors');
-    } else if (id === 'editorial') {
-      Object.assign(st, {
-        bg: 'g-linen',
-        text: 'Softly,\nkeep going.',
-        author: '',
-        font: 'italic',
-        scale: 'l',
-        fsize: 118,
-        pos: 'middle',
-        tx: 0.22,
-        ty: 0.5,
-        align: 'left',
-        ink: '#151515',
-        tback: 'none',
-        dim: 0,
-        blur: 0,
-        grade: 'matte',
-        vig: 6,
-        grain: 8,
-      });
-      showBgSubTab('colors');
-    } else if (id === 'stoic') {
-      Object.assign(st, {
-        bg: firstPhoto,
-        text: 'We suffer more often in imagination than in reality.',
-        author: 'Seneca',
-        font: 'serif',
-        scale: 'm',
-        fsize: 100,
-        pos: 'middle',
-        tx: 0.5,
-        ty: 0.54,
-        align: 'center',
-        ink: '#f3e9d8',
-        tback: 'shadow',
-        dim: 36,
-        blur: 0,
-        grade: 'moody',
-        vig: 28,
-        grain: 6,
-      });
-      showBgSubTab('photos');
-    } else if (id === 'amoled') {
-      Object.assign(st, {
-        bg: 'black',
-        text: 'Less noise.\nMore focus.',
-        author: '',
-        font: 'sans',
-        scale: 'm',
-        fsize: 100,
-        pos: 'middle',
-        tx: 0.5,
-        ty: 0.5,
-        align: 'center',
-        ink: '#ffffff',
-        tback: 'none',
-        dim: 0,
-        blur: 0,
-        grade: 'none',
-        vig: 0,
-        grain: 0,
-      });
-      showBgSubTab('colors');
-    } else if (id === 'clean') {
-      Object.assign(st, {
-        bg: firstPhoto,
-        text: '',
-        author: '',
-        font: 'serif',
-        dim: 10,
-        blur: 0,
-        grade: 'none',
-        vig: 10,
-        grain: 0,
-      });
-      showBgSubTab('photos');
-    }
+    inspiration.applyStarter(st, id, firstPhoto);
+    showBgSubTab(bySlug.has(st.bg) ? 'photos' : 'colors');
     sync();
     commitHistoryNow();
     schedule(false);
@@ -1180,7 +1101,23 @@ function init(app: HTMLElement) {
       }
     }),
   );
-  outBadge.addEventListener('click', () => showStepTab('size'));
+  outBadge.addEventListener('click', () => {
+    showStepTab('size');
+    document.getElementById('mk-tab-size')?.focus();
+  });
+  document.getElementById('mk-open-file')?.addEventListener('click', () => document.getElementById('mk-file')?.click());
+  const frame = document.getElementById('mk-wrap');
+  frame?.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    frame.classList.add('mk-drop-active');
+  });
+  frame?.addEventListener('dragleave', () => frame.classList.remove('mk-drop-active'));
+  frame?.addEventListener('drop', (e) => {
+    e.preventDefault();
+    frame.classList.remove('mk-drop-active');
+    const file = e.dataTransfer?.files[0];
+    if (file) loadLocalFile(file);
+  });
 
   // ---------- background selection, custom gradient, zoom & center crop
   app.addEventListener('click', (e) => {
@@ -1280,6 +1217,13 @@ function init(app: HTMLElement) {
   bindBtn('tback', 'tback');
   bindBtn('ink', 'ink');
   bindBtn('grade', 'grade');
+  document.getElementById('mk-restore-look')?.addEventListener('click', () => {
+    Object.assign(st, {grade:'none', dim:0, blur:0, vig:0, grain:0, contrast:100, sat:100});
+    activePreset = '';
+    sync();
+    commitHistoryNow();
+    schedule(false);
+  });
   bindBtn('size', 'size');
   bindBtn('fmt', 'fmt');
 
@@ -1362,7 +1306,7 @@ function init(app: HTMLElement) {
   form.addEventListener('submit', (e) => e.preventDefault());
 
   // ---------- mood-filtered quote ideas
-  let ideaIdx = Math.floor(Math.random() * IDEAS.length);
+  let ideaIdx = -1;
   app.querySelectorAll<HTMLElement>('[data-mood]').forEach((btn) => {
     btn.addEventListener('click', () => {
       activeMood = (btn.dataset.mood as IdeaMood) || 'all';
@@ -1370,11 +1314,14 @@ function init(app: HTMLElement) {
     });
   });
 
-  document.getElementById('mk-idea')?.addEventListener('click', () => {
+  document.getElementById('mk-idea')?.addEventListener('click', async () => {
+    const inspiration = await loadInspiration();
+    if (!inspiration) return;
+    const { IDEAS } = inspiration;
     activePreset = '';
     const pool = activeMood === 'all' ? IDEAS : IDEAS.filter((i) => i.mood === activeMood);
     if (!pool.length) return;
-    ideaIdx = (ideaIdx + 1) % pool.length;
+    ideaIdx = ideaIdx < 0 ? Math.floor(Math.random() * pool.length) : (ideaIdx + 1) % pool.length;
     const pick = pool[ideaIdx];
     st.text = pick.text;
     st.author = pick.author;
@@ -1415,7 +1362,8 @@ function init(app: HTMLElement) {
       if (st.ink === '#151515') st.ink = '#ffffff';
       sync();
       schedule(false);
-      status.textContent = 'Your photo is in. Drag or zoom to frame it.';
+      showStepTab('size');
+      status.textContent = 'Drag to frame your photo. Adjust zoom in Size & crop.';
     };
     im.onerror = () => {
       URL.revokeObjectURL(url);
@@ -1590,11 +1538,22 @@ function init(app: HTMLElement) {
   const makeBlobFor = async (w: number, h: number): Promise<{ blob: Blob; w: number; h: number; ext: string } | null> => {
     const [mime, ext, quality] = mimeOf(st.fmt);
     const off = document.createElement('canvas');
-    await draw(w, h, off, true);
+    const original = st.bg;
+    try {
+      await draw(w, h, off, true);
+    } catch {
+      status.textContent = 'Could not load the original. Check your connection or choose another photo. No file was saved.';
+      return null;
+    }
+    if (original !== st.bg) {
+      status.textContent = 'The background changed. Download again when ready.';
+      return null;
+    }
     return new Promise((res) =>
       off.toBlob(
         (b) => {
           off.width = off.height = 0;
+          if (!b) status.textContent = 'Image too large for this browser. Try a smaller size.';
           res(b ? { blob: b, w, h, ext } : null);
         },
         mime,
@@ -1613,6 +1572,12 @@ function init(app: HTMLElement) {
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   };
 
+  document.getElementById('mk-inspect')?.addEventListener('click', () => {
+    if (exporting) return;
+    const [w,h] = sizeOf(st.size);
+    openPixelPreview([{name:'Your wallpaper', load: async () => (await makeBlobFor(w,h))?.blob ?? null}]);
+  });
+
   const downloadSingle = async () => {
     if (exporting) return;
     exporting = true;
@@ -1620,10 +1585,7 @@ function init(app: HTMLElement) {
       const [w, h] = sizeOf(st.size);
       status.textContent = 'Preparing your wallpaper…';
       const r = await makeBlobFor(w, h);
-      if (!r) {
-        status.textContent = 'Sorry, your browser could not create the image.';
-        return;
-      }
+      if (!r) return;
       triggerDownload(r.blob, `my-wallpaper-${r.w}x${r.h}.${r.ext}`);
       trackHit('wallpaper-maker', 'download', `${r.w}x${r.h}`);
       status.textContent =
@@ -1641,11 +1603,9 @@ function init(app: HTMLElement) {
     try {
       status.textContent = 'Preparing matching desktop 4K and phone pair…';
       const desk = await makeBlobFor(3840, 2160);
+      if (!desk) return;
       const phone = await makeBlobFor(1290, 2796);
-      if (!desk || !phone) {
-        status.textContent = 'Sorry, your browser could not create the matching pair.';
-        return;
-      }
+      if (!phone) return;
       triggerDownload(desk.blob, `my-wallpaper-desktop-${desk.w}x${desk.h}.${desk.ext}`);
       await new Promise((r) => setTimeout(r, 360));
       triggerDownload(phone.blob, `my-wallpaper-phone-${phone.w}x${phone.h}.${phone.ext}`);
@@ -1820,10 +1780,7 @@ function init(app: HTMLElement) {
         const [w, h] = sizeOf(st.size);
         status.textContent = 'Preparing your wallpaper…';
         const r = await makeBlobFor(w, h);
-        if (!r) {
-          status.textContent = 'Sorry, your browser could not create the image.';
-          return;
-        }
+        if (!r) return;
         const file = new File([r.blob], `my-wallpaper-${r.w}x${r.h}.${r.ext}`, { type: r.blob.type || 'image/png' });
         if (typeof navigator.canShare === 'function' && !navigator.canShare({ files: [file] })) {
           status.textContent = 'This format cannot be shared here. Use Download instead.';
@@ -1860,6 +1817,7 @@ function init(app: HTMLElement) {
     const fileInput = document.getElementById('mk-file') as HTMLInputElement | null;
     if (fileInput) fileInput.value = '';
     Object.assign(st, createDefaultMakerState(defaultBg, defaults.text, defaults.author));
+    if (!defaults.text) st.dim = 0;
     photoQuery = '';
     photoFilter = 'all';
     photoSearchEl.value = '';
@@ -1889,6 +1847,7 @@ function init(app: HTMLElement) {
     const h = new URLSearchParams(location.hash.slice(1));
     const isMotivationPage = app.dataset.defaultMode === 'motivation';
     const parsed = parseMakerState(location.search, location.hash, createDefaultMakerState(defaultBg, defaults.text, defaults.author), okBg);
+    if (!isMotivationPage && !location.hash && !q.has('tone') && !parsed.text) parsed.dim = 0;
     Object.assign(st, parsed);
     if (q.has('bg') && !h.has('s') && bySlug.has(st.bg)) {
       st.size = inferMakerSizeForSource(bySlug.get(st.bg), isPhoneViewport());

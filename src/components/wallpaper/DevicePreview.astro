@@ -92,11 +92,7 @@ const fallbackSizes = fallbackSrcset ? (sizes ?? '(max-width: 900px) 100vw, 1200
   <div class="device-chrome device-dual-split" aria-hidden="true"></div>
   <div class="device-chrome device-triple-split" aria-hidden="true"><i></i><i></i></div>
   <div class="wp-image-tools" role="toolbar" aria-label="Image view">
-    <button type="button" class="wp-tool" id="wp-zoom-btn" aria-pressed="false" aria-label="Toggle 100% detail zoom" title="100% zoom">
-      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-        <circle cx="8.5" cy="8.5" r="5" /><line x1="12.3" y1="12.3" x2="16.5" y2="16.5" /><line x1="6.5" y1="8.5" x2="10.5" y2="8.5" /><line x1="8.5" y1="6.5" x2="8.5" y2="10.5" />
-      </svg>
-    </button>
+    {fullUrl && <button type="button" class="wp-tool" id="wp-zoom-btn" data-original={fullUrl} aria-haspopup="dialog" aria-label="Inspect full-resolution download at 100%" title="Inspect actual pixels">100%</button>}
     <button type="button" class="wp-tool" id="open-lightbox" aria-label="Open fullscreen preview" title="Fullscreen">
       <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polyline points="13 3 17 3 17 7" />

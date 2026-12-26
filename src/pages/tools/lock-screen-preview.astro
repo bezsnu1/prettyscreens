@@ -43,7 +43,7 @@ const gallerySamples = portraitPool.slice(0, 12).map((w) => ({
 const ogImage = portraitPool[0]?.data.preview ? img(portraitPool[0].data.preview) : '/og-create.png';
 const ogImageAlt = portraitPool[0]
   ? `${portraitPool[0].data.title} — iPhone & Android Lock Screen Wallpaper Previewer`
-  : 'PrettyScreens iPhone & Android Lock Screen Wallpaper Previewer with Top Clock Dimmer and Home Screen Blur';
+  : 'PrettyScreens iPhone & Android Lock Screen Wallpaper Previewer with Darken behind the clock and Home Screen Blur';
 
 const seoEntry = (await getEntry('toolCopy', 'tools-lock-screen-preview'))!;
 const faqs = seoEntry.data.faqs;
@@ -187,10 +187,9 @@ const jsonLd = [
             </div>
           </div>
 
-          <div class="ls-divider"></div>
-
+          <details class="classic-extra">
+            <summary>Home screen blur &amp; brightness</summary>
           <div class="vb-sliders">
-            <span class="ls-label">Home Screen Companion</span>
             <label class="vb-slider">
               <span class="vb-slider-head"><span>Blur</span><strong id="ls-home-blur-out">12 px</strong></span>
               <input id="ls-home-blur" type="range" min="0" max="24" step="1" value="12" />
@@ -201,10 +200,11 @@ const jsonLd = [
             </label>
           </div>
 
+          </details>
           <div class="ls-exports">
-            <button type="button" class="btn vb-download-btn" id="ls-dl-lock">Download Lock Screen (.PNG)</button>
-            <button type="button" class="btn secondary vb-download-btn" id="ls-dl-home">Download Blurred Home Screen (.PNG)</button>
-            <button type="button" class="btn secondary vb-download-btn" id="ls-dl-zip">Download Pair (.ZIP)</button>
+            <button type="button" class="btn vb-download-btn" id="ls-dl-lock">Download lock screen</button>
+            <button type="button" class="btn secondary vb-download-btn" id="ls-dl-home">Download home screen</button>
+            <button type="button" class="btn secondary vb-download-btn" id="ls-dl-zip">Download both (.zip)</button>
           </div>
           <p class="split-status" id="ls-status" aria-live="polite">Your picture stays on this device.</p>
         </div>

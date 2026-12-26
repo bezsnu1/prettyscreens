@@ -1,24 +1,24 @@
 /* ==========================================================================
    PrettyScreens — Apple-Inspired Minimal Gallery Design System
-   Two hardware-grade themes: Pure OLED Dark (default) & Crisp Apple Light
+   Two hardware-grade themes: Charcoal Dark (default) & Crisp Apple Light
    ========================================================================== */
 
 :root,
 [data-theme='dark'] {
-  --bg: #000000;
-  --bg-elevated: #0c0c0e;
-  --surface: #161618;
-  --surface-hover: #222226;
-  --header-bg: rgba(10, 10, 12, 0.72);
-  --tabbar-bg: rgba(16, 16, 18, 0.78);
+  --bg: #141416;
+  --bg-elevated: #1c1c1f;
+  --surface: #242427;
+  --surface-hover: #303035;
+  --header-bg: rgba(20, 20, 22, 0.92);
+  --tabbar-bg: rgba(20, 20, 22, 0.92);
   --glass-bg: rgba(24, 24, 28, 0.74);
   --border: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.18);
   --text: #f5f5f7;
-  --muted: #a1a1a6;
-  --brand: #0071e3;
-  --brand-hover: #0066cc;
-  --brand-link: #2997ff;
+  --muted: #b5b5bc;
+  --brand: #076ad8;
+  --brand-hover: #005ebf;
+  --brand-link: #62afff;
   --brand-ink: #ffffff;
   --brand-soft: rgba(41, 151, 255, 0.16);
   --accent: #f5f5f7;
@@ -27,11 +27,11 @@
   --badge-bg: rgba(16, 16, 18, 0.62);
   --badge-text: #f5f5f7;
   --radius-sm: 10px;
-  --radius: 16px;
+  --radius: 14px;
   --radius-lg: 22px;
   --header-h: 60px;
-  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.42);
-  --shadow-card-hover: 0 18px 42px rgba(0, 0, 0, 0.62);
+  --shadow-card: 0 2px 8px #0001;
+  --shadow-card-hover: 0 8px 20px #0003;
   --shadow-glass: 0 12px 34px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --font-sans: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
   --font-display: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Inter', 'Segoe UI', sans-serif;
@@ -43,20 +43,20 @@
 }
 
 [data-theme='light'] {
-  --bg: #fbfbfd;
-  --bg-elevated: #ffffff;
+  --bg: #ffffff;
+  --bg-elevated: #fafafc;
   --surface: #f5f5f7;
   --surface-hover: #e8e8ed;
-  --header-bg: rgba(251, 251, 253, 0.76);
+  --header-bg: rgba(255,255,255,.92);
   --tabbar-bg: rgba(255, 255, 255, 0.82);
   --glass-bg: rgba(255, 255, 255, 0.78);
   --border: rgba(29, 29, 31, 0.09);
   --border-strong: rgba(29, 29, 31, 0.18);
   --text: #1d1d1f;
-  --muted: #6e6e73;
-  --brand: #0071e3;
-  --brand-hover: #0066cc;
-  --brand-link: #0066cc;
+  --muted: #61626a;
+  --brand: #076ad8;
+  --brand-hover: #005ebf;
+  --brand-link: #005ebf;
   --brand-ink: #ffffff;
   --brand-soft: rgba(0, 113, 227, 0.11);
   --accent: #1d1d1f;

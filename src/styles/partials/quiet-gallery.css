@@ -7,10 +7,10 @@
 body { font-size: 15px; line-height: 1.58; font-feature-settings: 'cv11', 'ss01'; }
 h1 {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.035em;
+  font-weight: 650;
+  letter-spacing: -0.048em;
   line-height: 1.05;
-  font-size: clamp(2.1rem, 4vw, 3.2rem);
+  font-size: clamp(2rem, 3.6vw, 2.85rem);
 }
 @media (max-width: 768px) {
   h1 {
@@ -18,7 +18,7 @@ h1 {
     line-height: 1.12;
   }
 }
-h2 { font-weight: 600; letter-spacing: -0.022em; font-size: clamp(1.15rem, 1.65vw, 1.35rem); }
+h2 { font-weight: 600; letter-spacing: -0.035em; font-size: clamp(1.15rem, 1.65vw, 1.35rem); }
 h3 { font-weight: 600; letter-spacing: -0.015em; }
 
 /* Sans UI labels; mono only for real code / keys */
@@ -53,7 +53,17 @@ h3 { font-weight: 600; letter-spacing: -0.015em; }
 .chips a.is-current-chip .muted { color: inherit; }
 .btn:not(.secondary):hover { opacity: 1; background: var(--brand-hover); }
 .site-nav a { font-weight: 500; }
-.site-nav a.active, .site-nav a[aria-current='page'] { background: var(--accent-soft); color: var(--text); text-decoration: none; }
+.site-nav > a.active, .nav-dropdown .nav-drop-trigger.active { background: none; color: var(--text); text-decoration: underline 2px; text-underline-offset: 10px; font-weight: 600 }
+.site-nav .browse-menu{width:218px;left:0;transform:none}
+.site-nav .browse-menu a{display:flex;padding:.62rem .85rem;border-radius:10px}
+.site-nav .browse-menu [aria-current]{background:var(--surface);color:var(--text)}
+@media(min-width:861px){
+.header-actions{flex:1}
+.site-nav{margin-right:auto;gap:clamp(0px,1vw,18px)}
+.header-inner .header-search-link{order:3;flex:0 0 42px;height:42px;padding:0;justify-content:center;background:none;border:0}
+.header-search-text,.header-search-kbd{display:none}
+}
+@media(min-width:861px) and (max-width:1050px){.site-nav{gap:0}.header-inner{gap:.15rem}.site-nav>a,.nav-drop-trigger{padding-inline:.42rem}}
 .logo-svg { color: var(--text); }
 .logo { font-weight: 650; letter-spacing: -0.02em; }
 
