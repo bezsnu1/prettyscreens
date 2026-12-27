@@ -1,16 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   clampCustomDim,
   clampZoom,
   createDefaultMakerState,
   filterMakerSources,
+  hexLuma,
   inferMakerSizeForSource,
+  isDarkInk,
   isSoftCrop,
   MakerHistory,
   parseMakerState,
   resolveMakerInitialTab,
   sanitizeHex,
+  sanitizeSavedDesignThumb,
+  sanitizeSavedMakerState,
   serializeMakerHash,
   sizeGroupForSize,
 } from '../src/lib/maker-state.ts';
@@ -294,4 +300,199 @@ test('inferMakerSizeForSource picks matching canvas presets for 48:9, 32:9, 21:9
   assert.equal(isSoftCrop(3840, 2160, 3840, 2160, 115), false);
   assert.equal(isSoftCrop(3840, 2160, 3840, 2160, 130), true);
   assert.equal(isSoftCrop(5120, 1440, 3840, 2160, 100), true);
+});
+
+test('sanitizeSavedMakerState preserves integer dim/vig/grain/blur ranges and rejects untrusted saved fields', () => {
+  const validBgs = new Set(['lofoten-aurora-4k', 'g-night', 'black', 'custom', 'remix']);
+  const isOk = (id) => validBgs.has(id);
+  const base = createDefaultMakerState('lofoten-aurora-4k');
+
+  // Regression: saved designs must preserve dim (0..80), vig (0..80), grain (0..60), blur (0..24) as percentages, NOT 0..1 floats
+  const saved = sanitizeSavedMakerState(
+    {
+      bg: 'g-night',
+      text: 'We suffer more often in imagination than in reality.',
+      author: 'Seneca',
+      font: 'italic',
+      scale: 'l',
+      fsize: 126,
+      tx: 0.28,
+      ty: 0.72,
+      align: 'left',
+      ink: '#E8C27A',
+      topacity: 86,
+      tback: 'pill',
+      twidth: 64,
+      dim: 42,
+      blur: 9,
+      grade: 'moody',
+      vig: 38,
+      grain: 24,
+      contrast: 118,
+      sat: 84,
+      zoom: 140,
+      ox: 0.35,
+      oy: -0.25,
+      c1: '#112233',
+      c2: '#445566',
+      ang: 210,
+      gtype: 'radial',
+      size: '5760x1080',
+      cw: 3000,
+      ch: 1500,
+      fmt: 'webp',
+      remix: '#a878f0',
+    },
+    base,
+    isOk,
+  );
+  assert.equal(saved.bg, 'g-night');
+  assert.equal(saved.dim, 42);
+  assert.equal(saved.blur, 9);
+  assert.equal(saved.vig, 38);
+  assert.equal(saved.grain, 24);
+  assert.equal(saved.contrast, 118);
+  assert.equal(saved.sat, 84);
+  assert.equal(saved.font, 'italic');
+  assert.equal(saved.scale, 'l');
+  assert.equal(saved.fsize, 126);
+  assert.equal(saved.pos, 'low');
+  assert.equal(saved.ink, '#e8c27a');
+  assert.equal(saved.topacity, 86);
+  assert.equal(saved.tback, 'pill');
+  assert.equal(saved.twidth, 64);
+  assert.equal(saved.grade, 'moody');
+  assert.equal(saved.zoom, 140);
+  assert.equal(saved.ox, 0.35);
+  assert.equal(saved.oy, -0.25);
+  assert.equal(saved.size, '5760x1080');
+  assert.equal(saved.fmt, 'webp');
+  assert.equal(saved.remix, '#a878f0');
+
+  // Corrupted / malicious localStorage payloads are clamped and sanitized safely
+  const hostile = sanitizeSavedMakerState(
+    {
+      bg: 'mine',
+      text: 'x'.repeat(500),
+      author: 'y'.repeat(120),
+      font: 'comic-sans',
+      scale: 'xxl',
+      fsize: 999,
+      tx: 9,
+      ty: -5,
+      align: 'justify',
+      ink: 'javascript:alert(1)',
+      topacity: -10,
+      tback: 'glow',
+      twidth: 999,
+      dim: 999,
+      blur: 99,
+      grade: 'xss',
+      vig: -5,
+      grain: 999,
+      contrast: 5,
+      sat: 999,
+      zoom: 10,
+      ox: 5,
+      oy: -9,
+      c1: 'not-a-color',
+      c2: 'red',
+      ang: 720,
+      gtype: 'conic',
+      size: '3200x1800',
+      fmt: 'exe',
+      remix: 'bad',
+    },
+    base,
+    isOk,
+  );
+  assert.equal(hostile.bg, 'lofoten-aurora-4k', 'Private "mine" bg must never be restored from saved designs');
+  assert.equal(hostile.text.length, 160);
+  assert.equal(hostile.author.length, 40);
+  assert.equal(hostile.font, 'serif');
+  assert.equal(hostile.scale, 'xl');
+  assert.equal(hostile.fsize, 160);
+  assert.equal(hostile.tx, 0.92);
+  assert.equal(hostile.ty, 0.12);
+  assert.equal(hostile.pos, 'top');
+  assert.equal(hostile.align, 'center');
+  assert.equal(hostile.ink, '#ffffff');
+  assert.equal(hostile.topacity, 30);
+  assert.equal(hostile.tback, 'shadow');
+  assert.equal(hostile.twidth, 92);
+  assert.equal(hostile.dim, 80);
+  assert.equal(hostile.blur, 24);
+  assert.equal(hostile.grade, 'none');
+  assert.equal(hostile.vig, 0);
+  assert.equal(hostile.grain, 60);
+  assert.equal(hostile.contrast, 70);
+  assert.equal(hostile.sat, 160);
+  assert.equal(hostile.zoom, 100);
+  assert.equal(hostile.ox, 1);
+  assert.equal(hostile.oy, -1);
+  assert.equal(hostile.c1, base.c1);
+  assert.equal(hostile.c2, base.c2);
+  assert.equal(hostile.ang, 360);
+  assert.equal(hostile.gtype, 'linear');
+  assert.equal(hostile.size, 'custom');
+  assert.equal(hostile.cw, 3200);
+  assert.equal(hostile.ch, 1800);
+  assert.equal(hostile.fmt, 'png');
+  assert.equal(hostile.remix, '');
+
+  // Null / non-object input returns a clean copy of base
+  assert.deepEqual(sanitizeSavedMakerState(null, base, isOk), base);
+});
+
+test('sanitizeSavedDesignThumb blocks XSS/SVG payloads and allows safe raster thumbnails', () => {
+  const validJpg = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==';
+  const validPng = 'data:image/png;base64,iVBORw0KGgo=';
+  const validWebp = 'data:image/webp;base64,UklGRh4AAABXRUJQ';
+  assert.equal(sanitizeSavedDesignThumb(validJpg), validJpg);
+  assert.equal(sanitizeSavedDesignThumb(validPng), validPng);
+  assert.equal(sanitizeSavedDesignThumb(validWebp), validWebp);
+  assert.equal(sanitizeSavedDesignThumb('/wallpapers/test/thumb.webp'), '/wallpapers/test/thumb.webp');
+  assert.equal(sanitizeSavedDesignThumb('https://img.prettyscreens.com/a/thumb.webp'), 'https://img.prettyscreens.com/a/thumb.webp');
+
+  assert.equal(sanitizeSavedDesignThumb('javascript:alert(1)'), '');
+  assert.equal(sanitizeSavedDesignThumb('data:image/svg+xml;base64,PHN2Zz4='), '');
+  assert.equal(sanitizeSavedDesignThumb('data:text/html;base64,PHNjcmlwdD4='), '');
+  assert.equal(sanitizeSavedDesignThumb('//evil.example/a.jpg'), '');
+  assert.equal(sanitizeSavedDesignThumb(''), '');
+});
+
+test('hexLuma and isDarkInk use perceptual luminance rather than only the red channel', () => {
+  // All 6 built-in preset inks keep exact classification
+  assert.equal(isDarkInk('#ffffff'), false);
+  assert.equal(isDarkInk('#f3e9d8'), false);
+  assert.equal(isDarkInk('#e8c27a'), false);
+  assert.equal(isDarkInk('#f6b8c8'), false);
+  assert.equal(isDarkInk('#a8d4ff'), false);
+  assert.equal(isDarkInk('#151515'), true);
+
+  // Custom bright cyan/mint/blue have low red channel (< 90) yet high perceptual luminance -> light ink
+  assert.ok(hexLuma('#00ffff') > 170);
+  assert.equal(isDarkInk('#00ffff'), false);
+  assert.equal(isDarkInk('#00ff88'), false);
+  assert.equal(isDarkInk('#0071e3'), false);
+
+  // Dark maroon has red channel > 90 yet very low luminance -> dark ink
+  assert.ok(hexLuma('#800000') < 45);
+  assert.equal(isDarkInk('#800000'), true);
+});
+
+test('maker.ts enforces saved-design sanitization, snapshot exports, upload cancellation, and ObjectURL cleanup', () => {
+  const src = fs.readFileSync(path.resolve('src/scripts/maker.ts'), 'utf8');
+  assert.doesNotMatch(src, /clampFloat\(Number\(st\.dim\),\s*0,\s*0\.85/, 'Legacy 0..0.85 dim corruption bug must be removed');
+  assert.doesNotMatch(src, /clampFloat\(Number\(st\.grain\),\s*0,\s*0\.25/, 'Legacy 0..0.25 grain corruption bug must be removed');
+  assert.doesNotMatch(src, /URL\.createObjectURL\(/, 'maker.ts must use createObjectUrlManager / triggerSafeBlobDownload instead of raw URL.createObjectURL');
+  assert.ok(src.includes('sanitizeSavedMakerState('), 'maker.ts must sanitize loaded saved designs with sanitizeSavedMakerState');
+  assert.ok(src.includes('sanitizeSavedDesignThumb('), 'maker.ts must sanitize saved design thumbnails');
+  assert.ok(src.includes('isDarkInk('), 'maker.ts must use perceptual isDarkInk instead of red-channel-only check');
+  assert.ok(src.includes('triggerSafeBlobDownload('), 'maker.ts must use triggerSafeBlobDownload');
+  assert.ok(src.includes('revokePendingDownloadUrls('), 'maker.ts must flush pending download URLs on pagehide');
+  assert.ok(src.includes('createObjectUrlManager('), 'maker.ts must track upload ObjectURLs with createObjectUrlManager');
+  assert.ok(src.includes('releaseCanvas('), 'maker.ts must release offscreen canvases cleanly');
+  assert.ok(src.includes("'aria-busy'"), 'maker.ts must expose aria-busy during exports');
+  assert.ok(src.includes('pagehide'), 'maker.ts must clean up resources on pagehide');
 });

@@ -102,6 +102,130 @@ export function sanitizeHex(val: unknown, fallback: string): string {
   return /^[0-9a-f]{6}$/i.test(raw) ? `#${raw.toLowerCase()}` : fallback;
 }
 
+export function hexLuma(hex: string): number {
+  const clean = sanitizeHex(hex, '');
+  if (!clean) return 0;
+  const r = parseInt(clean.slice(1, 3), 16);
+  const g = parseInt(clean.slice(3, 5), 16);
+  const b = parseInt(clean.slice(5, 7), 16);
+  return 0.299 * r + 0.587 * g + 0.114 * b;
+}
+
+export function isDarkInk(hex: string): boolean {
+  return hexLuma(hex) < 90;
+}
+
+export function sanitizeSavedDesignThumb(raw: unknown): string {
+  const s = String(raw ?? '').trim();
+  if (!s || /[\u0000-\u001F\u007F]/.test(s)) return '';
+  if (/^data:image\/(?:jpeg|jpg|png|webp);base64,[a-z0-9+/=]+$/i.test(s)) return s;
+  if ((s.startsWith('/') && !s.startsWith('//')) || /^https?:\/\//i.test(s)) return s;
+  return '';
+}
+
+function pickEnum<T extends string>(val: unknown, allowed: readonly T[], fallback: T): T {
+  return typeof val === 'string' && (allowed as readonly string[]).includes(val) ? (val as T) : fallback;
+}
+
+const INT_FIELDS: readonly [keyof MakerDesignState, number, number][] = [
+  ['dim', 0, 80],
+  ['blur', 0, 24],
+  ['vig', 0, 80],
+  ['grain', 0, 60],
+  ['contrast', 70, 140],
+  ['sat', 0, 160],
+  ['fsize', 60, 160],
+  ['topacity', 30, 100],
+  ['twidth', 40, 92],
+  ['ang', 0, 360],
+];
+
+const HASH_MAP: readonly [string, keyof MakerDesignState][] = [
+  ['bg', 'bg'],
+  ['rx', 'remix'],
+  ['c1', 'c1'],
+  ['c2', 'c2'],
+  ['ag', 'ang'],
+  ['gt', 'gtype'],
+  ['d', 'dim'],
+  ['b', 'blur'],
+  ['gr', 'grade'],
+  ['vg', 'vig'],
+  ['gn', 'grain'],
+  ['ct', 'contrast'],
+  ['sa', 'sat'],
+  ['zm', 'zoom'],
+  ['f', 'font'],
+  ['z', 'scale'],
+  ['fs', 'fsize'],
+  ['tx', 'tx'],
+  ['ty', 'ty'],
+  ['al', 'align'],
+  ['i', 'ink'],
+  ['op', 'topacity'],
+  ['tb', 'tback'],
+  ['tw', 'twidth'],
+  ['s', 'size'],
+  ['cw', 'cw'],
+  ['ch', 'ch'],
+  ['fmt', 'fmt'],
+];
+
+export function sanitizeSavedMakerState(
+  raw: unknown,
+  base: MakerDesignState,
+  isValidBg: (id: string) => boolean,
+): MakerDesignState {
+  const out: MakerDesignState = { ...base };
+  if (!raw || typeof raw !== 'object') return out;
+  const r = raw as Record<string, unknown>;
+  const target = out as unknown as Record<string, unknown>;
+
+  if (typeof r.bg === 'string' && r.bg !== 'mine' && isValidBg(r.bg)) out.bg = r.bg;
+  if (typeof r.text === 'string') out.text = r.text.slice(0, 160);
+  if (typeof r.author === 'string') out.author = r.author.slice(0, 40);
+
+  for (const [key, min, max] of INT_FIELDS) {
+    if (r[key] !== undefined) target[key] = clampInt(r[key], min, max, Number(target[key]));
+  }
+  out.font = pickEnum(r.font, MAKER_FONTS, out.font);
+  if (r.scale !== undefined) {
+    const derived: MakerScale = out.fsize <= 85 ? 's' : out.fsize <= 112 ? 'm' : out.fsize <= 136 ? 'l' : 'xl';
+    out.scale = pickEnum(r.scale, MAKER_SCALES, derived);
+  }
+  if (r.tx !== undefined) out.tx = clampFloat(r.tx, 0.08, 0.92, out.tx);
+  if (r.ty !== undefined) {
+    out.ty = clampFloat(r.ty, 0.12, 0.88, out.ty);
+    out.pos = tyToPos(out.ty);
+  }
+  out.align = pickEnum(r.align, MAKER_ALIGNS, out.align);
+  if (r.ink !== undefined) out.ink = sanitizeHex(r.ink, out.ink);
+  out.tback = pickEnum(r.tback, MAKER_TEXT_BACKS, out.tback);
+  out.grade = pickEnum(r.grade, MAKER_GRADES, out.grade);
+  out.gtype = pickEnum(r.gtype, MAKER_GRAD_TYPES, out.gtype);
+  out.fmt = pickEnum(r.fmt, MAKER_FORMATS, out.fmt);
+  if (r.zoom !== undefined) out.zoom = clampZoom(r.zoom);
+  if (r.ox !== undefined) out.ox = clampFloat(r.ox, -1, 1, out.ox);
+  if (r.oy !== undefined) out.oy = clampFloat(r.oy, -1, 1, out.oy);
+  if (r.c1 !== undefined) out.c1 = sanitizeHex(r.c1, out.c1);
+  if (r.c2 !== undefined) out.c2 = sanitizeHex(r.c2, out.c2);
+  if (r.remix !== undefined) out.remix = r.remix ? sanitizeHex(r.remix, '') : '';
+
+  if (typeof r.size === 'string') {
+    if (r.size === 'auto' || r.size === 'custom' || MAKER_PRESET_SIZES.has(r.size)) {
+      out.size = r.size;
+    } else if (/^\d{3,4}x\d{3,4}$/.test(r.size)) {
+      const [sw, sh] = r.size.split('x').map(Number);
+      out.size = 'custom';
+      out.cw = clampCustomDim(sw, out.cw);
+      out.ch = clampCustomDim(sh, out.ch);
+    }
+  }
+  if (r.cw !== undefined) out.cw = clampCustomDim(r.cw, out.cw);
+  if (r.ch !== undefined) out.ch = clampCustomDim(r.ch, out.ch);
+  return out;
+}
+
 export function posToTy(pos: MakerPos): number {
   if (pos === 'top') return 0.34;
   if (pos === 'low') return 0.72;
@@ -308,85 +432,28 @@ export function parseMakerState(
   const p = new URLSearchParams(rawHash);
   if (![...p.keys()].length) return out;
 
-  out.text = (p.get('t') ?? '').slice(0, 160);
-  out.author = (p.get('a') ?? '').slice(0, 40);
-  const rx = p.get('rx');
-  if (rx && /^[0-9a-f]{6}$/i.test(rx)) out.remix = `#${rx.toLowerCase()}`;
-
-  const hBg = p.get('bg');
-  if (hBg && (isValidBg(hBg) || hBg === 'custom' || hBg === 'remix')) out.bg = hBg;
-  if (p.has('c1')) out.c1 = sanitizeHex(p.get('c1'), out.c1);
-  if (p.has('c2')) out.c2 = sanitizeHex(p.get('c2'), out.c2);
-  if (p.has('ag')) out.ang = clampInt(p.get('ag'), 0, 360, out.ang);
-  const gt = p.get('gt') as MakerGradType | null;
-  if (gt && (MAKER_GRAD_TYPES as readonly string[]).includes(gt)) out.gtype = gt;
-
-  if (p.has('d')) out.dim = clampInt(p.get('d'), 0, 80, out.dim);
-  if (p.has('b')) out.blur = clampInt(p.get('b'), 0, 24, out.blur);
-  const gr = p.get('gr') as MakerGrade | null;
-  if (gr && (MAKER_GRADES as readonly string[]).includes(gr)) out.grade = gr;
-  if (p.has('vg')) out.vig = clampInt(p.get('vg'), 0, 80, out.vig);
-  if (p.has('gn')) out.grain = clampInt(p.get('gn'), 0, 60, out.grain);
-  if (p.has('ct')) out.contrast = clampInt(p.get('ct'), 70, 140, out.contrast);
-  if (p.has('sa')) out.sat = clampInt(p.get('sa'), 0, 160, out.sat);
-  if (p.has('zm')) out.zoom = clampZoom(p.get('zm'));
-
-  const f = p.get('f') as MakerFont | null;
-  if (f && (MAKER_FONTS as readonly string[]).includes(f)) out.font = f;
-  const z = p.get('z') as MakerScale | null;
-  if (z && (MAKER_SCALES as readonly string[]).includes(z)) {
-    out.scale = z;
-    if (!p.has('fs')) out.fsize = SCALE_TO_FSIZE[z];
+  const raw: Record<string, unknown> = {
+    text: p.get('t') ?? '',
+    author: p.get('a') ?? '',
+  };
+  for (const [param, key] of HASH_MAP) {
+    if (p.has(param)) raw[key] = p.get(param);
   }
-  if (p.has('fs')) out.fsize = clampInt(p.get('fs'), 60, 160, out.fsize);
-
+  const z = p.get('z') as MakerScale | null;
+  if (z && (MAKER_SCALES as readonly string[]).includes(z) && !p.has('fs')) {
+    raw.fsize = SCALE_TO_FSIZE[z];
+  }
   const pos = p.get('p') as MakerPos | null;
   if (pos && (MAKER_POSITIONS as readonly string[]).includes(pos)) {
-    out.pos = pos;
-    if (!p.has('tx')) out.tx = 0.5;
-    if (!p.has('ty')) out.ty = posToTy(pos);
+    if (!p.has('tx')) raw.tx = 0.5;
+    if (!p.has('ty')) raw.ty = posToTy(pos);
   }
-  if (p.has('tx')) out.tx = clampFloat(p.get('tx'), 0.08, 0.92, out.tx);
-  if (p.has('ty')) {
-    out.ty = clampFloat(p.get('ty'), 0.12, 0.88, out.ty);
-    out.pos = tyToPos(out.ty);
-  }
-
-  const al = p.get('al') as MakerAlign | null;
-  if (al && (MAKER_ALIGNS as readonly string[]).includes(al)) out.align = al;
-  if (p.has('i')) out.ink = sanitizeHex(p.get('i'), out.ink);
-  if (p.has('op')) out.topacity = clampInt(p.get('op'), 30, 100, out.topacity);
-  const tb = p.get('tb') as MakerTextBack | null;
-  if (tb && (MAKER_TEXT_BACKS as readonly string[]).includes(tb)) out.tback = tb;
-  if (p.has('tw')) out.twidth = clampInt(p.get('tw'), 40, 92, out.twidth);
-
-  const s = p.get('s');
-  if (s) {
-    if (s === 'auto' || s === 'custom') {
-      out.size = s;
-    } else if (/^\d{3,4}x\d{3,4}$/.test(s)) {
-      const [sw, sh] = s.split('x').map(Number);
-      if (MAKER_PRESET_SIZES.has(s)) {
-        out.size = s;
-      } else {
-        out.size = 'custom';
-        out.cw = clampCustomDim(sw, 1920);
-        out.ch = clampCustomDim(sh, 1080);
-      }
-    }
-  }
-  if (p.has('cw')) out.cw = clampCustomDim(p.get('cw'), out.cw);
-  if (p.has('ch')) out.ch = clampCustomDim(p.get('ch'), out.ch);
-
-  const fmt = p.get('fmt') as MakerFormat | null;
-  if (fmt && (MAKER_FORMATS as readonly string[]).includes(fmt)) out.fmt = fmt;
-
   const o = (p.get('o') || '').split(',').map(Number);
   if (o.length === 2 && o.every((v) => Number.isFinite(v))) {
-    out.ox = Math.max(-1, Math.min(1, o[0]));
-    out.oy = Math.max(-1, Math.min(1, o[1]));
+    raw.ox = o[0];
+    raw.oy = o[1];
   }
-  return out;
+  return sanitizeSavedMakerState(raw, out, (id) => isValidBg(id) || id === 'custom' || id === 'remix');
 }
 
 export function filterMakerSources<T extends MakerFilterableSource>(

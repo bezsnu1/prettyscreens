@@ -10,13 +10,17 @@ import {
   clampZoom,
   createDefaultMakerState,
   filterMakerSources,
+  hexLuma,
   inferMakerSizeForSource,
+  isDarkInk,
   isSoftCrop,
   nativeCropSize,
   MakerHistory,
   parseMakerState,
   resolveMakerInitialTab,
   sanitizeHex,
+  sanitizeSavedDesignThumb,
+  sanitizeSavedMakerState,
   SCALE_TO_FSIZE,
   serializeMakerHash,
   sizeGroupForSize,
@@ -33,8 +37,13 @@ import {
   type MakerStepTab,
 } from '../lib/maker-state';
 import {
+  createObjectUrlManager,
+  releaseCanvas,
+  revokePendingDownloadUrls,
+  triggerSafeBlobDownload,
   validateDecodedImageDimensions,
   validateLocalImageFile,
+  yieldToMain,
 } from '../lib/tool-hardening';
 
 type Src = {
@@ -157,6 +166,17 @@ function init(app: HTMLElement) {
   const st: MakerDesignState = createDefaultMakerState(defaultBg, defaults.text, defaults.author);
 
   let myPhoto: HTMLImageElement | null = null;
+  let actionEpoch = 0;
+  let uploadSeq = 0;
+  let pendingUploadImg: HTMLImageElement | null = null;
+  const urlManager = createObjectUrlManager();
+  const cancelPendingUpload = () => {
+    if (!pendingUploadImg) return;
+    pendingUploadImg.onload = null;
+    pendingUploadImg.onerror = null;
+    pendingUploadImg.src = '';
+    pendingUploadImg = null;
+  };
   let activePreset = '';
   let mockupMode = 'clean';
   let showSafeZones = false;
@@ -214,12 +234,16 @@ function init(app: HTMLElement) {
       );
     return cache.get(src)!;
   };
-  const photoFor = async (full: boolean): Promise<HTMLImageElement | null> => {
-    if (st.bg === 'mine') return myPhoto;
-    const s = bySlug.get(st.bg);
-    if (!s) return null;
+  const photoFor = async (
+    full: boolean,
+    s: MakerDesignState = st,
+    localPhoto: HTMLImageElement | null = myPhoto,
+  ): Promise<HTMLImageElement | null> => {
+    if (s.bg === 'mine') return localPhoto;
+    const src = bySlug.get(s.bg);
+    if (!src) return null;
     try {
-      return await loadImg(full ? s.full : s.preview);
+      return await loadImg(full ? src.full : src.preview);
     } catch {
       return null;
     }
@@ -252,9 +276,9 @@ function init(app: HTMLElement) {
     if (w < 640 || h < 640) return wantPortrait ? [1290, 2796] : [2560, 1440];
     return [w, h];
   };
-  const sizeOf = (v: string): [number, number] => {
+  const sizeOf = (v: string, s: MakerDesignState = st): [number, number] => {
     if (v === 'auto') return autoSize();
-    if (v === 'custom') return [clampCustomDim(st.cw, 1920), clampCustomDim(st.ch, 1080)];
+    if (v === 'custom') return [clampCustomDim(s.cw, 1920), clampCustomDim(s.ch, 1080)];
     const [w, h] = v.split('x').map(Number);
     return [clampCustomDim(w, 1920), clampCustomDim(h, 1080)];
   };
@@ -265,8 +289,8 @@ function init(app: HTMLElement) {
     const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(k >= 0 ? v + (255 - v) * k : v * (1 + k)));
     return `#${ch.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
   };
-  const gradStops = (id: string): string[] => {
-    if (id === 'remix' && st.remix) return [lighten(st.remix, 0.35), st.remix, lighten(st.remix, -0.6)];
+  const gradStops = (id: string, remix = st.remix): string[] => {
+    if (id === 'remix' && remix) return [lighten(remix, 0.35), remix, lighten(remix, -0.6)];
     const g = grads.find((x) => x.id === id);
     return g ? [...g.css.matchAll(/#[0-9a-f]{6}/gi)].map((m) => m[0]) : ['#111111'];
   };
@@ -291,21 +315,21 @@ function init(app: HTMLElement) {
     return grain;
   };
 
-  const paintColor = (ctx: CanvasRenderingContext2D, W: number, H: number) => {
-    if (st.bg === 'black' || st.bg === 'paper') {
-      ctx.fillStyle = st.bg === 'black' ? '#000' : '#f2eee6';
+  const paintColor = (ctx: CanvasRenderingContext2D, W: number, H: number, s: MakerDesignState = st) => {
+    if (s.bg === 'black' || s.bg === 'paper') {
+      ctx.fillStyle = s.bg === 'black' ? '#000' : '#f2eee6';
       ctx.fillRect(0, 0, W, H);
       return;
     }
-    if (st.bg === 'custom') {
-      if (st.gtype === 'radial') {
+    if (s.bg === 'custom') {
+      if (s.gtype === 'radial') {
         const g = ctx.createRadialGradient(W * 0.5, H * 0.42, 0, W * 0.5, H * 0.48, Math.max(W, H) * 0.78);
-        g.addColorStop(0, st.c1);
-        g.addColorStop(1, st.c2);
+        g.addColorStop(0, s.c1);
+        g.addColorStop(1, s.c2);
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, W, H);
       } else {
-        const rad = ((st.ang - 90) * Math.PI) / 180;
+        const rad = ((s.ang - 90) * Math.PI) / 180;
         const cx = W / 2, cy = H / 2;
         const len = (Math.abs(W * Math.cos(rad)) + Math.abs(H * Math.sin(rad))) / 2;
         const g = ctx.createLinearGradient(
@@ -314,13 +338,13 @@ function init(app: HTMLElement) {
           cx + Math.cos(rad) * len,
           cy + Math.sin(rad) * len,
         );
-        g.addColorStop(0, st.c1);
-        g.addColorStop(1, st.c2);
+        g.addColorStop(0, s.c1);
+        g.addColorStop(1, s.c2);
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, W, H);
       }
     } else {
-      const stops = gradStops(st.bg);
+      const stops = gradStops(s.bg, s.remix);
       const g = ctx.createLinearGradient(W * 0.2, 0, W * 0.8, H);
       stops.forEach((c, i) => g.addColorStop(i / Math.max(1, stops.length - 1), c));
       ctx.fillStyle = g;
@@ -366,7 +390,7 @@ function init(app: HTMLElement) {
     ctx.restore();
   };
 
-  const isPhotoBg = () => st.bg === 'mine' || bySlug.has(st.bg);
+  const isPhotoBg = (s: MakerDesignState = st) => s.bg === 'mine' || bySlug.has(s.bg);
 
   // ---------- text layout & typography
   const wrap = (ctx: CanvasRenderingContext2D, text: string, maxW: number, spacing: number) => {
@@ -432,31 +456,38 @@ function init(app: HTMLElement) {
   let lastTextBox: { x: number; y: number; w: number; h: number; cx: number; cy: number } | null = null;
   let activeSnap = { x: false, y: false };
 
-  const buildFilter = (gradeFilter: string, blurPx: number) =>
+  const buildFilter = (gradeFilter: string, blurPx: number, s: MakerDesignState = st) =>
     [
       gradeFilter,
-      st.contrast !== 100 ? `contrast(${(st.contrast / 100).toFixed(2)})` : '',
-      st.sat !== 100 ? `saturate(${(st.sat / 100).toFixed(2)})` : '',
+      s.contrast !== 100 ? `contrast(${(s.contrast / 100).toFixed(2)})` : '',
+      s.sat !== 100 ? `saturate(${(s.sat / 100).toFixed(2)})` : '',
       blurPx > 0 ? `blur(${blurPx.toFixed(1)}px)` : '',
     ]
       .filter(Boolean)
       .join(' ');
 
-  const draw = async (W: number, H: number, c: HTMLCanvasElement, full: boolean) => {
+  const draw = async (
+    W: number,
+    H: number,
+    c: HTMLCanvasElement,
+    full: boolean,
+    s: MakerDesignState = st,
+    localPhoto: HTMLImageElement | null = myPhoto,
+  ) => {
     const my = full ? token : ++token;
     const ctx = c.getContext('2d')!;
-    const text0 = st.text.trim();
-    const author = st.author.trim();
-    const grade = GRADE_SPEC[st.grade] || GRADE_SPEC.none;
+    const text0 = s.text.trim();
+    const author = s.author.trim();
+    const grade = GRADE_SPEC[s.grade] || GRADE_SPEC.none;
     const portrait = H >= W;
     const unit = Math.min(W, H) / 100;
 
     if (!full && c === canvas) {
-      const current = bySlug.get(st.bg);
+      const current = bySlug.get(s.bg);
       canvas.style.background = current ? 'url("' + current.thumb + '") center / cover' : '';
     }
-    const needsPhoto = isPhotoBg();
-    const photo = needsPhoto ? await photoFor(full) : null;
+    const needsPhoto = isPhotoBg(s);
+    const photo = needsPhoto ? await photoFor(full, s, localPhoto) : null;
     if (needsPhoto && !photo) {
       if (full) throw new Error('Original unavailable');
       if (my === token) {
@@ -468,7 +499,7 @@ function init(app: HTMLElement) {
       }
       return;
     }
-    if (status.dataset.error === 'preview') {
+    if (!full && status.dataset.error === 'preview') {
       delete status.dataset.error;
       status.textContent = '';
     }
@@ -479,18 +510,18 @@ function init(app: HTMLElement) {
     let drawPhoto: ((cx: CanvasRenderingContext2D, blurPx: number) => void) | null = null;
 
     if (photo) {
-      const zoomK = Math.max(1, Math.min(2, st.zoom / 100));
+      const zoomK = Math.max(1, Math.min(2, s.zoom / 100));
       const k = Math.max(W / photo.naturalWidth, H / photo.naturalHeight) * zoomK;
       const dw = photo.naturalWidth * k;
       const dh = photo.naturalHeight * k;
       const ex = dw - W;
       const ey = dh - H;
-      const x = (-ex * (st.ox + 1)) / 2;
-      const y = (-ey * (st.oy + 1)) / 2;
+      const x = (-ex * (s.ox + 1)) / 2;
+      const y = (-ey * (s.oy + 1)) / 2;
       if (c === canvas) lastGeom = { W, H, ex, ey };
       drawPhoto = (cx, blurPx) => {
         const o = blurPx * 2;
-        paintWithFilter(cx, buildFilter(grade.filter, blurPx), W, H, (p) =>
+        paintWithFilter(cx, buildFilter(grade.filter, blurPx, s), W, H, (p) =>
           p.drawImage(photo, x - o, y - o, dw + o * 2, dh + o * 2),
         );
         if (grade.tint) {
@@ -498,36 +529,36 @@ function init(app: HTMLElement) {
           cx.fillRect(0, 0, W, H);
         }
       };
-      ctx.fillStyle = bySlug.get(st.bg)?.color || '#111';
+      ctx.fillStyle = bySlug.get(s.bg)?.color || '#111';
       ctx.fillRect(0, 0, W, H);
-      drawPhoto(ctx, (st.blur / 1000) * Math.max(W, H));
-      if (st.dim) {
-        ctx.fillStyle = `rgba(0,0,0,${st.dim / 100})`;
+      drawPhoto(ctx, (s.blur / 1000) * Math.max(W, H));
+      if (s.dim) {
+        ctx.fillStyle = `rgba(0,0,0,${s.dim / 100})`;
         ctx.fillRect(0, 0, W, H);
       }
     } else {
       if (c === canvas) lastGeom = { W, H, ex: 0, ey: 0 };
-      const f = st.bg !== 'black' ? buildFilter(grade.filter, 0) : '';
-      paintWithFilter(ctx, f, W, H, (p) => paintColor(p, W, H));
-      if (grade.tint && st.bg !== 'black') {
+      const f = s.bg !== 'black' ? buildFilter(grade.filter, 0, s) : '';
+      paintWithFilter(ctx, f, W, H, (p) => paintColor(p, W, H, s));
+      if (grade.tint && s.bg !== 'black') {
         ctx.fillStyle = grade.tint;
         ctx.fillRect(0, 0, W, H);
       }
-      if (st.dim && st.bg !== 'paper' && st.bg !== 'black') {
-        ctx.fillStyle = `rgba(0,0,0,${st.dim / 160})`;
+      if (s.dim && s.bg !== 'paper' && s.bg !== 'black') {
+        ctx.fillStyle = `rgba(0,0,0,${s.dim / 160})`;
         ctx.fillRect(0, 0, W, H);
       }
     }
 
-    paintVignette(ctx, W, H, st.vig);
-    paintFilmGrain(ctx, W, H, st.grain);
+    paintVignette(ctx, W, H, s.vig);
+    paintFilmGrain(ctx, W, H, s.grain);
 
     if (!text0) {
       if (c === canvas) lastTextBox = null;
       return;
     }
 
-    const F = FONTS[st.font] || FONTS.serif;
+    const F = FONTS[s.font] || FONTS.serif;
     await Promise.all([
       document.fonts.load(`${F.style || 'normal'} 400 ${Math.round(unit * 8)}px "Instrument Serif"`),
       document.fonts.load(`600 ${Math.round(unit * 6)}px "Inter Variable"`),
@@ -535,11 +566,11 @@ function init(app: HTMLElement) {
     if (!full && my !== token) return;
 
     const text = F.caps ? text0.toUpperCase() : text0;
-    const scaleK = Math.max(0.6, Math.min(1.6, st.fsize / 100));
+    const scaleK = Math.max(0.6, Math.min(1.6, s.fsize / 100));
     const dual = W / H >= 3;
-    const widthFrac = Math.max(0.4, Math.min(0.92, st.twidth / 100));
+    const widthFrac = Math.max(0.4, Math.min(0.92, s.twidth / 100));
     const baseMaxW = portrait ? W * widthFrac : dual ? W * Math.min(0.42, widthFrac * 0.5) : W * Math.min(0.84, widthFrac * 0.86);
-    const maxW = baseMaxW * (st.font === 'card' || st.tback === 'pill' ? 0.88 : 1);
+    const maxW = baseMaxW * (s.font === 'card' || s.tback === 'pill' ? 0.88 : 1);
 
     let size = unit * (portrait ? 11 : 8.5) * F.k * scaleK;
     const fontStr = (px: number) => `${F.style ? `${F.style} ` : ''}${F.weight} ${px}px ${F.family}`;
@@ -575,16 +606,16 @@ function init(app: HTMLElement) {
     }
 
     const blockW = Math.max(...fitted.lines.map((l) => fitted.width(l)), authorW, unit * 8);
-    const hasGlassBox = st.font === 'card' || st.tback === 'pill';
-    const padX = hasGlassBox ? size * (st.font === 'card' ? 0.92 : 0.72) : 0;
-    const padY = hasGlassBox ? size * (st.font === 'card' ? 0.72 : 0.5) : 0;
+    const hasGlassBox = s.font === 'card' || s.tback === 'pill';
+    const padX = hasGlassBox ? size * (s.font === 'card' ? 0.92 : 0.72) : 0;
+    const padY = hasGlassBox ? size * (s.font === 'card' ? 0.72 : 0.5) : 0;
     const totalW = blockW + padX * 2;
     const totalH = blockH + padY * 2;
 
     const marginX = W * 0.065;
     const marginY = H * 0.075;
-    const desiredCx = dual && Math.abs(st.tx - 0.5) < 0.005 ? W * 0.25 : st.tx * W;
-    const desiredCy = st.ty * H;
+    const desiredCx = dual && Math.abs(s.tx - 0.5) < 0.005 ? W * 0.25 : s.tx * W;
+    const desiredCy = s.ty * H;
     const minCx = Math.min(W / 2, marginX + totalW / 2);
     const maxCx = Math.max(W / 2, W - marginX - totalW / 2);
     const minCy = Math.min(H / 2, marginY + totalH / 2);
@@ -607,9 +638,9 @@ function init(app: HTMLElement) {
       };
     }
 
-    const ink = st.ink;
-    const inkIsDark = parseInt(ink.slice(1, 3), 16) < 90;
-    const textAlpha = Math.max(0.3, Math.min(1, st.topacity / 100));
+    const ink = s.ink;
+    const inkIsDark = isDarkInk(ink);
+    const textAlpha = Math.max(0.3, Math.min(1, s.topacity / 100));
 
     // Apple Frosted Glass card / pill backdrop
     if (hasGlassBox) {
@@ -617,7 +648,7 @@ function init(app: HTMLElement) {
       const by = top - padY;
       const bw = totalW;
       const bh = totalH;
-      const r = st.font === 'card' ? Math.min(size * 0.85, bh / 2) : Math.min(size * 0.65, bh / 2);
+      const r = s.font === 'card' ? Math.min(size * 0.85, bh / 2) : Math.min(size * 0.65, bh / 2);
 
       ctx.save();
       ctx.globalAlpha = textAlpha;
@@ -626,10 +657,10 @@ function init(app: HTMLElement) {
       ctx.clip();
       if (drawPhoto) drawPhoto(ctx, Math.max(W, H) * 0.015);
       ctx.fillStyle = inkIsDark
-        ? st.font === 'card'
+        ? s.font === 'card'
           ? 'rgba(255,255,255,0.68)'
           : 'rgba(255,255,255,0.52)'
-        : st.font === 'card'
+        : s.font === 'card'
           ? 'rgba(14,16,22,0.46)'
           : 'rgba(14,16,22,0.34)';
       ctx.fillRect(bx, by, bw, bh);
@@ -651,12 +682,12 @@ function init(app: HTMLElement) {
       ctx.restore();
     }
 
-    const anchorX = st.align === 'left' ? boxLeft : st.align === 'right' ? boxRight : boxCx;
+    const anchorX = s.align === 'left' ? boxLeft : s.align === 'right' ? boxRight : boxCx;
     ctx.save();
     ctx.globalAlpha = textAlpha;
     ctx.fillStyle = ink;
     ctx.textBaseline = 'alphabetic';
-    if (!inkIsDark && !hasGlassBox && st.tback === 'shadow' && (photo || st.bg !== 'black')) {
+    if (!inkIsDark && !hasGlassBox && s.tback === 'shadow' && (photo || s.bg !== 'black')) {
       ctx.shadowColor = 'rgba(0,0,0,0.44)';
       ctx.shadowBlur = size * 0.28;
       ctx.shadowOffsetY = size * 0.04;
@@ -664,13 +695,13 @@ function init(app: HTMLElement) {
     ctx.font = fontStr(size);
     let y = top + size * 0.82;
     for (const line of fitted.lines) {
-      drawAlignedSpaced(ctx, line, anchorX, y, spacing, fitted.width(line), st.align);
+      drawAlignedSpaced(ctx, line, anchorX, y, spacing, fitted.width(line), s.align);
       y += lineH;
     }
     if (author) {
       ctx.font = `500 ${authorSize}px "Inter Variable", system-ui, sans-serif`;
       ctx.globalAlpha = textAlpha * 0.78;
-      drawAlignedSpaced(ctx, authorLabel, anchorX, y + lineH * 0.3, authorSp, authorW, st.align);
+      drawAlignedSpaced(ctx, authorLabel, anchorX, y + lineH * 0.3, authorSp, authorW, s.align);
     }
     ctx.restore();
 
@@ -773,6 +804,7 @@ function init(app: HTMLElement) {
     history.replaceState(null, '', `${location.pathname}${qs ? `?${qs}` : ''}${hashStr ? `#${hashStr}` : ''}`);
   };
   const schedule = (recordHistory = true) => {
+    actionEpoch++;
     clearTimeout(timer);
     timer = window.setTimeout(() => {
       render();
@@ -905,11 +937,6 @@ function init(app: HTMLElement) {
     if (chosen?.hidden) chosen.hidden = false;
   };
 
-  const hexLuma = (hex: string) => {
-    const c = hex.replace('#', '');
-    if (c.length !== 6) return 0;
-    return 0.299 * parseInt(c.slice(0, 2), 16) + 0.587 * parseInt(c.slice(2, 4), 16) + 0.114 * parseInt(c.slice(4, 6), 16);
-  };
   const pickInk = () => {
     const lightCustom = st.bg === 'custom' && (hexLuma(st.c1) + hexLuma(st.c2)) / 2 > 175;
     if (st.bg === 'paper' || lightCustom || ['g-linen', 'g-sage', 'g-peach', 'g-mocha', 'g-rose'].includes(st.bg)) {
@@ -1013,30 +1040,37 @@ function init(app: HTMLElement) {
     filter?.click();
   });
   let searchTimer = 0;
+  let filterSeq = 0;
   photoSearchEl.addEventListener('input', () => {
     clearTimeout(searchTimer);
+    const seq = ++filterSeq;
     searchTimer = window.setTimeout(async () => {
       photoQuery = photoSearchEl.value;
       photoLimit = PHOTO_BATCH;
       if (!catalogueComplete && photoQuery.trim()) await loadAll();
+      if (seq !== filterSeq) return;
       refreshPhotoGrid();
     }, 120);
   });
 
   app.querySelectorAll<HTMLElement>('[data-pfilter]').forEach((btn) => {
     btn.addEventListener('click', async () => {
+      const seq = ++filterSeq;
       photoFilter = (btn.dataset.pfilter as MakerPhotoFilter) || 'all';
       photoLimit = photoFilter === 'all' && !photoQuery.trim() ? Math.max(photoLimit, inlineSources.length) : PHOTO_BATCH;
       press('[data-pfilter]', 'data-pfilter', photoFilter);
       if (!catalogueComplete && photoFilter !== 'all') await loadAll();
+      if (seq !== filterSeq) return;
       refreshPhotoGrid();
     });
   });
 
   moreBtn?.addEventListener('click', async () => {
+    const seq = ++filterSeq;
     if (!catalogueComplete) {
       if (!(await loadAll())) return;
     }
+    if (seq !== filterSeq) return;
     photoLimit += PHOTO_BATCH * 2;
     refreshPhotoGrid();
   });
@@ -1067,8 +1101,9 @@ function init(app: HTMLElement) {
     }
   };
   const applyPreset = async (id: string) => {
+    const myEpoch = ++actionEpoch;
     const inspiration = await loadInspiration();
-    if (!inspiration) return;
+    if (!inspiration || myEpoch !== actionEpoch) return;
     activePreset = id;
     const firstPhoto = isPhotoBg() && st.bg !== 'mine' ? st.bg : defaultBg;
     inspiration.applyStarter(st, id, firstPhoto);
@@ -1315,8 +1350,9 @@ function init(app: HTMLElement) {
   });
 
   document.getElementById('mk-idea')?.addEventListener('click', async () => {
+    const myEpoch = ++actionEpoch;
     const inspiration = await loadInspiration();
-    if (!inspiration) return;
+    if (!inspiration || myEpoch !== actionEpoch) return;
     const { IDEAS } = inspiration;
     activePreset = '';
     const pool = activeMood === 'all' ? IDEAS : IDEAS.filter((i) => i.mood === activeMood);
@@ -1345,10 +1381,15 @@ function init(app: HTMLElement) {
       status.textContent = check.reason;
       return;
     }
-    const url = URL.createObjectURL(f);
+    const seq = ++uploadSeq;
+    cancelPendingUpload();
+    const url = urlManager.stage(f, 'upload');
     const im = new Image();
+    pendingUploadImg = im;
     im.onload = () => {
-      URL.revokeObjectURL(url);
+      if (pendingUploadImg === im) pendingUploadImg = null;
+      urlManager.discard(url, 'upload');
+      if (seq !== uploadSeq) return;
       const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
       if (!dimCheck.ok) {
         status.textContent = dimCheck.reason;
@@ -1366,7 +1407,9 @@ function init(app: HTMLElement) {
       status.textContent = 'Drag to frame your photo. Adjust zoom in Size & crop.';
     };
     im.onerror = () => {
-      URL.revokeObjectURL(url);
+      if (pendingUploadImg === im) pendingUploadImg = null;
+      urlManager.discard(url, 'upload');
+      if (seq !== uploadSeq) return;
       status.textContent = 'Sorry, that file could not be opened. Try a JPG or PNG photo.';
     };
     im.src = url;
@@ -1397,6 +1440,7 @@ function init(app: HTMLElement) {
   // ---------- Undo / Redo actions & keyboard shortcuts
   const restoreSnapshot = (snap: MakerDesignState | null) => {
     if (!snap) return;
+    actionEpoch++;
     activePreset = '';
     Object.assign(st, snap);
     if (st.bg === 'mine' && !myPhoto) st.bg = defaultBg;
@@ -1535,86 +1579,92 @@ function init(app: HTMLElement) {
   };
 
   let exporting = false;
-  const makeBlobFor = async (w: number, h: number): Promise<{ blob: Blob; w: number; h: number; ext: string } | null> => {
-    const [mime, ext, quality] = mimeOf(st.fmt);
+  const exportBtns = ['mk-download', 'mk-download-2', 'mk-download-3', 'mk-download-pair', 'mk-inspect', 'mk-share']
+    .map((id) => document.getElementById(id) as HTMLButtonElement | null)
+    .filter((b): b is HTMLButtonElement => Boolean(b));
+  const setExportBusy = (busy: boolean) => {
+    exporting = busy;
+    for (const b of exportBtns) {
+      b.disabled = busy;
+      if (busy) b.setAttribute('aria-busy', 'true');
+      else b.removeAttribute('aria-busy');
+    }
+  };
+
+  const makeBlobFor = async (
+    w: number,
+    h: number,
+    snap: MakerDesignState = { ...st },
+    photoSnap: HTMLImageElement | null = myPhoto,
+  ): Promise<{ blob: Blob; w: number; h: number; ext: string } | null> => {
+    const [mime, ext, quality] = mimeOf(snap.fmt);
     const off = document.createElement('canvas');
-    const original = st.bg;
     try {
-      await draw(w, h, off, true);
+      await draw(w, h, off, true, snap, photoSnap);
+      const blob = await new Promise<Blob | null>((res) => off.toBlob(res, mime, quality));
+      if (!blob) {
+        status.textContent = 'Image too large for this browser. Try a smaller size.';
+        return null;
+      }
+      return { blob, w, h, ext };
     } catch {
       status.textContent = 'Could not load the original. Check your connection or choose another photo. No file was saved.';
       return null;
+    } finally {
+      releaseCanvas(off);
     }
-    if (original !== st.bg) {
-      status.textContent = 'The background changed. Download again when ready.';
-      return null;
-    }
-    return new Promise((res) =>
-      off.toBlob(
-        (b) => {
-          off.width = off.height = 0;
-          if (!b) status.textContent = 'Image too large for this browser. Try a smaller size.';
-          res(b ? { blob: b, w, h, ext } : null);
-        },
-        mime,
-        quality,
-      ),
-    );
-  };
-
-  const triggerDownload = (blob: Blob, filename: string) => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   };
 
   document.getElementById('mk-inspect')?.addEventListener('click', () => {
     if (exporting) return;
-    const [w,h] = sizeOf(st.size);
-    openPixelPreview([{name:'Your wallpaper', load: async () => (await makeBlobFor(w,h))?.blob ?? null}]);
+    const snap: MakerDesignState = { ...st };
+    const photoSnap = myPhoto;
+    const [w, h] = sizeOf(snap.size, snap);
+    openPixelPreview([{ name: 'Your wallpaper', load: async () => (await makeBlobFor(w, h, snap, photoSnap))?.blob ?? null }]);
   });
 
-  const downloadSingle = async () => {
+  const runExport = async (
+    busyMsg: string,
+    fn: (snap: MakerDesignState, photoSnap: HTMLImageElement | null) => Promise<void>,
+  ) => {
     if (exporting) return;
-    exporting = true;
+    const snap: MakerDesignState = { ...st };
+    const photoSnap = myPhoto;
+    setExportBusy(true);
+    status.textContent = busyMsg;
+    await yieldToMain();
     try {
-      const [w, h] = sizeOf(st.size);
-      status.textContent = 'Preparing your wallpaper…';
-      const r = await makeBlobFor(w, h);
+      await fn(snap, photoSnap);
+    } finally {
+      setExportBusy(false);
+    }
+  };
+
+  const downloadSingle = () =>
+    runExport('Preparing your wallpaper…', async (snap, photoSnap) => {
+      const [w, h] = sizeOf(snap.size, snap);
+      const r = await makeBlobFor(w, h, snap, photoSnap);
       if (!r) return;
-      triggerDownload(r.blob, `my-wallpaper-${r.w}x${r.h}.${r.ext}`);
+      triggerSafeBlobDownload(r.blob, `my-wallpaper-${r.w}x${r.h}.${r.ext}`);
       trackHit('wallpaper-maker', 'download', `${r.w}x${r.h}`);
       status.textContent =
         r.h >= r.w
           ? `Saved ${r.w}×${r.h} (${r.ext.toUpperCase()}). Set it as your lock or home screen.`
           : `Saved ${r.w}×${r.h} (${r.ext.toUpperCase()}). Set it as your desktop background.`;
-    } finally {
-      exporting = false;
-    }
-  };
+    });
 
-  const downloadPair = async () => {
-    if (exporting) return;
-    exporting = true;
-    try {
-      status.textContent = 'Preparing matching desktop 4K and phone pair…';
-      const desk = await makeBlobFor(3840, 2160);
+  const downloadPair = () =>
+    runExport('Preparing matching desktop 4K and phone pair…', async (snap, photoSnap) => {
+      const desk = await makeBlobFor(3840, 2160, snap, photoSnap);
       if (!desk) return;
-      const phone = await makeBlobFor(1290, 2796);
+      const phone = await makeBlobFor(1290, 2796, snap, photoSnap);
       if (!phone) return;
-      triggerDownload(desk.blob, `my-wallpaper-desktop-${desk.w}x${desk.h}.${desk.ext}`);
+      triggerSafeBlobDownload(desk.blob, `my-wallpaper-desktop-${desk.w}x${desk.h}.${desk.ext}`);
       await new Promise((r) => setTimeout(r, 360));
-      triggerDownload(phone.blob, `my-wallpaper-phone-${phone.w}x${phone.h}.${phone.ext}`);
+      triggerSafeBlobDownload(phone.blob, `my-wallpaper-phone-${phone.w}x${phone.h}.${phone.ext}`);
       trackHit('wallpaper-maker', 'download', 'pair');
       status.textContent = `Saved matching pair: Desktop 3840×2160 and Phone 1290×2796 (${desk.ext.toUpperCase()}).`;
-    } finally {
-      exporting = false;
-    }
-  };
+    });
 
   document.getElementById('mk-download')?.addEventListener('click', downloadSingle);
   document.getElementById('mk-download-2')?.addEventListener('click', downloadSingle);
@@ -1625,7 +1675,18 @@ function init(app: HTMLElement) {
   const readDesigns = (): SavedDesign[] => {
     try {
       const raw = JSON.parse(localStorage.getItem(DESIGNS_KEY) || '[]');
-      return Array.isArray(raw) ? raw.slice(0, MAX_SAVED_DESIGNS) : [];
+      if (!Array.isArray(raw)) return [];
+      return raw
+        .filter(
+          (item): item is SavedDesign =>
+            Boolean(item && typeof item === 'object' && typeof item.id === 'string' && item.state && typeof item.state === 'object'),
+        )
+        .slice(0, MAX_SAVED_DESIGNS)
+        .map((item) => ({
+          ...item,
+          label: typeof item.label === 'string' && item.label.trim() ? item.label.trim().slice(0, 80) : 'Saved design',
+          thumb: sanitizeSavedDesignThumb(item.thumb),
+        }));
     } catch {
       return [];
     }
@@ -1642,12 +1703,16 @@ function init(app: HTMLElement) {
     const maxEdge = 160;
     const scale = Math.min(1, maxEdge / Math.max(1, canvas.width, canvas.height));
     const tc = document.createElement('canvas');
-    tc.width = Math.max(1, Math.round(canvas.width * scale));
-    tc.height = Math.max(1, Math.round(canvas.height * scale));
-    tc.getContext('2d')?.drawImage(canvas, 0, 0, tc.width, tc.height);
-    const url = tc.toDataURL('image/jpeg', 0.72);
-    tc.width = tc.height = 0;
-    return url;
+    try {
+      tc.width = Math.max(1, Math.round(canvas.width * scale));
+      tc.height = Math.max(1, Math.round(canvas.height * scale));
+      tc.getContext('2d')?.drawImage(canvas, 0, 0, tc.width, tc.height);
+      return tc.toDataURL('image/jpeg', 0.72);
+    } catch {
+      return '';
+    } finally {
+      releaseCanvas(tc);
+    }
   };
   const renderSavedDesigns = () => {
     const list = readDesigns();
@@ -1662,7 +1727,7 @@ function init(app: HTMLElement) {
       loadBtn.className = 'mk-saved-load';
       loadBtn.setAttribute('aria-label', `Load saved design: ${item.label}`);
       const im = document.createElement('img');
-      im.src = item.thumb;
+      if (item.thumb) im.src = item.thumb;
       im.alt = '';
       im.width = 120;
       im.height = 120;
@@ -1670,18 +1735,11 @@ function init(app: HTMLElement) {
       cap.textContent = item.label;
       loadBtn.append(im, cap);
       loadBtn.addEventListener('click', async () => {
-        if (item.state.bg && !okBg(item.state.bg) && !catalogueComplete) await loadAll();
-        Object.assign(st, createDefaultMakerState(defaultBg), item.state);
-        if (!okBg(st.bg)) st.bg = defaultBg;
-        st.tx = clampFloat(Number(st.tx), 0.08, 0.92, 0.5);
-        st.ty = clampFloat(Number(st.ty), 0.12, 0.88, 0.5);
-        st.ox = clampFloat(Number(st.ox), -1, 1, 0);
-        st.oy = clampFloat(Number(st.oy), -1, 1, 0);
-        st.zoom = clampZoom(Number(st.zoom));
-        st.dim = clampFloat(Number(st.dim), 0, 0.85, 0.25);
-        st.vig = clampFloat(Number(st.vig), 0, 1, 0);
-        st.blur = clampFloat(Number(st.blur), 0, 24, 0);
-        st.grain = clampFloat(Number(st.grain), 0, 0.25, 0);
+        const myEpoch = ++actionEpoch;
+        const savedBg = typeof item.state.bg === 'string' ? item.state.bg : '';
+        if (savedBg && savedBg !== 'mine' && !okBg(savedBg) && !catalogueComplete) await loadAll();
+        if (myEpoch !== actionEpoch) return;
+        Object.assign(st, sanitizeSavedMakerState(item.state, createDefaultMakerState(defaultBg), okBg));
         activePreset = '';
         if (bySlug.has(st.bg)) showBgSubTab('photos');
         else showBgSubTab('colors');
@@ -1772,14 +1830,10 @@ function init(app: HTMLElement) {
   if (shareBtn && 'canShare' in navigator) {
     const [initMime, initExt] = mimeOf(st.fmt);
     shareBtn.hidden = !navigator.canShare({ files: [new File([''], `x.${initExt}`, { type: initMime })] });
-    shareBtn.addEventListener('click', async () => {
-      if (exporting) return;
-      exporting = true;
-      shareBtn.disabled = true;
-      try {
-        const [w, h] = sizeOf(st.size);
-        status.textContent = 'Preparing your wallpaper…';
-        const r = await makeBlobFor(w, h);
+    shareBtn.addEventListener('click', () =>
+      runExport('Preparing your wallpaper…', async (snap, photoSnap) => {
+        const [w, h] = sizeOf(snap.size, snap);
+        const r = await makeBlobFor(w, h, snap, photoSnap);
         if (!r) return;
         const file = new File([r.blob], `my-wallpaper-${r.w}x${r.h}.${r.ext}`, { type: r.blob.type || 'image/png' });
         if (typeof navigator.canShare === 'function' && !navigator.canShare({ files: [file] })) {
@@ -1792,11 +1846,8 @@ function init(app: HTMLElement) {
         } catch {
           status.textContent = 'Not shared. You can use Download instead.';
         }
-      } finally {
-        exporting = false;
-        shareBtn.disabled = false;
-      }
-    });
+      }),
+    );
   }
 
   document.getElementById('mk-copy')?.addEventListener('click', async () => {
@@ -1811,6 +1862,10 @@ function init(app: HTMLElement) {
   });
 
   document.getElementById('mk-reset')?.addEventListener('click', () => {
+    actionEpoch++;
+    uploadSeq++;
+    cancelPendingUpload();
+    urlManager.revokeAll();
     history.replaceState(null, '', location.pathname);
     myPhoto = null;
     activePreset = '';
@@ -1831,6 +1886,14 @@ function init(app: HTMLElement) {
     commitHistoryNow();
     render();
     window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+
+  window.addEventListener('pagehide', () => {
+    cancelPendingUpload();
+    urlManager.revokeAll();
+    revokePendingDownloadUrls();
+    releaseCanvas(grain);
+    grain = null;
   });
 
   let lastPortrait = isPhoneViewport();
