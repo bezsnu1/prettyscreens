@@ -17,7 +17,7 @@ const VALID_SECURITY_HEADERS = {
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'accelerometer=(), camera=(), geolocation=(), microphone=()',
-  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
   'Origin-Agent-Cluster': '?1',
   'Content-Security-Policy': "default-src 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests",
   'Cache-Control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400',

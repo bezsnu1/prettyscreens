@@ -25,7 +25,9 @@ import {
 } from '../lib/tools-math';
 import { zoomForDrag } from '../lib/lock-screen-math';
 import {
+  describeSplitterEnlargement,
   drawFromShuffleDeck,
+  getSplitterFormatBadge,
   resolveSplitterPool, classicOrder, previewName, pickerSrcSet,
   shuffleList,
   stepInPool,
@@ -107,6 +109,7 @@ if (root) {
   const inspect = document.getElementById('split-inspect') as HTMLButtonElement;
   const sharpnessEl = document.getElementById('split-sharpness');
   const outputMetaEl = document.getElementById('split-output-meta');
+  const outputEnlargeEl = document.getElementById('split-output-enlarge');
   const pickerGrid = document.getElementById('split-picker-grid');
   const stageModeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-stage-mode]'));
   const dockTabBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dock-tab]'));
@@ -290,7 +293,7 @@ if (root) {
     rects: [] as Array<{ idx: number; x: number; y: number; w: number; h: number; virt: Rect }>,
   };
 
-  const syncLabels = (layout: ReturnType<typeof computeMultiSplitLayout>) => {
+  const syncLabels = (layout: ReturnType<typeof computeMultiSplitLayout>, monitors: readonly MonitorSpec[]) => {
     if (bezelOut) bezelOut.textContent = `${layout.bezelGap} px`;
     if (zoomOut) zoomOut.textContent = `${layout.zoom}%`;
     if (panXOut) panXOut.textContent = `${layout.panX > 0 ? '+' : ''}${layout.panX}%`;
@@ -361,15 +364,29 @@ if (root) {
       outputMetaEl.textContent = layout.monitors.map((m) => `${m.label} ${m.width}×${m.height}`).join(' · ');
     }
     if (sharpnessEl) {
-      const scale = Math.max(...layout.monitors.map(m => Math.max(m.width / m.src.sw, m.height / m.src.sh)));
       if (!currentImg) {
         sharpnessEl.textContent = loadState === 'error' ? 'No image loaded' : 'Loading…';
         sharpnessEl.setAttribute('data-level', loadState === 'error' ? 'soft' : 'sharp');
+        if (outputEnlargeEl) {
+          outputEnlargeEl.hidden = true;
+          outputEnlargeEl.textContent = '';
+          outputEnlargeEl.removeAttribute('data-level');
+        }
       } else {
-        sharpnessEl.textContent = scale <= 1.00001
-          ? 'No enlargement'
-          : 'Enlarged ' + (scale < 1.01 ? '< 1%' : Math.round((scale - 1) * 100) + '%');
-        sharpnessEl.setAttribute('data-level', scale > 1.00001 && layout.sharpness.level === 'sharp' ? 'good' : layout.sharpness.level);
+        const info = describeSplitterEnlargement({
+          imgW: currentImg.naturalWidth,
+          imgH: currentImg.naturalHeight,
+          layout,
+          monitors,
+        });
+        sharpnessEl.textContent = info.stageText;
+        sharpnessEl.setAttribute('data-level', info.level);
+        if (outputEnlargeEl) {
+          outputEnlargeEl.hidden = !info.enlarged;
+          outputEnlargeEl.textContent = info.dialogText;
+          if (info.enlarged) outputEnlargeEl.setAttribute('data-level', info.level);
+          else outputEnlargeEl.removeAttribute('data-level');
+        }
       }
     }
   };
@@ -408,7 +425,7 @@ if (root) {
     const imgW = currentImg?.naturalWidth || 5120;
     const imgH = currentImg?.naturalHeight || 1440;
     const layout = computeMultiSplitLayout({ imgW, imgH, ...state });
-    syncLabels(layout);
+    syncLabels(layout, state.monitors);
 
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -1518,7 +1535,8 @@ if (root) {
       .map((w) => {
         const full = fullUrlOf(w);
         const active = w.slug === currentSlug ? 'true' : 'false';
-        return `<button type="button" class="split-pick" data-split-pick data-src="${escHtml(full)}" data-slug="${escHtml(w.slug)}" data-title="${escHtml(w.title)}" aria-pressed="${active}" aria-label="Load ${escHtml(w.title)} (${w.width}×${w.height}) into splitter" title="${escHtml(w.title)} (${w.width}×${w.height})"><img src="${escHtml(w.thumb)}" srcset="${escHtml(pickerSrcSet(w))}" alt="${escHtml(w.title)}" width="320" height="110" loading="lazy" decoding="async" /><span class="split-pick-name">${escHtml(previewName(w))}</span></button>`;
+        const fmtBadge = getSplitterFormatBadge(w.width, w.height);
+        return `<button type="button" class="split-pick" data-split-pick data-src="${escHtml(full)}" data-slug="${escHtml(w.slug)}" data-title="${escHtml(w.title)}" data-format-badge="${escHtml(fmtBadge)}" aria-pressed="${active}" aria-label="Load ${escHtml(w.title)} (${escHtml(fmtBadge)}, ${w.width}×${w.height}) into splitter" title="${escHtml(w.title)} (${escHtml(fmtBadge)} · ${w.width}×${w.height})"><img src="${escHtml(w.thumb)}" srcset="${escHtml(pickerSrcSet(w))}" alt="${escHtml(w.title)}" width="320" height="110" loading="lazy" decoding="async" /><span class="split-pick-badge" data-format="${escHtml(fmtBadge)}" aria-hidden="true">${escHtml(fmtBadge)}</span><span class="split-pick-name">${escHtml(previewName(w))}</span></button>`;
       })
       .join('');
     bindPickerButtons();

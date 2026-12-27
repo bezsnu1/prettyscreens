@@ -96,11 +96,19 @@ export function createComparison(root: HTMLDetailsElement) {
       display();
     });
   });
-  const linkHash = () => comparisonHash(
-    photos.get(sides[0].select.value)!, photos.get(sides[1].select.value)!, screen(), range.valueAsNumber, tone.value as PreviewTone,
-  );
+  const linkHash = () => {
+    const a = photos.get(sides[0].select.value);
+    const b = photos.get(sides[1].select.value);
+    if (!a || !b) return '';
+    return comparisonHash(a, b, screen(), range.valueAsNumber, tone.value as PreviewTone);
+  };
   copy.addEventListener('click', async () => {
-    const link = location.origin + location.pathname + linkHash();
+    const hash = linkHash();
+    if (!hash) {
+      message.textContent = 'Select two wallpapers to copy a comparison link.';
+      return;
+    }
+    const link = location.origin + location.pathname + hash;
     try {
       await navigator.clipboard.writeText(link);
       message.textContent = 'Link copied. It shares just these two wallpapers and the preview settings.';
@@ -114,7 +122,7 @@ export function createComparison(root: HTMLDetailsElement) {
     const keys = [saved, recent, shared].map((group) => group.map((p) => p.slug).join(',')).join('|');
     const changedHash = lastHash !== location.hash;
     if (keys === previousKeys && !changedHash) return;
-    pendingHash = !changedHash && !needsOptions ? linkHash() : location.hash;
+    pendingHash = !changedHash && !needsOptions ? (linkHash() || location.hash) : location.hash;
     previousKeys = keys;
     lastHash = location.hash;
     photos = new Map();

@@ -15,6 +15,7 @@ import {
   computeMultiScreenCropLayout,
   computePresetSchematicBoxes,
   computeScreenOverlays,
+  fitCanvasScreenLabel,
   isKnownCropperPreset,
   resolveCropperPreset,
 } from '../src/lib/custom-cropper-math.ts';
@@ -33,6 +34,7 @@ describe('Custom Multi-Monitor Studio — Presets & Clamping', () => {
     );
 
     const ids = new Set(CROPPER_PRESETS.map((p) => p.id));
+    assert.ok(ids.has('triple-48x9-1080p'));
     assert.ok(ids.has('dual-1440p-vertical-1080p'));
     assert.ok(ids.has('ultrawide-3440x1440'));
     assert.ok(ids.has('4k-plus-vertical-1080p'));
@@ -263,7 +265,20 @@ describe('Custom Multi-Monitor Studio — Exact Cropping & Bezel Compensation Ma
     assert.ok(Math.abs(flipped.screens[0].src.sx - expectedMirrorSx) < 0.1);
   });
 
-  it('computes Triple 48:9 (7680x1440) dual-bezel cuts and reports upscaling warning on low-res sources', () => {
+  it('computes Triple 1080p (5760x1080) and Triple 48:9 (7680x1440) dual-bezel cuts and recommends 48:9 sources when upscaling', () => {
+    const triple1080 = resolveCropperPreset('triple-48x9-1080p');
+    assert.equal(triple1080.screens.length, 3);
+    assert.equal(triple1080.badge, '5760×1080 · 3× 1080p');
+    const native1080 = computeMultiScreenCropLayout({
+      imgW: 5760,
+      imgH: 1080,
+      screens: triple1080.screens,
+      compensateBezel: false,
+    });
+    assert.equal(native1080.spanExport.width, 5760);
+    assert.equal(native1080.spanExport.height, 1080);
+    assert.equal(native1080.overallSharpness.level, 'sharp');
+
     const preset = resolveCropperPreset('triple-48x9-1440p');
     const lowRes = computeMultiScreenCropLayout({
       imgW: 3840,
@@ -276,6 +291,25 @@ describe('Custom Multi-Monitor Studio — Exact Cropping & Bezel Compensation Ma
     assert.equal(lowRes.bezelGaps.length, 2);
     assert.equal(lowRes.overallSharpness.level, 'soft');
     assert.ok(lowRes.overallSharpness.minRatio < 0.72);
+    assert.match(lowRes.overallSharpness.label, /48:9 triple-monitor/i);
+    assert.doesNotMatch(lowRes.overallSharpness.label, /4K\/32:9/i);
+  });
+
+  it('fits canvas screen labels cleanly onto one line on desktop and two non-colliding lines on 375px mobile', () => {
+    const fakeMeasure = (text, fontSize) => text.length * fontSize * 0.56;
+    const desktop = fitCanvasScreenLabel('Left 27" 1440p', 2560, 1440, 320, fakeMeasure);
+    assert.deepEqual(desktop.lines, ['Left 27" 1440p (2560×1440)']);
+    assert.equal(desktop.fontSize, 11);
+
+    const mobileDual = fitCanvasScreenLabel('Left 27" 1440p', 2560, 1440, 118, fakeMeasure);
+    assert.equal(mobileDual.lines.length, 2);
+    assert.equal(mobileDual.lines[1], '2560×1440');
+    assert.ok(fakeMeasure(mobileDual.lines[0], mobileDual.fontSize) <= 118);
+
+    const mobileTriple = fitCanvasScreenLabel('Very Long Monitor Label Name', 1920, 1080, 70, fakeMeasure);
+    assert.equal(mobileTriple.lines.length, 2);
+    assert.ok(mobileTriple.lines[0].endsWith('…'));
+    assert.ok(fakeMeasure(mobileTriple.lines[0], mobileTriple.fontSize) <= 70);
   });
 
   it('generates accurate safe-zone UI overlays (clock, Dynamic Island, Windows taskbar, macOS menu/dock) and clean export filenames', () => {

@@ -91,6 +91,7 @@ let missingBreadcrumbLd = 0;
 let ariaLabelOnGeneric = 0;
 let headingSkipPages = 0;
 let tabMissingControls = 0;
+let tablesMissingThScope = 0;
 let multiFetchPriorityHigh = 0;
 let preloadCrossoriginMismatch = 0;
 let queryLinksNoNofollow = 0;
@@ -349,6 +350,16 @@ for (const file of htmlFiles) {
       }
     }
 
+    for (const tableMatch of cleanMarkup.matchAll(/<table\b[\s\S]*?<\/table>/gi)) {
+      const thTags = [...tableMatch[0].matchAll(/<th\b([^>]*)>/gi)];
+      if (thTags.some((th) => !/\bscope="(?:col|row|colgroup|rowgroup)"/i.test(th[1]))) {
+        tablesMissingThScope++;
+        if (tablesMissingThScope <= 10) {
+          errors.push(`Table header <th> missing valid scope attribute in ${rel}`);
+        }
+      }
+    }
+
     const highPriorityImgs = [...cleanMarkup.matchAll(/<img\b[^>]*\bfetchpriority="high"[^>]*>/gi)];
     if (highPriorityImgs.length > 1) {
       multiFetchPriorityHigh++;
@@ -532,6 +543,7 @@ if (missingBreadcrumbLd > 0) errors.push(`${missingBreadcrumbLd} indexed page(s)
 if (ariaLabelOnGeneric > 10) errors.push(`${ariaLabelOnGeneric} total element(s) with prohibited aria-label on <p>/<span>/<div> without role`);
 if (headingSkipPages > 0) errors.push(`${headingSkipPages} page(s) skip heading levels`);
 if (tabMissingControls > 10) errors.push(`${tabMissingControls} total role="tab" button(s) missing aria-controls`);
+if (tablesMissingThScope > 10) errors.push(`${tablesMissingThScope} total table(s) have <th> missing valid scope attribute`);
 if (multiFetchPriorityHigh > 0) errors.push(`${multiFetchPriorityHigh} page(s) set fetchpriority="high" on multiple images`);
 if (preloadCrossoriginMismatch > 0) errors.push(`${preloadCrossoriginMismatch} page(s) have image preload crossorigin mismatch`);
 if (queryLinksNoNofollow > 10) errors.push(`${queryLinksNoNofollow} total parameterized internal link(s) missing rel="nofollow"`);

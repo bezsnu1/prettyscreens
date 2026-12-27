@@ -730,7 +730,8 @@ export function scoreItem(prepared, groups, rawQueryLower = '') {
  *   season?: string,
  *   sort?: SortMode,
  *   prefer?: string,
- *   known?: Set<string>
+ *   known?: Set<string>,
+ *   itemFilter?: (item: RawSearchItem) => boolean
  * }} SearchFilterState
  *
  * `prefer` = the visitor's own screen: with "All devices" and "Best match", pictures that fit it come first.
@@ -764,6 +765,7 @@ export function filterAndRank(preparedItems, state = {}) {
   const sort = state.sort || 'best';
   const tone = state.tone || 'all';
   const season = String(state.season || 'all').toLowerCase();
+  const itemFilter = typeof state.itemFilter === 'function' ? state.itemFilter : null;
 
   const groups = termGroups(rawQuery, state.known);
   const wantsDual = /\b(?:dual(?:-monitor)?|32[:x-]9)\b/.test(normalizedQuery);
@@ -789,6 +791,7 @@ export function filterAndRank(preparedItems, state = {}) {
     if (amoled && !entry.isAmoled) continue;
     if (tone !== 'all' && !matchesToneFilter(entry.item, tone)) continue;
     if (season !== 'all' && !(entry.item.seasons || []).includes(season)) continue;
+    if (itemFilter && !itemFilter(entry.item)) continue;
 
     let score = groups.length ? scoreItem(entry, groups, normalizedQuery) : 1;
     if (score <= 0) continue;

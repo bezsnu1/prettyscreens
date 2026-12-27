@@ -221,6 +221,20 @@ export const CROPPER_PRESETS: ReadonlyArray<CropperPreset> = [
     ],
   },
   {
+    id: 'triple-48x9-1080p',
+    name: 'Triple 1080p 48:9 (3× 24" 1080p — 5760×1080)',
+    shortLabel: 'Triple 1080p (48:9)',
+    badge: '5760×1080 · 3× 1080p',
+    summary: 'Three side-by-side 1920×1080 Full HD monitors spanning 5760×1080 with dual physical bezel compensation.',
+    defaultAlign: 'center',
+    defaultBezelPx: 40,
+    screens: [
+      { id: 's1', label: 'Left 1080p', width: 1920, height: 1080, kind: 'desktop', bezelRightPx: 40, offsetY: 0 },
+      { id: 's2', label: 'Center 1080p', width: 1920, height: 1080, kind: 'desktop', bezelRightPx: 40, offsetY: 0 },
+      { id: 's3', label: 'Right 1080p', width: 1920, height: 1080, kind: 'desktop', bezelRightPx: 0, offsetY: 0 },
+    ],
+  },
+  {
     id: 'dual-1440p-vertical-1080p',
     name: 'Dual 27" 1440p + Vertical 1080p',
     shortLabel: 'Dual 1440p + Vertical',
@@ -598,12 +612,15 @@ export function computeMultiScreenCropLayout(input: CropperLayoutInput): Cropper
 
   const minRatio = Number.isFinite(worstRatio) ? Math.round(worstRatio * 100) / 100 : 1;
   const overallLevel = classifySharpness(minRatio);
+  const layoutRatio = virtualWidth / Math.max(1, virtualHeight);
+  const recommendedSource =
+    layoutRatio >= 4.2 ? '48:9 triple-monitor' : layoutRatio >= 2.7 ? '32:9 or 48:9' : '4K/32:9';
   const overallLabel =
     overallLevel === 'sharp'
       ? `Native 1:1 Sharp (${Math.round(minRatio * 100)}%)`
       : overallLevel === 'good'
         ? `Crisp (${Math.round(minRatio * 100)}% source detail)`
-        : `Upscaled (${Math.round(minRatio * 100)}% — use a wider 4K/32:9 source for peak clarity)`;
+        : `Upscaled (${Math.round(minRatio * 100)}% — use a wider ${recommendedSource} source for peak clarity)`;
 
   return {
     imgW,
@@ -790,4 +807,33 @@ export function buildSpanExportFilename(
 ): string {
   const ext = format === 'webp' ? 'webp' : 'png';
   return `${cleanSlugPart(baseName)}-span-${spanWidth}x${spanHeight}.${ext}`;
+}
+
+/**
+ * Fits a per-screen canvas header label cleanly inside `maxWidthPx` so adjacent monitor labels
+ * never touch or overlap on narrow mobile viewports (e.g. 375px).
+ */
+export function fitCanvasScreenLabel(
+  label: string,
+  width: number,
+  height: number,
+  maxWidthPx: number,
+  measureWidth: (text: string, fontSize: number) => number,
+): { lines: string[]; fontSize: number } {
+  const safeMax = Math.max(36, maxWidthPx);
+  const cleanLabel = String(label || 'Screen').trim();
+  const dims = `${width}×${height}`;
+  const full = `${cleanLabel} (${dims})`;
+  if (measureWidth(full, 11) <= safeMax) {
+    return { lines: [full], fontSize: 11 };
+  }
+  const fontSize = safeMax < 84 ? 9.5 : 10;
+  let line1 = cleanLabel;
+  if (measureWidth(line1, fontSize) > safeMax) {
+    while (line1.length > 2 && measureWidth(`${line1}…`, fontSize) > safeMax) {
+      line1 = line1.slice(0, -1).trimEnd();
+    }
+    line1 = `${line1}…`;
+  }
+  return { lines: [line1, dims], fontSize };
 }

@@ -18,6 +18,7 @@ import {
   wordCounts,
 } from '../src/lib/search-match.mjs';
 import { isAmoledWallpaper, isTrue4kWallpaper } from '../src/lib/wallpaper-predicates.mjs';
+import { bestPaletteDeltaE, DEFAULT_HEX_MAX_DELTA_E } from '../src/lib/color-match.ts';
 import { selectDownloadPresets } from '../scripts/lib.mjs';
 
 const finds = (query, text) => termGroups(query).every((g) => matchesGroup(text, g));
@@ -546,4 +547,34 @@ test('sci-fi finds planets and neon however it is written, and suggestions read 
   assert.deepEqual(matchAutocomplete(bundle.vocab, 'carb').map((v) => v.term), ['carbon fiber']);
   assert.deepEqual(matchAutocomplete(bundle.vocab, '32').map((v) => v.term), ['32:9']);
   assert.deepEqual(matchAutocomplete(bundle.vocab, 'sci').map((v) => v.term), ['sci-fi']);
+});
+
+test('HEX Delta-E itemFilter updates categoryCounts and totalBeforeCategory before category filtering', () => {
+  const hexCatalog = prepareSearchIndex([
+    wp('emerald-forest', 'Emerald Forest', ['green', 'forest'], { category: 'nature', color: '#1b6b3a', palette: ['1b6b3a', '0f3d21'] }),
+    wp('ruby-coupe', 'Ruby Coupe', ['cars'], { category: 'cars', color: '#b91c1c', palette: ['b91c1c', '7f1d1d'] }),
+    wp('jade-arch', 'Jade Archway', ['minimal'], { category: 'architecture', color: '#1f7a44', palette: ['1f7a44', '14532d'] }),
+    wp('cobalt-space', 'Cobalt Nebula', ['space'], { category: 'space', color: '#1d4ed8', palette: ['1d4ed8', '1e3a8a'] }),
+  ]);
+  const targetHex = '#1c703e';
+  const hexFilter = (item) =>
+    bestPaletteDeltaE(targetHex, [item.color, ...(item.palette ?? []).map((h) => '#' + h)]) <= DEFAULT_HEX_MAX_DELTA_E;
+
+  const allHex = runSearchQuery(hexCatalog, { itemFilter: hexFilter }).ranked;
+  assert.equal(allHex.totalBeforeCategory, 2);
+  assert.equal(allHex.categoryCounts.get('nature'), 1);
+  assert.equal(allHex.categoryCounts.get('architecture'), 1);
+  assert.equal(allHex.categoryCounts.get('cars') ?? 0, 0);
+  assert.equal(allHex.categoryCounts.get('space') ?? 0, 0);
+
+  // Clicking a category that shows count > 0 must yield that exact non-zero count even when another category is active
+  const archOnly = runSearchQuery(hexCatalog, { category: 'architecture', itemFilter: hexFilter }).ranked;
+  assert.deepEqual(archOnly.items.map((x) => x.slug), ['jade-arch']);
+  assert.equal(archOnly.totalBeforeCategory, 2);
+  assert.equal(archOnly.categoryCounts.get('nature'), 1);
+  assert.equal(archOnly.categoryCounts.get('cars') ?? 0, 0);
+
+  // Clicking a category with 0 HEX matches returns 0 results cleanly
+  const carsOnly = runSearchQuery(hexCatalog, { category: 'cars', itemFilter: hexFilter }).ranked;
+  assert.equal(carsOnly.items.length, 0);
 });

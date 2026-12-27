@@ -18,8 +18,11 @@ const defaultPreset = CROPPER_PRESETS[0];
 
 const browse = (await getBrowseWallpapers()).filter((w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w));
 
-// Build a balanced 16-item curated starter strip covering 48:9/32:9, 21:9, 4K desktop, and AMOLED phone
-const duals = browse.filter((w) => w.data.width / Math.max(1, w.data.height) >= 3.0).slice(0, 6);
+// Build a balanced 16-item curated starter strip covering 48:9, 32:9, 21:9, 4K desktop, and AMOLED phone
+const duals = browse
+  .filter((w) => w.data.width / Math.max(1, w.data.height) >= 3.0)
+  .sort((a, b) => (b.data.width / Math.max(1, b.data.height) >= 4.5 ? 1 : 0) - (a.data.width / Math.max(1, a.data.height) >= 4.5 ? 1 : 0))
+  .slice(0, 6);
 const ultrawides = browse
   .filter((w) => {
     const r = w.data.width / Math.max(1, w.data.height);
@@ -431,6 +434,7 @@ const jsonLd = [
           />
           <select id="cc-gallery-filter" class="cc-select" aria-label="Filter gallery by aspect ratio">
             <option value="all">All formats</option>
+            <option value="triple">Triple 48:9</option>
             <option value="dual">Dual 32:9</option>
             <option value="ultrawide">Ultrawide 21:9</option>
             <option value="4k">4K Desktop</option>
@@ -783,9 +787,10 @@ const jsonLd = [
     cursor: grab;
     touch-action: none;
     width: 100%;
-    max-width: 950px;
+    max-width: min(100%, 950px);
     height: auto;
     border-radius: 10px;
+    display: block;
   }
   .cc-canvas:focus-visible {
     outline: 2px solid var(--brand, #6366f1);
@@ -1010,6 +1015,12 @@ const jsonLd = [
     }
     .cc-app :global(.cc-screen-dims) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cc-canvas-frame {
+      overflow: hidden;
+    }
+    .cc-canvas {
+      max-width: 100%;
     }
     .cc-search-in {
       min-width: 0;

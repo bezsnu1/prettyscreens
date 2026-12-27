@@ -127,13 +127,14 @@ if (form && input && status && results) {
     renderRecent();
   };
 
-  const distance = (item: SearchIndexItem) => bestPaletteDeltaE(activeHex, [item.color, ...(item.palette ?? []).map(h => '#' + h)]);
+  const distance = (item: Pick<SearchIndexItem, 'color' | 'palette'>) =>
+    bestPaletteDeltaE(activeHex, [item.color, ...(item.palette ?? []).map((h) => '#' + h)]);
   const renderAutocomplete = (bundle: SearchBundle, state: SearchFilterState) => {
     if (!acWrap || !acChips) return;
     const matches = [];
     for (const {term} of matchAutocomplete(bundle.vocab, state.query || '', 8)) {
       const {ranked, corrected} = runSearchQuery(bundle, {...state, query: term});
-      const count = activeHex ? ranked.items.filter(item => distance(item) <= DEFAULT_HEX_MAX_DELTA_E).length : ranked.items.length;
+      const count = ranked.items.length;
       if (!count || corrected) continue;
       matches.push(`<button type="button" class="filter-pill search-ac-pill" data-ac-term="${escHtml(term)}"><span>${escHtml(term)}</span><span class="search-ac-count">(${count})</span></button>`);
       if (matches.length === 3) break;
@@ -496,6 +497,7 @@ if (form && input && status && results) {
       const bundle = await loadSearchBundle();
       if (seq !== runCounter) return;
 
+      const hexFilter = activeHex ? (item: Pick<SearchIndexItem, 'color' | 'palette'>) => distance(item) <= DEFAULT_HEX_MAX_DELTA_E : undefined;
       const state: SearchFilterState = {
         query,
         device: activeDevice,
@@ -507,17 +509,17 @@ if (form && input && status && results) {
         season: activeSeason,
         sort: activeSort,
         prefer: visitorScreen(),
+        itemFilter: hexFilter,
       };
       renderAutocomplete(bundle, state);
       const { ranked, corrected } = runSearchQuery(bundle, state);
 
       let finalItems = ranked.items;
-      if (activeHex) {
-        const scored = finalItems
-          .map(item => ({ item, dist: distance(item) }))
-          .filter((x) => x.dist <= DEFAULT_HEX_MAX_DELTA_E);
-        if (activeSort === 'best') scored.sort((a, b) => a.dist - b.dist);
-        finalItems = scored.map((x) => x.item);
+      if (activeHex && activeSort === 'best') {
+        finalItems = finalItems
+          .map((item) => ({ item, dist: distance(item) }))
+          .sort((a, b) => a.dist - b.dist)
+          .map((x) => x.item);
       }
 
       updateCategoryCounts(ranked.categoryCounts, ranked.totalBeforeCategory);

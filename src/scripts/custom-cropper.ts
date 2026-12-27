@@ -15,6 +15,7 @@ import {
   computeMultiScreenCropLayout,
   computeSafeSpanCanvasSize,
   computeScreenOverlays,
+  fitCanvasScreenLabel,
   isKnownCropperPreset,
   resolveCropperPreset,
   type CropperLayoutResult,
@@ -369,11 +370,22 @@ if (root) {
     lastLayout = layout;
 
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const stageWidth = Math.max(320, Math.min(1120, (stage?.clientWidth || 760) - 24));
-    const padX = 24;
-    const padY = 34;
+    const stageWidth = Math.max(280, Math.min(1120, (stage?.clientWidth || 760) - 16));
+    const padX = stageWidth < 460 ? 12 : 24;
     const availW = stageWidth - padX * 2;
     const maxStageH = 440;
+    const preliminaryScale = Math.min(availW / layout.virtualWidth, (maxStageH - 76) / layout.virtualHeight);
+    const measureLabel = (text: string, fontSize: number) => {
+      ctx.font = `600 ${fontSize}px system-ui, -apple-system, sans-serif`;
+      return ctx.measureText(text).width;
+    };
+    const labelLayouts = layout.screens.map((s) => {
+      const rw = Math.max(4, s.virtual.w * preliminaryScale);
+      const maxLabelW = Math.max(36, rw - 10);
+      return { maxLabelW, ...fitCanvasScreenLabel(s.label, s.width, s.height, maxLabelW, measureLabel) };
+    });
+    const hasStackedLabel = labelLayouts.some((l) => l.lines.length > 1);
+    const padY = hasStackedLabel ? 40 : 34;
     const scale = Math.min(availW / layout.virtualWidth, (maxStageH - padY * 2) / layout.virtualHeight);
     lastPreviewScale = 1 / Math.max(0.0001, scale);
 
@@ -383,7 +395,9 @@ if (root) {
     const cssH = drawH + padY * 2 + 10;
 
     canvas.style.width = `${cssW}px`;
-    canvas.style.height = `${cssH}px`;
+    canvas.style.maxWidth = '100%';
+    canvas.style.height = 'auto';
+    canvas.style.aspectRatio = `${cssW} / ${cssH}`;
     canvas.width = Math.round(cssW * dpr);
     canvas.height = Math.round(cssH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -503,12 +517,22 @@ if (root) {
       ctx.roundRect(rx, ry, rw, rh, radius);
       ctx.stroke();
 
-      // Screen dimension label above frame
+      // Screen dimension label above frame (never collides across adjacent monitors on 375px)
+      const lbl = labelLayouts[s.index];
+      const maxLabelW = Math.max(36, rw - 10);
       ctx.fillStyle = '#e5e7eb';
-      ctx.font = '600 11px system-ui, -apple-system, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(`${s.label} (${s.width}×${s.height})`, rx + rw / 2, ry - 6);
+      if (lbl && lbl.lines.length > 1) {
+        ctx.font = `600 ${lbl.fontSize}px system-ui, -apple-system, sans-serif`;
+        ctx.fillText(lbl.lines[0], rx + rw / 2, ry - 18, maxLabelW);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = `500 ${Math.max(9, lbl.fontSize - 0.5)}px system-ui, -apple-system, sans-serif`;
+        ctx.fillText(lbl.lines[1], rx + rw / 2, ry - 6, maxLabelW);
+      } else {
+        ctx.font = `600 ${lbl?.fontSize ?? 11}px system-ui, -apple-system, sans-serif`;
+        ctx.fillText(lbl?.lines[0] ?? `${s.label} (${s.width}×${s.height})`, rx + rw / 2, ry - 6, maxLabelW);
+      }
     }
 
     // 2. Draw physical bezel cut guides between monitors
@@ -1102,8 +1126,9 @@ if (root) {
     const tokens = q.split(/\s+/).filter(Boolean);
     const matched = fullCatalog.filter((w) => {
       const ratio = w.width / Math.max(1, w.height);
-      if (filter === 'dual' && ratio < 3.0) return false;
-      if (filter === 'ultrawide' && (ratio < 2.0 || ratio >= 3.0)) return false;
+      if (filter === 'triple' && ratio < 4.5) return false;
+      if (filter === 'dual' && (ratio < 2.85 || ratio >= 4.5)) return false;
+      if (filter === 'ultrawide' && (ratio < 2.0 || ratio >= 2.85)) return false;
       if (filter === '4k' && !(w.width >= 3840 && w.height >= 2160)) return false;
       if (filter === 'phone' && w.orientation !== 'portrait') return false;
       if (!tokens.length) return true;

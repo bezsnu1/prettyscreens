@@ -54,6 +54,7 @@ test('public/_headers configures /ads.txt caching and AdSense/CMP CSP domains', 
   ]) {
     assert.ok(headers.includes(domain), `public/_headers CSP missing ${domain}`);
   }
+  assert.ok(headers.includes('Cross-Origin-Opener-Policy: same-origin-allow-popups'));
   assert.ok(headers.includes("object-src 'none'"));
   assert.ok(headers.includes("frame-ancestors 'none'"));
 });

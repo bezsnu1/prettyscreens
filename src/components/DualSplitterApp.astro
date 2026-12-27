@@ -6,7 +6,7 @@ import { pickPrimaryImageDownload } from '../lib/image-seo';
 import { SPLITTER_PRESETS, resolveSplitterPreset } from '../lib/tools-math';
 import {
   SPLITTER_PICKER_CATEGORIES,
-  classicOrder, previewName, pickerSrcSet,
+  classicOrder, getSplitterFormatBadge, previewName, pickerSrcSet,
   resolveSplitterPool,
   type SplitterPickerCategory,
 } from '../lib/splitter-pool';
@@ -424,6 +424,7 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
 
       <div class="split-summary-box">
         <strong class="split-summary-screens" id="split-output-meta">Left 2560×1440 · Right 2560×1440</strong>
+        <p class="split-output-enlarge" id="split-output-enlarge" hidden></p>
         <div class="split-summary-chips" id="split-summary-chips">
           <span>Bezel: <strong id="split-sum-bezel">{initialBezel}px</strong></span>
           <span>Zoom: <strong id="split-sum-zoom">100%</strong></span>
@@ -535,22 +536,27 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
     </div>
 
     <div class="split-picker-grid" id="split-picker-grid">
-      {pickerItems.map((p) => (
-        <button
-          type="button"
-          class="split-pick"
-          data-split-pick
-          data-src={p.full}
-          data-slug={p.slug}
-          data-title={p.title}
-          aria-pressed="false"
-          aria-label={`Load ${p.title} (${p.width}×${p.height}) into splitter`}
-          title={`${p.title} (${p.width}×${p.height})`}
-        >
-          <img src={p.thumb} srcset={pickerSrcSet(p) || undefined} alt={p.title} width="320" height="110" loading="lazy" decoding="async" />
-          <span class="split-pick-name">{previewName(p)}</span>
-        </button>
-      ))}
+      {pickerItems.map((p) => {
+        const fmtBadge = getSplitterFormatBadge(p.width, p.height);
+        return (
+          <button
+            type="button"
+            class="split-pick"
+            data-split-pick
+            data-src={p.full}
+            data-slug={p.slug}
+            data-title={p.title}
+            data-format-badge={fmtBadge}
+            aria-pressed="false"
+            aria-label={`Load ${p.title} (${fmtBadge}, ${p.width}×${p.height}) into splitter`}
+            title={`${p.title} (${fmtBadge} · ${p.width}×${p.height})`}
+          >
+            <img src={p.thumb} srcset={pickerSrcSet(p) || undefined} alt={p.title} width="320" height="110" loading="lazy" decoding="async" />
+            <span class="split-pick-badge" data-format={fmtBadge} aria-hidden="true">{fmtBadge}</span>
+            <span class="split-pick-name">{previewName(p)}</span>
+          </button>
+        );
+      })}
     </div>
 
           <div class="split-nav-group" role="group" aria-label="Browse wallpapers">

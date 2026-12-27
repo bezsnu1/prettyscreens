@@ -42,7 +42,7 @@ export const REQUIRED_SECURITY_HEADERS = [
   { name: 'x-frame-options', pattern: /^DENY$/i, label: 'X-Frame-Options: DENY' },
   { name: 'referrer-policy', pattern: /strict-origin-when-cross-origin/i, label: 'Referrer-Policy' },
   { name: 'permissions-policy', pattern: /camera=\(\)/i, label: 'Permissions-Policy' },
-  { name: 'cross-origin-opener-policy', pattern: /^same-origin$/i, label: 'COOP: same-origin' },
+  { name: 'cross-origin-opener-policy', pattern: /^same-origin(?:-allow-popups)?$/i, label: 'COOP: same-origin-allow-popups' },
   { name: 'origin-agent-cluster', pattern: /^\?1$/i, label: 'Origin-Agent-Cluster: ?1' },
   { name: 'content-security-policy', pattern: /object-src\s+'none'[\s\S]*frame-ancestors\s+'none'/i, label: 'CSP object-src/frame-ancestors' },
 ];
@@ -126,7 +126,7 @@ export function validateHeadersConfig(content) {
     'X-Content-Type-Options: nosniff',
     'X-Frame-Options: DENY',
     'Origin-Agent-Cluster: ?1',
-    'Cross-Origin-Opener-Policy: same-origin',
+    'Cross-Origin-Opener-Policy: same-origin-allow-popups',
     "object-src 'none'",
     "frame-ancestors 'none'",
     '/wallpapers/*',

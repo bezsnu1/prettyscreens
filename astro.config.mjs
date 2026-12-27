@@ -2,9 +2,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'astro/config';
+import { satteri } from '@astrojs/markdown-satteri';
 import sitemap from '@astrojs/sitemap';
 import { SITE } from './src/site.config.mjs';
 import { attachSitemapLastmod, loadSitemapLastmodMap } from './src/lib/sitemap-dates.mjs';
+import { satteriTableScopePlugin } from './src/lib/table-scope-plugin.mjs';
 
 // Retired wallpapers keep their (noindex) page but stay out of the sitemap. See src/lib/utils.ts.
 const retired = new Set(JSON.parse(fs.readFileSync(path.resolve('src/data/retired.json'), 'utf8')));
@@ -35,6 +37,11 @@ export default defineConfig({
   site: SITE.url,
   trailingSlash: 'always',
   compressHTML: true,
+  markdown: {
+    processor: satteri({
+      hastPlugins: [satteriTableScopePlugin],
+    }),
+  },
   // Safari up to 17 needs -webkit- prefixes (backdrop-filter). The CSS minifier adds them for these
   // targets; do not hand-write them, a hand-written one made the minifier drop the standard property.
   vite: { build: { cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4'] } },

@@ -1,4 +1,6 @@
 import { savedPicks } from '../lib/saved-picks.mjs';
+import { MAX_SHARED_SLUGS, buildSavedShareLink, isValidFolderName, mergeImportedFolders } from '../lib/saved-utils';
+import { releaseCanvas, revokePendingDownloadUrls, triggerSafeBlobDownload } from '../lib/tool-hardening';
 import { createComparison } from './compare';
 import { FOLDERS_KEY, RECENT_KEY, SAVED_KEY, escHtml, getSearchIndexUrl, readStringList, safeHex, type SearchIndexItem } from './shared';
 import { isExcludedFromHome, isMangaInkWallpaper, isMotivationItem } from '../lib/wallpaper-predicates.mjs';
@@ -85,7 +87,7 @@ if (grid && status && emptyEl) {
       if (!slug || seen.has(slug) || !/^[a-z0-9-]+$/i.test(slug)) continue;
       seen.add(slug);
       out.push(slug);
-      if (out.length >= 100) break;
+      if (out.length >= MAX_SHARED_SLUGS) break;
     }
     return out;
   };
@@ -97,9 +99,7 @@ if (grid && status && emptyEl) {
   };
 
   let activeSharedSlugs: string[] = [];
-
-  const RESERVED_FOLDERS = new Set(['all', '__proto__', 'constructor', 'prototype']);
-  const isValidFolderName = (name: string) => Boolean(name) && !RESERVED_FOLDERS.has(name.toLowerCase());
+  let renderSeq = 0;
 
   let indexPromise: Promise<SearchIndexItem[]> | null = null;
   const loadIndex = () => {
@@ -194,6 +194,7 @@ if (grid && status && emptyEl) {
   });
 
   const render = async () => {
+    const seq = ++renderSeq;
     const savedSlugs = readStringList(SAVED_KEY);
     const recentSlugs = readStringList(RECENT_KEY);
 
@@ -201,9 +202,11 @@ if (grid && status && emptyEl) {
     try {
       all = await loadIndex();
     } catch {
+      if (seq !== renderSeq) return;
       status.textContent = 'Could not load your saved wallpapers right now. Please refresh and try again.';
       return;
     }
+    if (seq !== renderSeq) return;
 
     const bySlug = new Map(all.map((item) => [item.slug, item]));
     const savedSet = new Set(savedSlugs);
@@ -392,14 +395,7 @@ if (grid && status && emptyEl) {
       folders: readFolders(),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'prettyscreens-saved.json';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    triggerSafeBlobDownload(blob, 'prettyscreens-saved.json');
     window.whToast?.('Exported saved list (.json)');
   });
 
@@ -432,16 +428,8 @@ if (grid && status && emptyEl) {
       const merged = Array.from(new Set([...clean, ...readStringList(SAVED_KEY)]));
       localStorage.setItem(SAVED_KEY, JSON.stringify(merged));
       if (parsedObj?.folders && typeof parsedObj.folders === 'object' && !Array.isArray(parsedObj.folders)) {
-        const curFolders = readFolders();
-        for (const [k, v] of Object.entries(parsedObj.folders as Record<string, unknown>)) {
-          const cleanName = String(k).trim().slice(0, 28);
-          if (Array.isArray(v) && isValidFolderName(cleanName)) {
-            curFolders[cleanName] = v
-              .filter((s): s is string => typeof s === 'string' && /^[a-z0-9-]+$/i.test(s))
-              .slice(0, 100);
-          }
-        }
-        saveFolders(curFolders);
+        const mergedFolders = mergeImportedFolders(readFolders(), parsedObj.folders as Record<string, unknown>);
+        saveFolders(mergedFolders);
       }
       window.dispatchEvent(new Event('wh-saved-updated'));
       window.whToast?.(`Imported ${clean.length} saved wallpapers`);
@@ -456,11 +444,16 @@ if (grid && status && emptyEl) {
   shareBtn?.addEventListener('click', async () => {
     const savedSlugs = readStringList(SAVED_KEY);
     if (savedSlugs.length === 0) return;
-    const url = `${window.location.origin}/saved/#s=${savedSlugs.map(encodeURIComponent).join(',')}`;
+    const { url, includedCount, truncated } = buildSavedShareLink(window.location.origin, savedSlugs);
+    if (includedCount === 0) return;
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
       await navigator.clipboard.writeText(url);
-      window.whToast?.('Saved list link copied — open it on any device');
+      window.whToast?.(
+        truncated
+          ? `Saved list link copied (includes the first ${includedCount} wallpapers)`
+          : 'Saved list link copied — open it on any device',
+      );
     } catch {
       window.whToast?.('Could not copy link');
     }
@@ -574,18 +567,10 @@ if (grid && status && emptyEl) {
       ctx.fillText(`${readStringList(SAVED_KEY).length} saved wallpapers · prettyscreens.com`, 40, 585);
       const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/png'));
       if (blob) {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'prettyscreens-taste-card.png';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        triggerSafeBlobDownload(blob, 'prettyscreens-taste-card.png');
         window.whToast?.('Downloaded your taste card');
       }
-      canvas.width = 0;
-      canvas.height = 0;
+      releaseCanvas(canvas);
     } catch {
       window.whToast?.('Could not generate Taste Card');
     } finally {
@@ -593,6 +578,7 @@ if (grid && status && emptyEl) {
     }
   });
 
+  window.addEventListener('pagehide', () => revokePendingDownloadUrls());
   window.addEventListener('hashchange', () => void render());
   window.addEventListener('wh-saved-updated', () => {
     void render();

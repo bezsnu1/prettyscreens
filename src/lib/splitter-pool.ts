@@ -91,6 +91,91 @@ export function getSplitterFormatBadge(width: number, height: number): SplitterF
   return width >= 3000 ? '4K' : 'HD';
 }
 
+export interface SplitterEnlargementInfo {
+  enlarged: boolean;
+  level: 'sharp' | 'good' | 'soft';
+  scale: number;
+  pctText: string;
+  reason: string;
+  stageText: string;
+  dialogText: string;
+}
+
+/**
+ * Evaluates actual upscaling factor, sharpness level, and concrete cause (smaller source,
+ * bezel gap, zoom) for both the live preview badge and the export dialog notice.
+ */
+export function describeSplitterEnlargement(input: {
+  imgW: number;
+  imgH: number;
+  layout: ReturnType<typeof computeMultiSplitLayout>;
+  monitors: readonly MonitorSpec[];
+}): SplitterEnlargementInfo {
+  const { imgW, imgH, layout, monitors } = input;
+  const maxScaleOf = (l: ReturnType<typeof computeMultiSplitLayout>) =>
+    Math.max(
+      1,
+      ...l.monitors.map((m) =>
+        Math.max(m.width / Math.max(1, m.src.sw), m.height / Math.max(1, m.src.sh)),
+      ),
+    );
+  const scale = maxScaleOf(layout);
+  if (scale <= 1.00001) {
+    return {
+      enlarged: false,
+      level: 'sharp',
+      scale: 1,
+      pctText: '',
+      reason: '',
+      stageText: 'No enlargement',
+      dialogText: '',
+    };
+  }
+  const pctText = scale < 1.01 ? '< 1%' : `${Math.round((scale - 1) * 100)}%`;
+  const level: 'good' | 'soft' = layout.sharpness.level === 'soft' ? 'soft' : 'good';
+
+  const noZoomNoBezel = computeMultiSplitLayout({
+    imgW,
+    imgH,
+    monitors: [...monitors],
+    arrangement: layout.arrangement,
+    bezelGap: 0,
+    zoom: 100,
+    panX: 0,
+    panY: 0,
+    align: layout.align,
+    usePhysicalScale: layout.usePhysicalScale,
+  });
+  const sourceTooSmall = maxScaleOf(noZoomNoBezel) > 1.00001;
+  let bezelCauses = false;
+  if (!sourceTooSmall && layout.bezelGap > 0) {
+    const noZoomWithBezel = computeMultiSplitLayout({
+      imgW,
+      imgH,
+      monitors: [...monitors],
+      arrangement: layout.arrangement,
+      bezelGap: layout.bezelGap,
+      zoom: 100,
+      panX: 0,
+      panY: 0,
+      align: layout.align,
+      usePhysicalScale: layout.usePhysicalScale,
+    });
+    bezelCauses = maxScaleOf(noZoomWithBezel) > 1.00001;
+  }
+
+  const causes: string[] = [];
+  if (sourceTooSmall) causes.push('smaller source');
+  else if (bezelCauses) causes.push(layout.zoom > 100 ? 'bezel' : 'bezel gap');
+  if (layout.zoom > 100) causes.push(`${layout.zoom}% zoom`);
+  const reason = causes.join(' + ') || 'smaller source';
+
+  const stageText = `Enlarged ${pctText} (${reason})`;
+  const softSuffix = level === 'soft' ? ' — detail may look softer' : '';
+  const dialogText = `Source ${imgW}×${imgH} · ${stageText}${softSuffix}`;
+  return { enlarged: true, level, scale, pctText, reason, stageText, dialogText };
+}
+
 export function isEligibleSplitterWallpaper(item: SplitterPoolCandidate): boolean {
   if (item.orientation !== 'landscape') return false;
   if (item.code) return false;
