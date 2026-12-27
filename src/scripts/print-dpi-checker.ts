@@ -1,3 +1,4 @@
+import { fetchSearchIndex, type SearchIndexItem } from './shared';
 import {
   computeMaxPrintSummary,
   evaluateAllPrintSizes,
@@ -26,19 +27,6 @@ interface GallerySample {
   color: string;
   width: number;
   height: number;
-}
-
-interface SearchIndexItem {
-  slug: string;
-  title: string;
-  category: string;
-  tags: string[];
-  thumb: string;
-  dl: string;
-  width: number;
-  height: number;
-  orientation: 'landscape' | 'portrait' | 'square';
-  color: string;
 }
 
 const root = document.getElementById('print-dpi-app');
@@ -92,9 +80,30 @@ if (root) {
   let customH = 36;
 
   let loadSeq = 0;
+  let filterSeq = 0;
+  let activeImageLoad: HTMLImageElement | null = null;
   let fullCatalog: SearchIndexItem[] | null = null;
-  let catalogLoading = false;
   const urlManager = createObjectUrlManager();
+
+  const syncPickerPressed = () => {
+    if (!pickerGrid) return;
+    for (const el of pickerGrid.querySelectorAll<HTMLButtonElement>('.vb-pick')) {
+      el.setAttribute(
+        'aria-pressed',
+        !isLocalUpload && !isCustomDimensionsOnly && Boolean(currentSlug) && el.dataset.slug === currentSlug
+          ? 'true'
+          : 'false',
+      );
+    }
+  };
+
+  const cancelPendingImage = () => {
+    if (!activeImageLoad) return;
+    activeImageLoad.onload = null;
+    activeImageLoad.onerror = null;
+    activeImageLoad.src = '';
+    activeImageLoad = null;
+  };
 
   const setStatus = (msg: string) => {
     if (statusEl) statusEl.textContent = msg;
@@ -397,40 +406,56 @@ if (root) {
   ) => {
     const safeSrc = sanitizeSafeUrl(srcUrl, { allowBlob: localFile });
     if (!safeSrc) {
+      if (localFile && srcUrl) urlManager.discard(srcUrl, 'upload');
+      syncPickerPressed();
       setStatus('Blocked invalid image URL.');
       return;
     }
     const seq = ++loadSeq;
+    cancelPendingImage();
     setStatus(`Checking resolution of ${title}…`);
     const im = new Image();
+    activeImageLoad = im;
     im.crossOrigin = 'anonymous';
     im.onload = () => {
-      if (seq !== loadSeq) return;
+      if (activeImageLoad === im) activeImageLoad = null;
+      if (seq !== loadSeq) {
+        if (localFile) urlManager.discard(safeSrc, 'upload');
+        return;
+      }
       const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
       if (!dimCheck.ok) {
-        if (localFile) urlManager.revokeSlot('upload');
+        if (localFile) urlManager.discard(safeSrc, 'upload');
+        syncPickerPressed();
         setStatus(dimCheck.reason);
         return;
       }
       currentImg = im;
       imgW = im.naturalWidth;
       imgH = im.naturalHeight;
-      currentSlug = slug;
+      currentSlug = localFile ? '' : slug;
       currentTitle = title;
       isLocalUpload = localFile;
       isCustomDimensionsOnly = false;
-      if (!localFile) urlManager.revokeSlot('upload');
+      if (localFile) urlManager.commit(safeSrc, 'upload');
+      else urlManager.revokeSlot('upload');
+      syncPickerPressed();
       if (widthInEl) widthInEl.value = String(imgW);
       if (heightInEl) heightInEl.value = String(imgH);
       setStatus('100% browser calculation · Click any poster card below to preview exact crop and DPI.');
       scheduler.schedule();
     };
     im.onerror = () => {
-      if (seq !== loadSeq) return;
+      if (activeImageLoad === im) activeImageLoad = null;
+      if (seq !== loadSeq) {
+        if (localFile) urlManager.discard(safeSrc, 'upload');
+        return;
+      }
       if (fallbackUrl && fallbackUrl !== srcUrl) {
         loadImageSource(fallbackUrl, slug, title, undefined, localFile);
       } else {
-        if (localFile) urlManager.revokeSlot('upload');
+        if (localFile) urlManager.discard(safeSrc, 'upload');
+        syncPickerPressed();
         setStatus('Could not load that image — pick another wallpaper or enter custom pixel dimensions.');
       }
     };
@@ -443,7 +468,7 @@ if (root) {
       setStatus(check.reason);
       return;
     }
-    const url = urlManager.replace(file, 'upload');
+    const url = urlManager.stage(file, 'upload');
     const baseName = check.safeName.replace(/\.[^.]+$/, '') || 'Local Image';
     loadImageSource(url, 'local-upload', baseName, undefined, true);
   };
@@ -480,6 +505,7 @@ if (root) {
     isCustomDimensionsOnly = true;
     currentSlug = '';
     currentTitle = `${w}×${h} px`;
+    syncPickerPressed();
     scheduler.schedule();
   };
   widthInEl?.addEventListener('input', applyManualPixels);
@@ -498,6 +524,7 @@ if (root) {
     currentTitle = btn.textContent?.trim() || `${w}×${h}`;
     if (widthInEl) widthInEl.value = String(w);
     if (heightInEl) heightInEl.value = String(h);
+    syncPickerPressed();
     setStatus(`Testing print DPI for ${currentTitle}.`);
     scheduler.schedule();
   });
@@ -549,6 +576,7 @@ if (root) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'vb-pick';
+      btn.dataset.slug = item.slug;
       btn.title = `${item.title} (${item.width}×${item.height})`;
       btn.setAttribute('aria-label', `Check print DPI for ${item.title}`);
       btn.setAttribute('aria-pressed', !isLocalUpload && !isCustomDimensionsOnly && item.slug === currentSlug ? 'true' : 'false');
@@ -564,22 +592,21 @@ if (root) {
   };
 
   const ensureCatalogLoaded = async () => {
-    if (fullCatalog || catalogLoading) return;
-    catalogLoading = true;
+    if (fullCatalog) return fullCatalog;
     try {
-      const res = await fetch('/search-index.json');
-      if (res.ok) fullCatalog = (await res.json()) as SearchIndexItem[];
+      fullCatalog = await fetchSearchIndex();
     } catch {
       /* keep starter strip */
-    } finally {
-      catalogLoading = false;
     }
+    return fullCatalog;
   };
 
   const runGalleryFilter = async () => {
+    const seq = ++filterSeq;
     const q = (searchInput?.value || '').trim().toLowerCase();
     const filter = filterSelect?.value || 'all';
     if (q || filter !== 'all') await ensureCatalogLoaded();
+    if (seq !== filterSeq) return;
     if (!fullCatalog) {
       renderPickerCards(initialSamples, `Showing ${initialSamples.length} curated picks — type to search the full gallery`);
       return;
@@ -599,7 +626,7 @@ if (root) {
       slug: w.slug,
       title: w.title,
       thumb: w.thumb,
-      full: `${imageBase}/wallpapers/${w.slug}/${w.dl}`,
+      full: w.dl ? `${imageBase}/wallpapers/${w.slug}/${w.dl}` : w.thumb,
       color: w.color,
       width: w.width,
       height: w.height,
@@ -616,10 +643,15 @@ if (root) {
   filterSelect?.addEventListener('change', () => void runGalleryFilter());
 
   window.addEventListener('pagehide', () => {
+    window.clearTimeout(searchTimer);
+    cancelPendingImage();
     scheduler.cancel();
     urlManager.revokeAll();
   });
-  window.addEventListener('beforeunload', () => urlManager.revokeAll());
+  window.addEventListener('beforeunload', () => {
+    cancelPendingImage();
+    urlManager.revokeAll();
+  });
 
   // Boot with sanitized ?slug= or ?w=&h= deep-links
   const boot = async () => {
@@ -637,6 +669,7 @@ if (root) {
       currentTitle = `${wParam}×${hParam} px`;
       if (widthInEl) widthInEl.value = String(imgW);
       if (heightInEl) heightInEl.value = String(imgH);
+      syncPickerPressed();
       renderAll();
       return;
     }
@@ -648,10 +681,11 @@ if (root) {
         return;
       }
       await ensureCatalogLoaded();
+      if (loadSeq !== 0 || isCustomDimensionsOnly) return;
       const catalogMatch = fullCatalog?.find((w) => w.slug === slugParam);
       if (catalogMatch) {
         loadImageSource(
-          `${imageBase}/wallpapers/${catalogMatch.slug}/${catalogMatch.dl}`,
+          catalogMatch.dl ? `${imageBase}/wallpapers/${catalogMatch.slug}/${catalogMatch.dl}` : catalogMatch.thumb,
           catalogMatch.slug,
           catalogMatch.title,
           catalogMatch.thumb,
@@ -661,6 +695,7 @@ if (root) {
       }
     }
 
+    if (loadSeq !== 0 || isCustomDimensionsOnly) return;
     if (initialSamples[0]) {
       loadImageSource(initialSamples[0].full, initialSamples[0].slug, initialSamples[0].title, initialSamples[0].thumb, false);
     } else {

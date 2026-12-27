@@ -1,3 +1,4 @@
+import { fetchSearchIndex, type SearchIndexItem } from './shared';
 import { setToolWallpaper } from './tool-wallpaper';
 import {
   CROPPER_PRESETS,
@@ -29,6 +30,7 @@ import {
   createRafScheduler,
   escapeHtml,
   releaseCanvas,
+  revokePendingDownloadUrls,
   sanitizeDownloadFilename,
   sanitizeLabelParam,
   sanitizePixelDimParam,
@@ -48,19 +50,6 @@ interface GallerySample {
   color: string;
   width: number;
   height: number;
-}
-
-interface SearchIndexItem {
-  slug: string;
-  title: string;
-  category: string;
-  tags: string[];
-  thumb: string;
-  dl: string;
-  width: number;
-  height: number;
-  orientation: 'landscape' | 'portrait' | 'square';
-  color: string;
 }
 
 interface WindowWithToast extends Window {
@@ -154,9 +143,9 @@ if (root) {
   let lastLayout: CropperLayoutResult | null = null;
   let lastPreviewScale = 1;
   let loadSeq = 0;
+  let filterSeq = 0;
   let exporting = false;
   let fullCatalog: SearchIndexItem[] | null = null;
-  let catalogLoading = false;
   let lastDlSignature = '';
   const urlManager = createObjectUrlManager();
 
@@ -1089,24 +1078,23 @@ if (root) {
   };
 
   const ensureCatalogLoaded = async () => {
-    if (fullCatalog || catalogLoading) return;
-    catalogLoading = true;
+    if (fullCatalog) return fullCatalog;
     try {
-      const res = await fetch('/search-index.json');
-      if (res.ok) fullCatalog = (await res.json()) as SearchIndexItem[];
+      fullCatalog = await fetchSearchIndex();
     } catch {
       /* fall back to initialSamples */
-    } finally {
-      catalogLoading = false;
     }
+    return fullCatalog;
   };
 
   const runGalleryFilter = async () => {
+    const seq = ++filterSeq;
     const q = (searchInput?.value || '').trim().toLowerCase();
     const filter = filterSelect?.value || 'all';
     if (q || filter !== 'all') {
       await ensureCatalogLoaded();
     }
+    if (seq !== filterSeq) return;
     if (!fullCatalog) {
       renderPickerCards(initialSamples, `Showing ${initialSamples.length} curated picks — type to search all 786 wallpapers`);
       return;
@@ -1127,7 +1115,7 @@ if (root) {
       slug: w.slug,
       title: w.title,
       thumb: w.thumb,
-      full: `${imageBase}/wallpapers/${w.slug}/${w.dl}`,
+      full: w.dl ? `${imageBase}/wallpapers/${w.slug}/${w.dl}` : w.thumb,
       color: w.color,
       width: w.width,
       height: w.height,
@@ -1146,10 +1134,18 @@ if (root) {
   filterSelect?.addEventListener('change', () => void runGalleryFilter());
 
   window.addEventListener('resize', scheduleCanvasRender);
+  window.addEventListener('pagehide', () => {
+    window.clearTimeout(searchTimer);
+    cancelPendingImage();
+    renderScheduler.cancel();
+    urlManager.revokeAll();
+    revokePendingDownloadUrls();
+  });
   window.addEventListener('beforeunload', () => {
     cancelPendingImage();
     renderScheduler.cancel();
     urlManager.revokeAll();
+    revokePendingDownloadUrls();
   });
 
   // Boot initial studio state (supporting strictly sanitized deep-links: ?preset=...&w=2560&h=1440&label=...&kind=...&slug=...)
@@ -1200,10 +1196,11 @@ if (root) {
         return;
       }
       await ensureCatalogLoaded();
+      if (loadSeq !== 0) return;
       const catalogMatch = fullCatalog?.find((w) => w.slug === slugParam);
       if (catalogMatch) {
         loadImageSource(
-          `${imageBase}/wallpapers/${catalogMatch.slug}/${catalogMatch.dl}`,
+          catalogMatch.dl ? `${imageBase}/wallpapers/${catalogMatch.slug}/${catalogMatch.dl}` : catalogMatch.thumb,
           catalogMatch.slug,
           catalogMatch.title,
           catalogMatch.thumb,
@@ -1213,6 +1210,7 @@ if (root) {
       }
     }
 
+    if (loadSeq !== 0) return;
     if (initialSamples[0]) {
       loadImageSource(initialSamples[0].full, initialSamples[0].slug, initialSamples[0].title, initialSamples[0].thumb, false);
     } else {

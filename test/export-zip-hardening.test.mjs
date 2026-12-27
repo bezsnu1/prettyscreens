@@ -424,3 +424,134 @@ test('Splitter, Cropper, Lock-Screen, and Pixel Preview scripts enforce staged u
   assert.ok(pixelSrc.includes('pagehide'), 'pixel-preview.ts must clean up active Blob URLs on pagehide');
   assert.ok(pixelSrc.includes("image.src = ''") || pixelSrc.includes('removeAttribute'), 'pixel-preview.ts should clear decoded img src on cleanup');
 });
+
+test('All 8 Canvas tool scripts enforce staged ObjectURLs, race-safe async loads, snapshot exports, and shared catalog fetch', () => {
+  const allCanvasTools = [
+    'src/scripts/dual-splitter.ts',
+    'src/scripts/custom-cropper.ts',
+    'src/scripts/lock-screen-preview.ts',
+    'src/scripts/amoled-checker.ts',
+    'src/scripts/color-palette.ts',
+    'src/scripts/print-dpi-checker.ts',
+    'src/scripts/desk-rgb-matcher.ts',
+    'src/scripts/vision-board.ts',
+  ];
+
+  for (const rel of allCanvasTools) {
+    const src = read(rel);
+    assert.doesNotMatch(src, /\burlManager\.replace\(/, `${rel} must use urlManager.stage/commit/discard instead of destructive replace()`);
+    assert.ok(src.includes('urlManager.stage('), `${rel} must stage local upload ObjectURLs before decode`);
+    assert.ok(src.includes('urlManager.commit('), `${rel} must commit ObjectURLs only after successful decode`);
+    assert.ok(src.includes('urlManager.discard('), `${rel} must discard failed/superseded staged ObjectURLs`);
+    assert.ok(src.includes('pagehide'), `${rel} must clean up pending resources on pagehide`);
+  }
+
+  for (const rel of ['src/scripts/amoled-checker.ts', 'src/scripts/color-palette.ts', 'src/scripts/desk-rgb-matcher.ts', 'src/scripts/vision-board.ts']) {
+    const src = read(rel);
+    assert.doesNotMatch(src, /URL\.createObjectURL\(/, `${rel} must use triggerSafeBlobDownload / urlManager instead of raw URL.createObjectURL`);
+    assert.ok(src.includes('triggerSafeBlobDownload('), `${rel} must route PNG exports through triggerSafeBlobDownload`);
+    assert.ok(src.includes('revokePendingDownloadUrls('), `${rel} must flush pending download URLs on pagehide`);
+    assert.ok(src.includes('releaseCanvas('), `${rel} must release offscreen export canvases in finally`);
+    assert.ok(src.includes("'aria-busy'"), `${rel} should expose aria-busy while exporting`);
+  }
+
+  for (const rel of ['src/scripts/print-dpi-checker.ts', 'src/scripts/desk-rgb-matcher.ts', 'src/scripts/custom-cropper.ts']) {
+    const src = read(rel);
+    assert.doesNotMatch(src, /fetch\(['"]\/search-index\.json['"]\)/, `${rel} must use versioned fetchSearchIndex() instead of raw /search-index.json`);
+    assert.doesNotMatch(src, /\bcatalogLoading\b/, `${rel} must not use non-awaited catalogLoading flag that drops concurrent filter queries`);
+    assert.ok(src.includes('fetchSearchIndex()'), `${rel} must share the coalesced fetchSearchIndex() loader`);
+    assert.ok(src.includes('filterSeq'), `${rel} must guard async gallery filter renders with filterSeq`);
+    assert.ok(src.includes('loadSeq !== 0'), `${rel} boot flow must not overwrite user actions after async catalog load`);
+  }
+
+  for (const rel of ['src/scripts/amoled-checker.ts', 'src/scripts/color-palette.ts', 'src/scripts/print-dpi-checker.ts', 'src/scripts/desk-rgb-matcher.ts']) {
+    const src = read(rel);
+    assert.ok(src.includes('syncPickerPressed()'), `${rel} must restore aria-pressed state when a sample or upload fails`);
+    assert.ok(src.includes('cancelPendingImage()'), `${rel} must cancel superseded in-flight Image decodes`);
+  }
+
+  assert.match(read('src/scripts/color-palette.ts'), /const applied = await analyzeImage\(im, seq\);\s*if \(!applied \|\| seq !== loadSeq\) return;/);
+  assert.match(read('src/scripts/desk-rgb-matcher.ts'), /const applied = await extractAndRender\(im, seq\);\s*if \(!applied \|\| seq !== loadSeq\) return;/);
+});
+
+test('Multi-slot createObjectUrlManager isolates per-tile vision board uploads when one slot fails', () => {
+  const origCreate = URL.createObjectURL;
+  const origRevoke = URL.revokeObjectURL;
+  let seq = 0;
+  const active = new Set();
+  URL.createObjectURL = () => {
+    const u = `blob:vb/${++seq}`;
+    active.add(u);
+    return u;
+  };
+  URL.revokeObjectURL = (u) => {
+    active.delete(u);
+  };
+  try {
+    const mgr = createObjectUrlManager();
+    const u0 = mgr.stage(new Blob(['tile-0-ok']), 'slot-0');
+    mgr.commit(u0, 'slot-0');
+    const u1 = mgr.stage(new Blob(['tile-1-ok']), 'slot-1');
+    mgr.commit(u1, 'slot-1');
+
+    // Corrupt upload dropped onto slot-0 must NOT revoke slot-0's committed photo or touch slot-1
+    const uBad = mgr.stage(new Blob(['corrupt']), 'slot-0');
+    mgr.discard(uBad, 'slot-0');
+    assert.ok(active.has(u0), 'Committed slot-0 URL must survive failed upload on same slot');
+    assert.ok(active.has(u1), 'Committed slot-1 URL must remain untouched');
+    assert.ok(!active.has(uBad), 'Failed staged URL must be revoked immediately');
+
+    mgr.revokeAll();
+    assert.equal(active.size, 0);
+  } finally {
+    URL.createObjectURL = origCreate;
+    URL.revokeObjectURL = origRevoke;
+  }
+});
+
+test('fetchSearchIndex coalesces concurrent focus + input calls on versioned URL and recovers after failure', async () => {
+  const origDoc = globalThis.document;
+  const origFetch = globalThis.fetch;
+  const requestedUrls = [];
+  let failOnce = true;
+
+  globalThis.document = {
+    getElementById: () => null,
+    documentElement: {
+      getAttribute: (name) => (name === 'data-search-index' ? '/search-index.json?v=test123' : null),
+    },
+  };
+  globalThis.fetch = async (url) => {
+    requestedUrls.push(String(url));
+    await new Promise((r) => setTimeout(r, 20));
+    if (failOnce) {
+      return { ok: false, status: 503, json: async () => [] };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => [{ slug: 'neon-cyber-4k', title: 'Neon Cyber', category: 'abstract', orientation: 'landscape', width: 3840, height: 2160, color: '#000000', thumb: '/t.webp', dl: 'full.jpg' }],
+    };
+  };
+
+  try {
+    // Dynamic import with cache-busting query ensures clean module state for indexPromise
+    const { fetchSearchIndex } = await import(`../src/scripts/shared.ts?t=${Date.now()}`);
+
+    // 1. Failing fetch (with built-in retry) rejects cleanly and resets cached promise
+    await assert.rejects(() => fetchSearchIndex(), /Failed to load index/);
+    assert.equal(requestedUrls.length, 2, 'Initial failure should retry once then clear cache');
+    assert.ok(requestedUrls.every((u) => u === '/search-index.json?v=test123'));
+
+    // 2. Subsequent concurrent calls (focus + input race) coalesce into 1 network request and both receive full catalog
+    failOnce = false;
+    requestedUrls.length = 0;
+    const [a, b] = await Promise.all([fetchSearchIndex(), fetchSearchIndex()]);
+    assert.equal(requestedUrls.length, 1, 'Concurrent callers must share one in-flight fetch');
+    assert.equal(a.length, 1);
+    assert.deepEqual(a, b);
+  } finally {
+    globalThis.document = origDoc;
+    globalThis.fetch = origFetch;
+  }
+});

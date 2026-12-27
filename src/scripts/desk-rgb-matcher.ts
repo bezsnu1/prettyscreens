@@ -1,3 +1,4 @@
+import { fetchSearchIndex, type SearchIndexItem } from './shared';
 import { setToolWallpaper } from './tool-wallpaper';
 import { type PaletteSwatch } from '../lib/color-palette-math';
 import {
@@ -17,6 +18,7 @@ import {
   createRafScheduler,
   escapeHtml,
   releaseCanvas,
+  revokePendingDownloadUrls,
   sanitizeDownloadFilename,
   sanitizeSafeUrl,
   sanitizeSlugParam,
@@ -34,19 +36,6 @@ interface GallerySample {
   color: string;
   width: number;
   height: number;
-}
-
-interface SearchIndexItem {
-  slug: string;
-  title: string;
-  category: string;
-  tags: string[];
-  thumb: string;
-  dl: string;
-  width: number;
-  height: number;
-  orientation: 'landscape' | 'portrait' | 'square';
-  color: string;
 }
 
 interface WindowWithToast extends Window {
@@ -134,10 +123,27 @@ if (root) {
 
   let loadSeq = 0;
   let phoneLoadSeq = 0;
+  let filterSeq = 0;
+  let exporting = false;
+  let activeImageLoad: HTMLImageElement | null = null;
   let fullCatalog: SearchIndexItem[] | null = null;
-  let catalogLoading = false;
   const urlManager = createObjectUrlManager();
   const copyTimers = new WeakMap<HTMLElement, number>();
+
+  const syncPickerPressed = () => {
+    if (!pickerGrid) return;
+    for (const el of pickerGrid.querySelectorAll<HTMLButtonElement>('.vb-pick')) {
+      el.setAttribute('aria-pressed', !isLocalUpload && Boolean(currentSlug) && el.dataset.slug === currentSlug ? 'true' : 'false');
+    }
+  };
+
+  const cancelPendingImage = () => {
+    if (!activeImageLoad) return;
+    activeImageLoad.onload = null;
+    activeImageLoad.onerror = null;
+    activeImageLoad.src = '';
+    activeImageLoad = null;
+  };
 
   const setStatus = (msg: string) => {
     if (statusEl) statusEl.textContent = msg;
@@ -971,8 +977,9 @@ if (root) {
     updateCropperBridge();
   };
 
-  const extractAndRender = async (im: HTMLImageElement) => {
+  const extractAndRender = async (im: HTMLImageElement, seq: number): Promise<boolean> => {
     await yieldToMain();
+    if (seq !== loadSeq) return false;
     const sampleMax = 160;
     const iw = im.naturalWidth || im.width;
     const ih = im.naturalHeight || im.height;
@@ -986,12 +993,13 @@ if (root) {
     let data: Uint8ClampedArray;
     try {
       const ctx = off.getContext('2d', { willReadFrequently: true });
-      if (!ctx) return;
+      if (!ctx) return false;
       ctx.drawImage(im, 0, 0, sw, sh);
       data = ctx.getImageData(0, 0, sw, sh).data;
     } finally {
       releaseCanvas(off);
     }
+    if (seq !== loadSeq) return false;
 
     currentOled = measureSampleOledBlack(data);
     const bundle = analyzeRgbaForDeskTheme(data, { mood: currentMood, title: currentTitle, count: 5 });
@@ -1014,6 +1022,7 @@ if (root) {
     loadTopPhonePreview(currentMatches[0]);
     renderDeskCanvas();
     updateCropperBridge();
+    return true;
   };
 
   const loadImageSource = (
@@ -1025,40 +1034,58 @@ if (root) {
   ) => {
     const safeSrc = sanitizeSafeUrl(srcUrl, { allowBlob: localFile });
     if (!safeSrc) {
+      if (localFile && srcUrl) urlManager.discard(srcUrl, 'upload');
+      syncPickerPressed();
       setStatus('Blocked invalid image URL.');
       return;
     }
     const seq = ++loadSeq;
+    cancelPendingImage();
     setStatus(`Analyzing ${title}…`);
     const im = new Image();
+    activeImageLoad = im;
     im.crossOrigin = 'anonymous';
     im.onload = async () => {
-      if (seq !== loadSeq) return;
+      if (activeImageLoad === im) activeImageLoad = null;
+      if (seq !== loadSeq) {
+        if (localFile) urlManager.discard(safeSrc, 'upload');
+        return;
+      }
       const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
       if (!dimCheck.ok) {
-        if (localFile) urlManager.revokeSlot('upload');
+        if (localFile) urlManager.discard(safeSrc, 'upload');
+        syncPickerPressed();
         notify(dimCheck.reason);
         return;
       }
       currentImg = im;
       setToolWallpaper(localFile ? undefined : slug, im.naturalHeight > im.naturalWidth);
-      currentSlug = slug;
+      currentSlug = localFile ? '' : slug;
       currentTitle = title;
       isLocalUpload = localFile;
-      if (!localFile) urlManager.revokeSlot('upload');
+      if (localFile) urlManager.commit(safeSrc, 'upload');
+      else urlManager.revokeSlot('upload');
+      syncPickerPressed();
       try {
-        await extractAndRender(im);
+        const applied = await extractAndRender(im, seq);
+        if (!applied || seq !== loadSeq) return;
         setStatus('100% browser Canvas extraction · Click any HEX, RGB, WLED, or VS Code button to copy.');
       } catch {
+        if (seq !== loadSeq) return;
         setStatus('Could not read image pixels (try another wallpaper or upload a local file).');
       }
     };
     im.onerror = () => {
-      if (seq !== loadSeq) return;
+      if (activeImageLoad === im) activeImageLoad = null;
+      if (seq !== loadSeq) {
+        if (localFile) urlManager.discard(safeSrc, 'upload');
+        return;
+      }
       if (fallbackUrl && fallbackUrl !== srcUrl) {
         loadImageSource(fallbackUrl, slug, title, undefined, localFile);
       } else {
-        if (localFile) urlManager.revokeSlot('upload');
+        if (localFile) urlManager.discard(safeSrc, 'upload');
+        syncPickerPressed();
         setStatus('Could not load that image — pick another wallpaper or upload a local image.');
       }
     };
@@ -1071,14 +1098,34 @@ if (root) {
       notify(check.reason);
       return;
     }
-    const url = urlManager.replace(file, 'upload');
+    const url = urlManager.stage(file, 'upload');
     const baseName = check.safeName.replace(/\.[^.]+$/, '') || 'Custom Wallpaper';
     loadImageSource(url, 'local-upload', baseName, undefined, true);
   };
 
   const downloadDeskCard = async () => {
-    if (!currentBundle || !canvas) return;
-    if (cardBtn) cardBtn.disabled = true;
+    if (exporting || !currentBundle || !canvas) return;
+    const snapBundle = currentBundle;
+    const snapSwatches = currentSwatches.map((s) => ({ ...s }));
+    const snapOled: SampleOledMetrics = { ...currentOled };
+    const snapTitle = currentTitle;
+    const snapSlug = currentSlug || (isLocalUpload ? 'custom-desk-setup' : 'desk-setup');
+    const snapRoomMode = currentRoomMode;
+    const snapBiasLedOn = biasLedOn;
+    const snapMood = currentMood;
+    const previewSnap = document.createElement('canvas');
+    previewSnap.width = Math.max(1, canvas.width);
+    previewSnap.height = Math.max(1, canvas.height);
+    const previewSnapCtx = previewSnap.getContext('2d');
+    if (previewSnapCtx && canvas.width > 0 && canvas.height > 0) {
+      previewSnapCtx.drawImage(canvas, 0, 0);
+    }
+
+    exporting = true;
+    if (cardBtn) {
+      cardBtn.disabled = true;
+      cardBtn.setAttribute('aria-busy', 'true');
+    }
     setStatus('Rendering 1200×675 Shareable Desk Setup Card PNG…');
     await yieldToMain();
 
@@ -1089,16 +1136,16 @@ if (root) {
       const ctx = out.getContext('2d');
       if (!ctx) return;
 
-      const room = evaluateAmbientLighting(currentSwatches, currentRoomMode, {
-        biasLedOn,
-        mood: currentMood,
+      const room = evaluateAmbientLighting(snapSwatches, snapRoomMode, {
+        biasLedOn: snapBiasLedOn,
+        mood: snapMood,
       });
 
       ctx.fillStyle = '#080A10';
       ctx.fillRect(0, 0, out.width, out.height);
 
       // Top metadata strip: title + Room Lighting pill + OLED True Black % badge
-      const oledLabel = `OLED Black ${currentOled.oledBlackPct.toFixed(1)}%`;
+      const oledLabel = `OLED Black ${snapOled.oledBlackPct.toFixed(1)}%`;
       const roomLabel = room.label;
       ctx.font = '700 13px ui-sans-serif, system-ui, sans-serif';
       const oledPillW = Math.ceil(ctx.measureText(oledLabel).width) + 34;
@@ -1112,7 +1159,7 @@ if (root) {
       ctx.font = '700 17px ui-sans-serif, system-ui, sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      let headerTitle = currentTitle;
+      let headerTitle = snapTitle;
       while (headerTitle.length > 10 && ctx.measureText(headerTitle).width > maxTitleW) {
         headerTitle = `${headerTitle.slice(0, -2)}…`;
       }
@@ -1132,9 +1179,9 @@ if (root) {
 
       // OLED True Black % badge
       const oledTint =
-        currentOled.tone === 'oled'
+        snapOled.tone === 'oled'
           ? { bg: 'rgba(16, 185, 129, 0.18)', border: '#10B981', ink: '#6EE7B7', dot: '#10B981' }
-          : currentOled.tone === 'good'
+          : snapOled.tone === 'good'
             ? { bg: 'rgba(56, 189, 248, 0.16)', border: '#38BDF8', ink: '#BAE6FD', dot: '#38BDF8' }
             : { bg: 'rgba(148, 163, 184, 0.14)', border: '#64748B', ink: '#E2E8F0', dot: '#94A3B8' };
       drawRoundedRect(ctx, oledPillX, 18, oledPillW, 28, 999);
@@ -1156,15 +1203,15 @@ if (root) {
       ctx.fillText(oledLabel, oledPillX + 24, 32.5);
 
       // Use one scale for both axes so the monitor and phone retain their shape.
-      const scale = Math.min(840 / canvas.width, 420 / canvas.height);
-      const previewW = canvas.width * scale;
-      const previewH = canvas.height * scale;
+      const scale = Math.min(840 / previewSnap.width, 420 / previewSnap.height);
+      const previewW = previewSnap.width * scale;
+      const previewH = previewSnap.height * scale;
       const previewX = 36 + (840 - previewW) / 2;
       const previewY = 56 + (420 - previewH) / 2;
       ctx.save();
       drawRoundedRect(ctx, previewX, previewY, previewW, previewH, 14);
       ctx.clip();
-      ctx.drawImage(canvas, previewX, previewY, previewW, previewH);
+      ctx.drawImage(previewSnap, previewX, previewY, previewW, previewH);
       ctx.restore();
       drawRoundedRect(ctx, previewX, previewY, previewW, previewH, 14);
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
@@ -1172,7 +1219,7 @@ if (root) {
       ctx.stroke();
 
       // Keep the actionable colors beside the preview, separate from the source palette.
-      const { osTheme, led } = currentBundle;
+      const { osTheme, led } = snapBundle;
       const settings = [
         ['Windows 11 accent', osTheme.windows11AccentHex],
         ['macOS ' + osTheme.macOsClosestAccent.name, osTheme.macOsClosestAccent.systemHex],
@@ -1209,9 +1256,9 @@ if (root) {
       const swY = 492;
       const swH = 96;
       const swGap = 14;
-      const swCount = currentBundle.swatches.length;
+      const swCount = snapBundle.swatches.length;
       const swW = (1128 - swGap * (swCount - 1)) / Math.max(1, swCount);
-      currentBundle.swatches.forEach((s, idx) => {
+      snapBundle.swatches.forEach((s, idx) => {
         const sx = 36 + idx * (swW + swGap);
         drawRoundedRect(ctx, sx, swY, swW, swH, 10);
         ctx.fillStyle = s.hex;
@@ -1256,12 +1303,17 @@ if (root) {
         notify('Could not export Desk Setup Card PNG.');
         return;
       }
-      const stem = sanitizeDownloadFilename(currentSlug || 'desk-setup', 'desk-setup');
+      const stem = sanitizeDownloadFilename(snapSlug, 'desk-setup');
       triggerSafeBlobDownload(blob, `${stem}-desk-rgb-card.png`);
       notify('Exported Shareable Desk Setup Card (.PNG)');
     } finally {
+      releaseCanvas(previewSnap);
       releaseCanvas(out);
-      if (cardBtn) cardBtn.disabled = false;
+      exporting = false;
+      if (cardBtn) {
+        cardBtn.disabled = false;
+        cardBtn.setAttribute('aria-busy', 'false');
+      }
     }
   };
 
@@ -1385,6 +1437,7 @@ if (root) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'vb-pick';
+      btn.dataset.slug = item.slug;
       btn.title = `${item.title} (${item.width}×${item.height})`;
       btn.setAttribute('aria-label', `Extract Desk RGB theme from ${item.title}`);
       btn.setAttribute('aria-pressed', !isLocalUpload && item.slug === currentSlug ? 'true' : 'false');
@@ -1400,24 +1453,23 @@ if (root) {
   };
 
   const ensureCatalogLoaded = async () => {
-    if (fullCatalog || catalogLoading) return;
-    catalogLoading = true;
+    if (fullCatalog) return fullCatalog;
     try {
-      const res = await fetch('/search-index.json');
-      if (res.ok) fullCatalog = (await res.json()) as SearchIndexItem[];
+      fullCatalog = await fetchSearchIndex();
     } catch {
       /* keep starter strip */
-    } finally {
-      catalogLoading = false;
     }
+    return fullCatalog;
   };
 
   const runGalleryFilter = async () => {
+    const seq = ++filterSeq;
     const q = (searchInput?.value || '').trim().toLowerCase();
     const filter = filterSelect?.value || 'all';
     if (q || filter !== 'all') {
       await ensureCatalogLoaded();
     }
+    if (seq !== filterSeq) return;
     if (!fullCatalog) {
       renderPickerCards(initialSamples, `Showing ${initialSamples.length} curated picks — type to search all 786 wallpapers`);
       return;
@@ -1438,7 +1490,7 @@ if (root) {
       slug: w.slug,
       title: w.title,
       thumb: w.thumb,
-      full: `${imageBase}/wallpapers/${w.slug}/${w.dl}`,
+      full: w.dl ? `${imageBase}/wallpapers/${w.slug}/${w.dl}` : w.thumb,
       color: w.color,
       width: w.width,
       height: w.height,
@@ -1455,10 +1507,17 @@ if (root) {
   filterSelect?.addEventListener('change', () => void runGalleryFilter());
 
   window.addEventListener('pagehide', () => {
+    window.clearTimeout(searchTimer);
+    cancelPendingImage();
     renderScheduler.cancel();
     urlManager.revokeAll();
+    revokePendingDownloadUrls();
   });
-  window.addEventListener('beforeunload', () => urlManager.revokeAll());
+  window.addEventListener('beforeunload', () => {
+    cancelPendingImage();
+    urlManager.revokeAll();
+    revokePendingDownloadUrls();
+  });
 
   // Boot: support strictly sanitized deep-linking via ?slug=<wallpaper-slug> from Multi-Monitor Studio or gallery
   const boot = async () => {
@@ -1471,10 +1530,11 @@ if (root) {
         return;
       }
       await ensureCatalogLoaded();
+      if (loadSeq !== 0) return;
       const catalogMatch = fullCatalog?.find((w) => w.slug === slugParam);
       if (catalogMatch) {
         loadImageSource(
-          `${imageBase}/wallpapers/${catalogMatch.slug}/${catalogMatch.dl}`,
+          catalogMatch.dl ? `${imageBase}/wallpapers/${catalogMatch.slug}/${catalogMatch.dl}` : catalogMatch.thumb,
           catalogMatch.slug,
           catalogMatch.title,
           catalogMatch.thumb,
@@ -1483,6 +1543,7 @@ if (root) {
         return;
       }
     }
+    if (loadSeq !== 0) return;
     if (initialSamples[0]) {
       loadImageSource(initialSamples[0].full, initialSamples[0].slug, initialSamples[0].title, initialSamples[0].thumb, false);
     }

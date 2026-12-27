@@ -10,6 +10,7 @@ import {
 import {
   createObjectUrlManager,
   releaseCanvas,
+  revokePendingDownloadUrls,
   sanitizeDownloadFilename,
   sanitizeSafeUrl,
   sanitizeSlugParam,
@@ -76,6 +77,9 @@ if (root) {
   let currentImage: HTMLImageElement | null = null;
   let currentName = 'amoled-wallpaper';
   let currentTitle = 'AMOLED Wallpaper';
+  let currentSlug = '';
+  let currentIsLocal = false;
+  let activeImageLoad: HTMLImageElement | null = null;
   let lastMetrics: AmoledBlackMetrics | null = null;
   let previewSrcRgba: Uint8ClampedArray | null = null;
   let previewW = 0;
@@ -89,6 +93,20 @@ if (root) {
   let measureTimer = 0;
   let idleHandle = 0;
   const urlManager = createObjectUrlManager();
+
+  const syncPickerPressed = () => {
+    pickBtns.forEach((b) =>
+      b.setAttribute('aria-pressed', String(!currentIsLocal && Boolean(currentSlug) && b.dataset.amPick === currentSlug)),
+    );
+  };
+
+  const cancelPendingImage = () => {
+    if (!activeImageLoad) return;
+    activeImageLoad.onload = null;
+    activeImageLoad.onerror = null;
+    activeImageLoad.src = '';
+    activeImageLoad = null;
+  };
 
   const computeSegments = (metrics: AmoledBlackMetrics) => {
     const purePct = Math.max(0, Math.min(100, metrics.trueBlackPct));
@@ -139,8 +157,14 @@ if (root) {
 
   const setExportBusy = (busy: boolean) => {
     exporting = busy;
-    if (downloadBtn) downloadBtn.disabled = busy;
-    if (scorecardBtn) scorecardBtn.disabled = busy;
+    if (downloadBtn) {
+      downloadBtn.disabled = busy;
+      downloadBtn.setAttribute('aria-busy', String(busy));
+    }
+    if (scorecardBtn) {
+      scorecardBtn.disabled = busy;
+      scorecardBtn.setAttribute('aria-busy', String(busy));
+    }
   };
 
   const updateKpis = (metrics: AmoledBlackMetrics, origW: number, origH: number, exact: boolean) => {
@@ -265,34 +289,49 @@ if (root) {
   const loadSource = (src: string, label: string, slugName: string, isLocal = false) => {
     const safeSrc = sanitizeSafeUrl(src, { allowBlob: isLocal });
     if (!safeSrc) {
+      if (isLocal && src) urlManager.discard(src, 'upload');
+      syncPickerPressed();
       if (statusEl) statusEl.textContent = 'Blocked invalid image URL.';
       return;
     }
     const seq = ++loadSeq;
+    cancelPendingImage();
     if (statusEl) statusEl.textContent = `Loading “${label}”…`;
     const im = new Image();
+    activeImageLoad = im;
     im.crossOrigin = 'anonymous';
     im.onload = () => {
-      if (seq !== loadSeq) return;
+      if (activeImageLoad === im) activeImageLoad = null;
+      if (seq !== loadSeq) {
+        if (isLocal) urlManager.discard(safeSrc, 'upload');
+        return;
+      }
       const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
       if (!dimCheck.ok) {
-        if (isLocal) urlManager.revokeSlot('upload');
+        if (isLocal) urlManager.discard(safeSrc, 'upload');
+        syncPickerPressed();
         if (statusEl) statusEl.textContent = dimCheck.reason;
         return;
       }
       currentImage = im;
+      currentIsLocal = isLocal;
+      currentSlug = isLocal ? '' : slugName;
       setToolWallpaper(isLocal ? undefined : slugName, im.naturalHeight > im.naturalWidth);
       currentTitle = label;
       currentName = sanitizeDownloadFilename(slugName, 'amoled-wallpaper');
-      if (!isLocal) urlManager.revokeSlot('upload');
+      if (isLocal) urlManager.commit(safeSrc, 'upload');
+      else urlManager.revokeSlot('upload');
+      syncPickerPressed();
       preparePreviewBuffer(im);
       if (sourceMetaEl) sourceMetaEl.textContent = `${label} · ${im.naturalWidth}×${im.naturalHeight}`;
       if (statusEl) statusEl.textContent = 'Done. Move the slider to add more true black, or export a PNG.';
       renderPreview();
     };
     im.onerror = () => {
+      if (activeImageLoad === im) activeImageLoad = null;
+      if (isLocal) urlManager.discard(safeSrc, 'upload');
       if (seq !== loadSeq) return;
-      if (isLocal) urlManager.revokeSlot('upload');
+      syncPickerPressed();
       if (statusEl) statusEl.textContent = 'Could not load image. Try uploading a local PNG or JPG file.';
     };
     im.src = safeSrc;
@@ -304,8 +343,7 @@ if (root) {
       if (statusEl) statusEl.textContent = check.reason;
       return;
     }
-    const url = urlManager.replace(file, 'upload');
-    pickBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    const url = urlManager.stage(file, 'upload');
     const cleanName = sanitizeDownloadFilename(check.safeName, 'amoled-wallpaper');
     loadSource(url, check.safeName, cleanName, true);
   };
@@ -359,6 +397,20 @@ if (root) {
 
   const exportScoreCard = async () => {
     if (exporting || !currentImage || !canvas || !lastMetrics) return;
+    // Snapshot active image, preview pixels, and metrics before yielding so mid-export changes cannot mix states.
+    const snapImage = currentImage;
+    const snapMetrics: AmoledBlackMetrics = { ...lastMetrics };
+    const snapTitle = currentTitle;
+    const snapName = currentName;
+    const snapThreshold = threshold;
+    const previewSnap = document.createElement('canvas');
+    previewSnap.width = Math.max(1, canvas.width);
+    previewSnap.height = Math.max(1, canvas.height);
+    const previewSnapCtx = previewSnap.getContext('2d');
+    if (previewSnapCtx && canvas.width > 0 && canvas.height > 0) {
+      previewSnapCtx.drawImage(canvas, 0, 0);
+    }
+
     setExportBusy(true);
     if (statusEl) statusEl.textContent = 'Rendering 1200×630 Shareable OLED Score Card PNG…';
     await yieldToMain();
@@ -370,11 +422,11 @@ if (root) {
       const ctx = out.getContext('2d');
       if (!ctx) throw new Error('Canvas unavailable');
 
-      const metrics = lastMetrics;
+      const metrics = snapMetrics;
       const { purePct, convertiblePct, litPct } = computeSegments(metrics);
       const verdict = buildPowerVerdict(metrics, convertiblePct);
-      const w = currentImage.naturalWidth;
-      const h = currentImage.naturalHeight;
+      const w = snapImage.naturalWidth;
+      const h = snapImage.naturalHeight;
 
       // Obsidian backdrop with subtle emerald/cyan ambient sheen
       ctx.fillStyle = '#06080d';
@@ -396,10 +448,10 @@ if (root) {
       ctx.fillStyle = '#000000';
       ctx.fill();
       ctx.clip();
-      const scale = Math.max(pvW / Math.max(1, canvas.width), pvH / Math.max(1, canvas.height));
+      const scale = Math.max(pvW / Math.max(1, previewSnap.width), pvH / Math.max(1, previewSnap.height));
       const sw = pvW / scale;
       const sh = pvH / scale;
-      ctx.drawImage(canvas, (canvas.width - sw) / 2, (canvas.height - sh) / 2, sw, sh, pvX, pvY, pvW, pvH);
+      ctx.drawImage(previewSnap, (previewSnap.width - sw) / 2, (previewSnap.height - sh) / 2, sw, sh, pvX, pvY, pvW, pvH);
       ctx.restore();
 
       drawRoundedRect(ctx, pvX, pvY, pvW, pvH, 18);
@@ -408,7 +460,7 @@ if (root) {
       ctx.stroke();
 
       // Top-left resolution pill on preview
-      const resLabel = threshold > 0 ? `${w}×${h} px · Thr ${threshold}/255` : `${w}×${h} px`;
+      const resLabel = snapThreshold > 0 ? `${w}×${h} px · Thr ${snapThreshold}/255` : `${w}×${h} px`;
       ctx.font = '600 13px ui-monospace, SFMono-Regular, Menlo, monospace';
       const pillW = Math.min(pvW - 28, Math.ceil(ctx.measureText(resLabel).width) + 26);
       drawRoundedRect(ctx, pvX + 14, pvY + 14, pillW, 30, 999);
@@ -461,7 +513,7 @@ if (root) {
       ctx.font = '600 18px ui-sans-serif, system-ui, sans-serif';
       ctx.fillText('Pure Black #000000 (OLED Pixels Physically Off)', rx, 198);
 
-      const cleanTitle = currentTitle.length > 52 ? `${currentTitle.slice(0, 51)}…` : currentTitle;
+      const cleanTitle = snapTitle.length > 52 ? `${snapTitle.slice(0, 51)}…` : snapTitle;
       ctx.fillStyle = '#94a3b8';
       ctx.font = '500 15px ui-sans-serif, system-ui, sans-serif';
       ctx.fillText(`${cleanTitle}  ·  ${w}×${h} px`, rx, 228);
@@ -584,7 +636,7 @@ if (root) {
 
       const blob = await new Promise<Blob | null>((res) => out.toBlob(res, 'image/png'));
       if (!blob) throw new Error('Score Card export failed');
-      const stem = sanitizeDownloadFilename(currentName, 'amoled-wallpaper');
+      const stem = sanitizeDownloadFilename(snapName, 'amoled-wallpaper');
       triggerSafeBlobDownload(blob, `${stem}-oled-score-${Math.round(purePct)}pct.png`);
       if (statusEl) {
         statusEl.textContent = `Downloaded 1200×630 Shareable OLED Score Card (${purePct.toFixed(2)}% true black).`;
@@ -593,6 +645,7 @@ if (root) {
     } catch {
       if (statusEl) statusEl.textContent = 'Could not export OLED Score Card PNG. Please try again.';
     } finally {
+      releaseCanvas(previewSnap);
       releaseCanvas(out);
       setExportBusy(false);
     }
@@ -659,9 +712,13 @@ if (root) {
 
   downloadBtn?.addEventListener('click', async () => {
     if (exporting || !currentImage) return;
+    const snapImage = currentImage;
+    const snapName = currentName;
+    const snapThreshold = threshold;
+    const snapSoftFeather = softFeather;
     setExportBusy(true);
-    const w = currentImage.naturalWidth;
-    const h = currentImage.naturalHeight;
+    const w = snapImage.naturalWidth;
+    const h = snapImage.naturalHeight;
     if (statusEl) statusEl.textContent = `Processing full ${w}×${h} lossless PNG…`;
     await yieldToMain();
 
@@ -671,15 +728,17 @@ if (root) {
     try {
       const ctx = off.getContext('2d', { willReadFrequently: true });
       if (!ctx) throw new Error('Canvas unavailable');
-      ctx.drawImage(currentImage, 0, 0, w, h);
+      ctx.drawImage(snapImage, 0, 0, w, h);
       const srcData = ctx.getImageData(0, 0, w, h);
-      const { outRgba, metrics } = applyTrueBlackThreshold(srcData.data, threshold, softFeather);
+      const { outRgba, metrics } = applyTrueBlackThreshold(srcData.data, snapThreshold, snapSoftFeather);
       srcData.data.set(outRgba);
       ctx.putImageData(srcData, 0, 0);
       const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
       if (!blob) throw new Error('Export failed');
-      triggerSafeBlobDownload(blob, `${currentName}-true-black-${Math.round(metrics.trueBlackPct)}pct.png`);
-      updateKpis(metrics, w, h, true);
+      triggerSafeBlobDownload(blob, `${snapName}-true-black-${Math.round(metrics.trueBlackPct)}pct.png`);
+      if (currentImage === snapImage && threshold === snapThreshold && softFeather === snapSoftFeather) {
+        updateKpis(metrics, w, h, true);
+      }
       if (statusEl) {
         statusEl.textContent = `Downloaded ${w}×${h} lossless PNG (${metrics.trueBlackPct.toFixed(2)}% true #000000 black).`;
       }
@@ -697,10 +756,12 @@ if (root) {
   });
 
   window.addEventListener('pagehide', () => {
+    cancelPendingImage();
     window.clearTimeout(measureTimer);
     if (sliderRaf) cancelAnimationFrame(sliderRaf);
     if (idleHandle && typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idleHandle);
     urlManager.revokeAll();
+    revokePendingDownloadUrls();
   });
 
   async function openInitialWallpaper() {

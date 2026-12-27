@@ -1,3 +1,4 @@
+import { fetchSearchIndex } from './shared';
 import { setToolWallpaper } from './tool-wallpaper';
 import {
   buildCatalogColorLinks,
@@ -10,6 +11,7 @@ import {
 import {
   createObjectUrlManager,
   releaseCanvas,
+  revokePendingDownloadUrls,
   sanitizeDownloadFilename,
   sanitizeSafeUrl,
   sanitizeSlugParam,
@@ -54,11 +56,28 @@ if (root) {
   let currentImage: HTMLImageElement | null = null;
   let currentTitle = 'Wallpaper Palette';
   let currentSlug = 'wallpaper-palette';
+  let currentSampleSlug = '';
+  let currentIsLocal = false;
+  let activeImageLoad: HTMLImageElement | null = null;
   let currentPalette: PaletteSwatch[] = [];
   let loadSeq = 0;
   let exporting = false;
   const urlManager = createObjectUrlManager();
   const copyTimers = new WeakMap<HTMLElement, number>();
+
+  const syncPickerPressed = () => {
+    pickBtns.forEach((b) =>
+      b.setAttribute('aria-pressed', String(!currentIsLocal && Boolean(currentSampleSlug) && b.dataset.cpPick === currentSampleSlug)),
+    );
+  };
+
+  const cancelPendingImage = () => {
+    if (!activeImageLoad) return;
+    activeImageLoad.onload = null;
+    activeImageLoad.onerror = null;
+    activeImageLoad.src = '';
+    activeImageLoad = null;
+  };
 
   const flashCopiedBtn = (btn: HTMLButtonElement | null | undefined, copiedText = 'Copied ✓', ms = 1600) => {
     if (!btn) return;
@@ -293,8 +312,9 @@ if (root) {
     }
   };
 
-  const analyzeImage = async (im: HTMLImageElement) => {
+  const analyzeImage = async (im: HTMLImageElement, seq: number): Promise<boolean> => {
     await yieldToMain();
+    if (seq !== loadSeq) return false;
     const maxDim = 160;
     const scale = Math.min(1, maxDim / Math.max(1, im.naturalWidth, im.naturalHeight));
     const sw = Math.max(1, Math.round(im.naturalWidth * scale));
@@ -304,12 +324,14 @@ if (root) {
     off.height = sh;
     try {
       const ctx = off.getContext('2d', { willReadFrequently: true });
-      if (!ctx) return;
+      if (!ctx) return false;
       ctx.drawImage(im, 0, 0, sw, sh);
       const rgba = ctx.getImageData(0, 0, sw, sh).data;
+      if (seq !== loadSeq) return false;
       currentPalette = extractDominantPalette(rgba, 5);
       renderSwatches(currentPalette);
       renderLedAndLinks(currentPalette);
+      return true;
     } finally {
       releaseCanvas(off);
     }
@@ -318,34 +340,55 @@ if (root) {
   const loadSource = (src: string, label: string, slugName: string, isLocal = false) => {
     const safeSrc = sanitizeSafeUrl(src, { allowBlob: isLocal });
     if (!safeSrc) {
+      if (isLocal && src) urlManager.discard(src, 'upload');
+      syncPickerPressed();
       if (statusEl) statusEl.textContent = 'Blocked invalid image URL.';
       return;
     }
     const seq = ++loadSeq;
+    cancelPendingImage();
     if (statusEl) statusEl.textContent = `Analyzing “${label}”…`;
     const im = new Image();
+    activeImageLoad = im;
     im.crossOrigin = 'anonymous';
     im.onload = async () => {
-      if (seq !== loadSeq) return;
+      if (activeImageLoad === im) activeImageLoad = null;
+      if (seq !== loadSeq) {
+        if (isLocal) urlManager.discard(safeSrc, 'upload');
+        return;
+      }
       const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
       if (!dimCheck.ok) {
-        if (isLocal) urlManager.revokeSlot('upload');
+        if (isLocal) urlManager.discard(safeSrc, 'upload');
+        syncPickerPressed();
         if (statusEl) statusEl.textContent = dimCheck.reason;
         return;
       }
       currentImage = im;
+      currentIsLocal = isLocal;
+      currentSampleSlug = isLocal ? '' : slugName;
       setToolWallpaper(isLocal ? undefined : slugName, im.naturalHeight > im.naturalWidth);
       currentTitle = label;
       currentSlug = sanitizeDownloadFilename(slugName, 'palette');
-      if (!isLocal) urlManager.revokeSlot('upload');
+      if (isLocal) urlManager.commit(safeSrc, 'upload');
+      else urlManager.revokeSlot('upload');
+      syncPickerPressed();
       renderPreviewCanvas(im);
-      await analyzeImage(im);
-      if (sourceMetaEl) sourceMetaEl.textContent = `${label} · ${im.naturalWidth}×${im.naturalHeight}`;
-      if (statusEl) statusEl.textContent = 'Here are the 5 main colors. Click any code to copy it.';
+      try {
+        const applied = await analyzeImage(im, seq);
+        if (!applied || seq !== loadSeq) return;
+        if (sourceMetaEl) sourceMetaEl.textContent = `${label} · ${im.naturalWidth}×${im.naturalHeight}`;
+        if (statusEl) statusEl.textContent = 'Here are the 5 main colors. Click any code to copy it.';
+      } catch {
+        if (seq !== loadSeq) return;
+        if (statusEl) statusEl.textContent = 'Could not read image colors. Try uploading a local PNG, JPG, or WebP.';
+      }
     };
     im.onerror = () => {
+      if (activeImageLoad === im) activeImageLoad = null;
+      if (isLocal) urlManager.discard(safeSrc, 'upload');
       if (seq !== loadSeq) return;
-      if (isLocal) urlManager.revokeSlot('upload');
+      syncPickerPressed();
       if (statusEl) statusEl.textContent = 'Could not load image. Try uploading a local PNG, JPG, or WebP.';
     };
     im.src = safeSrc;
@@ -357,16 +400,22 @@ if (root) {
       if (statusEl) statusEl.textContent = check.reason;
       return;
     }
-    const url = urlManager.replace(file, 'upload');
-    pickBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    const url = urlManager.stage(file, 'upload');
     const cleanName = sanitizeDownloadFilename(check.safeName, 'palette');
     loadSource(url, check.safeName, cleanName, true);
   };
 
   const exportPaletteCard = async () => {
     if (!currentImage || currentPalette.length === 0 || exporting) return;
+    const snapImage = currentImage;
+    const snapPalette = currentPalette.map((s) => ({ ...s }));
+    const snapTitle = currentTitle;
+    const snapSlug = currentSlug;
     exporting = true;
-    if (downloadBtn) downloadBtn.disabled = true;
+    if (downloadBtn) {
+      downloadBtn.disabled = true;
+      downloadBtn.setAttribute('aria-busy', 'true');
+    }
     if (statusEl) statusEl.textContent = 'Rendering 1200×630 Palette Card PNG…';
     await yieldToMain();
     const out = document.createElement('canvas');
@@ -384,26 +433,26 @@ if (root) {
       const pad = 32;
       const imgW = 1200 - pad * 2;
       const imgH = 376;
-      const scale = Math.max(imgW / currentImage.naturalWidth, imgH / currentImage.naturalHeight);
+      const scale = Math.max(imgW / snapImage.naturalWidth, imgH / snapImage.naturalHeight);
       const sw = imgW / scale;
       const sh = imgH / scale;
-      const sx = (currentImage.naturalWidth - sw) / 2;
-      const sy = (currentImage.naturalHeight - sh) / 2;
+      const sx = (snapImage.naturalWidth - sw) / 2;
+      const sy = (snapImage.naturalHeight - sh) / 2;
 
       ctx.save();
       ctx.beginPath();
       ctx.roundRect(pad, pad, imgW, imgH, 16);
       ctx.clip();
-      ctx.drawImage(currentImage, sx, sy, sw, sh, pad, pad, imgW, imgH);
+      ctx.drawImage(snapImage, sx, sy, sw, sh, pad, pad, imgW, imgH);
       ctx.restore();
 
       // 5 swatch columns below
       const stripY = pad + imgH + 22;
       const stripH = 148;
       const gap = 14;
-      const colW = (imgW - gap * (currentPalette.length - 1)) / currentPalette.length;
+      const colW = (imgW - gap * (snapPalette.length - 1)) / snapPalette.length;
 
-      currentPalette.forEach((s, i) => {
+      snapPalette.forEach((s, i) => {
         const x = pad + i * (colW + gap);
         ctx.fillStyle = s.hex;
         ctx.beginPath();
@@ -421,20 +470,23 @@ if (root) {
       // Footer caption
       ctx.fillStyle = 'rgba(255,255,255,0.62)';
       ctx.font = '500 14px -apple-system, BlinkMacSystemFont, "Inter Variable", sans-serif';
-      const titleClip = currentTitle.length > 68 ? `${currentTitle.slice(0, 67)}…` : currentTitle;
+      const titleClip = snapTitle.length > 68 ? `${snapTitle.slice(0, 67)}…` : snapTitle;
       ctx.fillText(`${titleClip}  ·  prettyscreens.com/tools/wallpaper-color-palette`, pad, 608);
 
       const blob = await new Promise<Blob | null>((resolve) => out.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('PNG encode failed');
-      triggerSafeBlobDownload(blob, `${currentSlug}-color-palette-card.png`);
-      if (statusEl) statusEl.textContent = `Downloaded ${currentSlug}-color-palette-card.png (1200×630).`;
+      triggerSafeBlobDownload(blob, `${snapSlug}-color-palette-card.png`);
+      if (statusEl) statusEl.textContent = `Downloaded ${snapSlug}-color-palette-card.png (1200×630).`;
       win.whToast?.('Saved Palette Card PNG');
     } catch {
       if (statusEl) statusEl.textContent = 'Could not export palette card. Try again.';
     } finally {
       releaseCanvas(out);
       exporting = false;
-      if (downloadBtn) downloadBtn.disabled = false;
+      if (downloadBtn) {
+        downloadBtn.disabled = false;
+        downloadBtn.setAttribute('aria-busy', 'false');
+      }
     }
   };
 
@@ -483,6 +535,12 @@ if (root) {
     void exportPaletteCard();
   });
 
+  window.addEventListener('pagehide', () => {
+    cancelPendingImage();
+    urlManager.revokeAll();
+    revokePendingDownloadUrls();
+  });
+
   const init = async () => {
     const bgParam = sanitizeSlugParam(new URLSearchParams(window.location.search).get('bg'));
     if (bgParam) {
@@ -493,21 +551,19 @@ if (root) {
         return;
       }
       try {
-        const idxUrl = document.documentElement.dataset.searchIndex || '/search-index.json';
-        const res = await fetch(idxUrl);
-        if (res.ok) {
-          const items: ColorPaletteBgIndexItem[] = await res.json();
-          const resolved = resolveColorPaletteBgFromIndex(bgParam, items);
-          if (resolved) {
-            pickBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
-            loadSource(resolved.full, resolved.title, resolved.slug, false);
-            return;
-          }
+        const items: ColorPaletteBgIndexItem[] = await fetchSearchIndex();
+        if (loadSeq !== 0) return;
+        const resolved = resolveColorPaletteBgFromIndex(bgParam, items);
+        if (resolved) {
+          pickBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+          loadSource(resolved.full, resolved.title, resolved.slug, false);
+          return;
         }
       } catch {
         // Fallback to default sample
       }
     }
+    if (loadSeq !== 0) return;
     if (samples[0]) {
       loadSource(samples[0].full, samples[0].title, samples[0].slug, false);
     }

@@ -13,6 +13,9 @@ import {
 } from '../lib/vision-board';
 import {
   createObjectUrlManager,
+  releaseCanvas,
+  revokePendingDownloadUrls,
+  triggerSafeBlobDownload,
   validateDecodedImageDimensions,
   validateLocalImageFile,
   yieldToMain,
@@ -88,6 +91,7 @@ if (root) {
   let selectedSlot = 0;
   let exporting = false;
   let renderSeq = 0;
+  let boardEpoch = 0;
 
   const imageCache = new Map<string, Promise<HTMLImageElement>>();
   const urlManager = createObjectUrlManager();
@@ -207,17 +211,51 @@ if (root) {
     ctx.restore();
   };
 
-  const renderBoard = async (target: HTMLCanvasElement, targetW: number, targetH: number, isExport: boolean): Promise<boolean> => {
+  interface BoardSnapshot {
+    fmt: (typeof VISION_FORMATS)[number];
+    tileCount: VisionLayoutCount;
+    gapPx: number;
+    radiusPx: number;
+    bgId: VisionBgId;
+    fontId: VisionFontId;
+    titleText: string;
+    slots: SlotItem[];
+    preloaded?: Array<Promise<HTMLImageElement> | undefined>;
+  }
+
+  const takeBoardSnapshot = (captureCached = false): BoardSnapshot => {
+    const active = slots.slice(0, tileCount).map((s) => ({ ...s }));
+    return {
+      fmt: getFormat(),
+      tileCount,
+      gapPx,
+      radiusPx,
+      bgId,
+      fontId,
+      titleText,
+      slots: active,
+      preloaded: captureCached ? active.map((s) => imageCache.get(s.src)) : undefined,
+    };
+  };
+
+  const renderBoard = async (
+    target: HTMLCanvasElement,
+    targetW: number,
+    targetH: number,
+    isExport: boolean,
+    snapshot?: BoardSnapshot,
+  ): Promise<boolean> => {
     const seq = isExport ? renderSeq : ++renderSeq;
-    const fmt = getFormat();
-    const bgSpec = VISION_BACKGROUNDS[bgId];
-    const cleanTitle = sanitizeYearTitle(titleText);
+    const snap = snapshot ?? takeBoardSnapshot();
+    const fmt = snap.fmt;
+    const bgSpec = VISION_BACKGROUNDS[snap.bgId];
+    const cleanTitle = sanitizeYearTitle(snap.titleText);
     const geom = computeVisionGridCells({
       width: targetW,
       height: targetH,
-      count: tileCount,
-      gapPx,
-      radiusPx,
+      count: snap.tileCount,
+      gapPx: snap.gapPx,
+      radiusPx: snap.radiusPx,
       hasTitle: Boolean(cleanTitle),
       clockSafePadding: fmt.orientation === 'portrait',
     });
@@ -227,10 +265,12 @@ if (root) {
       document.fonts.load('600 40px "Inter Variable"'),
     ]).catch(() => {});
 
-    const activeSlots = slots.slice(0, tileCount);
+    const activeSlots = snap.slots.slice(0, snap.tileCount);
     const loaded = await Promise.all(
-      activeSlots.map((slot) =>
-        loadImage(isExport ? slot.src : slot.thumb || slot.src)
+      activeSlots.map((slot, idx) =>
+        (isExport && snap.preloaded?.[idx]
+          ? snap.preloaded[idx]!
+          : loadImage(isExport ? slot.src : slot.thumb || slot.src))
           .catch(() => loadImage(slot.src))
           .catch(() => null),
       ),
@@ -251,7 +291,7 @@ if (root) {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.font =
-        fontId === 'serif'
+        snap.fontId === 'serif'
           ? `400 ${geom.titleAnchor.fontSize}px "Instrument Serif", Georgia, serif`
           : `700 ${Math.round(geom.titleAnchor.fontSize * 0.78)}px "Inter Variable", system-ui, sans-serif`;
       ctx.fillText(cleanTitle, geom.titleAnchor.x, geom.titleAnchor.y);
@@ -286,7 +326,7 @@ if (root) {
     }
 
     if (!isExport && showSafeZone) {
-      drawSafeZoneOverlay(ctx, targetW, targetH, fmt.orientation, bgId === 'paper');
+      drawSafeZoneOverlay(ctx, targetW, targetH, fmt.orientation, snap.bgId === 'paper');
     }
 
     return true;
@@ -349,12 +389,20 @@ if (root) {
     }
     let idx = selectedSlot;
     let added = 0;
+    const epoch = boardEpoch;
     for (const { file, safeName } of valid) {
+      if (epoch !== boardEpoch) break;
       const prevSlot = slots[idx];
       const slotKey = `slot-${idx}`;
-      const url = urlManager.replace(file, slotKey);
+      const url = urlManager.stage(file, slotKey);
       try {
         await loadImage(url);
+        if (epoch !== boardEpoch) {
+          urlManager.discard(url, slotKey);
+          imageCache.delete(url);
+          break;
+        }
+        urlManager.commit(url, slotKey);
         if (prevSlot?.kind === 'upload') imageCache.delete(prevSlot.src);
         slots[idx] = {
           kind: 'upload',
@@ -366,7 +414,7 @@ if (root) {
         added++;
         idx = (idx + 1) % tileCount;
       } catch (err) {
-        urlManager.revokeSlot(slotKey);
+        urlManager.discard(url, slotKey);
         imageCache.delete(url);
         rejectedCount++;
         if (!firstReject) {
@@ -374,6 +422,7 @@ if (root) {
         }
       }
     }
+    if (epoch !== boardEpoch) return;
     selectedSlot = idx;
     if (statusEl) {
       if (!added) {
@@ -507,6 +556,7 @@ if (root) {
     b.addEventListener('click', () => {
       const preset = presets.find((p) => p.id === b.dataset.vbPreset);
       if (!preset) return;
+      boardEpoch++;
       presetBtns.forEach((other) => other.setAttribute('aria-pressed', String(other === b)));
       revokeAllUploads();
       slots = buildDefaultSlots(preset);
@@ -521,6 +571,7 @@ if (root) {
   );
 
   shuffleBtn?.addEventListener('click', () => {
+    boardEpoch++;
     const pool = [...catalog];
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -550,38 +601,34 @@ if (root) {
 
   downloadBtn?.addEventListener('click', async () => {
     if (exporting) return;
+    const snap = takeBoardSnapshot(true);
+    const fmt = snap.fmt;
     exporting = true;
     downloadBtn.disabled = true;
-    const fmt = getFormat();
+    downloadBtn.setAttribute('aria-busy', 'true');
     if (statusEl) statusEl.textContent = `Rendering full ${fmt.width}×${fmt.height} PNG…`;
     const off = document.createElement('canvas');
     try {
       await yieldToMain();
-      await renderBoard(off, fmt.width, fmt.height, true);
+      await renderBoard(off, fmt.width, fmt.height, true, snap);
       const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
       if (!blob) throw new Error('Export failed');
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `prettyscreens-vision-board-2027-${fmt.width}x${fmt.height}.png`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      triggerSafeBlobDownload(blob, `prettyscreens-vision-board-2027-${fmt.width}x${fmt.height}.png`, 4000);
       if (statusEl) statusEl.textContent = `Downloaded ${fmt.width}×${fmt.height} PNG — zero watermarks.`;
       win.whToast?.('Vision board PNG downloaded');
     } catch {
       if (statusEl) statusEl.textContent = 'Could not export PNG. Try again or pick another photo.';
     } finally {
-      off.width = 0;
-      off.height = 0;
+      releaseCanvas(off);
       exporting = false;
       downloadBtn.disabled = false;
+      downloadBtn.setAttribute('aria-busy', 'false');
     }
   });
 
   window.addEventListener('pagehide', () => {
     urlManager.revokeAll();
+    revokePendingDownloadUrls();
   });
 
   syncUi();
