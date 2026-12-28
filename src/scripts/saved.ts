@@ -1,8 +1,25 @@
 import { savedPicks } from '../lib/saved-picks.mjs';
-import { MAX_SHARED_SLUGS, buildSavedShareLink, isValidFolderName, mergeImportedFolders } from '../lib/saved-utils';
-import { releaseCanvas, revokePendingDownloadUrls, triggerSafeBlobDownload } from '../lib/tool-hardening';
+import {
+  MAX_IMPORT_BYTES,
+  MAX_SHARED_SLUGS,
+  buildSavedShareLink,
+  formatTasteCardFooter,
+  isValidFolderName,
+  mergeImportedFolders,
+  parseSavedImportJson,
+  sanitizeStoredFolders,
+} from '../lib/saved-utils';
+import {
+  releaseCanvas,
+  revokePendingDownloadUrls,
+  sanitizeSafeUrl,
+  triggerSafeBlobDownload,
+  validateDecodedImageDimensions,
+  yieldToMain,
+} from '../lib/tool-hardening';
+import { computeCenterCoverCrop } from '../lib/wallpaper-preview';
 import { createComparison } from './compare';
-import { FOLDERS_KEY, RECENT_KEY, SAVED_KEY, escHtml, getSearchIndexUrl, readStringList, safeHex, type SearchIndexItem } from './shared';
+import { FOLDERS_KEY, RECENT_KEY, SAVED_KEY, escHtml, fetchSearchIndex, readStringList, safeHex, type SearchIndexItem } from './shared';
 import { isExcludedFromHome, isMangaInkWallpaper, isMotivationItem } from '../lib/wallpaper-predicates.mjs';
 
 // CSS columns fill top to bottom, so mixed phone/desktop shapes can leave one column far shorter.
@@ -49,26 +66,37 @@ const actionsEl = document.getElementById('saved-actions');
 const moreMenu = document.getElementById('saved-more') as HTMLDetailsElement | null;
 
 if (grid && status && emptyEl) {
-  const compare = createComparison(document.querySelector<HTMLDetailsElement>('#compare')!);
+  const compareEl = document.querySelector<HTMLDetailsElement>('#compare');
+  const compare = compareEl ? createComparison(compareEl) : () => {};
   let activeOrient = 'all';
   let activeFolder = 'all';
   let searchQuery = '';
 
   const readFolders = (): Record<string, string[]> => {
     try {
-      const parsed = JSON.parse(localStorage.getItem(FOLDERS_KEY) || '{}');
-      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-        ? (parsed as Record<string, string[]>)
-        : {};
+      const parsed: unknown = JSON.parse(localStorage.getItem(FOLDERS_KEY) || '{}');
+      return sanitizeStoredFolders(parsed);
     } catch {
       return {};
     }
   };
 
-  const saveFolders = (obj: Record<string, string[]>) => {
+  const saveFolders = (obj: Record<string, string[]>): boolean => {
     try {
       localStorage.setItem(FOLDERS_KEY, JSON.stringify(obj));
-    } catch {}
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const saveStringList = (key: string, list: string[]): boolean => {
+    try {
+      localStorage.setItem(key, JSON.stringify(list));
+      return true;
+    } catch {
+      return false;
+    }
   };
 
   const parseSharedSlugs = (): string[] => {
@@ -101,24 +129,9 @@ if (grid && status && emptyEl) {
   let activeSharedSlugs: string[] = [];
   let renderSeq = 0;
 
-  let indexPromise: Promise<SearchIndexItem[]> | null = null;
-  const loadIndex = () => {
-    if (!indexPromise) {
-      indexPromise = fetch(getSearchIndexUrl())
-        .then((r) => {
-          if (!r.ok) throw new Error('Failed to load index');
-          return r.json() as Promise<SearchIndexItem[]>;
-        })
-        .catch((err) => {
-          indexPromise = null;
-          throw err;
-        });
-    }
-    return indexPromise;
-  };
-
   const cardHtml = (item: SearchIndexItem, isSaved: boolean, allowFolderAssign = false) => {
-    const thumbH = Math.round((600 * item.height) / item.width);
+    const thumbH = Math.round((600 * item.height) / Math.max(1, item.width));
+    const safeThumb = sanitizeSafeUrl(item.thumb);
     const badge = item.tier ? `<span class="badge badge-res">${escHtml(item.tier)}</span>` : '';
     const folderBtn = allowFolderAssign
       ? `<button type="button" class="card-folder-btn" data-assign-folder="${escHtml(item.slug)}" aria-label="Add ${escHtml(item.title)} to folder" title="Add to folder">+</button>`
@@ -126,7 +139,7 @@ if (grid && status && emptyEl) {
     return `
       <article class="card" style="background:${safeHex(item.color)}">
         <a class="card-link" href="/wallpaper/${encodeURIComponent(item.slug)}/" aria-label="${escHtml(item.title)}">
-          <img src="${escHtml(item.thumb)}" alt="${escHtml(item.title)}" width="600" height="${thumbH}" loading="lazy" decoding="async" />
+          <img src="${escHtml(safeThumb)}" alt="${escHtml(item.title)}" width="600" height="${thumbH}" loading="lazy" decoding="async" />
           <span class="card-badges" aria-hidden="true">${badge}</span>
           <span class="card-overlay">
             <span class="card-title">${escHtml(item.title)}</span>
@@ -200,7 +213,7 @@ if (grid && status && emptyEl) {
 
     let all: SearchIndexItem[] = [];
     try {
-      all = await loadIndex();
+      all = await fetchSearchIndex();
     } catch {
       if (seq !== renderSeq) return;
       status.textContent = 'Could not load your saved wallpapers right now. Please refresh and try again.';
@@ -344,7 +357,10 @@ if (grid && status && emptyEl) {
     }
     const folders = readFolders();
     if (!Object.prototype.hasOwnProperty.call(folders, name)) folders[name] = [];
-    saveFolders(folders);
+    if (!saveFolders(folders)) {
+      window.whToast?.('Could not save folder to browser storage');
+      return;
+    }
     activeFolder = name;
     window.whToast?.(`Created folder "${name}"`);
     void render();
@@ -382,21 +398,35 @@ if (grid && status && emptyEl) {
     const list = Object.prototype.hasOwnProperty.call(folders, targetName) && Array.isArray(folders[targetName]) ? folders[targetName] : [];
     if (!list.includes(slug)) list.unshift(slug);
     folders[targetName] = list;
-    saveFolders(folders);
+    if (!saveFolders(folders)) {
+      window.whToast?.('Could not save folder to browser storage');
+      return;
+    }
     window.whToast?.(`Added to "${targetName}"`);
     void render();
   });
 
   // Export & Import JSON
   exportJsonBtn?.addEventListener('click', () => {
-    const payload = {
-      version: 1,
-      saved: readStringList(SAVED_KEY),
-      folders: readFolders(),
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    triggerSafeBlobDownload(blob, 'prettyscreens-saved.json');
-    window.whToast?.('Exported saved list (.json)');
+    const btn = exportJsonBtn as HTMLButtonElement;
+    if (btn.disabled) return;
+    btn.disabled = true;
+    btn.setAttribute('aria-busy', 'true');
+    try {
+      const payload = {
+        version: 1,
+        saved: readStringList(SAVED_KEY),
+        folders: readFolders(),
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      triggerSafeBlobDownload(blob, 'prettyscreens-saved.json');
+      window.whToast?.('Exported saved list (.json)');
+    } catch {
+      window.whToast?.('Could not export saved list');
+    } finally {
+      btn.disabled = false;
+      btn.setAttribute('aria-busy', 'false');
+    }
   });
 
   importJsonBtn?.addEventListener('click', () => importFileInput?.click());
@@ -416,23 +446,27 @@ if (grid && status && emptyEl) {
     const file = importFileInput.files?.[0];
     if (!file) return;
     try {
+      if (file.size > MAX_IMPORT_BYTES) {
+        window.whToast?.('Saved JSON file is too large');
+        return;
+      }
       const text = await file.text();
-      if (text.length > 100000) throw new Error('Too large');
-      const parsed: unknown = JSON.parse(text);
-      const parsedObj = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : null;
-      const incoming = Array.isArray(parsed) ? parsed : Array.isArray(parsedObj?.saved) ? parsedObj.saved : [];
-      const clean = incoming
-        .filter((s): s is string => typeof s === 'string' && /^[a-z0-9-]+$/i.test(s))
-        .slice(0, 200);
-      if (clean.length === 0) throw new Error('Empty');
-      const merged = Array.from(new Set([...clean, ...readStringList(SAVED_KEY)]));
-      localStorage.setItem(SAVED_KEY, JSON.stringify(merged));
-      if (parsedObj?.folders && typeof parsedObj.folders === 'object' && !Array.isArray(parsedObj.folders)) {
-        const mergedFolders = mergeImportedFolders(readFolders(), parsedObj.folders as Record<string, unknown>);
+      const parsed = parseSavedImportJson(text);
+      if (!parsed) {
+        window.whToast?.('Invalid Saved JSON file');
+        return;
+      }
+      const merged = Array.from(new Set([...parsed.saved, ...readStringList(SAVED_KEY)]));
+      if (!saveStringList(SAVED_KEY, merged)) {
+        window.whToast?.('Could not save imported list to browser storage');
+        return;
+      }
+      if (parsed.folders) {
+        const mergedFolders = mergeImportedFolders(readFolders(), parsed.folders);
         saveFolders(mergedFolders);
       }
       window.dispatchEvent(new Event('wh-saved-updated'));
-      window.whToast?.(`Imported ${clean.length} saved wallpapers`);
+      window.whToast?.(`Imported ${parsed.saved.length} saved wallpapers`);
       void render();
     } catch {
       window.whToast?.('Invalid Saved JSON file');
@@ -464,9 +498,10 @@ if (grid && status && emptyEl) {
     const current = readStringList(SAVED_KEY);
     const merged = Array.from(new Set([...activeSharedSlugs, ...current]));
     const addedCount = merged.length - current.length;
-    try {
-      localStorage.setItem(SAVED_KEY, JSON.stringify(merged));
-    } catch {}
+    if (!saveStringList(SAVED_KEY, merged)) {
+      window.whToast?.('Could not save to browser storage');
+      return;
+    }
     clearSharedHash();
     window.dispatchEvent(new Event('wh-saved-updated'));
     window.whToast?.(
@@ -507,74 +542,93 @@ if (grid && status && emptyEl) {
     if (tasteCardBtn) tasteCardBtn.hidden = readStringList(SAVED_KEY).length === 0;
   };
   tasteCardBtn?.addEventListener('click', async () => {
-    const slugs = readStringList(SAVED_KEY).slice(0, 4);
+    if (tasteCardBtn.disabled) return;
+    const allSaved = readStringList(SAVED_KEY);
+    const totalSaved = allSaved.length;
+    const slugs = allSaved.slice(0, 4);
     if (!slugs.length) return;
     tasteCardBtn.disabled = true;
+    tasteCardBtn.setAttribute('aria-busy', 'true');
+    let canvas: HTMLCanvasElement | null = null;
     try {
-      const all = await loadIndex();
+      await yieldToMain();
+      const all = await fetchSearchIndex();
       const bySlug = new Map(all.map((w) => [w.slug, w]));
-      const picks = slugs.map((s) => bySlug.get(s)).filter((w): w is SearchIndexItem => Boolean(w));
-      if (!picks.length) return;
-      const canvas = document.createElement('canvas');
+      const cardPicks = slugs.map((s) => bySlug.get(s)).filter((w): w is SearchIndexItem => Boolean(w));
+      if (!cardPicks.length) return;
+      canvas = document.createElement('canvas');
       canvas.width = 1200;
       canvas.height = 630;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
       ctx.fillStyle = '#0b0b0c';
       ctx.fillRect(0, 0, 1200, 630);
-      const loadIm = (src: string) =>
+      const loadIm = (rawSrc: string) =>
         new Promise<HTMLImageElement | null>((res) => {
+          const src = sanitizeSafeUrl(rawSrc);
+          if (!src) {
+            res(null);
+            return;
+          }
           const im = new Image();
           im.crossOrigin = 'anonymous';
-          im.onload = () => res(im);
-          im.onerror = () => res(null);
+          im.decoding = 'async';
+          im.onload = () => {
+            const dim = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
+            if (!dim.ok) {
+              im.src = '';
+              res(null);
+              return;
+            }
+            res(im);
+          };
+          im.onerror = () => {
+            im.src = '';
+            res(null);
+          };
           im.src = src;
         });
-      const imgs = await Promise.all(picks.map((p) => loadIm(p.thumb)));
-      const cols = Math.min(4, picks.length);
+      const imgs = await Promise.all(cardPicks.map((p) => loadIm(p.thumb)));
+      if (imgs.every((im) => !im)) {
+        window.whToast?.('Could not load thumbnails for Taste Card');
+        return;
+      }
+      const cols = Math.min(4, cardPicks.length);
       const tileW = Math.floor((1120 - (cols - 1) * 16) / cols);
       imgs.forEach((im, i) => {
         const x = 40 + i * (tileW + 16);
-        ctx.fillStyle = picks[i].color || '#181818';
+        const tileColor = safeHex(cardPicks[i].color);
+        ctx.fillStyle = tileColor;
         ctx.fillRect(x, 100, tileW, 380);
         if (im && im.naturalWidth && im.naturalHeight) {
-          const srcRatio = im.naturalWidth / im.naturalHeight;
-          const dstRatio = tileW / 380;
-          let sx = 0;
-          let sy = 0;
-          let sw = im.naturalWidth;
-          let sh = im.naturalHeight;
-          if (srcRatio > dstRatio) {
-            sw = im.naturalHeight * dstRatio;
-            sx = (im.naturalWidth - sw) / 2;
-          } else {
-            sh = im.naturalWidth / dstRatio;
-            sy = (im.naturalHeight - sh) / 2;
-          }
-          ctx.drawImage(im, sx, sy, sw, sh, x, 100, tileW, 380);
+          const crop = computeCenterCoverCrop(im.naturalWidth, im.naturalHeight, tileW, 380);
+          ctx.drawImage(im, crop.sx, crop.sy, crop.sw, crop.sh, x, 100, tileW, 380);
         }
-        ctx.fillStyle = picks[i].color || '#181818';
+        ctx.fillStyle = tileColor;
         ctx.fillRect(x, 496, 28, 28);
         ctx.fillStyle = '#d4d4d8';
         ctx.font = '600 18px ui-monospace, monospace';
-        ctx.fillText((picks[i].color || '#181818').toUpperCase(), x + 38, 517);
+        ctx.fillText(tileColor.toUpperCase(), x + 38, 517);
       });
       ctx.fillStyle = '#ffffff';
       ctx.font = '700 32px system-ui, sans-serif';
       ctx.fillText('My PrettyScreens Taste Card', 40, 62);
       ctx.fillStyle = '#a1a1aa';
       ctx.font = '500 18px system-ui, sans-serif';
-      ctx.fillText(`${readStringList(SAVED_KEY).length} saved wallpapers · prettyscreens.com`, 40, 585);
-      const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/png'));
-      if (blob) {
-        triggerSafeBlobDownload(blob, 'prettyscreens-taste-card.png');
-        window.whToast?.('Downloaded your taste card');
+      ctx.fillText(formatTasteCardFooter(totalSaved), 40, 585);
+      const blob = await new Promise<Blob | null>((res) => canvas!.toBlob(res, 'image/png'));
+      if (!blob) {
+        window.whToast?.('Could not generate Taste Card');
+        return;
       }
-      releaseCanvas(canvas);
+      triggerSafeBlobDownload(blob, 'prettyscreens-taste-card.png');
+      window.whToast?.('Downloaded your taste card');
     } catch {
       window.whToast?.('Could not generate Taste Card');
     } finally {
+      releaseCanvas(canvas);
       tasteCardBtn.disabled = false;
+      tasteCardBtn.setAttribute('aria-busy', 'false');
     }
   });
 

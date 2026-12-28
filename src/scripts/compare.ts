@@ -1,4 +1,5 @@
 import { COMPARE_FORMATS, comparisonHash, previewTone, resolveComparison, retainedPercent, type PreviewTone } from '../lib/comparison';
+import { sanitizeSafeUrl } from '../lib/tool-hardening';
 import type { SearchIndexItem } from './shared';
 
 type Photo = SearchIndexItem;
@@ -41,15 +42,18 @@ export function createComparison(root: HTMLDetailsElement) {
       const photo = photos.get(select.value);
       if (!photo) continue;
       if (image.dataset.slug !== photo.slug) {
+        const safeThumb = sanitizeSafeUrl(photo.thumb);
+        const safePreview = sanitizeSafeUrl(photo.thumb.replace(/thumb\.webp$/, 'preview.webp')) || safeThumb;
         image.dataset.slug = photo.slug;
         image.alt = photo.title;
         image.width = photo.width;
         image.height = photo.height;
         image.onerror = () => {
-          if (image.getAttribute('src') !== photo.thumb) image.src = photo.thumb;
+          if (image.dataset.slug !== photo.slug) return;
+          if (safeThumb && image.getAttribute('src') !== safeThumb) image.src = safeThumb;
           else message.textContent = 'Could not load a preview. Choose another wallpaper or try again.';
         };
-        image.src = photo.thumb.replace(/thumb\.webp$/, 'preview.webp');
+        if (safePreview) image.src = safePreview;
       }
       stats.textContent = `${photo.width}×${photo.height} · ${retainedPercent(photo, target)}% visible`;
       link.href = '/wallpaper/' + encodeURIComponent(photo.slug) + '/';

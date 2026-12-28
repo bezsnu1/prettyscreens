@@ -3,6 +3,7 @@ import { closestSearches, countLabel, loadSearchBundle, matchAutocomplete, relat
 import { SAVED_KEY, escHtml, readStringList, safeHex, visitorScreen, type SearchIndexItem } from './shared';
 import { isExcludedFromHome, isMangaInkWallpaper, isMotivationItem } from '../lib/wallpaper-predicates.mjs';
 import { bestPaletteDeltaE, DEFAULT_HEX_MAX_DELTA_E, normalizeHex } from '../lib/color-match';
+import { sanitizeSafeUrl } from '../lib/tool-hardening';
 
 const RECENT_SEARCH_KEY = 'wh_recent_searches_v1';
 const DEBOUNCE_MS = 90;
@@ -302,6 +303,16 @@ if (form && input && status && results) {
     void runSearch();
   };
 
+  /** Rapid continuous inputs (typing or dragging the color picker) coalesce into one history step. */
+  const applyDebouncedStep = () => {
+    syncControlUi();
+    if (inputDebounce) clearTimeout(inputDebounce);
+    inputDebounce = setTimeout(() => {
+      syncUrl(true);
+      void runSearch();
+    }, DEBOUNCE_MS);
+  };
+
   const readStateFromUrl = () => {
     const params = new URLSearchParams(window.location.search);
     input.value = params.get('q') || '';
@@ -343,16 +354,21 @@ if (form && input && status && results) {
     const savedSet = new Set(readStringList(SAVED_KEY));
     return items
       .map((item) => {
-        const thumbH = Math.round((600 * item.height) / item.width);
+        const safeWidth = Math.max(1, item.width);
+        const thumbH = Math.round((600 * item.height) / safeWidth);
         const badge =
           (item.tier ? `<span class="badge badge-res">${escHtml(item.tier)}</span>` : '') +
           (item.oled && item.oled >= 45 ? `<span class="badge badge-oled">${item.oled}% OLED</span>` : '');
         const isSaved = savedSet.has(item.slug);
-        const dlHref = item.dl ? item.thumb.replace(/thumb\.webp$/, item.dl) : item.thumb.replace(/thumb\.webp$/, 'preview.webp');
+        const safeThumb = sanitizeSafeUrl(item.thumb);
+        const safePreview = sanitizeSafeUrl(item.thumb.replace(/thumb\.webp$/, 'preview.webp')) || safeThumb;
+        const dlHref =
+          sanitizeSafeUrl(item.dl ? item.thumb.replace(/thumb\.webp$/, item.dl) : item.thumb.replace(/thumb\.webp$/, 'preview.webp')) ||
+          safePreview;
         return `
-          <article class="card" style="background:${safeHex(item.color)};--r:${Math.ceil((200 * item.height) / item.width)}">
+          <article class="card" style="background:${safeHex(item.color)};--r:${Math.ceil((200 * item.height) / safeWidth)}">
             <a class="card-link" href="/wallpaper/${encodeURIComponent(item.slug)}/" aria-label="${escHtml(item.title)}">
-              <img class="card-img" src="${escHtml(item.thumb)}" alt="${escHtml(item.title)}" width="600" height="${thumbH}" loading="lazy" decoding="async" />
+              <img class="card-img" src="${escHtml(safeThumb)}" alt="${escHtml(item.title)}" width="600" height="${thumbH}" loading="lazy" decoding="async" />
               <span class="card-badges" aria-hidden="true">${badge}</span>
               <span class="card-overlay">
                 <span class="card-title">${escHtml(item.title)}</span>
@@ -365,7 +381,7 @@ if (form && input && status && results) {
               data-quick-preview
               data-qp-slug="${escHtml(item.slug)}"
               data-qp-color="${escHtml(safeHex(item.color).slice(1))}"
-              data-qp-src="${escHtml(item.thumb.replace(/thumb\.webp$/, 'preview.webp'))}"
+              data-qp-src="${escHtml(safePreview)}"
               data-qp-title="${escHtml(item.title)}"
               data-qp-url="/wallpaper/${encodeURIComponent(item.slug)}/"
               data-qp-dl="${escHtml(dlHref)}"
@@ -488,9 +504,10 @@ if (form && input && status && results) {
     const query = input.value.trim();
     renderActiveFilters();
     const related = relatedLink(query);
+    const safeRelatedHref = related ? sanitizeSafeUrl(related.href) : '';
     if (relatedWrap) {
-      relatedWrap.hidden = !related;
-      relatedWrap.innerHTML = related ? `<a href="${related.href}">${escHtml(related.label)} →</a>` : '';
+      relatedWrap.hidden = !related || !safeRelatedHref;
+      relatedWrap.innerHTML = related && safeRelatedHref ? `<a href="${escHtml(safeRelatedHref)}">${escHtml(related.label)} →</a>` : '';
     }
 
     try {
@@ -532,6 +549,8 @@ if (form && input && status && results) {
       status.textContent = 'Search could not load. Check your connection and press Search to try again.';
       results.innerHTML = '';
       pending = [];
+      if (acWrap) acWrap.hidden = true;
+      if (acChips) acChips.innerHTML = '';
       if (moreWrap) moreWrap.hidden = true;
       if (emptyBox) emptyBox.hidden = true;
     }
@@ -648,11 +667,12 @@ if (form && input && status && results) {
     });
   });
 
-  const setSearchHex = (raw: string) => {
+  const setSearchHex = (raw: string, debounced = false) => {
     const norm = normalizeHex(raw) || '';
     if (norm === activeHex) return;
     activeHex = norm;
-    applyStep();
+    if (debounced) applyDebouncedStep();
+    else applyStep();
   };
   hexPresetBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -660,13 +680,13 @@ if (form && input && status && results) {
       setSearchHex(target === activeHex ? '' : target);
     });
   });
-  hexPicker?.addEventListener('input', () => setSearchHex(hexPicker.value));
+  hexPicker?.addEventListener('input', () => setSearchHex(hexPicker.value, true));
   hexInput?.addEventListener('input', () => {
     const raw = hexInput.value.trim();
-    if (!raw) setSearchHex('');
+    if (!raw) setSearchHex('', true);
     else {
       const norm = normalizeHex(raw);
-      if (norm) setSearchHex(norm);
+      if (norm) setSearchHex(norm, true);
     }
   });
   hexClearBtn?.addEventListener('click', () => setSearchHex(''));
@@ -709,6 +729,10 @@ if (form && input && status && results) {
       // On touch screens focus would open the keyboard over the results.
       if (!window.matchMedia('(pointer: coarse)').matches) input.focus();
     });
+  });
+
+  window.addEventListener('pagehide', () => {
+    if (inputDebounce) clearTimeout(inputDebounce);
   });
 
   window.addEventListener('popstate', () => {
