@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import qrcode from 'qrcode-generator';
 import Ad from '../Ad.astro';
 import { img } from '../../lib/utils';
+import { assessDownloadScale } from '../../lib/wallpaper-preview';
 import { SITE } from '../../site.config.mjs';
 
 interface DownloadOption {
@@ -35,14 +36,15 @@ const makerRel = makerHref.includes('?') ? 'nofollow' : undefined;
 
 // Size picker grouped by device (owner 2026-12-05: "dual monitor and so on", simple for everyone).
 // Original files download as they are; the other sizes are cropped in the browser from the largest file.
-const src = [...downloads].sort((x, y) => y.width * y.height - x.width * x.height)[0];
+const src =
+  downloads.find((dl) => img(dl.file) === fullUrl) ??
+  [...downloads].sort((x, y) => y.width * y.height - x.width * x.height)[0];
 const portrait = src.height > src.width;
 const srcRatio = src.width / Math.max(1, src.height);
 const isTripleSource = !portrait && srcRatio >= 4.4;
 const canSplitMulti = !isQuote && !portrait && (src.width >= 3840 || srcRatio >= 2.0);
 const splitHref = `${isTripleSource ? '/tools/triple-monitor-splitter/' : '/tools/dual-monitor-splitter/'}?bg=${encodeURIComponent(slug)}`;
 const calendarHref = `/calendar/?bg=${encodeURIComponent(slug)}`;
-const isSoft = (w: number, h: number) => Math.max(w / src.width, h / src.height) > 1.15;
 const friendly = (label: string) =>
   portrait
     ? /phone|iphone|android/i.test(label)
@@ -88,11 +90,19 @@ const CROPS_MOBILE = [
 const crops = portrait ? CROPS_MOBILE : [...CROPS_DESKTOP, ...CROPS_MOBILE];
 const cropOpt = (c: { v: string; name: string }) => {
   const [w, h] = c.v.split('x').map(Number);
-  return { value: `crop:${c.v}`, name: c.name, dims: `${w}×${h}`, soft: isSoft(w, h) };
+  return { value: `crop:${c.v}`, name: c.name, dims: `${w}×${h}`, badge: assessDownloadScale(src.width, src.height, w, h).badge };
 };
-const originals = downloads.map((dl, i) => ({ value: `dl:${i}`, name: friendly(dl.label), dims: `${dl.width}×${dl.height}${dl.sizeText ? ` · ${dl.sizeText}` : ''}`, soft: false }));
+const originals = downloads.map((dl, i) => ({
+  value: `dl:${i}`,
+  name: friendly(dl.label),
+  dims: `${dl.width}×${dl.height}${dl.sizeText ? ` · ${dl.sizeText}` : ''}`,
+  badge: null as 'softer' | 'enlarged' | null,
+}));
 const groups = [
-  { name: 'Your screen', opts: [{ value: 'crop:auto', name: 'Fit my screen exactly', dims: 'Cut to this device', soft: false }] },
+  {
+    name: 'Your screen',
+    opts: [{ value: 'crop:auto', name: 'Fit my screen exactly', dims: 'Cut to this device', badge: null as 'softer' | 'enlarged' | null }],
+  },
   ...(portrait
     ? [
         { name: 'Phone', opts: [...originals, ...CROPS_MOBILE.filter((c) => !downloads.some((dl) => `${dl.width}x${dl.height}` === c.v)).map(cropOpt)] },
@@ -127,12 +137,14 @@ if (portrait) {
     download
     data-dl-trigger
     data-src={fullUrl}
+    data-src-w={src.width}
+    data-src-h={src.height}
     data-slug={slug}
   >
     <span class="btn-label">Download</span>
     <span class="btn-dim" id="wp-dl-dim">{downloads[0].width}×{downloads[0].height}{downloads[0].sizeText ? ` · ${downloads[0].sizeText}` : ''}</span>
   </a>
-  <p class="wp-dl-hint muted" id="best-screen-hint" hidden></p>
+  <p class="wp-dl-hint muted" id="best-screen-hint" aria-live="polite" hidden></p>
   <details class="dl-more" id="dl-more">
     <summary>
       <span>More sizes</span>
@@ -146,7 +158,7 @@ if (portrait) {
             {g.opts.map((o) => (
               <button type="button" class="dl-opt" data-dl-value={o.value} aria-pressed="false">
                 <strong>{o.name}</strong>
-                <span>{o.dims}{o.soft ? ' · softer' : ''}</span>
+                <span>{o.dims}{o.badge ? ` · ${o.badge}` : ''}</span>
               </button>
             ))}
           </div>

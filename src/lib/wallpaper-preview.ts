@@ -24,6 +24,97 @@ export interface CropRect {
   sh: number;
 }
 
+export interface DownloadScaleAssessment {
+  /** Cover-crop scale factor applied to source pixels (> 1 when enlarging). */
+  scale: number;
+  /** Percentage enlargement above 100% (0 when not enlarging). */
+  enlargePct: number;
+  /** True when output exceeds native source dimensions by > 2% (matching browsedSizeOption tolerance). */
+  enlarged: boolean;
+  /** True when output exceeds native source dimensions by > 15% (noticeably softer). */
+  soft: boolean;
+  /** Compact option suffix for "More sizes" and primary download labels. */
+  badge: 'softer' | 'enlarged' | null;
+}
+
+export interface DownloadHintInput {
+  selectedValue: string;
+  initialValue: string;
+  initialReason: 'browsed' | 'phone-crop' | 'best-fit' | 'none';
+  initialHint: string;
+  isCrop: boolean;
+  sourceW: number;
+  sourceH: number;
+  targetW: number;
+  targetH: number;
+}
+
+/**
+ * Computes the exact center-cover upscale factor when cropping `sourceW×sourceH` to `targetW×targetH`.
+ */
+export function assessDownloadScale(
+  sourceW: number,
+  sourceH: number,
+  targetW: number,
+  targetH: number,
+): DownloadScaleAssessment {
+  if (
+    !Number.isFinite(sourceW) ||
+    !Number.isFinite(sourceH) ||
+    !Number.isFinite(targetW) ||
+    !Number.isFinite(targetH) ||
+    sourceW <= 0 ||
+    sourceH <= 0 ||
+    targetW <= 0 ||
+    targetH <= 0
+  ) {
+    return { scale: 1, enlargePct: 0, enlarged: false, soft: false, badge: null };
+  }
+  const scale = Math.max(targetW / sourceW, targetH / sourceH);
+  const enlarged = scale > 1.02;
+  const soft = scale > 1.15;
+  const enlargePct = enlarged ? Math.max(1, Math.round((scale - 1) * 100)) : 0;
+  const badge = soft ? 'softer' : enlarged ? 'enlarged' : null;
+  return { scale, enlargePct, enlarged, soft, badge };
+}
+
+function formatScaleFactor(scale: number): string {
+  if (scale >= 1.995) {
+    const rounded = Math.round(scale * 10) / 10;
+    return rounded.toFixed(1);
+  }
+  const fixed = scale.toFixed(2);
+  return fixed.endsWith('0') ? fixed.slice(0, -1) : fixed;
+}
+
+/**
+ * Returns the live `#best-screen-hint` text for the currently selected download size.
+ * Clears stale preselected hints when the visitor picks a different native size, and always
+ * surfaces honest enlargement warnings whenever a client-side crop upscales the source file.
+ */
+export function resolveDownloadHint(input: DownloadHintInput): string {
+  const assessment = input.isCrop
+    ? assessDownloadScale(input.sourceW, input.sourceH, input.targetW, input.targetH)
+    : { scale: 1, enlargePct: 0, enlarged: false, soft: false, badge: null };
+
+  if (assessment.enlarged) {
+    const factor = formatScaleFactor(assessment.scale);
+    if (input.selectedValue === input.initialValue && input.initialReason === 'phone-crop') {
+      return `Cut upright for your phone (enlarged ${factor}× from ${input.sourceW}×${input.sourceH}${assessment.soft ? ', may look softer' : ''}). The full wide picture is in More sizes.`;
+    }
+    if (assessment.soft) {
+      return `Enlarged ${factor}× from ${input.sourceW}×${input.sourceH} — may look softer than a native ${input.targetW}×${input.targetH} file.`;
+    }
+    return `Enlarged ${factor}× from ${input.sourceW}×${input.sourceH} to fit ${input.targetW}×${input.targetH}.`;
+  }
+
+  if (input.selectedValue === input.initialValue && input.initialHint) {
+    return input.initialHint;
+  }
+
+  return '';
+}
+
 /**
  * Maps a "More sizes" selection (`dl:*`, `crop:WxH`, or `crop:auto`) to the exact live preview
  * frame mode, active segmented tab, and CSS aspect-ratio override.
@@ -100,10 +191,10 @@ export function resolveSizePreview(input: SizePreviewInput): SizePreviewResult {
  * Computes the centered cover source rectangle matching CSS `object-fit: cover; object-position: center`.
  */
 export function computeCenterCoverCrop(srcW: number, srcH: number, dstW: number, dstH: number): CropRect {
-  const safeSrcW = Math.max(1, srcW);
-  const safeSrcH = Math.max(1, srcH);
-  const safeDstW = Math.max(1, dstW);
-  const safeDstH = Math.max(1, dstH);
+  const safeSrcW = Number.isFinite(srcW) && srcW > 0 ? Math.max(1, Math.round(srcW)) : 1;
+  const safeSrcH = Number.isFinite(srcH) && srcH > 0 ? Math.max(1, Math.round(srcH)) : 1;
+  const safeDstW = Number.isFinite(dstW) && dstW > 0 ? Math.max(1, Math.round(dstW)) : 1;
+  const safeDstH = Number.isFinite(dstH) && dstH > 0 ? Math.max(1, Math.round(dstH)) : 1;
 
   const srcRatio = safeSrcW / safeSrcH;
   const dstRatio = safeDstW / safeDstH;
@@ -114,11 +205,11 @@ export function computeCenterCoverCrop(srcW: number, srcH: number, dstW: number,
   let sh = safeSrcH;
 
   if (srcRatio > dstRatio) {
-    sw = Math.round(safeSrcH * dstRatio);
-    sx = Math.round((safeSrcW - sw) / 2);
+    sw = Math.max(1, Math.min(safeSrcW, Math.round(safeSrcH * dstRatio)));
+    sx = Math.max(0, Math.min(safeSrcW - sw, Math.round((safeSrcW - sw) / 2)));
   } else if (srcRatio < dstRatio) {
-    sh = Math.round(safeSrcW / dstRatio);
-    sy = Math.round((safeSrcH - sh) / 2);
+    sh = Math.max(1, Math.min(safeSrcH, Math.round(safeSrcW / dstRatio)));
+    sy = Math.max(0, Math.min(safeSrcH - sh, Math.round((safeSrcH - sh) / 2)));
   }
 
   return { sx, sy, sw, sh };

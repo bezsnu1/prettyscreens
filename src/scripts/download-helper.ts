@@ -1,3 +1,5 @@
+import { triggerSafeBlobDownload } from '../lib/tool-hardening.ts';
+
 /**
  * Forces a real file download for cross-origin URLs (e.g. R2 custom domain) where browsers
  * ignore the HTML `download` attribute and open the image in a tab instead.
@@ -16,6 +18,7 @@ export function handleCrossOriginDownload(link: HTMLAnchorElement, event: MouseE
     return false;
   }
 
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
   if (parsed.origin === window.location.origin) return false;
 
   event.preventDefault();
@@ -24,13 +27,14 @@ export function handleCrossOriginDownload(link: HTMLAnchorElement, event: MouseE
   link.setAttribute('aria-busy', 'true');
 
   const rawName = link.getAttribute('download')?.trim() || parsed.pathname.split('/').pop() || 'wallpaper.jpg';
-  const filename = (() => {
+  const decodedName = (() => {
     try {
       return decodeURIComponent(rawName);
     } catch {
       return rawName;
     }
   })();
+  const filename = decodedName.replace(/[\u0000-\u001F\u007F/\\]+/g, '-').trim() || 'wallpaper.jpg';
 
   void fetch(parsed.href, { mode: 'cors' })
     .then((res) => {
@@ -38,14 +42,7 @@ export function handleCrossOriginDownload(link: HTMLAnchorElement, event: MouseE
       return res.blob();
     })
     .then((blob) => {
-      const objUrl = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = objUrl;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(objUrl), 4000);
+      triggerSafeBlobDownload(blob, filename, 4000);
     })
     .catch(() => {
       window.location.assign(parsed.href);

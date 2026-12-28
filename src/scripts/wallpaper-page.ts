@@ -1,5 +1,5 @@
 import { openPixelPreview } from './pixel-preview';
-import { getSearchIndexUrl, trackHit } from './shared';
+import { fetchSearchIndex, safeHex, trackHit, type SearchIndexItem } from './shared';
 import { handleCrossOriginDownload } from './download-helper';
 import { BROWSED_SIZE_KEY, browsedSizeOption, resolveBrowsedSize } from '../lib/browsed-size';
 import { paintWithFilter } from '../lib/canvas-filter';
@@ -12,12 +12,23 @@ import {
   type ContextPill,
 } from '../lib/similar';
 import {
+  escapeHtml,
+  releaseCanvas,
+  sanitizeDownloadFilename,
+  sanitizeSafeUrl,
+  triggerSafeBlobDownload,
+  validateDecodedImageDimensions,
+  yieldToMain,
+} from '../lib/tool-hardening';
+import {
   isExcludedFromHome,
   isMangaInkWallpaper,
   isMotivationItem,
 } from '../lib/wallpaper-predicates.mjs';
 import {
+  assessDownloadScale,
   computeCenterCoverCrop,
+  resolveDownloadHint,
   resolveSizePreview,
   type PreviewMode,
   type PreviewTabMode,
@@ -25,22 +36,6 @@ import {
 
 interface WindowWithToast extends Window {
   whToast?: (msg: string) => void;
-}
-
-interface SearchIndexItem {
-  slug: string;
-  title: string;
-  category: string;
-  tags: string[];
-  width: number;
-  height: number;
-  orientation: string;
-  thumb: string;
-  dl?: string;
-  color: string;
-  family?: string;
-  tier?: string | null;
-  excludeFromHome?: boolean;
 }
 
 interface NextQueueItem {
@@ -275,19 +270,27 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+const copyTimers = new WeakMap<HTMLButtonElement, number>();
 document.querySelectorAll<HTMLButtonElement>('.copy-hex-btn').forEach((btn) => {
   if (btn.id === 'wp-dim-dl-btn' || btn.id === 'wp-dim-reset' || btn.id === 'wp-pin-backdrop') return;
   btn.addEventListener('click', async () => {
     const hex = btn.getAttribute('data-hex');
     if (!hex) return;
-    const orig = btn.textContent || 'Copy';
+    const orig = btn.dataset.origLabel ?? (btn.textContent || 'Copy');
+    btn.dataset.origLabel = orig;
     try {
       await navigator.clipboard.writeText(hex);
       btn.textContent = 'Copied!';
       win.whToast?.(`Copied ${hex.length > 24 ? 'palette' : hex}`);
-      setTimeout(() => {
-        btn.textContent = orig;
-      }, 1600);
+      const prevTimer = copyTimers.get(btn);
+      if (prevTimer) window.clearTimeout(prevTimer);
+      copyTimers.set(
+        btn,
+        window.setTimeout(() => {
+          btn.textContent = orig;
+          copyTimers.delete(btn);
+        }, 1600),
+      );
     } catch {
       btn.textContent = hex;
     }
@@ -297,6 +300,7 @@ document.querySelectorAll<HTMLButtonElement>('.copy-hex-btn').forEach((btn) => {
 const shareBtn = document.getElementById('share-wallpaper-btn');
 if (shareBtn) {
   const shareLabel = shareBtn.querySelector('.share-btn-label');
+  let shareTimer = 0;
   shareBtn.addEventListener('click', async () => {
     const title = shareBtn.getAttribute('data-title') || document.title;
     const url = window.location.href;
@@ -310,8 +314,10 @@ if (shareBtn) {
       await navigator.clipboard.writeText(url);
       if (shareLabel) shareLabel.textContent = 'Link copied!';
       win.whToast?.('Wallpaper link copied');
-      setTimeout(() => {
+      if (shareTimer) window.clearTimeout(shareTimer);
+      shareTimer = window.setTimeout(() => {
         if (shareLabel) shareLabel.textContent = 'Share';
+        shareTimer = 0;
       }, 1800);
     } catch {}
   });
@@ -377,6 +383,19 @@ if (sizeSelect && dlPrimary) {
       browsed,
     );
 
+  const largestFileDims = fileOpts.reduce<[number, number]>(
+    (best, o) => {
+      const [w, h] = dims(o);
+      return w * h > best[0] * best[1] ? [w, h] : best;
+    },
+    [0, 0],
+  );
+  const srcW = Number(dlPrimary.dataset.srcW) || largestFileDims[0] || origW || screenW;
+  const srcH = Number(dlPrimary.dataset.srcH) || largestFileDims[1] || origH || screenH;
+
+  let initialReason: 'browsed' | 'phone-crop' | 'best-fit' | 'none' = 'none';
+  let initialHint = '';
+
   if (browsed && browsedValue) {
     const sizeText = `${browsed.w}×${browsed.h}`;
     if (!sizeSelect.querySelector(`option[value="${browsedValue}"]`)) {
@@ -393,17 +412,13 @@ if (sizeSelect && dlPrimary) {
       }
     }
     sizeSelect.value = browsedValue;
-    if (bestHint) {
-      bestHint.textContent = `${sizeText} is selected, the size you were browsing.`;
-      bestHint.hidden = false;
-    }
+    initialReason = 'browsed';
+    initialHint = `${sizeText} is selected, the size you were browsing.`;
   } else if (cropForPhone) {
     sizeSelect.value = 'crop:auto';
     document.querySelector('[data-dl-value="crop:auto"] strong')?.insertAdjacentHTML('beforeend', ' <em class="dl-best">Best fit</em>');
-    if (bestHint) {
-      bestHint.textContent = 'Cut upright for your phone. The full wide picture is in More sizes.';
-      bestHint.hidden = false;
-    }
+    initialReason = 'phone-crop';
+    initialHint = 'Cut upright for your phone. The full wide picture is in More sizes.';
   } else if (sideways) {
     const area = (o: HTMLOptionElement) => dims(o)[0] * dims(o)[1];
     const largest = [...fileOpts].sort((a, b) => area(b) - area(a))[0];
@@ -431,12 +446,12 @@ if (sizeSelect && dlPrimary) {
     if (best && !screenIsTiny) {
       best.selected = true;
       document.querySelector(`[data-dl-value="${best.value}"] strong`)?.insertAdjacentHTML('beforeend', ' <em class="dl-best">Best fit</em>');
-      if (bestHint) {
-        bestHint.textContent = `Best fit for your ${screenW}×${screenH} screen is preselected.`;
-        bestHint.hidden = false;
-      }
+      initialReason = 'best-fit';
+      initialHint = `Best fit for your ${screenW}×${screenH} screen is preselected.`;
     }
   }
+
+  const initialValue = sizeSelect.value;
 
   const getCropDims = (val: string) => {
     if (val === 'auto') return { w: screenW, h: screenH };
@@ -530,10 +545,32 @@ if (sizeSelect && dlPrimary) {
     const hasStyle = dimPct > 0 || blurPx > 0;
     const needsCanvas = target.isCrop || hasStyle;
     const styleNote = [dimPct ? `Dim ${dimPct}%` : '', blurPx ? `Blur ${blurPx}px` : ''].filter(Boolean).join(', ');
+    const scaleInfo = target.isCrop ? assessDownloadScale(srcW, srcH, target.w, target.h) : null;
+    const scaleSuffix = scaleInfo?.badge ? ` · ${scaleInfo.badge}` : '';
 
     dlPrimary.dataset.mode = needsCanvas ? 'crop' : 'file';
     if (!needsCanvas && target.href) dlPrimary.setAttribute('href', target.href);
-    if (dlDim) dlDim.textContent = styleNote ? `${target.w}×${target.h} · ${styleNote}` : target.dimText;
+    if (dlDim) {
+      dlDim.textContent = styleNote
+        ? `${target.w}×${target.h} · ${styleNote}${scaleSuffix}`
+        : `${target.dimText}${scaleSuffix}`;
+    }
+
+    if (bestHint) {
+      const hintText = resolveDownloadHint({
+        selectedValue: target.value,
+        initialValue,
+        initialReason,
+        initialHint,
+        isCrop: target.isCrop,
+        sourceW: srcW,
+        sourceH: srcH,
+        targetW: target.w,
+        targetH: target.h,
+      });
+      bestHint.textContent = hintText;
+      bestHint.hidden = !hintText;
+    }
 
     if (stickyDlLink) {
       stickyDlLink.dataset.mode = needsCanvas ? 'crop' : 'file';
@@ -542,7 +579,7 @@ if (sizeSelect && dlPrimary) {
 
     if (lightboxMeta) {
       const baseTitle = lightboxMeta.getAttribute('data-title') || '';
-      lightboxMeta.textContent = `${baseTitle} · ${target.w}×${target.h}${styleNote ? ` · ${styleNote}` : ''}`;
+      lightboxMeta.textContent = `${baseTitle} · ${target.w}×${target.h}${styleNote ? ` · ${styleNote}` : ''}${scaleSuffix}`;
     }
     if (lightboxDl) {
       lightboxDl.dataset.mode = needsCanvas ? 'crop' : 'file';
@@ -566,8 +603,13 @@ if (sizeSelect && dlPrimary) {
   let exporting = false;
   const runCanvasExport = async (trigger?: HTMLElement | null) => {
     if (exporting) return;
-    const src = dlPrimary.getAttribute('data-src') || dimDlBtn?.getAttribute('data-src');
-    const slug = dlPrimary.getAttribute('data-slug') || dimDlBtn?.getAttribute('data-slug') || currentSlug || 'wallpaper';
+    const rawSrc = dlPrimary.getAttribute('data-src') || dimDlBtn?.getAttribute('data-src') || '';
+    const src = sanitizeSafeUrl(rawSrc);
+    const slug = sanitizeDownloadFilename(
+      dlPrimary.getAttribute('data-slug') || dimDlBtn?.getAttribute('data-slug') || currentSlug || 'wallpaper',
+      'wallpaper',
+    );
+    const trackSlug = dlPrimary.getAttribute('data-slug') || dimDlBtn?.getAttribute('data-slug') || currentSlug || '';
     if (!src) return;
 
     const target = getSelectedTarget();
@@ -583,14 +625,17 @@ if (sizeSelect && dlPrimary) {
     if (trigger && trigger !== dlPrimary) trigger.setAttribute('aria-busy', 'true');
 
     const canvas = document.createElement('canvas');
+    const image = new Image();
     try {
-      const image = new Image();
+      await yieldToMain();
       image.crossOrigin = 'anonymous';
       await new Promise<void>((res, rej) => {
         image.onload = () => res();
         image.onerror = () => rej(new Error('Image load failed'));
         image.src = src;
       });
+      const dimCheck = validateDecodedImageDimensions(image.naturalWidth, image.naturalHeight);
+      if (!dimCheck.ok) throw new Error(dimCheck.reason);
       canvas.width = targetW;
       canvas.height = targetH;
       const ctx = canvas.getContext('2d');
@@ -611,15 +656,9 @@ if (sizeSelect && dlPrimary) {
       }
       const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/jpeg', 0.92));
       if (!blob) throw new Error('No blob');
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${slug}-${targetW}x${targetH}${dimPct ? `-dim${dimPct}` : ''}${blurPx ? `-blur${blurPx}` : ''}.jpg`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-      trackHit(slug, 'download', hasStyle ? `styled:${targetW}x${targetH}` : `crop:${targetW}x${targetH}`);
+      const filename = `${slug}-${targetW}x${targetH}${dimPct ? `-dim${dimPct}` : ''}${blurPx ? `-blur${blurPx}` : ''}.jpg`;
+      triggerSafeBlobDownload(blob, filename, 4000);
+      if (trackSlug) trackHit(trackSlug, 'download', hasStyle ? `styled:${targetW}x${targetH}` : `crop:${targetW}x${targetH}`);
       if (pageTasteItem) trackLocalTaste(pageTasteItem, 'download');
       win.whToast?.(hasStyle ? `Downloaded styled ${targetW}×${targetH}` : `Downloaded ${targetW}×${targetH} crop`);
       const pdPanel = document.getElementById('post-dl-panel');
@@ -627,8 +666,10 @@ if (sizeSelect && dlPrimary) {
     } catch {
       win.whToast?.(hasStyle ? 'Could not export styled version' : 'Could not prepare crop');
     } finally {
-      canvas.width = 0;
-      canvas.height = 0;
+      image.onload = null;
+      image.onerror = null;
+      image.src = '';
+      releaseCanvas(canvas);
       exporting = false;
       dlPrimary.removeAttribute('aria-busy');
       if (dlLabel) dlLabel.textContent = 'Download';
@@ -673,7 +714,10 @@ if (sizeSelect && dlPrimary) {
   // Device buttons drive the (hidden) size list and live preview frame.
   const syncBtns = () => optBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dlValue === sizeSelect.value)));
   const autoDims = document.querySelector<HTMLElement>('[data-dl-value="crop:auto"] span');
-  if (autoDims) autoDims.textContent = `${screenW}×${screenH}, cut to this device`;
+  if (autoDims) {
+    const autoScale = assessDownloadScale(srcW, srcH, screenW, screenH);
+    autoDims.textContent = `${screenW}×${screenH}, cut to this device${autoScale.badge ? ` · ${autoScale.badge}` : ''}`;
+  }
   optBtns.forEach((b) =>
     b.addEventListener('click', () => {
       sizeSelect.value = b.dataset.dlValue || sizeSelect.value;
@@ -713,6 +757,7 @@ const paletteEl = document.getElementById('wp-palette');
 const paletteSwatches = document.getElementById('wp-palette-swatches');
 const paletteHint = document.getElementById('wp-palette-hint');
 
+let paletteHintTimer = 0;
 const bindSwatchClicks = () => {
   paletteSwatches?.querySelectorAll('.palette-chip').forEach((chip) => {
     if (chip.getAttribute('data-bound')) return;
@@ -725,8 +770,10 @@ const bindSwatchClicks = () => {
         win.whToast?.(`Copied ${hex}`);
         if (paletteHint) {
           paletteHint.textContent = `Copied ${hex}!`;
-          setTimeout(() => {
+          if (paletteHintTimer) window.clearTimeout(paletteHintTimer);
+          paletteHintTimer = window.setTimeout(() => {
             paletteHint.textContent = 'Click any swatch to copy hex';
+            paletteHintTimer = 0;
           }, 1600);
         }
       } catch {}
@@ -737,8 +784,8 @@ bindSwatchClicks();
 
 const extractPalette = () => {
   if (!mainImg || !paletteEl || !paletteSwatches || !mainImg.naturalWidth) return;
+  const c = document.createElement('canvas');
   try {
-    const c = document.createElement('canvas');
     const size = 40;
     c.width = size;
     c.height = size;
@@ -784,7 +831,11 @@ const extractPalette = () => {
       .join('');
     bindSwatchClicks();
     paletteEl.hidden = false;
-  } catch {}
+  } catch {
+    // Ignore CORS-tainted canvases.
+  } finally {
+    releaseCanvas(c);
+  }
 };
 
 if (mainImg) {
@@ -868,8 +919,9 @@ if (howto && hint) {
 // Post-download panel: setup line and "More like this"
 const postDlPanel = document.getElementById('post-dl-panel');
 const postDlClose = document.getElementById('post-dl-close');
-document.querySelectorAll('[data-dl-trigger]').forEach((el) => {
+document.querySelectorAll<HTMLElement>('[data-dl-trigger]').forEach((el) => {
   el.addEventListener('click', () => {
+    if (el.dataset.mode === 'crop') return;
     if (postDlPanel) postDlPanel.hidden = false;
   });
 });
@@ -942,8 +994,8 @@ pinBgBtn?.addEventListener('click', () => {
 const amoledEl = document.getElementById('wp-amoled-pct');
 if (amoledEl && amoledEl.hidden && mainImg) {
   const measureBlack = () => {
+    const c = document.createElement('canvas');
     try {
-      const c = document.createElement('canvas');
       c.width = 48;
       c.height = 48;
       const ctx = c.getContext('2d');
@@ -969,6 +1021,8 @@ if (amoledEl && amoledEl.hidden && mainImg) {
       if (amoledEl.previousElementSibling) (amoledEl.previousElementSibling as HTMLElement).hidden = false;
     } catch {
       // Stays hidden if image pixels cannot be read.
+    } finally {
+      releaseCanvas(c);
     }
   };
   if (mainImg.complete && mainImg.naturalWidth) measureBlack();
@@ -998,44 +1052,26 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Shared memoized search-index loader (used by Keep Exploring, Surprise Me, and Recently Viewed)
-let cachedIndexPromise: Promise<SearchIndexItem[]> | null = null;
-const loadSearchIndex = (): Promise<SearchIndexItem[]> => {
-  if (!cachedIndexPromise) {
-    cachedIndexPromise = fetch(getSearchIndexUrl())
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json() as Promise<SearchIndexItem[]>;
-      })
-      .catch(() => {
-        cachedIndexPromise = null;
-        return [];
-      });
-  }
-  return cachedIndexPromise;
-};
-
-const escHtml = (s: string) =>
-  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
 const titleCaseCat = (s: string) => s.replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replace(/-/g, ' ');
 
 const renderCardHtml = (w: SearchIndexItem) => {
-  const safeColor = /^#[0-9a-f]{6}$/i.test(w.color) ? w.color : '#181818';
+  const safeColor = safeHex(w.color);
   const pw = Math.min(600, w.width || 600);
   const ph = Math.max(1, Math.round((pw * (w.height || 400)) / Math.max(1, w.width || 600)));
   const rows = Math.ceil((200 * (w.height || 400)) / Math.max(1, w.width || 600));
-  const tier = w.tier ? `<span class="card-badges" aria-hidden="true"><span class="badge badge-res">${escHtml(w.tier)}</span></span>` : '';
+  const tier = w.tier ? `<span class="card-badges" aria-hidden="true"><span class="badge badge-res">${escapeHtml(w.tier)}</span></span>` : '';
   const slugEnc = encodeURIComponent(w.slug);
-  const dlAttr = w.dl ? ` data-qp-dl="${escHtml(w.dl)}"` : '';
+  const safeThumb = sanitizeSafeUrl(w.thumb);
+  const safeDl = w.dl ? (w.dl.includes('/') ? sanitizeSafeUrl(w.dl) : w.dl) : '';
+  const dlAttr = safeDl ? ` data-qp-dl="${escapeHtml(safeDl)}"` : '';
   return `<article class="card" style="background:${safeColor};--r:${rows}">
-    <a class="card-link" href="/wallpaper/${slugEnc}/" aria-label="${escHtml(w.title)}">
-      <img class="card-img is-loaded" src="${escHtml(w.thumb)}" alt="${escHtml(w.title)}" width="${pw}" height="${ph}" loading="lazy" decoding="async" />
+    <a class="card-link" href="/wallpaper/${slugEnc}/" aria-label="${escapeHtml(w.title)}">
+      <img class="card-img is-loaded" src="${escapeHtml(safeThumb)}" alt="${escapeHtml(w.title)}" width="${pw}" height="${ph}" loading="lazy" decoding="async" />
       ${tier}
-      <span class="card-overlay"><span class="card-title">${escHtml(w.title)}</span><span class="card-sub">${escHtml(titleCaseCat(w.category))} · ${w.width}×${w.height}</span></span>
+      <span class="card-overlay"><span class="card-title">${escapeHtml(w.title)}</span><span class="card-sub">${escapeHtml(titleCaseCat(w.category))} · ${w.width}×${w.height}</span></span>
     </a>
     <button type="button" class="card-preview-btn" data-quick-preview${dlAttr} aria-label="Quick preview" title="Quick preview"><svg width="15" height="15" aria-hidden="true"><use href="#ic-eye" /></svg></button>
-    <button type="button" class="card-save-btn" data-quick-save="${escHtml(w.slug)}" aria-pressed="false" aria-label="Save wallpaper" title="Save to bookmarks"><svg width="15" height="15" fill="none" aria-hidden="true"><use href="#ic-bookmark" /></svg></button>
+    <button type="button" class="card-save-btn" data-quick-save="${escapeHtml(w.slug)}" aria-pressed="false" aria-label="Save wallpaper" title="Save to bookmarks"><svg width="15" height="15" fill="none" aria-hidden="true"><use href="#ic-bookmark" /></svg></button>
   </article>`;
 };
 
@@ -1087,19 +1123,23 @@ if (exploreSec && exploreGrid) {
     const initialMoreHidden = exploreMoreBtn ? exploreMoreBtn.hidden : true;
     const exploreTabs = Array.from(exploreSec.querySelectorAll<HTMLButtonElement>('[data-explore-tab]'));
     let activeTab: 'similar' | 'palette' | 'context' = 'similar';
+    let exploreSeq = 0;
     const renderedSlugs = new Set<string>(cfg.initialSlugs || []);
     const rankedCache: Partial<Record<'similar' | 'palette' | 'context', SearchIndexItem[]>> = {};
 
     const syncCountAndBtn = (totalAvailable?: number) => {
       if (exploreCountEl) exploreCountEl.textContent = `${renderedSlugs.size} shown`;
-      if (exploreMoreBtn && typeof totalAvailable === 'number') {
-        exploreMoreBtn.hidden = renderedSlugs.size >= totalAvailable;
+      if (exploreMoreBtn) {
+        exploreMoreBtn.textContent = activeTab === 'similar' ? 'Load more similar' : 'Load more';
+        if (typeof totalAvailable === 'number') {
+          exploreMoreBtn.hidden = renderedSlugs.size >= totalAvailable;
+        }
       }
     };
 
     const getTabPool = async (tab: 'similar' | 'palette' | 'context'): Promise<SearchIndexItem[]> => {
       if (rankedCache[tab]) return rankedCache[tab]!;
-      const all = await loadSearchIndex();
+      const all = await fetchSearchIndex();
       const exclude = [cfg.slug, ...(cfg.excludeQuick || [])];
       let list: SearchIndexItem[];
       if (tab === 'palette') {
@@ -1110,32 +1150,48 @@ if (exploreSec && exploreGrid) {
       } else {
         list = rankSimilarWallpapers(cfg, all, { excludeSlugs: exclude });
       }
-      rankedCache[tab] = list;
+      if (all.length > 0) rankedCache[tab] = list;
       return list;
     };
 
-    const appendNextBatch = async (tab: 'similar' | 'palette' | 'context', reset = false) => {
-      if (exploreMoreBtn) exploreMoreBtn.disabled = true;
-      const pool = await getTabPool(tab);
-      if (reset) {
-        renderedSlugs.clear();
-        exploreGrid.innerHTML = '';
+    const appendNextBatch = async (tab: 'similar' | 'palette' | 'context', reset = false, seq = ++exploreSeq) => {
+      if (exploreMoreBtn) {
+        exploreMoreBtn.disabled = true;
+        exploreMoreBtn.setAttribute('aria-busy', 'true');
       }
-      const nextBatch = pool.filter((w) => !renderedSlugs.has(w.slug)).slice(0, 12);
-      if (nextBatch.length > 0) {
-        exploreGrid.insertAdjacentHTML('beforeend', nextBatch.map(renderCardHtml).join(''));
-        nextBatch.forEach((w) => renderedSlugs.add(w.slug));
-        window.dispatchEvent(new Event('wh-saved-updated'));
+      try {
+        const pool = await getTabPool(tab);
+        if (seq !== exploreSeq || tab !== activeTab) return;
+        if (reset) {
+          renderedSlugs.clear();
+          exploreGrid.innerHTML = '';
+        }
+        const nextBatch = pool.filter((w) => !renderedSlugs.has(w.slug)).slice(0, 12);
+        if (nextBatch.length > 0) {
+          exploreGrid.insertAdjacentHTML('beforeend', nextBatch.map(renderCardHtml).join(''));
+          nextBatch.forEach((w) => renderedSlugs.add(w.slug));
+          window.dispatchEvent(new Event('wh-saved-updated'));
+        } else if (reset && renderedSlugs.size === 0) {
+          exploreGrid.innerHTML = '<p class="muted">No matching wallpapers found for this view.</p>';
+        }
+        syncCountAndBtn(pool.length);
+      } catch {
+        if (seq !== exploreSeq || tab !== activeTab) return;
+        win.whToast?.('Could not load more wallpapers. Please try again.');
+      } finally {
+        if (seq === exploreSeq && exploreMoreBtn) {
+          exploreMoreBtn.disabled = false;
+          exploreMoreBtn.removeAttribute('aria-busy');
+        }
       }
-      syncCountAndBtn(pool.length);
-      if (exploreMoreBtn) exploreMoreBtn.disabled = false;
     };
 
     exploreTabs.forEach((btn) => {
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', () => {
         const nextTab = (btn.getAttribute('data-explore-tab') || 'similar') as 'similar' | 'palette' | 'context';
         if (nextTab === activeTab) return;
         activeTab = nextTab;
+        const seq = ++exploreSeq;
         exploreTabs.forEach((b) => {
           const on = b === btn;
           b.classList.toggle('is-active', on);
@@ -1145,49 +1201,59 @@ if (exploreSec && exploreGrid) {
           exploreGrid.innerHTML = initialHtml;
           renderedSlugs.clear();
           (cfg.initialSlugs || []).forEach((s) => renderedSlugs.add(s));
-          if (exploreMoreBtn) exploreMoreBtn.hidden = initialMoreHidden;
+          if (exploreMoreBtn) {
+            exploreMoreBtn.hidden = initialMoreHidden;
+            exploreMoreBtn.disabled = false;
+            exploreMoreBtn.removeAttribute('aria-busy');
+          }
           syncCountAndBtn();
           window.dispatchEvent(new Event('wh-saved-updated'));
           return;
         }
-        await appendNextBatch(nextTab, true);
+        void appendNextBatch(nextTab, true, seq);
       });
     });
 
     exploreMoreBtn?.addEventListener('click', () => {
-      appendNextBatch(activeTab, false);
+      if (exploreMoreBtn.disabled) return;
+      void appendNextBatch(activeTab, false, ++exploreSeq);
     });
 
     surpriseBtn?.addEventListener('click', async () => {
+      if (surpriseBtn.disabled) return;
       surpriseBtn.disabled = true;
-      const all = await loadSearchIndex();
-      let recentSet = new Set<string>();
       try {
-        const raw = JSON.parse(localStorage.getItem('wh_recent_wallpapers_v1') || '[]');
-        if (Array.isArray(raw)) recentSet = new Set(raw.filter((s: unknown): s is string => typeof s === 'string'));
-      } catch {}
-      const cfgIsMangaInk = isMangaInkWallpaper(cfg);
-      const cfgExcluded = isExcludedFromHome(cfg);
-      const isolated = all.filter((w) => {
-        if (w.slug === cfg.slug) return false;
-        if (isMotivationItem(w) !== cfg.isMotivation) return false;
-        if (cfgIsMangaInk) return true;
-        if (isMangaInkWallpaper(w)) return false;
-        if (!cfgExcluded && isExcludedFromHome(w)) return false;
-        return true;
-      });
-      const mangaPeers = cfgIsMangaInk ? isolated.filter((w) => isMangaInkWallpaper(w)) : [];
-      const nicheScoped = cfgIsMangaInk && mangaPeers.length >= 4 ? mangaPeers : isolated;
-      const sameOrient = nicheScoped.filter((w) => w.orientation === cfg.orientation);
-      const basePool = sameOrient.length >= 4 ? sameOrient : nicheScoped;
-      const unseen = basePool.filter((w) => !recentSet.has(w.slug));
-      const finalPool = unseen.length > 0 ? unseen : basePool;
-      if (finalPool.length > 0) {
-        const pick = finalPool[Math.floor(Math.random() * finalPool.length)];
-        window.location.href = `/wallpaper/${encodeURIComponent(pick.slug)}/`;
-      } else {
-        surpriseBtn.disabled = false;
+        const all = await fetchSearchIndex();
+        let recentSet = new Set<string>();
+        try {
+          const raw = JSON.parse(localStorage.getItem('wh_recent_wallpapers_v1') || '[]');
+          if (Array.isArray(raw)) recentSet = new Set(raw.filter((s: unknown): s is string => typeof s === 'string'));
+        } catch {}
+        const cfgIsMangaInk = isMangaInkWallpaper(cfg);
+        const cfgExcluded = isExcludedFromHome(cfg);
+        const isolated = all.filter((w) => {
+          if (w.slug === cfg.slug) return false;
+          if (isMotivationItem(w) !== cfg.isMotivation) return false;
+          if (cfgIsMangaInk) return true;
+          if (isMangaInkWallpaper(w)) return false;
+          if (!cfgExcluded && isExcludedFromHome(w)) return false;
+          return true;
+        });
+        const mangaPeers = cfgIsMangaInk ? isolated.filter((w) => isMangaInkWallpaper(w)) : [];
+        const nicheScoped = cfgIsMangaInk && mangaPeers.length >= 4 ? mangaPeers : isolated;
+        const sameOrient = nicheScoped.filter((w) => w.orientation === cfg.orientation);
+        const basePool = sameOrient.length >= 4 ? sameOrient : nicheScoped;
+        const unseen = basePool.filter((w) => !recentSet.has(w.slug));
+        const finalPool = unseen.length > 0 ? unseen : basePool;
+        if (finalPool.length > 0) {
+          const pick = finalPool[Math.floor(Math.random() * finalPool.length)];
+          window.location.href = `/wallpaper/${encodeURIComponent(pick.slug)}/`;
+          return;
+        }
+      } catch {
+        win.whToast?.('Could not pick a wallpaper right now. Please try again.');
       }
+      surpriseBtn.disabled = false;
     });
   } catch {}
 }
@@ -1201,7 +1267,7 @@ if (recSec && recGrid) {
     const raw = JSON.parse(localStorage.getItem('wh_recent_wallpapers_v1') || '[]');
     const others: string[] = (Array.isArray(raw) ? raw : []).filter((s: unknown) => typeof s === 'string' && s && s !== curSlug).slice(0, 4);
     if (others.length > 0) {
-      loadSearchIndex()
+      fetchSearchIndex()
         .then((all: SearchIndexItem[]) => {
           const bySlug = new Map(all.map((w) => [w.slug, w]));
           const items = others.map((s) => bySlug.get(s)).filter((w): w is SearchIndexItem => Boolean(w));
