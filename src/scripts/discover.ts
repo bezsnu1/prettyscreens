@@ -14,6 +14,16 @@ import {
   type DiscoverSignal,
   type DiscoverTasteProfile,
 } from '../lib/discover-engine';
+import {
+  releaseCanvas,
+  revokePendingDownloadUrls,
+  sanitizeDownloadFilename,
+  sanitizeSafeUrl,
+  triggerSafeBlobDownload,
+  validateDecodedImageDimensions,
+  yieldToMain,
+} from '../lib/tool-hardening';
+import { assessDownloadScale, computeCenterCoverCrop } from '../lib/wallpaper-preview';
 
 const shell = document.querySelector<HTMLElement>('[data-feed-shell]');
 const feed = shell?.querySelector<HTMLElement>('[data-feed]');
@@ -255,7 +265,7 @@ if (shell && feed) {
         </span>
         <span>Save</span>
       </button>
-      <a class="feed-act" href="${escHtml(dl.file)}" download data-feed-dl data-dl-variant="${dl.width}x${dl.height}" aria-label="Download ${escHtml(dl.label)} (${dl.width}×${dl.height})">
+      <a class="feed-act" href="${escHtml(sanitizeSafeUrl(dl.file) || '#')}" download data-feed-dl data-dl-variant="${dl.width}x${dl.height}" aria-label="Download ${escHtml(dl.label)} (${dl.width}×${dl.height})">
         <span class="feed-act-circle">
           <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v10.5"/><path d="m7.75 11.25 4.25 4.25 4.25-4.25"/><path d="M5.5 19.5h13"/></svg>
         </span>
@@ -292,7 +302,7 @@ if (shell && feed) {
           .join('')}</button>`
       : '';
     return `<div class="feed-meta">
-      <a class="feed-title" href="${escHtml(w.url)}">${escHtml(w.title)}</a>
+      <a class="feed-title" href="${escHtml(sanitizeSafeUrl(w.url) || '#')}">${escHtml(w.title)}</a>
       <span class="feed-sub">${escHtml(w.categoryLabel)} · ${w.width}×${w.height}${w.tier ? ` · ${escHtml(w.tier)}` : ''}</span>
       ${tagsHtml || dotsHtml ? `<div class="feed-tags-row">${tagsHtml}${dotsHtml}</div>` : ''}
     </div>`;
@@ -302,10 +312,12 @@ if (shell && feed) {
     const dl = bestDownload(w);
     const orient = w.orientation;
     const isUltra = w.width / Math.max(1, w.height) >= 2.05;
+    const safeThumb = sanitizeSafeUrl(w.thumb);
+    const safeDisplay = sanitizeSafeUrl(displaySrc(w));
     return `<article class="feed-slide" data-slug="${escHtml(w.id)}" data-orient="${escHtml(orient)}"${isUltra ? ' data-ultrawide="1"' : ''} aria-label="${escHtml(w.title)}" style="--c:${safeHex(w.color, '#0e0e10')}">
-      <img class="feed-bg" data-src="${escHtml(w.thumb)}" alt="" aria-hidden="true" />
+      <img class="feed-bg" data-src="${escHtml(safeThumb)}" alt="" aria-hidden="true" />
       <div class="feed-stage">
-        <img class="feed-img ${escHtml(orient)}" data-src="${escHtml(displaySrc(w))}" alt="${escHtml(w.title)}" width="${w.width}" height="${w.height}" decoding="async" />
+        <img class="feed-img ${escHtml(orient)}" data-src="${escHtml(safeDisplay)}" alt="${escHtml(w.title)}" width="${w.width}" height="${w.height}" decoding="async" />
       </div>
       ${slideMetaHtml(w)}
       ${actionRailHtml(w, dl)}
@@ -816,46 +828,43 @@ if (shell && feed) {
       return;
     }
     btn.dataset.busy = '1';
+    btn.setAttribute('aria-busy', 'true');
+    if (btn instanceof HTMLButtonElement) btn.disabled = true;
     const subSpan = btn.querySelector('span');
     const prevText = subSpan?.textContent || '';
     if (subSpan) subSpan.textContent = 'Preparing…';
     let canvas: HTMLCanvasElement | null = null;
+    let im: HTMLImageElement | null = null;
     try {
-      const srcFile = largestDownload(item)?.file;
+      const srcFile = sanitizeSafeUrl(largestDownload(item)?.file);
       if (!srcFile) throw new Error('Missing file');
-      const im = new Image();
+      await yieldToMain();
+      im = new Image();
       im.crossOrigin = 'anonymous';
+      const imgNode = im;
       await new Promise<void>((resolve, reject) => {
-        im.onload = () => resolve();
-        im.onerror = () => reject(new Error('Image load failed'));
-        im.src = srcFile;
+        imgNode.onload = () => resolve();
+        imgNode.onerror = () => reject(new Error('Image load failed'));
+        imgNode.src = srcFile;
       });
+      const dimCheck = validateDecodedImageDimensions(imgNode.naturalWidth, imgNode.naturalHeight);
+      if (!dimCheck.ok) throw new Error(dimCheck.reason);
       canvas = document.createElement('canvas');
       canvas.width = targetW;
       canvas.height = targetH;
       const ctx = canvas.getContext('2d');
       if (!ctx) throw new Error('Canvas unavailable');
-      const scale = Math.max(targetW / im.naturalWidth, targetH / im.naturalHeight);
-      const sw = targetW / scale;
-      const sh = targetH / scale;
-      const sx = (im.naturalWidth - sw) / 2;
-      const sy = (im.naturalHeight - sh) / 2;
-      ctx.drawImage(im, sx, sy, sw, sh, 0, 0, targetW, targetH);
+      const crop = computeCenterCoverCrop(imgNode.naturalWidth, imgNode.naturalHeight, targetW, targetH);
+      ctx.drawImage(imgNode, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, targetW, targetH);
       const blob = await new Promise<Blob | null>((res) => canvas!.toBlob(res, 'image/jpeg', 0.93));
       if (!blob) throw new Error('Encode failed');
-      const blobUrl = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = blobUrl;
-      a.download = `${item.id}-${targetW}x${targetH}.jpg`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+      const filename = `${sanitizeDownloadFilename(item.id, 'wallpaper')}-${targetW}x${targetH}.jpg`;
+      triggerSafeBlobDownload(blob, filename);
       recordSignal(item.id, 'download', false);
       trackHit(item.id, 'download', `crop:${targetW}x${targetH}`);
       window.whToast?.(`Downloading ${targetW}×${targetH}`);
     } catch {
-      const fallbackFile = largestDownload(item)?.file;
+      const fallbackFile = sanitizeSafeUrl(largestDownload(item)?.file);
       if (fallbackFile) {
         window.whToast?.('Could not crop size; downloading original');
         window.open(fallbackFile, '_blank', 'noopener');
@@ -863,52 +872,64 @@ if (shell && feed) {
         window.whToast?.('Could not download wallpaper');
       }
     } finally {
-      if (canvas) {
-        canvas.width = 0;
-        canvas.height = 0;
+      if (im) {
+        im.onload = null;
+        im.onerror = null;
+        im.src = '';
       }
+      releaseCanvas(canvas);
       delete btn.dataset.busy;
+      btn.removeAttribute('aria-busy');
+      if (btn instanceof HTMLButtonElement) btn.disabled = false;
       if (subSpan) subSpan.textContent = prevText;
     }
   };
 
   const renderSheetBody = (w: DiscoverFeedItem) => {
     if (!sheetBody) return;
-    const best = bestDownload(w);
-    const maxSrc = largestDownload(w);
-    const isSoft = (tw: number, th: number) => Math.max(tw / maxSrc.width, th / maxSrc.height) > 1.15;
-    const nativeKeys = new Set(w.downloads.map((d) => `${d.width}x${d.height}`));
+    const downloads = Array.isArray(w.downloads) ? w.downloads : [];
+    const best = downloads.length ? bestDownload(w) : null;
+    const maxSrc = downloads.length ? largestDownload(w) : null;
+    const scaleNote = (tw: number, th: number): string => {
+      if (!maxSrc) return '';
+      const badge = assessDownloadScale(maxSrc.width, maxSrc.height, tw, th).badge;
+      return badge ? ` · ${badge}` : '';
+    };
+    const nativeKeys = new Set(downloads.map((d) => `${d.width}x${d.height}`));
 
     const phoneOpts: string[] = [];
     const desktopOpts: string[] = [];
     const ultraOpts: string[] = [];
 
-    for (const d of w.downloads) {
-      const card = `<a class="feed-size-opt" href="${escHtml(d.file)}" download data-sheet-native-dl="${escHtml(w.id)}" data-dl-variant="${d.width}x${d.height}"><strong>${escHtml(d.label)}</strong><span>${d.width}×${d.height}</span></a>`;
+    for (const d of downloads) {
+      const safeFile = sanitizeSafeUrl(d.file);
+      if (!safeFile) continue;
+      const card = `<a class="feed-size-opt" href="${escHtml(safeFile)}" download data-sheet-native-dl="${escHtml(w.id)}" data-dl-variant="${d.width}x${d.height}"><strong>${escHtml(d.label)}</strong><span>${d.width}×${d.height}</span></a>`;
       if (d.height > d.width) phoneOpts.push(card);
       else if (d.width / d.height >= 2.05) ultraOpts.push(card);
       else desktopOpts.push(card);
     }
 
     const addCrop = (bucket: string[], label: string, tw: number, th: number) => {
-      if (nativeKeys.has(`${tw}x${th}`)) return;
-      const softNote = isSoft(tw, th) ? ' · softer' : '';
+      if (!maxSrc || nativeKeys.has(`${tw}x${th}`)) return;
       bucket.push(
-        `<button type="button" class="feed-size-opt" data-sheet-crop="${tw}x${th}"><strong>${escHtml(label)}</strong><span>${tw}×${th}${softNote}</span></button>`,
+        `<button type="button" class="feed-size-opt" data-sheet-crop="${tw}x${th}"><strong>${escHtml(label)}</strong><span>${tw}×${th}${scaleNote(tw, th)}</span></button>`,
       );
     };
 
-    addCrop(phoneOpts, 'iPhone Pro Max', 1290, 2796);
-    addCrop(phoneOpts, 'Android QHD+', 1440, 3200);
+    if (maxSrc) {
+      addCrop(phoneOpts, 'iPhone Pro Max', 1290, 2796);
+      addCrop(phoneOpts, 'Android QHD+', 1440, 3200);
 
-    if (w.orientation !== 'portrait') {
-      addCrop(desktopOpts, '4K UHD', 3840, 2160);
-      addCrop(desktopOpts, 'MacBook / Laptop', 2880, 1800);
-      addCrop(ultraOpts, 'Ultrawide 21:9', 3440, 1440);
-      addCrop(ultraOpts, 'Dual Monitor 2×FHD', 3840, 1080);
-      addCrop(ultraOpts, 'Dual Monitor 2×2K', 5120, 1440);
-      if (maxSrc.width >= 3840) addCrop(ultraOpts, 'Triple Monitor 3×FHD', 5760, 1080);
-      if (maxSrc.width >= 5760) addCrop(ultraOpts, 'Triple Monitor 3×2K', 7680, 1440);
+      if (w.orientation !== 'portrait') {
+        addCrop(desktopOpts, '4K UHD', 3840, 2160);
+        addCrop(desktopOpts, 'MacBook / Laptop', 2880, 1800);
+        addCrop(ultraOpts, 'Ultrawide 21:9', 3440, 1440);
+        addCrop(ultraOpts, 'Dual Monitor 2×FHD', 3840, 1080);
+        addCrop(ultraOpts, 'Dual Monitor 2×2K', 5120, 1440);
+        if (maxSrc.width >= 3840) addCrop(ultraOpts, 'Triple Monitor 3×FHD', 5760, 1080);
+        if (maxSrc.width >= 5760) addCrop(ultraOpts, 'Triple Monitor 3×2K', 7680, 1440);
+      }
     }
 
     const groupBlock = (title: string, list: string[]) =>
@@ -940,6 +961,18 @@ if (shell && feed) {
       .map((t) => `<button type="button" class="feed-sheet-tag" data-sheet-tag="${escHtml(t)}">#${escHtml(t)}</button>`)
       .join('');
 
+    const bestSafeFile = best ? sanitizeSafeUrl(best.file) : '';
+    const bestDownloadHtml =
+      best && bestSafeFile
+        ? `<a class="feed-best-dl" href="${escHtml(bestSafeFile)}" download data-sheet-native-dl="${escHtml(w.id)}" data-dl-variant="${best.width}x${best.height}">
+          <div>
+            <strong>Best for your screen · ${escHtml(best.label)}</strong>
+            <span>${best.width}×${best.height} · Instant download</span>
+          </div>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v10.5"/><path d="m7.75 11.25 4.25 4.25 4.25-4.25"/><path d="M5.5 19.5h13"/></svg>
+        </a>`
+        : '';
+
     sheetBody.innerHTML = `
       <div class="feed-tune-row">
         <button type="button" class="feed-tune-btn" data-sheet-more="${escHtml(w.id)}">
@@ -954,13 +987,7 @@ if (shell && feed) {
 
       <div>
         <span class="feed-sec-label">Download sizes</span>
-        <a class="feed-best-dl" href="${escHtml(best.file)}" download data-sheet-native-dl="${escHtml(w.id)}" data-dl-variant="${best.width}x${best.height}">
-          <div>
-            <strong>Best for your screen · ${escHtml(best.label)}</strong>
-            <span>${best.width}×${best.height} · Instant download</span>
-          </div>
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v10.5"/><path d="m7.75 11.25 4.25 4.25 4.25-4.25"/><path d="M5.5 19.5h13"/></svg>
-        </a>
+        ${bestDownloadHtml}
         ${groupsHtml}
       </div>
 
@@ -972,7 +999,7 @@ if (shell && feed) {
       ${tagsHtml ? `<div><span class="feed-sec-label">Tags (tap to filter feed)</span><div class="feed-sheet-tags">${tagsHtml}</div></div>` : ''}
 
       <div class="feed-sheet-links">
-        <a class="feed-sheet-link" href="${escHtml(w.url)}">Full page</a>
+        <a class="feed-sheet-link" href="${escHtml(sanitizeSafeUrl(w.url) || '#')}">Full page</a>
         <a class="feed-sheet-link" href="/create/?bg=${encodeURIComponent(w.id)}" rel="nofollow">Add text in Maker</a>
       </div>
     `;
@@ -1468,5 +1495,15 @@ if (shell && feed) {
         });
       });
   };
+  window.addEventListener('pagehide', () => {
+    window.clearTimeout(dwellTimer);
+    window.clearInterval(clockTimer);
+    window.clearTimeout(pendingTimer);
+    window.clearTimeout(scrollSyncTimer);
+    window.clearTimeout(holdTimer);
+    window.clearTimeout(sheetHideTimer);
+    revokePendingDownloadUrls();
+  });
+
   bootFeed();
 }

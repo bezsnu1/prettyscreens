@@ -167,7 +167,7 @@ const jsonLd = [
       </div>
       <div class="vb-picker-grid">
         {samples.map((s) => (
-          <button type="button" class="vb-pick" data-org-pick={s.slug} title={s.title} aria-label={`Use ${s.title} as organizer backdrop`} style={`background:${s.color}`}>
+          <button type="button" class="vb-pick" data-org-pick={s.slug} aria-pressed="false" title={s.title} aria-label={`Use ${s.title} as organizer backdrop`} style={`background:${s.color}`}>
             <img src={s.thumb} alt={s.title} width="160" height="100" loading="lazy" decoding="async" />
           </button>
         ))}
@@ -195,6 +195,7 @@ const jsonLd = [
       createObjectUrlManager,
       createRafScheduler,
       releaseCanvas,
+      revokePendingDownloadUrls,
       sanitizeSafeUrl,
       triggerSafeBlobDownload,
       validateDecodedImageDimensions,
@@ -204,6 +205,13 @@ const jsonLd = [
 
     type Sample = { slug: string; title: string; thumb: string; full: string; color: string };
     type ThemeId = 'minimal-dark' | 'warm-beige' | 'oled-black' | 'sage-botanical' | 'dark-academia';
+    interface OrganizerSnapshot {
+      theme: ThemeId;
+      bgImg: HTMLImageElement | null;
+      opacity: number;
+      showCal: boolean;
+      zoneLabels: [string, string, string, string];
+    }
 
     const THEMES: Record<ThemeId, { bg1: string; bg2: string; card: string; border: string; text: string; muted: string }> = {
       'minimal-dark': { bg1: '#111318', bg2: '#1b1f27', card: '255,255,255', border: 'rgba(255,255,255,0.16)', text: '#f5f5f7', muted: 'rgba(245,245,247,0.68)' },
@@ -229,19 +237,51 @@ const jsonLd = [
       let outW = 3840;
       let outH = 2160;
       let bgImg: HTMLImageElement | null = null;
+      let activeSampleSlug: string | null = null;
       let loadSeq = 0;
+      let pendingImg: HTMLImageElement | null = null;
+      let exporting = false;
       const urlManager = createObjectUrlManager();
 
-      const drawOrganizer = (target: HTMLCanvasElement, W: number, H: number) => {
+      const cancelPendingImage = () => {
+        if (pendingImg) {
+          pendingImg.onload = null;
+          pendingImg.onerror = null;
+          pendingImg.src = '';
+          pendingImg = null;
+        }
+      };
+
+      const syncPickerPressed = () => {
+        root.querySelectorAll<HTMLButtonElement>('[data-org-pick]').forEach((x) => {
+          x.setAttribute('aria-pressed', String(activeSampleSlug !== null && x.dataset.orgPick === activeSampleSlug));
+        });
+      };
+
+      const captureSnapshot = (): OrganizerSnapshot => ({
+        theme,
+        bgImg,
+        opacity: Number(opInput.value) / 100,
+        showCal: calCheck.checked,
+        zoneLabels: [
+          zInputs[0].value.trim() || 'Inbox',
+          zInputs[1].value.trim() || 'Projects',
+          zInputs[2].value.trim() || 'To-Do',
+          zInputs[3].value.trim() || 'Calendar',
+        ],
+      });
+
+      const drawOrganizer = (target: HTMLCanvasElement, W: number, H: number, snap: OrganizerSnapshot = captureSnapshot()) => {
         target.width = W;
         target.height = H;
         const c = target.getContext('2d')!;
-        const t = THEMES[theme];
-        const isLight = theme === 'warm-beige' && !bgImg;
+        const t = THEMES[snap.theme];
+        const snapBg = snap.bgImg;
+        const isLight = snap.theme === 'warm-beige' && !snapBg;
 
-        if (bgImg) {
-          const s = Math.max(W / bgImg.naturalWidth, H / bgImg.naturalHeight);
-          c.drawImage(bgImg, (W - bgImg.naturalWidth * s) / 2, (H - bgImg.naturalHeight * s) / 2, bgImg.naturalWidth * s, bgImg.naturalHeight * s);
+        if (snapBg) {
+          const s = Math.max(W / snapBg.naturalWidth, H / snapBg.naturalHeight);
+          c.drawImage(snapBg, (W - snapBg.naturalWidth * s) / 2, (H - snapBg.naturalHeight * s) / 2, snapBg.naturalWidth * s, snapBg.naturalHeight * s);
           c.fillStyle = 'rgba(0,0,0,0.28)';
           c.fillRect(0, 0, W, H);
         } else {
@@ -266,20 +306,20 @@ const jsonLd = [
         const rightBotH = innerH - rightTopH - gap;
 
         const zones = [
-          { x: padX, y: padTop, w: leftW, h: innerH, label: zInputs[0].value.trim() || 'Inbox' },
-          { x: padX + leftW + gap, y: padTop, w: midW, h: innerH, label: zInputs[1].value.trim() || 'Projects' },
-          { x: padX + leftW + midW + gap * 2, y: padTop, w: rightW, h: rightTopH, label: zInputs[2].value.trim() || 'To-Do' },
-          { x: padX + leftW + midW + gap * 2, y: padTop + rightTopH + gap, w: rightW, h: rightBotH, label: zInputs[3].value.trim() || 'Calendar', isCal: true },
+          { x: padX, y: padTop, w: leftW, h: innerH, label: snap.zoneLabels[0] },
+          { x: padX + leftW + gap, y: padTop, w: midW, h: innerH, label: snap.zoneLabels[1] },
+          { x: padX + leftW + midW + gap * 2, y: padTop, w: rightW, h: rightTopH, label: snap.zoneLabels[2] },
+          { x: padX + leftW + midW + gap * 2, y: padTop + rightTopH + gap, w: rightW, h: rightBotH, label: snap.zoneLabels[3], isCal: true },
         ];
 
-        const op = Number(opInput.value) / 100;
+        const op = snap.opacity;
         const radius = Math.round(W * 0.012);
         const labelSize = Math.round(W * 0.0115);
 
         for (const z of zones) {
           c.save();
-          c.fillStyle = bgImg ? `rgba(12,14,18,${Math.min(0.8, op + 0.22)})` : `rgba(${t.card},${isLight ? op + 0.35 : op * 0.35})`;
-          c.strokeStyle = bgImg ? 'rgba(255,255,255,0.22)' : t.border;
+          c.fillStyle = snapBg ? `rgba(12,14,18,${Math.min(0.8, op + 0.22)})` : `rgba(${t.card},${isLight ? op + 0.35 : op * 0.35})`;
+          c.strokeStyle = snapBg ? 'rgba(255,255,255,0.22)' : t.border;
           c.lineWidth = Math.max(1.5, W * 0.0008);
           c.beginPath();
           c.roundRect(z.x, z.y, z.w, z.h, radius);
@@ -288,19 +328,19 @@ const jsonLd = [
 
           // Subtle header bar line
           const headH = Math.round(labelSize * 2.5);
-          c.fillStyle = bgImg ? '#ffffff' : t.text;
+          c.fillStyle = snapBg ? '#ffffff' : t.text;
           c.font = `600 ${labelSize}px "Inter Variable", system-ui, sans-serif`;
           c.textBaseline = 'middle';
           c.textAlign = 'left';
           c.fillText(z.label.toUpperCase(), z.x + Math.round(W * 0.014), z.y + headH * 0.55);
 
-          c.strokeStyle = bgImg ? 'rgba(255,255,255,0.14)' : t.border;
+          c.strokeStyle = snapBg ? 'rgba(255,255,255,0.14)' : t.border;
           c.beginPath();
           c.moveTo(z.x + Math.round(W * 0.012), z.y + headH);
           c.lineTo(z.x + z.w - Math.round(W * 0.012), z.y + headH);
           c.stroke();
 
-          if (z.isCal && calCheck.checked) {
+          if (z.isCal && snap.showCal) {
             const now = new Date();
             const y = now.getFullYear();
             const m = now.getMonth();
@@ -311,7 +351,7 @@ const jsonLd = [
             const cellH = Math.min(cellW * 0.72, (z.h - headH - calPad * 2.2) / 7);
             const startY = z.y + headH + calPad * 1.1;
             c.font = `600 ${Math.round(labelSize * 0.85)}px "Inter Variable", system-ui, sans-serif`;
-            c.fillStyle = bgImg ? 'rgba(255,255,255,0.75)' : t.muted;
+            c.fillStyle = snapBg ? 'rgba(255,255,255,0.75)' : t.muted;
             c.textAlign = 'left';
             c.fillText(now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }), z.x + calPad, startY);
             c.textAlign = 'center';
@@ -322,7 +362,7 @@ const jsonLd = [
             c.font = `500 ${Math.round(labelSize * 0.8)}px "Inter Variable", system-ui, sans-serif`;
             for (let d = 1; d <= days; d++) {
               const slot = first + d - 1;
-              c.fillStyle = slot % 7 >= 5 ? (bgImg ? 'rgba(255,255,255,0.55)' : t.muted) : (bgImg ? '#fff' : t.text);
+              c.fillStyle = slot % 7 >= 5 ? (snapBg ? 'rgba(255,255,255,0.55)' : t.muted) : (snapBg ? '#fff' : t.text);
               c.fillText(String(d), z.x + calPad + cellW * ((slot % 7) + 0.5), startY + cellH * (2.15 + Math.floor(slot / 7)));
             }
           }
@@ -358,32 +398,46 @@ const jsonLd = [
         });
       });
 
-      const loadImage = (src: string, label: string, isLocal = false) => {
+      const loadImage = (src: string, label: string, isLocal = false, sampleSlug: string | null = null) => {
         const safeSrc = sanitizeSafeUrl(src, { allowBlob: isLocal });
         if (!safeSrc) {
+          if (isLocal) urlManager.discard(src, 'upload');
+          syncPickerPressed();
           statusEl.textContent = 'Blocked invalid image URL.';
           return;
         }
+        cancelPendingImage();
         const seq = ++loadSeq;
         statusEl.textContent = `Loading ${label}…`;
         const im = new Image();
+        pendingImg = im;
         im.crossOrigin = 'anonymous';
         im.onload = () => {
-          if (seq !== loadSeq) return;
+          if (pendingImg === im) pendingImg = null;
+          if (seq !== loadSeq) {
+            if (isLocal) urlManager.discard(safeSrc, 'upload');
+            return;
+          }
           const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
           if (!dimCheck.ok) {
-            if (isLocal) urlManager.revokeSlot('upload');
+            if (isLocal) urlManager.discard(safeSrc, 'upload');
+            syncPickerPressed();
             statusEl.textContent = dimCheck.reason;
             return;
           }
+          if (isLocal) urlManager.commit(safeSrc, 'upload');
+          else urlManager.revokeSlot('upload');
           bgImg = im;
-          if (!isLocal) urlManager.revokeSlot('upload');
+          activeSampleSlug = isLocal ? null : sampleSlug;
+          syncPickerPressed();
           statusEl.textContent = `${label} is ready.`;
           renderScheduler.schedule();
         };
         im.onerror = () => {
+          if (pendingImg === im) pendingImg = null;
+          if (isLocal) urlManager.discard(safeSrc, 'upload');
           if (seq !== loadSeq) return;
-          if (isLocal) urlManager.revokeSlot('upload');
+          syncPickerPressed();
           statusEl.textContent = 'Could not load that image. Please try another PNG, JPG, or WebP.';
         };
         im.src = safeSrc;
@@ -392,13 +446,17 @@ const jsonLd = [
       root.querySelectorAll<HTMLButtonElement>('[data-org-pick]').forEach((b) => {
         b.addEventListener('click', () => {
           const s = samples.find((x) => x.slug === b.dataset.orgPick);
-          if (s) loadImage(s.full, s.title, false);
+          if (s) loadImage(s.full, s.title, false, s.slug);
         });
       });
 
       document.getElementById('org-clear-bg')?.addEventListener('click', () => {
+        cancelPendingImage();
+        ++loadSeq;
         bgImg = null;
+        activeSampleSlug = null;
         urlManager.revokeSlot('upload');
+        syncPickerPressed();
         statusEl.textContent = 'Switched to solid aesthetic theme.';
         renderScheduler.schedule();
       });
@@ -411,10 +469,11 @@ const jsonLd = [
         if (!f) return;
         const check = validateLocalImageFile(f);
         if (!check.ok) {
+          syncPickerPressed();
           statusEl.textContent = check.reason;
           return;
         }
-        loadImage(urlManager.replace(f, 'upload'), check.safeName, true);
+        loadImage(urlManager.stage(f, 'upload'), check.safeName, true, null);
       });
 
       opInput.addEventListener('input', () => renderScheduler.schedule());
@@ -422,30 +481,41 @@ const jsonLd = [
       zInputs.forEach((inp) => inp.addEventListener('input', () => renderScheduler.schedule()));
 
       dlBtn.addEventListener('click', async () => {
+        if (exporting) return;
+        exporting = true;
         dlBtn.disabled = true;
-        statusEl.textContent = `Rendering ${outW}×${outH} PNG…`;
+        dlBtn.setAttribute('aria-busy', 'true');
+        const snapW = outW;
+        const snapH = outH;
+        const snap = captureSnapshot();
+        statusEl.textContent = `Rendering ${snapW}×${snapH} PNG…`;
         await yieldToMain();
         const off = document.createElement('canvas');
         try {
-          drawOrganizer(off, outW, outH);
+          drawOrganizer(off, snapW, snapH, snap);
           const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
           if (!blob) {
             statusEl.textContent = 'Could not export PNG. Try again.';
             return;
           }
-          triggerSafeBlobDownload(blob, `desktop-organizer-${outW}x${outH}.png`);
-          statusEl.textContent = `Downloaded ${outW}×${outH} lossless PNG.`;
+          triggerSafeBlobDownload(blob, `desktop-organizer-${snapW}x${snapH}.png`);
+          statusEl.textContent = `Downloaded ${snapW}×${snapH} lossless PNG.`;
         } finally {
           releaseCanvas(off);
+          exporting = false;
           dlBtn.disabled = false;
+          dlBtn.setAttribute('aria-busy', 'false');
         }
       });
 
       window.addEventListener('pagehide', () => {
+        cancelPendingImage();
         renderScheduler.cancel();
         urlManager.revokeAll();
+        revokePendingDownloadUrls();
       });
 
+      syncPickerPressed();
       render();
     }
   </script>

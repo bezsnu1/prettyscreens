@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   isMotivationCalendarItem,
+  isShareableCalendarBg,
   pickCalendarSizeForItem,
   resolveCalendarBgFromIndex,
 } from '../src/lib/calendar-bg.ts';
@@ -69,4 +70,40 @@ test('pickCalendarSizeForItem picks appropriate desktop size buckets', () => {
   assert.equal(pickCalendarSizeForItem({ orientation: 'landscape', width: 2560, height: 1440 }), '2560x1440');
   assert.equal(pickCalendarSizeForItem({ orientation: 'landscape', width: 1920, height: 1080 }), '1920x1080');
   assert.equal(pickCalendarSizeForItem({ orientation: 'portrait', width: 1290, height: 2796 }), '1290x2796');
+});
+
+test('isShareableCalendarBg excludes custom-upload so ephemeral local photos never poison URL hashes', () => {
+  assert.equal(isShareableCalendarBg('custom-upload'), false);
+  assert.equal(isShareableCalendarBg('  custom-upload '), false);
+  assert.equal(isShareableCalendarBg(''), false);
+  assert.equal(isShareableCalendarBg('black'), true);
+  assert.equal(isShareableCalendarBg('paper'), true);
+  assert.equal(isShareableCalendarBg('alpine-peaks-4k'), true);
+});
+
+test('resolveCalendarBgFromIndex blocks unsafe thumb or download URLs', () => {
+  const malicious = [
+    {
+      slug: 'evil-thumb',
+      title: 'Evil Thumb',
+      category: 'nature',
+      orientation: 'landscape',
+      width: 3840,
+      height: 2160,
+      thumb: 'javascript:alert(1)',
+      dl: '4k.jpg',
+    },
+    {
+      slug: 'evil-proto',
+      title: 'Evil Proto',
+      category: 'nature',
+      orientation: 'landscape',
+      width: 3840,
+      height: 2160,
+      thumb: '//evil.example/thumb.webp',
+      dl: '4k.jpg',
+    },
+  ];
+  assert.equal(resolveCalendarBgFromIndex('evil-thumb', malicious), null);
+  assert.equal(resolveCalendarBgFromIndex('evil-proto', malicious), null);
 });

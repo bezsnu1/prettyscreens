@@ -555,3 +555,57 @@ test('fetchSearchIndex coalesces concurrent focus + input calls on versioned URL
     globalThis.fetch = origFetch;
   }
 });
+
+test('CalendarMakerApp, Desktop Icon Organizer, Depth-Effect Crop Checker, and Discover enforce staged uploads, safe exports, scaling badges, and pagehide cleanup', () => {
+  const localUploadTools = [
+    'src/components/CalendarMakerApp.astro',
+    'src/pages/tools/desktop-icon-organizer.astro',
+    'src/pages/tools/depth-effect-crop-checker.astro',
+  ];
+
+  for (const rel of localUploadTools) {
+    const src = read(rel);
+    assert.doesNotMatch(src, /\burlManager\.replace\(/, `${rel} must use urlManager.stage/commit/discard instead of destructive replace()`);
+    assert.doesNotMatch(src, /URL\.createObjectURL\(/, `${rel} must use urlManager / triggerSafeBlobDownload instead of raw URL.createObjectURL`);
+    assert.ok(src.includes('urlManager.stage('), `${rel} must stage local upload ObjectURLs before decode`);
+    assert.ok(src.includes('urlManager.commit('), `${rel} must commit local ObjectURLs only after successful decode`);
+    assert.ok(src.includes('urlManager.discard('), `${rel} must discard failed/superseded staged ObjectURLs`);
+    assert.ok(src.includes('triggerSafeBlobDownload('), `${rel} must route PNG exports through triggerSafeBlobDownload`);
+    assert.ok(src.includes('revokePendingDownloadUrls('), `${rel} must flush pending download URLs on pagehide`);
+    assert.ok(src.includes('releaseCanvas('), `${rel} must release offscreen export canvases in finally`);
+    assert.ok(src.includes("'aria-busy'"), `${rel} must expose aria-busy while exporting`);
+    assert.ok(src.includes('pagehide'), `${rel} must clean up pending resources on pagehide`);
+    assert.ok(src.includes('cancelPending'), `${rel} must cancel superseded in-flight Image decodes`);
+  }
+
+  // CalendarMakerApp: shared fetchSearchIndex, race-safe initBg, and non-shareable custom-upload guard
+  const calSrc = read('src/components/CalendarMakerApp.astro');
+  assert.doesNotMatch(calSrc, /fetch\(getSearchIndexUrl\(\)\)/, 'CalendarMakerApp.astro must use shared fetchSearchIndex()');
+  assert.ok(calSrc.includes('fetchSearchIndex()'), 'CalendarMakerApp.astro must use shared fetchSearchIndex()');
+  assert.ok(calSrc.includes('isShareableCalendarBg('), 'CalendarMakerApp.astro must exclude custom-upload from hash & built-in lookup');
+  assert.ok(calSrc.includes('userInteracted'), 'CalendarMakerApp.astro initBg must not overwrite user interaction after async catalog fetch');
+
+  // Desktop Icon Organizer: picker aria-pressed sync & Solid theme cancels in-flight image decode
+  const orgSrc = read('src/pages/tools/desktop-icon-organizer.astro');
+  assert.ok(orgSrc.includes('syncPickerPressed()'), 'desktop-icon-organizer.astro must keep sample aria-pressed synchronized');
+  assert.match(orgSrc, /org-clear-bg[\s\S]*?cancelPendingImage\(\)/, 'Switching to Solid theme must cancel any in-flight image load');
+
+  // Depth-Effect Crop Checker: picker aria-pressed sync & guard against exporting an empty black canvas
+  const depSrc = read('src/pages/tools/depth-effect-crop-checker.astro');
+  assert.ok(depSrc.includes('syncPickerPressed()'), 'depth-effect-crop-checker.astro must keep sample aria-pressed synchronized');
+  assert.match(depSrc, /if\s*\(!imgEl\s*\|\|\s*imgEl\.naturalWidth\s*<=\s*0\)/, 'depth-effect-crop-checker.astro must block PNG export when no image is loaded');
+
+  // Discover feed: shared assessDownloadScale & computeCenterCoverCrop, safe Blob/Canvas lifecycle, no raw ObjectURL
+  const discoverSrc = read('src/scripts/discover.ts');
+  assert.doesNotMatch(discoverSrc, /URL\.createObjectURL\(/, 'discover.ts must route crop downloads through triggerSafeBlobDownload');
+  assert.ok(discoverSrc.includes('assessDownloadScale('), 'discover.ts must use shared assessDownloadScale for softer/enlarged badges');
+  assert.ok(discoverSrc.includes('computeCenterCoverCrop('), 'discover.ts must use clamped computeCenterCoverCrop');
+  assert.ok(discoverSrc.includes('triggerSafeBlobDownload('), 'discover.ts must use triggerSafeBlobDownload');
+  assert.ok(discoverSrc.includes('revokePendingDownloadUrls('), 'discover.ts must flush pending download URLs on pagehide');
+  assert.ok(discoverSrc.includes('releaseCanvas('), 'discover.ts must release crop canvas via releaseCanvas');
+  assert.ok(discoverSrc.includes('validateDecodedImageDimensions('), 'discover.ts must validate decoded crop image dimensions');
+  assert.ok(discoverSrc.includes('sanitizeSafeUrl('), 'discover.ts must validate URLs before network/open/anchor use');
+  assert.ok(discoverSrc.includes('sanitizeDownloadFilename('), 'discover.ts must sanitize crop download filenames');
+  assert.ok(discoverSrc.includes("'aria-busy'"), 'discover.ts crop button must expose aria-busy while rendering');
+  assert.ok(discoverSrc.includes('pagehide'), 'discover.ts must register pagehide cleanup');
+});

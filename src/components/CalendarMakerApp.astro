@@ -115,16 +115,31 @@ const QUICK_SIZES = [
 
 <script>
   import { setToolWallpaper } from '../scripts/tool-wallpaper';
-  import { resolveCalendarBgFromIndex, type CalendarSearchIndexItem } from '../lib/calendar-bg';
-  import { getSearchIndexUrl } from '../scripts/shared';
+  import { isShareableCalendarBg, resolveCalendarBgFromIndex, type CalendarSearchIndexItem } from '../lib/calendar-bg';
+  import { fetchSearchIndex } from '../scripts/shared';
   import {
+    createObjectUrlManager,
+    releaseCanvas,
+    revokePendingDownloadUrls,
+    sanitizeSafeUrl,
     sanitizeSlugParam,
+    triggerSafeBlobDownload,
     validateDecodedImageDimensions,
     validateLocalImageFile,
+    yieldToMain,
   } from '../lib/tool-hardening';
 
   type Bg = { slug: string; tallSlug?: string; title: string; thumb: string; wide: string; tall: string; color: string };
   type StyleId = 'minimal' | 'warm-beige' | 'dark-oled' | 'productivity' | 'botanical';
+  type DrawResult = 'ok' | 'aborted' | 'load-error';
+  interface CalendarSnapshot {
+    bg: string;
+    styleId: StyleId;
+    monthValue: string;
+    weekStart: number;
+    photo: Bg | null;
+    customImg: HTMLImageElement | null;
+  }
 
   const app = document.querySelector<HTMLElement>('[data-calendar-app]');
   if (app) {
@@ -136,8 +151,10 @@ const QUICK_SIZES = [
     const bgContainer = app.querySelector<HTMLElement>('.cal-bgs');
     const field = (n: string) => form.elements.namedItem(n) as HTMLSelectElement;
     const cache = new Map<string, Promise<HTMLImageElement>>();
+    const urlManager = createObjectUrlManager();
     let bg = backgrounds[0]?.slug || 'black';
     let styleId: StyleId = 'minimal';
+    let userInteracted = false;
 
     // Populate all 12 months of 2027 (plus December 2026 if today is still in 2026).
     const monthOptions: string[] = [];
@@ -169,41 +186,72 @@ const QUICK_SIZES = [
     };
 
     const load = (src: string) => {
-      if (!cache.has(src)) {
+      const safeSrc = sanitizeSafeUrl(src, { allowBlob: false });
+      if (!safeSrc) return Promise.reject(new Error('Blocked invalid image URL.'));
+      if (!cache.has(safeSrc)) {
         cache.set(
-          src,
+          safeSrc,
           new Promise((resolve, reject) => {
             const im = new Image();
             im.crossOrigin = 'anonymous';
             im.onload = () => {
               const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
               if (!dimCheck.ok) {
-                cache.delete(src);
+                cache.delete(safeSrc);
                 reject(new Error(dimCheck.reason));
                 return;
               }
               resolve(im);
             };
             im.onerror = (e) => {
-              cache.delete(src);
+              cache.delete(safeSrc);
               reject(e);
             };
-            im.src = src;
+            im.src = safeSrc;
           }),
         );
       }
-      return cache.get(src)!;
+      return cache.get(safeSrc)!;
     };
 
+    let customPhotoImg: HTMLImageElement | null = null;
+    let uploadSeq = 0;
+    let pendingUploadImg: HTMLImageElement | null = null;
+    const cancelPendingUpload = () => {
+      if (pendingUploadImg) {
+        pendingUploadImg.onload = null;
+        pendingUploadImg.onerror = null;
+        pendingUploadImg.src = '';
+        pendingUploadImg = null;
+      }
+    };
+
+    const captureSnapshot = (): CalendarSnapshot => ({
+      bg,
+      styleId,
+      monthValue: field('month').value,
+      weekStart: Number(field('start').value),
+      photo: backgrounds.find((b) => b.slug === bg) || null,
+      customImg: bg === 'custom-upload' ? customPhotoImg : null,
+    });
+
     let token = 0;
-    const draw = async (target: HTMLCanvasElement, W: number, H: number): Promise<boolean> => {
+    const draw = async (
+      target: HTMLCanvasElement,
+      W: number,
+      H: number,
+      snap: CalendarSnapshot = captureSnapshot(),
+    ): Promise<DrawResult> => {
       const mine = target === canvas ? ++token : token;
       const portrait = H >= W;
-      const light = bg === 'paper' || bg === 'botanical';
-      const photo = backgrounds.find((b) => b.slug === bg);
+      const light = snap.bg === 'paper' || snap.bg === 'botanical';
+      const photo = snap.photo;
       let image: HTMLImageElement | null = null;
       let ok = true;
-      if (photo) {
+      if (snap.bg === 'custom-upload') {
+        image = snap.customImg;
+        if (!image || image.naturalWidth <= 0) ok = false;
+      } else if (photo) {
         try {
           image = await load(portrait ? photo.tall : photo.wide);
         } catch {
@@ -214,7 +262,7 @@ const QUICK_SIZES = [
         document.fonts.load('400 100px "Instrument Serif"'),
         document.fonts.load('600 40px "Inter Variable"'),
       ]).catch(() => {});
-      if (target === canvas && mine !== token) return false;
+      if (target === canvas && mine !== token) return 'aborted';
       if (target === canvas) {
         const slug = portrait && photo?.tallSlug ? photo.tallSlug : photo?.slug;
         setToolWallpaper(image && slug !== 'custom-upload' ? slug : undefined, !!image && image.naturalHeight > image.naturalWidth);
@@ -224,11 +272,11 @@ const QUICK_SIZES = [
       target.height = H;
       const c = target.getContext('2d')!;
       const solidBg =
-        bg === 'paper'
+        snap.bg === 'paper'
           ? '#f2ece1'
-          : bg === 'botanical'
+          : snap.bg === 'botanical'
             ? '#dde4dc'
-            : bg === 'black'
+            : snap.bg === 'black'
               ? '#000000'
               : photo?.color || '#111111';
       c.fillStyle = solidBg;
@@ -245,8 +293,8 @@ const QUICK_SIZES = [
         c.fillRect(0, 0, W, H);
       }
 
-      const [year, month] = field('month').value.split('-').map(Number);
-      const weekStart = Number(field('start').value);
+      const [year, month] = snap.monthValue.split('-').map(Number);
+      const weekStart = snap.weekStart;
       const first = (new Date(year, month - 1, 1).getDay() - weekStart + 7) % 7;
       const days = new Date(year, month, 0).getDate();
       const rows = Math.ceil((first + days) / 7);
@@ -258,20 +306,20 @@ const QUICK_SIZES = [
       let y = portrait ? H * 0.53 : H * 0.27;
 
       // Optional frosted card behind Productivity / Botanical / Warm Beige over photos
-      if (styleId === 'productivity' || (image && (styleId === 'warm-beige' || styleId === 'botanical'))) {
+      if (snap.styleId === 'productivity' || (image && (snap.styleId === 'warm-beige' || snap.styleId === 'botanical'))) {
         const padX = cell * 0.45;
         const padTop = cell * 1.45;
         const cardH = padTop + row * (rows + 2.15);
         c.save();
         c.fillStyle =
-          styleId === 'warm-beige'
+          snap.styleId === 'warm-beige'
             ? 'rgba(244,238,228,0.86)'
-            : styleId === 'botanical'
+            : snap.styleId === 'botanical'
               ? 'rgba(22,36,28,0.68)'
               : light
                 ? 'rgba(255,255,255,0.72)'
                 : 'rgba(14,16,20,0.72)';
-        c.strokeStyle = light || styleId === 'warm-beige' ? 'rgba(27,26,23,0.14)' : 'rgba(255,255,255,0.16)';
+        c.strokeStyle = light || snap.styleId === 'warm-beige' ? 'rgba(27,26,23,0.14)' : 'rgba(255,255,255,0.16)';
         c.lineWidth = Math.max(1.5, W * 0.0008);
         c.beginPath();
         c.roundRect(x - padX, y - padTop, boxW + padX * 2, cardH, Math.round(cell * 0.38));
@@ -280,11 +328,11 @@ const QUICK_SIZES = [
         c.restore();
       }
 
-      const useDarkInk = light || (image && styleId === 'warm-beige');
-      const ink = useDarkInk ? '#1b1a17' : styleId === 'botanical' ? '#edf3ec' : '#ffffff';
-      const soft = useDarkInk ? 'rgba(27,26,23,0.55)' : styleId === 'botanical' ? 'rgba(215,232,213,0.68)' : 'rgba(255,255,255,0.66)';
+      const useDarkInk = light || (image && snap.styleId === 'warm-beige');
+      const ink = useDarkInk ? '#1b1a17' : snap.styleId === 'botanical' ? '#edf3ec' : '#ffffff';
+      const soft = useDarkInk ? 'rgba(27,26,23,0.55)' : snap.styleId === 'botanical' ? 'rgba(215,232,213,0.68)' : 'rgba(255,255,255,0.66)';
       const titleFont =
-        styleId === 'productivity'
+        snap.styleId === 'productivity'
           ? `700 ${cell * 0.92}px "Inter Variable", system-ui, sans-serif`
           : `400 ${cell * 1.45}px "Instrument Serif", Georgia, serif`;
 
@@ -303,7 +351,7 @@ const QUICK_SIZES = [
       const names = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
       for (let i = 0; i < 7; i++) c.fillText(names[(i + weekStart) % 7], x + cell * (i + 0.5), y);
 
-      if (styleId === 'productivity') {
+      if (snap.styleId === 'productivity') {
         c.save();
         c.strokeStyle = soft;
         c.globalAlpha = 0.35;
@@ -323,14 +371,17 @@ const QUICK_SIZES = [
         c.fillStyle = weekday === 0 || weekday === 6 ? soft : ink;
         c.fillText(String(day), x + cell * ((slot % 7) + 0.5), y + row * Math.floor(slot / 7));
       }
-      return ok;
+      return ok ? 'ok' : 'load-error';
     };
 
     const render = async () => {
       const [w, h] = size();
       const k = Math.min(1, 1100 / Math.max(w, h));
       canvas.style.aspectRatio = `${w} / ${h}`;
-      await draw(canvas, Math.round(w * k), Math.round(h * k));
+      const result = await draw(canvas, Math.round(w * k), Math.round(h * k));
+      if (result === 'load-error') {
+        status.textContent = 'The photo did not load. Check your connection and try again.';
+      }
     };
 
     const getBgButtons = () => Array.from(app.querySelectorAll<HTMLButtonElement>('[data-bg]'));
@@ -343,22 +394,40 @@ const QUICK_SIZES = [
       quickSizeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.calQuickSize === field('size').value)));
     };
     const writeHash = () => {
-      const p = new URLSearchParams({ m: field('month').value, bg, ws: field('start').value, st: styleId });
+      const p = new URLSearchParams({ m: field('month').value, ws: field('start').value, st: styleId });
+      if (isShareableCalendarBg(bg)) p.set('bg', bg);
       if (field('size').value !== 'auto') p.set('s', field('size').value);
       history.replaceState(null, '', `${location.pathname}${location.search}#${p}`);
     };
     const update = () => {
+      userInteracted = true;
       sync();
       writeHash();
-      render();
+      void render();
     };
 
     styleButtons.forEach((b) => {
       b.addEventListener('click', () => {
         styleId = (b.dataset.calStyle as StyleId) || 'minimal';
-        if (styleId === 'warm-beige') bg = 'paper';
-        else if (styleId === 'dark-oled') bg = 'black';
-        else if (styleId === 'botanical') bg = 'botanical';
+        if (styleId === 'warm-beige') {
+          cancelPendingUpload();
+          ++uploadSeq;
+          urlManager.revokeSlot('upload');
+          customPhotoImg = null;
+          bg = 'paper';
+        } else if (styleId === 'dark-oled') {
+          cancelPendingUpload();
+          ++uploadSeq;
+          urlManager.revokeSlot('upload');
+          customPhotoImg = null;
+          bg = 'black';
+        } else if (styleId === 'botanical') {
+          cancelPendingUpload();
+          ++uploadSeq;
+          urlManager.revokeSlot('upload');
+          customPhotoImg = null;
+          bg = 'botanical';
+        }
         update();
       });
     });
@@ -379,6 +448,10 @@ const QUICK_SIZES = [
           document.getElementById('cal-file')?.click();
           return;
         }
+        cancelPendingUpload();
+        ++uploadSeq;
+        urlManager.revokeSlot('upload');
+        customPhotoImg = null;
         bg = b.dataset.bg || 'black';
         update();
       });
@@ -386,34 +459,70 @@ const QUICK_SIZES = [
     getBgButtons().forEach(bindBgButton);
 
     const calFileInput = document.getElementById('cal-file') as HTMLInputElement | null;
-    let customPhotoUrl: string | null = null;
     const useOwnPhoto = (file?: File | null) => {
       if (!file) return;
+      userInteracted = true;
       const check = validateLocalImageFile(file);
       if (!check.ok) {
         status.textContent = check.reason;
+        sync();
         return;
       }
-      if (customPhotoUrl) {
-        cache.delete(customPhotoUrl);
-        URL.revokeObjectURL(customPhotoUrl);
-      }
-      customPhotoUrl = URL.createObjectURL(file);
-      const existingIdx = backgrounds.findIndex((b) => b.slug === 'custom-upload');
-      const entry: Bg = { slug: 'custom-upload', title: check.safeName, thumb: customPhotoUrl, wide: customPhotoUrl, tall: customPhotoUrl, color: '#111111' };
-      if (existingIdx >= 0) backgrounds[existingIdx] = entry;
-      else backgrounds.push(entry);
-      bg = 'custom-upload';
-      status.textContent = `Loaded local photo: ${check.safeName} (100% in browser).`;
-      sync();
-      void render();
+      cancelPendingUpload();
+      const seq = ++uploadSeq;
+      const stagedUrl = urlManager.stage(file, 'upload');
+      status.textContent = `Loading ${check.safeName}…`;
+
+      const im = new Image();
+      pendingUploadImg = im;
+      im.onload = () => {
+        if (pendingUploadImg === im) pendingUploadImg = null;
+        if (seq !== uploadSeq) {
+          urlManager.discard(stagedUrl, 'upload');
+          return;
+        }
+        const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
+        if (!dimCheck.ok) {
+          urlManager.discard(stagedUrl, 'upload');
+          status.textContent = dimCheck.reason;
+          sync();
+          return;
+        }
+        urlManager.commit(stagedUrl, 'upload');
+        customPhotoImg = im;
+        const existingIdx = backgrounds.findIndex((b) => b.slug === 'custom-upload');
+        const entry: Bg = {
+          slug: 'custom-upload',
+          title: check.safeName,
+          thumb: stagedUrl,
+          wide: stagedUrl,
+          tall: stagedUrl,
+          color: '#111111',
+        };
+        if (existingIdx >= 0) backgrounds[existingIdx] = entry;
+        else backgrounds.push(entry);
+        bg = 'custom-upload';
+        status.textContent = `Loaded local photo: ${check.safeName} (100% in browser).`;
+        sync();
+        writeHash();
+        void render();
+      };
+      im.onerror = () => {
+        if (pendingUploadImg === im) pendingUploadImg = null;
+        urlManager.discard(stagedUrl, 'upload');
+        if (seq !== uploadSeq) return;
+        status.textContent = 'Could not load that image. Please try another PNG, JPG, or WebP.';
+        sync();
+      };
+      im.src = stagedUrl;
     };
+
     window.addEventListener('pagehide', () => {
-      if (customPhotoUrl) {
-        cache.delete(customPhotoUrl);
-        URL.revokeObjectURL(customPhotoUrl);
-        customPhotoUrl = null;
-      }
+      cancelPendingUpload();
+      cache.clear();
+      customPhotoImg = null;
+      urlManager.revokeAll();
+      revokePendingDownloadUrls();
     });
     calFileInput?.addEventListener('change', () => {
       useOwnPhoto(calFileInput.files?.[0]);
@@ -433,11 +542,14 @@ const QUICK_SIZES = [
       if (downloading) return;
       downloading = true;
       calDlBtn.disabled = true;
+      calDlBtn.setAttribute('aria-busy', 'true');
       const [w, h] = size();
+      const snap = captureSnapshot();
       status.textContent = 'Preparing your wallpaper…';
+      await yieldToMain();
       const off = document.createElement('canvas');
       try {
-        if (!(await draw(off, w, h))) {
+        if ((await draw(off, w, h, snap)) !== 'ok') {
           status.textContent = 'The photo did not load. Check your connection and try again.';
           return;
         }
@@ -446,18 +558,13 @@ const QUICK_SIZES = [
           status.textContent = 'Sorry, your browser could not create the image.';
           return;
         }
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `calendar-${field('month').value}-${w}x${h}.png`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        triggerSafeBlobDownload(blob, `calendar-${snap.monthValue}-${w}x${h}.png`);
         status.textContent = `Downloaded ${w}×${h}.`;
       } finally {
-        off.width = off.height = 0;
+        releaseCanvas(off);
         downloading = false;
         calDlBtn.disabled = false;
+        calDlBtn.setAttribute('aria-busy', 'false');
       }
     });
 
@@ -471,8 +578,9 @@ const QUICK_SIZES = [
     const st = hashParams.get('st') as StyleId | null;
     if (st && ['minimal', 'warm-beige', 'dark-oled', 'productivity', 'botanical'].includes(st)) styleId = st;
 
-    const wantedBg = sanitizeSlugParam(searchParams.get('bg') || hashParams.get('bg'));
-    const isBuiltIn = (slug: string) => getBgButtons().some((b) => b.dataset.bg === slug);
+    const rawWantedBg = sanitizeSlugParam(searchParams.get('bg') || hashParams.get('bg'));
+    const wantedBg = isShareableCalendarBg(rawWantedBg) ? rawWantedBg : '';
+    const isBuiltIn = (slug: string) => isShareableCalendarBg(slug) && getBgButtons().some((b) => b.dataset.bg === slug);
 
     const initBg = async () => {
       if (wantedBg) {
@@ -480,8 +588,8 @@ const QUICK_SIZES = [
           bg = wantedBg;
         } else {
           try {
-            const res = await fetch(getSearchIndexUrl());
-            const items = res.ok ? ((await res.json()) as CalendarSearchIndexItem[]) : [];
+            const items = (await fetchSearchIndex()) as CalendarSearchIndexItem[];
+            if (userInteracted) return;
             const resolved = resolveCalendarBgFromIndex(wantedBg, Array.isArray(items) ? items : []);
             if (resolved) {
               backgrounds.unshift(resolved);
@@ -515,6 +623,7 @@ const QUICK_SIZES = [
           } catch {}
         }
       }
+      if (userInteracted) return;
       sync();
       await render();
     };

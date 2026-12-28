@@ -194,6 +194,7 @@ const jsonLd = [
       createObjectUrlManager,
       createRafScheduler,
       releaseCanvas,
+      revokePendingDownloadUrls,
       sanitizeSafeUrl,
       triggerSafeBlobDownload,
       validateDecodedImageDimensions,
@@ -202,6 +203,13 @@ const jsonLd = [
     } from '../../lib/tool-hardening';
 
     type Sample = { slug: string; title: string; thumb: string; full: string; color: string; start: [number, number] };
+    interface DepthSnapshot {
+      img: HTMLImageElement | null;
+      zoom: number;
+      x: number;
+      y: number;
+    }
+
     const root = document.getElementById('dep-app');
     if (root) {
       const samples: Sample[] = JSON.parse(root.dataset.samples || '[]');
@@ -220,27 +228,52 @@ const jsonLd = [
       let outW = 1320;
       let outH = 2868;
       let imgEl: HTMLImageElement | null = null;
+      let activeSampleSlug: string | null = null;
       let loadSeq = 0;
+      let pendingImg: HTMLImageElement | null = null;
+      let exporting = false;
       const urlManager = createObjectUrlManager();
 
-      const cropFor = (im: HTMLImageElement, W: number, H: number) =>
-        computeCoverCrop(im.naturalWidth, im.naturalHeight, W, H, Number(zoomIn.value), -Number(xIn.value), -Number(yIn.value));
+      const cancelPendingImage = () => {
+        if (pendingImg) {
+          pendingImg.onload = null;
+          pendingImg.onerror = null;
+          pendingImg.src = '';
+          pendingImg = null;
+        }
+      };
+
+      const syncPickerPressed = () => {
+        root.querySelectorAll<HTMLButtonElement>('[data-dep-pick]').forEach((x) => {
+          x.setAttribute('aria-pressed', String(activeSampleSlug !== null && x.dataset.depPick === activeSampleSlug));
+        });
+      };
+
+      const captureSnapshot = (): DepthSnapshot => ({
+        img: imgEl,
+        zoom: Number(zoomIn.value),
+        x: Number(xIn.value),
+        y: Number(yIn.value),
+      });
+
+      const cropFor = (im: HTMLImageElement, W: number, H: number, zoom = Number(zoomIn.value), x = Number(xIn.value), y = Number(yIn.value)) =>
+        computeCoverCrop(im.naturalWidth, im.naturalHeight, W, H, zoom, -x, -y);
       // Moving needs a spare edge: zoom in a little when the picture has none.
       const makeRoom = (axis: 'x' | 'y') => {
         if (!imgEl) return;
         zoomIn.value = String(zoomForDrag(imgEl.naturalWidth, imgEl.naturalHeight, outW, outH, Number(zoomIn.value), axis));
       };
 
-      const draw = (target: HTMLCanvasElement, W: number, H: number, showGuides: boolean) => {
+      const draw = (target: HTMLCanvasElement, W: number, H: number, showGuides: boolean, snap: DepthSnapshot = captureSnapshot()) => {
         target.width = W;
         target.height = H;
         const c = target.getContext('2d')!;
         c.fillStyle = '#09090b';
         c.fillRect(0, 0, W, H);
 
-        if (imgEl && imgEl.naturalWidth > 0) {
-          const crop = cropFor(imgEl, W, H);
-          c.drawImage(imgEl, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, W, H);
+        if (snap.img && snap.img.naturalWidth > 0) {
+          const crop = cropFor(snap.img, W, H, snap.zoom, snap.x, snap.y);
+          c.drawImage(snap.img, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, W, H);
         }
 
         if (!showGuides) return;
@@ -310,33 +343,53 @@ const jsonLd = [
         yIn.value = String(y);
       };
 
-      const loadImage = (src: string, label: string, start: [number, number] = [100, 0], isLocal = false) => {
+      const loadImage = (
+        src: string,
+        label: string,
+        start: [number, number] = [100, 0],
+        isLocal = false,
+        sampleSlug: string | null = null,
+      ) => {
         const safeSrc = sanitizeSafeUrl(src, { allowBlob: isLocal });
         if (!safeSrc) {
+          if (isLocal) urlManager.discard(src, 'upload');
+          syncPickerPressed();
           statusEl.textContent = 'Blocked invalid image URL.';
           return;
         }
+        cancelPendingImage();
         const seq = ++loadSeq;
         statusEl.textContent = `Loading ${label}…`;
         const im = new Image();
+        pendingImg = im;
         im.crossOrigin = 'anonymous';
         im.onload = () => {
-          if (seq !== loadSeq) return;
+          if (pendingImg === im) pendingImg = null;
+          if (seq !== loadSeq) {
+            if (isLocal) urlManager.discard(safeSrc, 'upload');
+            return;
+          }
           const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
           if (!dimCheck.ok) {
-            if (isLocal) urlManager.revokeSlot('upload');
+            if (isLocal) urlManager.discard(safeSrc, 'upload');
+            syncPickerPressed();
             statusEl.textContent = dimCheck.reason;
             return;
           }
+          if (isLocal) urlManager.commit(safeSrc, 'upload');
+          else urlManager.revokeSlot('upload');
           imgEl = im;
-          if (!isLocal) urlManager.revokeSlot('upload');
+          activeSampleSlug = isLocal ? null : sampleSlug;
+          syncPickerPressed();
           setView(...start);
           statusEl.textContent = `${label} is ready.`;
           renderScheduler.schedule();
         };
         im.onerror = () => {
+          if (pendingImg === im) pendingImg = null;
+          if (isLocal) urlManager.discard(safeSrc, 'upload');
           if (seq !== loadSeq) return;
-          if (isLocal) urlManager.revokeSlot('upload');
+          syncPickerPressed();
           statusEl.textContent = 'Could not load that image. Please try another PNG, JPG, or WebP.';
         };
         im.src = safeSrc;
@@ -356,8 +409,7 @@ const jsonLd = [
         b.addEventListener('click', () => {
           const s = samples.find((x) => x.slug === b.dataset.depPick);
           if (!s) return;
-          root.querySelectorAll<HTMLButtonElement>('[data-dep-pick]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-          loadImage(s.full, s.title, s.start, false);
+          loadImage(s.full, s.title, s.start, false, s.slug);
         });
       });
 
@@ -369,10 +421,11 @@ const jsonLd = [
         if (!f) return;
         const check = validateLocalImageFile(f);
         if (!check.ok) {
+          syncPickerPressed();
           statusEl.textContent = check.reason;
           return;
         }
-        loadImage(urlManager.replace(f, 'upload'), check.safeName, [100, 0], true);
+        loadImage(urlManager.stage(f, 'upload'), check.safeName, [100, 0], true, null);
       });
 
       document.getElementById('dep-reset-btn')?.addEventListener('click', () => {
@@ -392,7 +445,9 @@ const jsonLd = [
         startY = e.clientY;
         baseX = Number(xIn.value);
         baseY = Number(yIn.value);
-        canvas.setPointerCapture(e.pointerId);
+        try {
+          canvas.setPointerCapture(e.pointerId);
+        } catch {}
       });
       canvas.addEventListener('pointermove', (e) => {
         if (!dragging || !imgEl) return;
@@ -443,32 +498,49 @@ const jsonLd = [
       guidesIn.addEventListener('change', () => renderScheduler.schedule());
 
       dlBtn.addEventListener('click', async () => {
+        if (exporting) return;
+        if (!imgEl || imgEl.naturalWidth <= 0) {
+          statusEl.textContent = 'Wait for an image to load or choose a photo first.';
+          return;
+        }
+        exporting = true;
         dlBtn.disabled = true;
-        statusEl.textContent = `Saving ${outW}×${outH} PNG…`;
+        dlBtn.setAttribute('aria-busy', 'true');
+        const snapW = outW;
+        const snapH = outH;
+        const snap = captureSnapshot();
+        statusEl.textContent = `Saving ${snapW}×${snapH} PNG…`;
         await yieldToMain();
         const off = document.createElement('canvas');
         try {
-          draw(off, outW, outH, false);
+          draw(off, snapW, snapH, false, snap);
           const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
           if (!blob) {
             statusEl.textContent = 'Could not export PNG. Try again.';
             return;
           }
-          triggerSafeBlobDownload(blob, `depth-effect-${outW}x${outH}.png`);
-          statusEl.textContent = `Downloaded ${outW}×${outH} PNG (no guide lines).`;
+          triggerSafeBlobDownload(blob, `depth-effect-${snapW}x${snapH}.png`);
+          statusEl.textContent = `Downloaded ${snapW}×${snapH} PNG (no guide lines).`;
         } finally {
           releaseCanvas(off);
+          exporting = false;
           dlBtn.disabled = false;
+          dlBtn.setAttribute('aria-busy', 'false');
         }
       });
 
       window.addEventListener('pagehide', () => {
+        cancelPendingImage();
         renderScheduler.cancel();
         urlManager.revokeAll();
+        revokePendingDownloadUrls();
       });
 
-      if (samples[0]) loadImage(samples[0].full, samples[0].title, samples[0].start, false);
-      else render();
+      if (samples[0]) loadImage(samples[0].full, samples[0].title, samples[0].start, false, samples[0].slug);
+      else {
+        syncPickerPressed();
+        render();
+      }
     }
   </script>
 </Base>

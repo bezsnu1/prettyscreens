@@ -1,3 +1,5 @@
+import { sanitizeSafeUrl } from './tool-hardening.ts';
+
 export interface CalendarSearchIndexItem {
   slug: string;
   title: string;
@@ -21,6 +23,11 @@ export interface ResolvedCalendarBg {
   suggestedSize: '1290x2796' | '1920x1080' | '2560x1440' | '3840x2160';
 }
 
+export function isShareableCalendarBg(bg: unknown): boolean {
+  const clean = String(bg ?? '').trim().toLowerCase();
+  return Boolean(clean) && clean !== 'custom-upload';
+}
+
 export function isMotivationCalendarItem(item: Pick<CalendarSearchIndexItem, 'category' | 'tags'>): boolean {
   if ((item.category || '').toLowerCase() === 'motivation') return true;
   return Array.isArray(item.tags) && item.tags.some((t) => String(t).toLowerCase() === 'motivation');
@@ -42,16 +49,21 @@ export function resolveCalendarBgFromIndex(
   if (!clean) return null;
   const match = items.find((w) => w.slug === clean);
   if (!match || isMotivationCalendarItem(match) || !match.thumb) return null;
+  const safeThumb = sanitizeSafeUrl(match.thumb);
+  if (!safeThumb) return null;
   const full = match.dl
-    ? match.thumb.replace(/\/[^/]+$/, `/${match.dl}`)
-    : match.thumb.replace(/thumb\.webp$/, 'preview.webp');
+    ? safeThumb.replace(/\/[^/]+$/, `/${match.dl}`)
+    : safeThumb.replace(/thumb\.webp$/, 'preview.webp');
+  const safeFull = sanitizeSafeUrl(full);
+  if (!safeFull) return null;
+  const safeColor = typeof match.color === 'string' && /^#[0-9a-f]{6}$/i.test(match.color) ? match.color : '#111111';
   return {
     slug: match.slug,
     title: match.title || match.slug,
-    thumb: match.thumb,
-    wide: full,
-    tall: full,
-    color: match.color || '#111111',
+    thumb: safeThumb,
+    wide: safeFull,
+    tall: safeFull,
+    color: safeColor,
     suggestedSize: pickCalendarSizeForItem(match),
   };
 }
