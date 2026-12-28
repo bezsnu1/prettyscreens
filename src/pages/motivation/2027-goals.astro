@@ -170,18 +170,40 @@ const jsonLd = [
 </Base>
 
 <script>
+  import {
+    releaseCanvas,
+    revokePendingDownloadUrls,
+    sanitizeSafeUrl,
+    triggerSafeBlobDownload,
+    validateDecodedImageDimensions,
+    yieldToMain,
+  } from '../../lib/tool-hardening';
+  import { parseExportDimensions, sanitizeGoalText } from '../../lib/motivation-export';
+
   type Bg = { slug: string; title: string; thumb: string; src: string; color: string };
+  interface GoalsSnapshot {
+    heading: string;
+    goals: string[];
+    size: string;
+    font: string;
+    bg: string;
+  }
+  type DrawStatus = 'ok' | 'aborted' | 'bg-error';
+
   const app = document.querySelector<HTMLElement>('[data-goals-app]');
-  if (app) {
+  const canvasEl = document.getElementById('gl-canvas') as HTMLCanvasElement | null;
+  const ctx = canvasEl?.getContext('2d') ?? null;
+  if (app && canvasEl && ctx) {
     const backgrounds: Bg[] = JSON.parse(app.dataset.backgrounds || '[]');
     const form = document.getElementById('gl-form') as HTMLFormElement;
-    const canvas = document.getElementById('gl-canvas') as HTMLCanvasElement;
+    const canvas = canvasEl;
     const status = document.getElementById('gl-status')!;
-    const ctx = canvas.getContext('2d')!;
     const imgCache = new Map<string, Promise<HTMLImageElement>>();
     let bg = backgrounds[0]?.slug || 'black';
 
-    const loadImg = (src: string) => {
+    const loadImg = (rawSrc: string) => {
+      const src = sanitizeSafeUrl(rawSrc);
+      if (!src) return Promise.reject(new Error('Unsafe background URL'));
       if (!imgCache.has(src)) {
         imgCache.set(
           src,
@@ -189,8 +211,18 @@ const jsonLd = [
             const im = new Image();
             im.crossOrigin = 'anonymous';
             im.decoding = 'async';
-            im.onload = () => resolve(im);
+            im.onload = () => {
+              const dim = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
+              if (!dim.ok) {
+                im.src = '';
+                imgCache.delete(src);
+                reject(new Error(dim.reason));
+                return;
+              }
+              resolve(im);
+            };
             im.onerror = (err) => {
+              im.src = '';
               imgCache.delete(src);
               reject(err);
             };
@@ -210,17 +242,13 @@ const jsonLd = [
       h = Math.round(h * scale);
       return w >= 640 && h >= 640 ? [w, h] : [1290, 2796];
     };
-    const sizeOf = (v: string): [number, number] => {
-      if (v === 'auto') return autoSize();
-      const [w, h] = v.split('x').map(Number);
-      return [w, h];
-    };
+    const sizeOf = (v: string): [number, number] => parseExportDimensions(v, autoSize());
 
-    const state = () => {
+    const state = (): GoalsSnapshot => {
       const fd = new FormData(form);
       return {
-        heading: String(fd.get('heading') || '').trim(),
-        goals: [1, 2, 3, 4, 5].map((n) => String(fd.get(`g${n}`) || '').trim()).filter(Boolean),
+        heading: sanitizeGoalText(String(fd.get('heading') || ''), 32),
+        goals: [1, 2, 3, 4, 5].map((n) => sanitizeGoalText(String(fd.get(`g${n}`) || ''), 48)).filter(Boolean),
         size: String(fd.get('size') || 'auto'),
         font: String(fd.get('font') || 'serif'),
         bg,
@@ -241,14 +269,18 @@ const jsonLd = [
     const readHash = () => {
       const p = new URLSearchParams(location.hash.slice(1));
       if (![...p.keys()].length) return;
-      const set = (name: string, v: string | null) => {
+      const set = (name: string, v: string | null, maxLen?: number) => {
         const el = form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null;
         if (!el || v === null) return;
-        if (el instanceof HTMLSelectElement && ![...el.options].some((o) => o.value === v)) return;
-        el.value = v;
+        if (el instanceof HTMLSelectElement) {
+          if (![...el.options].some((o) => o.value === v)) return;
+          el.value = v;
+          return;
+        }
+        el.value = typeof maxLen === 'number' ? sanitizeGoalText(v, maxLen) : v;
       };
-      set('heading', p.get('h'));
-      for (let n = 1; n <= 5; n++) set(`g${n}`, p.get(`g${n}`) ?? '');
+      set('heading', p.get('h'), 32);
+      for (let n = 1; n <= 5; n++) set(`g${n}`, p.get(`g${n}`) ?? '', 48);
       set('size', p.get('s'));
       set('font', p.get('f'));
       const b = p.get('bg');
@@ -271,9 +303,15 @@ const jsonLd = [
     };
 
     let drawToken = 0;
-    const draw = async (W: number, H: number, target: CanvasRenderingContext2D = ctx) => {
-      const token = target === ctx ? ++drawToken : drawToken;
-      const s = state();
+    const draw = async (
+      W: number,
+      H: number,
+      target: CanvasRenderingContext2D = ctx,
+      snapshot: GoalsSnapshot = state(),
+    ): Promise<DrawStatus> => {
+      const isPreview = target === ctx;
+      const token = isPreview ? ++drawToken : drawToken;
+      const s = snapshot;
       const c = target.canvas;
       c.width = W;
       c.height = H;
@@ -283,6 +321,7 @@ const jsonLd = [
       const ink = light ? '#1b1a17' : '#ffffff';
       const soft = light ? 'rgba(27,26,23,0.62)' : 'rgba(255,255,255,0.72)';
       const rule = light ? 'rgba(27,26,23,0.18)' : 'rgba(255,255,255,0.22)';
+      let bgFailed = false;
 
       if (s.bg === 'black') {
         target.fillStyle = '#000';
@@ -297,13 +336,15 @@ const jsonLd = [
         if (b) {
           try {
             const im = await loadImg(b.src);
-            if (token !== drawToken && target === ctx) return;
+            if (isPreview && token !== drawToken) return 'aborted';
             const scale = Math.max(W / im.naturalWidth, H / im.naturalHeight);
             const dw = im.naturalWidth * scale;
             const dh = im.naturalHeight * scale;
             target.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh);
           } catch {
-            /* keep the solid colour */
+            if (isPreview && token !== drawToken) return 'aborted';
+            bgFailed = true;
+            if (!isPreview) return 'bg-error';
           }
         }
         // Scrim for legibility where the text sits.
@@ -330,7 +371,7 @@ const jsonLd = [
         document.fonts.load(`400 ${Math.round(unit * 10)}px "Instrument Serif"`),
         document.fonts.load(`500 ${Math.round(unit * 4)}px "Inter Variable"`),
       ]).catch(() => {});
-      if (token !== drawToken && target === ctx) return;
+      if (isPreview && token !== drawToken) return 'aborted';
 
       // Text block: phones below the clock (from ~36% height), desktops on the left third.
       const x = portrait ? W * 0.1 : W * 0.08;
@@ -343,7 +384,7 @@ const jsonLd = [
       target.fillStyle = ink;
       target.font = `${serif ? 400 : 600} ${yearSize}px ${display}`;
       y += yearSize * 0.8;
-      target.fillText('2027', x - yearSize * 0.04, y);
+      target.fillText('2027', x - yearSize * 0.04, y, maxW);
 
       if (s.heading) {
         let hs = unit * (portrait ? 3.2 : 2.4);
@@ -367,6 +408,7 @@ const jsonLd = [
 
       const gs = unit * (portrait ? 5.6 : 4);
       const lineH = gs * 1.28;
+      const goalMaxW = Math.max(1, maxW - gs * 1.5);
       y += gs * 1.2;
       s.goals.forEach((goal, i) => {
         target.strokeStyle = rule;
@@ -381,25 +423,28 @@ const jsonLd = [
         target.fillText(String(i + 1).padStart(2, '0'), x, y - gs * 0.05);
         target.font = `${serif ? 400 : 500} ${gs}px ${serif ? display : body}`;
         target.fillStyle = ink;
-        const lines = wrap(target, goal, maxW - gs * 1.5);
-        lines.forEach((ln, k) => target.fillText(ln, x + gs * 1.5, y + k * lineH));
+        const lines = wrap(target, goal, goalMaxW);
+        lines.forEach((ln, k) => target.fillText(ln, x + gs * 1.5, y + k * lineH, goalMaxW));
         y += (lines.length - 1) * lineH + gs * 0.75;
       });
+
+      return bgFailed ? 'bg-error' : 'ok';
     };
 
     const render = () => {
-      const [w, h] = sizeOf(state().size);
+      const snap = state();
+      const [w, h] = sizeOf(snap.size);
       // Preview at reduced resolution for speed; same layout because everything scales with size.
       const k = Math.min(1, 900 / Math.max(w, h));
       canvas.style.aspectRatio = `${w} / ${h}`;
-      return draw(Math.round(w * k), Math.round(h * k));
+      return draw(Math.round(w * k), Math.round(h * k), ctx, snap);
     };
 
     let t = 0;
     const schedule = () => {
       clearTimeout(t);
       t = window.setTimeout(() => {
-        render();
+        void render();
         writeHash();
       }, 120);
     };
@@ -418,35 +463,51 @@ const jsonLd = [
     form.addEventListener('change', schedule);
     form.addEventListener('submit', (e) => e.preventDefault());
 
+    window.addEventListener('pagehide', () => {
+      clearTimeout(t);
+      drawToken++;
+      imgCache.clear();
+      revokePendingDownloadUrls();
+    });
+
     const dlBtn = document.getElementById('gl-download') as HTMLButtonElement | null;
+    let downloading = false;
     dlBtn?.addEventListener('click', async () => {
-      if (dlBtn.disabled) return;
+      if (downloading) return;
+      downloading = true;
       dlBtn.disabled = true;
-      const [w, h] = sizeOf(state().size);
+      dlBtn.setAttribute('aria-busy', 'true');
+      const snap = state();
+      const [w, h] = sizeOf(snap.size);
       status.textContent = 'Preparing your wallpaper…';
+      await yieldToMain();
       const off = document.createElement('canvas');
-      const octx = off.getContext('2d')!;
+      const octx = off.getContext('2d');
       try {
-        await draw(w, h, octx);
-        const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
+        if (!octx) {
+          status.textContent = 'Sorry, your browser could not create the image.';
+          return;
+        }
+        const res = await draw(w, h, octx, snap);
+        if (res === 'bg-error') {
+          status.textContent = 'The background photo did not load. Check your connection, switch to Black or Paper, or try again.';
+          return;
+        }
+        const blob = await new Promise<Blob | null>((resBlob) => off.toBlob(resBlob, 'image/png'));
         if (!blob) {
           status.textContent = 'Sorry, your browser could not create the image.';
           return;
         }
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `2027-goals-${w}x${h}.png`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        triggerSafeBlobDownload(blob, `2027-goals-${w}x${h}.png`);
         status.textContent =
           h >= w
             ? `Downloaded ${w}×${h}. Set it as your lock screen in your phone's wallpaper settings.`
             : `Downloaded ${w}×${h}. Set it as your desktop background.`;
       } finally {
-        off.width = off.height = 0;
+        releaseCanvas(off);
+        downloading = false;
         dlBtn.disabled = false;
+        dlBtn.setAttribute('aria-busy', 'false');
       }
     });
 
@@ -462,7 +523,7 @@ const jsonLd = [
 
     readHash();
     syncBgButtons();
-    render();
+    void render();
   }
 </script>
 

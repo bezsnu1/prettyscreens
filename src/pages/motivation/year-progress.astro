@@ -131,7 +131,27 @@ const THEMES = [
 </Base>
 
 <script>
+  import {
+    releaseCanvas,
+    revokePendingDownloadUrls,
+    triggerSafeBlobDownload,
+    yieldToMain,
+  } from '../../lib/tool-hardening';
+  import {
+    computeYearProgressMetrics,
+    parseExportDimensions,
+    sanitizeGoalText,
+  } from '../../lib/motivation-export';
+
   type Theme = { id: string; name: string; bg: string; done: string; left: string; today: string; ink: string; soft: string };
+  interface YearProgressSnapshot {
+    year: number;
+    goal: string;
+    percent: boolean;
+    size: string;
+    theme: string;
+  }
+
   const app = document.querySelector<HTMLElement>('[data-yp-app]');
   if (app) {
     const themes: Theme[] = JSON.parse(app.dataset.themes || '[]');
@@ -141,10 +161,10 @@ const THEMES = [
     const yearSel = document.getElementById('yp-year') as HTMLSelectElement;
     let theme = themes[0]?.id || 'night';
 
-    const now = new Date();
-    const thisYear = now.getFullYear();
+    const initNow = new Date();
+    const thisYear = initNow.getFullYear();
     // Late in the year, default to the next one (people plan ahead in December).
-    const defaultYear = now.getMonth() === 11 && now.getDate() >= 15 ? thisYear + 1 : thisYear;
+    const defaultYear = initNow.getMonth() === 11 && initNow.getDate() >= 15 ? thisYear + 1 : thisYear;
     for (const y of [thisYear, thisYear + 1]) {
       const o = document.createElement('option');
       o.value = String(y);
@@ -154,7 +174,6 @@ const THEMES = [
     }
 
     const MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
-    const daysIn = (y: number, m: number) => new Date(y, m + 1, 0).getDate();
 
     const autoSize = (): [number, number] => {
       const dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -165,13 +184,13 @@ const THEMES = [
       h = Math.round(h * k);
       return w >= 640 && h >= 640 ? [w, h] : [1290, 2796];
     };
-    const sizeOf = (v: string): [number, number] => (v === 'auto' ? autoSize() : (v.split('x').map(Number) as [number, number]));
+    const sizeOf = (v: string): [number, number] => parseExportDimensions(v, autoSize());
 
-    const state = () => {
+    const state = (): YearProgressSnapshot => {
       const fd = new FormData(form);
       return {
         year: Number(fd.get('year') || thisYear),
-        goal: String(fd.get('goal') || '').trim(),
+        goal: sanitizeGoalText(String(fd.get('goal') || ''), 40),
         percent: fd.get('percent') === 'on',
         size: String(fd.get('size') || 'auto'),
         theme,
@@ -194,7 +213,7 @@ const THEMES = [
       const y = p.get('y');
       if (y && [...yearSel.options].some((o) => o.value === y)) yearSel.value = y;
       const goal = form.elements.namedItem('goal') as HTMLInputElement;
-      goal.value = p.get('g') || '';
+      goal.value = sanitizeGoalText(p.get('g'), 40);
       (form.elements.namedItem('percent') as HTMLInputElement).checked = p.get('p') !== '0';
       const s = p.get('s');
       const sizeSel = form.elements.namedItem('size') as HTMLSelectElement;
@@ -203,30 +222,34 @@ const THEMES = [
       if (t && themes.some((x) => x.id === t)) theme = t;
     };
 
-    const draw = async (W: number, H: number, c: HTMLCanvasElement) => {
-      const s = state();
+    let drawToken = 0;
+    const draw = async (
+      W: number,
+      H: number,
+      c: HTMLCanvasElement,
+      snapshot: YearProgressSnapshot = state(),
+    ): Promise<boolean> => {
+      const isPreview = c === canvas;
+      const token = isPreview ? ++drawToken : drawToken;
+      const s = snapshot;
       const t = themes.find((x) => x.id === s.theme) || themes[0];
-      const ctx = c.getContext('2d')!;
-      c.width = W;
-      c.height = H;
-      const portrait = H >= W;
+      const ctx = c.getContext('2d');
+      if (!ctx) return false;
       const unit = Math.min(W, H) / 100;
-      ctx.fillStyle = t.bg;
-      ctx.fillRect(0, 0, W, H);
 
       await Promise.all([
         document.fonts.load(`400 ${Math.round(unit * 10)}px "Instrument Serif"`),
         document.fonts.load(`500 ${Math.round(unit * 3)}px "Inter Variable"`),
       ]).catch(() => {});
+      if (isPreview && token !== drawToken) return false;
 
-      // Day index of "today" within the chosen year (-1 before it starts, 366 after it ends).
-      // Use UTC midnights so daylight saving transitions never shift the day count by 1 hour.
-      const startMs = Date.UTC(s.year, 0, 1);
-      const total = Math.round((Date.UTC(s.year + 1, 0, 1) - startMs) / 86400000);
-      const todayMs = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-      const dayIdx = Math.round((todayMs - startMs) / 86400000);
-      const passed = Math.max(0, Math.min(total, dayIdx));
-      const pct = Math.round((passed / total) * 100);
+      c.width = W;
+      c.height = H;
+      const portrait = H >= W;
+      ctx.fillStyle = t.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const metrics = computeYearProgressMetrics(s.year, new Date());
 
       // Grid: 12 rows (months) × 31 columns.
       const gridW = portrait ? W * 0.8 : W * 0.42;
@@ -238,7 +261,7 @@ const THEMES = [
       const gridH = rowGap * 12;
       let y = portrait ? H * 0.37 : H * 0.2;
 
-      // Header: year + optional goal.
+      // Header: year + optional percentage.
       const yearSize = unit * (portrait ? 15 : 12);
       ctx.fillStyle = t.ink;
       ctx.textAlign = 'left';
@@ -246,11 +269,10 @@ const THEMES = [
       ctx.font = `400 ${yearSize}px "Instrument Serif", Georgia, serif`;
       ctx.fillText(String(s.year), x0, y);
       if (s.percent) {
-        const label = dayIdx < 0 ? `${total} days ahead` : dayIdx >= total ? 'Complete' : `${pct}% gone · ${total - passed} days left`;
         ctx.font = `500 ${unit * (portrait ? 3 : 2)}px "Inter Variable", system-ui, sans-serif`;
         ctx.fillStyle = t.soft;
         ctx.textAlign = 'right';
-        ctx.fillText(label, x0 + gridW, y);
+        ctx.fillText(metrics.statusLabel, x0 + gridW, y);
         ctx.textAlign = 'left';
       }
       y += unit * (portrait ? 6 : 4.5);
@@ -262,14 +284,14 @@ const THEMES = [
         ctx.fillStyle = t.soft;
         ctx.textBaseline = 'middle';
         ctx.fillText(MONTHS[m], x0, cy);
-        for (let day = 0; day < daysIn(s.year, m); day++, d++) {
+        for (let day = 0; day < metrics.monthDays[m]; day++, d++) {
           const cx = x0 + labelW + day * cell + cell / 2;
           ctx.beginPath();
-          if (d === dayIdx) {
+          if (d === metrics.dayIndex) {
             ctx.fillStyle = t.today;
             ctx.arc(cx, cy, r * 1.35, 0, Math.PI * 2);
           } else {
-            ctx.fillStyle = d < passed ? t.done : t.left;
+            ctx.fillStyle = d < metrics.passedDays ? t.done : t.left;
             ctx.arc(cx, cy, r, 0, Math.PI * 2);
           }
           ctx.fill();
@@ -283,19 +305,21 @@ const THEMES = [
         ctx.fillStyle = t.ink;
         ctx.fillText(s.goal, x0, gy, gridW);
       }
+      return true;
     };
 
     const render = () => {
-      const [w, h] = sizeOf(state().size);
+      const snap = state();
+      const [w, h] = sizeOf(snap.size);
       const k = Math.min(1, 900 / Math.max(w, h));
       canvas.style.aspectRatio = `${w} / ${h}`;
-      return draw(Math.round(w * k), Math.round(h * k), canvas);
+      return draw(Math.round(w * k), Math.round(h * k), canvas, snap);
     };
     let timer = 0;
     const schedule = () => {
       clearTimeout(timer);
       timer = window.setTimeout(() => {
-        render();
+        void render();
         writeHash();
       }, 100);
     };
@@ -313,38 +337,45 @@ const THEMES = [
     form.addEventListener('change', schedule);
     form.addEventListener('submit', (e) => e.preventDefault());
 
+    window.addEventListener('pagehide', () => {
+      clearTimeout(timer);
+      drawToken++;
+      revokePendingDownloadUrls();
+    });
+
     const ypDlBtn = document.getElementById('yp-download') as HTMLButtonElement | null;
     let downloading = false;
     ypDlBtn?.addEventListener('click', async () => {
       if (downloading) return;
       downloading = true;
       ypDlBtn.disabled = true;
-      const s = state();
-      const [w, h] = sizeOf(s.size);
+      ypDlBtn.setAttribute('aria-busy', 'true');
+      const snap = state();
+      const [w, h] = sizeOf(snap.size);
       status.textContent = 'Preparing your wallpaper…';
+      await yieldToMain();
       const off = document.createElement('canvas');
       try {
-        await draw(w, h, off);
+        const ok = await draw(w, h, off, snap);
+        if (!ok) {
+          status.textContent = 'Sorry, your browser could not create the image.';
+          return;
+        }
         const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
         if (!blob) {
           status.textContent = 'Sorry, your browser could not create the image.';
           return;
         }
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `year-progress-${s.year}-${w}x${h}.png`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        triggerSafeBlobDownload(blob, `year-progress-${snap.year}-${w}x${h}.png`);
         status.textContent =
           h >= w
             ? `Downloaded ${w}×${h}. Set it as your lock screen, and come back for a fresh copy next week.`
             : `Downloaded ${w}×${h}. Set it as your desktop background, and come back for a fresh copy next week.`;
       } finally {
-        off.width = off.height = 0;
+        releaseCanvas(off);
         downloading = false;
         ypDlBtn.disabled = false;
+        ypDlBtn.setAttribute('aria-busy', 'false');
       }
     });
 
@@ -360,7 +391,7 @@ const THEMES = [
 
     readHash();
     syncThemes();
-    render();
+    void render();
   }
 </script>
 

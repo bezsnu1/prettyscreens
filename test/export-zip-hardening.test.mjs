@@ -609,3 +609,89 @@ test('CalendarMakerApp, Desktop Icon Organizer, Depth-Effect Crop Checker, and D
   assert.ok(discoverSrc.includes("'aria-busy'"), 'discover.ts crop button must expose aria-busy while rendering');
   assert.ok(discoverSrc.includes('pagehide'), 'discover.ts must register pagehide cleanup');
 });
+
+test('Packs, 2027 Goals, Year Progress, and Privacy pages enforce zero-copy ZIP, snapshot exports, aria-busy, and zero raw URL.createObjectURL across src/', () => {
+  // 1. packs.astro: zero-copy buildZipParts, URL sanitization, safe entry names, AbortController cleanup on pagehide
+  const packsSrc = read('src/pages/packs.astro');
+  assert.doesNotMatch(packsSrc, /\bbuildZipArchive\b/, 'packs.astro must use zero-copy buildZipParts instead of buildZipArchive');
+  assert.doesNotMatch(packsSrc, /URL\.createObjectURL\(/, 'packs.astro must route ZIP downloads through triggerSafeBlobDownload');
+  assert.ok(packsSrc.includes('buildZipParts('), 'packs.astro must assemble ZIP with buildZipParts');
+  assert.ok(packsSrc.includes('buildPackZipEntryName('), 'packs.astro must sanitize ZIP entry filenames');
+  assert.ok(packsSrc.includes('sanitizeSafeUrl('), 'packs.astro must validate URLs before fetching pack images');
+  assert.ok(packsSrc.includes('sanitizeDownloadFilename('), 'packs.astro must sanitize ZIP archive filename');
+  assert.ok(packsSrc.includes('triggerSafeBlobDownload('), 'packs.astro must route ZIP downloads through triggerSafeBlobDownload');
+  assert.ok(packsSrc.includes('revokePendingDownloadUrls('), 'packs.astro must flush pending download URLs on pagehide');
+  assert.ok(packsSrc.includes('yieldToMain('), 'packs.astro must yield before heavy ZIP assembly');
+  assert.ok(packsSrc.includes("'aria-busy'"), 'packs.astro must expose aria-busy while preparing ZIP');
+  assert.ok(packsSrc.includes('pagehide'), 'packs.astro must abort in-flight fetches and flush URLs on pagehide');
+
+  // 2. motivation/2027-goals.astro: snapshot draw, safe image validation, max-width text guard, safe download & pagehide cleanup
+  const goalsSrc = read('src/pages/motivation/2027-goals.astro');
+  assert.doesNotMatch(goalsSrc, /URL\.createObjectURL\(/, '2027-goals.astro must route PNG exports through triggerSafeBlobDownload');
+  assert.ok(goalsSrc.includes('parseExportDimensions('), '2027-goals.astro must validate export dimensions safely');
+  assert.ok(goalsSrc.includes('sanitizeGoalText('), '2027-goals.astro must enforce text length/control-char limits on hash restore');
+  assert.ok(goalsSrc.includes('sanitizeSafeUrl('), '2027-goals.astro must validate background image URLs');
+  assert.ok(goalsSrc.includes('validateDecodedImageDimensions('), '2027-goals.astro must guard decoded background dimensions');
+  assert.ok(goalsSrc.includes('triggerSafeBlobDownload('), '2027-goals.astro must route PNG downloads through triggerSafeBlobDownload');
+  assert.ok(goalsSrc.includes('revokePendingDownloadUrls('), '2027-goals.astro must flush pending download URLs on pagehide');
+  assert.ok(goalsSrc.includes('releaseCanvas('), '2027-goals.astro must release offscreen export canvas in finally');
+  assert.ok(goalsSrc.includes('yieldToMain('), '2027-goals.astro must yield before offscreen PNG render');
+  assert.ok(goalsSrc.includes("'aria-busy'"), '2027-goals.astro must expose aria-busy while exporting');
+  assert.ok(goalsSrc.includes('pagehide'), '2027-goals.astro must clean up timers/caches/URLs on pagehide');
+  assert.match(goalsSrc, /const draw = async \([^)]*snapshot:/, '2027-goals.astro draw() must accept an immutable snapshot parameter');
+
+  // 3. motivation/year-progress.astro: drawToken race guard, snapshot draw, UTC progress metrics, safe download & pagehide cleanup
+  const ypSrc = read('src/pages/motivation/year-progress.astro');
+  assert.doesNotMatch(ypSrc, /URL\.createObjectURL\(/, 'year-progress.astro must route PNG exports through triggerSafeBlobDownload');
+  assert.ok(ypSrc.includes('drawToken'), 'year-progress.astro must guard async font-load preview draws with drawToken');
+  assert.ok(ypSrc.includes('computeYearProgressMetrics('), 'year-progress.astro must compute calendar metrics with UTC helper');
+  assert.ok(ypSrc.includes('parseExportDimensions('), 'year-progress.astro must validate export dimensions safely');
+  assert.ok(ypSrc.includes('sanitizeGoalText('), 'year-progress.astro must enforce goal text limits on hash restore');
+  assert.ok(ypSrc.includes('triggerSafeBlobDownload('), 'year-progress.astro must route PNG downloads through triggerSafeBlobDownload');
+  assert.ok(ypSrc.includes('revokePendingDownloadUrls('), 'year-progress.astro must flush pending download URLs on pagehide');
+  assert.ok(ypSrc.includes('releaseCanvas('), 'year-progress.astro must release offscreen export canvas in finally');
+  assert.ok(ypSrc.includes('yieldToMain('), 'year-progress.astro must yield before offscreen PNG render');
+  assert.ok(ypSrc.includes("'aria-busy'"), 'year-progress.astro must expose aria-busy while exporting');
+  assert.ok(ypSrc.includes('pagehide'), 'year-progress.astro must clean up timers/URLs on pagehide');
+  assert.match(ypSrc, /const draw = async \([^)]*snapshot:/, 'year-progress.astro draw() must accept an immutable snapshot parameter');
+
+  // 4. privacy.astro: safe JSON export download, pagehide cleanup, and aria-busy guards
+  const privSrc = read('src/pages/privacy.astro');
+  assert.doesNotMatch(privSrc, /URL\.createObjectURL\(/, 'privacy.astro must route JSON export through triggerSafeBlobDownload');
+  assert.ok(privSrc.includes('triggerSafeBlobDownload('), 'privacy.astro must route JSON export through triggerSafeBlobDownload');
+  assert.ok(privSrc.includes('revokePendingDownloadUrls'), 'privacy.astro must flush pending download URLs on pagehide');
+  assert.ok(privSrc.includes("'aria-busy'"), 'privacy.astro must expose aria-busy on async clear/export buttons');
+  assert.ok(privSrc.includes('pagehide'), 'privacy.astro must register pagehide cleanup');
+
+  // 5. Global codebase guard: no raw URL.createObjectURL anywhere in src/ outside central lifecycle helpers
+  const allowedRawObjectUrlFiles = new Set([
+    'src/lib/tool-hardening.ts',
+    'src/scripts/pixel-preview.ts',
+  ]);
+  const offenders = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+      } else if (/\.(ts|astro|mjs|js)$/.test(entry.name)) {
+        const rel = path.relative(ROOT, full).replace(/\\/g, '/');
+        if (allowedRawObjectUrlFiles.has(rel)) continue;
+        const text = fs.readFileSync(full, 'utf8');
+        // Strip single-line JSDoc/comment mentions like "before calling URL.createObjectURL()"
+        const codeOnly = text
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .replace(/\/\/[^\n]*/g, '');
+        if (/\bURL\.createObjectURL\s*\(/.test(codeOnly)) {
+          offenders.push(rel);
+        }
+      }
+    }
+  };
+  walk(path.join(ROOT, 'src'));
+  assert.deepEqual(
+    offenders,
+    [],
+    `Found raw URL.createObjectURL() outside central lifecycle helpers: ${offenders.join(', ')}`,
+  );
+});

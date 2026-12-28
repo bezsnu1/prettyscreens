@@ -227,37 +227,68 @@ const jsonLd = [
 </Base>
 
 <script>
-  import { buildZipArchive } from '../lib/tools-math';
+  import { buildZipParts } from '../lib/tools-math';
+  import {
+    MAX_LOCAL_IMAGE_BYTES,
+    revokePendingDownloadUrls,
+    sanitizeDownloadFilename,
+    sanitizeSafeUrl,
+    triggerSafeBlobDownload,
+    yieldToMain,
+  } from '../lib/tool-hardening';
+  import { buildPackZipEntryName } from '../lib/motivation-export';
+
+  const activeControllers = new Set<AbortController>();
+  let unloading = false;
+  window.addEventListener('pagehide', () => {
+    unloading = true;
+    for (const c of activeControllers) c.abort();
+    activeControllers.clear();
+    revokePendingDownloadUrls();
+  });
+
   document.querySelectorAll<HTMLButtonElement>('[data-set-zip]').forEach(button => {
     button.addEventListener('click', async () => {
-      const card = button.closest('article')!;
-      const status = card.querySelector<HTMLElement>('.pack-result')!;
+      if (button.disabled) return;
+      const card = button.closest('article');
+      const status = card?.querySelector<HTMLElement>('.pack-result');
+      if (!card || !status) return;
+      unloading = false;
       button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
       status.textContent = 'Preparing three wallpapers…';
+      await yieldToMain();
       const controller = new AbortController();
-      const timeout = setTimeout(()=>controller.abort(), 60000);
+      activeControllers.add(controller);
+      const timeout = setTimeout(() => controller.abort(), 60000);
       try {
-        const urls: string[] = JSON.parse(button.dataset.setZip!);
-        const entries = await Promise.all(urls.map(async (url,i) => {
-          const response = await fetch(url, { signal:controller.signal });
-          if (!response.ok || !response.headers.get('content-type')?.startsWith('image/')) throw new Error();
+        const rawUrls: unknown = JSON.parse(button.dataset.setZip || '[]');
+        if (!Array.isArray(rawUrls) || rawUrls.length === 0) throw new Error();
+        const urls = rawUrls.map((u) => sanitizeSafeUrl(u));
+        if (urls.some((u) => !u)) throw new Error();
+        const entries = await Promise.all(urls.map(async (url, i) => {
+          const response = await fetch(url, { signal: controller.signal });
+          const contentType = response.headers.get('content-type') || '';
+          if (!response.ok || !contentType.toLowerCase().startsWith('image/')) throw new Error();
           const data = new Uint8Array(await response.arrayBuffer());
-          if (!data.length) throw new Error();
-          return {name:['desktop','panorama','phone'][i]+'-'+url.split('/').pop(),data};
+          if (!data.byteLength || data.byteLength > MAX_LOCAL_IMAGE_BYTES) throw new Error();
+          return { name: buildPackZipEntryName(i, url, contentType), data };
         }));
-        const bytes = buildZipArchive(entries);
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([bytes.buffer as ArrayBuffer], { type:'application/zip' }));
-        a.download = card.id + '.zip';
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+        if (controller.signal.aborted || unloading) return;
+        const zipParts = buildZipParts(entries);
+        const filename = `${sanitizeDownloadFilename(card.id, 'setup-pack')}.zip`;
+        triggerSafeBlobDownload(new Blob(zipParts as BlobPart[], { type: 'application/zip' }), filename, 30_000);
         status.textContent = 'ZIP ready with three wallpapers.';
       } catch {
         controller.abort();
-        status.textContent = 'ZIP unavailable. Try again or open each screen above to download separately.';
+        if (!unloading) {
+          status.textContent = 'ZIP unavailable. Try again or open each screen above to download separately.';
+        }
       } finally {
         clearTimeout(timeout);
+        activeControllers.delete(controller);
         button.disabled = false;
+        button.setAttribute('aria-busy', 'false');
       }
     });
   });
