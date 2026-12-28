@@ -1,3 +1,4 @@
+import { trackHit } from './shared';
 import {
   VISION_BACKGROUNDS,
   VISION_FORMATS,
@@ -614,6 +615,7 @@ if (root) {
       const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
       if (!blob) throw new Error('Export failed');
       triggerSafeBlobDownload(blob, `prettyscreens-vision-board-2027-${fmt.width}x${fmt.height}.png`, 4000);
+      trackHit('tool-vision-board', 'download', `${fmt.width}x${fmt.height}`);
       if (statusEl) statusEl.textContent = `Downloaded ${fmt.width}×${fmt.height} PNG — zero watermarks.`;
       win.whToast?.('Vision board PNG downloaded');
     } catch {

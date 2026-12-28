@@ -1,4 +1,4 @@
-import { fetchSearchIndex } from './shared';
+import { fetchSearchIndex, trackHit } from './shared';
 import { setToolWallpaper } from './tool-wallpaper';
 import {
   buildCatalogColorLinks,
@@ -10,6 +10,7 @@ import {
 } from '../lib/color-palette-math';
 import {
   createObjectUrlManager,
+  readHashOrSearchParams,
   releaseCanvas,
   revokePendingDownloadUrls,
   sanitizeDownloadFilename,
@@ -476,6 +477,7 @@ if (root) {
       const blob = await new Promise<Blob | null>((resolve) => out.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('PNG encode failed');
       triggerSafeBlobDownload(blob, `${snapSlug}-color-palette-card.png`);
+      trackHit('tool-color-palette', 'download', 'card');
       if (statusEl) statusEl.textContent = `Downloaded ${snapSlug}-color-palette-card.png (1200×630).`;
       win.whToast?.('Saved Palette Card PNG');
     } catch {
@@ -542,7 +544,7 @@ if (root) {
   });
 
   const init = async () => {
-    const bgParam = sanitizeSlugParam(new URLSearchParams(window.location.search).get('bg'));
+    const bgParam = sanitizeSlugParam(readHashOrSearchParams(window.location).get('bg'));
     if (bgParam) {
       const localMatch = samples.find((s) => s.slug === bgParam);
       if (localMatch) {

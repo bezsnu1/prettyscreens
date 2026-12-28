@@ -1,4 +1,4 @@
-import { fetchSearchIndex, type SearchIndexItem } from './shared';
+import { fetchSearchIndex, trackHit, type SearchIndexItem } from './shared';
 import { setToolWallpaper } from './tool-wallpaper';
 import {
   CROPPER_PRESETS,
@@ -30,6 +30,7 @@ import {
   createObjectUrlManager,
   createRafScheduler,
   escapeHtml,
+  readHashOrSearchParams,
   releaseCanvas,
   revokePendingDownloadUrls,
   sanitizeDownloadFilename,
@@ -643,6 +644,7 @@ if (root) {
     try {
       const { blob, filename } = await renderScreenToBlob(sourceImg, layout, screenIndex, fmt, qualityPct, slug);
       triggerSafeBlobDownload(blob, filename);
+      trackHit('tool-custom-cropper', 'download', `single-${fmt}`);
       notify(`Saved ${filename}`);
     } catch (err) {
       notify(`Export failed: ${(err as Error).message}`);
@@ -680,6 +682,7 @@ if (root) {
       const zipBlob = new Blob(zipParts as BlobPart[], { type: 'application/zip' });
       entries.length = 0;
       triggerSafeBlobDownload(zipBlob, zipName);
+      trackHit('tool-custom-cropper', 'download', `zip-${fileNames.length}x`);
       notify(`Saved ${zipName} (${fileNames.length} screens)`);
     } catch (err) {
       notify(`ZIP export failed: ${(err as Error).message}`);
@@ -726,6 +729,7 @@ if (root) {
       const blob = await canvasToBlob(off, fmt, qualityPct);
       const filename = buildSpanExportFilename(sanitizeDownloadFilename(slug, 'wallpaper'), safeSpan.width, safeSpan.height, fmt);
       triggerSafeBlobDownload(blob, filename);
+      trackHit('tool-custom-cropper', 'download', `span-${safeSpan.width}x${safeSpan.height}`);
       notify(safeSpan.capped ? `Saved ${filename} (scaled to browser Canvas limit)` : `Saved ${filename}`);
     } catch (err) {
       notify(`Span export failed: ${(err as Error).message}`);
@@ -753,7 +757,7 @@ if (root) {
   const updateRgbBridge = (isLocal: boolean) => {
     if (!rgbLink) return;
     if (!isLocal && currentSlug) {
-      rgbLink.href = `/tools/desk-rgb-theme-matcher/?slug=${encodeURIComponent(currentSlug)}`;
+      rgbLink.href = `/tools/desk-rgb-theme-matcher/#slug=${encodeURIComponent(currentSlug)}`;
       rgbLink.title = `Match Desk RGB LEDs & OS Theme to ${currentTitle}`;
     } else {
       rgbLink.href = '/tools/desk-rgb-theme-matcher/';
@@ -1173,9 +1177,9 @@ if (root) {
     revokePendingDownloadUrls();
   });
 
-  // Boot initial studio state (supporting strictly sanitized deep-links: ?preset=...&w=2560&h=1440&label=...&kind=...&slug=...)
+  // Boot initial studio state (supporting strictly sanitized deep-links: #preset=...&w=2560&h=1440&label=...&kind=...&slug=... or legacy ?*)
   const bootStudio = async () => {
-    const params = new URLSearchParams(window.location.search);
+    const params = readHashOrSearchParams(window.location);
     const presetParam = sanitizeSlugParam(params.get('preset'));
     if (presetParam && isKnownCropperPreset(presetParam)) {
       const preset = resolveCropperPreset(presetParam);

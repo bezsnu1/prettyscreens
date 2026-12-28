@@ -116,7 +116,7 @@ const QUICK_SIZES = [
 <script>
   import { setToolWallpaper } from '../scripts/tool-wallpaper';
   import { isShareableCalendarBg, resolveCalendarBgFromIndex, type CalendarSearchIndexItem } from '../lib/calendar-bg';
-  import { fetchSearchIndex } from '../scripts/shared';
+  import { fetchSearchIndex, trackHit } from '../scripts/shared';
   import {
     createObjectUrlManager,
     releaseCanvas,
@@ -559,6 +559,7 @@ const QUICK_SIZES = [
           return;
         }
         triggerSafeBlobDownload(blob, `calendar-${snap.monthValue}-${w}x${h}.png`);
+        trackHit('tool-calendar', 'download', `${w}x${h}`);
         status.textContent = `Downloaded ${w}×${h}.`;
       } finally {
         releaseCanvas(off);
@@ -578,7 +579,7 @@ const QUICK_SIZES = [
     const st = hashParams.get('st') as StyleId | null;
     if (st && ['minimal', 'warm-beige', 'dark-oled', 'productivity', 'botanical'].includes(st)) styleId = st;
 
-    const rawWantedBg = sanitizeSlugParam(searchParams.get('bg') || hashParams.get('bg'));
+    const rawWantedBg = sanitizeSlugParam(hashParams.get('bg') || searchParams.get('bg'));
     const wantedBg = isShareableCalendarBg(rawWantedBg) ? rawWantedBg : '';
     const isBuiltIn = (slug: string) => isShareableCalendarBg(slug) && getBgButtons().some((b) => b.dataset.bg === slug);
 

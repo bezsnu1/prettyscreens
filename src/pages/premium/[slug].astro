@@ -2,7 +2,6 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { SITE } from '../../site.config.mjs';
-import { img } from '../../lib/utils';
 
 export async function getStaticPaths() {
   const items = await getCollection('premium');
@@ -20,7 +19,7 @@ const jsonLd = [
     '@type': 'Product',
     name: d.title,
     description: d.description,
-    image: new URL(img(d.preview), Astro.site).href,
+    image: new URL(d.preview, Astro.site).href,
     brand: { '@type': 'Brand', name: SITE.name },
     offers: {
       '@type': 'Offer',
@@ -43,16 +42,16 @@ const jsonLd = [
 const pageTitle =
   [`${d.title} – Premium Wallpaper`, `${d.title} – Premium`, d.title].find((t) => t.length <= 60) ?? d.title;
 ---
-<Base title={pageTitle} description={d.description} image={img(d.preview)} noindex={!live} jsonLd={jsonLd}>
+<Base title={pageTitle} description={d.description} image={d.preview} noindex={!live} jsonLd={jsonLd}>
   <div class="pp">
     <div class="pp-previews">
     <figure class="pp-media">
-      <img src={img(d.preview)} style={`background:${d.color}`} alt={`${d.title} (watermarked preview)`} width={Math.min(1600, d.width)} height={Math.round((Math.min(1600, d.width) * d.height) / d.width)} fetchpriority="high" decoding="async" />
+      <img src={d.preview} style={`background:${d.color}`} alt={`${d.title} (watermarked preview)`} width={Math.min(1600, d.width)} height={Math.round((Math.min(1600, d.width) * d.height) / d.width)} fetchpriority="high" decoding="async" />
       <figcaption class="muted">Watermarked preview. You receive the clean original.</figcaption>
     </figure>
       {d.phonePreview && (
         <figure class="pp-media pp-phone">
-          <img src={img(d.phonePreview.src)} alt={`${d.title}, phone version (watermarked preview)`} width={d.phonePreview.width} height={d.phonePreview.height} loading="lazy" decoding="async" />
+          <img src={d.phonePreview.src} alt={`${d.title}, phone version (watermarked preview)`} width={d.phonePreview.width} height={d.phonePreview.height} loading="lazy" decoding="async" />
           <figcaption class="muted">Matching phone version, included.</figcaption>
         </figure>
       )}

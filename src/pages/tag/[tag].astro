@@ -5,9 +5,9 @@ import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
 import HubFaq from '../../components/HubFaq.astro';
 import { categoryHref, getBrowseWallpapers, getWallpapers, slugify, titleCase, img, curateOrder, isRetireQueued } from '../../lib/utils';
-import { getIndexableTagSlugs, getTagPool, MIN_INDEXABLE_TAG_COUNT } from '../../lib/tags';
+import { getTagPool } from '../../lib/tags';
 import { filterLiveHubLinks, getBuilt4kHubs, getBuiltPhoneHubs, TOP_TAG_OVERRIDES } from '../../lib/seo-hubs';
-import { getLiveThemes, getThemePool, isRedirectedTag, tagHref, themeOf } from '../../lib/theme-pages';
+import { getLinkableTagSlugs, getLiveThemes, getThemePool, isRedirectedTag, tagHref, themeOf } from '../../lib/theme-pages';
 import { isTrue4kWallpaper } from '../../lib/wallpaper-predicates.mjs';
 
 export async function getStaticPaths() {
@@ -15,7 +15,7 @@ export async function getStaticPaths() {
   const browseAll = await getBrowseWallpapers();
   const active4kSlugs = new Set(getBuilt4kHubs(browseAll).map(({ hub }) => hub.slug));
   const activePhoneSlugs = new Set(getBuiltPhoneHubs(browseAll).map(({ hub }) => hub.slug));
-  const indexableTags = getIndexableTagSlugs(all, MIN_INDEXABLE_TAG_COUNT);
+  const linkableTags = getLinkableTagSlugs(all);
   const liveThemes = getLiveThemes(all).map(({ theme, items }) => ({ slug: theme.slug, label: theme.label, count: items.length }));
   // Tags that differ only in spelling ("3d render" / "3d-render") share one slug: merge them into one page.
   const variants = new Map<string, Map<string, number>>();
@@ -52,12 +52,11 @@ export async function getStaticPaths() {
         if (slugify(other) !== slug) co.set(other, (co.get(other) || 0) + 1);
       }
     }
-    // Rank by overlap relative to the other tag's overall size (Jaccard-like), so specific neighbours win.
-    // Link only to indexable tags (>= 3 wallpapers) so Googlebot never crawls thin noindex tag pages.
+    // Link only to indexed theme pages and canonical redirected hubs (never noindex /tag/* pages).
     const affinity = ([tag, n]: [string, number]) =>
       n / (items.length + (globalCount.get(slugify(tag)) ?? n) - n);
     const relatedTags = [...co.entries()]
-      .filter(([tag, n]) => n >= Math.min(2, items.length) && indexableTags.has(slugify(tag)))
+      .filter(([tag, n]) => n >= Math.min(2, items.length) && linkableTags.has(slugify(tag)))
       .sort((a, b) => affinity(b) - affinity(a) || b[1] - a[1])
       .map(([tag]) => ({ tag, href: tagHref(tag) }))
       .filter((t, i, a) => a.findIndex((x) => x.href === t.href) === i)

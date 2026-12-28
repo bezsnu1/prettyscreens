@@ -131,18 +131,22 @@
   Cache-Control: no-cache, no-store, must-revalidate
   ! CDN-Cache-Control
   CDN-Cache-Control: no-store
+  Content-Type: text/javascript; charset=utf-8
 
 /robots.txt
   ! Cache-Control
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Content-Type: text/plain; charset=utf-8
 
 /ads.txt
   ! Cache-Control
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Content-Type: text/plain; charset=utf-8
 
 /llms.txt
   ! Cache-Control
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Content-Type: text/plain; charset=utf-8
 
 /search-index.json
   ! Cache-Control

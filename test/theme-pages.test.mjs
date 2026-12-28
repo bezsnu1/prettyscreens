@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { MIN_THEME_WALLPAPERS, TAG_REDIRECTS, THEME_PAGES, getLiveThemes, tagHref } from '../src/lib/theme-pages.ts';
+import { MIN_THEME_WALLPAPERS, TAG_REDIRECTS, THEME_PAGES, getLinkableTagSlugs, getLiveThemes, tagHref } from '../src/lib/theme-pages.ts';
 import { TOP_TAG_OVERRIDES } from '../src/lib/seo-hubs.ts';
 
 const DIR = path.resolve('src/content/wallpapers');
@@ -61,4 +61,26 @@ test('repeated tags lead to one page: _redirects matches TAG_REDIRECTS', () => {
     if (themeTarget) assert.ok(slugs.has(themeTarget[1]), `${tag} -> ${target}`);
   }
   for (const s of slugs) assert.ok(!from.has(`/tag/${s}/`), `${s} must stay a page`);
+});
+
+test('getLinkableTagSlugs allows only indexed themes and redirected hubs; active catalog has zero #larp tags (FIX-05)', () => {
+  const retired = new Set(JSON.parse(fs.readFileSync(path.resolve('src/data/retired.json'), 'utf8')));
+  const liveActive = active.filter((w) => !retired.has(w.id));
+  const larpHits = liveActive.filter((w) => w.data.tags.some((t) => String(t).toLowerCase() === 'larp'));
+  assert.deepEqual(larpHits.map((w) => w.id), [], 'active catalog must not contain internal #larp tag');
+
+  const linkable = getLinkableTagSlugs(liveActive);
+  const liveThemes = new Set(getLiveThemes(liveActive).map(({ theme }) => theme.slug));
+  assert.equal(linkable.has('cozy'), true);
+  assert.equal(linkable.has('sports'), true);
+  assert.equal(linkable.has('gaming'), true);
+  assert.equal(linkable.has('film-grain'), true);
+  assert.equal(linkable.has('aesthetic'), false);
+  assert.equal(linkable.has('black-sand'), false);
+
+  for (const slug of linkable) {
+    const href = tagHref(slug);
+    const m = /^\/tag\/([^/]+)\/$/.exec(href);
+    if (m) assert.ok(liveThemes.has(m[1]), `linkable tag "${slug}" resolves to non-indexed tag page ${href}`);
+  }
 });

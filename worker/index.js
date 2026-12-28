@@ -1,6 +1,7 @@
 // Cloudflare Worker for prettyscreens.com
 // Serves static Astro build via ASSETS binding and records anonymous download/save hits in D1.
 // Zero cookies, zero IP addresses, zero User-Agent or personal data stored.
+import { ALLOWED_HIT_SLUGS } from './allowed-slugs.generated.js';
 
 const SLUG_RE = /^[a-z0-9-]{2,120}$/;
 const VARIANT_RE = /^[a-z0-9._x:-]{0,40}$/i;
@@ -60,9 +61,10 @@ async function readBoundedText(request, maxBytes) {
 /**
  * Validate and normalize a raw JSON payload for POST /api/hit.
  * @param {string} raw
+ * @param {ReadonlySet<string> | null} [allowedSlugs]
  * @returns {{ ok: true, slug: string, event: 'download' | 'save', variant: string } | { ok: false, status: number, error: string }}
  */
-export function parseHitPayload(raw) {
+export function parseHitPayload(raw, allowedSlugs = ALLOWED_HIT_SLUGS) {
   if (typeof raw !== 'string' || raw.length === 0) {
     return { ok: false, status: 400, error: 'Empty body' };
   }
@@ -87,6 +89,9 @@ export function parseHitPayload(raw) {
   const slug = typeof data.slug === 'string' ? data.slug.trim() : '';
   if (!SLUG_RE.test(slug)) {
     return { ok: false, status: 400, error: 'Invalid slug' };
+  }
+  if (allowedSlugs && !allowedSlugs.has(slug)) {
+    return { ok: false, status: 400, error: 'Unknown slug' };
   }
 
   let variant = '';

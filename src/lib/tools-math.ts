@@ -165,6 +165,12 @@ export function classifyScreenProfile(width: number, height: number): ScreenProf
   return 'desktop';
 }
 
+export interface BrowserZoomHint {
+  suspected: boolean;
+  note: string;
+  commonSizes: string[];
+}
+
 export interface ScreenAnalysis {
   physicalW: number;
   physicalH: number;
@@ -182,6 +188,7 @@ export interface ScreenAnalysis {
   advice: string;
   ctaHref: string;
   ctaLabel: string;
+  zoomHint: BrowserZoomHint;
 }
 
 const STANDARD_GRIDS: ReadonlyArray<[number, number]> = [
@@ -236,6 +243,39 @@ export const EXACT_SIZE_PAGES: ReadonlySet<string> = new Set([
   '2560x1600',
   '2880x1800',
 ]);
+
+const POPULAR_DESKTOP_SIZES = ['1920×1080', '2560×1440', '3840×2160'] as const;
+const KNOWN_STANDARD_GRIDS = new Set(STANDARD_GRIDS.map(([w, h]) => `${w}x${h}`));
+
+/**
+ * Detects non-standard reported pixel dimensions (e.g. 2400×1350, 2880×1620) or fractional DPR
+ * values (e.g. 1.25×, 1.5×, 1.75×) that commonly signal browser page zoom or OS display scaling.
+ */
+export function detectBrowserZoomHint(physicalW: number, physicalH: number, dpr: number): BrowserZoomHint {
+  const w = Math.max(1, Math.round(physicalW));
+  const h = Math.max(1, Math.round(physicalH));
+  const cleanDpr = Math.max(0.5, Math.min(4, Number(dpr) || 1));
+  const isLandscapeDesktop = w > h && w >= 1200;
+  if (!isLandscapeDesktop) return { suspected: false, note: '', commonSizes: [] };
+
+  const isFractionalDpr = Math.abs(cleanDpr - Math.round(cleanDpr)) > 0.02;
+  const isStandard = KNOWN_STANDARD_GRIDS.has(`${w}x${h}`);
+  if (!isStandard) {
+    return {
+      suspected: true,
+      note: `Detected ${w}×${h} (may reflect browser zoom or OS scaling). If that looks off, try ${POPULAR_DESKTOP_SIZES.join(', ')} in More sizes.`,
+      commonSizes: [...POPULAR_DESKTOP_SIZES],
+    };
+  }
+  if (isFractionalDpr) {
+    return {
+      suspected: true,
+      note: `Browser reports ${Math.round(cleanDpr * 100)}% zoom/scaling (${w}×${h}). Check More sizes for ${POPULAR_DESKTOP_SIZES.join(', ')} if your panel differs.`,
+      commonSizes: [...POPULAR_DESKTOP_SIZES],
+    };
+  }
+  return { suspected: false, note: '', commonSizes: [] };
+}
 
 function snapStandardGrid(rawW: number, rawH: number): [number, number] {
   // Closest match wins: some panels differ by only about 20 px (3024x1964 and 3024x1986).
@@ -432,6 +472,8 @@ export function analyzeScreenMetrics(input: ScreenInput): ScreenAnalysis {
       }
     : screenAdvice(physicalW, physicalH, dpr);
 
+  const zoomHint = detectBrowserZoomHint(physicalW, physicalH, dpr);
+
   return {
     physicalW,
     physicalH,
@@ -448,6 +490,7 @@ export function analyzeScreenMetrics(input: ScreenInput): ScreenAnalysis {
     idealW: physicalW,
     idealH: physicalH,
     ...next,
+    zoomHint,
   };
 }
 
@@ -1055,8 +1098,14 @@ export function serializeSplitterState(state: SplitterUrlState): string {
   return p.toString();
 }
 
-export function parseSplitterState(search: string): SplitterUrlState {
-  const p = new URLSearchParams(search);
+export function parseSplitterState(search: string, hash = ''): SplitterUrlState {
+  const cleanSearch = search.startsWith('?') || search.startsWith('#') ? search.slice(1) : search;
+  const p = new URLSearchParams(cleanSearch);
+  const cleanHash = hash.startsWith('#') ? hash.slice(1) : hash;
+  if (cleanHash && cleanHash.includes('=')) {
+    const hp = new URLSearchParams(cleanHash);
+    for (const [k, v] of hp.entries()) p.set(k, v);
+  }
   const out: SplitterUrlState = {};
   const bg = p.get('bg')?.trim();
   if (bg && /^[a-z0-9-]{2,120}$/i.test(bg)) out.bg = bg;

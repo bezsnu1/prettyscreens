@@ -170,8 +170,8 @@ const closeQp = (restoreFocus = true) => {
 qpClose?.addEventListener('click', () => closeQp(true));
 qpDl?.addEventListener('click', (e) => {
   const slug = qpDl.dataset.slug || '';
+  const variant = qpDl.dataset.variant || 'original';
   if (slug) {
-    trackHit(slug, 'download', qpDl.dataset.variant || 'original');
     const cat = qpDl.dataset.cat || '';
     if (cat && cat !== 'motivation') {
       trackLocalTaste(
@@ -186,8 +186,11 @@ qpDl?.addEventListener('click', (e) => {
       );
     }
   }
+  const fireHit = () => { if (slug) trackHit(slug, 'download', variant); };
   if (qpDl instanceof HTMLAnchorElement) {
-    handleCrossOriginDownload(qpDl, e);
+    if (!handleCrossOriginDownload(qpDl, e, fireHit)) fireHit();
+  } else {
+    fireHit();
   }
 });
 qpModal?.addEventListener('click', (e) => {
@@ -262,7 +265,7 @@ document.addEventListener('click', (e) => {
   if (qpRemix) {
     qpRemix.setAttribute(
       'href',
-      slug ? `/create/?bg=${encodeURIComponent(slug)}` : col ? `/create/?remix=${encodeURIComponent(col)}` : '/create/',
+      slug ? `/create/#bg=${encodeURIComponent(slug)}` : col ? `/create/#remix=${encodeURIComponent(col)}` : '/create/',
     );
   }
   syncAllSavedUi();

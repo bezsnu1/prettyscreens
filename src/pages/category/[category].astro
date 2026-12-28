@@ -3,8 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
 import { CANONICAL_CATEGORY_HREF, categoryHref, getWallpapers, getBrowseWallpapers, img, slugify, titleCase } from '../../lib/utils';
-import { getIndexableTagSlugs, MIN_INDEXABLE_TAG_COUNT } from '../../lib/tags';
-import { tagHref } from '../../lib/theme-pages';
+import { getLinkableTagSlugs, tagHref } from '../../lib/theme-pages';
 import { isTrue4kWallpaper } from '../../lib/wallpaper-predicates.mjs';
 import { buildCategoryCtrDescription, CATEGORY_SEO_TITLES, getBuilt4kHubs, getBuiltPhoneHubs } from '../../lib/seo-hubs';
 import { buildCollectionPageJsonLd, getCategoryCrossLinks } from '../../lib/seo-mesh';
@@ -35,8 +34,8 @@ export async function getStaticPaths() {
 const { name, items, otherCats } = Astro.props;
 const catSlug = slugify(name);
 const browseAll = await getBrowseWallpapers();
-// Popular subjects in this category: tags shared by several wallpapers, linking only to indexable tag pages.
-const indexableTags = getIndexableTagSlugs(browseAll, MIN_INDEXABLE_TAG_COUNT);
+// Popular subjects in this category: link only to indexed theme pages and canonical redirected hubs.
+const indexableTags = getLinkableTagSlugs(browseAll);
 const active4kHub = getBuilt4kHubs(browseAll).find(({ hub }) => hub.slug === catSlug);
 const activePhoneHub = getBuiltPhoneHubs(browseAll).find(({ hub }) => hub.slug === catSlug);
 const count4k = items.filter((w) => isTrue4kWallpaper(w)).length;

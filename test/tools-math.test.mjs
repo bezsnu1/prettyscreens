@@ -8,6 +8,7 @@ import {
   computeDualSplitLayout,
   computeMultiSplitLayout,
   crc32,
+  detectBrowserZoomHint,
   formatAspectRatio,
   formatDprLabel,
   parseSplitterState,
@@ -272,10 +273,30 @@ test('serializeSplitterState and parseSplitterState round-trip shareable URLs an
   assert.equal(parsed.monitors?.[1].width, 1080);
   assert.equal(parsed.monitors?.[1].offsetY, 80);
 
-  // Preset alias resolution
+  // Preset alias resolution & #hash deep-link support (FIX-06)
   assert.equal(resolveSplitterPreset('vh-27-1440p-24-1080p-vertical').id, 'vh-1440-1080');
   assert.equal(resolveSplitterPreset('macbook-14-plus-27-4k').id, 'mac-14-4k');
   assert.equal(parseSplitterState('?preset=macbook-14-plus-27-4k').preset, 'mac-14-4k');
+  assert.equal(parseSplitterState('', '#bg=nordic-fjord-4k&preset=mac-14-4k').bg, 'nordic-fjord-4k');
+  assert.equal(parseSplitterState('', '#bg=nordic-fjord-4k&preset=mac-14-4k').preset, 'mac-14-4k');
+  assert.equal(parseSplitterState('?bg=old-bg', '#bg=new-bg').bg, 'new-bg');
+});
+
+test('detectBrowserZoomHint flags non-standard zoomed resolutions and fractional DPR with common desktop sizes (FIX-09)', () => {
+  const zoomed = detectBrowserZoomHint(2400, 1350, 1.25);
+  assert.equal(zoomed.suspected, true);
+  assert.match(zoomed.note, /zoom|scaling/i);
+  assert.deepEqual(zoomed.commonSizes, ['1920×1080', '2560×1440', '3840×2160']);
+
+  const zoomed2 = detectBrowserZoomHint(2880, 1620, 1.5);
+  assert.equal(zoomed2.suspected, true);
+
+  const fractionalStd = detectBrowserZoomHint(1920, 1080, 1.25);
+  assert.equal(fractionalStd.suspected, true);
+
+  assert.equal(detectBrowserZoomHint(1920, 1080, 1).suspected, false);
+  assert.equal(detectBrowserZoomHint(3840, 2160, 2).suspected, false);
+  assert.equal(detectBrowserZoomHint(1290, 2796, 3).suspected, false);
 });
 
 test('buildZipArchive produces valid STORE ZIP headers, CRC-32 checksums, and setup instructions', () => {

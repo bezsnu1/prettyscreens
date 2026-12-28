@@ -343,23 +343,35 @@ export function computeMaxPrintSummary(
     all.filter((e) => e.passes150).sort((a, b) => area(b) - area(a))[0] ||
     null;
 
+  const maxAt300 = makeBox(300);
+  const maxAt200 = makeBox(200);
+  const maxAt150 = makeBox(150);
+  const modeLabel = options.fitMode === 'fit' ? 'White Mat Fit' : 'Fill page';
+  const sharp300Clause = best300Preset
+    ? `up to ${best300Preset.label} at 300 DPI`
+    : `up to ${maxAt300.widthIn}×${maxAt300.heightIn}″ at 300 DPI`;
+  const poster150Clause = best150Preset
+    ? `and ${best150Preset.label} wall prints at 150+ DPI`
+    : `and ${maxAt150.widthIn}×${maxAt150.heightIn}″ prints at 150 DPI`;
+  const fitTip = options.fitMode === 'fit' ? '' : ' Switch to White Mat Fit for higher DPI on mismatched paper ratios.';
+
   let resolutionTier: MaxPrintSummary['resolutionTier'];
   let tierSummary: string;
   if (megapixels >= 28) {
     resolutionTier = '8k-plus';
-    tierSummary = '8K+ gallery master — prints crisp up to A2 / 18×24″ at 300 DPI and full 24×36″ / A1 posters at 200+ DPI.';
+    tierSummary = `8K+ gallery master (${modeLabel}) — sharp ${sharp300Clause} (${maxAt300.widthIn}×${maxAt300.heightIn}″ native max) ${poster150Clause}.`;
   } else if (megapixels >= 13) {
     resolutionTier = '5k-6k';
-    tierSummary = '5K–6K studio master — handles A3 / 12×18″ at 300 DPI and 24×36″ wall posters cleanly at 150+ DPI.';
+    tierSummary = `5K–6K studio master (${modeLabel}) — sharp ${sharp300Clause} (${maxAt300.widthIn}×${maxAt300.heightIn}″ native max) ${poster150Clause}.`;
   } else if (megapixels >= 7.5) {
     resolutionTier = '4k';
-    tierSummary = 'True 4K UHD master — sharp up to A4 / 8×10″ at 300 DPI and A3 / A2 wall posters at 150+ DPI.';
+    tierSummary = `True 4K UHD master (${modeLabel}) — sharp ${sharp300Clause} (${maxAt300.widthIn}×${maxAt300.heightIn}″ native max) ${poster150Clause}.${fitTip}`;
   } else if (megapixels >= 3.5) {
     resolutionTier = 'qhd-phone';
-    tierSummary = 'QHD / Phone master — crisp for 5×7″–8×10″ framed prints and A3 posters viewed from arm’s length.';
+    tierSummary = `QHD / Phone master (${modeLabel}) — sharp ${sharp300Clause} (${maxAt300.widthIn}×${maxAt300.heightIn}″ native max) ${poster150Clause}.`;
   } else {
     resolutionTier = 'hd-low';
-    tierSummary = 'HD web image — best kept to 4×6″–5×7″ prints; switch to a true 4K or 8K file for framed wall posters.';
+    tierSummary = `HD web image (${modeLabel}) — sharp ${sharp300Clause} (${maxAt300.widthIn}×${maxAt300.heightIn}″ native max); switch to a 4K or 8K source for larger framed wall prints.`;
   }
 
   return {
@@ -368,9 +380,9 @@ export function computeMaxPrintSummary(
     megapixels,
     aspectLabel: formatAspectRatioLabel(w, h),
     orientation,
-    maxAt300: makeBox(300),
-    maxAt200: makeBox(200),
-    maxAt150: makeBox(150),
+    maxAt300,
+    maxAt200,
+    maxAt150,
     best300Preset,
     best150Preset,
     resolutionTier,

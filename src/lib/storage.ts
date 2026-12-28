@@ -3,6 +3,7 @@ export const RECENT_KEY = 'wh_recent_wallpapers_v1';
 export const FOLDERS_KEY = 'wh_saved_folders_v1';
 export const STREAK_KEY = 'wh_daily_streak_v1';
 export const DENSITY_KEY = 'wh_grid_density_v1';
+export const MAKER_SAVED_KEY = 'wh_maker_designs_v1';
 export const STUDIO_SAVED_KEY = 'wh_studio_designs_v1';
 export const STUDIO_HISTORY_KEY = 'wh_studio_export_history_v1';
 
@@ -78,6 +79,7 @@ export function exportAllLocalData(): Record<string, unknown> {
     FOLDERS_KEY,
     STREAK_KEY,
     DENSITY_KEY,
+    MAKER_SAVED_KEY,
     STUDIO_SAVED_KEY,
     STUDIO_HISTORY_KEY,
     'wh_theme_v1',

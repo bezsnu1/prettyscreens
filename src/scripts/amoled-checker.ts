@@ -1,4 +1,4 @@
-import { fetchSearchIndex } from './shared';
+import { fetchSearchIndex, trackHit } from './shared';
 import { resolveColorPaletteBgFromIndex } from '../lib/color-palette-math';
 import { setToolWallpaper } from './tool-wallpaper';
 import {
@@ -9,6 +9,7 @@ import {
 } from '../lib/amoled-checker';
 import {
   createObjectUrlManager,
+  readHashOrSearchParams,
   releaseCanvas,
   revokePendingDownloadUrls,
   sanitizeDownloadFilename,
@@ -638,6 +639,7 @@ if (root) {
       if (!blob) throw new Error('Score Card export failed');
       const stem = sanitizeDownloadFilename(snapName, 'amoled-wallpaper');
       triggerSafeBlobDownload(blob, `${stem}-oled-score-${Math.round(purePct)}pct.png`);
+      trackHit('tool-amoled-checker', 'download', 'card');
       if (statusEl) {
         statusEl.textContent = `Downloaded 1200×630 Shareable OLED Score Card (${purePct.toFixed(2)}% true black).`;
       }
@@ -736,6 +738,7 @@ if (root) {
       const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
       if (!blob) throw new Error('Export failed');
       triggerSafeBlobDownload(blob, `${snapName}-true-black-${Math.round(metrics.trueBlackPct)}pct.png`);
+      trackHit('tool-amoled-checker', 'download', `${w}x${h}`);
       if (currentImage === snapImage && threshold === snapThreshold && softFeather === snapSoftFeather) {
         updateKpis(metrics, w, h, true);
       }
@@ -765,7 +768,7 @@ if (root) {
   });
 
   async function openInitialWallpaper() {
-    const requested = sanitizeSlugParam(new URLSearchParams(location.search).get('bg'));
+    const requested = sanitizeSlugParam(readHashOrSearchParams(window.location).get('bg'));
     let photo = samples.find(item => item.slug === requested);
     if (requested && !photo) {
       try {

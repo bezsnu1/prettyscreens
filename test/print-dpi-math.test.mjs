@@ -84,6 +84,11 @@ test('computeMaxPrintSummary and evaluateAllPrintSizes handle 4K, 8K, 32:9 Panor
   assert.equal(sum4k.maxAt150.widthIn, 25.6);
   assert.equal(sum4k.maxAt150.heightIn, 14.4);
   assert.ok(sum4k.best150Preset, '4K should pass at least one standard preset at 150 DPI');
+  // FIX-09 (D5): Fill-page 4K summary must not overpromise A4/8x10 at 300 DPI or A2 at 150 DPI
+  assert.doesNotMatch(sum4k.tierSummary, /\bA4\b.*300 DPI|8×10.*300 DPI|\bA2\b.*150\+ DPI/);
+  assert.match(sum4k.tierSummary, /Fill page/);
+  const sum4kFit = computeMaxPrintSummary(3840, 2160, { fitMode: 'fit' });
+  assert.match(sum4kFit.tierSummary, /White Mat Fit/);
 
   const sum8k = computeMaxPrintSummary(7680, 4320);
   assert.equal(sum8k.resolutionTier, '8k-plus');

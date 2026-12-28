@@ -1,4 +1,5 @@
 import { RECENT_KEY, SAVED_KEY, escHtml, readStringList, safeHex, trackHit, type DiscoverDownload, type DiscoverFeedItem } from './shared';
+import { handleCrossOriginDownload } from './download-helper';
 import {
   applyTasteSignal,
   buildFeedOrder,
@@ -15,6 +16,7 @@ import {
   type DiscoverTasteProfile,
 } from '../lib/discover-engine';
 import {
+  readHashOrSearchParams,
   releaseCanvas,
   revokePendingDownloadUrls,
   sanitizeDownloadFilename,
@@ -1000,7 +1002,7 @@ if (shell && feed) {
 
       <div class="feed-sheet-links">
         <a class="feed-sheet-link" href="${escHtml(sanitizeSafeUrl(w.url) || '#')}">Full page</a>
-        <a class="feed-sheet-link" href="/create/?bg=${encodeURIComponent(w.id)}" rel="nofollow">Add text in Maker</a>
+        <a class="feed-sheet-link" href="/create/#bg=${encodeURIComponent(w.id)}">Add text in Maker</a>
       </div>
     `;
   };
@@ -1107,8 +1109,14 @@ if (shell && feed) {
     const nativeDl = target.closest<HTMLElement>('[data-sheet-native-dl]');
     if (nativeDl) {
       const slug = nativeDl.getAttribute('data-sheet-native-dl') || sheetSlug;
+      const variant = nativeDl.getAttribute('data-dl-variant') || 'original';
       recordSignal(slug, 'download', false);
-      trackHit(slug, 'download', nativeDl.getAttribute('data-dl-variant') || 'original');
+      const fireHit = () => { if (slug) trackHit(slug, 'download', variant); };
+      if (nativeDl instanceof HTMLAnchorElement) {
+        if (!handleCrossOriginDownload(nativeDl, e, fireHit)) fireHit();
+      } else {
+        fireHit();
+      }
       return;
     }
 
@@ -1150,21 +1158,28 @@ if (shell && feed) {
 
   // Track Save signal (+4) when bookmark state changes via global [data-quick-save]
   let prevSavedSet = new Set(readStringList(SAVED_KEY));
+  let handlingSavedUpdate = false;
   window.addEventListener('wh-saved-updated', () => {
-    const nextList = readStringList(SAVED_KEY);
-    const nextSet = new Set(nextList);
-    for (const id of nextList) {
-      if (!prevSavedSet.has(id)) {
-        recordSignal(id, 'save', false);
-        const btn = feed.querySelector<HTMLElement>(`.feed-slide[data-slug="${CSS.escape(id)}"] [data-quick-save]`);
-        if (btn) {
-          btn.classList.remove('is-pop');
-          void btn.offsetWidth;
-          btn.classList.add('is-pop');
+    if (handlingSavedUpdate) return;
+    handlingSavedUpdate = true;
+    try {
+      const nextList = readStringList(SAVED_KEY);
+      const prev = prevSavedSet;
+      prevSavedSet = new Set(nextList);
+      for (const id of nextList) {
+        if (!prev.has(id)) {
+          recordSignal(id, 'save', false);
+          const btn = feed.querySelector<HTMLElement>(`.feed-slide[data-slug="${CSS.escape(id)}"] [data-quick-save]`);
+          if (btn) {
+            btn.classList.remove('is-pop');
+            void btn.offsetWidth;
+            btn.classList.add('is-pop');
+          }
         }
       }
+    } finally {
+      handlingSavedUpdate = false;
     }
-    prevSavedSet = nextSet;
   });
 
   // Delegated Feed Clicks: Preview, Info Sheet, Tag Chips, Share & Download
@@ -1195,9 +1210,13 @@ if (shell && feed) {
     const dlBtn = target.closest<HTMLElement>('[data-feed-dl]');
     if (dlBtn) {
       const slug = dlBtn.closest('.feed-slide')?.getAttribute('data-slug') || '';
-      if (slug) {
-        recordSignal(slug, 'download', false);
-        trackHit(slug, 'download', dlBtn.getAttribute('data-dl-variant') || 'original');
+      const variant = dlBtn.getAttribute('data-dl-variant') || 'original';
+      if (slug) recordSignal(slug, 'download', false);
+      const fireHit = () => { if (slug) trackHit(slug, 'download', variant); };
+      if (dlBtn instanceof HTMLAnchorElement) {
+        if (!handleCrossOriginDownload(dlBtn, e, fireHit)) fireHit();
+      } else {
+        fireHit();
       }
       if (!hintedDl) {
         hintedDl = true;
@@ -1425,7 +1444,7 @@ if (shell && feed) {
         itemById.clear();
         for (const w of items) itemById.set(w.id, w);
 
-        const params = new URLSearchParams(window.location.search);
+        const params = readHashOrSearchParams(window.location);
         const orientParam = (params.get('orient') || '').toLowerCase().trim();
         if (orientParam === 'portrait' || orientParam === 'landscape') {
           mode = orientParam;

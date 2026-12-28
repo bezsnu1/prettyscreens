@@ -34,7 +34,9 @@ if (root) {
     if (dprEl) dprEl.textContent = info.dprLabel;
     if (viewEl) viewEl.textContent = `${info.viewportW} × ${info.viewportH} px`;
     if (aspectEl) aspectEl.textContent = info.aspectRatio;
-    if (adviceEl) adviceEl.textContent = info.advice;
+    if (adviceEl) {
+      adviceEl.textContent = info.zoomHint.suspected ? `${info.advice} ${info.zoomHint.note}` : info.advice;
+    }
     if (ctaEl) {
       ctaEl.setAttribute('href', info.ctaHref);
       ctaEl.textContent = `${info.ctaLabel} →`;

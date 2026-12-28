@@ -142,6 +142,7 @@ const THEMES = [
     parseExportDimensions,
     sanitizeGoalText,
   } from '../../lib/motivation-export';
+  import { trackHit } from '../../scripts/shared';
 
   type Theme = { id: string; name: string; bg: string; done: string; left: string; today: string; ink: string; soft: string };
   interface YearProgressSnapshot {
@@ -367,6 +368,7 @@ const THEMES = [
           return;
         }
         triggerSafeBlobDownload(blob, `year-progress-${snap.year}-${w}x${h}.png`);
+        trackHit('tool-year-progress', 'download', `${w}x${h}`);
         status.textContent =
           h >= w
             ? `Downloaded ${w}×${h}. Set it as your lock screen, and come back for a fresh copy next week.`

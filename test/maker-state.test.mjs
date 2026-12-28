@@ -177,10 +177,17 @@ test('parseMakerState handles 1-click Edit Quote query parameters (author, tone,
   assert.equal(explicitInk.ink, '#0071e3');
 
   const editHref = buildEditQuoteHref('morning-direction-over-speed-warm-plaster-quote-phone');
-  assert.ok(editHref.startsWith('/motivation/create/?'));
+  assert.ok(editHref.startsWith('/motivation/create/#'));
   assert.ok(editHref.includes('bg=warm-linen-sunlit-plaster-shadows-phone'));
   assert.ok(editHref.includes('tone=light'));
   assert.equal(buildEditQuoteHref('unknown-slug'), '/motivation/create/');
+
+  // Hash-based Edit Quote deep-link parses identically to legacy ?query links
+  const hashQuote = parseMakerState('', editHref.slice(editHref.indexOf('#')), base, isOk);
+  assert.equal(hashQuote.bg, 'warm-linen-sunlit-plaster-shadows-phone');
+  assert.equal(hashQuote.ink, '#151515');
+  assert.equal(hashQuote.dim, 8);
+  assert.ok(hashQuote.text.length > 0);
 });
 
 test('filterMakerSources matches search queries and device/dark/nature chips accurately', () => {

@@ -31,7 +31,7 @@ interface Props {
 }
 
 const { downloads, fullUrl, slug, title, pinterestHref, related, isQuote = false, editQuoteHref, allowAds = true } = Astro.props;
-const makerHref = isQuote ? (editQuoteHref || '/motivation/create/') : `/create/?bg=${slug}`;
+const makerHref = isQuote ? (editQuoteHref || '/motivation/create/') : `/create/#bg=${encodeURIComponent(slug)}`;
 const makerRel = makerHref.includes('?') ? 'nofollow' : undefined;
 
 // Size picker grouped by device (owner 2026-12-05: "dual monitor and so on", simple for everyone).
@@ -43,8 +43,8 @@ const portrait = src.height > src.width;
 const srcRatio = src.width / Math.max(1, src.height);
 const isTripleSource = !portrait && srcRatio >= 4.4;
 const canSplitMulti = !isQuote && !portrait && (src.width >= 3840 || srcRatio >= 2.0);
-const splitHref = `${isTripleSource ? '/tools/triple-monitor-splitter/' : '/tools/dual-monitor-splitter/'}?bg=${encodeURIComponent(slug)}`;
-const calendarHref = `/calendar/?bg=${encodeURIComponent(slug)}`;
+const splitHref = `${isTripleSource ? '/tools/triple-monitor-splitter/' : '/tools/dual-monitor-splitter/'}#bg=${encodeURIComponent(slug)}`;
+const calendarHref = `/calendar/#bg=${encodeURIComponent(slug)}`;
 const friendly = (label: string) =>
   portrait
     ? /phone|iphone|android/i.test(label)
@@ -244,7 +244,6 @@ if (portrait) {
     <a
       class="wp-action"
       href={splitHref}
-      rel="nofollow"
       style="grid-column:1/3;flex-direction:row;gap:0.4rem;min-height:40px;font-size:0.78rem;"
       aria-label={`Split ${title} for 2 to 3 monitors`}
       title="Open this wallpaper in the Multi-Monitor Splitter (2–3 screens, bezel gap & ZIP)"
@@ -261,7 +260,6 @@ if (portrait) {
     <a
       class="wp-action"
       href={calendarHref}
-      rel="nofollow"
       style={canSplitMulti ? 'grid-column:3/5;flex-direction:row;gap:0.4rem;min-height:40px;font-size:0.78rem;' : 'grid-column:1/-1;flex-direction:row;gap:0.45rem;min-height:40px;font-size:0.8rem;'}
       aria-label={`Add monthly calendar to ${title}`}
       title="Open this wallpaper in Calendar Maker"

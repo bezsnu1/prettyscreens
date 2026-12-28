@@ -5,7 +5,6 @@ import Ad from '../../components/Ad.astro';
 import { getWallpapers, img } from '../../lib/utils';
 import { THEMES, builtThemes, motivationItems, dailyOrder, dailyIndex, epochDay } from '../../lib/motivation';
 import { buildEditQuoteHref } from '../../lib/motivation-sources';
-import { tagHref } from '../../lib/theme-pages';
 
 import { makerSources } from '../../lib/maker-sources';
 const photos = await makerSources();
@@ -18,9 +17,9 @@ const starters = [
 const all = await getWallpapers();
 const items = motivationItems(all);
 const built = new Set(builtThemes(all).map(({ t }) => t.slug));
-const themes = THEMES.filter((t) => items.some((w) => w.data.tags.includes(t.tag))).map((t) => ({
+const themes = THEMES.filter((t) => built.has(t.slug)).map((t) => ({
   name: t.name,
-  href: built.has(t.slug) ? `/motivation/${t.slug}/` : tagHref(t.tag),
+  href: `/motivation/${t.slug}/`,
 }));
 const hero = items.find((w) => w.data.orientation === 'portrait') ?? items[0];
 const phones = items.filter((w) => w.data.orientation === 'portrait').length;

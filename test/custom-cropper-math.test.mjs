@@ -293,6 +293,17 @@ describe('Custom Multi-Monitor Studio — Exact Cropping & Bezel Compensation Ma
     assert.ok(lowRes.overallSharpness.minRatio < 0.72);
     assert.match(lowRes.overallSharpness.label, /48:9 triple-monitor/i);
     assert.doesNotMatch(lowRes.overallSharpness.label, /4K\/32:9/i);
+
+    // FIX-09 (D7): Good (0.72..0.95) must clearly indicate slight upscale instead of "Crisp"
+    const slightUpscale = computeMultiScreenCropLayout({
+      imgW: 3840,
+      imgH: 1440,
+      screens: resolveCropperPreset('dual-32x9-1440p').screens,
+      compensateBezel: false,
+    });
+    assert.equal(slightUpscale.overallSharpness.level, 'good');
+    assert.doesNotMatch(slightUpscale.overallSharpness.label, /^Crisp\b/i);
+    assert.match(slightUpscale.overallSharpness.label, /Good.*slight upscale/i);
   });
 
   it('fits canvas screen labels cleanly onto one line on desktop and two non-colliding lines on 375px mobile', () => {

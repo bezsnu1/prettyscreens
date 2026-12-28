@@ -101,7 +101,7 @@ export interface ComputedScreenSlice {
   spanDest: VirtualRect;
   /** Exact pixel crop rectangle in the source image (before optional horizontal flip). */
   src: SourceCropRect;
-  /** Pixel detail ratio (min(sw/width, sh/height)): >= 0.95 native sharp, 0.72..0.95 good, < 0.72 upscaled. */
+  /** Pixel detail ratio (min(sw/width, sh/height)): >= 0.95 native sharp, 0.72..0.95 good (slight upscale), < 0.72 upscaled. */
   detailRatio: number;
   sharpnessLevel: 'sharp' | 'good' | 'soft';
 }
@@ -619,7 +619,7 @@ export function computeMultiScreenCropLayout(input: CropperLayoutInput): Cropper
     overallLevel === 'sharp'
       ? `Native 1:1 Sharp (${Math.round(minRatio * 100)}%)`
       : overallLevel === 'good'
-        ? `Crisp (${Math.round(minRatio * 100)}% source detail)`
+        ? `Good (${Math.round(minRatio * 100)}% source detail · slight upscale)`
         : `Upscaled (${Math.round(minRatio * 100)}% — use a wider ${recommendedSource} source for peak clarity)`;
 
   return {

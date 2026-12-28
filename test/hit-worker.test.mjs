@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker, { UPSERT_HIT_SQL, handleHitRequest, parseHitPayload } from '../worker/index.js';
-import { NO_TRACK_KEY, shouldSkipTracking, trackHit } from '../src/scripts/shared.ts';
+import { ALLOWED_HIT_SLUGS } from '../worker/allowed-slugs.generated.js';
+import { TOOL_HIT_SLUGS } from '../scripts/generate-allowed-slugs.mjs';
+import { NO_TRACK_KEY, resetTrackHitDedupe, shouldSkipTracking, trackHit } from '../src/scripts/shared.ts';
+
+const VALID_SLUG = 'dolomites-alpine-spire-twilight-mist-4k';
 
 function createMockDb() {
   const calls = [];
@@ -22,43 +26,49 @@ function createMockDb() {
   };
 }
 
-test('parseHitPayload accepts valid download and save payloads', () => {
-  const dl = parseHitPayload(JSON.stringify({ slug: 'alpine-cabin-4k', event: 'download', variant: '3840x2160' }));
-  assert.deepEqual(dl, { ok: true, slug: 'alpine-cabin-4k', event: 'download', variant: '3840x2160' });
+test('parseHitPayload accepts valid download and save payloads for allowed slugs', () => {
+  assert.ok(ALLOWED_HIT_SLUGS.has(VALID_SLUG), 'test fixture slug must exist in ALLOWED_HIT_SLUGS');
+  for (const toolSlug of TOOL_HIT_SLUGS) {
+    assert.ok(ALLOWED_HIT_SLUGS.has(toolSlug), `tool slug missing from ALLOWED_HIT_SLUGS: ${toolSlug}`);
+  }
 
-  const crop = parseHitPayload(JSON.stringify({ slug: 'alpine-cabin-4k', event: 'download', variant: 'crop:1290x2796' }));
-  assert.deepEqual(crop, { ok: true, slug: 'alpine-cabin-4k', event: 'download', variant: 'crop:1290x2796' });
+  const dl = parseHitPayload(JSON.stringify({ slug: VALID_SLUG, event: 'download', variant: '3840x2160' }));
+  assert.deepEqual(dl, { ok: true, slug: VALID_SLUG, event: 'download', variant: '3840x2160' });
 
-  const mobileSplit = parseHitPayload(JSON.stringify({ slug: 'alpine-cabin-4k', event: 'download', variant: 'm:crop:1290x2796' }));
-  assert.deepEqual(mobileSplit, { ok: true, slug: 'alpine-cabin-4k', event: 'download', variant: 'm:crop:1290x2796' });
+  const crop = parseHitPayload(JSON.stringify({ slug: VALID_SLUG, event: 'download', variant: 'crop:1290x2796' }));
+  assert.deepEqual(crop, { ok: true, slug: VALID_SLUG, event: 'download', variant: 'crop:1290x2796' });
 
-  const desktopSplit = parseHitPayload(JSON.stringify({ slug: 'alpine-cabin-4k', event: 'download', variant: 'd:3840x2160' }));
-  assert.deepEqual(desktopSplit, { ok: true, slug: 'alpine-cabin-4k', event: 'download', variant: 'd:3840x2160' });
+  const mobileSplit = parseHitPayload(JSON.stringify({ slug: VALID_SLUG, event: 'download', variant: 'm:crop:1290x2796' }));
+  assert.deepEqual(mobileSplit, { ok: true, slug: VALID_SLUG, event: 'download', variant: 'm:crop:1290x2796' });
 
-  const save = parseHitPayload(JSON.stringify({ slug: 'alpine-cabin-4k', event: 'save' }));
-  assert.deepEqual(save, { ok: true, slug: 'alpine-cabin-4k', event: 'save', variant: '' });
+  const desktopSplit = parseHitPayload(JSON.stringify({ slug: 'tool-dual-splitter', event: 'download', variant: 'd:zip-2x' }));
+  assert.deepEqual(desktopSplit, { ok: true, slug: 'tool-dual-splitter', event: 'download', variant: 'd:zip-2x' });
+
+  const save = parseHitPayload(JSON.stringify({ slug: VALID_SLUG, event: 'save' }));
+  assert.deepEqual(save, { ok: true, slug: VALID_SLUG, event: 'save', variant: '' });
 });
 
-test('parseHitPayload rejects invalid events, slugs, variants, and oversized payloads', () => {
+test('parseHitPayload rejects invalid events, slugs, unknown/fake slugs, variants, and oversized payloads', () => {
   assert.equal(parseHitPayload('').status, 400);
   assert.equal(parseHitPayload('not-json').status, 400);
   assert.equal(parseHitPayload('[]').status, 400);
-  assert.equal(parseHitPayload(JSON.stringify({ slug: 'alpine-cabin-4k', event: 'view' })).status, 400);
+  assert.equal(parseHitPayload(JSON.stringify({ slug: VALID_SLUG, event: 'view' })).status, 400);
   assert.equal(parseHitPayload(JSON.stringify({ slug: 'UPPER_CASE', event: 'download' })).status, 400);
   assert.equal(parseHitPayload(JSON.stringify({ slug: 'a', event: 'download' })).status, 400);
-  assert.equal(parseHitPayload(JSON.stringify({ slug: 'alpine-cabin-4k', event: 'download', variant: 'bad variant!' })).status, 400);
-  assert.equal(parseHitPayload(JSON.stringify({ slug: 'alpine-cabin-4k', event: 'download', variant: 'x'.repeat(41) })).status, 400);
+  assert.equal(parseHitPayload(JSON.stringify({ slug: 'fake-nonexistent-wallpaper-9999', event: 'download' })).status, 400);
+  assert.equal(parseHitPayload(JSON.stringify({ slug: VALID_SLUG, event: 'download', variant: 'bad variant!' })).status, 400);
+  assert.equal(parseHitPayload(JSON.stringify({ slug: VALID_SLUG, event: 'download', variant: 'x'.repeat(41) })).status, 400);
   assert.equal(parseHitPayload('{"slug":"' + 'a'.repeat(600) + '","event":"save"}').status, 413);
 });
 
-test('handleHitRequest records atomic UTC daily upsert for application/json and text/plain', async () => {
+test('handleHitRequest records atomic UTC daily upsert for allowed slugs and rejects fake slugs with 400', async () => {
   const db = createMockDb();
   const fixedNow = new Date('2026-12-12T18:30:00Z');
 
   const reqJson = new Request('https://prettyscreens.com/api/hit', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Origin: 'https://prettyscreens.com' },
-    body: JSON.stringify({ slug: 'quiet-lake-4k', event: 'download', variant: '3840x2160' }),
+    body: JSON.stringify({ slug: VALID_SLUG, event: 'download', variant: '3840x2160' }),
   });
   const res1 = await handleHitRequest(reqJson, { STATS_DB: db }, fixedNow);
   assert.equal(res1.status, 204);
@@ -67,7 +77,7 @@ test('handleHitRequest records atomic UTC daily upsert for application/json and 
   const reqBeaconText = new Request('https://prettyscreens.com/api/hit', {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=UTF-8', Origin: 'https://prettyscreens.com' },
-    body: JSON.stringify({ slug: 'quiet-lake-4k', event: 'save' }),
+    body: JSON.stringify({ slug: VALID_SLUG, event: 'save' }),
   });
   const res2 = await handleHitRequest(reqBeaconText, { STATS_DB: db }, fixedNow);
   assert.equal(res2.status, 204);
@@ -75,10 +85,18 @@ test('handleHitRequest records atomic UTC daily upsert for application/json and 
   assert.equal(res2.headers.get('referrer-policy'), 'no-referrer');
   assert.ok((res2.headers.get('strict-transport-security') || '').includes('max-age='));
 
+  const reqFakeSlug = new Request('https://prettyscreens.com/api/hit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: 'https://prettyscreens.com' },
+    body: JSON.stringify({ slug: 'totally-fake-spam-slug-1234', event: 'download', variant: '3840x2160' }),
+  });
+  const resFake = await handleHitRequest(reqFakeSlug, { STATS_DB: db }, fixedNow);
+  assert.equal(resFake.status, 400);
+
   assert.equal(db.calls.length, 2);
   assert.equal(db.calls[0].sql, UPSERT_HIT_SQL);
-  assert.deepEqual(db.calls[0].params, ['2026-12-12', 'quiet-lake-4k', 'download', '3840x2160']);
-  assert.deepEqual(db.calls[1].params, ['2026-12-12', 'quiet-lake-4k', 'save', '']);
+  assert.deepEqual(db.calls[0].params, ['2026-12-12', VALID_SLUG, 'download', '3840x2160']);
+  assert.deepEqual(db.calls[1].params, ['2026-12-12', VALID_SLUG, 'save', '']);
 });
 
 test('worker guards methods, cross-origin POSTs, unknown /api/ routes, and falls back to ASSETS', async () => {
@@ -258,9 +276,19 @@ test('trackHit aborts before sendBeacon/fetch when ps_no_track=1 or navigator.we
     assert.equal(fetchCalls.length, 0);
 
     globalThis.location.hostname = 'prettyscreens.com';
-    trackHit('quiet-lake-4k', 'save');
+    resetTrackHitDedupe();
+    trackHit(VALID_SLUG, 'save');
     assert.equal(beaconCalls.length, 1);
     assert.equal(beaconCalls[0][0], '/api/hit');
+
+    // Session deduplication blocks repeated (slug, event) bursts while allowing distinct events
+    trackHit(VALID_SLUG, 'save');
+    assert.equal(beaconCalls.length, 1, 'duplicate (slug, save) in same session must be deduplicated');
+    trackHit(VALID_SLUG, 'download', '3840x2160');
+    assert.equal(beaconCalls.length, 2, 'distinct event (download) for same slug must still fire');
+    trackHit(VALID_SLUG, 'download', '3840x2160');
+    assert.equal(beaconCalls.length, 2, 'duplicate (slug, download) in same session must be deduplicated');
+    resetTrackHitDedupe();
   } finally {
     if (prevStorage === undefined) delete globalThis.localStorage;
     else Object.defineProperty(globalThis, 'localStorage', { value: prevStorage, configurable: true });

@@ -2,13 +2,15 @@
 import Base from '../../layouts/Base.astro';
 import '../../styles/tags-index.css';
 import { getBrowseWallpapers, slugify } from '../../lib/utils';
-import { tagHref } from '../../lib/theme-pages';
+import { getLinkableTagSlugs, tagHref } from '../../lib/theme-pages';
 
 const all = await getBrowseWallpapers();
+const linkableTags = getLinkableTagSlugs(all);
 const counts = new Map<string, number>();
 const seen = new Map<string, string>();
 for (const w of all) {
   for (const k of new Set(w.data.tags.map((t) => slugify(t)))) {
+    if (!linkableTags.has(k)) continue;
     const name = w.data.tags.find((t) => slugify(t) === k)!;
     if (!seen.has(k)) seen.set(k, name);
     counts.set(seen.get(k)!, (counts.get(seen.get(k)!) ?? 0) + 1);

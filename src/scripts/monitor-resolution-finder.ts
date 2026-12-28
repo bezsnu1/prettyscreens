@@ -12,6 +12,7 @@ import {
 import {
   createRafScheduler,
   escapeHtml,
+  readHashOrSearchParams,
   sanitizeSafeUrl,
   sanitizeSlugParam,
 } from '../lib/tool-hardening';
@@ -49,6 +50,7 @@ if (root) {
   const galleryCtaEl = document.getElementById('mrf-gallery-cta') as HTMLAnchorElement | null;
   const cropperCtaEl = document.getElementById('mrf-cropper-cta') as HTMLAnchorElement | null;
   const statusEl = document.getElementById('mrf-status');
+  const errorEl = document.getElementById('mrf-error');
 
   // Dual-monitor PPI comparison controls
   const dualPresetSelect = document.getElementById('mrf-dual-select') as HTMLSelectElement | null;
@@ -298,9 +300,9 @@ if (root) {
     }
 
     if (pairActionsEl) {
-      const dayCrop = `/tools/multi-monitor-cropper/?w=${metrics.width}&h=${metrics.height}&label=${encodeURIComponent(activeLabel)}&kind=${metrics.kind}&slug=${encodeURIComponent(pair.day.slug)}`;
-      const nightCrop = `/tools/multi-monitor-cropper/?w=${metrics.width}&h=${metrics.height}&label=${encodeURIComponent(activeLabel)}&kind=${metrics.kind}&slug=${encodeURIComponent(pair.night.slug)}`;
-      const nightRgb = `/tools/desk-rgb-theme-matcher/?slug=${encodeURIComponent(pair.night.slug)}`;
+      const dayCrop = `/tools/multi-monitor-cropper/#w=${metrics.width}&h=${metrics.height}&label=${encodeURIComponent(activeLabel)}&kind=${metrics.kind}&slug=${encodeURIComponent(pair.day.slug)}`;
+      const nightCrop = `/tools/multi-monitor-cropper/#w=${metrics.width}&h=${metrics.height}&label=${encodeURIComponent(activeLabel)}&kind=${metrics.kind}&slug=${encodeURIComponent(pair.night.slug)}`;
+      const nightRgb = `/tools/desk-rgb-theme-matcher/#slug=${encodeURIComponent(pair.night.slug)}`;
       pairActionsEl.innerHTML = `
         <a class="split-pill" href="/wallpaper/${encodeURIComponent(pair.day.slug)}/">Day: ${escapeHtml(pair.day.title)}</a>
         <a class="split-pill" href="/wallpaper/${encodeURIComponent(pair.night.slug)}/">Night: ${escapeHtml(pair.night.title)}</a>
@@ -413,10 +415,21 @@ if (root) {
     }
   };
 
+  const clearValidationError = () => {
+    diagInput?.removeAttribute('aria-invalid');
+    widthInput?.removeAttribute('aria-invalid');
+    heightInput?.removeAttribute('aria-invalid');
+    if (errorEl) {
+      errorEl.textContent = '';
+      errorEl.hidden = true;
+    }
+  };
+
   // Wire preset selector
   presetBar?.addEventListener('click', (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-mrf-preset]');
     if (!btn) return;
+    clearValidationError();
     const p = resolveDisplayPreset(btn.dataset.mrfPreset);
     activePresetId = p.id;
     activeLabel = p.shortLabel;
@@ -433,6 +446,7 @@ if (root) {
 
   // Detect current device screen locally
   detectBtn?.addEventListener('click', () => {
+    clearValidationError();
     const dpr = Math.max(1, window.devicePixelRatio || 1);
     widthPx = Math.round(window.screen.width * dpr);
     heightPx = Math.round(window.screen.height * dpr);
@@ -447,23 +461,76 @@ if (root) {
     notify(`Detected ${widthPx}×${heightPx} px at ${scalePct}% scale (adjust diagonal inches if needed)`);
   });
 
-  // Custom numeric inputs
-  const onManualInput = (rebuildPairs: boolean) => {
+  // Custom numeric inputs with explicit validation for empty, zero, negative, and out-of-range values
+  let pairRebuildTimer = 0;
+  const parsePositiveInRange = (
+    input: HTMLInputElement | null,
+    min: number,
+    max: number,
+    label: string,
+  ): { ok: true; value: number } | { ok: false; message: string } => {
+    const raw = (input?.value ?? '').trim();
+    if (!raw) return { ok: false, message: `Enter a positive ${label} (${min}–${max}).` };
+    const n = Number(raw);
+    if (!Number.isFinite(n) || n <= 0) {
+      return { ok: false, message: `${label} must be greater than 0 (${min}–${max}).` };
+    }
+    if (n < min || n > max) {
+      return { ok: false, message: `${label} must be between ${min} and ${max}.` };
+    }
+    return { ok: true, value: n };
+  };
+
+  const onManualInput = (rebuildPairs: boolean, debouncePairs = false) => {
+    const dRes = parsePositiveInRange(diagInput, 4, 98, 'Diagonal (inches)');
+    const wRes = parsePositiveInRange(widthInput, 320, 15360, 'Width (px)');
+    const hRes = parsePositiveInRange(heightInput, 320, 8640, 'Height (px)');
+
+    diagInput?.setAttribute('aria-invalid', String(!dRes.ok));
+    widthInput?.setAttribute('aria-invalid', String(!wRes.ok));
+    heightInput?.setAttribute('aria-invalid', String(!hRes.ok));
+
+    if (!dRes.ok || !wRes.ok || !hRes.ok) {
+      const firstErr = !dRes.ok ? dRes.message : !wRes.ok ? wRes.message : !hRes.ok ? hRes.message : '';
+      if (errorEl) {
+        errorEl.textContent = firstErr;
+        errorEl.hidden = false;
+      }
+      if (statusEl) statusEl.textContent = firstErr;
+      return;
+    }
+
+    clearValidationError();
     activePresetId = 'custom';
-    diagInches = Number(diagInput?.value) || diagInches;
-    widthPx = Number(widthInput?.value) || widthPx;
-    heightPx = Number(heightInput?.value) || heightPx;
+    diagInches = Math.round(dRes.value * 10) / 10;
+    widthPx = Math.round(wRes.value);
+    heightPx = Math.round(hRes.value);
     scalePct = Number(scaleSelect?.value) || scalePct;
     viewingInches = Number(viewInput?.value) || viewingInches;
     activeLabel = `${diagInches}" ${widthPx}×${heightPx}`;
     updatePresetButtons();
     if (viewOut) viewOut.textContent = `${viewingInches}" (${Math.round(viewingInches * 2.54)} cm)`;
-    recompute(rebuildPairs);
+
+    if (pairRebuildTimer) {
+      window.clearTimeout(pairRebuildTimer);
+      pairRebuildTimer = 0;
+    }
+    if (rebuildPairs && debouncePairs) {
+      recompute(false);
+      pairRebuildTimer = window.setTimeout(() => {
+        pairRebuildTimer = 0;
+        recompute(true);
+      }, 220);
+    } else {
+      recompute(rebuildPairs);
+    }
   };
 
   diagInput?.addEventListener('input', () => onManualInput(false));
-  widthInput?.addEventListener('change', () => onManualInput(true));
-  heightInput?.addEventListener('change', () => onManualInput(true));
+  widthInput?.addEventListener('input', () => onManualInput(true, true));
+  widthInput?.addEventListener('change', () => onManualInput(true, false));
+  heightInput?.addEventListener('input', () => onManualInput(true, true));
+  heightInput?.addEventListener('change', () => onManualInput(true, false));
   scaleSelect?.addEventListener('change', () => onManualInput(false));
   viewInput?.addEventListener('input', () => onManualInput(false));
   dualPresetSelect?.addEventListener('change', updateDualComparison);
@@ -507,10 +574,13 @@ if (root) {
   copyAutoSwitchMac?.addEventListener('click', () => copyPairGuide('macos', 'macOS Auto Day/Night guide'));
   copyAutoSwitchPhone?.addEventListener('click', () => copyPairGuide('phone', 'Phone Focus Day/Night guide'));
 
-  window.addEventListener('pagehide', () => pairDrawScheduler.cancel());
+  window.addEventListener('pagehide', () => {
+    if (pairRebuildTimer) window.clearTimeout(pairRebuildTimer);
+    pairDrawScheduler.cancel();
+  });
 
-  // Boot with default 27" 1440p preset (or sanitized ?preset= query param)
-  const presetParam = sanitizeSlugParam(new URLSearchParams(window.location.search).get('preset'));
+  // Boot with default 27" 1440p preset (or sanitized #preset= / legacy ?preset= param)
+  const presetParam = sanitizeSlugParam(readHashOrSearchParams(window.location).get('preset'));
   const startPreset = resolveDisplayPreset(presetParam || '27-1440p');
   activePresetId = startPreset.id;
   activeLabel = startPreset.shortLabel;

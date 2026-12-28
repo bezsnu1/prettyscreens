@@ -339,5 +339,5 @@ export function buildEditQuoteHref(slug: string): string {
   if (src.text) p.set('text', src.text);
   if (src.author) p.set('author', src.author);
   if (src.tone) p.set('tone', src.tone);
-  return `/motivation/create/?${p.toString()}`;
+  return `/motivation/create/#${p.toString()}`;
 }

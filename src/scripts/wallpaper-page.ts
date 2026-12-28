@@ -20,6 +20,7 @@ import {
   validateDecodedImageDimensions,
   yieldToMain,
 } from '../lib/tool-hardening';
+import { detectBrowserZoomHint } from '../lib/tools-math';
 import {
   isExcludedFromHome,
   isMangaInkWallpaper,
@@ -447,7 +448,10 @@ if (sizeSelect && dlPrimary) {
       best.selected = true;
       document.querySelector(`[data-dl-value="${best.value}"] strong`)?.insertAdjacentHTML('beforeend', ' <em class="dl-best">Best fit</em>');
       initialReason = 'best-fit';
-      initialHint = `Best fit for your ${screenW}×${screenH} screen is preselected.`;
+      const zoomHint = detectBrowserZoomHint(screenW, screenH, window.devicePixelRatio || 1);
+      initialHint = zoomHint.suspected
+        ? `Best fit for your ${screenW}×${screenH} screen is preselected. ${zoomHint.note}`
+        : `Best fit for your ${screenW}×${screenH} screen is preselected.`;
     }
   }
 
@@ -687,9 +691,10 @@ if (sizeSelect && dlPrimary) {
   stickyDlLink?.addEventListener('click', (e) => {
     if (dlPrimary.dataset.mode !== 'crop') {
       const slug = dlPrimary.getAttribute('data-slug') || currentSlug || '';
-      if (slug) trackHit(slug, 'download', getSelectedTarget().variant);
+      const variant = getSelectedTarget().variant;
       if (pageTasteItem) trackLocalTaste(pageTasteItem, 'download');
-      handleCrossOriginDownload(stickyDlLink, e);
+      const fireHit = () => { if (slug) trackHit(slug, 'download', variant); };
+      if (!handleCrossOriginDownload(stickyDlLink, e, fireHit)) fireHit();
       return;
     }
     e.preventDefault();
@@ -702,9 +707,10 @@ if (sizeSelect && dlPrimary) {
       void runCanvasExport(lightboxDl);
       return;
     }
-    if (currentSlug) trackHit(currentSlug, 'download', lightboxDl.getAttribute('data-dl-variant') || 'original');
+    const variant = lightboxDl.getAttribute('data-dl-variant') || 'original';
     if (pageTasteItem) trackLocalTaste(pageTasteItem, 'download');
-    handleCrossOriginDownload(lightboxDl, e);
+    const fireHit = () => { if (currentSlug) trackHit(currentSlug, 'download', variant); };
+    if (!handleCrossOriginDownload(lightboxDl, e, fireHit)) fireHit();
   });
 
   dimDlBtn?.addEventListener('click', () => {
@@ -731,9 +737,10 @@ if (sizeSelect && dlPrimary) {
   dlPrimary.addEventListener('click', (e) => {
     if (dlPrimary.dataset.mode !== 'crop') {
       const slug = dlPrimary.getAttribute('data-slug') || currentSlug || '';
-      if (slug) trackHit(slug, 'download', getSelectedTarget().variant);
+      const variant = getSelectedTarget().variant;
       if (pageTasteItem) trackLocalTaste(pageTasteItem, 'download');
-      handleCrossOriginDownload(dlPrimary, e);
+      const fireHit = () => { if (slug) trackHit(slug, 'download', variant); };
+      if (!handleCrossOriginDownload(dlPrimary, e, fireHit)) fireHit();
       return;
     }
     e.preventDefault();

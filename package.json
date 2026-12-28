@@ -5,11 +5,11 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "npm run check:content && astro build",
+    "build": "node scripts/generate-allowed-slugs.mjs && npm run check:content && astro build",
     "check": "astro check",
     "audit": "node scripts/audit-dist.mjs",
     "test": "node --test test/*.test.mjs tests/*.test.mjs",
-    "verify": "node scripts/stamp-added.mjs && npm run check && npm test && npm run build && npm run audit",
+    "verify": "node scripts/stamp-added.mjs && npm run check && npm run build && npm test && npm run audit",
     "stats": "node scripts/stats.mjs",
     "stats:hits": "node scripts/hit-stats.mjs",
     "bench": "node scripts/bench.mjs",
@@ -35,6 +35,7 @@
     "indexnow": "node --env-file-if-exists=.env scripts/submit-indexnow.mjs"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "0.4.10",
     "@astrojs/sitemap": "^3.7.6",
     "astro": "^7.4.13",
     "sharp": "^0.35.6"

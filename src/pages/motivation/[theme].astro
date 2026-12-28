@@ -5,7 +5,6 @@ import Ad from '../../components/Ad.astro';
 import HubFaq from '../../components/HubFaq.astro';
 import { getWallpapers, img } from '../../lib/utils';
 import { THEMES, builtThemes, relatedItems, type MotivationTheme } from '../../lib/motivation';
-import { tagHref } from '../../lib/theme-pages';
 
 // A theme page is only built when it has enough wallpapers (see lib/motivation.ts).
 export async function getStaticPaths() {
@@ -36,10 +35,10 @@ const shapes = [
   { label: 'desktop', count: byShape('landscape').length, size: largest('landscape') },
 ].filter((s) => s.count > 0);
 
-// Close themes: their own page when it is built, otherwise the tag page.
-const relatedThemes = THEMES.filter((o) => t.related.includes(o.slug) && related.some((w) => w.data.tags.includes(o.tag))).map((o) => ({
+// Close themes: link only to built /motivation/<slug>/ pages (never thin noindex /tag/* pages).
+const relatedThemes = THEMES.filter((o) => t.related.includes(o.slug) && list.some((l) => l.slug === o.slug)).map((o) => ({
   name: o.name,
-  href: list.some((l) => l.slug === o.slug) ? `/motivation/${o.slug}/` : tagHref(o.tag),
+  href: `/motivation/${o.slug}/`,
 }));
 
 const jsonLd: object[] = [

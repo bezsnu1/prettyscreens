@@ -110,14 +110,49 @@ const phoneHeroIdx = phoneHeroPool.length ? daySlot % phoneHeroPool.length : 0;
 const featured = desktopHeroPool[desktopHeroIdx] || desktopItems[0] || all[0];
 const featuredPhone = phoneHeroPool[phoneHeroIdx];
 // Optional 900px/1200px hero variants (scripts/hero-variants.mjs) keep loads sharp and lean.
+// AVIF sources stay strictly AVIF (up to detail-2400.avif); WebP fallback caps at preview.webp (no 4K JPEG bloat).
 const heroDir = (w: Wp) => w.data.preview.replace(/\/preview\.webp$/, '');
-const hasHero = (w: Wp, size: number) => mediaFileExists(`${heroDir(w)}/hero-${size}.webp`);
-const srcsetOf = (w: Wp, format: 'webp' | 'avif' = 'webp') =>
-  [
-    ...[900, 1200].filter((s) => hasHero(w, s)).map((s) => `${img(`${heroDir(w)}/hero-${s}.${format}`)} ${s}w`),
-    `${img(format === 'avif' ? w.data.preview.replace(/\.webp$/, '.avif') : w.data.preview)} ${Math.min(1600, w.data.width)}w`,
-    ...w.data.downloads.filter((d) => d.width > 1600).map((d) => `${img(d.file)} ${d.width}w`),
+const hasHero = (w: Wp, size: number, format: 'webp' | 'avif' = 'webp') =>
+  size < Math.min(1600, w.data.width) && mediaFileExists(`${heroDir(w)}/hero-${size}.${format}`);
+const hasDetailAvif = (w: Wp) =>
+  w.data.width >= 2400 && mediaFileExists(`${heroDir(w)}/detail-2400.avif`);
+const srcsetOf = (w: Wp, format: 'webp' | 'avif' = 'webp') => {
+  const previewW = Math.min(1600, w.data.width);
+  const previewFile = format === 'avif' ? w.data.preview.replace(/\.webp$/, '.avif') : w.data.preview;
+  return [
+    ...[900, 1200].filter((s) => hasHero(w, s, format)).map((s) => `${img(`${heroDir(w)}/hero-${s}.${format}`)} ${s}w`),
+    `${img(previewFile)} ${previewW}w`,
+    ...(format === 'avif' && hasDetailAvif(w) ? [`${img(`${heroDir(w)}/detail-2400.avif`)} 2400w`] : []),
   ].join(', ');
+};
+const heroPhoneSizes = '100vw';
+const heroDesktopSizes = '(min-width: 1433px) 1304px, (min-width: 760px) 91vw, 100vw';
+const heroPreloads = [
+  ...(featuredPhone
+    ? [
+        {
+          href: img(featuredPhone.data.preview.replace(/\.webp$/, '.avif')),
+          srcset: srcsetOf(featuredPhone, 'avif'),
+          sizes: heroPhoneSizes,
+          type: 'image/avif',
+          media: '(max-aspect-ratio: 1/1)',
+          crossorigin: true,
+        },
+      ]
+    : []),
+  ...(featured
+    ? [
+        {
+          href: img(featured.data.preview.replace(/\.webp$/, '.avif')),
+          srcset: srcsetOf(featured, 'avif'),
+          sizes: heroDesktopSizes,
+          type: 'image/avif',
+          media: featuredPhone ? '(min-aspect-ratio: 1/1)' : undefined,
+          crossorigin: true,
+        },
+      ]
+    : []),
+];
 
 const categoryMeta = categories.map((cat) => {
   const inCat = all.filter((w) => w.data.category === cat);
@@ -210,27 +245,29 @@ const websiteJsonLd = {
   title={HOME_SEO.title}
   description={HOME_SEO.description}
   jsonLd={[organizationJsonLd, websiteJsonLd]}
+  preloadImages={heroPreloads}
   preloadFont={false}
 >
   <section class="hero" slot="hero" aria-labelledby="hero-heading">
     {featured && (
       <picture id="hero-picture">
         {featuredPhone && (
-          <source data-hero-source="phone-avif" media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={srcsetOf(featuredPhone, 'avif')} sizes="100vw" />
+          <source data-hero-source="phone-avif" media="(max-aspect-ratio: 1/1)" type="image/avif" srcset={srcsetOf(featuredPhone, 'avif')} sizes={heroPhoneSizes} />
         )}
         {featuredPhone && (
-          <source data-hero-source="phone-webp" media="(max-aspect-ratio: 1/1)" srcset={srcsetOf(featuredPhone)} sizes="100vw" />
+          <source data-hero-source="phone-webp" media="(max-aspect-ratio: 1/1)" srcset={srcsetOf(featuredPhone, 'webp')} sizes={heroPhoneSizes} />
         )}
-        <source data-hero-source="desktop-avif" type="image/avif" srcset={srcsetOf(featured, 'avif')} sizes="100vw" />
+        <source data-hero-source="desktop-avif" type="image/avif" srcset={srcsetOf(featured, 'avif')} sizes={heroDesktopSizes} />
         <img
           id="hero-img"
           class="hero-img"
           src={img(featured.data.preview)}
-          srcset={srcsetOf(featured)}
-          sizes="100vw"
+          srcset={srcsetOf(featured, 'webp')}
+          sizes={heroDesktopSizes}
           alt=""
           width={featured.data.width}
           height={featured.data.height}
+          crossorigin="anonymous"
           fetchpriority="high"
           decoding="async"
           style={`background:${featured.data.color}`}

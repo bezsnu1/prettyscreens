@@ -1910,17 +1910,20 @@ function init(app: HTMLElement) {
     const h = new URLSearchParams(location.hash.slice(1));
     const isMotivationPage = app.dataset.defaultMode === 'motivation';
     const parsed = parseMakerState(location.search, location.hash, createDefaultMakerState(defaultBg, defaults.text, defaults.author), okBg);
-    if (!isMotivationPage && !location.hash && !q.has('tone') && !parsed.text) parsed.dim = 0;
+    if (!isMotivationPage && !h.has('d') && !h.has('tone') && !q.has('tone') && !parsed.text) parsed.dim = 0;
     Object.assign(st, parsed);
-    if (q.has('bg') && !h.has('s') && bySlug.has(st.bg)) {
+    const hasBgParam = q.has('bg') || h.has('bg');
+    const hasTextParam = q.has('text') || h.has('text') || h.has('t');
+    const hasAuthorParam = q.has('author') || h.has('author') || h.has('a');
+    if (hasBgParam && !h.has('s') && bySlug.has(st.bg)) {
       st.size = inferMakerSizeForSource(bySlug.get(st.bg), isPhoneViewport());
     }
     if (bySlug.has(st.bg)) showBgSubTab('photos');
     else if (st.bg !== 'mine') showBgSubTab('colors');
     const initialTab = resolveMakerInitialTab({
-      hasBgParam: q.has('bg'),
-      hasTextParam: q.has('text'),
-      hasAuthorParam: q.has('author'),
+      hasBgParam,
+      hasTextParam,
+      hasAuthorParam,
       isMotivationPage,
     });
     showStepTab(initialTab);

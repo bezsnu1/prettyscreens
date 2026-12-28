@@ -186,3 +186,45 @@ test('48:9 triple-monitor panoramas are never labelled as 32:9 dual-monitor', ()
   assert.ok(pageTitle.length <= 60, `Expected <= 60, got ${pageTitle.length}: ${pageTitle}`);
   assert.match(pageTitle, /48:9 Triple Wallpaper$/);
 });
+
+test('pickPrimaryImageDownload prefers tall 19.5:9 portrait files over cropped 9:16 1440x2560 (FIX-04)', () => {
+  const baseDownloads = [
+    { label: 'Phone QHD', width: 1440, height: 2560, file: '/w-1440x2560.jpg' },
+    { label: 'iPhone', width: 1290, height: 2796, file: '/w-1290x2796.jpg' },
+    { label: 'Phone FHD', width: 1080, height: 1920, file: '/w-1080x1920.jpg' },
+  ];
+
+  for (const [width, height] of [
+    [1561, 2796],
+    [1573, 2796],
+    [1440, 3120],
+  ]) {
+    const picked = pickPrimaryImageDownload({
+      title: `Tall Portrait ${width}x${height}`,
+      width,
+      height,
+      orientation: 'portrait',
+      category: 'nature',
+      tags: ['phone'],
+      downloads: baseDownloads,
+    });
+    assert.equal(picked?.width, 1290, `${width}x${height} should pick 1290x2796 over 1440x2560`);
+    assert.equal(picked?.height, 2796);
+  }
+
+  // Native 9:16 1440x2560 keeps 1440x2560
+  const native16x9 = pickPrimaryImageDownload({
+    title: 'Native 9:16 Portrait',
+    width: 1440,
+    height: 2560,
+    orientation: 'portrait',
+    category: 'nature',
+    tags: ['phone'],
+    downloads: [
+      { label: 'Phone QHD', width: 1440, height: 2560, file: '/w-1440x2560.jpg' },
+      { label: 'Phone FHD', width: 1080, height: 1920, file: '/w-1080x1920.jpg' },
+    ],
+  });
+  assert.equal(native16x9?.width, 1440);
+  assert.equal(native16x9?.height, 2560);
+});

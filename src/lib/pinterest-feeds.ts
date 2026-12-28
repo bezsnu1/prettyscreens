@@ -70,7 +70,6 @@ const QUIET_LUXURY_TAGS = new Set([
   'quiet-luxury',
   'st-moritz',
   'alpine-luxury',
-  'larp',
   'private-jet',
 ]);
 

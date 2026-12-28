@@ -69,7 +69,12 @@ const cardList = entries.map(({ wp, rank }, i) => {
   bucketCounts.set(b, n + 1);
   const posInDevice = deviceDefault ? n : i;
   const initialHidden = posInDevice >= (deviceDefault ? (pageSizes?.[b] ?? pageSize) : pageSize);
-  return { wp, rank, i, posInDevice, initialHidden };
+  // On deviceDefault (Home), eagerly load the first 2 leading cards for phone and desktop so the
+  // above-the-fold LCP card on mobile never stalls behind loading="lazy" or fetchpriority="low".
+  const isDeviceLead = deviceDefault && (b === 'phone' || b === 'desktop') && posInDevice < 2;
+  const isEager = deviceDefault ? isDeviceLead : i < eagerCount || i === priorityIndex;
+  const isLowPriority = deviceDefault ? !isDeviceLead : i >= eagerCount && i !== priorityIndex;
+  return { wp, rank, i, posInDevice, initialHidden, isEager, isLowPriority };
 });
 const hasMidBreak = Astro.slots.has('mid-break');
 const headCards = hasMidBreak ? cardList.filter((c) => c.posInDevice < midBreakAfter) : [];
@@ -485,8 +490,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
   {hasMidBreak && (
     <div class="grid-box" data-grid-head-box>
       <div class="grid" data-grid-container data-grid-head data-density="balanced">
-        {/* With deviceDefault the first SSR cards may be hidden for this device, so none are eager */}
-        {headCards.map(({ wp, rank, i, initialHidden }) => <WallpaperCard wp={wp} eager={!deviceDefault && (i < eagerCount || i === priorityIndex)} highPriority={i === priorityIndex} lowPriority={i >= eagerCount} hidden={initialHidden} rank={rank} filterMeta={interactive} />)}
+        {headCards.map(({ wp, rank, i, initialHidden, isEager, isLowPriority }) => <WallpaperCard wp={wp} eager={isEager} highPriority={i === priorityIndex} lowPriority={isLowPriority} hidden={initialHidden} rank={rank} filterMeta={interactive} />)}
       </div>
     </div>
   )}
@@ -499,10 +503,26 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
 
   <div class="grid-box" data-grid-tail-box>
     <div class="grid" data-grid-container data-grid-tail data-density="balanced">
-      {/* With deviceDefault the first SSR cards may be hidden for this device, so none are eager */}
-      {tailCards.map(({ wp, rank, i, initialHidden }) => <WallpaperCard wp={wp} eager={!deviceDefault && (i < eagerCount || i === priorityIndex)} highPriority={i === priorityIndex} lowPriority={i >= eagerCount} hidden={initialHidden} rank={rank} filterMeta={interactive} />)}
+      {tailCards.map(({ wp, rank, i, initialHidden, isEager, isLowPriority }) => <WallpaperCard wp={wp} eager={isEager} highPriority={i === priorityIndex} lowPriority={isLowPriority} hidden={initialHidden} rank={rank} filterMeta={interactive} />)}
     </div>
   </div>
+
+  {deviceDefault && (
+    <script is:inline>
+      (() => {
+        try {
+          const screen = document.documentElement.getAttribute('data-home-screen') || 'desktop';
+          const imgs = document.querySelectorAll(`[data-device-default="1"] .card[data-screen-bucket="${screen}"] img.card-img`);
+          for (let idx = 0; idx < Math.min(2, imgs.length); idx++) {
+            const im = imgs[idx];
+            im.loading = 'eager';
+            im.removeAttribute('fetchpriority');
+            if (idx === 0 && screen === 'phone') im.setAttribute('fetchpriority', 'high');
+          }
+        } catch {}
+      })();
+    </script>
+  )}
 
   {adsInFeed && (
     <template data-grid-ad-template>

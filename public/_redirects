@@ -238,6 +238,14 @@
 /tag/birds/ /tag/wildlife/ 301
 /tag/bird /tag/wildlife/ 301
 /tag/bird/ /tag/wildlife/ 301
+/tag/film-grain /tag/monochrome/ 301
+/tag/film-grain/ /tag/monochrome/ 301
+/tag/sports /category/sports/ 301
+/tag/sports/ /category/sports/ 301
+/tag/gaming /4k/gaming/ 301
+/tag/gaming/ /4k/gaming/ 301
+/tag/larp /collections/quiet-luxury-st-moritz/ 301
+/tag/larp/ /collections/quiet-luxury-st-moritz/ 301
 
 # Keep rules with * last: Cloudflare counts every rule after the first one as dynamic and allows only 100.
 # Legacy wallpaper asset paths -> Cloudflare R2 custom domain (preserves Google Images & Pinterest links).

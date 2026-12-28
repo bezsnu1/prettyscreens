@@ -5,6 +5,15 @@ import { SITE } from '../site.config.mjs';
 import '../styles/global.css';
 import { ADSENSE_CLIENT, IMAGE_BASE, getSearchIndexUrl } from '../lib/utils';
 
+interface PreloadImageSpec {
+  href: string;
+  srcset?: string;
+  sizes?: string;
+  type?: string;
+  media?: string;
+  crossorigin?: boolean;
+}
+
 interface Props {
   title?: string;
   description?: string;
@@ -15,6 +24,8 @@ interface Props {
   publishedTime?: string;
   modifiedTime?: string;
   preloadImage?: string;
+  /** Multiple art-directed responsive preloads (e.g. separate phone/desktop hero AVIF with non-overlapping media). */
+  preloadImages?: PreloadImageSpec[];
   /** Responsive preload: must match the LCP image's srcset/sizes, or the image loads twice. */
   preloadSrcset?: string;
   preloadSizes?: string;
@@ -41,6 +52,7 @@ const {
   publishedTime,
   modifiedTime,
   preloadImage,
+  preloadImages,
   preloadSrcset,
   preloadSizes,
   preloadMedia,
@@ -140,6 +152,19 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
         fetchpriority="high"
       />
     )}
+    {preloadImages?.map((p) => (
+      <link
+        rel="preload"
+        as="image"
+        href={p.href}
+        imagesrcset={p.srcset}
+        imagesizes={p.srcset ? p.sizes : undefined}
+        type={p.type ?? (p.href.endsWith('.avif') ? 'image/avif' : undefined)}
+        media={p.media}
+        crossorigin={(p.crossorigin ?? p.href.startsWith('http')) ? 'anonymous' : undefined}
+        fetchpriority="high"
+      />
+    ))}
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="en_GB" />

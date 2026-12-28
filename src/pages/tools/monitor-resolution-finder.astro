@@ -238,6 +238,8 @@ const jsonLd = [
           </label>
         </div>
 
+        <p id="mrf-error" class="mrf-field-error" role="alert" hidden></p>
+
         <div class="vb-sliders" style="margin-top:0.8rem;">
           <label class="vb-slider">
             <span class="vb-slider-head"><span>Viewing Distance</span><strong id="mrf-view-out">26&quot; (66 cm)</strong></span>
@@ -426,6 +428,18 @@ const jsonLd = [
     color: var(--muted, #9ca3af);
   }
   .mrf-input,
+  .mrf-field-error {
+    margin: 0.55rem 0 0;
+    font-size: 0.82rem;
+    font-weight: 550;
+    color: #f87171;
+  }
+  :global(html[data-theme='light']) .mrf-field-error {
+    color: #b91c1c;
+  }
+  .mrf-input[aria-invalid='true'] {
+    border-color: #f87171;
+  }
   .mrf-select {
     background: var(--bg, #0d0f14);
     color: var(--text, #f3f4f6);
@@ -625,6 +639,18 @@ const jsonLd = [
     font-size: 0.69rem;
     font-weight: 600;
     color: var(--brand-link, #60a5fa);
+  }
+  .mrf-field-error {
+    margin: 0.55rem 0 0;
+    font-size: 0.82rem;
+    font-weight: 550;
+    color: #f87171;
+  }
+  :global(html[data-theme='light']) .mrf-field-error {
+    color: #b91c1c;
+  }
+  .mrf-input[aria-invalid='true'] {
+    border-color: #f87171;
   }
   .mrf-select {
     width: 100%;

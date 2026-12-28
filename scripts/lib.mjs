@@ -69,9 +69,10 @@ export function selectDownloadPresets(width, height) {
       : orientation;
   const fitting = SIZES[bucket].filter((s) => s.width <= width && s.height <= height);
   const biggest = fitting[0];
-  const exactMatch = Boolean(biggest && biggest.width === width && biggest.height === height);
+  const exactMatch = fitting.some((s) => s.width === width && s.height === height);
+  const isTallPortrait = orientation === 'portrait' && (height >= 2700 || height / Math.max(1, width) > 1.8);
   const includeOriginal =
-    !exactMatch && (!biggest || width > biggest.width * 1.1 || height > biggest.height * 1.1);
+    !exactMatch && (!biggest || width > biggest.width * 1.1 || height > biggest.height * 1.1 || isTallPortrait);
   return { orientation, bucket, includeOriginal, fitting };
 }
 

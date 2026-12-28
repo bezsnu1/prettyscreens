@@ -190,12 +190,15 @@ const jsonLd = [
 
   <script>
     import { computeCoverCrop, panAfterDrag, zoomForDrag } from '../../lib/lock-screen-math';
+    import { trackHit } from '../../scripts/shared';
     import {
       createObjectUrlManager,
       createRafScheduler,
+      readHashOrSearchParams,
       releaseCanvas,
       revokePendingDownloadUrls,
       sanitizeSafeUrl,
+      sanitizeSlugParam,
       triggerSafeBlobDownload,
       validateDecodedImageDimensions,
       validateLocalImageFile,
@@ -520,6 +523,7 @@ const jsonLd = [
             return;
           }
           triggerSafeBlobDownload(blob, `depth-effect-${snapW}x${snapH}.png`);
+          trackHit('tool-depth-effect-checker', 'download', `${snapW}x${snapH}`);
           statusEl.textContent = `Downloaded ${snapW}×${snapH} PNG (no guide lines).`;
         } finally {
           releaseCanvas(off);
@@ -536,7 +540,9 @@ const jsonLd = [
         revokePendingDownloadUrls();
       });
 
-      if (samples[0]) loadImage(samples[0].full, samples[0].title, samples[0].start, false, samples[0].slug);
+      const reqSlug = sanitizeSlugParam(readHashOrSearchParams(window.location).get('bg') || readHashOrSearchParams(window.location).get('slug'));
+      const initialSample = (reqSlug && samples.find((s) => s.slug === reqSlug)) || samples[0];
+      if (initialSample) loadImage(initialSample.full, initialSample.title, initialSample.start, false, initialSample.slug);
       else {
         syncPickerPressed();
         render();

@@ -193,8 +193,10 @@ const AD_EVERY = 8;
           const ssr = document.querySelector('[data-ssr]');
           if (!ssr) return;
           const q = new URLSearchParams(location.search);
-          const reqSlug = q.get('w');
-          if (window.innerWidth > 820 || (reqSlug && reqSlug !== ssr.getAttribute('data-slug')) || q.get('collection') || q.get('tag') || q.get('mood') || q.get('color') || q.get('from') || q.get('orient') || q.get('cat')) {
+          const h = new URLSearchParams(location.hash.includes('=') ? location.hash.slice(1) : '');
+          const p = (k) => h.get(k) || q.get(k);
+          const reqSlug = p('w');
+          if (window.innerWidth > 820 || (reqSlug && reqSlug !== ssr.getAttribute('data-slug')) || p('collection') || p('tag') || p('mood') || p('color') || p('from') || p('orient') || p('cat')) {
             ssr.setAttribute('data-ssr-hide', '1');
           }
         } catch {}

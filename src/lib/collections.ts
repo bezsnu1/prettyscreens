@@ -1472,7 +1472,6 @@ export const COLLECTIONS: CuratedCollection[] = [
       (hasTag(wp, 'quiet-luxury') ||
         hasTag(wp, 'st-moritz') ||
         hasTag(wp, 'alpine-luxury') ||
-        hasTag(wp, 'larp') ||
         hasTag(wp, 'private-jet')),
   },
   {

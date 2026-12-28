@@ -1,4 +1,4 @@
-import { fetchSearchIndex, type SearchIndexItem } from './shared';
+import { fetchSearchIndex, trackHit, type SearchIndexItem } from './shared';
 import { setToolWallpaper } from './tool-wallpaper';
 import { type PaletteSwatch } from '../lib/color-palette-math';
 import {
@@ -17,6 +17,7 @@ import {
   createObjectUrlManager,
   createRafScheduler,
   escapeHtml,
+  readHashOrSearchParams,
   releaseCanvas,
   revokePendingDownloadUrls,
   sanitizeDownloadFilename,
@@ -285,7 +286,7 @@ if (root) {
   const updateCropperBridge = () => {
     if (!cropperLink) return;
     if (!isLocalUpload && currentSlug) {
-      cropperLink.href = `/tools/multi-monitor-cropper/?slug=${encodeURIComponent(currentSlug)}`;
+      cropperLink.href = `/tools/multi-monitor-cropper/#slug=${encodeURIComponent(currentSlug)}`;
       cropperLink.title = `Open ${currentTitle} in Custom Multi-Monitor Studio`;
     } else {
       cropperLink.href = '/tools/multi-monitor-cropper/';
@@ -937,8 +938,8 @@ if (root) {
     for (const m of matches) {
       const cropHref =
         !isLocalUpload && currentSlug
-          ? `/tools/multi-monitor-cropper/?slug=${encodeURIComponent(currentSlug)}`
-          : `/tools/multi-monitor-cropper/?slug=${encodeURIComponent(m.slug)}`;
+          ? `/tools/multi-monitor-cropper/#slug=${encodeURIComponent(currentSlug)}`
+          : `/tools/multi-monitor-cropper/#slug=${encodeURIComponent(m.slug)}`;
       const card = document.createElement('article');
       card.className = 'dr-phone-card';
       card.innerHTML = `
@@ -1305,6 +1306,7 @@ if (root) {
       }
       const stem = sanitizeDownloadFilename(snapSlug, 'desk-setup');
       triggerSafeBlobDownload(blob, `${stem}-desk-rgb-card.png`);
+      trackHit('tool-desk-rgb-matcher', 'download', 'card');
       notify('Exported Shareable Desk Setup Card (.PNG)');
     } finally {
       releaseCanvas(previewSnap);
@@ -1519,10 +1521,10 @@ if (root) {
     revokePendingDownloadUrls();
   });
 
-  // Boot: support strictly sanitized deep-linking via ?slug=<wallpaper-slug> from Multi-Monitor Studio or gallery
+  // Boot: support strictly sanitized deep-linking via #slug=<wallpaper-slug> (or legacy ?slug=) from Multi-Monitor Studio or gallery
   const boot = async () => {
     renderPickerCards(initialSamples, `Showing ${initialSamples.length} curated picks — type to search all 786 wallpapers`);
-    const slugParam = sanitizeSlugParam(new URLSearchParams(window.location.search).get('slug'));
+    const slugParam = sanitizeSlugParam(readHashOrSearchParams(window.location).get('slug'));
     if (slugParam) {
       const direct = initialSamples.find((s) => s.slug === slugParam);
       if (direct) {

@@ -1,5 +1,6 @@
 import { previewFrame, drawDesktop, drawStand } from '../lib/split-preview';
 import { openPixelPreview } from './pixel-preview';
+import { trackHit } from './shared';
 import { setToolWallpaper } from './tool-wallpaper';
 import {
   analyzeScreenMetrics,
@@ -1306,6 +1307,7 @@ if (root) {
       const zipBlob = new Blob(zipParts as BlobPart[], { type: 'application/zip' });
       entries.length = 0;
       triggerSafeBlobDownload(zipBlob, `${slug}-${layout.monitors.length}x-monitors.zip`);
+      trackHit('tool-dual-splitter', 'download', `zip-${layout.monitors.length}x`);
       setStatus(`Downloaded ZIP pack (${layout.monitors.length} screens + setup guide).`);
       win.whToast?.('Downloaded multi-monitor ZIP pack');
     } catch {
@@ -1374,6 +1376,7 @@ if (root) {
       const blob = await new Promise<Blob | null>((res) => off.toBlob(res, mime, quality));
       if (!blob) throw new Error('Span export failed');
       triggerSafeBlobDownload(blob, `${slug}-span-${outW}x${outH}.${fmt}`);
+      trackHit('tool-dual-splitter', 'download', `span-${outW}x${outH}`);
       setStatus(`Downloaded single span file (${outW}×${outH}).`);
       win.whToast?.(`Downloaded single span (${outW}×${outH})`);
     } catch {
@@ -1405,6 +1408,7 @@ if (root) {
         const blob = await renderMonitorBlob(mon, sourceImg, layout.flipH, layout.dimPct, fmt);
         if (!blob) throw new Error('Render failed');
         triggerSafeBlobDownload(blob, fileNameForMonitor(idx, mon, slug, fmt));
+        trackHit('tool-dual-splitter', 'download', `${mon.width}x${mon.height}`);
         setStatus(`Downloaded ${mon.label} monitor wallpaper (${mon.width}×${mon.height}).`);
         win.whToast?.(`Downloaded ${mon.label} wallpaper`);
       } catch {
@@ -1684,8 +1688,8 @@ if (root) {
     void rebuildActivePool(true);
   });
 
-  // ---- Initial state from preset + URL params (?bg=<slug>, ?preset=..., ?m=..., ?pos=...) --
-  const urlState = parseSplitterState(window.location.search);
+  // ---- Initial state from preset + URL params (#bg=<slug> or legacy ?bg=..., preset, m, pos) --
+  const urlState = parseSplitterState(window.location.search, window.location.hash);
   applyPreset(urlState.preset || defaultPresetId, urlState.bezelGap ?? (urlState.preset ? undefined : defaultBezelVal));
 
   if (urlState.arrangement) arrangement = urlState.arrangement;

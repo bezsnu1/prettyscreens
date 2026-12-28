@@ -2,7 +2,6 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { SITE } from '../../site.config.mjs';
-import { img } from '../../lib/utils';
 
 const items = (await getCollection('premium')).sort((a, b) => b.data.added.valueOf() - a.data.added.valueOf());
 const live = Boolean(SITE.premiumEnabled) && items.length > 0;
@@ -38,7 +37,7 @@ const jsonLd = {
     <section class="premium-grid" aria-label="Premium wallpapers">
       {items.map((p) => (
         <a class="premium-card" href={`/premium/${p.id}/`} style={`background:${p.data.color}`}>
-          <img src={img(p.data.thumb)} alt="" width="600" height={Math.round((600 * p.data.height) / p.data.width)} loading="lazy" decoding="async" />
+          <img src={p.data.thumb} alt="" width="600" height={Math.round((600 * p.data.height) / p.data.width)} loading="lazy" decoding="async" />
           <span class="premium-card-info">
             <span class="premium-card-title">{p.data.title}</span>
             <span class="premium-card-meta">{p.data.phonePreview ? '4K + phone' : `${p.data.width}×${p.data.height}`} · {p.data.price}</span>

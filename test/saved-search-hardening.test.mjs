@@ -5,6 +5,7 @@ import test from 'node:test';
 import {
   MAX_IMPORT_BYTES,
   MAX_IMPORT_SLUGS,
+  filterImportedByCatalog,
   formatTasteCardFooter,
   parseSavedImportJson,
   sanitizeStoredFolders,
@@ -98,4 +99,29 @@ test('saved.ts, compare.ts, and search.ts enforce storage failure guards, Taste 
   assert.match(searchSrc, /hexPicker\?\.addEventListener\('input',\s*\(\)\s*=>\s*setSearchHex\(hexPicker\.value,\s*true\)\)/, 'search.ts hexPicker input must use debounced replaceState instead of spamming history.pushState');
   assert.match(searchSrc, /catch\s*\{[\s\S]*?if\s*\(acWrap\)\s*acWrap\.hidden\s*=\s*true;/, 'search.ts catch block must hide stale autocomplete chips after a network failure');
   assert.ok(searchSrc.includes("addEventListener('pagehide'"), 'search.ts must clear pending debounce timers on pagehide');
+});
+
+test('filterImportedByCatalog strips unknown slugs, storage exports wh_maker_designs_v1, and /privacy/ confirms delete & preserves ps_no_track (FIX-09)', () => {
+  const valid = new Set(['fjord-4k', 'canyon-48x9']);
+  const filtered = filterImportedByCatalog(
+    {
+      saved: ['fjord-4k', 'phantom-slug', 'canyon-48x9'],
+      folders: { Desk: ['fjord-4k', 'phantom-slug'] },
+    },
+    valid,
+  );
+  assert.deepEqual(filtered.saved, ['fjord-4k', 'canyon-48x9']);
+  assert.equal(filtered.skipped, 1);
+  assert.deepEqual(filtered.folders, { Desk: ['fjord-4k'] });
+
+  const storageSrc = read('src/lib/storage.ts');
+  assert.ok(storageSrc.includes("wh_maker_designs_v1"), 'storage.ts must export real Maker key wh_maker_designs_v1');
+
+  const privacySrc = read('src/pages/privacy.astro');
+  assert.ok(privacySrc.includes('confirmPending'), '/privacy/ must require confirmation before deleting local data');
+  assert.ok(privacySrc.includes('ps_no_track'), '/privacy/ must preserve ps_no_track across localStorage.clear()');
+
+  const savedSrc = read('src/scripts/saved.ts');
+  assert.ok(savedSrc.includes('filterImportedByCatalog('), 'saved.ts must filter imported slugs against live catalog');
+  assert.match(savedSrc, /count === 1 \? 'wallpaper' : 'wallpapers'/);
 });

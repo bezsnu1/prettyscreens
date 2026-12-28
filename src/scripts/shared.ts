@@ -167,12 +167,58 @@ export function shouldSkipTracking(env?: TrackingEnv): boolean {
 
 export type HitEvent = 'download' | 'save';
 
+const HIT_DEDUPE_KEY = 'ps_hit_seen_v1';
+const sentHitPairs = new Set<string>();
+
+function hasSentHitPair(pairKey: string): boolean {
+  if (sentHitPairs.has(pairKey)) return true;
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      const raw = sessionStorage.getItem(HIT_DEDUPE_KEY);
+      if (raw) {
+        const list = JSON.parse(raw);
+        if (Array.isArray(list) && list.includes(pairKey)) {
+          sentHitPairs.add(pairKey);
+          return true;
+        }
+      }
+    }
+  } catch {}
+  return false;
+}
+
+function markSentHitPair(pairKey: string): void {
+  sentHitPairs.add(pairKey);
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      const raw = sessionStorage.getItem(HIT_DEDUPE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      const list = Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+      if (!list.includes(pairKey)) {
+        list.push(pairKey);
+        sessionStorage.setItem(HIT_DEDUPE_KEY, JSON.stringify(list.slice(-120)));
+      }
+    }
+  } catch {}
+}
+
+/** Clears in-memory and session hit deduplication state (used in unit tests). */
+export function resetTrackHitDedupe(): void {
+  sentHitPairs.clear();
+  try {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(HIT_DEDUPE_KEY);
+  } catch {}
+}
+
 export function trackHit(slug: string, event: HitEvent, variant = ''): void {
   try {
     // Branch previews and local builds intentionally have no analytics database.
     if (location.hostname !== 'prettyscreens.com' && location.hostname !== 'www.prettyscreens.com') return;
     if (shouldSkipTracking()) return;
     if (!slug || !/^[a-z0-9-]{2,120}$/.test(slug)) return;
+    const pairKey = `${event}:${slug}`;
+    if (hasSentHitPair(pairKey)) return;
+    markSentHitPair(pairKey);
     const devPrefix =
       typeof window !== 'undefined' && window.matchMedia?.('(max-width: 820px), (pointer: coarse)').matches ? 'm' : 'd';
     const rawVar = variant.trim().toLowerCase();

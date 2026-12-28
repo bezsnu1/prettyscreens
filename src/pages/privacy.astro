@@ -143,13 +143,39 @@ const jsonLd = {
 
     const btn = document.getElementById('clear-all-local-data') as HTMLButtonElement | null;
     let clearing = false;
+    let confirmTimer = 0;
+    const defaultBtnLabel = btn?.textContent || 'Delete all my local data';
+    const resetConfirmState = () => {
+      if (confirmTimer) {
+        window.clearTimeout(confirmTimer);
+        confirmTimer = 0;
+      }
+      if (btn) {
+        delete btn.dataset.confirmPending;
+        btn.textContent = defaultBtnLabel;
+      }
+    };
+    window.addEventListener('pagehide', resetConfirmState);
     btn?.addEventListener('click', async () => {
       if (clearing) return;
+      if (btn.dataset.confirmPending !== '1') {
+        btn.dataset.confirmPending = '1';
+        btn.textContent = 'Click again to confirm delete';
+        toast('Click again within 6 seconds to delete all local data');
+        confirmTimer = window.setTimeout(resetConfirmState, 6000);
+        return;
+      }
+      resetConfirmState();
       clearing = true;
       btn.disabled = true;
       btn.setAttribute('aria-busy', 'true');
       try {
+        let keepNoTrack: string | null = null;
+        try { keepNoTrack = localStorage.getItem('ps_no_track'); } catch {}
         try { localStorage.clear(); } catch {}
+        try {
+          if (keepNoTrack !== null) localStorage.setItem('ps_no_track', keepNoTrack);
+        } catch {}
         try { sessionStorage.clear(); } catch {}
         try {
           if ('caches' in window) {

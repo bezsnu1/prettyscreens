@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   applyTasteSignal,
   buildFeedOrder,
@@ -308,4 +310,43 @@ test('default /discover/ feed hides excludeFromHome and manga-ink items unless f
     nowMs: Date.parse('2026-12-20T12:00:00Z'),
   });
   assert.equal(fromNiche[0].id, 'bw-manga-1-4k');
+});
+
+test('discover.ts wh-saved-updated handler updates prevSavedSet before recordSignal and guards re-entrancy (FIX-01)', () => {
+  const src = fs.readFileSync(path.resolve('src/scripts/discover.ts'), 'utf8');
+  const start = src.indexOf("window.addEventListener('wh-saved-updated'");
+  assert.ok(start > 0, 'expected wh-saved-updated listener in discover.ts');
+  const snippet = src.slice(start, start + 750);
+  assert.match(snippet, /if\s*\(\s*handlingSavedUpdate\s*\)\s*return;/, 'must guard against synchronous re-entrancy');
+  assert.match(snippet, /finally\s*\{\s*handlingSavedUpdate\s*=\s*false;/, 'must reset re-entrancy guard in finally');
+  const setPos = snippet.indexOf('prevSavedSet = new Set(nextList)');
+  const sigPos = snippet.indexOf("recordSignal(id, 'save'");
+  assert.ok(setPos > 0 && sigPos > 0, 'expected both prevSavedSet assignment and recordSignal call');
+  assert.ok(setPos < sigPos, 'prevSavedSet must be updated BEFORE recordSignal() to prevent RangeError recursion');
+
+  // Behavioral simulation of synchronous re-entrant dispatch triggered inside recordSignal -> appendBatch
+  let prevSavedSet = new Set(['a']);
+  let handlingSavedUpdate = false;
+  let calls = 0;
+  let currentSaved = ['a', 'b'];
+  const dispatchSavedUpdated = () => {
+    if (handlingSavedUpdate) return;
+    handlingSavedUpdate = true;
+    try {
+      const nextList = [...currentSaved];
+      const prev = prevSavedSet;
+      prevSavedSet = new Set(nextList);
+      for (const id of nextList) {
+        if (!prev.has(id)) {
+          calls += 1;
+          dispatchSavedUpdated(); // simulates appendBatch() firing wh-saved-updated synchronously
+        }
+      }
+    } finally {
+      handlingSavedUpdate = false;
+    }
+  };
+  dispatchSavedUpdated();
+  assert.equal(calls, 1, 're-entrant wh-saved-updated must execute recordSignal exactly once');
+  assert.equal(handlingSavedUpdate, false);
 });

@@ -7,10 +7,13 @@ on:
       - 'src/content/wallpapers/**'
       - 'src/content/guides/**'
       - 'src/pages/tools/**'
-      - 'src/pages/calendar.astro'
+      - 'src/pages/calendar/**'
       - 'src/pages/create.astro'
       - 'src/pages/matching.astro'
+      - 'src/pages/packs.astro'
       - 'src/lib/splitter-pages.ts'
+      - 'src/lib/seo-hubs.ts'
+      - 'src/lib/collections.ts'
   workflow_dispatch:
 
 permissions:
@@ -52,14 +55,21 @@ jobs:
             const coreToolUrls = [
               '/tools/',
               ...splitterUrls,
+              '/tools/multi-monitor-cropper/',
+              '/tools/desk-rgb-theme-matcher/',
+              '/tools/monitor-resolution-finder/',
+              '/tools/print-dpi-checker/',
               '/tools/lock-screen-preview/',
               '/tools/wallpaper-color-palette/',
               '/tools/amoled-black-checker/',
               '/tools/vision-board-2027/',
+              '/tools/desktop-icon-organizer/',
+              '/tools/depth-effect-crop-checker/',
               '/tools/screen-resolution/',
               '/calendar/',
               '/create/',
               '/matching/',
+              '/packs/',
             ];
             const coreHubUrls = [
               '/',
@@ -92,10 +102,13 @@ jobs:
                 'src/content/wallpapers/',
                 'src/content/guides/',
                 'src/pages/tools/',
-                'src/pages/calendar.astro',
+                'src/pages/calendar/',
                 'src/pages/create.astro',
                 'src/pages/matching.astro',
+                'src/pages/packs.astro',
                 'src/lib/splitter-pages.ts',
+                'src/lib/seo-hubs.ts',
+                'src/lib/collections.ts',
               ].join(' ');
               const changed = execSync('git diff --name-only ' + range + ' -- ' + paths, { encoding: 'utf8' })
                 .split('\n')
@@ -122,12 +135,19 @@ jobs:
                 } else if (f === 'src/lib/splitter-pages.ts') {
                   urls.add(siteUrl + '/tools/');
                   for (const p of splitterUrls) urls.add(siteUrl + p);
-                } else if (f === 'src/pages/calendar.astro') {
+                } else if (f.startsWith('src/pages/calendar/')) {
                   urls.add(siteUrl + '/calendar/');
                 } else if (f === 'src/pages/create.astro') {
                   urls.add(siteUrl + '/create/');
                 } else if (f === 'src/pages/matching.astro') {
                   urls.add(siteUrl + '/matching/');
+                } else if (f === 'src/pages/packs.astro') {
+                  urls.add(siteUrl + '/packs/');
+                } else if (f === 'src/lib/seo-hubs.ts') {
+                  urls.add(siteUrl + '/4k/');
+                  urls.add(siteUrl + '/phone/');
+                } else if (f === 'src/lib/collections.ts') {
+                  urls.add(siteUrl + '/collections/');
                 }
               }
             }

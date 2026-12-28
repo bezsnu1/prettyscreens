@@ -12,6 +12,7 @@ import {
   createObjectUrlManager,
   createRafScheduler,
   escapeHtml,
+  readHashOrSearchParams,
   sanitizePixelDimParam,
   sanitizeSafeUrl,
   sanitizeSlugParam,
@@ -125,7 +126,7 @@ if (root) {
   const updateCropperBridge = () => {
     if (!cropperLink) return;
     if (!isLocalUpload && !isCustomDimensionsOnly && currentSlug) {
-      cropperLink.href = `/tools/multi-monitor-cropper/?slug=${encodeURIComponent(currentSlug)}`;
+      cropperLink.href = `/tools/multi-monitor-cropper/#slug=${encodeURIComponent(currentSlug)}`;
       cropperLink.title = `Open ${currentTitle} in Custom Multi-Monitor Studio`;
     } else {
       cropperLink.href = `/tools/multi-monitor-cropper/?w=${imgW}&h=${imgH}`;
@@ -653,10 +654,10 @@ if (root) {
     urlManager.revokeAll();
   });
 
-  // Boot with sanitized ?slug= or ?w=&h= deep-links
+  // Boot with sanitized #slug= or #w=&h= (or legacy ?*) deep-links
   const boot = async () => {
     renderPickerCards(initialSamples, `Showing ${initialSamples.length} curated picks — type to search the full gallery`);
-    const params = new URLSearchParams(window.location.search);
+    const params = readHashOrSearchParams(window.location);
     const slugParam = sanitizeSlugParam(params.get('slug'));
     const wParam = sanitizePixelDimParam(params.get('w'), 0, 64, 32768);
     const hParam = sanitizePixelDimParam(params.get('h'), 0, 64, 32768);

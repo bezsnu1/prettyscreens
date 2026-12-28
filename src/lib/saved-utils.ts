@@ -73,6 +73,25 @@ export function parseSavedImportJson(rawText: string): ParsedSavedImport | null 
   return { saved, folders };
 }
 
+/**
+ * Filters imported backup slugs and folder entries against the live catalog so unknown/phantom
+ * slugs never pollute localStorage or inflate saved counts.
+ */
+export function filterImportedByCatalog(
+  parsed: ParsedSavedImport,
+  validSlugs: ReadonlySet<string>,
+): { saved: string[]; skipped: number; folders: Record<string, unknown> | null } {
+  const saved = parsed.saved.filter((slug) => validSlugs.has(slug));
+  const skipped = parsed.saved.length - saved.length;
+  if (!parsed.folders) return { saved, skipped, folders: null };
+  const folders: Record<string, unknown> = {};
+  for (const [name, rawList] of Object.entries(parsed.folders)) {
+    if (!Array.isArray(rawList)) continue;
+    folders[name] = rawList.filter((s): s is string => typeof s === 'string' && validSlugs.has(s));
+  }
+  return { saved, skipped, folders };
+}
+
 export function formatTasteCardFooter(totalSaved: number): string {
   const n = Math.max(0, Math.floor(Number.isFinite(totalSaved) ? totalSaved : 0));
   return `${n} saved ${n === 1 ? 'wallpaper' : 'wallpapers'} · prettyscreens.com`;

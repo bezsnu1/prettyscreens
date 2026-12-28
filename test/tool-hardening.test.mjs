@@ -6,6 +6,7 @@ import {
   MAX_LOCAL_IMAGE_BYTES,
   createObjectUrlManager,
   escapeHtml,
+  readHashOrSearchParams,
   sanitizeDownloadFilename,
   sanitizeLabelParam,
   sanitizePixelDimParam,
@@ -245,4 +246,23 @@ test('All 13 interactive tools enforce raster upload guards, ObjectURL cleanup, 
   assert.ok(read('src/pages/tools/depth-effect-crop-checker.astro').includes("addEventListener('keydown'"));
   assert.ok(read('src/pages/tools/vision-board-2027.astro').includes('tabindex="0"'));
   assert.ok(read('src/scripts/vision-board.ts').includes("addEventListener('keydown'"));
+});
+
+test('readHashOrSearchParams prefers #hash params with full fallback to legacy ?search (FIX-06)', () => {
+  const fromHash = readHashOrSearchParams({ hash: '#bg=alpine-peak-4k&orient=landscape', search: '' });
+  assert.equal(fromHash.get('bg'), 'alpine-peak-4k');
+  assert.equal(fromHash.get('orient'), 'landscape');
+
+  const fromSearch = readHashOrSearchParams({ hash: '', search: '?slug=nordic-fjord-4k&w=3840&h=2160' });
+  assert.equal(fromSearch.get('slug'), 'nordic-fjord-4k');
+  assert.equal(fromSearch.get('w'), '3840');
+  assert.equal(fromSearch.get('h'), '2160');
+
+  // Hash overrides legacy query when both are present; plain section anchors (#faq) leave search intact
+  const override = readHashOrSearchParams({ hash: '#bg=hash-wins', search: '?bg=old-query&orient=portrait' });
+  assert.equal(override.get('bg'), 'hash-wins');
+  assert.equal(override.get('orient'), 'portrait');
+
+  const anchor = readHashOrSearchParams({ hash: '#faq-heading', search: '?bg=kept-from-search' });
+  assert.equal(anchor.get('bg'), 'kept-from-search');
 });

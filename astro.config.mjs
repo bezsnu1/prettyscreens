@@ -55,9 +55,9 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      // Shard sitemaps at 1,000 URLs per file so sitemap-index.xml scales cleanly to 5,000+ wallpapers
-      // without mega-XML payloads and enables targeted IndexNow / crawl-budget tracking per shard.
-      entryLimit: 1000,
+      // Keep up to 5,000 URLs per shard so the entire catalog sits in sitemap-0.xml (read daily by GSC)
+      // while still sharding cleanly once the site grows past 5,000 URLs.
+      entryLimit: 5000,
       // Exclude utility pages (/saved/, /search/), noindex tag archives (/tag/*, theme pages stay),
       // 301-redirected duplicate categories (/category/dark/, /category/minimal/),
       // retired wallpapers, and internal fragments (/home-more/, /cards-all/).

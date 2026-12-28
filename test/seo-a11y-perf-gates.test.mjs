@@ -128,10 +128,10 @@ test('Crawl budget hygiene: robots.txt disallows parameterized tool/filter URLs 
 
   assert.match(read('src/components/ToolsQuickDock.astro'), /rel=\{tool\.resolvedHref\.includes\('\?'\)\s*\?\s*'nofollow'\s*:\s*undefined\}/);
   assert.match(read('src/components/wallpaper/PreviewQuickBar.astro'), /rel=\{link\.href\.includes\('\?'\)\s*\?\s*'nofollow'\s*:\s*undefined\}/);
-  assert.match(read('src/components/wallpaper/Palette.astro'), /href=\{`\/tools\/wallpaper-color-palette\/\?bg=\$\{slug\}`\}\s+rel="nofollow"/);
-  assert.match(read('src/pages/wallpaper/[slug].astro'), /href=\{`\/tools\/amoled-black-checker\/\?bg=\$\{wp\.id\}`\}\s+rel="nofollow"/);
-  assert.match(read('src/pages/collections/[slug].astro'), /href=\{`\/discover\/\?collection=\$\{col\.slug\}`\}\s+rel="nofollow"/);
-  assert.match(read('src/pages/amoled.astro'), /href="\/discover\/\?collection=pure-black-amoled-essentials"\s+rel="nofollow"/);
+  assert.match(read('src/components/wallpaper/Palette.astro'), /href=\{`\/tools\/wallpaper-color-palette\/#bg=\$\{encodeURIComponent\(slug\)\}`\}/);
+  assert.match(read('src/pages/wallpaper/[slug].astro'), /href=\{`\/tools\/amoled-black-checker\/#bg=\$\{encodeURIComponent\(wp\.id\)\}`\}/);
+  assert.match(read('src/pages/collections/[slug].astro'), /href=\{`\/discover\/#collection=\$\{col\.slug\}`\}/);
+  assert.match(read('src/pages/amoled.astro'), /href="\/discover\/#collection=pure-black-amoled-essentials"/);
   assert.match(read('src/pages/packs.astro'), /href=\{`\/search\/\?hex=\$\{accentHex\.slice\(1\)\}`\}\s+rel="nofollow"/);
   assert.match(read('src/pages/tools/monitor-resolution-finder.astro'), /rel=\{defaultMetrics\.cropperHref\.includes\('\?'\)\s*\?\s*'nofollow'\s*:\s*undefined\}/);
 

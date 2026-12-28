@@ -17,7 +17,7 @@ const BUDGETS = Object.freeze({
   maxJsChunkBytes: 45 * 1024, // 45.0 KB hard ceiling per JS chunk (strict < 45 KB; current ~43.4 KB)
   maxHtmlPageBytes: 275 * 1024, // 275.0 KB hard ceiling for full HTML pages (current ~251.6 KB)
   maxFragmentBrotliBytes: 96 * 1024, // 96.0 KB compressed cap for on-demand fragments (/cards-all/, /home-more/)
-  sitemapMaxEntriesPerShard: 1000, // Guarantees multi-shard scaling from 786 to 5,000+ wallpapers
+  sitemapMaxEntriesPerShard: 5000, // Keeps current catalog in sitemap-0.xml while sharding cleanly past 5,000 URLs
   maxDistFiles: 18_000, // Cloudflare Workers static assets hard limit is 20,000
 });
 
@@ -178,8 +178,8 @@ test('Built dist/sitemap-index.xml is valid, sharded for 5,000+ wallpapers, and 
   assert.match(indexXml, /<sitemapindex\b[^>]*xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9"/);
   const shardLocs = parseLocUrlsFromXml(indexXml);
   assert.ok(
-    shardLocs.length >= 2,
-    `Expected sharded sitemap-index.xml (>= 2 shards at entryLimit=1000 for 1,090+ URLs), got ${shardLocs.length}: ${shardLocs.join(', ')}`,
+    shardLocs.length >= 1,
+    `Expected sitemap-index.xml to list at least 1 shard at entryLimit=5000, got ${shardLocs.length}: ${shardLocs.join(', ')}`,
   );
 
   const retired = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'data', 'retired.json'), 'utf8')));

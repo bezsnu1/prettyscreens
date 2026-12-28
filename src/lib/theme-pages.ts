@@ -665,6 +665,7 @@ export const TAG_REDIRECTS: Readonly<Record<string, string>> = {
   // Categories
   nature: '/category/nature/', space: '/category/space/', astronomy: '/category/space/', abstract: '/category/abstract/',
   architecture: '/category/architecture/', cars: '/category/cars/', automotive: '/category/cars/',
+  sports: '/category/sports/', gaming: '/4k/gaming/',
   // Colors
   black: '/color/black/', white: '/color/white/', gray: '/color/gray/', blue: '/color/blue/', green: '/color/green/',
   red: '/color/red/', orange: '/color/orange/', pink: '/color/pink/', purple: '/color/purple/', violet: '/color/purple/',
@@ -672,6 +673,7 @@ export const TAG_REDIRECTS: Readonly<Record<string, string>> = {
   warm: '/collections/warm-golden-hour/', 'warm-light': '/collections/warm-golden-hour/', 'golden-hour': '/collections/warm-golden-hour/',
   nordic: '/collections/nordic-nature/', norway: '/collections/nordic-nature/', fjord: '/collections/nordic-nature/',
   'quiet-luxury': '/collections/quiet-luxury-st-moritz/', 'st-moritz': '/collections/quiet-luxury-st-moritz/',
+  larp: '/collections/quiet-luxury-st-moritz/',
   'dark-academia': '/collections/dark-academia-cozy-reading/', reading: '/collections/dark-academia-cozy-reading/',
   'warm-neutral': '/collections/warm-neutral-beige-aesthetic/', beige: '/collections/warm-neutral-beige-aesthetic/',
   'sage-green': '/collections/sage-green-botanical-aesthetic/',
@@ -683,7 +685,7 @@ export const TAG_REDIRECTS: Readonly<Record<string, string>> = {
   dawn: '/tag/sunrise/', 'milky-way': '/tag/stars/', 'night-sky': '/tag/stars/', dunes: '/tag/desert/', 'sand-dunes': '/tag/desert/',
   golden: '/tag/gold/', twilight: '/tag/blue-hour/', leaves: '/tag/botanical/', ferns: '/tag/botanical/', flower: '/tag/flowers/',
   wildflowers: '/tag/flowers/', lavender: '/tag/flowers/', teal: '/tag/turquoise/', misty: '/tag/mist/', fog: '/tag/mist/',
-  'northern-lights': '/tag/aurora/', 'black-and-white': '/tag/monochrome/', meadow: '/tag/field/', hills: '/tag/field/',
+  'northern-lights': '/tag/aurora/', 'black-and-white': '/tag/monochrome/', 'film-grain': '/tag/monochrome/', meadow: '/tag/field/', hills: '/tag/field/',
   countryside: '/tag/field/', 'frozen-lake': '/tag/lake/', 'mountain-lake': '/tag/lake/', river: '/tag/lake/', stream: '/tag/lake/',
   '32x9': '/tag/32-9/', 'super-ultrawide': '/tag/32-9/', 'dual-monitor': '/devices/dual-monitor/',
   'triple-monitor': '/devices/triple-monitor/', '48x9': '/devices/triple-monitor/', '48-9': '/devices/triple-monitor/',
@@ -710,4 +712,21 @@ export function getLiveThemes<T extends TagLikeWallpaper>(wallpapers: T[]): { th
   return THEME_PAGES.map((theme) => ({ theme, items: getThemePool(wallpapers, theme) })).filter(
     ({ items }) => items.length >= MIN_THEME_WALLPAPERS,
   );
+}
+
+/**
+ * Tag slugs safe to render as internal `<a href={tagHref(tag)}>` links:
+ * strictly live indexed THEME_PAGES plus TAG_REDIRECTS pointing to live canonical destinations
+ * (never thin/noindex `/tag/*` pages).
+ */
+export function getLinkableTagSlugs<T extends TagLikeWallpaper>(wallpapers: T[]): Set<string> {
+  const liveThemeSlugs = new Set(getLiveThemes(wallpapers).map(({ theme }) => theme.slug));
+  const linkable = new Set<string>(liveThemeSlugs);
+  for (const [slug, target] of Object.entries(TAG_REDIRECTS)) {
+    const m = /^\/tag\/([^/]+)\/$/.exec(target);
+    if (!m || liveThemeSlugs.has(m[1])) {
+      linkable.add(slug);
+    }
+  }
+  return linkable;
 }

@@ -216,8 +216,8 @@ export const QUICK_DOCK_TOOLS: readonly QuickDockTool[] = [
 const TOOL_BY_ID = new Map<string, QuickDockTool>(QUICK_DOCK_TOOLS.map((t) => [t.id, t]));
 
 /**
- * Safely appends supported query parameters (?bg=, ?slug=, or ?w=&h=) for tools
- * that genuinely consume them. Never injects unsupported params or unencoded values.
+ * Safely appends supported hash parameters (#bg=, #slug=, or #w=&h=) for tools
+ * that genuinely consume them, keeping tool deep-links out of search-engine crawl budgets.
  */
 export function buildToolHref(
   tool: Pick<QuickDockTool, 'href' | 'paramMode' | 'landscapeOnlyParam'>,
@@ -225,7 +225,7 @@ export function buildToolHref(
 ): string {
   if (!ctx || tool.paramMode === 'none') return tool.href;
 
-  const sep = tool.href.includes('?') ? '&' : '?';
+  const sep = tool.href.includes('#') ? '&' : '#';
   const cleanSlug = typeof ctx.slug === 'string' ? ctx.slug.trim() : '';
 
   if (tool.paramMode === 'bg') {

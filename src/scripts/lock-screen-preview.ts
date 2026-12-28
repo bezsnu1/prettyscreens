@@ -1,3 +1,4 @@
+import { trackHit } from './shared';
 import { setToolWallpaper } from './tool-wallpaper';
 import {
   analyzeClockZoneLuminance,
@@ -19,6 +20,7 @@ import { buildZipParts } from '../lib/tools-math';
 import { paintWithFilter } from '../lib/canvas-filter';
 import {
   createObjectUrlManager,
+  readHashOrSearchParams,
   releaseCanvas,
   sanitizeDownloadFilename,
   sanitizeSafeUrl,
@@ -482,6 +484,7 @@ if (root) {
       const suffix = variant === 'lock' ? 'lock-screen' : 'home-screen-blur';
       const fileName = `${snap.name}-${snap.preset.id}-${suffix}.png`;
       triggerSafeBlobDownload(blob, fileName, 4000);
+      trackHit('tool-lock-screen-preview', 'download', variant);
       if (statusEl) statusEl.textContent = `Downloaded ${fileName} (${snap.preset.width}×${snap.preset.height} PNG).`;
       win.whToast?.(`Saved ${label} PNG`);
     } catch {
@@ -512,6 +515,7 @@ if (root) {
       const zipBlob = new Blob(zipParts as BlobPart[], { type: 'application/zip' });
       const fileName = `${snap.name}-${snap.preset.id}-lock-home-pair.zip`;
       triggerSafeBlobDownload(zipBlob, fileName, 4000);
+      trackHit('tool-lock-screen-preview', 'download', 'zip');
       if (statusEl) statusEl.textContent = `Downloaded ${fileName} (Lock + Home PNGs + guide).`;
       win.whToast?.('Saved Lock + Home Screen ZIP');
     } catch {
@@ -745,9 +749,9 @@ if (root) {
     urlManager.revokeAll();
   });
 
-  // Initial load: honor sanitized ?bg=<slug> (validated against /motivation/), else load first curated portrait sample.
+  // Initial load: honor sanitized #bg=<slug> (or legacy ?bg=, validated against /motivation/), else load first curated portrait sample.
   const init = async () => {
-    const bgParam = sanitizeSlugParam(new URLSearchParams(window.location.search).get('bg'));
+    const bgParam = sanitizeSlugParam(readHashOrSearchParams(window.location).get('bg'));
     if (bgParam) {
       const localMatch = samples.find((s) => s.slug === bgParam);
       if (localMatch) {

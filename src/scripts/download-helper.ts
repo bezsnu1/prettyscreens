@@ -5,7 +5,11 @@ import { triggerSafeBlobDownload } from '../lib/tool-hardening.ts';
  * ignore the HTML `download` attribute and open the image in a tab instead.
  * Same-origin links are left untouched so native `<a download>` works as usual.
  */
-export function handleCrossOriginDownload(link: HTMLAnchorElement, event: MouseEvent): boolean {
+export function handleCrossOriginDownload(
+  link: HTMLAnchorElement,
+  event: MouseEvent,
+  onSuccess?: () => void,
+): boolean {
   const href = link.getAttribute('href') || '';
   if (!href || href === '/' || href.startsWith('#') || href.startsWith('blob:') || href.startsWith('data:')) {
     return false;
@@ -43,6 +47,7 @@ export function handleCrossOriginDownload(link: HTMLAnchorElement, event: MouseE
     })
     .then((blob) => {
       triggerSafeBlobDownload(blob, filename, 4000);
+      onSuccess?.();
     })
     .catch(() => {
       window.location.assign(parsed.href);

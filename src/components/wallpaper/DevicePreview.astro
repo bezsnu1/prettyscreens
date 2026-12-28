@@ -21,8 +21,12 @@ interface Props {
 
 const { title, alt, figcaption, orientation, color, previewUrl, previewAvifUrl, fullUrl, fullW, avifSrcset, sizes, previewW, previewH, origW, origH } = Astro.props;
 const fallbackSrcset =
-  fullUrl && fullUrl !== previewUrl && fullW && fullW > previewW
-    ? `${previewUrl} ${previewW}w, ${fullUrl} ${fullW}w`
+  fullUrl && fullUrl !== previewUrl
+    ? fullW && fullW !== previewW
+      ? fullW > previewW
+        ? `${previewUrl} ${previewW}w, ${fullUrl} ${fullW}w`
+        : `${fullUrl} ${fullW}w, ${previewUrl} ${previewW}w`
+      : `${fullUrl} ${fullW ?? previewW}w`
     : undefined;
 const fallbackSizes = fallbackSrcset ? (sizes ?? '(max-width: 900px) 100vw, 1200px') : undefined;
 ---

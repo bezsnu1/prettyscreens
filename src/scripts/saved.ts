@@ -3,6 +3,7 @@ import {
   MAX_IMPORT_BYTES,
   MAX_SHARED_SLUGS,
   buildSavedShareLink,
+  filterImportedByCatalog,
   formatTasteCardFooter,
   isValidFolderName,
   mergeImportedFolders,
@@ -19,7 +20,7 @@ import {
 } from '../lib/tool-hardening';
 import { computeCenterCoverCrop } from '../lib/wallpaper-preview';
 import { createComparison } from './compare';
-import { FOLDERS_KEY, RECENT_KEY, SAVED_KEY, escHtml, fetchSearchIndex, readStringList, safeHex, type SearchIndexItem } from './shared';
+import { FOLDERS_KEY, RECENT_KEY, SAVED_KEY, escHtml, fetchSearchIndex, readStringList, safeHex, trackHit, type SearchIndexItem } from './shared';
 import { isExcludedFromHome, isMangaInkWallpaper, isMotivationItem } from '../lib/wallpaper-predicates.mjs';
 
 // CSS columns fill top to bottom, so mixed phone/desktop shapes can leave one column far shorter.
@@ -456,17 +457,40 @@ if (grid && status && emptyEl) {
         window.whToast?.('Invalid Saved JSON file');
         return;
       }
-      const merged = Array.from(new Set([...parsed.saved, ...readStringList(SAVED_KEY)]));
+      let importedSaved = parsed.saved;
+      let importedFolders = parsed.folders;
+      let skippedCount = 0;
+      try {
+        const catalog = await fetchSearchIndex();
+        const validSlugs = new Set(catalog.map((w) => w.slug));
+        const filtered = filterImportedByCatalog(parsed, validSlugs);
+        importedSaved = filtered.saved;
+        importedFolders = filtered.folders;
+        skippedCount = filtered.skipped;
+      } catch {
+        // Offline fallback: keep syntactically valid slugs when catalog index is unreachable.
+      }
+      if (importedSaved.length === 0) {
+        window.whToast?.(
+          skippedCount > 0
+            ? `No matching wallpapers found (${skippedCount} unavailable ${skippedCount === 1 ? 'entry' : 'entries'} skipped)`
+            : 'No valid wallpapers found in backup',
+        );
+        return;
+      }
+      const merged = Array.from(new Set([...importedSaved, ...readStringList(SAVED_KEY)]));
       if (!saveStringList(SAVED_KEY, merged)) {
         window.whToast?.('Could not save imported list to browser storage');
         return;
       }
-      if (parsed.folders) {
-        const mergedFolders = mergeImportedFolders(readFolders(), parsed.folders);
+      if (importedFolders) {
+        const mergedFolders = mergeImportedFolders(readFolders(), importedFolders);
         saveFolders(mergedFolders);
       }
       window.dispatchEvent(new Event('wh-saved-updated'));
-      window.whToast?.(`Imported ${parsed.saved.length} saved wallpapers`);
+      const count = importedSaved.length;
+      const skipSuffix = skippedCount > 0 ? ` (${skippedCount} unavailable skipped)` : '';
+      window.whToast?.(`Imported ${count} saved ${count === 1 ? 'wallpaper' : 'wallpapers'}${skipSuffix}`);
       void render();
     } catch {
       window.whToast?.('Invalid Saved JSON file');
@@ -622,6 +646,7 @@ if (grid && status && emptyEl) {
         return;
       }
       triggerSafeBlobDownload(blob, 'prettyscreens-taste-card.png');
+      trackHit('tool-taste-card', 'download', '1200x630');
       window.whToast?.('Downloaded your taste card');
     } catch {
       window.whToast?.('Could not generate Taste Card');

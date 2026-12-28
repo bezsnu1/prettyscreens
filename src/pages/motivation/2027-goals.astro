@@ -179,6 +179,7 @@ const jsonLd = [
     yieldToMain,
   } from '../../lib/tool-hardening';
   import { parseExportDimensions, sanitizeGoalText } from '../../lib/motivation-export';
+  import { trackHit } from '../../scripts/shared';
 
   type Bg = { slug: string; title: string; thumb: string; src: string; color: string };
   interface GoalsSnapshot {
@@ -499,6 +500,7 @@ const jsonLd = [
           return;
         }
         triggerSafeBlobDownload(blob, `2027-goals-${w}x${h}.png`);
+        trackHit('tool-2027-goals', 'download', `${w}x${h}`);
         status.textContent =
           h >= w
             ? `Downloaded ${w}×${h}. Set it as your lock screen in your phone's wallpaper settings.`

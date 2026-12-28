@@ -8,12 +8,20 @@ export interface ImageSeoInput {
   downloads?: { label: string; width: number; height: number; file: string }[];
 }
 
-/** Pick the highest-pixel native download (avoids 1440x2560 16:9 crop beating 1290x2796 or 1440x3120). */
+/** Pick the highest-pixel native download (preferring full-height tall portrait files over 9:16 1440x2560 crops). */
 export function pickPrimaryImageDownload(d: ImageSeoInput) {
   const list = d.downloads ?? [];
   if (!list.length) return null;
   const orig = list.find((x) => /original/i.test(x.label));
   if (orig) return orig;
+  const isTallPortrait =
+    d.orientation === 'portrait' && (d.height >= 2700 || (d.width > 0 && d.height / d.width >= 1.78));
+  if (isTallPortrait) {
+    const tall = list.filter((x) => x.height >= 2700 || (x.width > 0 && x.height / x.width >= 1.9));
+    if (tall.length) {
+      return [...tall].sort((a, b) => b.height - a.height || b.width * b.height - a.width * a.height)[0];
+    }
+  }
   return [...list].sort((a, b) => {
     const areaDiff = b.width * b.height - a.width * a.height;
     if (areaDiff !== 0) return areaDiff;

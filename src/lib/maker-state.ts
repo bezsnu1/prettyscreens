@@ -402,39 +402,45 @@ export function parseMakerState(
   isValidBg: (id: string) => boolean,
 ): MakerDesignState {
   const out: MakerDesignState = { ...base };
+  const applyLooseParams = (params: URLSearchParams) => {
+    const remixP = params.get('remix');
+    if (remixP && /^[0-9a-f]{6}$/i.test(remixP)) {
+      out.remix = `#${remixP.toLowerCase()}`;
+      out.bg = 'remix';
+    }
+    const pBg = params.get('bg');
+    if (pBg && (isValidBg(pBg) || pBg === 'custom' || pBg === 'remix')) out.bg = pBg;
+    if (params.has('text')) out.text = (params.get('text') || '').slice(0, 160);
+    if (params.has('author')) out.author = (params.get('author') || '').slice(0, 40);
+
+    const pTone = params.get('tone');
+    if (pTone === 'light') {
+      out.ink = '#151515';
+      out.dim = 8;
+      out.tback = 'none';
+    } else if (pTone === 'dark') {
+      out.ink = '#f3e9d8';
+      out.dim = 28;
+      out.tback = 'shadow';
+    }
+
+    const pFont = params.get('font') as MakerFont | null;
+    if (pFont && (MAKER_FONTS as readonly string[]).includes(pFont)) out.font = pFont;
+    if (params.has('ink')) out.ink = sanitizeHex(params.get('ink'), out.ink);
+  };
+
   const q = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
-  const remixQ = q.get('remix');
-  if (remixQ && /^[0-9a-f]{6}$/i.test(remixQ)) {
-    out.remix = `#${remixQ.toLowerCase()}`;
-    out.bg = 'remix';
-  }
-  const qBg = q.get('bg');
-  if (qBg && (isValidBg(qBg) || qBg === 'custom' || qBg === 'remix')) out.bg = qBg;
-  if (q.has('text')) out.text = (q.get('text') || '').slice(0, 160);
-  if (q.has('author')) out.author = (q.get('author') || '').slice(0, 40);
-
-  const qTone = q.get('tone');
-  if (qTone === 'light') {
-    out.ink = '#151515';
-    out.dim = 8;
-    out.tback = 'none';
-  } else if (qTone === 'dark') {
-    out.ink = '#f3e9d8';
-    out.dim = 28;
-    out.tback = 'shadow';
-  }
-
-  const qFont = q.get('font') as MakerFont | null;
-  if (qFont && (MAKER_FONTS as readonly string[]).includes(qFont)) out.font = qFont;
-  if (q.has('ink')) out.ink = sanitizeHex(q.get('ink'), out.ink);
+  applyLooseParams(q);
 
   const rawHash = hash.startsWith('#') ? hash.slice(1) : hash;
   const p = new URLSearchParams(rawHash);
   if (![...p.keys()].length) return out;
 
+  applyLooseParams(p);
+
   const raw: Record<string, unknown> = {
-    text: p.get('t') ?? '',
-    author: p.get('a') ?? '',
+    text: p.has('t') ? (p.get('t') ?? '') : out.text,
+    author: p.has('a') ? (p.get('a') ?? '') : out.author,
   };
   for (const [param, key] of HASH_MAP) {
     if (p.has(param)) raw[key] = p.get(param);

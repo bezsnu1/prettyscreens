@@ -76,7 +76,7 @@ test('QUICK_DOCK_TOOLS includes Triple 48:9 first, all 8 flagship tools, and all
   }
 });
 
-test('buildToolHref injects ?bg=, ?slug=, and ?w=&h= only for tools that support them and safely encodes slugs', () => {
+test('buildToolHref injects #bg=, #slug=, and #w=&h= hash params only for tools that support them and safely encodes slugs', () => {
   const byId = new Map(QUICK_DOCK_TOOLS.map((t) => [t.id, t]));
 
   // Without context, every tool returns its clean canonical path
@@ -91,30 +91,30 @@ test('buildToolHref injects ?bg=, ?slug=, and ?w=&h= only for tools that support
     orientation: 'landscape',
   };
 
-  // ?bg= tools
-  assert.equal(buildToolHref(byId.get('lock-screen-preview'), landscapeCtx), '/tools/lock-screen-preview/?bg=alpine-peak-4k');
-  assert.equal(buildToolHref(byId.get('amoled-black-checker'), landscapeCtx), '/tools/amoled-black-checker/?bg=alpine-peak-4k');
-  assert.equal(buildToolHref(byId.get('wallpaper-color-palette'), landscapeCtx), '/tools/wallpaper-color-palette/?bg=alpine-peak-4k');
-  assert.equal(buildToolHref(byId.get('wallpaper-maker'), landscapeCtx), '/create/?bg=alpine-peak-4k');
-  assert.equal(buildToolHref(byId.get('calendar-maker'), landscapeCtx), '/calendar/?bg=alpine-peak-4k');
-  assert.equal(buildToolHref(byId.get('triple-splitter'), landscapeCtx), '/tools/triple-monitor-splitter/?bg=alpine-peak-4k');
-  assert.equal(buildToolHref(byId.get('dual-splitter'), landscapeCtx), '/tools/dual-monitor-splitter/?bg=alpine-peak-4k');
+  // #bg= tools
+  assert.equal(buildToolHref(byId.get('lock-screen-preview'), landscapeCtx), '/tools/lock-screen-preview/#bg=alpine-peak-4k');
+  assert.equal(buildToolHref(byId.get('amoled-black-checker'), landscapeCtx), '/tools/amoled-black-checker/#bg=alpine-peak-4k');
+  assert.equal(buildToolHref(byId.get('wallpaper-color-palette'), landscapeCtx), '/tools/wallpaper-color-palette/#bg=alpine-peak-4k');
+  assert.equal(buildToolHref(byId.get('wallpaper-maker'), landscapeCtx), '/create/#bg=alpine-peak-4k');
+  assert.equal(buildToolHref(byId.get('calendar-maker'), landscapeCtx), '/calendar/#bg=alpine-peak-4k');
+  assert.equal(buildToolHref(byId.get('triple-splitter'), landscapeCtx), '/tools/triple-monitor-splitter/#bg=alpine-peak-4k');
+  assert.equal(buildToolHref(byId.get('dual-splitter'), landscapeCtx), '/tools/dual-monitor-splitter/#bg=alpine-peak-4k');
 
-  // Splitters skip ?bg= for explicit portrait wallpapers (splitter catalog only loads landscape)
+  // Splitters skip #bg= for explicit portrait wallpapers (splitter catalog only loads landscape)
   const portraitCtx = { slug: 'oled-moon-phone', width: 1440, height: 3120, orientation: 'portrait' };
   assert.equal(buildToolHref(byId.get('triple-splitter'), portraitCtx), '/tools/triple-monitor-splitter/');
   assert.equal(buildToolHref(byId.get('dual-splitter'), portraitCtx), '/tools/dual-monitor-splitter/');
 
-  // ?slug= tools
-  assert.equal(buildToolHref(byId.get('desk-rgb-matcher'), landscapeCtx), '/tools/desk-rgb-theme-matcher/?slug=alpine-peak-4k');
-  assert.equal(buildToolHref(byId.get('multi-monitor-cropper'), landscapeCtx), '/tools/multi-monitor-cropper/?slug=alpine-peak-4k');
+  // #slug= tools
+  assert.equal(buildToolHref(byId.get('desk-rgb-matcher'), landscapeCtx), '/tools/desk-rgb-theme-matcher/#slug=alpine-peak-4k');
+  assert.equal(buildToolHref(byId.get('multi-monitor-cropper'), landscapeCtx), '/tools/multi-monitor-cropper/#slug=alpine-peak-4k');
 
-  // ?w=&h= tool
-  assert.equal(buildToolHref(byId.get('print-dpi-checker'), landscapeCtx), '/tools/print-dpi-checker/?w=3840&h=2160');
+  // #w=&h= tool
+  assert.equal(buildToolHref(byId.get('print-dpi-checker'), landscapeCtx), '/tools/print-dpi-checker/#w=3840&h=2160');
   assert.equal(buildToolHref(byId.get('print-dpi-checker'), { slug: 'alpine-peak-4k' }), '/tools/print-dpi-checker/');
   assert.equal(buildToolHref(byId.get('print-dpi-checker'), { width: 0, height: 2160 }), '/tools/print-dpi-checker/');
 
-  // Tools without wallpaper query params must never receive trailing query strings
+  // Tools without wallpaper hash params must never receive trailing params
   for (const id of ['monitor-resolution-finder', 'vision-board-2027', 'desktop-icon-organizer', 'depth-effect-crop']) {
     assert.equal(buildToolHref(byId.get(id), landscapeCtx), byId.get(id).href);
   }
@@ -122,7 +122,7 @@ test('buildToolHref injects ?bg=, ?slug=, and ?w=&h= only for tools that support
   // Safe encoding & blank slug guard
   assert.equal(
     buildToolHref(byId.get('desk-rgb-matcher'), { slug: 'a b&c=1' }),
-    '/tools/desk-rgb-theme-matcher/?slug=a%20b%26c%3D1',
+    '/tools/desk-rgb-theme-matcher/#slug=a%20b%26c%3D1',
   );
   assert.equal(buildToolHref(byId.get('lock-screen-preview'), { slug: '   ' }), '/tools/lock-screen-preview/');
 });
@@ -143,13 +143,13 @@ test('buildWallpaperPreviewActions returns ordered mockup triggers and all 6 dir
   );
   assert.equal(landscape.toolLinks.length, 6);
   const byId = new Map(landscape.toolLinks.map((l) => [l.id, l]));
-  assert.equal(byId.get('lock-screen-preview')?.href, '/tools/lock-screen-preview/?bg=nordic-fjord-4k');
-  assert.equal(byId.get('multi-monitor-cropper')?.href, '/tools/multi-monitor-cropper/?slug=nordic-fjord-4k');
-  assert.equal(byId.get('triple-splitter')?.href, '/tools/triple-monitor-splitter/?bg=nordic-fjord-4k');
-  assert.equal(byId.get('amoled-black-checker')?.href, '/tools/amoled-black-checker/?bg=nordic-fjord-4k');
+  assert.equal(byId.get('lock-screen-preview')?.href, '/tools/lock-screen-preview/#bg=nordic-fjord-4k');
+  assert.equal(byId.get('multi-monitor-cropper')?.href, '/tools/multi-monitor-cropper/#slug=nordic-fjord-4k');
+  assert.equal(byId.get('triple-splitter')?.href, '/tools/triple-monitor-splitter/#bg=nordic-fjord-4k');
+  assert.equal(byId.get('amoled-black-checker')?.href, '/tools/amoled-black-checker/#bg=nordic-fjord-4k');
   assert.equal(byId.get('amoled-black-checker')?.badge, '75% Black');
-  assert.equal(byId.get('desk-rgb-matcher')?.href, '/tools/desk-rgb-theme-matcher/?slug=nordic-fjord-4k');
-  assert.equal(byId.get('print-dpi-checker')?.href, '/tools/print-dpi-checker/?w=3840&h=2160');
+  assert.equal(byId.get('desk-rgb-matcher')?.href, '/tools/desk-rgb-theme-matcher/#slug=nordic-fjord-4k');
+  assert.equal(byId.get('print-dpi-checker')?.href, '/tools/print-dpi-checker/#w=3840&h=2160');
 
   // Portrait prioritizes phone lock preview first and omits AMOLED badge when unmeasured
   const portrait = buildWallpaperPreviewActions({

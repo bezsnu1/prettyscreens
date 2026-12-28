@@ -41,7 +41,26 @@ export function escapeHtml(raw: unknown): string {
 }
 
 /**
- * Strictly validates a wallpaper/preset slug from URL query parameters (?slug=, ?bg=, ?preset=).
+ * Reads URL parameters preferring `#hash` (so tool deep-links never generate crawlable query URLs)
+ * with full fallback to `?search` for backward compatibility with existing bookmarks and shares.
+ */
+export function readHashOrSearchParams(
+  loc: { hash?: string; search?: string } = typeof location !== 'undefined' ? location : { hash: '', search: '' },
+): URLSearchParams {
+  const rawSearch = loc.search ? (loc.search.startsWith('?') ? loc.search.slice(1) : loc.search) : '';
+  const merged = new URLSearchParams(rawSearch);
+  const rawHash = loc.hash ? (loc.hash.startsWith('#') ? loc.hash.slice(1) : loc.hash) : '';
+  if (rawHash && rawHash.includes('=')) {
+    const hashParams = new URLSearchParams(rawHash);
+    for (const [k, v] of hashParams.entries()) {
+      merged.set(k, v);
+    }
+  }
+  return merged;
+}
+
+/**
+ * Strictly validates a wallpaper/preset slug from URL parameters (#slug=, #bg=, #preset= or legacy ?*).
  * Rejects XSS payloads, path traversal, protocol prefixes, whitespace, and oversized strings.
  */
 export function sanitizeSlugParam(raw: unknown, maxLen = 120): string {

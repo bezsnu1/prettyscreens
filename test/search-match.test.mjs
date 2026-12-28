@@ -333,6 +333,20 @@ test('selectDownloadPresets handles native 32:9 (5120x1440, 3840x1080) and 21:9 
   assert.equal(std4k.bucket, 'landscape');
   assert.equal(std4k.includeOriginal, false);
   assert.equal(std4k.fitting[0].label, '4K');
+
+  // FIX-04: Tall portrait sources always keep native -original.jpg unless matching an exact preset
+  for (const [w, h] of [
+    [1561, 2796],
+    [1573, 2796],
+    [1440, 3120],
+    [1080, 2340],
+  ]) {
+    const p = selectDownloadPresets(w, h);
+    assert.equal(p.orientation, 'portrait');
+    assert.equal(p.includeOriginal, true, `${w}x${h} tall portrait must includeOriginal`);
+  }
+  assert.equal(selectDownloadPresets(1290, 2796).includeOriginal, false);
+  assert.equal(selectDownloadPresets(1440, 2560).includeOriginal, false);
 });
 
 test('matchAutocomplete returns prefix matches with wallpaper counts', () => {
