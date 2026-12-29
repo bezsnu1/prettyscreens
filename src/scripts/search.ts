@@ -1,6 +1,7 @@
+import { limitSearchQuery } from '../lib/search-match.mjs';
 import type { DeviceFilter, SearchFilterState, SortMode } from '../lib/search-match.mjs';
 import { closestSearches, countLabel, loadSearchBundle, matchAutocomplete, relatedLink, runSearchQuery, screenOf, type SearchBundle } from './search-client';
-import { SAVED_KEY, escHtml, readStringList, safeHex, visitorScreen, type SearchIndexItem } from './shared';
+import { SAVED_KEY, escHtml, quickDownloadSize, readStringList, safeHex, visitorScreen, type SearchIndexItem } from './shared';
 import { isExcludedFromHome, isMangaInkWallpaper, isMotivationItem } from '../lib/wallpaper-predicates.mjs';
 import { bestPaletteDeltaE, DEFAULT_HEX_MAX_DELTA_E, normalizeHex } from '../lib/color-match';
 import { sanitizeSafeUrl } from '../lib/tool-hardening';
@@ -107,7 +108,17 @@ if (form && input && status && results) {
   const seasonLabels = new Map<string, string>();
   for (const o of seasonSelect?.options || []) if (o.value !== 'all') seasonLabels.set(o.value, o.text);
 
-  const readRecent = () => readStringList(RECENT_SEARCH_KEY).slice(0, 5);
+  const readRecent = () => readStringList(RECENT_SEARCH_KEY).slice(0, 5).map(q => limitSearchQuery(q));
+  const displayTerm = (q: string) => {
+    // Leave room for the result count and filters. The field retains the full query.
+    const max = matchMedia('(max-width: 640px)').matches ? 22 : 60;
+    return q.length > max ? limitSearchQuery(q, max - 1) + '…' : q;
+  };
+  const readQuery = () => {
+    const value = limitSearchQuery(input.value);
+    if (value !== input.value) input.value = value;
+    return value.trim();
+  };
 
   const renderRecent = () => {
     if (!recentWrap || !recentChips) return;
@@ -119,7 +130,7 @@ if (form && input && status && results) {
   };
 
   const saveRecent = (q: string) => {
-    const clean = q.trim();
+    const clean = limitSearchQuery(q.trim());
     if (clean.length < 2) return;
     const next = [clean, ...readRecent().filter((x) => x.toLowerCase() !== clean.toLowerCase())].slice(0, 5);
     try {
@@ -270,7 +281,7 @@ if (form && input && status && results) {
   const syncUrl = (typing = false) => {
     const url = new URL(window.location.href);
     const values: Record<string, string> = {
-      q: input.value.trim(),
+      q: readQuery(),
       device: activeDevice === 'all' ? '' : activeDevice,
       category: activeCategory === 'all' ? '' : activeCategory,
       color: activeColor === 'all' ? '' : activeColor,
@@ -315,7 +326,13 @@ if (form && input && status && results) {
 
   const readStateFromUrl = () => {
     const params = new URLSearchParams(window.location.search);
-    input.value = params.get('q') || '';
+    const raw = params.get('q') || '';
+    input.value = limitSearchQuery(raw);
+    if (input.value !== raw || params.getAll('q').length > 1) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('q', input.value);
+      window.history.replaceState(window.history.state, '', url);
+    }
 
     const rawDevice = (params.get('device') || params.get('screen') || params.get('orient') || 'all').toLowerCase();
     if (rawDevice === 'landscape') activeDevice = 'desktop';
@@ -385,7 +402,7 @@ if (form && input && status && results) {
               data-qp-title="${escHtml(item.title)}"
               data-qp-url="/wallpaper/${encodeURIComponent(item.slug)}/"
               data-qp-dl="${escHtml(dlHref)}"
-              data-qp-dim="${item.width}×${item.height}"
+              data-qp-dim="${escHtml(quickDownloadSize(item))}"
               aria-label="Quick preview ${escHtml(item.title)}"
               title="Quick preview"
             >
@@ -428,12 +445,12 @@ if (form && input && status && results) {
     if (activeSeason !== 'all') notes.push(seasonLabels.get(activeSeason) || activeSeason);
     const noteStr = notes.length ? ` (${notes.join(', ')})` : '';
 
-    // With a query typed and results shown, starter chips stay out of the way on phones.
+    // Reuse the starter row for matches or recent searches without moving the filters.
     const popular = document.getElementById('search-popular-wrap');
-    if (popular) popular.hidden = Boolean(query) && items.length > 0;
+    if (popular) popular.hidden = Boolean(acWrap && !acWrap.hidden);
     if (recentWrap) recentWrap.hidden = Boolean(query) || readRecent().length === 0;
 
-    const displayQuery = query.length > 60 ? `${query.slice(0, 59)}…` : query;
+    const displayQuery = displayTerm(query);
     const screen = visitorScreen();
     const fits = (item: SearchIndexItem) => screenOf(item) === screen;
     const fitNote =
@@ -502,7 +519,7 @@ if (form && input && status && results) {
   let runCounter = 0;
   const runSearch = async () => {
     const seq = ++runCounter;
-    const query = input.value.trim();
+    const query = readQuery();
     renderActiveFilters();
     const related = relatedLink(query);
     const safeRelatedHref = related ? sanitizeSafeUrl(related.href) : '';
@@ -544,7 +561,7 @@ if (form && input && status && results) {
       const done = document.getElementById('search-done');
       if (done) done.textContent = finalItems.length ? 'Show ' + countLabel(finalItems.length) : 'No matches';
       render(finalItems, corrected || query, bundle, state, ranked.fitFirst);
-      if (corrected) status.textContent = `No match for "${query}". Showing ${status.textContent}`;
+      if (corrected) status.textContent = `No match for "${displayTerm(query)}". Showing ${status.textContent}`;
     } catch {
       if (seq !== runCounter) return;
       status.textContent = 'Search could not load. Check your connection and press Search to try again.';
@@ -615,7 +632,7 @@ if (form && input && status && results) {
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    saveRecent(input.value);
+    saveRecent(readQuery());
     applyStep();
   });
 
@@ -623,7 +640,7 @@ if (form && input && status && results) {
     const btn = (e.target instanceof Element ? e.target : null)?.closest<HTMLElement>('[data-ac-term]');
     if (!btn) return;
     const term = btn.getAttribute('data-ac-term') || '';
-    input.value = term;
+    input.value = limitSearchQuery(term);
     saveRecent(term);
     applyStep();
   };
@@ -633,7 +650,7 @@ if (form && input && status && results) {
   recentChips?.addEventListener('click', (e) => {
     const btn = (e.target instanceof Element ? e.target : null)?.closest<HTMLElement>('[data-recent-q]');
     if (!btn) return;
-    input.value = btn.getAttribute('data-recent-q') || '';
+    input.value = limitSearchQuery(btn.getAttribute('data-recent-q') || '');
     applyStep();
   });
 
@@ -724,7 +741,7 @@ if (form && input && status && results) {
   suggestBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const term = btn.getAttribute('data-suggest') || '';
-      input.value = term;
+      input.value = limitSearchQuery(term);
       saveRecent(term);
       applyStep();
       // On touch screens focus would open the keyboard over the results.
@@ -736,14 +753,14 @@ if (form && input && status && results) {
     if (inputDebounce) clearTimeout(inputDebounce);
   });
 
-  window.addEventListener('popstate', () => {
+  const restoreSearch = () => {
     if (inputDebounce) clearTimeout(inputDebounce);
     typingEntry = false;
     readStateFromUrl();
+    renderRecent();
     void runSearch();
-  });
-
-  readStateFromUrl();
-  renderRecent();
-  void runSearch();
+  };
+  window.addEventListener('popstate', restoreSearch);
+  window.addEventListener('pageshow', event => { if (event.persisted) restoreSearch(); });
+  restoreSearch();
 }

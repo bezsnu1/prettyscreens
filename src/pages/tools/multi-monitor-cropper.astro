@@ -7,7 +7,7 @@ import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
 import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
 import { SITE } from '../../site.config.mjs';
 import { buildWebApplicationJsonLd, getToolCrossLinks } from '../../lib/seo-mesh';
-import { CROPPER_PRESETS, computePresetSchematicBoxes } from '../../lib/custom-cropper-math';
+import { CROPPER_PRESETS, computeMultiScreenCropLayout, computePresetSchematicBoxes } from '../../lib/custom-cropper-math';
 import { getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
 
 const presetCards = CROPPER_PRESETS.map((preset) => ({
@@ -56,6 +56,17 @@ const gallerySamples = curated.map((w) => ({
   height: w.data.height,
 }));
 
+// Use the same first desk and photo as the interactive preview.
+const sample = gallerySamples[0];
+const initialLayout = computeMultiScreenCropLayout({
+  imgW: sample?.width ?? 3840,
+  imgH: sample?.height ?? 2160,
+  screens: defaultPreset.screens,
+  globalBezelPx: defaultPreset.defaultBezelPx,
+  align: defaultPreset.defaultAlign,
+  compensateBezel: true,
+});
+const span = initialLayout.spanExport;
 const imageBase = (import.meta.env.PUBLIC_IMAGE_BASE || SITE.imageBase || '').replace(/\/+$/, '');
 const seoEntry = (await getEntry('toolCopy', 'tools-multi-monitor-cropper'))!;
 const faqs = seoEntry.data.faqs;
@@ -270,7 +281,7 @@ const jsonLd = [
             <button type="button" class="split-pill" id="cc-reset-btn">Reset framing</button>
             <a id="cc-rgb-link" class="split-pill cc-rgb-link" href="/tools/desk-rgb-theme-matcher/">Desk colors →</a>
           </div>
-          <span class="am-grade-badge cc-sharp-badge" id="cc-sharpness-badge">Calculating…</span>
+          <span class="am-grade-badge cc-sharp-badge" id="cc-sharpness-badge">{initialLayout.overallSharpness.label}</span>
         </div>
 
         <div class="vb-stage cc-stage" id="cc-stage">
@@ -286,8 +297,8 @@ const jsonLd = [
             ></canvas>
           </div>
           <div class="vb-stage-foot">
-            <span id="cc-source-meta">Loading sample…</span>
-            <span id="cc-span-meta" class="muted">Drag preview to pan · Scroll to zoom</span>
+            <span id="cc-source-meta">{sample ? `${sample.title} · Source ${sample.width}×${sample.height} px` : 'Loading sample…'}</span>
+            <span id="cc-span-meta" class="muted">Total Span {span.width}×{span.height} px{span.totalBezelTrimmedPx ? ` · ${span.totalBezelTrimmedPx}px bezel trimmed` : ''}</span>
           </div>
         </div>
 
@@ -763,6 +774,7 @@ const jsonLd = [
     }
   }
   .cc-canvas-frame {
+    container-type: inline-size;
     width: 100%;
     display: flex;
     align-items: center;
@@ -791,6 +803,14 @@ const jsonLd = [
     height: auto;
     border-radius: 10px;
     display: block;
+  }
+  /* Match the initial two-screen canvas, including its label bands, before the first draw. */
+  .cc-canvas:not([style]) {
+    height: calc(28cqw + 63px);
+    max-width: 100%;
+  }
+  @container (max-width: 445px) {
+    .cc-canvas:not([style]) { height: 205px; }
   }
   .cc-canvas:focus-visible {
     outline: 2px solid var(--brand, #6366f1);
@@ -909,6 +929,10 @@ const jsonLd = [
     font-size: 0.84rem;
     min-width: 0;
     max-width: 100%;
+  }
+  @media (max-width: 900px), (pointer: coarse) {
+    .cc-app :global(.cc-input),
+    .cc-app :global(.cc-select) { font-size: 16px; }
   }
   .cc-app :global(.cc-rm-btn) {
     background: transparent;

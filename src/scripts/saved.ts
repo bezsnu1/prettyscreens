@@ -217,11 +217,17 @@ if (grid && status && emptyEl) {
       all = await fetchSearchIndex();
     } catch {
       if (seq !== renderSeq) return;
+      status.classList.remove('sr-only');
+      if (actionsEl) actionsEl.hidden = true;
+      if (controlsBar) controlsBar.hidden = true;
       status.textContent = 'Could not load your saved wallpapers right now. Please refresh and try again.';
       return;
     }
     if (seq !== renderSeq) return;
 
+    for (const control of [actionsEl, shareBtn, controlsBar]) {
+      if (control) control.inert = false;
+    }
     const bySlug = new Map(all.map((item) => [item.slug, item]));
     const savedSet = new Set(savedSlugs);
     const folders = pruneFolders(savedSet);

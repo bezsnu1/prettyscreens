@@ -199,13 +199,14 @@ const jsonLd = [
           <div class="pdc-field-row">
             <label class="pdc-field">
               <span>Width (px)</span>
-              <input id="pdc-img-w" class="pdc-input" type="number" min="64" max="32768" value="3840" />
+              <input id="pdc-img-w" class="pdc-input" type="number" min="64" max="32768" required aria-describedby="pdc-pixel-error" value="3840" />
             </label>
             <label class="pdc-field">
               <span>Height (px)</span>
-              <input id="pdc-img-h" class="pdc-input" type="number" min="64" max="32768" value="2160" />
+              <input id="pdc-img-h" class="pdc-input" type="number" min="64" max="32768" required aria-describedby="pdc-pixel-error" value="2160" />
             </label>
           </div>
+          <p id="pdc-pixel-error" role="alert"></p>
           <p class="pdc-tier-note" id="pdc-tier-note">Checking resolution tier…</p>
         </div>
 
@@ -451,6 +452,11 @@ const jsonLd = [
     font-size: 0.84rem;
     min-width: 0;
     width: 100%;
+  }
+  #pdc-pixel-error:empty { margin: 0; }
+  .pdc-input[aria-invalid="true"] { border-color: currentColor; }
+  @media (max-width: 900px), (pointer: coarse) {
+    .pdc-input, .pdc-select { font-size: 16px; }
   }
   .pdc-input:focus-visible,
   .pdc-select:focus-visible,

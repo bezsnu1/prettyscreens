@@ -191,6 +191,27 @@ export function validateDecodedImageDimensions(
   return { ok: true };
 }
 
+/** Resolve only a fully decoded file of the requested size. Never substitute a thumbnail. */
+export async function loadVerifiedImage(url: string, width: number, height: number): Promise<HTMLImageElement | null> {
+  const src = sanitizeSafeUrl(url);
+  if (!src || !validateDecodedImageDimensions(width, height).ok) return null;
+  const image = new Image();
+  image.crossOrigin = 'anonymous';
+  try {
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => reject(new Error('Image load failed'));
+      image.src = src;
+    });
+    await image.decode();
+    return image.complete && image.naturalWidth === width && image.naturalHeight === height ? image : null;
+  } catch {
+    return null;
+  } finally {
+    image.onload = image.onerror = null;
+  }
+}
+
 /**
  * Zero-leak ObjectURL lifecycle tracker for single-slot or multi-slot local uploads.
  * Automatically revokes replaced URLs immediately and cleans everything on pagehide/beforeunload.

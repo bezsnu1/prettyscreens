@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { setToolWallpaper } from '../src/scripts/tool-wallpaper.ts';
 import {
   buildToolHref,
   buildWallpaperPreviewActions,
@@ -9,6 +10,39 @@ import {
 } from '../src/lib/tool-dock.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
+
+test('Switch tool marks only the supported links that carry the selected wallpaper', (t) => {
+  const links = QUICK_DOCK_TOOLS.map(tool => {
+    const attrs = new Map();
+    const url = new URL(tool.href, 'https://example.test');
+    return {
+      get pathname() { return url.pathname; },
+      set href(value) { url.href = new URL(value, url).href; },
+      get hash() { return url.hash; },
+      get search() { return url.search; },
+      dataset: { photoParam: tool.paramMode },
+      textContent: tool.label,
+      hasAttribute: key => key === 'data-wide-only' && tool.landscapeOnlyParam,
+      toggleAttribute: (key, active) => active ? attrs.set(key, '') : attrs.delete(key),
+      setAttribute: (key, value) => attrs.set(key, value),
+      removeAttribute: key => attrs.delete(key),
+      attrs, tool,
+    };
+  });
+  const menu = { dataset: {}, querySelectorAll: () => links };
+  const previous = globalThis.document;
+  t.after(() => { if (previous) globalThis.document = previous; else delete globalThis.document; });
+  globalThis.document = { querySelector: () => menu };
+  for (const [slug, portrait] of [['snow-4k', false], ['rose-phone', true], [undefined, false]]) {
+    setToolWallpaper(slug, portrait);
+    for (const { attrs, tool, hash } of links) {
+      const carries = !!slug && ['bg', 'slug'].includes(tool.paramMode) && !(portrait && tool.landscapeOnlyParam);
+      assert.equal(hash, carries ? '#' + tool.paramMode + '=' + slug : '', tool.id);
+      assert.equal(attrs.has('data-carries-photo'), carries, tool.id);
+      assert.equal(attrs.get('aria-label'), carries ? tool.label + ' with this wallpaper' : undefined, tool.id);
+    }
+  }
+});
 
 function routeExistsInPages(route) {
   const clean = route.replace(/^\/+|\/+$/g, '');

@@ -70,6 +70,28 @@ const searchIndexUrl = await getSearchIndexUrl();
 
   <p class="muted" id="saved-status" aria-live="polite">Loading your saved wallpapers…</p>
 
+  <script is:inline>
+    // The local list is available before first paint. Reserve only the controls it needs.
+    {
+      const status = document.getElementById('saved-status');
+      try {
+        const saved = JSON.parse(localStorage.getItem('wh_saved_wallpapers_v1') || '[]');
+        if (Array.isArray(saved) && saved.some(s => typeof s === 'string' && s)) {
+          for (const id of ['saved-actions', 'share-saved-btn', 'saved-controls']) {
+            const control = document.getElementById(id);
+            control.hidden = false;
+            control.inert = true;
+          }
+          status.textContent = 'Loading saved wallpapers (stored privately in your browser).';
+        } else {
+          status.classList.add('sr-only');
+        }
+      } catch {
+        // With storage disabled the normal catalog loader still runs.
+      }
+    }
+  </script>
+
   <div class="saved-stage">
   <div class="grid" id="saved-grid">
     <div class="wh-skel" aria-hidden="true"></div>

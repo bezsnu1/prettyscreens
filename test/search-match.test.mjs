@@ -1,4 +1,7 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { quickDownloadSize } from '../src/scripts/shared.ts';
+import { pickPrimaryImageDownload } from '../src/lib/image-seo.ts';
 import assert from 'node:assert/strict';
 import {
   closestSearches,
@@ -7,6 +10,7 @@ import {
   correctWord,
   filterAndRank,
   isGeneralSearchItem,
+  limitSearchQuery,
   matchAutocomplete,
   matchesGroup,
   normalizeSearchQuery,
@@ -22,6 +26,61 @@ import { bestPaletteDeltaE, DEFAULT_HEX_MAX_DELTA_E } from '../src/lib/color-mat
 import { selectDownloadPresets } from '../scripts/lib.mjs';
 
 const finds = (query, text) => termGroups(query).every((g) => matchesGroup(text, g));
+
+test('Search caps URL and history terms without splitting a UTF-16 pair', () => {
+  for (const length of [59, 120, 160, 320]) {
+    const term = 'x'.repeat(length);
+    assert.equal(limitSearchQuery(term), 'x'.repeat(Math.min(length, 120)));
+  }
+  assert.equal(limitSearchQuery('x'.repeat(119) + '🌙'), 'x'.repeat(119));
+  assert.equal(limitSearchQuery('x'.repeat(118) + '🌙').length, 120);
+});
+
+test('Search keeps placeholders and the empty state in the same results area during loading', () => {
+  const page = readFileSync('dist/search/index.html', 'utf8');
+  const stage = page.slice(page.indexOf('class="grid-box search-stage"'), page.indexOf('id="search-more-wrap"'));
+  assert.ok(stage.includes('id="search-results"') && stage.includes('id="search-empty"'));
+  assert.match(page, /<input[^>]*id="search-page-input"[^>]*maxlength="120"/);
+  const css = readFileSync('src/styles/filter-pills.css', 'utf8');
+  assert.match(css, /\.wh-skel\s*\{[^}]*width:\s*100%/);
+});
+
+test('Quick Download matches the primary file and its dimensions for every indexed wallpaper', () => {
+  const index = JSON.parse(readFileSync('dist/search-index.json', 'utf8'));
+  assert.ok(index.length);
+  for (const item of index) {
+    const data = JSON.parse(readFileSync('src/content/wallpapers/' + item.slug + '.json', 'utf8'));
+    const primary = pickPrimaryImageDownload(data);
+    assert.equal(item.dl, primary.file.split('/').pop(), item.slug);
+    assert.deepEqual(item.dlSize ?? [item.width, item.height], [primary.width, primary.height], item.slug);
+  }
+  const reindeer = index.find(item => item.slug === 'reindeer-snowy-lapland-birch-forest-twilight-phone');
+  assert.match(reindeer.dl, /-1290x2796\.jpg$/);
+});
+
+test('every Quick preview matches the unpersonalized download by slug, never the gallery crop', () => {
+  const index = JSON.parse(readFileSync('dist/search-index.json', 'utf8'));
+  const html = readFileSync('dist/cards-all/index.html', 'utf8');
+  const cards = new Map();
+  for (const [card] of html.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/g)) {
+    const slug = card.match(/data-quick-save="([^"]+)"/)?.[1];
+    assert.ok(slug && !cards.has(slug), slug);
+    cards.set(slug, card);
+  }
+  assert.equal(cards.size, index.length);
+  for (const item of index) {
+    const { slug, dl } = item;
+    const card = cards.get(slug);
+    const page = readFileSync('dist/wallpaper/' + slug + '/index.html', 'utf8');
+    const primary = page.match(/<a\b[^>]*id="wp-dl-primary"[^>]*>[\s\S]*?<\/a>/)?.[0];
+    const size = quickDownloadSize(item);
+    assert.ok(primary?.includes('/wallpapers/' + slug + '/' + dl + '"'), slug);
+    assert.ok(primary.includes('id="wp-dl-dim">' + size), slug);
+    assert.equal(card?.match(/data-qp-dl="([^"]+)"/)?.[1], dl, slug);
+    assert.equal(card.match(/data-qp-dim="([^"]+)"/)?.[1], size, slug);
+    assert.ok(card.includes(item.width + '×' + item.height), slug);
+  }
+});
 
 test('plurals find the singular word', () => {
   assert.ok(finds('cats', 'a cat asleep on a sill'));

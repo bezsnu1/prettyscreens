@@ -7,12 +7,54 @@ import {
   buildFeedOrder,
   createDefaultFilterState,
   createEmptyTasteProfile,
+  discoverUrl,
+  readDiscoverParams,
   filterFeedItems,
   matchesMood,
   reRankForYouTail,
   sanitizeTasteProfile,
   SIGNAL_WEIGHTS,
 } from '../src/lib/discover-engine.ts';
+
+test('Discover: Clear, next and reopening the address cannot revive a collection from either URL format', () => {
+  const items = JSON.parse(fs.readFileSync('dist/discover-feed.json', 'utf8'));
+  const collections = new Set(items.flatMap(item => item.collections ?? []));
+  assert.ok(collections.size > 0);
+  for (const collection of collections) {
+    for (const separator of ['&', '#']) {
+      const entry = new URL('https://example.test/discover/?qa=1&keep=ok' + separator + 'collection=' + collection);
+      const selected = readDiscoverParams(entry).get('collection');
+      assert.equal(selected, collection);
+      const state = createDefaultFilterState();
+      const active = discoverUrl(entry.href, { ...state, collection: selected }, 'portrait', 'first');
+      assert.equal(readDiscoverParams(active).get('collection'), collection);
+      const cleared = discoverUrl(active.href, state, 'portrait', 'second');
+      const next = discoverUrl(cleared.href, state, 'portrait', 'third');
+      assert.equal(next.search, '?qa=1&keep=ok');
+      assert.deepEqual(Object.fromEntries(readDiscoverParams(new URL(next.href))), {
+        qa: '1', keep: 'ok', w: 'third', orient: 'portrait',
+      });
+    }
+  }
+});
+
+test('Discover: fragment wins, aliases and seeds are consumed, empty results drop w', () => {
+  const url = new URL('https://example.test/discover/?qa=1&cat=dark&mood=space&orient=portrait&w=old&from=a&tag=x&color=red&collection=x#cat=nature&w=new&orient=landscape&from=b&tag=y&color=blue&collection=y&other=1');
+  assert.deepEqual(Object.fromEntries(readDiscoverParams(url)), {
+    qa: '1', mood: 'nature', orient: 'landscape', w: 'new', from: 'b', tag: 'y', color: 'blue', collection: 'y', other: '1',
+  });
+  assert.equal(readDiscoverParams(new URL('https://example.test/?cat=space')).get('mood'), 'space');
+  assert.equal(readDiscoverParams(new URL('https://example.test/?cat=space#cat=dark&mood=all')).get('mood'), 'all');
+  const filters = { ...createDefaultFilterState(), tag: 'light trail', color: 'black', mood: 'amoled' };
+  const changed = discoverUrl(url.href, filters, 'landscape', 'third');
+  assert.equal(changed.search, '?qa=1');
+  assert.deepEqual(Object.fromEntries(readDiscoverParams(changed)), {
+    qa: '1', other: '1', w: 'third', orient: 'landscape', tag: 'light trail', color: 'black', mood: 'amoled',
+  });
+  const latest = discoverUrl(changed.href, createDefaultFilterState(), 'latest');
+  assert.deepEqual(Object.fromEntries(readDiscoverParams(latest)), { qa: '1', other: '1', mode: 'latest' });
+  assert.equal(discoverUrl(latest.href, createDefaultFilterState(), 'foryou').hash, '#other=1');
+});
 
 const makeItem = (overrides) => ({
   id: 'sample-photo-4k',

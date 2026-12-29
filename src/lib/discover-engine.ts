@@ -1,6 +1,7 @@
 // Pure personalization, filtering, and dynamic queue ranking engine for /discover/ (TikTok-style feed).
 
 import type { DiscoverFeedItem } from '../scripts/shared';
+import { readHashOrSearchParams } from './tool-hardening.ts';
 import { isMangaInkWallpaper } from './wallpaper-predicates.mjs';
 
 export type DiscoverMode = 'foryou' | 'latest' | 'portrait' | 'landscape';
@@ -51,6 +52,37 @@ export function createEmptyTasteProfile(): DiscoverTasteProfile {
 
 export function createDefaultFilterState(): DiscoverFilterState {
   return { mood: 'all', collection: '', tag: '', color: '' };
+}
+
+/** Treat the old cat alias as mood at the same precedence as its own URL part. */
+export function readDiscoverParams(loc: Pick<URL, 'search' | 'hash'>): URLSearchParams {
+  const params = readHashOrSearchParams(loc);
+  const fragment = new URLSearchParams(loc.hash.slice(1));
+  if (fragment.has('cat') && !fragment.has('mood')) params.set('mood', fragment.get('cat')!);
+  else if (!params.has('mood') && params.has('cat')) params.set('mood', params.get('cat')!);
+  params.delete('cat');
+  return params;
+}
+
+export function discoverUrl(href: string, filters: DiscoverFilterState, mode: DiscoverMode, slug?: string): URL {
+  const url = new URL(href);
+  const fragment = new URLSearchParams(url.hash.slice(1));
+  // "from" seeds the first order only. Replaying it would recreate a cleared filter.
+  for (const key of ['w', 'collection', 'tag', 'color', 'mood', 'cat', 'orient', 'from']) {
+    url.searchParams.delete(key);
+    fragment.delete(key);
+  }
+  if (url.searchParams.get('mode') === 'latest') url.searchParams.delete('mode');
+  if (fragment.get('mode') === 'latest') fragment.delete('mode');
+  if (mode === 'latest') fragment.set('mode', 'latest');
+  if (slug) fragment.set('w', slug);
+  if (mode === 'portrait' || mode === 'landscape') fragment.set('orient', mode);
+  if (filters.collection) fragment.set('collection', filters.collection);
+  if (filters.tag) fragment.set('tag', filters.tag);
+  if (filters.color) fragment.set('color', filters.color);
+  if (filters.mood !== 'all') fragment.set('mood', filters.mood);
+  url.hash = fragment.toString();
+  return url;
 }
 
 export function hexLuma(hex: string): number {

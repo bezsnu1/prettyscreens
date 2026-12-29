@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { curateOrder, familyOf, getResolutionTier, getWallpapers, img, isCodeArt } from '../lib/utils';
 import { SEASONS, matchesSeason } from '../lib/seasons';
+import { pickPrimaryImageDownload } from '../lib/image-seo';
 import { getAmoledScore } from '../lib/amoled-score';
 
 export const GET: APIRoute = async () => {
@@ -8,6 +9,7 @@ export const GET: APIRoute = async () => {
   const all = curateOrder(await getWallpapers());
   const payload = all.map((wp) => {
     const d = wp.data;
+    const primary = pickPrimaryImageDownload(d) ?? d.downloads[0];
     const seasons = SEASONS.filter((s) => matchesSeason(s, wp)).map((s) => s.slug);
     const oled = getAmoledScore(wp.id);
     const pal = [...new Set((d.palette ?? []).slice(0, 4).map((c) => c.replace('#', '').toLowerCase()).filter((c) => /^[0-9a-f]{6}$/.test(c)))];
@@ -18,7 +20,9 @@ export const GET: APIRoute = async () => {
       category: d.category,
       tags: d.tags,
       thumb: img(d.thumb),
-      dl: d.downloads[0].file.split('/').pop(),
+      dl: primary.file.split('/').pop(),
+      // A downloadable crop can differ from the catalog master. Keep gallery dimensions intact.
+      ...(primary.width !== d.width || primary.height !== d.height ? { dlSize: [primary.width, primary.height] } : {}),
       width: d.width,
       height: d.height,
       orientation: d.orientation,

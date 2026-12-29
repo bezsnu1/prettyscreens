@@ -3,6 +3,11 @@
 // Pure ES module so node --test covers it directly.
 import { isAmoledWallpaper, isTrue4kWallpaper, matchesToneFilter } from './wallpaper-predicates.mjs';
 
+/** Match the search field's UTF-16 maxlength without splitting a surrogate pair. */
+export function limitSearchQuery(value, limit = 120) {
+  return value.slice(0, limit).replace(/[\uD800-\uDBFF]$/, '');
+}
+
 // Generic intent words stripped during search matching so "green wallpaper 4k" matches "green 4k".
 // Note: "aesthetic" is intentionally NOT a stop-word because it is a curated catalog tag; "uhd" stays a 4K synonym.
 const STOP_WORDS = new Set([

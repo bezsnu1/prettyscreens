@@ -208,19 +208,19 @@ const seasonFilters = builtSeasons(browseAll).map(({ s }) => ({ slug: s.slug, la
 
   <p class="muted search-status" id="search-status" aria-live="polite">Loading wallpapers…</p>
   <p class="search-related" id="search-related" hidden></p>
-  <div class="filter-empty" id="search-empty" hidden>
-    <p class="muted" id="search-empty-msg">No wallpapers matched your search.</p>
-    <div class="search-suggestion-chips search-closest" id="search-closest" hidden></div>
-    <div class="search-empty-actions">
-      <button type="button" class="btn" id="search-keep-query" hidden>Show without filters</button>
-      <button type="button" class="btn secondary" id="search-clear-btn">Clear search</button>
-      <a href="/discover/" class="btn secondary">Try the swipe feed</a>
-      <a href="/create/" class="btn secondary">Make your own wallpaper</a>
+  <div class="grid-box search-stage">
+    <div class="filter-empty" id="search-empty" hidden>
+      <p class="muted" id="search-empty-msg">No wallpapers matched your search.</p>
+      <div class="search-suggestion-chips search-closest" id="search-closest" hidden></div>
+      <div class="search-empty-actions">
+        <button type="button" class="btn" id="search-keep-query" hidden>Show without filters</button>
+        <button type="button" class="btn secondary" id="search-clear-btn">Clear search</button>
+        <a href="/discover/" class="btn secondary">Try the swipe feed</a>
+        <a href="/create/" class="btn secondary">Make your own wallpaper</a>
+      </div>
+      <h2 class="search-suggested-title" id="search-suggested-title">Suggested wallpapers</h2>
+      <div class="grid search-suggested" id="search-suggested"></div>
     </div>
-    <h2 class="search-suggested-title" id="search-suggested-title">Suggested wallpapers</h2>
-    <div class="grid search-suggested" id="search-suggested"></div>
-  </div>
-  <div class="grid-box">
     <div class="grid" id="search-results">
       <div class="wh-skel" aria-hidden="true"></div>
       <div class="wh-skel" aria-hidden="true"></div>

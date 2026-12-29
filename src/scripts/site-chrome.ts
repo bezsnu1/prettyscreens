@@ -219,8 +219,8 @@ const resolveQpData = (btn: HTMLElement) => {
       : thumbSrc
         ? thumbSrc.replace(/\/[^/]+$/, `/${rawDl}`)
         : `${imageBase}/wallpapers/${encodeURIComponent(slug)}/${rawDl}`;
-  const sub = card?.querySelector('.card-sub')?.textContent || '';
-  const dim = btn.getAttribute('data-qp-dim') || (sub.includes('·') ? sub.split('·').pop()?.trim() || '' : '');
+  // Use the selected file for both the label and the event, never the card's aspect ratio.
+  const dim = btn.dataset.qpDim || '';
   return { slug, col, src, title, url, dl, dim };
 };
 

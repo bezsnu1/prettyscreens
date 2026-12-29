@@ -87,7 +87,7 @@ function init(app: HTMLElement) {
   const bySlug = new Map(allSources.map((s) => [s.slug, s]));
 
   const form = document.getElementById('mk-form') as HTMLFormElement;
-  const canvas = document.getElementById('mk-canvas') as HTMLCanvasElement;
+  const canvas = document.getElementById('mk-canvas') as HTMLCanvasElement & { autoSize: () => [number, number] };
   const overlay = document.getElementById('mk-overlay')!;
   const safeGuides = document.getElementById('mk-safe-guides')!;
   const safeToggle = document.getElementById('mk-safe-toggle') as HTMLButtonElement;
@@ -133,7 +133,9 @@ function init(app: HTMLElement) {
   const customSwatch = document.getElementById('mk-custom-swatch') as HTMLButtonElement | null;
   const cropBar = document.getElementById('mk-crop-bar')!;
   const dropzone = document.getElementById('mk-dropzone');
-  const photoGrid = document.getElementById('mk-photo-grid')!;
+  const photoGrid = document.getElementById('mk-photo-grid') as HTMLElement & {
+    sortByFit: (photos: Src[], targetW: number, targetH: number) => Src[];
+  };
   const photoSearchEl = document.getElementById('mk-photo-q') as HTMLInputElement;
   const photoEmptyEl = document.getElementById('mk-photo-empty')!;
   const moreBtn = document.getElementById('mk-more') as HTMLButtonElement | null;
@@ -247,31 +249,7 @@ function init(app: HTMLElement) {
 
   // ---------- sizes
   const isPhoneViewport = () => window.innerWidth < window.innerHeight || window.matchMedia('(max-width: 820px)').matches;
-  const autoSize = (): [number, number] => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    const wantPortrait = isPhoneViewport();
-    let w = Math.round(screen.width * dpr);
-    let h = Math.round(screen.height * dpr);
-    if (wantPortrait && w > h) {
-      if (window.innerWidth <= 820 && screen.width > 1024) {
-        const ratio =
-          window.innerHeight > window.innerWidth
-            ? Math.min(2.3, Math.max(1.6, window.innerHeight / Math.max(1, window.innerWidth)))
-            : 2796 / 1290;
-        w = 1290;
-        h = Math.round(1290 * ratio);
-      } else {
-        [w, h] = [h, w];
-      }
-    } else if (!wantPortrait && h > w) {
-      [w, h] = [h, w];
-    }
-    const k = Math.min(1, 3840 / Math.max(w, h));
-    w = Math.round(w * k);
-    h = Math.round(h * k);
-    if (w < 640 || h < 640) return wantPortrait ? [1290, 2796] : [2560, 1440];
-    return [w, h];
-  };
+  const autoSize = canvas.autoSize;
   const sizeOf = (v: string, s: MakerDesignState = st): [number, number] => {
     if (v === 'auto') return autoSize();
     if (v === 'custom') return [clampCustomDim(s.cw, 1920), clampCustomDim(s.ch, 1080)];
@@ -611,11 +589,7 @@ function init(app: HTMLElement) {
   const refreshPhotoGrid = () => {
     photoType.value = photoFilter;
     const matched = filterMakerSources(allSources, photoQuery, photoFilter);
-    const [targetW, targetH] = sizeOf(st.size);
-    const fit = (s: Src) => s.w && s.h
-      ? Math.abs(Math.log((s.w / s.h) / (targetW / targetH))) + Math.max(0, targetW / s.w - 1, targetH / s.h - 1)
-      : 10;
-    matched.sort((a,b) => Math.round(fit(a)*5) - Math.round(fit(b)*5));
+    photoGrid.sortByFit(matched, ...sizeOf(st.size));
     const matchedSet = new Set(matched.slice(0, photoLimit).map((s) => s.slug));
     matched.slice(0, photoLimit).forEach((source, i) => {
       const tile = ensureTile(source);

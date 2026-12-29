@@ -21,12 +21,62 @@ import {
   MAX_IMAGE_EDGE_PX,
   MAX_IMAGE_TOTAL_PIXELS,
   createObjectUrlManager,
+  loadVerifiedImage,
   revokePendingDownloadUrls,
   triggerSafeBlobDownload,
 } from '../src/lib/tool-hardening.ts';
 
 const ROOT = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+
+test('Splitter rejects missing, failed, undecodable or resized originals and permits a retry', async () => {
+  const ImageCtor = globalThis.Image;
+  let mode = 'error';
+  let requests = 0;
+  globalThis.Image = class {
+    complete = true;
+    naturalWidth = 5120;
+    naturalHeight = 1440;
+    set src(url) {
+      assert.equal(url, '/full.jpg');
+      requests++;
+      if (mode === 'error') return this.onerror();
+      if (mode === 'preview') [this.naturalWidth, this.naturalHeight] = [2400, 675];
+      if (mode === 'partial') this.complete = false;
+      if (mode === 'wrong-height') this.naturalHeight = 1080;
+      this.onload();
+    }
+    async decode() {
+      if (mode === 'decode') throw new Error('Bad JPEG');
+    }
+  };
+  try {
+    assert.equal(await loadVerifiedImage('', 5120, 1440), null);
+    assert.equal(await loadVerifiedImage('/full.jpg', MAX_IMAGE_EDGE_PX + 1, 1440), null);
+    assert.equal(requests, 0);
+    for (mode of ['error', 'decode', 'preview', 'partial', 'wrong-height']) {
+      assert.equal(await loadVerifiedImage('/full.jpg', 5120, 1440), null, mode);
+    }
+    mode = 'retry';
+    const original = await loadVerifiedImage('/full.jpg', 5120, 1440);
+    assert.equal(original.naturalWidth, 5120);
+    assert.equal(original.naturalHeight, 1440);
+  } finally {
+    if (ImageCtor) globalThis.Image = ImageCtor;
+    else delete globalThis.Image;
+  }
+});
+
+test('All four splitter consumers guard stale selections before rendering and saving', () => {
+  const src = read('src/scripts/dual-splitter.ts');
+  const resolver = src.slice(src.indexOf('const resolveExportImage'), src.indexOf('// ---- Interactive canvas'));
+  assert.match(resolver, /if \(!currentIsPreviewOnly\) return currentImg/);
+  assert.match(resolver, /await loadVerifiedImage[\s\S]*?if \(seq !== loadSeq\) return null/);
+  assert.doesNotMatch(resolver, /resolve\(currentImg\)|\|\| currentImg|\?\? currentImg/);
+  assert.equal(src.match(/await resolveExportImage\(seq\)/g)?.length, 4);
+  assert.equal(src.match(/if \(!sourceImg \|\| seq !== loadSeq\) return/g)?.length, 3);
+  assert.equal(src.match(/triggerSafeBlobDownload\([^;]+;\s*trackHit\(/g)?.length, 3);
+});
 
 /** Minimal independent ZIP parser checking EOCD, Central Directory, Local Headers, and CRC-32. */
 function parseZip(u8) {

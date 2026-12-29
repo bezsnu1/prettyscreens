@@ -97,6 +97,8 @@
 }
 
 .wh-skel {
+  /* Keep the minimum height from forcing a 256px tile into a narrow column. */
+  width: 100%;
   break-inside: avoid;
   margin-bottom: 10px;
   min-height: 160px;

@@ -3,7 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import { familyOf, getResolutionTier, img, titleCase } from '../lib/utils';
 import { screenBucketOf } from '../lib/home-gallery-pure';
 import { SEASONS, matchesSeason } from '../lib/seasons';
-import { buildCardImageAlt } from '../lib/image-seo';
+import { buildCardImageAlt, pickPrimaryImageDownload } from '../lib/image-seo';
 import { getAmoledScore } from '../lib/amoled-score';
 
 interface Props {
@@ -55,7 +55,8 @@ const luma =
       )
     : undefined;
 const largest = downloads.reduce((a,b) => a.width*a.height >= b.width*b.height ? a : b);
-const dlFile = downloads[0].file.split('/').pop() || downloads[0].file;
+const primary = pickPrimaryImageDownload(wp.data) ?? downloads[0];
+const dlFile = primary.file.split('/').pop() || primary.file;
 ---
 <article
   class="card"
@@ -113,6 +114,7 @@ const dlFile = downloads[0].file.split('/').pop() || downloads[0].file;
     class="card-preview-btn"
     data-quick-preview
     data-qp-dl={dlFile}
+    data-qp-dim={`${primary.width}×${primary.height}`}
     aria-label="Quick preview"
     title="Quick preview"
   >

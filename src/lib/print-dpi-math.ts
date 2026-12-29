@@ -101,6 +101,11 @@ const round2 = (n: number): number => Math.round(n * 100) / 100;
 const clampDim = (n: number, min = 1, max = 32768): number =>
   Math.max(min, Math.min(max, Math.round(Number.isFinite(n) ? n : min)));
 
+/** Unlike a canvas fallback, a manually entered pixel count must be usable as written. */
+export function isPrintPixelDimension(value: number): boolean {
+  return Number.isInteger(value) && value >= 64 && value <= 32768;
+}
+
 export function inchesToCm(inches: number): number {
   return round1(inches * INCH_TO_CM);
 }

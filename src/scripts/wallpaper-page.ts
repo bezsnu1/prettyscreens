@@ -1,5 +1,5 @@
 import { openPixelPreview } from './pixel-preview';
-import { fetchSearchIndex, safeHex, trackHit, type SearchIndexItem } from './shared';
+import { fetchSearchIndex, quickDownloadSize, safeHex, trackHit, type SearchIndexItem } from './shared';
 import { handleCrossOriginDownload } from './download-helper';
 import { BROWSED_SIZE_KEY, browsedSizeOption, resolveBrowsedSize } from '../lib/browsed-size';
 import { paintWithFilter } from '../lib/canvas-filter';
@@ -1070,7 +1070,7 @@ const renderCardHtml = (w: SearchIndexItem) => {
   const slugEnc = encodeURIComponent(w.slug);
   const safeThumb = sanitizeSafeUrl(w.thumb);
   const safeDl = w.dl ? (w.dl.includes('/') ? sanitizeSafeUrl(w.dl) : w.dl) : '';
-  const dlAttr = safeDl ? ` data-qp-dl="${escapeHtml(safeDl)}"` : '';
+  const dlAttr = safeDl ? ` data-qp-dl="${escapeHtml(safeDl)}" data-qp-dim="${escapeHtml(quickDownloadSize(w))}"` : '';
   return `<article class="card" style="background:${safeColor};--r:${rows}">
     <a class="card-link" href="/wallpaper/${slugEnc}/" aria-label="${escapeHtml(w.title)}">
       <img class="card-img is-loaded" src="${escapeHtml(safeThumb)}" alt="${escapeHtml(w.title)}" width="${pw}" height="${ph}" loading="lazy" decoding="async" />

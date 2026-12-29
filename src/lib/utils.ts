@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { getCollection } from 'astro:content';
+import { pickPrimaryImageDownload } from './image-seo';
 import { SITE } from '../site.config.mjs';
 import retiredList from '../data/retired.json';
 import retireQueueMd from '../../docs/RETIRE_QUEUE.md?raw';
@@ -75,8 +76,10 @@ export function getSearchIndexUrl(): Promise<string> {
     cachedSearchIndexUrl = getWallpapers().then((all) => {
       const fingerprint = all
         .map(
-          (w) =>
-            `${w.id}:${w.data.added.getTime()}:${w.data.title}:${w.data.description}:${w.data.category}:${w.data.color}:${w.data.tags.join(',')}:${w.data.excludeFromHome ? 1 : 0}`,
+          (w) => {
+            const dl = pickPrimaryImageDownload(w.data) ?? w.data.downloads[0];
+            return `${w.id}:${w.data.added.getTime()}:${w.data.title}:${w.data.description}:${w.data.category}:${w.data.color}:${w.data.tags.join(',')}:${w.data.excludeFromHome ? 1 : 0}:${dl.file}:${dl.width}x${dl.height}`;
+          },
         )
         .join('|');
       const v = createHash('sha256').update(`${all.length}:${fingerprint}`).digest('hex').slice(0, 10);

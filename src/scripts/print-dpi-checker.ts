@@ -3,6 +3,7 @@ import {
   computeMaxPrintSummary,
   evaluateAllPrintSizes,
   evaluateCustomPrintSize,
+  isPrintPixelDimension,
   type PrintEvaluation,
   type PrintFitMode,
   type PrintOrientationPref,
@@ -45,6 +46,7 @@ if (root) {
 
   const widthInEl = document.getElementById('pdc-img-w') as HTMLInputElement | null;
   const heightInEl = document.getElementById('pdc-img-h') as HTMLInputElement | null;
+  const pixelError = document.getElementById('pdc-pixel-error');
   const resPresetGroup = document.getElementById('pdc-res-presets');
   const fitGroup = document.getElementById('pdc-fit-group');
   const orientGroup = document.getElementById('pdc-orient-group');
@@ -307,7 +309,32 @@ if (root) {
     ctx.restore();
   };
 
+  let invalidPixels = false;
+  const setPixelValidity = (badWidth = false, badHeight = false) => {
+    invalidPixels = badWidth || badHeight;
+    widthInEl?.setAttribute('aria-invalid', String(badWidth));
+    heightInEl?.setAttribute('aria-invalid', String(badHeight));
+    const field = badWidth && badHeight ? 'width and height' : badWidth ? 'width' : 'height';
+    const error = invalidPixels ? 'Enter ' + field + ' in whole pixels from 64 to 32,768.' : '';
+    if (pixelError && pixelError.textContent !== error) pixelError.textContent = error;
+    if (customApplyBtn) customApplyBtn.disabled = invalidPixels;
+    if (canvas) canvas.setAttribute('aria-hidden', String(invalidPixels));
+    if (!invalidPixels) return;
+
+    scheduler.cancel();
+    canvas?.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+    if (sourceMetaEl) sourceMetaEl.textContent = 'Print preview unavailable';
+    if (tierNoteEl) tierNoteEl.textContent = '';
+    if (selectedDetailEl) selectedDetailEl.textContent = 'Correct the pixel dimensions to see print sizes and DPI.';
+    summaryGridEl?.replaceChildren();
+    matrixGridEl?.replaceChildren();
+    cropperLink?.removeAttribute('href');
+    cropperLink?.removeAttribute('title');
+    setStatus('');
+  };
+
   const renderAll = () => {
+    if (invalidPixels) return;
     const summary = computeMaxPrintSummary(imgW, imgH, { fitMode, orientationPref });
     const all = evaluateAllPrintSizes(imgW, imgH, { fitMode, orientationPref });
     const active = getActiveEvaluation(all);
@@ -443,6 +470,7 @@ if (root) {
       syncPickerPressed();
       if (widthInEl) widthInEl.value = String(imgW);
       if (heightInEl) heightInEl.value = String(imgH);
+      setPixelValidity();
       setStatus('100% browser calculation · Click any poster card below to preview exact crop and DPI.');
       scheduler.schedule();
     };
@@ -498,9 +526,14 @@ if (root) {
 
   // Pixel input & 4K/5K/8K preset controls
   const applyManualPixels = () => {
-    const w = sanitizePixelDimParam(widthInEl?.value || '', 0, 64, 32768);
-    const h = sanitizePixelDimParam(heightInEl?.value || '', 0, 64, 32768);
-    if (!w || !h) return;
+    // Typing supersedes any pending photo, even when the field is temporarily empty.
+    ++loadSeq;
+    cancelPendingImage();
+    const w = widthInEl?.valueAsNumber ?? NaN;
+    const h = heightInEl?.valueAsNumber ?? NaN;
+    setPixelValidity(!isPrintPixelDimension(w), !isPrintPixelDimension(h));
+    if (invalidPixels) return;
+    setStatus('Using custom pixel dimensions.');
     imgW = w;
     imgH = h;
     isCustomDimensionsOnly = true;
@@ -518,6 +551,9 @@ if (root) {
     const w = sanitizePixelDimParam(btn.dataset.pdcW || '', 0, 64, 32768);
     const h = sanitizePixelDimParam(btn.dataset.pdcH || '', 0, 64, 32768);
     if (!w || !h) return;
+    ++loadSeq;
+    cancelPendingImage();
+    setPixelValidity();
     imgW = w;
     imgH = h;
     isCustomDimensionsOnly = true;

@@ -26,12 +26,19 @@ export interface SearchIndexItem {
   family?: string;
   thumb: string;
   dl?: string;
+  dlSize?: [number, number];
   tier?: string | null;
   date?: string;
   excludeFromHome?: boolean;
   code?: boolean;
   /** Season page slugs (winter, christmas, …) the picture belongs to. */
   seasons?: string[];
+}
+
+/** The default JPG can be cropped differently from the gallery image. */
+export function quickDownloadSize(item: SearchIndexItem): string {
+  const [width, height] = item.dlSize ?? [item.width, item.height];
+  return `${width}×${height}`;
 }
 
 export interface DiscoverDownload {

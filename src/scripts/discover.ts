@@ -5,6 +5,8 @@ import {
   buildFeedOrder,
   createDefaultFilterState,
   createEmptyTasteProfile,
+  discoverUrl,
+  readDiscoverParams,
   DISCOVER_MOODS,
   reRankForYouTail,
   sanitizeTasteProfile,
@@ -16,7 +18,6 @@ import {
   type DiscoverTasteProfile,
 } from '../lib/discover-engine';
 import {
-  readHashOrSearchParams,
   releaseCanvas,
   revokePendingDownloadUrls,
   sanitizeDownloadFilename,
@@ -135,18 +136,7 @@ if (shell && feed) {
 
   const syncUrlParams = (slug?: string) => {
     try {
-      const url = new URL(window.location.href);
-      if (slug) url.searchParams.set('w', slug);
-      else url.searchParams.delete('w');
-      if (filters.collection) url.searchParams.set('collection', filters.collection);
-      else url.searchParams.delete('collection');
-      if (filters.tag) url.searchParams.set('tag', filters.tag);
-      else url.searchParams.delete('tag');
-      if (filters.mood !== 'all') url.searchParams.set('mood', filters.mood);
-      else url.searchParams.delete('mood');
-      if (filters.color) url.searchParams.set('color', filters.color);
-      else url.searchParams.delete('color');
-      history.replaceState(null, '', url);
+      history.replaceState(history.state, '', discoverUrl(location.href, filters, mode, slug));
     } catch {}
   };
 
@@ -187,7 +177,6 @@ if (shell && feed) {
     if (!hadAny) return;
     filters = createDefaultFilterState();
     syncFilterChrome();
-    syncUrlParams();
     reset();
     feed.focus({ preventScroll: true });
   };
@@ -208,7 +197,6 @@ if (shell && feed) {
     if (filters.mood === nextMood) return;
     filters.mood = nextMood;
     syncFilterChrome();
-    syncUrlParams();
     reset();
     feed.focus({ preventScroll: true });
   });
@@ -218,7 +206,6 @@ if (shell && feed) {
     if (!clean) return;
     filters.tag = filters.tag === clean ? '' : clean;
     syncFilterChrome();
-    syncUrlParams();
     reset();
     feed.focus({ preventScroll: true });
   };
@@ -228,7 +215,6 @@ if (shell && feed) {
     if (!clean) return;
     filters.color = filters.color === clean ? '' : clean;
     syncFilterChrome();
-    syncUrlParams();
     reset();
     feed.focus({ preventScroll: true });
   };
@@ -664,7 +650,7 @@ if (shell && feed) {
 
     const fitsDevice = !ssr?.orient || (ssr.orient === 'portrait') === isPhoneViewport();
     const hasFilter = filters.mood !== 'all' || Boolean(filters.collection || filters.tag || filters.color);
-    const keep = ssr && !startSlug && !excludeFirstSlug && fitsDevice && !hasFilter ? ssr : null;
+    const keep = ssr && mode === 'foryou' && !startSlug && !excludeFirstSlug && fitsDevice && !hasFilter ? ssr : null;
     ssr = null;
 
     order = computeOrder(startSlug || keep?.slug);
@@ -691,6 +677,7 @@ if (shell && feed) {
       });
       empty.querySelector('[data-empty-clear]')?.addEventListener('click', clearAllFilters);
       feed.appendChild(empty);
+      syncUrlParams();
       syncDesktopNav();
       return;
     }
@@ -1237,7 +1224,8 @@ if (shell && feed) {
       const slide = shareBtn.closest('.feed-slide');
       const slug = slide?.getAttribute('data-slug') || '';
       const title = slide?.querySelector('.feed-title')?.textContent || 'Wallpaper';
-      const url = new URL(`/discover/?w=${encodeURIComponent(slug)}`, window.location.origin).href;
+      // Share the current feed without passing on private query or tracking parameters.
+      const url = discoverUrl(location.origin + '/discover/', filters, mode, slug).href;
       try {
         if (navigator.share) {
           await navigator.share({ title, url });
@@ -1451,10 +1439,10 @@ if (shell && feed) {
         itemById.clear();
         for (const w of items) itemById.set(w.id, w);
 
-        const params = readHashOrSearchParams(window.location);
+        const params = readDiscoverParams(window.location);
         const orientParam = (params.get('orient') || '').toLowerCase().trim();
-        if (orientParam === 'portrait' || orientParam === 'landscape') {
-          mode = orientParam;
+        if (orientParam === 'portrait' || orientParam === 'landscape' || params.get('mode') === 'latest') {
+          mode = orientParam === 'portrait' || orientParam === 'landscape' ? orientParam : 'latest';
           shell.querySelectorAll<HTMLElement>('[data-mode]').forEach((x) => {
             x.setAttribute('aria-pressed', String(x.getAttribute('data-mode') === mode));
           });
@@ -1470,11 +1458,6 @@ if (shell && feed) {
         const moodParam = (params.get('mood') || '').toLowerCase().trim() as DiscoverMood;
         if (DISCOVER_MOODS.some((m) => m.id === moodParam && m.id !== 'all')) {
           filters.mood = moodParam;
-          toggleMoodStrip(true);
-        }
-        const catParam = (params.get('cat') || '').toLowerCase().trim() as DiscoverMood;
-        if (filters.mood === 'all' && catParam && DISCOVER_MOODS.some((m) => m.id === catParam && m.id !== 'all')) {
-          filters.mood = catParam;
           toggleMoodStrip(true);
         }
         const colorParam = (params.get('color') || '').toLowerCase().trim();

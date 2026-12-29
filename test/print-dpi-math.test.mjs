@@ -9,8 +9,17 @@ import {
   evaluateCustomPrintSize,
   evaluatePrintSize,
   inchesToCm,
+  isPrintPixelDimension,
   resolvePrintOrientation,
 } from '../src/lib/print-dpi-math.ts';
+
+test('Manual print dimensions reject missing, negative, fractional or out-of-range pixels without clamping', () => {
+  for (const n of [NaN, Infinity, -1, 0, 63, 64.5, 32769]) assert.equal(isPrintPixelDimension(n), false);
+  for (const n of [64, 2160, 3840, 32768]) assert.equal(isPrintPixelDimension(n), true);
+  const src = fs.readFileSync('src/scripts/print-dpi-checker.ts', 'utf8');
+  assert.match(src, /setPixelValidity\(!isPrintPixelDimension\(w\), !isPrintPixelDimension\(h\)\)/);
+  assert.match(src, /const renderAll = [^{]+\{\s*if \(invalidPixels\) return;/);
+});
 
 test('inchesToCm and cmToInches round-trip accurately', () => {
   assert.equal(inchesToCm(10), 25.4);

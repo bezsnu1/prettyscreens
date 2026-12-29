@@ -9,8 +9,46 @@ main:has(#search-results) {
   min-height: 100svh;
 }
 
-#search-results {
+.search-stage {
+  display: flow-root;
   min-height: 72svh;
+}
+#search-results:empty,
+#search-recent-wrap:not([hidden]) ~ #search-popular-wrap {
+  display: none;
+}
+
+#search-status,
+#search-related,
+#search-empty {
+  overflow-wrap: anywhere;
+}
+
+.search-suggestion-chips,
+.search-suggestion-chips .filter-pill,
+.search-ac-pill > span:first-child {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.search-suggestion-chips [data-recent-q],
+.search-ac-pill > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#search-recent-wrap {
+  flex-wrap: nowrap;
+}
+#search-recent-chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 3px;
+}
+#search-recent-chips > button {
+  flex: none;
 }
 
 .search-page-form {
@@ -109,6 +147,12 @@ main:has(#search-results) {
 
 .search-closest[hidden] {
   display: none;
+}
+
+.search-empty-actions .btn {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .search-empty-actions {
@@ -484,6 +528,7 @@ main:has(#search-results) {
 }
 
 @media (max-width: 640px) {
+  .search-status { min-height: 2lh; }
   /* One swipeable row of suggestions, so results start on the first screen. */
   .search-suggestions {
     flex-wrap: nowrap;
