@@ -144,7 +144,8 @@ const jsonLd = [
   .task-groups .tool-hub-card h2 {margin:0;font-size:1.05rem;font-weight:650;letter-spacing:-0.015em}
   .task-groups .tool-hub-card:hover{background:var(--surface-hover)}
   .task-groups .tool-hub-ic{color:var(--text);background:var(--bg)}
-  #find-tool { width:100%; min-height:48px; padding:0 1rem; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:14px; font:inherit; }
+  #find-tool { width:100%; min-height:48px; padding:0 1rem; background:var(--surface); color:var(--text); border:1px solid var(--input-border, var(--border-strong)); border-radius:14px; font:inherit; }
+  @media(max-width:900px),(pointer:coarse){#find-tool{font-size:16px}}
   .task-groups [hidden] {display:none!important;}
   #tool-count:empty {display:none}
 

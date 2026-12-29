@@ -376,6 +376,13 @@ html[data-screen-profile='phone'] .hero-links [data-hero-link='matching'] { orde
   .hero-search-icon { margin-left: 0.7rem; }
   .hero-search input { height: 44px; padding: 0 0.4rem; font-size: 1rem; }
   .hero .hero-search .btn { height: 44px; padding: 0 1.05rem; font-size: 0.92rem; }
+}
+@media (max-width: 340px) {
+  .hero-search-icon { margin-left: 0.48rem; }
+  .hero-search input { padding: 0 0.25rem; font-size: 16px; }
+  .hero .hero-search .btn { padding: 0 0.78rem; font-size: 0.85rem; }
+}
+@media (max-width: 720px) {
   .hero-suggest { max-height: 60vh; border-radius: 18px; }
   .hero-links {
     margin-top: 0.55rem;
@@ -820,8 +827,10 @@ html[data-home-screen='triple'] .home-gallery .grid[data-grid-container] { --c: 
     bottom: 8px;
     left: 8px;
     right: auto;
-    min-width: 36px;
-    min-height: 36px;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
   }
 }
 

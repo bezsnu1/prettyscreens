@@ -89,7 +89,8 @@ import { COMPARE_FORMATS } from '../lib/comparison';
     box-shadow: none;
   }
   label { min-width: 0; font-weight: 550; }
-  select { min-width: 0; flex: 1; background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border-strong); border-radius: .65rem; min-height: 42px; font: inherit; padding: 0 .4rem; text-overflow: ellipsis; }
+  select { min-width: 0; flex: 1; background: var(--bg-elevated); color: var(--text); border: 1px solid var(--input-border, var(--border-strong)); border-radius: .65rem; min-height: 42px; font: inherit; padding: 0 .4rem; text-overflow: ellipsis; }
+  @media (max-width: 900px), (pointer: coarse) { select { font-size: 16px; } }
   .compare-stage { background: var(--bg); border-radius: 12px; margin: .8rem 0 1rem; padding: .6rem; }
   .compare-frame {
     position: relative; margin: auto; width: min(100%, calc(50vh * var(--ratio, 1.7778)));
@@ -107,7 +108,7 @@ import { COMPARE_FORMATS } from '../lib/comparison';
   .compare-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
   .letter { display: grid; place-items: center; width: 30px; height: 30px; font-weight: 650; color: var(--brand-ink); background: var(--brand); border-radius: 50%; }
   .compare-info { margin: .4rem 0 0 2.45rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .compare-info a { font-weight: 600; }
+  .compare-info a { display: inline-flex; align-items: center; padding: 0.35rem 0; font-weight: 600; }
   .compare p { margin: .85rem 0 0; font-size: .83rem; }
   .compare p:empty { display: none; }
   @media (max-width: 760px) {

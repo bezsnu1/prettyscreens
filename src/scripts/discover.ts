@@ -693,9 +693,11 @@ if (shell && feed) {
       return;
     }
 
-    appendBatch();
-    const gen = ssrEl ? feed.querySelector<HTMLElement>('.feed-slide:not([data-ssr])') : null;
-    if (ssrEl && keep?.im && gen && gen.dataset.slug === keep.slug) {
+    const reuseSsr = Boolean(ssrEl && keep?.im && order[0]?.id === keep.slug);
+    if (!reuseSsr) {
+      ssrEl?.remove();
+      appendBatch();
+    } else if (ssrEl && keep?.im) {
       keep.im.dataset.src = keep.im.currentSrc || keep.im.getAttribute('src') || '';
       keep.im.dataset.loaded = '1';
       keep.im.classList.add('is-ready');
@@ -704,15 +706,18 @@ if (shell && feed) {
         bg.dataset.src = bg.currentSrc || bg.getAttribute('src') || '';
         bg.dataset.loaded = '1';
       }
-      ssrEl.querySelector('.feed-meta')?.remove();
-      gen.querySelectorAll('.feed-meta, .feed-rail').forEach((n) => ssrEl.appendChild(n));
+      const firstItem = order[0];
+      if (!ssrEl.querySelector('.feed-rail')) {
+        const railTmp = document.createElement('div');
+        railTmp.innerHTML = actionRailHtml(firstItem, bestDownload(firstItem));
+        const railEl = railTmp.firstElementChild;
+        if (railEl) ssrEl.appendChild(railEl);
+      }
       ssrEl.removeAttribute('data-ssr');
       ssrEl.removeAttribute('data-ssr-hide');
-      io?.unobserve(gen);
-      gen.remove();
+      rendered = 1;
+      appendBatch();
       window.dispatchEvent(new Event('wh-saved-updated'));
-    } else {
-      ssrEl?.remove();
     }
 
     if (order[0]) {

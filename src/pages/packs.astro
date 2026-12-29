@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import '../styles/filter-bar.css';
 import HubFaq from '../components/HubFaq.astro';
 import { getBrowseWallpapers, img } from '../lib/utils';
 import { resolveSetupPacks } from '../lib/setup-packs';
@@ -353,6 +354,7 @@ const jsonLd = [
   .pack-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .pack-pill { font-size: 0.72rem; font-weight: 600; padding: 0.22rem 0.6rem; border-radius: 999px; background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text); }
   .pack-pill--oled { color: #a7f3d0; background: rgba(6, 78, 59, 0.55); border-color: rgba(52, 211, 153, 0.4); }
+  :global([data-theme='light']) .pack-pill--oled { color: #065f46; background: #d1fae5; border-color: #6ee7b7; }
   .pack-pill--muted { color: var(--muted); }
   .pack-body h2 { margin: 0; font-size: 1.2rem; }
   .pack-desc { margin: 0; font-size: 0.9rem; line-height: 1.5; }

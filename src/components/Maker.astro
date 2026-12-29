@@ -560,13 +560,13 @@ const MOBILE_SIZES = [
         </div>
 
         <div class="mk-two">
-          <label class="mk-field">
+          <label class="mk-field" for="mk-dim">
             <span class="mk-slider-head"><span>Darker picture</span><output id="mk-dim-out">25%</output></span>
-            <input type="range" name="dim" min="0" max="80" value="25" />
+            <input type="range" id="mk-dim" name="dim" min="0" max="80" value="25" />
           </label>
-          <label class="mk-field">
+          <label class="mk-field" for="mk-blur">
             <span class="mk-slider-head"><span>Soft focus</span><output id="mk-blur-out">0</output></span>
-            <input type="range" name="blur" min="0" max="24" value="0" />
+            <input type="range" id="mk-blur" name="blur" min="0" max="24" value="0" />
           </label>
         </div>
 
@@ -576,13 +576,13 @@ const MOBILE_SIZES = [
             <svg class="mk-chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 6 8 10 12 6" /></svg>
           </summary>
           <div class="mk-two mk-finetune-body">
-            <label class="mk-field">
+            <label class="mk-field" for="mk-vig">
               <span class="mk-slider-head"><span>Vignette</span><output id="mk-vig-out">0%</output></span>
-              <input type="range" name="vig" min="0" max="80" value="0" />
+              <input type="range" id="mk-vig" name="vig" min="0" max="80" value="0" />
             </label>
-            <label class="mk-field">
+            <label class="mk-field" for="mk-grain">
               <span class="mk-slider-head"><span>Film grain</span><output id="mk-grain-out">0%</output></span>
-              <input type="range" name="grain" min="0" max="60" value="0" />
+              <input type="range" id="mk-grain" name="grain" min="0" max="60" value="0" />
             </label>
             <label class="mk-field">
               <span class="mk-slider-head"><span>Contrast</span><output id="mk-contrast-out">100%</output></span>
@@ -632,8 +632,8 @@ const MOBILE_SIZES = [
   .mk-stage { display: grid; gap: 0.8rem; justify-items: center; min-width: 0; }
   .mk-inspector { display: grid; gap: 0.75rem; min-width: 0; }
 
-  .mk-toolbar { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.45rem .6rem;width:100% }
-  .mk-tool-right { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-left: auto; }
+  .mk-toolbar { display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:.45rem .6rem;width:100%;min-height:44px }
+  .mk-tool-right { display: flex; flex-wrap: nowrap; align-items: center; gap: 0.35rem; margin-left: auto; flex-shrink: 0; min-height: 36px; }
   .mk-mockup-seg { flex: 0 1 auto; }
   .mk-mockup-seg button { padding-inline: 0.72rem; min-height: 34px; font-size: 0.8rem; white-space: nowrap; }
   .mk-pill-btn {
@@ -818,7 +818,7 @@ const MOBILE_SIZES = [
   .mk-photo-tools { display: grid; gap: 0.5rem; margin-bottom: 0.65rem; }
   .mk-search {
     width: 100%; min-height: 40px; padding: 0.45rem 0.85rem; border-radius: 999px;
-    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    border: 1px solid var(--input-border, var(--border-strong)); background: var(--bg); color: var(--text);
     font: inherit; font-size: 0.88rem; box-sizing: border-box;
   }
   .mk-search:focus-visible { border-color: var(--brand, #0071e3); outline: 2px solid var(--brand, #0071e3); outline-offset: 2px; }
@@ -865,9 +865,12 @@ const MOBILE_SIZES = [
   /* Inputs & sliders */
   .mk-card textarea, .mk-field input:not([type='range']):not([type='color']) {
     width: 100%; min-height: 42px; padding: 0.55rem 0.8rem; border-radius: 12px;
-    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    border: 1px solid var(--input-border, var(--border-strong)); background: var(--bg); color: var(--text);
     font: inherit; font-size: 0.92rem; box-sizing: border-box;
     transition: border-color 0.16s var(--ease);
+  }
+  @media (max-width: 900px), (pointer: coarse) {
+    .mk-card textarea, .mk-field input:not([type='range']):not([type='color']) { font-size: 16px; }
   }
   .mk-card textarea:focus-visible, .mk-field input:not([type='range']):not([type='color']):focus-visible { border-color: var(--brand, #0071e3); outline: 2px solid var(--brand, #0071e3); outline-offset: 2px; }
   .mk-card textarea { resize: vertical; line-height: 1.4; }
@@ -1028,20 +1031,22 @@ const MOBILE_SIZES = [
   .mk-drop-active { outline: 2px dashed var(--brand); }
   #mk-fit-native { display:block; margin-top:.4rem; }
   #mk-fit-native[hidden] {display:none;}
-  #mk-photo-type, .mk-status:empty { display: none; }
+  #mk-photo-type { display: none; }
+  .mk-status { min-height: 1.35em; }
   .mk-status[data-error] { color: var(--text); font-weight: 600; }
   @media(max-width:959px) {
     .mk { gap: 1rem; }
     .mk-stage { gap: .32rem; }
+    .mk-stage .mk-canvas-wrap { min-height: calc(33svh + 20px); }
     .mk-canvas { max-height: 33svh; }
     .mk-toolbar { gap: .15rem; }
-    .mk-upload { font-size: .78rem; padding: 0 .5rem; }
-    .mk-tool-right { gap: .1rem; }
-    .mk-out-badge { font-size: .72rem; padding: 0 .35rem; }
+    .mk-upload { font-size: .78rem; padding: 0 .5rem; white-space: nowrap; }
+    .mk-tool-right { gap: .15rem; }
+    .mk-out-badge { font-size: .72rem; padding: 0 .4rem; }
     .mk-stage .mk-status { font-size: .75rem; }
     .mk-photo-tools { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.4rem; }
     .mk-photo-tools .mk-chip-row {display:none;}
-    #mk-photo-type { display:block; font:inherit; font-size:.88rem; padding:0 .45rem; color:var(--text); background:var(--surface); border-radius:12px; border:1px solid var(--border); }
+    #mk-photo-type { display:block; font:inherit; font-size:16px; padding:0 .45rem; color:var(--text); background:var(--surface); border-radius:12px; border:1px solid var(--input-border, var(--border-strong)); min-height:40px; }
     .mk-photo-tools .mk-search { min-width:0; font-size:16px; }
     .mk .mk-status { max-width:100%; }
     .mk-stage .mk-view-settings:not([open]) summary {padding:.1rem;}

@@ -275,11 +275,24 @@ document.addEventListener('click', (e) => {
 });
 
 // Theme toggle
+const syncThemeButtons = (theme: 'light' | 'dark') => {
+  const isLight = theme === 'light';
+  const label = isLight ? 'Switch to dark theme' : 'Switch to light theme';
+  for (const id of ['theme-toggle', 'footer-theme-toggle']) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    el.setAttribute('aria-pressed', String(isLight));
+    el.setAttribute('aria-label', label);
+    el.setAttribute('title', label);
+  }
+};
+
 const applyTheme = (next: 'light' | 'dark') => {
   const commit = () => {
     document.documentElement.setAttribute('data-theme', next);
     const meta = document.getElementById('meta-theme-color');
     if (meta) meta.setAttribute('content', next === 'light' ? '#ffffff' : '#141416');
+    syncThemeButtons(next);
     try {
       localStorage.setItem('wh_theme_v1', next);
     } catch {}
@@ -305,6 +318,8 @@ const applyTheme = (next: 'light' | 'dark') => {
   }
   commit();
 };
+
+syncThemeButtons(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
 
 const toggleTheme = () => {
   const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';

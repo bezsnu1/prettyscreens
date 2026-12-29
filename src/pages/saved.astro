@@ -58,7 +58,7 @@ const searchIndexUrl = await getSearchIndexUrl();
     </div>
     <div class="filter-group" style="flex:1;min-width:170px;">
       <label class="sr-only" for="saved-search-input">Search saved wallpapers</label>
-      <input id="saved-search-input" type="search" placeholder="Filter saved…" style="width:100%;max-width:240px;min-height:38px;padding:0.35rem 0.75rem;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;font-size:0.82rem;" />
+      <input id="saved-search-input" class="saved-search-input" type="search" placeholder="Filter saved…" />
     </div>
     <div class="filter-group" id="saved-folder-bar" role="group" aria-label="Saved folders">
       <span class="filter-label">Folders</span>
@@ -70,6 +70,7 @@ const searchIndexUrl = await getSearchIndexUrl();
 
   <p class="muted" id="saved-status" aria-live="polite">Loading your saved wallpapers…</p>
 
+  <div class="saved-stage">
   <div class="grid" id="saved-grid">
     <div class="wh-skel" aria-hidden="true"></div>
     <div class="wh-skel" aria-hidden="true"></div>
@@ -94,6 +95,7 @@ const searchIndexUrl = await getSearchIndexUrl();
     <h2 style="margin-top:1.5rem;width:100%;text-align:left;">Suggested wallpapers</h2>
     <div class="grid" id="saved-suggested" style="width:100%;text-align:left;"></div>
   </div>
+  </div>
 
   <details id="saved-matches" hidden>
     <summary>Find similar wallpapers</summary>
@@ -114,8 +116,26 @@ const searchIndexUrl = await getSearchIndexUrl();
   </script>
 
   <style>
-    /* Keep the footer below the viewport while the local collection loads. */
-    :global(main:has(#saved-grid)) { min-height: calc(100svh - var(--header-h)); }
+    /* Keep the footer below the viewport while the local collection loads (CLS = 0). */
+    :global(main:has(#saved-grid)) { min-height: 100svh; }
+    .saved-stage { min-height: 70svh; }
+    #saved-status { min-height: 1.5em; }
+    #saved-grid:empty { display: none; }
+    .saved-search-input {
+      width: 100%;
+      max-width: 240px;
+      min-height: 38px;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--input-border, var(--border-strong));
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.85rem;
+    }
+    @media (max-width: 900px), (pointer: coarse) {
+      .saved-search-input { font-size: 16px; min-height: 44px; }
+    }
     .shared-list-banner {
       padding: 0.9rem 1.1rem;
       border: 1px solid var(--border);

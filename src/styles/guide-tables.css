@@ -41,11 +41,22 @@
 }
 
 @media (max-width: 640px) {
+  .res-table-wrap {
+    background:
+      linear-gradient(to right, var(--bg-elevated) 28%, transparent) left center / 24px 100% no-repeat local,
+      linear-gradient(to left, var(--bg-elevated) 28%, transparent) right center / 24px 100% no-repeat local,
+      radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.28), transparent) right center / 14px 100% no-repeat scroll,
+      var(--bg-elevated);
+  }
   .res-table th,
   .res-table td {
     padding: 0.58rem 0.7rem;
     font-size: 0.84rem;
   }
+}
+
+.guide-article {
+  padding-bottom: 3.5rem;
 }
 
 .res-table th,
@@ -69,4 +80,5 @@
 .res-table code {
   font-family: var(--font-mono);
   font-size: 0.82rem;
+  white-space: nowrap;
 }

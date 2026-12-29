@@ -14,7 +14,8 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 15px/1.6 var(--font-sans);
+  font: 15px/1.58 var(--font-sans);
+  font-feature-settings: 'cv11', 'ss01';
   letter-spacing: -0.011em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -32,13 +33,15 @@ a:hover {
   opacity: 0.85;
 }
 
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible {
-  outline: 2px solid var(--text);
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand-link);
   outline-offset: 2px;
   border-radius: 6px;
+}
+
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 
 img {
@@ -47,9 +50,7 @@ img {
 }
 
 h1, h2, h3 {
-  letter-spacing: -0.025em;
   color: var(--text);
-  font-weight: 650;
   /* No lone words on the last line of a heading. */
   text-wrap: balance;
 }
@@ -62,15 +63,25 @@ p, li, dd, figcaption {
 .nowrap { white-space: nowrap; }
 
 h1 {
-  font-size: clamp(1.85rem, 3.4vw, 2.75rem);
-  line-height: 1.08;
+  font-family: var(--font-display);
+  font-weight: 650;
+  letter-spacing: -0.048em;
+  font-size: clamp(2rem, 3.6vw, 2.85rem);
+  line-height: 1.05;
   margin: 1.4rem 0 0.65rem;
 }
 
 h2 {
-  font-size: clamp(1.2rem, 1.9vw, 1.45rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  font-size: clamp(1.15rem, 1.65vw, 1.35rem);
   line-height: 1.2;
   margin: 2.25rem 0 1rem;
+}
+
+h3 {
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .wrap {

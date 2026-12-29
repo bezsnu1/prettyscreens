@@ -349,8 +349,9 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
             type="button"
             class="icon-btn theme-toggle"
             id="theme-toggle"
-            aria-label="Switch color theme"
-            title="Switch light / dark theme"
+            aria-pressed="false"
+            aria-label="Switch to light theme"
+            title="Switch to light theme"
           >
             <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="4.1" />
@@ -409,14 +410,14 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
     </div>
 
     {Astro.slots.has('hero') ? (
-      <main id="main-content">
+      <main id="main-content" tabindex="-1">
         <slot name="hero" />
         <div class="wrap">
           <slot />
         </div>
       </main>
     ) : (
-      <main id="main-content" class="wrap">
+      <main id="main-content" class="wrap" tabindex="-1">
         <slot />
       </main>
     )}
@@ -466,7 +467,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
             <a href="/rss.xml">RSS</a>
             {SITE.newsletterUrl && <a href={SITE.newsletterUrl} target="_blank" rel="noopener noreferrer">Newsletter</a>}
             {SITE.supportUrl && <a href={SITE.supportUrl} target="_blank" rel="noopener noreferrer">Support us</a>}
-            <button type="button" class="footer-kbd-btn" id="footer-theme-toggle">Theme</button>
+            <button type="button" class="footer-kbd-btn" id="footer-theme-toggle" aria-pressed="false" aria-label="Switch to light theme">Theme</button>
             <button type="button" class="footer-kbd-btn" id="open-shortcuts-btn">Shortcuts (?)</button>
           </nav>
         </div>

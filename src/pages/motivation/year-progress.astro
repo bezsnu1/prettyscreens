@@ -406,8 +406,9 @@ const THEMES = [
   .yp-controls fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 0.6rem; min-width: 0; }
   .yp-controls legend { font-size: 0.76rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
   .yp-field { display: grid; gap: 0.3rem; font-size: 0.85rem; color: var(--muted); }
-  .yp-field input, .yp-field select { height: 44px; padding: 0 0.85rem; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: 0.95rem; transition: border-color 0.18s var(--ease); }
-  .yp-field input:focus, .yp-field select:focus { border-color: var(--brand, #0071e3); outline: none; }
+  .yp-field input, .yp-field select { height: 44px; padding: 0 0.85rem; border-radius: 12px; border: 1px solid var(--input-border, var(--border-strong)); background: var(--bg); color: var(--text); font: inherit; font-size: 0.95rem; transition: border-color 0.18s var(--ease); }
+  .yp-field input:focus-visible, .yp-field select:focus-visible { border-color: var(--brand-link); outline: 2px solid var(--brand-link); outline-offset: 2px; }
+  @media (max-width: 900px), (pointer: coarse) { .yp-field input, .yp-field select { font-size: 16px; } }
   .yp-check { display: flex; align-items: center; gap: 0.55rem; min-height: 44px; font-size: 0.95rem; }
   .yp-check input { width: 20px; height: 20px; accent-color: var(--brand, #0071e3); }
   .yp-themes { display: flex; gap: 0.6rem; flex-wrap: wrap; }

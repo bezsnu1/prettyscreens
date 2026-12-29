@@ -1,63 +1,19 @@
-/* Clean Apple accent highlights */
-.logo-svg {
-  color: var(--text);
-}
-
-.site-nav a.active {
-  color: var(--text);
-  background: var(--accent-soft);
-}
-
-.mobile-tabbar a.is-active {
-  color: var(--brand-link);
-}
-
-.nav-badge,
-.tabbar-badge {
-  background: var(--brand);
-  color: var(--brand-ink);
-}
-
-
-
-
-
-.save-btn.is-saved,
-.card-save-btn.is-saved {
+/* Shared interactive chrome: save state, toast, shortcuts modal, guides, ads, chip rails */
+.save-btn.is-saved {
   background: var(--brand);
   border-color: var(--brand);
   color: var(--brand-ink);
 }
 
-.btn:not(.secondary) {
-  background: var(--brand);
-  color: var(--brand-ink);
-}
-
-/* Interactive Spotlight Switcher */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* Visual Collections Showcase Strip */
-
-
-/* Active collection chip & Recently Viewed section */
 .chips a.is-current-chip {
   background: var(--brand);
   border-color: var(--brand);
   color: var(--brand-ink);
   font-weight: 700;
+}
+
+.chips a.is-current-chip .muted {
+  color: inherit;
 }
 
 .recent-section {
@@ -84,10 +40,11 @@
   border: 1px solid var(--border-strong);
   color: var(--text);
   font-size: 0.85rem;
-  font-weight: 550;
+  font-weight: 500;
   box-shadow: var(--shadow-glass);
   opacity: 0;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
   transition: opacity 0.2s var(--ease), transform 0.22s var(--ease);
   white-space: nowrap;
 }
@@ -107,30 +64,7 @@
   }
 }
 
-/* New badge on cards (C8) */
-
-
-
-
-/* Wallpaper of the Day / Today's pick (C1) */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* Keyboard shortcuts modal & footer button (C5) */
+/* Keyboard shortcuts modal & footer button */
 .footer-kbd-btn {
   border: 0;
   background: transparent;
@@ -221,8 +155,7 @@
   color: var(--text);
 }
 
-/* Guides, Resolution Table & Device Copy (B2, B3, B10) */
-
+/* Guides & Device Copy */
 .guide-article ol,
 .guide-article ul {
   padding-left: 1.35rem;
@@ -238,8 +171,10 @@
   border-top: 1px solid var(--border);
 }
 
-/* Named Ad Placements (F1) */
+/* Named Ad Placements */
 .ad {
+  margin: 1.5rem 0;
+  min-height: 90px;
   max-width: 100%;
   overflow: hidden;
 }
@@ -292,67 +227,6 @@
 
 .ad-below-download {
   margin: 1rem 0;
-}
-
-
-/* Minimal gallery sort bar & collapsible filter drawer */
-.fbar-wrap { margin: 0.35rem 0 1.15rem; }
-.fbar-wrap.is-sticky { position: sticky; top: calc(var(--header-h, 60px) + env(safe-area-inset-top, 0px)); z-index: 30; margin: 0 0 0.85rem; padding: 0.55rem 0; background: var(--header-bg); backdrop-filter: saturate(180%) blur(18px); border-bottom: 1px solid var(--border); }
-.fbar-wrap.is-sticky .fbar-drawer { max-height: calc(100dvh - 140px); overflow-y: auto; }
-.fbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; }
-.fbar-lead { display: inline-flex; align-items: center; gap: 0.5rem; }
-.fbar-sort { display: inline-flex; align-items: center; height: 36px; padding: 3px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); gap: 2px; }
-.fbar-sort .fbar-btn { min-height: 28px; height: 28px; padding: 0 0.78rem; border: 1px solid transparent; background: transparent; font-size: 0.83rem; font-weight: 500; color: var(--muted); }
-.fbar-sort .fbar-btn:hover { color: var(--text); background: transparent; }
-.fbar-sort .fbar-btn[aria-pressed='true'] { background: var(--surface-hover); color: var(--text); border-color: var(--border-strong); font-weight: 600; }
-.fbar-btn { min-height: 36px; height: 36px; padding: 0 0.85rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 0.84rem; font-weight: 550; cursor: pointer; white-space: nowrap; transition: transform 0.16s var(--ease), background-color 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease); }
-.fbar-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
-.fbar-btn[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
-.fbar-toggle { display: inline-flex; align-items: center; gap: 0.42rem; }
-.fbar-toggle[aria-expanded='true'], .fbar-toggle.has-filters { border-color: var(--border-strong); background: var(--surface-hover); }
-.fbar-toggle svg, .fbar-random svg { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.78; transition: opacity 0.16s var(--ease); }
-.fbar-toggle:hover svg, .fbar-toggle[aria-expanded='true'] svg, .fbar-toggle.has-filters svg, .fbar-random:hover svg { opacity: 1; }
-.fbar-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--brand); color: var(--brand-ink); font-size: 0.72rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
-.fbar-badge[hidden] { display: none; }
-.fbar-clear { min-height: 36px; padding: 0 0.55rem; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-.fbar-clear:hover { color: var(--text); }
-.fbar-clear[hidden] { display: none; }
-.fbar-random { display: inline-flex; align-items: center; gap: 0.42rem; }
-.fbar-random.is-loading { opacity: 0.6; pointer-events: none; }
-@media (max-width: 640px) { .fbar-sort .fbar-sort-size { display: none; } .fbar-random { width: 36px; min-width: 36px; padding: 0; justify-content: center; } .fbar-random span { display: none; } }
-.fbar-count { margin-left: auto; font-size: 0.84rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.fbar-drawer { margin-top: 0.7rem; padding: 0.95rem 1.05rem; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--glass-bg); backdrop-filter: saturate(180%) blur(20px); box-shadow: var(--shadow-glass); animation: appleReveal 0.22s var(--ease); }
-.fbar-drawer[hidden] { display: none; }
-.fbar-drawer-grid { display: flex; flex-direction: column; gap: 0.75rem; }
-.fbar-drawer-row { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 0.5rem 0.75rem; }
-.fbar-drawer-row[hidden] { display: none; }
-.fbar-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-.fbar-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.38rem; min-width: 0; }
-.fbar-drawer .fbar-btn { min-height: 34px; padding: 0 0.76rem; font-size: 0.83rem; font-weight: 500; border-color: var(--border); background: var(--bg-elevated); }
-.fbar-drawer .fbar-btn[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
-.fbar-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border-strong); background: var(--dot); cursor: pointer; padding: 0; flex: 0 0 auto; transition: transform 0.14s var(--ease); }
-.fbar-dot:hover { transform: scale(1.08); }
-.fbar-dot[aria-pressed='true'] { outline: 2px solid var(--text); outline-offset: 2px; }
-.fbar-hex-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0.38rem; }
-.fbar-hex-input-box { display: inline-flex; align-items: center; gap: 0.32rem; height: 34px; padding: 0 0.55rem 0 0.3rem; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-elevated); }
-.fbar-hex-input-box input[type='color'] { width: 22px; height: 22px; border: 0; padding: 0; border-radius: 50%; background: transparent; cursor: pointer; }
-.fbar-hex-input-box input[type='text'] { width: 72px; border: 0; background: transparent; color: var(--text); font: 600 0.8rem var(--font-mono); text-transform: uppercase; outline: none; }
-.fbar-hex-chip { display: inline-flex; align-items: center; gap: 0.34rem; }
-.fbar-hex-chip i { width: 11px; height: 11px; border-radius: 50%; background: var(--dot); border: 1px solid rgba(255,255,255,0.28); flex-shrink: 0; }
-.fbar-drawer-foot { margin-top: 0.75rem; padding-top: 0.65rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
-.fbar-drawer-foot[hidden] { display: none; }
-@media (max-width: 640px) {
-  .fbar { gap: 0.45rem; }
-  .fbar-sort { height: auto; }
-  .fbar-sort .fbar-btn { min-height: 36px; height: auto; padding: 0 0.72rem; }
-  .fbar-btn { min-height: 40px; height: auto; padding: 0 0.78rem; }
-  .fbar-clear { min-height: 40px; }
-  .fbar-count { flex: 1 0 100%; margin-left: 0; font-size: 0.8rem; }
-  .fbar-drawer { padding: 0.8rem; }
-  .fbar-drawer-row { grid-template-columns: 1fr; align-items: flex-start; gap: 0.4rem; }
-  .fbar-drawer .fbar-btn { min-height: 40px; padding: 0 0.8rem; }
-  .fbar-dot { position: relative; width: 34px; height: 34px; }
-  .fbar-dot::after { content: ''; position: absolute; inset: -5px; }
 }
 
 /* One scrollable row of sibling chips (collection pages) so the grid stays above the fold */

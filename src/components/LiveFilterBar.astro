@@ -42,7 +42,8 @@ const { counts, links = false } = Astro.props;
   .lfb-chip {border:0; border-radius:12px; background:transparent; color:var(--muted); font:inherit; font-size:.94rem; font-weight:550; padding:0 1rem; min-height:42px; cursor:pointer}
   .lfb-chip:hover {background:var(--surface);color:var(--text)}
   .lfb-chip[aria-pressed=true] {background:var(--text);color:var(--bg)}
-  #home-format {display:none;color:var(--text);border:1px solid var(--border-strong);background:var(--bg-elevated);font:inherit;font-size:.88rem;font-weight:600;min-height:44px;border-radius:12px;padding:0 .6rem;width:100%;max-width:175px}
+  #home-format {display:none;color:var(--text);border:1px solid var(--input-border, var(--border-strong));background:var(--bg-elevated);font:inherit;font-size:.88rem;font-weight:600;min-height:44px;border-radius:12px;padding:0 .6rem;width:100%;max-width:175px}
   .screen-links a {color:var(--brand-link);font-size:.875rem;display:inline-block;padding:.45rem .8rem .45rem 0}
-  @media(max-width:900px){#home-device-bar{display:none} #home-format{display:block}}
+  @media(max-width:900px){#home-device-bar{display:none} #home-format{display:block;font-size:16px}}
+  @media(pointer:coarse){#home-format{font-size:16px}}
 </style>

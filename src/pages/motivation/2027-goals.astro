@@ -538,8 +538,9 @@ const jsonLd = [
   .gl-controls fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 0.5rem; min-width: 0; }
   .gl-controls legend { font-size: 0.76rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
   .gl-field { display: grid; gap: 0.3rem; font-size: 0.85rem; color: var(--muted); min-width: 0; }
-  .gl-field input, .gl-field select { width: 100%; min-width: 0; height: 44px; padding: 0 0.85rem; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: 0.95rem; transition: border-color 0.18s var(--ease); }
-  .gl-field input:focus, .gl-field select:focus { border-color: var(--brand, #0071e3); outline: none; }
+  .gl-field input, .gl-field select { width: 100%; min-width: 0; height: 44px; padding: 0 0.85rem; border-radius: 12px; border: 1px solid var(--input-border, var(--border-strong)); background: var(--bg); color: var(--text); font: inherit; font-size: 0.95rem; transition: border-color 0.18s var(--ease); }
+  .gl-field input:focus-visible, .gl-field select:focus-visible { border-color: var(--brand-link); outline: 2px solid var(--brand-link); outline-offset: 2px; }
+  @media (max-width: 900px), (pointer: coarse) { .gl-field input, .gl-field select { font-size: 16px; } }
   .gl-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .gl-bgs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .gl-bg { width: 48px; height: 48px; padding: 0; border-radius: 12px; border: 2px solid var(--border); overflow: hidden; cursor: pointer; outline-offset: 2px; transition: border-color 0.18s var(--ease), transform 0.18s var(--ease); }

@@ -22,7 +22,14 @@ const SCREEN_STORAGE_KEY = 'wh_screen_profile_v1';
 
 // Suggestions under the big search box: the engine and its index load when the visitor first enters it.
 {
-  const box = document.getElementById('hero-search-input');
+  const box = document.getElementById('hero-search-input') as HTMLInputElement | null;
+  if (box) {
+    const syncHeroPlaceholder = () => {
+      box.placeholder = window.innerWidth <= 340 ? '4K, cars, dark…' : 'Try “4K” or “cars”';
+    };
+    syncHeroPlaceholder();
+    window.addEventListener('resize', syncHeroPlaceholder, { passive: true });
+  }
   const load = () => void import('./hero-suggest').catch(() => {});
   if (box && document.activeElement === box) load();
   else box?.addEventListener('focus', load, { once: true });

@@ -97,6 +97,9 @@
 }
 
 .wh-skel {
+  break-inside: avoid;
+  margin-bottom: 10px;
+  min-height: 160px;
   aspect-ratio: 16 / 10;
   border-radius: 12px;
   background: linear-gradient(90deg, var(--bg-elevated) 25%, var(--border) 50%, var(--bg-elevated) 75%);

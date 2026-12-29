@@ -32,12 +32,14 @@
    order reads left to right and the best cards sit in the top row. Dense flow fills holes. */
 .grid-box {
   container-type: inline-size;
+  overflow-anchor: auto;
 }
 
 .grid[data-grid-container] {
   --c: 4;
   --g: 14px;
   --k: 11;
+  columns: auto;
   display: grid;
   grid-auto-flow: row dense;
   grid-template-columns: repeat(var(--c), minmax(0, 1fr));
@@ -49,6 +51,8 @@
 .grid[data-grid-container] .grid-ad {
   grid-row: span calc(var(--r, 150) + var(--k));
   margin-bottom: var(--g);
+  min-height: 0;
+  contain: layout style;
 }
 
 .grid[data-grid-container] .card-link,
@@ -105,8 +109,6 @@
   background: var(--surface);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-card);
-  /* No content-visibility here: off-screen cards would take a placeholder height, so the CSS
-     columns would re-balance while scrolling and grid.ts could not even out the column ends. */
   transition: box-shadow 0.28s var(--ease), border-color 0.24s var(--ease);
 }
 
@@ -173,6 +175,26 @@ html[data-home-screen='triple'] [data-device-default='1']:not([data-grid-init='1
   transform: scale(1.028);
 }
 
+.card-badges,
+.card-save-btn,
+.card-preview-btn,
+.card-overlay {
+  opacity: 0;
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.card:hover .card-badges,
+.card:hover .card-save-btn,
+.card:hover .card-preview-btn,
+.card:hover .card-overlay,
+.card:focus-within .card-badges,
+.card:focus-within .card-save-btn,
+.card:focus-within .card-preview-btn,
+.card:focus-within .card-overlay,
+.card-save-btn.is-saved {
+  opacity: 1;
+}
+
 .card-badges {
   position: absolute;
   top: 9px;
@@ -191,18 +213,14 @@ html[data-home-screen='triple'] [data-device-default='1']:not([data-grid-init='1
   height: 22px;
   padding: 0 7px;
   border-radius: 999px;
-  font-family: var(--font-sans);
   font-size: 0.68rem;
   font-weight: 600;
-  letter-spacing: 0.01em;
   color: var(--badge-text);
   background: var(--badge-bg);
   border: 1px solid rgba(255, 255, 255, 0.14);
   backdrop-filter: saturate(180%) blur(12px);
 }
 .badge-oled { color: #a7f3d0; background: rgba(6, 78, 59, 0.78); border-color: rgba(52, 211, 153, 0.42); }
-
-
 
 .card-save-btn {
   position: absolute;
@@ -220,7 +238,6 @@ html[data-home-screen='triple'] [data-device-default='1']:not([data-grid-init='1
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  opacity: 0;
   transform: scale(0.94);
   transition: opacity 0.18s var(--ease), transform 0.18s var(--ease), background-color 0.18s var(--ease);
 }
@@ -228,7 +245,6 @@ html[data-home-screen='triple'] [data-device-default='1']:not([data-grid-init='1
 .card:hover .card-save-btn,
 .card:focus-within .card-save-btn,
 .card-save-btn.is-saved {
-  opacity: 1;
   transform: scale(1);
 }
 
@@ -237,22 +253,13 @@ html[data-home-screen='triple'] [data-device-default='1']:not([data-grid-init='1
 }
 
 .card-save-btn.is-saved {
-  background: #ffffff;
-  color: #0a0a0a;
-  border-color: #ffffff;
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--brand-ink);
 }
 
 .card-save-btn.is-saved svg {
   fill: currentColor;
-}
-
-@media (hover: none) {
-  .card-save-btn {
-    opacity: 0.92;
-    transform: none;
-    width: 30px;
-    height: 30px;
-  }
 }
 
 .card-overlay {
@@ -262,10 +269,8 @@ html[data-home-screen='triple'] [data-device-default='1']:not([data-grid-init='1
   display: flex;
   flex-direction: column;
   gap: 0.12rem;
-  background: linear-gradient(to top, rgba(8, 8, 8, 0.88) 0%, rgba(8, 8, 8, 0.42) 55%, transparent 100%);
-  opacity: 0;
+  background: linear-gradient(to top, rgba(6, 6, 8, 0.92) 0%, rgba(6, 6, 8, 0.56) 58%, transparent 100%);
   transform: translateY(4px);
-  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
 }
 
 .card-title {
@@ -276,31 +281,13 @@ html[data-home-screen='triple'] [data-device-default='1']:not([data-grid-init='1
 }
 
 .card-sub {
-  font-family: var(--font-mono);
-  font-size: 0.71rem;
-  color: rgba(255, 255, 255, 0.74);
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .card:hover .card-overlay,
 .card:focus-within .card-overlay {
-  opacity: 1;
   transform: translateY(0);
-}
-
-@media (hover: none) {
-  .card-overlay {
-    opacity: 1;
-    transform: none;
-    padding: 1.5rem 0.6rem 0.5rem;
-  }
-
-  .card-title {
-    font-size: 0.78rem;
-  }
-
-  .card-sub {
-    display: none;
-  }
 }
 
 /* ==========================================================================
@@ -355,7 +342,6 @@ html[data-home-screen='triple'] [data-device-default='1']:not([data-grid-init='1
   border-color: var(--border-strong);
 }
 
-
 .btn {
   display: inline-flex;
   justify-content: space-between;
@@ -409,11 +395,9 @@ html[data-home-screen='triple'] [data-device-default='1']:not([data-grid-init='1
 }
 
 .btn-dim {
-  font-family: var(--font-mono);
   font-size: 0.8rem;
   opacity: 1;
 }
-
 
 .breadcrumbs {
   font-size: 0.84rem;

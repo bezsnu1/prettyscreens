@@ -2,6 +2,14 @@ import { RECENT_KEY, readStringList } from './shared';
 import { classifyScreenProfile, isValidScreen, type ScreenProfile } from '../lib/tools-math';
 import { clearTasteProfile, hasEnoughTasteSignal, rankHomeCards, readTasteProfile, type HomeRankableCard } from '../lib/home-rank';
 import { bestPaletteDeltaE, DEFAULT_HEX_MAX_DELTA_E, normalizeHex } from '../lib/color-match';
+import {
+  buildGridFilterSignature,
+  clearGridState,
+  readGridState,
+  shouldRestoreGridState,
+  writeGridState,
+  type SavedGridState,
+} from '../lib/grid-state';
 
 const SCREEN_STORAGE_KEY = 'wh_screen_profile_v1';
 
@@ -517,7 +525,7 @@ function initGrid(root: HTMLElement): void {
     const reach = small ? visible.length : SWAP_REACH;
     for (let pass = 0; pass < maxPasses && best > 24; pass++) {
       const fold = window.innerHeight;
-      const movable = visible.map((c, i) => (small || c.getBoundingClientRect().top > fold ? i : -1)).filter((i) => i >= 0);
+      const movable = visible.map((c, i) => (c.getBoundingClientRect().top > fold ? i : -1)).filter((i) => i >= 0);
       let pick: [number, number] | null = null;
       for (let a = 0; a < movable.length; a++) {
         for (let b = a + 1; b < movable.length && movable[b] - movable[a] <= reach; b++) {
@@ -791,9 +799,38 @@ function initGrid(root: HTMLElement): void {
     if (pushUrl) syncUrl();
   };
 
+  const currentFilterSig = () =>
+    buildGridFilterSignature({
+      screen: deviceDefault ? screenProfile : screenSelect?.value || 'all',
+      orient: orientation,
+      aspect,
+      tone,
+      season,
+      res: resolution,
+      color: colorFamily,
+      hex: deskHex,
+      cat: category,
+      sort: sortBy,
+    });
+
+  const persistGridState = (slug?: string) => {
+    try {
+      writeGridState(sessionStorage, window.location.pathname, {
+        limit: visibleLimit,
+        filterSig: currentFilterSig(),
+        scrollY: Math.max(0, Math.round(window.scrollY)),
+        slug,
+        ts: Date.now(),
+      });
+    } catch {}
+  };
+
   // Every change of filter, sort or screen starts a new list from its first page.
   const refresh = () => {
     visibleLimit = pageSize();
+    try {
+      clearGridState(sessionStorage, window.location.pathname);
+    } catch {}
     syncButtons();
     withMore(true);
     // Chosen in the sticky bar far down the page: go back to the first card instead of the end of a shorter list.
@@ -850,6 +887,7 @@ function initGrid(root: HTMLElement): void {
 
   loadMoreBtn?.addEventListener('click', () => {
     visibleLimit += pageSize();
+    persistGridState();
     // The cards in the HTML (and the first extra batch) run out, or an earlier fetch of the whole list failed.
     const needsAll = Boolean(allSrc) && (needsWholeList() || (!moreSrc && visibleLimit > matchedCards.length));
     if (moreSrc || needsAll) {
@@ -857,10 +895,24 @@ function initGrid(root: HTMLElement): void {
       void (needsAll ? fetchAll() : fetchMore()).then(() => {
         loadMoreBtn.disabled = false;
         apply(false, { fromFetchMore: true });
+        persistGridState();
       });
       return;
     }
     apply(false, { fromFetchMore: true });
+  });
+
+  root.addEventListener('click', (e) => {
+    const link = (e.target instanceof Element ? e.target : null)?.closest<HTMLAnchorElement>('.card-link');
+    if (!link) return;
+    const card = link.closest<HTMLElement>('.card');
+    persistGridState(card ? cardSlugOf(card) : undefined);
+  });
+
+  window.addEventListener('pagehide', () => {
+    if (visibleLimit > pageSize() || window.scrollY > 120) {
+      persistGridState();
+    }
   });
 
   tasteResetBtn?.addEventListener('click', () => {
@@ -890,9 +942,71 @@ function initGrid(root: HTMLElement): void {
     refresh();
   });
 
+  const navEntry = performance.getEntriesByType?.('navigation')?.[0] as PerformanceNavigationTiming | undefined;
+  let pendingRestore: SavedGridState | null = null;
+  if (
+    shouldRestoreGridState({
+      navType: navEntry?.type,
+      referrer: document.referrer,
+      origin: window.location.origin,
+    })
+  ) {
+    try {
+      const candidate = readGridState(sessionStorage, window.location.pathname);
+      if (candidate && candidate.filterSig === currentFilterSig()) {
+        pendingRestore = candidate;
+        if (candidate.limit > visibleLimit) visibleLimit = candidate.limit;
+      }
+    } catch {}
+  }
+
+  const restoreScrollPosition = (saved: SavedGridState) => {
+    requestAnimationFrame(() => {
+      if (saved.slug) {
+        const target = matchedCards.find((c) => !c.hidden && cardSlugOf(c) === saved.slug);
+        if (target) {
+          const top = Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY - 96));
+          window.scrollTo({ top: saved.scrollY > 0 ? saved.scrollY : top, behavior: 'instant' as ScrollBehavior });
+          return;
+        }
+      }
+      if (saved.scrollY > 0) {
+        window.scrollTo({ top: saved.scrollY, behavior: 'instant' as ScrollBehavior });
+      }
+    });
+  };
+
   syncButtons();
-  if (allSrc && needsWholeList()) withMore(false);
-  else apply(false);
+  if (allSrc && needsWholeList()) {
+    withMore(false);
+    if (pendingRestore) {
+      const saved = pendingRestore;
+      void fetchAll().then(() => {
+        apply(false, { fromFetchMore: true });
+        restoreScrollPosition(saved);
+      });
+    }
+  } else {
+    apply(false);
+    if (pendingRestore) {
+      const saved = pendingRestore;
+      const needsExtra = saved.limit > matchedCards.length && Boolean(moreSrc || allSrc);
+      if (needsExtra) {
+        const loadExtra = async () => {
+          if (moreSrc) await fetchMore();
+          apply(false, { fromFetchMore: true });
+          if (allSrc && saved.limit > matchedCards.length) {
+            await fetchAll();
+            apply(false, { fromFetchMore: true });
+          }
+          restoreScrollPosition(saved);
+        };
+        void loadExtra();
+      } else {
+        restoreScrollPosition(saved);
+      }
+    }
+  }
 
   // Fetch the extra cards a little before the visitor reaches "Load more", so it feels instant.
   if (moreSrc && loadMoreWrap && 'IntersectionObserver' in window) {
