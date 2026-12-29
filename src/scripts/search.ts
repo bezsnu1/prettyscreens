@@ -433,14 +433,15 @@ if (form && input && status && results) {
     if (popular) popular.hidden = Boolean(query) && items.length > 0;
     if (recentWrap) recentWrap.hidden = Boolean(query) || readRecent().length === 0;
 
+    const displayQuery = query.length > 60 ? `${query.slice(0, 59)}…` : query;
     const screen = visitorScreen();
     const fits = (item: SearchIndexItem) => screenOf(item) === screen;
     const fitNote =
       fitFirst && SCREEN_NAMES[screen] && items.some(fits) && !items.every(fits) ? ` Best fits for your ${SCREEN_NAMES[screen]} come first.` : '';
     if (items.length === 0) {
-      status.textContent = query ? `No wallpapers matched "${query}"${noteStr}.` : `No wallpapers matched these filters${noteStr}.`;
+      status.textContent = displayQuery ? `No wallpapers matched "${displayQuery}"${noteStr}.` : `No wallpapers matched these filters${noteStr}.`;
     } else {
-      status.textContent = `${countLabel(items.length)}${query ? ` for "${query}"` : ''}${noteStr}.${fitNote}`;
+      status.textContent = `${countLabel(items.length)}${displayQuery ? ` for "${displayQuery}"` : ''}${noteStr}.${fitNote}`;
     }
 
     if (items.length === 0 && emptyBox && suggestedGrid) {
@@ -452,7 +453,7 @@ if (form && input && status && results) {
       const { options, withoutFilters } = query ? closestSearches(bundle, state) : { options: [], withoutFilters: 0 };
       if (keepQueryBtn) {
         keepQueryBtn.hidden = withoutFilters === 0;
-        if (withoutFilters > 0) keepQueryBtn.textContent = `Show ${countLabel(withoutFilters)} for "${query}" without filters`;
+        if (withoutFilters > 0) keepQueryBtn.textContent = `Show ${countLabel(withoutFilters)} for "${displayQuery}" without filters`;
       }
       if (closestChips) {
         closestChips.hidden = options.length === 0;

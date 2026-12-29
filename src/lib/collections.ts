@@ -317,7 +317,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     description:
       'Download free dark-mode phone lock screens in native QHD+: pitch-black AMOLED horizons, subtle glass prisms, and calm upper space for crisp white clocks.',
     intro:
-      'Checking your phone in a dim room should never feel like staring into a flashlight. These dark mode lock screen wallpapers are selected specifically for portrait OLED and AMOLED displays, combining deep near-black and pitch-black backgrounds with restrained focal accents—a thin horizon line, a moonlit silhouette, a subtle glass prism, or distant starlight. Because OLED panels switch off individual pixels in true black regions, darker lock screens look inkier, reduce nighttime glare, and help preserve battery life across always-on display modes. Each vertical frame keeps the upper portion calm and dark so white clock digits, widgets, and incoming alerts maintain effortless contrast. Whether you prefer pure minimalist obsidian geometry or nocturnal cosmic vistas, every background downloads cleanly at native smartphone resolution with zero compression artifacts.',
+      'Checking your phone in a dim room should never feel like staring into a flashlight. These dark mode lock screen wallpapers are selected specifically for portrait OLED and AMOLED displays, combining deep near-black and pitch-black backgrounds with restrained focal accents—a thin horizon line, a moonlit silhouette, a subtle glass prism, or distant starlight. Because OLED panels switch off individual pixels in true black regions, darker lock screens look inkier, reduce nighttime glare, and help preserve battery life across always-on display modes. Each vertical frame keeps the upper portion calm and dark so white clock digits, widgets, and incoming alerts maintain clear contrast. Whether you prefer pure minimalist obsidian geometry or nocturnal cosmic vistas, every background downloads cleanly at native smartphone resolution with zero compression artifacts.',
     // Dark but not empty: the tile needs a visible lit subject.
     coverFilter: (wp) => luma(wp) < 70 && luma(wp) >= 14 && chroma(wp) >= 14,
     match: (wp) =>
@@ -899,7 +899,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     description:
       'Download free rainy-night wallpapers in true 4K, 21:9, and QHD+ phone formats: rain-streaked Kyoto cafe glass, wet basalt reflections, and warm bokeh.',
     intro:
-      'Quiet rainy evenings captured on glass, stone, and wet pavement: lantern-lit Kyoto backstreets, rain-beaded cafe and tea-room windows, dark volcanic basalt, and warm amber reflections after dusk. Deep shadows reduce nighttime monitor glare while soft bokeh across the left margin or upper third keeps desktop icons and phone lock-screen clocks effortless to read. Download crisp 4K, 21:9, 32:9, and portrait QHD+ sizes with zero watermarks.',
+      'Quiet rainy evenings captured on glass, stone, and wet pavement: lantern-lit Kyoto backstreets, rain-beaded cafe and tea-room windows, dark volcanic basalt, and warm amber reflections after dusk. Deep shadows reduce nighttime monitor glare while soft bokeh across the left margin or upper third keeps desktop icons and phone lock-screen clocks clear to read. Download crisp 4K, 21:9, 32:9, and portrait QHD+ sizes with zero watermarks.',
     minItems: 10,
     coverFilter: (wp) =>
       [
@@ -956,7 +956,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     description:
       'Download free brutalist concrete and monolithic dark architecture wallpapers in native 4K, 21:9, 32:9 dual-monitor, and phone sizes. Zero watermarks.',
     intro:
-      'Raw architectural studies in board-formed concrete, dark volcanic basalt, travertine colonnades, and monolithic courtyards set in coastal fog, dusk shadow, and raking geometry. Low-glare stone surfaces and deep structural recesses keep OLED and 4K monitors calm after dark, while clean shaded margins leave desktop icons and lock-screen clocks effortless to read. Download native 16:9 4K, 21:9 ultrawide, 32:9 dual-monitor, and QHD+ portrait sizes free.',
+      'Raw architectural studies in board-formed concrete, dark volcanic basalt, travertine colonnades, and monolithic courtyards set in coastal fog, dusk shadow, and raking geometry. Low-glare stone surfaces and deep structural recesses keep OLED and 4K monitors calm after dark, while clean shaded margins leave desktop icons and lock-screen clocks easy to read. Download native 16:9 4K, 21:9 ultrawide, 32:9 dual-monitor, and QHD+ portrait sizes free.',
     minItems: 10,
     coverFilter: (wp) =>
       [
@@ -1006,7 +1006,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     description:
       'Tactile liquid chrome, fluted architectural glass, and Murano prism wallpapers in 4K and phone sizes: crisp caustics, modern Y2K metal, and calm icon space.',
     intro:
-      'Studio macro studies of cast fluted glass, translucent Murano prisms, frosted fuchsia slabs, and mirror-polished liquid chrome with crisp optical refraction and natural micro-bubbles. Saturated amethyst, orchid rose, molten ruby, and smoked charcoal surfaces bring modern Y2K tactility without plastic glare, while calm shaded margins keep 4K desktop icons and phone lock-screen clocks effortless to read. Download native landscape and QHD+ portrait editions free.',
+      'Studio macro studies of cast fluted glass, translucent Murano prisms, frosted fuchsia slabs, and mirror-polished liquid chrome with crisp optical refraction and natural micro-bubbles. Saturated amethyst, orchid rose, molten ruby, and smoked charcoal surfaces bring modern Y2K tactility without plastic glare, while calm shaded margins keep 4K desktop icons and phone lock-screen clocks easy to read. Download native landscape and QHD+ portrait editions free.',
     minItems: 10,
     coverFilter: (wp) =>
       [

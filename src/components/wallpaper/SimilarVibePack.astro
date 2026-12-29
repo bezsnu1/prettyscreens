@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import ResponsiveThumb from '../ResponsiveThumb.astro';
 import { formatWallpaperBadge, type SetupPackMatch } from '../../lib/similar-pack';
 import { img } from '../../lib/utils';
 
@@ -55,7 +56,7 @@ const screens = pack
                   aria-label={`${wp.data.title} (${role})`}
                   style={`background:${wp.data.color}${isCurrent ? ';outline:2px solid var(--brand);outline-offset:1px' : ''}`}
                 >
-                  <img
+                  <ResponsiveThumb
                     src={img(wp.data.thumb)}
                     alt={`${pack.title} — ${role}`}
                     width={tw}
@@ -118,7 +119,7 @@ const screens = pack
                   style={`background:${item.data.color}`}
                   aria-label={`${item.data.title} (${badge})`}
                 >
-                  <img
+                  <ResponsiveThumb
                     src={img(item.data.thumb)}
                     alt={item.data.title}
                     width={tw}

@@ -13,6 +13,7 @@ import SimilarGrid from '../../components/wallpaper/SimilarGrid.astro';
 import PreviewQuickBar from '../../components/wallpaper/PreviewQuickBar.astro';
 import SimilarVibePack from '../../components/wallpaper/SimilarVibePack.astro';
 import ToolsQuickDock from '../../components/ToolsQuickDock.astro';
+import ResponsiveThumb from '../../components/ResponsiveThumb.astro';
 import { categoryHref, COLOR_META, getAllWallpapers, familyOf, getResolutionTier, getWallpapers, img, isMotivation, isRetired, slugify, titleCase, type ColorFamily, isCodeArt, isCodeRendered } from '../../lib/utils';
 import { getMatchingSets } from '../../lib/pairs';
 import { buildEditQuoteHref } from '../../lib/motivation-sources';
@@ -319,7 +320,7 @@ const pageTitle = buildWallpaperPageTitle(d);
         {partner && (
           <>
             <a class="wp-match" href={`/wallpaper/${partner.id}/`}>
-              <img src={img(partner.data.thumb)} alt="" loading="lazy" decoding="async" width="120" height={Math.round((120 * partner.data.height) / partner.data.width)} />
+              <ResponsiveThumb src={img(partner.data.thumb)} alt="" loading="lazy" decoding="async" width="120" height={Math.round((120 * partner.data.height) / partner.data.width)} />
               <span>
                 <strong>{partner.data.orientation === 'portrait' ? 'Matching phone wallpaper' : 'Matching desktop wallpaper'}</strong>
                 <span class="muted">Same scene, framed for your {partner.data.orientation === 'portrait' ? 'phone' : 'computer'} →</span>
@@ -472,7 +473,7 @@ const pageTitle = buildWallpaperPageTitle(d);
     <button type="button" class="lightbox-close" id="close-lightbox" aria-label="Close fullscreen preview">
       <svg width="22" height="22" aria-hidden="true"><use href="#ic-close" /></svg>
     </button>
-    <img src={previewUrl} alt={imageSeoTitle} width={previewW} height={previewH} loading="lazy" decoding="async" />
+    <ResponsiveThumb src={previewUrl} alt={imageSeoTitle} width={previewW} height={previewH} loading="lazy" decoding="async" />
     <div class="lightbox-bar">
       <span id="wp-lightbox-meta" data-title={d.title}>{d.title} · {d.width}×{d.height}</span>
       <a class="btn" id="wp-lightbox-dl" href={fullUrl} download data-dl-variant={`${primaryDl.width}x${primaryDl.height}`}>Download {primaryDl.label}</a>

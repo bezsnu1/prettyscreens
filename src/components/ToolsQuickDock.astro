@@ -6,6 +6,10 @@ import {
   type ToolHrefContext,
   type WallpaperOrientation,
 } from '../lib/tool-dock';
+import { SPLITTER_SETUPS, TOOL_GROUPS } from '../lib/tool-list';
+
+const totalToolsCount =
+  TOOL_GROUPS.reduce((sum, group) => sum + group.tools.length, 0) + SPLITTER_SETUPS.length;
 
 interface Props {
   variant?: 'home' | 'wallpaper';
@@ -54,7 +58,7 @@ const items = QUICK_DOCK_TOOLS.map((tool) => ({
         <i class="tqd-dot" aria-hidden="true"></i>Zero upload · Runs in browser
       </span>
     </div>
-    <a class="section-link tqd-all" href="/tools/">All {QUICK_DOCK_TOOLS.length} tools →</a>
+    <a class="section-link tqd-all" href="/tools/">All {totalToolsCount} tools →</a>
   </div>
   {variant === 'wallpaper' && wallpaperTitle && (
     <p class="tqd-sub muted">

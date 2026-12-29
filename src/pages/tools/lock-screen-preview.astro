@@ -5,6 +5,7 @@ import '../../styles/tools.css';
 import ToolsSwitcher from '../../components/ToolsSwitcher.astro';
 import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
 import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
+import ResponsiveThumb from '../../components/ResponsiveThumb.astro';
 import { SITE } from '../../site.config.mjs';
 import {
   curateOrder,
@@ -227,7 +228,7 @@ const jsonLd = [
             aria-label={`Preview ${s.title} on Lock Screen`}
             style={`background:${s.color}`}
           >
-            <img src={s.thumb} alt={s.title} width="120" height="200" loading="lazy" decoding="async" />
+            <ResponsiveThumb src={s.thumb} alt={s.title} width="120" height="200" loading="lazy" decoding="async" />
           </button>
         ))}
       </div>

@@ -4,7 +4,7 @@ import '../styles/filter-bar.css';
 import CollectionScreen from './CollectionScreen.astro';
 import WallpaperCard from './WallpaperCard.astro';
 import Ad from './Ad.astro';
-import { ADSENSE_CLIENT, COLOR_META, curateOrder, familyOf, titleCase, type ColorFamily } from '../lib/utils';
+import { ADSENSE_CLIENT, COLOR_META, curateOrder, familyOf, getResolutionTier, titleCase, type ColorFamily } from '../lib/utils';
 import { SITE } from '../site.config.mjs';
 import { cardScope } from '../lib/card-index';
 import { SEASONS, matchesSeason } from '../lib/seasons';
@@ -110,13 +110,7 @@ const availableOrientations = orientationDefs.filter((o) =>
 );
 
 const resolutionDefs = ['4K', '2K', 'HD'] as const;
-const getTier = (w: number, h: number) => {
-  const longEdge = Math.max(w, h);
-  if (longEdge >= 3840) return '4K';
-  if (longEdge >= 2560) return '2K';
-  if (longEdge >= 1920) return 'HD';
-  return '';
-};
+const getTier = (w: number, h: number) => getResolutionTier(w, h) || '';
 const availableResolutions = resolutionDefs.filter((tier) =>
   rawItems.some((wp) => getTier(wp.data.width, wp.data.height) === tier)
 );

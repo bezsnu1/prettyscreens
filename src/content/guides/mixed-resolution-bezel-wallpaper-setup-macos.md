@@ -102,7 +102,7 @@ Apple treats every connected monitor as its own independent display canvas—the
 ## Step 1: Slice bezel-compensated files in the Custom Multi-Monitor Studio
 
 1. Open the browser-based [Custom Multi-Monitor Wallpaper Studio](/tools/multi-monitor-cropper/) (everything processes locally via HTML5 Canvas—zero uploads).
-2. Choose a wide high-resolution wallpaper from our 786-image gallery search bar or drag your own photo onto the canvas.
+2. Choose a wide high-resolution wallpaper from our full gallery search bar or drag your own photo onto the canvas.
 3. Click **MacBook 14" + 4K** (or **Dual 1440p + Vertical** if you run a clamshell Mac with two external monitors) and adjust each screen's exact physical pixels from the table above.
 4. Set **Vertical align** to **Bottom desk line** if your MacBook rests on the desk beside a monitor stand, or fine-tune each display's `Offset Y` value so the preview matches your real desk eye line.
 5. Enable **Compensate physical bezels**, switch **Desktop OS guide** to **macOS Menu Bar + Dock**, and drag/zoom the canvas until the horizon passes cleanly across the amber bezel gutter without hitting the top Menu Bar or bottom Dock.

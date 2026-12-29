@@ -281,7 +281,7 @@ export const FOURK_HUBS: MatrixHubDef[] = [
     seoDescription: (n) =>
       `Browse ${n} free minimalist 4K (3840×2160) desktop wallpapers: calm geometry, matte stone, soft light, and clutter-free focus. Zero watermarks, no login.`,
     intro:
-      'Uncluttered desktops make everyday work noticeably calmer, especially on high-density 4K and Retina screens where visual noise multiplies quickly. These minimalist 4K wallpapers pair quiet negative space with tactile stone, brushed titanium, sunlit plaster, and soft architectural shadows at full 3840×2160 clarity. Smooth tonal transitions prevent gradient banding on 8-bit and 10-bit displays while keeping toolbars, folders, and widgets effortless to scan.',
+      'Uncluttered desktops make everyday work noticeably calmer, especially on high-density 4K and Retina screens where visual noise multiplies quickly. These minimalist 4K wallpapers pair quiet negative space with tactile stone, brushed titanium, sunlit plaster, and soft architectural shadows at full 3840×2160 clarity. Smooth tonal transitions prevent gradient banding on 8-bit and 10-bit displays while keeping toolbars, folders, and widgets easy to scan.',
     tipsHeading: 'Pair minimal 4K backdrops with clean workspaces',
     tipsLead:
       'Explore daylight light-mode sets, calm desktop layouts, or fix banding on high-contrast panels.',
@@ -386,7 +386,7 @@ export const FOURK_HUBS: MatrixHubDef[] = [
     seoDescription: (n) =>
       `Download ${n} free aesthetic 4K (3840×2160) desktop wallpapers: sunlit plaster, matcha ceramics, fluted glass, and cozy light. Sharp at 100% zoom, no login.`,
     intro:
-      'Editorial calm replaces synthetic gloss across this curated 4K aesthetic hub. Expect warm limewash plaster, wabi-sabi stoneware, sunlit oak desks, fluted Murano glass caustics, and soft matcha linen rendered at full 3840×2160 sharpness. Balanced mid-tones pair seamlessly with macOS Sonoma widgets, Windows 11 translucent taskbars, and clean browser themes while leaving calm breathing room around every folder and dock icon.',
+      'Editorial calm replaces synthetic gloss across this curated 4K aesthetic hub. Expect warm limewash plaster, wabi-sabi stoneware, sunlit oak desks, fluted Murano glass caustics, and soft matcha linen rendered at full 3840×2160 sharpness. Balanced mid-tones pair cleanly with macOS Sonoma widgets, Windows 11 translucent taskbars, and clean browser themes while leaving calm breathing room around every folder and dock icon.',
     tipsHeading: 'Curated aesthetic moods for desktop & phone',
     tipsLead:
       'Discover warm beige neutrals, sage botanicals, or matching clock-safe aesthetic phone backgrounds.',
@@ -421,7 +421,7 @@ export const FOURK_HUBS: MatrixHubDef[] = [
     seoDescription: (n) =>
       `Get ${n} free mountain 4K (3840×2160) desktop wallpapers: Dolomites ridges, misty alpine lakes, snow peaks, and dramatic fjords. No watermarks or sign-up.`,
     intro:
-      'Towering granite faces, blue-hour alpine passes, and mist-draped Dolomites ridges give widescreen monitors effortless depth and scale. Every mountain background here is true 3840×2160 4K UHD, inspected at 100% zoom so rock striations, conifer silhouettes, and low clouds stay crisp even on 32-inch panels. Expansive upper skies keep your top menu bar and left desktop icon column uncluttered from sunrise to midnight.',
+      'Towering granite faces, blue-hour alpine passes, and mist-draped Dolomites ridges give widescreen monitors natural depth and scale. Every mountain background here is true 3840×2160 4K UHD, inspected at 100% zoom so rock striations, conifer silhouettes, and low clouds stay crisp even on 32-inch panels. Expansive upper skies keep your top menu bar and left desktop icon column uncluttered from sunrise to midnight.',
     tipsHeading: 'More alpine & landscape collections',
     tipsLead:
       'Explore winter peaks, Nordic nature scenes, or portrait mountain wallpapers framed for tall phone screens.',
@@ -543,7 +543,7 @@ export const FOURK_HUBS: MatrixHubDef[] = [
       },
       {
         q: 'Are misty dark forests good for dark-mode setups?',
-        a: 'Yes. Overcast cedar and pine scenes with low-glare shadows blend seamlessly with dark taskbars and code editors.',
+        a: 'Yes. Overcast cedar and pine scenes with low-glare shadows pair naturally with dark taskbars and code editors.',
       },
       {
         q: 'Can I get matching forest wallpapers for my smartphone?',
@@ -771,7 +771,7 @@ export const FOURK_HUBS: MatrixHubDef[] = [
     seoDescription: (n) =>
       `Download ${n} free black 4K (3840×2160) desktop wallpapers: pitch-black OLED surfaces, volcanic basalt, and dark minimalism. Zero watermarks, no sign-up.`,
     intro:
-      'True black and deep obsidian backgrounds deliver unmatched icon contrast and effortless focus on modern dark-mode computers. Every black 4K wallpaper on this page measures at least 3840×2160 and replaces flat empty fills with subtle physical texture—matte stone, brushed titanium, dark ripples, and crisp rim light—so OLED and Mini-LED screens stay dramatic without harsh room glare.',
+      'True black and deep obsidian backgrounds deliver strong icon contrast and calm focus on modern dark-mode computers. Every black 4K wallpaper on this page measures at least 3840×2160 and replaces flat empty fills with subtle physical texture—matte stone, brushed titanium, dark ripples, and crisp rim light—so OLED and Mini-LED screens stay dramatic without harsh room glare.',
     tipsHeading: 'More black & OLED desktop options',
     tipsLead:
       'Explore all Black color picks, pure-black AMOLED phone lock screens, or OLED display care tips.',
@@ -1021,7 +1021,7 @@ export const PHONE_HUBS: MatrixHubDef[] = [
     seoDescription: (n) =>
       `Browse ${n} free minimalist phone wallpapers in QHD+ for iPhone and Android: calm geometry, ceramic curves, and clutter-free app grids. Zero watermarks.`,
     intro:
-      'Busy lock screens make notifications and app icons harder to scan every time you pick up your phone. Our minimalist phone hub gathers clean vertical plaster arches, matte stone forms, soft gradients, and quiet negative-space studies composed for 19.5:9 and 20:9 smartphones. Crisp QHD+ resolution keeps fine textures smooth across Retina and OLED displays while leaving effortless breathing room around widgets.',
+      'Busy lock screens make notifications and app icons harder to scan every time you pick up your phone. Our minimalist phone hub gathers clean vertical plaster arches, matte stone forms, soft gradients, and quiet negative-space studies composed for 19.5:9 and 20:9 smartphones. Crisp QHD+ resolution keeps fine textures smooth across Retina and OLED displays while leaving open breathing room around widgets.',
     tipsHeading: 'Keep your phone home screen calm & organized',
     tipsLead:
       'Dial in icon spacing, pair matching desktop minimalism, or set up separate Focus Lock Screens.',
@@ -1056,7 +1056,7 @@ export const PHONE_HUBS: MatrixHubDef[] = [
     seoDescription: (n) =>
       `Download ${n} free dark phone wallpapers in QHD+: deep shadows, obsidian textures, and moody night scenes built for low-glare OLED lock screens. No login.`,
     intro:
-      'Checking notifications in a dark bedroom is far gentler on the eyes when your wallpaper stays deep and restrained. This dark phone hub gathers vertical obsidian surfaces, shadowed architecture, nocturnal oceans, and low-glare portrait studies tailored for OLED smartphones. Quiet upper-third shadows give white clock digits and lock-screen widgets effortless contrast from dusk until morning.',
+      'Checking notifications in a dark bedroom is far gentler on the eyes when your wallpaper stays deep and restrained. This dark phone hub gathers vertical obsidian surfaces, shadowed architecture, nocturnal oceans, and low-glare portrait studies tailored for OLED smartphones. Quiet upper-third shadows give white clock digits and lock-screen widgets reliable contrast from dusk until morning.',
     tipsHeading: 'Dark-mode phone tips & battery savings',
     tipsLead:
       'Explore pure-black AMOLED lock screens, Always-On Display tips, or matching dark 4K desktop backgrounds.',
@@ -1126,7 +1126,7 @@ export const PHONE_HUBS: MatrixHubDef[] = [
     seoDescription: (n) =>
       `Explore ${n} free night phone wallpapers in QHD+: moonlit dunes, rainy lantern alleys, starry peaks, and twilight skies for iPhone and Android OLED.`,
     intro:
-      'Nocturnal skies, glowing lanterns on wet pavement, and moonlit alpine silhouettes give tall OLED phone displays effortless depth after dark. Every vertical night wallpaper here is composed in native QHD+ portrait proportions with clean dark sky across the top third for clock digits and status icons. Low overall brightness makes midnight phone checks comfortable without blinding glare.',
+      'Nocturnal skies, glowing lanterns on wet pavement, and moonlit alpine silhouettes give tall OLED phone displays rich depth after dark. Every vertical night wallpaper here is composed in native QHD+ portrait proportions with clean dark sky across the top third for clock digits and status icons. Low overall brightness makes midnight phone checks comfortable without blinding glare.',
     tipsHeading: 'Pair nocturnal lock screens with OLED modes',
     tipsLead:
       'Explore rainy night reflections, AMOLED phone backgrounds, or Android lock-screen clock tips.',
@@ -1178,7 +1178,7 @@ export const PHONE_HUBS: MatrixHubDef[] = [
       },
       {
         q: 'Will these AMOLED wallpapers hide the Dynamic Island or selfie camera cutout?',
-        a: 'Yes. Pitch-black upper framing blends seamlessly with the Dynamic Island on iPhone and the centered punch-hole camera on Galaxy and Pixel flagships.',
+        a: 'Yes. Pitch-black upper framing blends cleanly with the Dynamic Island on iPhone and the centered punch-hole camera on Galaxy and Pixel flagships.',
       },
       {
         q: 'What resolution are the AMOLED phone downloads?',
@@ -1196,7 +1196,7 @@ export const PHONE_HUBS: MatrixHubDef[] = [
     seoDescription: (n) =>
       `Browse ${n} free architecture phone wallpapers in QHD+: spiral staircases, sunlit plaster arches, brutalist concrete, and clean vertical geometry. No login.`,
     intro:
-      'Vertical stairwells, sunlit travertine arches, and dramatic brutalist light shafts fit tall smartphone proportions effortlessly. Every architectural phone wallpaper on this page is framed natively in portrait QHD+ so structural lines align symmetrically around your clock and app rows. Clean matte concrete and limestone planes give both light-mode and dark-mode icons crisp readability.',
+      'Vertical stairwells, sunlit travertine arches, and dramatic brutalist light shafts suit tall smartphone proportions naturally. Every architectural phone wallpaper on this page is framed natively in portrait QHD+ so structural lines align symmetrically around your clock and app rows. Clean matte concrete and limestone planes give both light-mode and dark-mode icons crisp readability.',
     tipsHeading: 'More architectural wallpapers & phone guides',
     tipsLead:
       'Explore Architectural Light & Brutalism across desktop and mobile, or tune your phone icon layout.',
@@ -1301,7 +1301,7 @@ export const PHONE_HUBS: MatrixHubDef[] = [
     seoDescription: (n) =>
       `Download ${n} free space phone wallpapers in QHD+: lunar eclipses, Saturn rings, orbital Earth horizons, and pure-black OLED starfields. No sign-up.`,
     intro:
-      'Deep orbital darkness and glowing planetary crescents turn OLED smartphone lock screens into miniature observatories. Every vertical space wallpaper in this hub is composed natively in portrait QHD+ with deep void black across the top third so clock digits, widgets, and Always-On Display stay effortless to read while conserving OLED battery life.',
+      'Deep orbital darkness and glowing planetary crescents turn OLED smartphone lock screens into miniature observatories. Every vertical space wallpaper in this hub is composed natively in portrait QHD+ with deep void black across the top third so clock digits, widgets, and Always-On Display stay clear to read while conserving OLED battery life.',
     tipsHeading: 'Cosmic AMOLED & battery tips',
     tipsLead:
       'Combine cosmic vertical backgrounds with AMOLED battery guides or matching 4K space desktop views.',
@@ -1406,7 +1406,7 @@ export const PHONE_HUBS: MatrixHubDef[] = [
     seoDescription: (n) =>
       `Download ${n} free vertical rain phone wallpapers in QHD+: rain-streaked windows, dew macros, and wet nocturnal reflections for iPhone & Android.`,
     intro:
-      'Fine rain beads on window glass, dew-drenched petals, and rain-slicked midnight reflections give vertical phone screens calm atmospheric texture. Every portrait rain wallpaper here is verified at 100% zoom in native QHD+ resolution so individual droplets stay sharp while muted sky or dark glass across the top third keeps your clock effortless to read.',
+      'Fine rain beads on window glass, dew-drenched petals, and rain-slicked midnight reflections give vertical phone screens calm atmospheric texture. Every portrait rain wallpaper here is verified at 100% zoom in native QHD+ resolution so individual droplets stay sharp while muted sky or dark glass across the top third keeps your clock easy to read.',
     tipsHeading: 'More rainy moods & dark lock screens',
     tipsLead:
       'Explore Moody Rain Reflections, vertical night lock screens, or matching 4K rain desktop backgrounds.',
@@ -1477,7 +1477,7 @@ export const PHONE_HUBS: MatrixHubDef[] = [
     seoDescription: (n) =>
       `Download ${n} free dark gaming phone wallpapers in QHD+: anodized carbon, cyberpunk rain alleys, and high-contrast OLED lock screens. Zero watermarks.`,
     intro:
-      'High-contrast dark hardware macros, nocturnal cyber alleys, and pure-black OLED geometry give mobile gaming setups a sharp, low-glare lock screen. Every vertical QHD+ frame keeps clean dark space across the upper third so clocks, notifications, and punch-hole cameras blend seamlessly.',
+      'High-contrast dark hardware macros, nocturnal cyber alleys, and pure-black OLED geometry give mobile gaming setups a sharp, low-glare lock screen. Every vertical QHD+ frame keeps clean dark space across the upper third so clocks, notifications, and punch-hole cameras sit neatly out of the way.',
     tipsHeading: 'More dark OLED gaming hubs',
     tipsLead:
       'Match your phone with 4K OLED Gaming desktop scenes or check gaming handheld setup guides.',
@@ -1525,7 +1525,7 @@ export const PHONE_HUBS: MatrixHubDef[] = [
     faqs: [
       {
         q: 'Do black phone wallpapers hide the iPhone Dynamic Island and notch?',
-        a: 'Yes. True-black upper framing blends seamlessly with the Dynamic Island, notch, or Android punch-hole camera.',
+        a: 'Yes. True-black upper framing blends cleanly with the Dynamic Island, notch, or Android punch-hole camera.',
       },
       {
         q: 'Are these black phone wallpapers suitable for Always-On Display?',
@@ -1582,7 +1582,7 @@ export const PHONE_HUBS: MatrixHubDef[] = [
     seoDescription: (n) =>
       `Download ${n} free pink phone wallpapers in QHD+: blush plaster, peony dew macros, Murano orchid glass, and soft rose lock screens. Zero watermarks.`,
     intro:
-      'Editorial blush plaster, dew-kissed rose peonies, blown Murano fuchsia glass, and soft dusk skies bring refined pink hues to vertical phone displays. Every QHD+ portrait frame here avoids flat synthetic gradients in favor of crisp natural texture and calm upper headroom so your iPhone or Android clock reads effortlessly.',
+      'Editorial blush plaster, dew-kissed rose peonies, blown Murano fuchsia glass, and soft dusk skies bring refined pink hues to vertical phone displays. Every QHD+ portrait frame here avoids flat synthetic gradients in favor of crisp natural texture and calm upper headroom so your iPhone or Android clock reads clearly.',
     tipsHeading: 'More rose & pastel aesthetic hubs',
     tipsLead:
       'Explore all Pink wallpapers, Aesthetic Phone picks, or matching Pink 4K desktop screens.',
@@ -1687,7 +1687,7 @@ export const PHONE_HUBS: MatrixHubDef[] = [
     seoDescription: (n) =>
       `Download ${n} free white phone wallpapers in QHD+: sunlit alabaster arches, minimalist snow, warm linen, and airy light-mode lock screens. No login.`,
     intro:
-      'Clean alabaster plaster, sunlit snow ridges, and pale travertine curves bring gallery clarity to light-mode smartphones without stark clinical flatness. Each vertical white wallpaper comes in crisp QHD+ portrait resolution with gentle daylight gradients that keep dark lock-screen clock typography and colorful app icons looking effortless.',
+      'Clean alabaster plaster, sunlit snow ridges, and pale travertine curves bring gallery clarity to light-mode smartphones without stark clinical flatness. Each vertical white wallpaper comes in crisp QHD+ portrait resolution with gentle daylight gradients that keep dark lock-screen clock typography and colorful app icons looking crisp and balanced.',
     tipsHeading: 'Daylight setups & light/dark automation',
     tipsLead:
       'Explore Clean Workspace Light, White 4K Desktops, or schedule automatic light-to-dark lock screens.',
@@ -1975,7 +1975,7 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
     ],
     faqs: [
       {
-        q: 'How do I span one 32:9 wallpaper seamlessly across two 16:9 monitors on Windows 11?',
+        q: 'How do I span one 32:9 wallpaper cleanly across two 16:9 monitors on Windows 11?',
         a: 'Open Settings → Personalization → Background, select your 5120×1440 or 3840×1080 file, and set Choose a fit to Span so the panorama flows across both displays.',
       },
       {
@@ -2178,7 +2178,7 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
     seoDescription: (n) =>
       `Download ${n} free Samsung Galaxy Tab wallpapers in crisp 4K and pure-black AMOLED. Sized cleanly for 16:10 landscape, portrait rotation, and DeX.`,
     intro:
-      'Samsung Galaxy Tab S9, S10, and Ultra tablets feature wide 16:10 Dynamic AMOLED 2X panels up to 2960×1848 pixels that rotate constantly between landscape DeX work and vertical reading. Every wallpaper here is verified sharp in native 4K or high-resolution dark AMOLED so deep blacks switch off OLED subpixels, save tablet battery, and keep One UI widgets and the taskbar dock effortlessly legible.',
+      'Samsung Galaxy Tab S9, S10, and Ultra tablets feature wide 16:10 Dynamic AMOLED 2X panels up to 2960×1848 pixels that rotate constantly between landscape DeX work and vertical reading. Every wallpaper here is verified sharp in native 4K or high-resolution dark AMOLED so deep blacks switch off OLED subpixels, save tablet battery, and keep One UI widgets and the taskbar dock clearly legible.',
     tipsHeading: 'Optimize wallpapers for Galaxy Tab rotation & Samsung DeX',
     tipsLead:
       'Keep your home screen crisp across portrait rotation, split-screen multitasking, and external monitor DeX sessions.',
@@ -2240,7 +2240,7 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
       },
       {
         q: 'Why do pure black OLED wallpapers look best on Apple Watch Series 10 and Ultra?',
-        a: 'True #000000 black pixels switch completely off on the Apple Watch OLED screen, making the wallpaper melt seamlessly into the dark glass bezel while reducing Always-On Display battery draw.',
+        a: 'True #000000 black pixels switch completely off on the Apple Watch OLED screen, making the wallpaper merge cleanly into the dark glass bezel while reducing Always-On Display battery draw.',
       },
       {
         q: 'What image resolution works best for an Apple Watch Photos face?',
@@ -2702,7 +2702,7 @@ export const TOP_TAG_OVERRIDES: Record<string, TagSeoOverride> = {
   '32-9': {
     title: '32:9 Wallpapers – Free 4K Desktop Backgrounds',
     description: (n, n4k) =>
-      `${n} free 32-9 wallpapers${n4k > 0 ? ` (${n4k} in 4K)` : ''} for desktop. Sharp, full-resolution downloads sized for your screen, no watermarks or sign-up.`,
+      `${n} free 32:9 wallpapers${n4k > 0 ? ` (${n4k} in 4K)` : ''} for desktop. Sharp, full-resolution downloads sized for your screen, no watermarks or sign-up.`,
     collections: [
       { href: '/devices/dual-monitor/', label: 'Dual Monitor 32:9 Hub' },
       { href: '/devices/odyssey-g9/', label: 'Odyssey G9 49" Hub' },

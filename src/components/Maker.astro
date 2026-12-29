@@ -2,6 +2,7 @@
 // Wallpaper Maker 3.0: Apple-minimalist 4-tab inspector, drag-to-place text with 3×3 anchor grid,
 // photographic toning, real-screen mockups, safe-zone guides, and 100% local browser export.
 import type { MakerSource } from '../lib/maker-sources';
+import ResponsiveThumb from './ResponsiveThumb.astro';
 
 interface Props {
   sources: MakerSource[];
@@ -289,7 +290,7 @@ const MOBILE_SIZES = [
                 title={s.title}
                 style={`background:${s.color}`}
               >
-                <img src={s.thumb} alt="" width="120" height="120" loading="lazy" decoding="async" />
+                <ResponsiveThumb src={s.thumb} alt="" width="120" height="120" loading="lazy" decoding="async" />
                 <span class="sr-only">{s.title}</span>
               </button>
             ))}

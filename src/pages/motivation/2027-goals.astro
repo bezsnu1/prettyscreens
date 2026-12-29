@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import ResponsiveThumb from '../../components/ResponsiveThumb.astro';
 import { getWallpapers, img } from '../../lib/utils';
 
 // Backgrounds: a few of the best photographic wallpapers (largest file, so exports stay sharp).
@@ -100,7 +101,7 @@ const jsonLd = [
           </button>
           {backgrounds.map((b, i) => (
             <button type="button" class="gl-bg" data-bg={b.slug} aria-pressed={i === 0 ? 'true' : 'false'} title={b.title} style={`background:${b.color}`}>
-              <img src={b.thumb} alt="" width="96" height="96" loading="lazy" decoding="async" />
+              <ResponsiveThumb src={b.thumb} alt="" width="96" height="96" loading="lazy" decoding="async" />
               <span class="sr-only">{b.title}</span>
             </button>
           ))}

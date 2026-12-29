@@ -3,7 +3,7 @@ import ToolIcon from '../components/ToolIcon.astro';
 import { MENU_TOOLS } from '../lib/tool-list';
 import { SITE } from '../site.config.mjs';
 import '../styles/global.css';
-import { ADSENSE_CLIENT, IMAGE_BASE, getSearchIndexUrl } from '../lib/utils';
+import { ADSENSE_CLIENT, IMAGE_BASE, getSearchIndexUrl, resolveOgImageDims } from '../lib/utils';
 
 interface PreloadImageSpec {
   href: string;
@@ -34,6 +34,8 @@ interface Props {
   /** false on pages whose LCP is a large image, so the 47 KB UI font does not compete with it. */
   preloadFont?: boolean;
   noindex?: boolean;
+  /** Omit <link rel="canonical"> on error pages such as /404.html. */
+  noCanonical?: boolean;
   /** Suppress Google AdSense script on utility/empty-state pages (e.g. /saved/, /search/). */
   noAds?: boolean;
   type?: 'website' | 'article';
@@ -58,6 +60,7 @@ const {
   preloadMedia,
   preloadFont = true,
   noindex = false,
+  noCanonical = false,
   noAds = false,
   type = 'website',
   jsonLd,
@@ -77,14 +80,7 @@ const fullTitle = title
   : `${SITE.name} – True 4K, AMOLED & Dual-Monitor Wallpapers`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
-const STATIC_OG_DIMS: Record<string, { w: number; h: number }> = {
-  '/og-default.png': { w: 1200, h: 630 },
-  '/og-4k.png': { w: 1200, h: 630 },
-  '/og-amoled.png': { w: 1200, h: 630 },
-  '/og-create.png': { w: 1200, h: 630 },
-  '/og-discover.png': { w: 1200, h: 630 },
-};
-const staticOgDims = image ? STATIC_OG_DIMS[image] : undefined;
+const staticOgDims = !imageWidth || !imageHeight ? await resolveOgImageDims(image) : undefined;
 const resolvedImageWidth = imageWidth ?? staticOgDims?.w;
 const resolvedImageHeight = imageHeight ?? staticOgDims?.h;
 const resolvedImageAlt = imageAlt || fullTitle;
@@ -130,7 +126,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
       name="robots"
       content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}
     />
-    <link rel="canonical" href={canonical} />
+    {!noCanonical && <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -531,7 +527,6 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
       </svg>
     </button>
 
-    <!-- Quick Preview Modal (Item 35 + Save/Remix) -->
     <div class="shortcuts-backdrop" id="wh-qp-modal" role="dialog" aria-modal="true" aria-labelledby="wh-qp-title" hidden>
       <div class="shortcuts-modal" style="max-width:740px;width:min(94vw,740px);padding:0.9rem;">
         <div class="shortcuts-head" style="margin-bottom:0.65rem;">

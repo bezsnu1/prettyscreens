@@ -5,6 +5,7 @@ import '../../styles/tools.css';
 import ToolsSwitcher from '../../components/ToolsSwitcher.astro';
 import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
 import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
+import ResponsiveThumb from '../../components/ResponsiveThumb.astro';
 import { SITE } from '../../site.config.mjs';
 import {
   getBrowseWallpapers,
@@ -301,7 +302,7 @@ const jsonLd = [
             aria-label={`Place ${p.title} into selected tile`}
             style={`background:${p.color}`}
           >
-            <img src={p.thumb} alt={p.title} width="160" height="110" loading="lazy" decoding="async" />
+            <ResponsiveThumb src={p.thumb} alt={p.title} width="160" height="110" loading="lazy" decoding="async" />
           </button>
         ))}
       </div>

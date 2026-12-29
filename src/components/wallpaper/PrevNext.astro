@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import ResponsiveThumb from '../ResponsiveThumb.astro';
 import { img } from '../../lib/utils';
 
 interface QueueEntry {
@@ -21,7 +22,7 @@ const queueJson = nextQueue.length > 0 ? JSON.stringify(nextQueue) : undefined;
   <nav class="wp-pager" aria-label="Adjacent wallpapers">
     {prevWp && (
       <a class="wp-pager-link wp-pager-prev" id="wp-prev-link" href={`/wallpaper/${prevWp.id}/`} data-prev-slug={prevWp.id}>
-        <img
+        <ResponsiveThumb
           class="wp-pager-thumb"
           src={img(prevWp.data.thumb)}
           alt=""
@@ -47,7 +48,7 @@ const queueJson = nextQueue.length > 0 ? JSON.stringify(nextQueue) : undefined;
           <span class="wp-pager-dir">Next →</span>
           <span class="wp-pager-title">{nextWp.data.title}</span>
         </span>
-        <img
+        <ResponsiveThumb
           class="wp-pager-thumb"
           src={img(nextWp.data.thumb)}
           alt=""

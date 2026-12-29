@@ -1,5 +1,6 @@
 ---
 import CollectionScreen from '../../components/CollectionScreen.astro';
+import ResponsiveThumb from '../../components/ResponsiveThumb.astro';
 import { screenBucketOf } from '../../lib/home-gallery-pure';
 import { buildCollectionPageJsonLd } from '../../lib/seo-mesh';
 import Base from '../../layouts/Base.astro';
@@ -125,7 +126,7 @@ const breadcrumbJsonLd = {
       <a class="cat-card" data-col-group={col.group} data-counts={JSON.stringify(col.counts)} href={`/collections/${col.slug}/`} style={col.cover ? `background-color:${col.cover.data.color}` : undefined}>
         <span style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:2px;position:absolute;inset:0;">
           {col.thumbs[0] && (
-            <img
+            <ResponsiveThumb
               src={img(col.thumbs[0].data.thumb)}
               alt=""
               width="400"
@@ -136,7 +137,7 @@ const breadcrumbJsonLd = {
             />
           )}
           {col.thumbs[1] && (
-            <img
+            <ResponsiveThumb
               src={img(col.thumbs[1].data.thumb)}
               alt=""
               width="200"
@@ -147,7 +148,7 @@ const breadcrumbJsonLd = {
             />
           )}
           {col.thumbs[2] && (
-            <img
+            <ResponsiveThumb
               src={img(col.thumbs[2].data.thumb)}
               alt=""
               width="200"

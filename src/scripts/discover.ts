@@ -100,6 +100,8 @@ if (shell && feed) {
         }
       }
       if ((item.previewLong || 0) >= need) return item.previewAvif;
+      if (item.hasDetail2400) return item.previewAvif.replace(/preview\.avif$/, 'detail-2400.avif');
+      return item.previewAvif;
     }
     const sorted = [...item.downloads].sort((a, b) => Math.max(a.width, a.height) - Math.max(b.width, b.height));
     return (sorted.find((d) => Math.max(d.width, d.height) >= need) || sorted[sorted.length - 1]).file;

@@ -144,9 +144,12 @@ for (const file of htmlFiles) {
   const isNoindex = /<meta\s+name="robots"\s+content="[^"]*noindex/i.test(noScripts);
   if (!isFragment && !isErrorPage && isNoindex) noindexRoutes.add(route);
 
-  // Canonical link check (presence + exact route match)
+  // Canonical link check (presence + exact route match; 404.html intentionally omits canonical)
   const canonicalMatch = noScripts.match(/<link\s+rel="canonical"\s+href="(https:\/\/[^"]+)"/i);
-  if (!isFragment && !canonicalMatch) {
+  if (isErrorPage && canonicalMatch) {
+    badCanonical++;
+    errors.push(`Error page ${rel} must not emit <link rel="canonical">`);
+  } else if (!isFragment && !isErrorPage && !canonicalMatch) {
     missingCanonical++;
   } else if (!isFragment && !isErrorPage && canonicalMatch && canonicalMatch[1] !== expectedCanonical) {
     badCanonical++;

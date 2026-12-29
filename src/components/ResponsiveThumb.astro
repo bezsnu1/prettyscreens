@@ -1,0 +1,114 @@
+---
+interface Props {
+  src: string;
+  alt?: string;
+  width: number | string;
+  height: number | string;
+  class?: string;
+  style?: string;
+  loading?: 'lazy' | 'eager';
+  decoding?: 'async' | 'sync' | 'auto';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  crossorigin?: 'anonymous' | 'use-credentials';
+  ariaHidden?: 'true' | 'false';
+  id?: string;
+  srcset?: string;
+  avifSrcset?: string;
+  sizes?: string;
+}
+
+const {
+  src,
+  alt = '',
+  width,
+  height,
+  class: className,
+  style,
+  loading = 'lazy',
+  decoding = 'async',
+  fetchpriority,
+  crossorigin,
+  ariaHidden,
+  id,
+  srcset,
+  avifSrcset,
+  sizes,
+} = Astro.props;
+
+const avif = avifSrcset || (src.endsWith('.webp') ? src.replace(/\.webp$/, '.avif') : '');
+const hasAlt = alt.length > 0;
+---
+{avif ? (
+  <picture style="display:contents">
+    <source srcset={avif} sizes={sizes} type="image/avif" />
+    {hasAlt ? (
+      <img
+        id={id}
+        class={className}
+        src={src}
+        srcset={srcset}
+        sizes={sizes}
+        alt={alt}
+        width={width}
+        height={height}
+        style={style}
+        loading={loading}
+        decoding={decoding}
+        crossorigin={crossorigin}
+        fetchpriority={fetchpriority}
+        aria-hidden={ariaHidden}
+      />
+    ) : (
+      <img
+        id={id}
+        class={className}
+        src={src}
+        srcset={srcset}
+        sizes={sizes}
+        alt=""
+        width={width}
+        height={height}
+        style={style}
+        loading={loading}
+        decoding={decoding}
+        crossorigin={crossorigin}
+        fetchpriority={fetchpriority}
+        aria-hidden={ariaHidden}
+      />
+    )}
+  </picture>
+) : hasAlt ? (
+  <img
+    id={id}
+    class={className}
+    src={src}
+    srcset={srcset}
+    sizes={sizes}
+    alt={alt}
+    width={width}
+    height={height}
+    style={style}
+    loading={loading}
+    decoding={decoding}
+    crossorigin={crossorigin}
+    fetchpriority={fetchpriority}
+    aria-hidden={ariaHidden}
+  />
+) : (
+  <img
+    id={id}
+    class={className}
+    src={src}
+    srcset={srcset}
+    sizes={sizes}
+    alt=""
+    width={width}
+    height={height}
+    style={style}
+    loading={loading}
+    decoding={decoding}
+    crossorigin={crossorigin}
+    fetchpriority={fetchpriority}
+    aria-hidden={ariaHidden}
+  />
+)}

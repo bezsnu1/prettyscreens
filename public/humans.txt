@@ -5,4 +5,4 @@ Contact: contact@prettyscreens.com
 
 /* THANKS */
 Built with Astro, Sharp, and Cloudflare Workers.
-All wallpapers are original procedural creations, curated AI artwork, or verified CC0 imagery.
+All wallpapers are original procedural creations or curated AI artwork.

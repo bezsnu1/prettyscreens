@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import ResponsiveThumb from '../ResponsiveThumb.astro';
 import { getResolutionTier, img } from '../../lib/utils';
 
 interface Props {
@@ -31,7 +32,7 @@ const ratioClass = orientation === 'portrait' ? 'is-portrait' : 'is-landscape';
             style={`background:${item.data.color}`}
             aria-label={item.data.title}
           >
-            <img
+            <ResponsiveThumb
               src={img(item.data.thumb)}
               alt={item.data.title}
               width={tw}

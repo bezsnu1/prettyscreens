@@ -1429,7 +1429,10 @@ if (root) {
     }
   });
 
-  // Full 786+ gallery picker via lazy /search-index.json
+  // Full gallery picker via lazy /search-index.json
+  const initialPickerLabel =
+    pickerCountEl?.textContent?.trim() ||
+    `Showing ${initialSamples.length} curated picks — type to search all gallery wallpapers`;
   const renderPickerCards = (items: GallerySample[], totalLabel: string) => {
     if (!pickerGrid) return;
     pickerGrid.innerHTML = '';
@@ -1473,7 +1476,7 @@ if (root) {
     }
     if (seq !== filterSeq) return;
     if (!fullCatalog) {
-      renderPickerCards(initialSamples, `Showing ${initialSamples.length} curated picks — type to search all 786 wallpapers`);
+      renderPickerCards(initialSamples, initialPickerLabel);
       return;
     }
     const tokens = q.split(/\s+/).filter(Boolean);
@@ -1523,7 +1526,7 @@ if (root) {
 
   // Boot: support strictly sanitized deep-linking via #slug=<wallpaper-slug> (or legacy ?slug=) from Multi-Monitor Studio or gallery
   const boot = async () => {
-    renderPickerCards(initialSamples, `Showing ${initialSamples.length} curated picks — type to search all 786 wallpapers`);
+    renderPickerCards(initialSamples, initialPickerLabel);
     const slugParam = sanitizeSlugParam(readHashOrSearchParams(window.location).get('slug'));
     if (slugParam) {
       const direct = initialSamples.find((s) => s.slug === slugParam);

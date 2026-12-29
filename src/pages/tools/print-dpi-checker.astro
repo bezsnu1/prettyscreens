@@ -259,14 +259,14 @@ const jsonLd = [
       <div class="vb-picker-head pdc-picker-head">
         <div>
           <h2>Test any wallpaper from the PrettyScreens gallery</h2>
-          <span class="muted" id="pdc-picker-count">Showing 16 curated picks — type to search all 786 wallpapers</span>
+          <span class="muted" id="pdc-picker-count">Showing 16 curated picks — type to search all {browse.length} wallpapers</span>
         </div>
         <div class="pdc-search-controls">
           <input
             id="pdc-gallery-search"
             type="search"
             class="pdc-input pdc-search-in"
-            placeholder="Search all 786 wallpapers (e.g. alpine, amoled, space)…"
+            placeholder={`Search all ${browse.length} wallpapers (e.g. alpine, amoled, space)…`}
             aria-label="Search PrettyScreens wallpaper gallery"
           />
           <select id="pdc-gallery-filter" class="pdc-select" aria-label="Filter gallery by aspect ratio">

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import '../styles/filter-bar.css';
 import HubFaq from '../components/HubFaq.astro';
+import ResponsiveThumb from '../components/ResponsiveThumb.astro';
 import { getBrowseWallpapers, img } from '../lib/utils';
 import { resolveSetupPacks } from '../lib/setup-packs';
 import { getAmoledScore } from '../lib/amoled-score';
@@ -112,7 +113,7 @@ const jsonLd = [
         <article class="pack-card" id={pack.slug} data-pack-cat={pack.category}>
           <div class="pack-stage" style={`--pack-bg:${pack.palette[0]};--pack-accent:${accentHex}`}>
             <a class="pack-screen pack-screen--wide" href={`/wallpaper/${pack.wide.id}/`} aria-label={`Open ${pack.wide.data.title} (${pack.wideLabel})`}>
-              <img
+              <ResponsiveThumb
                 src={img(pack.wide.data.preview)}
                 alt={`${pack.title} — ${pack.wideLabel} panorama`}
                 width="900"
@@ -125,7 +126,7 @@ const jsonLd = [
 
             <div class="pack-stage-bottom">
               <a class="pack-screen pack-screen--desk" href={`/wallpaper/${pack.desktop.id}/`} aria-label={`Open ${pack.desktop.data.title} (4K Desktop)`}>
-                <img
+                <ResponsiveThumb
                   src={img(pack.desktop.data.thumb)}
                   alt={`${pack.title} — 4K desktop screen`}
                   width="600"
@@ -137,7 +138,7 @@ const jsonLd = [
               </a>
 
               <a class="pack-screen pack-screen--phone" href={`/wallpaper/${pack.phone.id}/`} aria-label={`Open ${pack.phone.data.title} (Phone Lock Screen)`}>
-                <img
+                <ResponsiveThumb
                   src={img(pack.phone.data.thumb)}
                   alt={`${pack.title} — Phone Lock Screen`}
                   width="320"

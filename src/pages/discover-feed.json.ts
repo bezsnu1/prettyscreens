@@ -35,6 +35,9 @@ export async function GET() {
       ...(months.length ? { months } : {}),
       previewAvif: img(w.data.preview.replace(/\.webp$/, '.avif')),
       previewLong,
+      ...(w.data.width >= 2400 && mediaFileExists(w.data.preview.replace(/preview\.webp$/, 'detail-2400.avif'))
+        ? { hasDetail2400: true }
+        : {}),
       // Widths of the smaller hero-<w>.avif files next to preview.avif (phone wallpapers).
       ...(heroWidths(w).length ? { heroes: heroWidths(w) } : {}),
       ...(isRetireQueued(w.id) ? { flat: true } : {}),

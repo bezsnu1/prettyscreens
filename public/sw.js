@@ -1,10 +1,12 @@
-const SHELL_CACHE = 'ps-shell-v12';
+const SHELL_CACHE = 'ps-shell-v13';
 const ASSET_CACHE = 'ps-assets-v1';
 const IMG_CACHE = 'ps-img-v1';
 const IMG_ORIGIN = 'https://img.prettyscreens.com';
 const MAX_IMG_ENTRIES = 60;
+const MAX_ASSET_ENTRIES = 120;
 const MAX_SHELL_ENTRIES = 40;
 const NAV_TIMEOUT_MS = 2500;
+const TRACKING_PARAMS = new Set(['fbclid', 'gclid', 'msclkid', 'mc_cid', 'mc_eid', 'ref']);
 const SHELL_ASSETS = [
   '/',
   '/offline/',
@@ -16,10 +18,26 @@ const SHELL_ASSETS = [
   '/icon-192.png',
 ];
 
-async function trimCache(cacheName, maxEntries) {
+function normalizeNavKey(url) {
+  const clean = new URL(url.href);
+  let changed = false;
+  for (const key of [...clean.searchParams.keys()]) {
+    const low = key.toLowerCase();
+    if (low.startsWith('utm_') || TRACKING_PARAMS.has(low)) {
+      clean.searchParams.delete(key);
+      changed = true;
+    }
+  }
+  return changed ? clean.href : url.href;
+}
+
+async function trimCache(cacheName, maxEntries, preservePaths = null) {
   const cache = await caches.open(cacheName);
-  // The precached shell (home, offline page, …) is the oldest part of its cache and must not be trimmed away.
-  const keys = (await cache.keys()).filter((k) => !SHELL_ASSETS.includes(new URL(k.url).pathname));
+  let keys = await cache.keys();
+  if (preservePaths) {
+    // The precached shell (home, offline page, …) is the oldest part of its cache and must not be trimmed away.
+    keys = keys.filter((k) => !preservePaths.includes(new URL(k.url).pathname));
+  }
   if (keys.length > maxEntries) {
     await Promise.all(keys.slice(0, keys.length - maxEntries).map((k) => cache.delete(k)));
   }
@@ -38,7 +56,17 @@ async function readCache(cacheName, request) {
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL_ASSETS)).then(() => self.skipWaiting()),
+    caches
+      .open(SHELL_CACHE)
+      .then((cache) =>
+        Promise.allSettled(
+          SHELL_ASSETS.map((u) =>
+            typeof cache.add === 'function' ? cache.add(u) : cache.addAll([u]),
+          ),
+        ),
+      )
+      .catch(() => {})
+      .then(() => self.skipWaiting()),
   );
 });
 
@@ -49,7 +77,7 @@ self.addEventListener('activate', (event) => {
       caches
         .keys()
         .then((keys) => Promise.all(keys.filter((k) => !keep.has(k)).map((k) => caches.delete(k)))),
-      self.registration.navigationPreload?.enable?.().catch(() => {}),
+      self.registration?.navigationPreload?.enable?.().catch(() => {}),
     ]).then(() => self.clients.claim()),
   );
 });
@@ -85,6 +113,7 @@ self.addEventListener('fetch', (event) => {
                 .map((k) => cache.delete(k)),
             );
             await cache.put(request, copy);
+            await trimCache(ASSET_CACHE, MAX_ASSET_ENTRIES);
           } catch {
             // Not stored this time; the fresh answer is still good.
           }
@@ -115,7 +144,7 @@ self.addEventListener('fetch', (event) => {
   // Anything else on the image host (full-size downloads) goes straight to the network.
   if (url.origin !== self.location.origin) return;
 
-  // Immutable hashed assets: cache-first in dedicated ASSET_CACHE (never trimmed by HTML navigation LRU)
+  // Immutable hashed assets: cache-first in dedicated ASSET_CACHE with 120-entry cap
   if (url.pathname.startsWith('/_astro/')) {
     let cacheWrite = Promise.resolve();
     const responsePromise = readCache(ASSET_CACHE, request).then(async ({ cache, cached }) => {
@@ -123,7 +152,7 @@ self.addEventListener('fetch', (event) => {
       const res = await fetch(request);
       if (cache && res.ok) {
         const copy = res.clone();
-        cacheWrite = cache.put(request, copy);
+        cacheWrite = cache.put(request, copy).then(() => trimCache(ASSET_CACHE, MAX_ASSET_ENTRIES));
       }
       return res;
     });
@@ -132,10 +161,21 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // HTML navigations: network-first (using navigationPreload when available) with 2.5s timeout fallback
+  // HTML navigations: network-first (using navigationPreload when available) with 2.5s timeout fallback.
+  // Bypass SHELL_CACHE entirely for ?qa=1 / ?qa=0 verification URLs; strip tracking params from cache keys.
   if (request.mode === 'navigate') {
+    if (url.searchParams.has('qa')) {
+      event.respondWith(
+        fetch(request).catch(async () => {
+          const offline = await caches.match('/offline/').catch(() => undefined);
+          return offline || new Response('Offline', { status: 503 });
+        }),
+      );
+      return;
+    }
+    const cacheKey = normalizeNavKey(url);
     let cacheWrite = Promise.resolve();
-    const shellPromise = readCache(SHELL_CACHE, request);
+    const shellPromise = readCache(SHELL_CACHE, cacheKey);
     const netPromise = Promise.resolve(event.preloadResponse)
       .catch(() => undefined)
       .then((preloaded) => preloaded || fetch(request))
@@ -144,8 +184,8 @@ self.addEventListener('fetch', (event) => {
           const copy = res.clone();
           cacheWrite = shellPromise.then(async ({ cache }) => {
             if (!cache) return;
-            await cache.put(request, copy);
-            await trimCache(SHELL_CACHE, MAX_SHELL_ENTRIES);
+            await cache.put(cacheKey, copy);
+            await trimCache(SHELL_CACHE, MAX_SHELL_ENTRIES, SHELL_ASSETS);
           });
         }
         return res;

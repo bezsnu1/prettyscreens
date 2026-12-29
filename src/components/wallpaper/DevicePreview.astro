@@ -75,6 +75,7 @@ const fallbackSizes = fallbackSrcset ? (sizes ?? '(max-width: 900px) 100vw, 1200
         height={previewH}
         crossorigin="anonymous"
         fetchpriority="high"
+        decoding="async"
       />
     </picture>
     <span id="wp-dim-veil" aria-hidden="true" style="position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 0.12s ease;"></span>

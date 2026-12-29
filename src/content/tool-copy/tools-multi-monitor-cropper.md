@@ -3,7 +3,7 @@ route: "/tools/multi-monitor-cropper/"
 title: "Custom Multi-Monitor Wallpaper Studio & Bezel Cropper"
 description: "Crop any gallery wallpaper or local photo to exact multi-monitor, phone + desktop, ultrawide, and bezel-compensated resolutions. 100% browser Canvas PNG/WebP."
 h1: "Custom Multi-Monitor Wallpaper Studio & Exact Bezel Cropper"
-lead: "Pick any wallpaper from our 786-image gallery or drop your own photo locally, configure exact screen pixels and physical bezel width, check live clock and taskbar zones, and export pixel-exact PNG or WebP slices."
+lead: "Pick any wallpaper from our curated 4K and panoramic gallery or drop your own photo locally, configure exact screen pixels and physical bezel width, check live clock and taskbar zones, and export pixel-exact PNG or WebP slices."
 faqs:
   - q: "How does bezel compensation make horizons line up across two or three monitors?"
     a: "Physical monitor bezels occupy real horizontal space between glowing pixel grids. When bezel compensation is enabled, the studio trims out the exact width of those frames (in virtual pixels) from the source image so straight lines like ocean horizons, bridges, and rooflines pass behind the bezel at their true physical angle instead of jumping across the gap."
@@ -19,7 +19,7 @@ faqs:
 
 ## How to use the Custom Multi-Monitor Wallpaper Studio
 
-1. **Choose your source image:** Click any curated wallpaper below, type a keyword into the **Search all 786 wallpapers** bar to load any image from PrettyScreens, or drag and drop your own PNG, JPG, WebP, or AVIF photo directly onto the canvas.
+1. **Choose your source image:** Click any curated wallpaper below, type a keyword into the **Search all wallpapers** bar to load any image from PrettyScreens, or drag and drop your own PNG, JPG, WebP, or AVIF photo directly onto the canvas.
 2. **Select a screen preset or build your own desk:** Pick a one-click layout such as **Dual 27" 1440p + Vertical 1080p**, **iPhone 16 Pro Max + Desktop 2560×1440**, **Triple 48:9**, or **Ultrawide 3440×1440**. You can add up to 4 screens, customize exact width and height in pixels, shift vertical offsets (`Offset Y`), and set per-gap bezel width (`Bezel →`).
 3. **Frame with live UI safe-zone previews:** Drag directly on the canvas to pan, scroll to zoom (`100%–300%`), and toggle the **Lock Screen Clock**, **Windows 11 Taskbar / macOS Dock**, and **Bezel Cut Guides** so no important landmark hides behind the clock, taskbar, or physical frame.
 4. **Export pixel-exact PNG or WebP:** Choose **PNG (Lossless)** for zero compression banding or **WebP (92%)** for lightweight crispness, then download each screen individually, grab all screens in one `.ZIP` with setup steps, or export a **Single Wide Span** image.

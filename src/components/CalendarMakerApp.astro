@@ -1,5 +1,6 @@
 ---
 import { getMatchingSets } from '../lib/pairs';
+import ResponsiveThumb from './ResponsiveThumb.astro';
 import { img } from '../lib/utils';
 
 interface Props {
@@ -92,7 +93,7 @@ const QUICK_SIZES = [
     <div class="cal-bgs" role="group" aria-label="Background">
       {backgrounds.map((b) => (
         <button type="button" class="cal-bg" data-bg={b.slug} aria-pressed="false" title={b.title} style={`background:${b.color}`}>
-          <img src={b.thumb} alt="" width="96" height="96" loading="lazy" decoding="async" />
+          <ResponsiveThumb src={b.thumb} alt="" width="96" height="96" loading="lazy" decoding="async" />
           <span class="sr-only">{b.title}</span>
         </button>
       ))}

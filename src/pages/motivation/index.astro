@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import ResponsiveThumb from '../../components/ResponsiveThumb.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
 import { getWallpapers, img } from '../../lib/utils';
@@ -73,7 +74,7 @@ const jsonLd = [
   title="Free Motivational Wallpapers: 4K & Phone Quotes"
   description="Download free motivational quote wallpapers for iPhone, Android, and 4K desktop. Clock-safe discipline, Stoic & focus lock screens, zero watermarks."
   image={hero ? img(hero.data.preview) : undefined}
-  preloadImage={starters[0].thumb}
+  preloadImage={starters[0].thumb.replace(/\.webp$/, '.avif')}
   preloadMedia="(min-width: 641px)"
   jsonLd={jsonLd}
 >
@@ -98,7 +99,10 @@ const jsonLd = [
       </div>
     </div>
     <div class="mot-sample" aria-hidden="true">
-      <img src={starters[0].thumb} alt="" width="600" height="1000" crossorigin="anonymous" fetchpriority="high" decoding="async" />
+      <picture style="display:contents">
+        <source srcset={starters[0].thumb.replace(/\.webp$/, '.avif')} type="image/avif" />
+        <img src={starters[0].thumb} alt="" width="600" height="1000" crossorigin="anonymous" fetchpriority="high" decoding="async" />
+      </picture>
       <span>{starters[0].lines[0]}</span>
     </div>
   </section>
@@ -137,7 +141,7 @@ const jsonLd = [
         href={`/wallpaper/${todayPick.slug}/`}
         style={`--ar:${todayPick.w} / ${todayPick.h};background:${todayPick.color}`}
       >
-        <img
+        <ResponsiveThumb
           id="mot-today-pic"
           src={todayPick.preview}
           alt={todayPick.title}
@@ -212,6 +216,8 @@ const jsonLd = [
     idea = JSON.parse(button.dataset.idea!);
     choices.forEach(b => b.setAttribute('aria-pressed',String(b===button)));
     sample.querySelector('img')!.src = idea.thumb;
+    const sampleSrc = sample.querySelector('source');
+    if (sampleSrc) sampleSrc.srcset = idea.thumb.replace(/\.webp$/, '.avif');
     index = 0;
     line.value = idea.lines[index];
     previewLine();
@@ -250,6 +256,8 @@ const jsonLd = [
         if (editEl && item.editHref) editEl.href = item.editHref;
         if (pic && !pic.src.endsWith(item.preview)) {
           pic.src = item.preview;
+          const picSrc = pic.closest('picture')?.querySelector('source');
+          if (picSrc) picSrc.srcset = item.preview.replace(/\.webp$/, '.avif');
           pic.alt = item.title;
           pic.width = item.w;
           pic.height = item.h;

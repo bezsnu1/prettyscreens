@@ -21,7 +21,7 @@ faqs:
 
 A cohesive desk setup links four surfaces together: **your desktop wallpaper**, **ambient bias lighting behind the monitor**, **peripherals & OS chrome**, and **the phone sitting on your stand**. Picking colors by eye usually leads to oversaturated blue strips or unreadable taskbar accents.
 
-1. **Choose a wallpaper:** Pick one of our curated 4K or ultrawide backgrounds, search across all 786 PrettyScreens wallpapers, or drop your own local photo onto the live desk stage.
+1. **Choose a wallpaper:** Pick one of our curated 4K or ultrawide backgrounds, search across the full PrettyScreens wallpaper gallery, or drop your own local photo onto the live desk stage.
 2. **Pick your lighting mood:** Toggle **Balanced Bias** for all-day eye comfort, **Vibrant Gaming** for punchy keycap and desk-pad color, or **Warm Cinema** to cut harsh evening blue glare.
 3. **Apply your OS accent:** Copy the **WCAG-checked Windows 11 Accent HEX** into *Settings → Personalization → Colors → Custom colors*, or select the matched native **macOS System Accent** under *System Settings → Appearance*.
 4. **Paste into your LED app or IDE:** Copy ready-to-use values for **Govee**, **Philips Hue (`xy`)**, **WLED (`/json/state`)**, **Razer Chroma / OpenRGB**, **CSS `:root` tokens**, or **VS Code `workbench.colorCustomizations`**.

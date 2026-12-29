@@ -7,10 +7,13 @@ import { getBuilt4kHubs, getBuiltDeviceHubs, getBuiltPhoneHubs, STATIC_DEVICE_SU
 import { sortGuides } from '../lib/guides';
 import { liveCollections, filterCollectionWallpapers } from '../lib/collections';
 import { getLiveThemes } from '../lib/theme-pages';
+import { SPLITTER_SETUPS, TOOL_GROUPS } from '../lib/tool-list';
 
 export const GET: APIRoute = async ({ site }) => {
   const base = site ?? new URL(SITE.url);
   const abs = (p: string) => new URL(p, base).href;
+  const totalToolsCount =
+    TOOL_GROUPS.reduce((sum, group) => sum + group.tools.length, 0) + SPLITTER_SETUPS.length;
 
   const [all, rawGuides] = await Promise.all([getWallpapers(), getCollection('guides')]);
   const quotes = all.filter(isMotivation);
@@ -44,7 +47,7 @@ export const GET: APIRoute = async ({ site }) => {
   const lines = [
     `# ${SITE.name}`,
     '',
-    `> ${SITE.name} is an independent curated gallery of sharp 4K desktop, pure-black AMOLED, 32:9 dual-monitor, and 48:9 triple-monitor wallpapers (checked at 100% zoom), plus a free 100% local suite of 13+ interactive in-browser tools (Custom Multi-Monitor Bezel Cropper, Desk RGB & OS Theme Matcher, Monitor PPI & Day/Night Finder, Print & Poster DPI Checker, Multi-Monitor Splitter for 32:9 & 48:9 with 2D Arrange Screens, Lock Screen Wallpaper Previewer, Depth-Effect Crop Checker, Desktop Icon Organizer, Wallpaper Color Palette, AMOLED Black Checker, 2027 Vision Board Maker, Calendar Maker, Screen Size Finder, and Wallpaper Maker) with zero uploads, zero watermarks, and zero sign-up.`,
+    `> ${SITE.name} is an independent curated gallery of sharp 4K desktop, pure-black AMOLED, 32:9 dual-monitor, and 48:9 triple-monitor wallpapers (checked at 100% zoom), plus a free 100% local suite of ${totalToolsCount} interactive in-browser tools (Custom Multi-Monitor Bezel Cropper, Desk RGB & OS Theme Matcher, Monitor PPI & Day/Night Finder, Print & Poster DPI Checker, Multi-Monitor Splitter for 32:9 & 48:9 with 2D Arrange Screens, Lock Screen Wallpaper Previewer, Depth-Effect Crop Checker, Desktop Icon Organizer, Wallpaper Color Palette, AMOLED Black Checker, 2027 Vision Board Maker, Calendar Maker, Screen Size Finder, and Wallpaper Maker) with zero uploads, zero watermarks, and zero sign-up.`,
     '',
     '## Catalog Snapshot',
     '',
@@ -67,7 +70,7 @@ export const GET: APIRoute = async ({ site }) => {
     `- [Foldable Phone Wallpapers](${abs('/foldable/')}): 4K inner-display and QHD+ cover-screen wallpapers for Galaxy Z Fold, Z Flip, and Pixel Fold`,
     `- [AMOLED & OLED Dark Wallpapers](${abs('/amoled/')}): Dark and true-black scenes built for OLED displays`,
     `- [Ultrawide, Dual & Triple-Monitor Wallpapers](${abs('/ultrawide/')}): Continuous 21:9 (3440x1440), 32:9 (5120x1440 / 3840x1080), and 48:9 (5760x1080 / 7680x1440 / 11520x2160) panoramas`,
-    `- [Free Wallpaper Tools](${abs('/tools/')}): Complete private, zero-upload suite of 13+ interactive browser tools (Custom Bezel Cropper, Desk RGB & OS Theme Matcher, Monitor PPI Finder, Print DPI Checker, Multi-Monitor Splitter for 32:9 & 48:9, Lock Screen Previewer, Depth-Effect Crop Checker, Desktop Icon Organizer, Wallpaper Color Palette, AMOLED Black Checker, 2027 Vision Board Maker, Calendar Maker, Screen Size Finder, and Wallpaper Maker) with zero watermarks`,
+    `- [Free Wallpaper Tools](${abs('/tools/')}): Complete private, zero-upload suite of ${totalToolsCount} interactive browser tools (Custom Bezel Cropper, Desk RGB & OS Theme Matcher, Monitor PPI Finder, Print DPI Checker, Multi-Monitor Splitter for 32:9 & 48:9, Lock Screen Previewer, Depth-Effect Crop Checker, Desktop Icon Organizer, Wallpaper Color Palette, AMOLED Black Checker, 2027 Vision Board Maker, Calendar Maker, Screen Size Finder, and Wallpaper Maker) with zero watermarks`,
     `- [Custom Multi-Monitor Studio & Bezel Cropper](${abs('/tools/multi-monitor-cropper/')}): Crop any gallery wallpaper or local photo to mixed horizontal, vertical, phone + desktop, ultrawide 21:9/32:9, or triple-screen 48:9 setups with live bezel trim and UI guides (supports \`?bg=<slug>\`)`,
     `- [Wallpaper-to-Desk RGB & OS Theme Matcher](${abs('/tools/desk-rgb-theme-matcher/')}): Extract 5 dominant HEX colors and a WCAG-tuned Windows 11/macOS accent, copy Govee, Philips Hue xy, WLED JSON, Razer Chroma, CSS, and VS Code theme codes, and pair a matching phone wallpaper locally in the browser (supports \`?bg=<slug>\`)`,
     `- [Monitor PPI & Ideal Wallpaper Resolution Finder](${abs('/tools/monitor-resolution-finder/')}): Pick any monitor or phone diagonal and resolution to calculate exact PPI, Retina viewing distance, blur-free HiDPI wallpaper size, and matched Day/Night OLED wallpaper pairs`,

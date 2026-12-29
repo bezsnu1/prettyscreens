@@ -7,6 +7,7 @@ import Grid from '../components/Grid.astro';
 import Ad from '../components/Ad.astro';
 import ToolsQuickDock from '../components/ToolsQuickDock.astro';
 import LiveFilterBar from '../components/LiveFilterBar.astro';
+import ResponsiveThumb from '../components/ResponsiveThumb.astro';
 import { SITE } from '../site.config.mjs';
 import {
   categoryHref,
@@ -387,10 +388,10 @@ const websiteJsonLd = {
           <article class="home-pair-card">
             <div class="home-pair-media">
               <a class="home-pair-desk" href={`/wallpaper/${desktop.id}/`} aria-label={`${desktop.data.title} (Desktop 4K)`} style={`background:${desktop.data.color}`}>
-                <img src={img(desktop.data.thumb)} alt={desktop.data.title} width="600" height="338" loading="lazy" decoding="async" />
+                <ResponsiveThumb src={img(desktop.data.thumb)} alt={desktop.data.title} width="600" height="338" loading="lazy" decoding="async" />
               </a>
               <a class="home-pair-phone" href={`/wallpaper/${phone.id}/`} aria-label={`${phone.data.title} (Phone)`} style={`background:${phone.data.color}`}>
-                <img src={img(phone.data.thumb)} alt={phone.data.title} width="260" height="563" loading="lazy" decoding="async" />
+                <ResponsiveThumb src={img(phone.data.thumb)} alt={phone.data.title} width="260" height="563" loading="lazy" decoding="async" />
               </a>
             </div>
             <div class="home-pair-meta">
@@ -412,7 +413,7 @@ const websiteJsonLd = {
       <div class="home-col-rail">
         {featuredCollections.map((col) => (
           <a class="home-col-card" href={`/collections/${col.slug}/`} style={`background:${col.cover!.data.color}`}>
-            <img src={img(col.cover!.data.thumb)} alt={col.title} width="320" height="200" loading="lazy" decoding="async" />
+            <ResponsiveThumb src={img(col.cover!.data.thumb)} alt={col.title} width="320" height="200" loading="lazy" decoding="async" />
             <span class="home-col-info">
               <span class="home-col-title">{col.title}</span>
               <span class="home-col-count">{col.count}</span>
@@ -451,7 +452,7 @@ const websiteJsonLd = {
       {categoryMeta.map(({ cat, count, cover }) => (
         <a class="mini-cat-card" href={categoryHref(cat)} style={cover ? `background:${cover.data.color}` : undefined}>
           {cover && (
-            <img src={img(cover.data.thumb)} alt="" width="320" height="200" loading="lazy" decoding="async" />
+            <ResponsiveThumb src={img(cover.data.thumb)} alt="" width="320" height="200" loading="lazy" decoding="async" />
           )}
           <span class="mini-cat-info">
             <span class="mini-cat-title">{titleCase(cat)}</span>

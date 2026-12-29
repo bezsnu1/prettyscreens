@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import ResponsiveThumb from './ResponsiveThumb.astro';
 import { img } from '../lib/utils';
 
 interface Props {
@@ -14,7 +15,7 @@ const { href, label, count, cover, eager = false, highPriority = false } = Astro
 ---
 <a class="cat-card" href={href}>
   {cover && (
-    <img
+    <ResponsiveThumb
       src={img(cover.data.thumb)}
       alt=""
       width="600"

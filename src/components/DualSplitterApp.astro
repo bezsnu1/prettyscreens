@@ -1,6 +1,8 @@
 ---
 import { previewFrame } from '../lib/split-preview';
 import './split-classic.css';
+import ResponsiveThumb from './ResponsiveThumb.astro';
+import { mediaFileExists } from '../lib/media-manifest';
 import { curateOrder, getBrowseWallpapers, img, isCodeArt } from '../lib/utils';
 import { pickPrimaryImageDownload } from '../lib/image-seo';
 import { SPLITTER_PRESETS, resolveSplitterPreset } from '../lib/tools-math';
@@ -56,6 +58,11 @@ const allCurated = curateOrder(await getBrowseWallpapers())
   .filter((w) => !isCodeArt(w.id))
   .map((w) => {
     const primary = pickPrimaryImageDownload(w.data) ?? w.data.downloads[0];
+    const detail2400 = w.data.preview.replace(/preview\.webp$/, 'detail-2400.avif');
+    const previewAvif =
+      w.data.width >= 2400 && mediaFileExists(detail2400)
+        ? img(detail2400)
+        : img(w.data.preview.replace(/\.webp$/, '.avif'));
     return {
       slug: w.id,
       title: w.data.title,
@@ -63,6 +70,7 @@ const allCurated = curateOrder(await getBrowseWallpapers())
       tags: w.data.tags,
       orientation: w.data.orientation,
       thumb: img(w.data.thumb),
+      previewAvif,
       full: img(primary.file),
       width: primary.width,
       height: primary.height,
@@ -538,12 +546,17 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
     <div class="split-picker-grid" id="split-picker-grid">
       {pickerItems.map((p) => {
         const fmtBadge = getSplitterFormatBadge(p.width, p.height);
+        const webpSrcset = pickerSrcSet(p) || undefined;
+        const avifSrcset = webpSrcset ? webpSrcset.replace(/\.webp/g, '.avif') : undefined;
         return (
           <button
             type="button"
             class="split-pick"
             data-split-pick
             data-src={p.full}
+            data-preview={p.previewAvif}
+            data-orig-w={p.width}
+            data-orig-h={p.height}
             data-slug={p.slug}
             data-title={p.title}
             data-format-badge={fmtBadge}
@@ -551,7 +564,7 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
             aria-label={`Load ${p.title} (${fmtBadge}, ${p.width}×${p.height}) into splitter`}
             title={`${p.title} (${fmtBadge} · ${p.width}×${p.height})`}
           >
-            <img src={p.thumb} srcset={pickerSrcSet(p) || undefined} alt={p.title} width="320" height="110" loading="lazy" decoding="async" />
+            <ResponsiveThumb src={p.thumb} srcset={webpSrcset} avifSrcset={avifSrcset} alt={p.title} width="320" height="110" loading="lazy" decoding="async" />
             <span class="split-pick-badge" data-format={fmtBadge} aria-hidden="true">{fmtBadge}</span>
             <span class="split-pick-name">{previewName(p)}</span>
           </button>

@@ -5,6 +5,7 @@ import '../../styles/tools.css';
 import ToolsSwitcher from '../../components/ToolsSwitcher.astro';
 import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
 import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
+import ResponsiveThumb from '../../components/ResponsiveThumb.astro';
 import { SITE } from '../../site.config.mjs';
 import { getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
 import { isAmoledWallpaper } from '../../lib/wallpaper-predicates.mjs';
@@ -241,7 +242,7 @@ const jsonLd = [
             aria-label={`Test ${s.title} in AMOLED True Black Checker`}
             style={`background:${s.color}`}
           >
-            <img src={s.thumb} alt={s.title} width="160" height="110" loading="lazy" decoding="async" />
+            <ResponsiveThumb src={s.thumb} alt={s.title} width="160" height="110" loading="lazy" decoding="async" />
           </button>
         ))}
       </div>

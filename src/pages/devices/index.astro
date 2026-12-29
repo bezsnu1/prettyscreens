@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import '../../styles/cat-cards.css';
 import HubFaq from '../../components/HubFaq.astro';
+import ResponsiveThumb from '../../components/ResponsiveThumb.astro';
 import { curateOrder, getBrowseWallpapers, img } from '../../lib/utils';
 import { getBuiltDeviceHubs, STATIC_DEVICE_SUMMARIES } from '../../lib/seo-hubs';
 
@@ -145,7 +146,7 @@ const jsonLd = [
             style={d.cover ? `background-color:${d.cover.data.color}` : undefined}
           >
             {d.cover && (
-              <img
+              <ResponsiveThumb
                 src={img(d.cover.data.thumb)}
                 alt=""
                 width="600"

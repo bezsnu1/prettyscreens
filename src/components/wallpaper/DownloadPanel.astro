@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import qrcode from 'qrcode-generator';
 import Ad from '../Ad.astro';
+import ResponsiveThumb from '../ResponsiveThumb.astro';
 import { img } from '../../lib/utils';
 import { assessDownloadScale } from '../../lib/wallpaper-preview';
 import { SITE } from '../../site.config.mjs';
@@ -287,7 +288,7 @@ if (portrait) {
       {related.slice(0, 4).map((item) => (
         <a class="post-dl-thumb" href={`/wallpaper/${item.id}/`} title={item.data.title}>
           <span class="post-dl-media">
-            <img src={img(item.data.thumb)} alt={item.data.title} width="160" height="100" loading="lazy" decoding="async" />
+            <ResponsiveThumb src={img(item.data.thumb)} alt={item.data.title} width="160" height="100" loading="lazy" decoding="async" />
           </span>
           <span class="post-dl-title">{item.data.title}</span>
         </a>

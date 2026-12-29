@@ -11,7 +11,7 @@ const jsonLd = {
   ],
 };
 ---
-<Base title="Privacy Policy" description={`${SITE.name} privacy policy: zero account tracking, cookieless Cloudflare Web Analytics, local browser storage for saved wallpapers, and EU/UK consent.`} jsonLd={jsonLd}>
+<Base title="Privacy Policy" description={`${SITE.name} privacy policy: zero account tracking, cookieless Cloudflare Web Analytics, local browser storage for saved wallpapers, and EU/UK consent.`} noAds jsonLd={jsonLd}>
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
     <span aria-hidden="true">›</span>
@@ -20,7 +20,7 @@ const jsonLd = {
 
   <article class="prose">
     <h1>Privacy Policy</h1>
-    <p class="muted">Last updated: 2026-12-23</p>
+    <p class="muted">Last updated: 2026-12-29</p>
     <p>
       Your privacy matters to us. {SITE.name} ({SITE.url}) does not require user accounts or registration, and we do
       not directly collect, sell, or store personal identifying information from visitors browsing or downloading
@@ -50,6 +50,16 @@ const jsonLd = {
       We use privacy-first, cookieless Cloudflare Web Analytics to measure aggregate page views, popular resolutions,
       and page-load performance. Cloudflare Web Analytics does not set tracking cookies, does not fingerprint your
       browser, and does not follow you across other websites.
+    </p>
+
+    <h2>Anonymous Download &amp; Save Counters (Cloudflare D1) and Image CDN (Cloudflare R2)</h2>
+    <p>
+      Wallpaper previews, thumbnails, and download files are delivered statically from our Cloudflare R2 image CDN
+      (<code>img.prettyscreens.com</code>). When you download or save a wallpaper on <code>prettyscreens.com</code>
+      (outside QA opt-out sessions), your browser sends a lightweight, cookie-free counter ping to
+      <code>POST /api/hit</code> containing only the wallpaper identifier, event type (<code>download</code> or
+      <code>save</code>), and general size/device tier. These totals are aggregated per day in Cloudflare D1 with no
+      IP addresses, cookies, user identifiers, or personally identifiable information stored.
     </p>
 
     <h2>Local Browser Tools Privacy</h2>

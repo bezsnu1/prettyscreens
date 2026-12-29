@@ -140,6 +140,10 @@ if (root) {
     root.getAttribute('data-default-stage-mode') === 'arrange' ? 'arrange' : 'frame';
 
   let currentImg: HTMLImageElement | null = null;
+  let currentFullSrc = '';
+  let currentOrigW = 0;
+  let currentOrigH = 0;
+  let currentIsPreviewOnly = false;
   let currentSlug = 'dual-monitor';
   let currentIsCatalog = true;
   let loadState: 'loading' | 'ready' | 'error' = 'loading';
@@ -374,10 +378,16 @@ if (root) {
           outputEnlargeEl.removeAttribute('data-level');
         }
       } else {
+        const evalW = currentOrigW || currentImg.naturalWidth;
+        const evalH = currentOrigH || currentImg.naturalHeight;
+        const evalLayout =
+          evalW !== currentImg.naturalWidth || evalH !== currentImg.naturalHeight
+            ? computeMultiSplitLayout({ imgW: evalW, imgH: evalH, ...getControlState() })
+            : layout;
         const info = describeSplitterEnlargement({
-          imgW: currentImg.naturalWidth,
-          imgH: currentImg.naturalHeight,
-          layout,
+          imgW: evalW,
+          imgH: evalH,
+          layout: evalLayout,
           monitors,
         });
         sharpnessEl.textContent = info.stageText;
@@ -611,13 +621,24 @@ if (root) {
     setStatus(reason);
   };
 
-  const loadImageSource = (src: string, slug: string, label: string, isObjectUrl = false) => {
+  const loadImageSource = (
+    src: string,
+    slug: string,
+    label: string,
+    isObjectUrl = false,
+    previewSrc = '',
+    origW = 0,
+    origH = 0,
+  ) => {
     const safeSrc = sanitizeSafeUrl(src, { allowBlob: isObjectUrl });
     if (!safeSrc) {
       if (isObjectUrl && src) urlManager.discard(src, 'upload');
       restoreSourceAfterFailure('Blocked invalid image URL.');
       return;
     }
+    const safePreview = !isObjectUrl && previewSrc ? sanitizeSafeUrl(previewSrc) : '';
+    const loadUrl = safePreview && safePreview !== safeSrc ? safePreview : safeSrc;
+    const isPreviewLoad = loadUrl !== safeSrc;
     cancelPendingImage();
     const seq = ++loadSeq;
     loadState = 'loading';
@@ -659,15 +680,19 @@ if (root) {
         releaseCanvas(sample);
       }
       currentImg = im;
+      currentFullSrc = isObjectUrl ? '' : safeSrc;
+      currentOrigW = isObjectUrl ? im.naturalWidth : origW || im.naturalWidth;
+      currentOrigH = isObjectUrl ? im.naturalHeight : origH || im.naturalHeight;
+      currentIsPreviewOnly = isPreviewLoad;
       loadState = 'ready';
       exportOpen.disabled = false;
       inspect.disabled = false;
       currentIsCatalog = !isObjectUrl;
-      setToolWallpaper(isObjectUrl ? undefined : slug, im.naturalHeight > im.naturalWidth);
+      setToolWallpaper(isObjectUrl ? undefined : slug, currentOrigH > currentOrigW);
       currentSlug = sanitizeDownloadFilename(slug, 'dual-monitor');
       highlightPickerSlug(currentIsCatalog ? currentSlug : '');
       if (sourceMetaEl) {
-        sourceMetaEl.textContent = `Source: ${im.naturalWidth}×${im.naturalHeight} px`;
+        sourceMetaEl.textContent = `Source: ${currentOrigW}×${currentOrigH} px`;
       }
       syncExportButtons();
       setStatus('Ready to export');
@@ -675,11 +700,46 @@ if (root) {
     };
     im.onerror = () => {
       if (pendingImg === im) pendingImg = null;
+      if (seq !== loadSeq) {
+        if (isObjectUrl) urlManager.discard(safeSrc, 'upload');
+        return;
+      }
+      if (isPreviewLoad) {
+        loadImageSource(safeSrc, slug, label, false, '', origW, origH);
+        return;
+      }
       if (isObjectUrl) urlManager.discard(safeSrc, 'upload');
-      if (seq !== loadSeq) return;
       restoreSourceAfterFailure('Could not load that image. Try another panorama or drop a local file.');
     };
-    im.src = safeSrc;
+    im.src = loadUrl;
+  };
+
+  const resolveExportImage = async (): Promise<HTMLImageElement | null> => {
+    if (!currentImg || !currentImg.complete || !currentImg.naturalWidth) return null;
+    if (!currentIsPreviewOnly || !currentFullSrc) return currentImg;
+    const seq = loadSeq;
+    const fullUrl = currentFullSrc;
+    return await new Promise<HTMLImageElement | null>((resolve) => {
+      const fullIm = new Image();
+      fullIm.crossOrigin = 'anonymous';
+      fullIm.onload = () => {
+        const dimCheck = validateDecodedImageDimensions(fullIm.naturalWidth, fullIm.naturalHeight);
+        if (!dimCheck.ok) {
+          resolve(currentImg);
+          return;
+        }
+        if (seq === loadSeq) {
+          currentImg = fullIm;
+          currentOrigW = fullIm.naturalWidth;
+          currentOrigH = fullIm.naturalHeight;
+          currentIsPreviewOnly = false;
+          renderPreview();
+        }
+        resolve(fullIm);
+      };
+      fullIm.onerror = () => resolve(currentImg);
+      fullIm.src = fullUrl;
+    });
   };
 
   // ---- Interactive canvas: Frame Photo (pan + zoom) & Arrange Screens (2D drag + snap) ----
@@ -1253,9 +1313,12 @@ if (root) {
     }
   };
 
-  inspect.addEventListener('click', () => {
-    const source = currentImg;
+  inspect.addEventListener('click', async () => {
+    if (!currentImg) return;
+    setStatus('Loading full-resolution image for 100% preview…');
+    const source = await resolveExportImage();
     if (!source) return;
+    setStatus('Ready to export');
     const fmt = format;
     const layout = computeMultiSplitLayout({
       imgW: source.naturalWidth, imgH: source.naturalHeight, ...getControlState(),
@@ -1278,18 +1341,20 @@ if (root) {
 
   dlZipBtn?.addEventListener('click', async () => {
     if (exporting) return;
-    const sourceImg = currentImg;
-    if (!sourceImg || !sourceImg.complete || !sourceImg.naturalWidth) {
+    if (!currentImg || !currentImg.complete || !currentImg.naturalWidth) {
       setStatus('Pick a panorama or drop an image first.');
       return;
     }
     const fmt = format;
     const slug = currentSlug;
     const st = getControlState();
-    const layout = computeMultiSplitLayout({ imgW: sourceImg.naturalWidth, imgH: sourceImg.naturalHeight, ...st });
     setExportBusy(true);
-    setStatus(`Packing ${layout.monitors.length} monitors into ZIP…`);
+    setStatus(currentIsPreviewOnly ? 'Fetching full-resolution master…' : `Packing ${st.monitors.length} monitors into ZIP…`);
     try {
+      const sourceImg = await resolveExportImage();
+      if (!sourceImg) throw new Error('Source unavailable');
+      const layout = computeMultiSplitLayout({ imgW: sourceImg.naturalWidth, imgH: sourceImg.naturalHeight, ...st });
+      setStatus(`Packing ${layout.monitors.length} monitors into ZIP…`);
       const entries: { name: string; data: Uint8Array }[] = [];
       const imgNames: string[] = [];
       for (let i = 0; i < layout.monitors.length; i++) {
@@ -1319,19 +1384,21 @@ if (root) {
 
   dlSpanBtn?.addEventListener('click', async () => {
     if (exporting) return;
-    const sourceImg = currentImg;
-    if (!sourceImg || !sourceImg.complete || !sourceImg.naturalWidth) {
+    if (!currentImg || !currentImg.complete || !currentImg.naturalWidth) {
       setStatus('Pick a panorama or drop an image first.');
       return;
     }
     const fmt = format;
     const slug = currentSlug;
     const st = getControlState();
-    const layout = computeMultiSplitLayout({ imgW: sourceImg.naturalWidth, imgH: sourceImg.naturalHeight, ...st });
     setExportBusy(true);
-    setStatus('Rendering single combined span image…');
+    setStatus(currentIsPreviewOnly ? 'Fetching full-resolution master…' : 'Rendering single combined span image…');
     const off = document.createElement('canvas');
     try {
+      const sourceImg = await resolveExportImage();
+      if (!sourceImg) throw new Error('Source unavailable');
+      const layout = computeMultiSplitLayout({ imgW: sourceImg.naturalWidth, imgH: sourceImg.naturalHeight, ...st });
+      setStatus('Rendering single combined span image…');
       let outW =
         layout.arrangement === 'horizontal'
           ? layout.monitors.reduce((s, m) => s + m.width, 0)
@@ -1390,8 +1457,7 @@ if (root) {
   indivBtns.forEach((btn) => {
     btn.addEventListener('click', async () => {
       if (exporting) return;
-      const sourceImg = currentImg;
-      if (!sourceImg || !sourceImg.complete || !sourceImg.naturalWidth) {
+      if (!currentImg || !currentImg.complete || !currentImg.naturalWidth) {
         setStatus('Pick a panorama or drop an image first.');
         return;
       }
@@ -1399,12 +1465,15 @@ if (root) {
       const fmt = format;
       const slug = currentSlug;
       const st = getControlState();
-      const layout = computeMultiSplitLayout({ imgW: sourceImg.naturalWidth, imgH: sourceImg.naturalHeight, ...st });
-      const mon = layout.monitors[idx];
-      if (!mon) return;
       setExportBusy(true);
-      setStatus(`Rendering ${mon.label} monitor (${mon.width}×${mon.height})…`);
+      setStatus(currentIsPreviewOnly ? 'Fetching full-resolution master…' : 'Rendering monitor wallpaper…');
       try {
+        const sourceImg = await resolveExportImage();
+        if (!sourceImg) throw new Error('Source unavailable');
+        const layout = computeMultiSplitLayout({ imgW: sourceImg.naturalWidth, imgH: sourceImg.naturalHeight, ...st });
+        const mon = layout.monitors[idx];
+        if (!mon) return;
+        setStatus(`Rendering ${mon.label} monitor (${mon.width}×${mon.height})…`);
         const blob = await renderMonitorBlob(mon, sourceImg, layout.flipH, layout.dimPct, fmt);
         if (!blob) throw new Error('Render failed');
         triggerSafeBlobDownload(blob, fileNameForMonitor(idx, mon, slug, fmt));
@@ -1412,7 +1481,7 @@ if (root) {
         setStatus(`Downloaded ${mon.label} monitor wallpaper (${mon.width}×${mon.height}).`);
         win.whToast?.(`Downloaded ${mon.label} wallpaper`);
       } catch {
-        setStatus(`Could not export ${mon.label} monitor wallpaper.`);
+        setStatus('Could not export monitor wallpaper.');
       } finally {
         setExportBusy(false);
       }
@@ -1446,6 +1515,7 @@ if (root) {
   };
 
   const fullUrlOf = (item: SearchIndexItem): string => item.thumb.replace(/\/[^/]+$/, `/${item.dl || '4k.jpg'}`);
+  const previewUrlOf = (item: SearchIndexItem): string => item.thumb.replace(/\/[^/]+$/, '/preview.avif');
 
   const bindPickerButtons = () => {
     if (!pickerGrid) return;
@@ -1453,11 +1523,14 @@ if (root) {
     btns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const src = btn.getAttribute('data-src') || '';
+        const preview = btn.getAttribute('data-preview') || '';
+        const origW = Number(btn.getAttribute('data-orig-w') || '0');
+        const origH = Number(btn.getAttribute('data-orig-h') || '0');
         const slug = btn.getAttribute('data-slug') || 'panorama';
         const title = btn.getAttribute('data-title') || slug;
         if (!src) return;
         btns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        loadImageSource(src, slug, title, false);
+        loadImageSource(src, slug, title, false, preview, origW, origH);
       });
     });
   };
@@ -1538,9 +1611,12 @@ if (root) {
     pickerGrid.innerHTML = slice
       .map((w) => {
         const full = fullUrlOf(w);
+        const preview = previewUrlOf(w);
+        const webpSrcset = pickerSrcSet(w);
+        const avifSrcset = webpSrcset ? webpSrcset.replace(/\.webp/g, '.avif') : w.thumb.replace(/\.webp$/, '.avif');
         const active = w.slug === currentSlug ? 'true' : 'false';
         const fmtBadge = getSplitterFormatBadge(w.width, w.height);
-        return `<button type="button" class="split-pick" data-split-pick data-src="${escHtml(full)}" data-slug="${escHtml(w.slug)}" data-title="${escHtml(w.title)}" data-format-badge="${escHtml(fmtBadge)}" aria-pressed="${active}" aria-label="Load ${escHtml(w.title)} (${escHtml(fmtBadge)}, ${w.width}×${w.height}) into splitter" title="${escHtml(w.title)} (${escHtml(fmtBadge)} · ${w.width}×${w.height})"><img src="${escHtml(w.thumb)}" srcset="${escHtml(pickerSrcSet(w))}" alt="${escHtml(w.title)}" width="320" height="110" loading="lazy" decoding="async" /><span class="split-pick-badge" data-format="${escHtml(fmtBadge)}" aria-hidden="true">${escHtml(fmtBadge)}</span><span class="split-pick-name">${escHtml(previewName(w))}</span></button>`;
+        return `<button type="button" class="split-pick" data-split-pick data-src="${escHtml(full)}" data-preview="${escHtml(preview)}" data-orig-w="${w.width}" data-orig-h="${w.height}" data-slug="${escHtml(w.slug)}" data-title="${escHtml(w.title)}" data-format-badge="${escHtml(fmtBadge)}" aria-pressed="${active}" aria-label="Load ${escHtml(w.title)} (${escHtml(fmtBadge)}, ${w.width}×${w.height}) into splitter" title="${escHtml(w.title)} (${escHtml(fmtBadge)} · ${w.width}×${w.height})"><picture style="display:contents"><source type="image/avif" srcset="${escHtml(avifSrcset)}" /><img src="${escHtml(w.thumb)}" srcset="${escHtml(webpSrcset)}" alt="${escHtml(w.title)}" width="320" height="110" loading="lazy" decoding="async" /></picture><span class="split-pick-badge" data-format="${escHtml(fmtBadge)}" aria-hidden="true">${escHtml(fmtBadge)}</span><span class="split-pick-name">${escHtml(previewName(w))}</span></button>`;
       })
       .join('');
     bindPickerButtons();
@@ -1602,7 +1678,7 @@ if (root) {
 
   const loadCatalogItem = (item: SearchIndexItem) => {
     highlightPickerSlug(item.slug);
-    loadImageSource(fullUrlOf(item), item.slug, item.title, false);
+    loadImageSource(fullUrlOf(item), item.slug, item.title, false, previewUrlOf(item), item.width, item.height);
   };
 
   const pickRandomWallpaper = async () => {
@@ -1732,13 +1808,21 @@ if (root) {
       const existing = pickerGrid?.querySelector<HTMLButtonElement>(`[data-split-pick][data-slug="${CSS.escape(urlState.bg)}"]`);
       if (existing) {
         existing.setAttribute('aria-pressed', 'true');
-        loadImageSource(existing.getAttribute('data-src') || '', urlState.bg, existing.getAttribute('data-title') || urlState.bg, false);
+        loadImageSource(
+          existing.getAttribute('data-src') || '',
+          urlState.bg,
+          existing.getAttribute('data-title') || urlState.bg,
+          false,
+          existing.getAttribute('data-preview') || '',
+          Number(existing.getAttribute('data-orig-w') || '0'),
+          Number(existing.getAttribute('data-orig-h') || '0'),
+        );
         return;
       }
       const list = await loadCatalog();
       const match = list.find((w) => w.slug === urlState.bg);
       if (match) {
-        loadImageSource(fullUrlOf(match), match.slug, match.title, false);
+        loadImageSource(fullUrlOf(match), match.slug, match.title, false, previewUrlOf(match), match.width, match.height);
         return;
       }
     }
@@ -1750,6 +1834,9 @@ if (root) {
         firstPick.getAttribute('data-slug') || 'dual-monitor',
         firstPick.getAttribute('data-title') || 'panorama',
         false,
+        firstPick.getAttribute('data-preview') || '',
+        Number(firstPick.getAttribute('data-orig-w') || '0'),
+        Number(firstPick.getAttribute('data-orig-h') || '0'),
       );
     } else {
       restoreSourceAfterFailure('Pick a wallpaper or drop a local photo to begin.');

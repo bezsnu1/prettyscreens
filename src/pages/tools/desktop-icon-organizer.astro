@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import '../../styles/tools.css';
 import ToolsSwitcher from '../../components/ToolsSwitcher.astro';
 import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
+import ResponsiveThumb from '../../components/ResponsiveThumb.astro';
 import { SITE } from '../../site.config.mjs';
 import { curateOrder, getBrowseWallpapers, img, isCodeArt, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
 import { buildWebApplicationJsonLd, getToolCrossLinks } from '../../lib/seo-mesh';
@@ -168,7 +169,7 @@ const jsonLd = [
       <div class="vb-picker-grid">
         {samples.map((s) => (
           <button type="button" class="vb-pick" data-org-pick={s.slug} aria-pressed="false" title={s.title} aria-label={`Use ${s.title} as organizer backdrop`} style={`background:${s.color}`}>
-            <img src={s.thumb} alt={s.title} width="160" height="100" loading="lazy" decoding="async" />
+            <ResponsiveThumb src={s.thumb} alt={s.title} width="160" height="100" loading="lazy" decoding="async" />
           </button>
         ))}
       </div>

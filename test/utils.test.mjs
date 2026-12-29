@@ -5,6 +5,10 @@ import { slugify } from '../scripts/lib.mjs';
 // Pure helper mirrors matching src/lib/utils.ts
 const titleCase = (s) => s.replace(/(^|[-\s])\w/g, (m) => m.toUpperCase()).replace(/-/g, ' ');
 const getResolutionTier = (width, height) => {
+  const ratio = width / Math.max(1, height);
+  if (ratio >= 4.4) return '48:9';
+  if (ratio >= 2.85) return '32:9';
+  if (ratio >= 2.0) return '21:9';
   const longEdge = Math.max(width, height);
   if (longEdge >= 3840) return '4K';
   if (longEdge >= 2560) return '2K';
@@ -24,13 +28,18 @@ test('titleCase formats slugs and lowercase phrases', () => {
   assert.equal(titleCase('deep space'), 'Deep Space');
 });
 
-test('getResolutionTier classifies landscape and portrait dimensions accurately', () => {
+test('getResolutionTier classifies landscape, portrait, and panoramic dimensions accurately', () => {
   assert.equal(getResolutionTier(3840, 2160), '4K');
   assert.equal(getResolutionTier(2560, 1440), '2K');
   assert.equal(getResolutionTier(1440, 2560), '2K');
   assert.equal(getResolutionTier(1920, 1080), 'HD');
   assert.equal(getResolutionTier(1080, 1920), 'HD');
   assert.equal(getResolutionTier(1408, 768), null);
+  assert.equal(getResolutionTier(3840, 1600), '21:9');
+  assert.equal(getResolutionTier(3440, 1440), '21:9');
+  assert.equal(getResolutionTier(5120, 1440), '32:9');
+  assert.equal(getResolutionTier(5760, 1080), '48:9');
+  assert.equal(getResolutionTier(7680, 1440), '48:9');
 });
 
 test('getColorFamily classifies black, blue, purple, red, green, orange, gray, and white accurately', () => {

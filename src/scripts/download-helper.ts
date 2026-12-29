@@ -46,7 +46,7 @@ export function handleCrossOriginDownload(
       return res.blob();
     })
     .then((blob) => {
-      triggerSafeBlobDownload(blob, filename, 4000);
+      triggerSafeBlobDownload(blob, filename, 60_000);
       onSuccess?.();
     })
     .catch(() => {

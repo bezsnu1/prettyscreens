@@ -132,15 +132,18 @@ const AD_EVERY = 8;
           aria-label={first.data.title}
           style={`--c:${first.data.color}`}
         >
-          <img
-            class="feed-bg"
-            src={img(first.data.thumb)}
-            alt=""
-            aria-hidden="true"
-            width="600"
-            height={Math.round((600 * first.data.height) / first.data.width)}
-            decoding="async"
-          />
+          <picture style="display:contents">
+            <source srcset={img(first.data.thumb.replace(/\.webp$/, '.avif'))} type="image/avif" />
+            <img
+              class="feed-bg"
+              src={img(first.data.thumb)}
+              alt=""
+              aria-hidden="true"
+              width="600"
+              height={Math.round((600 * first.data.height) / first.data.width)}
+              decoding="async"
+            />
+          </picture>
           <div class="feed-stage">
             <picture style="display:contents">
               {first.data.orientation === 'portrait' && (
@@ -154,10 +157,10 @@ const AD_EVERY = 8;
               />
               <img
                 class={`feed-img ${first.data.orientation}`}
-                src={img(firstDl.file)}
+                src={img(first.data.preview)}
                 alt={first.data.title}
-                width={firstDl.width}
-                height={firstDl.height}
+                width={firstPreviewW}
+                height={Math.round((firstPreviewW * first.data.height) / first.data.width)}
                 crossorigin="anonymous"
                 fetchpriority="high"
                 decoding="async"

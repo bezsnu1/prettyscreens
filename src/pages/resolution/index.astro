@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import ResponsiveThumb from '../../components/ResponsiveThumb.astro';
 import { getBrowseWallpapers, img } from '../../lib/utils';
 import { builtResolutions } from '../../lib/resolutions';
 
@@ -71,7 +72,7 @@ const jsonLd = [
         {g.list.map(({ r, items, cover }) => (
           <li>
             <a class="res-tile" href={`/resolution/${r.slug}/`}>
-              <img
+              <ResponsiveThumb
                 src={img(cover.data.thumb)}
                 alt=""
                 width="600"

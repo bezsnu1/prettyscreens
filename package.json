@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/generate-allowed-slugs.mjs && npm run check:content && astro build",
+    "build": "node scripts/generate-allowed-slugs.mjs && npm run check:content && astro build && node scripts/stamp-sw-version.mjs",
     "check": "astro check",
     "audit": "node scripts/audit-dist.mjs",
     "test": "node --test test/*.test.mjs tests/*.test.mjs",

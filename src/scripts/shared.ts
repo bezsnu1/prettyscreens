@@ -63,6 +63,8 @@ export interface DiscoverFeedItem {
   /** preview.avif URL and its long side in px (used instead of a JPG when sharp enough) */
   previewAvif?: string;
   previewLong?: number;
+  /** True when a sharper detail-2400.avif variant exists alongside preview.avif. */
+  hasDetail2400?: boolean;
   /** Flat code art queued for retirement (docs/RETIRE_QUEUE.md): shown after everything else. */
   flat?: boolean;
   code?: boolean;

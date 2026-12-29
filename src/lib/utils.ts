@@ -86,12 +86,50 @@ export function getSearchIndexUrl(): Promise<string> {
   return cachedSearchIndexUrl;
 }
 
-export function getResolutionTier(width: number, height: number): '4K' | '2K' | 'HD' | null {
+export function getResolutionTier(
+  width: number,
+  height: number,
+): '48:9' | '32:9' | '21:9' | '4K' | '2K' | 'HD' | null {
+  const ratio = width / Math.max(1, height);
+  if (ratio >= 4.4) return '48:9';
+  if (ratio >= 2.85) return '32:9';
+  if (ratio >= 2.0) return '21:9';
   const longEdge = Math.max(width, height);
   if (longEdge >= 3840) return '4K';
   if (longEdge >= 2560) return '2K';
   if (longEdge >= 1920) return 'HD';
   return null;
+}
+
+const STATIC_OG_DIMS: Record<string, { w: number; h: number }> = {
+  '/og-default.png': { w: 1200, h: 630 },
+  '/og-4k.png': { w: 1200, h: 630 },
+  '/og-amoled.png': { w: 1200, h: 630 },
+  '/og-create.png': { w: 1200, h: 630 },
+  '/og-discover.png': { w: 1200, h: 630 },
+};
+
+let cachedWpDimsMap: Promise<Map<string, { w: number; h: number }>> | null = null;
+
+export async function resolveOgImageDims(
+  imagePath: string | undefined,
+): Promise<{ w: number; h: number } | undefined> {
+  if (!imagePath) return undefined;
+  const staticDims = STATIC_OG_DIMS[imagePath];
+  if (staticDims) return staticDims;
+  const match = imagePath.match(/\/wallpapers\/([a-z0-9-]+)\/(preview|thumb)\.(?:webp|avif)$/i);
+  if (!match) return undefined;
+  if (!cachedWpDimsMap) {
+    cachedWpDimsMap = getAllWallpapers().then(
+      (all) => new Map(all.map((w) => [w.id, { w: w.data.width, h: w.data.height }])),
+    );
+  }
+  const dims = (await cachedWpDimsMap).get(match[1]);
+  if (!dims || dims.w <= 0 || dims.h <= 0) return undefined;
+  const cap = match[2].toLowerCase() === 'thumb' ? 600 : 1600;
+  const outW = Math.min(cap, dims.w);
+  const outH = Math.round((outW * dims.h) / dims.w);
+  return { w: outW, h: outH };
 }
 
 export const COLOR_META: Record<ColorFamily, { label: string; swatch: string; intro: string }> = {
