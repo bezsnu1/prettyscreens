@@ -190,7 +190,7 @@ export function resolveSizePreview(input: SizePreviewInput): SizePreviewResult {
 /**
  * Computes the centered cover source rectangle matching CSS `object-fit: cover; object-position: center`.
  */
-export function computeCenterCoverCrop(srcW: number, srcH: number, dstW: number, dstH: number): CropRect {
+export function computeCenterCoverCrop(srcW: number, srcH: number, dstW: number, dstH: number, posX = 50): CropRect {
   const safeSrcW = Number.isFinite(srcW) && srcW > 0 ? Math.max(1, Math.round(srcW)) : 1;
   const safeSrcH = Number.isFinite(srcH) && srcH > 0 ? Math.max(1, Math.round(srcH)) : 1;
   const safeDstW = Number.isFinite(dstW) && dstW > 0 ? Math.max(1, Math.round(dstW)) : 1;
@@ -206,7 +206,7 @@ export function computeCenterCoverCrop(srcW: number, srcH: number, dstW: number,
 
   if (srcRatio > dstRatio) {
     sw = Math.max(1, Math.min(safeSrcW, Math.round(safeSrcH * dstRatio)));
-    sx = Math.max(0, Math.min(safeSrcW - sw, Math.round((safeSrcW - sw) / 2)));
+    sx = Math.max(0, Math.min(safeSrcW - sw, Math.round(((safeSrcW - sw) * posX) / 100)));
   } else if (srcRatio < dstRatio) {
     sh = Math.max(1, Math.min(safeSrcH, Math.round(safeSrcW / dstRatio)));
     sy = Math.max(0, Math.min(safeSrcH - sh, Math.round((safeSrcH - sh) / 2)));

@@ -101,9 +101,12 @@ const setPreviewMode = (
     activeTab?: PreviewTabMode | null;
     aspectRatio?: string | null;
     orientation?: 'portrait' | 'landscape' | null;
+    posX?: string;
   },
 ) => {
   if (frame) {
+    const picture = frame.querySelector<HTMLElement>('#wp-main-img');
+    if (picture) picture.style.objectPosition = opts?.posX ? `${opts.posX}% 50%` : '';
     frame.setAttribute('data-mode', mode);
     if (opts?.aspectRatio) frame.style.setProperty('--crop-ar', opts.aspectRatio);
     else frame.style.removeProperty('--crop-ar');
@@ -540,6 +543,7 @@ if (sizeSelect && dlPrimary) {
       activeTab: preview.activeTab,
       aspectRatio: preview.aspectRatio,
       orientation: preview.orientation,
+      posX: sizeSelect.selectedOptions[0]?.dataset.cropX,
     });
   };
 
@@ -617,6 +621,9 @@ if (sizeSelect && dlPrimary) {
     if (!src) return;
 
     const target = getSelectedTarget();
+    const cut = sizeSelect.selectedOptions[0]?.dataset;
+    const cropX = Number(cut?.cropX ?? 50);
+    const cropTrim = Number(cut?.cropTrim ?? 0);
     const { dimPct, blurPx } = getStyleEffects();
     const hasStyle = dimPct > 0 || blurPx > 0;
     const targetW = target.w;
@@ -644,7 +651,8 @@ if (sizeSelect && dlPrimary) {
       canvas.height = targetH;
       const ctx = canvas.getContext('2d');
       if (!ctx) throw new Error('No 2d context');
-      const { sx, sy, sw, sh } = computeCenterCoverCrop(image.naturalWidth, image.naturalHeight, targetW, targetH);
+      // Hand-picked cuts (Steam Deck) say which side to keep and how many bottom pixels to leave out.
+      const { sx, sy, sw, sh } = computeCenterCoverCrop(image.naturalWidth, image.naturalHeight - cropTrim, targetW, targetH, cropX);
       if (blurPx > 0) {
         const r = Math.max(1, Math.round(blurPx * (targetW / 1200)));
         const pad = r * 2;

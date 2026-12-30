@@ -4,14 +4,14 @@ import '../../styles/cat-cards.css';
 import HubFaq from '../../components/HubFaq.astro';
 import ResponsiveThumb from '../../components/ResponsiveThumb.astro';
 import { curateOrder, getBrowseWallpapers, img } from '../../lib/utils';
-import { getBuiltDeviceHubs, STATIC_DEVICE_SUMMARIES } from '../../lib/seo-hubs';
+import { getBuiltDeviceHubs, STATIC_DEVICE_SUMMARIES, type DeviceGroup } from '../../lib/seo-hubs';
 
 const all = await getBrowseWallpapers();
 const builtDynamic = getBuiltDeviceHubs(all);
 
 interface DeviceCardItem {
   slug: string;
-  group: 'phones-tablets' | 'laptops' | 'monitors-tv';
+  group: DeviceGroup;
   name: string;
   resolutionBadge: string;
   summary: string;
@@ -47,7 +47,9 @@ const dynamicCards: DeviceCardItem[] = builtDynamic.map(({ hub, items }) => ({
   resolutionBadge: hub.resolutionBadge,
   summary: hub.seoDescription(items.length),
   count: items.length,
-  cover: pickCover(items),
+  cover: hub.coverFirst && hub.priority
+    ? items.reduce((best, w) => (hub.priority!(w) > hub.priority!(best) ? w : best))
+    : pickCover(items),
 }));
 
 const allDevices: DeviceCardItem[] = [...staticCards, ...dynamicCards];
@@ -55,6 +57,7 @@ const allDevices: DeviceCardItem[] = [...staticCards, ...dynamicCards];
 const groups = [
   { id: 'phones-tablets', title: 'Phones & Tablets', list: allDevices.filter((d) => d.group === 'phones-tablets') },
   { id: 'laptops', title: 'Laptops & MacBooks', list: allDevices.filter((d) => d.group === 'laptops') },
+  { id: 'handhelds', title: 'Gaming Handhelds', list: allDevices.filter((d) => d.group === 'handhelds') },
   { id: 'monitors-tv', title: 'Ultrawide Monitors & 4K TVs', list: allDevices.filter((d) => d.group === 'monitors-tv') },
 ].filter((g) => g.list.length > 0);
 

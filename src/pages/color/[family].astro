@@ -40,7 +40,7 @@ const indexableTags = getLinkableTagSlugs(browseAll);
 const active4kHub = getBuilt4kHubs(browseAll).find(({ hub }) => hub.slug === family);
 const activePhoneHub = getBuiltPhoneHubs(browseAll).find(({ hub }) => hub.slug === family);
 const count4k = items.filter((w) => isTrue4kWallpaper(w)).length;
-const generic = new Set(['desktop', 'phone', '4k', 'wallpaper', 'dark', 'minimal', family]);
+const generic = new Set(['desktop', 'phone', 'steam-deck', '4k', 'wallpaper', 'dark', 'minimal', family]);
 const tagCounts = new Map<string, { label: string; n: number }>();
 for (const wp of items) {
   const seen = new Set<string>();

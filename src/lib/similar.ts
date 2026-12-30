@@ -73,6 +73,7 @@ export const GENERIC_SIMILAR_TAGS: ReadonlySet<string> = new Set([
   '4k',
   '2k',
   'hd',
+  'steam-deck',
   'minimal',
   'modern',
   'calm',

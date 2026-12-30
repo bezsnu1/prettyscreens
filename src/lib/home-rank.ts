@@ -25,7 +25,7 @@ export const HOME_WINDOW_SIZE = 24;
 /** Generic device/resolution/color/style tags excluded from thematic taste signals. */
 export const TASTE_GENERIC_TAGS = new Set([
   'desktop', 'phone', 'mobile', '4k', '2k', 'hd', 'uhd', 'qhd', 'wallpaper', 'wallpapers',
-  'ultrawide', 'dual-monitor', '32-9', '21-9', 'vertical', 'landscape', 'portrait',
+  'ultrawide', 'dual-monitor', 'steam-deck', '32-9', '21-9', 'vertical', 'landscape', 'portrait',
   'amoled', 'oled', 'dark', 'light', 'black', 'white', 'gray', 'grey', 'blue', 'green',
   'red', 'pink', 'purple', 'orange', 'yellow', 'gold', 'silver', 'minimal', 'minimalist',
   'aesthetic', 'clean', 'modern', 'cinematic', 'moody', 'luxury',

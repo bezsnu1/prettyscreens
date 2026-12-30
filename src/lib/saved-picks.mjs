@@ -2,7 +2,7 @@ import { isExcludedFromHome, isMangaInkWallpaper, isMotivationItem } from './wal
 
 const general = item => !isMotivationItem(item) && !isExcludedFromHome(item) && !isMangaInkWallpaper(item);
 const scene = item => item.slug.replace(/-(?:phone|mobile|desktop|4k|21-9|dual-32x9|triple-48x9)$/, '');
-const generic = /^(4k|hd|phone|mobile|desktop|ultrawide|dual-monitor|triple-monitor|\d+-\d+|wallpapers?)$/;
+const generic = /^(4k|hd|phone|mobile|desktop|ultrawide|dual-monitor|triple-monitor|steam-deck|\d+-\d+|wallpapers?)$/;
 const tags = item => (item.tags || []).filter(t => !generic.test(t));
 const format = item => item.orientation === 'portrait' ? 'phone' :
   [4.4, 2.85, 2, 0].find(x => item.width / Math.max(1,item.height) >= x);

@@ -13,8 +13,8 @@ picks:
   mode: "grid"
   sectionId: "pick-deck-heading"
   heading: "Wallpapers for Steam Deck"
-  href: "/desktop/"
-  linkText: "All desktop wallpapers →"
+  href: "/devices/steam-deck/"
+  linkText: "All Steam Deck wallpapers →"
   queries:
     - pool: "picks"
       orientation: "landscape"

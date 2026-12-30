@@ -1,6 +1,7 @@
 // Programmatic SEO Matrix, Flagship Device Hubs, Category/Color CTR copy, and Top 25 Tag Overrides.
 // Pure module (no astro:content or ?raw imports) so both Astro pages and node --test share one source of truth.
 import { isAmoledWallpaper, isMotivationItem, isTrue4kWallpaper } from './wallpaper-predicates.mjs';
+import { STEAM_DECK_TAG, steamDeckPriority } from './steam-deck.ts';
 
 export interface WallpaperLike {
   id: string;
@@ -48,9 +49,11 @@ export interface MatrixHubDef {
   allowWide4k?: boolean;
 }
 
+export type DeviceGroup = 'phones-tablets' | 'laptops' | 'handhelds' | 'monitors-tv';
+
 export interface DeviceHubDef {
   slug: string;
-  group: 'phones-tablets' | 'laptops' | 'monitors-tv';
+  group: DeviceGroup;
   name: string;
   resolutionBadge: string;
   countSuffix: string;
@@ -65,11 +68,13 @@ export interface DeviceHubDef {
   faqs: HubFaqEntry[];
   match: (wp: WallpaperLike) => boolean;
   priority?: (wp: WallpaperLike) => number;
+  /** Use the top wallpaper by `priority` as the card picture on /devices/, not an automatic pick. */
+  coverFirst?: boolean;
 }
 
 export interface StaticDeviceSummary {
   slug: string;
-  group: 'phones-tablets' | 'laptops' | 'monitors-tv';
+  group: DeviceGroup;
   name: string;
   resolutionBadge: string;
   summary: string;
@@ -745,6 +750,7 @@ export const FOURK_HUBS: MatrixHubDef[] = [
       { href: '/devices/odyssey-g9/', label: 'Odyssey G9 49" Hub' },
       { href: '/devices/ultrawide-34-inch/', label: '34-inch Ultrawide Hub' },
       { href: '/guides/steam-deck/', label: 'Steam Deck Wallpaper Guide' },
+      { href: '/devices/steam-deck/', label: 'Steam Deck Wallpapers' },
     ],
     faqs: [
       {
@@ -2117,6 +2123,46 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
       (w.data.category === 'nature' || w.data.category === 'space' || hasAnyWord(w, ['cozy', 'plaster', 'glass', 'mist'])
         ? 1
         : 0),
+  },
+  {
+    slug: 'steam-deck',
+    group: 'handhelds',
+    name: 'Steam Deck',
+    resolutionBadge: '1280×800 · 16:10',
+    countSuffix: 'hand-picked for a small screen',
+    parentBreadcrumb: { href: '/devices/', label: 'Devices' },
+    h1: 'Steam Deck wallpapers for LCD and OLED',
+    seoTitle: 'Steam Deck Wallpapers: Free Picks for LCD and OLED',
+    seoDescription: (n) =>
+      `${n} free Steam Deck wallpapers picked by hand for a 7-inch screen: one clear subject and nothing important cut off. For LCD and OLED, no sign-up.`,
+    intro:
+      'A picture that looks great on a big monitor can turn to mush on a Steam Deck. The screen is only about 6 inches wide, so thin lines and tiny details disappear. We picked these wallpapers by hand for that size: a subject you can recognize at a glance and nothing important cut off at the sides. Most also leave a calm area for icons. They show in Desktop Mode.',
+    tipsHeading: 'How to choose a wallpaper for a 7-inch screen',
+    tipsLead:
+      'Judge it small: shrink the preview to about 6 inches wide, and if you cannot name the subject at a glance, skip it. Mind the sides: the Steam Deck size on our wallpaper pages is already cropped to fit. If you use a full 16:9 picture instead, about 5% disappears on the left and 5% on the right. Match your model: choose deep blacks for OLED, and brighter or more colorful pictures for LCD, where black can look dark gray.',
+    relatedLinks: [
+      { href: '/guides/steam-deck/', label: 'How to set a wallpaper on Steam Deck' },
+      { href: '/guides/gaming-handheld-wallpapers/', label: 'Sizes for ROG Ally, Legion Go and other handhelds' },
+      { href: '/4k/gaming/', label: '4K gaming wallpapers for a docked monitor' },
+      { href: '/amoled/', label: 'AMOLED wallpapers' },
+    ],
+    faqs: [
+      {
+        q: 'Should I choose a different wallpaper for Steam Deck LCD and Steam Deck OLED?',
+        a: 'It helps. Both have 1280 x 800 pixels, but Valve lists a typical brightness of 400 nits for the 7-inch LCD and 600 nits in SDR for the 7.4-inch OLED. An OLED screen switches black pixels off, so dark scenes keep their depth. An LCD has a backlight behind the whole picture, so mid-tones and clear color usually look better than near-black scenes.',
+      },
+      {
+        q: 'How much of a 4K wallpaper gets cut off on the Steam Deck?',
+        a: 'If you pick the Steam Deck size, the 1280x800 file already fits the whole screen, so nothing more is cut. We trim the sides and a thin strip at the bottom in advance. If you set the full 3840x2160 picture and let it fill the 16:10 screen, 192 pixels are hidden on the left and 192 on the right. That is 5% on each side, and the full height stays visible.',
+      },
+    ],
+    match: (wp) =>
+      !isMotivationItem(wp) &&
+      wp.data.orientation === 'landscape' &&
+      wp.data.height >= 1600 &&
+      (wp.data.tags || []).includes(STEAM_DECK_TAG),
+    priority: (wp) => steamDeckPriority(wp.id),
+    coverFirst: true,
   },
   {
     slug: 'windows-11-laptop',

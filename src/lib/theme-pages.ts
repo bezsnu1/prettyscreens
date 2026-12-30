@@ -687,7 +687,7 @@ export const TAG_REDIRECTS: Readonly<Record<string, string>> = {
   wildflowers: '/tag/flowers/', lavender: '/tag/flowers/', teal: '/tag/turquoise/', misty: '/tag/mist/', fog: '/tag/mist/',
   'northern-lights': '/tag/aurora/', 'black-and-white': '/tag/monochrome/', 'film-grain': '/tag/monochrome/', meadow: '/tag/field/', hills: '/tag/field/',
   countryside: '/tag/field/', 'frozen-lake': '/tag/lake/', 'mountain-lake': '/tag/lake/', river: '/tag/lake/', stream: '/tag/lake/',
-  '32x9': '/tag/32-9/', 'super-ultrawide': '/tag/32-9/', 'dual-monitor': '/devices/dual-monitor/',
+  '32x9': '/tag/32-9/', 'super-ultrawide': '/tag/32-9/', 'dual-monitor': '/devices/dual-monitor/', 'steam-deck': '/devices/steam-deck/',
   'triple-monitor': '/devices/triple-monitor/', '48x9': '/devices/triple-monitor/', '48-9': '/devices/triple-monitor/',
   japanese: '/tag/japan/', kyoto: '/tag/japan/', 'japanese-garden': '/tag/japan/', 'zen-garden': '/tag/japan/', bamboo: '/tag/japan/',
   animals: '/tag/wildlife/', birds: '/tag/wildlife/', bird: '/tag/wildlife/',

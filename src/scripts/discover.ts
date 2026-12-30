@@ -1472,7 +1472,7 @@ if (shell && feed) {
           if (!filters.collection && !filters.tag && !filters.color && filters.mood === 'all') {
             const seedTags = (seedItem.tags || []).map((t) => t.toLowerCase());
             const seedCat = (seedItem.category || '').toLowerCase() as DiscoverMood;
-            const genericSkip = new Set(['desktop', 'phone', '4k', '2k', 'hd', 'minimal', 'modern', 'calm', 'dark', 'light', 'aesthetic', 'wallpaper', 'amoled', 'oled']);
+            const genericSkip = new Set(['desktop', 'phone', 'steam-deck', '4k', '2k', 'hd', 'minimal', 'modern', 'calm', 'dark', 'light', 'aesthetic', 'wallpaper', 'amoled', 'oled']);
             const specificTag = seedTags.find(
               (t) => !genericSkip.has(t) && items.filter((w) => (w.tags || []).some((x) => x.toLowerCase() === t)).length >= 6,
             );

@@ -44,7 +44,7 @@ export const DISCOVER_MOODS: ReadonlyArray<{ id: DiscoverMood; label: string }> 
   { id: 'architecture', label: 'Architecture' },
 ];
 
-const GENERIC_DEVICE_TAGS = new Set(['desktop', 'phone', '4k', '2k', 'hd', 'wallpaper', 'wallpapers']);
+const GENERIC_DEVICE_TAGS = new Set(['desktop', 'phone', 'steam-deck', '4k', '2k', 'hd', 'wallpaper', 'wallpapers']);
 
 export function createEmptyTasteProfile(): DiscoverTasteProfile {
   return { tags: {}, categories: {}, colors: {}, dismissed: [] };

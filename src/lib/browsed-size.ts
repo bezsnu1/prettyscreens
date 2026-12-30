@@ -1,7 +1,8 @@
 /**
  * Remembers the size a visitor was browsing. A click on a picture at /resolution/2560x1600/ opens the
  * wallpaper page with 2560×1600 already selected, and it stays selected while they move from one
- * wallpaper page to the next. Any other way in (home, search, Google) forgets it.
+ * wallpaper page to the next. The Steam Deck page works the same way with 1280×800.
+ * Any other way in (home, search, Google) forgets it.
  */
 export interface Size {
   w: number;
@@ -26,6 +27,7 @@ export function resolveBrowsedSize(referrer: string, origin: string, stored: str
   if (url.origin !== origin) return null;
   const fromPage = /^\/resolution\/(\d+x\d+)\/?$/.exec(url.pathname);
   if (fromPage) return parseSize(fromPage[1]);
+  if (/^\/devices\/steam-deck\/?$/.test(url.pathname)) return { w: 1280, h: 800 };
   return url.pathname.startsWith('/wallpaper/') ? parseSize(stored) : null;
 }
 

@@ -5,6 +5,7 @@ import Ad from '../Ad.astro';
 import ResponsiveThumb from '../ResponsiveThumb.astro';
 import { img } from '../../lib/utils';
 import { assessDownloadScale } from '../../lib/wallpaper-preview';
+import { STEAM_DECK_PICKS, STEAM_DECK_SIZE, STEAM_DECK_TRIM_BOTTOM } from '../../lib/steam-deck';
 import { SITE } from '../../site.config.mjs';
 
 interface DownloadOption {
@@ -71,8 +72,11 @@ const friendly = (label: string) =>
                       ? 'Full HD monitor'
                       : label;
 const isWideSource = !portrait && (src.width >= 3840 || srcRatio >= 2.0);
+const steamDeckX = STEAM_DECK_PICKS[slug];
+const steamDeckSize = `${STEAM_DECK_SIZE.w}x${STEAM_DECK_SIZE.h}`;
 const CROPS_DESKTOP = [
   { v: '2880x1800', name: 'MacBook / laptop' },
+  ...(steamDeckX === undefined ? [] : [{ v: steamDeckSize, name: 'Steam Deck' }]),
   { v: '3440x1440', name: 'Ultrawide monitor' },
   { v: '3840x1080', name: 'Two monitors (2 × Full HD)' },
   { v: '5120x1440', name: 'Two monitors (2 × 2K)' },
@@ -192,7 +196,13 @@ if (portrait) {
         {dl.label} — {dl.width}×{dl.height}
       </option>
     ))}
-    {crops.map((c) => <option value={`crop:${c.v}`}>{c.name}</option>)}
+    {crops.map((c) => (
+      <option
+        value={`crop:${c.v}`}
+        data-crop-x={c.v === steamDeckSize ? steamDeckX : undefined}
+        data-crop-trim={c.v === steamDeckSize ? STEAM_DECK_TRIM_BOTTOM : undefined}
+      >{c.name}</option>
+    ))}
     <option value="crop:auto">My screen</option>
   </select>
   <noscript>

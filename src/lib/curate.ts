@@ -79,7 +79,7 @@ const colorDistance = (a: string, b: string) => {
 const GENERIC_TAGS = new Set([
   'desktop', 'phone', 'mobile', '4k', '2k', 'hd', 'uhd', 'qhd', 'amoled', 'oled', 'dark', 'black', 'white', 'gray',
   'grey', 'blue', 'green', 'red', 'pink', 'purple', 'orange', 'yellow', 'gold', 'silver', 'aesthetic', 'minimal',
-  'minimalist', 'calm', 'cozy', 'nature', 'macro', 'botanical', 'rain', 'winter', 'snow', 'ultrawide', 'dual-monitor',
+  'minimalist', 'calm', 'cozy', 'nature', 'macro', 'botanical', 'rain', 'winter', 'snow', 'ultrawide', 'dual-monitor', 'steam-deck',
   '32-9', '21-9', 'abstract', 'cinematic', 'moody', 'bokeh', 'night', 'luxury', 'clean', 'modern', 'vertical',
 ]);
 
