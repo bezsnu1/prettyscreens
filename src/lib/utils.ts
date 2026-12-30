@@ -7,6 +7,7 @@ import retireQueueMd from '../../docs/RETIRE_QUEUE.md?raw';
 import proceduralMd from '../../docs/PROCEDURAL_ART.md?raw';
 import { curateOrderPure, familyOf, getColorFamily, type ColorFamily } from './curate';
 import { isExcludedFromHome, isMangaInkWallpaper } from './wallpaper-predicates.mjs';
+import { moodField } from './moods.mjs';
 
 export { familyOf, getColorFamily, isExcludedFromHome, isMangaInkWallpaper, type ColorFamily };
 
@@ -84,7 +85,7 @@ export function getSearchIndexUrl(): Promise<string> {
         .map(
           (w) => {
             const dl = pickPrimaryImageDownload(w.data) ?? w.data.downloads[0];
-            return `${w.id}:${w.data.added.getTime()}:${w.data.title}:${w.data.description}:${w.data.category}:${w.data.color}:${w.data.tags.join(',')}:${w.data.excludeFromHome ? 1 : 0}:${dl.file}:${dl.width}x${dl.height}`;
+            return `${w.id}:${w.data.added.getTime()}:${w.data.title}:${w.data.description}:${w.data.category}:${w.data.color}:${w.data.tags.join(',')}:${w.data.excludeFromHome ? 1 : 0}:${dl.file}:${dl.width}x${dl.height}:${JSON.stringify(moodField({ slug: w.id, ...w.data }))}`;
           },
         )
         .join('|');

@@ -318,6 +318,13 @@ main:has(#search-results) {
   display: none;
 }
 
+/* A mood with no pictures here stays in place, dimmed, so the row never jumps. */
+.search-cat-btn[data-search-mood].is-empty:not([aria-pressed='true']) {
+  display: inline-flex;
+  background: transparent;
+  color: var(--muted);
+}
+
 .search-facet-count {
   font-size: 0.74rem;
   font-variant-numeric: tabular-nums;

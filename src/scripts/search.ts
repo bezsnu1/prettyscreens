@@ -1,14 +1,16 @@
 import { limitSearchQuery } from '../lib/search-match.mjs';
 import type { DeviceFilter, SearchFilterState, SortMode } from '../lib/search-match.mjs';
-import { closestSearches, countLabel, loadSearchBundle, matchAutocomplete, relatedLink, runSearchQuery, screenOf, type SearchBundle } from './search-client';
+import { closeMatches, closestNote, closestSearches, countLabel, loadSearchBundle, matchAutocomplete, relatedLink, relaxFilters, runSearchQuery, screenOf, type SearchBundle } from './search-client';
 import { SAVED_KEY, escHtml, quickDownloadSize, readStringList, safeHex, visitorScreen, type SearchIndexItem } from './shared';
 import { isExcludedFromHome, isMangaInkWallpaper, isMotivationItem } from '../lib/wallpaper-predicates.mjs';
 import { bestPaletteDeltaE, DEFAULT_HEX_MAX_DELTA_E, normalizeHex } from '../lib/color-match';
+import { readFilterParam, writeSearchParams } from '../lib/search-url.mjs';
 import { sanitizeSafeUrl } from '../lib/tool-hardening';
 
 const RECENT_SEARCH_KEY = 'wh_recent_searches_v1';
 const DEBOUNCE_MS = 90;
 const BATCH = 48;
+const CLOSE_LIMIT = 12;
 
 const form = document.getElementById('search-page-form');
 const input = document.getElementById('search-page-input') as HTMLInputElement | null;
@@ -21,9 +23,14 @@ const suggestedTitle = document.getElementById('search-suggested-title');
 const suggestedGrid = document.getElementById('search-suggested');
 const closestChips = document.getElementById('search-closest');
 const keepQueryBtn = document.getElementById('search-keep-query') as HTMLButtonElement | null;
+const dropMoodBtn = document.getElementById('search-drop-mood') as HTMLButtonElement | null;
+const closeBox = document.getElementById('search-close');
+const closeTitle = document.getElementById('search-close-title');
+const closeGrid = document.getElementById('search-close-grid');
 const relatedWrap = document.getElementById('search-related');
 const deviceBtns = document.querySelectorAll<HTMLButtonElement>('[data-search-device]');
 const categoryBtns = document.querySelectorAll<HTMLButtonElement>('[data-search-category]');
+const moodBtns = document.querySelectorAll<HTMLButtonElement>('[data-search-mood]');
 const colorBtns = document.querySelectorAll<HTMLButtonElement>('[data-search-color]');
 const hexPicker = document.getElementById('search-hex-picker') as HTMLInputElement | null;
 const hexInput = document.getElementById('search-hex-input') as HTMLInputElement | null;
@@ -77,6 +84,7 @@ const VALID_SORTS = new Set<string>(['best', 'newest', 'resolution']);
 if (form && input && status && results) {
   let activeDevice: DeviceFilter = 'all';
   let activeCategory = 'all';
+  let activeMood = 'all';
   let activeColor = 'all';
   let activeHex = '';
   let activeRes: 'all' | '4k' = 'all';
@@ -95,6 +103,9 @@ if (form && input && status && results) {
     validCategories.add(slug);
     categoryLabels.set(slug, b.getAttribute('data-cat-label') || slug);
   });
+
+  const moodLabels = new Map<string, string>();
+  moodBtns.forEach((b) => moodLabels.set(b.getAttribute('data-search-mood') || 'all', b.getAttribute('data-mood-label') || ''));
 
   const validColors = new Set<string>(['all']);
   const colorLabels = new Map<string, string>();
@@ -166,6 +177,11 @@ if (form && input && status && results) {
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-pressed', String(active));
     });
+    moodBtns.forEach((b) => {
+      const active = (b.getAttribute('data-search-mood') || 'all') === activeMood;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
     colorBtns.forEach((b) => {
       const active = (b.getAttribute('data-search-color') || 'all') === activeColor;
       b.classList.toggle('is-active', active);
@@ -203,6 +219,7 @@ if (form && input && status && results) {
     const activeFacetCount =
       (activeDevice !== 'all' ? 1 : 0) +
       (activeCategory !== 'all' ? 1 : 0) +
+      (activeMood !== 'all' ? 1 : 0) +
       (activeColor !== 'all' ? 1 : 0) +
       (activeHex ? 1 : 0) +
       (activeRes === '4k' ? 1 : 0) +
@@ -237,13 +254,14 @@ if (form && input && status && results) {
   document.getElementById('search-done')?.addEventListener('click', closeFilters);
   facetsPanel?.addEventListener('keydown', e => { if (e.key === 'Escape') closeFilters(); });
 
-  const renderActiveFilters = () => {
-    if (!activeWrap || !activeChips) return;
-    const pills: { key: string; label: string }[] = [];
+  type FilterPill = { key: string; label: string };
+  const activeFilterPills = (): FilterPill[] => {
+    const pills: FilterPill[] = [];
     if (activeDevice !== 'all') pills.push({ key: 'device', label: `Device: ${DEVICE_LABELS[activeDevice]}` });
     if (activeCategory !== 'all') {
       pills.push({ key: 'category', label: `Category: ${categoryLabels.get(activeCategory) || activeCategory}` });
     }
+    if (activeMood !== 'all') pills.push({ key: 'mood', label: `Mood: ${moodLabels.get(activeMood) || activeMood}` });
     if (activeRes === '4k') pills.push({ key: 'res', label: 'Quality: 4K+' });
     if (activeAmoled) pills.push({ key: 'amoled', label: 'AMOLED' });
     if (activeColor !== 'all') {
@@ -252,6 +270,12 @@ if (form && input && status && results) {
     if (activeHex) pills.push({ key: 'hex', label: `Desk LED: ${activeHex.toUpperCase()}` });
     if (activeTone !== 'all') pills.push({ key: 'tone', label: `Tone: ${TONE_LABELS[activeTone]}` });
     if (activeSeason !== 'all') pills.push({ key: 'season', label: `Season: ${seasonLabels.get(activeSeason) || activeSeason}` });
+    return pills;
+  };
+
+  const renderActiveFilters = () => {
+    if (!activeWrap || !activeChips) return;
+    const pills = activeFilterPills();
     if (activeSort !== 'best') pills.push({ key: 'sort', label: `Sort: ${SORT_LABELS[activeSort]}` });
 
     activeWrap.hidden = pills.length === 0;
@@ -273,6 +297,16 @@ if (form && input && status && results) {
     });
   };
 
+  const updateMoodCounts = (counts: Map<string, number>, total: number) => {
+    moodBtns.forEach((btn) => {
+      const id = btn.getAttribute('data-search-mood') || 'all';
+      const n = id === 'all' ? total : counts.get(id) || 0;
+      const countEl = btn.querySelector<HTMLElement>('.search-facet-count');
+      if (countEl) countEl.textContent = String(n);
+      btn.classList.toggle('is-empty', id !== 'all' && n === 0);
+    });
+  };
+
   let typingEntry = false;
   /**
    * Put the search into the address bar. Every finished step (search, filter, chip) is one Back step;
@@ -284,6 +318,7 @@ if (form && input && status && results) {
       q: readQuery(),
       device: activeDevice === 'all' ? '' : activeDevice,
       category: activeCategory === 'all' ? '' : activeCategory,
+      mood: activeMood === 'all' ? '' : activeMood,
       color: activeColor === 'all' ? '' : activeColor,
       hex: activeHex ? activeHex.slice(1) : '',
       res: activeRes === '4k' ? '4k' : '',
@@ -292,12 +327,7 @@ if (form && input && status && results) {
       season: activeSeason === 'all' ? '' : activeSeason,
       sort: activeSort === 'best' ? '' : activeSort,
     };
-    // The homepage gallery uses other names for the same filters; keep one spelling here.
-    for (const alias of ['cat', 'screen', 'orient']) url.searchParams.delete(alias);
-    for (const [key, value] of Object.entries(values)) {
-      if (value) url.searchParams.set(key, value);
-      else url.searchParams.delete(key);
-    }
+    writeSearchParams(url, values);
     const same = url.searchParams.toString() === new URLSearchParams(window.location.search).toString();
     const sameEntry = typing && typingEntry;
     typingEntry = typing && (typingEntry || !same);
@@ -343,6 +373,8 @@ if (form && input && status && results) {
 
     const rawCat = (params.get('category') || params.get('cat') || 'all').toLowerCase();
     activeCategory = validCategories.has(rawCat) ? rawCat : 'all';
+
+    activeMood = readFilterParam(params, 'mood', moodLabels);
 
     const rawColor = (params.get('color') || 'all').toLowerCase();
     activeColor = validColors.has(rawColor) ? rawColor : 'all';
@@ -433,10 +465,19 @@ if (form && input && status && results) {
   };
   moreBtn?.addEventListener('click', showBatch);
 
+  /** The second group under a short list of full matches; the count above never includes it. */
+  const renderCloseMatches = (close: ReturnType<typeof closeMatches>) => {
+    if (!closeBox || !closeTitle || !closeGrid) return;
+    closeBox.hidden = !close;
+    closeTitle.textContent = close ? close.title : 'Close matches';
+    closeGrid.innerHTML = close ? renderCards(close.items.slice(0, CLOSE_LIMIT)) : '';
+  };
+
   const render = (items: SearchIndexItem[], query: string, bundle: SearchBundle, state: SearchFilterState, fitFirst: boolean) => {
     const notes: string[] = [];
     if (activeDevice !== 'all') notes.push(DEVICE_LABELS[activeDevice]);
     if (activeCategory !== 'all') notes.push(categoryLabels.get(activeCategory) || activeCategory);
+    if (activeMood !== 'all') notes.push(moodLabels.get(activeMood) || activeMood);
     if (activeRes === '4k') notes.push('4K+');
     if (activeAmoled) notes.push('AMOLED');
     if (activeColor !== 'all') notes.push(colorLabels.get(activeColor) || activeColor);
@@ -461,6 +502,8 @@ if (form && input && status && results) {
       status.textContent = `${countLabel(items.length)}${displayQuery ? ` for "${displayQuery}"` : ''}${noteStr}.${fitNote}`;
     }
 
+    renderCloseMatches(query && items.length ? closeMatches(bundle, { ...state, query }, items) : null);
+
     if (items.length === 0 && emptyBox && suggestedGrid) {
       results.innerHTML = '';
       pending = [];
@@ -472,6 +515,14 @@ if (form && input && status && results) {
         keepQueryBtn.hidden = withoutFilters === 0;
         if (withoutFilters > 0) keepQueryBtn.textContent = `Show ${countLabel(withoutFilters)} for "${displayQuery}" without filters`;
       }
+      const withoutMood = activeMood === 'all' ? 0 : runSearchQuery(bundle, { ...state, mood: 'all' }).ranked.items.length;
+      if (dropMoodBtn) {
+        dropMoodBtn.hidden = withoutMood === 0;
+        dropMoodBtn.textContent = `Show ${countLabel(withoutMood)} without ${moodLabels.get(activeMood) || 'this mood'}`;
+      }
+      const filterPills = activeFilterPills();
+      // The words alone do have pictures (or there are none), so the filters are the reason.
+      const relaxed = filterPills.length && (!query || withoutFilters > 0) ? relaxFilters(bundle, state) : null;
       if (closestChips) {
         closestChips.hidden = options.length === 0;
         closestChips.innerHTML = options
@@ -481,9 +532,21 @@ if (form && input && status && results) {
           )
           .join('');
       }
+      if (relaxed) {
+        const names = filterPills.map((p) => p.label);
+        const dropped = filterPills.filter((p) => relaxed.dropped.some((key) => key === p.key)).map((p) => p.label);
+        if (emptyMsg) {
+          emptyMsg.textContent =
+            `No wallpapers${displayQuery ? ` for "${displayQuery}"` : ''} match ${names.length > 1 ? 'these filters together' : 'this filter'}: ${names.join(', ')}.` +
+            (options.length ? ' Searches that work with the same filters:' : '');
+        }
+        if (suggestedTitle) suggestedTitle.textContent = `Closest wallpapers, without ${dropped.join(', ')}`;
+        suggestedGrid.innerHTML = renderCards(relaxed.items.slice(0, CLOSE_LIMIT));
+        return;
+      }
       if (emptyMsg) {
         emptyMsg.innerHTML = options.length
-          ? 'The closest searches that have wallpapers:'
+          ? escHtml(closestNote(options[0]))
           : `Try fewer filters, a broader word (mountain, space, minimal, forest), or <a href="/create/">make your own →</a>`;
       }
       if (suggestedTitle) suggestedTitle.textContent = options.length ? `Closest match: ${options[0].label}` : 'Suggested wallpapers';
@@ -537,6 +600,7 @@ if (form && input && status && results) {
         query,
         device: activeDevice,
         category: activeCategory,
+        mood: activeMood,
         color: activeColor,
         res: activeRes,
         amoled: activeAmoled,
@@ -558,6 +622,7 @@ if (form && input && status && results) {
       }
 
       updateCategoryCounts(ranked.categoryCounts, ranked.totalBeforeCategory);
+      updateMoodCounts(ranked.moodCounts, ranked.totalBeforeMood);
       const done = document.getElementById('search-done');
       if (done) done.textContent = finalItems.length ? 'Show ' + countLabel(finalItems.length) : 'No matches';
       render(finalItems, corrected || query, bundle, state, ranked.fitFirst);
@@ -566,6 +631,7 @@ if (form && input && status && results) {
       if (seq !== runCounter) return;
       status.textContent = 'Search could not load. Check your connection and press Search to try again.';
       results.innerHTML = '';
+      renderCloseMatches(null);
       pending = [];
       if (acWrap) acWrap.hidden = true;
       if (acChips) acChips.innerHTML = '';
@@ -577,6 +643,7 @@ if (form && input && status && results) {
   const resetFilters = () => {
     activeDevice = 'all';
     activeCategory = 'all';
+    activeMood = 'all';
     activeColor = 'all';
     activeHex = '';
     activeRes = 'all';
@@ -598,6 +665,12 @@ if (form && input && status && results) {
     applyStep();
   });
 
+  dropMoodBtn?.addEventListener('click', () => {
+    activeMood = 'all';
+    applyStep();
+    filtersToggle?.focus();
+  });
+
   clearBtn?.addEventListener('click', () => clearAllFilters(true));
   clearAllBtn?.addEventListener('click', () => {
     resetFilters();
@@ -612,6 +685,7 @@ if (form && input && status && results) {
     if (key === 'q') input.value = '';
     else if (key === 'device') activeDevice = 'all';
     else if (key === 'category') activeCategory = 'all';
+    else if (key === 'mood') activeMood = 'all';
     else if (key === 'color') activeColor = 'all';
     else if (key === 'hex') activeHex = '';
     else if (key === 'res') activeRes = 'all';
@@ -673,6 +747,14 @@ if (form && input && status && results) {
     btn.addEventListener('click', () => {
       const next = (btn.getAttribute('data-search-category') || 'all').toLowerCase();
       activeCategory = activeCategory === next && next !== 'all' ? 'all' : next;
+      applyStep();
+    });
+  });
+
+  moodBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.getAttribute('data-search-mood') || 'all';
+      activeMood = activeMood === next ? 'all' : next;
       applyStep();
     });
   });

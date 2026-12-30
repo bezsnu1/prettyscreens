@@ -336,6 +336,68 @@ const RELATED_LINKS = [
   { words: 'calendar|calendars|planner|2027 calendar', label: 'Make a calendar wallpaper', href: '/calendar/' },
 ];
 
+/**
+ * Words that ask for a mood. The moods of a wallpaper come from the build (index field `moods`), so these words
+ * find the right pictures even when nobody wrote the word in a title.
+ * @type {Record<string, string>}
+ */
+const MOOD_WORDS = {
+  calm: 'calm', relaxing: 'calm', relaxed: 'calm', peaceful: 'calm', serene: 'calm', soothing: 'calm', tranquil: 'calm',
+  cozy: 'cozy', cosy: 'cozy',
+  moody: 'moody', gloomy: 'moody',
+  dreamy: 'dreamy',
+  fresh: 'fresh', refreshing: 'fresh',
+  bold: 'bold', vibrant: 'bold',
+};
+/** These mean Cozy only next to a room or a drink: "warm bedroom" yes, "warm desert" no. */
+const INDOOR_MOOD_WORDS = new Set(['warm', 'snug']);
+const INDOOR_SUBJECTS = new Set(
+  ('bedroom room rooms interior interiors home house cabin cabins chalet cottage lodge attic kitchen library fireplace fireplaces hearth sofa nook window windows ' +
+    'cafe coffee tea cocoa candle candles lamp lamps blanket bookshop study').split(' '),
+);
+
+/** @param {string} term @param {string[]} terms all words of the query @returns {string} mood id or '' */
+function moodOfWord(term, terms) {
+  if (Object.hasOwn(MOOD_WORDS, term)) return MOOD_WORDS[term];
+  return INDOOR_MOOD_WORDS.has(term) && terms.some((t) => INDOOR_SUBJECTS.has(t)) ? 'cozy' : '';
+}
+
+/** Colour, screen and describing words: in a search with no full match the subject matters more than these. */
+const COLOR_WORDS = new Set(
+  ('black white gray grey red orange yellow green blue purple violet pink brown beige gold golden silver teal turquoise navy magenta crimson emerald ' +
+    'dark light bright pastel').split(' '),
+);
+const QUALITY_WORDS = new Set(['4k', '2k', 'uhd', 'amoled', 'oled', 'true-black']);
+const DESCRIBING_WORDS = new Set(
+  'aesthetic cyberpunk vintage retro minimal minimalist abstract macro aerial snowy rainy misty foggy stormy sunny frozen modern futuristic luxury'.split(' '),
+);
+
+const BROWN_SUBJECTS = /(?:^|[^a-z])(?:wood|wooden|walnut|oak|timber|log|leather|coffee|cappuccino|espresso|latte|cafe|kissaten|library|books?|dark academia|academia|gingerbread|attic|hearth)(?![a-z])/;
+/**
+ * Brown has no colour family of its own (it lands in orange). The palette alone also catches skylines and sunsets,
+ * so a picture is brown when it shows a brown subject (wood, coffee, books) and has dark or muted orange twice.
+ * With a near-white wall or table in it, two of the browns have to be deep.
+ * @returns {{ isBrown: boolean, brownHits: number }}
+ */
+function brownOf(/** @type {RawSearchItem} */ item) {
+  const subject = BROWN_SUBJECTS.test([item.title, ...(item.tags ?? [])].join(' ').toLowerCase());
+  let brownHits = 0;
+  let deep = 0;
+  let pale = false;
+  for (const hex of new Set([item.color, ...(item.palette ?? [])].map((c) => String(c || '').replace('#', '').toLowerCase()))) {
+    if (!/^[0-9a-f]{6}$/.test(hex)) continue;
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    if (Math.min(r, g, b) >= 160) pale = true;
+    const spread = r - b;
+    if (r < 64 || r > 176 || r < g || g < b || spread / r < 0.3) continue;
+    const hue = (60 * (g - b)) / spread;
+    if (hue < 12 || hue > 42) continue;
+    brownHits++;
+    if (r <= 96) deep++;
+  }
+  return { isBrown: subject && String(item.family || '').toLowerCase() === 'orange' && (pale ? deep : brownHits) >= 2, brownHits };
+}
+
 /** @type {Map<string, { label: string, query: string }>} */
 const relatedByWord = new Map();
 for (const [words, label, query] of RELATED) {
@@ -344,7 +406,7 @@ for (const [words, label, query] of RELATED) {
 const relatedPhrases = [...relatedByWord.keys()].sort((a, b) => b.length - a.length);
 
 /** @param {string} word True for a finished word of its own, so it is never "corrected" or treated as a beginning. */
-export const isRelatedWord = (word) => relatedByWord.has(word) || RELATED_LINKS.some((l) => l.words.split('|').includes(word));
+export const isRelatedWord = (word) => relatedByWord.has(word) || Object.hasOwn(MOOD_WORDS, word) || INDOOR_MOOD_WORDS.has(word) || RELATED_LINKS.some((l) => l.words.split('|').includes(word));
 
 const hasPhrase = (/** @type {string} */ text, /** @type {string} */ phrase) => ` ${text} `.includes(` ${phrase} `);
 
@@ -393,11 +455,11 @@ export function containsWord(text, term) {
 }
 
 /**
- * @typedef {{ term: string, whole: boolean, synonym?: boolean, known?: boolean }} TermVariant
+ * @typedef {{ term: string, whole: boolean, synonym?: boolean, known?: boolean, mood?: string, brown?: boolean }} TermVariant
  */
 
 /** @param {string} text @param {TermVariant} v */
-const hasVariant = (text, v) => (v.known ? containsWord(text, v.term) : containsTerm(text, v.term, v.whole));
+const hasVariant = (text, v) => (v.mood || v.brown ? false : v.known ? containsWord(text, v.term) : containsTerm(text, v.term, v.whole));
 
 /** @param {string} key @returns {string[]} */
 function synonymList(key) {
@@ -416,10 +478,8 @@ function synonymList(key) {
 export function termGroups(query, knownWords) {
   const normalized = normalizeSearchQuery(query);
   if (!normalized) return [];
-  return normalized
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((term) => {
+  const terms = normalized.split(/\s+/).filter(Boolean);
+  return terms.map((term) => {
       /** @type {TermVariant[]} */
       const group = [];
       const seen = new Set();
@@ -443,6 +503,9 @@ export function termGroups(query, knownWords) {
           push(syn, syn.length <= 3, true);
         }
       }
+      const mood = moodOfWord(term, terms);
+      if (mood) group.push({ term: mood, whole: true, mood });
+      if (term === 'brown') group.push({ term, whole: true, brown: true });
       return group;
     });
 }
@@ -515,7 +578,8 @@ export function correctWord(term, counts) {
  *   dl?: string,
  *   tier?: string | null,
  *   date?: string,
- *   seasons?: string[]
+ *   seasons?: string[],
+ *   moods?: Record<string, number>
  * }} RawSearchItem
  *
  * @typedef {{
@@ -535,7 +599,10 @@ export function correctWord(term, counts) {
  *   is4k: boolean,
  *   isAmoled: boolean,
  *   pixels: number,
- *   dateKey: string
+ *   dateKey: string,
+ *   moods: Record<string, number>,
+ *   isBrown: boolean,
+ *   brownHits: number
  * }} PreparedSearchItem
  *
  * @typedef {{ term: string, count: number }} VocabEntry
@@ -651,6 +718,8 @@ export function prepareSearchIndex(rawItems) {
       isAmoled,
       pixels: width * height,
       dateKey: String(item.date || ''),
+      moods: item.moods ?? {},
+      ...brownOf(item),
     });
 
     // Count unique terms per wallpaper so autocomplete counts match actual wallpaper counts
@@ -687,10 +756,15 @@ export function scoreItem(prepared, groups, rawQueryLower = '') {
   let total = 0;
 
   for (const group of groups) {
-    if (!matchesGroup(prepared.haystack, group)) return 0;
+    const mood = group.find((v) => v.mood)?.mood ?? '';
+    const moodScore = mood ? prepared.moods[mood] || 0 : 0;
+    const brown = prepared.isBrown && group.some((v) => v.brown);
+    if (!moodScore && !brown && !matchesGroup(prepared.haystack, group)) return 0;
 
-    let best = 0;
+    // A mood read from the whole picture ranks under the exact word in a title or tag, over a word in the description.
+    let best = moodScore ? 30 + Math.min(moodScore, 12) : brown ? 30 : 0;
     for (const v of group) {
+      if (v.mood || v.brown) continue;
       const isSyn = Boolean(v.synonym);
       let s = 0;
       if (containsTerm(prepared.titleLower, v.term, true)) {
@@ -708,8 +782,12 @@ export function scoreItem(prepared, groups, rawQueryLower = '') {
       } else if (hasVariant(prepared.haystack, v)) {
         s = isSyn ? 6 : 10;
       }
+      // "cozy" also accepts warm or lofi, but only after the pictures that are cozy.
+      if (mood && isSyn) s = Math.min(s, 8);
       if (s > best) best = s;
     }
+    // "calm" or "fresh" as a mood: one word in the title ("fresh snow", a calm boxing ring) is not the mood itself.
+    if (mood && !moodScore && group[0].term === mood) best = Math.min(best, 28);
     total += best;
   }
 
@@ -733,6 +811,7 @@ export function scoreItem(prepared, groups, rawQueryLower = '') {
  *   amoled?: boolean,
  *   tone?: 'all' | 'dark' | 'light',
  *   season?: string,
+ *   mood?: string,
  *   sort?: SortMode,
  *   prefer?: string,
  *   known?: Set<string>,
@@ -770,15 +849,29 @@ export function filterAndRank(preparedItems, state = {}) {
   const sort = state.sort || 'best';
   const tone = state.tone || 'all';
   const season = String(state.season || 'all').toLowerCase();
+  const mood = String(state.mood || 'all').toLowerCase();
   const itemFilter = typeof state.itemFilter === 'function' ? state.itemFilter : null;
 
-  const groups = termGroups(rawQuery, state.known);
+  const words = normalizedQuery.split(' ').filter(Boolean);
+  const isScreen = (/** @type {string} */ w) => SCREEN_WORDS.has(w) || QUALITY_WORDS.has(w);
+  // "cozy" or "cozy phone" names only a mood: loose words such as warm or rainy would bury it, so they do not count.
+  const onlyMood = words.some((w) => Object.hasOwn(MOOD_WORDS, w)) && words.every((w) => Object.hasOwn(MOOD_WORDS, w) || isScreen(w));
+  const groups = termGroups(rawQuery, state.known).map((group) => {
+    const wanted = onlyMood ? group.find((v) => v.mood)?.mood : '';
+    return wanted ? group.filter((v) => !v.synonym || MOOD_WORDS[v.term] === wanted) : group;
+  });
+  // A colour search needs the colour in the picture; "brown car" may still trust the description.
+  const onlyBrown =
+    words.includes('brown') && words.every((w) => COLOR_WORDS.has(w) || isScreen(w) || w === 'aesthetic' || Object.hasOwn(MOOD_WORDS, w));
   const wantsDual = /\b(?:dual(?:-monitor)?|32[:x-]9)\b/.test(normalizedQuery);
   const wantsTriple = /\b(?:triple(?:-monitor)?|48[:x-]9)\b/.test(normalizedQuery);
   const prefer =
     device === 'all' && sort === 'best' && state.prefer && !normalizedQuery.split(' ').some((w) => SCREEN_WORDS.has(w)) ? state.prefer : '';
   /** @type {Map<string, number>} */
   const categoryCounts = new Map();
+  /** Pictures per mood under all the other filters, so a mood button shows what a click will really give. @type {Map<string, number>} */
+  const moodCounts = new Map();
+  let totalBeforeMood = 0;
   let totalBeforeCategory = 0;
   /** @type {{ entry: PreparedSearchItem, score: number }[]} */
   const scored = [];
@@ -797,10 +890,18 @@ export function filterAndRank(preparedItems, state = {}) {
     if (tone !== 'all' && !matchesToneFilter(entry.item, tone)) continue;
     if (season !== 'all' && !(entry.item.seasons || []).includes(season)) continue;
     if (itemFilter && !itemFilter(entry.item)) continue;
+    if (onlyBrown && !entry.isBrown && !entry.brownHits) continue;
 
-    let score = groups.length ? scoreItem(entry, groups, normalizedQuery) : 1;
+    // A mood filter without words puts the clearest pictures of that mood first.
+    let score = groups.length ? scoreItem(entry, groups, normalizedQuery) : mood !== 'all' ? entry.moods[mood] || 1 : 1;
     if (score <= 0) continue;
     if (prefer && entry.bucket === prefer) score *= FIT_BOOST;
+
+    if (category === 'all' || entry.categoryLower === category) {
+      totalBeforeMood++;
+      for (const id of Object.keys(entry.moods)) moodCounts.set(id, (moodCounts.get(id) || 0) + 1);
+    }
+    if (mood !== 'all' && !entry.moods[mood]) continue;
 
     totalBeforeCategory++;
     if (entry.categoryLower) {
@@ -825,7 +926,7 @@ export function filterAndRank(preparedItems, state = {}) {
         (groups.length ? b.score - a.score : 0) ||
         a.entry.idx - b.entry.idx,
     );
-  } else if (groups.length || prefer) {
+  } else if (groups.length || prefer || mood !== 'all') {
     scored.sort((a, b) => b.score - a.score || a.entry.idx - b.entry.idx);
   } else {
     scored.sort((a, b) => a.entry.idx - b.entry.idx);
@@ -834,6 +935,9 @@ export function filterAndRank(preparedItems, state = {}) {
   return {
     items: scored.map((s) => s.entry.item),
     categoryCounts,
+    moodCounts,
+    /** What the mood button "All" would show. */
+    totalBeforeMood,
     totalBeforeCategory,
     /** True when pictures for the visitor's own screen were put first. */
     fitFirst: Boolean(prefer),
@@ -860,13 +964,17 @@ export function runSearchQuery(bundle, state) {
   return retry.items.length ? { ranked: retry, corrected: fixed } : { ranked, corrected: '' };
 }
 
+/** @typedef {{ label: string, query: string, count: number, items: RawSearchItem[], used: string[], missing: string[], related: string }} ClosestOption */
+
 /**
  * What to show when a search finds nothing: the nearest searches that do have pictures.
- * Order: a related subject ("bmw" → cars, "red ferrari" → red cars), then the words that match on their own.
+ * Order: a related subject ("bmw" → cars, "red ferrari" → red cars), then the subject with its colour and screen,
+ * the subject alone, and only then colour, screen and mood. The mood word is the first one to go.
+ * `used` and `missing` say which typed words an option kept, `related` which ones it swapped for a nearby subject.
  * @param {{ items: PreparedSearchItem[], known: Set<string>, words?: Map<string, number> }} bundle
  * @param {SearchFilterState} state
  * @param {number} [limit]
- * @returns {{ options: { label: string, query: string, count: number, items: RawSearchItem[] }[], withoutFilters: number }}
+ * @returns {{ options: ClosestOption[], withoutFilters: number }}
  */
 export function closestSearches(bundle, state, limit = 4) {
   const run = (/** @type {string} */ query, /** @type {SearchFilterState} */ base = state) =>
@@ -877,39 +985,150 @@ export function closestSearches(bundle, state, limit = 4) {
     ? runSearchQuery({ items: bundle.items, known: bundle.known, words: bundle.words }, { ...open, query: raw }).ranked.items.length
     : run(raw, open).length;
 
-  /** @type {{ label: string, query: string }[]} */
+  /** @type {{ label: string, query: string, related: string }[]} */
   const tries = [];
-  const add = (/** @type {string} */ query, /** @type {string} */ label = query) => {
-    const clean = query.replace(/\s+/g, ' ').trim();
-    if (clean && clean !== raw && !tries.some((t) => t.query === clean)) tries.push({ label: label === query ? clean : label, query: clean });
+  const add = (/** @type {string[]} */ words, label = '', related = '') => {
+    const query = words.join(' ');
+    if (query && query !== raw && !tries.some((t) => t.query === query)) tries.push({ label: label || query, query, related });
   };
 
   let rest = raw;
-  /** @type {{ label: string, query: string }[]} */
+  /** @type {{ label: string, query: string, from: string }[]} */
   const subjects = [];
   for (const phrase of relatedPhrases) {
     if (!hasPhrase(rest, phrase)) continue;
     const hit = /** @type {{ label: string, query: string }} */ (relatedByWord.get(phrase));
     rest = ` ${rest} `.replace(` ${phrase} `, ' ').trim();
-    if (!subjects.some((x) => x.query === hit.query)) subjects.push(hit);
+    if (!subjects.some((x) => x.query === hit.query)) subjects.push({ ...hit, from: phrase });
   }
-  const restWords = normalizeSearchQuery(rest).split(' ').filter((w) => w && run(w, open).length > 0);
-  for (const subject of subjects) {
-    if (restWords.length) add(`${restWords.join(' ')} ${subject.query}`);
-    add(subject.query, subject.label);
-  }
-  if (restWords.length > 1) add(restWords.join(' '));
-  // Every word exists, but never together: the rarest word is usually the subject.
-  for (const w of [...restWords].sort((a, b) => run(a, open).length - run(b, open).length)) add(w);
+  const words = normalizeSearchQuery(rest).split(' ').filter((w) => w && run(w, open).length > 0);
+  const isMood = (/** @type {string} */ w) => Boolean(moodOfWord(w, [w])) || INDOOR_MOOD_WORDS.has(w);
+  const isScreen = (/** @type {string} */ w) => SCREEN_WORDS.has(w) || QUALITY_WORDS.has(w);
+  const isColor = (/** @type {string} */ w) => COLOR_WORDS.has(w);
+  const isSubject = (/** @type {string} */ w) => !isMood(w) && !isScreen(w) && !isColor(w);
+  /** The typed words that pass, in the order they were typed. */
+  const keep = (/** @type {((w: string) => boolean)[]} */ ...tests) => words.filter((w) => tests.some((t) => t(w)));
 
-  /** @type {{ label: string, query: string, count: number, items: RawSearchItem[] }[]} */
+  for (const { query, label, from } of subjects) {
+    for (const kept of [words, keep(isSubject, isColor, isScreen), keep(isColor, isScreen), keep(isColor), keep(isScreen)]) {
+      if (kept.length) add([...kept, query], '', from);
+    }
+    add([query], label, from);
+  }
+  // Every word exists, but never together. The rarest noun is usually the subject; "snowy" or "cyberpunk" only describe it.
+  const nouns = keep(isSubject).sort(
+    (a, b) => Number(DESCRIBING_WORDS.has(a)) - Number(DESCRIBING_WORDS.has(b)) || run(a, open).length - run(b, open).length,
+  );
+  if (nouns.length) {
+    add(words);
+    add(keep(isSubject, isColor, isScreen));
+    add(keep(isSubject, isColor));
+    add(keep(isSubject, isScreen));
+    add(keep(isSubject));
+    for (const noun of nouns) {
+      const only = (/** @type {string} */ w) => w === noun;
+      add(keep(only, isColor, isScreen));
+      add(keep(only, isColor));
+      add(keep(only, isScreen));
+      add([noun]);
+    }
+  }
+  add(words);
+  add(keep(isColor, isScreen));
+  add(keep(isColor, isMood));
+  add(keep(isScreen, isMood));
+  for (const w of [...keep(isColor), ...keep(isScreen), ...keep(isMood)]) add([w]);
+
+  const typed = normalizeSearchQuery(raw).split(' ').filter(Boolean);
+  /** @type {ClosestOption[]} */
   const options = [];
   for (const t of tries) {
     if (options.length >= limit) break;
     const items = run(t.query);
-    if (items.length) options.push({ ...t, count: items.length, items });
+    if (!items.length) continue;
+    const kept = t.query.split(' ');
+    const swapped = t.related.split(' ');
+    const used = typed.filter((w) => kept.includes(w));
+    options.push({ ...t, count: items.length, items, used, missing: typed.filter((w) => !used.includes(w) && !swapped.includes(w)) });
   }
   return { options, withoutFilters };
+}
+
+/** A full match with this many pictures or fewer gets a second, clearly named group of close matches under it. */
+export const FEW_RESULTS = 5;
+
+/**
+ * Close matches to show under a short list of full matches, without repeating any of them. Null when there is nothing to add.
+ * With a subject in the query only options that keep a subject count: "warm bedroom" must not end in deserts.
+ * @param {{ items: PreparedSearchItem[], known: Set<string>, words?: Map<string, number> }} bundle
+ * @param {SearchFilterState} state @param {RawSearchItem[]} shown the full matches already on the page
+ * @returns {(ClosestOption & { title: string }) | null}
+ */
+export function closeMatches(bundle, state, shown) {
+  if (!shown.length || shown.length > FEW_RESULTS) return null;
+  const seen = new Set(shown.map((i) => i.slug));
+  const isDetail = (/** @type {string} */ w) =>
+    COLOR_WORDS.has(w) || SCREEN_WORDS.has(w) || QUALITY_WORDS.has(w) || Object.hasOwn(MOOD_WORDS, w) || INDOOR_MOOD_WORDS.has(w);
+  const { options } = closestSearches(bundle, state, 12);
+  const hasSubject = normalizeSearchQuery(state.query || '').split(' ').some((w) => !isDetail(w));
+  for (const option of options) {
+    if (hasSubject && !option.related && option.used.every(isDetail)) continue;
+    const items = option.items.filter((i) => !seen.has(i.slug));
+    if (!items.length) continue;
+    const list = (/** @type {string[]} */ words) => words.map((w) => `"${w}"`).join(', ');
+    const title = option.related
+      ? `Close matches: ${option.label}`
+      : `Close matches for ${list(option.used)}${option.missing.length ? `, without ${list(option.missing)}` : ''}`;
+    return { ...option, items, count: items.length, title };
+  }
+  return null;
+}
+
+/** @typedef {'mood' | 'season' | 'tone' | 'color' | 'hex' | 'amoled' | 'res' | 'category' | 'device'} FilterKey */
+
+/** Each filter switched off. The order is what to give up first: the look of a picture before its subject and screen. @type {Record<FilterKey, SearchFilterState>} */
+const FILTER_OFF = {
+  mood: { mood: 'all' },
+  season: { season: 'all' },
+  tone: { tone: 'all' },
+  color: { color: 'all' },
+  hex: { itemFilter: undefined },
+  amoled: { amoled: false },
+  res: { res: 'all' },
+  category: { category: 'all' },
+  device: { device: 'all' },
+};
+
+/**
+ * The nearest pictures when filters together leave nothing: one filter less where that is enough,
+ * otherwise as few as possible. Null when the query finds nothing even without filters.
+ * @param {{ items: PreparedSearchItem[], known: Set<string>, words: Map<string, number> }} bundle
+ * @param {SearchFilterState} state
+ * @returns {{ dropped: FilterKey[], items: RawSearchItem[] } | null}
+ */
+export function relaxFilters(bundle, state) {
+  const isOn = (/** @type {FilterKey} */ key) => {
+    if (key === 'hex') return Boolean(state.itemFilter);
+    const value = state[key];
+    return Boolean(value) && value !== 'all';
+  };
+  const active = /** @type {FilterKey[]} */ (Object.keys(FILTER_OFF)).filter(isOn);
+  const tries = [...active.map((key) => [key]), ...active.map((_, i) => active.slice(0, i + 1)).slice(1)];
+  for (const dropped of tries) {
+    const { items } = runSearchQuery(bundle, Object.assign({}, state, ...dropped.map((key) => FILTER_OFF[key]))).ranked;
+    if (items.length) return { dropped, items };
+  }
+  return null;
+}
+
+/** One honest sentence about the closest results: what they match and what they do not. @param {ClosestOption} option */
+export function closestNote(option) {
+  const list = (/** @type {string[]} */ words) => words.map((w) => `"${w}"`).join(', ');
+  const parts = [];
+  if (option.related) parts.push(`We have no wallpapers for "${option.related}". These are the closest results: ${option.label}.`);
+  else parts.push(`No wallpaper matches every word. These are the closest results for ${list(option.used)}.`);
+  if (option.missing.length) parts.push(`Not matched: ${list(option.missing)}.`);
+  return parts.join(' ');
 }
 
 /**

@@ -1,7 +1,7 @@
 import { prepareSearchIndex } from '../lib/search-match.mjs';
 import { escHtml, fetchSearchIndex, safeHex, type SearchIndexItem } from './shared';
 
-export { closestSearches, matchAutocomplete, relatedLink, runSearchQuery, screenOf } from '../lib/search-match.mjs';
+export { closeMatches, closestNote, closestSearches, matchAutocomplete, relatedLink, relaxFilters, runSearchQuery, screenOf } from '../lib/search-match.mjs';
 export type SearchBundle = ReturnType<typeof prepareSearchIndex>;
 
 let bundlePromise: Promise<SearchBundle> | null = null;

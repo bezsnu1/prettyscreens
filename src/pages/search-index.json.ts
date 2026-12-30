@@ -3,6 +3,7 @@ import { curateOrder, familyOf, getResolutionTier, getWallpapers, img, isCodeArt
 import { SEASONS, matchesSeason } from '../lib/seasons';
 import { pickPrimaryImageDownload } from '../lib/image-seo';
 import { getAmoledScore } from '../lib/amoled-score';
+import { moodField } from '../lib/moods.mjs';
 
 export const GET: APIRoute = async () => {
   // Default order = the curated one used on Home/Desktop/Phone (best, most varied first; no near-twins side by side).
@@ -12,6 +13,7 @@ export const GET: APIRoute = async () => {
     const primary = pickPrimaryImageDownload(d) ?? d.downloads[0];
     const seasons = SEASONS.filter((s) => matchesSeason(s, wp)).map((s) => s.slug);
     const oled = getAmoledScore(wp.id);
+    const moods = moodField({ slug: wp.id, ...d });
     const pal = [...new Set((d.palette ?? []).slice(0, 4).map((c) => c.replace('#', '').toLowerCase()).filter((c) => /^[0-9a-f]{6}$/.test(c)))];
     return {
       slug: wp.id,
@@ -33,6 +35,7 @@ export const GET: APIRoute = async () => {
       tier: getResolutionTier(d.width, d.height),
       date: d.added.toISOString().slice(0, 10),
       ...(seasons.length ? { seasons } : {}),
+      ...(moods ? { moods } : {}),
       ...(d.excludeFromHome ? { excludeFromHome: true } : {}),
       ...(isCodeArt(wp.id) ? { code: true } : {}),
     };

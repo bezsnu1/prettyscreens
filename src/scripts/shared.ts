@@ -33,6 +33,8 @@ export interface SearchIndexItem {
   code?: boolean;
   /** Season page slugs (winter, christmas, …) the picture belongs to. */
   seasons?: string[];
+  /** Mood id (calm, cozy, …) to how clearly the picture has it; at most two. */
+  moods?: Record<string, number>;
 }
 
 /** The default JPG can be cropped differently from the gallery image. */

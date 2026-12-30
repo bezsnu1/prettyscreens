@@ -5,6 +5,7 @@ import '../styles/search.css';
 import '../styles/filter-pills.css';
 import { COLOR_META, getBrowseWallpapers, getSearchIndexUrl, titleCase, type ColorFamily } from '../lib/utils';
 import { builtSeasons } from '../lib/seasons';
+import { MOODS, moodsFor } from '../lib/moods.mjs';
 import { DESK_LED_PRESETS } from '../lib/color-match';
 import { SITE } from '../site.config.mjs';
 
@@ -20,6 +21,8 @@ for (const wp of browseAll) {
 const categoryFilters = [...catCounts.entries()]
   .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   .map(([slug, count]) => ({ slug, label: titleCase(slug), count }));
+const moodsOf = browseAll.map((wp) => moodsFor({ slug: wp.id, ...wp.data }).map((m) => m.id));
+const moodFilters = MOODS.map(({ id, label }) => ({ id, label, count: moodsOf.filter((ids) => ids.includes(id)).length }));
 const seasonFilters = builtSeasons(browseAll).map(({ s }) => ({ slug: s.slug, label: s.name }));
 ---
 <Base
@@ -149,6 +152,22 @@ const seasonFilters = builtSeasons(browseAll).map(({ s }) => ({ slug: s.slug, la
       </div>
     </div>
 
+    <div class="search-facets-row search-cats-row">
+      <span class="search-facet-label">Mood</span>
+      <div class="search-cats-strip" role="group" aria-label="Filter by mood">
+        <button type="button" class="search-cat-btn is-active" data-search-mood="all" data-mood-label="All" aria-pressed="true">
+          <span>All</span>
+          <span class="search-facet-count">{browseAll.length}</span>
+        </button>
+        {moodFilters.map((mood) => (
+          <button type="button" class="search-cat-btn" data-search-mood={mood.id} data-mood-label={mood.label} aria-pressed="false">
+            <span>{mood.label}</span>
+            <span class="search-facet-count">{mood.count}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
     <div class="search-facets-row search-colors-row">
       <div class="search-facet-group search-color-group" role="group" aria-label="Filter by color">
         <span class="search-facet-label">Color</span>
@@ -213,6 +232,7 @@ const seasonFilters = builtSeasons(browseAll).map(({ s }) => ({ slug: s.slug, la
       <p class="muted" id="search-empty-msg">No wallpapers matched your search.</p>
       <div class="search-suggestion-chips search-closest" id="search-closest" hidden></div>
       <div class="search-empty-actions">
+        <button type="button" class="btn" id="search-drop-mood" hidden>Show without this mood</button>
         <button type="button" class="btn" id="search-keep-query" hidden>Show without filters</button>
         <button type="button" class="btn secondary" id="search-clear-btn">Clear search</button>
         <a href="/discover/" class="btn secondary">Try the swipe feed</a>
@@ -229,6 +249,10 @@ const seasonFilters = builtSeasons(browseAll).map(({ s }) => ({ slug: s.slug, la
       <div class="wh-skel" aria-hidden="true"></div>
       <div class="wh-skel" aria-hidden="true"></div>
     </div>
+    <section class="search-close" id="search-close" aria-labelledby="search-close-title" hidden>
+      <h2 class="search-suggested-title" id="search-close-title">Close matches</h2>
+      <div class="grid search-suggested" id="search-close-grid"></div>
+    </section>
   </div>
   <div class="load-more-wrap" id="search-more-wrap" hidden>
     <button type="button" class="btn secondary" id="search-more">Load more wallpapers</button>
