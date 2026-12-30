@@ -145,6 +145,8 @@ if (portrait) {
     <span class="btn-label">Download</span>
     <span class="btn-dim" id="wp-dl-dim">{downloads[0].width}×{downloads[0].height}{downloads[0].sizeText ? ` · ${downloads[0].sizeText}` : ''}</span>
   </a>
+  {/* A phone looking at a wide picture gets a two-line hint after load: keep both lines free, so nothing moves. */}
+  {!portrait && <style is:inline>@media (max-width:640px) and (orientation:portrait) and (pointer:coarse){.wp-dl-hint-slot{min-height:2.175rem}}</style>}
   <div class="wp-dl-hint-slot">
     <p class="wp-dl-hint muted" id="best-screen-hint" aria-live="polite" hidden></p>
   </div>
