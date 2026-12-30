@@ -8,7 +8,7 @@ import { ADSENSE_CLIENT, COLOR_META, curateOrder, familyOf, getResolutionTier, t
 import { SITE } from '../site.config.mjs';
 import { cardScope } from '../lib/card-index';
 import { SEASONS, matchesSeason } from '../lib/seasons';
-import { screenBucketOf } from '../lib/home-gallery';
+import { HOME_LEAD_CARDS, screenBucketOf } from '../lib/home-gallery';
 import { matchesToneFilter } from '../lib/wallpaper-predicates.mjs';
 import { DESK_LED_PRESETS } from '../lib/color-match';
 import type { ScreenProfile } from '../lib/tools-math';
@@ -70,12 +70,13 @@ const cardList = entries.map(({ wp, rank }, i) => {
   bucketCounts.set(b, n + 1);
   const posInDevice = deviceDefault ? n : i;
   const initialHidden = posInDevice >= (deviceDefault ? (pageSizes?.[b] ?? pageSize) : pageSize);
-  // On deviceDefault (Home), eagerly load the first 2 leading cards for phone and desktop so the
-  // above-the-fold LCP card on mobile never stalls behind loading="lazy" or fetchpriority="low".
-  const isDeviceLead = deviceDefault && (b === 'phone' || b === 'desktop') && posInDevice < 2;
-  const isEager = deviceDefault ? isDeviceLead : i < eagerCount || i === priorityIndex;
+  // Home carries phone and desktop cards in one HTML. The leads stay lazy here, so a phone never downloads
+  // the hidden desktop leads (or the reverse); the inline script after the grid makes the visitor's own two eager.
+  // The homepage head preloads the same files per screen shape, so the first card does not wait for that script.
+  const isDeviceLead = deviceDefault && (b === 'phone' || b === 'desktop') && posInDevice < HOME_LEAD_CARDS;
+  const isEager = !deviceDefault && (i < eagerCount || i === priorityIndex);
   const isLowPriority = deviceDefault ? !isDeviceLead : i >= eagerCount && i !== priorityIndex;
-  return { wp, rank, i, posInDevice, initialHidden, isEager, isLowPriority };
+  return { wp, rank, i, posInDevice, initialHidden, isEager, isDeviceLead, isLowPriority };
 });
 const hasMidBreak = Astro.slots.has('mid-break');
 const headCards = hasMidBreak ? cardList.filter((c) => c.posInDevice < midBreakAfter) : [];
@@ -485,7 +486,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
   {hasMidBreak && (
     <div class="grid-box" data-grid-head-box>
       <div class="grid" data-grid-container data-grid-head data-density="balanced">
-        {headCards.map(({ wp, rank, i, initialHidden, isEager, isLowPriority }) => <WallpaperCard wp={wp} eager={isEager} highPriority={i === priorityIndex} lowPriority={isLowPriority} hidden={initialHidden} rank={rank} filterMeta={interactive} />)}
+        {headCards.map(({ wp, rank, i, initialHidden, isEager, isDeviceLead, isLowPriority }) => <WallpaperCard wp={wp} eager={isEager} fixedSizes={isEager || isDeviceLead} highPriority={i === priorityIndex} lowPriority={isLowPriority} hidden={initialHidden} rank={rank} filterMeta={interactive} />)}
       </div>
     </div>
   )}
@@ -498,7 +499,7 @@ const interactive = filterable || items.length > pageSize || adsInFeed || Boolea
 
   <div class="grid-box" data-grid-tail-box>
     <div class="grid" data-grid-container data-grid-tail data-density="balanced">
-      {tailCards.map(({ wp, rank, i, initialHidden, isEager, isLowPriority }) => <WallpaperCard wp={wp} eager={isEager} highPriority={i === priorityIndex} lowPriority={isLowPriority} hidden={initialHidden} rank={rank} filterMeta={interactive} />)}
+      {tailCards.map(({ wp, rank, i, initialHidden, isEager, isDeviceLead, isLowPriority }) => <WallpaperCard wp={wp} eager={isEager} fixedSizes={isEager || isDeviceLead} highPriority={i === priorityIndex} lowPriority={isLowPriority} hidden={initialHidden} rank={rank} filterMeta={interactive} />)}
     </div>
   </div>
 

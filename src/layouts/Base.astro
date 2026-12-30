@@ -222,11 +222,29 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
             wait_for_update: 500
           });
         </script>
-        <script
-          async
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
-          crossorigin="anonymous"
-        />
+        {/* Ads wait for 3 s after load or the first interaction, so they never compete with the first screen. */}
+        <script is:inline define:vars={{ adsSrc: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}` }}>
+          (() => {
+            const events = ['pointerdown', 'keydown', 'scroll'];
+            const opts = { capture: true, passive: true };
+            let started = false;
+            const start = () => {
+              if (started) return;
+              started = true;
+              events.forEach((e) => removeEventListener(e, start, opts));
+              const s = document.createElement('script');
+              s.async = true;
+              s.crossOrigin = 'anonymous';
+              s.src = adsSrc;
+              document.head.appendChild(s);
+            };
+            const afterLoad = () =>
+              setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 2000 }) : start()), 3000);
+            events.forEach((e) => addEventListener(e, start, opts));
+            if (document.readyState === 'complete') afterLoad();
+            else addEventListener('load', afterLoad, { once: true });
+          })();
+        </script>
       </>
     )}
     {cfToken && (

@@ -7,6 +7,8 @@ import type { ScreenProfile } from './tools-math';
  * "Load more" (the rest load from /home-more/). Phones show two tall columns, so fewer cards fill more.
  */
 export const HOME_PAGE_SIZES: Record<ScreenProfile, number> = { desktop: 24, phone: 16, ultrawide: 16, dual: 16, triple: 12 };
+/** Leading phone/desktop cards that load right away on the matching screen (preloaded in index.astro, eager via Grid.astro). */
+export const HOME_LEAD_CARDS = 2;
 /** Cards per bucket available on the homepage in total (the rest load from /home-more/). */
 export const HOME_MAX_PER_DEVICE = 48;
 /** Static fragment with the remaining homepage cards, fetched on demand by grid.ts. */

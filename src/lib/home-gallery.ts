@@ -1,6 +1,7 @@
 import { curateOrder, isCodeArt, isRetireQueued, type WallpaperEntry } from './utils';
 import {
   diversifyTopDesktopPure,
+  HOME_LEAD_CARDS,
   HOME_MAX_PER_DEVICE,
   HOME_MORE_URL,
   HOME_PAGE_SIZES,
@@ -10,6 +11,7 @@ import {
 } from './home-gallery-pure';
 
 export {
+  HOME_LEAD_CARDS,
   HOME_MAX_PER_DEVICE,
   HOME_MORE_URL,
   HOME_PAGE_SIZES,

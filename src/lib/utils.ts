@@ -14,6 +14,12 @@ export const IMAGE_BASE: string = import.meta.env.PUBLIC_IMAGE_BASE || SITE.imag
 export const ADSENSE_CLIENT: string = import.meta.env.PUBLIC_ADSENSE_CLIENT || SITE.adsenseClient;
 export const img = (path: string) => `${IMAGE_BASE}${path}`;
 
+/** `sizes` of a gallery card in the column layout. Shared with the homepage preload: both must pick the same file. */
+export const CARD_COLUMN_SIZES = '(max-width: 920px) 50vw, (max-width: 1220px) 34vw, 25vw';
+/** AVIF candidates of a gallery card (600px thumb, then the preview for retina screens). */
+export const cardAvifSrcset = (d: { thumb: string; preview: string; width: number }) =>
+  `${img(d.thumb.replace(/\.webp$/, '.avif'))} 600w, ${img(d.preview.replace(/\.webp$/, '.avif'))} ${Math.min(1600, d.width)}w`;
+
 export const slugify = (s: string) =>
   s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 

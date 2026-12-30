@@ -369,13 +369,18 @@ for (const file of htmlFiles) {
       errors.push(`Multiple fetchpriority="high" images (${highPriorityImgs.length}) in ${rel}`);
     }
     const imgPreloads = [...cleanMarkup.matchAll(/<link\b[^>]*\brel="preload"[^>]*\bas="image"[^>]*>/gi)];
+    const pictures = imgPreloads.length ? (cleanMarkup.match(/<picture\b[\s\S]*?<\/picture>/gi) ?? []) : [];
     for (const pm of imgPreloads) {
       if (highPriorityImgs.length === 0) break;
       const preloadCo = /\bcrossorigin\b/i.test(pm[0]);
-      const anyMatchingCo = highPriorityImgs.some((im) => /\bcrossorigin\b/i.test(im[0]) === preloadCo);
+      // Compare with the <picture> that uses this exact srcset; other preloads belong to the high-priority image.
+      const srcset = pm[0].match(/\bimagesrcset="([^"]+)"/i)?.[1];
+      const ownImg = srcset && pictures.find((p) => p.includes(`srcset="${srcset}"`))?.match(/<img\b[^>]*>/i);
+      const targets = ownImg ? [ownImg] : highPriorityImgs;
+      const anyMatchingCo = targets.some((im) => /\bcrossorigin\b/i.test(im[0]) === preloadCo);
       if (!anyMatchingCo) {
         preloadCrossoriginMismatch++;
-        errors.push(`Image preload crossorigin mismatch with high-priority <img> in ${rel}`);
+        errors.push(`Image preload crossorigin mismatch with its <img> in ${rel}`);
       }
     }
   }

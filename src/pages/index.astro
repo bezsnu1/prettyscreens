@@ -10,6 +10,8 @@ import LiveFilterBar from '../components/LiveFilterBar.astro';
 import ResponsiveThumb from '../components/ResponsiveThumb.astro';
 import { SITE } from '../site.config.mjs';
 import {
+  CARD_COLUMN_SIZES,
+  cardAvifSrcset,
   categoryHref,
   COLOR_META,
   curateOrder,
@@ -22,7 +24,7 @@ import {
 } from '../lib/utils';
 import { filterCollectionWallpapers, liveCollections } from '../lib/collections';
 import { builtSeasons } from '../lib/seasons';
-import { homeGallery, HOME_MORE_URL, HOME_PAGE_SIZES } from '../lib/home-gallery';
+import { homeGallery, HOME_LEAD_CARDS, HOME_MORE_URL, HOME_PAGE_SIZES, screenBucketOf } from '../lib/home-gallery';
 import { getMatchingSets } from '../lib/pairs';
 import { HOME_SEO } from '../lib/seo-hubs';
 import { getLiveThemes } from '../lib/theme-pages';
@@ -85,6 +87,25 @@ const desktopItems = homeAll.filter((w) => w.data.orientation === 'landscape');
 // screen shape), in the curated "Featured" order. Only the first page per device is in this HTML;
 // the rest comes from /home-more/ on demand (lib/home-gallery.ts) to keep the homepage light.
 const gallery = homeGallery(homeAll);
+// The leading cards are lazy in the HTML (it serves every screen), so preload only the two for this screen shape.
+// The first phone card is the largest element on phones. srcset and sizes must match WallpaperCard, or it loads twice.
+// The limits mirror the screen profile script in Base.astro, which reads window.screen, so they use the device ratio
+// and not the window ratio. Wider screens show other cards and get no preload.
+const LEAD_MEDIA = {
+  phone: '(max-device-aspect-ratio: 949/1000)',
+  desktop: '(min-device-aspect-ratio: 95/100) and (max-device-aspect-ratio: 2049/1000)',
+} as const;
+const leadPreloads = (['phone', 'desktop'] as const).flatMap((screen) =>
+  gallery.ssr
+    .filter(({ wp }) => screenBucketOf(wp) === screen)
+    .slice(0, HOME_LEAD_CARDS)
+    .map(({ wp }, i) => ({
+      href: img(wp.data.thumb.replace(/\.webp$/, '.avif')),
+      srcset: cardAvifSrcset(wp.data),
+      media: LEAD_MEDIA[screen],
+      priority: screen === 'phone' && i === 0 ? ('high' as const) : undefined,
+    })),
+);
 
 // Hero: photographic 4K images verified at 100% zoom with dark left-side breathing room,
 // rotated deterministically daily at build time (zero CLS, instant LCP) with manual next button.
@@ -249,6 +270,11 @@ const websiteJsonLd = {
   preloadImages={heroPreloads}
   preloadFont={false}
 >
+  <Fragment slot="head">
+    {leadPreloads.map((p) => (
+      <link rel="preload" as="image" type="image/avif" href={p.href} imagesrcset={p.srcset} imagesizes={CARD_COLUMN_SIZES} media={p.media} fetchpriority={p.priority} />
+    ))}
+  </Fragment>
   <section class="hero" slot="hero" aria-labelledby="hero-heading">
     {featured && (
       <picture id="hero-picture">
