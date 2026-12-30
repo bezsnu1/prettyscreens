@@ -128,16 +128,30 @@ const jsonLd = [
           </select>
         </label>
       </fieldset>
-
-      <div class="gl-actions">
-        <button type="button" class="btn" id="gl-download">Download PNG</button>
-        <button type="button" class="btn secondary" id="gl-copy">Copy link</button>
-      </div>
-      <p class="muted gl-note" id="gl-status" aria-live="polite">Made in your browser. Nothing is uploaded.</p>
     </form>
 
-    <div class="gl-preview-wrap">
-      <canvas id="gl-canvas" class="gl-preview" role="img" width="1290" height="2796" aria-label="Wallpaper preview"></canvas>
+    {/* Phones: one bar under the header keeps the preview and the buttons in reach while typing. */}
+    <div class="gl-dock">
+      <div class="gl-preview-wrap">
+        <canvas id="gl-canvas" class="gl-preview" role="img" width="1290" height="2796" aria-label="Wallpaper preview"></canvas>
+      </div>
+      <div class="gl-out">
+        <div class="gl-actions">
+          <button type="button" class="btn" id="gl-download">Download PNG</button>
+          <button type="button" class="btn secondary" id="gl-share" hidden>Share or save</button>
+          <script is:inline>
+            // Shown before the first paint, so the dock does not grow later (same test as in the script below).
+            try {
+              document.getElementById('gl-share').hidden = !matchMedia('(pointer: coarse)').matches || !navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] });
+            } catch {}
+          </script>
+        </div>
+        <p class="muted gl-note" id="gl-status" aria-live="polite">Made in your browser. Nothing is uploaded.</p>
+      </div>
+    </div>
+
+    <div class="gl-actions gl-link">
+      <button type="button" class="btn secondary" id="gl-copy">Copy link</button>
     </div>
   </div>
 
@@ -310,18 +324,21 @@ const jsonLd = [
       H: number,
       target: CanvasRenderingContext2D = ctx,
       snapshot: GoalsSnapshot = state(),
+      zoom = 1,
     ): Promise<DrawStatus> => {
       const isPreview = target === ctx;
       const token = isPreview ? ++drawToken : drawToken;
       const s = snapshot;
       const c = target.canvas;
-      c.width = W;
-      c.height = H;
+      c.width = Math.round(W * zoom);
+      c.height = Math.round(H * zoom);
+      // Laid out at full size, only painted smaller, so the preview breaks lines exactly like the file.
+      target.setTransform(c.width / W, 0, 0, c.height / H, 0, 0);
       const portrait = H >= W;
       const unit = Math.min(W, H) / 100;
       const light = s.bg === 'paper';
       const ink = light ? '#1b1a17' : '#ffffff';
-      const soft = light ? 'rgba(27,26,23,0.62)' : 'rgba(255,255,255,0.72)';
+      const soft = light ? 'rgba(27,26,23,0.62)' : 'rgba(255,255,255,0.94)';
       const rule = light ? 'rgba(27,26,23,0.18)' : 'rgba(255,255,255,0.22)';
       let bgFailed = false;
 
@@ -355,11 +372,11 @@ const jsonLd = [
           : target.createLinearGradient(0, 0, W * 0.7, 0);
         if (portrait) {
           g.addColorStop(0, 'rgba(0,0,0,0.05)');
-          g.addColorStop(0.35, 'rgba(0,0,0,0.55)');
-          g.addColorStop(1, 'rgba(0,0,0,0.6)');
+          g.addColorStop(0.26, 'rgba(0,0,0,0.6)');
+          g.addColorStop(1, 'rgba(0,0,0,0.62)');
         } else {
-          g.addColorStop(0, 'rgba(0,0,0,0.62)');
-          g.addColorStop(0.6, 'rgba(0,0,0,0.35)');
+          g.addColorStop(0, 'rgba(0,0,0,0.64)');
+          g.addColorStop(0.6, 'rgba(0,0,0,0.56)');
           g.addColorStop(1, 'rgba(0,0,0,0)');
         }
         target.fillStyle = g;
@@ -383,21 +400,46 @@ const jsonLd = [
       target.textAlign = 'left';
 
       const yearSize = unit * (portrait ? 26 : 22);
+      const label = s.heading.toUpperCase();
+      let hs = unit * (portrait ? 3.2 : 2.4);
+      for (let i = 0; i < 20 && label; i++) {
+        target.font = `600 ${hs}px ${body}`;
+        const sp = hs * 0.18;
+        const totalW = [...label].reduce((acc, ch) => acc + target.measureText(ch).width, 0) + sp * Math.max(0, label.length - 1);
+        if (totalW <= maxW) break;
+        hs *= 0.92;
+      }
+
+      // A list too long for the frame gets smaller goals. Only when that is not enough does the whole block move up.
+      const goalFont = (size: number) => `${serif ? 400 : 500} ${size}px ${serif ? display : body}`;
+      const top = y + yearSize * 0.8 + (label ? hs * 2.4 : 0);
+      const lift = Math.max(0, y - H * 0.08);
+      let gs = unit * (portrait ? 5.6 : 4);
+      for (let k = 1; k > 0.3; k -= 0.04) {
+        const size = unit * (portrait ? 5.6 : 4) * k;
+        target.font = goalFont(size);
+        const blocks = s.goals.map((goal) => wrap(target, goal, Math.max(1, maxW - size * 1.5)));
+        const rows = blocks.reduce((acc, lines) => acc + lines.length - 1, 0);
+        const last = blocks.at(-1)?.at(-1);
+        // Last baseline plus the tails of letters such as g and y.
+        const bottom = top + size * (0.45 + blocks.length * 2.1 + rows * 1.28) + (last ? target.measureText(last).actualBoundingBoxDescent : 0);
+        // The space below the list is never smaller than the one beside it.
+        const over = last ? bottom - (H - x) : 0;
+        gs = size;
+        if (over <= 0) break;
+        if (k < 0.72 && over <= lift) {
+          y -= over;
+          break;
+        }
+      }
+
       target.fillStyle = ink;
       target.font = `${serif ? 400 : 600} ${yearSize}px ${display}`;
       y += yearSize * 0.8;
       target.fillText('2027', x - yearSize * 0.04, y, maxW);
 
-      if (s.heading) {
-        let hs = unit * (portrait ? 3.2 : 2.4);
-        const label = s.heading.toUpperCase();
-        for (let i = 0; i < 20; i++) {
-          target.font = `600 ${hs}px ${body}`;
-          const sp = hs * 0.18;
-          const totalW = [...label].reduce((acc, ch) => acc + target.measureText(ch).width, 0) + sp * Math.max(0, label.length - 1);
-          if (totalW <= maxW) break;
-          hs *= 0.92;
-        }
+      if (label) {
+        target.font = `600 ${hs}px ${body}`;
         target.fillStyle = soft;
         y += hs * 2.4;
         // Letter-spaced small caps, drawn per character for browsers without canvas letterSpacing.
@@ -408,7 +450,6 @@ const jsonLd = [
         }
       }
 
-      const gs = unit * (portrait ? 5.6 : 4);
       const lineH = gs * 1.28;
       const goalMaxW = Math.max(1, maxW - gs * 1.5);
       y += gs * 1.2;
@@ -423,7 +464,7 @@ const jsonLd = [
         target.font = `500 ${gs * 0.62}px ${body}`;
         target.fillStyle = soft;
         target.fillText(String(i + 1).padStart(2, '0'), x, y - gs * 0.05);
-        target.font = `${serif ? 400 : 500} ${gs}px ${serif ? display : body}`;
+        target.font = goalFont(gs);
         target.fillStyle = ink;
         const lines = wrap(target, goal, goalMaxW);
         lines.forEach((ln, k) => target.fillText(ln, x + gs * 1.5, y + k * lineH, goalMaxW));
@@ -436,10 +477,12 @@ const jsonLd = [
     const render = () => {
       const snap = state();
       const [w, h] = sizeOf(snap.size);
-      // Preview at reduced resolution for speed; same layout because everything scales with size.
+      // Preview painted at reduced resolution for speed.
       const k = Math.min(1, 900 / Math.max(w, h));
       canvas.style.aspectRatio = `${w} / ${h}`;
-      return draw(Math.round(w * k), Math.round(h * k), ctx, snap);
+      // While typing on a phone the preview is cropped to the text (see .gl-preview below).
+      canvas.style.objectPosition = h >= w ? '50% 78%' : '11% 50%';
+      return draw(w, h, ctx, snap, k);
     };
 
     let t = 0;
@@ -472,13 +515,51 @@ const jsonLd = [
       revokePendingDownloadUrls();
     });
 
+    // Phones: the bar gets smaller when little height is left, and the field being typed in stays clear of it.
+    // An open keyboard shrinks the window on some phones and only the visual viewport on others.
+    const dock = app.querySelector<HTMLElement>('.gl-dock');
+    const vv = window.visualViewport;
+    const typedField = () => {
+      const el = document.activeElement;
+      return el instanceof HTMLInputElement && form.contains(el) ? el : null;
+    };
+    const showField = () => {
+      const field = typedField();
+      if (!field || !dock || innerWidth >= 900 || (vv && vv.scale > 1.01)) return;
+      const box = field.getBoundingClientRect();
+      const bar = dock.getBoundingClientRect();
+      const tabs = document.querySelector('.mobile-tabbar')?.getBoundingClientRect();
+      const seenTop = vv?.offsetTop ?? 0;
+      const style = getComputedStyle(dock);
+      // Where the dock ends once it sticks: before that it still scrolls together with the field.
+      const top = Math.max(style.position === 'sticky' ? (parseFloat(style.top) || 0) + bar.height : 57, seenTop) + 8;
+      const bottom = Math.min(tabs?.height ? tabs.top : innerHeight, seenTop + (vv?.height ?? innerHeight)) - 8;
+      if (box.top < top) scrollBy({ top: box.top - top, behavior: 'instant' });
+      else if (box.bottom > bottom) scrollBy({ top: Math.min(box.bottom - bottom, box.top - top), behavior: 'instant' });
+    };
+    const fitDock = () => {
+      const seen = vv ? vv.height * vv.scale : innerHeight;
+      app.classList.toggle('is-low', seen < 540);
+      app.classList.toggle('is-tiny', seen < 300);
+      if (dock) app.style.setProperty('--dock-now', `${Math.ceil(dock.offsetHeight)}px`);
+      requestAnimationFrame(showField);
+    };
+    fitDock();
+    vv?.addEventListener('resize', fitDock);
+    window.addEventListener('resize', fitDock);
+    form.addEventListener('focusin', fitDock);
+    if (dock) new ResizeObserver(fitDock).observe(dock);
+
     const dlBtn = document.getElementById('gl-download') as HTMLButtonElement | null;
-    let downloading = false;
-    dlBtn?.addEventListener('click', async () => {
-      if (downloading) return;
-      downloading = true;
-      dlBtn.disabled = true;
-      dlBtn.setAttribute('aria-busy', 'true');
+    const shareBtn = document.getElementById('gl-share') as HTMLButtonElement | null;
+    let busy = false;
+    /** Renders the full-size PNG and hands it over. Problems are reported in the status line. */
+    const exportPng = async (btn: HTMLButtonElement, deliver: (blob: Blob, w: number, h: number, key: string) => void | Promise<void>) => {
+      if (busy) return;
+      busy = true;
+      typedField()?.blur(); // Closes the keyboard, so the status line can be read.
+      btn.disabled = true;
+      btn.setAttribute('aria-busy', 'true');
       const snap = state();
       const [w, h] = sizeOf(snap.size);
       status.textContent = 'Preparing your wallpaper…';
@@ -500,19 +581,59 @@ const jsonLd = [
           status.textContent = 'Sorry, your browser could not create the image.';
           return;
         }
+        await deliver(blob, w, h, JSON.stringify([snap, w, h]));
+      } finally {
+        releaseCanvas(off);
+        busy = false;
+        btn.disabled = false;
+        btn.setAttribute('aria-busy', 'false');
+      }
+    };
+
+    dlBtn?.addEventListener('click', () =>
+      exportPng(dlBtn, (blob, w, h) => {
         triggerSafeBlobDownload(blob, `2027-goals-${w}x${h}.png`);
         trackHit('tool-2027-goals', 'download', `${w}x${h}`);
         status.textContent =
           h >= w
             ? `Downloaded ${w}×${h}. Set it as your lock screen in your phone's wallpaper settings.`
             : `Downloaded ${w}×${h}. Set it as your desktop background.`;
-      } finally {
-        releaseCanvas(off);
-        downloading = false;
-        dlBtn.disabled = false;
-        dlBtn.setAttribute('aria-busy', 'false');
-      }
-    });
+      }),
+    );
+
+    // Touch devices that can share files also get the system sheet (on iPhone it includes Save Image).
+    if (
+      shareBtn &&
+      matchMedia('(pointer: coarse)').matches &&
+      typeof navigator.canShare === 'function' &&
+      navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] })
+    ) {
+      shareBtn.hidden = false;
+      let ready: { key: string; file: File; dims: string } | null = null;
+      const share = async (item: NonNullable<typeof ready>) => {
+        try {
+          await navigator.share({ files: [item.file] });
+          ready = null;
+          trackHit('tool-2027-goals', 'download', item.dims);
+          status.textContent = 'Done. If you saved it, set it as your lock screen in your wallpaper settings.';
+        } catch (err) {
+          // A slow phone can use up the tap while the image renders: keep the file for a second tap.
+          const expired = err instanceof DOMException && err.name === 'NotAllowedError';
+          ready = expired ? item : null;
+          status.textContent = expired ? 'Your wallpaper is ready. Tap Share or save again.' : 'Not shared. You can use Download PNG instead.';
+        }
+      };
+      shareBtn.addEventListener('click', () => {
+        const snap = state();
+        if (ready && !busy && ready.key === JSON.stringify([snap, ...sizeOf(snap.size)])) {
+          busy = true; // A quick second tap must not open the share sheet twice.
+          return share(ready).finally(() => (busy = false));
+        }
+        return exportPng(shareBtn, (blob, w, h, key) =>
+          share({ key, file: new File([blob], `2027-goals-${w}x${h}.png`, { type: 'image/png' }), dims: `${w}x${h}` }),
+        );
+      });
+    }
 
     document.getElementById('gl-copy')?.addEventListener('click', async () => {
       writeHash();
@@ -552,14 +673,43 @@ const jsonLd = [
   .gl-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
   .gl-actions .btn { min-height: 46px; border-radius: 999px; padding-inline: 1.25rem; }
   .gl-note { font-size: 0.85rem; margin: 0; }
-  .gl-preview-wrap { display: flex; justify-content: center; order: -1; }
-  .gl-preview { display: block; width: auto; height: auto; max-width: 100%; max-height: 62vh; border-radius: 20px; border: 1px solid var(--border); background: #000; box-shadow: 0 18px 46px -22px rgba(0, 0, 0, 0.45); }
+  .gl-preview-wrap { display: flex; justify-content: center; min-width: 0; }
+  /* The on-page canvas inherits page font settings that the exported file does not have. Without them both break lines alike. */
+  .gl-preview { font-feature-settings: normal; letter-spacing: normal; text-rendering: auto; }
+  .gl-preview { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; border-radius: 12px; border: 1px solid var(--border); background: #000; box-shadow: 0 18px 46px -22px rgba(0, 0, 0, 0.45); }
   .gl-about { max-width: 68ch; margin-top: 2.5rem; }
   .gl-about h2 { font-size: 1.1rem; margin: 1.4rem 0 0.6rem; }
   .gl-about p, .gl-about li { color: var(--muted); }
+  .gl-out { display: grid; gap: 0.6rem; }
+  @media (max-width: 899px) {
+    .gl { --dock-h: clamp(172px, 26svh, 230px); gap: 1rem; }
+    /* Tucked 1px under the site header (56px + its border), above the form. */
+    .gl-dock { position: sticky; top: calc(56px + env(safe-area-inset-top, 0px)); z-index: 30; order: -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.75rem; align-items: center; padding: 0.6rem 0; background: var(--bg); border-bottom: 1px solid var(--border); }
+    .gl-dock .gl-preview-wrap { height: var(--dock-h); align-items: center; }
+    .gl-dock .gl-actions { display: grid; }
+    .gl-dock .btn { width: 100%; padding-inline: 0.6rem; }
+    .gl-dock .gl-note { font-size: 0.78rem; line-height: 1.35; }
+    :is(.gl-controls :is(input, select, button), .gl-link .btn) { scroll-margin: calc(var(--dock-now, 212px) + 66px + env(safe-area-inset-top, 0px)) 0 calc(80px + env(safe-area-inset-bottom, 0px)); }
+    /* Little height left, mostly because of the keyboard. */
+    .gl.is-low { --dock-h: 102px; }
+    .is-low .gl-dock { row-gap: 0.4rem; }
+    .is-low .gl-out { display: contents; }
+    .is-low .gl-note { grid-column: 1 / -1; }
+    .is-low:has(.gl-field input:focus) .gl-note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    :global(body:has(.gl-field input:focus) .back-to-top) { display: none; }
+    .is-tiny .gl-dock { position: static; }
+    .is-tiny :is(.gl-controls :is(input, select, button), .gl-link .btn) { scroll-margin-top: 70px; }
+  }
+  /* While a goal is typed, zoom the same box to the text so the words can be read. */
+  @media (max-width: 560px) {
+    .gl:has(.gl-field input:focus) .gl-preview { width: 100%; height: 100%; object-fit: cover; }
+  }
   @media (min-width: 900px) {
-    .gl { grid-template-columns: minmax(300px, 380px) 1fr; gap: 2.5rem; }
-    .gl-preview-wrap { position: sticky; top: 84px; order: 0; }
-    .gl-preview { max-height: 78vh; }
+    .gl { grid-template: auto auto 1fr / minmax(300px, 380px) 1fr; gap: 1rem 2.5rem; }
+    .gl-dock { display: contents; }
+    .gl-preview-wrap { position: sticky; top: 84px; grid-area: 1 / 2 / span 3; }
+    .gl-out { grid-area: 2 / 1; }
+    .gl-link { grid-area: 3 / 1; align-self: start; }
+    .gl-preview { max-height: 78vh; border-radius: 20px; }
   }
 </style>

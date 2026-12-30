@@ -332,6 +332,10 @@ const websiteJsonLd = {
       </div>
 
     </div>
+    {/* Out of the text flow, so it can appear or go with the month without moving anything. */}
+    <a class="hero-season" href="/motivation/2027-goals/" data-inseason-months="11,12,1" hidden={![11, 12, 1].includes(buildMonth)}>
+      <span class="hero-season-long">Make your </span>2027 goals<span class="hero-season-long"> wallpaper</span> <span aria-hidden="true">→</span>
+    </a>
     {featured && (
       <div class="hero-credit-bar">
         <a class:list={['hero-credit', featuredPhone && 'hero-credit-desktop']} id="hero-credit-desktop" href={`/wallpaper/${featured.id}/`}>
