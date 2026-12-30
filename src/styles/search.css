@@ -153,6 +153,7 @@ main:has(#search-results) {
   max-width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
+  min-height: 44px;
 }
 
 .search-empty-actions {
@@ -554,4 +555,9 @@ main:has(#search-results) {
     flex: none;
     white-space: nowrap;
   }
+}
+
+/* Tablets with touch are wider than the phone layout but still need full tap targets. */
+@media (pointer: coarse) {
+  .search-cat-btn { min-height: 44px; }
 }
