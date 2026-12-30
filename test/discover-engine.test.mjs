@@ -392,3 +392,49 @@ test('discover.ts wh-saved-updated handler updates prevSavedSet before recordSig
   assert.equal(calls, 1, 're-entrant wh-saved-updated must execute recordSignal exactly once');
   assert.equal(handlingSavedUpdate, false);
 });
+
+test('Discover CSS locks scroll on html:has(.feed-shell) so desktop header menus are never clipped by body (FIX-10D)', () => {
+  const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const discoverCss = stripComments(fs.readFileSync(path.resolve('src/styles/discover.css'), 'utf8'));
+  const baseCss = stripComments(fs.readFileSync(path.resolve('src/styles/partials/base.css'), 'utf8'));
+  const layoutCss = stripComments(fs.readFileSync(path.resolve('src/styles/partials/layout.css'), 'utf8'));
+
+  // base.css intentionally keeps html { overflow-x: clip } for sticky positioning across other pages
+  assert.match(baseCss, /html\s*\{[^}]*overflow-x\s*:\s*clip\b/, 'base.css must preserve html { overflow-x: clip }');
+
+  // discover.css must lock scroll on html:has(.feed-shell), NOT overflow: hidden on body:has(.feed-shell)
+  const htmlBlock = discoverCss.match(/html:has\(\.feed-shell\)\s*\{([^}]*)\}/);
+  assert.ok(htmlBlock, 'discover.css must define html:has(.feed-shell) viewport scroll lock');
+  assert.match(htmlBlock[1], /\boverflow\s*:\s*hidden\b/, 'html:has(.feed-shell) must set overflow: hidden');
+  assert.match(htmlBlock[1], /\boverscroll-behavior\s*:\s*none\b/, 'html:has(.feed-shell) must set overscroll-behavior: none');
+
+  const bodyBlocks = [...discoverCss.matchAll(/(?:^|[}\s])body:has\(\.feed-shell\)\s*\{([^}]*)\}/g)];
+  assert.ok(bodyBlocks.length > 0, 'discover.css must retain body:has(.feed-shell) styling');
+  for (const [, block] of bodyBlocks) {
+    assert.doesNotMatch(
+      block,
+      /\boverflow(?:-[xy])?\s*:/,
+      'body:has(.feed-shell) must not set overflow (clips desktop #browse-menu and #nav-tools-menu when html has overflow-x: clip)',
+    );
+  }
+  assert.match(bodyBlocks[0][1], /\bbackground\s*:\s*#070708\b/, 'body:has(.feed-shell) must preserve #070708 background');
+  assert.match(bodyBlocks[0][1], /\boverscroll-behavior\s*:\s*none\b/, 'body:has(.feed-shell) must preserve overscroll-behavior: none');
+
+  // Header stacking context must remain above fixed .feed-shell
+  const headerZ = Number(layoutCss.match(/\.site-header\s*\{[^}]*z-index\s*:\s*(\d+)/)?.[1]);
+  const feedZ = Number(discoverCss.match(/\.feed-shell\s*\{[^}]*z-index\s*:\s*(\d+)/)?.[1]);
+  assert.ok(headerZ > feedZ, `expected .site-header z-index (${headerZ}) > .feed-shell z-index (${feedZ})`);
+
+  // Built /discover/ stylesheet must carry the root scroll lock without body overflow clipping
+  const discoverHtml = fs.readFileSync(path.resolve('dist/discover/index.html'), 'utf8');
+  const cssHrefs = [...discoverHtml.matchAll(/href="(\/_astro\/[^"]+\.css)"/g)].map((m) => m[1]);
+  const builtCss = cssHrefs.map((href) => fs.readFileSync(path.resolve('dist', href.slice(1)), 'utf8')).join('\n');
+  assert.match(
+    builtCss,
+    /html:has\(\.feed-shell\)\{[^}]*overflow:hidden[^}]*overscroll-behavior:none|html:has\(\.feed-shell\)\{[^}]*overscroll-behavior:none[^}]*overflow:hidden/,
+    'built discover stylesheet must include html:has(.feed-shell) overflow:hidden and overscroll-behavior:none',
+  );
+  for (const [, block] of builtCss.matchAll(/body:has\(\.feed-shell\)\{([^}]*)\}/g)) {
+    assert.doesNotMatch(block, /\boverflow(?:-[xy])?:/, 'built discover stylesheet must not set overflow on body:has(.feed-shell)');
+  }
+});

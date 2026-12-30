@@ -1,4 +1,8 @@
 const SHELL_CACHE = 'ps-shell-v13';
+const GALLERY_PAGES = {};
+const SEARCH_INDEX = '';
+const INDEX_PAGES = new Set(['/search/', '/saved/']);
+const DOC_PREFIX_BYTES = 256;
 const ASSET_CACHE = 'ps-assets-v1';
 const IMG_CACHE = 'ps-img-v1';
 const IMG_ORIGIN = 'https://img.prettyscreens.com';
@@ -54,15 +58,73 @@ async function readCache(cacheName, request) {
   }
 }
 
+// A fresh HTTP response (including a navigation preload) can still carry an old
+// gallery revision or search-index URL. Inspect only the opening bytes of the clone.
+async function currentDocument(request, response, pathname) {
+  const galleryVersion = GALLERY_PAGES[pathname];
+  const galleryMarker = galleryVersion ? 'data-gallery-rev="' + galleryVersion + '"' : '';
+  const indexMarker = SEARCH_INDEX ? 'data-search-index="' + SEARCH_INDEX + '"' : '';
+  const requireIndex = Boolean(indexMarker) && INDEX_PAGES.has(pathname);
+  if ((!galleryMarker && !indexMarker) || !response.ok || response.redirected || !response.body) {
+    return { response, fresh: true };
+  }
+  try {
+    const reader = response.clone().body.getReader();
+    const decoder = new TextDecoder();
+    let prefix = '';
+    let readBytes = 0;
+    const hasRequired = () =>
+      (!galleryMarker || prefix.includes(galleryMarker)) &&
+      (!indexMarker || prefix.includes(indexMarker));
+    try {
+      while (readBytes < DOC_PREFIX_BYTES && !hasRequired()) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        if (!value || !value.byteLength) continue;
+        const slice = value.subarray(0, DOC_PREFIX_BYTES - readBytes);
+        readBytes += slice.byteLength;
+        prefix += decoder.decode(slice, { stream: true });
+      }
+      prefix += decoder.decode();
+    } finally {
+      reader.cancel().catch(() => {});
+    }
+    const staleGallery = Boolean(galleryMarker) && !prefix.includes(galleryMarker);
+    const staleIndex =
+      Boolean(indexMarker) &&
+      !prefix.includes(indexMarker) &&
+      (requireIndex || prefix.includes('data-search-index="'));
+    if (staleGallery || staleIndex) {
+      const fresh = await fetch(request, { cache: 'no-cache' });
+      if (fresh.ok) return { response: fresh, fresh: true };
+      return { response, fresh: false };
+    }
+  } catch {
+    // When offline, keep the complete original document with its own mask or index URL.
+    return { response, fresh: false };
+  }
+  return { response, fresh: true };
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(SHELL_CACHE)
       .then((cache) =>
         Promise.allSettled(
-          SHELL_ASSETS.map((u) =>
-            typeof cache.add === 'function' ? cache.add(u) : cache.addAll([u]),
-          ),
+          SHELL_ASSETS.map(async (url) => {
+            // A new shell must not inherit still-fresh HTTP copies of last build's HTML.
+            const request = new Request(new URL(url, self.location.origin), { cache: 'reload' });
+            try {
+              await cache.add(request);
+            } catch {
+              // Preserve the offline fallback if just this download failed during an upgrade.
+              if (url === '/offline/') {
+                const previous = await caches.match(request);
+                if (previous) await cache.put(request, previous);
+              }
+            }
+          }),
         ),
       )
       .catch(() => {})
@@ -71,12 +133,12 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  const keep = new Set([SHELL_CACHE, ASSET_CACHE, IMG_CACHE]);
+  const obsoleteShell = (key) => key.startsWith('ps-shell-') && key !== SHELL_CACHE;
   event.waitUntil(
     Promise.all([
       caches
         .keys()
-        .then((keys) => Promise.all(keys.filter((k) => !keep.has(k)).map((k) => caches.delete(k)))),
+        .then((keys) => Promise.all(keys.filter(obsoleteShell).map((k) => caches.delete(k)))),
       self.registration?.navigationPreload?.enable?.().catch(() => {}),
     ]).then(() => self.clients.claim()),
   );
@@ -166,10 +228,12 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     if (url.searchParams.has('qa')) {
       event.respondWith(
-        fetch(request).catch(async () => {
-          const offline = await caches.match('/offline/').catch(() => undefined);
-          return offline || new Response('Offline', { status: 503 });
-        }),
+        fetch(request)
+          .then((res) => currentDocument(request, res, url.pathname).then((checked) => checked.response))
+          .catch(async () => {
+            const offline = await caches.match('/offline/').catch(() => undefined);
+            return offline || new Response('Offline', { status: 503 });
+          }),
       );
       return;
     }
@@ -179,8 +243,9 @@ self.addEventListener('fetch', (event) => {
     const netPromise = Promise.resolve(event.preloadResponse)
       .catch(() => undefined)
       .then((preloaded) => preloaded || fetch(request))
-      .then((res) => {
-        if (res.ok) {
+      .then((res) => currentDocument(request, res, url.pathname))
+      .then(({ response: res, fresh }) => {
+        if (res.ok && fresh) {
           const copy = res.clone();
           cacheWrite = shellPromise.then(async ({ cache }) => {
             if (!cache) return;
@@ -188,22 +253,25 @@ self.addEventListener('fetch', (event) => {
             await trimCache(SHELL_CACHE, MAX_SHELL_ENTRIES, SHELL_ASSETS);
           });
         }
-        return res;
+        return { res, fresh };
       });
     event.waitUntil(netPromise.then(() => cacheWrite).catch(() => {}));
     event.respondWith(
       (async () => {
         const { cached } = await shellPromise;
         if (cached) {
-          const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve(cached), NAV_TIMEOUT_MS));
+          const timeoutPromise = new Promise((resolve) =>
+            setTimeout(() => resolve({ res: cached, fresh: true }), NAV_TIMEOUT_MS),
+          );
           try {
-            return await Promise.race([netPromise, timeoutPromise]);
+            const { res, fresh } = await Promise.race([netPromise, timeoutPromise]);
+            return fresh ? res : cached;
           } catch {
             return cached;
           }
         }
         try {
-          return await netPromise;
+          return (await netPromise).res;
         } catch {
           const offline = await caches.match('/offline/').catch(() => undefined);
           return offline || new Response('Offline', { status: 503 });

@@ -4,9 +4,15 @@
    Note: Do not write -webkit-backdrop-filter manually; Vite adds it for Safari.
    ========================================================================== */
 
+/* Lock viewport scrolling on <html> so base.css (html { overflow-x: clip }) does not trap
+   body overflow and clip desktop header dropdown panels below the 61px header bar. */
+html:has(.feed-shell) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 body:has(.feed-shell) {
   background: #070708;
-  overflow: hidden;
   overscroll-behavior: none;
 }
 

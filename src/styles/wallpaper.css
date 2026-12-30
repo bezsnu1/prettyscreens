@@ -1,4 +1,6 @@
 /* Wallpaper detail page styles (imported only on /wallpaper/[slug]/) */
+/* Keep the preview width stable even while the document is shorter than the viewport. */
+html { scrollbar-gutter: stable; }
 .wp {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
@@ -8,6 +10,7 @@
 }
 
 .wp-stage { gap: 0.75rem; }
+.wp-stage-tools { display: contents; }
 .wp-stage-bar { gap: 0.65rem; }
 .wp-stage-controls { gap: 0.5rem; }
 .wp-preview-group { align-items: center; gap: 0.45rem; }
@@ -181,7 +184,13 @@ div:is([data-mode='ipad'], [data-mode='crop'])[data-crop-orient='portrait'] { ma
 /* Right sidebar: compact Apple hierarchy without unnecessary inner scrollbars */
 .wp-sidebar h1 { margin: 0 0 0.4rem; font-size: clamp(1.55rem, 2.1vw, 2.05rem); font-weight: 700; letter-spacing: -0.028em; line-height: 1.1; text-wrap: balance; }
 .wp-sidebar-lead { font-size: 0.93rem; line-height: 1.52; margin: 0 0 0.85rem; text-wrap: pretty; }
-@media (min-width: 901px) { .wp-sidebar { position: sticky; top: 4.5rem; } }
+@media (min-width: 901px) {
+  .wp-sidebar { position: sticky; top: 4.5rem; }
+  /* Without scripting the tools stay in source order. Keep the two columns. */
+  .wp-sidebar:has(> .wp-stage-tools) { display: contents; }
+  .wp-sidebar > .wp-stage-tools { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+  .wp-sidebar-primary, .wp-sidebar-details { grid-column: 2; min-width: 0; }
+}
 
 .downloads { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.45rem; margin: 0.85rem 0; }
 .downloads .btn { display: flex; width: 100%; }
@@ -315,11 +324,11 @@ div:is([data-mode='ipad'], [data-mode='crop'])[data-crop-orient='portrait'] { ma
     margin-top: 0.65rem;
   }
   .wp-stage, .wp-sidebar { display: contents; }
-  .wp-stage > *, .wp-sidebar > * { min-width: 0; }
+  .wp-stage > *, .wp-stage-tools > *, .wp-sidebar > * { min-width: 0; }
   .wp-stage > .wp-figure { order: 1; }
   .wp-sidebar > .wp-sidebar-primary { order: 2; }
-  .wp-stage > .wp-stage-bar { order: 3; margin: 0; }
-  .wp-stage > .wp-quick-strip { order: 4; margin: 0.15rem 0 0; }
+  .wp-stage-tools > .wp-stage-bar { order: 3; margin: 0; }
+  .wp-stage-tools > .wp-quick-strip { order: 4; margin: 0.15rem 0 0; }
   .wp-sidebar > .wp-sidebar-details { order: 5; }
   .wp-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
   .wp-quick-title { opacity: 1; }

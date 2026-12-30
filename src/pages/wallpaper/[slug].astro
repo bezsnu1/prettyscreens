@@ -285,19 +285,6 @@ const pageTitle = buildWallpaperPageTitle(d);
         origW={d.width}
         origH={d.height}
       />
-
-      <Palette palette={d.palette} fullUrl={fullUrl} slug={wp.id} thumbUrl={img(d.thumb)} />
-
-      <PreviewQuickBar
-        slug={wp.id}
-        width={d.width}
-        height={d.height}
-        orientation={d.orientation}
-        amoledTrueBlackPct={amoledScore?.tb ?? null}
-        amoledSavePct={amoledScore?.save ?? null}
-      />
-
-      <SimilarStrip items={quickStrip} orientation={d.orientation} hasMoreSection={exploreInitial.length > 0} />
     </div>
 
     <aside class="wp-sidebar">
@@ -331,6 +318,26 @@ const pageTitle = buildWallpaperPageTitle(d);
             </p>
           </>
         )}
+      </div>
+
+      {/* Stream controls after the primary panel and before the metadata. Restore the original
+          columns while the tools container is empty, before anything in it can paint or take focus. */}
+      <div class="wp-stage-tools">
+        <script is:inline>
+          document.querySelector(".wp-stage")?.append(document.currentScript.parentElement);
+        </script>
+        <Palette palette={d.palette} fullUrl={fullUrl} slug={wp.id} thumbUrl={img(d.thumb)} />
+
+        <PreviewQuickBar
+          slug={wp.id}
+          width={d.width}
+          height={d.height}
+          orientation={d.orientation}
+          amoledTrueBlackPct={amoledScore?.tb ?? null}
+          amoledSavePct={amoledScore?.save ?? null}
+        />
+
+        <SimilarStrip items={quickStrip} orientation={d.orientation} hasMoreSection={exploreInitial.length > 0} />
       </div>
 
       <div class="wp-sidebar-details">

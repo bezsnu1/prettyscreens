@@ -4,6 +4,7 @@ import path from 'node:path';
 import { defineConfig } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
 import sitemap from '@astrojs/sitemap';
+import { versionGalleryFragments } from './scripts/gallery-fragments.mjs';
 import { SITE } from './src/site.config.mjs';
 import { attachSitemapLastmod, loadSitemapLastmodMap } from './src/lib/sitemap-dates.mjs';
 import { satteriTableScopePlugin } from './src/lib/table-scope-plugin.mjs';
@@ -54,6 +55,7 @@ export default defineConfig({
     locales: ['en'],
   },
   integrations: [
+    { name: 'gallery-fragments', hooks: { 'astro:build:done': versionGalleryFragments } },
     sitemap({
       // Keep up to 5,000 URLs per shard so the entire catalog sits in sitemap-0.xml (read daily by GSC)
       // while still sharding cleanly once the site grows past 5,000 URLs.
