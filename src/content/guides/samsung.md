@@ -69,6 +69,7 @@ One UI fills the whole screen, so an image with a different shape than your phon
 - **Darker images look best and save power.** Galaxy phones use AMOLED panels, where true-black pixels are switched off. See the [AMOLED battery guide](/guides/oled-burn-in/), [Pure Black AMOLED Essentials](/collections/pure-black-amoled-essentials/), and the [AMOLED wallpapers](/amoled/).
 - **Wallpaper duller at night?** In **Settings → Wallpaper and style**, turn off **Dim wallpaper when Dark mode is on**. Older versions keep this under **Settings → Display → Dark mode settings**.
 - **Using DeX on a monitor?** DeX has its own wallpaper settings and needs a landscape picture; see the [Samsung DeX wallpaper guide](/guides/samsung-dex-wallpaper/).
+- **Connecting to a car?** You can [use your Galaxy wallpaper in Android Auto](/guides/carplay-android-auto-wallpaper/).
 - **Foldables need two images.** Galaxy Z Fold has a tall cover screen and a nearly square inner screen. Use a portrait wallpaper for the cover and crop a desktop or square image for the inner display.
 - **Still blurry?** Follow the [blurry wallpaper fix](/guides/blurry-wallpaper-fix/); the usual cause is a file sent through a chat app or a too-small download. Own a Galaxy Z Fold or Flip? See [foldable phone wallpapers](/guides/foldable-phone-wallpapers/). If the picture looks zoomed in or the wrong part is visible, see [wallpaper zoomed or cropped](/guides/wallpaper-zoomed-or-cropped/).
 

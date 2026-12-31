@@ -57,8 +57,8 @@ On iPhone, Lock Screens can be linked to Focus modes, so your Work Focus can sho
 ## Picking a set that works together
 
 - **Keep the brightness family close.** Four very different images feel jarring when you flick through them, so choose pictures with a similar light level and vary the colour or subject instead.
-- **Use colour as a label.** Cool blue for focused work, warm amber for evening, green for reading. You recognise the desktop in a glance.
-- **Choose calm detail for the busy desktop.** The desktop where icons and windows pile up works best with a quiet picture; see [wallpapers that work behind desktop icons](/guides/wallpaper-for-desktop-icons/).
+- **Use colour as a label.** Cool blue for focused work, warm amber for evening, green for reading. You recognise the desktop in a glance. The same trick helps if you [give each remote PC or VM its own background](/guides/remote-desktop-virtual-machine-wallpaper/).
+- **Choose calm detail for the busy desktop.** The desktop where icons and windows pile up works best with a quiet picture; see [wallpapers that work behind desktop icons](/guides/wallpaper-for-desktop-icons/). For photo or video work, use a [plain, neutral desktop for editing](/guides/photo-video-editing-wallpaper/).
 - **Match the size.** Each desktop needs a file that fits your screen. If the picture looks soft, read the [blurry wallpaper fix](/guides/blurry-wallpaper-fix/).
 
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">

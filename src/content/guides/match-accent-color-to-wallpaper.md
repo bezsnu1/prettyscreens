@@ -43,7 +43,7 @@ In older versions, such as macOS Sequoia, the same settings are called **Accent 
 
 - **One clear dominant color.** A deep teal lake gives a clean teal. A rainbow gradient has many, so the result is hard to predict.
 - **Mid saturation.** Very pale or near-grey pictures produce a washed-out accent. Neon pictures can produce a harsh one that is tiring on the eyes.
-- **Enough contrast with white text.** A very light accent on the taskbar makes white icons hard to read. Dark or mid-tone blues, greens and purples are the safest.
+- **Enough contrast with white text.** A very light accent on the taskbar makes white icons hard to read. Dark or mid-tone blues, greens and purples are the safest. More on how to [keep taskbar icons readable](/guides/windows-taskbar-start-menu-wallpaper/).
 - **Calm areas.** One large area of color, such as sky or water, is easier to match than many small details.
 
 ## Quick recipes
@@ -58,6 +58,7 @@ In older versions, such as macOS Sequoia, the same settings are called **Accent 
 - Switch to **Manual** and pick a color yourself; automatic mode can land on a dull shade.
 - Change the wallpaper, then wait a few seconds. Windows updates the accent only after the new picture is applied. If the wallpaper itself will not change, see [why a wallpaper will not change](/guides/wallpaper-wont-change/).
 - On Android, accent colors come from the wallpaper through Material You; that has its own guide: [Material You wallpaper colors](/guides/material-you-wallpaper-colors/).
+- On a Chromebook, accent colors can follow the picture too; see [wallpaper and accent colors on ChromeOS](/guides/chromebook/).
 - Keep a light or dark tone that matches your system theme, see [light and dark mode wallpapers](/guides/light-and-dark-mode-wallpapers/).
 
 Step-by-step wallpaper setup is in the [Windows 11 guide](/guides/windows-11/) and the [macOS guide](/guides/macos/). You can also browse everything by [color](/color/).

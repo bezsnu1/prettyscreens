@@ -72,3 +72,4 @@ ChromeOS's built-in collections offer a **Change daily** switch, and recent vers
 
 - **Accent colours:** under **Set wallpaper & style → Accent colors**, turn on **Use color sets that match your wallpaper**. Images with one clear main colour give the calmest result.
 - **External monitor:** when you connect a second display, ChromeOS scales the same wallpaper to it. If the monitor is 4K, use the 4K download so it stays sharp there as well.
+- **Browser to match:** you can also [add your own picture to the Chrome new tab page](/guides/browser-new-tab-wallpaper/).

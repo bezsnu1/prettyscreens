@@ -58,4 +58,4 @@ A frame should glow gently, not shine. Set the brightness low and put the charge
 
 ## Choose pictures that look like art
 
-Soft, low-contrast scenes sit best in a living room. Avoid very bright whites in a dark room and avoid pictures with sharp small details that need a close look. If you also use a lot of wallpapers on your main devices, you can keep the frame in step with them using the [seasonal refresh routine](/guides/seasonal-wallpaper-refresh/), which swaps a whole set at once.
+Soft, low-contrast scenes sit best in a living room. Avoid very bright whites in a dark room and avoid pictures with sharp small details that need a close look. If you also use a lot of wallpapers on your main devices, you can keep the frame in step with them using the [seasonal refresh routine](/guides/seasonal-wallpaper-refresh/), which swaps a whole set at once. For a bigger frame, you can [build a playlist for a 4K TV](/guides/4k-tv-ambient-wallpaper-setup-guide/).

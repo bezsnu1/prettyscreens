@@ -93,6 +93,6 @@ The background appears on your iPhone, iPad and other Macs only if you select **
 
 ## Matching your desktop
 
-A nice trick is to use the same picture as your desktop, or a second image from the same collection, so the browser and desktop feel like one setup. The [desktop icons guide](/guides/wallpaper-for-desktop-icons/) shows how to choose a picture that keeps icons readable, and the [minimal collection](/minimal/) has plenty of quiet options.
+A nice trick is to use the same picture as your desktop, or a second image from the same collection, so the browser and desktop feel like one setup. The [desktop icons guide](/guides/wallpaper-for-desktop-icons/) shows how to choose a picture that keeps icons readable, and the [minimal collection](/minimal/) has plenty of quiet options. On ChromeOS, you can [change the desktop wallpaper on your Chromebook](/guides/chromebook/) in the same few minutes.
 
 <p class="muted">Not sure what you may do with a downloaded picture? See <a href="/guides/wallpaper-usage-rights/">free wallpaper usage rights</a>.</p>

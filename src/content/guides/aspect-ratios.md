@@ -58,6 +58,7 @@ Your system has three choices. It can **fill** (scale up until the screen is cov
 2. **Prefer a larger file over a smaller one.** Downscaling is clean, upscaling is not. See the [blurry wallpaper fix](/guides/blurry-wallpaper-fix/).
 3. **Keep the subject near the centre** if you often change ratio, for example when you move between a laptop and an external monitor.
 4. **Need an exact size?** The [Wallpaper Maker](/create/) exports at your own width and height up to 7680 px wide, so no crop is needed.
+5. **Making slides?** The standard widescreen slide is 16:9, so you can [put a 16:9 wallpaper behind your slides](/guides/powerpoint-google-slides-background/) without cropping.
 
 ## Two or three screens, or an ultrawide
 

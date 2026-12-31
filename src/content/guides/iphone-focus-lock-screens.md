@@ -41,7 +41,7 @@ From now on, turning that Focus on, by schedule, location, app or from Control C
 - **Work:** quiet and low-contrast. Soft gradients, minimal shapes and muted colours keep attention on the notifications you allowed. See [minimal wallpapers](/minimal/) and the [focus and productivity guide](/guides/wallpaper-for-focus-productivity/).
 - **Sleep:** very dark with no bright spots. Near-black pictures are easy on the eyes at night. With Sleep Focus on, the [always-on display](/guides/always-on-display-wallpaper/) turns off as well. Browse [dark wallpapers](/dark/) and read about [eye comfort at night](/guides/wallpaper-eye-comfort-night/).
 - **Personal and free time:** your favourite scene, such as mountains, coast or forest, with more colour and depth.
-- **Driving or fitness:** simple, high-contrast pictures read at a glance and avoid clutter behind the clock.
+- **Driving or fitness:** simple, high-contrast pictures read at a glance and avoid clutter behind the clock. The car screen is separate: see [what CarPlay lets you change](/guides/carplay-android-auto-wallpaper/).
 
 ## Keep the clock readable in every set
 

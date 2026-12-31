@@ -59,6 +59,7 @@ Prefer the file manager? In Dolphin, right-click the image and look for a **Set 
 
 - KDE Plasma keeps a separate wallpaper per screen. With the Deck docked, open **Configure Desktop and Wallpaper…** from the external monitor's desktop to set it there.
 - For a 4K TV or monitor, use the 4K download; for an ultrawide, see the [3440×1440 wallpapers](/resolution/3440x1440/).
+- Is there an Xbox on the same TV? See how to add a [custom background on Xbox Series X|S](/guides/xbox-custom-background/).
 
 ## Optional: a rotating slideshow
 

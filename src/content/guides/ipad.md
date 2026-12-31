@@ -73,3 +73,5 @@ Sizes are in landscape, width first.
 - **iPad mini 8.5″:** 2316×1512. The 8.3″ model is 2266×1488
 
 A 4K landscape wallpaper covers all of these in landscape. Held upright, it is enlarged by about 27% on the 13-inch Pro, 12% on the 11-inch Pro and less on the smaller models. For the exact size of your model, check the [screen resolution guide](/guides/screen-resolutions/). If an image turns soft after setting it, the [blurry wallpaper fix](/guides/blurry-wallpaper-fix/) walks through the usual causes, and [wallpaper zoomed or cropped](/guides/wallpaper-zoomed-or-cropped/) explains why the wrong part of a picture can show.
+
+No longer using your iPad every day? It can become a [photo frame for the living room](/guides/old-tablet-photo-frame/).

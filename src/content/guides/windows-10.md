@@ -75,7 +75,7 @@ Set **Background** to **Slideshow**, choose a folder of wallpapers and set **Cha
 ## Fixes for common problems
 
 - **The wallpaper looks soft or blocky.** Windows saves its own JPEG copy of the background at reduced quality, which can add banding in smooth skies. The fix is explained step by step in the [Windows sharpness guide](/guides/windows-dpi-scaling-sharp-wallpaper-guide/); also make sure the file is at least as large as your screen. More causes are listed in the [blurry wallpaper fix](/guides/blurry-wallpaper-fix/) and the [display scaling guide](/guides/display-scaling/).
-- **The background is plain black.** Open **Settings → Ease of Access → Display** and make sure **Show desktop background image** is on.
+- **The background is plain black.** Open **Settings → Ease of Access → Display** and make sure **Show desktop background image** is on. If it is black only over a remote connection, read [why Remote Desktop hides the wallpaper](/guides/remote-desktop-virtual-machine-wallpaper/).
 - **The settings are greyed out.** Windows 10 locks Personalization until it is activated, and a work or school PC may be managed by an administrator. Method B (right-click the file) usually still works on an unactivated copy; on a managed PC, ask your IT team.
 - **Icons are hard to read.** Pick an image with a quiet left side, where Windows places desktop icons; see [wallpapers for a desktop full of icons](/guides/wallpaper-for-desktop-icons/).
 

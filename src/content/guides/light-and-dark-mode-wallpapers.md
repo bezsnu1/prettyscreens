@@ -62,6 +62,8 @@ Windows does not swap a custom picture when you change the colour mode. The buil
 
 Most wallpapers that come with GNOME have a light and a dark version and follow the style you choose under **Appearance**. GNOME also stores a separate picture for the dark style, which you can set with a command from our [Linux guide](/guides/linux/). Other desktops vary.
 
+A bright new tab can spoil a dark desktop. You can [pick a darker new tab background](/guides/browser-new-tab-wallpaper/) in most browsers.
+
 ## Dark mode and OLED screens
 
 A dark wallpaper on an OLED display also lowers power draw, because black pixels are switched off (see the [AMOLED battery guide](/guides/oled-burn-in/)). If you leave a static picture and bright interface elements on screen for hours, the [burn-in guide](/guides/oled-burn-in/) explains how to keep the panel healthy.

@@ -31,6 +31,7 @@ The pictures here are not photographs. Most are made with AI tools and a smaller
 
 - **Showing your desktop in a screenshot or screen recording.** A PrettyScreens wallpaper may be visible behind your windows, also in a video you publish. Problems start when the picture itself becomes the content, such as a video that is just the wallpaper with music.
 - **Video call and stream backgrounds.** You may use a PrettyScreens wallpaper behind you in calls, streams and videos, as long as the wallpaper itself is not the main content. For pictures from other sites, check their licence first. See [video call backgrounds](/guides/video-call-backgrounds/) for the practical side.
+- **Slides.** Check that the licence covers how you will use the deck, because work and public use can need permission. For the practical side, see [using a wallpaper as a slide background](/guides/powerpoint-google-slides-background/).
 - **Printing.** You may print a PrettyScreens wallpaper for your own home. Selling prints, phone cases, posters or stickers is not allowed without written permission.
 - **Sharing with friends.** Send them the page link instead of the file. That way they get the right size and the original source stays visible.
 - **Uploading to another wallpaper site, app or stock gallery.** Not allowed under the terms of this site. Re-uploads also tend to drop quality and remove the information about where an image came from.

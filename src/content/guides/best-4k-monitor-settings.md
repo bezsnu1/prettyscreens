@@ -74,6 +74,6 @@ Running Windows at 125% or 150%? Display scaling does not resize the wallpaper; 
 
 Seeing visible stripes or rings across dark skies and smooth gradients? Follow our [wallpaper color banding fix](/guides/color-banding-fix/) to enable 10-bit color, full RGB range, and lossless Windows wallpaper quality.
 
-Want the same 4K picture on the living-room screen? The [smart TV guide](/guides/smart-tv/) shows how to display it from a USB stick, Chromecast or Apple TV.
+Want the same 4K picture on the living-room screen? The [smart TV guide](/guides/smart-tv/) shows how to display it from a USB stick, Chromecast or Apple TV. After that, [turn the TV into calm ambient art](/guides/4k-tv-ambient-wallpaper-setup-guide/).
 
 Edit photos or video? Read which [wallpaper suits colour work](/guides/photo-video-editing-wallpaper/) and what to set up around it.

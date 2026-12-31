@@ -50,6 +50,8 @@ Dark, smooth backgrounds such as night skies have few colour steps for the compr
 
 ## File size and storage
 
+Making a presentation? A 1920×1080 JPG keeps the file light. See how to [prepare a picture for your slides](/guides/powerpoint-google-slides-background/).
+
 On this site a 4K JPG is usually about 1 MB and never much over 3 MB, and a 1440×2560 phone file is under 2 MB. Photos straight from a camera and PNG files are larger. You do not need smaller files to save space; you need to avoid keeping many duplicates. If you rotate pictures automatically, see [how to rotate wallpapers](/guides/rotate-wallpapers/) for folder tips.
 
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">

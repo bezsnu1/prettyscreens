@@ -62,6 +62,8 @@ To keep your wallpapers tidy, move them into **Pictures** in a folder of their o
 
 Adding a folder rather than a single file makes the new wallpapers appear in the picker for good. More options, including the menu bar, are in the [macOS guide](/guides/macos/).
 
+**On a Chromebook,** the file goes to Downloads in the Files app. Here is how to [set a downloaded picture as your Chromebook wallpaper](/guides/chromebook/).
+
 ## When the download will not save
 
 - **The browser opens the image instead of saving it:** touch and hold (phone) or right-click (computer) and choose **Save image as** or **Download image**.

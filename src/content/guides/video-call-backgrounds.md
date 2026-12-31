@@ -85,6 +85,6 @@ Menu names change with updates, but the idea stays the same: look for *Backgroun
 
 ## A note on privacy
 
-A virtual background hides your room, but it does not replace a proper privacy setup. When you share your screen, your real desktop is visible, including the wallpaper. Many people use a plain dark or minimal wallpaper on their work computer for exactly that reason. The [minimal collection](/minimal/) has plenty of quiet options, and the [blurry wallpaper guide](/guides/blurry-wallpaper-fix/) helps if an image looks soft after the app compresses it.
+A virtual background hides your room, but it does not replace a proper privacy setup. When you share your screen, your real desktop is visible, including the wallpaper. Many people use a plain dark or minimal wallpaper on their work computer for exactly that reason. The [minimal collection](/minimal/) has plenty of quiet options, and the [blurry wallpaper guide](/guides/blurry-wallpaper-fix/) helps if an image looks soft after the app compresses it. Presenting in the call? You can also [set a slide background in PowerPoint or Google Slides](/guides/powerpoint-google-slides-background/).
 
 <p class="muted">Wondering what you may do with a wallpaper beyond your own screen? See <a href="/guides/wallpaper-usage-rights/">free wallpaper usage rights</a>.</p>

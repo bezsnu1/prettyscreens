@@ -68,6 +68,8 @@ Labels differ a little between versions. After you set the picture, turn the tab
 - **A foldable or split screen behaves differently:** read [foldable phone wallpapers](/guides/foldable-phone-wallpapers/).
 - **The home screen slides when you swipe:** that is launcher scrolling, covered in [Android wallpaper scrolling](/guides/android-wallpaper-scrolling/).
 
+Have a spare tablet in a drawer? [Turn it into a digital photo frame](/guides/old-tablet-photo-frame/).
+
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
 <a href="/desktop/" class="btn">Browse landscape wallpapers</a>
 <a href="/android/" class="btn secondary">Browse Android</a>

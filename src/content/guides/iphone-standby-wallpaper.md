@@ -67,7 +67,7 @@ There is no album setting under **Settings → StandBy**, so do not look for it 
 
 ## Night Mode and burn-in
 
-In a dark room StandBy can switch to Night Mode: the screen dims and everything gets a red tint, so your picture loses its own colours. Turn it off under **Settings → StandBy** if you would rather see the picture. Phones with an always-on display keep StandBy lit. On other models, tap the screen or nudge the table to wake it. Because StandBy rotates pictures, one image is not left on the screen for hours, but the [burn-in guide](/guides/oled-burn-in/) explains what is safe on OLED. Our [always-on display guide](/guides/always-on-display-wallpaper/) covers the phone’s own lock screen.
+In a dark room StandBy can switch to Night Mode: the screen dims and everything gets a red tint, so your picture loses its own colours. Turn it off under **Settings → StandBy** if you would rather see the picture. Phones with an always-on display keep StandBy lit. On other models, tap the screen or nudge the table to wake it. Because StandBy rotates pictures, one image is not left on the screen for hours, but the [burn-in guide](/guides/oled-burn-in/) explains what is safe on OLED. Our [always-on display guide](/guides/always-on-display-wallpaper/) covers the phone’s own lock screen. For a display that stays on a shelf, [make a photo frame from an old phone or tablet](/guides/old-tablet-photo-frame/).
 
 ## Matching your lock screen
 

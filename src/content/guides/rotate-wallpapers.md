@@ -78,6 +78,8 @@ Whatever you choose, use phone-sized portrait files (our [phone wallpapers](/pho
 
 GNOME does not rotate pictures from a folder out of the box. The easiest route is a small tool such as Variety, which reads a folder and changes the wallpaper on a timer. KDE Plasma has it built in: right-click the desktop, open **Configure Desktop and Wallpaper** and set **Wallpaper type** to **Slideshow**. Details for both are in the [Linux guide](/guides/linux/).
 
+**ChromeOS** can rotate pictures from a Google Photos album. The [Chromebook wallpaper guide](/guides/chromebook/) shows where to turn it on.
+
 ## What to do when it does not work
 
 - **The picture never changes.** The folder may have moved, or the interval is set to a long value. Re-select the folder and test with one minute.

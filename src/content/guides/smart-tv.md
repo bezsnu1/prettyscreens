@@ -84,4 +84,4 @@ Samsung recommends 3840×2160 pictures, or 1920×1080 on the 32-inch model.
 
 ## Tips for a better living-room look
 
-Choose pictures that match the room: warm tones for evenings, cool blues for a modern look. A rotating slideshow of five or six wallpapers from one [collection](/collections/) feels more deliberate than a single image. If you also use the same style on your desk, the [4K monitor guide](/guides/best-4k-monitor-settings/) has the matching desktop settings.
+Choose pictures that match the room: warm tones for evenings, cool blues for a modern look. A rotating slideshow of five or six wallpapers from one [collection](/collections/) feels more deliberate than a single image. For slideshow timers and evening brightness, see [ambient settings by TV panel type](/guides/4k-tv-ambient-wallpaper-setup-guide/). If you also use the same style on your desk, the [4K monitor guide](/guides/best-4k-monitor-settings/) has the matching desktop settings. If a console is connected to the TV, you can also [change the Xbox home screen background](/guides/xbox-custom-background/).

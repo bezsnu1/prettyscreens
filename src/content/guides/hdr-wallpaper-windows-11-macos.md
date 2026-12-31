@@ -76,7 +76,7 @@ An ordinary `.jpg`, `.png` or `.webp` wallpaper is an SDR picture. When **Use HD
 </table>
 </div>
 
-If colors look dull even with HDR switched off, check our [washed-out wallpaper color fix](/guides/wallpaper-colors-look-washed-out/) and [color banding fix guide](/guides/color-banding-fix/).
+If colors look dull even with HDR switched off, check our [washed-out wallpaper color fix](/guides/wallpaper-colors-look-washed-out/) and [color banding fix guide](/guides/color-banding-fix/). Editing on this screen? [Choose a background that does not skew your edits](/guides/photo-video-editing-wallpaper/).
 
 ## Four fixes for sharper HDR desktops
 

@@ -34,7 +34,7 @@ faqId: "desktop-icons-faq-heading"
 
 ## Where your icons actually sit
 
-On Windows, icons start in a column down the left edge and fill rightward as you add more. On macOS, they start at the top right, under the menu bar, and stack downward. In both systems the taskbar or Dock covers a strip at the bottom, and the menu bar covers the top on a Mac. So the area that stays free is usually the centre and the opposite side from your icons.
+On Windows, icons start in a column down the left edge and fill rightward as you add more. On macOS, they start at the top right, under the menu bar, and stack downward. In both systems the taskbar or Dock covers a strip at the bottom, and the menu bar covers the top on a Mac. For that strip, see [wallpapers that work behind the Windows 11 taskbar](/guides/windows-taskbar-start-menu-wallpaper/). So the area that stays free is usually the centre and the opposite side from your icons.
 
 That is the whole trick: look at where your icons live and choose a picture whose busy part is somewhere else.
 

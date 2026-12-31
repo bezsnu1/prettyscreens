@@ -59,6 +59,7 @@ To use two different pictures, see the [Samsung wallpaper guide](/guides/samsung
 
 - **Picture slides or looks zoomed in?** Some launchers have a wallpaper scrolling option. The name differs, and some have none. A picture cropped to your exact screen size needs the least zoom.
 - **Use true-black backgrounds for battery savings:** Explore our [AMOLED & Pitch Black collection](/collections/amoled-dark/) for ultra-crisp contrast on OLED displays.
+- **Driving with Android Auto?** It can show your phone's wallpaper on the car screen; see the [Android Auto wallpaper guide](/guides/carplay-android-auto-wallpaper/).
 - **Use two different pictures:** A detailed lock screen and a quieter home screen usually look better than one image on both. See [lock screen vs home screen](/guides/lock-vs-home-screen/). For dark theme dimming see [light and dark mode wallpapers](/guides/light-and-dark-mode-wallpapers/). Clock hard to read? See [Android lock screen clock wallpapers](/guides/android-lock-screen-clock-wallpaper/).
 - **Add your own words:** The [quote wallpaper maker](/motivation/create/) sets a short quote or goal on a photo at 1080×2400 or 1440×3200, right in your browser.
 - **Test icon legibility first:** On any wallpaper page, open **Customize** and switch the preview to **Phone → Icons** to see how app icons sit over the image before downloading.

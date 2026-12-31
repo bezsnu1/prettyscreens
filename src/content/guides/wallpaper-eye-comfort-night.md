@@ -42,8 +42,8 @@ In dim light, yes: a dark wallpaper simply emits less light. In a bright room it
 ## Settings matter more than the picture
 
 1. **Lower the brightness in the evening.** Turn on auto-brightness, or reduce it by hand once the room is dim. This is the biggest single change.
-2. **Use a warm display mode.** Night Shift (iPhone and Mac), Night light (Windows and Google Pixel) or Eye comfort shield (Samsung) shift the whole screen toward warmer tones, so any wallpaper looks softer.
-3. **Switch to dark mode after sunset.** Schedule it with the system theme so apps and wallpaper dim together.
+2. **Use a warm display mode.** Night Shift (iPhone and Mac), Night light (Windows and Google Pixel) or Eye comfort shield (Samsung) shift the whole screen toward warmer tones, so any wallpaper looks softer. Turn it off for color work; this guide shows how to [set up your screen for photo and video editing](/guides/photo-video-editing-wallpaper/).
+3. **Switch to dark mode after sunset.** Schedule it with the system theme so apps and wallpaper dim together. Do the same in the browser and [change the picture on your new tab page](/guides/browser-new-tab-wallpaper/).
 4. **Go dimmer than the slider allows.** iPhone has **Reduce White Point** in **Settings → Accessibility → Display & Text Size**. Many Android phones have **Extra dim**; on Pixel 10 and later it is part of the brightness slider, on earlier Pixels it is in **Settings → Accessibility** ([Google support](https://support.google.com/accessibility/android/answer/11183305)).
 5. **Take breaks.** If your eyes feel dry or tired, a wallpaper will not fix it. The American Academy of Ophthalmology [suggests the 20-20-20 rule](https://www.aao.org/eye-health/tips-prevention/digital-devices-your-eyes): every 20 minutes, look at something about 20 feet away for 20 seconds.
 

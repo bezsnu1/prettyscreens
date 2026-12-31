@@ -58,4 +58,4 @@ A laptop at 150% next to a 1080p monitor at 100% is common. Each screen gets its
 
 ## Where to go next
 
-If the picture itself seems blurry or stretched, start with the [blurry wallpaper fix](/guides/blurry-wallpaper-fix/). For colour, HDR and Retina notes, see the [4K monitor settings guide](/guides/best-4k-monitor-settings/), and browse the [4K wallpapers](/4k/) when you are ready for a fresh background.
+If the picture itself seems blurry or stretched, start with the [blurry wallpaper fix](/guides/blurry-wallpaper-fix/). For colour, HDR and Retina notes, see the [4K monitor settings guide](/guides/best-4k-monitor-settings/), and browse the [4K wallpapers](/4k/) when you are ready for a fresh background. If it happens only inside a virtual machine, see how to [fix the wallpaper size in a VM](/guides/remote-desktop-virtual-machine-wallpaper/).

@@ -750,6 +750,7 @@ export const FOURK_HUBS: MatrixHubDef[] = [
       { href: '/devices/odyssey-g9/', label: 'Odyssey G9 49" Hub' },
       { href: '/devices/ultrawide-34-inch/', label: '34-inch Ultrawide Hub' },
       { href: '/guides/steam-deck/', label: 'Steam Deck Wallpaper Guide' },
+      { href: '/guides/xbox-custom-background/', label: 'Custom Xbox Background Guide' },
       { href: '/devices/steam-deck/', label: 'Steam Deck Wallpapers' },
     ],
     faqs: [
@@ -2101,6 +2102,7 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
     relatedLinks: [
       { href: '/4k/', label: 'All 4K UHD Wallpapers' },
       { href: '/guides/smart-tv/', label: 'Smart TV Wallpaper Guide' },
+      { href: '/guides/4k-tv-ambient-wallpaper-setup-guide/', label: '4K TV Ambient Settings & Slideshow Timers' },
       { href: '/guides/oled-burn-in/', label: 'OLED Burn-In Protection' },
       { href: '/guides/hdr-wallpaper-windows-11-macos/', label: 'HDR & Color Guide' },
     ],
@@ -2183,6 +2185,7 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
     relatedLinks: [
       { href: '/guides/windows-11/', label: 'Windows 11 wallpaper setup guide' },
       { href: '/guides/windows-dpi-scaling-sharp-wallpaper-guide/', label: 'Keep wallpapers sharp on 125%–150% DPI' },
+      { href: '/guides/windows-taskbar-start-menu-wallpaper/', label: 'Wallpapers for the taskbar & Start menu' },
       { href: '/resolution/1920x1200/', label: '1920×1200 Laptop Wallpapers' },
       { href: '/resolution/2560x1600/', label: '2560×1600 Laptop Wallpapers' },
       { href: '/resolution/2880x1800/', label: '2880×1800 OLED Laptop Wallpapers' },

@@ -48,7 +48,7 @@ Three to six pictures are enough. Browse a seasonal page such as [Christmas](/ch
 
 ## On a computer
 
-Windows and macOS can both turn a folder into a slideshow. Make one folder per season, point the wallpaper setting at it, and switch the folder when the season changes. The [rotation guide](/guides/rotate-wallpapers/) has the exact steps, and the same folder can double as a [screen saver](/guides/wallpaper-as-screensaver/). A single static picture works as well: set it in December and set the everyday one again after the holidays.
+Windows and macOS can both turn a folder into a slideshow. Make one folder per season, point the wallpaper setting at it, and switch the folder when the season changes. The [rotation guide](/guides/rotate-wallpapers/) has the exact steps, and the same folder can double as a [screen saver](/guides/wallpaper-as-screensaver/). A single static picture works as well: set it in December and set the everyday one again after the holidays. The same folder also suits an [old tablet used as a picture frame](/guides/old-tablet-photo-frame/).
 
 ## Choose a switch date
 

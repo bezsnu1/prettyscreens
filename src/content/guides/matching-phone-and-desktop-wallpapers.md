@@ -36,7 +36,7 @@ Before hunting through settings menus, know how each ecosystem treats background
 
 - **Apple (iPhone, iPad, Mac):** You set the wallpaper on each device. We found no iCloud option in Apple's guides that copies it from an iPhone to an iPad or a Mac.
 - **Windows 11:** The background can follow you *between Windows PCs* signed into the same Microsoft account (**Settings -> Accounts -> Windows backup -> Remember my preferences -> Personalization**). This only covers Windows computers and can be the reason a wallpaper changes unexpectedly (see [why a wallpaper will not change](/guides/wallpaper-wont-change/)).
-- **Android & Google:** Stored per device. Restoring a new phone from a Google backup can bring back your old wallpaper, for example on a Pixel, but it does not send it to a tablet or PC.
+- **Android & Google:** Stored per device. Restoring a new phone from a Google backup can bring back your old wallpaper, for example on a Pixel, but it does not send it to a tablet or PC. The car is the exception: [Android Auto copies your phone's wallpaper](/guides/carplay-android-auto-wallpaper/).
 - **Cross-brand setups:** iPhone + Windows or Android + Mac never sync automatically; plan to apply one native file per screen.
 
 ## Why one single image will not fit every screen

@@ -120,6 +120,7 @@ Because **16:10** is only slightly taller than **16:9**, standard 16:9 landscape
 - **Steam Deck (Desktop Mode):** switch to Desktop Mode (KDE Plasma), save the file to **Pictures**, right-click the desktop, and select **Configure Desktop and Wallpaper**. Follow our step-by-step [Steam Deck wallpaper guide](/guides/steam-deck/) for dual-screen docking and slideshow settings. For pictures chosen for its screen, see [Steam Deck wallpapers](/devices/steam-deck/).
 - **Playnite or custom Windows launchers:** if you boot straight into a fullscreen game library like Playnite, point the theme background to the same calm landscape file so switching between Windows and your library feels cohesive.
 - **Nintendo Switch:** you cannot use your own picture. **System Settings → Themes** offers **Basic White** and **Basic Black** on Switch, and **Basic Light Mode** and **Basic Dark Mode** on Switch 2. On the Switch OLED model, Basic Black also uses less screen power.
+- **Xbox:** you can [set your own picture as the Xbox background](/guides/xbox-custom-background/) from a USB drive.
 
 ## Step 3: Keep game tiles and small icons readable
 
