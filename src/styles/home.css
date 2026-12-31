@@ -1,4 +1,7 @@
 /* Homepage-only styles (kept out of the global bundle). */
+/* Reserve the desktop scrollbar before the gallery is parsed. */
+html { scrollbar-gutter: stable; }
+
 /* The big search box sits right below the header here, so on computers the header keeps just an icon for later. */
 @media (min-width: 821px) {
   .site-header .header-search-link {
@@ -680,8 +683,8 @@ html[data-screen-profile='phone'] .home-screen-splitter { display: none; }
   overflow: hidden;
   border: 1px solid var(--border);
 }
-.home-pair-desk { aspect-ratio: 16 / 9; }
-.home-pair-phone { aspect-ratio: 9 / 19; height: 100%; }
+.home-pair-desk { aspect-ratio: 16 / 9; width: 100%; height: 100%; min-width: 0; }
+.home-pair-phone { aspect-ratio: 9 / 19; height: 100%; min-width: 0; }
 .home-pair-desk img,
 .home-pair-phone img {
   width: 100%;

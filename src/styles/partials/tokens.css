@@ -1,3 +1,13 @@
+/* Inter hhea metrics (1984/494 on 2048 units), scaled for local Arial. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  size-adjust: 107.12%;
+  ascent-override: 90.43%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+}
+
 /* ==========================================================================
    PrettyScreens — Apple-Inspired Minimal Gallery Design System
    Two hardware-grade themes: Charcoal Dark (default) & Crisp Apple Light
@@ -34,8 +44,8 @@
   --shadow-card: 0 2px 8px #0001;
   --shadow-card-hover: 0 8px 20px #0003;
   --shadow-glass: 0 12px 34px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --font-sans: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Inter', 'Segoe UI', sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Inter', 'Inter Fallback', 'Segoe UI', sans-serif;
   --font-serif: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, 'Times New Roman', serif;
   --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);

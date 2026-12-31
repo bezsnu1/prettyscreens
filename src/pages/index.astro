@@ -297,7 +297,7 @@ const websiteJsonLd = {
           crossorigin="anonymous"
           fetchpriority="high"
           decoding="async"
-          style={`background:${featured.data.color}`}
+          style={`background:${featured.data.color};max-width:100%`}
         />
       </picture>
     )}
@@ -332,10 +332,16 @@ const websiteJsonLd = {
       </div>
 
     </div>
-    {/* Out of the text flow, so it can appear or go with the month without moving anything. */}
+    {/* Correct the build month synchronously, before the hero heading wraps. */}
     <a class="hero-season" href="/motivation/2027-goals/" data-inseason-months="11,12,1" hidden={![11, 12, 1].includes(buildMonth)}>
       <span class="hero-season-long">Make your </span>2027 goals<span class="hero-season-long"> wallpaper</span> <span aria-hidden="true">→</span>
     </a>
+    <script is:inline>
+      {
+        const goals = document.currentScript.previousElementSibling;
+        goals.hidden = !goals.dataset.inseasonMonths.split(',').includes(String(new Date().getMonth() + 1));
+      }
+    </script>
     {featured && (
       <div class="hero-credit-bar">
         <a class:list={['hero-credit', featuredPhone && 'hero-credit-desktop']} id="hero-credit-desktop" href={`/wallpaper/${featured.id}/`}>
@@ -390,6 +396,18 @@ const websiteJsonLd = {
         <a href="/motivation/2027-goals/" data-inseason-months="11,12,1" hidden={![11, 12, 1].includes(buildMonth)}>2027 goals</a>
         {SITE.premiumEnabled && <a href="/premium/">Premium</a>}
       </nav>
+    <script is:inline>
+      {
+        const nav = document.currentScript.previousElementSibling;
+        const month = String(new Date().getMonth() + 1);
+        const links = Array.from(nav.querySelectorAll('[data-season-months]'));
+        const current = links.find(a => a.dataset.seasonMonths.split(',').includes(month));
+        links.forEach(a => { a.hidden = a !== current; });
+        nav.querySelectorAll('[data-inseason-months]').forEach(a => {
+          a.hidden = !a.dataset.inseasonMonths.split(',').includes(month);
+        });
+      }
+    </script>
     <ToolsQuickDock variant="home" />
   </section>
 
