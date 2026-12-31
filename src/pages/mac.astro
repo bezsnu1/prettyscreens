@@ -3,12 +3,11 @@ import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
 import Ad from '../components/Ad.astro';
 import Ps10HubGuide from '../components/Ps10HubGuide.astro';
-import { curateOrder, getBrowseWallpapers, img, RETIRED } from '../lib/utils';
-import { applyPs10GalleryOrder } from '../lib/ps10-hubs';
+import { getBrowseWallpapers, img } from '../lib/utils';
+import { getPs10DesktopPeerOrder } from '../lib/ps10-desktop-peers';
 
 const all = await getBrowseWallpapers();
-const rawItems = all.filter((w) => w.data.orientation === 'landscape' && w.data.width >= 3000);
-const items = applyPs10GalleryOrder('/mac/', curateOrder(rawItems), RETIRED);
+const items = getPs10DesktopPeerOrder('/mac/', all);
 
 const jsonLd = [
   {

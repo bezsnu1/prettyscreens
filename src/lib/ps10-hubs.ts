@@ -1,15 +1,19 @@
 /**
- * PS-10: Editorial hub guide blocks and per-page gallery ordering rules for 10 priority
- * color, resolution, and device hub pages.
+ * PS-10: Editorial hub guide blocks, Astra layout configuration, and per-page gallery ordering
+ * rules for 10 priority color, resolution, and device hub pages.
  *
  * Design notes:
- * - Each page keeps its own section layout (no single cookie-cutter template).
- * - Recommended wallpaper picks are filtered automatically against retired.json so
- *   withdrawing a wallpaper never leaves a broken or noindex link in editorial copy.
- * - Gallery ordering rules live in PS10_GALLERY_ORDER as plain data so visual tweaks
- *   (e.g. from Astra's review) can be adjusted in one place without touching templates.
- * - Hard exception: /resolution/1179x2556/ sets `preserveOrder: true` so its image order
- *   stays 100% identical to pre-PS-10 builds.
+ * - 9 pages render a native closed <details class="ps10"><summary><h2>...</h2></summary>...</details>
+ *   directly under the intro, followed immediately by filters and the uninterrupted gallery.
+ * - Hard exception: /resolution/1179x2556/ renders a plain always-visible section (no <details>,
+ *   no table, no pins) and sets `preserveOrder: true` so its image order stays 100% identical.
+ * - Pinned slugs use strictly the 32 verified 1:1 wallpapers from Astra's review (no unverified
+ *   `target12` promotions). The two 3840x1600 panoramas stay only in the /resolution/3840x1080/ FAQ text.
+ * - Six rejected draft picks are demoted past position 24 on the 9 modified pages (never removed),
+ *   and /mac/ demotes every wallpaper with aspect ratio > 1.80 past position 24.
+ * - The 4 desktop peer hubs (/resolution/3840x2160/, /resolution/2560x1440/, /resolution/2560x1600/,
+ *   and /mac/) coordinate top-12 reservation and 13-24 round-robin allocation so their leading
+ *   24 cards stay disjoint whenever candidates exist.
  */
 
 export type Ps10Path =
@@ -24,10 +28,18 @@ export type Ps10Path =
   | '/resolution/2560x1600/'
   | '/resolution/2560x1440/';
 
+export type Ps10DesktopPeerPath =
+  | '/resolution/3840x2160/'
+  | '/resolution/2560x1440/'
+  | '/resolution/2560x1600/'
+  | '/mac/';
+
 export type Ps10InlineSegment =
   | string
   | { strong: string }
-  | { link: { href: string; label: string } };
+  | { size: string }
+  | { br: true }
+  | { link: { href: string; label: string; size?: boolean } };
 
 export interface Ps10PickItem {
   slug: string;
@@ -40,28 +52,38 @@ export interface Ps10LinkItem {
   href: string;
   label: string;
   note?: string;
+  size?: boolean;
 }
 
+export type Ps10TableBlock = {
+  type: 'table';
+  id: string;
+  caption: string;
+  /** True only for 3-column tables (/mac/ and /resolution/3840x1080/) rendered in .ps10-scroll. */
+  wide?: boolean;
+  /** Optional <colgroup> widths from Astra's table spec. */
+  colWidths?: readonly (string | undefined)[];
+  headers: readonly string[];
+  rows: readonly (readonly Ps10InlineSegment[][])[];
+};
+
+export type Ps10PicksBlock = {
+  type: 'picks';
+  /** Optional subheading rendered as <h3> above the list (omitted automatically if all picks are retired). */
+  heading?: string;
+  /** Optional lead paragraph rendered above the list (omitted automatically if all picks are retired). */
+  lead?: readonly Ps10InlineSegment[];
+  items: readonly Ps10PickItem[];
+};
+
 export type Ps10Block =
-  | { type: 'paragraph'; segments: Ps10InlineSegment[] }
+  | { type: 'paragraph'; segments: readonly Ps10InlineSegment[] }
   | { type: 'subheading'; text: string }
-  | {
-      type: 'table';
-      ariaLabel: string;
-      headers: readonly string[];
-      rows: readonly (readonly Ps10InlineSegment[][])[];
-    }
+  | Ps10TableBlock
   | { type: 'links'; items: readonly Ps10LinkItem[] }
+  | Ps10PicksBlock
   | {
-      type: 'picks';
-      /** Optional subheading rendered above the list (omitted automatically if all picks are retired). */
-      heading?: string;
-      /** Optional lead paragraph rendered above the list (omitted automatically if all picks are retired). */
-      lead?: readonly Ps10InlineSegment[];
-      items: readonly Ps10PickItem[];
-    }
-  | {
-      /** Paragraph with a fixed lead and 1–2 inline wallpaper recommendations filtered against retired.json. */
+      /** Paragraph with a fixed lead and 1-2 inline wallpaper recommendations filtered against retired.json. */
       type: 'inlinePicksParagraph';
       lead: readonly Ps10InlineSegment[];
       pluralIntro: string;
@@ -73,24 +95,22 @@ export interface Ps10GuideConfig {
   path: Ps10Path;
   headingId: string;
   heading: string;
+  /** True on 9 pages (native closed <details>); false on /resolution/1179x2556/ (plain visible section). */
+  collapsible: boolean;
   blocks: readonly Ps10Block[];
 }
 
 export interface Ps10GalleryOrderRule {
   /** Hard exception: never alter gallery order on this page. */
   preserveOrder?: boolean;
-  /** Slugs pinned to the top of the gallery in exact order (retired/absent slugs skipped). */
+  /** Verified 1:1 slugs pinned to the top of the gallery in exact order (retired/absent slugs skipped). */
   pinnedSlugs?: readonly string[];
-  /** Move panoramas at or above this aspect ratio (width / height) after standard-ratio items. */
-  demoteAspectRatioMin?: number;
-  /** Prefer a specific orientation immediately after pinned items. */
+  /** Demote items whose aspect ratio (width / height) is strictly greater than this threshold past position 24. */
+  demoteAspectRatioAbove?: number;
+  /** Prefer a specific orientation for leading non-pinned cards (e.g. uniform landscape top-12 on /color/white/). */
   preferOrientation?: 'landscape' | 'portrait';
-  /** Prefer items that have an exact source or download matching these dimensions. */
-  preferDimensions?: { width: number; height: number };
-  /** Soft category/tag preference for items after pinned picks. */
-  preferTags?: readonly string[];
-  /** Deterministic rotation within the top non-pinned pool so sibling resolution hubs stay distinct. */
-  diversifyOffset?: number;
+  /** When combined with preferOrientation, keep leading cards within this max aspect ratio (e.g. <= 1.80 on /color/white/). */
+  preferAspectRatioMax?: number;
 }
 
 export interface OrderableWallpaper {
@@ -118,12 +138,32 @@ export const PS10_PATHS: readonly Ps10Path[] = [
   '/resolution/2560x1440/',
 ];
 
+export const PS10_DESKTOP_PEER_PATHS: readonly Ps10DesktopPeerPath[] = [
+  '/resolution/3840x2160/',
+  '/resolution/2560x1440/',
+  '/resolution/2560x1600/',
+  '/mac/',
+];
+
+/**
+ * Six draft candidates rejected during the 1:1 inspection. Kept in the catalog,
+ * but demoted behind position 24 on all 9 modified PS-10 hubs.
+ */
+export const PS10_DEMOTED_SLUGS: ReadonlySet<string> = new Set([
+  'sage-highland-hills-celadon-mist-layers-phone',
+  'white-sailboat-deep-blue-sea-aerial-wake-4k',
+  'kyoto-emerald-bamboo-grove-morning-mist',
+  'minimal-snowfall-alpine-peaks-mist',
+  'mechanical-chronograph-gear-train-oled-4k',
+  'midnight-blue-wedge-sports-car-rooftop-rain-4k',
+]);
+
 export const PS10_GALLERY_ORDER: Readonly<Record<Ps10Path, Ps10GalleryOrderRule>> = {
   '/color/green/': {
     pinnedSlugs: [
       'kyoto-emerald-moss-basalt-garden-step-4k',
-      'monstera-raindrops-sage-lime-plaster-sunbeam-4k',
       'backlit-young-beech-leaves-spring-green-4k',
+      'monstera-raindrops-sage-lime-plaster-sunbeam-4k',
       'misty-tea-plantation-rows-hills-sunrise-4k',
       'misty-emerald-golf-fairway-sunrise-dew-phone',
     ],
@@ -131,11 +171,9 @@ export const PS10_GALLERY_ORDER: Readonly<Record<Ps10Path, Ps10GalleryOrderRule>
   '/resolution/1080x2400/': {
     pinnedSlugs: [
       'minimal-red-namib-dune-s-curve-shadow-phone',
-      'amoled-cratered-lunar-horizon-copper-eclipse-arc-phone',
       'wet-crimson-running-track-dawn-mist-phone',
+      'amoled-cratered-lunar-horizon-copper-eclipse-arc-phone',
     ],
-    preferDimensions: { width: 1440, height: 3120 },
-    diversifyOffset: 9,
   },
   '/resolution/3840x2160/': {
     pinnedSlugs: [
@@ -143,36 +181,30 @@ export const PS10_GALLERY_ORDER: Readonly<Record<Ps10Path, Ps10GalleryOrderRule>
       'amoled-moonlit-black-desert-dunes-4k',
       'scifi-minimal-lunar-monolith-outpost-eclipse-4k',
     ],
-    preferTags: ['dark', 'space', 'architecture', 'minimal'],
-    diversifyOffset: 3,
   },
   '/mac/': {
     pinnedSlugs: [
       'still-misty-lake-lone-tree-right-focus-4k',
+      'handmade-washi-paper-maple-leaf-shadow-desktop',
       'muted-peach-sand-dunes-calm-focus-desktop',
       'lavender-mist-calm-lake-pastel-dawn-4k',
-      'handmade-washi-paper-maple-leaf-shadow-desktop',
     ],
-    demoteAspectRatioMin: 2.0,
-    preferTags: ['minimal', 'calm', 'clean', 'pastel', 'light'],
-    diversifyOffset: 6,
+    demoteAspectRatioAbove: 1.8,
   },
   '/devices/samsung-tablet/': {
     pinnedSlugs: [
       'glowing-blue-earth-horizon-orbit',
-      'misty-tropical-rainforest-gorge-waterfall-4k',
       'bamboo-forest-morning-sun-rays-stone-path-4k',
+      'misty-tropical-rainforest-gorge-waterfall-4k',
     ],
-    diversifyOffset: 4,
   },
   '/resolution/3840x1080/': {
     pinnedSlugs: [
       'terracotta-dusk-sandstone-horizon-layers-dual-32x9',
-      'matte-chalk-gray-gt-coupe-alpine-terrace-dual-32x9',
       'amoled-edge-on-spiral-galaxy-dust-lane-void-dual-32x9',
+      'matte-chalk-gray-gt-coupe-alpine-terrace-dual-32x9',
       'dual-monitor-hoover-dam-black-canyon-sunrise-32x9',
     ],
-    diversifyOffset: 7,
   },
   '/resolution/1179x2556/': {
     preserveOrder: true,
@@ -185,14 +217,14 @@ export const PS10_GALLERY_ORDER: Readonly<Record<Ps10Path, Ps10GalleryOrderRule>
       'lone-oak-tree-snowy-field-winter-fog-4k',
     ],
     preferOrientation: 'landscape',
+    preferAspectRatioMax: 1.8,
   },
   '/resolution/2560x1600/': {
     pinnedSlugs: [
+      'ringed-gas-giant-rising-over-moon-horizon-4k',
       'forged-carbon-titanium-watch-gears-macro-oled-4k',
       'bw-penthouse-terrace-rain-skyline-night-4k',
-      'ringed-gas-giant-rising-over-moon-horizon-4k',
     ],
-    diversifyOffset: 5,
   },
   '/resolution/2560x1440/': {
     pinnedSlugs: [
@@ -200,8 +232,6 @@ export const PS10_GALLERY_ORDER: Readonly<Record<Ps10Path, Ps10GalleryOrderRule>
       'empty-outdoor-basketball-court-amber-sunset-4k',
       'cyberpunk-rainy-seoul-crimson-reflections-night-4k',
     ],
-    preferTags: ['gaming', 'cars', 'city', 'cyberpunk', 'sports'],
-    diversifyOffset: 10,
   },
 };
 
@@ -210,6 +240,7 @@ export const PS10_GUIDES: Readonly<Record<Ps10Path, Ps10GuideConfig>> = {
     path: '/color/green/',
     headingId: 'ps10-color-green-guide',
     heading: 'Which green suits your screen?',
+    collapsible: true,
     blocks: [
       {
         type: 'paragraph',
@@ -223,7 +254,9 @@ export const PS10_GUIDES: Readonly<Record<Ps10Path, Ps10GuideConfig>> = {
       },
       {
         type: 'table',
-        ariaLabel: 'Green wallpaper shades and best screen uses',
+        id: 'ps10-table-color-green',
+        caption: 'Green wallpaper shades and best screen uses',
+        colWidths: ['40%', '60%'],
         headers: ['Shade', 'Where it works best'],
         rows: [
           [['Dark moss and deep forest'], ['Behind desktop icons and in dark rooms']],
@@ -270,6 +303,7 @@ export const PS10_GUIDES: Readonly<Record<Ps10Path, Ps10GuideConfig>> = {
     path: '/resolution/1080x2400/',
     headingId: 'ps10-res-1080x2400-guide',
     heading: "Is 1080×2400 your phone's size?",
+    collapsible: true,
     blocks: [
       {
         type: 'paragraph',
@@ -279,19 +313,33 @@ export const PS10_GUIDES: Readonly<Record<Ps10Path, Ps10GuideConfig>> = {
       },
       {
         type: 'table',
-        ariaLabel: 'Android phone models matching 1080×2400 and close sizes',
+        id: 'ps10-table-1080x2400',
+        caption: 'Android phone models matching 1080×2400 and close screen sizes',
+        colWidths: ['7rem', undefined],
         headers: ['Screen size', 'Phones'],
         rows: [
           [
-            ['1080×2400'],
-            ['Google Pixel 6, 6a, 7, 7a, 8, 8a; Galaxy S20 FE, S21, S21+, S21 FE; Galaxy A33 5G, A51, A52, A53 5G, A71, A72, A73 5G'],
+            [{ size: '1080×2400' }],
+            [
+              'Google Pixel 6, 6a, 7, 7a, 8, 8a;',
+              { br: true },
+              'Galaxy S20 FE, S21, S21+, S21 FE;',
+              { br: true },
+              'Galaxy A33 5G, A51, A52, A53 5G, A71, A72, A73 5G',
+            ],
           ],
           [
-            [{ link: { href: '/resolution/1080x2340/', label: '1080×2340' } }],
-            ['Galaxy S22, S22+, S23, S23+, S24, S25, S26; Galaxy S24 FE, S25 FE, S26 FE; Galaxy A34, A35, A36, A37, A54, A55, A56, A57 (5G models)'],
+            [{ link: { href: '/resolution/1080x2340/', label: '1080×2340', size: true } }],
+            [
+              'Galaxy S22, S22+, S23, S23+, S24, S25, S26;',
+              { br: true },
+              'Galaxy S24 FE, S25 FE, S26 FE;',
+              { br: true },
+              'Galaxy A34, A35, A36, A37, A54, A55, A56, A57 (5G models)',
+            ],
           ],
           [
-            ['1080×2424'],
+            [{ size: '1080×2424' }],
             ['Google Pixel 9, 9a, 10, 10a, 11'],
           ],
         ],
@@ -300,14 +348,24 @@ export const PS10_GUIDES: Readonly<Record<Ps10Path, Ps10GuideConfig>> = {
         type: 'paragraph',
         segments: [
           { strong: 'How much gets cut off?' },
-          ' Our tallest files are 1440×3120. On a 1080×2400 screen about 2.5% of the width is trimmed in total, on 1080×2424 about 3.5%, and on 1080×2340 nothing.',
+          ' Our tallest files are ',
+          { size: '1440×3120' },
+          '. On a ',
+          { size: '1080×2400' },
+          ' screen about 2.5% of the width is trimmed in total, on ',
+          { size: '1080×2424' },
+          ' about 3.5%, and on ',
+          { size: '1080×2340' },
+          ' nothing.',
         ],
       },
       {
         type: 'paragraph',
         segments: [
           { strong: 'Is it 1080×2400 or 2400×1080?' },
-          ' It is the same screen. Phone wallpapers are listed width first, so upright is 1080×2400.',
+          ' It is the same screen. Phone wallpapers are listed width first, so upright is ',
+          { size: '1080×2400' },
+          '.',
         ],
       },
       {
@@ -346,41 +404,45 @@ export const PS10_GUIDES: Readonly<Record<Ps10Path, Ps10GuideConfig>> = {
     path: '/resolution/3840x2160/',
     headingId: 'ps10-res-3840x2160-guide',
     heading: 'What will a 4K file look like on your screen?',
+    collapsible: true,
     blocks: [
       {
         type: 'paragraph',
         segments: [
-          '3840×2160 is the 4K size used by monitors and TVs. On any 16:9 screen you see the whole picture. On other shapes the picture has to be cropped to fill the screen, and the table shows by how much.',
+          { size: '3840×2160' },
+          ' is the 4K size used by monitors and TVs. On any 16:9 screen you see the whole picture. On other shapes the picture has to be cropped to fill the screen, and the table shows by how much.',
         ],
       },
       {
         type: 'table',
-        ariaLabel: 'How a 3840×2160 4K file fits different display resolutions',
+        id: 'ps10-table-3840x2160',
+        caption: 'How a 3840×2160 4K file fits different display resolutions',
+        colWidths: ['42%', '58%'],
         headers: ['Your screen', 'What you see'],
         rows: [
-          [['3840×2160'], ['The whole picture, pixel for pixel']],
+          [[{ size: '3840×2160' }], ['The whole picture, pixel for pixel']],
           [
             [
-              { link: { href: '/resolution/2560x1440/', label: '2560×1440' } },
+              { link: { href: '/resolution/2560x1440/', label: '2560×1440', size: true } },
               ' or ',
-              { link: { href: '/resolution/1920x1080/', label: '1920×1080' } },
+              { link: { href: '/resolution/1920x1080/', label: '1920×1080', size: true } },
             ],
             ['The whole picture, scaled down'],
           ],
           [
-            [{ link: { href: '/resolution/2560x1600/', label: '2560×1600' } }],
+            [{ link: { href: '/resolution/2560x1600/', label: '2560×1600', size: true } }],
             ['About 10% of the width is cut'],
           ],
           [
-            [{ link: { href: '/devices/macbook-air/', label: 'MacBook Air 13-inch' } }, ', 2560×1664'],
+            [{ link: { href: '/devices/macbook-air/', label: 'MacBook Air 13-inch' } }, ', ', { size: '2560×1664' }],
             ['About 13.5% of the width is cut'],
           ],
           [
-            [{ link: { href: '/resolution/3440x1440/', label: '3440×1440' } }],
+            [{ link: { href: '/resolution/3440x1440/', label: '3440×1440', size: true } }],
             ['About 26% of the height is cut'],
           ],
           [
-            [{ link: { href: '/resolution/5120x1440/', label: '5120×1440' } }],
+            [{ link: { href: '/resolution/5120x1440/', label: '5120×1440', size: true } }],
             ['Half of the height is cut and the rest is enlarged by a third'],
           ],
         ],
@@ -391,10 +453,8 @@ export const PS10_GUIDES: Readonly<Record<Ps10Path, Ps10GuideConfig>> = {
       },
       {
         type: 'picks',
-        lead: [
-          { strong: 'Good places to start.' },
-          ' In all three the subject is on the right, which leaves the upper left free for icons.',
-        ],
+        heading: 'Good places to start',
+        lead: ['In all three the subject is on the right, which leaves the upper left free for icons.'],
         items: [
           {
             slug: 'matte-black-helicopter-snowy-alpine-helipad-4k',
@@ -420,6 +480,7 @@ export const PS10_GUIDES: Readonly<Record<Ps10Path, Ps10GuideConfig>> = {
     path: '/mac/',
     headingId: 'ps10-mac-guide',
     heading: 'What looks clean on a MacBook?',
+    collapsible: true,
     blocks: [
       {
         type: 'paragraph',
@@ -429,24 +490,27 @@ export const PS10_GUIDES: Readonly<Record<Ps10Path, Ps10GuideConfig>> = {
       },
       {
         type: 'table',
-        ariaLabel: 'MacBook screen sizes and horizontal crop from a 4K file',
+        id: 'ps10-table-mac',
+        caption: 'MacBook screen sizes and horizontal crop from a 4K file',
+        wide: true,
+        colWidths: ['44%', '24%', '32%'],
         headers: ['MacBook', 'Screen', 'Width cut from a 4K file'],
         rows: [
-          [['MacBook Neo'], ['2408×1506'], ['10.1%']],
-          [[{ link: { href: '/devices/macbook-air/', label: 'MacBook Air 13-inch' } }], ['2560×1664'], ['13.5%']],
-          [[{ link: { href: '/devices/macbook-air/', label: 'MacBook Air 15-inch' } }], ['2880×1864'], ['13.1%']],
+          [['MacBook Neo'], [{ size: '2408×1506' }], ['10.1%']],
+          [[{ link: { href: '/devices/macbook-air/', label: 'MacBook Air 13-inch' } }], [{ size: '2560×1664' }], ['13.5%']],
+          [[{ link: { href: '/devices/macbook-air/', label: 'MacBook Air 15-inch' } }], [{ size: '2880×1864' }], ['13.1%']],
           [
             [{ link: { href: '/devices/macbook-pro/', label: 'MacBook Pro 14-inch' } }, ', Liquid Retina XDR'],
-            ['3024×1964'],
+            [{ size: '3024×1964' }],
             ['13.4%'],
           ],
-          [['MacBook Pro 14-inch, PROLED XDR'], ['3024×1986'], ['14.4%']],
+          [['MacBook Pro 14-inch, PROLED XDR'], [{ size: '3024×1986' }], ['14.4%']],
           [
             [{ link: { href: '/devices/macbook-pro/', label: 'MacBook Pro 16-inch' } }, ', Liquid Retina XDR'],
-            ['3456×2234'],
+            [{ size: '3456×2234' }],
             ['13.0%, enlarged about 3%'],
           ],
-          [['MacBook Pro 16-inch, PROLED XDR'], ['3472×2266'], ['13.8%, enlarged about 5%']],
+          [['MacBook Pro 16-inch, PROLED XDR'], [{ size: '3472×2266' }], ['13.8%, enlarged about 5%']],
         ],
       },
       {
@@ -492,6 +556,7 @@ export const PS10_GUIDES: Readonly<Record<Ps10Path, Ps10GuideConfig>> = {
     path: '/devices/samsung-tablet/',
     headingId: 'ps10-samsung-tablet-guide',
     heading: 'What survives when you rotate the tablet?',
+    collapsible: true,
     blocks: [
       {
         type: 'paragraph',
@@ -501,32 +566,34 @@ export const PS10_GUIDES: Readonly<Record<Ps10Path, Ps10GuideConfig>> = {
       },
       {
         type: 'table',
-        ariaLabel: 'Samsung Galaxy Tab screen resolutions in landscape orientation',
+        id: 'ps10-table-samsung-tablet',
+        caption: 'Samsung Galaxy Tab screen resolutions when held sideways',
+        colWidths: [undefined, '7rem'],
         headers: ['Galaxy Tab', 'Screen, held sideways'],
         rows: [
-          [['S9 Ultra, S10 Ultra, S11 Ultra, S12 Ultra'], ['2960×1848']],
-          [['S9+, S10+, S12+'], ['2800×1752']],
-          [['S9, S11, S9 FE+'], [{ link: { href: '/resolution/2560x1600/', label: '2560×1600' } }]],
-          [['S10 FE+'], [{ link: { href: '/resolution/2880x1800/', label: '2880×1800' } }]],
-          [['S9 FE, S10 FE'], ['2304×1440']],
-          [['S10 Lite'], ['2112×1320']],
-          [['A9+, A11+'], [{ link: { href: '/resolution/1920x1200/', label: '1920×1200' } }]],
-          [['A9, A11'], ['1340×800']],
+          [['S9 Ultra, S10 Ultra, S11 Ultra, S12 Ultra'], [{ size: '2960×1848' }]],
+          [['S9+, S10+, S12+'], [{ size: '2800×1752' }]],
+          [['S9, S11, S9 FE+'], [{ link: { href: '/resolution/2560x1600/', label: '2560×1600', size: true } }]],
+          [['S10 FE+'], [{ link: { href: '/resolution/2880x1800/', label: '2880×1800', size: true } }]],
+          [['S9 FE, S10 FE'], [{ size: '2304×1440' }]],
+          [['S10 Lite'], [{ size: '2112×1320' }]],
+          [['A9+, A11+'], [{ link: { href: '/resolution/1920x1200/', label: '1920×1200', size: true } }]],
+          [['A9, A11'], [{ size: '1340×800' }]],
         ],
       },
       {
         type: 'paragraph',
         segments: [
           { strong: 'By our math,' },
-          ' a 3840×2160 file loses about 10% of its width when held sideways (about 6% on the A9 and A11). Upright, about 35% of the width is left. On the Ultra models that part is also enlarged about 1.4 times, so fine detail looks softer. Your tablet may position the picture differently, so check the preview before you apply it.',
+          ' a ',
+          { size: '3840×2160' },
+          ' file loses about 10% of its width when held sideways (about 6% on the A9 and A11). Upright, about 35% of the width is left. On the Ultra models that part is also enlarged about 1.4 times, so fine detail looks softer. Your tablet may position the picture differently, so check the preview before you apply it.',
         ],
       },
       {
         type: 'picks',
-        lead: [
-          { strong: 'Good places to start.' },
-          ' Each keeps its main subject when the tablet turns.',
-        ],
+        heading: 'Good places to start',
+        lead: ['Each keeps its main subject when the tablet turns.'],
         items: [
           {
             slug: 'glowing-blue-earth-horizon-orbit',
@@ -552,11 +619,14 @@ export const PS10_GUIDES: Readonly<Record<Ps10Path, Ps10GuideConfig>> = {
     path: '/resolution/3840x1080/',
     headingId: 'ps10-res-3840x1080-guide',
     heading: 'What lands on the gap between your monitors?',
+    collapsible: true,
     blocks: [
       {
         type: 'paragraph',
         segments: [
-          'With two 1920×1080 monitors, the join falls exactly in the middle of the picture. Choose a wallpaper with its subject fully on one side. On a single 32:9 screen there is no join, so a subject in the middle is fine.',
+          'With two ',
+          { size: '1920×1080' },
+          ' monitors, the join falls exactly in the middle of the picture. Choose a wallpaper with its subject fully on one side. On a single 32:9 screen there is no join, so a subject in the middle is fine.',
         ],
       },
       {
@@ -597,18 +667,21 @@ export const PS10_GUIDES: Readonly<Record<Ps10Path, Ps10GuideConfig>> = {
       },
       {
         type: 'table',
-        ariaLabel: 'Best file choice for 3840×1080, 5120×1440, and 3840×1440 setups',
+        id: 'ps10-table-3840x1080',
+        caption: 'Best file choice for 3840×1080, 5120×1440, and 3840×1440 setups',
+        wide: true,
+        colWidths: ['30%', '38%', '32%'],
         headers: ['Your setup', 'Best file', 'What is cut'],
         rows: [
-          [['3840×1080'], ['3840×1080 panorama'], ['Nothing']],
+          [[{ size: '3840×1080' }], [{ size: '3840×1080' }, ' panorama'], ['Nothing']],
           [
-            [{ link: { href: '/resolution/5120x1440/', label: '5120×1440' } }],
-            ['5120×1440 panorama'],
+            [{ link: { href: '/resolution/5120x1440/', label: '5120×1440', size: true } }],
+            [{ size: '5120×1440' }, ' panorama'],
             ['Nothing. Same shape, more pixels'],
           ],
           [
-            ['3840×1440'],
-            ['3840×1600 ', { link: { href: '/ultrawide/', label: 'ultrawide wallpaper' } }],
+            [{ size: '3840×1440' }],
+            [{ size: '3840×1600' }, ' ', { link: { href: '/ultrawide/', label: 'ultrawide wallpaper' } }],
             ['About 10% of the height'],
           ],
         ],
@@ -617,7 +690,11 @@ export const PS10_GUIDES: Readonly<Record<Ps10Path, Ps10GuideConfig>> = {
         type: 'inlinePicksParagraph',
         lead: [
           { strong: 'Is 3840×1440 the same as 32:9?' },
-          ' No, it is 8:3, which is less wide. A 5120×1440 panorama loses 25% of its width there. A 3840×1600 file loses only about 10% of its height and is not enlarged.',
+          ' No, it is 8:3, which is less wide. A ',
+          { size: '5120×1440' },
+          ' panorama loses 25% of its width there. A ',
+          { size: '3840×1600' },
+          ' file loses only about 10% of its height and is not enlarged.',
         ],
         pluralIntro: ' Two good ones are ',
         singularIntro: ' A good one is ',
@@ -641,11 +718,15 @@ export const PS10_GUIDES: Readonly<Record<Ps10Path, Ps10GuideConfig>> = {
     path: '/resolution/1179x2556/',
     headingId: 'ps10-res-1179x2556-guide',
     heading: 'Is this your iPhone, and what about the clock?',
+    collapsible: false,
     blocks: [
       {
         type: 'paragraph',
         segments: [
-          '1179×2556 fits the iPhone 14 Pro, 15, 15 Pro, and 16. Our 1440×3120 files have the same shape, so almost nothing is cut off. For a clear clock, choose a picture with plain sky or soft color at the top and the subject in the lower half.',
+          { size: '1179×2556' },
+          ' fits the iPhone 14 Pro, 15, 15 Pro, and 16. Our ',
+          { size: '1440×3120' },
+          ' files have the same shape, so almost nothing is cut off. For a clear clock, choose a picture with plain sky or soft color at the top and the subject in the lower half.',
         ],
       },
       {
@@ -655,10 +736,10 @@ export const PS10_GUIDES: Readonly<Record<Ps10Path, Ps10GuideConfig>> = {
       {
         type: 'links',
         items: [
-          { href: '/resolution/1170x2532/', label: '1170×2532', note: 'iPhone 12, 12 Pro, 13, 13 Pro, 14, 16e, 17e' },
-          { href: '/resolution/1206x2622/', label: '1206×2622', note: 'iPhone 16 Pro, 17, 17 Pro, 18 Pro' },
-          { href: '/resolution/1290x2796/', label: '1290×2796', note: 'iPhone 14 Pro Max, 15 Plus, 15 Pro Max, 16 Plus' },
-          { href: '/resolution/1320x2868/', label: '1320×2868', note: 'iPhone 16 Pro Max, 17 Pro Max, 18 Pro Max' },
+          { href: '/resolution/1170x2532/', label: '1170×2532', note: 'iPhone 12, 12 Pro, 13, 13 Pro, 14, 16e, 17e', size: true },
+          { href: '/resolution/1206x2622/', label: '1206×2622', note: 'iPhone 16 Pro, 17, 17 Pro, 18 Pro', size: true },
+          { href: '/resolution/1290x2796/', label: '1290×2796', note: 'iPhone 14 Pro Max, 15 Plus, 15 Pro Max, 16 Plus', size: true },
+          { href: '/resolution/1320x2868/', label: '1320×2868', note: 'iPhone 16 Pro Max, 17 Pro Max, 18 Pro Max', size: true },
         ],
       },
     ],
@@ -668,6 +749,7 @@ export const PS10_GUIDES: Readonly<Record<Ps10Path, Ps10GuideConfig>> = {
     path: '/color/white/',
     headingId: 'ps10-color-white-guide',
     heading: 'Looking for a truly white, calm background?',
+    collapsible: true,
     blocks: [
       {
         type: 'paragraph',
@@ -733,27 +815,34 @@ export const PS10_GUIDES: Readonly<Record<Ps10Path, Ps10GuideConfig>> = {
     path: '/resolution/2560x1600/',
     headingId: 'ps10-res-2560x1600-guide',
     heading: "Why doesn't a 1440p wallpaper fit?",
+    collapsible: true,
     blocks: [
       {
         type: 'paragraph',
         segments: [
-          'Because your screen is taller. 2560×1600 and 2560×1440 have the same width, but yours has 160 more rows of pixels. To fill them, a 1440p wallpaper is enlarged by about 11% and loses about 10% of its width. A 4K file is a better start: you lose the same 10% of the width, but nothing is enlarged.',
+          'Because your screen is taller. ',
+          { size: '2560×1600' },
+          ' and ',
+          { size: '2560×1440' },
+          ' have the same width, but yours has 160 more rows of pixels. To fill them, a 1440p wallpaper is enlarged by about 11% and loses about 10% of its width. A 4K file is a better start: you lose the same 10% of the width, but nothing is enlarged.',
         ],
       },
       {
         type: 'table',
-        ariaLabel: 'How 2560×1440, 4K, and 2560×1600 files fit a 2560×1600 display',
+        id: 'ps10-table-2560x1600',
+        caption: 'How 2560×1440, 4K, and 2560×1600 files fit a 2560×1600 display',
+        colWidths: ['42%', '58%'],
         headers: ['File', 'On a 2560×1600 screen'],
         rows: [
           [
-            [{ link: { href: '/resolution/2560x1440/', label: '2560×1440' } }],
+            [{ link: { href: '/resolution/2560x1440/', label: '2560×1440', size: true } }],
             ['Enlarged about 11%, loses about 10% of the width'],
           ],
           [
-            [{ link: { href: '/resolution/3840x2160/', label: '3840×2160' } }],
+            [{ link: { href: '/resolution/3840x2160/', label: '3840×2160', size: true } }],
             ['Not enlarged, loses about 10% of the width'],
           ],
-          [['2560×1600 cut from 4K'], ['Exact fit']],
+          [[{ size: '2560×1600' }, ' cut from 4K'], ['Exact fit']],
         ],
       },
       {
@@ -774,10 +863,8 @@ export const PS10_GUIDES: Readonly<Record<Ps10Path, Ps10GuideConfig>> = {
       },
       {
         type: 'picks',
-        lead: [
-          { strong: 'Good places to start.' },
-          ' The crop only trims the outer edges, so the main subject stays in view.',
-        ],
+        heading: 'Good places to start',
+        lead: ['The crop only trims the outer edges, so the main subject stays in view.'],
         items: [
           {
             slug: 'forged-carbon-titanium-watch-gears-macro-oled-4k',
@@ -803,11 +890,16 @@ export const PS10_GUIDES: Readonly<Record<Ps10Path, Ps10GuideConfig>> = {
     path: '/resolution/2560x1440/',
     headingId: 'ps10-res-2560x1440-guide',
     heading: 'Is "2K" the same as 2560×1440?',
+    collapsible: true,
     blocks: [
       {
         type: 'paragraph',
         segments: [
-          'On a monitor box, usually yes: "2K" there tends to mean 2560×1440, also called QHD or 1440p. In film production, 2K means 2048×1080. To be sure, check the resolution in your display settings or ',
+          'On a monitor box, usually yes: "2K" there tends to mean ',
+          { size: '2560×1440' },
+          ', also called QHD or 1440p. In film production, 2K means ',
+          { size: '2048×1080' },
+          '. To be sure, check the resolution in your display settings or ',
           { link: { href: '/tools/screen-resolution/', label: 'detect your screen size' } },
           '.',
         ],
@@ -818,17 +910,19 @@ export const PS10_GUIDES: Readonly<Record<Ps10Path, Ps10GuideConfig>> = {
       },
       {
         type: 'table',
-        ariaLabel: 'Recommended download size for 2560×1440 and multi-screen setups',
+        id: 'ps10-table-2560x1440',
+        caption: 'Recommended download size for 2560×1440 and multi-screen setups',
+        colWidths: ['48%', '52%'],
         headers: ['Your screens', 'File'],
         rows: [
-          [['One 2560×1440 monitor'], ['2560×1440, an exact fit']],
+          [['One ', { size: '2560×1440' }, ' monitor'], [{ size: '2560×1440' }, ', an exact fit']],
           [
-            ['A 2560×1440 monitor and a ', { link: { href: '/resolution/3840x2160/', label: '4K screen' } }],
-            ['3840×2160. It has the same shape and scales down cleanly'],
+            ['A ', { size: '2560×1440' }, ' monitor and a ', { link: { href: '/resolution/3840x2160/', label: '4K screen' } }],
+            [{ size: '3840×2160' }, '. It has the same shape and scales down cleanly'],
           ],
           [
-            ['A ', { link: { href: '/resolution/2560x1600/', label: '2560×1600' } }, ' laptop or tablet'],
-            ['3840×2160, because a 1440p file would be enlarged'],
+            ['A ', { link: { href: '/resolution/2560x1600/', label: '2560×1600', size: true } }, ' laptop or tablet'],
+            [{ size: '3840×2160' }, ', because a 1440p file would be enlarged'],
           ],
         ],
       },
@@ -872,6 +966,10 @@ export function getPs10OrderRule(route: string): Ps10GalleryOrderRule | undefine
   return PS10_GALLERY_ORDER[route as Ps10Path];
 }
 
+export function isPs10DesktopPeerRoute(route: string): route is Ps10DesktopPeerPath {
+  return (PS10_DESKTOP_PEER_PATHS as readonly string[]).includes(route);
+}
+
 /** Filters retired wallpaper slugs out of a guide's pick blocks so withdrawn items leave no dead links. */
 export function resolvePs10Blocks(
   blocks: readonly Ps10Block[],
@@ -896,24 +994,41 @@ export function resolvePs10Blocks(
   return out;
 }
 
-/**
- * Applies the configured PS-10 gallery ordering rule for a given route.
- * - Preserves input items 100% unchanged when no rule exists or `preserveOrder` is true.
- * - Never adds external items (so /motivation/ isolation and page-level filters cannot be bypassed).
- * - Automatically skips retired slugs from `pinnedSlugs`.
- */
-export function applyPs10GalleryOrder<T extends OrderableWallpaper>(
-  route: string,
-  items: readonly T[],
-  retiredSlugs: ReadonlySet<string> = new Set(),
-): T[] {
-  const rule = getPs10OrderRule(route);
-  if (!rule || rule.preserveOrder || items.length <= 1) {
-    return [...items];
-  }
+function isMotivationItem(item: OrderableWallpaper): boolean {
+  if (item.data.category.toLowerCase() === 'motivation') return true;
+  return item.data.tags.some((t) => t.toLowerCase() === 'motivation');
+}
 
+function sanitizePool<T extends OrderableWallpaper>(
+  items: readonly T[],
+  retiredSlugs: ReadonlySet<string>,
+): T[] {
+  const seen = new Set<string>();
+  const out: T[] = [];
+  for (const item of items) {
+    if (seen.has(item.id) || retiredSlugs.has(item.id) || isMotivationItem(item)) continue;
+    seen.add(item.id);
+    out.push(item);
+  }
+  return out;
+}
+
+function isDemotedByRule(item: OrderableWallpaper, rule: Ps10GalleryOrderRule): boolean {
+  if (PS10_DEMOTED_SLUGS.has(item.id)) return true;
+  if (rule.demoteAspectRatioAbove !== undefined) {
+    const ratio = item.data.width / Math.max(1, item.data.height);
+    if (ratio > rule.demoteAspectRatioAbove) return true;
+  }
+  return false;
+}
+
+function partitionCandidates<T extends OrderableWallpaper>(
+  cleanItems: readonly T[],
+  rule: Ps10GalleryOrderRule,
+  retiredSlugs: ReadonlySet<string>,
+): { pinned: T[]; eligible: T[]; demoted: T[] } {
   const byId = new Map<string, T>();
-  for (const item of items) byId.set(item.id, item);
+  for (const item of cleanItems) byId.set(item.id, item);
 
   const pinned: T[] = [];
   const pinnedSet = new Set<string>();
@@ -926,62 +1041,133 @@ export function applyPs10GalleryOrder<T extends OrderableWallpaper>(
     }
   }
 
-  const rest = items.filter((item) => !pinnedSet.has(item.id));
-  const demoteRatio = rule.demoteAspectRatioMin;
-  const primary: T[] = [];
+  const eligible: T[] = [];
   const demoted: T[] = [];
-
-  for (const item of rest) {
-    const ratio = item.data.width / Math.max(1, item.data.height);
-    if (demoteRatio !== undefined && ratio >= demoteRatio) {
+  for (const item of cleanItems) {
+    if (pinnedSet.has(item.id)) continue;
+    if (isDemotedByRule(item, rule)) {
       demoted.push(item);
     } else {
-      primary.push(item);
+      eligible.push(item);
     }
   }
 
-  const hasExactDim = (item: T, dims: { width: number; height: number }) =>
-    (item.data.width === dims.width && item.data.height === dims.height) ||
-    item.data.downloads.some((d) => d.width === dims.width && d.height === dims.height);
+  if (rule.preferOrientation) {
+    const matchesPreferred = (item: T) => {
+      if (item.data.orientation !== rule.preferOrientation) return false;
+      if (rule.preferAspectRatioMax !== undefined) {
+        const ratio = item.data.width / Math.max(1, item.data.height);
+        if (ratio > rule.preferAspectRatioMax) return false;
+      }
+      return true;
+    };
+    const preferred: T[] = [];
+    const others: T[] = [];
+    for (const item of eligible) {
+      if (matchesPreferred(item)) preferred.push(item);
+      else others.push(item);
+    }
+    return { pinned, eligible: [...preferred, ...others], demoted };
+  }
 
-  const preferTagSet = rule.preferTags ? new Set(rule.preferTags.map((t) => t.toLowerCase())) : null;
-  const matchesPreferTag = (item: T) => {
-    if (!preferTagSet) return false;
-    if (preferTagSet.has(item.data.category.toLowerCase())) return true;
-    return item.data.tags.some((t) => preferTagSet.has(t.toLowerCase()));
+  return { pinned, eligible, demoted };
+}
+
+/**
+ * Applies the configured PS-10 gallery ordering rule for a single route.
+ * - Preserves input items 100% unchanged when no rule exists or `preserveOrder` is true.
+ * - Skips retired, motivation, and duplicate IDs without ever adding items outside the page pool.
+ * - Pins only verified `pinnedSlugs`, keeps the stable base order of eligible items, and demotes
+ *   the 6 rejected draft picks (plus >1.80 aspect ratios on /mac/) behind position 24.
+ */
+export function applyPs10GalleryOrder<T extends OrderableWallpaper>(
+  route: string,
+  items: readonly T[],
+  retiredSlugs: ReadonlySet<string> = new Set(),
+): T[] {
+  const rule = getPs10OrderRule(route);
+  if (!rule || rule.preserveOrder || items.length <= 1) {
+    return [...items];
+  }
+
+  const clean = sanitizePool(items, retiredSlugs);
+  const { pinned, eligible, demoted } = partitionCandidates(clean, rule, retiredSlugs);
+  return [...pinned, ...eligible, ...demoted];
+}
+
+/**
+ * Coordinates the top-24 ordering across the 4 desktop peer hubs (/resolution/3840x2160/,
+ * /resolution/2560x1440/, /resolution/2560x1600/, and /mac/) per Astra's de-duplication rule:
+ * 1. Start from each page's own filtered base pool (no retired, no motivation, no duplicate IDs,
+ *    never adding items from outside a page's pool).
+ * 2. Place each page's verified `pinnedSlugs` first and reserve them across the 4 peers.
+ * 3. Reserve top-12 slots across all 4 peers (round-robin from each page's eligible pool,
+ *    keeping the 6 rejected picks and >1.80 on /mac/ demoted behind position 24).
+ * 4. Fill slots 13-24 one per page in turn (round-robin) without repeats across the 4 peers
+ *    whenever candidates exist.
+ * 5. Keep the full catalog intact: remaining eligible items follow in stable base order,
+ *    followed by demoted items at the tail.
+ */
+export function allocatePs10DesktopPeers<T extends OrderableWallpaper>(
+  pools: Readonly<Record<Ps10DesktopPeerPath, readonly T[]>>,
+  retiredSlugs: ReadonlySet<string> = new Set(),
+): Record<Ps10DesktopPeerPath, T[]> {
+  const prepared = {} as Record<Ps10DesktopPeerPath, { pinned: T[]; eligible: T[]; demoted: T[] }>;
+  const chosen = {} as Record<Ps10DesktopPeerPath, T[]>;
+  const used = new Set<string>();
+
+  for (const route of PS10_DESKTOP_PEER_PATHS) {
+    const clean = sanitizePool(pools[route] ?? [], retiredSlugs);
+    const rule = PS10_GALLERY_ORDER[route];
+    const parts = partitionCandidates(clean, rule, retiredSlugs);
+    prepared[route] = parts;
+    chosen[route] = [...parts.pinned];
+    for (const item of parts.pinned) used.add(item.id);
+  }
+
+  const pickNextUnique = (route: Ps10DesktopPeerPath): T | undefined => {
+    for (const item of prepared[route].eligible) {
+      if (!used.has(item.id)) return item;
+    }
+    return undefined;
   };
 
-  if (rule.preferOrientation || rule.preferDimensions || preferTagSet) {
-    primary.sort((a, b) => {
-      if (rule.preferOrientation) {
-        const oa = a.data.orientation === rule.preferOrientation ? 1 : 0;
-        const ob = b.data.orientation === rule.preferOrientation ? 1 : 0;
-        if (oa !== ob) return ob - oa;
+  // Phase 1: fill top 12 across all 4 desktop peers with zero cross-page repeats.
+  for (let round = 0; round < 12; round++) {
+    let progressed = false;
+    for (const route of PS10_DESKTOP_PEER_PATHS) {
+      if (chosen[route].length >= 12) continue;
+      const next = pickNextUnique(route);
+      if (next) {
+        chosen[route].push(next);
+        used.add(next.id);
+        progressed = true;
       }
-      if (rule.preferDimensions) {
-        const da = hasExactDim(a, rule.preferDimensions) ? 1 : 0;
-        const db = hasExactDim(b, rule.preferDimensions) ? 1 : 0;
-        if (da !== db) return db - da;
-      }
-      if (preferTagSet) {
-        const ta = matchesPreferTag(a) ? 1 : 0;
-        const tb = matchesPreferTag(b) ? 1 : 0;
-        if (ta !== tb) return tb - ta;
-      }
-      return 0;
-    });
-  }
-
-  if (rule.diversifyOffset && primary.length > 8) {
-    // Rotate only inside the leading top-quality window so lower-tier items at the tail never bubble up.
-    const windowLen = Math.min(primary.length, 32);
-    const shift = rule.diversifyOffset % windowLen;
-    if (shift > 0) {
-      const head = primary.slice(0, windowLen);
-      const rotated = [...head.slice(shift), ...head.slice(0, shift)];
-      for (let i = 0; i < windowLen; i++) primary[i] = rotated[i];
     }
+    if (!progressed) break;
   }
 
-  return [...pinned, ...primary, ...demoted];
+  // Phase 2: fill positions 13-24 one per page in turn with zero cross-page repeats.
+  for (let target = 13; target <= 24; target++) {
+    let progressed = false;
+    for (const route of PS10_DESKTOP_PEER_PATHS) {
+      if (chosen[route].length >= target) continue;
+      const next = pickNextUnique(route);
+      if (next) {
+        chosen[route].push(next);
+        used.add(next.id);
+        progressed = true;
+      }
+    }
+    if (!progressed) break;
+  }
+
+  const result = {} as Record<Ps10DesktopPeerPath, T[]>;
+  for (const route of PS10_DESKTOP_PEER_PATHS) {
+    const chosenIds = new Set(chosen[route].map((w) => w.id));
+    const remainingEligible = prepared[route].eligible.filter((w) => !chosenIds.has(w.id));
+    result[route] = [...chosen[route], ...remainingEligible, ...prepared[route].demoted];
+  }
+
+  return result;
 }

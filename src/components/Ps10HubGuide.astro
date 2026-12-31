@@ -1,6 +1,12 @@
 ---
-import '../styles/ps10-hub.css';
-import { getPs10Guide, resolvePs10Blocks, type Ps10InlineSegment } from '../lib/ps10-hubs';
+import {
+  getPs10Guide,
+  resolvePs10Blocks,
+  type Ps10Block,
+  type Ps10InlineSegment,
+  type Ps10PicksBlock,
+  type Ps10TableBlock,
+} from '../lib/ps10-hubs';
 import { RETIRED } from '../lib/utils';
 
 interface Props {
@@ -13,138 +19,536 @@ const blocks = guide ? resolvePs10Blocks(guide.blocks, RETIRED) : [];
 
 const isStrong = (seg: Ps10InlineSegment): seg is { strong: string } =>
   typeof seg === 'object' && 'strong' in seg;
-const isLink = (seg: Ps10InlineSegment): seg is { link: { href: string; label: string } } =>
+const isSize = (seg: Ps10InlineSegment): seg is { size: string } =>
+  typeof seg === 'object' && 'size' in seg;
+const isBr = (seg: Ps10InlineSegment): seg is { br: true } =>
+  typeof seg === 'object' && 'br' in seg;
+const isLink = (seg: Ps10InlineSegment): seg is { link: { href: string; label: string; size?: boolean } } =>
   typeof seg === 'object' && 'link' in seg;
+
+type RenderNode =
+  | { kind: 'block'; block: Ps10Block }
+  | { kind: 'pair'; table: Ps10TableBlock; picks: Ps10PicksBlock };
+
+// Pair a compact 2-column table with an immediately following picks list on >= 1100px viewports.
+const nodes: RenderNode[] = [];
+for (let i = 0; i < blocks.length; i++) {
+  const cur = blocks[i];
+  const next = blocks[i + 1];
+  if (cur.type === 'table' && !cur.wide && next && next.type === 'picks') {
+    nodes.push({ kind: 'pair', table: cur, picks: next });
+    i += 1;
+    continue;
+  }
+  nodes.push({ kind: 'block', block: cur });
+}
+
+const hasWideTable = blocks.some((b) => b.type === 'table' && b.wide);
 ---
 {guide && (
-  <section class="ps10-guide prose" aria-labelledby={guide.headingId} data-ps10-guide={guide.path}>
-    <h2 id={guide.headingId}>{guide.heading}</h2>
-    {blocks.map((block) => {
-      if (block.type === 'subheading') {
-        return <h3>{block.text}</h3>;
-      }
-      if (block.type === 'paragraph') {
-        return (
-          <p>
-            {block.segments.map((seg) =>
-              typeof seg === 'string' ? (
-                seg
-              ) : isStrong(seg) ? (
-                <strong>{seg.strong}</strong>
-              ) : isLink(seg) ? (
-                <a href={seg.link.href}>{seg.link.label}</a>
-              ) : null,
-            )}
-          </p>
-        );
-      }
-      if (block.type === 'table') {
-        return (
-          <div class="ps10-table-wrap" role="region" aria-label={block.ariaLabel} tabindex="0">
-            <table class="ps10-table">
-              <thead>
-                <tr>
-                  {block.headers.map((h) => (
-                    <th scope="col">{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {block.rows.map((row) => (
+  guide.collapsible ? (
+    <details class="ps10" data-ps10-guide={guide.path}>
+      <summary>
+        <h2 id={guide.headingId}>{guide.heading}</h2>
+      </summary>
+      <div class="ps10-body">
+        {nodes.map((node) => {
+          if (node.kind === 'pair') {
+            const { table, picks } = node;
+            return (
+              <div class="ps10-pair">
+                <div>
+                  <table>
+                    <caption id={table.id} class="sr-only">{table.caption}</caption>
+                    {table.colWidths && (
+                      <colgroup>
+                        {table.colWidths.map((w) => (
+                          <col style={w ? `width:${w}` : undefined} />
+                        ))}
+                      </colgroup>
+                    )}
+                    <thead>
+                      <tr>
+                        {table.headers.map((h) => (
+                          <th scope="col">{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {table.rows.map((row) => (
+                        <tr>
+                          {row.map((cell, cellIdx) =>
+                            cellIdx === 0 ? (
+                              <th scope="row">
+                                {cell.map((seg) =>
+                                  typeof seg === 'string' ? (
+                                    seg
+                                  ) : isStrong(seg) ? (
+                                    <strong>{seg.strong}</strong>
+                                  ) : isSize(seg) ? (
+                                    <span class="size">{seg.size}</span>
+                                  ) : isBr(seg) ? (
+                                    <br />
+                                  ) : isLink(seg) ? (
+                                    <a href={seg.link.href}>{seg.link.size ? <span class="size">{seg.link.label}</span> : seg.link.label}</a>
+                                  ) : null,
+                                )}
+                              </th>
+                            ) : (
+                              <td>
+                                {cell.map((seg) =>
+                                  typeof seg === 'string' ? (
+                                    seg
+                                  ) : isStrong(seg) ? (
+                                    <strong>{seg.strong}</strong>
+                                  ) : isSize(seg) ? (
+                                    <span class="size">{seg.size}</span>
+                                  ) : isBr(seg) ? (
+                                    <br />
+                                  ) : isLink(seg) ? (
+                                    <a href={seg.link.href}>{seg.link.size ? <span class="size">{seg.link.label}</span> : seg.link.label}</a>
+                                  ) : null,
+                                )}
+                              </td>
+                            ),
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div>
+                  {picks.heading && <h3>{picks.heading}</h3>}
+                  {picks.lead && (
+                    <p>
+                      {picks.lead.map((seg) =>
+                        typeof seg === 'string' ? (
+                          seg
+                        ) : isStrong(seg) ? (
+                          <strong>{seg.strong}</strong>
+                        ) : isSize(seg) ? (
+                          <span class="size">{seg.size}</span>
+                        ) : isBr(seg) ? (
+                          <br />
+                        ) : isLink(seg) ? (
+                          <a href={seg.link.href}>{seg.link.size ? <span class="size">{seg.link.label}</span> : seg.link.label}</a>
+                        ) : null,
+                      )}
+                    </p>
+                  )}
+                  <ul>
+                    {picks.items.map((pick) => (
+                      <li>
+                        <a href={`/wallpaper/${pick.slug}/`}>{pick.label}</a>:{' '}
+                        <span class="ps10-note">{pick.note}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            );
+          }
+
+          const { block } = node;
+          if (block.type === 'subheading') {
+            return <h3>{block.text}</h3>;
+          }
+          if (block.type === 'paragraph') {
+            return (
+              <p>
+                {block.segments.map((seg) =>
+                  typeof seg === 'string' ? (
+                    seg
+                  ) : isStrong(seg) ? (
+                    <strong>{seg.strong}</strong>
+                  ) : isSize(seg) ? (
+                    <span class="size">{seg.size}</span>
+                  ) : isBr(seg) ? (
+                    <br />
+                  ) : isLink(seg) ? (
+                    <a href={seg.link.href}>{seg.link.size ? <span class="size">{seg.link.label}</span> : seg.link.label}</a>
+                  ) : null,
+                )}
+              </p>
+            );
+          }
+          if (block.type === 'table') {
+            const tableEl = (
+              <table class={block.wide ? 'wide' : undefined}>
+                <caption id={block.id} class="sr-only">{block.caption}</caption>
+                {block.colWidths && (
+                  <colgroup>
+                    {block.colWidths.map((w) => (
+                      <col style={w ? `width:${w}` : undefined} />
+                    ))}
+                  </colgroup>
+                )}
+                <thead>
                   <tr>
-                    {row.map((cell) => (
-                      <td>
-                        {cell.map((seg) =>
-                          typeof seg === 'string' ? (
-                            seg
-                          ) : isStrong(seg) ? (
-                            <strong>{seg.strong}</strong>
-                          ) : isLink(seg) ? (
-                            <a href={seg.link.href}>{seg.link.label}</a>
-                          ) : null,
-                        )}
-                      </td>
+                    {block.headers.map((h) => (
+                      <th scope="col">{h}</th>
                     ))}
                   </tr>
+                </thead>
+                <tbody>
+                  {block.rows.map((row) => (
+                    <tr>
+                      {row.map((cell, cellIdx) =>
+                        cellIdx === 0 ? (
+                          <th scope="row">
+                            {cell.map((seg) =>
+                              typeof seg === 'string' ? (
+                                seg
+                              ) : isStrong(seg) ? (
+                                <strong>{seg.strong}</strong>
+                              ) : isSize(seg) ? (
+                                <span class="size">{seg.size}</span>
+                              ) : isBr(seg) ? (
+                                <br />
+                              ) : isLink(seg) ? (
+                                <a href={seg.link.href}>{seg.link.size ? <span class="size">{seg.link.label}</span> : seg.link.label}</a>
+                              ) : null,
+                            )}
+                          </th>
+                        ) : (
+                          <td>
+                            {cell.map((seg) =>
+                              typeof seg === 'string' ? (
+                                seg
+                              ) : isStrong(seg) ? (
+                                <strong>{seg.strong}</strong>
+                              ) : isSize(seg) ? (
+                                <span class="size">{seg.size}</span>
+                              ) : isBr(seg) ? (
+                                <br />
+                              ) : isLink(seg) ? (
+                                <a href={seg.link.href}>{seg.link.size ? <span class="size">{seg.link.label}</span> : seg.link.label}</a>
+                              ) : null,
+                            )}
+                          </td>
+                        ),
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            );
+            return block.wide ? (
+              <div class="ps10-table-block">
+                <p class="ps10-scroll-hint" data-ps10-scroll-hint hidden aria-hidden="true">
+                  Scroll for more →
+                </p>
+                <div class="ps10-scroll" role="region" aria-labelledby={block.id} tabindex="0" data-ps10-scroll>
+                  {tableEl}
+                </div>
+              </div>
+            ) : (
+              tableEl
+            );
+          }
+          if (block.type === 'links') {
+            return (
+              <ul>
+                {block.items.map((item) => (
+                  <li>
+                    <a href={item.href}>{item.size ? <span class="size">{item.label}</span> : item.label}</a>
+                    {item.note && (
+                      <>
+                        : <span class="ps10-note">{item.note}</span>
+                      </>
+                    )}
+                  </li>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        );
-      }
-      if (block.type === 'links') {
-        return (
-          <ul class="ps10-list">
-            {block.items.map((item) => (
-              <li>
-                <a href={item.href}>{item.label}</a>
-                {item.note && `: ${item.note}`}
-              </li>
-            ))}
-          </ul>
-        );
-      }
-      if (block.type === 'picks') {
-        return (
-          <>
-            {block.heading && <h3>{block.heading}</h3>}
-            {block.lead && (
+              </ul>
+            );
+          }
+          if (block.type === 'picks') {
+            return (
+              <>
+                {block.heading && <h3>{block.heading}</h3>}
+                {block.lead && (
+                  <p>
+                    {block.lead.map((seg) =>
+                      typeof seg === 'string' ? (
+                        seg
+                      ) : isStrong(seg) ? (
+                        <strong>{seg.strong}</strong>
+                      ) : isSize(seg) ? (
+                        <span class="size">{seg.size}</span>
+                      ) : isBr(seg) ? (
+                        <br />
+                      ) : isLink(seg) ? (
+                        <a href={seg.link.href}>{seg.link.size ? <span class="size">{seg.link.label}</span> : seg.link.label}</a>
+                      ) : null,
+                    )}
+                  </p>
+                )}
+                <ul>
+                  {block.items.map((pick) => (
+                    <li>
+                      <a href={`/wallpaper/${pick.slug}/`}>{pick.label}</a>:{' '}
+                      <span class="ps10-note">{pick.note}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            );
+          }
+          if (block.type === 'inlinePicksParagraph') {
+            return (
               <p>
                 {block.lead.map((seg) =>
                   typeof seg === 'string' ? (
                     seg
                   ) : isStrong(seg) ? (
                     <strong>{seg.strong}</strong>
+                  ) : isSize(seg) ? (
+                    <span class="size">{seg.size}</span>
+                  ) : isBr(seg) ? (
+                    <br />
                   ) : isLink(seg) ? (
-                    <a href={seg.link.href}>{seg.link.label}</a>
+                    <a href={seg.link.href}>{seg.link.size ? <span class="size">{seg.link.label}</span> : seg.link.label}</a>
                   ) : null,
                 )}
+                {block.picks.length === 1 && (
+                  <>
+                    {block.singularIntro}
+                    <a href={`/wallpaper/${block.picks[0].slug}/`}>{block.picks[0].label}</a>, {block.picks[0].note}.
+                  </>
+                )}
+                {block.picks.length >= 2 && (
+                  <>
+                    {block.pluralIntro}
+                    {block.picks.map((pick, idx) => (
+                      <>
+                        {idx > 0 && idx === block.picks.length - 1 ? ', and ' : idx > 0 ? ', ' : ''}
+                        <a href={`/wallpaper/${pick.slug}/`}>{pick.label}</a>, {pick.note}
+                      </>
+                    ))}
+                    .
+                  </>
+                )}
               </p>
-            )}
-            <ul class="ps10-list">
-              {block.items.map((pick) => (
+            );
+          }
+          return null;
+        })}
+      </div>
+    </details>
+  ) : (
+    <section class="ps10 ps10-open" aria-labelledby={guide.headingId} data-ps10-guide={guide.path}>
+      <h2 id={guide.headingId}>{guide.heading}</h2>
+      {blocks.map((block) => {
+        if (block.type === 'paragraph') {
+          return (
+            <p>
+              {block.segments.map((seg) =>
+                typeof seg === 'string' ? (
+                  seg
+                ) : isStrong(seg) ? (
+                  <strong>{seg.strong}</strong>
+                ) : isSize(seg) ? (
+                  <span class="size">{seg.size}</span>
+                ) : isBr(seg) ? (
+                  <br />
+                ) : isLink(seg) ? (
+                  <a href={seg.link.href}>{seg.link.size ? <span class="size">{seg.link.label}</span> : seg.link.label}</a>
+                ) : null,
+              )}
+            </p>
+          );
+        }
+        if (block.type === 'links') {
+          return (
+            <ul>
+              {block.items.map((item) => (
                 <li>
-                  <a href={`/wallpaper/${pick.slug}/`}>{pick.label}</a>: {pick.note}
+                  <a href={item.href}>{item.size ? <span class="size">{item.label}</span> : item.label}</a>
+                  {item.note && (
+                    <>
+                      : <span class="ps10-note">{item.note}</span>
+                    </>
+                  )}
                 </li>
               ))}
             </ul>
-          </>
-        );
-      }
-      if (block.type === 'inlinePicksParagraph') {
-        return (
-          <p>
-            {block.lead.map((seg) =>
-              typeof seg === 'string' ? (
-                seg
-              ) : isStrong(seg) ? (
-                <strong>{seg.strong}</strong>
-              ) : isLink(seg) ? (
-                <a href={seg.link.href}>{seg.link.label}</a>
-              ) : null,
-            )}
-            {block.picks.length === 1 && (
-              <>
-                {block.singularIntro}
-                <a href={`/wallpaper/${block.picks[0].slug}/`}>{block.picks[0].label}</a>, {block.picks[0].note}.
-              </>
-            )}
-            {block.picks.length >= 2 && (
-              <>
-                {block.pluralIntro}
-                {block.picks.map((pick, idx) => (
-                  <>
-                    {idx > 0 && idx === block.picks.length - 1 ? ', and ' : idx > 0 ? ', ' : ''}
-                    <a href={`/wallpaper/${pick.slug}/`}>{pick.label}</a>, {pick.note}
-                  </>
-                ))}
-                .
-              </>
-            )}
-          </p>
-        );
-      }
-      return null;
-    })}
-  </section>
+          );
+        }
+        return null;
+      })}
+    </section>
+  )
 )}
+
+{guide && hasWideTable && (
+  <script>
+    const updatePs10ScrollRegions = () => {
+      document.querySelectorAll<HTMLElement>('[data-ps10-scroll]').forEach((el) => {
+        if (el.clientWidth === 0) return;
+        const overflows = el.scrollWidth > el.clientWidth + 1;
+        if (overflows) el.setAttribute('tabindex', '0');
+        else el.removeAttribute('tabindex');
+        const hint = el.parentElement?.querySelector<HTMLElement>('[data-ps10-scroll-hint]');
+        if (hint) hint.hidden = !overflows;
+      });
+    };
+    document.querySelectorAll<HTMLDetailsElement>('details.ps10').forEach((d) => {
+      d.addEventListener('toggle', () => requestAnimationFrame(updatePs10ScrollRegions));
+    });
+    window.addEventListener('resize', updatePs10ScrollRegions, { passive: true });
+    updatePs10ScrollRegions();
+  </script>
+)}
+
+<style>
+  .ps10 {
+    min-width: 0;
+    max-width: 68rem;
+    margin-block: 8px 12px;
+    color: var(--text);
+    font-size: 1rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ps10-open {
+    padding-block: 6px 10px;
+  }
+
+  .ps10 summary {
+    padding: 10px 0;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .ps10 summary::marker {
+    color: var(--muted);
+  }
+
+  .ps10-body {
+    padding-bottom: 12px;
+  }
+
+  .ps10 h2 {
+    font-size: clamp(1rem, 1.4vw, 1.25rem);
+    line-height: 1.35;
+    margin: 0;
+    color: var(--text);
+  }
+
+  .ps10 summary h2 {
+    display: inline;
+  }
+
+  .ps10 h3 {
+    font-size: 1rem;
+    line-height: 1.35;
+    margin: 1rem 0 0.4rem;
+    color: var(--text);
+  }
+
+  .ps10 :is(p, ul) {
+    max-width: 68ch;
+    margin-block: 0.65rem;
+  }
+
+  .ps10 ul {
+    padding-inline-start: 1.15rem;
+  }
+
+  .ps10 li + li {
+    margin-top: 0.6rem;
+  }
+
+  .ps10-note {
+    color: var(--muted);
+  }
+
+  .ps10 a {
+    color: var(--brand-link);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .ps10 :focus-visible {
+    outline: 2px solid var(--brand-link);
+    outline-offset: 2px;
+  }
+
+  .ps10-table-block {
+    margin-block: 0.75rem;
+  }
+
+  .ps10-scroll-hint {
+    margin: 0 0 0.25rem;
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .ps10-scroll {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ps10 table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    margin-block: 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ps10-scroll table {
+    margin-block: 0;
+  }
+
+  .ps10 table.wide {
+    min-width: 34rem;
+  }
+
+  .ps10 :is(th, td) {
+    padding: 9px 6px;
+    vertical-align: top;
+    text-align: left;
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .ps10 thead th {
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .ps10 tbody th {
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .ps10 .size {
+    white-space: nowrap;
+  }
+
+  @media (min-width: 1100px) {
+    .ps10-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 32px;
+      align-items: start;
+      margin-block: 0.75rem;
+    }
+
+    .ps10-pair > * {
+      min-width: 0;
+    }
+
+    .ps10-pair table,
+    .ps10-pair h3:first-child {
+      margin-top: 0;
+    }
+  }
+</style>

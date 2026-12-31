@@ -5,22 +5,29 @@ import Ad from '../../components/Ad.astro';
 import Ps10HubGuide from '../../components/Ps10HubGuide.astro';
 import { categoryHref, COLOR_META, familyOf, getBrowseWallpapers, img, RETIRED, titleCase } from '../../lib/utils';
 import { builtResolutions, type Resolution } from '../../lib/resolutions';
-import { applyPs10GalleryOrder } from '../../lib/ps10-hubs';
+import { applyPs10GalleryOrder, isPs10DesktopPeerRoute } from '../../lib/ps10-hubs';
+import { getPs10DesktopPeerOrder } from '../../lib/ps10-desktop-peers';
 import { browsedSizeOption } from '../../lib/browsed-size';
 
 export async function getStaticPaths() {
-  const built = builtResolutions(await getBrowseWallpapers());
+  const all = await getBrowseWallpapers();
+  const built = builtResolutions(all);
   const builtList = built.map(({ r }) => r);
-  return built.map(({ r, items }) => ({ params: { size: r.slug }, props: { r, items, builtList } }));
+  return built.map(({ r, items }) => {
+    const route = `/resolution/${r.slug}/`;
+    const orderedItems = isPs10DesktopPeerRoute(route)
+      ? getPs10DesktopPeerOrder(route, all)
+      : applyPs10GalleryOrder(route, items, RETIRED);
+    return { params: { size: r.slug }, props: { r, items: orderedItems, builtList } };
+  });
 }
 
-const { r, items: baseItems, builtList } = Astro.props as {
+const { r, items, builtList } = Astro.props as {
   r: Resolution;
   items: Awaited<ReturnType<typeof getBrowseWallpapers>>;
   builtList: Resolution[];
 };
 const route = `/resolution/${r.slug}/`;
-const items = applyPs10GalleryOrder(route, baseItems, RETIRED);
 const dims = `${r.width}×${r.height}`;
 const pageUrl = new URL(`/resolution/${r.slug}/`, Astro.site).href;
 const hubUrl = new URL('/resolution/', Astro.site).href;
