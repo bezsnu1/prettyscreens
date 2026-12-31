@@ -201,14 +201,9 @@ const GUIDES = {
     label: '48:9 Triple-Monitor Resolutions Guide',
     kind: 'guide' as const,
   },
-  mixedWin11: {
-    href: '/guides/mixed-horizontal-vertical-monitor-wallpaper-windows-11/',
-    label: 'Mixed Horizontal + Vertical Setup (Windows 11)',
-    kind: 'guide' as const,
-  },
-  mixedMacos: {
-    href: '/guides/mixed-resolution-bezel-wallpaper-setup-macos/',
-    label: 'Mixed-Resolution & Bezel Setup (macOS)',
+  macosSpanFix: {
+    href: '/guides/macos-dual-monitor-span-wallpaper-fix/',
+    label: 'macOS Dual-Monitor Span Fix (Sonoma & Sequoia)',
     kind: 'guide' as const,
   },
   tripleSetup: {
@@ -306,16 +301,6 @@ const GUIDES = {
     label: '27" 1440p vs 4K Wallpaper Resolution Guide',
     kind: 'guide' as const,
   },
-  oledMonitorBurnIn: {
-    href: '/guides/prevent-oled-monitor-burn-in-dark-wallpapers/',
-    label: 'Prevent OLED Monitor Burn-In with Dark Wallpapers',
-    kind: 'guide' as const,
-  },
-  dualDiffRes: {
-    href: '/guides/matching-dual-monitor-wallpapers-different-resolutions/',
-    label: 'Match Dual Monitors with Different Resolutions',
-    kind: 'guide' as const,
-  },
   iphone1617ProDepth: {
     href: '/guides/iphone-16-17-pro-lock-screen-depth-effect-guide/',
     label: 'iPhone 16 & 17 Pro Lock Screen Depth Effect Guide',
@@ -334,11 +319,6 @@ const GUIDES = {
   mixedVerticalHorizontal: {
     href: '/guides/match-dual-vertical-horizontal-monitor-wallpapers/',
     label: 'Match Dual Vertical & Horizontal Monitor Wallpapers',
-    kind: 'guide' as const,
-  },
-  oledBlackVsGrey: {
-    href: '/guides/true-black-oled-vs-dark-grey-battery-test-explained/',
-    label: 'True Black OLED vs Dark Grey Battery Test Explained',
     kind: 'guide' as const,
   },
   hdrBanding4k: {
@@ -372,7 +352,7 @@ const GALLERIES = {
 const CATEGORY_MESH: Record<string, CategoryCrossLinkBundle> = {
   dark: {
     tools: [TOOLS.amoled, TOOLS.ppiFinder, TOOLS.deskRgb, TOOLS.lockScreen, TOOLS.palette],
-    guides: [GUIDES.darkCodingFocus, GUIDES.oledBlackVsGrey, GUIDES.oledCalibrate, GUIDES.oledMonitorBurnIn],
+    guides: [GUIDES.darkCodingFocus, GUIDES.amoledBattery, GUIDES.oledCalibrate, GUIDES.oledBurnIn],
   },
   minimal: {
     tools: [TOOLS.deskRgb, TOOLS.iconOrg, TOOLS.palette, TOOLS.lockScreen],
@@ -392,7 +372,7 @@ const CATEGORY_MESH: Record<string, CategoryCrossLinkBundle> = {
   },
   space: {
     tools: [TOOLS.amoled, TOOLS.tripleSplit, TOOLS.customCropper, TOOLS.depthCheck],
-    guides: [GUIDES.oledBlackVsGrey, GUIDES.hdrBanding4k, GUIDES.oledCalibrate, GUIDES.superUltrawide],
+    guides: [GUIDES.amoledBattery, GUIDES.hdrBanding4k, GUIDES.oledCalibrate, GUIDES.superUltrawide],
   },
   cars: {
     tools: [TOOLS.dualSplit, TOOLS.tripleSplit, TOOLS.customCropper, TOOLS.ppiFinder, TOOLS.screenRes],
@@ -429,15 +409,15 @@ export function getGuideCrossLinks(slug: string, group: 'Phone' | 'Desktop' | 'T
   if (/oled|amoled|eye-comfort|always-on/.test(s)) {
     tools = [TOOLS.amoled, TOOLS.ppiFinder, TOOLS.deskRgb, TOOLS.lockScreen, TOOLS.palette];
     galleries = [GALLERIES.amoled, GALLERIES.phoneAmoled, GALLERIES.darkHub, GALLERIES.catSpace, GALLERIES.fourKOled];
-    guides = [GUIDES.oledBlackVsGrey, GUIDES.oledCalibrate, GUIDES.oledMonitorBurnIn, GUIDES.amoledBattery, GUIDES.oledBurnIn];
+    guides = [GUIDES.amoledBattery, GUIDES.oledCalibrate, GUIDES.oledBurnIn, GUIDES.darkCodingFocus];
   } else if (/dual|triple|ultrawide|3440|3840x1600|5120|odyssey|vertical|span|mixed|bezel|48x9|sim-racing/.test(s)) {
     tools = [TOOLS.customCropper, TOOLS.ppiFinder, TOOLS.deskRgb, TOOLS.dualSplit, TOOLS.tripleSplit, TOOLS.vertSplit, TOOLS.macSplit, TOOLS.screenRes];
     galleries = [GALLERIES.dualHub, GALLERIES.tripleHub, GALLERIES.ultrawide, GALLERIES.catNature, GALLERIES.catArch, GALLERIES.catSpace];
-    guides = [GUIDES.uw3440vs3840, GUIDES.mixedVerticalHorizontal, GUIDES.dualDiffRes, GUIDES.superUltrawide, GUIDES.dualVsTriple, GUIDES.mixedWin11, GUIDES.mixedMacos, GUIDES.triple48x9];
+    guides = [GUIDES.uw3440vs3840, GUIDES.mixedVerticalHorizontal, GUIDES.dualSetup, GUIDES.superUltrawide, GUIDES.dualVsTriple, GUIDES.macosSpanFix, GUIDES.triple48x9];
   } else if (/liquid-glass|depth|iphone|lock-screen|android|samsung|pixel|xiaomi|oneplus|foldable/.test(s) || group === 'Phone') {
     tools = [TOOLS.lockScreen, TOOLS.depthCheck, TOOLS.amoled, TOOLS.ppiFinder];
     galleries = [GALLERIES.iphoneHub, GALLERIES.phoneAmoled, GALLERIES.minimalHub, GALLERIES.catAbstract, GALLERIES.catArch];
-    guides = [GUIDES.iphone1617ProDepth, GUIDES.depthFraming, GUIDES.liquidGlass, GUIDES.oledBlackVsGrey, GUIDES.depthEffect];
+    guides = [GUIDES.iphone1617ProDepth, GUIDES.depthFraming, GUIDES.liquidGlass, GUIDES.amoledBattery, GUIDES.depthEffect];
   } else if (/coding|desk|icon|color|palette|eye-strain|accent|material-you|focus|matching|light-and-dark|mac|windows|browser|chromebook/.test(s)) {
     tools = [TOOLS.deskRgb, TOOLS.palette, TOOLS.iconOrg, TOOLS.customCropper, TOOLS.ppiFinder, TOOLS.screenRes];
     galleries = [GALLERIES.minimalHub, GALLERIES.darkHub, GALLERIES.catArch, GALLERIES.fourK, GALLERIES.packsHub, GALLERIES.matchingHub];
@@ -475,8 +455,8 @@ const TOOL_MESH: Record<string, MeshLink[]> = {
   ],
   '/tools/monitor-resolution-finder/': [
     GUIDES.ppi1440vs4k,
-    GUIDES.oledMonitorBurnIn,
-    GUIDES.dualDiffRes,
+    GUIDES.oledBurnIn,
+    GUIDES.dualSetup,
     GUIDES.oledCalibrate,
     TOOLS.printDpi,
     TOOLS.customCropper,
@@ -496,8 +476,8 @@ const TOOL_MESH: Record<string, MeshLink[]> = {
     GUIDES.deskMatching,
     GUIDES.eyeStrainPalettes,
     GUIDES.matchAccent,
-    GUIDES.mixedWin11,
-    GUIDES.mixedMacos,
+    GUIDES.mixedVerticalHorizontal,
+    GUIDES.macosSpanFix,
     GALLERIES.packsHub,
     GALLERIES.darkHub,
   ],
@@ -505,10 +485,9 @@ const TOOL_MESH: Record<string, MeshLink[]> = {
     TOOLS.ppiFinder,
     TOOLS.printDpi,
     TOOLS.deskRgb,
-    GUIDES.dualDiffRes,
+    GUIDES.dualSetup,
     GUIDES.mixedVerticalHorizontal,
-    GUIDES.mixedWin11,
-    GUIDES.mixedMacos,
+    GUIDES.macosSpanFix,
     GUIDES.uw3440vs3840,
     GUIDES.superUltrawide,
     GUIDES.dualVsTriple,
@@ -521,10 +500,8 @@ const TOOL_MESH: Record<string, MeshLink[]> = {
     GALLERIES.packsHub,
   ],
   '/tools/amoled-black-checker/': [
-    GUIDES.oledBlackVsGrey,
-    GUIDES.oledCalibrate,
-    GUIDES.oledMonitorBurnIn,
     GUIDES.amoledBattery,
+    GUIDES.oledCalibrate,
     GUIDES.oledBurnIn,
     GUIDES.hdrBanding4k,
     GUIDES.webpAvifPng,
@@ -540,7 +517,7 @@ const TOOL_MESH: Record<string, MeshLink[]> = {
     GUIDES.iphone1617ProDepth,
     GUIDES.depthFraming,
     GUIDES.liquidGlass,
-    GUIDES.oledBlackVsGrey,
+    GUIDES.amoledBattery,
     GALLERIES.iphoneHub,
     GALLERIES.phoneAmoled,
     GALLERIES.catAbstract,
@@ -611,10 +588,9 @@ const HUB_MESH: Record<string, MeshLink[]> = {
     TOOLS.ppiFinder,
     TOOLS.deskRgb,
     TOOLS.lockScreen,
-    GUIDES.oledBlackVsGrey,
-    GUIDES.oledCalibrate,
-    GUIDES.oledMonitorBurnIn,
     GUIDES.amoledBattery,
+    GUIDES.oledCalibrate,
+    GUIDES.oledBurnIn,
     GALLERIES.phoneAmoled,
     GALLERIES.fourKOled,
     GALLERIES.packsHub,
@@ -624,10 +600,9 @@ const HUB_MESH: Record<string, MeshLink[]> = {
     TOOLS.deskRgb,
     TOOLS.palette,
     GUIDES.darkCodingFocus,
-    GUIDES.oledBlackVsGrey,
-    GUIDES.oledCalibrate,
-    GUIDES.oledMonitorBurnIn,
     GUIDES.amoledBattery,
+    GUIDES.oledCalibrate,
+    GUIDES.oledBurnIn,
     GUIDES.eyeStrainPalettes,
     GALLERIES.amoled,
     GALLERIES.fourKOled,
@@ -654,7 +629,7 @@ const HUB_MESH: Record<string, MeshLink[]> = {
     GUIDES.uw3440vs3840,
     GUIDES.superUltrawide,
     GUIDES.mixedVerticalHorizontal,
-    GUIDES.dualDiffRes,
+    GUIDES.dualSetup,
     GUIDES.dualVsTriple,
     GUIDES.triple48x9,
     GALLERIES.dualHub,

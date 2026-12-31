@@ -62,7 +62,7 @@ Kalendarz dzieli pełną bazę **5 000 blueprintów** i **250 Setup Packs** na *
 - **Wolumen miesiąca:** **416 blueprintów** (`~13.9/dzień`; Phone `125`, Desktop 4K `104`, Ultrawide `75`, Dual 32:9 `75`, Triple 48:9 `37`), **21 Setup Packs** (4 flagowych + 17 komercyjnych, wartość detaliczna `$137`, **42 Pinów**), **141** AMOLED, **18** iOS Depth Effect.
 - **Narzędzia-mostki miesiąca:** `/tools/wallpaper-color-palette/`, `/tools/desktop-icon-organizer/`, `/tools/screen-resolution/`
 - **Kanały RSS Pinterest:** `/pinterest-minimal.xml`, `/pinterest-matching.xml`
-- **Poradniki SEO do odświeżenia i linkowania (9):** `/guides/best-minimalist-dark-wallpapers-coding-focus/`, `/guides/best-minimalist-wallpaper-color-palettes-eye-strain-focus/`, `/guides/hdr-wallpaper-windows-11-macos/`, `/guides/minimalist-desk-setup-wallpaper-matching/`, `/guides/mixed-horizontal-vertical-monitor-wallpaper-windows-11/`, `/guides/wallpaper-for-desktop-icons/`, `/guides/wallpaper-for-focus-productivity/`, `/guides/wallpaper-per-virtual-desktop/`, `/guides/windows-11/`
+- **Poradniki SEO do odświeżenia i linkowania (8):** `/guides/best-minimalist-dark-wallpapers-coding-focus/`, `/guides/best-minimalist-wallpaper-color-palettes-eye-strain-focus/`, `/guides/hdr-wallpaper-windows-11-macos/`, `/guides/minimalist-desk-setup-wallpaper-matching/`, `/guides/wallpaper-for-desktop-icons/`, `/guides/wallpaper-for-focus-productivity/`, `/guides/wallpaper-per-virtual-desktop/`, `/guides/windows-11/`
 
 #### Rytm tygodniowy (2027-01)
 
@@ -113,7 +113,7 @@ Kalendarz dzieli pełną bazę **5 000 blueprintów** i **250 Setup Packs** na *
 - **Wolumen miesiąca:** **417 blueprintów** (`~13.9/dzień`; Phone `125`, Desktop 4K `104`, Ultrawide `75`, Dual 32:9 `75`, Triple 48:9 `38`), **21 Setup Packs** (4 flagowych + 17 komercyjnych, wartość detaliczna `$137`, **42 Pinów**), **253** AMOLED, **2** iOS Depth Effect.
 - **Narzędzia-mostki miesiąca:** `/tools/amoled-black-checker/`, `/tools/lock-screen-preview/`, `/tools/wallpaper-color-palette/`
 - **Kanały RSS Pinterest:** `/pinterest-amoled.xml`, `/pinterest-phone.xml`
-- **Poradniki SEO do odświeżenia i linkowania (9):** `/guides/always-on-display-wallpaper/`, `/guides/android/`, `/guides/android-lock-screen-clock-wallpaper/`, `/guides/best-true-black-amoled-wallpapers-battery-life/`, `/guides/calibrate-oled-wallpapers-true-black-zero-burn-in/`, `/guides/oled-burn-in/`, `/guides/oneplus-oppo-realme-wallpaper/`, `/guides/prevent-oled-monitor-burn-in-dark-wallpapers/`, `/guides/true-black-oled-vs-dark-grey-battery-test-explained/`
+- **Poradniki SEO do odświeżenia i linkowania (7):** `/guides/always-on-display-wallpaper/`, `/guides/android/`, `/guides/android-lock-screen-clock-wallpaper/`, `/guides/best-true-black-amoled-wallpapers-battery-life/`, `/guides/calibrate-oled-wallpapers-true-black-zero-burn-in/`, `/guides/oled-burn-in/`, `/guides/oneplus-oppo-realme-wallpaper/`
 
 #### Rytm tygodniowy (2027-02)
 
@@ -164,7 +164,7 @@ Kalendarz dzieli pełną bazę **5 000 blueprintów** i **250 Setup Packs** na *
 - **Wolumen miesiąca:** **416 blueprintów** (`~13.9/dzień`; Phone `125`, Desktop 4K `104`, Ultrawide `75`, Dual 32:9 `75`, Triple 48:9 `37`), **21 Setup Packs** (4 flagowych + 17 komercyjnych, wartość detaliczna `$139`, **42 Pinów**), **80** AMOLED, **41** iOS Depth Effect.
 - **Narzędzia-mostki miesiąca:** `/tools/lock-screen-preview/`, `/tools/wallpaper-color-palette/`, `/tools/depth-effect-crop-checker/`
 - **Kanały RSS Pinterest:** `/pinterest-nature.xml`, `/pinterest-quiet-luxury.xml`
-- **Poradniki SEO do odświeżenia i linkowania (9):** `/guides/google-pixel-wallpaper/`, `/guides/iphone-photo-shuffle-lock-screen/`, `/guides/light-and-dark-mode-wallpapers/`, `/guides/match-accent-color-to-wallpaper/`, `/guides/match-dual-vertical-horizontal-monitor-wallpapers/`, `/guides/material-you-wallpaper-colors/`, `/guides/mixed-resolution-bezel-wallpaper-setup-macos/`, `/guides/rotate-wallpapers/`, `/guides/seasonal-wallpaper-refresh/`
+- **Poradniki SEO do odświeżenia i linkowania (8):** `/guides/google-pixel-wallpaper/`, `/guides/iphone-photo-shuffle-lock-screen/`, `/guides/light-and-dark-mode-wallpapers/`, `/guides/match-accent-color-to-wallpaper/`, `/guides/match-dual-vertical-horizontal-monitor-wallpapers/`, `/guides/material-you-wallpaper-colors/`, `/guides/rotate-wallpapers/`, `/guides/seasonal-wallpaper-refresh/`
 
 #### Rytm tygodniowy (2027-03)
 
@@ -418,7 +418,7 @@ Kalendarz dzieli pełną bazę **5 000 blueprintów** i **250 Setup Packs** na *
 - **Wolumen miesiąca:** **417 blueprintów** (`~13.9/dzień`; Phone `125`, Desktop 4K `104`, Ultrawide `75`, Dual 32:9 `75`, Triple 48:9 `38`), **21 Setup Packs** (4 flagowych + 17 komercyjnych, wartość detaliczna `$135`, **42 Pinów**), **38** AMOLED, **26** iOS Depth Effect.
 - **Narzędzia-mostki miesiąca:** `/tools/dual-monitor-splitter/`, `/tools/vertical-horizontal-wallpaper-splitter/`, `/tools/mac-dual-monitor-wallpaper-splitter/`
 - **Kanały RSS Pinterest:** `/pinterest-dual-ultrawide.xml`, `/pinterest-minimal.xml`
-- **Poradniki SEO do odświeżenia i linkowania (9):** `/guides/chromebook/`, `/guides/dual-monitor/`, `/guides/macos-dual-monitor-span-wallpaper-fix/`, `/guides/matching-dual-monitor-wallpapers-different-resolutions/`, `/guides/matching-phone-and-desktop-wallpapers/`, `/guides/powerpoint-google-slides-background/`, `/guides/remote-desktop-virtual-machine-wallpaper/`, `/guides/video-call-backgrounds/`, `/guides/wallpaper-eye-comfort-night/`
+- **Poradniki SEO do odświeżenia i linkowania (8):** `/guides/chromebook/`, `/guides/dual-monitor/`, `/guides/macos-dual-monitor-span-wallpaper-fix/`, `/guides/matching-phone-and-desktop-wallpapers/`, `/guides/powerpoint-google-slides-background/`, `/guides/remote-desktop-virtual-machine-wallpaper/`, `/guides/video-call-backgrounds/`, `/guides/wallpaper-eye-comfort-night/`
 
 #### Rytm tygodniowy (2027-08)
 

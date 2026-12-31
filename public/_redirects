@@ -37,6 +37,18 @@
 /guides/same-wallpaper-all-devices /guides/matching-phone-and-desktop-wallpapers/ 301
 /guides/same-wallpaper-all-devices/ /guides/matching-phone-and-desktop-wallpapers/ 301
 
+# Consolidated guide redirects (DEC-05 / PS-07 OLED & dual-monitor).
+/guides/prevent-oled-monitor-burn-in-dark-wallpapers /guides/oled-burn-in/ 301
+/guides/prevent-oled-monitor-burn-in-dark-wallpapers/ /guides/oled-burn-in/ 301
+/guides/true-black-oled-vs-dark-grey-battery-test-explained /guides/best-true-black-amoled-wallpapers-battery-life/ 301
+/guides/true-black-oled-vs-dark-grey-battery-test-explained/ /guides/best-true-black-amoled-wallpapers-battery-life/ 301
+/guides/matching-dual-monitor-wallpapers-different-resolutions /guides/dual-monitor/ 301
+/guides/matching-dual-monitor-wallpapers-different-resolutions/ /guides/dual-monitor/ 301
+/guides/mixed-horizontal-vertical-monitor-wallpaper-windows-11 /guides/match-dual-vertical-horizontal-monitor-wallpapers/ 301
+/guides/mixed-horizontal-vertical-monitor-wallpaper-windows-11/ /guides/match-dual-vertical-horizontal-monitor-wallpapers/ 301
+/guides/mixed-resolution-bezel-wallpaper-setup-macos /guides/macos-dual-monitor-span-wallpaper-fix/ 301
+/guides/mixed-resolution-bezel-wallpaper-setup-macos/ /guides/macos-dual-monitor-span-wallpaper-fix/ 301
+
 # Motivation themes that dropped below the page minimum. Temporary (302): delete a pair when its theme page is built again.
 /motivation/gym-and-fitness /motivation/ 302
 /motivation/gym-and-fitness/ /motivation/ 302

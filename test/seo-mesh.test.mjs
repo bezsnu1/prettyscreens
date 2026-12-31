@@ -80,8 +80,8 @@ test('getGuideCrossLinks maps every Wave 2, Wave 3, Hardware & Wave 4 flagship g
   const cases = [
     { slug: 'best-true-black-amoled-wallpapers-battery-life', group: 'Phone', expectTool: '/tools/amoled-black-checker/' },
     { slug: 'dual-vs-triple-monitor-wallpaper-setup-guide', group: 'Desktop', expectTool: '/tools/triple-monitor-splitter/' },
-    { slug: 'mixed-horizontal-vertical-monitor-wallpaper-windows-11', group: 'Desktop', expectTool: '/tools/multi-monitor-cropper/' },
-    { slug: 'mixed-resolution-bezel-wallpaper-setup-macos', group: 'Desktop', expectTool: '/tools/multi-monitor-cropper/' },
+    { slug: 'match-dual-vertical-horizontal-monitor-wallpapers', group: 'Desktop', expectTool: '/tools/multi-monitor-cropper/' },
+    { slug: 'macos-dual-monitor-span-wallpaper-fix', group: 'Desktop', expectTool: '/tools/multi-monitor-cropper/' },
     { slug: 'minimalist-desk-setup-wallpaper-matching', group: 'Desktop', expectTool: '/tools/wallpaper-color-palette/' },
     { slug: 'ios-26-liquid-glass-spatial-lock-screen-wallpapers', group: 'Phone', expectTool: '/tools/lock-screen-preview/' },
     { slug: 'how-to-spot-true-4k-avoid-ai-slop-wallpapers', group: 'Tips', expectTool: '/tools/screen-resolution/' },
@@ -91,13 +91,13 @@ test('getGuideCrossLinks maps every Wave 2, Wave 3, Hardware & Wave 4 flagship g
     { slug: 'iphone-android-lock-screen-depth-effect-framing-guide', group: 'Phone', expectTool: '/tools/depth-effect-crop-checker/' },
     { slug: 'webp-vs-avif-vs-png-4k-wallpapers', group: 'Tips', expectTool: '/tools/screen-resolution/' },
     { slug: 'best-wallpaper-resolution-27-inch-1440p-vs-4k-monitors', group: 'Desktop', expectTool: '/tools/monitor-resolution-finder/' },
-    { slug: 'prevent-oled-monitor-burn-in-dark-wallpapers', group: 'Desktop', expectTool: '/tools/monitor-resolution-finder/' },
-    { slug: 'matching-dual-monitor-wallpapers-different-resolutions', group: 'Desktop', expectTool: '/tools/monitor-resolution-finder/' },
+    { slug: 'oled-burn-in', group: 'Tips', expectTool: '/tools/monitor-resolution-finder/' },
+    { slug: 'dual-monitor', group: 'Desktop', expectTool: '/tools/monitor-resolution-finder/' },
     { slug: 'iphone-16-17-pro-lock-screen-depth-effect-guide', group: 'Phone', expectTool: '/tools/depth-effect-crop-checker/' },
     { slug: '3440x1440-vs-3840x1600-ultrawide-wallpaper-comparison', group: 'Desktop', expectTool: '/tools/screen-resolution/' },
     { slug: 'best-minimalist-dark-wallpapers-coding-focus', group: 'Desktop', expectTool: '/tools/wallpaper-color-palette/' },
     { slug: 'match-dual-vertical-horizontal-monitor-wallpapers', group: 'Desktop', expectTool: '/tools/vertical-horizontal-wallpaper-splitter/' },
-    { slug: 'true-black-oled-vs-dark-grey-battery-test-explained', group: 'Phone', expectTool: '/tools/amoled-black-checker/' },
+    { slug: 'oled-burn-in', group: 'Tips', expectTool: '/tools/amoled-black-checker/' },
     { slug: '4k-wallpaper-compression-avoiding-gradient-banding-hdr', group: 'Tips', expectTool: '/tools/screen-resolution/' },
   ];
   for (const c of cases) {

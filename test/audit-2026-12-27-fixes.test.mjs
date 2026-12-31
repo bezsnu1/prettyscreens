@@ -224,7 +224,7 @@ test('Built dist/ has ZERO tables missing th[scope] across every HTML page', (t)
       }
     }
   }
-  assert.ok(totalTables >= 70, `Expected at least 70 tables in dist/, found ${totalTables}`);
+  assert.ok(totalTables >= 65, `Expected at least 65 tables in dist/, found ${totalTables}`);
   assert.deepEqual(offenders, [], `Found tables without th[scope] in: ${offenders.slice(0, 10).join(', ')}`);
 
   for (const sample of [

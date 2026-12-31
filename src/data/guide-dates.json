@@ -61,7 +61,7 @@
   },
   "best-true-black-amoled-wallpapers-battery-life": {
     "published": "2026-12-25",
-    "modified": "2026-12-25"
+    "modified": "2026-12-31"
   },
   "best-wallpaper-resolution-27-inch-1440p-vs-4k-monitors": {
     "published": "2026-12-25",
@@ -97,7 +97,7 @@
   },
   "dual-monitor": {
     "published": "2026-12-18",
-    "modified": "2026-12-24"
+    "modified": "2026-12-31"
   },
   "dual-vs-triple-monitor-wallpaper-setup-guide": {
     "published": "2026-12-25",
@@ -213,7 +213,7 @@
   },
   "macos-dual-monitor-span-wallpaper-fix": {
     "published": "2026-12-19",
-    "modified": "2026-12-24"
+    "modified": "2026-12-31"
   },
   "match-accent-color-to-wallpaper": {
     "published": "2026-12-18",
@@ -221,11 +221,7 @@
   },
   "match-dual-vertical-horizontal-monitor-wallpapers": {
     "published": "2026-12-25",
-    "modified": "2026-12-25"
-  },
-  "matching-dual-monitor-wallpapers-different-resolutions": {
-    "published": "2026-12-25",
-    "modified": "2026-12-25"
+    "modified": "2026-12-31"
   },
   "matching-phone-and-desktop-wallpapers": {
     "published": "2026-12-18",
@@ -239,14 +235,6 @@
     "published": "2026-12-25",
     "modified": "2026-12-25"
   },
-  "mixed-horizontal-vertical-monitor-wallpaper-windows-11": {
-    "published": "2026-12-25",
-    "modified": "2026-12-25"
-  },
-  "mixed-resolution-bezel-wallpaper-setup-macos": {
-    "published": "2026-12-25",
-    "modified": "2026-12-25"
-  },
   "odyssey-g9-5120x1440-super-ultrawide-wallpaper": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
@@ -257,7 +245,7 @@
   },
   "oled-burn-in": {
     "published": "2026-12-18",
-    "modified": "2026-12-24"
+    "modified": "2026-12-31"
   },
   "oneplus-oppo-realme-wallpaper": {
     "published": "2026-12-18",
@@ -274,10 +262,6 @@
   "powerpoint-google-slides-background": {
     "published": "2026-12-18",
     "modified": "2026-12-24"
-  },
-  "prevent-oled-monitor-burn-in-dark-wallpapers": {
-    "published": "2026-12-25",
-    "modified": "2026-12-25"
   },
   "remote-desktop-virtual-machine-wallpaper": {
     "published": "2026-12-18",
@@ -333,10 +317,6 @@
   },
   "triple-monitor-wallpaper-setup-guide": {
     "published": "2026-12-19",
-    "modified": "2026-12-25"
-  },
-  "true-black-oled-vs-dark-grey-battery-test-explained": {
-    "published": "2026-12-25",
     "modified": "2026-12-25"
   },
   "ultrawide": {

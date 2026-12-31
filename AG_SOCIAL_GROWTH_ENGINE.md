@@ -445,7 +445,7 @@ Wszystkie teksty do nagrań, postów i Pinów poniżej są napisane **naturalnym
   - *Beat 2 — Live Measurement (16–35s):* Demo `prettyscreens.com/tools/amoled-black-checker/` showing how PrettyScreens validates `>=55%` to `75%` true `#000000` pixels with low-stress matte accents to minimize uneven pixel wear.
   - *Beat 3 — Smart Takeaway (35–46s):* Show an Obsidian Gold / Obsidian Emerald AMOLED lock screen melting seamlessly into phone bezels.
 - **Pinned Comment CTA & URL:**
-  - "Read the full honest true-black vs dark-grey breakdown: https://prettyscreens.com/guides/true-black-oled-vs-dark-grey-battery-test-explained/ — test your wallpaper free at https://prettyscreens.com/tools/amoled-black-checker/"
+  - "Read the full honest true-black vs dark-grey breakdown: https://prettyscreens.com/guides/best-true-black-amoled-wallpapers-battery-life/ — test your wallpaper free at https://prettyscreens.com/tools/amoled-black-checker/"
 
 ---
 

@@ -113,7 +113,7 @@ Read our [iOS 26 Liquid Glass & Spatial Lock Screen Guide](/guides/ios-26-liquid
 
 Both iPhone 16 Pro and iPhone 17 Pro drop their LTPO OLED panel down to **1 Hz** and **1 nit** minimum luminance while locked. Pairing that hardware capability with the right Lock Screen wallpaper delivers noticeably cleaner night-desk behavior:
 
-- **Choose dark-toned or true `#000000` top thirds for Always-On Display:** Bright white skies still glow faintly at 1 Hz in dim rooms, whereas verified `#000000` pixels stay completely switched off—confirm your file in our [AMOLED Black Checker](/tools/amoled-black-checker/) and see the real power math in our [True Black OLED vs Dark Grey Battery Test](/guides/true-black-oled-vs-dark-grey-battery-test-explained/).
+- **Choose dark-toned or true `#000000` top thirds for Always-On Display:** Bright white skies still glow faintly at 1 Hz in dim rooms, whereas verified `#000000` pixels stay completely switched off—confirm your file in our [AMOLED Black Checker](/tools/amoled-black-checker/) and see the `#000000` vs `#121212` comparison in our [Best True Black AMOLED Wallpapers for Battery Life](/guides/best-true-black-amoled-wallpapers-battery-life/) guide.
 - **Pair a hero Lock Screen with a calm blurred Home Screen:** Tap *Customize → Home Screen → Blur* (or pick a low-contrast companion in the same palette from our [Minimalist Wallpapers](/minimal/) or [Dark Mode Wallpapers](/dark/) galleries) so app folders never fight foreground textures.
 - **Carry the palette into StandBy and CarPlay:** Match your bedside clock look with our [iPhone StandBy Wallpaper Guide](/guides/iphone-standby-wallpaper/) and your dashboard screen via our [CarPlay & Android Auto Wallpaper Guide](/guides/carplay-android-auto-wallpaper/).
 

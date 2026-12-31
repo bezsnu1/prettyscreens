@@ -132,7 +132,6 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
     relatedLinks: [
       { href: '/tools/multi-monitor-cropper/', label: 'Custom Multi-Monitor Studio' },
       { href: '/tools/dual-monitor-splitter/', label: 'Core Dual-Monitor Splitter' },
-      { href: '/guides/mixed-horizontal-vertical-monitor-wallpaper-windows-11/', label: 'Mixed Horizontal + Vertical (Win 11)' },
       { href: '/guides/match-dual-vertical-horizontal-monitor-wallpapers/', label: 'Vertical + Horizontal Matching Guide' },
       { href: '/guides/vertical-portrait-monitor-wallpapers/', label: 'Vertical Monitor Guide' },
       { href: '/guides/3440x1440-vs-3840x1600-ultrawide-wallpaper-comparison/', label: '3440×1440 vs 3840×1600 Guide' },
@@ -184,7 +183,6 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
     ],
     relatedLinks: [
       { href: '/tools/multi-monitor-cropper/', label: 'Custom Multi-Monitor Studio' },
-      { href: '/guides/mixed-resolution-bezel-wallpaper-setup-macos/', label: 'Mixed-Resolution macOS Guide' },
       { href: '/guides/macos-dual-monitor-span-wallpaper-fix/', label: 'macOS Dual-Monitor Span Fix' },
       { href: '/guides/minimalist-desk-setup-wallpaper-matching/', label: 'Minimalist Desk Matching Guide' },
       { href: '/devices/macbook-pro/', label: 'MacBook Pro 14" & 16" Hub' },

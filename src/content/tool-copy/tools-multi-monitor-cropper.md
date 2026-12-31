@@ -73,6 +73,6 @@ faqs:
 
 ## Learn how to apply mixed-monitor wallpapers cleanly
 
-- [Mixed Horizontal + Vertical Monitor Wallpaper Setup on Windows 11](/guides/mixed-horizontal-vertical-monitor-wallpaper-windows-11/) — align mismatched heights, avoid Span distortion, and assign per-monitor slices cleanly.
-- [Mixed-Resolution & Bezel Wallpaper Setup on macOS](/guides/mixed-resolution-bezel-wallpaper-setup-macos/) — handle Retina HiDPI scaling, Menu Bar and Dock margins, and per-display Spaces on Sonoma and Sequoia.
+- [Match Dual Vertical & Horizontal Monitor Wallpapers](/guides/match-dual-vertical-horizontal-monitor-wallpapers/) — align mismatched heights, avoid Windows 11 Span distortion, and assign per-monitor slices cleanly.
+- [macOS Dual-Monitor Span Fix (Sonoma & Sequoia)](/guides/macos-dual-monitor-span-wallpaper-fix/) — handle Retina HiDPI scaling, Menu Bar and Dock margins, and per-display Spaces on Sonoma and Sequoia.
 - [Dual-Monitor & Triple-Monitor Setup Guides](/guides/dual-monitor/) — deeper reference for standard two- and three-screen rigs.

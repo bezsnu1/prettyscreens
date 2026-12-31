@@ -41,9 +41,9 @@ Branch bazowy: `origin/wip-sync` → nowy branch **`ag-custom-cropper-tool`** (b
 
 Oba poradniki wpisane do kolekcji `src/content/guides/` i zarejestrowane z deterministycznymi datami w [`src/data/guide-dates.json`](src/data/guide-dates.json):
 
-1. **`/guides/mixed-horizontal-vertical-monitor-wallpaper-windows-11/`** ([`mixed-horizontal-vertical-monitor-wallpaper-windows-11.md`](src/content/guides/mixed-horizontal-vertical-monitor-wallpaper-windows-11.md), `order: 90`, `llmsOrder: 42`):
+1. **`/guides/match-dual-vertical-horizontal-monitor-wallpapers/`** ([`match-dual-vertical-horizontal-monitor-wallpapers.md`](src/content/guides/match-dual-vertical-horizontal-monitor-wallpapers.md), scalony z wariantem Windows 11 w `DEC-05`):
    - Rozwiązuje zniekształcenia trybu Span w Windows 11 przy łączeniu ekranu poziomego (`1440p`/`4K`) z pionowym (`1080×1920`), pokazuje przeliczanie bezela z mm na piksele, wyrównanie diagramu Display Settings i przypisywanie wycinków *Set for monitor 1/2/3* w trybie Fill.
-2. **`/guides/mixed-resolution-bezel-wallpaper-setup-macos/`** ([`mixed-resolution-bezel-wallpaper-setup-macos.md`](src/content/guides/mixed-resolution-bezel-wallpaper-setup-macos.md), `order: 91`, `llmsOrder: 43`):
+2. **`/guides/macos-dual-monitor-span-wallpaper-fix/`** ([`macos-dual-monitor-span-wallpaper-fix.md`](src/content/guides/macos-dual-monitor-span-wallpaper-fix.md), scalony z wariantem mixed-resolution w `DEC-05`):
    - Rozwiązuje mieszane stanowiska na macOS Sonoma/Sequoia (natywne fizyczne piksele Retina HiDPI np. `3024×1964` + zewnętrzny `4K` / pionowy ekran), unikanie kolizji z Menu Bar/Dock, wyłączenie *Show on all Spaces* i dopasowanie linii horyzontu w *Displays → Arrange*.
 
 ---
@@ -142,8 +142,8 @@ Kontynuacja na branchu **`ag-custom-cropper-tool`** (100% client-side, zero sekr
 Wszystkie 3 poradniki generują automatycznie JSON-LD `BreadcrumbList`, `Article` oraz `FAQPage` przez [`src/pages/guides/[slug].astro`](src/pages/guides/%5Bslug%5D.astro) i mają deterministyczne daty w [`src/data/guide-dates.json`](src/data/guide-dates.json):
 
 1. **`/guides/best-wallpaper-resolution-27-inch-1440p-vs-4k-monitors/`** ([`best-wallpaper-resolution-27-inch-1440p-vs-4k-monitors.md`](src/content/guides/best-wallpaper-resolution-27-inch-1440p-vs-4k-monitors.md), `order: 92`, `llmsOrder: 44`) — porównanie `108.8 PPI` vs `163.2 PPI`, odległość Retina (`31.6"` vs `21.1"`), pułapka skalowania Windows `150%` i macOS `5K` framebuffer.
-2. **`/guides/prevent-oled-monitor-burn-in-dark-wallpapers/`** ([`prevent-oled-monitor-burn-in-dark-wallpapers.md`](src/content/guides/prevent-oled-monitor-burn-in-dark-wallpapers.md), `order: 93`, `llmsOrder: 45`) — ochrona desktopowych monitorów QD-OLED i WOLED (APL, realna czerń `#000000`, harmonogramy Day/Night, ukrywanie paska zadań i ikon, limity SDR w HDR).
-3. **`/guides/matching-dual-monitor-wallpapers-different-resolutions/`** ([`matching-dual-monitor-wallpapers-different-resolutions.md`](src/content/guides/matching-dual-monitor-wallpapers-different-resolutions.md), `order: 94`, `llmsOrder: 46`) — rozwiązywanie skoku gęstości PPI (`4K + 1440p` = `1.5×`, `34" Ultrawide + 27" 1440p` = `1.01×`, laptop Retina + monitor zewnętrzny) metodą wycinków z Multi-Monitor Studio i par komplementarnych z Desk RGB Matcher.
+2. **`/guides/oled-burn-in/`** ([`oled-burn-in.md`](src/content/guides/oled-burn-in.md), scalony w `DEC-05`) — ochrona desktopowych monitorów QD-OLED i WOLED (APL, realna czerń `#000000`, harmonogramy Day/Night, ukrywanie paska zadań i ikon, limity SDR w HDR).
+3. **`/guides/dual-monitor/`** ([`dual-monitor.md`](src/content/guides/dual-monitor.md), scalony w `DEC-05`) — rozwiązywanie skoku gęstości PPI (`4K + 1440p` = `1.5×`, `34" Ultrawide + 27" 1440p` = `1.01×`, laptop Retina + monitor zewnętrzny) metodą wycinków z Multi-Monitor Studio i par komplementarnych z Desk RGB Matcher.
 
 ---
 

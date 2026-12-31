@@ -238,8 +238,8 @@ test('Monitor PPI Finder, ?w=&h= Multi-Monitor bridge, and 3 hardware SEO guides
   const guideDates = JSON.parse(read('src/data/guide-dates.json'));
   for (const slug of [
     'best-wallpaper-resolution-27-inch-1440p-vs-4k-monitors',
-    'prevent-oled-monitor-burn-in-dark-wallpapers',
-    'matching-dual-monitor-wallpapers-different-resolutions',
+    'oled-burn-in',
+    'dual-monitor',
   ]) {
     const md = read(`src/content/guides/${slug}.md`);
     assert.ok(md.includes('faqs:'), `${slug} missing FAQs for FAQPage JSON-LD`);
