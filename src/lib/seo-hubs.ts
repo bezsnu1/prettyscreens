@@ -2237,7 +2237,7 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
     faqs: [
       {
         q: 'What wallpaper resolution fits Samsung Galaxy Tab S9, S10+, and S10 Ultra?',
-        a: 'Galaxy Tab S-series models use 16:10 panels ranging from 2560x1600 up to 2960x1848 on the 14.6-inch Ultra. Downloading a native 3840x2160 (4K) landscape wallpaper gives ample pixel headroom in both landscape mode and vertical rotation without upscaling softness.',
+        a: 'The Galaxy Tab S9 is 2560x1600, the S9+ and S10+ are 2800x1752, and the S9 Ultra and S10 Ultra are 2960x1848. The Tab S9 FE is smaller, at 2304x1440. In landscape, a 3840x2160 file fills any of these screens without enlarging and loses about 10% of its width. In portrait, filling the screen uses only about the middle 35% of that file and enlarges it, so choose a centered subject.',
       },
       {
         q: 'Do pure black AMOLED wallpapers save battery on Samsung Galaxy Tab displays?',

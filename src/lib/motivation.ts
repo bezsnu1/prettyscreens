@@ -27,10 +27,10 @@ export const MOTIVATION_TAG = 'motivation';
 export const THEMES: MotivationTheme[] = [
   {
     slug: 'discipline', name: 'Discipline', tag: 'discipline',
-    title: 'Free Discipline Wallpapers: 4K & Phone Lock Screens',
-    description: 'Download free discipline quote wallpapers for iPhone, Android, and 4K desktop. Clock-safe Stoic & minimal dark lock screens, zero watermarks.',
+    title: 'Discipline Wallpapers for Phone & 4K Desktop (Free)',
+    description: 'Free discipline wallpapers with one short line on a quiet picture. Phone lock screens up to 1440 x 2560, desktop backgrounds in 4K. No sign-up needed.',
     h1: 'Discipline wallpapers',
-    lead: 'One short line about starting, showing up or keeping your word, on a quiet picture.',
+    lead: 'Discipline wallpapers with one short line about starting, showing up or keeping your word. Choose a phone lock screen or a 4K desktop background.',
     intro: [
       'Discipline is rarely dramatic. It is the small, repeated decision to begin when you would rather not, and a lock screen is a good place for a reminder because you see it many times a day. Pick the line that matches the habit you are building, and change it when you stop noticing it.',
       'On phones the words sit around the middle of the screen. On desktop they start at least a tenth of the way in from the left edge, so a column of icons fits beside them.',
