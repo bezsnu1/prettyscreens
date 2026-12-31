@@ -2,8 +2,10 @@
 import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
+import Ps10HubGuide from '../../components/Ps10HubGuide.astro';
 import { getLinkableTagSlugs, tagHref } from '../../lib/theme-pages';
-import { categoryHref, COLOR_META, familyOf, getBrowseWallpapers, img, slugify, titleCase, type ColorFamily } from '../../lib/utils';
+import { categoryHref, COLOR_META, curateOrder, familyOf, getBrowseWallpapers, img, RETIRED, slugify, titleCase, type ColorFamily } from '../../lib/utils';
+import { applyPs10GalleryOrder, getPs10OrderRule } from '../../lib/ps10-hubs';
 import { isTrue4kWallpaper } from '../../lib/wallpaper-predicates.mjs';
 import { buildColorCtrDescription, COLOR_SEO_TITLES, getBuilt4kHubs, getBuiltPhoneHubs } from '../../lib/seo-hubs';
 
@@ -30,6 +32,10 @@ export async function getStaticPaths() {
 }
 
 const { family, items, siblings } = Astro.props;
+const route = `/color/${family}/`;
+const ps10OrderRule = getPs10OrderRule(route);
+const hasCustomOrder = Boolean(ps10OrderRule && !ps10OrderRule.preserveOrder);
+const orderedItems = hasCustomOrder ? applyPs10GalleryOrder(route, curateOrder(items), RETIRED) : items;
 const catCounts = new Map<string, number>();
 for (const wp of items) catCounts.set(wp.data.category, (catCounts.get(wp.data.category) || 0) + 1);
 const topCategories = [...catCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
@@ -84,8 +90,8 @@ const jsonLd = [
     url: pageUrl,
     mainEntity: {
       '@type': 'ItemList',
-      numberOfItems: items.length,
-      itemListElement: items.slice(0, 20).map((w, i) => ({
+      numberOfItems: orderedItems.length,
+      itemListElement: orderedItems.slice(0, 20).map((w, i) => ({
         '@type': 'ListItem',
         position: i + 1,
         url: new URL(`/wallpaper/${w.id}/`, Astro.site).href,
@@ -99,7 +105,7 @@ const jsonLd = [
 <Base
   title={COLOR_SEO_TITLES[family] ?? `${meta.label} Color Wallpapers – 4K & Phone`}
   description={pageDescription}
-  image={items[0] ? img(items[0].data.preview) : undefined}
+  image={orderedItems[0] ? img(orderedItems[0].data.preview) : undefined}
   jsonLd={jsonLd}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -125,7 +131,15 @@ const jsonLd = [
     <a href="/tools/wallpaper-color-palette/">Wallpaper Color Palette Matcher</a>.
   </p>
 
-  <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />
+  <Ps10HubGuide route={route} />
+
+  <Grid
+    items={orderedItems}
+    ranked={hasCustomOrder ? orderedItems.slice(0, 48).map((wp, rank) => ({ wp, rank })) : undefined}
+    filterable={true}
+    order="featured"
+    maxSsrItems={48}
+  />
   <Ad placement="top-banner" />
   {topCategories.length > 1 && (
     <section style="margin-top:2rem;" aria-label={`${meta.label} wallpapers by category`}>

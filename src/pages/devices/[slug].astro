@@ -3,7 +3,9 @@ import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
 import HubFaq from '../../components/HubFaq.astro';
-import { curateOrder, getBrowseWallpapers, img } from '../../lib/utils';
+import Ps10HubGuide from '../../components/Ps10HubGuide.astro';
+import { curateOrder, getBrowseWallpapers, img, RETIRED } from '../../lib/utils';
+import { applyPs10GalleryOrder } from '../../lib/ps10-hubs';
 import { getBuiltDeviceHubs, STATIC_DEVICE_SUMMARIES, type DeviceHubDef } from '../../lib/seo-hubs';
 
 export async function getStaticPaths() {
@@ -18,11 +20,12 @@ export async function getStaticPaths() {
     const rankedItems = hub.priority
       ? [...ordered].sort((a, b) => hub.priority!(b) - hub.priority!(a))
       : ordered;
+    const finalItems = applyPs10GalleryOrder(`/devices/${hub.slug}/`, rankedItems, RETIRED);
     return {
       params: { slug: hub.slug },
       props: {
         hub,
-        items: rankedItems,
+        items: finalItems,
         allDeviceLinks,
       },
     };
@@ -113,6 +116,8 @@ const jsonLd = [
       </li>
     ))}
   </ul>
+
+  <Ps10HubGuide route={`/devices/${hub.slug}/`} />
 
   <Grid items={items} ranked={items.slice(0, 48).map((wp, rank) => ({ wp, rank }))} filterable={true} order="featured" />
 

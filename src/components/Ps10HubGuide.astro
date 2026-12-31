@@ -1,0 +1,150 @@
+---
+import '../styles/ps10-hub.css';
+import { getPs10Guide, resolvePs10Blocks, type Ps10InlineSegment } from '../lib/ps10-hubs';
+import { RETIRED } from '../lib/utils';
+
+interface Props {
+  route: string;
+}
+
+const { route } = Astro.props;
+const guide = getPs10Guide(route);
+const blocks = guide ? resolvePs10Blocks(guide.blocks, RETIRED) : [];
+
+const isStrong = (seg: Ps10InlineSegment): seg is { strong: string } =>
+  typeof seg === 'object' && 'strong' in seg;
+const isLink = (seg: Ps10InlineSegment): seg is { link: { href: string; label: string } } =>
+  typeof seg === 'object' && 'link' in seg;
+---
+{guide && (
+  <section class="ps10-guide prose" aria-labelledby={guide.headingId} data-ps10-guide={guide.path}>
+    <h2 id={guide.headingId}>{guide.heading}</h2>
+    {blocks.map((block) => {
+      if (block.type === 'subheading') {
+        return <h3>{block.text}</h3>;
+      }
+      if (block.type === 'paragraph') {
+        return (
+          <p>
+            {block.segments.map((seg) =>
+              typeof seg === 'string' ? (
+                seg
+              ) : isStrong(seg) ? (
+                <strong>{seg.strong}</strong>
+              ) : isLink(seg) ? (
+                <a href={seg.link.href}>{seg.link.label}</a>
+              ) : null,
+            )}
+          </p>
+        );
+      }
+      if (block.type === 'table') {
+        return (
+          <div class="ps10-table-wrap" role="region" aria-label={block.ariaLabel} tabindex="0">
+            <table class="ps10-table">
+              <thead>
+                <tr>
+                  {block.headers.map((h) => (
+                    <th scope="col">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {block.rows.map((row) => (
+                  <tr>
+                    {row.map((cell) => (
+                      <td>
+                        {cell.map((seg) =>
+                          typeof seg === 'string' ? (
+                            seg
+                          ) : isStrong(seg) ? (
+                            <strong>{seg.strong}</strong>
+                          ) : isLink(seg) ? (
+                            <a href={seg.link.href}>{seg.link.label}</a>
+                          ) : null,
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      }
+      if (block.type === 'links') {
+        return (
+          <ul class="ps10-list">
+            {block.items.map((item) => (
+              <li>
+                <a href={item.href}>{item.label}</a>
+                {item.note && `: ${item.note}`}
+              </li>
+            ))}
+          </ul>
+        );
+      }
+      if (block.type === 'picks') {
+        return (
+          <>
+            {block.heading && <h3>{block.heading}</h3>}
+            {block.lead && (
+              <p>
+                {block.lead.map((seg) =>
+                  typeof seg === 'string' ? (
+                    seg
+                  ) : isStrong(seg) ? (
+                    <strong>{seg.strong}</strong>
+                  ) : isLink(seg) ? (
+                    <a href={seg.link.href}>{seg.link.label}</a>
+                  ) : null,
+                )}
+              </p>
+            )}
+            <ul class="ps10-list">
+              {block.items.map((pick) => (
+                <li>
+                  <a href={`/wallpaper/${pick.slug}/`}>{pick.label}</a>: {pick.note}
+                </li>
+              ))}
+            </ul>
+          </>
+        );
+      }
+      if (block.type === 'inlinePicksParagraph') {
+        return (
+          <p>
+            {block.lead.map((seg) =>
+              typeof seg === 'string' ? (
+                seg
+              ) : isStrong(seg) ? (
+                <strong>{seg.strong}</strong>
+              ) : isLink(seg) ? (
+                <a href={seg.link.href}>{seg.link.label}</a>
+              ) : null,
+            )}
+            {block.picks.length === 1 && (
+              <>
+                {block.singularIntro}
+                <a href={`/wallpaper/${block.picks[0].slug}/`}>{block.picks[0].label}</a>, {block.picks[0].note}.
+              </>
+            )}
+            {block.picks.length >= 2 && (
+              <>
+                {block.pluralIntro}
+                {block.picks.map((pick, idx) => (
+                  <>
+                    {idx > 0 && idx === block.picks.length - 1 ? ', and ' : idx > 0 ? ', ' : ''}
+                    <a href={`/wallpaper/${pick.slug}/`}>{pick.label}</a>, {pick.note}
+                  </>
+                ))}
+                .
+              </>
+            )}
+          </p>
+        );
+      }
+      return null;
+    })}
+  </section>
+)}

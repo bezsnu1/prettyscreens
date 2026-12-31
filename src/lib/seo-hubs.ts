@@ -2219,15 +2219,15 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
     slug: 'samsung-tablet',
     group: 'phones-tablets',
     name: 'Samsung Galaxy Tab',
-    resolutionBadge: '2960×1848 / 4K · 16:10 AMOLED',
-    countSuffix: 'Galaxy Tab AMOLED picks',
+    resolutionBadge: 'Up to 2960×1848 · 16:10',
+    countSuffix: 'Galaxy Tab picks',
     parentBreadcrumb: { href: '/devices/', label: 'Devices' },
-    h1: 'Samsung Galaxy Tab Wallpapers (Tab S9, S10 & 16:10 AMOLED)',
+    h1: 'Samsung Galaxy Tab Wallpapers (Tab S9 to S12, 16:10)',
     seoTitle: 'Free Samsung Tablet Wallpapers: Galaxy Tab 4K & OLED',
     seoDescription: (n) =>
       `Download ${n} free Samsung Galaxy Tab wallpapers in crisp 4K and pure-black AMOLED. Sized cleanly for 16:10 landscape, portrait rotation, and DeX.`,
     intro:
-      'Samsung Galaxy Tab S9, S10, and Ultra tablets feature wide 16:10 Dynamic AMOLED 2X panels up to 2960×1848 pixels that rotate constantly between landscape DeX work and vertical reading. Every wallpaper here is verified sharp in native 4K or high-resolution dark AMOLED so deep blacks switch off OLED subpixels, save tablet battery, and keep One UI widgets and the taskbar dock clearly legible.',
+      'Most Samsung Galaxy Tab screens have a wide 16:10 shape, up to 2960×1848 pixels on the Ultra models. The Tab S9, S9+, S10+, S11, S12+, and all Ultra models since the S9 have AMOLED screens, where pure black pixels emit no light. The FE models and the Tab S10 Lite have LCD screens, so a black wallpaper is a matter of taste there. Every wallpaper on this page is a landscape file at least 3840 pixels wide.',
     tipsHeading: 'Optimize wallpapers for Galaxy Tab rotation & Samsung DeX',
     tipsLead:
       'Keep your home screen crisp across portrait rotation, split-screen multitasking, and external monitor DeX sessions.',
@@ -2244,7 +2244,7 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
       },
       {
         q: 'Do pure black AMOLED wallpapers save battery on Samsung Galaxy Tab displays?',
-        a: 'Yes. Galaxy Tab S-series AMOLED panels illuminate each pixel individually, so pure #000000 black pixels turn completely off. Pairing dark AMOLED wallpapers with One UI Dark Mode cuts screen power draw during reading and note-taking.',
+        a: 'It depends on the model. The Tab S9, S9+, S10+, S11, S12+, and all Ultra models since the S9 have AMOLED screens, where pure black pixels emit no light, so a dark wallpaper can use less screen power. The Tab S9 FE, S9 FE+, S10 FE, S10 FE+, and S10 Lite have LCD screens with a backlight, so do not expect a battery gain from a black wallpaper there.',
       },
       {
         q: 'Can I use a separate wallpaper for Samsung DeX on an external monitor?',

@@ -2,8 +2,10 @@
 import Base from '../../layouts/Base.astro';
 import Grid from '../../components/Grid.astro';
 import Ad from '../../components/Ad.astro';
-import { categoryHref, COLOR_META, familyOf, getBrowseWallpapers, img, titleCase } from '../../lib/utils';
+import Ps10HubGuide from '../../components/Ps10HubGuide.astro';
+import { categoryHref, COLOR_META, familyOf, getBrowseWallpapers, img, RETIRED, titleCase } from '../../lib/utils';
 import { builtResolutions, type Resolution } from '../../lib/resolutions';
+import { applyPs10GalleryOrder } from '../../lib/ps10-hubs';
 import { browsedSizeOption } from '../../lib/browsed-size';
 
 export async function getStaticPaths() {
@@ -12,11 +14,13 @@ export async function getStaticPaths() {
   return built.map(({ r, items }) => ({ params: { size: r.slug }, props: { r, items, builtList } }));
 }
 
-const { r, items, builtList } = Astro.props as {
+const { r, items: baseItems, builtList } = Astro.props as {
   r: Resolution;
   items: Awaited<ReturnType<typeof getBrowseWallpapers>>;
   builtList: Resolution[];
 };
+const route = `/resolution/${r.slug}/`;
+const items = applyPs10GalleryOrder(route, baseItems, RETIRED);
 const dims = `${r.width}×${r.height}`;
 const pageUrl = new URL(`/resolution/${r.slug}/`, Astro.site).href;
 const hubUrl = new URL('/resolution/', Astro.site).href;
@@ -115,6 +119,8 @@ const jsonLd = [
       Do you have an upright monitor next to a level one? The <a href="/tools/vertical-horizontal-wallpaper-splitter/">vertical and horizontal splitter</a> runs one picture across both. These files also suit the wide cover screen of a Galaxy Z Fold8, which crops less from a 9:16 picture than from a tall phone wallpaper. See <a href="/foldable/">foldable phone wallpapers</a> for its other screens.
     </p>
   )}
+
+  <Ps10HubGuide route={route} />
 
   <Grid items={items} ranked={items.slice(0, 48).map((wp, rank) => ({ wp, rank }))} filterable={true} order="featured" />
 

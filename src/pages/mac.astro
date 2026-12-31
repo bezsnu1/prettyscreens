@@ -2,10 +2,13 @@
 import Base from '../layouts/Base.astro';
 import Grid from '../components/Grid.astro';
 import Ad from '../components/Ad.astro';
-import { getBrowseWallpapers, img } from '../lib/utils';
+import Ps10HubGuide from '../components/Ps10HubGuide.astro';
+import { curateOrder, getBrowseWallpapers, img, RETIRED } from '../lib/utils';
+import { applyPs10GalleryOrder } from '../lib/ps10-hubs';
 
 const all = await getBrowseWallpapers();
-const items = all.filter((w) => w.data.orientation === 'landscape' && w.data.width >= 3000);
+const rawItems = all.filter((w) => w.data.orientation === 'landscape' && w.data.width >= 3000);
+const items = applyPs10GalleryOrder('/mac/', curateOrder(rawItems), RETIRED);
 
 const jsonLd = [
   {
@@ -52,6 +55,8 @@ const jsonLd = [
     {items.length} widescreen 4K backgrounds for MacBook, iMac 4.5K, and Apple Studio Display. Crisp gradients without banding, balanced for the macOS menu bar and Dock. See our <a href="/guides/macos/">macOS wallpaper guide</a>. Notch model? Read <a href="/guides/mac-menu-bar-notch-wallpaper/">menu bar and notch tips</a>.
   </p>
 
-  <Grid items={items} filterable={true} order="featured" maxSsrItems={48} />
+  <Ps10HubGuide route="/mac/" />
+
+  <Grid items={items} ranked={items.slice(0, 48).map((wp, rank) => ({ wp, rank }))} filterable={true} order="featured" maxSsrItems={48} />
   <Ad placement="top-banner" />
 </Base>

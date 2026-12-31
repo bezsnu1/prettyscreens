@@ -53,7 +53,7 @@ export const RESOLUTIONS: Resolution[] = [
       'Download free sharp 2560x1440 (QHD 1440p, 16:9) desktop wallpapers for 27-inch and 32-inch gaming and work monitors. Checked at 100% zoom, no watermarks.',
     devices: '27-inch QHD monitors and gaming displays',
     intro:
-      '2560×1440 (QHD) is the sweet spot for 27-inch monitors and high-refresh gaming screens. At this density a 1080p image looks soft, so we only list 16:9 wallpapers with a native 2560×1440 file or larger. Download the QHD size for an exact match, or the 4K file if you also use display scaling.',
+      '2560×1440 (QHD) is the sweet spot for 27-inch monitors and high-refresh gaming screens. At this density a 1080p image looks soft, so we only list 16:9 wallpapers with a native 2560×1440 file or larger. Download the QHD size for an exact match, or the 4K file if the same wallpaper also goes on a 4K screen.',
     guide: { href: '/guides/1440p-qhd-27-inch-monitor-wallpaper/', label: '2560×1440 (QHD) 27-inch monitor wallpaper guide' },
   },
   {
@@ -93,9 +93,9 @@ export const RESOLUTIONS: Resolution[] = [
     seoTitle: 'Free 2560x1600 Wallpapers: 16:10 Laptop Screens',
     seoDescription:
       'Free 2560x1600 (WQXGA, 16:10) wallpapers for gaming and work laptops and 11-inch tablets. Cut from 4K files to your exact size, with no watermark.',
-    devices: 'gaming laptops, 16-inch work laptops and 11-inch tablets',
+    devices: '16:10 laptops and tablets held sideways',
     intro:
-      '2560×1600 is the 16:10 version of QHD. You find it on many gaming laptops, on 16-inch work laptops, and on 11-inch Android tablets held sideways. A normal 2560×1440 wallpaper is 160 pixels too short here, so the system has to enlarge it. Every picture below has a 4K original, which leaves enough pixels to cut a true 2560×1600 file without enlarging anything. Night scenes and space come first.',
+      '2560×1600 is the 16:10 version of QHD. You find it on some laptops and on tablets such as the Galaxy Tab S9 and S11 and the Redmi Pad Pro, held sideways. A normal 2560×1440 wallpaper is 160 pixels too short here, so the system has to enlarge it. Every picture below has a 4K original, which leaves enough pixels to cut a true 2560×1600 file without enlarging anything.',
     guide: { href: '/guides/wallpaper-zoomed-or-cropped/', label: 'Why a wallpaper looks zoomed or cropped' },
     minMatches: 12,
     cutFromWide: true,
@@ -329,7 +329,7 @@ export const RESOLUTIONS: Resolution[] = [
       'Download free 1080x2400 (20:9 FHD+) fullscreen mobile wallpapers for Samsung Galaxy, Pixel, and Android phones. Instant save, no watermarks.',
     devices: 'Pixel 7 and 8, Galaxy S21 and many mid-range Android phones',
     intro:
-      '1080×2400 (FHD+, 20:9) is a common Android resolution, used by the Pixel 7, 7a, 8 and 8a, the Galaxy S21 and S21+, and many mid-range phones. Two close sizes work with the same files: 1080×2340 on recent Galaxy A phones and 1080×2424 on the Pixel 9 and 10. The wallpapers below are 19.5:9 portraits, so a 20:9 screen trims only a thin strip from the sides and shows no black bars.',
+      '1080×2400 (FHD+, 20:9) is a common Android size, used by the Pixel 7, 7a, 8 and 8a, the Galaxy S21 and S21+, and many mid-range phones. Two close sizes work with the same files: 1080×2340 on the Galaxy S22 to S26 and recent Galaxy A phones, and 1080×2424 on the Pixel 9, 10 and 11. The wallpapers below are 19.5:9 portraits, so a 20:9 screen trims only a thin strip from the sides and shows no black bars.',
     guide: { href: '/guides/android/', label: 'How to set a wallpaper on Android' },
   },
   {
