@@ -185,7 +185,7 @@ export function openSetup(src: Source, button: HTMLButtonElement, box: HTMLEleme
     inspect = false,
     timer = 0;
   const dlg = document.createElement('dialog');
-  dlg.dataset.setup = '';
+  dlg.dataset.liveSetup = '';
   dlg.setAttribute('aria-labelledby', 'setup-title');
   dlg.innerHTML =
     '<header><h2 id="setup-title">Live Setup Preview</h2><button autofocus>Close</button></header><section><div class="ls-switch"></div><figure role="img"><canvas aria-hidden="true"></canvas></figure><div class="ls-seam"><button>Inspect seam</button></div><div class="ls-panel"></div></section>';
@@ -411,11 +411,11 @@ export function openSetup(src: Source, button: HTMLButtonElement, box: HTMLEleme
       min: number,
       max: number,
     ) {
-      const l = document.createElement('label');
+      const l = document.createElement('div');
       const factor = k === 'dim' ? 1 : 100;
       const value = Math.round(s[k] * factor);
       l.innerHTML =
-        label +
+        '<label for="ls-range-' + k + '">' + label + '</label>' +
         ' <output>' +
         value +
         '%</output><input name="' +
@@ -428,6 +428,7 @@ export function openSetup(src: Source, button: HTMLButtonElement, box: HTMLEleme
         value +
         '">';
       const input = l.querySelector('input')!;
+      input.id = 'ls-range-' + k;
       input.oninput = () => {
         s[k] = input.valueAsNumber / factor;
         l.querySelector('output')!.value = input.value + '%';
@@ -526,7 +527,7 @@ export function openSetup(src: Source, button: HTMLButtonElement, box: HTMLEleme
         close.focus();
       }
     }
-    if (/^(f|d|s|Arrow.*|\?)$/i.test(e.key)) e.stopImmediatePropagation();
+    if (/^([fsdr?\/]|Arrow.*)$/i.test(e.key)) e.stopImmediatePropagation();
   };
   canvas.onpointerdown = (e) => {
     if (!e.isPrimary || e.button !== 0 || canvas.style.cursor !== 'grab') return;

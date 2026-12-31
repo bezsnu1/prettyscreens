@@ -68,3 +68,25 @@ test('isolated opt-in, no photo requests, storage, navigation or changes to host
   assert.match(read('components/SetupEntry.astro'), /!source.allowed\(v\)/);
   assert.doesNotMatch(read('layouts/Base.astro') + read('styles/fold.css'), /live-setup|SetupEntry/);
 });
+
+test('each Live slider has an explicit label independent of its output', () => {
+  const script = readFileSync('src/scripts/live-setup.ts', 'utf8');
+  assert.ok(script.includes(`'<label for="ls-range-' + k + '">' + label + '</label>'`));
+  assert.ok(script.includes("input.id = 'ls-range-' + k"));
+  for (const [key, name] of Object.entries({
+    dim: 'Dim clock area', zoom: 'Zoom', x: 'Position X', y: 'Position Y',
+  })) assert.ok(script.includes(`'${key}', '${name}'`));
+});
+
+test('both pending and open Live intercept page shortcuts without swallowing Tab or Enter', () => {
+  for (const path of ['components/SetupEntry.astro', 'scripts/live-setup.ts']) {
+    const script = readFileSync('src/' + path, 'utf8');
+    assert.match(script, /window\.addEventListener\('keydown',\s*keys,\s*true\)/);
+    assert.match(script, /window\.removeEventListener\('keydown',\s*keys,\s*true\)/);
+    const [, pattern] = script.match(/\/(\^.+?\$)\/i\.test\(e.key\)\)\s*e.stopImmediatePropagation/);
+    const guard = new RegExp(pattern, 'i');
+    for (const key of ['f', 'S', 'D', 'r', '/', '?', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown'])
+      assert.ok(guard.test(key), path + ' ' + key);
+    for (const key of ['Tab', 'Enter', ' ']) assert.ok(!guard.test(key));
+  }
+});

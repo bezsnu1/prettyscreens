@@ -1,4 +1,4 @@
-dialog[data-setup] {
+dialog[data-live-setup] {
   --fg: #151619;
   --muted: #565963;
   --surface: #fff;
@@ -21,12 +21,13 @@ dialog[data-setup] {
   border: 0;
   overscroll-behavior: contain;
   font:
-    550 14px/1.35 'Inter Variable',
+    550 .875rem/1.35 'Inter Variable',
     system-ui;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+  white-space: normal;
 }
-dialog[data-setup][data-appearance='Dark'] {
+dialog[data-live-setup][data-appearance='Dark'] {
   color-scheme: dark;
   --fg: #f6f7fa;
   --muted: #b1b5be;
@@ -37,17 +38,17 @@ dialog[data-setup][data-appearance='Dark'] {
   --focus: #81baff;
   --wall: linear-gradient(140deg, #45474c, #191a1c, #101113);
 }
-dialog[data-setup]::backdrop {
+dialog[data-live-setup]::backdrop {
   background: #070910a8;
   backdrop-filter: blur(8px);
 }
-dialog[data-setup] * {
+dialog[data-live-setup] * {
   min-width: 0;
   box-sizing: border-box;
   transition: none;
   animation: none;
 }
-dialog[data-setup] header {
+dialog[data-live-setup] header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -59,21 +60,21 @@ dialog[data-setup] header {
   padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
   border-bottom: 1px solid var(--line);
 }
-dialog[data-setup] h2 {
+dialog[data-live-setup] h2 {
   color: inherit;
   font:
-    650 19px/24px 'Inter Variable',
+    650 1.1875rem/1.26 'Inter Variable',
     system-ui;
   margin: 0;
 }
-dialog[data-setup] section {
+dialog[data-live-setup] section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 12px max(12px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom))
     max(12px, env(safe-area-inset-left));
 }
-dialog[data-setup] figure {
+dialog[data-live-setup] figure {
   grid-area: 2/1;
   margin: 0;
   height: clamp(230px, 42.7dvh, 346px);
@@ -82,44 +83,46 @@ dialog[data-setup] figure {
   overflow: clip;
   align-self: start;
 }
-dialog[data-setup] canvas {
+dialog[data-live-setup] canvas {
   display: block;
   width: 100%;
   max-height: 100%;
 }
-dialog[data-setup] .ls-seam {
+dialog[data-live-setup] .ls-seam {
   grid-area: 2/1;
+  max-width: 100%;
   align-self: end;
   justify-self: center;
   padding-bottom: 12px;
   z-index: 1;
 }
-dialog[data-setup] .ls-seam button {
+dialog[data-live-setup] .ls-seam button {
   background: var(--surface);
   box-shadow: 0 2px 8px #0002;
 }
-dialog[data-setup] .ls-panel {
+dialog[data-live-setup] .ls-panel {
   display: flex;
   flex-direction: column;
+  max-width: 100%;
   gap: 8px;
   padding: 4px;
   grid-area: 3/1;
 }
-dialog[data-setup] h3 {
+dialog[data-live-setup] h3 {
   margin: 0;
   color: inherit;
   font:
-    650 16px/21px 'Inter Variable',
+    650 1rem/1.3125 'Inter Variable',
     system-ui;
 }
-dialog[data-setup] :is(p, small) {
+dialog[data-live-setup] :is(p, small) {
   color: var(--muted);
   font:
-    500 13px/18px 'Inter Variable',
+    500 .8125rem/1.39 'Inter Variable',
     system-ui;
   margin: 0;
 }
-dialog[data-setup] :is(button, select) {
+dialog[data-live-setup] :is(button, select) {
   min-height: 44px;
   min-width: 44px;
   max-width: 100%;
@@ -129,9 +132,11 @@ dialog[data-setup] :is(button, select) {
   border: 1px solid transparent;
   padding: 6px 12px;
   font: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
-dialog[data-setup] button[aria-pressed]::before {
+dialog[data-live-setup] button[aria-pressed]::before {
   content: '';
   display: inline-block;
   vertical-align: middle;
@@ -141,89 +146,94 @@ dialog[data-setup] button[aria-pressed]::before {
   border-radius: 5px;
   margin-right: 8px;
 }
-dialog[data-setup] button[aria-pressed='true']::before {
+dialog[data-live-setup] button[aria-pressed='true']::before {
   background: var(--focus);
   box-shadow: inset 0 0 0 2px var(--rail);
 }
-dialog[data-setup] fieldset {
+dialog[data-live-setup] fieldset {
   display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  min-inline-size: 0;
   border: 0;
   border-radius: 14px;
   background: var(--rail);
   padding: 3px;
   margin: 0;
 }
-dialog[data-setup] legend,
-dialog[data-setup] input[type='radio'] {
+dialog[data-live-setup] legend,
+dialog[data-live-setup] input[type='radio'] {
   position: absolute;
+  overflow: hidden;
   clip-path: inset(50%);
   width: 1px;
   height: 1px;
 }
-dialog[data-setup] fieldset label {
-  flex: 1;
+dialog[data-live-setup] fieldset label {
+  flex: 1 1 auto;
+  min-width: 44px;
   display: grid;
   cursor: pointer;
 }
-dialog[data-setup] fieldset span {
+dialog[data-live-setup] fieldset span {
   display: grid;
   place-items: center;
   min-height: 44px;
   border-radius: 11px;
   padding: 4px;
 }
-dialog[data-setup] input:checked + span {
+dialog[data-live-setup] input:checked + span {
   background: var(--pick);
   box-shadow:
     0 1px 3px #0002,
     inset 0 -2px var(--focus);
   font-weight: 680;
 }
-dialog[data-setup] :is(button, select, input):focus-visible,
-dialog[data-setup] input:focus-visible + span {
+dialog[data-live-setup] :is(button, select, input):focus-visible,
+dialog[data-live-setup] input:focus-visible + span {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
-dialog[data-setup] input[type='range'] {
+dialog[data-live-setup] input[type='range'] {
   display: block;
   height: 44px;
   width: 100%;
   accent-color: var(--focus);
   margin: 0;
 }
-dialog[data-setup] output {
+dialog[data-live-setup] output {
   float: right;
 }
 @media (max-width: 359px) {
-  dialog[data-setup] figure {
+  dialog[data-live-setup] figure {
     height: clamp(230px, 42.7dvh, 260px);
   }
-  dialog[data-setup] section {
+  dialog[data-live-setup] section {
     gap: 9px;
   }
-  dialog[data-setup] h2 {
-    font-size: 17px;
+  dialog[data-live-setup] h2 {
+    font-size: 1.0625rem;
   }
 }
 @media (min-width: 600px) {
-  dialog[data-setup] figure {
+  dialog[data-live-setup] figure {
     height: clamp(230px, 42.7dvh, 520px);
   }
 }
 @media (min-width: 1024px) {
-  dialog[data-setup] {
+  dialog[data-live-setup] {
     width: min(94vw, 1200px);
     height: min(92dvh, 792px);
     border-radius: 26px;
   }
-  dialog[data-setup] header {
-    height: 76px;
+  dialog[data-live-setup] header {
+    min-height: 76px;
     padding: 16px 24px;
   }
-  dialog[data-setup] h2 {
-    font-size: 23px;
+  dialog[data-live-setup] h2 {
+    font-size: 1.4375rem;
   }
-  dialog[data-setup] section {
+  dialog[data-live-setup] section {
     grid-template-columns: minmax(0, 1fr) 280px;
     grid-template-rows: auto minmax(0, 1fr);
     padding: 24px;
@@ -231,22 +241,22 @@ dialog[data-setup] output {
     height: calc(100% - 76px);
     min-height: 340px;
   }
-  dialog[data-setup] figure,
-  dialog[data-setup] .ls-seam {
+  dialog[data-live-setup] figure,
+  dialog[data-live-setup] .ls-seam {
     grid-area: 1/1/3/2;
   }
-  dialog[data-setup] figure {
+  dialog[data-live-setup] figure {
     height: 100%;
   }
-  dialog[data-setup] .ls-switch {
+  dialog[data-live-setup] .ls-switch {
     grid-area: 1/2;
   }
-  dialog[data-setup] .ls-panel {
+  dialog[data-live-setup] .ls-panel {
     grid-area: 2/2;
     overflow: auto;
     padding: 6px;
   }
-  dialog[data-setup] .ls-panel > * {
+  dialog[data-live-setup] .ls-panel > * {
     flex-shrink: 0;
   }
 }

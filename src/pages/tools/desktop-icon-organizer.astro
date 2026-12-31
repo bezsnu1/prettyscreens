@@ -242,6 +242,7 @@ const jsonLd = [
       let theme: ThemeId = 'minimal-dark';
       let outW = 3840;
       let outH = 2160;
+      const localUploads = new WeakSet<HTMLImageElement>();
       let bgImg: HTMLImageElement | null = null;
       let activeSampleSlug: string | null = null;
       let loadSeq = 0;
@@ -381,7 +382,7 @@ const jsonLd = [
         new CustomEvent('setup-source', {
           detail: {
             load: () => import('../../scripts/live-setup'),
-            read: () => ({ image: pendingImg ? null : bgImg, kind: 'organizer', w: outW, h: outH }),
+            read: () => ({ image: pendingImg ? null : bgImg, localUpload: !pendingImg && !!bgImg && localUploads.has(bgImg), kind: 'organizer', w: outW, h: outH }),
             allowed: (slug: string) => samples.some((s) => s.slug === slug),
           },
         }),
@@ -447,6 +448,7 @@ const jsonLd = [
           }
           if (isLocal) urlManager.commit(safeSrc, 'upload');
           else urlManager.revokeSlot('upload');
+          if (isLocal) localUploads.add(im);
           bgImg = im;
           activeSampleSlug = isLocal ? null : sampleSlug;
           syncPickerPressed();

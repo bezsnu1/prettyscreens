@@ -248,7 +248,7 @@ if (currentSlug) {
 const hasOpenModal = () => Boolean(document.querySelector('.shortcuts-backdrop:not([hidden])'));
 
 document.addEventListener('keydown', (e) => {
-  if (document.querySelector('dialog[data-setup]')) return;
+  if (document.querySelector('dialog[data-live-setup]')) return;
   if (e.key === 'Escape') closeLightbox();
   const tag = document.activeElement?.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
