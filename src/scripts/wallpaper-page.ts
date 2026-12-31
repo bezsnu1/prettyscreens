@@ -87,9 +87,9 @@ setInterval(updateClock, 60000);
 
 const frame = document.getElementById('wp-preview-frame');
 const phoneSubtoggle = document.getElementById('phone-subtoggle');
-const phoneViewBtns = document.querySelectorAll<HTMLButtonElement>('[data-phone-view]');
+const phoneViewBtns = document.querySelectorAll<HTMLButtonElement>('button[data-phone-view]');
 const desktopSubtoggle = document.getElementById('desktop-subtoggle');
-const desktopOsBtns = document.querySelectorAll<HTMLButtonElement>('[data-desktop-os]');
+const desktopOsBtns = document.querySelectorAll<HTMLButtonElement>('button[data-desktop-os]');
 const tabs = document.querySelectorAll<HTMLButtonElement>('.preview-tab');
 const zoomBtn = document.getElementById('wp-zoom-btn');
 const origW = Number(frame?.getAttribute('data-orig-w') || 0);
@@ -178,7 +178,9 @@ const closeBtn = document.getElementById('close-lightbox');
 let lbLastFocus: HTMLElement | null = null;
 let syncStickyBar: () => void = () => {};
 
+let priorOverflow = '';
 const openLightbox = () => {
+  priorOverflow = document.body.style.overflow;
   if (!lightbox) return;
   lbLastFocus = document.activeElement as HTMLElement | null;
   lightbox.hidden = false;
@@ -190,11 +192,11 @@ const openLightbox = () => {
 const closeLightbox = (restoreFocus = true) => {
   if (!lightbox || lightbox.hidden) return;
   lightbox.hidden = true;
-  document.body.style.overflow = '';
+  document.body.style.overflow = priorOverflow;
   syncStickyBar();
   const target = lbLastFocus && document.contains(lbLastFocus) ? lbLastFocus : openBtn;
   lbLastFocus = null;
-  if (restoreFocus && target && typeof target.focus === 'function') target.focus();
+  if (restoreFocus && target && typeof target.focus === 'function') target.focus({ preventScroll: true });
 };
 
 openBtn?.addEventListener('click', openLightbox);
@@ -246,6 +248,7 @@ if (currentSlug) {
 const hasOpenModal = () => Boolean(document.querySelector('.shortcuts-backdrop:not([hidden])'));
 
 document.addEventListener('keydown', (e) => {
+  if (document.querySelector('dialog[data-setup]')) return;
   if (e.key === 'Escape') closeLightbox();
   const tag = document.activeElement?.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -1308,3 +1311,23 @@ if (recSec && recGrid) {
     }
   } catch {}
 }
+
+const setupEntry = document.querySelector('[data-setup-entry]');
+setupEntry?.dispatchEvent(
+  new CustomEvent('setup-source', {
+    detail: {
+      load: () => import('./live-setup'),
+      read: () => ({
+        image: mainImg,
+        title: mainImg?.alt,
+        mode: frame?.dataset.mode,
+        os: frame?.dataset.desktopOs,
+        w: origW,
+        h: origH,
+        aspect: frame?.style.getPropertyValue('--crop-ar'),
+        position: mainImg?.style.objectPosition,
+      }),
+      allowed: () => false,
+    },
+  }),
+);

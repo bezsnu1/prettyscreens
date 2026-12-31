@@ -1,0 +1,57 @@
+---
+const {box=false}=Astro.props;
+---
+<span data-setup-entry style={box?'position:absolute;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));z-index:3;max-width:calc(100% - 88px);':'display:block;min-width:0;max-width:100%;flex:1 1 190px;'}>
+  <button type="button" aria-haspopup="dialog" disabled style="min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;cursor:pointer;background:#252528;color:white;border:1px solid #ffffff40;border-radius:22px;font:550 14px/18px var(--font-sans,system-ui);padding:5px 15px">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" style="display:inline;vertical-align:middle;margin-right:7px"><rect x="1" y="2" width="18" height="13" rx="2"/><path d="M10 15v3M5 18h10"/></svg>Live Setup Preview</button>
+  <span role="status" style="display:block;font:13px/18px system-ui;white-space:normal"></span>
+</span>
+<script is:inline>
+(()=>{
+ const slot=document.currentScript.previousElementSibling, [button,msg]=slot.children, box=slot.closest('#wp-lightbox')
+ let source, pending=false, seq=0, timer
+ const params=()=>[location.search,location.hash.slice(1)].flatMap(s=>new URLSearchParams(s).getAll('bg'))
+ const refresh=()=>{
+   if(!source)return
+   const info=source.read()
+   slot.hidden=!box && params().some(v=>!v||!source.allowed(v))
+   if(slot.hidden)slot.style.display='none'
+   else if(!box)slot.style.display='block'
+   if(pending)return
+   button.disabled=!info.image||!!info.reason
+   msg.textContent=info.reason||(!info.image?'Choose a photo first.':'')
+ }
+ slot.addEventListener('setup-source',e=>{source=e.detail;refresh()})
+ slot.addEventListener('setup-sync',refresh)
+ window.addEventListener('hashchange',refresh)
+ const stop=()=>{
+   seq++;clearTimeout(timer);pending=false;button.removeAttribute('aria-disabled');msg.textContent=''
+   window.removeEventListener('keydown',keys,true)
+ }
+ function keys(e){
+   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();stop();button.focus({preventScroll:true})}
+   else if(/^(f|s|d|Arrow.*)$/i.test(e.key))e.stopImmediatePropagation()
+ }
+ if(box)new MutationObserver(()=>{if(box.hidden&&pending)stop()}).observe(box,{attributes:true,attributeFilter:['hidden']})
+ const fail=()=>{
+   stop();msg.setAttribute('role','alert');msg.textContent='Preview unavailable. '
+   const retry=document.createElement('button');retry.type='button';retry.style.cssText='min-height:44px;min-width:44px;color:inherit;text-decoration:underline';retry.textContent='Try again.';retry.onclick=()=>button.click();msg.append(retry)
+ }
+ button.onclick=async()=>{
+   refresh();if(pending||slot.hidden||button.disabled)return
+   const n=++seq;pending=true;button.setAttribute('aria-disabled','true')
+   msg.setAttribute('role','status');msg.textContent='Loading preview…'
+   if(box)msg.style.cssText+=';background:#252528;color:white;border-radius:8px'
+   window.addEventListener('keydown',keys,true)
+   timer=setTimeout(fail,15000)
+   try{
+     const info=source.read()
+     const [mod]=await Promise.all([source.load(),info.image.decode()])
+     if(n!==seq)return
+     if(info.image!==source.read().image||slot.hidden)throw Error()
+     mod.openSetup(info,button,box)
+     stop()
+   }catch{if(n===seq)fail()}
+ }
+})()
+</script>

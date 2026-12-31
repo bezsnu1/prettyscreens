@@ -1,3 +1,4 @@
+import { matching } from '../lib/split-matching';
 import { previewFrame, drawDesktop, drawStand } from '../lib/split-preview';
 import { openPixelPreview } from './pixel-preview';
 import { trackHit } from './shared';
@@ -441,7 +442,38 @@ if (root) {
     }
   };
 
+  const approved = new Set(
+    Array.from(document.querySelectorAll<HTMLElement>('[data-split-pick]'), (b) => b.dataset.slug),
+  );
+  const readSetup = () => {
+    const image = loadState === 'ready' ? currentImg : null;
+    const layout = computeMultiSplitLayout({
+      imgW: image?.naturalWidth || 5120,
+      imgH: image?.naturalHeight || 1440,
+      ...getControlState(),
+    });
+    const valid = matching(layout);
+    return {
+      image,
+      layout,
+      kind: 'split',
+      title: currentSlug,
+      reason: valid ? '' : 'Available for two matching displays side by side.',
+    };
+  };
+  const setupEntry = document.querySelector('[data-setup-entry]');
+  setupEntry?.dispatchEvent(
+    new CustomEvent('setup-source', {
+      detail: {
+        load: () => import('./live-setup'),
+        read: readSetup,
+        allowed: (slug: string) => approved.has(slug),
+      },
+    }),
+  );
+
   const renderPreview = () => {
+    setupEntry?.dispatchEvent(new Event('setup-sync'));
     const state = getControlState();
     const imgW = currentImg?.naturalWidth || 5120;
     const imgH = currentImg?.naturalHeight || 1440;
@@ -651,6 +683,7 @@ if (root) {
     }
     const isPreviewLoad = Boolean(safePreview);
     loadState = 'loading';
+      setupEntry?.dispatchEvent(new Event('setup-sync'));
     syncExportButtons();
     setStatus(`Loading ${label}…`);
     const im = new Image();
@@ -1841,6 +1874,7 @@ if (root) {
       const list = await loadCatalog();
       const match = list.find((w) => w.slug === urlState.bg);
       if (match) {
+        approved.add(match.slug);
         loadImageSource(fullUrlOf(match), match.slug, match.title, false, previewUrlOf(match), match.width, match.height);
         return;
       }

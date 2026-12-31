@@ -1,4 +1,5 @@
 ---
+import SetupEntry from '../../components/SetupEntry.astro';
 const GENERIC_TAGS = new Set(['desktop', 'phone', 'steam-deck', '4k', 'amoled', 'oled', 'ultrawide', 'modern', 'calm', 'light', 'dark', 'minimal']);
 import { mediaFileExists, mediaFileSize } from '../../lib/media-manifest';
 import Base from '../../layouts/Base.astro';
@@ -478,6 +479,7 @@ const pageTitle = buildWallpaperPageTitle(d);
   </section>
 
   <div class="lightbox" id="wp-lightbox" role="dialog" aria-modal="true" aria-label={`Fullscreen preview of ${d.title}`} hidden>
+      {!isMotivation(wp) && <SetupEntry box />}
     <button type="button" class="lightbox-close" id="close-lightbox" aria-label="Close fullscreen preview">
       <svg width="22" height="22" aria-hidden="true"><use href="#ic-close" /></svg>
     </button>

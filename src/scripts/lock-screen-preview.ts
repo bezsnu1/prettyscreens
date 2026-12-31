@@ -353,7 +353,31 @@ if (root) {
     if (homeDimOut) homeDimOut.textContent = `${homeDimPct}%`;
   };
 
+  const approved = new Set(samples.map((s) => s.slug));
+  const setupEntry = document.querySelector('[data-setup-entry]');
+  setupEntry?.dispatchEvent(
+    new CustomEvent('setup-source', {
+      detail: {
+        load: () => import('./live-setup'),
+        read: () => ({
+          image: pendingImg ? null : currentImage,
+          kind: 'phone',
+          w: preset.width,
+          h: preset.height,
+          title: currentName,
+          x: (panX + 100) / 200,
+          y: (panY + 100) / 200,
+          zoom: zoomPct / 100,
+          dim: topDimmerPct,
+          dimmer: drawTopClockDimmer,
+        }),
+        allowed: (slug: string) => approved.has(slug),
+      },
+    }),
+  );
+
   const renderPreview = () => {
+    setupEntry?.dispatchEvent(new Event('setup-sync'));
     renderRaf = 0;
     if (!canvas || !currentImage) return;
     const prevW = 440;
@@ -550,9 +574,11 @@ if (root) {
     if (statusEl) statusEl.textContent = `Loading “${label}”…`;
     const im = new Image();
     pendingImg = im;
+      setupEntry?.dispatchEvent(new Event('setup-sync'));
     if (!isLocal) im.crossOrigin = 'anonymous';
     im.onload = () => {
       if (pendingImg === im) pendingImg = null;
+      setupEntry?.dispatchEvent(new Event('setup-sync'));
       if (seq !== loadSeq) {
         if (isLocal) urlManager.discard(safeSrc, 'upload');
         return;
@@ -570,6 +596,7 @@ if (root) {
         urlManager.revokeSlot('upload');
       }
       currentImage = im;
+      setupEntry?.dispatchEvent(new Event('setup-sync'));
       currentIsLocal = isLocal;
       currentSlug = isLocal ? '' : slugName;
       setToolWallpaper(isLocal ? undefined : slugName, im.naturalHeight > im.naturalWidth);
@@ -585,6 +612,7 @@ if (root) {
     };
     im.onerror = () => {
       if (pendingImg === im) pendingImg = null;
+      setupEntry?.dispatchEvent(new Event('setup-sync'));
       if (isLocal) urlManager.discard(safeSrc, 'upload');
       if (seq !== loadSeq) return;
       syncPickButtons(currentSlug);
@@ -766,6 +794,7 @@ if (root) {
           const items: LockScreenBgIndexItem[] = await res.json();
           const resolved = resolveLockScreenBgFromIndex(bgParam, items);
           if (resolved) {
+            approved.add(resolved.slug);
             pickBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
             loadSource(resolved.full, resolved.title, resolved.slug);
             return;

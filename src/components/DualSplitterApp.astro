@@ -1,4 +1,5 @@
 ---
+import SetupEntry from './SetupEntry.astro';
 import { previewFrame } from '../lib/split-preview';
 import './split-classic.css';
 import ResponsiveThumb from './ResponsiveThumb.astro';
@@ -142,6 +143,7 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
       </div>
 
       <div class="split-classic-actions">
+      {Astro.url.pathname.replace(/\/$/, "") === "/tools/dual-monitor-splitter" && <SetupEntry />}
         <button type="button" id="split-screens" aria-controls="split-screen-options" aria-expanded={defaultStageMode === 'arrange' ? 'true' : 'false'}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="5" width="10" height="12" rx="1.5"/><rect x="13" y="5" width="10" height="12" rx="1.5"/><path d="M4 20h4m8 0h4"/></svg>
           <span id="split-screen-name">{activePreset.label}</span> ⌄
