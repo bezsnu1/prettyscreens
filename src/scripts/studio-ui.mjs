@@ -27,7 +27,7 @@ export function attach(root, canvas, dock, actions, preview) {
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = 'Preview';
-  button.className = 'btn secondary';
+  button.className = 'btn secondary studio-preview';
   actions.append(button);
   const dialog = document.createElement('dialog');
   dialog.className = 'studio-dialog';
@@ -71,10 +71,10 @@ export function attach(root, canvas, dock, actions, preview) {
     const vv = window.visualViewport,
       H = vv?.height || innerHeight,
       header = document.querySelector('.site-header')?.offsetHeight || 57,
-      nav = document.querySelector('.mobile-tabs,.bottom-nav,.mobile-nav')?.offsetHeight || 0;
+      nav = document.querySelector('.mobile-tabbar,.mobile-tabs,.bottom-nav,.mobile-nav')?.offsetHeight || 0;
     root.style.setProperty('--top', header + 'px');
     root.classList.toggle('compact', H < 540);
-    root.classList.toggle('static', H < 300 || H - header - nav - dock.offsetHeight < 112);
+    root.classList.toggle('static', H < 300 || (innerWidth < 960 && H <= 400) || H - header - nav - dock.offsetHeight < 112);
     const a = document.activeElement,
       editing = root.contains(a) && a.matches('textarea,input:not([type]),input[type=text]');
     const row =
@@ -101,7 +101,7 @@ export function attach(root, canvas, dock, actions, preview) {
             header +
             8 +
             (root.classList.contains('static') || innerWidth >= 960 ? 0 : dock.offsetHeight),
-          bottom = (vv?.offsetTop || 0) + H - nav - 8;
+          bottom = (vv?.offsetTop || 0) + H - nav - 9; // Leave 8px even when scroll positions round to whole pixels.
         if (b.top < top || b.bottom > bottom)
           scrollBy({
             top: b.top < top ? b.top - top : Math.min(b.top - top, b.bottom - bottom),

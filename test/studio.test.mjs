@@ -114,3 +114,24 @@ test('Maker limits and one-character designs fit or explicitly report shortening
     }
   }
 });
+
+test('Goals card covers only the final third of the selected dual monitor', () => {
+  const photo = createCanvas(512, 144);
+  const source = photo.getContext('2d');
+  source.fillStyle = '#0080ff';
+  source.fillRect(0, 0, 512, 144);
+  const ctx = createCanvas(5120, 1440).getContext('2d');
+  for (const [side, start, end] of [['left', 1706, 2560], ['right', 4266, 5120]]) {
+    ctx.fillStyle = '#f8e4e3';
+    ctx.fillRect(0, 0, 5120, 1440);
+    paint(ctx, { ...data('card'), side }, photo);
+    for (const y of [0, 720, 1439]) {
+      const row = ctx.getImageData(0, y, 5120, 1).data;
+      for (let x = 0; x < 5120; x++) {
+        const i = x * 4;
+        const blue = row[i] === 0 && row[i + 1] === 128 && row[i + 2] === 255;
+        assert.equal(blue, x < start || x >= end, side + ' ' + x + ',' + y);
+      }
+    }
+  }
+});

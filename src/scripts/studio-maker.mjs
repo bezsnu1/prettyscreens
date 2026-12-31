@@ -8,6 +8,7 @@ export function install(root) {
     panel = q('#mk-panel-text'),
     status = q('#mk-status'),
     actions = q('.mk-main-actions');
+  q('.mk-inspector').prepend(q('#mk-soft-warn'));
   let api,
     tp = 'free',
     previous = 'free',

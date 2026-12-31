@@ -2,6 +2,7 @@ import { plan } from './studio.mjs';
 const lut = Array.from({ length: 256 }, (_, i) => (i <= 10 ? i / 3294.6 : ((i / 255 + 0.055) / 1.055) ** 2.4));
 const L = (r, g, b) => 0.2126 * lut[r] + 0.7152 * lut[g] + 0.0722 * lut[b];
 const mix = (v, a, b) => Math.round(v * (1 - a) + b * a);
+const lightMin = Math.min(L(224, 242, 214), L(255, 235, 186));
 function contrast(c, box, prefer) {
   const { x, y, w, h } = box,
     im = c.getImageData(x, y, w, h),
@@ -26,7 +27,7 @@ function contrast(c, box, prefer) {
       if (
         b
           ? (min + 0.05) / (Math.max(L(50, 70, 59), L(83, 55, 33)) + 0.05) >= 4.6
-          : (L(224, 242, 214) + 0.05) / (max + 0.05) >= 4.6
+          : (lightMin + 0.05) / (max + 0.05) >= 4.6
       )
         r = m;
       else l = m + 1;
@@ -65,7 +66,7 @@ function contrast(c, box, prefer) {
     let v = L(pixels[i], pixels[i + 1], pixels[i + 2]);
     ratio = Math.min(
       ratio,
-      ink ? (v + 0.05) / (Math.max(L(50, 70, 59), L(83, 55, 33)) + 0.05) : (L(224, 242, 214) + 0.05) / (v + 0.05),
+      ink ? (v + 0.05) / (Math.max(L(50, 70, 59), L(83, 55, 33)) + 0.05) : (lightMin + 0.05) / (v + 0.05),
     );
   }
   if (!(ratio >= 4.5)) throw Error('Choose a different background.');
@@ -97,7 +98,9 @@ export function paint(c, s, image) {
   c.textBaseline = 'alphabetic';
   let { rows, cut, cardY, u, p, X, Y, offset } = plan(c, s);
   const card = s.tp === 'card',
-    w = card && !p ? Math.floor((X * 200) / 3) : W,
+    monitor = Math.round(X * 100),
+    split = Math.floor((monitor * 2) / 3),
+    w = card && !p && monitor === W ? split : W,
     h = card && p ? Math.floor(Y * cardY) : H;
   if (image) {
     c.save();
@@ -111,7 +114,7 @@ export function paint(c, s, image) {
   if (card) {
     c.fillStyle = image ? tint(c, w, h) : s.bg === 'black' ? 'black' : '#f8e4e3';
     if (p) c.fillRect(0, h, W, H - h);
-    else c.fillRect(offset + w, 0, W - offset - w, H);
+    else c.fillRect(offset + split, 0, monitor - split, H);
   }
   if (!rows.length) return { cut, rows, box: null };
   const x = Math.floor(
@@ -133,12 +136,14 @@ export function paint(c, s, image) {
     h: Math.ceil(Math.max(...rows.map((r) => r.y0 + r.h)) + 2 - y),
   };
   const { ink, ratio } = contrast(c, box, ['three', 'whisper'].includes(s.tp));
+  const accent = ink ? "#533721" : "#ffebba";
   for (const [i, r] of rows.entries()) {
     let fs = r.size * u,
       z = r.markSize,
       b = r.y0 + r.lines[0].base - (r.lines[0].up - r.lines[0].down) / 2;
     b = Math.max(b, r.y0 + Math.max(r.mark ? z : 0, r.item.done ? fs : 0) / 2);
     c.fillStyle = c.strokeStyle = r.item.done ? (ink ? '#32463b' : '#e0f2d6') : ink ? '#16181d' : 'white';
+    if (r.role === 'year' && s.tp === 'word') c.fillStyle = accent;
     c.font = r.font;
     c.letterSpacing = r.spacing;
     let end;
@@ -155,6 +160,7 @@ export function paint(c, s, image) {
       c.roundRect(a + c.lineWidth / 2, b - z * 0.455, z - c.lineWidth, z - c.lineWidth, z * 0.18);
       c.stroke();
     } else if (r.mark) {
+      c.fillStyle = accent;
       c.font = r.mark.startsWith('Q')
         ? '400 ' + z + 'px "Instrument Serif",serif'
         : '650 ' + z + 'px "Inter Variable",sans-serif';
@@ -176,6 +182,7 @@ export function paint(c, s, image) {
       c.stroke();
     }
     if (s.tp === 'three' && i) {
+      c.fillStyle = accent;
       let prev = rows[i - 1];
       c.fillRect(r.x, (prev.y0 + prev.h + r.y0) / 2, r.r - r.x, u * (p ? 0.28 : 0.18));
     }

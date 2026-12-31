@@ -366,13 +366,34 @@
 .studio.studio .mk-status:empty {
   display: none;
 }
-.studio .gl-bg {
+.studio #mk-canvas {
+  font-feature-settings: normal;
+  letter-spacing: normal;
+  text-rendering: auto;
+}
+.studio :is(#mk-fsize, #mk-topacity, #mk-twidth, .mk-ink-custom, #mk-ink-custom) {
+  min-height: 44px;
+  min-width: 44px;
+}
+.studio .gl-dock .studio-preview {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.studio dialog.studio-dialog {
+  padding: 14px;
+}
+.studio button.gl-bg {
+  width: 48px;
+  height: 48px;
+  flex: none;
   padding: 0;
 }
-.studio .gl-bg-solid {
+.studio button.gl-bg-solid {
   background: black;
 }
-.studio .gl-bg-paper {
+.studio button.gl-bg-paper {
   background: #f8e4e3;
 }
 .studio.studio .studio-select {

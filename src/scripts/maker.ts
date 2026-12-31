@@ -382,7 +382,7 @@ function init(app: HTMLElement) {
     canvas.style.aspectRatio = `${w} / ${h}`;
     overlay.dataset.orient = h >= w ? 'portrait' : 'landscape';
     updateOutBadge();
-    try{await draw(Math.round(w * k), Math.round(h * k), canvas, false);}catch(e){if(!extension)throw e;status.textContent=String(e);return}
+    try{await draw(Math.round(w * k), Math.round(h * k), canvas, false);}catch(e){if(!extension)throw e;status.textContent = e instanceof Error ? e.message : 'Could not render preview.';return}
     const pannable = isPhotoBg() && (lastGeom.ex > 2 || lastGeom.ey > 2);
     const hasText = Boolean(st.text.trim());
     canvas.classList.toggle('mk-pannable', pannable);

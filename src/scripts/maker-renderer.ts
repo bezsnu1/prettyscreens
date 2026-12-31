@@ -234,7 +234,7 @@ const buildFilter = (gradeFilter: string, blurPx: number, s: MakerDesignState) =
 
 export async function renderMakerCanvas(input: RenderMakerCanvasInput): Promise<RenderMakerCanvasResult> {
   const { canvas: c, W, H, full, isPreviewCanvas, state: s, photo, bgColor, grads, inkIsDark, activeSnap, isCurrent } = input;
-  const ctx = c.getContext('2d')!;
+  const ctx = c.getContext('2d', input.layer ? { willReadFrequently: true } : undefined)!;
   const text0 = s.text.trim();
   const author = s.author.trim();
   const grade = GRADE_SPEC[s.grade] || GRADE_SPEC.none;
