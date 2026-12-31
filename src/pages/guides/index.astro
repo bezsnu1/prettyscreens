@@ -1,8 +1,12 @@
 ---
+import '../../styles/fold.css';
 import '../../styles/guides-index.css';
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { GUIDE_GROUPS, sortGuides } from '../../lib/guides';
+
+const FOLD_THRESHOLD = 10;
+const FOLD_VISIBLE = 8;
 
 const guides = sortGuides(await getCollection('guides')).map((g) => ({
   href: `/guides/${g.id}/`,
@@ -12,10 +16,17 @@ const guides = sortGuides(await getCollection('guides')).map((g) => ({
   summary: g.data.summary,
 }));
 
-const sections = GUIDE_GROUPS.map((s) => ({
-  ...s,
-  items: guides.filter((g) => g.group === s.key),
-}));
+const sections = GUIDE_GROUPS.map((s) => {
+  const items = guides.filter((g) => g.group === s.key);
+  const hasFold = items.length > FOLD_THRESHOLD;
+  return {
+    ...s,
+    items,
+    visibleItems: hasFold ? items.slice(0, FOLD_VISIBLE) : items,
+    moreItems: hasFold ? items.slice(FOLD_VISIBLE) : [],
+    moreLabel: s.key === 'Tips' ? s.name.toLowerCase() : `${s.name.toLowerCase()} guides`,
+  };
+});
 
 const jsonLd = [
   {
@@ -82,7 +93,7 @@ const jsonLd = [
       <h2 class="guides-section-title" id={`guides-${sec.key}`}>{sec.name}</h2>
       <p class="muted guides-section-blurb">{sec.blurb}</p>
       <div class="guides-grid">
-        {sec.items.map((g) => (
+        {sec.visibleItems.map((g) => (
           <a class="guide-card" href={g.href}>
             <span class="guide-badge">{g.badge}</span>
             <h3>{g.title}</h3>
@@ -91,6 +102,24 @@ const jsonLd = [
           </a>
         ))}
       </div>
+      {sec.moreItems.length > 0 && (
+        <details class="fold guides-more">
+          <summary>
+            <span class="when-closed">Show all {sec.items.length} {sec.moreLabel}</span>
+            <span class="when-open">Show fewer</span>
+          </summary>
+          <div class="guides-grid">
+            {sec.moreItems.map((g) => (
+              <a class="guide-card" href={g.href}>
+                <span class="guide-badge">{g.badge}</span>
+                <h3>{g.title}</h3>
+                <p class="muted">{g.summary}</p>
+                <span class="guide-cta">Read guide →</span>
+              </a>
+            ))}
+          </div>
+        </details>
+      )}
     </section>
   ))}
   <script is:inline>
@@ -100,6 +129,8 @@ const jsonLd = [
       if (!input) return;
       var cards = Array.prototype.slice.call(document.querySelectorAll('.guide-card'));
       var sections = Array.prototype.slice.call(document.querySelectorAll('.guides-section'));
+      var more = Array.prototype.slice.call(document.querySelectorAll('.guides-more'));
+      var was = null;
       Array.prototype.forEach.call(document.querySelectorAll('.guides-chip'), function (b) {
         b.addEventListener('click', function () {
           var on = b.getAttribute('aria-pressed') === 'true';
@@ -111,13 +142,23 @@ const jsonLd = [
       });
       input.addEventListener('input', function () {
         var words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+        var on = words.length > 0;
         var shown = 0;
+        if (on && !was) {
+          was = more.map(function (m) { return m.open; });
+        }
         cards.forEach(function (c) {
           var t = c.textContent.toLowerCase();
           var ok = words.every(function (w) { return t.indexOf(w) !== -1; });
           c.hidden = !ok;
           if (ok) shown++;
         });
+        more.forEach(function (m, i) {
+          m.classList.toggle('is-filtering', on);
+          m.open = on ? true : (was ? was[i] : m.open);
+        });
+        if (!on) was = null;
+        document.body.classList.toggle('is-filtering-page', on);
         sections.forEach(function (s) {
           s.hidden = !s.querySelector('.guide-card:not([hidden])');
         });

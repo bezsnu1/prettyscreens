@@ -1,11 +1,15 @@
 ---
+import '../styles/fold.css';
 import Base from '../layouts/Base.astro';
 import { getMatchingSets } from '../lib/pairs';
 import { img } from '../lib/utils';
 import { buildCardImageAlt } from '../lib/image-seo';
 import { SITE } from '../site.config.mjs';
 
+const MATCH_VISIBLE = 8;
 const sets = [...(await getMatchingSets())].reverse();
+const visibleSets = sets.slice(0, MATCH_VISIBLE);
+const moreSets = sets.slice(MATCH_VISIBLE);
 const abs = (p: string) => new URL(p, Astro.site).href;
 const avif = (thumb: string) => img(thumb.replace(/\.webp$/, '.avif'));
 const jsonLd = [
@@ -54,7 +58,7 @@ const jsonLd = [
   </header>
 
   <ul class="match-list">
-    {sets.map(({ desktop, phone }, i) => (
+    {visibleSets.map(({ desktop, phone }, i) => (
       <li class="match-set">
         <div class="match-pair">
           {[desktop, phone].map((w) => {
@@ -93,6 +97,54 @@ const jsonLd = [
     ))}
   </ul>
 
+  {moreSets.length > 0 && (
+    <details class="fold match-more">
+      <summary>
+        <span class="when-closed">Show {moreSets.length} more sets</span>
+        <span class="when-open">Show fewer</span>
+      </summary>
+      <ul class="match-list">
+        {moreSets.map(({ desktop, phone }) => (
+          <li class="match-set">
+            <div class="match-pair">
+              {[desktop, phone].map((w) => {
+                const pW = Math.min(1600, w.data.width);
+                const pH = Math.round((pW * w.data.height) / w.data.width);
+                const sz = w === phone ? '(max-width: 700px) 28vw, 150px' : '(max-width: 700px) 70vw, 460px';
+                return (
+                  <a
+                    class={w === phone ? 'match-img match-img--phone' : 'match-img'}
+                    href={`/wallpaper/${w.id}/`}
+                    style={`--ar:${w.data.width / w.data.height};background:${w.data.color}`}
+                  >
+                    <picture>
+                      <source type="image/avif" srcset={`${avif(w.data.thumb)} 600w, ${img(w.data.preview.replace(/\.webp$/, '.avif'))} ${pW}w`} sizes={sz} />
+                      <img
+                        src={img(w.data.preview)}
+                        srcset={`${img(w.data.thumb)} 600w, ${img(w.data.preview)} ${pW}w`}
+                        sizes={sz}
+                        alt={buildCardImageAlt(w.data)}
+                        loading="lazy"
+                        decoding="async"
+                        width={pW}
+                        height={pH}
+                      />
+                    </picture>
+                  </a>
+                );
+              })}
+            </div>
+            <h2>{desktop.data.title}</h2>
+            <p class="match-links">
+              <a href={`/wallpaper/${desktop.id}/`}>Desktop {desktop.data.width}×{desktop.data.height}</a>
+              <a href={`/wallpaper/${phone.id}/`}>Phone {phone.data.width}×{phone.data.height}</a>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )}
+
   <section class="match-about">
     <h2>Why use a matching set?</h2>
     <p>
@@ -116,4 +168,21 @@ const jsonLd = [
   .match-links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: 0; font-size: 0.9rem; }
   .match-links a { display: inline-block; padding: 0.6rem 0; text-decoration: underline; text-underline-offset: 3px; }
   .match-about { max-width: 65ch; margin-top: 3.5rem; }
+  .match-more { margin-top: 2.25rem; }
+  .match-more > summary {
+    justify-content: center;
+    width: max-content;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0.5rem 1.15rem;
+    box-sizing: border-box;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .match-more > summary::after { margin-inline-start: 0.15rem; }
+  .match-more > .match-list { margin-top: 2.25rem; animation: none; }
 </style>

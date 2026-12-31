@@ -116,3 +116,25 @@
 .guides-chip:hover { background: var(--bg-elevated); }
 .guides-chip[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
 .guides-chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.guides-more { margin: -1.75rem 0 2.5rem; }
+.guides-more > summary {
+  justify-content: center;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0.5rem 1.15rem;
+  box-sizing: border-box;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-align: center;
+}
+.guides-more > summary::after { margin-inline-start: 0.15rem; }
+.guides-more .guides-grid { margin: 14px 0 0; }
+.guides-more.is-filtering { margin-top: 0; }
+.guides-more.is-filtering > summary { display: none; }
+.is-filtering-page .guides-grid { margin-bottom: 14px; }
+.is-filtering-page .guides-more .guides-grid { margin-top: 0; }
