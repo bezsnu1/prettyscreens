@@ -275,8 +275,8 @@ test('Visible UX wiring gate: index.astro and wallpaper/[slug].astro import and 
   const requiredComponents = [
     'src/components/ToolsQuickDock.astro',
     'src/components/LiveFilterBar.astro',
-    'src/components/wallpaper/PreviewQuickBar.astro',
     'src/components/wallpaper/SimilarVibePack.astro',
+    'src/styles/fold.css',
   ];
   for (const rel of requiredComponents) {
     assert.ok(fs.existsSync(path.join(ROOT, rel)), `Missing required UX component: ${rel}`);
@@ -298,8 +298,8 @@ test('Visible UX wiring gate: index.astro and wallpaper/[slug].astro import and 
   }
 
   const wpSrc = stripComments(read('src/pages/wallpaper/[slug].astro'));
-  assert.match(wpSrc, /import\s+PreviewQuickBar\b/, 'src/pages/wallpaper/[slug].astro must import PreviewQuickBar');
-  assert.match(wpSrc, /<PreviewQuickBar\b/, 'src/pages/wallpaper/[slug].astro must render <PreviewQuickBar />');
+  assert.match(wpSrc, /import\s+['"]\.\.\/\.\.\/styles\/fold\.css['"]/, 'src/pages/wallpaper/[slug].astro must import fold.css');
+  assert.match(wpSrc, /class="wp-folds"/, 'src/pages/wallpaper/[slug].astro must render .wp-folds container');
   assert.match(wpSrc, /import\s+SimilarVibePack\b/, 'src/pages/wallpaper/[slug].astro must import SimilarVibePack');
   assert.match(wpSrc, /<SimilarVibePack\b/, 'src/pages/wallpaper/[slug].astro must render <SimilarVibePack />');
   assert.match(wpSrc, /import\s+ToolsQuickDock\b/, 'src/pages/wallpaper/[slug].astro must import ToolsQuickDock');

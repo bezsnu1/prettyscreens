@@ -18,6 +18,7 @@ interface Props {
   wallpaperHeight?: number;
   wallpaperTitle?: string;
   wallpaperOrientation?: WallpaperOrientation;
+  amoledTrueBlackPct?: number | null;
   heading?: string;
 }
 
@@ -26,14 +27,14 @@ const {
   wallpaperSlug,
   wallpaperWidth,
   wallpaperHeight,
-  wallpaperTitle,
   wallpaperOrientation,
+  amoledTrueBlackPct = null,
   heading,
 } = Astro.props;
 
 const headingId = variant === 'wallpaper' ? 'wp-tools-dock-heading' : 'home-tools-dock-heading';
 const resolvedHeading =
-  heading ?? (variant === 'wallpaper' ? 'Open in a free browser tool' : 'Quick tools');
+  heading ?? (variant === 'wallpaper' ? 'Open in a tool' : 'Quick tools');
 
 const hrefCtx: ToolHrefContext | undefined =
   wallpaperSlug || (wallpaperWidth && wallpaperHeight)
@@ -45,45 +46,85 @@ const hrefCtx: ToolHrefContext | undefined =
       }
     : undefined;
 
+const amoledBadge =
+  typeof amoledTrueBlackPct === 'number' && Number.isFinite(amoledTrueBlackPct)
+    ? `${Math.round(amoledTrueBlackPct)}% black`
+    : undefined;
+
 const items = QUICK_DOCK_TOOLS.map((tool) => ({
   ...tool,
   resolvedHref: buildToolHref(tool, hrefCtx),
+  wpBadge:
+    tool.id === 'triple-splitter' || tool.id === 'dual-splitter'
+      ? tool.badge
+      : tool.id === 'amoled-black-checker'
+        ? amoledBadge
+        : undefined,
 }));
 ---
-<section id={variant === 'home' ? 'home-tools' : undefined} class:list={['tqd', `tqd-${variant}`]} aria-labelledby={headingId}>
-  <div class="tqd-head">
-    <div class="tqd-title-wrap">
+{variant === 'wallpaper' ? (
+  <details class="fold" id="wp-tools" aria-labelledby={headingId}>
+    <summary>
       <h2 id={headingId}>{resolvedHeading}</h2>
-      <span class="tqd-trust">
-        <i class="tqd-dot" aria-hidden="true"></i>Zero upload · Runs in browser
-      </span>
+      <span class="fold-note">{items.length} free tools</span>
+    </summary>
+    <div class="tqd tqd-wallpaper">
+      <p class="tqd-sub muted">
+        Free tools that run in your browser. Where possible, this wallpaper is already loaded.
+      </p>
+      <ul class="tqd-list" role="list">
+        {items.map((tool) => (
+          <li class="tqd-li">
+            <a
+              class:list={['tqd-pill', tool.featured && 'is-featured']}
+              href={tool.resolvedHref}
+              rel={tool.resolvedHref.includes('?') ? 'nofollow' : undefined}
+              title={tool.shortDesc}
+            >
+              <span class="tqd-ic" aria-hidden="true">
+                <ToolIcon shapes={tool.icon} size={16} />
+              </span>
+              <span class="tqd-label">{tool.label}</span>
+              {tool.wpBadge && <span class="tqd-badge">{tool.wpBadge}</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="fold-all">
+        <a class="section-link tqd-all" href="/tools/">All {totalToolsCount} tools →</a>
+      </p>
     </div>
-    <a class="section-link tqd-all" href="/tools/">All {totalToolsCount} tools →</a>
-  </div>
-  {variant === 'wallpaper' && wallpaperTitle && (
-    <p class="tqd-sub muted">
-      Launch “{wallpaperTitle}” straight into multi-monitor splitters, lock screen mockups, AMOLED black check, or RGB desk matching.
-    </p>
-  )}
-  <ul class="tqd-list" role="list">
-    {items.map((tool) => (
-      <li class="tqd-li">
-        <a
-          class:list={['tqd-pill', tool.featured && 'is-featured']}
-          href={tool.resolvedHref}
-          rel={tool.resolvedHref.includes('?') ? 'nofollow' : undefined}
-          title={tool.shortDesc}
-        >
-          <span class="tqd-ic" aria-hidden="true">
-            <ToolIcon shapes={tool.icon} size={16} />
-          </span>
-          <span class="tqd-label">{tool.label}</span>
-          {variant === 'wallpaper' && tool.badge && <span class="tqd-badge">{tool.badge}</span>}
-        </a>
-      </li>
-    ))}
-  </ul>
-</section>
+  </details>
+) : (
+  <section id="home-tools" class="tqd tqd-home" aria-labelledby={headingId}>
+    <div class="tqd-head">
+      <div class="tqd-title-wrap">
+        <h2 id={headingId}>{resolvedHeading}</h2>
+        <span class="tqd-trust">
+          <i class="tqd-dot" aria-hidden="true"></i>Zero upload · Runs in browser
+        </span>
+      </div>
+      <a class="section-link tqd-all" href="/tools/">All {totalToolsCount} tools →</a>
+    </div>
+    <ul class="tqd-list" role="list">
+      {items.map((tool) => (
+        <li class="tqd-li">
+          <a
+            class:list={['tqd-pill', tool.featured && 'is-featured']}
+            href={tool.resolvedHref}
+            rel={tool.resolvedHref.includes('?') ? 'nofollow' : undefined}
+            title={tool.shortDesc}
+          >
+            <span class="tqd-ic" aria-hidden="true">
+              <ToolIcon shapes={tool.icon} size={16} />
+            </span>
+            <span class="tqd-label">{tool.label}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
 
 <style>
 .tqd,.tqd-badge{background:var(--bg-elevated)}

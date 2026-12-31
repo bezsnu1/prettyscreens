@@ -1,0 +1,69 @@
+/* Shared disclosure styles (imported only by wallpaper detail, /guides/, and /matching/) */
+.fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  min-height: 44px;
+  list-style: none;
+  color: var(--text);
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary::after {
+  content: "";
+  flex: 0 0 8px;
+  height: 8px;
+  margin-inline: 4px;
+  margin-inline-start: auto;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  color: var(--muted);
+  transform: translateY(-2px) rotate(45deg);
+}
+.fold[open] > summary::after {
+  color: var(--text);
+  transform: translateY(2px) rotate(225deg);
+}
+.fold > summary:focus-visible {
+  outline: 2px solid var(--brand-link);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.fold .when-open,
+.fold[open] .when-closed {
+  display: none;
+}
+.fold[open] .when-open {
+  display: inline;
+}
+
+/* Wallpaper disclosure layout & nested tool/pack overrides */
+.wp-sidebar-details .fold { border-top: 1px solid var(--border); margin: 0; padding: 0; }
+.wp-sidebar-details .fold > summary { min-height: 48px; color: var(--text); font-size: 0.875rem; font-weight: 600; }
+.wp-sidebar-details .fold[open] { padding-bottom: 0.5rem; }
+.wp-folds { margin-top: 32px; }
+.wp-folds > .fold { border-top: 1px solid var(--border); }
+.wp-folds > .fold > summary { min-height: 60px; }
+.wp-folds h2 { margin: 0; font-size: 1.05rem; font-weight: 650; letter-spacing: -0.018em; overflow-wrap: anywhere; }
+:is(.wp-folds, .wp-sidebar-details) .fold-note { flex: 1 1 0; min-width: 0; text-align: end; color: var(--muted); font-size: 0.8125rem; font-weight: 400; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+:is(.wp-folds, .wp-sidebar-details) .fold[open] > summary { box-shadow: inset 2px 0 var(--brand-link); padding-inline-start: 10px; }
+.wp-folds > .fold[open] { padding-bottom: 20px; }
+.wp-folds .wp-explore, .wp-folds .fold .tqd { border: 0; margin: 0; padding: 0; }
+.wp-folds + .wp-explore { margin-top: 0; padding-top: 24px; }
+.wp-folds .fold .tqd { border-radius: 0; background: none; overflow: visible; }
+.wp-folds .fold .tqd-sub { margin-top: 0; }
+.wp-folds .fold .fold-all { margin: 0.85rem 0 0; text-align: right; }
+@media (max-width: 900px) {
+  .wp-folds { margin-top: 24px; }
+  .wp-folds > .fold > summary { min-height: 56px; }
+  .wp-folds + .wp-explore { padding-top: 18px; }
+}
+@media (max-width: 720px) {
+  .wp-folds .fold .tqd-list { flex-wrap: wrap; overflow: visible; padding: 0; }
+}
+@media (max-width: 360px) {
+  :is(.wp-folds, .wp-sidebar-details) .fold > summary { flex-wrap: wrap; row-gap: 2px; padding-block: 8px; }
+  :is(.wp-folds, .wp-sidebar-details) .fold-note { flex: 1 0 100%; order: 3; text-align: start; white-space: normal; }
+}

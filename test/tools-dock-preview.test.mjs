@@ -5,7 +5,6 @@ import test from 'node:test';
 import { setToolWallpaper } from '../src/scripts/tool-wallpaper.ts';
 import {
   buildToolHref,
-  buildWallpaperPreviewActions,
   QUICK_DOCK_TOOLS,
 } from '../src/lib/tool-dock.ts';
 
@@ -161,66 +160,7 @@ test('buildToolHref injects #bg=, #slug=, and #w=&h= hash params only for tools 
   assert.equal(buildToolHref(byId.get('lock-screen-preview'), { slug: '   ' }), '/tools/lock-screen-preview/');
 });
 
-test('buildWallpaperPreviewActions returns ordered mockup triggers and all 6 direct tool hand-offs', () => {
-  const landscape = buildWallpaperPreviewActions({
-    slug: 'nordic-fjord-4k',
-    width: 3840,
-    height: 2160,
-    orientation: 'landscape',
-    amoledTrueBlackPct: 74.6,
-    amoledSavePct: 45,
-  });
-
-  assert.deepEqual(
-    landscape.instantModes.map((m) => m.mode),
-    ['desktop', 'phone', 'dual', 'triple'],
-  );
-  assert.equal(landscape.toolLinks.length, 6);
-  const byId = new Map(landscape.toolLinks.map((l) => [l.id, l]));
-  assert.equal(byId.get('lock-screen-preview')?.href, '/tools/lock-screen-preview/#bg=nordic-fjord-4k');
-  assert.equal(byId.get('multi-monitor-cropper')?.href, '/tools/multi-monitor-cropper/#slug=nordic-fjord-4k');
-  assert.equal(byId.get('triple-splitter')?.href, '/tools/triple-monitor-splitter/#bg=nordic-fjord-4k');
-  assert.equal(byId.get('amoled-black-checker')?.href, '/tools/amoled-black-checker/#bg=nordic-fjord-4k');
-  assert.equal(byId.get('amoled-black-checker')?.badge, '75% Black');
-  assert.equal(byId.get('desk-rgb-matcher')?.href, '/tools/desk-rgb-theme-matcher/#slug=nordic-fjord-4k');
-  assert.equal(byId.get('print-dpi-checker')?.href, '/tools/print-dpi-checker/#w=3840&h=2160');
-
-  // Portrait prioritizes phone lock preview first and omits AMOLED badge when unmeasured
-  const portrait = buildWallpaperPreviewActions({
-    slug: 'minimal-dune-phone',
-    width: 1440,
-    height: 3120,
-    orientation: 'portrait',
-    amoledTrueBlackPct: null,
-  });
-  assert.deepEqual(
-    portrait.instantModes.map((m) => m.mode),
-    ['phone', 'desktop', 'dual', 'triple'],
-  );
-  const pById = new Map(portrait.toolLinks.map((l) => [l.id, l]));
-  assert.equal(pById.get('amoled-black-checker')?.badge, undefined);
-  assert.equal(pById.get('triple-splitter')?.href, '/tools/triple-monitor-splitter/');
-});
-
-test('PreviewQuickBar.astro and ToolsQuickDock.astro honor strict CSS, script, and markup budgets', () => {
-  const pqbSrc = fs.readFileSync(path.join(ROOT, 'src/components/wallpaper/PreviewQuickBar.astro'), 'utf8');
-  const pqbStyleMatch = pqbSrc.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
-  assert.ok(pqbStyleMatch, 'PreviewQuickBar.astro must contain a <style> block');
-  const pqbCssBytes = Buffer.byteLength(pqbStyleMatch[1].trim(), 'utf8');
-  assert.ok(pqbCssBytes <= 380, `PreviewQuickBar.astro <style> is ${pqbCssBytes} bytes (budget <= 380 bytes)`);
-
-  const pqbScriptMatch = pqbSrc.match(/<script\s+is:inline[^>]*>([\s\S]*?)<\/script>/i);
-  assert.ok(pqbScriptMatch, 'PreviewQuickBar.astro must contain an inline <script is:inline>');
-  const pqbJsBytes = Buffer.byteLength(pqbScriptMatch[1].trim(), 'utf8');
-  assert.ok(pqbJsBytes < 400, `PreviewQuickBar.astro inline <script> is ${pqbJsBytes} bytes (budget < 400 bytes)`);
-  assert.ok(pqbScriptMatch[1].includes('data-quick-preview-mode'));
-  assert.ok(pqbScriptMatch[1].includes('.preview-tab[data-mode='));
-  assert.ok(pqbScriptMatch[1].includes('#wp-preview-frame'));
-
-  assert.ok(pqbSrc.includes('wp-stage-bar'), 'PreviewQuickBar should reuse .wp-stage-bar for layout & mobile order');
-  assert.ok(pqbSrc.includes('copy-hex-btn'), 'PreviewQuickBar should reuse .copy-hex-btn for touch targets');
-  assert.ok(pqbSrc.includes('Preview this wallpaper'));
-
+test('ToolsQuickDock.astro honors strict CSS budget and renders folded wallpaper variant with 14 tools and selective badges', () => {
   const dockSrc = fs.readFileSync(path.join(ROOT, 'src/components/ToolsQuickDock.astro'), 'utf8');
   const dockStyleMatch = dockSrc.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
   assert.ok(dockStyleMatch, 'ToolsQuickDock.astro must contain a <style> block');
@@ -229,4 +169,16 @@ test('PreviewQuickBar.astro and ToolsQuickDock.astro honor strict CSS, script, a
   assert.ok(dockSrc.includes('Zero upload · Runs in browser'));
   assert.ok(dockSrc.includes('href="/tools/"'));
   assert.ok(dockSrc.includes('scroll-snap-type'));
+
+  // Wallpaper variant renders as a native <details class="fold" id="wp-tools"> with all 14 tools and selective badges
+  assert.ok(dockSrc.includes('<details class="fold" id="wp-tools"'), 'Wallpaper variant must render native disclosure #wp-tools');
+  assert.ok(dockSrc.includes('Open in a tool'), 'Wallpaper variant must use "Open in a tool" heading');
+  assert.ok(dockSrc.includes('amoledTrueBlackPct'), 'ToolsQuickDock must accept amoledTrueBlackPct prop');
+  assert.ok(dockSrc.includes('% black'), 'AMOLED badge must render "{pct}% black" when measured');
+  assert.ok(dockSrc.includes("tool.id === 'triple-splitter' || tool.id === 'dual-splitter'"), 'Only 48:9, 32:9, and AMOLED badges render on wallpaper pages');
+  assert.equal(QUICK_DOCK_TOOLS.length, 14, 'Wallpaper tool dock must include all 14 interactive tools');
+  assert.ok(
+    !fs.existsSync(path.join(ROOT, 'src/components/wallpaper/PreviewQuickBar.astro')),
+    'Redundant PreviewQuickBar.astro must stay removed',
+  );
 });

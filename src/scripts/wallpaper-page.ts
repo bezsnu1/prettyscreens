@@ -119,9 +119,6 @@ const setPreviewMode = (
   if (phoneSubtoggle) phoneSubtoggle.hidden = mode !== 'phone';
   if (desktopSubtoggle) desktopSubtoggle.hidden = mode !== 'desktop';
   const tabTarget = opts && 'activeTab' in opts ? opts.activeTab : mode;
-  document.querySelectorAll<HTMLElement>('[data-quick-preview-mode]').forEach((btn) => {
-    btn.setAttribute('aria-pressed', String(btn.dataset.quickPreviewMode === tabTarget));
-  });
   tabs.forEach((t) => {
     const active = tabTarget !== null && t.getAttribute('data-mode') === tabTarget;
     t.classList.toggle('is-active', active);
@@ -179,12 +176,14 @@ const imgTrigger = document.getElementById('wp-image-trigger');
 const closeBtn = document.getElementById('close-lightbox');
 
 let lbLastFocus: HTMLElement | null = null;
+let syncStickyBar: () => void = () => {};
 
 const openLightbox = () => {
   if (!lightbox) return;
   lbLastFocus = document.activeElement as HTMLElement | null;
   lightbox.hidden = false;
   document.body.style.overflow = 'hidden';
+  syncStickyBar();
   closeBtn?.focus();
 };
 
@@ -192,6 +191,7 @@ const closeLightbox = (restoreFocus = true) => {
   if (!lightbox || lightbox.hidden) return;
   lightbox.hidden = true;
   document.body.style.overflow = '';
+  syncStickyBar();
   const target = lbLastFocus && document.contains(lbLastFocus) ? lbLastFocus : openBtn;
   lbLastFocus = null;
   if (restoreFocus && target && typeof target.focus === 'function') target.focus();
@@ -944,20 +944,33 @@ postDlClose?.addEventListener('click', () => {
   if (postDlPanel) postDlPanel.hidden = true;
 });
 
-// Sticky mobile download bar: visible whenever the primary download button is outside the viewport
-// (either below the fold on short phones or scrolled past the top).
+// Sticky mobile download bar: visible whenever the primary download button is outside the
+// unobscured viewport (above the bottom mobile nav) and hidden while fullscreen lightbox is open.
 const stickyBar = document.getElementById('sticky-mobile-dl');
 const stickyTarget = dlPrimary || dlContainer;
 if (stickyBar && stickyTarget && 'IntersectionObserver' in window) {
-  const io = new IntersectionObserver(
-    (entries) => {
-      const e = entries[0];
-      if (!e) return;
-      stickyBar.hidden = e.isIntersecting;
-    },
-    { threshold: 0.1 },
-  );
-  io.observe(stickyTarget);
+  let stickyTargetVisible = true;
+  syncStickyBar = () => {
+    stickyBar.hidden = stickyTargetVisible || Boolean(lightbox && !lightbox.hidden);
+  };
+  let io: IntersectionObserver | null = null;
+  const observeSticky = () => {
+    io?.disconnect();
+    const bottomNav = document.querySelector<HTMLElement>('.mobile-tabbar');
+    const navH = bottomNav ? Math.ceil(bottomNav.getBoundingClientRect().height) : 0;
+    io = new IntersectionObserver(
+      (entries) => {
+        const e = entries[0];
+        if (!e) return;
+        stickyTargetVisible = e.isIntersecting;
+        syncStickyBar();
+      },
+      { threshold: 0.1, rootMargin: navH > 0 ? `0px 0px -${navH}px 0px` : '0px' },
+    );
+    io.observe(stickyTarget);
+  };
+  observeSticky();
+  window.addEventListener('orientationchange', observeSticky);
 }
 
 // Dim + Frost Blur sliders & styled JPG export

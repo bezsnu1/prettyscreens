@@ -1,12 +1,11 @@
 /**
  * Canonical interactive browser tool registry and deep-link builders
- * shared by ToolsQuickDock (Homepage + Wallpaper Detail) and PreviewQuickBar.
+ * shared by ToolsQuickDock (Homepage + Wallpaper Detail).
  */
 
 export type ToolParamMode = 'bg' | 'slug' | 'dims' | 'none';
 export type ToolDockGroup = 'multi-monitor' | 'preview' | 'color-print' | 'create';
 export type WallpaperOrientation = 'landscape' | 'portrait' | 'square';
-export type InstantPreviewMode = 'phone' | 'desktop' | 'dual' | 'triple';
 
 export interface QuickDockTool {
   id: string;
@@ -28,35 +27,6 @@ export interface ToolHrefContext {
   width?: number;
   height?: number;
   orientation?: WallpaperOrientation;
-}
-
-export interface WallpaperPreviewContext {
-  slug: string;
-  width: number;
-  height: number;
-  orientation: WallpaperOrientation;
-  amoledTrueBlackPct?: number | null;
-  amoledSavePct?: number | null;
-}
-
-export interface PreviewModeTrigger {
-  mode: InstantPreviewMode;
-  label: string;
-  ariaLabel: string;
-}
-
-export interface PreviewToolHandoff {
-  id: string;
-  label: string;
-  href: string;
-  badge?: string;
-  title: string;
-  previewMode?: InstantPreviewMode;
-}
-
-export interface WallpaperPreviewActions {
-  instantModes: PreviewModeTrigger[];
-  toolLinks: PreviewToolHandoff[];
 }
 
 /**
@@ -213,8 +183,6 @@ export const QUICK_DOCK_TOOLS: readonly QuickDockTool[] = [
   },
 ];
 
-const TOOL_BY_ID = new Map<string, QuickDockTool>(QUICK_DOCK_TOOLS.map((t) => [t.id, t]));
-
 /**
  * Safely appends supported hash parameters (#bg=, #slug=, or #w=&h=) for tools
  * that genuinely consume them, keeping tool deep-links out of search-engine crawl budgets.
@@ -249,113 +217,4 @@ export function buildToolHref(
   }
 
   return tool.href;
-}
-
-/**
- * Builds structured 1-click in-page live mockup triggers and direct tool hand-off links
- * for PreviewQuickBar on wallpaper detail pages.
- */
-export function buildWallpaperPreviewActions(ctx: WallpaperPreviewContext): WallpaperPreviewActions {
-  const hrefCtx: ToolHrefContext = {
-    slug: ctx.slug,
-    width: ctx.width,
-    height: ctx.height,
-    orientation: ctx.orientation,
-  };
-
-  const phoneMode: PreviewModeTrigger = {
-    mode: 'phone',
-    label: 'iPhone Lock',
-    ariaLabel: 'Preview this wallpaper on an iPhone lock screen',
-  };
-  const desktopMode: PreviewModeTrigger = {
-    mode: 'desktop',
-    label: 'Desktop',
-    ariaLabel: 'Preview this wallpaper on a macOS or Windows desktop',
-  };
-  const dualMode: PreviewModeTrigger = {
-    mode: 'dual',
-    label: 'Dual 32:9',
-    ariaLabel: 'Preview this wallpaper across a Dual 32:9 monitor setup',
-  };
-  const tripleMode: PreviewModeTrigger = {
-    mode: 'triple',
-    label: 'Triple 48:9',
-    ariaLabel: 'Preview this wallpaper across a Triple 48:9 monitor setup',
-  };
-
-  const instantModes: PreviewModeTrigger[] =
-    ctx.orientation === 'portrait'
-      ? [phoneMode, desktopMode, dualMode, tripleMode]
-      : [desktopMode, phoneMode, dualMode, tripleMode];
-
-  const lockTool = TOOL_BY_ID.get('lock-screen-preview')!;
-  const studioTool = TOOL_BY_ID.get('multi-monitor-cropper')!;
-  const tripleTool = TOOL_BY_ID.get('triple-splitter')!;
-  const amoledTool = TOOL_BY_ID.get('amoled-black-checker')!;
-  const rgbTool = TOOL_BY_ID.get('desk-rgb-matcher')!;
-  const dpiTool = TOOL_BY_ID.get('print-dpi-checker')!;
-
-  const hasAmoledPct =
-    typeof ctx.amoledTrueBlackPct === 'number' &&
-    Number.isFinite(ctx.amoledTrueBlackPct) &&
-    ctx.amoledTrueBlackPct >= 0;
-  const amoledPctRounded = hasAmoledPct ? Math.round(ctx.amoledTrueBlackPct as number) : null;
-  const hasAmoledSave =
-    typeof ctx.amoledSavePct === 'number' &&
-    Number.isFinite(ctx.amoledSavePct) &&
-    ctx.amoledSavePct > 0;
-
-  const amoledTitle =
-    amoledPctRounded !== null
-      ? `Inspect ${amoledPctRounded}% true black OLED pixels${hasAmoledSave ? ` (~${Math.round(ctx.amoledSavePct as number)}% battery saved)` : ''} in AMOLED Checker`
-      : 'Measure true #000000 OLED black percentage in AMOLED Checker';
-
-  const dimsNote =
-    ctx.width > 0 && ctx.height > 0 ? ` (${Math.round(ctx.width)}×${Math.round(ctx.height)} px)` : '';
-
-  const toolLinks: PreviewToolHandoff[] = [
-    {
-      id: 'lock-screen-preview',
-      label: 'iPhone Lock Screen',
-      href: buildToolHref(lockTool, hrefCtx),
-      title: 'Open this wallpaper in the interactive iPhone & Android Lock Screen Mockup',
-      previewMode: 'phone',
-    },
-    {
-      id: 'multi-monitor-cropper',
-      label: 'Dual 32:9 Studio',
-      href: buildToolHref(studioTool, hrefCtx),
-      title: 'Open this wallpaper in Custom Multi-Monitor Studio for Dual 32:9 & mixed-monitor cropping',
-      previewMode: 'dual',
-    },
-    {
-      id: 'triple-splitter',
-      label: 'Triple 48:9 Splitter',
-      href: buildToolHref(tripleTool, hrefCtx),
-      title: 'Split for three monitors (48:9) with physical bezel compensation',
-      previewMode: 'triple',
-    },
-    {
-      id: 'amoled-black-checker',
-      label: 'AMOLED True Black %',
-      href: buildToolHref(amoledTool, hrefCtx),
-      badge: amoledPctRounded !== null ? `${amoledPctRounded}% Black` : undefined,
-      title: amoledTitle,
-    },
-    {
-      id: 'desk-rgb-matcher',
-      label: 'Desk RGB HEX',
-      href: buildToolHref(rgbTool, hrefCtx),
-      title: 'Extract Govee, Philips Hue, WLED, and OS accent HEX codes from this wallpaper',
-    },
-    {
-      id: 'print-dpi-checker',
-      label: 'Print DPI',
-      href: buildToolHref(dpiTool, hrefCtx),
-      title: `Check max sharp poster and photo print sizes${dimsNote} at 300 & 150 DPI`,
-    },
-  ];
-
-  return { instantModes, toolLinks };
 }

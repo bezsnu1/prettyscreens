@@ -127,7 +127,7 @@ test('Crawl budget hygiene: robots.txt disallows parameterized tool/filter URLs 
   assert.ok(robots.includes('Google-Display-Ads-Bot'));
 
   assert.match(read('src/components/ToolsQuickDock.astro'), /rel=\{tool\.resolvedHref\.includes\('\?'\)\s*\?\s*'nofollow'\s*:\s*undefined\}/);
-  assert.match(read('src/components/wallpaper/PreviewQuickBar.astro'), /rel=\{link\.href\.includes\('\?'\)\s*\?\s*'nofollow'\s*:\s*undefined\}/);
+  assert.match(read('src/components/wallpaper/DownloadPanel.astro'), /const makerRel = makerHref\.includes\('\?'\)\s*\?\s*'nofollow'\s*:\s*undefined;/);
   assert.match(read('src/components/wallpaper/Palette.astro'), /href=\{`\/tools\/wallpaper-color-palette\/#bg=\$\{encodeURIComponent\(slug\)\}`\}/);
   assert.match(read('src/pages/wallpaper/[slug].astro'), /href=\{`\/tools\/amoled-black-checker\/#bg=\$\{encodeURIComponent\(wp\.id\)\}`\}/);
   assert.match(read('src/pages/collections/[slug].astro'), /href=\{`\/discover\/#collection=\$\{col\.slug\}`\}/);

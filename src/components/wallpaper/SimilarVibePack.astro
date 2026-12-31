@@ -23,24 +23,21 @@ const screens = pack
   : [];
 ---
 {(pack || items.length > 0) && (
-  <section class="wp-explore" aria-labelledby="svp-heading">
-    <div class="section-head">
-      <h2 id="svp-heading">Similar Vibe &amp; Matching Setup Pack</h2>
-      {packsEnabled && pack && (
-        <a class="section-link" href="/packs/">All Setup Packs →</a>
-      )}
-    </div>
-
+  <details class="fold" id="wp-pack" aria-labelledby="svp-heading">
+    <summary>
+      <h2 id="svp-heading">{pack ? 'Matching setup pack' : 'Similar vibe'}</h2>
+      <span class="fold-note">{pack ? pack.title : 'More screens, same mood'}</span>
+    </summary>
+    <div class="wp-explore">
     <div class={pack && items.length > 0 ? 'svp-g' : undefined}>
       {pack && packMatch && (
         <article class="wp-colors-panel" aria-label={`Matched setup pack: ${pack.title}`}>
-          <div class="palette-swatches" style="align-items:center">
-            <span class="wp-pill wp-pill-feed" style="min-height:0;padding:.18rem .6rem;font-size:.74rem">{pack.badge}</span>
-            <span class="muted" style="font-size:.8rem">{packMatch.reason}</span>
-          </div>
-
           <div>
-            <h3 class="svp-h">{pack.title}</h3>
+            <div class="palette-swatches" style="align-items:center;margin-bottom:.25rem">
+              <span class="wp-pill wp-pill-feed" style="min-height:0;padding:.18rem .6rem;font-size:.74rem">{pack.badge}</span>
+              <h3 class="svp-h">{pack.title}</h3>
+            </div>
+            <p class="muted" style="margin:0;font-size:.82rem">{packMatch.reason}</p>
             <p class="muted" style="margin:.2rem 0 0;font-size:.86rem">{pack.tagline}</p>
           </div>
 
@@ -136,7 +133,11 @@ const screens = pack
         </div>
       )}
     </div>
-  </section>
+    {packsEnabled && pack && (
+      <p class="fold-all"><a class="section-link" href="/packs/">All Setup Packs →</a></p>
+    )}
+    </div>
+  </details>
 )}
 
 <style is:global>

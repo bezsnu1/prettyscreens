@@ -3,6 +3,7 @@ const GENERIC_TAGS = new Set(['desktop', 'phone', 'steam-deck', '4k', 'amoled', 
 import { mediaFileExists, mediaFileSize } from '../../lib/media-manifest';
 import Base from '../../layouts/Base.astro';
 import '../../styles/wallpaper.css';
+import '../../styles/fold.css';
 import Ad from '../../components/Ad.astro';
 import DevicePreview from '../../components/wallpaper/DevicePreview.astro';
 import Palette from '../../components/wallpaper/Palette.astro';
@@ -10,7 +11,6 @@ import DownloadPanel from '../../components/wallpaper/DownloadPanel.astro';
 import PrevNext from '../../components/wallpaper/PrevNext.astro';
 import SimilarStrip from '../../components/wallpaper/SimilarStrip.astro';
 import SimilarGrid from '../../components/wallpaper/SimilarGrid.astro';
-import PreviewQuickBar from '../../components/wallpaper/PreviewQuickBar.astro';
 import SimilarVibePack from '../../components/wallpaper/SimilarVibePack.astro';
 import ToolsQuickDock from '../../components/ToolsQuickDock.astro';
 import ResponsiveThumb from '../../components/ResponsiveThumb.astro';
@@ -328,87 +328,85 @@ const pageTitle = buildWallpaperPageTitle(d);
         </script>
         <Palette palette={d.palette} fullUrl={fullUrl} slug={wp.id} thumbUrl={img(d.thumb)} />
 
-        <PreviewQuickBar
-          slug={wp.id}
-          width={d.width}
-          height={d.height}
-          orientation={d.orientation}
-          amoledTrueBlackPct={amoledScore?.tb ?? null}
-          amoledSavePct={amoledScore?.save ?? null}
-        />
-
         <SimilarStrip items={quickStrip} orientation={d.orientation} hasMoreSection={exploreInitial.length > 0} />
       </div>
 
       <div class="wp-sidebar-details">
-        {amoledScore && (
-          <div class="wp-amoled-card" role="region" aria-label="AMOLED True Black Battery Saver Score">
-            <div class="wp-amoled-head">
-              <span><i class="wp-amoled-dot" aria-hidden="true"></i>{amoledScore.tb}% True Black · {amoledScore.tier}</span>
-              <span>~{amoledScore.save}% OLED saved</span>
-            </div>
-            <div class="wp-amoled-bar" aria-hidden="true"><i style={`width:${amoledScore.tb}%`}></i></div>
-            <div class="wp-amoled-sub">
-              <span>Pixels at #000000 or &lt;3% luminance ({amoledScore.pb}% pure #000)</span>
-              <a href={`/tools/amoled-black-checker/#bg=${encodeURIComponent(wp.id)}`}>Inspect →</a>
-            </div>
-          </div>
-        )}
-        <dl class="meta">
-          <dt>Category</dt>
-          <dd>{catLive ? <a href={categoryHref(d.category)}>{titleCase(d.category)}</a> : titleCase(d.category)}</dd>
-          <dt>Resolution</dt>
-          <dd>{d.width}×{d.height}{tier ? ` (${tier})` : ''}</dd>
-          <dt>Orientation</dt>
-          <dd>{titleCase(d.orientation)}</dd>
-          <dt>Made with</dt>
-          <dd><a href="/license/#provenance">{isCodeRendered(wp.id) ? 'Our own code' : 'AI tools'}</a>, not a photo</dd>
-          {formatHub && (
-            <>
-              <dt>Format hub</dt>
-              <dd><a href={formatHub.href}>{formatHub.label}</a></dd>
-            </>
+        <p class="wp-guide muted">
+          {d.orientation === 'portrait' ? (
+            <>Setting it up? <a href="/guides/iphone/">iPhone guide</a> · <a href="/guides/wallpaper-zoomed-or-cropped/">Fix crop</a> · <a href="/guides/lock-vs-home-screen/">Lock vs Home</a></>
+          ) : (
+            <>Setting it up? <a href="/guides/windows-11/">Desktop guide</a> · <a href="/guides/best-4k-monitor-settings/">4K settings</a> · <a href="/guides/wallpaper-for-desktop-icons/">Icon readability</a></>
           )}
-          <dt hidden={!amoledScore || undefined}>True Black OLED</dt>
-          <dd id="wp-amoled-pct" hidden={!amoledScore || undefined}>
-            {amoledScore ? `${amoledScore.tb}% True Black · ~${amoledScore.save}% battery saver` : ''}
-          </dd>
-          <dt>Main color</dt>
-          <dd class="color-dd">
-            <span class="swatch-strip" aria-hidden="true">
-              {(d.palette?.length ? d.palette.slice(0, 5) : [d.color]).map((c) => <span class="swatch" style={`background:${c}`}></span>)}
-            </span>
-            {colorHub ? (
-              <a href={`/color/${colorHub}/`}>{COLOR_META[colorHub].label}</a>
-            ) : (
-              <code>{d.color}</code>
-            )}
-            <button type="button" class="copy-hex-btn" data-hex={d.color} aria-label={`Copy ${d.color} color code`}>
-              {d.color}
-            </button>
-          </dd>
-        </dl>
-
-      <ul class="chips wp-tags" aria-label="Hashtags">
-        {[...d.tags].sort((x, y) => Number(GENERIC_TAGS.has(x)) - Number(GENERIC_TAGS.has(y))).map((t) => <li>{liveTags.has(slugify(t)) ? <a href={tagHref(t)}>#{t}</a> : <span>#{t}</span>}</li>)}
-      </ul>
-
-      <p class="wp-guide muted">
-        {d.orientation === 'portrait' ? (
-          <>Setting it up? <a href="/guides/iphone/">iPhone guide</a> · <a href="/guides/wallpaper-zoomed-or-cropped/">Fix crop</a> · <a href="/guides/lock-vs-home-screen/">Lock vs Home</a></>
-        ) : (
-          <>Setting it up? <a href="/guides/windows-11/">Desktop guide</a> · <a href="/guides/best-4k-monitor-settings/">4K settings</a> · <a href="/guides/wallpaper-for-desktop-icons/">Icon readability</a></>
-        )}
-      </p>
-      <details class="wp-license">
-        <summary>
-          <span>License &amp; report</span>
-          <svg class="wp-chev" width="14" height="14" aria-hidden="true"><use href="#ic-chev" /></svg>
-        </summary>
-        <p class="muted">
-          Free for your own screens, including your work computer, and for a print in your own home. No attribution required. Redistribution as a competing wallpaper pack is not permitted. Read <a href="/guides/wallpaper-usage-rights/">usage rights</a>, <a href="/terms/">Terms &amp; License</a>, or <a href="/contact/">report an issue</a>.
         </p>
-      </details>
+        <details class="fold fold-side">
+          <summary>
+            <span>Details</span>
+            <span class="fold-note">
+              {d.width}×{d.height}{tier ? ` (${tier})` : ''} · {amoledScore ? `${amoledScore.tb}% true black` : titleCase(d.orientation)}
+            </span>
+          </summary>
+          {amoledScore && (
+            <div class="wp-amoled-card" role="region" aria-label="AMOLED True Black Battery Saver Score">
+              <div class="wp-amoled-head">
+                <span><i class="wp-amoled-dot" aria-hidden="true"></i>{amoledScore.tb}% True Black · {amoledScore.tier}</span>
+                <span>~{amoledScore.save}% OLED saved</span>
+              </div>
+              <div class="wp-amoled-bar" aria-hidden="true"><i style={`width:${amoledScore.tb}%`}></i></div>
+              <div class="wp-amoled-sub">
+                <span>Pixels at #000000 or &lt;3% luminance ({amoledScore.pb}% pure #000)</span>
+                <a href={`/tools/amoled-black-checker/#bg=${encodeURIComponent(wp.id)}`}>Inspect →</a>
+              </div>
+            </div>
+          )}
+          <dl class="meta">
+            <dt>Category</dt>
+            <dd>{catLive ? <a href={categoryHref(d.category)}>{titleCase(d.category)}</a> : titleCase(d.category)}</dd>
+            <dt>Resolution</dt>
+            <dd>Original {d.width}×{d.height}{tier ? ` (${tier})` : ''}</dd>
+            <dt>Orientation</dt>
+            <dd>{titleCase(d.orientation)}</dd>
+            <dt>Made with</dt>
+            <dd><a href="/license/#provenance">{isCodeRendered(wp.id) ? 'Our own code' : 'AI tools'}</a>, not a photo</dd>
+            {formatHub && (
+              <>
+                <dt>Format hub</dt>
+                <dd><a href={formatHub.href}>{formatHub.label}</a></dd>
+              </>
+            )}
+            <dt hidden={!amoledScore || undefined}>True Black OLED</dt>
+            <dd id="wp-amoled-pct" hidden={!amoledScore || undefined}>
+              {amoledScore ? `${amoledScore.tb}% True Black · ~${amoledScore.save}% battery saver` : ''}
+            </dd>
+            <dt>Main color</dt>
+            <dd class="color-dd">
+              <span class="swatch-strip" aria-hidden="true">
+                {(d.palette?.length ? d.palette.slice(0, 5) : [d.color]).map((c) => <span class="swatch" style={`background:${c}`}></span>)}
+              </span>
+              {colorHub ? (
+                <a href={`/color/${colorHub}/`}>{COLOR_META[colorHub].label}</a>
+              ) : (
+                <code>{d.color}</code>
+              )}
+              <button type="button" class="copy-hex-btn" data-hex={d.color} aria-label={`Copy ${d.color} color code`}>
+                {d.color}
+              </button>
+            </dd>
+          </dl>
+
+          <ul class="chips wp-tags" aria-label="Hashtags">
+            {[...d.tags].sort((x, y) => Number(GENERIC_TAGS.has(x)) - Number(GENERIC_TAGS.has(y))).map((t) => <li>{liveTags.has(slugify(t)) ? <a href={tagHref(t)}>#{t}</a> : <span>#{t}</span>}</li>)}
+          </ul>
+        </details>
+
+        <details class="wp-license fold">
+          <summary>
+            <span>License &amp; report</span>
+          </summary>
+          <p class="muted">
+            Free for your own screens, including your work computer, and for a print in your own home. No attribution required. Redistribution as a competing wallpaper pack is not permitted. Read <a href="/guides/wallpaper-usage-rights/">usage rights</a>, <a href="/terms/">Terms &amp; License</a>, or <a href="/contact/">report an issue</a>.
+          </p>
+        </details>
         {!retired && <Ad placement="sidebar" />}
       </div>
     </aside>
@@ -419,21 +417,36 @@ const pageTitle = buildWallpaperPageTitle(d);
     <a class="btn" href={fullUrl} download data-dl-trigger>Download</a>
   </div>
 
-  <SimilarVibePack
-    packMatch={packMatch}
-    vibeItems={vibeItems}
-    currentSlug={wp.id}
-    packsEnabled={SITE.packsEnabled}
-  />
+  {d.story && (
+    <section class="wp-story" aria-labelledby="about-wp-heading">
+      <h2 id="about-wp-heading">About this wallpaper</h2>
+      <p>{d.story}</p>
+      {worksGreatOn.length > 0 && (
+        <p class="wp-fits-line">
+          <span>Looks great on</span> · {worksGreatOn.join(' · ')}
+        </p>
+      )}
+    </section>
+  )}
 
-  <ToolsQuickDock
-    variant="wallpaper"
-    wallpaperSlug={wp.id}
-    wallpaperWidth={d.width}
-    wallpaperHeight={d.height}
-    wallpaperTitle={d.title}
-    wallpaperOrientation={d.orientation}
-  />
+  <div class="wp-folds">
+    <ToolsQuickDock
+      variant="wallpaper"
+      wallpaperSlug={wp.id}
+      wallpaperWidth={d.width}
+      wallpaperHeight={d.height}
+      wallpaperTitle={d.title}
+      wallpaperOrientation={d.orientation}
+      amoledTrueBlackPct={amoledScore?.tb ?? null}
+    />
+
+    <SimilarVibePack
+      packMatch={packMatch}
+      vibeItems={vibeItems}
+      currentSlug={wp.id}
+      packsEnabled={SITE.packsEnabled}
+    />
+  </div>
 
   <SimilarGrid
     slug={wp.id}
@@ -455,18 +468,6 @@ const pageTitle = buildWallpaperPageTitle(d);
   />
 
   <PrevNext prevWp={prevWp} nextWp={nextWp} nextQueue={nextQueue} />
-
-  {d.story && (
-    <section class="wp-story" aria-labelledby="about-wp-heading">
-      <h2 id="about-wp-heading">About this wallpaper</h2>
-      <p>{d.story}</p>
-      {worksGreatOn.length > 0 && (
-        <p class="wp-fits-line">
-          <span>Looks great on</span> · {worksGreatOn.join(' · ')}
-        </p>
-      )}
-    </section>
-  )}
 
   <section id="wp-recent-section" aria-labelledby="wp-recent-heading" style="margin-top:2rem;" hidden>
     <div class="section-head">

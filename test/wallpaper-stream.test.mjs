@@ -18,7 +18,7 @@ test('wallpaper preview and full primary panel stream before both toolbars', () 
   const page = read('src/pages/wallpaper/[slug].astro');
   assertStreamOrder(page, [
     '<DevicePreview', 'class="wp-sidebar-primary"', '<h1>', '<DownloadPanel', 'class="wp-match"',
-    '<Palette ', '<PreviewQuickBar', '<SimilarStrip', 'class="wp-sidebar-details"',
+    '<Palette ', '<SimilarStrip', 'class="wp-sidebar-details"',
   ]);
 });
 
@@ -31,7 +31,7 @@ test('compiled wallpapers cannot paint either toolbar before the download panel 
     assertStreamOrder(html, [
       'id="wp-main-img"', 'class="wp-sidebar-primary"', '<h1>', 'id="wp-downloads"', 'class="wp-actions"',
       ...(slug.endsWith('-phone') ? ['class="wp-match"'] : []),
-      'class="wp-stage-bar"', 'class="wp-stage-bar pqb"', 'class="wp-quick-strip"', 'class="wp-sidebar-details"',
+      'class="wp-stage-bar"', 'class="wp-quick-strip"', 'class="wp-sidebar-details"',
     ]);
   }
 });
