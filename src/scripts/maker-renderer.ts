@@ -21,6 +21,7 @@ export interface MakerTextBox {
 }
 
 export interface RenderMakerCanvasInput {
+  layer?: (ctx:CanvasRenderingContext2D,s:MakerDesignState)=>MakerTextBox|null;
   canvas: HTMLCanvasElement;
   W: number;
   H: number;
@@ -288,6 +289,7 @@ export async function renderMakerCanvas(input: RenderMakerCanvasInput): Promise<
   paintVignette(ctx, W, H, s.vig);
   paintFilmGrain(ctx, W, H, s.grain);
 
+  if(input.layer) return {geom,textBox:input.layer(ctx,s)};
   if (!text0) {
     return { geom, textBox: null };
   }

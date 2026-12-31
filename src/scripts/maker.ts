@@ -77,9 +77,15 @@ const PHOTO_BATCH = 24;
 const PRESET_INKS = new Set(['#ffffff', '#f3e9d8', '#e8c27a', '#f6b8c8', '#a8d4ff', '#151515']);
 
 const app = document.querySelector<HTMLElement>('[data-mk-app]');
-if (app) init(app);
+if (app) {
+ if(app.dataset.defaultMode==='motivation' && document.readyState!=='complete') window.addEventListener('DOMContentLoaded',()=>init(app),{once:true});
+ else init(app);
+}
 
 function init(app: HTMLElement) {
+ const extension = (app as HTMLElement & {extension?:any}).extension;
+ const storageKey=extension?.key || DESIGNS_KEY;
+ const foreign = !extension && [location.search,location.hash.slice(1)].some(v=>new URLSearchParams(v).has('tp'));
   const inlineSources: Src[] = JSON.parse(app.dataset.sources || '[]');
   const totalCatalogue = Number(app.dataset.totalSources || inlineSources.length);
   const grads: Grad[] = JSON.parse(app.dataset.gradients || '[]');
@@ -274,6 +280,7 @@ function init(app: HTMLElement) {
     localPhoto: HTMLImageElement | null = myPhoto,
   ) => {
     const my = full ? token : ++token;
+    const epoch=actionEpoch;
     const isPreviewCanvas = c === canvas;
     if (!full && isPreviewCanvas) {
       const current = bySlug.get(s.bg);
@@ -281,7 +288,7 @@ function init(app: HTMLElement) {
     }
     const needsPhoto = isPhotoBg(s);
     const [photo, renderCanvas] = await Promise.all([
-      needsPhoto ? photoFor(full, s, localPhoto) : Promise.resolve(null),
+      needsPhoto ? photoFor(full || !!extension?.active(), s, localPhoto) : Promise.resolve(null),
       loadRenderer(),
     ]);
     if (needsPhoto && !photo) {
@@ -301,7 +308,10 @@ function init(app: HTMLElement) {
     }
     if (!full && my !== token) return;
     if (!full && isPreviewCanvas) canvas.style.background = '';
+    if(extension?.active()) await extension.ready();
+    if(!full && (my!==token||extension&&epoch!==actionEpoch))return;
     const res = await renderCanvas({
+      layer:extension?.active()?extension.paint:undefined,
       canvas: c,
       W,
       H,
@@ -367,11 +377,12 @@ function init(app: HTMLElement) {
 
   const render = async () => {
     const [w, h] = sizeOf(st.size);
-    const k = Math.min(1, 1600 / Math.max(w, h));
+    extension?.size(w,h);
+    const k = extension?.active()?1:Math.min(1, 1600 / Math.max(w, h));
     canvas.style.aspectRatio = `${w} / ${h}`;
     overlay.dataset.orient = h >= w ? 'portrait' : 'landscape';
     updateOutBadge();
-    await draw(Math.round(w * k), Math.round(h * k), canvas, false);
+    try{await draw(Math.round(w * k), Math.round(h * k), canvas, false);}catch(e){if(!extension)throw e;status.textContent=String(e);return}
     const pannable = isPhotoBg() && (lastGeom.ex > 2 || lastGeom.ey > 2);
     const hasText = Boolean(st.text.trim());
     canvas.classList.toggle('mk-pannable', pannable);
@@ -384,8 +395,9 @@ function init(app: HTMLElement) {
   let hintShown = false;
   let timer = 0;
   const writeHash = () => {
-    const hashStr = serializeMakerHash(st);
+    const hashStr = extension?extension.hash(serializeMakerHash({...st,text:'',author:''})):serializeMakerHash(st);
     const q = new URLSearchParams(location.search);
+    q.delete('tp');
     q.delete('bg');
     q.delete('text');
     q.delete('author');
@@ -394,15 +406,16 @@ function init(app: HTMLElement) {
     q.delete('ink');
     q.delete('remix');
     const qs = q.toString();
-    history.replaceState(null, '', `${location.pathname}${qs ? `?${qs}` : ''}${hashStr ? `#${hashStr}` : ''}`);
+    history.replaceState(extension?{draft:{text:st.text,author:st.author,hash:hashStr}}:null, '', `${location.pathname}${qs ? `?${qs}` : ''}${hashStr ? `#${hashStr}` : ''}`);
   };
   const schedule = (recordHistory = true) => {
+    extension?.invalidate();
     actionEpoch++;
     clearTimeout(timer);
     timer = window.setTimeout(() => {
       render();
       writeHash();
-    }, 45);
+    }, extension?120:45);
     if (recordHistory) scheduleHistory();
   };
 
@@ -690,6 +703,7 @@ function init(app: HTMLElement) {
     }
   };
   const applyPreset = async (id: string) => {
+    if(extension?.active())return;
     const myEpoch = ++actionEpoch;
     const inspiration = await loadInspiration();
     if (!inspiration || myEpoch !== actionEpoch) return;
@@ -882,8 +896,8 @@ function init(app: HTMLElement) {
     )
       return;
     activePreset = '';
-    st.text = textEl.value.slice(0, 160);
-    st.author = authorEl.value.slice(0, 40);
+    st.text = extension?textEl.value.normalize('NFC'):textEl.value.slice(0, 160);
+    st.author = extension?authorEl.value.normalize('NFC'):authorEl.value.slice(0, 40);
     st.dim = clampInt(dimEl.value, 0, 80, 25);
     st.blur = clampInt(blurEl.value, 0, 24, 0);
     st.vig = clampInt(vigEl.value, 0, 80, 0);
@@ -939,6 +953,7 @@ function init(app: HTMLElement) {
   });
 
   document.getElementById('mk-idea')?.addEventListener('click', async () => {
+    if(extension?.active())return;
     const myEpoch = ++actionEpoch;
     const inspiration = await loadInspiration();
     if (!inspiration || myEpoch !== actionEpoch) return;
@@ -1186,11 +1201,14 @@ function init(app: HTMLElement) {
     snap: MakerDesignState = { ...st },
     photoSnap: HTMLImageElement | null = myPhoto,
   ): Promise<{ blob: Blob; w: number; h: number; ext: string } | null> => {
-    const [mime, ext, quality] = mimeOf(snap.fmt);
+    if(extension&&!extension.valid())return null;
+    const epoch=actionEpoch;
+    const [mime, ext, quality] = mimeOf(extension?.active()?'png':snap.fmt);
     const off = document.createElement('canvas');
     try {
       await draw(w, h, off, true, snap, photoSnap);
       const blob = await new Promise<Blob | null>((res) => off.toBlob(res, mime, quality));
+      if(extension&&(epoch!==actionEpoch||!extension.valid()))return null;
       if (!blob) {
         status.textContent = 'Image too large for this browser. Try a smaller size.';
         return null;
@@ -1262,9 +1280,9 @@ function init(app: HTMLElement) {
   document.getElementById('mk-download-pair')?.addEventListener('click', downloadPair);
 
   // ---------- Saved designs ("My designs" in localStorage, max 12, never storing private uploaded files)
-  const readDesigns = (): SavedDesign[] => {
+  const readDesigns = (key=storageKey): SavedDesign[] => {
     try {
-      const raw = JSON.parse(localStorage.getItem(DESIGNS_KEY) || '[]');
+      const raw = JSON.parse(localStorage.getItem(key) || '[]');
       if (!Array.isArray(raw)) return [];
       return raw
         .filter(
@@ -1283,7 +1301,7 @@ function init(app: HTMLElement) {
   };
   const writeDesigns = (list: SavedDesign[]): boolean => {
     try {
-      localStorage.setItem(DESIGNS_KEY, JSON.stringify(list.slice(0, MAX_SAVED_DESIGNS)));
+      localStorage.setItem(storageKey, JSON.stringify(list.slice(0, MAX_SAVED_DESIGNS)));
       return true;
     } catch {
       return false;
@@ -1309,7 +1327,9 @@ function init(app: HTMLElement) {
     savedWrap.hidden = list.length === 0;
     savedCountEl.textContent = `${list.length} / ${MAX_SAVED_DESIGNS}`;
     savedListEl.innerHTML = '';
-    for (const item of list) {
+    const legacy=extension?readDesigns(DESIGNS_KEY):[];
+    if(legacy.length)savedWrap.hidden=false;
+    for (const item of [...list,...legacy]) {
       const card = document.createElement('div');
       card.className = 'mk-saved-item';
       const loadBtn = document.createElement('button');
@@ -1330,6 +1350,8 @@ function init(app: HTMLElement) {
         if (savedBg && savedBg !== 'mine' && !okBg(savedBg) && !catalogueComplete) await loadAll();
         if (myEpoch !== actionEpoch) return;
         Object.assign(st, sanitizeSavedMakerState(item.state, createDefaultMakerState(defaultBg), okBg));
+        extension?.restore((item as SavedDesign & {extra?:unknown}).extra,item.state);
+        if(extension&&savedBg==='mine'){myPhoto=null;st.bg='mine';}
         activePreset = '';
         if (bySlug.has(st.bg)) showBgSubTab('photos');
         else showBgSubTab('colors');
@@ -1337,11 +1359,12 @@ function init(app: HTMLElement) {
         commitHistoryNow();
         render();
         writeHash();
-        status.textContent = `Loaded design "${item.label}".`;
+        status.textContent = savedBg==='mine'?'Choose your private photo again.':`Loaded design "${item.label}".`;
       });
 
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
+      delBtn.hidden=legacy.includes(item);
       delBtn.className = 'mk-saved-del';
       delBtn.textContent = '×';
       delBtn.setAttribute('aria-label', `Delete saved design: ${item.label}`);
@@ -1360,7 +1383,7 @@ function init(app: HTMLElement) {
   };
 
   document.getElementById('mk-save-design')?.addEventListener('click', () => {
-    if (st.bg === 'mine') {
+    if (!extension && st.bg === 'mine') {
       status.textContent = 'Designs with your own device photo stay private and are not saved in the browser. Use Download instead.';
       return;
     }
@@ -1373,7 +1396,8 @@ function init(app: HTMLElement) {
       id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
       savedAt: Date.now(),
       label,
-      thumb: makeThumbDataUrl(),
+      ...(extension?{extra:extension.save()}:{}),
+      thumb: st.bg==='mine'?'':makeThumbDataUrl(),
       state: { ...st },
     };
     const next = [entry, ...readDesigns()].slice(0, MAX_SAVED_DESIGNS);
@@ -1388,7 +1412,7 @@ function init(app: HTMLElement) {
   // ---------- mobile frosted floating preview bar
   const mini = document.getElementById('mk-mini');
   const miniCanvas = document.getElementById('mk-mini-canvas') as HTMLCanvasElement | null;
-  if (mini && miniCanvas && 'IntersectionObserver' in window) {
+  if (!extension && mini && miniCanvas && 'IntersectionObserver' in window) {
     const copyMini = () => {
       const maxH = 100;
       const maxW = 164;
@@ -1495,12 +1519,14 @@ function init(app: HTMLElement) {
   });
 
   const start = () => {
-    const q = new URLSearchParams(location.search);
-    const h = new URLSearchParams(location.hash.slice(1));
+    const q = new URLSearchParams(foreign?'':location.search);
+    const h = new URLSearchParams(foreign?'':location.hash.slice(1));
     const isMotivationPage = app.dataset.defaultMode === 'motivation';
-    const parsed = parseMakerState(location.search, location.hash, createDefaultMakerState(defaultBg, defaults.text, defaults.author), okBg);
+    const parsed = parseMakerState(foreign?'':location.search, foreign?'':location.hash, createDefaultMakerState(defaultBg, defaults.text, defaults.author), okBg);
     if (!isMotivationPage && !h.has('d') && !h.has('tone') && !q.has('tone') && !parsed.text) parsed.dim = 0;
     Object.assign(st, parsed);
+    const draft=history.state?.draft;
+    if(extension&&draft?.hash===location.hash.slice(1)&&typeof draft.text==='string'&&typeof draft.author==='string'){st.text=draft.text;st.author=draft.author;}
     const hasBgParam = q.has('bg') || h.has('bg');
     const hasTextParam = q.has('text') || h.has('text') || h.has('t');
     const hasAuthorParam = q.has('author') || h.has('author') || h.has('a');
@@ -1515,6 +1541,7 @@ function init(app: HTMLElement) {
       hasAuthorParam,
       isMotivationPage,
     });
+    extension?.connect({st,canvas,schedule,sync,size:()=>sizeOf(st.size),draw:async(c:HTMLCanvasElement)=>{const [w,h]=sizeOf(st.size);await draw(w,h,c,true,{...st},myPhoto)}});
     showStepTab(initialTab);
     showSizeGroup(sizeGroupForSize(st.size, isPhoneViewport()));
     if (initialTab === 'size' && !isMotivationPage) {
@@ -1529,7 +1556,7 @@ function init(app: HTMLElement) {
     render();
   };
 
-  const wanted = new URLSearchParams(location.hash.slice(1)).get('bg') || new URLSearchParams(location.search).get('bg');
+  const wanted = foreign?null:new URLSearchParams(location.hash.slice(1)).get('bg') || new URLSearchParams(location.search).get('bg');
   if (wanted && !okBg(wanted)) loadAll().then(start);
   else start();
 }
