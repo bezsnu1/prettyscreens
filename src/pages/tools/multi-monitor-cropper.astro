@@ -80,7 +80,7 @@ const jsonLd = [
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
       { '@type': 'ListItem', position: 2, name: 'Tools', item: new URL('/tools/', Astro.site).href },
-      { '@type': 'ListItem', position: 3, name: 'Custom Multi-Monitor Studio', item: pageUrl },
+      { '@type': 'ListItem', position: 3, name: 'Multi-Monitor Cropper', item: pageUrl },
     ],
   },
   buildWebApplicationJsonLd(Astro.site, {
@@ -150,12 +150,12 @@ const jsonLd = [
     <span aria-hidden="true">›</span>
     <a href="/tools/">Tools</a>
     <span aria-hidden="true">›</span>
-    <span aria-current="page">Custom Multi-Monitor Studio</span>
+    <span aria-current="page">Multi-Monitor Cropper</span>
   </nav>
 
   <header class="tool-head tool-head-compact">
     <div class="tool-head-copy">
-      <h1>Multi-monitor cropper</h1>
+      <h1>Multi-Monitor Cropper</h1>
       <p class="tool-lead">Choose a layout, then drag your photo to fit. Save one wide image or a file for each screen.</p>
     </div>
     <span class="tool-privacy-note">Your photos stay on this device</span>
@@ -166,7 +166,7 @@ const jsonLd = [
     class="vb-app cc-app"
     data-samples={JSON.stringify(gallerySamples)}
     data-image-base={imageBase}
-    aria-label="Custom Multi-Monitor Wallpaper Studio"
+    aria-label="Multi-Monitor Cropper"
   >
     <details class="cc-presets-wrap tool-options">
       <summary>Screen layout</summary>

@@ -2,6 +2,7 @@
  * Canonical interactive browser tool registry and deep-link builders
  * shared by ToolsQuickDock (Homepage + Wallpaper Detail).
  */
+import { getCanonicalToolName } from './tool-list.ts';
 
 export type ToolParamMode = 'bg' | 'slug' | 'dims' | 'none';
 export type ToolDockGroup = 'multi-monitor' | 'preview' | 'color-print' | 'create';
@@ -30,7 +31,7 @@ export interface ToolHrefContext {
 }
 
 /**
- * All 14 interactive browser-local tools: Triple 48:9 Splitter prominently first
+ * All 14 interactive browser-local tools: Triple-Monitor Splitter prominently first
  * plus the other 13 canonical tools from ToolsSwitcher.astro. Every route maps directly
  * to an existing page under src/pages/ with zero redirects or dead links.
  */
@@ -38,7 +39,7 @@ export const QUICK_DOCK_TOOLS: readonly QuickDockTool[] = [
   {
     id: 'triple-splitter',
     href: '/tools/triple-monitor-splitter/',
-    label: 'Triple 48:9 Splitter',
+    label: getCanonicalToolName('/tools/triple-monitor-splitter/'),
     shortDesc: 'Split one panorama across 3 monitors (5760×1080, 7680×1440, 11520×2160) with bezel compensation',
     badge: '48:9',
     featured: true,
@@ -50,7 +51,7 @@ export const QUICK_DOCK_TOOLS: readonly QuickDockTool[] = [
   {
     id: 'dual-splitter',
     href: '/tools/dual-monitor-splitter/',
-    label: 'Dual 32:9 Splitter',
+    label: getCanonicalToolName('/tools/dual-monitor-splitter/'),
     shortDesc: 'Span one wallpaper across 2 monitors with physical PPI scaling and bezel gap trim',
     badge: '32:9',
     featured: true,
@@ -62,7 +63,7 @@ export const QUICK_DOCK_TOOLS: readonly QuickDockTool[] = [
   {
     id: 'lock-screen-preview',
     href: '/tools/lock-screen-preview/',
-    label: 'Live Lock Screen Mockup',
+    label: getCanonicalToolName('/tools/lock-screen-preview/'),
     shortDesc: 'Preview any wallpaper behind iPhone or Android lock screen clocks and widgets',
     badge: 'Live',
     featured: true,
@@ -73,7 +74,7 @@ export const QUICK_DOCK_TOOLS: readonly QuickDockTool[] = [
   {
     id: 'amoled-black-checker',
     href: '/tools/amoled-black-checker/',
-    label: 'AMOLED True Black %',
+    label: getCanonicalToolName('/tools/amoled-black-checker/'),
     shortDesc: 'Measure pure #000000 OLED off-pixel percentage and clean near-black shadow noise',
     badge: 'OLED',
     featured: true,
@@ -84,7 +85,7 @@ export const QUICK_DOCK_TOOLS: readonly QuickDockTool[] = [
   {
     id: 'desk-rgb-matcher',
     href: '/tools/desk-rgb-theme-matcher/',
-    label: 'Desk RGB HEX Matcher',
+    label: getCanonicalToolName('/tools/desk-rgb-theme-matcher/'),
     shortDesc: 'Extract Govee, Philips Hue, WLED, Razer Chroma, and OS accent HEX codes',
     badge: 'HEX',
     featured: true,
@@ -95,7 +96,7 @@ export const QUICK_DOCK_TOOLS: readonly QuickDockTool[] = [
   {
     id: 'multi-monitor-cropper',
     href: '/tools/multi-monitor-cropper/',
-    label: 'Custom Multi-Monitor Studio',
+    label: getCanonicalToolName('/tools/multi-monitor-cropper/'),
     shortDesc: 'Exact pixel cropping and bezel guides for mixed horizontal, vertical, and ultrawide desks',
     badge: 'Studio',
     featured: true,
@@ -106,7 +107,7 @@ export const QUICK_DOCK_TOOLS: readonly QuickDockTool[] = [
   {
     id: 'print-dpi-checker',
     href: '/tools/print-dpi-checker/',
-    label: 'Print & Poster DPI',
+    label: getCanonicalToolName('/tools/print-dpi-checker/'),
     shortDesc: 'Check max A4, A3, A2, and 24×36″ poster size at 300 or 150 DPI without pixelation',
     badge: 'DPI',
     featured: true,
@@ -117,7 +118,7 @@ export const QUICK_DOCK_TOOLS: readonly QuickDockTool[] = [
   {
     id: 'monitor-resolution-finder',
     href: '/tools/monitor-resolution-finder/',
-    label: 'Resolution & PPI Finder',
+    label: getCanonicalToolName('/tools/monitor-resolution-finder/'),
     shortDesc: 'Calculate monitor PPI, Retina viewing distance, blur-free HiDPI sizes, and Day/Night pairs',
     badge: 'PPI',
     featured: true,
@@ -128,7 +129,7 @@ export const QUICK_DOCK_TOOLS: readonly QuickDockTool[] = [
   {
     id: 'wallpaper-color-palette',
     href: '/tools/wallpaper-color-palette/',
-    label: 'Color Palette Extractor',
+    label: getCanonicalToolName('/tools/wallpaper-color-palette/'),
     shortDesc: 'Pull 5 dominant HEX, CSS, and LED colors from any wallpaper locally',
     badge: 'RGB',
     group: 'color-print',
@@ -138,7 +139,7 @@ export const QUICK_DOCK_TOOLS: readonly QuickDockTool[] = [
   {
     id: 'wallpaper-maker',
     href: '/create/',
-    label: 'Wallpaper Maker',
+    label: getCanonicalToolName('/create/'),
     shortDesc: 'Crop any wallpaper or local photo to your screen and add crisp typography',
     group: 'create',
     paramMode: 'bg',
@@ -147,7 +148,7 @@ export const QUICK_DOCK_TOOLS: readonly QuickDockTool[] = [
   {
     id: 'calendar-maker',
     href: '/calendar/',
-    label: 'Calendar 2027 Maker',
+    label: getCanonicalToolName('/calendar/'),
     shortDesc: 'Overlay any 2026 or 2027 monthly calendar onto a phone or desktop wallpaper',
     badge: '2027',
     group: 'create',
@@ -157,7 +158,7 @@ export const QUICK_DOCK_TOOLS: readonly QuickDockTool[] = [
   {
     id: 'vision-board-2027',
     href: '/tools/vision-board-2027/',
-    label: '2027 Vision Board',
+    label: getCanonicalToolName('/tools/vision-board-2027/'),
     shortDesc: 'Arrange 4, 6, or 9 goal photos into a custom phone or desktop collage',
     group: 'create',
     paramMode: 'none',
@@ -166,7 +167,7 @@ export const QUICK_DOCK_TOOLS: readonly QuickDockTool[] = [
   {
     id: 'desktop-icon-organizer',
     href: '/tools/desktop-icon-organizer/',
-    label: 'Icon Organizer',
+    label: getCanonicalToolName('/tools/desktop-icon-organizer/'),
     shortDesc: 'Add clean labeled zones like Inbox, Projects, and To-Do to keep desktop icons tidy',
     group: 'create',
     paramMode: 'none',
@@ -175,7 +176,7 @@ export const QUICK_DOCK_TOOLS: readonly QuickDockTool[] = [
   {
     id: 'depth-effect-crop',
     href: '/tools/depth-effect-crop-checker/',
-    label: 'Depth Crop Checker',
+    label: getCanonicalToolName('/tools/depth-effect-crop-checker/'),
     shortDesc: 'Align peaks, subjects, or skylines to overlap the iOS lock screen clock cleanly',
     group: 'preview',
     paramMode: 'none',

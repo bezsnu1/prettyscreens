@@ -30,15 +30,15 @@ const maker: ToolItem = {
 };
 const quotes: ToolItem = {
   href: '/motivation/create/',
-  name: 'Quote Wallpaper Editor',
-  short: 'Quote Editor',
+  name: 'Quote Wallpaper Maker',
+  short: 'Quote Wallpaper Maker',
   line: 'Your own words on a calm picture',
   desc: 'Write your own quote or reminder and set it on a calm picture, for a lock screen or a desktop.',
   icon: '<path d="M4 5.5h16M4 10h16M4 14.5h10M4 19h6"/>',
 };
 const calendar: ToolItem = {
   href: '/calendar/',
-  name: 'Calendar Wallpaper Maker',
+  name: 'Calendar Maker',
   short: 'Calendar Maker',
   line: 'A month on your phone or desktop',
   desc: 'Put any month of 2026 or 2027 on a picture, so the dates are always one glance away.',
@@ -46,8 +46,8 @@ const calendar: ToolItem = {
 };
 const visionBoard: ToolItem = {
   href: '/tools/vision-board-2027/',
-  name: '2027 Vision Board Maker',
-  short: '2027 Vision Board',
+  name: 'Vision Board Maker',
+  short: 'Vision Board Maker',
   line: 'Your goals as a photo collage',
   desc: 'Collect 4, 6 or 9 photos of your plans for 2027 in one collage for a phone or desktop.',
   icon: '<rect x="3" y="3" width="8" height="8" rx="1.8"/><rect x="13" y="3" width="8" height="8" rx="1.8"/><rect x="3" y="13" width="8" height="8" rx="1.8"/><rect x="13" y="13" width="8" height="8" rx="1.8"/>',
@@ -78,16 +78,16 @@ const amoled: ToolItem = {
 };
 const splitter: ToolItem = {
   href: '/tools/dual-monitor-splitter/',
-  name: 'Multi-Monitor Wallpaper Splitter',
-  short: 'Multi-Monitor Splitter',
+  name: 'Dual-Monitor Splitter',
+  short: 'Dual-Monitor Splitter',
   line: 'One picture across 2 or 3 screens',
   desc: 'Spread one picture across two or three monitors, even of different sizes. The edges of the monitors are taken into account.',
   icon: '<rect x="2.5" y="5" width="8.5" height="11" rx="1.8"/><rect x="13" y="5" width="8.5" height="11" rx="1.8"/><path d="M5.5 19h2.5M16 19h2.5"/>',
 };
 const customCropper: ToolItem = {
   href: '/tools/multi-monitor-cropper/',
-  name: 'Custom Multi-Monitor Studio & Bezel Cropper',
-  short: 'Custom Monitor Cropper',
+  name: 'Multi-Monitor Cropper',
+  short: 'Multi-Monitor Cropper',
   line: 'Line up screens of different sizes',
   desc: 'Crop any gallery wallpaper or local photo to mixed horizontal, vertical, phone + desktop, ultrawide, or triple-screen setups with live bezel and UI guides.',
   icon: '<rect x="2" y="6" width="11.5" height="9" rx="1.5"/><rect x="15.5" y="3.5" width="6.5" height="14" rx="1.5"/><path d="M14.5 5v12" stroke-dasharray="2 2"/>',
@@ -102,15 +102,15 @@ const organizer: ToolItem = {
 };
 const deskRgbMatcher: ToolItem = {
   href: '/tools/desk-rgb-theme-matcher/',
-  name: 'Wallpaper-to-Desk RGB & OS Theme Matcher',
-  short: 'Desk RGB & Theme',
+  name: 'Desk RGB Matcher',
+  short: 'Desk RGB Matcher',
   line: 'Match your desk lights to a photo',
   desc: 'Extract 5 dominant HEX colors and a WCAG-tuned Windows 11/macOS accent, copy Govee, Philips Hue xy, WLED JSON, Razer Chroma, CSS and VS Code theme codes, and pair a matching phone wallpaper.',
   icon: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><circle cx="7.5" cy="9.5" r="1.4" fill="currentColor"/><circle cx="12" cy="9.5" r="1.4" fill="currentColor"/><circle cx="16.5" cy="9.5" r="1.4" fill="currentColor"/>',
 };
 const palette: ToolItem = {
   href: '/tools/wallpaper-color-palette/',
-  name: 'Wallpaper Color Palette',
+  name: 'Color Palette',
   short: 'Color Palette',
   line: 'Colors for desk lights and accents',
   desc: 'Get the five main colors of any picture as codes for your desk lights, Windows accent color or design work.',
@@ -118,7 +118,7 @@ const palette: ToolItem = {
 };
 const monitorPpiFinder: ToolItem = {
   href: '/tools/monitor-resolution-finder/',
-  name: 'Monitor PPI & Ideal Wallpaper Resolution Finder',
+  name: 'Monitor PPI Finder',
   short: 'Monitor PPI Finder',
   line: 'Find a sharp size for your monitor',
   desc: 'Pick any monitor or phone diagonal and resolution to calculate exact PPI, Retina viewing distance, blur-free HiDPI wallpaper size, and matched Day/Night OLED pairs.',
@@ -126,8 +126,8 @@ const monitorPpiFinder: ToolItem = {
 };
 const printDpiChecker: ToolItem = {
   href: '/tools/print-dpi-checker/',
-  name: 'Print & Poster DPI Checker',
-  short: 'Print DPI Checker',
+  name: 'Print Size Checker',
+  short: 'Print Size Checker',
   line: 'See how large you can print a picture',
   desc: 'Check how large any 4K, 8K, or local wallpaper prints at 300 DPI or 150 DPI without pixelation, with live A4/A3/A2/24×36″ crop previews.',
   icon: '<rect x="5" y="3" width="14" height="18" rx="1.8"/><path d="M8.5 7.5h7M8.5 11.5h7M8.5 15.5h4.5"/>',
@@ -150,11 +150,23 @@ export const TOOL_GROUPS: ToolGroup[] = [
 
 /** The splitter, already set up for a common desk. */
 export const SPLITTER_SETUPS = [
-  { href: '/tools/vertical-horizontal-wallpaper-splitter/', name: 'Vertical and Horizontal Monitor Splitter', desc: 'One monitor turned on its side', icon: '<rect x="2.5" y="7" width="12" height="8.5" rx="1.6"/><rect x="16.5" y="3.5" width="5" height="16" rx="1.6"/>' },
+  { href: '/tools/vertical-horizontal-wallpaper-splitter/', name: 'Vertical + Horizontal Splitter', desc: 'One monitor turned on its side', icon: '<rect x="2.5" y="7" width="12" height="8.5" rx="1.6"/><rect x="16.5" y="3.5" width="5" height="16" rx="1.6"/>' },
   { href: '/tools/mac-dual-monitor-wallpaper-splitter/', name: 'Mac Dual-Monitor Splitter', desc: 'A MacBook with an extra screen', icon: '<rect x="2.5" y="4" width="11" height="8.5" rx="1.6"/><rect x="14" y="11" width="7.5" height="5.5" rx="1.2"/><path d="M12.5 19h10.5M6 15.5h4"/>' },
   { href: '/tools/triple-monitor-splitter/', name: 'Triple-Monitor Splitter', desc: 'Three monitors in a row (48:9: 5760×1080, 7680×1440, 11520×2160)', icon: '<rect x="1.75" y="7" width="6.25" height="9" rx="1.3"/><rect x="8.9" y="7" width="6.25" height="9" rx="1.3"/><rect x="16" y="7" width="6.25" height="9" rx="1.3"/>' },
-  { href: '/tools/stacked-monitor-wallpaper-splitter/', name: 'Stacked Monitor Splitter', desc: 'One monitor above the other', icon: '<rect x="4" y="3" width="16" height="8" rx="1.6"/><rect x="6.5" y="13.5" width="11" height="6.5" rx="1.6"/>' },
+  { href: '/tools/stacked-monitor-wallpaper-splitter/', name: 'Stacked-Monitor Splitter', desc: 'One monitor above the other', icon: '<rect x="4" y="3" width="16" height="8" rx="1.6"/><rect x="6.5" y="13.5" width="11" height="6.5" rx="1.6"/>' },
 ];
+
+/** Canonical tool name lookup keyed by route href (single source of truth across UI). */
+export const CANONICAL_TOOL_NAMES: Readonly<Record<string, string>> = Object.fromEntries([
+  ...TOOL_GROUPS.flatMap((g) => g.tools.map((t) => [t.href, t.name] as const)),
+  ...SPLITTER_SETUPS.map((s) => [s.href, s.name] as const),
+]);
+
+export function getCanonicalToolName(href: string): string {
+  const name = CANONICAL_TOOL_NAMES[href];
+  if (!name) throw new Error(`Unknown tool route: ${href}`);
+  return name;
+}
 
 /** Header menu. The maker has its own Create button there. */
 export const MENU_TOOLS: ToolItem[] = [screenSize, lockScreen, amoled, palette];

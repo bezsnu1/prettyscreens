@@ -24,7 +24,7 @@ picks:
 quickAnswer: "Right-click an empty spot on the desktop, choose Set wallpaper & style -> Wallpaper -> My Images, and pick your downloaded JPG or PNG. Choose Fill (called Center Cropped on older versions) so the picture covers the screen without being stretched. If you cannot change the wallpaper on a school or work Chromebook, the administrator may have blocked it."
 faqs:
   - q: "How do I check my Chromebook's exact screen resolution before downloading a wallpaper?"
-    a: "Look up your model in the maker's specifications, or open our Screen Resolution Finder in Chrome on the Chromebook. You can also skip this step: the Fit my screen exactly size on our wallpaper pages is cut for the device you are using. Common sizes are 1366x768, 1920x1080 and 1920x1200."
+    a: "Look up your model in the maker's specifications, or open our Screen Size Finder in Chrome on the Chromebook. You can also skip this step: the Fit my screen exactly size on our wallpaper pages is cut for the device you are using. Common sizes are 1366x768, 1920x1080 and 1920x1200."
   - q: "Should I pick Fill or Center for a Chromebook wallpaper?"
     a: "Choose Fill. It enlarges the picture evenly until it covers the whole screen and crops what does not fit, so nothing is distorted. Center can leave empty borders when the picture has a different size. Older ChromeOS versions call the same option Center Cropped."
   - q: "Why did my picture disappear from My Images on my Chromebook?"
@@ -34,7 +34,7 @@ faqId: "chromebook-faq-heading"
 
 ## Step 1: Check your screen size
 
-Many Chromebooks use 1366×768 or 1920×1080, while 3:2 and 16:10 models often go higher. The [Screen Resolution Finder](/tools/screen-resolution/) shows your size when you open it on the Chromebook. The wallpaper should be at least that large, and ideally the same shape. The [screen resolution guide](/guides/screen-resolutions/) explains the common sizes.
+Many Chromebooks use 1366×768 or 1920×1080, while 3:2 and 16:10 models often go higher. The [Screen Size Finder](/tools/screen-resolution/) shows your size when you open it on the Chromebook. The wallpaper should be at least that large, and ideally the same shape. The [screen resolution guide](/guides/screen-resolutions/) explains the common sizes.
 
 ## Step 2: Download the wallpaper
 

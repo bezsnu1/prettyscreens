@@ -109,7 +109,7 @@ You do not need Photoshop to audit a download. Three fast checks catch almost ev
 
 1. **Test true black on OLED backgrounds:** Drop dark downloads into the [AMOLED Black Checker](/tools/amoled-black-checker/). Fake OLED backgrounds reveal themselves immediately when pure `#000000` reads `0%` despite looking dark in a tiny thumbnail.
 2. **Test real UI overlay clutter:** Open portrait backgrounds in our [Lock Screen Preview](/tools/lock-screen-preview/) and desktop backgrounds in our [Desktop Icon Organizer](/tools/desktop-icon-organizer/) to check whether high-contrast details fight against white clock digits or shortcut labels.
-3. **Check exact native resolution match:** Verify your screen's actual pixel resolution (accounting for Windows DPI scaling or macOS Retina scaling) in the [Screen Resolution Finder](/tools/screen-resolution/) so your OS is not silently stretching a smaller file.
+3. **Check exact native resolution match:** Verify your screen's actual pixel resolution (accounting for Windows DPI scaling or macOS Retina scaling) in the [Screen Size Finder](/tools/screen-resolution/) so your OS is not silently stretching a smaller file.
 
 ## Fixing banding and blurry display settings on your end
 
@@ -122,6 +122,6 @@ Sometimes a crisp native 4K file still looks soft or banded because of an operat
 <a href="/4k/" class="btn">Browse True 4K Gallery</a>
 <a href="/tools/amoled-black-checker/" class="btn secondary">AMOLED Black Checker</a>
 <a href="/tools/desktop-icon-organizer/" class="btn secondary">Desktop Icon Organizer</a>
-<a href="/tools/screen-resolution/" class="btn secondary">Screen Resolution Finder</a>
+<a href="/tools/screen-resolution/" class="btn secondary">Screen Size Finder</a>
 <a href="/4k/oled/" class="btn secondary">4K OLED Wallpapers</a>
 </div>

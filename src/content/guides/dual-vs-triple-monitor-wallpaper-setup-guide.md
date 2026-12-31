@@ -106,13 +106,13 @@ Choosing the right wallpaper workflow starts with your **combined pixel canvas**
 <td><code>16:18</code></td>
 <td>e.g. <code>2560×2880</code></td>
 <td>Horizontal seam (<code>46%–54%</code>)</td>
-<td><a href="/tools/stacked-monitor-wallpaper-splitter/">Stacked Monitor Splitter</a></td>
+<td><a href="/tools/stacked-monitor-wallpaper-splitter/">Stacked-Monitor Splitter</a></td>
 </tr>
 </tbody>
 </table>
 </div>
 
-If you are unsure of your real physical pixel dimensions—especially under Windows 125%–150% DPI scaling or macOS Retina scaling—check each screen first in our [Screen Resolution Finder](/tools/screen-resolution/).
+If you are unsure of your real physical pixel dimensions—especially under Windows 125%–150% DPI scaling or macOS Retina scaling—check each screen first in our [Screen Size Finder](/tools/screen-resolution/).
 
 ## The bezel composition rule most wallpapers ignore
 
@@ -135,7 +135,7 @@ Start with a genuine super-wide source from our [5120×1440 resolution hub](/res
 
 1. **Measure bezel gap in millimeters:** Standard thin gaming monitor bezels add roughly `10–18 mm` of combined gap between active panels. Trimming that exact dead strip makes diagonal lines, clouds, and horizons flow smoothly *behind* the plastic frame rather than jumping awkwardly.
 2. **Choose the right splitter for your geometry:**
-   - Twin side-by-side monitors: [Dual Monitor Splitter](/tools/dual-monitor-splitter/) (or the dedicated [Mac Dual-Monitor Splitter](/tools/mac-dual-monitor-wallpaper-splitter/) for macOS Spaces).
+   - Twin side-by-side monitors: [Dual-Monitor Splitter](/tools/dual-monitor-splitter/) (or the dedicated [Mac Dual-Monitor Splitter](/tools/mac-dual-monitor-wallpaper-splitter/) for macOS Spaces).
    - Three horizontal monitors or PLP "Tie-Fighter" rigs: [Triple Monitor Splitter](/tools/triple-monitor-splitter/).
    - One horizontal + one vertical coding monitor: [Vertical + Horizontal Splitter](/tools/vertical-horizontal-wallpaper-splitter/).
 3. **Apply per-monitor in Fill mode:** On Windows 11, right-click each exported image in Settings → Personalization → Background and pick **Set for monitor 1 / 2 / 3** with **Fill** enabled. On macOS, open System Settings → Wallpaper, select each display tile, and assign its numbered file.

@@ -98,7 +98,7 @@ On iPhone and Android the system does not expose a wallpaper file. Use the Photo
 - **Check the size.** Compare it with your [screen resolution](/tools/screen-resolution/). If the picture is smaller, it will look soft, and the [blurry wallpaper guide](/guides/blurry-wallpaper-fix/) shows what to do.
 - **Look for the source.** If you do not know where the picture came from, open Google in a browser, choose **Search by image** and upload your copy. You may find the original page and a larger version.
 - **Do not upscale a small copy.** A 1920 × 1080 file stretched to 4K only gets blurrier. Start from a proper [4K wallpaper](/4k/) instead.
-- **Want it on your phone?** A wide desktop picture needs a tall crop. Upload your copy to the free [Lock Screen Wallpaper Previewer](/tools/lock-screen-preview/) to frame it and see where the clock will sit. If the crop does not work, see [matching phone and desktop wallpapers](/guides/matching-phone-and-desktop-wallpapers/).
+- **Want it on your phone?** A wide desktop picture needs a tall crop. Upload your copy to the free [Lock Screen Preview](/tools/lock-screen-preview/) to frame it and see where the clock will sit. If the crop does not work, see [matching phone and desktop wallpapers](/guides/matching-phone-and-desktop-wallpapers/).
 
 ## Can I use the picture elsewhere?
 

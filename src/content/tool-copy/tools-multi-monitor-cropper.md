@@ -17,7 +17,7 @@ faqs:
     a: "Never. Every drag, zoom, bezel cut, overlay preview, and PNG/WebP/ZIP export runs 100% locally inside your browser using HTML5 Canvas. Nothing is uploaded, stored, or watermarked."
 ---
 
-## How to use the Custom Multi-Monitor Wallpaper Studio
+## How to use the Multi-Monitor Cropper
 
 1. **Choose your source image:** Click any curated wallpaper below, type a keyword into the **Search all wallpapers** bar to load any image from PrettyScreens, or drag and drop your own PNG, JPG, WebP, or AVIF photo directly onto the canvas.
 2. **Select a screen preset or build your own desk:** Pick a one-click layout such as **Dual 27" 1440p + Vertical 1080p**, **iPhone 16 Pro Max + Desktop 2560×1440**, **Triple 48:9**, or **Ultrawide 3440×1440**. You can add up to 4 screens, customize exact width and height in pixels, shift vertical offsets (`Offset Y`), and set per-gap bezel width (`Bezel →`).

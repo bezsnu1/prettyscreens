@@ -26,7 +26,7 @@ faqs:
   - q: "Can I use Lock Screen widgets and keep Depth Effect enabled on iPhone 16 & 17 Pro?"
     a: "If you place widgets directly underneath the clock on classic lock screen layouts, iOS automatically disables Depth Effect to protect legibility. Keep the space beneath the clock clear—or place your widgets in the bottom dock area on iOS 26—so the foreground mask stays active."
   - q: "How do I test whether a portrait image fits the 6.3-inch Dynamic Island and clock before downloading?"
-    a: "Upload the file into the PrettyScreens Depth-Effect Crop Checker or Lock Screen Preview tool. Both run locally in your browser and overlay the exact status bar, Dynamic Island pill, and clock overlap band."
+    a: "Upload the file into the PrettyScreens Depth Effect Checker or Lock Screen Preview tool. Both run locally in your browser and overlay the exact status bar, Dynamic Island pill, and clock overlap band."
 faqId: "iphone-16-17-pro-depth-faq-heading"
 gear:
   - label: "Qi2 MagSafe StandBy dock for iPhone Pro"
@@ -119,7 +119,7 @@ Both iPhone 16 Pro and iPhone 17 Pro drop their LTPO OLED panel down to **1 Hz**
 
 ## 15-second pre-check before saving to Photos
 
-1. Drop any candidate into the [Depth-Effect Crop Checker](/tools/depth-effect-crop-checker/) to confirm the subject tip grazes the lower quarter of the clock without crossing the 28% occlusion ceiling.
+1. Drop any candidate into the [Depth Effect Checker](/tools/depth-effect-crop-checker/) to confirm the subject tip grazes the lower quarter of the clock without crossing the 28% occlusion ceiling.
 2. Inspect Dynamic Island spacing and notification card contrast inside our [Lock Screen Preview](/tools/lock-screen-preview/) tool.
 3. Save the full-resolution master directly to *Photos* (never screenshot the preview!) and toggle **Depth Effect** from the bottom-right `•••` menu.
 

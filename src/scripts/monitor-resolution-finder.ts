@@ -397,7 +397,7 @@ if (root) {
     }
     if (cropperCtaEl) {
       cropperCtaEl.href = m.cropperHref;
-      cropperCtaEl.textContent = `Open ${m.width}×${m.height} in Multi-Monitor Studio →`;
+      cropperCtaEl.textContent = `Open ${m.width}×${m.height} in Multi-Monitor Cropper →`;
     }
 
     updateDualComparison();

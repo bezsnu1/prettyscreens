@@ -58,7 +58,7 @@ const jsonLd = [
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
       { '@type': 'ListItem', position: 2, name: 'Tools', item: new URL('/tools/', Astro.site).href },
-      { '@type': 'ListItem', position: 3, name: 'Wallpaper Color Palette Matcher', item: pageUrl },
+      { '@type': 'ListItem', position: 3, name: 'Color Palette', item: pageUrl },
     ],
   },
   buildWebApplicationJsonLd(Astro.site, {
@@ -99,12 +99,12 @@ const jsonLd = [
     <span aria-hidden="true">›</span>
     <a href="/tools/">Tools</a>
     <span aria-hidden="true">›</span>
-    <span aria-current="page">Color Palette Matcher</span>
+    <span aria-current="page">Color Palette</span>
   </nav>
 
   <header class="tool-head tool-head-compact">
     <div class="tool-head-copy">
-      <h1>Photo color palette</h1>
+      <h1>Color Palette</h1>
       <p class="tool-lead">Choose a photo, then tap a color to copy its code or save the whole palette.</p>
     </div>
     <span class="tool-privacy-note">Your photos stay on this device</span>
@@ -114,7 +114,7 @@ const jsonLd = [
     id="color-palette-app"
     class="vb-app"
     data-samples={JSON.stringify(gallerySamples)}
-    aria-label="Wallpaper Color Palette and RGB Desk Light Matcher"
+    aria-label="Color Palette"
   >
     <div class="vb-workspace">
       <div class="vb-stage-col">

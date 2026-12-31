@@ -15,11 +15,11 @@ article:
 quickAnswer: "Windows scaling (125%, 150% or 175%) only enlarges text and apps. Your wallpaper is still drawn at the monitor's full physical resolution, such as 3840x2160. Download that native size, not the smaller size your browser reports, and set the fit to Fill. If dark gradients show bands, try a PNG file or raise Windows' JPEG quality setting. With two monitors at different scaling, give each one its own picture."
 faqs:
   - q: "Why does my browser report 2560x1440 on a 4K monitor running at 150% Windows scaling?"
-    a: "Browsers count scaled CSS pixels, not physical ones: 3840 divided by 1.5 equals 2560. The panel still has 3840x2160 pixels, so a 2560x1440 wallpaper has to be enlarged by 50% and looks softer. Our Screen Resolution Finder shows your true physical pixels."
+    a: "Browsers count scaled CSS pixels, not physical ones: 3840 divided by 1.5 equals 2560. The panel still has 3840x2160 pixels, so a 2560x1440 wallpaper has to be enlarged by 50% and looks softer. Our Screen Size Finder shows your true physical pixels."
   - q: "Does Windows 11 really compress JPG wallpapers down to 85% quality?"
     a: "Windows saves its own JPEG copy of your wallpaper in a file called TranscodedWallpaper. The quality is widely reported as about 85%, but Microsoft does not publish the number. The extra compression can add faint bands to dark skies and smooth gradients. The usual fixes are a PNG file or the JPEGImportQuality registry value set to 100."
   - q: "How do I keep both monitors sharp when my laptop is at 150% scaling and my external monitor is at 100%?"
-    a: "Never use Windows Span mode across screens with different DPI or physical resolutions. Export two separate native-resolution crops with our Dual-Monitor Wallpaper Splitter and assign each file per display via right-click -> Set for monitor 1 / 2 in Fill mode."
+    a: "Never use Windows Span mode across screens with different DPI or physical resolutions. Export two separate native-resolution crops with our Dual-Monitor Splitter and assign each file per display via right-click -> Set for monitor 1 / 2 in Fill mode."
 faqId: "windows-dpi-scaling-sharp-faq-heading"
 picks:
   mode: "grid"
@@ -41,7 +41,7 @@ llmsSummary: "Physical vs logical pixel table at 125%/150%/175% Windows scaling,
 
 When you set **Settings → System → Display → Scale** to `125%` or `150%`, Windows scales fonts, icons, and window chrome—not your desktop wallpaper. Your background is still painted directly onto the physical hardware pixel grid.
 
-The trap happens when you check an online resolution tool that only reads CSS viewport width, or eyeball a smaller download because your screen "feels like 1440p." Use this table to pick the exact file your panel needs (or verify instantly with our [Screen Resolution Finder](/tools/screen-resolution/)):
+The trap happens when you check an online resolution tool that only reads CSS viewport width, or eyeball a smaller download because your screen "feels like 1440p." Use this table to pick the exact file your panel needs (or verify instantly with our [Screen Size Finder](/tools/screen-resolution/)):
 
 <div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
@@ -111,7 +111,7 @@ If the image still appears soft after re-applying, check the remaining checklist
 
 Running a 150%-scaled laptop next to a 100%-scaled 24-inch or 27-inch external display does not suit Windows **Span** mode. Span spreads one picture by pixels, not by inches, so objects change size from one screen to the other and the horizon does not line up.
 
-Instead, open our free local [Dual-Monitor Wallpaper Splitter](/tools/dual-monitor-splitter/), enter each display's **native physical resolution** and diagonal inches, and export a 2-file ZIP. Then right-click each thumbnail in **Personalization → Background** and choose **Set for monitor 1** and **Set for monitor 2** in **Fill** mode. For detailed bezel-gap math, read our [mixed dual-monitor alignment guide](/guides/dual-monitor/).
+Instead, open our free local [Dual-Monitor Splitter](/tools/dual-monitor-splitter/), enter each display's **native physical resolution** and diagonal inches, and export a 2-file ZIP. Then right-click each thumbnail in **Personalization → Background** and choose **Set for monitor 1** and **Set for monitor 2** in **Fill** mode. For detailed bezel-gap math, read our [mixed dual-monitor alignment guide](/guides/dual-monitor/).
 
 ## Quick 30-second sharpness check
 

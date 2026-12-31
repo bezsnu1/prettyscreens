@@ -86,7 +86,7 @@ Dual QHD (`5120×1440`) delivers 7.37 million pixels, twice as wide as one `2560
 </table>
 </div>
 
-Find exact sizes in our [5120×1440 hub](/resolution/5120x1440/), [2560×1440 QHD hub](/resolution/2560x1440/), or [21:9 Ultrawide gallery](/ultrawide/) when toggling PBP—or slice any wide panorama cleanly into separate left and right files for PBP and dual monitors with our free [Dual-Monitor Wallpaper Splitter](/tools/dual-monitor-splitter/).
+Find exact sizes in our [5120×1440 hub](/resolution/5120x1440/), [2560×1440 QHD hub](/resolution/2560x1440/), or [21:9 Ultrawide gallery](/ultrawide/) when toggling PBP—or slice any wide panorama cleanly into separate left and right files for PBP and dual monitors with our free [Dual-Monitor Splitter](/tools/dual-monitor-splitter/).
 
 ## Why &ldquo;no hard center&rdquo; framing wins on 32:9 desks
 

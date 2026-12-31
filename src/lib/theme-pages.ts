@@ -283,7 +283,7 @@ export const THEME_PAGES: ThemePage[] = [
     tips: [
       { name: 'One stem, lots of space', text: 'The still-life pictures with a single branch or vase leave most of the frame empty. They are the best pick for a desktop full of folders.' },
       { name: 'Full foliage', text: 'Rainforest and fern scenes are busier. They look best on a lock screen or on a second monitor without icons.' },
-      { name: 'Pull the color out', text: 'The Wallpaper Color Palette tool reads the exact sage or moss shade, which you can reuse as an accent color.' },
+      { name: 'Pull the color out', text: 'The Color Palette tool reads the exact sage or moss shade, which you can reuse as an accent color.' },
     ],
     faqs: [
       { q: 'What is the difference between the botanical and flower pages?', a: 'Botanical is about leaves, moss, ferns and simple stems, so it is mostly green. The flower page gathers blossoms and lavender fields, with far more pink, violet and red.' },
@@ -294,7 +294,7 @@ export const THEME_PAGES: ThemePage[] = [
       { href: '/collections/sage-green-botanical-aesthetic/', label: 'Sage Green & Botanical' },
       { href: '/color/green/', label: 'Green Wallpapers' },
       { href: '/phone/green/', label: 'Green Phone Wallpapers' },
-      { href: '/tools/wallpaper-color-palette/', label: 'Wallpaper Color Palette' },
+      { href: '/tools/wallpaper-color-palette/', label: 'Color Palette' },
     ],
   },
   {

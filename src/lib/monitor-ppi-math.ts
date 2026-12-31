@@ -366,7 +366,7 @@ export function resolveMatchingGalleryHub(width: number, height: number): Galler
 
 /**
  * Computes exact PPI, Retina viewing distance, physical panel size, HiDPI wallpaper target,
- * gallery hub link, and Multi-Monitor Studio deep-link for any monitor, laptop, or phone.
+ * gallery hub link, and Multi-Monitor Cropper deep-link for any monitor, laptop, or phone.
  */
 export function analyzeDisplayMetrics(input: {
   width: number;
@@ -519,7 +519,7 @@ export function compareDualMonitorPpi(
 
   const advice = matchedPhysically
     ? `Both displays share nearly identical pixel density (${mA.ppi} vs ${mB.ppi} PPI, ${percentDiff}% diff)—a single horizon aligns naturally across the bezel.`
-    : `Pixel density differs by ${percentDiff}% (${mA.ppi} vs ${mB.ppi} PPI, ${ppiRatio}× ratio). Do not use raw Windows Span—crop separate per-monitor files in Multi-Monitor Studio to keep horizons level.`;
+    : `Pixel density differs by ${percentDiff}% (${mA.ppi} vs ${mB.ppi} PPI, ${ppiRatio}× ratio). Do not use raw Windows Span—crop separate per-monitor files in Multi-Monitor Cropper to keep horizons level.`;
 
   return {
     ppiA: mA.ppi,

@@ -28,7 +28,7 @@ faqId: "match-accent-color-faq-heading"
 3. Turn on **Show accent color on Start and taskbar** to tint those areas. This works only when **Choose your mode** is Dark or Custom.
 4. Turn on **Show accent color on title bars and window borders** if you also want thin colored window edges.
 
-Prefer a fixed color? Choose **Manual** and use **View colors → Custom color** to type a hex code. Each wallpaper page has a button that copies the picture's main color. For more colors from any picture, use the [Color Palette Matcher](/tools/wallpaper-color-palette/).
+Prefer a fixed color? Choose **Manual** and use **View colors → Custom color** to type a hex code. Each wallpaper page has a button that copies the picture's main color. For more colors from any picture, use the [Color Palette](/tools/wallpaper-color-palette/).
 
 ## macOS: accent and highlight colors
 

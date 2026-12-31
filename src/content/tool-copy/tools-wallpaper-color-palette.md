@@ -13,7 +13,7 @@ faqs:
     a: "Copy the color from the Windows 11 card. Open Settings > Personalization > Colors, set Accent color to Manual, choose View colors next to Custom colors, enter the HEX code, and select Done."
   - q: "Can I find more PrettyScreens wallpapers that match my extracted desk palette?"
     a: "Yes. Below the palette you will find links to one or two matching color families in our gallery, for example green, blue, orange, or black wallpapers."
-  - q: "Does the Color Palette Matcher upload my wallpaper to an external server?"
+  - q: "Does the Color Palette upload my wallpaper to an external server?"
     a: "No. The picture is read in your browser and is not sent anywhere."
 ---
 

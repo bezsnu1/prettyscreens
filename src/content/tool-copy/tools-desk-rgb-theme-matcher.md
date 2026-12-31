@@ -5,7 +5,7 @@ description: "Match any wallpaper to Govee, Philips Hue xy, WLED JSON, Razer Chr
 h1: "Wallpaper-to-Desk RGB & OS Theme Matcher"
 lead: "Turn any desktop wallpaper or local image into a coordinated desk setup—complete with WCAG-checked Windows 11 and macOS accent codes, Govee, Philips Hue, WLED, and Razer Chroma RGB values, ready-to-paste CSS and VS Code theme snippets, plus the best-matching phone wallpaper."
 faqs:
-  - q: "How does the Desk RGB Theme Matcher calculate Govee, Philips Hue, WLED, and Razer Chroma values?"
+  - q: "How does the Desk RGB Matcher calculate Govee, Philips Hue, WLED, and Razer Chroma values?"
     a: "The tool runs quantized color extraction on an offscreen HTML5 Canvas inside your browser, separates the 5 dominant swatches by visual role (Shadow, Ambient Wall Wash, Midtone, Primary Accent, Highlight), and tunes LED brightness and saturation so physical strips do not wash out to flat white or shut off on dark OLED backgrounds. For Philips Hue it converts sRGB directly into Wide RGB D65 CIE 1931 xy chromaticity coordinates, and for WLED it outputs a ready-to-POST /json/state payload."
   - q: "Why does the Windows 11 Accent HEX sometimes differ slightly from the raw wallpaper swatch?"
     a: "Raw accent tones pulled from dark or moody art often fail text legibility on system menus and buttons. Our OS Accent tuner keeps your wallpaper's exact hue while nudging lightness until the color clears WCAG 2.1 AA contrast (at least 4.5:1) against dark or light desktop surfaces, and computes the ideal white or dark button ink color automatically."
@@ -25,7 +25,7 @@ A cohesive desk setup links four surfaces together: **your desktop wallpaper**, 
 2. **Pick your lighting mood:** Toggle **Balanced Bias** for all-day eye comfort, **Vibrant Gaming** for punchy keycap and desk-pad color, or **Warm Cinema** to cut harsh evening blue glare.
 3. **Apply your OS accent:** Copy the **WCAG-checked Windows 11 Accent HEX** into *Settings → Personalization → Colors → Custom colors*, or select the matched native **macOS System Accent** under *System Settings → Appearance*.
 4. **Paste into your LED app or IDE:** Copy ready-to-use values for **Govee**, **Philips Hue (`xy`)**, **WLED (`/json/state`)**, **Razer Chroma / OpenRGB**, **CSS `:root` tokens**, or **VS Code `workbench.colorCustomizations`**.
-5. **Pair your phone & crop:** Grab one of the top-ranked matching portrait phone wallpapers below, or jump straight into the [Custom Multi-Monitor Studio](/tools/multi-monitor-cropper/) with the same wallpaper preloaded to slice exact multi-monitor and Lock Screen files.
+5. **Pair your phone & crop:** Grab one of the top-ranked matching portrait phone wallpapers below, or jump straight into the [Multi-Monitor Cropper](/tools/multi-monitor-cropper/) with the same wallpaper preloaded to slice exact multi-monitor and Lock Screen files.
 
 ## Hardware & OS quick-apply reference
 
@@ -82,4 +82,4 @@ A cohesive desk setup links four surfaces together: **your desktop wallpaper**, 
 
 - **Keep wall brightness below screen brightness:** Running LED strips at 100% washes out black levels on matte IPS screens and fights OLED contrast. Setting bias lighting to **40–60%** reduces eye fatigue while preserving deep shadows.
 - **Separate wall wash from keycap accents:** Use the calmer **Ambient / Wall Wash** color behind your display and save the sharper **Primary Accent** for keyboard backlights, status bars, and small desk highlights.
-- **Need multi-screen pixel cropping too?** Open your active wallpaper directly in the [Custom Multi-Monitor Wallpaper Studio](/tools/multi-monitor-cropper/) to export bezel-compensated monitor slices and Lock Screen crops in one click.
+- **Need multi-screen pixel cropping too?** Open your active wallpaper directly in the [Multi-Monitor Cropper](/tools/multi-monitor-cropper/) to export bezel-compensated monitor slices and Lock Screen crops in one click.

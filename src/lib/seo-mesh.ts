@@ -163,20 +163,20 @@ function dedupeLinks<T extends { href: string }>(items: ReadonlyArray<T>): T[] {
 
 // --- Core Reusable Link Registry (every href corresponds to a verified built page) ---
 const TOOLS = {
-  amoled: { href: '/tools/amoled-black-checker/', label: 'AMOLED True Black Checker', kind: 'tool' as const },
+  amoled: { href: '/tools/amoled-black-checker/', label: 'AMOLED Black Checker', kind: 'tool' as const },
   lockScreen: { href: '/tools/lock-screen-preview/', label: 'Lock Screen Preview', kind: 'tool' as const },
-  depthCheck: { href: '/tools/depth-effect-crop-checker/', label: 'Depth-Effect Crop Checker', kind: 'tool' as const },
-  palette: { href: '/tools/wallpaper-color-palette/', label: 'Wallpaper Color Palette Extractor', kind: 'tool' as const },
-  deskRgb: { href: '/tools/desk-rgb-theme-matcher/', label: 'Desk RGB LED & OS Theme Matcher', kind: 'tool' as const },
+  depthCheck: { href: '/tools/depth-effect-crop-checker/', label: 'Depth Effect Checker', kind: 'tool' as const },
+  palette: { href: '/tools/wallpaper-color-palette/', label: 'Color Palette', kind: 'tool' as const },
+  deskRgb: { href: '/tools/desk-rgb-theme-matcher/', label: 'Desk RGB Matcher', kind: 'tool' as const },
   iconOrg: { href: '/tools/desktop-icon-organizer/', label: 'Desktop Icon Organizer', kind: 'tool' as const },
   dualSplit: { href: '/tools/dual-monitor-splitter/', label: 'Dual-Monitor Splitter', kind: 'tool' as const },
   tripleSplit: { href: '/tools/triple-monitor-splitter/', label: 'Triple-Monitor Splitter', kind: 'tool' as const },
-  customCropper: { href: '/tools/multi-monitor-cropper/', label: 'Custom Multi-Monitor Studio', kind: 'tool' as const },
+  customCropper: { href: '/tools/multi-monitor-cropper/', label: 'Multi-Monitor Cropper', kind: 'tool' as const },
   vertSplit: { href: '/tools/vertical-horizontal-wallpaper-splitter/', label: 'Vertical + Horizontal Splitter', kind: 'tool' as const },
   macSplit: { href: '/tools/mac-dual-monitor-wallpaper-splitter/', label: 'Mac Dual-Monitor Splitter', kind: 'tool' as const },
-  ppiFinder: { href: '/tools/monitor-resolution-finder/', label: 'Monitor PPI & Resolution Finder', kind: 'tool' as const },
-  printDpi: { href: '/tools/print-dpi-checker/', label: 'Print & Poster DPI Checker', kind: 'tool' as const },
-  screenRes: { href: '/tools/screen-resolution/', label: 'Screen Resolution Finder', kind: 'tool' as const },
+  ppiFinder: { href: '/tools/monitor-resolution-finder/', label: 'Monitor PPI Finder', kind: 'tool' as const },
+  printDpi: { href: '/tools/print-dpi-checker/', label: 'Print Size Checker', kind: 'tool' as const },
+  screenRes: { href: '/tools/screen-resolution/', label: 'Screen Size Finder', kind: 'tool' as const },
   maker: { href: '/create/', label: 'Wallpaper Maker', kind: 'tool' as const },
 };
 

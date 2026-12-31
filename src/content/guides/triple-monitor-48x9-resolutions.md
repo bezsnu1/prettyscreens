@@ -85,7 +85,7 @@ A triple-monitor desk scales horizontally by `3×`, so pixel count climbs rapidl
 </table>
 </div>
 
-Verify whether Windows 125%–150% scaling or macOS Retina scaling is hiding your true physical pixels using our [Screen Resolution Finder](/tools/screen-resolution/) before choosing a tier.
+Verify whether Windows 125%–150% scaling or macOS Retina scaling is hiding your true physical pixels using our [Screen Size Finder](/tools/screen-resolution/) before choosing a tier.
 
 ## How much image width do you really need for 48:9?
 

@@ -44,7 +44,7 @@ const jsonLd = [
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
       { '@type': 'ListItem', position: 2, name: 'Tools', item: new URL('/tools/', Astro.site).href },
-      { '@type': 'ListItem', position: 3, name: 'AMOLED True Black Checker', item: pageUrl },
+      { '@type': 'ListItem', position: 3, name: 'AMOLED Black Checker', item: pageUrl },
     ],
   },
   buildWebApplicationJsonLd(Astro.site, {
@@ -85,12 +85,12 @@ const jsonLd = [
     <span aria-hidden="true">›</span>
     <a href="/tools/">Tools</a>
     <span aria-hidden="true">›</span>
-    <span aria-current="page">AMOLED True Black Checker</span>
+    <span aria-current="page">AMOLED Black Checker</span>
   </nav>
 
   <header class="tool-head tool-head-compact">
     <div class="tool-head-copy">
-      <h1>OLED black checker</h1>
+      <h1>AMOLED Black Checker</h1>
       <p class="tool-lead">Choose a photo to measure pure black pixels. You can also darken the shadows and save a copy.</p>
     </div>
     <span class="tool-privacy-note">Your photos stay on this device</span>
@@ -100,7 +100,7 @@ const jsonLd = [
     id="amoled-checker-app"
     class="vb-app"
     data-samples={JSON.stringify(gallerySamples)}
-    aria-label="AMOLED True Black Checker and Converter"
+    aria-label="AMOLED Black Checker"
   >
     <div class="vb-workspace">
       <div class="vb-stage-col">
@@ -239,7 +239,7 @@ const jsonLd = [
             data-am-pick={s.slug}
             aria-pressed={i === 0 ? 'true' : 'false'}
             title={s.title}
-            aria-label={`Test ${s.title} in AMOLED True Black Checker`}
+            aria-label={`Test ${s.title} in AMOLED Black Checker`}
             style={`background:${s.color}`}
           >
             <ResponsiveThumb src={s.thumb} alt={s.title} width="160" height="110" loading="lazy" decoding="async" />

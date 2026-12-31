@@ -100,7 +100,7 @@ const jsonLd = [
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
       { '@type': 'ListItem', position: 2, name: 'Tools', item: new URL('/tools/', Astro.site).href },
-      { '@type': 'ListItem', position: 3, name: 'Monitor PPI & Resolution Finder', item: pageUrl },
+      { '@type': 'ListItem', position: 3, name: 'Monitor PPI Finder', item: pageUrl },
     ],
   },
   buildWebApplicationJsonLd(Astro.site, {
@@ -114,7 +114,7 @@ const jsonLd = [
       'Presets for 24-inch 1080p, 27-inch 1440p/4K/5K, 32-inch 4K OLED, 34-inch 21:9, 49-inch 32:9, MacBook Retina, iPhone, Pixel, and Galaxy Ultra',
       'Windows DPI and macOS Retina HiDPI scaling translator showing real physical blur-free wallpaper dimensions',
       'Dual-monitor PPI mismatch ratio checker for mixed-resolution setups',
-      '1-click deep-links to matching PrettyScreens resolution hubs and Custom Multi-Monitor Studio (?w=&h=)',
+      '1-click deep-links to matching PrettyScreens resolution hubs and Multi-Monitor Cropper (?w=&h=)',
       'Interactive Day/Night OLED wallpaper pair builder with split-curtain preview and Windows/macOS/phone auto-switch guides',
     ],
     relatedLinks: toolMesh,
@@ -138,7 +138,7 @@ const jsonLd = [
       {
         '@type': 'HowToStep',
         name: 'Jump to matched wallpapers or exact studio crop',
-        text: 'Click Browse Matching Wallpapers to open the exact PrettyScreens resolution hub or click Open in Multi-Monitor Studio to crop custom pixel dimensions.',
+        text: 'Click Browse Matching Wallpapers to open the exact PrettyScreens resolution hub or click Open in Multi-Monitor Cropper to crop custom pixel dimensions.',
       },
       {
         '@type': 'HowToStep',
@@ -172,12 +172,12 @@ const jsonLd = [
     <span aria-hidden="true">›</span>
     <a href="/tools/">Tools</a>
     <span aria-hidden="true">›</span>
-    <span aria-current="page">Monitor PPI &amp; Resolution Finder</span>
+    <span aria-current="page">Monitor PPI Finder</span>
   </nav>
 
   <header class="tool-head tool-head-compact">
     <div class="tool-head-copy">
-      <h1>Monitor PPI Calculator &amp; Day/Night Pair Builder</h1>
+      <h1>Monitor PPI Finder</h1>
       <p class="tool-lead">Detect your display or choose a monitor to see which wallpaper size fits.</p>
     </div>
     <span class="tool-privacy-note">Checked on this device</span>
@@ -187,7 +187,7 @@ const jsonLd = [
     id="monitor-ppi-app"
     class="vb-app mrf-app"
     data-pair-pool={JSON.stringify(pairPool)}
-    aria-label="Monitor PPI Calculator and Day/Night Wallpaper Pair Builder"
+    aria-label="Monitor PPI Finder"
   >
     <details class="tool-options"><summary>Choose a monitor preset</summary>
     <div class="mrf-preset-bar" id="mrf-presets" role="group" aria-label="Monitor, laptop, and phone display presets">
@@ -310,7 +310,7 @@ const jsonLd = [
 
         <div class="mrf-cta-row">
           <a id="mrf-gallery-cta" class="btn" href={defaultMetrics.galleryHub.href}>Browse {defaultMetrics.galleryHub.label} →</a>
-          <a id="mrf-cropper-cta" class="btn secondary" href={defaultMetrics.cropperHref} rel={defaultMetrics.cropperHref.includes('?') ? 'nofollow' : undefined}>Open {defaultMetrics.width}×{defaultMetrics.height} in Multi-Monitor Studio →</a>
+          <a id="mrf-cropper-cta" class="btn secondary" href={defaultMetrics.cropperHref} rel={defaultMetrics.cropperHref.includes('?') ? 'nofollow' : undefined}>Open {defaultMetrics.width}×{defaultMetrics.height} in Multi-Monitor Cropper →</a>
           <button type="button" class="split-pill" id="mrf-copy-specs">Copy Specs</button>
         </div>
         <p class="split-status" id="mrf-status" aria-live="polite">All calculations happen locally in your browser.</p>
@@ -363,7 +363,7 @@ const jsonLd = [
     </div>
   </section>
 
-  <GuideQuickAnswer text="Select your monitor or phone diagonal and native resolution (or click Detect My Screen) to compute exact PPI, pixel pitch, Retina sharpness viewing distance, and the minimum blur-free HiDPI wallpaper size. Jump directly into matching PrettyScreens resolution hubs, send exact ?w=&h= dimensions to Custom Multi-Monitor Studio, or build an OLED-friendly Day/Night wallpaper pair." />
+  <GuideQuickAnswer text="Select your monitor or phone diagonal and native resolution (or click Detect My Screen) to compute exact PPI, pixel pitch, Retina sharpness viewing distance, and the minimum blur-free HiDPI wallpaper size. Jump directly into matching PrettyScreens resolution hubs, send exact ?w=&h= dimensions to Multi-Monitor Cropper, or build an OLED-friendly Day/Night wallpaper pair." />
 
   <section class="tools-section prose" aria-labelledby="mrf-links-heading">
     <h2 id="mrf-links-heading">Hardware display guides &amp; companion browser tools</h2>

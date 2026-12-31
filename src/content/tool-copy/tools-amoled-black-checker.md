@@ -76,7 +76,7 @@ What the common dark shades mean on an OLED screen:
 
 ## Best practices for OLED phones and 4K/32:9 OLED monitors
 
-- **Keep the phone clock band pure black:** A plain `#000000` upper third keeps a white clock easy to read and blends in with the Dynamic Island or camera cutout. Test spacing with our [Lock Screen Previewer](/tools/lock-screen-preview/).
+- **Keep the phone clock band pure black:** A plain `#000000` upper third keeps a white clock easy to read and blends in with the Dynamic Island or camera cutout. Test spacing with our [Lock Screen Preview](/tools/lock-screen-preview/).
 - **Avoid re-sending PNGs through chat apps:** Move the PNG with AirDrop, Quick Share, a USB cable, or a direct download in the phone browser. Chat apps often recompress pictures, and that can bring the near-black noise back.
 - **Pair true black with safe desktop habits:** On QD-OLED and WOLED desktop monitors, use a dark wallpaper together with an auto-hiding taskbar, a short screen-off timer, and a new picture now and then. More in our [OLED Burn-In & True Black Battery Guide](/guides/oled-burn-in/).
 

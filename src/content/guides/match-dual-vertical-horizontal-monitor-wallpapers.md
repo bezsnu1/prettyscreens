@@ -15,20 +15,20 @@ article:
   description: "Exact PPI height-alignment math, continuous panorama splitting vs companion pairing, bezel formula, and Windows 11 / macOS setup steps for mixed landscape + vertical monitors."
 datePublished: "2026-12-25"
 dateModified: "2026-12-31"
-quickAnswer: "Never rely on Windows 11 Span for a horizontal + vertical dual monitor layout—it stretches one rectangle across the tallest bounding box and discards up to 45% of your image. Instead, either split a high-resolution master using physical PPI, vertical offset, and your measured bezel gap in our Vertical + Horizontal Wallpaper Splitter or Custom Multi-Monitor Studio (applying each file per monitor in Fill mode), or pair two native-orientation wallpapers that share an identical color palette."
+quickAnswer: "Never rely on Windows 11 Span for a horizontal + vertical dual monitor layout—it stretches one rectangle across the tallest bounding box and discards up to 45% of your image. Instead, either split a high-resolution master using physical PPI, vertical offset, and your measured bezel gap in our Vertical + Horizontal Splitter or Multi-Monitor Cropper (applying each file per monitor in Fill mode), or pair two native-orientation wallpapers that share an identical color palette."
 faqs:
   - q: "Why does Windows 11 Span look broken on a horizontal + vertical monitor setup?"
     a: "Windows Span builds one single virtual bounding rectangle covering the combined width and the height of the tallest monitor (such as 2560 + 1440 = 4000 px wide by 2560 px tall, or 2560×1440 beside 1080×1920 scaled up to 1920 px tall), then slices it blindly without accounting for physical monitor sizes, bezels, or vertical offsets. That crops huge bands off the horizontal display and breaks horizons across the seam."
   - q: "What is the best resolution source image if I want one continuous wallpaper across horizontal + vertical screens?"
     a: "You need extra vertical headroom—not just width. A standard 5120×1440 dual wallpaper is too short for a 1080×1920 or 1440×2560 vertical screen. Start from a tall 4K (3840×2160) or 5K/6K/8K image where the main horizon runs through the overlapping horizontal band, then export custom-cropped Left and Right files with our Vertical + Horizontal Splitter."
   - q: "How do I align a horizon line when my 27-inch landscape monitor and 24-inch vertical monitor have different PPI?"
-    a: "Pixels per inch (PPI) controls physical object size. A 27-inch 1440p screen sits at ~109 PPI while a 24-inch 1080p screen sits at ~92 PPI. Scaling the crop by physical PPI inside our Vertical + Horizontal Wallpaper Splitter keeps horizons, roofs, and roads flowing smoothly at the exact physical height across the bezel."
+    a: "Pixels per inch (PPI) controls physical object size. A 27-inch 1440p screen sits at ~109 PPI while a 24-inch 1080p screen sits at ~92 PPI. Scaling the crop by physical PPI inside our Vertical + Horizontal Splitter keeps horizons, roofs, and roads flowing smoothly at the exact physical height across the bezel."
   - q: "How many bezel pixels should I trim between a horizontal main monitor and a vertical side monitor?"
     a: "Measure the combined dead border between the two active screen areas (in millimeters or inches) and multiply by your main monitor's PPI: bezel pixels = (bezel in mm ÷ 25.4) × PPI (or bezel in inches × PPI). For example, a 14 mm (0.55 in) combined gap equals about 60 px on a 27-inch 1440p monitor (~109 PPI), or about 90 px on a 27-inch 4K monitor (~163 PPI). Enter your measured gap in the splitter's bezel calculator and fine-tune by eye until straight lines cross the seam cleanly."
   - q: "Should I export PNG or WebP for Windows 11 multi-monitor wallpapers?"
     a: "Export lossless PNG if you have smooth twilight skies or dark gradients and want zero compression banding, because Windows 11 preserves sharp PNG detail reliably. Use WebP at 90–95% quality if you prefer smaller local files that stay razor-sharp on modern Windows 11 builds."
   - q: "How do I keep desktop icons and the Windows 11 taskbar clear of the main focal point?"
-    a: "Before downloading, toggle the Windows 11 Taskbar and Left Desktop Icon Strip overlays inside the Custom Multi-Monitor Wallpaper Studio, then drag the canvas slightly upward so bright focal subjects sit cleanly above the bottom 48-pixel taskbar."
+    a: "Before downloading, toggle the Windows 11 Taskbar and Left Desktop Icon Strip overlays inside the Multi-Monitor Cropper, then drag the canvas slightly upward so bright focal subjects sit cleanly above the bottom 48-pixel taskbar."
   - q: "Is a continuous split or two separate palette-matched wallpapers better for mixed orientation?"
     a: "Continuous splits look dramatic on clean minimalist gradients, foggy mountains, and architectural shadows. For everyday clarity with zero vertical cropping waste, pairing a native 16:9/21:9 landscape wallpaper with a native 9:16 portrait companion from the same aesthetic palette stays sharper on every pixel."
   - q: "How do I set different wallpapers on each monitor on Windows 11 and macOS?"
@@ -95,7 +95,7 @@ Every mixed pair below should be assigned per monitor in **Fill** mode on Window
 <td><strong>Dual 27&quot; 1440p + 24&quot; 1080p vertical</strong></td>
 <td><code>2560×1440</code> + <code>2560×1440</code> + <code>1080×1920</code></td>
 <td><code>109 PPI</code> vs <code>92 PPI</code></td>
-<td>3-screen Custom Multi-Monitor Studio export assigned per monitor in <strong>Fill</strong> mode</td>
+<td>3-screen Multi-Monitor Cropper export assigned per monitor in <strong>Fill</strong> mode</td>
 </tr>
 <tr>
 <td><strong>27&quot; 4K UHD + 24&quot; 1080p vertical</strong></td>
@@ -125,7 +125,7 @@ Compare this layout against side-by-side and stacked configurations in our [Dual
 
 When you want one uninterrupted foggy mountain ridge, twilight gradient, or quiet architectural plane to flow straight from your vertical screen onto your landscape main display:
 
-1. Open our free local [Vertical + Horizontal Wallpaper Splitter](/tools/vertical-horizontal-wallpaper-splitter/) (or our [Custom Multi-Monitor Wallpaper Studio](/tools/multi-monitor-cropper/) for 3-screen desks and OS taskbar overlays).
+1. Open our free local [Vertical + Horizontal Splitter](/tools/vertical-horizontal-wallpaper-splitter/) (or our [Multi-Monitor Cropper](/tools/multi-monitor-cropper/) for 3-screen desks and OS taskbar overlays).
 2. Select your exact monitor sizes and resolutions (e.g., `27" 2560×1440` Landscape + `24" 1080×1920` Portrait) and drag the portrait screen vertically in the preview until it mirrors how your physical monitors sit on your desk arm.
 3. Upload a tall, high-resolution `4K` or `5K+` image (check our [Nature](/category/nature/) and [Architecture](/category/architecture/) galleries for wide atmospheric horizons with generous sky and foreground).
 4. Calculate your **bezel gap**: measure the combined dead border between the two active screen areas (in millimeters or inches) and multiply by your main monitor's PPI: **`bezel pixels = (bezel in mm ÷ 25.4) × PPI`** (or **`bezel in inches × PPI`**). For example, a 14 mm (0.55 in) combined gap equals about **60 px** on a 27-inch 1440p monitor (~109 PPI), or about **90 px** on a 27-inch 4K monitor (~163 PPI). Enter your measured gap in the splitter's bezel calculator and fine-tune by eye until straight lines cross the seam cleanly, then export the lossless PNG slices.
@@ -143,7 +143,7 @@ Before cropping, tell Windows 11 how your screens sit physically on your desk so
 
 ### Step 2: Calculate your bezel gap and crop exact per-monitor slices
 
-Following Strategy A above, open our browser-only [Custom Multi-Monitor Wallpaper Studio](/tools/multi-monitor-cropper/) (nothing is uploaded):
+Following Strategy A above, open our browser-only [Multi-Monitor Cropper](/tools/multi-monitor-cropper/) (nothing is uploaded):
 
 1. Select a wide, high-resolution source image (`3840×2160` 4K or `5120×1440` 32:9) from our gallery search or drop your own local photo.
 2. Pick **Dual 1440p + Vertical** or **4K + Vertical 1080p** from the preset bar—or click **+ Add Monitor** to enter your exact pixel dimensions.
@@ -164,14 +164,14 @@ Following Strategy A above, open our browser-only [Custom Multi-Monitor Wallpape
 For 34" ultrawide + vertical or 32" 4K + vertical setups, **companion pairing** beats splitting almost every time because neither monitor ever upscales a single pixel:
 
 1. Pick your hero landscape wallpaper—browse native [2560×1440 QHD](/resolution/2560x1440/) or [3840×2160 4K](/resolution/3840x2160/) scenes, or a calm dark minimalist coding theme from our [Minimalist](/minimal/) or [Dark](/dark/) collections.
-2. Drop it into our [Wallpaper Color Palette Extractor](/tools/wallpaper-color-palette/) to capture its exact dominant and secondary HEX tones.
+2. Drop it into our [Color Palette](/tools/wallpaper-color-palette/) to capture its exact dominant and secondary HEX tones.
 3. Choose a native `1440×3120` portrait wallpaper in the **exact same color family and lighting mood** (e.g., matching misty pine silhouettes, smoked fluted glass, or brushed dark stone) for your vertical side monitor. Because your side screen usually holds tall vertical windows like Slack, Discord, or terminal output, a calm low-contrast portrait background keeps text crisp without visual competition.
 
-If you decide later to stack one monitor directly above the other instead of rotating it vertically, use our [Stacked Monitor Wallpaper Splitter](/tools/stacked-monitor-wallpaper-splitter/). Running macOS instead of Windows 11? See our [macOS Dual-Monitor Span Fix guide](/guides/macos-dual-monitor-span-wallpaper-fix/).
+If you decide later to stack one monitor directly above the other instead of rotating it vertically, use our [Stacked-Monitor Splitter](/tools/stacked-monitor-wallpaper-splitter/). Running macOS instead of Windows 11? See our [macOS Dual-Monitor Span Fix guide](/guides/macos-dual-monitor-span-wallpaper-fix/).
 
 <p class="row" style="margin-top: 24px;">
   <a class="btn" href="/tools/vertical-horizontal-wallpaper-splitter/">Open Vertical + Horizontal Splitter</a>
-  <a class="btn ghost" href="/tools/multi-monitor-cropper/">Custom Multi-Monitor Studio</a>
+  <a class="btn ghost" href="/tools/multi-monitor-cropper/">Multi-Monitor Cropper</a>
   <a class="btn ghost" href="/tools/wallpaper-color-palette/">Match Companion Palettes</a>
   <a class="btn ghost" href="/guides/macos-dual-monitor-span-wallpaper-fix/">macOS Mixed-Monitor Guide</a>
 </p>

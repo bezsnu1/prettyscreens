@@ -73,11 +73,11 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
       },
     ],
     relatedLinks: [
-      { href: '/tools/multi-monitor-cropper/', label: 'Custom Multi-Monitor Studio' },
+      { href: '/tools/multi-monitor-cropper/', label: 'Multi-Monitor Cropper' },
       { href: '/tools/vertical-horizontal-wallpaper-splitter/', label: 'Vertical + Horizontal Splitter' },
       { href: '/tools/mac-dual-monitor-wallpaper-splitter/', label: 'Mac Dual-Monitor Splitter' },
       { href: '/tools/triple-monitor-splitter/', label: 'Triple-Monitor Splitter' },
-      { href: '/tools/stacked-monitor-wallpaper-splitter/', label: 'Stacked Monitor Splitter' },
+      { href: '/tools/stacked-monitor-wallpaper-splitter/', label: 'Stacked-Monitor Splitter' },
       { href: '/tools/screen-resolution/', label: 'Check Screen Resolution' },
       { href: '/devices/dual-monitor/', label: 'Dual-Monitor 32:9 Hub' },
       { href: '/devices/triple-monitor/', label: 'Triple-Monitor 48:9 Hub' },
@@ -130,7 +130,7 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
       },
     ],
     relatedLinks: [
-      { href: '/tools/multi-monitor-cropper/', label: 'Custom Multi-Monitor Studio' },
+      { href: '/tools/multi-monitor-cropper/', label: 'Multi-Monitor Cropper' },
       { href: '/tools/dual-monitor-splitter/', label: 'Core Dual-Monitor Splitter' },
       { href: '/guides/match-dual-vertical-horizontal-monitor-wallpapers/', label: 'Vertical + Horizontal Matching Guide' },
       { href: '/guides/vertical-portrait-monitor-wallpapers/', label: 'Vertical Monitor Guide' },
@@ -182,7 +182,7 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
       },
     ],
     relatedLinks: [
-      { href: '/tools/multi-monitor-cropper/', label: 'Custom Multi-Monitor Studio' },
+      { href: '/tools/multi-monitor-cropper/', label: 'Multi-Monitor Cropper' },
       { href: '/guides/macos-dual-monitor-span-wallpaper-fix/', label: 'macOS Dual-Monitor Span Fix' },
       { href: '/guides/minimalist-desk-setup-wallpaper-matching/', label: 'Minimalist Desk Matching Guide' },
       { href: '/devices/macbook-pro/', label: 'MacBook Pro 14" & 16" Hub' },
@@ -235,7 +235,7 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
     ],
     relatedLinks: [
       { href: '/devices/triple-monitor/', label: 'Triple-Monitor 48:9 Hub' },
-      { href: '/tools/multi-monitor-cropper/', label: 'Custom Multi-Monitor Studio' },
+      { href: '/tools/multi-monitor-cropper/', label: 'Multi-Monitor Cropper' },
       { href: '/guides/dual-vs-triple-monitor-wallpaper-setup-guide/', label: 'Dual vs Triple Monitor Guide' },
       { href: '/guides/triple-monitor-wallpaper-setup-guide/', label: 'Triple-Monitor Setup Guide' },
       { href: '/guides/triple-monitor-48x9-resolutions/', label: '48:9 Resolutions (5760 to 11520)' },
@@ -252,7 +252,7 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
   {
     slug: 'stacked-monitor-wallpaper-splitter',
     url: '/tools/stacked-monitor-wallpaper-splitter/',
-    breadcrumbLabel: 'Stacked Monitor Splitter',
+    breadcrumbLabel: 'Stacked-Monitor Splitter',
     defaultPreset: 'stacked-dual-1440p',
     defaultBezel: 40,
     defaultPickerTab: '4k',
@@ -290,14 +290,14 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
       },
     ],
     relatedLinks: [
-      { href: '/tools/multi-monitor-cropper/', label: 'Custom Multi-Monitor Studio' },
+      { href: '/tools/multi-monitor-cropper/', label: 'Multi-Monitor Cropper' },
       { href: '/tools/dual-monitor-splitter/', label: 'Side-by-Side Dual Splitter' },
       { href: '/tools/mac-dual-monitor-wallpaper-splitter/', label: 'MacBook + External Splitter' },
       { href: '/guides/dual-vs-triple-monitor-wallpaper-setup-guide/', label: 'Dual vs Triple Monitor Guide' },
       { href: '/guides/minimalist-desk-setup-wallpaper-matching/', label: 'Minimalist Desk Matching Guide' },
       { href: '/resolution/3840x2160/', label: '4K UHD (3840×2160) Gallery' },
       { href: '/dark/', label: 'Dark Mode Wallpapers' },
-      { href: '/tools/screen-resolution/', label: 'Screen Resolution Finder' },
+      { href: '/tools/screen-resolution/', label: 'Screen Size Finder' },
     ],
   },
 ];

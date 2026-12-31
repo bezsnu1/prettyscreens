@@ -24,7 +24,7 @@ faqs:
   - q: "What wallpaper style works best behind a semi-transparent terminal (Ghostty, Kitty, Alacritty, WezTerm)?"
     a: "Low-frequency dark compositions—smooth foggy horizons, matte concrete shadows, dark topographic contours with hairline lines, or dark smoked fluted glass. High-contrast leaves, starfields, or bright city signs bleed straight through 85%–92% terminal opacity and destroy monospace readability."
   - q: "How do I pull exact accent HEX codes from a wallpaper for my window borders and prompt?"
-    a: "Drop the wallpaper into the PrettyScreens Wallpaper Color Palette Extractor. It outputs exact HEX swatches locally in your browser so you can paste the muted secondary accent straight into Hyprland, Aerospace, Starship, or Windows Terminal."
+    a: "Drop the wallpaper into the PrettyScreens Color Palette. It outputs exact HEX swatches locally in your browser so you can paste the muted secondary accent straight into Hyprland, Aerospace, Starship, or Windows Terminal."
   - q: "Should I match my browser New Tab and secondary laptop to the same dark palette?"
     a: "Yes. Keeping your IDE, desktop wallpaper, and browser New Tab page in the same low-contrast dark family prevents sudden bright white flashes every time you open a new tab to check API docs."
 faqId: "dark-wallpapers-coding-focus-faq-heading"
@@ -127,7 +127,7 @@ For the visual ergonomics behind halation, astigmatism comfort, and daylight-to-
 - **Translucent terminals (`Ghostty`, `Kitty`, `Alacritty`, `WezTerm`):** Keep background opacity between `0.88` and `0.95` with a gentle `15–25 px` blur, and choose dark wallpapers with calm mid-left luminance (`#14161C`–`#282A36`) so comments and line numbers stay crisp across every tile.
 - **Coding on a vertical side monitor?** Most 16:9 dark wallpapers look squished or awkwardly cropped when rotated 90 degrees for docs and logs—use a native portrait dark file (`1440×3120`) or align both screens via our [Mixed Vertical + Horizontal Monitor Wallpaper Guide](/guides/match-dual-vertical-horizontal-monitor-wallpapers/).
 - **Eliminate bright browser flash between coding tabs:** Apply the exact same dark minimalist backdrop to Chrome, Firefox, Arc, or Brave using our [Browser New Tab Wallpaper Guide](/guides/browser-new-tab-wallpaper/)—and if you code on a lightweight secondary laptop, see our [Chromebook Wallpaper Setup Guide](/guides/chromebook/).
-- **Verify true icon & palette harmony in 10 seconds:** Test real shortcut label contrast with our [Desktop Icon Organizer](/tools/desktop-icon-organizer/), extract exact terminal theme swatches via our [Wallpaper Color Palette Extractor](/tools/wallpaper-color-palette/), and explore crisp architectural forms in our [Minimalist](/minimal/) and [Architecture](/category/architecture/) galleries.
+- **Verify true icon & palette harmony in 10 seconds:** Test real shortcut label contrast with our [Desktop Icon Organizer](/tools/desktop-icon-organizer/), extract exact terminal theme swatches via our [Color Palette](/tools/wallpaper-color-palette/), and explore crisp architectural forms in our [Minimalist](/minimal/) and [Architecture](/category/architecture/) galleries.
 
 <p class="row" style="margin-top: 24px;">
   <a class="btn" href="/dark/">Browse Dark Wallpapers</a>

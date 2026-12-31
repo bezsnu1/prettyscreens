@@ -287,10 +287,10 @@ if (root) {
     if (!cropperLink) return;
     if (!isLocalUpload && currentSlug) {
       cropperLink.href = `/tools/multi-monitor-cropper/#slug=${encodeURIComponent(currentSlug)}`;
-      cropperLink.title = `Open ${currentTitle} in Custom Multi-Monitor Studio`;
+      cropperLink.title = `Open ${currentTitle} in Multi-Monitor Cropper`;
     } else {
       cropperLink.href = '/tools/multi-monitor-cropper/';
-      cropperLink.title = 'Open Custom Multi-Monitor Wallpaper Studio';
+      cropperLink.title = 'Open Multi-Monitor Cropper';
     }
   };
 
@@ -1524,7 +1524,7 @@ if (root) {
     revokePendingDownloadUrls();
   });
 
-  // Boot: support strictly sanitized deep-linking via #slug=<wallpaper-slug> (or legacy ?slug=) from Multi-Monitor Studio or gallery
+  // Boot: support strictly sanitized deep-linking via #slug=<wallpaper-slug> (or legacy ?slug=) from Multi-Monitor Cropper or gallery
   const boot = async () => {
     renderPickerCards(initialSamples, initialPickerLabel);
     const slugParam = sanitizeSlugParam(readHashOrSearchParams(window.location).get('slug'));

@@ -48,7 +48,7 @@ const jsonLd = [
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
       { '@type': 'ListItem', position: 2, name: 'Tools', item: new URL('/tools/', Astro.site).href },
-      { '@type': 'ListItem', position: 3, name: 'Depth-Effect Crop Checker', item: pageUrl },
+      { '@type': 'ListItem', position: 3, name: 'Depth Effect Checker', item: pageUrl },
     ],
   },
   buildWebApplicationJsonLd(Astro.site, {
@@ -88,18 +88,18 @@ const jsonLd = [
     <span aria-hidden="true">›</span>
     <a href="/tools/">Tools</a>
     <span aria-hidden="true">›</span>
-    <span aria-current="page">Depth-Effect Crop Checker</span>
+    <span aria-current="page">Depth Effect Checker</span>
   </nav>
 
   <header class="tool-head tool-head-compact">
     <div class="tool-head-copy">
-      <h1>Depth effect preview</h1>
+      <h1>Depth Effect Checker</h1>
       <p class="tool-lead">Pick your phone and drag the subject into the green band under the clock.</p>
     </div>
     <span class="tool-privacy-note">Your photos stay on this device</span>
   </header>
 
-  <section id="dep-app" class="vb-app" data-samples={JSON.stringify(samples)} aria-label="Phone Depth-Effect Crop Checker">
+  <section id="dep-app" class="vb-app" data-samples={JSON.stringify(samples)} aria-label="Depth Effect Checker">
     <div class="vb-workspace">
       <div class="vb-stage-col">
         <div class="vb-stage-bar">

@@ -40,7 +40,7 @@ faqs:
 </table>
 </div>
 
-Not sure which one you have? Detect your real physical pixels and aspect ratio instantly with our [Screen Resolution Finder](/tools/screen-resolution/) or check the [screen resolution guide](/guides/screen-resolutions/).
+Not sure which one you have? Detect your real physical pixels and aspect ratio instantly with our [Screen Size Finder](/tools/screen-resolution/) or check the [screen resolution guide](/guides/screen-resolutions/).
 
 ## What happens when the ratio does not match
 

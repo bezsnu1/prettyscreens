@@ -44,7 +44,7 @@ llmsOrder: 54
 
 ## Side-by-side optical math: 27-inch 1440p vs 27-inch 4K
 
-Both screens share a 16:9 aspect ratio and identical outer glass area (`23.53" × 13.24"`), but pixel pitch and scaling behavior change completely once you cross from QHD to 4K UHD. You can test your own seating distance live inside our [Monitor PPI &amp; Ideal Wallpaper Resolution Finder](/tools/monitor-resolution-finder/).
+Both screens share a 16:9 aspect ratio and identical outer glass area (`23.53" × 13.24"`), but pixel pitch and scaling behavior change completely once you cross from QHD to 4K UHD. You can test your own seating distance live inside our [Monitor PPI Finder](/tools/monitor-resolution-finder/).
 
 <div class="res-table-wrap" tabindex="0" role="group" aria-label="27-inch 1440p vs 4K optical comparison">
 <table class="res-table">
@@ -101,7 +101,7 @@ Almost every 27-inch 4K user sets Windows 11 to **150% display scaling** (or mac
 
 - Websites and screen-size scripts read your *scaled logical viewport* (`2560×1440`) unless they multiply by `devicePixelRatio` (`1.5×` or `2×`).
 - If you download a `2560×1440` file because a browser told you your screen is `2560×1440`, your OS must stretch every pixel by **150%** to fill the physical `3840×2160` matrix.
-- Always check real physical dimensions in our [Monitor PPI Calculator](/tools/monitor-resolution-finder/) and grab true [3840×2160 4K wallpapers](/resolution/3840x2160/).
+- Always check real physical dimensions in our [Monitor PPI Finder](/tools/monitor-resolution-finder/) and grab true [3840×2160 4K wallpapers](/resolution/3840x2160/).
 
 ## When to download 4K for a 27-inch 1440p monitor
 
@@ -113,4 +113,4 @@ On a native 27-inch `1440p` panel running at 100% scaling:
 
 ## Pairing a 27-inch 4K and 27-inch 1440p monitor side by side
 
-Running a 27-inch `4K` primary display beside a 27-inch `1440p` secondary monitor creates a **50% PPI jump** (`163.2` vs `108.8 PPI`). Read our [dual-monitor and mixed-resolution guide](/guides/dual-monitor/) or send exact pixel crops directly into the [Custom Multi-Monitor Wallpaper Studio](/tools/multi-monitor-cropper/) so horizons align smoothly across both bezels.
+Running a 27-inch `4K` primary display beside a 27-inch `1440p` secondary monitor creates a **50% PPI jump** (`163.2` vs `108.8 PPI`). Read our [dual-monitor and mixed-resolution guide](/guides/dual-monitor/) or send exact pixel crops directly into the [Multi-Monitor Cropper](/tools/multi-monitor-cropper/) so horizons align smoothly across both bezels.

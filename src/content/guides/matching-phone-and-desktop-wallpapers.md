@@ -47,7 +47,7 @@ A phone is roughly `9:19.5`, a tablet `4:3`, a laptop `16:10`, a desktop `16:9`,
 
 1. **A ready-made pair (sharpest):** The same scene made once wide and once tall. Browse our [matching sets](/matching/).
 2. **Same subject, different moment:** A misty fjord at dawn on your monitor and twilight water on your phone—distinct frames united by palette and light.
-3. **Color-family pairing:** Two independent scenes sharing one dominant palette (warm beige, sage green, deep navy, or `#000000` AMOLED). Browse by [color](/color/) or extract matching HEX values with our [Color Palette Matcher](/tools/wallpaper-color-palette/).
+3. **Color-family pairing:** Two independent scenes sharing one dominant palette (warm beige, sage green, deep navy, or `#000000` AMOLED). Browse by [color](/color/) or extract matching HEX values with our [Color Palette](/tools/wallpaper-color-palette/).
 
 ## Exact wallpaper sizes to download per device
 
@@ -90,12 +90,12 @@ A phone is roughly `9:19.5`, a tablet `4:3`, a laptop `16:10`, a desktop `16:9`,
 </table>
 </div>
 
-Not sure what your current screen reports? Run our [Screen Resolution Finder](/tools/screen-resolution/) or check the [screen resolutions guide](/guides/screen-resolutions/).
+Not sure what your current screen reports? Run our [Screen Size Finder](/tools/screen-resolution/) or check the [screen resolutions guide](/guides/screen-resolutions/).
 
 ## Keep tone, transfer quality, and folders consistent
 
 - **Match light or dark mode across screens:** A bright white phone beside a dark OLED desk breaks visual harmony. Keep both in the same luminance range; see [light and dark mode wallpapers](/guides/light-and-dark-mode-wallpapers/).
-- **Calm home screen, bold lock screen:** Check your phone crop in our [Lock Screen Previewer](/tools/lock-screen-preview/) and read [lock screen vs home screen](/guides/lock-vs-home-screen/) plus [desktop icon readability](/guides/wallpaper-for-desktop-icons/).
+- **Calm home screen, bold lock screen:** Check your phone crop in our [Lock Screen Preview](/tools/lock-screen-preview/) and read [lock screen vs home screen](/guides/lock-vs-home-screen/) plus [desktop icon readability](/guides/wallpaper-for-desktop-icons/).
 - **Transfer without compression:** Open the phone half via the page QR code, AirDrop, Quick Share, or a shared `Wallpapers/phone` and `Wallpapers/desktop` folder in iCloud Drive, Google Drive, or OneDrive. If your phone still zooms in, check our [zoomed or cropped wallpaper fix](/guides/wallpaper-zoomed-or-cropped/).
 - **Make a custom minimal pair:** In our [Wallpaper Maker](/create/), **Download matching pair** saves the same design as a `3840x2160` desktop file and a `1290x2796` phone file. The [photo-to-wallpaper guide](/guides/photo-to-wallpaper/) explains how to prepare your own photo.
 

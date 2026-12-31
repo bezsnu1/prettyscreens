@@ -129,10 +129,10 @@ if (root) {
     if (!cropperLink) return;
     if (!isLocalUpload && !isCustomDimensionsOnly && currentSlug) {
       cropperLink.href = `/tools/multi-monitor-cropper/#slug=${encodeURIComponent(currentSlug)}`;
-      cropperLink.title = `Open ${currentTitle} in Custom Multi-Monitor Studio`;
+      cropperLink.title = `Open ${currentTitle} in Multi-Monitor Cropper`;
     } else {
       cropperLink.href = `/tools/multi-monitor-cropper/?w=${imgW}&h=${imgH}`;
-      cropperLink.title = `Open ${imgW}×${imgH} setup in Custom Multi-Monitor Studio`;
+      cropperLink.title = `Open ${imgW}×${imgH} setup in Multi-Monitor Cropper`;
     }
   };
 

@@ -13,7 +13,7 @@ faqs:
     a: "300 DPI (dots per inch) is the standard for photo books, desk frames, and gallery prints held 10–14 inches from your eyes. 150 DPI is the sweet spot for framed wall posters viewed from 2–4 feet away, where human 20/20 acuity (3438 / DPI inches) can no longer distinguish individual pixels."
   - q: "Why does borderless printing lower effective DPI on a 16:9 wallpaper?"
     a: "Standard posters like A3 (1.41:1) and 24×36 inches (1.5:1) are taller than a 16:9 (1.78:1) 4K wallpaper. Filling the sheet edge-to-edge crops 15–20% off the left and right sides, leaving fewer pixels to stretch across the frame. Switching to White Mat Fit preserves 100% of your wallpaper with zero crop loss."
-  - q: "Does the Print & Poster DPI Checker upload my photos?"
+  - q: "Does the Print Size Checker upload my photos?"
     a: "No. Local image decoding, pixel dimension verification, DPI calculation, and the framed poster canvas preview run 100% privately inside your browser."
 ---
 
@@ -89,5 +89,5 @@ Compare exact pixel requirements for popular ISO (`A4`, `A3`, `A2`, `A1`) and US
 ## How to prepare a wallpaper for crisp printing
 
 1. **Always download the highest-resolution original** — use [True 4K UHD Wallpapers](/4k/) (`3840×2160`), [Dual 32:9 (`5120×1440`)](/resolution/5120x1440/), or [Panoramic Collections](/collections/dual-monitor-panoramas/) instead of compressed previews.
-2. **Match paper ratio before ordering** — if borderless fill trims key subjects on A3 or 24×36″ paper, switch to **White Mat Fit** or reframe precisely in our [Custom Multi-Monitor Studio & Cropper](/tools/multi-monitor-cropper/).
+2. **Match paper ratio before ordering** — if borderless fill trims key subjects on A3 or 24×36″ paper, switch to **White Mat Fit** or reframe precisely in our [Multi-Monitor Cropper & Cropper](/tools/multi-monitor-cropper/).
 3. **Check viewing distance, not just 300 DPI** — framed posters mounted above a desk or sofa are viewed from 3–6 feet away, where **150–200 DPI** looks indistinguishable from 300 DPI.

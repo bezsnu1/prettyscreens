@@ -89,7 +89,7 @@ Three side-by-side 16:9 monitors create an ultra-panoramic **48:9** (16:3) aspec
 </table>
 </div>
 
-If any of your three displays runs Windows 125%/150% DPI scaling or macOS Retina scaling, verify each panel's real physical resolution first with our [Screen Resolution Finder](/tools/screen-resolution/) or dive deeper into pixel math in our [48:9 triple-monitor resolutions guide](/guides/triple-monitor-48x9-resolutions/).
+If any of your three displays runs Windows 125%/150% DPI scaling or macOS Retina scaling, verify each panel's real physical resolution first with our [Screen Size Finder](/tools/screen-resolution/) or dive deeper into pixel math in our [48:9 triple-monitor resolutions guide](/guides/triple-monitor-48x9-resolutions/).
 
 ## Choosing images that stay sharp across three monitors
 

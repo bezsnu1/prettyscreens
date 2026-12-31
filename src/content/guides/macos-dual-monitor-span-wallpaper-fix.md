@@ -12,7 +12,7 @@ order: 85
 articleClass: "prose guide-article"
 article:
   headline: "macOS Dual-Monitor Span Wallpaper Fix for Sonoma and Sequoia"
-quickAnswer: "macOS has no Span option for wallpapers, so each display needs its own part of the picture. Split the panorama with our free Mac Dual-Monitor Wallpaper Splitter or Custom Multi-Monitor Studio using the real physical pixel size of each screen. Save the files in ~/Pictures/Wallpapers, open System Settings -> Wallpaper, turn Show on all Spaces off, then set the matching file on each display with Fill Screen. macOS 26 and 27 have the same settings."
+quickAnswer: "macOS has no Span option for wallpapers, so each display needs its own part of the picture. Split the panorama with our free Mac Dual-Monitor Splitter or Multi-Monitor Cropper using the real physical pixel size of each screen. Save the files in ~/Pictures/Wallpapers, open System Settings -> Wallpaper, turn Show on all Spaces off, then set the matching file on each display with Fill Screen. macOS 26 and 27 have the same settings."
 faqs:
   - q: "Why does macOS not have a built-in Span wallpaper option?"
     a: "macOS binds wallpapers independently to each connected display and Mission Control Space rather than rendering one unified virtual desktop canvas. Splitting a panorama into native per-display files gives each screen crisp HiDPI output while keeping one continuous horizon."
@@ -21,7 +21,7 @@ faqs:
   - q: "Why did both Mac monitors suddenly show the same wallpaper after I assigned them?"
     a: "When the Show on all Spaces toggle at the top of System Settings -> Wallpaper is ON (the default), macOS broadcasts your selection to every connected display and virtual Desktop. Switch Show on all Spaces OFF first, then click each monitor card independently at the top of the Wallpaper window to assign separate crops."
   - q: "How do I align a MacBook sitting below or beside a taller 27-inch 4K or vertical monitor?"
-    a: "In the Custom Multi-Monitor Wallpaper Studio, set Vertical align to Bottom desk line when your laptop sits on the desk beside a raised monitor stand, or adjust each display's Offset Y in pixels until the virtual preview mirrors your physical desk arrangement."
+    a: "In the Multi-Monitor Cropper, set Vertical align to Bottom desk line when your laptop sits on the desk beside a raised monitor stand, or adjust each display's Offset Y in pixels until the virtual preview mirrors your physical desk arrangement."
   - q: "Does macOS support WebP wallpapers or should I export PNG?"
     a: "macOS Sonoma and Sequoia natively display lossless PNG, JPG, and modern WebP files, though PNG remains the safest universal choice for macOS Wallpaper and Lock Screen transitions with zero gradient banding behind the translucent Menu Bar."
   - q: "Why does my Mac revert to the default wallpaper after rebooting or waking from clamshell mode?"
@@ -53,7 +53,7 @@ Older tutorials suggest slicing a [5120x1440 panorama](/resolution/5120x1440/) d
 
 ## Mac physical pixel and inch reference table
 
-Always use **physical backing pixels**—not scaled macOS "Looks like" UI points—inside the [Mac Dual-Monitor Wallpaper Splitter](/tools/mac-dual-monitor-wallpaper-splitter/) or [Custom Multi-Monitor Wallpaper Studio](/tools/multi-monitor-cropper/):
+Always use **physical backing pixels**—not scaled macOS "Looks like" UI points—inside the [Mac Dual-Monitor Splitter](/tools/mac-dual-monitor-wallpaper-splitter/) or [Multi-Monitor Cropper](/tools/multi-monitor-cropper/):
 
 <div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
@@ -112,14 +112,14 @@ Always use **physical backing pixels**—not scaled macOS "Looks like" UI points
 </table>
 </div>
 
-The MacBook Pro with the PROLED XDR display is slightly different: `3024x1986` at 14.2 inches or `3472x2266` at 16.3 inches. The [Screen Resolution Finder](/tools/screen-resolution/) shows the size your browser reports, which can differ from the panel when a Mac uses a scaled resolution, so go by the table for MacBooks. For laptop-only pictures, see the [MacBook Pro hub](/devices/macbook-pro/) and [MacBook Air hub](/devices/macbook-air/).
+The MacBook Pro with the PROLED XDR display is slightly different: `3024x1986` at 14.2 inches or `3472x2266` at 16.3 inches. The [Screen Size Finder](/tools/screen-resolution/) shows the size your browser reports, which can differ from the panel when a Mac uses a scaled resolution, so go by the table for MacBooks. For laptop-only pictures, see the [MacBook Pro hub](/devices/macbook-pro/) and [MacBook Air hub](/devices/macbook-air/).
 
 ## Step 1: Split your panorama
 
 You can slice pixel-exact Mac files locally in your browser (zero uploads) using either of two tools:
 
-- **Fast two-screen presets:** Open the free [Mac Dual-Monitor Wallpaper Splitter](/tools/mac-dual-monitor-wallpaper-splitter/) (or the [Stacked Monitor Splitter](/tools/stacked-monitor-wallpaper-splitter/) if your external display sits above an open MacBook), choose **MacBook Air + 4K** or **MacBook 14" + 27" 4K**, and arrange both frames in **2D Arrange Screens** mode.
-- **Custom mixed or 3-screen setups with macOS UI overlays:** Open the [Custom Multi-Monitor Wallpaper Studio](/tools/multi-monitor-cropper/), pick **MacBook 14" + 4K** or **Dual 1440p + Vertical**, set **Vertical align** to **Bottom desk line** (or fine-tune `Offset Y`) when your MacBook sits beside a monitor stand, and switch **Desktop OS guide** to **macOS Menu Bar + Dock** so the horizon avoids both bars.
+- **Fast two-screen presets:** Open the free [Mac Dual-Monitor Splitter](/tools/mac-dual-monitor-wallpaper-splitter/) (or the [Stacked-Monitor Splitter](/tools/stacked-monitor-wallpaper-splitter/) if your external display sits above an open MacBook), choose **MacBook Air + 4K** or **MacBook 14" + 27" 4K**, and arrange both frames in **2D Arrange Screens** mode.
+- **Custom mixed or 3-screen setups with macOS UI overlays:** Open the [Multi-Monitor Cropper](/tools/multi-monitor-cropper/), pick **MacBook 14" + 4K** or **Dual 1440p + Vertical**, set **Vertical align** to **Bottom desk line** (or fine-tune `Offset Y`) when your MacBook sits beside a monitor stand, and switch **Desktop OS guide** to **macOS Menu Bar + Dock** so the horizon avoids both bars.
 
 To set the bezel gap cleanly in either tool, measure the combined dead border between the two active screen areas (in millimeters or inches) and multiply by your main monitor's PPI: **`bezel pixels = (bezel in mm ÷ 25.4) × PPI`** (or **`bezel in inches × PPI`**). For example, a 14 mm (0.55 in) combined gap equals about **60 px** on a 27-inch 1440p monitor (~109 PPI), or about **90 px** on a 27-inch 4K monitor (~163 PPI). Enter your measured gap in the splitter's bezel calculator and fine-tune by eye until straight lines cross the seam cleanly. Keep **PNG (Lossless 1:1)** selected and click **Download All (.ZIP)**.
 
@@ -141,7 +141,7 @@ When **Show on all Spaces** is off, every Space keeps its own wallpaper. If you 
 
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
 <a href="/tools/mac-dual-monitor-wallpaper-splitter/" class="btn">Open Mac Dual-Monitor Splitter</a>
-<a href="/tools/multi-monitor-cropper/" class="btn secondary">Custom Multi-Monitor Studio</a>
+<a href="/tools/multi-monitor-cropper/" class="btn secondary">Multi-Monitor Cropper</a>
 <a href="/guides/match-dual-vertical-horizontal-monitor-wallpapers/" class="btn secondary">Windows 11 Mixed-Monitor Guide</a>
 <a href="/devices/macbook-pro/" class="btn secondary">MacBook Pro XDR Hub</a>
 <a href="/guides/dual-monitor/" class="btn secondary">General Dual-Monitor Guide</a>

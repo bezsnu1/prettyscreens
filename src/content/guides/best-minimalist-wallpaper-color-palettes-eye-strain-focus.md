@@ -26,7 +26,7 @@ faqs:
   - q: "Why do vibrant HDR neon wallpapers hurt productivity and focus?"
     a: "High-saturation cyan, magenta, and glowing HDR particles compete directly with application UI chrome and icon labels in peripheral vision—constantly pulling visual attention away from your active window and raising cognitive load."
   - q: "How do I extract exact HEX colors from a wallpaper to match my terminal, widgets, or desk lighting?"
-    a: "Drop any wallpaper into the PrettyScreens Wallpaper Color Palette Extractor. It runs locally in your browser and outputs clean HEX swatches ready for VS Code, Neovim, Windows Accent Color, macOS tinting, or warm WLED/Hue desk strips."
+    a: "Drop any wallpaper into the PrettyScreens Color Palette. It runs locally in your browser and outputs clean HEX swatches ready for VS Code, Neovim, Windows Accent Color, macOS tinting, or warm WLED/Hue desk strips."
 faqId: "minimalist-palettes-eye-strain-faq-heading"
 gear:
   - label: "CRI 95+ bias lighting behind monitor"
@@ -142,7 +142,7 @@ Rather than forcing one compromise background to work at noon and at midnight, p
 
 1. **Daylight Focus Mode (08:00–17:30):** Choose a matte warm-linen, pale travertine, or eucalyptus-sage minimal composition (`#E8E3D8`–`#DDE5DF`) so bright daylight rooms never turn your monitor into a dark mirror full of reflections.
 2. **Evening Deep-Work Mode (17:30–late):** Switch automatically (using macOS Dynamic Desktop / Focus Schedules or Windows Task Scheduler) to a warm Gruvbox charcoal, Everforest moss, or calibrated dark OLED wallpaper (`#1E1E2E`–`#282828`).
-3. **Sync accent colors cleanly:** Run your wallpaper through our free [Wallpaper Color Palette Extractor](/tools/wallpaper-color-palette/) and pick one muted secondary swatch—never the brightest highlight—for your taskbar accent, terminal border, or desk lamp.
+3. **Sync accent colors cleanly:** Run your wallpaper through our free [Color Palette](/tools/wallpaper-color-palette/) and pick one muted secondary swatch—never the brightest highlight—for your taskbar accent, terminal border, or desk lamp.
 
 For broader composition habits that minimize cognitive clutter across desktop and phone screens, read our [Wallpapers for Focus & Productivity Guide](/guides/wallpaper-for-focus-productivity/) and [Wallpapers for Clean Desktop Icons](/guides/wallpaper-for-desktop-icons/).
 

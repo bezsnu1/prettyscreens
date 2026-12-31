@@ -125,7 +125,7 @@ const jsonLd = [
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
       { '@type': 'ListItem', position: 2, name: 'Tools', item: new URL('/tools/', Astro.site).href },
-      { '@type': 'ListItem', position: 3, name: '2027 Vision Board Wallpaper Maker', item: pageUrl },
+      { '@type': 'ListItem', position: 3, name: 'Vision Board Maker', item: pageUrl },
     ],
   },
   {
@@ -145,7 +145,7 @@ const jsonLd = [
     isPartOf: { '@id': `${new URL('/', Astro.site).href}#website` },
     isRelatedTo: [
       { '@type': 'WebPage', name: 'Wallpaper Maker', url: new URL('/create/', Astro.site).href },
-      { '@type': 'WebPage', name: '2027 Calendar Wallpaper Maker', url: new URL('/calendar/', Astro.site).href },
+      { '@type': 'WebPage', name: 'Calendar Maker', url: new URL('/calendar/', Astro.site).href },
       { '@type': 'WebPage', name: 'Lock Screen Preview', url: new URL('/tools/lock-screen-preview/', Astro.site).href },
       { '@type': 'WebPage', name: 'Minimalist Wallpapers', url: new URL('/minimal/', Astro.site).href },
     ],
@@ -175,7 +175,7 @@ const jsonLd = [
     <span aria-hidden="true">›</span>
     <a href="/tools/">Tools</a>
     <span aria-hidden="true">›</span>
-    <span aria-current="page">2027 Vision Board Maker</span>
+    <span aria-current="page">Vision Board Maker</span>
   </nav>
 
   <header class="tool-head tool-head-compact">
@@ -191,7 +191,7 @@ const jsonLd = [
     class="vb-app"
     data-catalog={JSON.stringify(curatedPool)}
     data-presets={JSON.stringify(presets)}
-    aria-label="2027 Vision Board Wallpaper Maker"
+    aria-label="Vision Board Maker"
   >
     <div class="vb-workspace">
       <div class="vb-stage-col">

@@ -63,7 +63,7 @@ The layout is the same for every size, so you only choose the one that matches y
 
 There are always four zones: two tall columns on the left and in the middle, and two smaller boxes on the right, one above the other. By default they are Inbox, Projects, To-Do at the top right, and Calendar at the bottom right.
 
-Not sure what your screen uses? The [Screen Resolution Finder](/tools/screen-resolution/) shows it when you open the page.
+Not sure what your screen uses? The [Screen Size Finder](/tools/screen-resolution/) shows it when you open the page.
 
 ## The five themes
 

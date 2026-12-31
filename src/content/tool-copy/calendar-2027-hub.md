@@ -83,18 +83,18 @@ Warm Beige, Dark OLED, and Botanical also change the background. If you want one
 
 For any other screen, such as an ultrawide monitor, open the maker on that device and choose **This screen**. The position of the month is fixed.
 
-Not sure what your screen uses? The [Screen Resolution Finder](/tools/screen-resolution/) shows it.
+Not sure what your screen uses? The [Screen Size Finder](/tools/screen-resolution/) shows it.
 
 ## How to build a readable 2027 calendar wallpaper in four steps
 
 1. **Pick the month and week start:** Choose a month in the maker, or open its page from the list below.
 2. **Choose a style and a background:** Click one of our pictures or a plain color, or load your own with **My photo**. Calm areas such as sky, stone, or a dark wall make the dates easy to read.
-3. **Set the size:** Use a quick size, or **This screen** if you are on the right device. On a phone, check the clock and widgets in our [Lock Screen Previewer](/tools/lock-screen-preview/).
+3. **Set the size:** Use a quick size, or **This screen** if you are on the right device. On a phone, check the clock and widgets in our [Lock Screen Preview](/tools/lock-screen-preview/).
 4. **Save and apply:** Use **Download PNG** and set the picture with **Fill** (Windows) or **Fill Screen** (macOS), so the numbers are not stretched.
 
 ## What to use with it
 
-A calendar on the main monitor goes well with something calmer on the phone or second screen. Make a [2027 Vision Board](/tools/vision-board-2027/) for your Lock Screen, sort desktop files into zones with the [Desktop Icon Organizer](/tools/desktop-icon-organizer/), or pick a desktop and phone picture that belong together from our [matching sets](/matching/).
+A calendar on the main monitor goes well with something calmer on the phone or second screen. Make a [Vision Board Maker](/tools/vision-board-2027/) for your Lock Screen, sort desktop files into zones with the [Desktop Icon Organizer](/tools/desktop-icon-organizer/), or pick a desktop and phone picture that belong together from our [matching sets](/matching/).
 
 ## Browse all 12 months of 2027
 

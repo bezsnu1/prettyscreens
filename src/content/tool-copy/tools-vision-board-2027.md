@@ -12,7 +12,7 @@ faqs:
   - q: "Are my personal goal photos uploaded to a server when I build my 2027 board?"
     a: "No. The board is put together in your browser. Your photos, the heading, and the exported PNG are not sent to us."
   - q: "How do I keep the iPhone Lock Screen clock from covering my top vision board tiles?"
-    a: "You do not have to do anything. On phone sizes the maker leaves the top 21% of the board empty, and the heading and tiles start below that. Turn on the safe zone preview to see a sample clock. If you use widgets under the clock, check the result in our Lock Screen Previewer."
+    a: "You do not have to do anything. On phone sizes the maker leaves the top 21% of the board empty, and the heading and tiles start below that. Turn on the safe zone preview to see a sample clock. If you use widgets under the clock, check the result in our Lock Screen Preview."
   - q: "Can I update my 2027 vision board halfway through the year?"
     a: "Yes, by making a new one. The maker does not save boards, so keep your photos in one folder and rebuild the board when a goal is done or changes."
 ---

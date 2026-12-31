@@ -56,4 +56,4 @@ Modern laptops and phones report a smaller logical viewport (for example, `1440Ã
 
 The readout can differ from the real panel in two cases: a Mac set to a scaled display size, and a browser window that is zoomed in or out. Reset the zoom to 100% first. On a Mac, compare the result with the native resolution in Apple's specifications for your model.
 
-Not sure which file type to use? Read [JPG, PNG, WebP or HEIC: the best wallpaper format](/guides/wallpaper-file-formats/), or run our dedicated [Screen Resolution & Wallpaper Size Finder](/tools/screen-resolution/) to copy your display specs and jump straight to 1:1 matching wallpapers.
+Not sure which file type to use? Read [JPG, PNG, WebP or HEIC: the best wallpaper format](/guides/wallpaper-file-formats/), or run our dedicated [Screen Size Finder](/tools/screen-resolution/) to copy your display specs and jump straight to 1:1 matching wallpapers.

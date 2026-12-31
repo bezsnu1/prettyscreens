@@ -12,8 +12,8 @@ faqs:
   - q: "How much contrast do I need behind the Lock Screen clock?"
     a: "Enough to read the time at a glance. The preview shows a white clock and a small badge that says whether the area behind it is dark enough. If it is too bright, use the Top Clock Dimmer slider or its Auto button. On an iPhone you can also change the look of the clock when you customize the Lock Screen."
   - q: "Can I also check if iOS Depth Effect will work behind the clock?"
-    a: "Not here. Use our Depth-Effect Crop Checker, which shows a guide band where the subject can overlap the bottom of the clock. The phone itself decides whether the picture supports the effect."
-  - q: "Does the Lock Screen Previewer upload my personal photos?"
+    a: "Not here. Use our Depth Effect Checker, which shows a guide band where the subject can overlap the bottom of the clock. The phone itself decides whether the picture supports the effect."
+  - q: "Does the Lock Screen Preview upload my personal photos?"
     a: "No. The picture is opened, previewed, and exported in your browser. It is not sent to us or stored by us."
 ---
 
@@ -77,6 +77,6 @@ On Samsung and Pixel phones the clock, the information line, and the fingerprint
 
 ## Related phone tools and galleries
 
-- Want the subject to overlap the clock? Line it up in our [Depth-Effect Crop Checker](/tools/depth-effect-crop-checker/).
-- Building a goal-driven Lock Screen? Make a picture board in our [2027 Vision Board Maker](/tools/vision-board-2027/) or add a month grid in the [2027 Calendar Maker](/calendar/).
+- Want the subject to overlap the clock? Line it up in our [Depth Effect Checker](/tools/depth-effect-crop-checker/).
+- Building a goal-driven Lock Screen? Make a picture board in our [Vision Board Maker](/tools/vision-board-2027/) or add a month grid in the [2027 Calendar Maker](/calendar/).
 - Want a truly black background? Check it in our [AMOLED Black Checker](/tools/amoled-black-checker/), or browse our [Phone Wallpapers gallery](/phone/) and [Dark Mode Lock Screens](/collections/dark-mode-lock-screens/).

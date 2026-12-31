@@ -39,7 +39,7 @@ llmsOrder: 1
 
 1. **Windows:** open **Settings → System → Display** and read **Display resolution**. Ignore the **Scale** percentage; the wallpaper needs the full pixel size.
 2. **macOS:** open **Apple menu → About This Mac → More Info** and look under **Displays**. Go by the native resolution of the panel, not the smaller “looks like” size. A 13.6-inch MacBook Air, for example, has 2560×1664 pixels. If your Mac does not show the number, it is in the tech specs for your model on Apple’s website.
-3. **Phones:** use the model name or run our instant [Screen Resolution & Wallpaper Size Finder](/tools/screen-resolution/). Our [screen resolution guide](/guides/screen-resolutions/) also lists common iPhone and Android sizes.
+3. **Phones:** use the model name or run our instant [Screen Size Finder](/tools/screen-resolution/). Our [screen resolution guide](/guides/screen-resolutions/) also lists common iPhone and Android sizes.
 
 Wondering whether the file type matters? See [JPG, PNG, WebP or HEIC](/guides/wallpaper-file-formats/).
 
@@ -58,7 +58,7 @@ Blur is usually upscaling: a 1920×1080 file on a 2560×1440 or 4K monitor is st
 
 1. **Windows 11:** in **Settings → Personalization → Background**, set **Choose a fit for your desktop image** to **Fill**. Avoid **Stretch**, which ignores the aspect ratio.
 2. **macOS:** in **System Settings → Wallpaper**, choose **Fill Screen** rather than **Stretch to Fill Screen**.
-3. **iPhone:** when you add the photo, pinch to frame it and zoom in only as much as you need, because every extra zoom makes it softer. If just the top edge of the Lock Screen is blurred, the photo is too short and iOS fills the gap. Zoom in until the photo covers the screen, or export an exact-fit portrait file with our [Lock Screen Wallpaper Previewer](/tools/lock-screen-preview/). If the picture is soft only behind your apps, **Blur** is probably on for the Home Screen. Edit the wallpaper there and turn it off.
+3. **iPhone:** when you add the photo, pinch to frame it and zoom in only as much as you need, because every extra zoom makes it softer. If just the top edge of the Lock Screen is blurred, the photo is too short and iOS fills the gap. Zoom in until the photo covers the screen, or export an exact-fit portrait file with our [Lock Screen Preview](/tools/lock-screen-preview/). If the picture is soft only behind your apps, **Blur** is probably on for the Home Screen. Edit the wallpaper there and turn it off.
 4. **Android:** if your launcher scrolls the wallpaper across home-screen pages, it enlarges the image sideways. Turn off wallpaper scrolling in the launcher settings when your phone offers it, or use a crop that matches the screen exactly. Our [Android wallpaper scrolling guide](/guides/android-wallpaper-scrolling/) has the details.
 
 ## Step 5: Stop extra compression

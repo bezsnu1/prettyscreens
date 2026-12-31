@@ -99,7 +99,7 @@ llmsOrder: 58
 </table>
 </div>
 
-Not sure which resolution macOS or Windows is actually driving over your USB-C or DisplayPort cable? Verify your live pixel count in two seconds with our [Screen Resolution Finder](/tools/screen-resolution/).
+Not sure which resolution macOS or Windows is actually driving over your USB-C or DisplayPort cable? Verify your live pixel count in two seconds with our [Screen Size Finder](/tools/screen-resolution/).
 
 ## Why `3840×1600` is the ideal single 21:9 master resolution
 

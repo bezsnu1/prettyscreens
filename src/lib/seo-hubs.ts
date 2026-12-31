@@ -1967,11 +1967,11 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
     tipsLead:
       'Windows has a Span setting that spreads one picture across both monitors. macOS sets a picture for each display, so cut the panorama into two files with the splitter first. The splitter also helps when your two monitors differ in size.',
     relatedLinks: [
-      { href: '/tools/dual-monitor-splitter/', label: 'Dual-Monitor Wallpaper Splitter' },
+      { href: '/tools/dual-monitor-splitter/', label: 'Dual-Monitor Splitter' },
       { href: '/tools/vertical-horizontal-wallpaper-splitter/', label: 'Vertical + Horizontal Splitter' },
       { href: '/tools/mac-dual-monitor-wallpaper-splitter/', label: 'Mac Dual-Monitor Splitter' },
       { href: '/tools/triple-monitor-splitter/', label: 'Triple-Monitor Splitter' },
-      { href: '/tools/stacked-monitor-wallpaper-splitter/', label: 'Stacked Monitor Splitter' },
+      { href: '/tools/stacked-monitor-wallpaper-splitter/', label: 'Stacked-Monitor Splitter' },
       { href: '/devices/triple-monitor/', label: 'Triple Monitor 48:9 Hub' },
       { href: '/devices/odyssey-g9/', label: 'Odyssey G9 49" Hub' },
       { href: '/ultrawide/', label: 'All Ultrawide Panoramas' },
@@ -2189,8 +2189,8 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
       { href: '/resolution/1920x1200/', label: '1920×1200 Laptop Wallpapers' },
       { href: '/resolution/2560x1600/', label: '2560×1600 Laptop Wallpapers' },
       { href: '/resolution/2880x1800/', label: '2880×1800 OLED Laptop Wallpapers' },
-      { href: '/tools/screen-resolution/', label: 'Screen Resolution & Size Finder' },
-      { href: '/tools/dual-monitor-splitter/', label: 'Dual-Monitor Wallpaper Splitter' },
+      { href: '/tools/screen-resolution/', label: 'Screen Size Finder' },
+      { href: '/tools/dual-monitor-splitter/', label: 'Dual-Monitor Splitter' },
     ],
     faqs: [
       {
@@ -2203,7 +2203,7 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
       },
       {
         q: 'How do I set different wallpapers on my Windows 11 laptop screen and an external monitor?',
-        a: 'Open Settings -> Personalization -> Background, browse both images into Recent images, right-click each thumbnail, and choose Set for monitor 1 or Set for monitor 2 in Fill mode. For one continuous scene across mismatched sizes, use our Dual-Monitor Wallpaper Splitter.',
+        a: 'Open Settings -> Personalization -> Background, browse both images into Recent images, right-click each thumbnail, and choose Set for monitor 1 or Set for monitor 2 in Fill mode. For one continuous scene across mismatched sizes, use our Dual-Monitor Splitter.',
       },
     ],
     match: (wp) =>

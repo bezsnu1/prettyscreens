@@ -761,7 +761,7 @@ if (root) {
       rgbLink.title = `Match Desk RGB LEDs & OS Theme to ${currentTitle}`;
     } else {
       rgbLink.href = '/tools/desk-rgb-theme-matcher/';
-      rgbLink.title = 'Open Desk RGB & OS Theme Matcher';
+      rgbLink.title = 'Open Desk RGB Matcher';
     }
   };
 
@@ -1095,7 +1095,7 @@ if (root) {
       btn.className = 'vb-pick';
       btn.dataset.slug = item.slug;
       btn.title = `${item.title} (${item.width}×${item.height})`;
-      btn.setAttribute('aria-label', `Load ${item.title} into Multi-Monitor Studio`);
+      btn.setAttribute('aria-label', `Load ${item.title} into Multi-Monitor Cropper`);
       btn.setAttribute('aria-pressed', !currentIsLocal && item.slug === currentSlug ? 'true' : 'false');
       btn.style.background = item.color || '#111827';
       btn.innerHTML = `<img src="${escapeHtml(safeThumb)}" alt="${escapeHtml(item.title)}" width="160" height="110" loading="lazy" decoding="async" />`;

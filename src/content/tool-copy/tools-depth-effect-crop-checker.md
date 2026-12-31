@@ -86,4 +86,4 @@ The green band is the same for every preset, because it is measured as a share o
 
 - **Remove the widgets under the clock on iPhone:** Then open **Customize** again and look for Depth Effect.
 - **Look at the top edge of the subject:** If it blends into clouds, move the crop a little or pick a scene with a plainer sky. Our [iPhone Depth Effect guide](/guides/iphone-depth-effect/) has more iPhone tips.
-- **Check that the time stays readable:** See the date, clock, widget row, and bottom buttons over your picture in the [Lock Screen Previewer](/tools/lock-screen-preview/), or start from a portrait picture in our [Phone Wallpapers gallery](/phone/) and [AMOLED Phone gallery](/phone/amoled/).
+- **Check that the time stays readable:** See the date, clock, widget row, and bottom buttons over your picture in the [Lock Screen Preview](/tools/lock-screen-preview/), or start from a portrait picture in our [Phone Wallpapers gallery](/phone/) and [AMOLED Phone gallery](/phone/amoled/).

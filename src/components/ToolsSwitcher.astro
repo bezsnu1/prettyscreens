@@ -1,5 +1,6 @@
 ---
 import { QUICK_DOCK_TOOLS } from '../lib/tool-dock';
+import { getCanonicalToolName } from '../lib/tool-list';
 
 interface Props {
   current: string;
@@ -9,20 +10,20 @@ interface Props {
 const { current } = Astro.props;
 
 const TOOL_LINKS = [
-  { href: '/create/', label: 'Wallpaper Maker' },
-  { href: '/tools/multi-monitor-cropper/', label: 'Custom Cropper' },
-  { href: '/tools/desk-rgb-theme-matcher/', label: 'Desk RGB Theme' },
-  { href: '/tools/monitor-resolution-finder/', label: 'Screen resolution' },
-  { href: '/tools/print-dpi-checker/', label: 'Print DPI' },
-  { href: '/tools/dual-monitor-splitter/', label: 'Dual monitor splitter' },
-  { href: '/tools/triple-monitor-splitter/', label: 'Triple monitor splitter' },
-  { href: '/tools/lock-screen-preview/', label: 'Lock Screen' },
-  { href: '/tools/wallpaper-color-palette/', label: 'Color Palette' },
-  { href: '/calendar/', label: 'Calendar 2027' },
-  { href: '/tools/vision-board-2027/', label: 'Vision Board 2027' },
-  { href: '/tools/amoled-black-checker/', label: 'AMOLED Checker' },
-  { href: '/tools/desktop-icon-organizer/', label: 'Icon Organizer' },
-  { href: '/tools/depth-effect-crop-checker/', label: 'Depth Crop' },
+  { href: '/create/', label: getCanonicalToolName('/create/') },
+  { href: '/tools/multi-monitor-cropper/', label: getCanonicalToolName('/tools/multi-monitor-cropper/') },
+  { href: '/tools/desk-rgb-theme-matcher/', label: getCanonicalToolName('/tools/desk-rgb-theme-matcher/') },
+  { href: '/tools/monitor-resolution-finder/', label: getCanonicalToolName('/tools/monitor-resolution-finder/') },
+  { href: '/tools/print-dpi-checker/', label: getCanonicalToolName('/tools/print-dpi-checker/') },
+  { href: '/tools/dual-monitor-splitter/', label: getCanonicalToolName('/tools/dual-monitor-splitter/') },
+  { href: '/tools/triple-monitor-splitter/', label: getCanonicalToolName('/tools/triple-monitor-splitter/') },
+  { href: '/tools/lock-screen-preview/', label: getCanonicalToolName('/tools/lock-screen-preview/') },
+  { href: '/tools/wallpaper-color-palette/', label: getCanonicalToolName('/tools/wallpaper-color-palette/') },
+  { href: '/calendar/', label: getCanonicalToolName('/calendar/') },
+  { href: '/tools/vision-board-2027/', label: getCanonicalToolName('/tools/vision-board-2027/') },
+  { href: '/tools/amoled-black-checker/', label: getCanonicalToolName('/tools/amoled-black-checker/') },
+  { href: '/tools/desktop-icon-organizer/', label: getCanonicalToolName('/tools/desktop-icon-organizer/') },
+  { href: '/tools/depth-effect-crop-checker/', label: getCanonicalToolName('/tools/depth-effect-crop-checker/') },
 ].map(item => ({...item, tool: QUICK_DOCK_TOOLS.find(t => t.href === item.href)}));
 const tips: Record<string, string[]> = {
   "/tools/dual-monitor-splitter/": [

@@ -239,7 +239,7 @@ if (portrait) {
     href={makerHref}
     rel={makerRel}
     aria-label={isQuote ? `Edit quote for ${title}` : `Customize or add text to ${title}`}
-    title={isQuote ? 'Edit this quote in Motivation Maker' : 'Add text, crop or customize in Wallpaper Maker'}
+    title={isQuote ? 'Edit this quote in Quote Wallpaper Maker' : 'Add text, crop or customize in Wallpaper Maker'}
   >
     <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M4 5.5h12" />
@@ -260,7 +260,7 @@ if (portrait) {
       class="wp-action action-split"
       href={splitHref}
       aria-label={`Split ${title} for 2 to 3 monitors`}
-      title="Open this wallpaper in the Multi-Monitor Splitter (2–3 screens, bezel gap & ZIP)"
+      title={isTripleSource ? 'Open this wallpaper in Triple-Monitor Splitter (3 screens, bezel gap & ZIP)' : 'Open this wallpaper in Dual-Monitor Splitter (2–3 screens, bezel gap & ZIP)'}
     >
       <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="2" y="4" width="7" height="9" rx="1.4" />

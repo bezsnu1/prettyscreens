@@ -76,7 +76,7 @@ const jsonLd = [
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
       { '@type': 'ListItem', position: 2, name: 'Tools', item: new URL('/tools/', Astro.site).href },
-      { '@type': 'ListItem', position: 3, name: 'Desk RGB & OS Theme Matcher', item: pageUrl },
+      { '@type': 'ListItem', position: 3, name: 'Desk RGB Matcher', item: pageUrl },
     ],
   },
   buildWebApplicationJsonLd(Astro.site, {
@@ -119,7 +119,7 @@ const jsonLd = [
       {
         '@type': 'HowToStep',
         name: 'Pair with a matching phone wallpaper',
-        text: 'Download one of the top color-matched portrait phone wallpapers or open the wallpaper directly in the Custom Multi-Monitor Studio.',
+        text: 'Download one of the top color-matched portrait phone wallpapers or open the wallpaper directly in the Multi-Monitor Cropper.',
       },
     ],
   },
@@ -148,12 +148,12 @@ const jsonLd = [
     <span aria-hidden="true">›</span>
     <a href="/tools/">Tools</a>
     <span aria-hidden="true">›</span>
-    <span aria-current="page">Desk RGB &amp; OS Theme Matcher</span>
+    <span aria-current="page">Desk RGB Matcher</span>
   </nav>
 
   <header class="tool-head tool-head-compact">
     <div class="tool-head-copy">
-      <h1>Desk lighting colors</h1>
+      <h1>Desk RGB Matcher</h1>
       <p class="tool-lead">Choose a photo to match your keyboard, lights and screen. Try the sample or save your colors as a PNG.</p>
     </div>
     <span class="tool-privacy-note">Your photos stay on this device</span>

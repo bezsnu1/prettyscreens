@@ -12,24 +12,24 @@ order: 27
 articleClass: "prose guide-article"
 article:
   headline: "Dual-Monitor and Mixed-Screen Wallpaper Setup Guide (Windows 11, macOS, PPI & Bezel Gaps)"
-quickAnswer: "For two identical monitors on Windows 11, download a native 32:9 panorama (3840x1080, 5120x1440, or 7680x2160) and use Background fit -> Span. For mismatched resolutions, different PPIs, vertical side screens, or visible plastic frames, never use Span: split one master image with physical diagonal-inch PPI matching and a measured bezel gap using (bezel in mm ÷ 25.4) × PPI in our Dual-Monitor Wallpaper Splitter or Custom Multi-Monitor Studio, or assign two color-matched native files in Fill mode."
+quickAnswer: "For two identical monitors on Windows 11, download a native 32:9 panorama (3840x1080, 5120x1440, or 7680x2160) and use Background fit -> Span. For mismatched resolutions, different PPIs, vertical side screens, or visible plastic frames, never use Span: split one master image with physical diagonal-inch PPI matching and a measured bezel gap using (bezel in mm ÷ 25.4) × PPI in our Dual-Monitor Splitter or Multi-Monitor Cropper, or assign two color-matched native files in Fill mode."
 faqs:
   - q: "Why does a horizon jump between monitors with different resolutions or PPIs (such as 27-inch 4K + 1440p or 27-inch 1440p + 24-inch 1080p)?"
     a: "Your eyes compare physical inches while the OS compares raw pixels. A 27-inch 4K monitor (163.2 PPI) and a 27-inch 1440p monitor (108.8 PPI) share the exact same 13.24-inch glass height yet differ by 1.5× in pixel density, just as a 27-inch 1440p (~109 PPI) differs from a 24-inch 1080p (~92 PPI). Mapping one raw spanned file pixel-for-pixel makes objects visibly jump in size across the bezel; pre-splitting with physical PPI scaling fixes the jump."
   - q: "How do I calculate the exact Bezel Gap in pixels between two monitors?"
     a: "Measure the combined dead border between the two active screen areas (in millimeters or inches) and multiply by your main monitor's PPI: bezel pixels = (bezel in mm ÷ 25.4) × PPI (or bezel in inches × PPI). For example, a 14 mm (0.55 in) combined gap equals about 60 px on a 27-inch 1440p monitor (~109 PPI), or about 90 px on a 27-inch 4K monitor (~163 PPI). Enter your measured gap in the splitter's bezel calculator and fine-tune by eye until straight lines cross the seam cleanly."
   - q: "Can I span one wallpaper across a 34-inch 3440×1440 ultrawide and a 27-inch 2560×1440 monitor?"
-    a: "Yes—that is one of the easiest mixed pairs because both screens share almost identical height (1440 physical pixels) and pixel density (109.7 vs 108.8 PPI, under 1% difference). Enter 3440×1440 and 2560×1440 plus your measured bezel gap using (bezel in mm ÷ 25.4) × PPI in the Custom Multi-Monitor Studio to export a seamless 6000-pixel-wide split."
+    a: "Yes—that is one of the easiest mixed pairs because both screens share almost identical height (1440 physical pixels) and pixel density (109.7 vs 108.8 PPI, under 1% difference). Enter 3440×1440 and 2560×1440 plus your measured bezel gap using (bezel in mm ÷ 25.4) × PPI in the Multi-Monitor Cropper to export a seamless 6000-pixel-wide split."
   - q: "Should I use Windows Span mode on a 34-inch ultrawide beside a vertical side monitor?"
     a: "No. Span treats the entire desktop as one wide rectangle, so part of the picture falls into the empty area beside the shorter screen and the scene is cut unevenly. Either export two pre-aligned native crops with our Vertical + Horizontal Splitter or assign two separate native wallpapers in Fill mode."
   - q: "What source wallpaper resolution do I need for a 4K + 1440p dual-monitor setup?"
-    a: "Combined horizontal span is 6400 pixels wide (3840 + 2560) and 2160 pixels tall. Start with a high-detail 32:9 (5120×1440) or 4K+ panorama for wide sweeping landscapes, or use two color-harmonized complementary wallpapers matched in our Desk RGB & OS Theme Matcher if you want zero upscaling at 100% zoom."
-  - q: "Should I pick Fill or Span after exporting per-monitor files from Multi-Monitor Studio or the Splitter?"
+    a: "Combined horizontal span is 6400 pixels wide (3840 + 2560) and 2160 pixels tall. Start with a high-detail 32:9 (5120×1440) or 4K+ panorama for wide sweeping landscapes, or use two color-harmonized complementary wallpapers matched in our Desk RGB Matcher if you want zero upscaling at 100% zoom."
+  - q: "Should I pick Fill or Span after exporting per-monitor files from Multi-Monitor Cropper or the Splitter?"
     a: "Always choose Fill (Windows 11) or Fill Screen (macOS) when assigning separate per-monitor files. Because each exported PNG or WebP already matches its display's exact width and height, Fill maps it 1:1 with zero distortion."
   - q: "How do I set two different wallpapers on dual monitors in Windows 11?"
     a: "Open Settings -> Personalization -> Background, choose Picture, and click Browse photos twice so both files appear under Recent images. Right-click the first thumbnail and choose Set for monitor 1, right-click the second and choose Set for monitor 2, and keep Choose a fit set to Fill."
   - q: "How do I span one continuous wallpaper across two monitors on macOS?"
-    a: "macOS has no built-in Span mode. Use our Mac Dual-Monitor Wallpaper Splitter or Custom Multi-Monitor Studio to export native left and right files, then follow our dedicated macOS Dual-Monitor Span Fix guide for Retina pixel grids and Show on all Spaces settings."
+    a: "macOS has no built-in Span mode. Use our Mac Dual-Monitor Splitter or Multi-Monitor Cropper to export native left and right files, then follow our dedicated macOS Dual-Monitor Span Fix guide for Retina pixel grids and Show on all Spaces settings."
 faqId: "dual-monitor-faq-heading"
 gear:
   - label: "Dual monitor arms"
@@ -90,13 +90,13 @@ On Windows 11, open **Settings -> Personalization -> Background**, select your 3
 
 When two monitors sit side by side, your eyes compare **physical inches**, while Windows and macOS compare **raw pixels**. Running a 27-inch 4K monitor (`163.2 PPI`) beside a 27-inch 1440p panel (`108.8 PPI`), or a 27-inch 1440p display (`109 PPI`) beside a 24-inch 1080p screen (`92 PPI`) or rotated 9:16 coding monitor, causes three visual breaks under raw spanning:
 
-- **Pixel density mismatch:** Objects physically grow or shrink as they cross from a high-PPI panel to a lower-PPI panel. Check any pair immediately with the Dual-Monitor PPI Checker inside our [Monitor PPI & Resolution Finder](/tools/monitor-resolution-finder/).
+- **Pixel density mismatch:** Objects physically grow or shrink as they cross from a high-PPI panel to a lower-PPI panel. Check any pair immediately with the Dual-Monitor PPI Checker inside our [Monitor PPI Finder](/tools/monitor-resolution-finder/).
 - **Vertical desk offset:** Laptop stands, risers, and vertical monitors rarely share the same top baseline.
 - **Zero bezel compensation:** Standard spanning glues pixel `2560` directly to `2561`, ignoring the dead frame between panels so diagonal lines visibly kink.
 
 ### Reference table: PPI ratios and mixed desk pairings
 
-Use this reference in our [Dual-Monitor Wallpaper Splitter](/tools/dual-monitor-splitter/), [Custom Multi-Monitor Wallpaper Studio](/tools/multi-monitor-cropper/), or [Vertical + Horizontal Splitter](/tools/vertical-horizontal-wallpaper-splitter/), calculating your bezel trim with `(bezel in mm ÷ 25.4) × PPI`:
+Use this reference in our [Dual-Monitor Splitter](/tools/dual-monitor-splitter/), [Multi-Monitor Cropper](/tools/multi-monitor-cropper/), or [Vertical + Horizontal Splitter](/tools/vertical-horizontal-wallpaper-splitter/), calculating your bezel trim with `(bezel in mm ÷ 25.4) × PPI`:
 
 <div class="res-table-wrap" tabindex="0" role="group" aria-label="Common dual-monitor PPI ratios and strategies">
 <table class="res-table">
@@ -167,11 +167,11 @@ Use this reference in our [Dual-Monitor Wallpaper Splitter](/tools/dual-monitor-
 </table>
 </div>
 
-Unsure of your native pixels under 125% or 150% scaling? Check both displays first with our [Monitor PPI & Resolution Finder](/tools/monitor-resolution-finder/) or [Screen Resolution Finder](/tools/screen-resolution/) and review our [display scaling guide](/guides/display-scaling/).
+Unsure of your native pixels under 125% or 150% scaling? Check both displays first with our [Monitor PPI Finder](/tools/monitor-resolution-finder/) or [Screen Size Finder](/tools/screen-resolution/) and review our [display scaling guide](/guides/display-scaling/).
 
 ## Step-by-step: align mixed monitors locally with the Splitter
 
-1. Open our browser-only [Dual-Monitor Wallpaper Splitter](/tools/dual-monitor-splitter/) or [Custom Multi-Monitor Wallpaper Studio](/tools/multi-monitor-cropper/) (or the [Stacked Monitor Splitter](/tools/stacked-monitor-wallpaper-splitter/) for top-and-bottom mounts) and load a bezel-safe scene or drop your own 4K/5K file onto the local canvas.
+1. Open our browser-only [Dual-Monitor Splitter](/tools/dual-monitor-splitter/) or [Multi-Monitor Cropper](/tools/multi-monitor-cropper/) (or the [Stacked-Monitor Splitter](/tools/stacked-monitor-wallpaper-splitter/) for top-and-bottom mounts) and load a bezel-safe scene or drop your own 4K/5K file onto the local canvas.
 2. Enter each monitor's **exact native physical width and height** (never logical scaled numbers) and **diagonal inches** (`27"` and `24"`), or pick a one-click desk preset. For mixed sizes, confirm **Match physical screen size (inches / PPI)** is on.
 3. Drag the screens in **Arrange Screens** mode (or adjust **Offset Y** / **Vertical offset**) until the preview boxes mirror your physical desk layout. Then calculate your bezel trim:
    - Measure the combined dead border between the two active screen areas (in millimeters or inches) and multiply by your main monitor's PPI: **`bezel pixels = (bezel in mm ÷ 25.4) × PPI`** (or **`bezel in inches × PPI`**). For example, a 14 mm (0.55 in) combined gap equals about **60 px** on a 27-inch 1440p monitor (~109 PPI), or about **90 px** on a 27-inch 4K monitor (~163 PPI). Enter your measured gap in the splitter's bezel calculator and fine-tune by eye until straight lines cross the seam cleanly.
@@ -185,14 +185,14 @@ Unsure of your native pixels under 125% or 150% scaling? Check both displays fir
 ## Five design tips for a calm multi-screen desk
 
 - **Keep focal subjects off the seam:** Choose bezel-safe scenes with open sky, dark OLED negative space, or still water across the center gap.
-- **Pair mixed panels by color family (especially when PPI differs by 50%+):** When your combined width exceeds `6000 px` (such as `4K + 1440p`) or you mix an [ultrawide](/ultrawide/) with a [vertical monitor](/guides/vertical-portrait-monitor-wallpapers/), pick a native [3840×2160 4K hero wallpaper](/resolution/3840x2160/) for your main screen, open it in our [Desk RGB & OS Theme Matcher](/tools/desk-rgb-theme-matcher/) to pull its 5 dominant HEX colors and accent tones, and pair a calmer companion in the same [color family](/color/) (such as a matching [2560×1440 QHD scene](/resolution/2560x1440/)). Both screens stay razor-sharp at 1:1 with zero upscaling.
+- **Pair mixed panels by color family (especially when PPI differs by 50%+):** When your combined width exceeds `6000 px` (such as `4K + 1440p`) or you mix an [ultrawide](/ultrawide/) with a [vertical monitor](/guides/vertical-portrait-monitor-wallpapers/), pick a native [3840×2160 4K hero wallpaper](/resolution/3840x2160/) for your main screen, open it in our [Desk RGB Matcher](/tools/desk-rgb-theme-matcher/) to pull its 5 dominant HEX colors and accent tones, and pair a calmer companion in the same [color family](/color/) (such as a matching [2560×1440 QHD scene](/resolution/2560x1440/)). Both screens stay razor-sharp at 1:1 with zero upscaling.
 - **Hide OLED vs. IPS contrast differences:** An IPS screen glows faintly where an OLED is fully off, so pure black shows the difference most. A mid-dark picture in charcoal or a muted color hides it better. Start with our [dark wallpapers](/dark/).
 - **Protect desktop icon readability:** Keep calm negative space on your primary monitor where shortcuts live; see [wallpapers for desktop icons](/guides/wallpaper-for-desktop-icons/).
 - **Running three displays?** Use our [triple-monitor setup guide](/guides/triple-monitor-wallpaper-setup-guide/) and [Triple-Monitor Splitter](/tools/triple-monitor-splitter/).
 
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
 <a href="/tools/dual-monitor-splitter/" class="btn">Open Dual-Monitor Splitter</a>
-<a href="/tools/multi-monitor-cropper/" class="btn secondary">Custom Multi-Monitor Studio</a>
+<a href="/tools/multi-monitor-cropper/" class="btn secondary">Multi-Monitor Cropper</a>
 <a href="/tools/monitor-resolution-finder/" class="btn secondary">Monitor PPI Finder</a>
 <a href="/tools/vertical-horizontal-wallpaper-splitter/" class="btn secondary">Vertical + Horizontal Splitter</a>
 <a href="/collections/dual-monitor-panoramas/" class="btn secondary">32:9 Dual-Monitor Panoramas</a>

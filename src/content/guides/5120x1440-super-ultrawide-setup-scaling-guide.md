@@ -102,7 +102,7 @@ A `5120×1440` panel displays **7.37 million pixels**—nearly matching 4K UHD (
 
 1. **DisplayPort 1.4 DSC & Chroma Subsampling (`4:4:4` vs `4:2:2`):** Running `5120×1440` at `240 Hz` over an older HDMI 2.0 cable forces your GPU to drop to `4:2:2` or `4:2:0` chroma subsampling, smearing subtle color edges and fine topographic contour lines. Use a VESA-certified DisplayPort 1.4 (with DSC) or HDMI 2.1 cable so your monitor stays locked on **RGB 4:4:4 Full (8-bit or 10-bit)**.
 2. **Windows `100%` vs `125%` DPI scaling:** Setting Windows to `125%` scales fonts and app windows cleanly without downsampling the actual `5120×1440` desktop framebuffer. What *does* blur wallpapers on Windows 11 is saving a compressed JPG—Windows re-encodes JPG wallpapers to `85%` quality inside `TranscodedWallpaper`. Start from a native PNG or check our [WebP vs AVIF vs PNG for 4K Wallpapers](/guides/webp-vs-avif-vs-png-4k-wallpapers/) guide for clean export habits.
-3. **macOS HiDPI over USB-C / DisplayPort:** Older Intel and base M-series Macs sometimes default a 49-inch `5120×1440` screen to low-resolution `3840×1080` over HDMI. Connect directly over USB-C-to-DisplayPort 1.4 so macOS detects the native `5120×1440` timing immediately, then confirm your active viewport with our [Screen Resolution Finder](/tools/screen-resolution/).
+3. **macOS HiDPI over USB-C / DisplayPort:** Older Intel and base M-series Macs sometimes default a 49-inch `5120×1440` screen to low-resolution `3840×1080` over HDMI. Connect directly over USB-C-to-DisplayPort 1.4 so macOS detects the native `5120×1440` timing immediately, then confirm your active viewport with our [Screen Size Finder](/tools/screen-resolution/).
 
 For deeper multi-monitor DPI rules across mixed displays, see our [Display Scaling & Resolution Guide](/guides/display-scaling/).
 
@@ -118,7 +118,7 @@ Not every panoramic photo flatters a curved 49-inch screen equally:
 
 On macOS (which has no native single-file `Span` toggle) or on dual-monitor Windows rigs with noticeable physical bezels, splitting a native `5120×1440` panorama into dedicated Left (`2560×1440`) and Right (`2560×1440`) files gives you sharper control and lets you dial in **bezel compensation**:
 
-1. Open our free browser-based [Dual-Monitor Wallpaper Splitter](/tools/dual-monitor-splitter/) (or the [Mac Dual-Monitor Splitter](/tools/mac-dual-monitor-wallpaper-splitter/) if you use macOS Spaces).
+1. Open our free browser-based [Dual-Monitor Splitter](/tools/dual-monitor-splitter/) (or the [Mac Dual-Monitor Splitter](/tools/mac-dual-monitor-wallpaper-splitter/) if you use macOS Spaces).
 2. Upload your native `5120×1440` wallpaper and choose the `2560×1440 + 2560×1440` preset.
 3. Add a subtle **bezel gap offset** (`20–40 px` for thin-bezel 27" monitors) so diagonal lines—like a road, horizon ridge, or roof beam—enter the right screen along their true physical trajectory instead of jumping awkwardly across the plastic frame.
 4. Export both lossless PNGs and assign Left to Display 1 and Right to Display 2.

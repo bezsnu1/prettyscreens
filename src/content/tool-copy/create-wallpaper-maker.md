@@ -95,13 +95,13 @@ You can start in three ways, all under **1. Photo**:
 </table>
 </div>
 
-Not sure what you need? The [Screen Resolution Finder](/tools/screen-resolution/) shows the size of the screen you are on.
+Not sure what you need? The [Screen Size Finder](/tools/screen-resolution/) shows the size of the screen you are on.
 
 ## Four tips for a wallpaper that works every day
 
 1. **Avoid stripes in dark gradients:** Slow changes between very dark colors can show visible bands. A little **Film grain** under **Look** hides them. More in our [color banding guide](/guides/color-banding-fix/).
-2. **Leave room for the system:** Turn on **Safe zone**, or switch the preview to **Desktop** or **Lock screen**, to see what sits on top of your picture. For phones, the [Lock Screen Previewer](/tools/lock-screen-preview/) also shows widgets.
-3. **Match your room or lights:** Get color codes from a picture with the [Wallpaper Color Palette Matcher](/tools/wallpaper-color-palette/) and set them as Color A and Color B.
+2. **Leave room for the system:** Turn on **Safe zone**, or switch the preview to **Desktop** or **Lock screen**, to see what sits on top of your picture. For phones, the [Lock Screen Preview](/tools/lock-screen-preview/) also shows widgets.
+3. **Match your room or lights:** Get color codes from a picture with the [Color Palette](/tools/wallpaper-color-palette/) and set them as Color A and Color B.
 4. **Keep black really black:** Choose **OLED** under **Colors** and leave Film grain at zero, because grain adds light dots. You can check the saved file in the [AMOLED Black Checker](/tools/amoled-black-checker/).
 
 ## Step by step: one design for desktop and phone
@@ -112,4 +112,4 @@ Not sure what you need? The [Screen Resolution Finder](/tools/screen-resolution/
 4. **Add a short line of text** under **4. Text**, if you want one. Choose a letter style, size, and color, then pick a position in the grid or drag the text in the preview.
 5. **Save it:** **Download wallpaper** saves the current size. **Download matching pair** saves a desktop and a phone version together.
 
-Prefer a finished picture? See our [matching desktop and phone sets](/matching/). For labeled boxes behind your icons use the [Desktop Icon Organizer](/tools/desktop-icon-organizer/), and for a collage of goals the [2027 Vision Board Maker](/tools/vision-board-2027/).
+Prefer a finished picture? See our [matching desktop and phone sets](/matching/). For labeled boxes behind your icons use the [Desktop Icon Organizer](/tools/desktop-icon-organizer/), and for a collage of goals the [Vision Board Maker](/tools/vision-board-2027/).

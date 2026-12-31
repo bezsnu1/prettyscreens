@@ -1087,7 +1087,7 @@ export const COLLECTIONS: CuratedCollection[] = [
       },
       {
         q: 'Which screen sizes are included in the Modern Minimal & OLED Aesthetic collection?',
-        a: 'The collection spans true 4K UHD (3840x2160), vertical QHD+ phone frames (1440x3120), 21:9 ultrawide, and bezel-safe 5120x1440 32:9 panoramas that also work directly in our free Dual-Monitor Wallpaper Splitter (/tools/dual-monitor-splitter/).',
+        a: 'The collection spans true 4K UHD (3840x2160), vertical QHD+ phone frames (1440x3120), 21:9 ultrawide, and bezel-safe 5120x1440 32:9 panoramas that also work directly in our free Dual-Monitor Splitter (/tools/dual-monitor-splitter/).',
       },
       {
         q: 'Do dark titanium and smoked-glass wallpapers suit MacBook Liquid Retina XDR and iPhone Pro displays?',
@@ -1169,11 +1169,11 @@ export const COLLECTIONS: CuratedCollection[] = [
       },
       {
         q: 'Are native 32:9 dual-monitor and 21:9 ultrawide sizes included in Warm Architectural Minimal?',
-        a: 'Yes. Alongside true 4K (3840x2160) and QHD+ vertical phone pairs (1440x3120), the collection includes native 3840x1600 21:9 courtyards and 5120x1440 32:9 panoramas framed without hard center objects, ready for Span mode or exact bezel-gap slicing in our free Dual-Monitor Wallpaper Splitter (/tools/dual-monitor-splitter/).',
+        a: 'Yes. Alongside true 4K (3840x2160) and QHD+ vertical phone pairs (1440x3120), the collection includes native 3840x1600 21:9 courtyards and 5120x1440 32:9 panoramas framed without hard center objects, ready for Span mode or exact bezel-gap slicing in our free Dual-Monitor Splitter (/tools/dual-monitor-splitter/).',
       },
       {
         q: 'How do I pick the sharpest architectural file for my exact monitor or phone scaling?',
-        a: "Open our free Screen Resolution & Size Finder (/tools/screen-resolution/) to check your display's physical pixel dimensions and DPR scaling, then download the matching 4K, ultrawide, 32:9, or QHD+ vertical master directly with zero watermarks.",
+        a: "Open our free Screen Size Finder (/tools/screen-resolution/) to check your display's physical pixel dimensions and DPR scaling, then download the matching 4K, ultrawide, 32:9, or QHD+ vertical master directly with zero watermarks.",
       },
     ],
     coverFilter: (wp) =>
@@ -1267,7 +1267,7 @@ export const COLLECTIONS: CuratedCollection[] = [
       },
       {
         q: 'Can I split the 32:9 European supercar panoramas across two or three monitors without cutting the car?',
-        a: 'Yes. Our native 5120x1440 32:9 street-spotting panoramas keep the 50% center bezel zone completely clear of the car, placing the vehicle cleanly on one screen and calm European architecture on the other. Open any panorama in our free Dual-Monitor Wallpaper Splitter (/tools/dual-monitor-splitter/) to export exact left and right monitor files with custom bezel-gap compensation.',
+        a: 'Yes. Our native 5120x1440 32:9 street-spotting panoramas keep the 50% center bezel zone completely clear of the car, placing the vehicle cleanly on one screen and calm European architecture on the other. Open any panorama in our free Dual-Monitor Splitter (/tools/dual-monitor-splitter/) to export exact left and right monitor files with custom bezel-gap compensation.',
       },
     ],
     coverFilter: (wp) =>
@@ -1302,7 +1302,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     description:
       'Free 5120×1440 32:9 OLED dual-monitor wallpapers: pure #000000 black seams, deep space voids, brushed titanium, and dark stone with zero watermarks.',
     intro:
-      'Crafted natively at 5120×1440 (32:9) for dual 27-inch 1440p setups and 49-inch super-ultrawide OLED monitors, this collection pairs pure #000000 black voids with tactile low-glare detail: orbital lunar crescents, emission dust pillars, brushed anodized titanium, forged carbon, volcanic obsidian, and smoked fluted glass. Every panorama keeps the 50% center bezel zone free of sliced subjects so physical monitor borders disappear cleanly into true black while OLED subpixels power down to eliminate night glare. Download full-resolution spans free or slice custom left-and-right files in our Dual-Monitor Wallpaper Splitter with zero watermarks.',
+      'Crafted natively at 5120×1440 (32:9) for dual 27-inch 1440p setups and 49-inch super-ultrawide OLED monitors, this collection pairs pure #000000 black voids with tactile low-glare detail: orbital lunar crescents, emission dust pillars, brushed anodized titanium, forged carbon, volcanic obsidian, and smoked fluted glass. Every panorama keeps the 50% center bezel zone free of sliced subjects so physical monitor borders disappear cleanly into true black while OLED subpixels power down to eliminate night glare. Download full-resolution spans free or slice custom left-and-right files in our Dual-Monitor Splitter with zero watermarks.',
     minItems: 12,
     includeMotivation: false,
     faqId: 'faq-collection-dual-monitor-oled-dark',
@@ -1317,7 +1317,7 @@ export const COLLECTIONS: CuratedCollection[] = [
       },
       {
         q: 'How can I split a 32:9 OLED panorama for mixed monitor sizes or a vertical side screen?',
-        a: 'Open any wallpaper in our free Dual-Monitor Wallpaper Splitter (/tools/dual-monitor-splitter/) to match physical monitor inches (PPI), add exact bezel-gap compensation, or export separate files for vertical-plus-horizontal layouts.',
+        a: 'Open any wallpaper in our free Dual-Monitor Splitter (/tools/dual-monitor-splitter/) to match physical monitor inches (PPI), add exact bezel-gap compensation, or export separate files for vertical-plus-horizontal layouts.',
       },
     ],
     coverFilter: (wp) =>
@@ -1349,7 +1349,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     description:
       'Download free dual-monitor night car wallpapers in 5120×1440 32:9 and 3840×1600 21:9: rainy classic coupes, wet asphalt reflections, bezel-safe seams.',
     intro:
-      'Classic unbadged 1980s and 1990s grand tourers, louvered fastbacks, and wedge coupes after rain across harbor quays, alpine switchbacks, concrete viaducts, and misty rooftops for multi-monitor setups. Native 5120×1440 (32:9) panoramas park the car cleanly on one screen while wet asphalt reflections, tunnel portals, and low-glare darkness stretch uninterrupted across the 50% center bezel seam and companion monitor for readable desktop icons. Native 3840×1600 (21:9) ultrawide masters are also included for mixed dual-screen desks and instant custom slicing in our free Dual-Monitor Wallpaper Splitter.',
+      'Classic unbadged 1980s and 1990s grand tourers, louvered fastbacks, and wedge coupes after rain across harbor quays, alpine switchbacks, concrete viaducts, and misty rooftops for multi-monitor setups. Native 5120×1440 (32:9) panoramas park the car cleanly on one screen while wet asphalt reflections, tunnel portals, and low-glare darkness stretch uninterrupted across the 50% center bezel seam and companion monitor for readable desktop icons. Native 3840×1600 (21:9) ultrawide masters are also included for mixed dual-screen desks and instant custom slicing in our free Dual-Monitor Splitter.',
     minItems: 8,
     includeMotivation: false,
     faqId: 'faq-collection-dual-monitor-cars-night',
@@ -1360,7 +1360,7 @@ export const COLLECTIONS: CuratedCollection[] = [
       },
       {
         q: 'Why are both 32:9 (5120×1440) and 21:9 (3840×1600) car panoramas included?',
-        a: 'Native 5120×1440 files fit twin 1440p monitors and 49-inch 32:9 displays 1:1, while taller 3840×1600 21:9 masters provide extra vertical headroom for mixed 27-inch plus 24-inch or vertical-plus-horizontal splits in our Dual-Monitor Wallpaper Splitter (/tools/dual-monitor-splitter/).',
+        a: 'Native 5120×1440 files fit twin 1440p monitors and 49-inch 32:9 displays 1:1, while taller 3840×1600 21:9 masters provide extra vertical headroom for mixed 27-inch plus 24-inch or vertical-plus-horizontal splits in our Dual-Monitor Splitter (/tools/dual-monitor-splitter/).',
       },
       {
         q: 'Are daytime supercar panoramas mixed into Dual-Monitor Night Cars?',
@@ -1393,7 +1393,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     description:
       'Free 5120×1440 32:9 dual-monitor nature wallpapers: misty Nordic fjords, emerald moss rivers, basalt sea stacks, and alpine valleys. Zero watermarks.',
     intro:
-      'Wide outdoor landscapes composed natively at 5120×1440 (32:9) so horizons flow naturally across twin side-by-side monitors or a 49-inch super-ultrawide display without stretched pixels. Explore misty Norwegian fjords at golden dusk, mossy Yakushima cedar forests, basalt sea stacks, Dolomite larch valleys, emerald rainforest streams, and moonlit ocean swells. Prominent peaks, sea stacks, and trees sit anchored off-center so the 50% bezel seam crosses calm water, mist, or open ridges while muted natural tones keep desktop icons readable all day. Slice custom multi-screen packs anytime in our free Dual-Monitor Wallpaper Splitter.',
+      'Wide outdoor landscapes composed natively at 5120×1440 (32:9) so horizons flow naturally across twin side-by-side monitors or a 49-inch super-ultrawide display without stretched pixels. Explore misty Norwegian fjords at golden dusk, mossy Yakushima cedar forests, basalt sea stacks, Dolomite larch valleys, emerald rainforest streams, and moonlit ocean swells. Prominent peaks, sea stacks, and trees sit anchored off-center so the 50% bezel seam crosses calm water, mist, or open ridges while muted natural tones keep desktop icons readable all day. Slice custom multi-screen packs anytime in our free Dual-Monitor Splitter.',
     minItems: 12,
     includeMotivation: false,
     faqId: 'faq-collection-dual-monitor-nature-panoramas',
@@ -1404,7 +1404,7 @@ export const COLLECTIONS: CuratedCollection[] = [
       },
       {
         q: 'Can I match horizon heights across two different monitor sizes like 27-inch 1440p and 24-inch 1080p?',
-        a: 'Yes. Load any nature panorama directly into our free Dual-Monitor Wallpaper Splitter (/tools/dual-monitor-splitter/), enable physical inch (PPI) matching and vertical offset, and download aligned left and right files in one ZIP.',
+        a: 'Yes. Load any nature panorama directly into our free Dual-Monitor Splitter (/tools/dual-monitor-splitter/), enable physical inch (PPI) matching and vertical offset, and download aligned left and right files in one ZIP.',
       },
       {
         q: 'Are these 32:9 nature wallpapers calm enough for long daytime coding or office work?',
@@ -1543,7 +1543,7 @@ export const COLLECTIONS: CuratedCollection[] = [
     faqs: [
       {
         q: 'Will these discipline lock-screen quotes get covered by the iPhone or Android clock?',
-        a: 'Rarely. The quote sits below the usual clock and above the flashlight and camera buttons. A very large clock or a full row of widgets can come close, so try yours in the Lock Screen Previewer (/tools/lock-screen-preview/) first.',
+        a: 'Rarely. The quote sits below the usual clock and above the flashlight and camera buttons. A very large clock or a full row of widgets can come close, so try yours in the Lock Screen Preview (/tools/lock-screen-preview/) first.',
       },
       {
         q: 'What resolution are these discipline phone wallpapers?',
@@ -1551,7 +1551,7 @@ export const COLLECTIONS: CuratedCollection[] = [
       },
       {
         q: 'Can I write my own discipline quote on a dark lock screen?',
-        a: 'Yes. Open the PrettyScreens Quote Editor (/motivation/create/) to set any custom reminder in refined serif type and download a ready-to-use PNG.',
+        a: 'Yes. Open the PrettyScreens Quote Wallpaper Maker (/motivation/create/) to set any custom reminder in refined serif type and download a ready-to-use PNG.',
       },
     ],
     match: (wp) => wp.data.orientation === 'portrait' && hasTag(wp, 'discipline'),
