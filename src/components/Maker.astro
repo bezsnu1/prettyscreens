@@ -254,6 +254,7 @@ const MOBILE_SIZES = [
       </details>
     </div>
     <p class="muted mk-status" id="mk-status" aria-live="polite"></p>
+    <button type="button" class="btn secondary mk-sm-btn" id="mk-retry" hidden>Try again</button>
   </div>
 
   <div class="mk-mini" id="mk-mini" hidden>
@@ -1075,6 +1076,8 @@ const MOBILE_SIZES = [
   #mk-fit-native { display:block; margin-top:.4rem; }
   #mk-fit-native[hidden] {display:none;}
   #mk-photo-type { display: none; }
+  #mk-retry { min-height: 44px; min-width: 44px; }
+  #mk-retry[hidden] { display: none; }
   .mk-status { min-height: 1.35em; }
   .mk-status[data-error] { color: var(--text); font-weight: 600; }
   @media(max-width:959px) {

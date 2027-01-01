@@ -2,14 +2,20 @@ import { setToolWallpaper } from './tool-wallpaper';
 // Wallpaper Maker 3.0 (components/Maker.astro). Everything runs locally in the browser; nothing is uploaded.
 import { trackHit } from './shared';
 import type { MakerDrawGeom, MakerGrad, MakerTextBox } from './maker-renderer';
-type RenderMakerCanvasFn = typeof import('./maker-renderer').renderMakerCanvas;
-let rendererLoader: Promise<RenderMakerCanvasFn> | null = null;
+import { createRetryingLoader } from '../lib/lazy-retry';
+
+class RendererLoadError extends Error {}
 let releaseRendererGrain: (() => void) | null = null;
-const loadRenderer = () =>
-  (rendererLoader ??= import('./maker-renderer').then((m) => {
+const loadModule = createRetryingLoader(() => import('./maker-renderer'));
+const loadRenderer = async () => {
+  try {
+    const m = await loadModule();
     releaseRendererGrain = m.releaseMakerGrain;
     return m.renderMakerCanvas;
-  }));
+  } catch {
+    throw new RendererLoadError();
+  }
+};
 import {
   clampCustomDim,
   clampFloat,
@@ -265,6 +271,25 @@ function init(app: HTMLElement) {
   let lastTextBox: MakerTextBox | null = null;
   let activeSnap = { x: false, y: false };
 
+  const retry = document.getElementById('mk-retry') as HTMLButtonElement;
+  let errorText = '';
+  let retryFocused = false;
+  const showError = (kind: 'renderer' | 'preview' | 'render', message: string) => {
+    status.dataset.error = kind;
+    status.textContent = errorText = message;
+    retry.hidden = false;
+  };
+  const clearError = () => {
+    if (!status.dataset.error) return;
+    if (status.textContent === errorText) status.textContent = '';
+    delete status.dataset.error;
+    // Disabling a focused button can move focus to the document body.
+    if (document.activeElement === retry || (retryFocused && document.activeElement === document.body)) {
+      document.getElementById('mk-download')?.focus();
+    }
+    retry.hidden = true;
+  };
+
   const draw = async (
     W: number,
     H: number,
@@ -289,15 +314,10 @@ function init(app: HTMLElement) {
       if (my === token) {
         c.width = W;
         c.height = H;
-        status.textContent = 'Preview unavailable. Choose another photo or try again.';
+        showError('preview', 'Preview unavailable. Choose another photo or try again.');
         canvas.style.background = '';
-        status.dataset.error = 'preview';
       }
       return;
-    }
-    if (!full && status.dataset.error === 'preview') {
-      delete status.dataset.error;
-      status.textContent = '';
     }
     if (!full && my !== token) return;
     if (!full && isPreviewCanvas) canvas.style.background = '';
@@ -315,7 +335,8 @@ function init(app: HTMLElement) {
       activeSnap,
       isCurrent: () => my === token,
     });
-    if (isPreviewCanvas && !res.aborted) {
+    if (isPreviewCanvas && !res.aborted && my === token) {
+      clearError();
       lastGeom = res.geom;
       lastTextBox = res.textBox;
     }
@@ -371,7 +392,20 @@ function init(app: HTMLElement) {
     canvas.style.aspectRatio = `${w} / ${h}`;
     overlay.dataset.orient = h >= w ? 'portrait' : 'landscape';
     updateOutBadge();
-    await draw(Math.round(w * k), Math.round(h * k), canvas, false);
+    const job = draw(Math.round(w * k), Math.round(h * k), canvas, false);
+    const mine = token; // draw increments the preview token before its first await.
+    try {
+      await job;
+    } catch (error) {
+      if (mine !== token) return;
+      if (error instanceof RendererLoadError) {
+        showError('renderer', 'Preview could not load. Check your connection and try again. If it still fails, reload the page.');
+      } else {
+        showError('render', 'Could not draw the preview. Try again.');
+      }
+      return;
+    }
+    if (mine !== token) return;
     const pannable = isPhotoBg() && (lastGeom.ex > 2 || lastGeom.ey > 2);
     const hasText = Boolean(st.text.trim());
     canvas.classList.toggle('mk-pannable', pannable);
@@ -380,6 +414,21 @@ function init(app: HTMLElement) {
     dragHint.hidden = !(pannable || hasText) || hintShown;
     afterRender();
   };
+
+  retry.addEventListener('click', async () => {
+    retryFocused = document.activeElement === retry;
+    retry.disabled = true;
+    try {
+      await render();
+    } finally {
+      retry.disabled = false;
+      if (!retry.hidden && retryFocused && document.activeElement === document.body) retry.focus();
+      retryFocused = false;
+    }
+  });
+  window.addEventListener('online', () => {
+    if (status.dataset.error === 'renderer' || status.dataset.error === 'preview') void render();
+  });
 
   let hintShown = false;
   let timer = 0;
@@ -1195,8 +1244,13 @@ function init(app: HTMLElement) {
         status.textContent = 'Image too large for this browser. Try a smaller size.';
         return null;
       }
+      if (status.dataset.error === 'renderer') void render();
       return { blob, w, h, ext };
-    } catch {
+    } catch (error) {
+      if (error instanceof RendererLoadError) {
+        showError('renderer', 'The editor could not finish loading. Check your connection and try again. No file was saved.');
+        return null;
+      }
       status.textContent = 'Could not load the original. Check your connection or choose another photo. No file was saved.';
       return null;
     } finally {
