@@ -70,32 +70,26 @@ const jsonLd = [
   </header>
 
   <div class="gl" data-goals-app data-backgrounds={JSON.stringify(backgrounds)}>
-    {/* Phones: one bar under the header keeps the preview and the buttons in reach while typing. */}
-    <div class="gl-dock">
-      <div class="gl-preview-wrap">
-        <canvas id="gl-canvas" class="gl-preview" role="img" width="1290" height="2796" aria-label="Wallpaper preview"></canvas>
-      </div>
-      <div class="gl-out">
-        <div class="gl-actions"><small id="goal-dim"></small>
-          <button type="button" class="btn" id="gl-download">Download PNG</button>
-          <button type="button" class="btn secondary" id="gl-share" hidden>Share or save</button>
-          <script is:inline>
-            // Shown before the first paint, so the dock does not grow later (same test as in the script below).
-            try {
-              document.getElementById('gl-share').hidden = !matchMedia('(pointer: coarse)').matches || !navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] });
-            } catch {}
-          </script>
-        </div>
-        <p class="muted gl-note" id="gl-saved" aria-live="polite" hidden></p>
-        <p class="muted gl-note" id="gl-status" aria-live="polite">Made in your browser. Nothing is uploaded.</p>
-      </div>
-    </div>
-
     <form class="gl-controls" id="gl-form" autocomplete="off">
-      <div id="goal-fields"></div>
-      <button type="button" class="btn secondary" id="goal-undo">Undo</button>
-      <label hidden><input type="checkbox" id="goal-ok"/> Use shortened text in PNG</label>
-      <label>Side<select name="side"><option value="left">Left</option><option value="right">Right</option></select></label>
+      <fieldset>
+        <legend>Goals</legend>
+        <label class="gl-field">
+          <span>Heading</span>
+          <input name="heading" maxlength="32" value="This year I will" />
+        </label>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <label class="gl-field">
+            <span class="sr-only">Goal {n}</span>
+            <input
+              name={`g${n}`}
+              maxlength="48"
+              placeholder={['Run 1000 km', 'Read 24 books', 'Save 10% of every paycheck', 'Learn to cook 20 dishes', 'Sleep before midnight'][n - 1]}
+              value={n <= 3 ? ['Run 1000 km', 'Read 24 books', 'Save 10% of every paycheck'][n - 1] : ''}
+            />
+          </label>
+        ))}
+      </fieldset>
+
       <fieldset>
         <legend>Background</legend>
         <div class="gl-bgs" role="group" aria-label="Background">
@@ -123,12 +117,12 @@ const jsonLd = [
             <option value="1080x2400">Android (1080×2400)</option>
             <option value="1440x3200">Android QHD (1440×3200)</option>
             <option value="2560x1440">Desktop QHD (2560×1440)</option>
-            <option value="5120x1440">Dual (5120×1440)</option><option value="3840x2160">Desktop 4K (3840×2160)</option>
+            <option value="3840x2160">Desktop 4K (3840×2160)</option>
           </select>
         </label>
         <label class="gl-field">
           <span>Type</span>
-          <select name="font"><option value="auto">Auto</option>
+          <select name="font">
             <option value="serif">Serif</option>
             <option value="sans">Sans</option>
           </select>
@@ -136,8 +130,28 @@ const jsonLd = [
       </fieldset>
     </form>
 
+    {/* Phones: one bar under the header keeps the preview and the buttons in reach while typing. */}
+    <div class="gl-dock">
+      <div class="gl-preview-wrap">
+        <canvas id="gl-canvas" class="gl-preview" role="img" width="1290" height="2796" aria-label="Wallpaper preview"></canvas>
+      </div>
+      <div class="gl-out">
+        <div class="gl-actions">
+          <button type="button" class="btn" id="gl-download">Download PNG</button>
+          <button type="button" class="btn secondary" id="gl-share" hidden>Share or save</button>
+          <script is:inline>
+            // Shown before the first paint, so the dock does not grow later (same test as in the script below).
+            try {
+              document.getElementById('gl-share').hidden = !matchMedia('(pointer: coarse)').matches || !navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] });
+            } catch {}
+          </script>
+        </div>
+        <p class="muted gl-note" id="gl-status" aria-live="polite">Made in your browser. Nothing is uploaded.</p>
+      </div>
+    </div>
+
     <div class="gl-actions gl-link">
-      <button type="button" class="btn secondary" id="gl-copy">Copy link</button><small>Includes the words and checkmarks shown here.</small><button type="button" class="btn secondary" id="goal-save">Save on this device</button><button type="button" class="btn secondary" id="goal-open">Open saved goals</button>
+      <button type="button" class="btn secondary" id="gl-copy">Copy link</button>
     </div>
   </div>
 
@@ -180,21 +194,25 @@ const jsonLd = [
     yieldToMain,
   } from '../../lib/tool-hardening';
   import { parseExportDimensions, sanitizeGoalText } from '../../lib/motivation-export';
-  import { chars, fonts } from '../../lib/studio.mjs';
-  import { paint } from '../../lib/studio-paint.mjs';
-  import { selector, attach } from '../../scripts/studio-ui.mjs';
-  import '../../styles/studio.css';
   import { trackHit } from '../../scripts/shared';
 
   type Bg = { slug: string; title: string; thumb: string; src: string; color: string };
+  interface GoalsSnapshot {
+    heading: string;
+    goals: string[];
+    size: string;
+    font: string;
+    bg: string;
+  }
+  type DrawStatus = 'ok' | 'aborted' | 'bg-error';
+
   const app = document.querySelector<HTMLElement>('[data-goals-app]');
   const canvasEl = document.getElementById('gl-canvas') as HTMLCanvasElement | null;
-  const ctx = canvasEl?.getContext('2d', { willReadFrequently: true }) ?? null;
+  const ctx = canvasEl?.getContext('2d') ?? null;
   if (app && canvasEl && ctx) {
     const backgrounds: Bg[] = JSON.parse(app.dataset.backgrounds || '[]');
     const form = document.getElementById('gl-form') as HTMLFormElement;
     const canvas = canvasEl;
-    const savedNotice = document.getElementById('gl-saved')!;
     const status = document.getElementById('gl-status')!;
     const imgCache = new Map<string, Promise<HTMLImageElement>>();
     let bg = backgrounds[0]?.slug || 'black';
@@ -209,13 +227,7 @@ const jsonLd = [
             const im = new Image();
             im.crossOrigin = 'anonymous';
             im.decoding = 'async';
-            const timeout = window.setTimeout(() => {
-              imgCache.delete(src);
-              im.src = '';
-              reject(Error('Load timed out'));
-            }, 20000);
             im.onload = () => {
-              clearTimeout(timeout);
               const dim = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
               if (!dim.ok) {
                 im.src = '';
@@ -226,8 +238,6 @@ const jsonLd = [
               resolve(im);
             };
             im.onerror = (err) => {
-              clearTimeout(timeout);
-              im.onerror = null;
               im.src = '';
               imgCache.delete(src);
               reject(err);
@@ -250,305 +260,242 @@ const jsonLd = [
     };
     const sizeOf = (v: string): [number, number] => parseExportDimensions(v, autoSize());
 
-    const layouts = {
-      goals: 'Goals list',
-      word: 'One word',
-      three: 'Three goals',
-      steps: 'Goal and steps',
-      quarters: 'Four quarters',
-      card: 'Goals card',
-    };
-    const id = (): string => crypto.randomUUID();
-    const record = (text = '') => ({ text, id: id(), done: false });
-    const fields = document.getElementById('goal-fields')!;
-    const pick = (name: string) => form.elements.namedItem(name) as HTMLSelectElement;
-    let undo: (() => void) | null = null;
-    const choices = selector(form, 'Goals', layouts, (v: string) => {
-      model.tp = v;
-      populate();
-      schedule();
-    });
-    function decode(p: URLSearchParams) {
-      const clean = (k: string, n: number, d = '') => {
-        let raw = p.get(k) ?? d;
-        if (raw.length > 4096) return '';
-        let v = sanitizeGoalText(raw.normalize('NFC'), raw.length + 10);
-        return chars(v).length <= n ? v : '';
-      };
-      const row = (k: string, f = '') => ({
-        id: /^[a-f0-9-]{36}$/.test(p.get(k + 'id') || '') ? p.get(k + 'id')! : id(),
-        text: clean(k, 80, f),
-        done: !!clean(k, 80) && p.get(k + 'd') === '1',
-      });
-      const tp = p.get('tp') || 'goals';
-      const initial = !p.has('v') && ![1, 2, 3, 4, 5].some((i) => p.has('g' + i));
+    const state = (): GoalsSnapshot => {
+      const fd = new FormData(form);
       return {
-        tp: Object.prototype.hasOwnProperty.call(layouts, tp) ? tp : 'goals',
-        heading: clean('h', 40, 'This year I will'),
-        word: p.has('word') ? clean('word', 40) : null,
-        goals: Array.from({ length: 5 }, (_, i) =>
-          row('g' + (i + 1), initial ? ['Run 1000 km', 'Read 24 books', 'Save 10% of every paycheck'][i] || '' : ''),
-        ),
-        main: p.has('main') ? row('main') : null,
-        steps: [1, 2, 3].map((i) => row('step' + i)),
-        side: p.get('side') === 'right' ? 'right' : 'left',
+        heading: sanitizeGoalText(String(fd.get('heading') || ''), 32),
+        goals: [1, 2, 3, 4, 5].map((n) => sanitizeGoalText(String(fd.get(`g${n}`) || ''), 48)).filter(Boolean),
+        size: String(fd.get('size') || 'auto'),
+        font: String(fd.get('font') || 'serif'),
+        bg,
       };
-    }
-    const current = () =>
-      new URLSearchParams(history.state?.fragment === location.hash ? history.state.data : location.hash.slice(1));
-    let model = decode(current());
-    function restore(p: URLSearchParams) {
-      model = decode(p);
-      undo = null;
-      for (const [k, n] of [
-        ['s', 'size'],
-        ['f', 'font'],
-      ]) {
-        const el = pick(n);
-        el.value = p.get(k) || 'auto';
-        if (!el.value) el.value = 'auto';
-      }
-      let b = p.get('bg') || '';
-      bg =
-        backgrounds.some((a) => a.slug === b) || ['paper', 'black'].includes(b)
-          ? b
-          : backgrounds[0]?.slug || 'black';
-      populate();
-      syncBgButtons();
-    }
-    function visible() {
-      let a = model.goals;
-      if (model.tp === 'three')
-        return [...a.filter((v) => v.text.trim()), ...a.filter((v) => !v.text.trim())]
-          .slice(0, 3)
-          .sort((x, y) => a.indexOf(x) - a.indexOf(y));
-      return model.tp === 'quarters'
-        ? a.slice(0, 4)
-        : model.tp === 'steps'
-          ? model.steps
-          : model.tp === 'word'
-            ? []
-            : a;
-    }
-    const undoBtn = document.querySelector<HTMLButtonElement>('#goal-undo')!;
-    undoBtn.onclick = () => {
-      undo?.();
-      undo = null;
-      populate();
-      schedule();
     };
-    function populate() {
-      const m = model;
-      if (m.tp === 'word' && m.word === null)
-        m.word =
-          m.goals
-            .find((v) => v.text)
-            ?.text.trim()
-            .split(/\s+/)[0] || '';
-      if (m.tp === 'steps' && !m.main) {
-        m.main = record(m.goals[0].text);
-        m.steps = m.goals.slice(1, 4).map((v) => record(v.text));
-      }
-      choices.querySelector<HTMLInputElement>('input[value="' + m.tp + '"]')!.checked = true;
-      fields.replaceChildren();
-      undoBtn.disabled = !undo;
-      function field(label: string, key: string, obj: { text: string; id?: string; done?: boolean }, n = 80) {
-        const wrap = document.createElement('div');
-        wrap.innerHTML =
-          '<label>' +
-          label +
-          ' <small></small><textarea rows="1"></textarea></label><label><input type="checkbox"> Done</label><span></span>';
-        const a = wrap.querySelector('textarea')!,
-          check = wrap.querySelector('input')!;
-        a.value = obj.text;
-        a.name = key;
-        const update = () => {
-          a.dataset.id = obj.id || '';
-          a.style.height = 'auto';
-          a.style.height = Math.max(48, a.scrollHeight + 3) + 'px';
-          const count = chars(a.value).length;
-          wrap.querySelector('small')!.textContent = count + ' / ' + n + (count > n ? ' · Shorten this field.' : '');
-          a.setCustomValidity(count > n ? 'Shorten this field.' : '');
-          check.parentElement!.hidden = !obj.id || !obj.text.trim();
-          check.checked = !!obj.done;
-          check.setAttribute('aria-label', 'Done, ' + label + ', ' + obj.text);
-        };
-        a.oninput = () => {
-          obj.text = a.value.normalize('NFC').replace(/[\u0000-\u001f\u007f]+/g, ' ');
-          if (!obj.text.trim() && obj.id) {
-            obj.done = false;
-            obj.id = id();
-            undo = null;
-            undoBtn.disabled = true;
-          }
-          if (key === 'heading') m.heading = obj.text;
-          if (key === 'word') m.word = obj.text;
-          update();
-        };
-        check.onchange = () => {
-          const was = obj.done;
-          undo = () => {
-            obj.done = was;
-          };
-          obj.done = check.checked;
-          undoBtn.disabled = false;
-        };
-        fields.append(wrap);
-        update();
-      }
-      if (['goals', 'card'].includes(m.tp)) field('Heading', 'heading', { text: m.heading }, 40);
-      if (m.tp === 'word') field('One word', 'word', { text: m.word || '' }, 40);
-      if (m.tp === 'steps') field('Main goal', 'main', m.main!);
-      visible().forEach((v, i) =>
-        field((m.tp === 'steps' ? 'Step ' : m.tp === 'quarters' ? 'Q' : 'Goal ') + (i + 1), 'item' + i, v),
-      );
-      const n = m.goals.filter((v) => v.text && !visible().includes(v)).length;
-      choices.querySelector('p')!.textContent = ['word', 'steps'].includes(m.tp)
-        ? 'Your list is kept in Goals list.'
-        : n
-          ? n + ' more goal' + (n === 1 ? ' is' : 's are') + ' kept for layouts with more room.'
-          : '';
-      pick('side').value = m.side;
-    }
-    function encode(all = false) {
-      const p = new URLSearchParams({
-        v: '1',
-        tp: model.tp,
-        s: pick('size').value,
-        f: pick('font').value,
-        bg,
-        side: pick('side').value,
-      });
-      function put(k: string, v: ReturnType<typeof record>) {
-        p.set(k, v.text);
-        p.set(k + 'id', v.id);
-        if (v.done) p.set(k + 'd', '1');
-      }
-      if (all || ['card', 'goals'].includes(model.tp)) p.set('h', model.heading);
-      if (all || model.tp === 'word') if (model.word !== null) p.set('word', model.word);
-      if (all || model.tp === 'steps')
-        if (model.main) {
-          put('main', model.main);
-          model.steps.forEach((v, i) => put('step' + (i + 1), v));
+
+    // Shareable state in the URL hash (nothing leaves the device).
+    const writeHash = () => {
+      const s = state();
+      const p = new URLSearchParams();
+      if (s.heading) p.set('h', s.heading);
+      s.goals.forEach((g, i) => p.set(`g${i + 1}`, g));
+      p.set('bg', s.bg);
+      if (s.size !== 'auto') p.set('s', s.size);
+      if (s.font !== 'serif') p.set('f', s.font);
+      history.replaceState(null, '', `#${p.toString()}`);
+    };
+    const readHash = () => {
+      const p = new URLSearchParams(location.hash.slice(1));
+      if (![...p.keys()].length) return;
+      const set = (name: string, v: string | null, maxLen?: number) => {
+        const el = form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null;
+        if (!el || v === null) return;
+        if (el instanceof HTMLSelectElement) {
+          if (![...el.options].some((o) => o.value === v)) return;
+          el.value = v;
+          return;
         }
-      model.goals.forEach((v, i) => {
-        if (all || visible().includes(v)) put('g' + (i + 1), v);
-      });
-      return p.toString();
-    }
-    const state = () =>
-      structuredClone({
-        tp: model.tp,
-        heading: model.heading,
-        word: model.word,
-        main: model.main?.text,
-        mainRecord: model.main,
-        items: visible().filter((v) => v.text.trim() || model.tp === 'quarters'),
-        size: pick('size').value,
-        font: pick('font').value,
-        bg,
-        side: pick('side').value,
-      });
-    const key = 'ps_goals_v1';
-    function writeHash() {
-      history.replaceState({ fragment: location.hash, data: encode(true) }, '');
-    }
-    document.getElementById('goal-save')!.onclick = () => {
-      if (!form.reportValidity()) return;
-      try {
-        if (!localStorage.getItem(key) || confirm('Replace your saved goals?')) {
-          localStorage.setItem(key, encode(true));
-          savedNotice.hidden = false;
-          savedNotice.textContent = 'Saved on this device.';
-        }
-      } catch {
-        status.textContent = 'Could not save. Your words are still here.';
-      }
+        el.value = typeof maxLen === 'number' ? sanitizeGoalText(v, maxLen) : v;
+      };
+      set('heading', p.get('h'), 32);
+      for (let n = 1; n <= 5; n++) set(`g${n}`, p.get(`g${n}`) ?? '', 48);
+      set('size', p.get('s'));
+      set('font', p.get('f'));
+      const b = p.get('bg');
+      if (b && (b === 'black' || b === 'paper' || backgrounds.some((x) => x.slug === b))) bg = b;
     };
-    document.getElementById('goal-open')!.onclick = () => {
-      try {
-        let raw = localStorage.getItem(key);
-        if (!raw || !raw.startsWith('v=1&')) throw Error();
-        restore(new URLSearchParams(raw));
-        schedule();
-      } catch {
-        status.textContent = 'No saved goals available.';
+
+    const wrap = (target: CanvasRenderingContext2D, text: string, maxW: number) => {
+      const words = text.split(/\s+/);
+      const lines: string[] = [];
+      let line = '';
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (target.measureText(test).width > maxW && line) {
+          lines.push(line);
+          line = word;
+        } else line = test;
       }
+      if (line) lines.push(line);
+      return lines;
     };
-    const consent = document.querySelector<HTMLInputElement>('#goal-ok')!;
-    consent.oninput = consent.onchange = (event) => event.stopPropagation();
-    let drawToken = 0,
-      t = 0;
+
+    let drawToken = 0;
     const draw = async (
-      w: number,
-      h: number,
-      c: CanvasRenderingContext2D,
-      snapshot: ReturnType<typeof state>,
-      token = drawToken,
-    ) => {
-      await fonts();
-      const b = backgrounds.find((a) => a.slug === snapshot.bg);
-      if (b && c.canvas === canvas) status.textContent = 'Loading full-resolution photo…';
-      const im = b ? await loadImg(b.src) : null;
-      if (token !== drawToken) throw Error('Project changed. Try again.');
-      c.canvas.width = w;
-      c.canvas.height = h;
-      c.fillStyle = snapshot.bg === 'black' ? 'black' : '#f8e4e3';
-      c.fillRect(0, 0, w, h);
-      const result = paint(c, snapshot, im);
-      for (const a of fields.querySelectorAll('textarea'))
-        a.parentElement!.parentElement!.querySelector('span')!.textContent = result.cut.includes(
-          a.dataset.id || (a.name === 'heading' ? 'heading' : 'body'),
-        )
-          ? 'Shortened in preview. Edit the text or choose another layout.'
-          : '';
-      consent.parentElement!.hidden = !result.cut.length;
-      status.textContent =
-        im && (im.width < w || im.height < h)
-          ? 'Background may look soft. Choose a larger photo or smaller size.'
-          : '';
-      document.getElementById('goal-dim')!.textContent = w + ' × ' + h;
-      return result;
+      W: number,
+      H: number,
+      target: CanvasRenderingContext2D = ctx,
+      snapshot: GoalsSnapshot = state(),
+      zoom = 1,
+    ): Promise<DrawStatus> => {
+      const isPreview = target === ctx;
+      const token = isPreview ? ++drawToken : drawToken;
+      const s = snapshot;
+      const c = target.canvas;
+      c.width = Math.round(W * zoom);
+      c.height = Math.round(H * zoom);
+      // Laid out at full size, only painted smaller, so the preview breaks lines exactly like the file.
+      target.setTransform(c.width / W, 0, 0, c.height / H, 0, 0);
+      const portrait = H >= W;
+      const unit = Math.min(W, H) / 100;
+      const light = s.bg === 'paper';
+      const ink = light ? '#1b1a17' : '#ffffff';
+      const soft = light ? 'rgba(27,26,23,0.62)' : 'rgba(255,255,255,0.94)';
+      const rule = light ? 'rgba(27,26,23,0.18)' : 'rgba(255,255,255,0.22)';
+      let bgFailed = false;
+
+      if (s.bg === 'black') {
+        target.fillStyle = '#000';
+        target.fillRect(0, 0, W, H);
+      } else if (light) {
+        target.fillStyle = '#f2eee6';
+        target.fillRect(0, 0, W, H);
+      } else {
+        const b = backgrounds.find((x) => x.slug === s.bg) || backgrounds[0];
+        target.fillStyle = b?.color || '#111';
+        target.fillRect(0, 0, W, H);
+        if (b) {
+          try {
+            const im = await loadImg(b.src);
+            if (isPreview && token !== drawToken) return 'aborted';
+            const scale = Math.max(W / im.naturalWidth, H / im.naturalHeight);
+            const dw = im.naturalWidth * scale;
+            const dh = im.naturalHeight * scale;
+            target.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh);
+          } catch {
+            if (isPreview && token !== drawToken) return 'aborted';
+            bgFailed = true;
+            if (!isPreview) return 'bg-error';
+          }
+        }
+        // Scrim for legibility where the text sits.
+        const g = portrait
+          ? target.createLinearGradient(0, H * 0.25, 0, H)
+          : target.createLinearGradient(0, 0, W * 0.7, 0);
+        if (portrait) {
+          g.addColorStop(0, 'rgba(0,0,0,0.05)');
+          g.addColorStop(0.26, 'rgba(0,0,0,0.6)');
+          g.addColorStop(1, 'rgba(0,0,0,0.62)');
+        } else {
+          g.addColorStop(0, 'rgba(0,0,0,0.64)');
+          g.addColorStop(0.6, 'rgba(0,0,0,0.56)');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+        }
+        target.fillStyle = g;
+        target.fillRect(0, 0, W, H);
+      }
+
+      const serif = s.font === 'serif';
+      const display = serif ? '"Instrument Serif", Georgia, serif' : '"Inter Variable", system-ui, sans-serif';
+      const body = '"Inter Variable", system-ui, sans-serif';
+      await Promise.all([
+        document.fonts.load(`400 ${Math.round(unit * 10)}px "Instrument Serif"`),
+        document.fonts.load(`500 ${Math.round(unit * 4)}px "Inter Variable"`),
+      ]).catch(() => {});
+      if (isPreview && token !== drawToken) return 'aborted';
+
+      // Text block: phones below the clock (from ~36% height), desktops on the left third.
+      const x = portrait ? W * 0.1 : W * 0.08;
+      const maxW = portrait ? W * 0.8 : W * 0.4;
+      let y = portrait ? H * 0.38 : H * 0.16;
+      target.textBaseline = 'alphabetic';
+      target.textAlign = 'left';
+
+      const yearSize = unit * (portrait ? 26 : 22);
+      const label = s.heading.toUpperCase();
+      let hs = unit * (portrait ? 3.2 : 2.4);
+      for (let i = 0; i < 20 && label; i++) {
+        target.font = `600 ${hs}px ${body}`;
+        const sp = hs * 0.18;
+        const totalW = [...label].reduce((acc, ch) => acc + target.measureText(ch).width, 0) + sp * Math.max(0, label.length - 1);
+        if (totalW <= maxW) break;
+        hs *= 0.92;
+      }
+
+      // A list too long for the frame gets smaller goals. Only when that is not enough does the whole block move up.
+      const goalFont = (size: number) => `${serif ? 400 : 500} ${size}px ${serif ? display : body}`;
+      const top = y + yearSize * 0.8 + (label ? hs * 2.4 : 0);
+      const lift = Math.max(0, y - H * 0.08);
+      let gs = unit * (portrait ? 5.6 : 4);
+      for (let k = 1; k > 0.3; k -= 0.04) {
+        const size = unit * (portrait ? 5.6 : 4) * k;
+        target.font = goalFont(size);
+        const blocks = s.goals.map((goal) => wrap(target, goal, Math.max(1, maxW - size * 1.5)));
+        const rows = blocks.reduce((acc, lines) => acc + lines.length - 1, 0);
+        const last = blocks.at(-1)?.at(-1);
+        // Last baseline plus the tails of letters such as g and y.
+        const bottom = top + size * (0.45 + blocks.length * 2.1 + rows * 1.28) + (last ? target.measureText(last).actualBoundingBoxDescent : 0);
+        // The space below the list is never smaller than the one beside it.
+        const over = last ? bottom - (H - x) : 0;
+        gs = size;
+        if (over <= 0) break;
+        if (k < 0.72 && over <= lift) {
+          y -= over;
+          break;
+        }
+      }
+
+      target.fillStyle = ink;
+      target.font = `${serif ? 400 : 600} ${yearSize}px ${display}`;
+      y += yearSize * 0.8;
+      target.fillText('2027', x - yearSize * 0.04, y, maxW);
+
+      if (label) {
+        target.font = `600 ${hs}px ${body}`;
+        target.fillStyle = soft;
+        y += hs * 2.4;
+        // Letter-spaced small caps, drawn per character for browsers without canvas letterSpacing.
+        let cx = x;
+        for (const ch of label) {
+          target.fillText(ch, cx, y);
+          cx += target.measureText(ch).width + hs * 0.18;
+        }
+      }
+
+      const lineH = gs * 1.28;
+      const goalMaxW = Math.max(1, maxW - gs * 1.5);
+      y += gs * 1.2;
+      s.goals.forEach((goal, i) => {
+        target.strokeStyle = rule;
+        target.lineWidth = Math.max(1, unit * 0.18);
+        target.beginPath();
+        target.moveTo(x, y);
+        target.lineTo(x + maxW, y);
+        target.stroke();
+        y += gs * 1.35;
+        target.font = `500 ${gs * 0.62}px ${body}`;
+        target.fillStyle = soft;
+        target.fillText(String(i + 1).padStart(2, '0'), x, y - gs * 0.05);
+        target.font = goalFont(gs);
+        target.fillStyle = ink;
+        const lines = wrap(target, goal, goalMaxW);
+        lines.forEach((ln, k) => target.fillText(ln, x + gs * 1.5, y + k * lineH, goalMaxW));
+        y += (lines.length - 1) * lineH + gs * 0.75;
+      });
+
+      return bgFailed ? 'bg-error' : 'ok';
     };
-    const detail = attach(
-      app,
-      canvas,
-      app.querySelector('.gl-dock')!,
-      app.querySelector('.gl-actions'),
-      async () => {
-        clearTimeout(t);
-        return (await render()) ? canvas : null;
-      },
-    );
-    async function render() {
-      const token = ++drawToken;
-      if (!form.checkValidity()) {
-        status.textContent = 'Shorten the highlighted text.';
-        return false;
-      }
+
+    const render = () => {
       const snap = state();
-      try {
-        detail(await draw(...sizeOf(snap.size), ctx!, snap, token));
-        return true;
-      } catch (e) {
-        if (token === drawToken) status.textContent = 'Cannot render. Choose a different size or background.';
-        return false;
-      }
-    }
-    function schedule() {
-      savedNotice.hidden = true;
-      model.side = pick('side').value;
+      const [w, h] = sizeOf(snap.size);
+      // Preview painted at reduced resolution for speed.
+      const k = Math.min(1, 900 / Math.max(w, h));
+      canvas.style.aspectRatio = `${w} / ${h}`;
+      // While typing on a phone the preview is cropped to the text (see .gl-preview below).
+      canvas.style.objectPosition = h >= w ? '50% 78%' : '11% 50%';
+      return draw(w, h, ctx, snap, k);
+    };
+
+    let t = 0;
+    const schedule = () => {
       clearTimeout(t);
-      drawToken++;
-      consent.checked = false;
-      writeHash();
-      t = window.setTimeout(render, 120);
-    }
+      t = window.setTimeout(() => {
+        void render();
+        writeHash();
+      }, 120);
+    };
 
     const syncBgButtons = () =>
-      app
-        .querySelectorAll<HTMLButtonElement>('[data-bg]')
-        .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bg === bg)));
+      app.querySelectorAll<HTMLButtonElement>('[data-bg]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bg === bg)));
 
     app.querySelectorAll<HTMLButtonElement>('[data-bg]').forEach((b) =>
       b.addEventListener('click', () => {
@@ -557,9 +504,7 @@ const jsonLd = [
         schedule();
       }),
     );
-    form.addEventListener('input', (e) => {
-      if (!(e as InputEvent).isComposing) schedule();
-    });
+    form.addEventListener('input', schedule);
     form.addEventListener('change', schedule);
     form.addEventListener('submit', (e) => e.preventDefault());
 
@@ -570,46 +515,73 @@ const jsonLd = [
       revokePendingDownloadUrls();
     });
 
-    const typedField = () => document.activeElement as HTMLElement | null;
+    // Phones: the bar gets smaller when little height is left, and the field being typed in stays clear of it.
+    // An open keyboard shrinks the window on some phones and only the visual viewport on others.
+    const dock = app.querySelector<HTMLElement>('.gl-dock');
+    const vv = window.visualViewport;
+    const typedField = () => {
+      const el = document.activeElement;
+      return el instanceof HTMLInputElement && form.contains(el) ? el : null;
+    };
+    const showField = () => {
+      const field = typedField();
+      if (!field || !dock || innerWidth >= 900 || (vv && vv.scale > 1.01)) return;
+      const box = field.getBoundingClientRect();
+      const bar = dock.getBoundingClientRect();
+      const tabs = document.querySelector('.mobile-tabbar')?.getBoundingClientRect();
+      const seenTop = vv?.offsetTop ?? 0;
+      const style = getComputedStyle(dock);
+      // Where the dock ends once it sticks: before that it still scrolls together with the field.
+      const top = Math.max(style.position === 'sticky' ? (parseFloat(style.top) || 0) + bar.height : 57, seenTop) + 8;
+      const bottom = Math.min(tabs?.height ? tabs.top : innerHeight, seenTop + (vv?.height ?? innerHeight)) - 8;
+      if (box.top < top) scrollBy({ top: box.top - top, behavior: 'instant' });
+      else if (box.bottom > bottom) scrollBy({ top: Math.min(box.bottom - bottom, box.top - top), behavior: 'instant' });
+    };
+    const fitDock = () => {
+      const seen = vv ? vv.height * vv.scale : innerHeight;
+      app.classList.toggle('is-low', seen < 540);
+      app.classList.toggle('is-tiny', seen < 300);
+      if (dock) app.style.setProperty('--dock-now', `${Math.ceil(dock.offsetHeight)}px`);
+      requestAnimationFrame(showField);
+    };
+    fitDock();
+    vv?.addEventListener('resize', fitDock);
+    window.addEventListener('resize', fitDock);
+    form.addEventListener('focusin', fitDock);
+    if (dock) new ResizeObserver(fitDock).observe(dock);
+
     const dlBtn = document.getElementById('gl-download') as HTMLButtonElement | null;
     const shareBtn = document.getElementById('gl-share') as HTMLButtonElement | null;
     let busy = false;
     /** Renders the full-size PNG and hands it over. Problems are reported in the status line. */
-    const exportPng = async (
-      btn: HTMLButtonElement,
-      deliver: (blob: Blob, w: number, h: number, key: string) => void | Promise<void>,
-    ) => {
-      if (busy || !form.reportValidity()) return;
-      clearTimeout(t);
+    const exportPng = async (btn: HTMLButtonElement, deliver: (blob: Blob, w: number, h: number, key: string) => void | Promise<void>) => {
+      if (busy) return;
       busy = true;
       typedField()?.blur(); // Closes the keyboard, so the status line can be read.
       btn.disabled = true;
       btn.setAttribute('aria-busy', 'true');
       const snap = state();
-      const rev = drawToken;
       const [w, h] = sizeOf(snap.size);
       status.textContent = 'Preparing your wallpaper…';
       await yieldToMain();
       const off = document.createElement('canvas');
-      const octx = off.getContext('2d', { willReadFrequently: true });
+      const octx = off.getContext('2d');
       try {
         if (!octx) {
           status.textContent = 'Sorry, your browser could not create the image.';
           return;
         }
-        const res = await draw(w, h, octx, snap, rev);
-        if (res.cut.length && !consent.checked) {
-          status.textContent = 'Confirm shortened text first.';
+        const res = await draw(w, h, octx, snap);
+        if (res === 'bg-error') {
+          status.textContent = 'The background photo did not load. Check your connection, switch to Black or Paper, or try again.';
           return;
         }
         const blob = await new Promise<Blob | null>((resBlob) => off.toBlob(resBlob, 'image/png'));
-        if (rev !== drawToken || !blob?.size) {
+        if (!blob) {
           status.textContent = 'Sorry, your browser could not create the image.';
           return;
         }
         await deliver(blob, w, h, JSON.stringify([snap, w, h]));
-      } catch {
-        status.textContent = 'Cannot export. Check your background and try again.';
       } finally {
         releaseCanvas(off);
         busy = false;
@@ -648,24 +620,17 @@ const jsonLd = [
           // A slow phone can use up the tap while the image renders: keep the file for a second tap.
           const expired = err instanceof DOMException && err.name === 'NotAllowedError';
           ready = expired ? item : null;
-          status.textContent = expired
-            ? 'Your wallpaper is ready. Tap Share or save again.'
-            : 'Not shared. You can use Download PNG instead.';
+          status.textContent = expired ? 'Your wallpaper is ready. Tap Share or save again.' : 'Not shared. You can use Download PNG instead.';
         }
       };
       shareBtn.addEventListener('click', () => {
         const snap = state();
-        if (ready && !consent.checked && !consent.parentElement!.hidden) return;
         if (ready && !busy && ready.key === JSON.stringify([snap, ...sizeOf(snap.size)])) {
           busy = true; // A quick second tap must not open the share sheet twice.
           return share(ready).finally(() => (busy = false));
         }
         return exportPng(shareBtn, (blob, w, h, key) =>
-          share({
-            key,
-            file: new File([blob], `2027-goals-${w}x${h}.png`, { type: 'image/png' }),
-            dims: `${w}x${h}`,
-          }),
+          share({ key, file: new File([blob], `2027-goals-${w}x${h}.png`, { type: 'image/png' }), dims: `${w}x${h}` }),
         );
       });
     }
@@ -673,18 +638,14 @@ const jsonLd = [
     document.getElementById('gl-copy')?.addEventListener('click', async () => {
       writeHash();
       try {
-        await navigator.clipboard.writeText(location.href.split('#')[0] + '#' + encode());
+        await navigator.clipboard.writeText(location.href);
         status.textContent = 'Link copied. It opens with your goals filled in.';
       } catch {
-        status.textContent = 'Clipboard unavailable. Try again.';
+        status.textContent = 'Copy the address bar to share your goals.';
       }
     });
 
-    window.addEventListener('hashchange', () => {
-      restore(new URLSearchParams(location.hash.slice(1)));
-      schedule();
-    });
-    restore(current());
+    readHash();
     syncBgButtons();
     void render();
   }
@@ -720,4 +681,35 @@ const jsonLd = [
   .gl-about h2 { font-size: 1.1rem; margin: 1.4rem 0 0.6rem; }
   .gl-about p, .gl-about li { color: var(--muted); }
   .gl-out { display: grid; gap: 0.6rem; }
+  @media (max-width: 899px) {
+    .gl { --dock-h: clamp(172px, 26svh, 230px); gap: 1rem; }
+    /* Tucked 1px under the site header (56px + its border), above the form. */
+    .gl-dock { position: sticky; top: calc(56px + env(safe-area-inset-top, 0px)); z-index: 30; order: -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.75rem; align-items: center; padding: 0.6rem 0; background: var(--bg); border-bottom: 1px solid var(--border); }
+    .gl-dock .gl-preview-wrap { height: var(--dock-h); align-items: center; }
+    .gl-dock .gl-actions { display: grid; }
+    .gl-dock .btn { width: 100%; padding-inline: 0.6rem; }
+    .gl-dock .gl-note { font-size: 0.78rem; line-height: 1.35; }
+    :is(.gl-controls :is(input, select, button), .gl-link .btn) { scroll-margin: calc(var(--dock-now, 212px) + 66px + env(safe-area-inset-top, 0px)) 0 calc(80px + env(safe-area-inset-bottom, 0px)); }
+    /* Little height left, mostly because of the keyboard. */
+    .gl.is-low { --dock-h: 102px; }
+    .is-low .gl-dock { row-gap: 0.4rem; }
+    .is-low .gl-out { display: contents; }
+    .is-low .gl-note { grid-column: 1 / -1; }
+    .is-low:has(.gl-field input:focus) .gl-note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    :global(body:has(.gl-field input:focus) .back-to-top) { display: none; }
+    .is-tiny .gl-dock { position: static; }
+    .is-tiny :is(.gl-controls :is(input, select, button), .gl-link .btn) { scroll-margin-top: 70px; }
+  }
+  /* While a goal is typed, zoom the same box to the text so the words can be read. */
+  @media (max-width: 560px) {
+    .gl:has(.gl-field input:focus) .gl-preview { width: 100%; height: 100%; object-fit: cover; }
+  }
+  @media (min-width: 900px) {
+    .gl { grid-template: auto auto 1fr / minmax(300px, 380px) 1fr; gap: 1rem 2.5rem; }
+    .gl-dock { display: contents; }
+    .gl-preview-wrap { position: sticky; top: 84px; grid-area: 1 / 2 / span 3; }
+    .gl-out { grid-area: 2 / 1; }
+    .gl-link { grid-area: 3 / 1; align-self: start; }
+    .gl-preview { max-height: 78vh; border-radius: 20px; }
+  }
 </style>

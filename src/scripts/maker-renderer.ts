@@ -21,7 +21,6 @@ export interface MakerTextBox {
 }
 
 export interface RenderMakerCanvasInput {
-  layer?: (ctx:CanvasRenderingContext2D,s:MakerDesignState)=>MakerTextBox|null;
   canvas: HTMLCanvasElement;
   W: number;
   H: number;
@@ -234,7 +233,7 @@ const buildFilter = (gradeFilter: string, blurPx: number, s: MakerDesignState) =
 
 export async function renderMakerCanvas(input: RenderMakerCanvasInput): Promise<RenderMakerCanvasResult> {
   const { canvas: c, W, H, full, isPreviewCanvas, state: s, photo, bgColor, grads, inkIsDark, activeSnap, isCurrent } = input;
-  const ctx = c.getContext('2d', input.layer ? { willReadFrequently: true } : undefined)!;
+  const ctx = c.getContext('2d')!;
   const text0 = s.text.trim();
   const author = s.author.trim();
   const grade = GRADE_SPEC[s.grade] || GRADE_SPEC.none;
@@ -289,7 +288,6 @@ export async function renderMakerCanvas(input: RenderMakerCanvasInput): Promise<
   paintVignette(ctx, W, H, s.vig);
   paintFilmGrain(ctx, W, H, s.grain);
 
-  if(input.layer) return {geom,textBox:input.layer(ctx,s)};
   if (!text0) {
     return { geom, textBox: null };
   }
