@@ -15,6 +15,7 @@ import {
   sanitizeTasteProfile,
   SIGNAL_WEIGHTS,
 } from '../src/lib/discover-engine.ts';
+import { resolveDiscoverMode } from '../src/scripts/discovery-setup.ts';
 
 test('Discover: Clear, next and reopening the address cannot revive a collection from either URL format', () => {
   const items = JSON.parse(fs.readFileSync('dist/discover-feed.json', 'utf8'));
@@ -54,6 +55,58 @@ test('Discover: fragment wins, aliases and seeds are consumed, empty results dro
   const latest = discoverUrl(changed.href, createDefaultFilterState(), 'latest');
   assert.deepEqual(Object.fromEntries(readDiscoverParams(latest)), { qa: '1', other: '1', mode: 'latest' });
   assert.equal(discoverUrl(latest.href, createDefaultFilterState(), 'foryou').hash, '#other=1');
+});
+
+test('FIX-06B: resolveDiscoverMode prioritizes fragment over query and explicit orientation over mode=latest within the same part', () => {
+  // Fragment wins over query for orient / mode=latest pair
+  assert.equal(resolveDiscoverMode(new URL('https://example.test/discover/?orient=landscape#mode=latest')), 'latest');
+  assert.equal(resolveDiscoverMode(new URL('https://example.test/discover/?mode=latest#orient=portrait')), 'portrait');
+  assert.equal(resolveDiscoverMode(new URL('https://example.test/discover/?orient=portrait#mode=latest')), 'latest');
+  assert.equal(resolveDiscoverMode(new URL('https://example.test/discover/?mode=latest#orient=landscape')), 'landscape');
+
+  // Within the same URL part, explicit valid orientation wins over mode=latest
+  assert.equal(resolveDiscoverMode(new URL('https://example.test/discover/?orient=landscape&mode=latest')), 'landscape');
+  assert.equal(resolveDiscoverMode(new URL('https://example.test/discover/?mode=latest&orient=portrait')), 'portrait');
+  assert.equal(resolveDiscoverMode(new URL('https://example.test/discover/#orient=portrait&mode=latest')), 'portrait');
+  assert.equal(resolveDiscoverMode(new URL('https://example.test/discover/#mode=latest&orient=landscape')), 'landscape');
+
+  // Invalid values in fragment fall back to valid query
+  assert.equal(resolveDiscoverMode(new URL('https://example.test/discover/?orient=portrait#orient=invalid&mode=bogus')), 'portrait');
+  assert.equal(resolveDiscoverMode(new URL('https://example.test/discover/?mode=latest#orient=invalid')), 'latest');
+  assert.equal(resolveDiscoverMode(new URL('https://example.test/discover/')), 'foryou');
+
+  // Standalone modes survive syncUrlParams (discoverUrl) + refresh while preserving foreign params
+  const standalone = [
+    ['https://example.test/discover/?qa=1&keep=ok&mode=latest#other=1', 'latest', { qa: '1', keep: 'ok', other: '1', mode: 'latest', w: 'slug-1' }],
+    ['https://example.test/discover/?qa=1&keep=ok#mode=latest&other=1', 'latest', { qa: '1', keep: 'ok', other: '1', mode: 'latest', w: 'slug-1' }],
+    ['https://example.test/discover/?qa=1&keep=ok&orient=portrait#other=1', 'portrait', { qa: '1', keep: 'ok', other: '1', orient: 'portrait', w: 'slug-1' }],
+    ['https://example.test/discover/?qa=1&keep=ok#orient=portrait&other=1', 'portrait', { qa: '1', keep: 'ok', other: '1', orient: 'portrait', w: 'slug-1' }],
+    ['https://example.test/discover/?qa=1&keep=ok&orient=landscape#other=1', 'landscape', { qa: '1', keep: 'ok', other: '1', orient: 'landscape', w: 'slug-1' }],
+    ['https://example.test/discover/?qa=1&keep=ok#orient=landscape&other=1', 'landscape', { qa: '1', keep: 'ok', other: '1', orient: 'landscape', w: 'slug-1' }],
+  ];
+  for (const [href, expectedMode, expectedParams] of standalone) {
+    const resolved = resolveDiscoverMode(new URL(href));
+    assert.equal(resolved, expectedMode, href);
+    const synced = discoverUrl(href, createDefaultFilterState(), resolved, 'slug-1');
+    assert.equal(synced.search, '?qa=1&keep=ok');
+    assert.deepEqual(Object.fromEntries(readDiscoverParams(synced)), expectedParams);
+    assert.equal(resolveDiscoverMode(new URL(synced.href)), expectedMode, 'must preserve mode on refresh: ' + synced.href);
+  }
+
+  // Conflicting entry cleaned to single active mode while preserving filters & foreign params
+  const conflict = 'https://example.test/discover/?qa=1&keep=ok&orient=landscape&mood=dark#mode=latest&other=1';
+  const mode1 = resolveDiscoverMode(new URL(conflict));
+  assert.equal(mode1, 'latest');
+  const synced1 = discoverUrl(conflict, { ...createDefaultFilterState(), mood: 'dark' }, mode1, 's1');
+  assert.equal(synced1.search, '?qa=1&keep=ok');
+  assert.deepEqual(Object.fromEntries(readDiscoverParams(synced1)), {
+    qa: '1', keep: 'ok', other: '1', mode: 'latest', w: 's1', mood: 'dark',
+  });
+  assert.equal(resolveDiscoverMode(new URL(synced1.href)), 'latest');
+
+  // discover.astro inline SSR-hide guard must also hide SSR slide on mode=latest
+  const discoverAstro = fs.readFileSync(path.resolve('src/pages/discover.astro'), 'utf8');
+  assert.match(discoverAstro, /reqMode\s*===\s*'latest'/, 'discover.astro SSR-hide script must cover mode=latest');
 });
 
 const makeItem = (overrides) => ({

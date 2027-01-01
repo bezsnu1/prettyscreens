@@ -6,6 +6,12 @@ import { isExcludedFromHome, isMangaInkWallpaper, isMotivationItem } from '../li
 import { bestPaletteDeltaE, DEFAULT_HEX_MAX_DELTA_E, normalizeHex } from '../lib/color-match';
 import { readFilterParam, writeSearchParams } from '../lib/search-url.mjs';
 import { sanitizeSafeUrl } from '../lib/tool-hardening';
+import {
+  createDiscoverySetupController,
+  isSafeDiscoveryItem,
+  resolveSafePreviewUrl,
+  resolveSearchDownloadUrl,
+} from './discovery-setup';
 
 const RECENT_SEARCH_KEY = 'wh_recent_searches_v1';
 const DEBOUNCE_MS = 90;
@@ -399,10 +405,18 @@ if (form && input && status && results) {
     syncControlUi();
   };
 
+  const renderedSearchItems = new Map<string, SearchIndexItem>();
+  const setupController = createDiscoverySetupController({
+    statusHost: document.getElementById('search-setup-status'),
+    getFallbackFocus: () => input,
+  });
+
   const renderCards = (items: SearchIndexItem[]) => {
     const savedSet = new Set(readStringList(SAVED_KEY));
     return items
+      .filter((item) => isSafeDiscoveryItem(item))
       .map((item) => {
+        renderedSearchItems.set(item.slug, item);
         const safeWidth = Math.max(1, item.width);
         const thumbH = Math.round((600 * item.height) / safeWidth);
         const badge =
@@ -415,8 +429,8 @@ if (form && input && status && results) {
           sanitizeSafeUrl(item.dl ? item.thumb.replace(/thumb\.webp$/, item.dl) : item.thumb.replace(/thumb\.webp$/, 'preview.webp')) ||
           safePreview;
         return `
-          <article class="card" style="background:${safeHex(item.color)};--r:${Math.ceil((200 * item.height) / safeWidth)}">
-            <a class="card-link" href="/wallpaper/${encodeURIComponent(item.slug)}/" aria-label="${escHtml(item.title)}">
+          <article class="card search-card" data-slug="${escHtml(item.slug)}" style="--r:${Math.ceil((200 * item.height) / safeWidth)}">
+            <a class="card-link" href="/wallpaper/${encodeURIComponent(item.slug)}/" aria-label="${escHtml(item.title)}" style="background:${safeHex(item.color)}">
               <img class="card-img" src="${escHtml(safeThumb)}" alt="${escHtml(item.title)}" width="600" height="${thumbH}" loading="lazy" decoding="async" />
               <span class="card-badges" aria-hidden="true">${badge}</span>
               <span class="card-overlay">
@@ -440,21 +454,65 @@ if (form && input && status && results) {
             >
               <svg width="15" height="15" aria-hidden="true"><use href="#ic-eye" /></svg>
             </button>
-            <button
-              type="button"
-              class="card-save-btn${isSaved ? ' is-saved' : ''}"
-              data-quick-save="${escHtml(item.slug)}"
-              aria-pressed="${isSaved ? 'true' : 'false'}"
-              aria-label="${isSaved ? 'Remove from saved' : 'Save wallpaper'}"
-              title="Save to bookmarks"
-            >
-              <svg width="15" height="15" fill="none" aria-hidden="true"><use href="#ic-bookmark" /></svg>
-            </button>
+            <div class="search-card-bar">
+              <button
+                type="button"
+                class="search-setup-btn"
+                data-screen-setup="${escHtml(item.slug)}"
+                aria-haspopup="dialog"
+                aria-label="Screen preview for ${escHtml(item.title)}"
+                aria-description="Live Setup Preview"
+              >
+                <svg class="search-setup-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="4" width="14" height="10" rx="1.8" />
+                  <path d="M6.5 17.5h5M9 14v3.5" />
+                  <rect x="16.5" y="9" width="5.5" height="10.5" rx="1.3" />
+                  <path d="M18.6 17.5h1.3" />
+                </svg>
+                <span class="search-setup-label">Screen preview</span>
+              </button>
+              <button
+                type="button"
+                class="card-save-btn search-card-save${isSaved ? ' is-saved' : ''}"
+                data-quick-save="${escHtml(item.slug)}"
+                aria-pressed="${isSaved ? 'true' : 'false'}"
+                aria-label="${isSaved ? `Remove ${escHtml(item.title)} from saved` : `Save ${escHtml(item.title)}`}"
+                title="Save to bookmarks"
+              >
+                <svg width="16" height="16" fill="none" aria-hidden="true"><use href="#ic-bookmark" /></svg>
+              </button>
+            </div>
           </article>
         `;
       })
       .join('');
   };
+
+  document.querySelector('.search-stage')?.addEventListener('click', (e) => {
+    const btn = (e.target instanceof Element ? e.target : null)?.closest<HTMLButtonElement>('[data-screen-setup]');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const slug = btn.getAttribute('data-screen-setup') || '';
+    const item = renderedSearchItems.get(slug);
+    if (!item || !isSafeDiscoveryItem(item)) return;
+    const previewUrl = resolveSafePreviewUrl(item.thumb.replace(/thumb\.webp$/, 'preview.webp'));
+    const downloadUrl = resolveSearchDownloadUrl(item.thumb, item.dl);
+    const [dlW, dlH] = item.dlSize ?? [item.width, item.height];
+    void setupController.open({
+      slug: item.slug,
+      title: item.title,
+      category: item.category,
+      tags: item.tags,
+      width: item.width,
+      height: item.height,
+      previewUrl,
+      downloadUrl,
+      downloadWidth: dlW,
+      downloadHeight: dlH,
+      trigger: btn,
+    });
+  });
 
   let pending: SearchIndexItem[] = [];
   const showBatch = () => {
@@ -474,6 +532,8 @@ if (form && input && status && results) {
   };
 
   const render = (items: SearchIndexItem[], query: string, bundle: SearchBundle, state: SearchFilterState, fitFirst: boolean) => {
+    setupController.cancelPending();
+    renderedSearchItems.clear();
     const notes: string[] = [];
     if (activeDevice !== 'all') notes.push(DEVICE_LABELS[activeDevice]);
     if (activeCategory !== 'all') notes.push(categoryLabels.get(activeCategory) || activeCategory);
@@ -833,6 +893,7 @@ if (form && input && status && results) {
 
   window.addEventListener('pagehide', () => {
     if (inputDebounce) clearTimeout(inputDebounce);
+    setupController.cancelPending();
   });
 
   const restoreSearch = () => {

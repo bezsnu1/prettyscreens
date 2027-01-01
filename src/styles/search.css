@@ -561,3 +561,272 @@ main:has(#search-results) {
 @media (pointer: coarse) {
   .search-cat-btn { min-height: 44px; }
 }
+
+/* ==========================================================================
+   PS-14: Search Card Action Bar & Live Setup Preview Entry
+   ========================================================================== */
+
+.search-stage,
+.ds-float-status {
+  --ds-surface: #141416;
+  --ds-fg: #f6f7fa;
+  --ds-rail: #28292d;
+  --ds-line: #343539;
+  --ds-focus: #81baff;
+}
+
+[data-theme='light'] .search-stage,
+[data-theme='light'] .ds-float-status {
+  --ds-surface: #fff;
+  --ds-fg: #151619;
+  --ds-rail: #eff0f3;
+  --ds-line: #e1e2e6;
+  --ds-focus: #005ebb;
+}
+
+.search-stage .grid,
+.search-stage .grid[data-grid-container] {
+  columns: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.6rem), 1fr));
+  grid-auto-rows: auto;
+  gap: 10px;
+  align-items: start;
+}
+
+@media (min-width: 769px) {
+  .search-stage .grid,
+  .search-stage .grid[data-grid-container] {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 14px;
+  }
+}
+
+.search-stage .grid[data-grid-container] .card.search-card,
+.search-stage .card.search-card {
+  grid-row: auto;
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-line);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: none;
+}
+
+.search-stage .grid[data-grid-container] .card.search-card .card-link,
+.search-stage .card.search-card .card-link {
+  display: block;
+  position: relative;
+  height: auto;
+  flex: none;
+  overflow: hidden;
+}
+
+.search-stage .grid[data-grid-container] .card.search-card .card-img,
+.search-stage .card.search-card .card-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.search-stage .card.search-card .card-link:focus-visible {
+  outline: 3px solid var(--ds-focus);
+  outline-offset: -3px;
+}
+
+/* Desktop Quick preview eye stays on the photo with a 44×44 target and focus-within visibility. */
+.search-stage .card.search-card > .card-preview-btn {
+  top: 9px;
+  left: 9px;
+  right: auto;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  background: #141416;
+  color: #f6f7fa;
+  border: 1px solid #343539;
+  backdrop-filter: none;
+}
+
+.search-stage .card.search-card > .card-preview-btn:focus-visible {
+  opacity: 1;
+  outline: 3px solid #81baff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #141416;
+}
+
+@media (hover: none) {
+  .search-stage .card.search-card > .card-preview-btn {
+    display: none;
+  }
+}
+
+.search-card-bar {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  gap: 6px;
+  padding: 6px;
+  align-items: stretch;
+  font-size: 0.875rem;
+  background: var(--ds-surface);
+  border-top: 1px solid var(--ds-line);
+}
+
+.search-setup-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  width: 100%;
+  max-width: 100%;
+  padding: 6px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--ds-line);
+  background: var(--ds-rail);
+  color: var(--ds-fg);
+  font:
+    550 0.875rem / 1.35 var(--font-sans);
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: none;
+  animation: none;
+}
+
+.search-setup-ic {
+  flex: none;
+}
+
+.search-setup-btn[aria-busy='true'] {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+@container (max-width: 11em) {
+  .search-setup-ic {
+    display: none;
+  }
+}
+
+/* Locally reset global .card-save-btn positioning, opacity, and transform inside the action bar. */
+.search-stage .card.search-card .search-card-bar .card-save-btn {
+  position: static;
+  inset: auto;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  opacity: 1;
+  transform: none;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  backdrop-filter: none;
+  background: var(--ds-rail);
+  color: var(--ds-fg);
+  border: 1px solid var(--ds-line);
+  transition: none;
+  animation: none;
+}
+
+.search-stage .card.search-card .search-card-bar .card-save-btn.is-saved {
+  background: var(--ds-fg);
+  color: var(--ds-surface);
+  border-color: var(--ds-fg);
+}
+
+.search-stage .card.search-card .search-card-bar .card-save-btn.is-saved svg {
+  fill: currentColor;
+  animation: none;
+}
+
+@media (hover: none) {
+  .search-stage .card.search-card .search-card-bar .card-save-btn {
+    position: static;
+    inset: auto;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    opacity: 1;
+    transform: none;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+.search-setup-btn:focus-visible,
+.search-stage .card.search-card .search-card-bar .card-save-btn:focus-visible {
+  outline: 3px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+
+/* Non-layout-shifting floating status / error alert bar (CLS = 0). */
+.ds-float-status {
+  position: fixed;
+  left: 50%;
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 105;
+  width: min(calc(100vw - 24px), 420px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--ds-surface);
+  color: var(--ds-fg);
+  border: 1px solid var(--ds-line);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+  font:
+    550 0.875rem / 1.35 var(--font-sans);
+  overflow-wrap: anywhere;
+}
+
+.ds-float-status[hidden] {
+  display: none;
+}
+
+.ds-float-retry {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--ds-fg);
+  background: var(--ds-fg);
+  color: var(--ds-surface);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ds-float-retry:focus-visible {
+  outline: 3px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-stage .card.search-card,
+  .search-stage .card.search-card .card-img,
+  .search-stage .card.search-card > .card-preview-btn,
+  .search-setup-btn,
+  .search-stage .card.search-card .search-card-bar .card-save-btn {
+    transition: none;
+    animation: none;
+    transform: none;
+  }
+}

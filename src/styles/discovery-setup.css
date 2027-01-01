@@ -1,0 +1,175 @@
+/* Scoped strictly to Live Setup Preview dialogs opened from /search/ and /discover/. */
+
+dialog[data-live-setup][data-discovery-actions] {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+dialog[data-live-setup][data-discovery-actions] .ds-actions {
+  grid-area: 3 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+dialog[data-live-setup][data-discovery-actions] .ls-panel {
+  grid-area: 4 / 1;
+}
+
+dialog[data-live-setup][data-discovery-actions] .ds-actions-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+
+dialog[data-live-setup][data-discovery-actions] .ds-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  width: 100%;
+  max-width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font:
+    550 0.875rem / 1.35 'Inter Variable',
+    system-ui;
+  text-decoration: none;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+dialog[data-live-setup][data-discovery-actions] .ds-btn svg {
+  flex: none;
+}
+
+dialog[data-live-setup][data-discovery-actions] .ds-btn-primary {
+  background: var(--fg);
+  color: var(--surface);
+  border-color: var(--fg);
+}
+
+dialog[data-live-setup][data-discovery-actions] .ds-btn-secondary {
+  background: var(--rail);
+  color: var(--fg);
+  border-color: var(--line);
+}
+
+dialog[data-live-setup][data-discovery-actions] .ds-btn[aria-busy='true'] {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+dialog[data-live-setup][data-discovery-actions] .ds-btn:focus-visible,
+dialog[data-live-setup][data-discovery-actions] .ds-retry:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+dialog[data-live-setup][data-discovery-actions] .ds-note {
+  margin: 0;
+  color: var(--muted);
+  font:
+    500 0.8125rem / 1.39 'Inter Variable',
+    system-ui;
+  overflow-wrap: anywhere;
+}
+
+dialog[data-live-setup][data-discovery-actions] .ds-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--rail);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  font:
+    500 0.875rem / 1.35 'Inter Variable',
+    system-ui;
+  overflow-wrap: anywhere;
+}
+
+dialog[data-live-setup][data-discovery-actions] .ds-alert[hidden] {
+  display: none;
+}
+
+dialog[data-live-setup][data-discovery-actions] .ds-retry {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--fg);
+  background: var(--fg);
+  color: var(--surface);
+  font:
+    600 0.875rem / 1.35 'Inter Variable',
+    system-ui;
+  cursor: pointer;
+}
+
+@media (min-width: 360px) and (max-width: 1023px) {
+  dialog[data-live-setup][data-discovery-actions] section {
+    padding: 12px max(16px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
+  }
+}
+
+@media (min-width: 1024px) {
+  dialog[data-live-setup][data-discovery-actions][open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  dialog[data-live-setup][data-discovery-actions] header {
+    min-height: auto;
+  }
+
+  dialog[data-live-setup][data-discovery-actions] section {
+    height: auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    grid-template-rows: auto minmax(230px, 1fr) auto;
+    padding: 24px;
+    gap: 12px 24px;
+  }
+
+  dialog[data-live-setup][data-discovery-actions] figure,
+  dialog[data-live-setup][data-discovery-actions] .ls-seam {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+
+  dialog[data-live-setup][data-discovery-actions] figure {
+    min-height: 230px;
+    height: 100%;
+  }
+
+  dialog[data-live-setup][data-discovery-actions] .ds-actions {
+    grid-area: 3 / 1;
+  }
+
+  dialog[data-live-setup][data-discovery-actions] .ds-actions-row {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr));
+  }
+
+  dialog[data-live-setup][data-discovery-actions] .ls-switch {
+    grid-area: 1 / 2;
+  }
+
+  dialog[data-live-setup][data-discovery-actions] .ls-panel {
+    grid-area: 2 / 2 / 4 / 3;
+    overflow: auto;
+  }
+}

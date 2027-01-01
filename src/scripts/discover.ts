@@ -18,6 +18,12 @@ import {
   type DiscoverTasteProfile,
 } from '../lib/discover-engine';
 import {
+  createDiscoverySetupController,
+  isSafeDiscoveryItem,
+  resolveDiscoverMode,
+  resolveSafePreviewUrl,
+} from './discovery-setup';
+import {
   releaseCanvas,
   revokePendingDownloadUrls,
   sanitizeDownloadFilename,
@@ -243,39 +249,37 @@ if (shell && feed) {
     (w.tags || []).filter((t) => !['phone', 'desktop', '4k', '2k', 'hd'].includes(t.toLowerCase())).slice(0, 3);
 
   const actionRailHtml = (w: DiscoverFeedItem, dl: DiscoverDownload): string => {
-    const previewOn = shell.classList.contains('is-preview');
-    const previewIcon =
-      w.orientation === 'landscape'
-        ? '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12.5" rx="2.2"/><path d="M9.5 17v2.5M14.5 17v2.5M7.5 19.5h9"/></svg>'
-        : '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.25 5.5h3.5M10.5 18.5h3"/></svg>';
+    const dlLabel = `Download ${dlTierTag(dl)}`;
     return `<div class="feed-rail">
-      <button type="button" class="feed-act" data-quick-save="${escHtml(w.id)}" aria-pressed="false" aria-label="Save ${escHtml(w.title)}">
+      <button type="button" class="feed-act" data-quick-save="${escHtml(w.id)}" data-tip="Save" aria-pressed="false" aria-label="Save ${escHtml(w.title)}">
         <span class="feed-act-circle">
           <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v14.2l-7-4.4-7 4.4V6a1.5 1.5 0 0 1 1.5-1.5Z"/></svg>
         </span>
-        <span>Save</span>
+        <span class="feed-act-label">Save</span>
       </button>
-      <a class="feed-act" href="${escHtml(sanitizeSafeUrl(dl.file) || '#')}" download data-feed-dl data-dl-variant="${dl.width}x${dl.height}" aria-label="Download ${escHtml(dl.label)} (${dl.width}×${dl.height})">
+      <a class="feed-act" href="${escHtml(sanitizeSafeUrl(dl.file) || '#')}" download data-feed-dl data-dl-variant="${dl.width}x${dl.height}" data-tip="${escHtml(dlLabel)}" aria-label="Download ${escHtml(dl.label)} (${dl.width}×${dl.height})">
         <span class="feed-act-circle">
           <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v10.5"/><path d="m7.75 11.25 4.25 4.25 4.25-4.25"/><path d="M5.5 19.5h13"/></svg>
         </span>
-        <span>Download ${dlTierTag(dl)}</span>
+        <span class="feed-act-label">${escHtml(dlLabel)}</span>
       </a>
-      <button type="button" class="feed-act" data-feed-info aria-haspopup="dialog" aria-controls="feed-sheet" aria-label="Sizes, palette and info for ${escHtml(w.title)}">
+      <button type="button" class="feed-act" data-feed-info data-tip="Sizes" aria-haspopup="dialog" aria-controls="feed-sheet" aria-label="Sizes, palette and info for ${escHtml(w.title)}">
         <span class="feed-act-circle">
           <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.8"/><path d="M7.5 11.5V8.5h3M16.5 12.5v3h-3"/></svg>
         </span>
-        <span>Sizes</span>
+        <span class="feed-act-label">Sizes</span>
       </button>
-      <button type="button" class="feed-act" data-feed-preview aria-pressed="${previewOn}" aria-label="Toggle screen preview">
-        <span class="feed-act-circle">${previewIcon}</span>
-        <span>Preview</span>
+      <button type="button" class="feed-act" data-screen-setup="${escHtml(w.id)}" data-tip="Screen preview" aria-haspopup="dialog" aria-label="Screen preview for ${escHtml(w.title)}" aria-description="Live Setup Preview">
+        <span class="feed-act-circle">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="14" height="10" rx="1.8"/><path d="M6.5 17.5h5M9 14v3.5"/><rect x="16.5" y="9" width="5.5" height="10.5" rx="1.3"/><path d="M18.6 17.5h1.3"/></svg>
+        </span>
+        <span class="feed-act-label">Screen preview</span>
       </button>
-      <button type="button" class="feed-act" data-feed-share aria-label="Share ${escHtml(w.title)}">
+      <button type="button" class="feed-act" data-feed-share data-tip="Share" aria-label="Share ${escHtml(w.title)}">
         <span class="feed-act-circle">
           <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v10.75"/><path d="m8.25 7.25 3.75-3.75 3.75 3.75"/><path d="M5.5 11.5v7a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-7"/></svg>
         </span>
-        <span>Share</span>
+        <span class="feed-act-label">Share</span>
       </button>
     </div>`;
   };
@@ -307,7 +311,7 @@ if (shell && feed) {
     return `<article class="feed-slide" data-slug="${escHtml(w.id)}" data-orient="${escHtml(orient)}"${isUltra ? ' data-ultrawide="1"' : ''} aria-label="${escHtml(w.title)}" style="--c:${safeHex(w.color, '#0e0e10')}">
       <img class="feed-bg" data-src="${escHtml(safeThumb)}" alt="" aria-hidden="true" />
       <div class="feed-stage">
-        <img class="feed-img ${escHtml(orient)}" data-src="${escHtml(safeDisplay)}" alt="${escHtml(w.title)}" width="${w.width}" height="${w.height}" decoding="async" />
+        <img class="feed-img ${escHtml(orient)}" data-src="${escHtml(safeDisplay)}" alt="${escHtml(w.title)}" width="${w.width}" height="${w.height}" crossorigin="anonymous" decoding="async" />
       </div>
       ${slideMetaHtml(w)}
       ${actionRailHtml(w, dl)}
@@ -478,50 +482,17 @@ if (shell && feed) {
     }
   };
 
-  // Screen preview clock & adaptive orientation (Lock Screen vs Desktop OS)
-  const previewLayer = shell.querySelector<HTMLElement>('[data-feed-preview-layer]');
-  const lockOverlay = shell.querySelector<HTMLElement>('[data-feed-lock]');
-  const deskOverlay = shell.querySelector<HTMLElement>('[data-feed-desk-os]');
-  const previewExitBtn = shell.querySelector<HTMLButtonElement>('[data-feed-preview-exit]');
-  let clockTimer = 0;
-
-  const tickClock = () => {
-    const now = new Date();
-    const hh = String(now.getHours()).padStart(2, '0');
-    const mm = String(now.getMinutes()).padStart(2, '0');
-    const timeEl = lockOverlay?.querySelector('[data-lock-time]');
-    const dateEl = lockOverlay?.querySelector('[data-lock-date]');
-    const deskDtEl = deskOverlay?.querySelector('[data-desk-datetime]');
-    if (timeEl) timeEl.textContent = `${hh}:${mm}`;
-    if (dateEl) dateEl.textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-    if (deskDtEl) {
-      const shortDate = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-      deskDtEl.textContent = `${shortDate}  ${hh}:${mm}`;
-    }
-  };
-
-  const syncPreviewModeForCurrentSlide = () => {
-    if (!shell.classList.contains('is-preview')) return;
-    const activeSlide = slides()[current];
-    const orient = activeSlide?.getAttribute('data-orient') || (isPhoneViewport() ? 'portrait' : 'landscape');
-    const showPhoneLock = orient === 'portrait';
-    if (lockOverlay) lockOverlay.hidden = !showPhoneLock;
-    if (deskOverlay) deskOverlay.hidden = showPhoneLock;
-  };
-
-  const setPreview = (on: boolean) => {
-    if (on && sheetOpen) closeSheet(false);
-    shell.classList.toggle('is-preview', on);
-    if (previewLayer) previewLayer.hidden = !on;
-    feed.querySelectorAll('[data-feed-preview]').forEach((b) => b.setAttribute('aria-pressed', String(on)));
-    window.clearInterval(clockTimer);
-    if (on) {
-      tickClock();
-      syncPreviewModeForCurrentSlide();
-      clockTimer = window.setInterval(tickClock, 15000);
-    }
-  };
-  previewExitBtn?.addEventListener('click', () => setPreview(false));
+  // Live Setup Preview adapter state (pauses feed gestures, shortcuts, and dwell timer while loading/open)
+  let setupActive = false;
+  const setupController = createDiscoverySetupController({
+    statusHost: shell.querySelector<HTMLElement>('[data-feed-setup-status]'),
+    onStateChange: (active) => {
+      setupActive = active;
+      if (active) window.clearTimeout(dwellTimer);
+    },
+    getFallbackFocus: () =>
+      slides()[current]?.querySelector<HTMLElement>('[data-screen-setup]') || feed,
+  });
 
   let pendingIndex: number | null = null;
   let pendingTimer = 0;
@@ -530,6 +501,7 @@ if (shell && feed) {
   const activateSlideIndex = (idx: number, fromUserNav = false) => {
     const list = slides();
     if (idx < 0 || idx >= list.length) return;
+    if (idx !== current) setupController.cancelPending();
     const target = list[idx];
     current = idx;
     if (!fromUserNav && pendingIndex === idx) {
@@ -543,7 +515,6 @@ if (shell && feed) {
       handleSlideTransition(slug);
     }
     setImages();
-    syncPreviewModeForCurrentSlide();
     syncDesktopNav();
     if (current >= list.length - 3) appendBatch();
   };
@@ -644,6 +615,7 @@ if (shell && feed) {
   })();
 
   const reset = (startSlug?: string, excludeFirstSlug?: string) => {
+    setupController.cancelPending();
     window.clearTimeout(dwellTimer);
     activeSlideSlug = '';
     activeSlideEnteredAt = 0;
@@ -715,7 +687,6 @@ if (shell && feed) {
       syncUrlParams(order[0].id);
     }
     setImages();
-    syncPreviewModeForCurrentSlide();
     syncDesktopNav();
   };
 
@@ -750,7 +721,9 @@ if (shell && feed) {
   feed.addEventListener(
     'wheel',
     (e) => {
-      if (e.ctrlKey || sheetOpen) return;
+      if (e.ctrlKey || sheetOpen || setupActive) return;
+      const rail = (e.target instanceof Element ? e.target : null)?.closest<HTMLElement>('.feed-rail');
+      if (rail && rail.scrollHeight > rail.clientHeight + 1) return;
       const fineDesktop = window.innerWidth > 820 && window.matchMedia('(pointer: fine)').matches;
       if (!fineDesktop) return;
 
@@ -995,8 +968,8 @@ if (shell && feed) {
       ${tagsHtml ? `<div><span class="feed-sec-label">Tags (tap to filter feed)</span><div class="feed-sheet-tags">${tagsHtml}</div></div>` : ''}
 
       <div class="feed-sheet-links">
-        <a class="feed-sheet-link" href="${escHtml(sanitizeSafeUrl(w.url) || '#')}">Full page</a>
-        <a class="feed-sheet-link" href="/create/#bg=${encodeURIComponent(w.id)}">Add text in Maker</a>
+        <a class="feed-sheet-link" href="${escHtml(sanitizeSafeUrl(w.url) || '#')}">View wallpaper details</a>
+        <a class="feed-sheet-link" href="/create/#bg=${encodeURIComponent(w.id)}">Add text in Wallpaper Maker</a>
       </div>
     `;
   };
@@ -1182,8 +1155,32 @@ if (shell && feed) {
     const target = e.target instanceof Element ? e.target : null;
     if (!target) return;
 
-    if (target.closest('[data-feed-preview]')) {
-      setPreview(!shell.classList.contains('is-preview'));
+    const setupBtn = target.closest<HTMLButtonElement>('[data-screen-setup]');
+    if (setupBtn) {
+      const slide = setupBtn.closest<HTMLElement>('.feed-slide') || slides()[current];
+      const slug = setupBtn.getAttribute('data-screen-setup') || slide?.getAttribute('data-slug') || '';
+      const w = itemById.get(slug);
+      if (!w || !isSafeDiscoveryItem(w)) return;
+      if (sheetOpen) closeSheet(false);
+      const existingImage = slide?.querySelector<HTMLImageElement>('img.feed-img') || null;
+      const fallbackPreview = (avifOk && w.previewAvif) || w.thumb.replace(/thumb\.webp$/, 'preview.webp');
+      const previewUrl = resolveSafePreviewUrl(fallbackPreview);
+      const dl = w.downloads?.length ? bestDownload(w) : null;
+      void setupController.open({
+        slug: w.id,
+        title: w.title,
+        category: w.category,
+        tags: w.tags,
+        width: w.width,
+        height: w.height,
+        previewUrl,
+        existingImage,
+        downloadUrl: dl?.file,
+        downloadWidth: dl?.width,
+        downloadHeight: dl?.height,
+        trigger: setupBtn,
+        onDownloadSuccess: () => recordSignal(w.id, 'download', false),
+      });
       return;
     }
 
@@ -1281,7 +1278,7 @@ if (shell && feed) {
 
   feed.addEventListener('pointerdown', (e) => {
     const target = e.target instanceof Element ? e.target : null;
-    if (e.button !== 0 || sheetOpen || isInteractiveTarget(target)) return;
+    if (e.button !== 0 || sheetOpen || setupActive || isInteractiveTarget(target)) return;
     holdStartX = e.clientX;
     holdStartY = e.clientY;
     isLongPress = false;
@@ -1310,7 +1307,7 @@ if (shell && feed) {
     const wasHolding = isLongPress;
     cancelHold();
     isLongPress = false;
-    if (wasHolding || pointerMoved || sheetOpen) return;
+    if (wasHolding || pointerMoved || sheetOpen || setupActive) return;
 
     const target = e.target instanceof Element ? e.target : null;
     if (isInteractiveTarget(target)) return;
@@ -1340,7 +1337,7 @@ if (shell && feed) {
   // Keyboard shortcuts & Sheet Focus Trap
   const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
   document.addEventListener('keydown', (e) => {
-    if (document.querySelector('.shortcuts-backdrop:not([hidden]), dialog[open]')) return;
+    if (setupActive || document.querySelector('.shortcuts-backdrop:not([hidden]), dialog[open]')) return;
 
     if (sheetOpen && sheet) {
       if (e.key === 'Escape') {
@@ -1369,29 +1366,39 @@ if (shell && feed) {
         }
         return;
       }
+      return;
     }
 
-    const tag = document.activeElement?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
+    const activeEl = document.activeElement as HTMLElement | null;
+    const tag = activeEl?.tagName;
+    if (
+      e.isComposing ||
+      e.key === 'Process' ||
+      tag === 'INPUT' ||
+      tag === 'TEXTAREA' ||
+      tag === 'SELECT' ||
+      activeEl?.isContentEditable ||
+      e.metaKey ||
+      e.ctrlKey ||
+      e.altKey
+    ) {
+      return;
+    }
     const k = e.key.toLowerCase();
 
     if (k === 'escape') {
       if (moodStrip && !moodStrip.hidden) {
         toggleMoodStrip(false);
-        return;
-      }
-      if (shell.classList.contains('is-preview')) {
-        setPreview(false);
       }
       return;
     }
-    if (sheetOpen) return;
 
     if (k === 'arrowdown' || k === 'j' || k === 'pagedown' || (e.key === ' ' && !e.shiftKey)) {
       if (e.key === ' ' && (tag === 'BUTTON' || tag === 'A')) return;
       e.preventDefault();
       go(1);
     } else if (k === 'arrowup' || k === 'k' || k === 'pageup' || (e.key === ' ' && e.shiftKey)) {
+      if (e.key === ' ' && (tag === 'BUTTON' || tag === 'A')) return;
       e.preventDefault();
       go(-1);
     } else if (k === 's') {
@@ -1401,8 +1408,9 @@ if (shell && feed) {
       e.preventDefault();
       slides()[current]?.querySelector<HTMLAnchorElement>('[data-feed-dl]')?.click();
     } else if (k === 'p') {
+      if (e.repeat) return;
       e.preventDefault();
-      setPreview(!shell.classList.contains('is-preview'));
+      slides()[current]?.querySelector<HTMLButtonElement>('[data-screen-setup]')?.click();
     } else if (k === 'i') {
       e.preventDefault();
       const curSlide = slides()[current];
@@ -1434,15 +1442,16 @@ if (shell && feed) {
       avifCheck,
     ])
       .then(([data]: [unknown, void]) => {
-        items = Array.isArray(data) ? (data as DiscoverFeedItem[]) : [];
+        const rawItems = Array.isArray(data) ? (data as DiscoverFeedItem[]) : [];
+        items = rawItems.filter((w) => isSafeDiscoveryItem(w));
         if (!items.length) throw new Error('Empty feed');
         itemById.clear();
         for (const w of items) itemById.set(w.id, w);
 
         const params = readDiscoverParams(window.location);
-        const orientParam = (params.get('orient') || '').toLowerCase().trim();
-        if (orientParam === 'portrait' || orientParam === 'landscape' || params.get('mode') === 'latest') {
-          mode = orientParam === 'portrait' || orientParam === 'landscape' ? orientParam : 'latest';
+        const resolvedMode = resolveDiscoverMode(window.location);
+        if (resolvedMode !== 'foryou') {
+          mode = resolvedMode;
           shell.querySelectorAll<HTMLElement>('[data-mode]').forEach((x) => {
             x.setAttribute('aria-pressed', String(x.getAttribute('data-mode') === mode));
           });
@@ -1505,8 +1514,8 @@ if (shell && feed) {
       });
   };
   window.addEventListener('pagehide', () => {
+    setupController.cancelPending();
     window.clearTimeout(dwellTimer);
-    window.clearInterval(clockTimer);
     window.clearTimeout(pendingTimer);
     window.clearTimeout(scrollSyncTimer);
     window.clearTimeout(holdTimer);

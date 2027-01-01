@@ -93,8 +93,8 @@ test('Accessible tablists, heading hierarchy, and modal coordination across chro
   assert.match(toolsIndex, /<div class="tool-hub-txt"><h2>\{t\.short\}<\/h2>/);
 
   const discoverPage = read('src/pages/discover.astro');
-  assert.match(discoverPage, /<div class="feed-lock" data-feed-lock aria-hidden="true">/);
-  assert.match(discoverPage, /<div class="feed-desk-os" data-feed-desk-os hidden aria-hidden="true">/);
+  assert.doesNotMatch(discoverPage, /feed-preview-layer|data-feed-lock|data-feed-desk-os/);
+  assert.match(discoverPage, /data-feed-setup-status/);
 
   for (const rel of [
     'src/components/DualSplitterApp.astro',
