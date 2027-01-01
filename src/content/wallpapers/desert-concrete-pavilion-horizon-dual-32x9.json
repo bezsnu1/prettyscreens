@@ -1,7 +1,7 @@
 {
   "title": "Minimalist Concrete Desert Pavilion Panorama in 32:9",
-  "description": "Board-formed concrete desert pavilion on the right facing open sand plains and a wide pale horizon. Crisp 5120x1440 super-ultrawide dual-monitor panorama.",
-  "story": "A low modernist pavilion built from warm sand-toned, board-formed concrete occupies the right half of this native 32:9 panorama, casting crisp architectural shadow beneath its cantilevered roof and wide entry slab. To the left, flat desert terrain with sparse scrub and a distant mountain ridge flows smoothly across the center under a pale, soft-clouded sky. Because the architecture sits cleanly off-center, dual-monitor bezels never slice the pavilion in two, and the wide open left screen keeps desktop icons uncluttered.",
+  "description": "Board-formed concrete pavilion and open desert in 5120x1440 32:9: seamless on single super-ultrawides, with only the far-left wall edge crossing the 50% bezel.",
+  "story": "The low board-formed concrete pavilion sits on the right side of this 5120x1440 32:9 frame, leaving the entire left half as open desert sand and pale sky without visual clutter. On a single 32:9 super-ultrawide, the scene spans seamlessly from sand to architecture; on two separate 16:9 monitors, the 50% center seam crosses the far-left edge of the side wall and roof lip while leaving the shaded entry, steps, and main facade intact on the right screen. Because the upper-left sky is very pale, desktop icons on the left monitor read more clearly over the warmer sand below or with text shadows enabled. Single-screen downloads (2560x1440 and 1920x1080) crop toward the right to keep the full pavilion and steps in frame with a narrow desert margin on the left; no native 21:9 file is included, so crop from 5120x1440 for ultrawide screens.",
   "category": "architecture",
   "tags": [
     "desktop",
