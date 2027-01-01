@@ -243,6 +243,7 @@ const jsonLd = [
       let outW = 3840;
       let outH = 2160;
       const localUploads = new WeakSet<HTMLImageElement>();
+      const pickedImages = new WeakSet<HTMLImageElement>();
       let bgImg: HTMLImageElement | null = null;
       let activeSampleSlug: string | null = null;
       let loadSeq = 0;
@@ -382,7 +383,7 @@ const jsonLd = [
         new CustomEvent('setup-source', {
           detail: {
             load: () => import('../../scripts/live-setup'),
-            read: () => ({ image: pendingImg ? null : bgImg, localUpload: !pendingImg && !!bgImg && localUploads.has(bgImg), kind: 'organizer', w: outW, h: outH }),
+            read: () => ({ image: pendingImg ? null : bgImg, localUpload: !pendingImg && !!bgImg && localUploads.has(bgImg), pickedSample: !pendingImg && !!bgImg && pickedImages.has(bgImg) && samples.some((s) => s.slug === activeSampleSlug), kind: 'organizer', w: outW, h: outH }),
             allowed: (slug: string) => samples.some((s) => s.slug === slug),
           },
         }),
@@ -417,7 +418,7 @@ const jsonLd = [
         });
       });
 
-      const loadImage = (src: string, label: string, isLocal = false, sampleSlug: string | null = null) => {
+      const loadImage = (src: string, label: string, isLocal = false, sampleSlug: string | null = null, picked = false) => {
         const safeSrc = sanitizeSafeUrl(src, { allowBlob: isLocal });
         if (!safeSrc) {
           if (isLocal) urlManager.discard(src, 'upload');
@@ -449,6 +450,7 @@ const jsonLd = [
           if (isLocal) urlManager.commit(safeSrc, 'upload');
           else urlManager.revokeSlot('upload');
           if (isLocal) localUploads.add(im);
+          if (picked && !isLocal) pickedImages.add(im);
           bgImg = im;
           activeSampleSlug = isLocal ? null : sampleSlug;
           syncPickerPressed();
@@ -469,7 +471,7 @@ const jsonLd = [
       root.querySelectorAll<HTMLButtonElement>('[data-org-pick]').forEach((b) => {
         b.addEventListener('click', () => {
           const s = samples.find((x) => x.slug === b.dataset.orgPick);
-          if (s) loadImage(s.full, s.title, false, s.slug);
+          if (s) loadImage(s.full, s.title, false, s.slug, true);
         });
       });
 

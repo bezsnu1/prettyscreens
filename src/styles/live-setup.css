@@ -260,3 +260,7 @@ dialog[data-live-setup] output {
     flex-shrink: 0;
   }
 }
+dialog[data-live-setup] header > button {
+  flex: none;
+  white-space: nowrap;
+}

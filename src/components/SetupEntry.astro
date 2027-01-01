@@ -14,7 +14,7 @@ const {box=false}=Astro.props;
  const refresh=()=>{
    if(!source)return
    const info=source.read()
-   slot.hidden=!box && !info.localUpload && params().some(v=>!v||!source.allowed(v))
+   slot.hidden=!box && !info.localUpload && !(info.kind==='organizer' && info.pickedSample) && params().some(v=>!v||!source.allowed(v))
    if(slot.hidden)slot.style.display='none'
    else if(!box)slot.style.display='block'
    if(pending)return
@@ -59,5 +59,21 @@ const {box=false}=Astro.props;
   #wp-lightbox [data-setup-entry] > button:focus-visible {
     outline: 3px solid #81BAFF;
     outline-offset: 3px;
+  }
+  [data-setup-entry] > [role="alert"]:not(:empty) {
+    margin-block-start: 8px;
+    padding: 8px 10px 4px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  [data-setup-entry] > [role="alert"] > button {
+    display: block;
+    margin: 4px auto 0;
+    white-space: nowrap;
+    border-radius: 6px;
+  }
+  [data-setup-entry] > [role="alert"] > button:focus-visible {
+    outline: 3px solid #81baff;
+    outline-offset: -3px;
   }
 </style>

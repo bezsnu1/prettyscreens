@@ -490,6 +490,33 @@ const pageTitle = buildWallpaperPageTitle(d);
     </div>
   </div>
 
+  {!isMotivation(wp) && (
+    <style is:inline>
+      @media (max-width: 480px) {
+        #wp-lightbox [data-setup-entry] ~ .lightbox-bar {
+          width: max-content;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 8px;
+          padding: 8px 12px;
+          text-align: center;
+          overflow-wrap: anywhere;
+        }
+        #wp-lightbox [data-setup-entry] ~ .lightbox-bar > #wp-lightbox-meta {
+          flex: 1 1 9ch;
+          min-width: 0;
+        }
+        #wp-lightbox [data-setup-entry] ~ .lightbox-bar > #wp-lightbox-dl {
+          min-height: 44px;
+          max-width: 100%;
+          padding: 6px 12px;
+          white-space: normal;
+          overflow-wrap: anywhere;
+        }
+      }
+    </style>
+  )}
+
   <script>
     import '../../scripts/wallpaper-page';
   </script>

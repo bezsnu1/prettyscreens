@@ -90,3 +90,110 @@ test('both pending and open Live intercept page shortcuts without swallowing Tab
     for (const key of ['Tab', 'Enter', ' ']) assert.ok(!guard.test(key));
   }
 });
+
+test('PS-13 P2-B: Live Setup Close button stays single-line without shrinking', () => {
+  const css = readFileSync('src/styles/live-setup.css', 'utf8');
+  assert.match(
+    css,
+    /dialog\[data-live-setup\]\s+header\s*>\s*button\s*\{[^}]*flex:\s*none;[^}]*white-space:\s*nowrap;/s,
+  );
+});
+
+test('PS-13 P2-C: SetupEntry alert spacing, focus ring, empty status isolation, and Try again recovery', () => {
+  const entry = readFileSync('src/components/SetupEntry.astro', 'utf8');
+  assert.match(
+    entry,
+    /\[data-setup-entry\]\s*>\s*\[role="alert"\]:not\(:empty\)\s*\{[^}]*margin-block-start:\s*8px;[^}]*padding:\s*8px 10px 4px;/s,
+  );
+  assert.match(
+    entry,
+    /\[data-setup-entry\]\s*>\s*\[role="alert"\]\s*>\s*button\s*\{[^}]*display:\s*block;[^}]*margin:\s*4px auto 0;[^}]*white-space:\s*nowrap;/s,
+  );
+  assert.match(
+    entry,
+    /\[data-setup-entry\]\s*>\s*\[role="alert"\]\s*>\s*button:focus-visible\s*\{[^}]*outline:\s*3px solid #81baff;[^}]*outline-offset:\s*-3px;/s,
+  );
+  assert.doesNotMatch(entry, /\[role="status"\][^{]*\{[^}]*(margin|padding)/s);
+  // Preview recovery via Try again. stays intact
+  assert.match(entry, /msg\.setAttribute\('role','alert'\)/);
+  assert.match(entry, /retry\.textContent='Try again\.'[\s\S]*retry\.onclick=\(\)=>button\.click\(\)/);
+  assert.match(entry, /msg\.setAttribute\('role','status'\)/);
+  assert.match(entry, /mod\.openSetup\(info,button,box\)/);
+});
+
+test('PS-13 P2-A: Organizer pickedSample unlocks Live Setup after sample click without changing URL or weakening isolation', () => {
+  const org = readFileSync('src/pages/tools/desktop-icon-organizer.astro', 'utf8');
+  const entry = readFileSync('src/components/SetupEntry.astro', 'utf8');
+
+  assert.match(org, /const pickedImages = new WeakSet<HTMLImageElement>\(\);/);
+  assert.match(
+    org,
+    /pickedSample:\s*!pendingImg && !!bgImg && pickedImages\.has\(bgImg\) && samples\.some\(\(s\) => s\.slug === activeSampleSlug\)/,
+  );
+  assert.match(org, /if \(picked && !isLocal\) pickedImages\.add\(im\);/);
+  assert.match(org, /if \(s\) loadImage\(s\.full, s\.title, false, s\.slug, true\);/);
+  // Initial URL load must not pass picked=true
+  assert.match(
+    org,
+    /if \(initialSample\)\s*\{\s*loadImage\(initialSample\.full, initialSample\.title, false, initialSample\.slug\);/,
+  );
+  // Never rewrite location/history
+  assert.doesNotMatch(org, /history\.(replaceState|pushState)|location\.(search|hash)\s*=/);
+  assert.doesNotMatch(entry, /history\.(replaceState|pushState)|location\.(search|hash)\s*=/);
+
+  // Verify exact slot.hidden predicate across all URL and state combinations
+  assert.match(
+    entry,
+    /slot\.hidden=!box && !info\.localUpload && !\(info\.kind==='organizer' && info\.pickedSample\) && params\(\)\.some\(v=>!v\|\|!source\.allowed\(v\)\)/,
+  );
+  const allowed = new Set(['manhattan-skyline-aerial-golden-hour-35mm-4k']);
+  const isHidden = (search, hash, info) => {
+    const vals = [search, hash.slice(1)].flatMap((s) => new URLSearchParams(s).getAll('bg'));
+    return (
+      !info.localUpload &&
+      !(info.kind === 'organizer' && info.pickedSample) &&
+      vals.some((v) => !v || !allowed.has(v))
+    );
+  };
+  const cases = [
+    ['?qa=1&bg=aerial-beige-terracotta-dunes-long-shadows-4k', ''], // foreign
+    ['?qa=1&bg=', ''], // empty
+    ['?qa=1&bg=discipline-equals-freedom-minimal-quote', ''], // motivation
+    ['?qa=1&bg=foreign-slug', '#bg=manhattan-skyline-aerial-golden-hour-35mm-4k'], // mixed
+  ];
+  for (const [search, hash] of cases) {
+    assert.equal(isHidden(search, hash, { kind: 'organizer', localUpload: false, pickedSample: false }), true);
+    assert.equal(isHidden(search, hash, { kind: 'organizer', localUpload: true, pickedSample: false }), false);
+    assert.equal(isHidden(search, hash, { kind: 'organizer', localUpload: false, pickedSample: true }), false);
+    // Solid theme resets both flags -> hidden again
+    assert.equal(isHidden(search, hash, { kind: 'organizer', localUpload: false, pickedSample: false }), true);
+  }
+  // Non-organizer tools never get the pickedSample bypass
+  assert.equal(
+    isHidden('?bg=foreign', '', { kind: 'phone', localUpload: false, pickedSample: true }),
+    true,
+  );
+});
+
+test('PS-13 lightbox-bar: mobile <=480px rules live only in wallpaper/[slug].astro for non-motivation pages, keeping Base/wallpaper CSS untouched', () => {
+  const wpPage = readFileSync('src/pages/wallpaper/[slug].astro', 'utf8');
+  assert.match(
+    wpPage,
+    /!isMotivation\(wp\) && \(\s*<style is:inline>[\s\S]*@media\s*\(max-width:\s*480px\)\s*\{[\s\S]*#wp-lightbox \[data-setup-entry\] ~ \.lightbox-bar\s*\{[^}]*width:\s*max-content;[^}]*flex-wrap:\s*wrap;/,
+  );
+  assert.match(
+    wpPage,
+    /#wp-lightbox \[data-setup-entry\] ~ \.lightbox-bar\s*>\s*#wp-lightbox-meta\s*\{[^}]*flex:\s*1 1 9ch;[^}]*min-width:\s*0;/,
+  );
+  assert.match(
+    wpPage,
+    /#wp-lightbox \[data-setup-entry\] ~ \.lightbox-bar\s*>\s*#wp-lightbox-dl\s*\{[^}]*min-height:\s*44px;[^}]*max-width:\s*100%;[^}]*white-space:\s*normal;[^}]*overflow-wrap:\s*anywhere;/,
+  );
+  assert.doesNotMatch(
+    readFileSync('src/styles/global.css', 'utf8') +
+      readFileSync('src/styles/fold.css', 'utf8') +
+      readFileSync('src/layouts/Base.astro', 'utf8'),
+    /data-setup-entry|lightbox-bar/,
+  );
+  assert.doesNotMatch(readFileSync('src/styles/wallpaper.css', 'utf8'), /data-setup-entry/);
+});
