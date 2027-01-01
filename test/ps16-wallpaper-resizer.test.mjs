@@ -588,3 +588,87 @@ test('PS-16 built page & 6/6 PS-SEO-01 v2 pilot pages pass structural and immuta
     assert.ok(wpHtml.includes(`/tools/wallpaper-resizer/#bg=${slug}`), `${slug} has symmetric #bg dock link`);
   }
 });
+
+test('PS-16 built dist/_astro/*wallpaper-resizer*.js chunks have zero circular imports and stay under 45 KB', (t) => {
+  const astroDir = path.join(DIST, '_astro');
+  if (!fs.existsSync(astroDir)) return t.skip('dist/_astro not built yet');
+
+  const allJs = fs.readdirSync(astroDir).filter((f) => f.endsWith('.js'));
+  const wrChunks = allJs.filter((f) => f.includes('wallpaper-resizer'));
+  const entryChunk = wrChunks.find((f) => f.startsWith('wallpaper-resizer.astro_'));
+  const renderChunk = wrChunks.find((f) => f.startsWith('wallpaper-resizer-render.'));
+
+  assert.ok(entryChunk, 'Expected wallpaper-resizer entry chunk in dist/_astro');
+  assert.ok(renderChunk, 'Expected wallpaper-resizer-render chunk in dist/_astro');
+
+  for (const name of wrChunks) {
+    const size = fs.statSync(path.join(astroDir, name)).size;
+    assert.ok(size < 45 * 1024, `Chunk ${name} exceeds 45 KB budget (${size} B)`);
+  }
+
+  // Extract static (`from"./x.js"`, `import"./x.js"`) and dynamic (`import("./x.js")` / ``import(`./x.js`)``) edges
+  const parseEdges = (fileName) => {
+    const full = path.join(astroDir, fileName);
+    if (!fs.existsSync(full)) return [];
+    const code = fs.readFileSync(full, 'utf8');
+    const deps = new Set();
+    for (const m of code.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)(?:['"`])\.\/([^'"`]+\.js)(?:['"`])/g)) {
+      deps.add(m[1]);
+    }
+    return [...deps];
+  };
+
+  // No built chunk may import back from the wallpaper-resizer entry chunk (prevents cold-start ESM deadlock)
+  for (const fileName of allJs) {
+    if (fileName === entryChunk) continue;
+    const edges = parseEdges(fileName);
+    assert.equal(
+      edges.includes(entryChunk),
+      false,
+      `Chunk ${fileName} must not import back from entry chunk ${entryChunk}`,
+    );
+  }
+
+  // Full DFS cycle detection across the entire transitive graph reachable from all wallpaper-resizer chunks
+  const state = new Map(); // 0/undef = unvisited, 1 = visiting, 2 = done
+  const stack = [];
+  const cycles = [];
+  const dfs = (node) => {
+    state.set(node, 1);
+    stack.push(node);
+    for (const dep of parseEdges(node)) {
+      const st = state.get(dep) ?? 0;
+      if (st === 1) {
+        const idx = stack.indexOf(dep);
+        cycles.push([...stack.slice(idx), dep].join(' -> '));
+      } else if (st === 0) {
+        dfs(dep);
+      }
+    }
+    stack.pop();
+    state.set(node, 2);
+  };
+  for (const rootChunk of wrChunks) {
+    if ((state.get(rootChunk) ?? 0) === 0) dfs(rootChunk);
+  }
+  assert.deepEqual(cycles, [], `Circular ESM import cycle detected: ${cycles.join('; ')}`);
+
+  // Isolation: homepage and other tools must NOT load any wallpaper-resizer JS/CSS chunk
+  for (const otherHtmlRel of ['index.html', path.join('tools', 'lock-screen-preview', 'index.html')]) {
+    const otherHtml = fs.readFileSync(path.join(DIST, otherHtmlRel), 'utf8');
+    assert.equal(
+      /\/_astro\/wallpaper-resizer/.test(otherHtml),
+      false,
+      `${otherHtmlRel} must not load any wallpaper-resizer asset`,
+    );
+  }
+
+  // Verify SSR CLS-zero markup invariants on /tools/wallpaper-resizer/
+  const resizerHtml = fs.readFileSync(path.join(DIST, 'tools', 'wallpaper-resizer', 'index.html'), 'utf8');
+  assert.ok(resizerHtml.includes('id="wr-output-box"'), 'Expected dedicated #wr-output-box container');
+  assert.match(
+    resizerHtml,
+    /id="wr-privacy-line"[^>]*>\s*Sample photos load from PrettyScreens\.\s*</,
+    'SSR #wr-privacy-line must match initial default sample copy to avoid cold-start CLS',
+  );
+});

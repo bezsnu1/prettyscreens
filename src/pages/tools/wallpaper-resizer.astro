@@ -160,15 +160,14 @@ const jsonLd = [
           <p class="wr-meta-text" id="wr-source-meta">
             {defaultSample ? `Sample photo · ${defaultSample.width} × ${defaultSample.height} px` : 'Choose a photo or try a sample.'}
           </p>
+          <a class="wr-browse-link" id="wr-browse-link" href="/4k/">Browse wallpapers</a>
         </div>
 
-        <p class="wr-privacy-line" id="wr-privacy-line">Your photo stays in this browser. We never upload it.</p>
+        <p class="wr-privacy-line" id="wr-privacy-line">
+          {defaultSample ? 'Sample photos load from PrettyScreens.' : 'Your photo stays in this browser. We never upload it.'}
+        </p>
         <p class="wr-drop-hint wr-drop-hint-desktop">Drop a photo here or paste it with Ctrl+V or ⌘V.</p>
         <p class="wr-drop-hint wr-drop-hint-touch">Choose a photo or paste an image.</p>
-
-        <div class="wr-source-links">
-          <a id="wr-browse-link" href="/4k/">Browse wallpapers</a>
-        </div>
 
         <div id="wr-samples-drawer" class="wr-samples-drawer" hidden>
           {gallerySamples.map((s, idx) => (
@@ -207,8 +206,10 @@ const jsonLd = [
                   fetchpriority="high"
                 />
               )}
-              <canvas id="wr-canvas" class="wr-canvas" width="600" height="338" hidden></canvas>
-              <div id="wr-guide-overlay" class="wr-guide-overlay" aria-hidden="true" hidden></div>
+              <div id="wr-output-box" class="wr-output-box" hidden>
+                <canvas id="wr-canvas" class="wr-canvas" width="600" height="338"></canvas>
+                <div id="wr-guide-overlay" class="wr-guide-overlay" aria-hidden="true" hidden></div>
+              </div>
               <div id="wr-skeleton" class="wr-skeleton" hidden>Loading wallpaper…</div>
               <p id="wr-empty-copy" class="wr-empty-copy" hidden>Choose a photo or try a sample.</p>
             </div>
@@ -290,10 +291,7 @@ const jsonLd = [
 
           <p class="wr-alert" id="wr-custom-alert" role="alert"></p>
 
-          <p class="wr-output-line">
-            <strong id="wr-output-summary">Output · 1920 × 1080 px</strong>
-            <span id="wr-output-ratio">16:9</span>
-          </p>
+          <p class="wr-output-line" id="wr-output-summary">Output · 1920 × 1080 px · 16:9</p>
         </fieldset>
       </section>
 
@@ -308,7 +306,7 @@ const jsonLd = [
 
           <button type="button" class="wr-btn-primary" id="wr-download-btn" aria-disabled="true" disabled>
             <span class="wr-cta-stack">
-              <span class="wr-cta-sizer" aria-hidden="true">Rendering 3840 × 2160 px…</span>
+              <span class="wr-cta-sizer" aria-hidden="true">Encoding PNG…</span>
               <span id="wr-download-label">Download PNG</span>
             </span>
           </button>

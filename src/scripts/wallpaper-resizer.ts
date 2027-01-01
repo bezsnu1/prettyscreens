@@ -370,12 +370,23 @@ function initWallpaperResizer(): void {
   if (!root) return;
 
   let renderMod: RenderModule | null = null;
-  const loadRenderMod = async (): Promise<RenderModule> => {
-    if (renderMod) return renderMod;
-    renderMod = await import('./wallpaper-resizer-render.ts');
-    return renderMod;
+  let renderModPromise: Promise<RenderModule> | null = null;
+  const loadRenderMod = (): Promise<RenderModule> => {
+    if (renderMod) return Promise.resolve(renderMod);
+    if (!renderModPromise) {
+      renderModPromise = import('./wallpaper-resizer-render.ts')
+        .then((mod) => {
+          renderMod = mod;
+          return mod;
+        })
+        .catch((err) => {
+          renderModPromise = null;
+          throw err;
+        });
+    }
+    return renderModPromise;
   };
-  void loadRenderMod();
+  void loadRenderMod().catch(() => {});
 
   // Verify Canvas 2D support upfront
   const probeCanvas = document.createElement('canvas');
@@ -404,10 +415,12 @@ function initWallpaperResizer(): void {
   const privacyLineEl = root.querySelector<HTMLElement>('#wr-privacy-line')!;
   const sourceAlertEl = root.querySelector<HTMLElement>('#wr-source-alert')!;
 
+  const gridEl = root.querySelector<HTMLElement>('.wr-grid')!;
   const stageWrap = root.querySelector<HTMLElement>('#wr-stage-wrap')!;
   const figureEl = root.querySelector<HTMLElement>('#wr-figure')!;
   const stageEl = root.querySelector<HTMLElement>('#wr-stage')!;
   const stageInner = root.querySelector<HTMLElement>('#wr-stage-inner')!;
+  const outputBox = root.querySelector<HTMLElement>('#wr-output-box')!;
   const ssrImg = root.querySelector<HTMLImageElement>('#wr-ssr-img');
   const skeletonEl = root.querySelector<HTMLElement>('#wr-skeleton')!;
   const emptyCopyEl = root.querySelector<HTMLElement>('#wr-empty-copy')!;
@@ -430,7 +443,6 @@ function initWallpaperResizer(): void {
   const swapDimsBtn = root.querySelector<HTMLButtonElement>('#wr-swap-dims')!;
   const customAlertEl = root.querySelector<HTMLElement>('#wr-custom-alert')!;
   const outputSummaryEl = root.querySelector<HTMLElement>('#wr-output-summary')!;
-  const outputRatioEl = root.querySelector<HTMLElement>('#wr-output-ratio')!;
 
   const formatRadios = Array.from(root.querySelectorAll<HTMLInputElement>('input[name="wr-format"]'));
   const downloadBtn = root.querySelector<HTMLButtonElement>('#wr-download-btn')!;
@@ -512,6 +524,7 @@ function initWallpaperResizer(): void {
   let format: ResizerFormat = 'png';
   let pairPreview = false;
   let largerPreview = false;
+  let initialSampleBoot = false;
   let undoSnapshot: { scalePct: number; posXPct: number; posYPct: number } | null = null;
   let lastValidLayout: ResizerLayoutSuccess | null = null;
 
@@ -579,17 +592,21 @@ function initWallpaperResizer(): void {
     stageWrap.classList.toggle('is-unstick', tooTall);
   }
 
+  function syncExpandedClasses(): void {
+    gridEl.classList.toggle('is-stage-expanded', largerPreview);
+    stageWrap.classList.toggle('is-expanded', largerPreview);
+    stageEl.classList.toggle('is-expanded', largerPreview);
+  }
+
   function syncStageInnerBox(): void {
     if (!source) {
-      stageInner.classList.add('is-empty');
-      stageInner.style.width = '';
-      stageInner.style.height = '';
+      outputBox.hidden = true;
+      outputBox.style.width = '';
+      outputBox.style.height = '';
       return;
     }
-    stageInner.classList.remove('is-empty');
-    const pad = 20;
-    const availW = Math.max(40, stageEl.clientWidth - pad);
-    const availH = Math.max(40, stageEl.clientHeight - pad);
+    const availW = Math.max(40, stageInner.clientWidth || stageEl.clientWidth - 20);
+    const availH = Math.max(40, stageInner.clientHeight || stageEl.clientHeight - 20);
     const ratio = targetW / targetH;
     let boxW = availW;
     let boxH = boxW / ratio;
@@ -597,8 +614,8 @@ function initWallpaperResizer(): void {
       boxH = availH;
       boxW = boxH * ratio;
     }
-    stageInner.style.width = `${Math.max(1, Math.floor(boxW))}px`;
-    stageInner.style.height = `${Math.max(1, Math.floor(boxH))}px`;
+    outputBox.style.width = `${Math.max(1, Math.floor(boxW))}px`;
+    outputBox.style.height = `${Math.max(1, Math.floor(boxH))}px`;
   }
 
   function renderSwatches(): void {
@@ -644,11 +661,18 @@ function initWallpaperResizer(): void {
 
     stageWrap.setAttribute('aria-busy', opState === 'loading' || busy ? 'true' : 'false');
 
-    // Source meta & privacy
+    // Source meta & privacy (keep SSR sample copy steady during initial cold boot to guarantee CLS = 0)
     if (!source) {
-      sourceMetaEl.textContent = opState === 'loading' ? 'Loading photo…' : 'Choose a photo or try a sample.';
-      privacyLineEl.textContent = 'Your photo stays in this browser. We never upload it.';
-      stageBadgeEl.hidden = true;
+      if (initialSampleBoot && opState === 'loading' && samples.length > 0) {
+        sourceMetaEl.textContent = `Sample photo · ${samples[0].width} × ${samples[0].height} px`;
+        privacyLineEl.textContent = 'Sample photos load from PrettyScreens.';
+        stageBadgeEl.textContent = 'Sample photo';
+        stageBadgeEl.hidden = false;
+      } else {
+        sourceMetaEl.textContent = opState === 'loading' ? 'Loading photo…' : 'Choose a photo or try a sample.';
+        privacyLineEl.textContent = 'Your photo stays in this browser. We never upload it.';
+        stageBadgeEl.hidden = true;
+      }
       removeBtn.disabled = true;
     } else if (source.kind === 'local') {
       sourceMetaEl.textContent = `Your photo · ${source.orientedW} × ${source.orientedH} px`;
@@ -685,9 +709,8 @@ function initWallpaperResizer(): void {
     customHInput.disabled = busy;
     swapDimsBtn.disabled = busy;
 
-    // Output readout
-    outputSummaryEl.textContent = `Output · ${targetW} × ${targetH} px`;
-    outputRatioEl.textContent = `${formatAspectRatio(targetW, targetH)}${customInvalid ? ' · Preview shows the last valid size.' : ''}`;
+    // Output readout (single text node in block element -> zero horizontal sibling shift, CLS = 0)
+    outputSummaryEl.textContent = `Output · ${targetW} × ${targetH} px · ${formatAspectRatio(targetW, targetH)}${customInvalid ? ' · Preview shows the last valid size.' : ''}`;
     syncBrowseLink();
 
     // Larger preview toggle (especially helpful for ultrawide/32:9, available whenever ratio >= 2.0)
@@ -695,7 +718,7 @@ function initWallpaperResizer(): void {
     largerPreviewBtn.hidden = !isWideOutput;
     if (!isWideOutput && largerPreview) {
       largerPreview = false;
-      stageEl.classList.remove('is-expanded');
+      syncExpandedClasses();
     }
     largerPreviewBtn.textContent = largerPreview ? 'Standard preview' : 'Larger preview';
     largerPreviewBtn.setAttribute('aria-pressed', largerPreview ? 'true' : 'false');
@@ -810,9 +833,11 @@ function initWallpaperResizer(): void {
       sharpnessLinkEl.hidden = true;
     }
 
-    // Accessible figure caption
+    // Accessible figure caption (preserve 2-line SSR sample caption during initial cold boot for CLS = 0)
     if (source && lastValidLayout) {
       figcaptionEl.textContent = `${source.orientedW} × ${source.orientedH} photo on a ${targetW} × ${targetH} screen. ${FILL_LABELS[fillMode]}. ${GUIDE_LABELS[guideMode]}.`;
+    } else if (initialSampleBoot && opState === 'loading' && samples.length > 0) {
+      figcaptionEl.textContent = `${samples[0].width} × ${samples[0].height} photo on a ${targetW} × ${targetH} screen. ${FILL_LABELS[fillMode]}. ${GUIDE_LABELS[guideMode]}.`;
     } else {
       figcaptionEl.textContent = opState === 'loading' ? 'Loading wallpaper preview.' : 'No photo loaded.';
     }
@@ -839,7 +864,7 @@ function initWallpaperResizer(): void {
 
     if (!source) {
       if (ssrImg) ssrImg.hidden = true;
-      previewCanvas.hidden = true;
+      outputBox.hidden = true;
       skeletonEl.hidden = opState !== 'loading';
       emptyCopyEl.hidden = opState === 'loading';
       lastValidLayout = null;
@@ -871,21 +896,20 @@ function initWallpaperResizer(): void {
     setPlacementAlert('');
     lastValidLayout = layoutRes;
 
-    if (ssrImg) ssrImg.hidden = true;
-    skeletonEl.hidden = true;
-    emptyCopyEl.hidden = true;
-    previewCanvas.hidden = false;
-
     syncStageInnerBox();
 
     const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
-    const cssW = Math.max(60, Math.round(stageInner.clientWidth || 320));
-    const cssH = Math.max(60, Math.round(stageInner.clientHeight || 240));
+    const cssW = Math.max(60, Math.round(parseFloat(outputBox.style.width) || stageInner.clientWidth || 320));
+    const cssH = Math.max(60, Math.round(parseFloat(outputBox.style.height) || stageInner.clientHeight || 240));
     const bounded = computeBoundedDimensions(Math.floor(cssW * dpr), Math.floor(cssH * dpr));
 
     const rm = renderMod;
     if (!rm) {
-      void loadRenderMod().then(() => renderPreviewNow());
+      void loadRenderMod()
+        .then(() => renderPreviewNow())
+        .catch(() => {
+          setSourceAlert('This browser couldn’t render that size. Try a smaller screen size.');
+        });
       return;
     }
 
@@ -900,6 +924,12 @@ function initWallpaperResizer(): void {
         analysis: source.analysis,
         fill: { mode: fillMode, blurPct, dimPct, solidColor, matColor },
       });
+
+      // Reveal outputBox only AFTER its exact dimensions & pixels are ready (zero layout shift vs SSR img)
+      if (ssrImg) ssrImg.hidden = true;
+      skeletonEl.hidden = true;
+      emptyCopyEl.hidden = true;
+      outputBox.hidden = false;
 
       if (pairPreview) {
         const pairDims = computeBoundedDimensions(targetW, targetH, 320, 120_000);
@@ -935,6 +965,7 @@ function initWallpaperResizer(): void {
   }
 
   function replaceActiveSource(next: ActiveSource | null): void {
+    initialSampleBoot = false;
     const prev = source;
     source = next;
     if (prev) {
@@ -970,6 +1001,7 @@ function initWallpaperResizer(): void {
   }
 
   function reportSourceError(message: string): void {
+    initialSampleBoot = false;
     const suffix = source ? ' Still showing the previous photo.' : '';
     setSourceAlert(`${message}${suffix}`);
     opState = source ? 'ready' : 'empty';
@@ -994,6 +1026,7 @@ function initWallpaperResizer(): void {
     }
 
     const { myRev } = beginNewLoad();
+    initialSampleBoot = false;
     opState = 'loading';
     syncUiState();
 
@@ -1054,14 +1087,16 @@ function initWallpaperResizer(): void {
   async function loadCatalogEntry(
     entry: { slug: string; title: string; url: string; kind: 'sample' | 'catalog'; usedPreviewFallback?: boolean },
     isStartupBg = false,
+    isInitialDefaultSample = false,
   ): Promise<void> {
     if (opState === 'exporting') return;
     clearAllAlerts();
 
     const { myRev, signal } = beginNewLoad();
+    initialSampleBoot = isInitialDefaultSample;
     opState = 'loading';
     if (isStartupBg && ssrImg) ssrImg.hidden = true;
-    skeletonEl.hidden = !isStartupBg && Boolean(source);
+    skeletonEl.hidden = isInitialDefaultSample || (!isStartupBg && Boolean(source));
     syncUiState();
 
     try {
@@ -1178,6 +1213,7 @@ function initWallpaperResizer(): void {
     }
 
     const { myRev } = beginNewLoad();
+    initialSampleBoot = false;
     opState = 'loading';
     if (ssrImg) ssrImg.hidden = true;
     skeletonEl.hidden = false;
@@ -1657,7 +1693,7 @@ function initWallpaperResizer(): void {
 
   largerPreviewBtn.addEventListener('click', () => {
     largerPreview = !largerPreview;
-    stageEl.classList.toggle('is-expanded', largerPreview);
+    syncExpandedClasses();
     renderPreviewNow();
   });
 
@@ -1875,6 +1911,7 @@ function initWallpaperResizer(): void {
         kind: 'sample',
       },
       false,
+      true,
     );
   } else {
     opState = 'empty';
@@ -1882,4 +1919,11 @@ function initWallpaperResizer(): void {
   }
 }
 
-initWallpaperResizer();
+const bootWallpaperResizer = (): void => {
+  queueMicrotask(() => initWallpaperResizer());
+};
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootWallpaperResizer, { once: true });
+} else {
+  bootWallpaperResizer();
+}

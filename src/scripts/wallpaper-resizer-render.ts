@@ -1,17 +1,79 @@
 import { paintWithFilter } from '../lib/canvas-filter.ts';
 import { computeCoverCrop } from '../lib/lock-screen-math.ts';
-import {
-  clampBlurPct,
-  clampDimPct,
-  computeBoundedDimensions,
-  extractDominantColors,
-  smoothstep,
-  type ResizerFillMode,
-  type ResizerFormat,
-  type ResizerLayoutSuccess,
-  type ResizerMatColor,
+import type {
+  ResizerFillMode,
+  ResizerFormat,
+  ResizerLayoutSuccess,
+  ResizerMatColor,
 } from '../lib/wallpaper-resizer-math.ts';
 import { releaseCanvas } from '../lib/tool-hardening.ts';
+
+// Local pure helpers kept self-contained inside the lazy renderer chunk so Rollup never emits
+// a circular back-import into the wallpaper-resizer entry chunk (which caused cold-start ESM deadlock).
+function clampBlurPct(n: number | undefined): number {
+  if (n === undefined || !Number.isFinite(n)) return 3;
+  return Math.max(0, Math.min(8, Math.round(n * 2) / 2));
+}
+
+function clampDimPct(n: number | undefined): number {
+  if (n === undefined || !Number.isFinite(n)) return 25;
+  return Math.max(0, Math.min(70, Math.round(n / 5) * 5));
+}
+
+function computeBoundedDimensions(
+  w: number,
+  h: number,
+  maxEdge = 1280,
+  maxPixels = 1_000_000,
+): { width: number; height: number } {
+  const sw = Math.max(1, Math.round(w));
+  const sh = Math.max(1, Math.round(h));
+  let scale = 1;
+  const longSide = Math.max(sw, sh);
+  if (longSide > maxEdge) scale = Math.min(scale, maxEdge / longSide);
+  const pixels = sw * sh;
+  if (pixels > maxPixels) scale = Math.min(scale, Math.sqrt(maxPixels / pixels));
+  return {
+    width: Math.max(1, Math.floor(sw * scale)),
+    height: Math.max(1, Math.floor(sh * scale)),
+  };
+}
+
+function smoothstep(t: number): number {
+  const c = t <= 0 ? 0 : t >= 1 ? 1 : t;
+  return c * c * (3 - 2 * c);
+}
+
+function extractDominantColors(rgba: Uint8ClampedArray, maxColors = 5): string[] {
+  const buckets = new Map<number, { count: number; r: number; g: number; b: number }>();
+  for (let i = 0; i + 3 < rgba.length; i += 4) {
+    const r = rgba[i];
+    const g = rgba[i + 1];
+    const b = rgba[i + 2];
+    const key = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
+    const prev = buckets.get(key);
+    if (prev) {
+      prev.count++;
+      prev.r += r;
+      prev.g += g;
+      prev.b += b;
+    } else {
+      buckets.set(key, { count: 1, r, g, b });
+    }
+  }
+  const sorted = [...buckets.entries()].sort((a, b) => b[1].count - a[1].count || a[0] - b[0]);
+  const out: string[] = [];
+  const seen = new Set<string>(['#000000']);
+  const toHex = (n: number) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0').toUpperCase();
+  for (const [, bucket] of sorted) {
+    const hex = `#${toHex(bucket.r / bucket.count)}${toHex(bucket.g / bucket.count)}${toHex(bucket.b / bucket.count)}`;
+    if (seen.has(hex)) continue;
+    seen.add(hex);
+    out.push(hex);
+    if (out.length >= maxColors) break;
+  }
+  return out;
+}
 
 export type DrawableSource = CanvasImageSource & { width: number; height: number };
 
