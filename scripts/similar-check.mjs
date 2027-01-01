@@ -4,6 +4,7 @@
 //   npm run similar                 – list the closest pairs in the whole catalog
 //   npm run similar -- <image|slug> – compare one new image (or slug) with the catalog + local queues;
 //                                     exits with code 1 if it is too close to an existing wallpaper
+import fsSync from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -31,15 +32,83 @@ export const SIMILAR_THRESHOLDS = Object.freeze({
 
 const DEFAULT_PUBLIC_ROOT = path.join(ROOT, 'public');
 const DEFAULT_RETIRED_PATH = path.join(ROOT, 'src', 'data', 'retired.json');
-const DEFAULT_TEAM_ROOT = path.resolve(ROOT, '..', 'prettyscreens-team');
-const DEFAULT_R2_THUMBS_DIR = path.join(DEFAULT_TEAM_ROOT, 'r2-thumbs');
-const DEFAULT_CACHE_PATH = path.join(DEFAULT_TEAM_ROOT, 'panel-akceptacji', '.thumb-cache', 'qa-sig-cache-v2.json');
+const TEAM_SENTINELS = Object.freeze(['r2-thumbs', 'do-akceptacji', 'inbox-tapety', 'odrzucone', 'scripts']);
+const DISABLE_TEAM_RE = /^(0|false|none|off)$/i;
 
-export const DEFAULT_LOCAL_QUEUE_DIRS = Object.freeze([
-  { dir: path.join(DEFAULT_TEAM_ROOT, 'do-akceptacji'), source: 'pending' },
-  { dir: path.join(DEFAULT_TEAM_ROOT, 'inbox-tapety'), source: 'inbox' },
-  { dir: path.join(DEFAULT_TEAM_ROOT, 'odrzucone'), source: 'rejected' },
-]);
+/**
+ * Checks whether a candidate path is a real `prettyscreens-team` directory
+ * (directory exists and contains at least one expected sentinel subfolder).
+ * @param {string|null|undefined} candidate
+ */
+export function isValidTeamRoot(candidate) {
+  if (!candidate) return false;
+  try {
+    if (!fsSync.statSync(candidate).isDirectory()) return false;
+    return TEAM_SENTINELS.some((name) => fsSync.existsSync(path.join(candidate, name)));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Resolves the local `prettyscreens-team` directory cleanly across:
+ *   - main repo:   Shared/Studio-WWW/PrettyScreens/site             (depth 3 -> Shared/prettyscreens-team)
+ *   - worktrees:   Shared/Studio-WWW/PrettyScreens/<task>/site      (depth 4 -> Shared/prettyscreens-team)
+ *   - flat layout: <parent>/site + <parent>/prettyscreens-team      (depth 1)
+ *   - CI / GitHub: not present -> returns null cleanly (no error, no dir creation)
+ * @param {{ startDir?: string, env?: NodeJS.ProcessEnv, maxDepth?: number }} [opts]
+ */
+export function resolveTeamRoot({ startDir = ROOT, env = process.env, maxDepth = 5 } = {}) {
+  const envRaw = env?.PRETTYSCREENS_TEAM_DIR;
+  if (typeof envRaw === 'string') {
+    const trimmed = envRaw.trim();
+    if (!trimmed || DISABLE_TEAM_RE.test(trimmed)) return null;
+    const resolved = path.resolve(trimmed);
+    return isValidTeamRoot(resolved) ? resolved : null;
+  }
+
+  let cur = path.resolve(startDir);
+  for (let depth = 1; depth <= maxDepth; depth++) {
+    const parent = path.dirname(cur);
+    if (parent === cur) break;
+    const candidate = path.join(parent, 'prettyscreens-team');
+    if (isValidTeamRoot(candidate)) return candidate;
+    cur = parent;
+  }
+  return null;
+}
+
+/**
+ * Returns local team queue folders for similarity deduplication.
+ * @param {string|null|undefined} teamRoot
+ */
+export function getLocalQueueDirs(teamRoot) {
+  if (!teamRoot) return [];
+  return [
+    { dir: path.join(teamRoot, 'do-akceptacji'), source: 'pending' },
+    { dir: path.join(teamRoot, 'inbox-tapety'), source: 'inbox' },
+    { dir: path.join(teamRoot, 'odrzucone'), source: 'rejected' },
+  ];
+}
+
+/**
+ * Resolves default signature cache file inside an existing team cache directory (never creates dirs in CI).
+ * @param {string|null|undefined} teamRoot
+ */
+export function resolveDefaultCachePath(teamRoot) {
+  if (!teamRoot) return null;
+  const panelCacheDir = path.join(teamRoot, 'panel-akceptacji', '.thumb-cache');
+  if (fsSync.existsSync(panelCacheDir)) {
+    return path.join(panelCacheDir, 'qa-sig-cache-v2.json');
+  }
+  const scriptsCacheDir = path.join(teamRoot, 'scripts', '.cache');
+  if (fsSync.existsSync(scriptsCacheDir)) {
+    return path.join(scriptsCacheDir, 'qa-sig-cache-v2.json');
+  }
+  return null;
+}
+
+export const DEFAULT_LOCAL_QUEUE_DIRS = Object.freeze(getLocalQueueDirs(resolveTeamRoot()));
 
 const GENERIC_SLUG_TOKENS = new Set([
   '4k', '8k', 'uhd', 'qhd', 'hd', 'phone', 'desktop', 'mobile', 'lockscreen', 'screen',
@@ -318,15 +387,20 @@ export async function loadCatalogSignatures(opts = {}) {
   const customContentDir = Boolean(opts.contentDir);
   const contentDir = opts.contentDir || CONTENT_DIR;
   const publicRoot = opts.publicRoot || DEFAULT_PUBLIC_ROOT;
-  const r2ThumbsDir = opts.r2ThumbsDir || process.env.R2_THUMBS_DIR || DEFAULT_R2_THUMBS_DIR;
+  const teamRoot = opts.teamRoot !== undefined ? opts.teamRoot : resolveTeamRoot();
+  const r2ThumbsDir =
+    opts.r2ThumbsDir !== undefined
+      ? opts.r2ThumbsDir
+      : process.env.R2_THUMBS_DIR || (teamRoot ? path.join(teamRoot, 'r2-thumbs') : null);
   const retiredPath = opts.retiredPath || DEFAULT_RETIRED_PATH;
   const includeRetired = Boolean(opts.includeRetired);
   const includeLocalFolders =
     opts.includeLocalFolders !== undefined
       ? Boolean(opts.includeLocalFolders)
       : !customContentDir || Boolean(opts.extraDirs);
-  const extraDirs = opts.extraDirs ?? (includeLocalFolders ? DEFAULT_LOCAL_QUEUE_DIRS : []);
-  const cachePath = opts.cachePath !== undefined ? opts.cachePath : customContentDir ? null : DEFAULT_CACHE_PATH;
+  const extraDirs = opts.extraDirs ?? (includeLocalFolders ? getLocalQueueDirs(teamRoot) : []);
+  const cachePath =
+    opts.cachePath !== undefined ? opts.cachePath : customContentDir ? null : resolveDefaultCachePath(teamRoot);
   const concurrency = Math.max(1, opts.concurrency || 16);
 
   const retiredSet = includeRetired ? new Set() : await loadRetiredSet(retiredPath);
@@ -444,6 +518,7 @@ export async function checkSimilarity(input, opts = {}) {
     (await loadCatalogSignatures({
       contentDir: opts.contentDir,
       publicRoot: opts.publicRoot,
+      teamRoot: opts.teamRoot,
       r2ThumbsDir: opts.r2ThumbsDir,
       retiredPath: opts.retiredPath,
       includeRetired: opts.includeRetired,
@@ -578,6 +653,7 @@ export async function checkSimilarity(input, opts = {}) {
     status,
     limit,
     tooSimilar,
+    catalogSize: items.length,
     closest,
     matches: ranked,
     signature: candidateSig,

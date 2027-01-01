@@ -328,7 +328,10 @@ test('inspectWallpaperFile and CLI work on folder + return non-zero exit code on
     assert.equal(amoledRes.colorFamily, 'black');
 
     // CLI check on good-only files -> exit 0 + valid JSON
-    const { stdout } = await execFileAsync(process.execPath, ['scripts/qa-wallpaper.mjs', goodPath, amoledPath, '--json']);
+    const isolatedEnv = { ...process.env, PRETTYSCREENS_TEAM_DIR: 'none' };
+    const { stdout } = await execFileAsync(process.execPath, ['scripts/qa-wallpaper.mjs', goodPath, amoledPath, '--json'], {
+      env: isolatedEnv,
+    });
     const parsed = JSON.parse(stdout);
     assert.equal(parsed.results.length, 2);
     assert.ok(parsed.results.every((r) => r.status === 'PASS'));
@@ -341,7 +344,7 @@ test('inspectWallpaperFile and CLI work on folder + return non-zero exit code on
     let failedExit = 0;
     let folderOut = '';
     try {
-      await execFileAsync(process.execPath, ['scripts/qa-wallpaper.mjs', tmpDir]);
+      await execFileAsync(process.execPath, ['scripts/qa-wallpaper.mjs', tmpDir], { env: isolatedEnv });
     } catch (err) {
       failedExit = err.code;
       folderOut = err.stdout || '';
@@ -399,7 +402,7 @@ test('qa-wallpaper --check-similar and assertWallpaperQuality block duplicate im
     let dupOut = '';
     try {
       await execFileAsync(process.execPath, ['scripts/qa-wallpaper.mjs', uniquePath, '--check-similar'], {
-        env: { ...process.env, R2_THUMBS_DIR: tmpR2Thumbs },
+        env: { ...process.env, PRETTYSCREENS_TEAM_DIR: 'none', R2_THUMBS_DIR: tmpR2Thumbs },
       });
     } catch (err) {
       dupCode = err.code;
@@ -418,7 +421,7 @@ test('process-image.mjs hard-rejects weak, blurred, flat, bordered, and duplicat
   const runProc = async (args, extraEnv = undefined) => {
     try {
       const res = await execFileAsync(process.execPath, ['scripts/process-image.mjs', ...args], {
-        env: extraEnv ? { ...process.env, ...extraEnv } : process.env,
+        env: { ...process.env, PRETTYSCREENS_TEAM_DIR: 'none', ...(extraEnv || {}) },
       });
       return { code: 0, stdout: res.stdout, stderr: res.stderr };
     } catch (err) {

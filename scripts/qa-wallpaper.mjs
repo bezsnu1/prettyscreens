@@ -103,6 +103,22 @@ export const THRESHOLDS = Object.freeze({
     singleBarCovMinPct: 95.0, // and razor-straight across >=95% of the edge on k=band+1
     singleBarStepMin: 28.0,
   },
+  // Thin 1-5px edge artifacts (Gemini 1px bright edge / Real-ESRGAN 3px amplified strip / thin dark seam)
+  // Evaluated at 100% native resolution on all 4 edges (top, bottom, left, right).
+  edgeArtifacts: {
+    depthPx: 40,          // strip depth sampled inward from each edge
+    edgeTransitions: 5,   // transitions d <-> d+1 for d = 0..4 (covers outermost 0..5 px)
+    innerStart: 6,        // inner baseline zone d = 6..39 px (transitions 6<->7 .. 38<->39)
+    baseFloor: 0.2,       // minimum denominator for jump/baseStep ratio on ultra-smooth gradients
+    failJump: 2.5,        // |delta luma| >= 2.5 (on 0..255 scale) -> FAIL (with ratio & quarters)
+    failRatio: 3.0,       // |delta luma| / max(baseFloor, baseStep) >= 3.0 -> FAIL
+    warnJump: 1.5,        // 1.5..2.5 borderline edge jump -> WARN
+    warnRatio: 3.0,       // borderline ratio >= 3.0 -> WARN
+    minQuarters: 3,       // edge jump must appear consistently in >= 3 of 4 equal quarters (Q1..Q4)
+    quarterMinShare: 0.2, // quarter jump >= max(quarterMinAbs, absJump * 0.20)
+    quarterMinAbs: 0.6,   // absolute luma floor inside each agreeing quarter
+    quarterMinRatio: 1.8, // quarter jump / max(baseFloor, quarterBaseStep) >= 1.8
+  },
   // Minimum non-standard fallback sizes (WARN instead of FAIL)
   minLandscape: { width: 2560, height: 1080 },
   minPortrait: { width: 1080, height: 1920 },
@@ -768,6 +784,173 @@ export function analyzeBorders(rgb, width, height) {
 }
 
 /**
+ * Detects thin 1-5px bright or dark edge artifacts across all 4 edges at 100% native resolution.
+ * Reuses the already-decoded grayscale buffer from inspectWallpaperFile (0 extra Sharp decodes).
+ * Compares outer transitions (0..5px) against the max baseline step in the inner 6..39px strip
+ * and requires consistent same-sign agreement across at least 3 of 4 equal edge quarters (Q1..Q4).
+ * @param {Uint8Array|Buffer} grayBuf
+ * @param {number} width
+ * @param {number} height
+ * @param {Partial<typeof THRESHOLDS.edgeArtifacts>} [opts]
+ */
+export function analyzeEdgeArtifacts(grayBuf, width, height, opts = {}) {
+  const cfg = { ...THRESHOLDS.edgeArtifacts, ...opts };
+  const depth = cfg.depthPx;
+  if (!Number.isFinite(width) || !Number.isFinite(height) || Math.min(width, height) < depth * 2 + 8) {
+    return { status: 'PASS', worstSide: null, detectedSides: [], sides: {}, reason: null };
+  }
+
+  const scanSide = (side) => {
+    const isH = side === 'top' || side === 'bottom';
+    const len = isH ? width : height;
+    const qSize = Math.floor(len / 4);
+    const qBounds = [
+      [0, qSize],
+      [qSize, qSize * 2],
+      [qSize * 2, qSize * 3],
+      [qSize * 3, len],
+    ];
+
+    const full = new Float64Array(depth);
+    const q = [
+      new Float64Array(depth),
+      new Float64Array(depth),
+      new Float64Array(depth),
+      new Float64Array(depth),
+    ];
+
+    for (let d = 0; d < depth; d++) {
+      let totalSum = 0;
+      if (isH) {
+        const rowOff = (side === 'top' ? d : height - 1 - d) * width;
+        for (let qi = 0; qi < 4; qi++) {
+          const [start, end] = qBounds[qi];
+          let qSum = 0;
+          for (let j = start; j < end; j++) {
+            qSum += grayBuf[rowOff + j];
+          }
+          q[qi][d] = qSum / Math.max(1, end - start);
+          totalSum += qSum;
+        }
+      } else {
+        const col = side === 'left' ? d : width - 1 - d;
+        for (let qi = 0; qi < 4; qi++) {
+          const [start, end] = qBounds[qi];
+          let qSum = 0;
+          for (let j = start; j < end; j++) {
+            qSum += grayBuf[j * width + col];
+          }
+          q[qi][d] = qSum / Math.max(1, end - start);
+          totalSum += qSum;
+        }
+      }
+      full[d] = totalSum / Math.max(1, len);
+    }
+
+    let baseStep = 0;
+    const qBaseStep = [0, 0, 0, 0];
+    for (let d = cfg.innerStart + 1; d < depth; d++) {
+      const step = Math.abs(full[d] - full[d - 1]);
+      if (step > baseStep) baseStep = step;
+      for (let qi = 0; qi < 4; qi++) {
+        const qs = Math.abs(q[qi][d] - q[qi][d - 1]);
+        if (qs > qBaseStep[qi]) qBaseStep[qi] = qs;
+      }
+    }
+
+    const baseDenom = Math.max(cfg.baseFloor, baseStep);
+    let best = null;
+
+    for (let d = 0; d < cfg.edgeTransitions; d++) {
+      const diff = full[d] - full[d + 1];
+      const absJump = Math.abs(diff);
+      const sign = diff >= 0 ? 1 : -1;
+      const ratio = absJump / baseDenom;
+
+      const ddMin = Math.max(0, d - 1);
+      const ddMax = Math.min(cfg.edgeTransitions - 1, d + 1);
+      let quartersAgree = 0;
+      const quarterJumps = [];
+
+      for (let qi = 0; qi < 4; qi++) {
+        let bestQ = 0;
+        for (let dd = ddMin; dd <= ddMax; dd++) {
+          const qv = (q[qi][dd] - q[qi][dd + 1]) * sign;
+          if (qv > bestQ) bestQ = qv;
+        }
+        quarterJumps.push(+bestQ.toFixed(2));
+        const qRatio = bestQ / Math.max(cfg.baseFloor, qBaseStep[qi]);
+        if (
+          bestQ >= Math.max(cfg.quarterMinAbs, absJump * cfg.quarterMinShare) &&
+          qRatio >= cfg.quarterMinRatio
+        ) {
+          quartersAgree++;
+        }
+      }
+
+      let status = 'PASS';
+      if (absJump >= cfg.failJump && ratio >= cfg.failRatio && quartersAgree >= cfg.minQuarters) {
+        status = 'FAIL';
+      } else if (absJump >= cfg.warnJump && ratio >= cfg.warnRatio && quartersAgree >= cfg.minQuarters) {
+        status = 'WARN';
+      }
+
+      const cand = { d, diff, absJump, ratio, quartersAgree, quarterJumps, status };
+      if (
+        !best ||
+        STATUS_RANK[cand.status] > STATUS_RANK[best.status] ||
+        (STATUS_RANK[cand.status] === STATUS_RANK[best.status] &&
+          (cand.quartersAgree > best.quartersAgree ||
+            (cand.quartersAgree === best.quartersAgree && cand.absJump > best.absJump)))
+      ) {
+        best = cand;
+      }
+    }
+
+    return {
+      side,
+      status: best.status,
+      jump: +best.diff.toFixed(2),
+      absJump: +best.absJump.toFixed(2),
+      direction: best.diff >= 0 ? 'bright' : 'dark',
+      baseStep: +baseStep.toFixed(2),
+      ratio: +best.ratio.toFixed(2),
+      peakOffset: best.d,
+      quartersAgree: best.quartersAgree,
+      quarterJumps: best.quarterJumps,
+      outer6: Array.from({ length: Math.min(6, depth) }, (_, k) => +full[k].toFixed(2)),
+    };
+  };
+
+  const sides = {
+    top: scanSide('top'),
+    bottom: scanSide('bottom'),
+    left: scanSide('left'),
+    right: scanSide('right'),
+  };
+
+  const status = worstStatus(sides.top.status, sides.bottom.status, sides.left.status, sides.right.status);
+  const detectedList = Object.values(sides)
+    .filter((s) => s.status !== 'PASS')
+    .sort((a, b) => STATUS_RANK[b.status] - STATUS_RANK[a.status] || b.absJump - a.absJump);
+  const detectedSides = detectedList.map((s) => s.side);
+  const worstSide = detectedSides[0] || null;
+
+  let reason = null;
+  if (detectedList.length > 0) {
+    const desc = detectedList
+      .map((s) => {
+        const signed = `${s.jump >= 0 ? '+' : ''}${s.jump.toFixed(2)}`;
+        return `${s.side} (${s.direction} ${signed} luma at ${s.peakOffset}px, ${s.ratio.toFixed(2)}x base, ${s.quartersAgree}/4 quarters)`;
+      })
+      .join('; ');
+    reason = `thin edge artifact on ${desc}`;
+  }
+
+  return { status, worstSide, detectedSides, sides, reason };
+}
+
+/**
  * Evaluates a single image buffer or file path through all PrettyScreens 2.0 QA gates.
  * @param {string|Buffer} input
  * @param {{
@@ -796,6 +979,7 @@ export async function inspectWallpaperFile(input, options = {}) {
 
   const dimensions = classifyDimensions(nativeInfo.width, nativeInfo.height);
   const sharpness = analyzeSharpness(grayBuf, nativeInfo.width, nativeInfo.height);
+  const edgeArtifacts = analyzeEdgeArtifacts(grayBuf, nativeInfo.width, nativeInfo.height);
 
   // Normalized max-512px sRGB decode for AMOLED black %, UI zone calmness, tonal depth, colour slop & borders
   const { data: smallRgb, info: smallInfo } = await sharp(input, { limitInputPixels: 300_000_000 })
@@ -825,6 +1009,7 @@ export async function inspectWallpaperFile(input, options = {}) {
       catalog: options.similarityCatalog,
       contentDir: options.contentDir,
       publicRoot: options.publicRoot,
+      teamRoot: options.teamRoot,
       r2ThumbsDir: options.r2ThumbsDir,
       retiredPath: options.retiredPath,
       includeRetired: options.includeRetired,
@@ -842,6 +1027,7 @@ export async function inspectWallpaperFile(input, options = {}) {
     tonal.reason,
     colorQuality.reason,
     borders.reason,
+    edgeArtifacts.reason,
     similarity?.reason,
   ].filter(Boolean);
   let colorStatus = 'PASS';
@@ -858,6 +1044,7 @@ export async function inspectWallpaperFile(input, options = {}) {
     tonal.status,
     colorQuality.status,
     borders.status,
+    edgeArtifacts.status,
     colorStatus,
     similarity?.status || 'PASS',
   );
@@ -873,6 +1060,7 @@ export async function inspectWallpaperFile(input, options = {}) {
     tonal,
     colorQuality,
     borders,
+    edgeArtifacts,
     similarity,
     colorFamily: color,
     reasons,
@@ -943,10 +1131,27 @@ export function formatReport(results) {
     const zoneTag = r.zone.zone === 'clock-top-34%' ? `Clock34:g${r.zone.edgeGrad}/e${r.zone.strongEdgePct}%` : `Left25:g${r.zone.edgeGrad}/e${r.zone.strongEdgePct}%`;
     const tonalStr = r.tonal ? `Dyn:${r.tonal.range96}/s${r.tonal.std}` : null;
     const amoledStr = `AMOLED:${r.amoled.trueBlackPct}%${r.amoled.required ? '*' : ''}`;
+    let edgeStr = null;
+    if (r.edgeArtifacts) {
+      if (r.edgeArtifacts.status === 'PASS') {
+        edgeStr = 'Edge:ok';
+      } else if (r.edgeArtifacts.detectedSides?.length) {
+        const detail = r.edgeArtifacts.detectedSides
+          .map((side) => {
+            const s = r.edgeArtifacts.sides?.[side];
+            const signed = s ? `${s.jump >= 0 ? '+' : ''}${s.jump.toFixed(2)}` : '';
+            return `${side}${signed}`;
+          })
+          .join(',');
+        edgeStr = `Edge:${r.edgeArtifacts.status}(${detail})`;
+      } else {
+        edgeStr = `Edge:${r.edgeArtifacts.status}`;
+      }
+    }
     const simStr = r.similarity ? `Sim:${r.similarity.closest ? r.similarity.closest.distance.toFixed(3) : 'n/a'}` : null;
     const colorStr = `Color:${r.colorFamily}`;
     const reasonStr = r.reasons.length ? ` | ${r.reasons.join('; ')}` : '';
-    const parts = [dim, sharpStr, zoneTag, tonalStr, amoledStr, simStr, colorStr].filter(Boolean);
+    const parts = [dim, sharpStr, zoneTag, tonalStr, amoledStr, edgeStr, simStr, colorStr].filter(Boolean);
     lines.push(`[${tag}] ${r.name} | ${parts.join(' | ')}${reasonStr}`);
   }
   const pass = results.filter((r) => r.status === 'PASS').length;
@@ -1051,6 +1256,11 @@ async function runCli(argv) {
   }
 
   const similarityCatalog = checkSimilar ? await loadCatalogSignatures() : null;
+  if (checkSimilar && similarityCatalog.length === 0) {
+    console.error(
+      '⚠ Similarity catalog is empty (0 signatures loaded); Sim will report n/a. Set PRETTYSCREENS_TEAM_DIR or R2_THUMBS_DIR if needed.',
+    );
+  }
 
   const results = [];
   for (const file of files) {
@@ -1077,6 +1287,7 @@ async function runCli(argv) {
         tonal: { status: 'FAIL', range96: 0, range99: 0, std: 0, meanLuma: 0, trueBlackPct: 0, reason: null },
         colorQuality: { status: 'FAIL', neonSlopPct: 0, extSatPct: 0, meanSat: 0, channelClipPct: 0, clipHiPct: 0, clipLoPct: 0, reason: null },
         borders: { status: 'FAIL', kind: 'none', detectedSides: [], hasLetterbox: false, hasPillarbox: false, hasFullFrame: false, sides: {}, reason: null },
+        edgeArtifacts: { status: 'FAIL', worstSide: null, detectedSides: [], sides: {}, reason: null },
         similarity: null,
         colorFamily: 'unknown',
         reasons: [`failed to read image: ${err.message}`],
