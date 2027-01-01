@@ -43,6 +43,7 @@ body:has(.feed-shell) main.wrap {
   --ds-rail: #28292d;
   --ds-line: #343539;
   --ds-focus: #81baff;
+  --feed-top-reserve: max(76px, 3.5rem);
   --rail-r: 12px;
   --rail-w: min(45vw, max(96px, 5.2rem));
   position: fixed;
@@ -512,7 +513,13 @@ html[data-theme='light'] body:has(.feed-shell) .mobile-tabbar .tabbar-make-dot {
   right: 0;
   bottom: 0;
   z-index: 3;
-  padding: 3.4rem calc(var(--rail-r) + var(--rail-w) + 12px) clamp(14px, 2.5vh, 26px) clamp(12px, 2.8vw, 30px);
+  box-sizing: border-box;
+  max-height: calc(100% - var(--feed-top-reserve) - env(safe-area-inset-top, 0px));
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: clamp(16px, 4vh, 38px) calc(var(--rail-r) + var(--rail-w) + 12px) clamp(14px, 2.5vh, 26px) clamp(12px, 2.8vw, 30px);
   background: linear-gradient(to top, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.36) 56%, transparent 100%);
   display: flex;
   flex-direction: column;
@@ -521,6 +528,31 @@ html[data-theme='light'] body:has(.feed-shell) .mobile-tabbar .tabbar-make-dot {
   pointer-events: none;
   overflow-wrap: anywhere;
   transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.feed-meta::-webkit-scrollbar,
+.feed-tags-row::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  .feed-meta .feed-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+  .feed-meta .feed-tags-row {
+    max-width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .feed-meta .feed-tag-chip,
+  .feed-meta .feed-pal-dots {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
 }
 
 @media (min-width: 821px) {
@@ -615,9 +647,10 @@ html[data-theme='light'] body:has(.feed-shell) .mobile-tabbar .tabbar-make-dot {
   right: var(--rail-r);
   bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   z-index: 4;
+  box-sizing: border-box;
   width: var(--rail-w);
   max-width: 45vw;
-  max-height: calc(100% - 76px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  max-height: calc(100% - var(--feed-top-reserve) - env(safe-area-inset-top, 0px) - 14px - env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
@@ -637,6 +670,7 @@ html[data-theme='light'] body:has(.feed-shell) .mobile-tabbar .tabbar-make-dot {
 @media (min-width: 821px) {
   .feed-rail {
     bottom: 28px;
+    max-height: calc(100% - var(--feed-top-reserve) - env(safe-area-inset-top, 0px) - 28px);
     gap: 8px;
   }
 }
@@ -649,6 +683,7 @@ html[data-theme='light'] body:has(.feed-shell) .mobile-tabbar .tabbar-make-dot {
 
 .feed-act {
   position: relative;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;

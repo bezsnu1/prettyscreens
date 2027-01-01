@@ -208,3 +208,28 @@ test('PS-14 isolation: adapter uses addEventListener(close), lazy live-setup, no
   assert.match(searchTs, /Screen preview for /);
   assert.match(searchTs, /aria-description="Live Setup Preview"/);
 });
+
+test('PS-14 QA R1 CSS regressions: Discover rail does not compress items, reserves scaling top space, and Search hides eye <= 640px', () => {
+  const discoverCss = fs.readFileSync(path.resolve('src/styles/discover.css'), 'utf8');
+  const searchCss = fs.readFileSync(path.resolve('src/styles/search.css'), 'utf8');
+
+  // P1: .feed-act must never shrink inside scrollable .feed-rail
+  const feedActBlock = discoverCss.match(/\.feed-act\s*\{([^}]*)\}/);
+  assert.ok(feedActBlock, 'expected .feed-act rule in discover.css');
+  assert.match(feedActBlock[1], /\bflex\s*:\s*0\s+0\s+auto\b|\bflex-shrink\s*:\s*0\b/);
+
+  // P1: scaling top reserve for both .feed-rail and .feed-meta so 200% text never collides with .feed-top
+  assert.match(discoverCss, /--feed-top-reserve\s*:\s*max\(76px,\s*3\.5rem\)/);
+  const feedRailBlock = discoverCss.match(/\.feed-rail\s*\{([^}]*)\}/);
+  assert.ok(feedRailBlock, 'expected .feed-rail rule in discover.css');
+  assert.match(feedRailBlock[1], /max-height\s*:\s*calc\(100%\s*-\s*var\(--feed-top-reserve\)/);
+  const feedMetaBlock = discoverCss.match(/\.feed-meta\s*\{([^}]*)\}/);
+  assert.ok(feedMetaBlock, 'expected .feed-meta rule in discover.css');
+  assert.match(feedMetaBlock[1], /max-height\s*:\s*calc\(100%\s*-\s*var\(--feed-top-reserve\)/);
+
+  // P2: narrow /search/ cards (<= 640px) hide desktop eye button even on fine-pointer emulation
+  assert.match(
+    searchCss,
+    /@media\s*\(hover:\s*none\)\s*,\s*\(max-width:\s*640px\)\s*\{\s*\.search-stage\s+\.card\.search-card\s*>\s*\.card-preview-btn\s*\{\s*display:\s*none;\s*\}\s*\}/,
+  );
+});

@@ -659,7 +659,7 @@ main:has(#search-results) {
   box-shadow: 0 0 0 5px #141416;
 }
 
-@media (hover: none) {
+@media (hover: none), (max-width: 640px) {
   .search-stage .card.search-card > .card-preview-btn {
     display: none;
   }
