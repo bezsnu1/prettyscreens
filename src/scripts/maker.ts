@@ -328,7 +328,7 @@ function init(app: HTMLElement) {
     }
     if (!full && my !== token) return;
     if (!full && isPreviewCanvas) canvas.style.background = '';
-    if(extension?.active()) await extension.ready();
+    if(extension?.active()) await extension.ready(`${s.text || ''} ${s.author || ''}`);
     if(!full && (my!==token||extension&&epoch!==actionEpoch))return;
     const res = await renderCanvas({
       layer:extension?.active()?extension.paint:undefined,

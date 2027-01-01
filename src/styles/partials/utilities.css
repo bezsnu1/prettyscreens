@@ -37,8 +37,8 @@ details[open] > :not(summary) {
   }
 
   .header-inner {
-    height: 56px;
-    gap: 0.45rem;
+    min-height: 56px;
+    gap: 0.35rem 0.45rem;
   }
 
   .logo {

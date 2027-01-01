@@ -110,13 +110,30 @@ const POLISH = new Map(Object.entries({
 }));
 
 /**
+ * Fold Latin diacritics and ligatures into plain ASCII before tokenizing, so non-ASCII letters
+ * (e.g. Polish ą ć ę ł ń ó ś ź ż, German ß, Nordic ø/æ, French œ) stay whole words.
+ * @param {string} str
+ */
+export function foldDiacritics(str) {
+  return String(str || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ł/g, 'l')
+    .replace(/ß/g, 'ss')
+    .replace(/đ/g, 'd')
+    .replace(/ø/g, 'o')
+    .replace(/æ/g, 'ae')
+    .replace(/œ/g, 'oe');
+}
+
+/**
  * Normalize a user search query: expand device/resolution model phrases and strip generic stop-words.
  * Returns empty string when only stop-words were entered (so the full gallery shows instead of 0 matches).
  * @param {string} rawQuery
  */
 export function normalizeSearchQuery(rawQuery) {
-  let q = String(rawQuery || '')
-    .toLowerCase()
+  let q = foldDiacritics(rawQuery)
     .replace(/["“”‘’'`]/g, ' ')
     .replace(/(\d{3,5})\s*[×x*]\s*(\d{3,5})/g, '$1x$2')
     .replace(/#/g, ' ')
@@ -124,7 +141,7 @@ export function normalizeSearchQuery(rawQuery) {
     .replace(/\s+/g, ' ')
     .trim();
   if (!q) return '';
-  q = q.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l')
+  q = q
     .replace(/\b(?:na|dla)\s+(?=telefon|komputer|pulpit|iphone|android|dwa|trzy|pc)/g, '')
     .split(' ').map(word => POLISH.get(word) ?? word).filter(Boolean).join(' ');
   for (const [re, replacement] of PHRASE_ALIASES) {
@@ -412,7 +429,7 @@ const hasPhrase = (/** @type {string} */ text, /** @type {string} */ phrase) => 
 
 /** @param {string} rawQuery @returns {{ label: string, href: string } | null} the page that answers this search, if it is not /search/ */
 export function relatedLink(rawQuery) {
-  const q = String(rawQuery || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const q = foldDiacritics(rawQuery).replace(/[^a-z0-9]+/g, ' ').trim();
   const hit = RELATED_LINKS.find((l) => l.words.split('|').some((w) => hasPhrase(q, w)));
   return hit ? { label: hit.label, href: hit.href } : null;
 }
@@ -953,7 +970,7 @@ export function filterAndRank(preparedItems, state = {}) {
 export function runSearchQuery(bundle, state) {
   const base = { ...state, known: bundle.known };
   const ranked = filterAndRank(bundle.items, base);
-  const query = String(state.query || '').trim().toLowerCase().replace(/[,;!?()]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const query = foldDiacritics(state.query).replace(/[,;!?()]+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!query || ranked.items.length) return { ranked, corrected: '' };
   const fixed = query
     .split(/\s+/)
@@ -980,7 +997,7 @@ export function closestSearches(bundle, state, limit = 4) {
   const run = (/** @type {string} */ query, /** @type {SearchFilterState} */ base = state) =>
     filterAndRank(bundle.items, { ...base, query, known: bundle.known }).items;
   const open = { sort: state.sort, prefer: state.prefer };
-  const raw = String(state.query || '').toLowerCase().replace(/[^a-z0-9:.-]+/g, ' ').trim();
+  const raw = foldDiacritics(state.query).replace(/[^a-z0-9:.-]+/g, ' ').trim();
   const withoutFilters = bundle.words
     ? runSearchQuery({ items: bundle.items, known: bundle.known, words: bundle.words }, { ...open, query: raw }).ranked.items.length
     : run(raw, open).length;
@@ -1139,7 +1156,7 @@ export function closestNote(option) {
  * @returns {VocabEntry[]}
  */
 export function matchAutocomplete(vocab, rawQuery, limit = 8) {
-  const q = String(rawQuery || '').trim().toLowerCase();
+  const q = foldDiacritics(rawQuery).trim();
   if (!q || !vocab.length) return [];
   /** @type {VocabEntry[]} */
   const prefix = [];

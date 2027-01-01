@@ -2138,7 +2138,7 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
     seoDescription: (n) =>
       `${n} free Steam Deck wallpapers picked by hand for a 7-inch screen: one clear subject and nothing important cut off. For LCD and OLED, no sign-up.`,
     intro:
-      'A picture that looks great on a big monitor can turn to mush on a Steam Deck. The screen is only about 6 inches wide, so thin lines and tiny details disappear. We picked these wallpapers by hand for that size: a subject you can recognize at a glance and nothing important cut off at the sides. Most also leave a calm area for icons. They show in Desktop Mode.',
+      'A picture that looks great on a big monitor can turn to mush on a Steam Deck\'s native 1280×800 (16:10) display. Because the screen is only about 6 inches wide, thin lines and tiny details disappear. We picked these wallpapers by hand for that size: a subject you can recognize at a glance, with a calm area for icons. On each wallpaper page, the dedicated 1280×800 Steam Deck download fits 16:10 cleanly without extra cropping, while a full 3840×2160 (16:9) file trims lightly at the sides (about 5% per side) with nothing important cut off. They show in Desktop Mode.',
     tipsHeading: 'How to choose a wallpaper for a 7-inch screen',
     tipsLead:
       'Judge it small: shrink the preview to about 6 inches wide, and if you cannot name the subject at a glance, skip it. Mind the sides: the Steam Deck size on our wallpaper pages is already cropped to fit. If you use a full 16:9 picture instead, about 5% disappears on the left and 5% on the right. Match your model: choose deep blacks for OLED, and brighter or more colorful pictures for LCD, where black can look dark gray.',

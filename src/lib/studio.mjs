@@ -4,10 +4,11 @@ export function chars(t) {
     ? Array.from(new Intl.Segmenter().segment(t), (s) => s.segment)
     : t.match(/\P{M}\p{M}*|\p{M}+/gu) || [];
 }
-export async function fonts() {
+export async function fonts(sample = 'A') {
+  const text = `${sample || ''} A`;
   await Promise.allSettled(
     ['400 32px "Instrument Serif"', ...[550, 600, 650, 750, 850].map((w) => w + ' 32px "Inter Variable"')].map(
-      (f) => document.fonts.load(f),
+      (f) => document.fonts.load(f, text),
     ),
   );
   await document.fonts.ready;

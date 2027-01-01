@@ -336,6 +336,8 @@ const pageTitle = buildWallpaperPageTitle(d);
         <p class="wp-guide muted">
           {d.orientation === 'portrait' ? (
             <>Setting it up? <a href="/guides/iphone/">iPhone guide</a> · <a href="/guides/wallpaper-zoomed-or-cropped/">Fix crop</a> · <a href="/guides/lock-vs-home-screen/">Lock vs Home</a></>
+          ) : d.width / d.height >= 2.85 ? (
+            <>Setting it up? <a href="/guides/dual-monitor/">Dual monitor guide</a> · <a href="/guides/macos-dual-monitor-span-wallpaper-fix/">macOS span fix</a> · <a href="/guides/best-4k-monitor-settings/">4K settings</a></>
           ) : (
             <>Setting it up? <a href="/guides/windows-11/">Desktop guide</a> · <a href="/guides/best-4k-monitor-settings/">4K settings</a> · <a href="/guides/wallpaper-for-desktop-icons/">Icon readability</a></>
           )}

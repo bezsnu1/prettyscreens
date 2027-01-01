@@ -134,7 +134,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS Feed`} href="/rss.xml" />
     {IMAGE_BASE && <link rel="preconnect" href={IMAGE_BASE} crossorigin />}
     {preloadFont && <link rel="preload" href="/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />}
-    <style is:inline>@font-face{font-family:"Inter Variable";font-style:normal;font-display:swap;font-weight:100 900;src:url(/fonts/inter-latin-var.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Instrument Serif";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/instrument-serif-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Instrument Serif Fallback";src:local("Times New Roman");size-adjust:83.29%;ascent-override:118.86%;descent-override:37.22%;line-gap-override:0%}</style>
+    <style is:inline>@font-face{font-family:"Inter Variable";font-style:normal;font-display:swap;font-weight:100 900;src:url(/fonts/inter-latin-ext-var.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:"Inter Variable";font-style:normal;font-display:swap;font-weight:100 900;src:url(/fonts/inter-latin-var.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Instrument Serif";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/instrument-serif-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:"Instrument Serif";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/instrument-serif-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Instrument Serif Fallback";src:local("Times New Roman");size-adjust:83.29%;ascent-override:118.86%;descent-override:37.22%;line-gap-override:0%}</style>
     {preloadImage && (
       <link
         rel="preload"
@@ -225,6 +225,15 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
         {/* Ads wait for 3 s after load or the first interaction, so they never compete with the first screen. */}
         <script is:inline define:vars={{ adsSrc: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}` }}>
           (() => {
+            let qa = null;
+            try {
+              qa = new URLSearchParams(location.search).get('qa');
+              if (qa === '1') localStorage.setItem('ps_no_track', '1');
+              else if (qa === '0') localStorage.removeItem('ps_no_track');
+              if (localStorage.getItem('ps_no_track') === '1') return;
+            } catch {}
+            const h = location.hostname;
+            if (qa === '1' || navigator.webdriver === true || h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h.endsWith('.local')) return;
             const events = ['pointerdown', 'keydown', 'scroll'];
             const opts = { capture: true, passive: true };
             let started = false;
@@ -257,7 +266,8 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
             else if (qa === '0') localStorage.removeItem('ps_no_track');
             if (localStorage.getItem('ps_no_track') === '1') return;
           } catch {}
-          if (qa === '1' || navigator.webdriver === true) return;
+          const h = location.hostname;
+          if (qa === '1' || navigator.webdriver === true || h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h.endsWith('.local')) return;
           const s = document.createElement('script');
           s.defer = true;
           s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
@@ -363,7 +373,6 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
             type="button"
             class="icon-btn theme-toggle"
             id="theme-toggle"
-            aria-pressed="false"
             aria-label="Switch to light theme"
             title="Switch to light theme"
           >
@@ -481,7 +490,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
             <a href="/rss.xml">RSS</a>
             {SITE.newsletterUrl && <a href={SITE.newsletterUrl} target="_blank" rel="noopener noreferrer">Newsletter</a>}
             {SITE.supportUrl && <a href={SITE.supportUrl} target="_blank" rel="noopener noreferrer">Support us</a>}
-            <button type="button" class="footer-kbd-btn" id="footer-theme-toggle" aria-pressed="false" aria-label="Switch to light theme">Theme</button>
+            <button type="button" class="footer-kbd-btn" id="footer-theme-toggle" aria-label="Switch to light theme" title="Switch to light theme">Theme</button>
             <button type="button" class="footer-kbd-btn" id="open-shortcuts-btn">Shortcuts (?)</button>
           </nav>
         </div>

@@ -261,9 +261,10 @@ if (root) {
       clockSafePadding: fmt.orientation === 'portrait',
     });
 
+    const fontSample = `${cleanTitle} A`;
     await Promise.all([
-      document.fonts.load('400 80px "Instrument Serif"'),
-      document.fonts.load('600 40px "Inter Variable"'),
+      document.fonts.load('400 80px "Instrument Serif"', fontSample),
+      document.fonts.load('600 40px "Inter Variable"', fontSample),
     ]).catch(() => {});
 
     const activeSlots = snap.slots.slice(0, snap.tileCount);

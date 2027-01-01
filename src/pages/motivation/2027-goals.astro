@@ -486,7 +486,10 @@ const jsonLd = [
       snapshot: ReturnType<typeof state>,
       token = drawToken,
     ) => {
-      await fonts();
+      const sampleText = [snapshot.heading, snapshot.word, snapshot.main, ...(snapshot.items || []).map((v) => v.text)]
+        .filter(Boolean)
+        .join(' ');
+      await fonts(sampleText);
       const b = backgrounds.find((a) => a.slug === snapshot.bg);
       if (b && c.canvas === canvas) status.textContent = 'Loading full-resolution photo…';
       const im = b ? await loadImg(b.src) : null;

@@ -295,13 +295,13 @@ export async function renderMakerCanvas(input: RenderMakerCanvasInput): Promise<
   }
 
   const F = FONTS[s.font] || FONTS.serif;
+  const text = F.caps ? text0.toUpperCase() : text0;
+  const fontSample = `${text}${author ? ` ${author.toUpperCase()}` : ''} A`;
   await Promise.all([
-    document.fonts.load(`${F.style || 'normal'} 400 ${Math.round(unit * 8)}px "Instrument Serif"`),
-    document.fonts.load(`600 ${Math.round(unit * 6)}px "Inter Variable"`),
+    document.fonts.load(`400 ${Math.round(unit * 8)}px "Instrument Serif"`, fontSample),
+    document.fonts.load(`600 ${Math.round(unit * 6)}px "Inter Variable"`, fontSample),
   ]).catch(() => {});
   if (!full && !isCurrent()) return { geom, textBox: null, aborted: true };
-
-  const text = F.caps ? text0.toUpperCase() : text0;
   const scaleK = Math.max(0.6, Math.min(1.6, s.fsize / 100));
   const dual = W / H >= 3;
   const widthFrac = Math.max(0.4, Math.min(0.92, s.twidth / 100));

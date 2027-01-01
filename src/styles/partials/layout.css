@@ -17,8 +17,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  height: 60px;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  min-height: 60px;
+  padding-block: 0.25rem;
 }
 
 .logo {
@@ -78,12 +80,16 @@
 .header-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
   gap: 0.35rem;
 }
 
 .site-nav {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
   gap: 0.15rem;
 }
 
@@ -409,7 +415,7 @@
     bottom: 0;
     z-index: 50;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     padding: 6px max(6px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
     background: var(--tabbar-bg);
     border-top: 1px solid var(--border);
@@ -421,6 +427,8 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    min-width: 0;
+    overflow: hidden;
     gap: 3px;
     padding: 4px 2px;
     font-size: 0.68rem;
@@ -476,11 +484,13 @@
 .section-count {
   font-size: 0.82rem;
   color: var(--muted);
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 /* Header actions: calm glass "+ Create" pill, clean borderless icon buttons for Saved and theme. */
 .nav-cta {
-  display: inline-flex; align-items: center; gap: 0.36rem; height: 36px; padding: 0 0.88rem; margin-left: 0.3rem;
+  display: inline-flex; align-items: center; gap: 0.36rem; min-height: 36px; padding: 0.22rem 0.88rem; margin-left: 0.3rem;
   border-radius: 999px; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); font-size: 0.86rem; font-weight: 550; white-space: nowrap;
   transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease);
 }

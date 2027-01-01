@@ -136,6 +136,7 @@ div:is([data-mode=ipad],[data-mode=crop])[data-crop-orient=portrait]{max-width:m
 /* Floating image tools */
 #wp-zoom-btn{width:auto;padding-inline:.8rem;font-size:.84rem;font-weight:600}
 .wp-image-tools{position:absolute;top:10px;right:10px;z-index:3;display:flex;gap:6px}
+.wp-image:not([data-mode=original]) .wp-image-tools{display:none}
 .wp-tool{display:inline-grid;place-items:center;width:36px;height:36px;border:1px solid #ffffff42;border-radius:6px;background:#0a0a0a8c;color:#fff}
 .wp-tool:hover,.wp-tool[aria-pressed=true]{background:#0a0a0acc}
 .wp-tool:focus-visible{outline:2px solid #fff;outline-offset:2px}

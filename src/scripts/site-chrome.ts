@@ -281,7 +281,6 @@ const syncThemeButtons = (theme: 'light' | 'dark') => {
   for (const id of ['theme-toggle', 'footer-theme-toggle']) {
     const el = document.getElementById(id);
     if (!el) continue;
-    el.setAttribute('aria-pressed', String(isLight));
     el.setAttribute('aria-label', label);
     el.setAttribute('title', label);
   }
