@@ -422,7 +422,7 @@ function renderSmartEdgeGradient(
     const off = document.createElement('canvas');
     off.width = stripW;
     off.height = stripH;
-    const octx = off.getContext('2d');
+    const octx = off.getContext('2d', { willReadFrequently: true });
     if (!octx) {
       releaseCanvas(off);
       return;
@@ -489,7 +489,7 @@ function renderSmartEdgeGradient(
     const off = document.createElement('canvas');
     off.width = stripW;
     off.height = stripH;
-    const octx = off.getContext('2d');
+    const octx = off.getContext('2d', { willReadFrequently: true });
     if (!octx) {
       releaseCanvas(off);
       return;
@@ -557,7 +557,7 @@ function renderSmartEdgeGradient(
     const off = document.createElement('canvas');
     off.width = sw;
     off.height = sh;
-    const octx = off.getContext('2d');
+    const octx = off.getContext('2d', { willReadFrequently: true });
     if (!octx) {
       releaseCanvas(off);
       return;
@@ -670,12 +670,12 @@ function renderBlurredBackdrop(
     const paddedSrc = document.createElement('canvas');
     paddedSrc.width = padW;
     paddedSrc.height = padH;
-    const psCtx = paddedSrc.getContext('2d');
+    const psCtx = paddedSrc.getContext('2d', { willReadFrequently: true });
 
     const blurred = document.createElement('canvas');
     blurred.width = padW;
     blurred.height = padH;
-    const bCtx = blurred.getContext('2d');
+    const bCtx = blurred.getContext('2d', { willReadFrequently: true });
 
     if (psCtx && bCtx) {
       psCtx.fillStyle = '#000000';
@@ -739,7 +739,7 @@ export function renderResizerComposition(opts: RenderCompositionOptions): void {
     canvas.height = H;
   }
 
-  const ctx = canvas.getContext('2d', { alpha: false });
+  const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
   if (!ctx) throw new Error('Canvas 2D context unavailable');
 
   const scaleX = W / layout.targetW;
@@ -798,7 +798,7 @@ export function renderResizerComposition(opts: RenderCompositionOptions): void {
 export function renderBlurredHomeFromCanvas(sourceLockCanvas: HTMLCanvasElement, targetCanvas: HTMLCanvasElement): void {
   const outW = targetCanvas.width;
   const outH = targetCanvas.height;
-  const tctx = targetCanvas.getContext('2d', { alpha: false });
+  const tctx = targetCanvas.getContext('2d', { alpha: false, willReadFrequently: true });
   if (!tctx) throw new Error('Canvas 2D context unavailable');
 
   const small = computeBoundedDimensions(outW, outH, 960, 750_000);
@@ -812,12 +812,12 @@ export function renderBlurredHomeFromCanvas(sourceLockCanvas: HTMLCanvasElement,
   const padded = document.createElement('canvas');
   padded.width = padW;
   padded.height = padH;
-  const pctx = padded.getContext('2d');
+  const pctx = padded.getContext('2d', { willReadFrequently: true });
 
   const blurred = document.createElement('canvas');
   blurred.width = padW;
   blurred.height = padH;
-  const bctx = blurred.getContext('2d');
+  const bctx = blurred.getContext('2d', { willReadFrequently: true });
 
   if (!pctx || !bctx) {
     releaseCanvas(padded);
@@ -857,7 +857,7 @@ export function renderBlurredHomeFromCanvas(sourceLockCanvas: HTMLCanvasElement,
  * Verifies canvas pixel readability (detects lost/OOM/tainted context), encodes Blob with exact MIME check.
  */
 export async function encodeVerifiedCanvasBlob(canvas: HTMLCanvasElement, format: ResizerFormat): Promise<Blob> {
-  const ctx = canvas.getContext('2d', { alpha: false });
+  const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
   if (!ctx) throw new Error('Canvas context lost');
   // Sample 1x1 pixel to verify readable, non-tainted backing store
   const sample = ctx.getImageData(0, 0, 1, 1);

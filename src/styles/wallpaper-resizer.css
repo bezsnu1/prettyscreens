@@ -103,7 +103,7 @@
 [data-wallpaper-resizer] .wr-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+  gap: 6px;
   align-items: start;
 }
 
@@ -196,6 +196,9 @@
 }
 
 [data-wallpaper-resizer] .wr-browse-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 0;
   font-size: 0.85rem;
   line-height: 1.3;
   white-space: nowrap;
@@ -314,13 +317,13 @@
 [data-wallpaper-resizer] .wr-stage-wrap {
   min-width: 0;
   display: grid;
-  gap: 6px;
+  gap: 4px;
 }
 
 [data-wallpaper-resizer] .wr-figure {
   margin: 0;
   display: grid;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -526,7 +529,7 @@
   padding: 0;
   min-width: 0;
   display: grid;
-  gap: 6px;
+  gap: 4px;
 }
 
 [data-wallpaper-resizer] .wr-field-row {
@@ -869,7 +872,7 @@
     padding-inline: 16px;
   }
   [data-wallpaper-resizer] .wr-stage {
-    height: clamp(176px, 21svh, 288px);
+    height: clamp(148px, 18svh, 240px);
   }
 }
 
@@ -887,6 +890,11 @@
   }
   [data-wallpaper-resizer] .wr-grid {
     gap: 16px;
+  }
+  [data-wallpaper-resizer] .wr-stage-wrap,
+  [data-wallpaper-resizer] .wr-figure,
+  [data-wallpaper-resizer] .wr-fieldset {
+    gap: 6px;
   }
   [data-wallpaper-resizer] .wr-panel {
     padding: 12px;

@@ -1,4 +1,36 @@
 /* Dedicated styles for /tools/* (loaded only on tool pages, +0 KB to global.css) */
+/* ToolsSwitcher: wrap Switch tool / How to use cleanly at 320px @ 200% text resize (+0 B to Base.css) */
+main .tool-nav.tool-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0 12px;
+  padding-top: 0;
+}
+
+main .tool-nav.tool-nav > details {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+main .tool-nav.tool-nav > details[open] {
+  flex: 1 0 100%;
+}
+
+main .tool-nav.tool-nav > details > summary,
+main .tool-nav.tool-nav > details:last-child > summary {
+  position: static;
+  top: auto;
+  right: auto;
+  left: auto;
+  max-width: 100%;
+}
+
+main .tool-nav.tool-nav > details:last-child[open] > summary {
+  margin-left: auto;
+}
+
 .tool-head {
   margin: 0.75rem 0 1.4rem;
   max-width: 68ch;

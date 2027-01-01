@@ -412,6 +412,14 @@ const initialRemaining = Math.max(0, initialTotal - pickerItems.length);
   </div>
 
   </details>
+      <div id="split-bg-alert" class="split-bg-alert" role="alert" hidden>
+        <p id="split-bg-alert-text" class="split-bg-alert-text"></p>
+        <div class="split-bg-alert-actions">
+          <button type="button" class="split-pill split-pill-sm" id="split-bg-retry" hidden>Try again</button>
+          <button type="button" class="split-pill split-pill-sm" id="split-bg-upload">Use my photo</button>
+          <button type="button" class="split-pill split-pill-sm" id="split-bg-default">Load default panorama</button>
+        </div>
+      </div>
       <div id="split-message" role="status" hidden></div>
       <div class="split-stage-foot">
         <span class="split-sharpness" id="split-sharpness" data-level="sharp">Loading…</span>

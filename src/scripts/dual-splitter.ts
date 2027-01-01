@@ -1,10 +1,8 @@
 import { matching } from '../lib/split-matching';
 import { previewFrame, drawDesktop, drawStand } from '../lib/split-preview';
-import { openPixelPreview } from './pixel-preview';
 import { trackHit } from './shared';
 import { setToolWallpaper } from './tool-wallpaper';
 import {
-  analyzeScreenMetrics,
   buildHowToSetWallpaperTxt,
   buildZipParts,
   clampBezelGap,
@@ -18,7 +16,6 @@ import {
   parseSplitterState,
   resolveMonitorDrag2D,
   resolveSplitterPreset,
-  serializeSplitterState,
   type MonitorSpec,
   type Rect,
   type SnapGuide,
@@ -36,6 +33,7 @@ import {
   type SplitterPickerCategory,
   type SplitterSetupTarget,
 } from '../lib/splitter-pool';
+import type { SplitterBgGuard } from '../lib/splitter-bg';
 import { escHtml, getSearchIndexUrl, type SearchIndexItem } from './shared';
 import {
   createObjectUrlManager,
@@ -164,21 +162,68 @@ if (root) {
   let activeGuides: SnapGuide[] = [];
   let exporting = false;
   let loadSeq = 0;
+  let activeBgGuard: SplitterBgGuard | null = null;
+  const abortBgLookup = () => activeBgGuard?.abort();
+  let splitterBgPromise: Promise<typeof import('../lib/splitter-bg')> | null = null;
+  const loadSplitterBg = () => (splitterBgPromise ??= import('../lib/splitter-bg'));
+  const hasExplicitBgParam = (search: string, hash: string) =>
+    /(?:^|[?&#])bg(?:=|&|$)/i.test(`${search || ''}&${hash || ''}`);
+  const BG_IMAGE_ERR = 'Could not load the requested wallpaper image. Try again, upload your own photo, or load the default panorama.';
+  let rawIndexCache: SearchIndexItem[] | null = null;
   let catalogCache: SearchIndexItem[] | null = null;
   let catalogPromise: Promise<SearchIndexItem[]> | null = null;
+  let lastBgRetryAction: (() => void) | null = null;
 
   let iconsOn = false;
   let isClassicLayout = false;
   const exportDialog = document.getElementById('split-output') as HTMLDialogElement;
   const exportOpen = document.getElementById('split-export-open') as HTMLButtonElement;
   const message = document.getElementById('split-message')!;
+  const bgAlertEl = document.getElementById('split-bg-alert');
+  const bgAlertTextEl = document.getElementById('split-bg-alert-text');
+  const bgRetryBtn = document.getElementById('split-bg-retry') as HTMLButtonElement | null;
+  const bgUploadBtn = document.getElementById('split-bg-upload') as HTMLButtonElement | null;
+  const bgDefaultBtn = document.getElementById('split-bg-default') as HTMLButtonElement | null;
   const screenName = document.getElementById('split-screen-name')!;
   const iconToggle = document.getElementById('split-icons')!;
   exportOpen.disabled = true;
   const setStatus = (msg: string) => {
-    message.hidden = exportDialog.open || msg === 'Ready to export' || msg.startsWith('Loading ') || msg === 'Default screens and framing restored.';
+    const alertOpen = Boolean(bgAlertEl && !bgAlertEl.hidden);
+    message.hidden = alertOpen || exportDialog.open || msg === 'Ready to export' || msg.startsWith('Loading ') || msg === 'Default screens and framing restored.';
     message.textContent = msg;
     if (statusEl) statusEl.textContent = msg;
+  };
+  const clearBgAlert = () => {
+    lastBgRetryAction = null;
+    if (bgAlertEl) bgAlertEl.hidden = true;
+    if (bgAlertTextEl) bgAlertTextEl.textContent = '';
+    if (bgRetryBtn) bgRetryBtn.hidden = true;
+  };
+  const clearLoadedSource = () => {
+    currentImg = null;
+    currentFullSrc = '';
+    currentOrigW = 0;
+    currentOrigH = 0;
+    currentIsPreviewOnly = false;
+    originalUnavailable = false;
+    setToolWallpaper(undefined);
+    if (exportDialog.open) exportDialog.close();
+  };
+  const showBgError = (reason: string, retryAction: (() => void) | null) => {
+    cancelPendingImage();
+    clearLoadedSource();
+    loadState = 'error';
+    currentIsCatalog = false;
+    currentSlug = 'dual-monitor';
+    highlightPickerSlug('');
+    if (sourceMetaEl) sourceMetaEl.textContent = 'Source: unavailable';
+    lastBgRetryAction = retryAction;
+    if (bgAlertTextEl) bgAlertTextEl.textContent = reason;
+    if (bgRetryBtn) bgRetryBtn.hidden = !retryAction;
+    if (bgAlertEl) bgAlertEl.hidden = false;
+    syncExportButtons();
+    renderPreview();
+    setStatus(reason);
   };
 
   const setStageMode = (next: 'frame' | 'arrange') => {
@@ -668,17 +713,31 @@ if (root) {
     previewSrc = '',
     origW = 0,
     origH = 0,
+    opts: { isBgRequest?: boolean; retryAction?: (() => void) | null; keepBgGuard?: boolean } = {},
   ) => {
+    if (!opts.keepBgGuard) abortBgLookup();
+    clearBgAlert();
     cancelPendingImage();
     const seq = ++loadSeq;
     exporting = false;
+    if (opts.isBgRequest) clearLoadedSource();
     const safePreview = !isObjectUrl && previewSrc ? sanitizeSafeUrl(previewSrc) : '';
     const srcUrl = sanitizeSafeUrl(src, { allowBlob: isObjectUrl });
     const safeSrc = srcUrl === safePreview ? '' : srcUrl;
     const loadUrl = safePreview || safeSrc;
+    const failBgOrRestore = (fallbackMsg: string) => {
+      if (opts.isBgRequest) {
+        const retry =
+          opts.retryAction ??
+          (() => loadImageSource(src, slug, label, false, previewSrc, origW, origH, { isBgRequest: true }));
+        showBgError(BG_IMAGE_ERR, retry);
+        return;
+      }
+      restoreSourceAfterFailure(fallbackMsg);
+    };
     if (!loadUrl) {
       if (isObjectUrl && src) urlManager.discard(src, 'upload');
-      restoreSourceAfterFailure('Image unavailable. Choose another image or try again.');
+      failBgOrRestore('Image unavailable. Choose another image or try again.');
       return;
     }
     const isPreviewLoad = Boolean(safePreview);
@@ -704,11 +763,11 @@ if (root) {
       const dimCheck = validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight);
       if (!dimCheck.ok) {
         if (isObjectUrl) urlManager.discard(safeSrc, 'upload');
-        restoreSourceAfterFailure(dimCheck.reason);
+        failBgOrRestore(dimCheck.reason);
         return;
       }
       if (!isObjectUrl && !isPreviewLoad && (im.naturalWidth !== origW || im.naturalHeight !== origH)) {
-        restoreSourceAfterFailure('Unexpected image size. Choose another image or try again.');
+        failBgOrRestore('Unexpected image size. Choose another image or try again.');
         return;
       }
       if (isObjectUrl) {
@@ -756,11 +815,15 @@ if (root) {
         return;
       }
       if (isPreviewLoad && safeSrc) {
-        loadImageSource(safeSrc, slug, label, false, '', origW, origH);
+        loadImageSource(safeSrc, slug, label, false, '', origW, origH, {
+          isBgRequest: opts.isBgRequest,
+          retryAction: opts.retryAction,
+          keepBgGuard: opts.keepBgGuard,
+        });
         return;
       }
       if (isObjectUrl) urlManager.discard(safeSrc, 'upload');
-      restoreSourceAfterFailure('Could not load that image. Try another panorama or drop a local file.');
+      failBgOrRestore('Could not load that image. Try another panorama or drop a local file.');
     };
     im.src = loadUrl;
   };
@@ -921,6 +984,7 @@ if (root) {
   };
 
   window.addEventListener('pagehide', () => {
+    abortBgLookup();
     ++loadSeq;
     exporting = false;
     syncExportButtons();
@@ -1155,6 +1219,7 @@ if (root) {
     setStageMode('frame');
   };
   exportOpen.onclick = () => {
+    if (exporting || loadState !== 'ready' || !currentImg?.naturalWidth) return;
     exportDialog.showModal();
     exportDialog.scrollTop = 0;
   };
@@ -1213,121 +1278,58 @@ if (root) {
 
   detectBtn?.addEventListener('click', async () => {
     const id = ++detectionId;
-    detectBtn.disabled = true;
-    report('Checking screens… Allow screen access if prompted.');
-    let screens: ScreenDetailedLike[] = [];
-    let reason = 'This browser only reports the current screen.';
-    if (typeof win.getScreenDetails === 'function') {
-      let timer = 0;
-      try {
-        const details = await Promise.race([
-          win.getScreenDetails(),
-          new Promise<never>((_, reject) => {
-            timer = window.setTimeout(() => reject(new Error('timeout')), 15000);
-          }),
-        ]);
-        screens = details.screens.filter(s => s.width > 0 && s.height > 0);
-        reason = 'Only one screen was reported.';
-      } catch (error) {
-        reason = error instanceof Error && error.name === 'NotAllowedError'
-          ? 'Screen access was denied.' : 'Could not read all screens.';
-      } finally {
-        clearTimeout(timer);
-      }
-    }
+    const { runDetectScreens } = await import('./splitter-actions');
     if (id !== detectionId) return;
-    detectBtn.disabled = false;
-    const offer = (label: string, apply: () => void) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'split-pill split-pill-sm';
-      button.textContent = label;
-      button.onclick = () => {
-        if (id !== detectionId) return;
-        apply();
+    await runDetectScreens({
+      win,
+      detectBtn,
+      actions,
+      isCurrent: () => id === detectionId,
+      report,
+      getArrangement: () => arrangement,
+      getMonitorCount: () => monitorCount,
+      writeMonitor: (idx, w, h) => {
+        const card = monCards[idx];
+        if (card.w) card.w.value = String(w);
+        if (card.h) card.h.value = String(h);
+      },
+      applyDetected: (nextArr, nextCount, applySizes) => {
+        if (nextArr) arrangement = nextArr;
+        if (nextCount) monitorCount = nextCount;
+        applySizes();
         customPositions = null;
         if (ppiToggle) ppiToggle.checked = false;
-        monCards.forEach(m => { if (m.off) m.off.value = '0'; });
+        monCards.forEach((m) => { if (m.off) m.off.value = '0'; });
         syncLayoutButtons();
         syncPresetButtons('custom');
         renderPreview();
         syncPoolForSetupChange();
-        report('Screen sizes updated. Reset restores the default layout.');
-        detectBtn.focus();
-      };
-      actions.append(button);
-    };
-    const write = (idx: number, w: number, h: number) => {
-      const card = monCards[idx];
-      if (card.w) card.w.value = String(clampToolDim(w,1920));
-      if (card.h) card.h.value = String(clampToolDim(h,1080));
-    };
-    if (screens.length > 3) {
-      report('Detected more than three screens. Choose up to three in Edit sizes.');
-      return;
-    }
-    if (screens.length >= 2) {
-      const [a,b] = screens;
-      const stacked = screens.length === 2 &&
-        Math.abs(a.top - b.top + (a.height - b.height)/2) > Math.abs(a.left - b.left + (a.width - b.width)/2);
-      screens.sort((a,b) => stacked ? a.top - b.top : a.left - b.left || a.top - b.top);
-      const sizes = screens.map(s => {
-        const scale = s.devicePixelRatio || 1;
-        return { w: Math.round(s.width * scale), h: Math.round(s.height * scale) };
-      });
-      report((stacked ? 'Top to bottom' : 'Left to right') + ' · ' + sizes.map(s => s.w+'×'+s.h).join(' / '));
-      offer('Apply sizes', () => {
-        arrangement = stacked ? 'stacked' : 'horizontal';
-        monitorCount = sizes.length === 3 ? 3 : 2;
-        sizes.forEach((s,i) => write(i,s.w,s.h));
-      });
-      return;
-    }
-    const m = analyzeScreenMetrics({
-      screenWidth: screens[0]?.width || window.screen.width || window.innerWidth,
-      screenHeight: screens[0]?.height || window.screen.height || window.innerHeight,
-      viewportWidth: window.innerWidth, viewportHeight: window.innerHeight,
-      dpr: screens[0]?.devicePixelRatio || window.devicePixelRatio || 1,
+      },
     });
-    report(reason + ' Estimated ' + m.physicalW + '×' + m.physicalH + '. Choose where to use it.');
-    const labels = arrangement === 'stacked' ? ['Top','Bottom'] : monitorCount === 3 ? ['Left','Center','Right'] : ['Left','Right'];
-    labels.forEach((name, i) => offer(name, () => write(i,m.physicalW,m.physicalH)));
-    offer('All screens', () => labels.forEach((_,i) => write(i,m.physicalW,m.physicalH)));
   });
 
   shareBtn?.addEventListener('click', async () => {
     const st = getControlState();
-    const qs = serializeSplitterState({
-      preset: activePresetId,
-      bg: currentIsCatalog ? currentSlug : undefined,
-      arrangement: st.arrangement,
-      bezelGap: st.bezelGap,
-      zoom: st.zoom,
-      panX: st.panX,
-      panY: st.panY,
-      align: st.align,
-      usePhysicalScale: st.usePhysicalScale,
-      flipH: st.flipH,
-      dimPct: st.dimPct,
-      monitors: st.monitors.map((m) => ({
-        width: m.width,
-        height: m.height,
-        diagonalIn: m.diagonalIn,
-        offsetY: m.offsetY,
-        posX: m.posX,
-        posY: m.posY,
-      })),
-      ...(customPositions ? { positions: customPositions } : {}),
-    });
-    const shareUrl = `${window.location.origin}${window.location.pathname}${qs ? `?${qs}` : ''}`;
-    history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`);
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setStatus('Copied shareable setup link to clipboard.');
-      win.whToast?.('Copied setup link');
-    } catch {
-      setStatus(`Setup URL updated in address bar.`);
-    }
+    const { copySplitterSetupLink } = await import('./splitter-actions');
+    await copySplitterSetupLink(
+      {
+        preset: activePresetId,
+        bg: currentIsCatalog ? currentSlug : undefined,
+        arrangement: st.arrangement,
+        bezelGap: st.bezelGap,
+        zoom: st.zoom,
+        panX: st.panX,
+        panY: st.panY,
+        align: st.align,
+        usePhysicalScale: st.usePhysicalScale,
+        flipH: st.flipH,
+        dimPct: st.dimPct,
+        monitors: st.monitors,
+        customPositions,
+      },
+      setStatus,
+      win.whToast,
+    );
   });
 
   // ---- Exports (ZIP, Single Span, Individual) ----------------------------------------------
@@ -1370,6 +1372,8 @@ if (root) {
     const layout = computeMultiSplitLayout({
       imgW: source.naturalWidth, imgH: source.naturalHeight, ...getControlState(),
     });
+    const { openPixelPreview } = await import('./pixel-preview');
+    if (seq !== loadSeq) return;
     openPixelPreview(layout.monitors.map(mon => ({
       name: mon.label + ' · ' + fmt.toUpperCase(),
       load: () => renderMonitorBlob(mon, source, layout.flipH, layout.dimPct, fmt),
@@ -1541,23 +1545,31 @@ if (root) {
     });
   });
 
-  // ---- Catalog picker & ?bg=<slug> loader --------------------------------------------------
+  // ---- Catalog picker & #bg / ?bg loader ---------------------------------------------------
+  const fetchRawCatalogIndex = async (signal?: AbortSignal): Promise<SearchIndexItem[]> => {
+    if (rawIndexCache) return rawIndexCache;
+    const res = await fetch(getSearchIndexUrl(), signal ? { signal } : undefined);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const raw = (await res.json()) as unknown;
+    if (!Array.isArray(raw)) throw new Error('Invalid catalog index');
+    rawIndexCache = raw as SearchIndexItem[];
+    return rawIndexCache;
+  };
+
   const loadCatalog = (): Promise<SearchIndexItem[]> => {
     if (catalogCache) return Promise.resolve(catalogCache);
-    catalogPromise ??= fetch(getSearchIndexUrl())
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json() as Promise<SearchIndexItem[]>;
-      })
+    catalogPromise ??= fetchRawCatalogIndex()
       .then((raw) => {
-        catalogCache = (Array.isArray(raw) ? raw : []).filter(
-          (w) =>
-            w.orientation === 'landscape' &&
-            !w.code &&
-            w.category !== 'motivation' &&
-            !(w.tags || []).includes('motivation') &&
-            Boolean(w.dl),
-        ).map(w => w.dlSize ? { ...w, width: w.dlSize[0], height: w.dlSize[1] } : w);
+        catalogCache = raw
+          .filter(
+            (w) =>
+              w.orientation === 'landscape' &&
+              !w.code &&
+              w.category !== 'motivation' &&
+              !(w.tags || []).includes('motivation') &&
+              Boolean(w.dl),
+          )
+          .map((w) => (w.dlSize ? { ...w, width: w.dlSize[0], height: w.dlSize[1] } : w));
         return catalogCache;
       })
       .catch(() => {
@@ -1850,35 +1862,9 @@ if (root) {
   syncSharpOnlyUI();
   lastSetupKey = computeSetupKey();
 
-  const initImage = async () => {
-    if (urlState.preset && urlState.preset !== defaultPresetId) {
-      await rebuildActivePool(true);
-    } else if (urlState.monitors && urlState.monitors.length >= 2) {
-      await rebuildActivePool(true);
-    }
-    if (urlState.bg) {
-      const existing = pickerGrid?.querySelector<HTMLButtonElement>(`[data-split-pick][data-slug="${CSS.escape(urlState.bg)}"]`);
-      if (existing) {
-        existing.setAttribute('aria-pressed', 'true');
-        loadImageSource(
-          existing.getAttribute('data-src') || '',
-          urlState.bg,
-          existing.getAttribute('data-title') || urlState.bg,
-          false,
-          existing.getAttribute('data-preview') || '',
-          Number(existing.getAttribute('data-orig-w') || '0'),
-          Number(existing.getAttribute('data-orig-h') || '0'),
-        );
-        return;
-      }
-      const list = await loadCatalog();
-      const match = list.find((w) => w.slug === urlState.bg);
-      if (match) {
-        approved.add(match.slug);
-        loadImageSource(fullUrlOf(match), match.slug, match.title, false, previewUrlOf(match), match.width, match.height);
-        return;
-      }
-    }
+  const loadDefaultPanorama = () => {
+    abortBgLookup();
+    clearBgAlert();
     const firstPick = pickerGrid?.querySelector<HTMLButtonElement>('[data-split-pick]');
     if (firstPick) {
       firstPick.setAttribute('aria-pressed', 'true');
@@ -1894,6 +1880,118 @@ if (root) {
     } else {
       restoreSourceAfterFailure('Pick a wallpaper or drop a local photo to begin.');
     }
+  };
+
+  bgRetryBtn?.addEventListener('click', () => {
+    const action = lastBgRetryAction;
+    if (action) action();
+  });
+  bgUploadBtn?.addEventListener('click', () => {
+    fileInput?.click();
+  });
+  bgDefaultBtn?.addEventListener('click', () => {
+    loadDefaultPanorama();
+  });
+
+  const loadRequestedBgFromUrl = async (search: string, hash: string) => {
+    cancelPendingImage();
+    clearBgAlert();
+    clearLoadedSource();
+    const seq = ++loadSeq;
+    exporting = false;
+    currentIsCatalog = false;
+    currentSlug = 'dual-monitor';
+    loadState = 'loading';
+    highlightPickerSlug('');
+    syncExportButtons();
+    setStatus('Loading wallpaper…');
+    renderPreview();
+
+    const retryCurrent = () => {
+      void loadRequestedBgFromUrl(search, hash);
+    };
+
+    let bgMod: typeof import('../lib/splitter-bg');
+    try {
+      bgMod = await loadSplitterBg();
+    } catch {
+      if (seq === loadSeq) {
+        showBgError(BG_IMAGE_ERR, retryCurrent);
+      }
+      return;
+    }
+    if (seq !== loadSeq) return;
+
+    const bgGuard = (activeBgGuard ??= bgMod.createSplitterBgGuard());
+    const bgReq = bgMod.extractSplitterBgRequest(search, hash);
+    if (bgMod.shouldAutoLoadDefaultPanorama(bgReq)) return;
+
+    if (bgReq.kind === 'invalid') {
+      bgGuard.abort();
+      showBgError(bgReq.reason, null);
+      return;
+    }
+    if (bgReq.kind !== 'slug') return;
+
+    const existing = pickerGrid?.querySelector<HTMLButtonElement>(
+      `[data-split-pick][data-slug="${CSS.escape(bgReq.slug)}"]`,
+    );
+    if (existing) {
+      bgGuard.abort();
+      existing.setAttribute('aria-pressed', 'true');
+      loadImageSource(
+        existing.getAttribute('data-src') || '',
+        bgReq.slug,
+        existing.getAttribute('data-title') || bgReq.slug,
+        false,
+        existing.getAttribute('data-preview') || '',
+        Number(existing.getAttribute('data-orig-w') || '0'),
+        Number(existing.getAttribute('data-orig-h') || '0'),
+        { isBgRequest: true, retryAction: retryCurrent },
+      );
+      return;
+    }
+
+    const lookup = await bgMod.executeSplitterBgLookup(bgReq, bgGuard, (signal) => fetchRawCatalogIndex(signal));
+    if (lookup.stale || seq !== loadSeq) return;
+    if (!lookup.ok) {
+      showBgError(lookup.reason, lookup.retryable ? retryCurrent : null);
+      return;
+    }
+    approved.add(lookup.slug);
+    loadImageSource(lookup.fullUrl, lookup.slug, lookup.title, false, lookup.previewUrl, lookup.width, lookup.height, {
+      isBgRequest: true,
+      retryAction: retryCurrent,
+      keepBgGuard: true,
+    });
+  };
+
+  window.addEventListener('hashchange', () => {
+    if (hasExplicitBgParam('', window.location.hash)) {
+      void loadRequestedBgFromUrl('', window.location.hash);
+    }
+  });
+
+  const initImage = async () => {
+    const startSeq = loadSeq;
+    const search = window.location.search;
+    const hash = window.location.hash;
+
+    if (hasExplicitBgParam(search, hash)) {
+      if ((urlState.preset && urlState.preset !== defaultPresetId) || (urlState.monitors && urlState.monitors.length >= 2)) {
+        void rebuildActivePool(true);
+      }
+      await loadRequestedBgFromUrl(search, hash);
+      return;
+    }
+
+    if (urlState.preset && urlState.preset !== defaultPresetId) {
+      await rebuildActivePool(true);
+    } else if (urlState.monitors && urlState.monitors.length >= 2) {
+      await rebuildActivePool(true);
+    }
+    if (loadSeq !== startSeq) return;
+    loadDefaultPanorama();
   };
 
   void initImage();
