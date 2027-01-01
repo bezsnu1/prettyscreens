@@ -28,6 +28,14 @@ const maker: ToolItem = {
   desc: 'Take one of our pictures, a color or your own photo, crop it to your screen and add words if you like.',
   icon: '<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1Z"/><path d="M14.5 6.5l3 3"/>',
 };
+const wallpaperResizer: ToolItem = {
+  href: '/tools/wallpaper-resizer/',
+  name: 'No-Crop Wallpaper Resizer',
+  short: 'No-Crop Wallpaper Resizer',
+  line: 'Keep the whole photo on screen',
+  desc: 'Fit a photo to your screen. Fill the space around it with a gradient, blur, solid color, or frame.',
+  icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="7" y="7.5" width="10" height="9" rx="1"/>',
+};
 const quotes: ToolItem = {
   href: '/motivation/create/',
   name: 'Quote Wallpaper Maker',
@@ -142,7 +150,7 @@ const screenSize: ToolItem = {
 };
 
 export const TOOL_GROUPS: ToolGroup[] = [
-  { id: 'make', title: 'Make your own wallpaper', lead: 'Start from our pictures or your own photo.', tools: [maker, quotes, calendar, visionBoard] },
+  { id: 'make', title: 'Make your own wallpaper', lead: 'Start from our pictures or your own photo.', tools: [maker, wallpaperResizer, quotes, calendar, visionBoard] },
   { id: 'phone', title: 'Check it on your phone', lead: 'See the result before you download it.', tools: [lockScreen, depth, amoled] },
   { id: 'desk', title: 'Fit a monitor', lead: 'Find the right size or split a picture across displays.', tools: [screenSize, splitter, customCropper, monitorPpiFinder] },
   { id: 'finish', title: 'Colors, icons and prints', lead: 'Match your desk or check a print.', tools: [palette, deskRgbMatcher, organizer, printDpiChecker] },

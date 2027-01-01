@@ -83,7 +83,7 @@ test('Built /matching/ keeps all active pairs in HTML with 8 visible initially a
   assert.doesNotMatch(foldMatch[1], /loading="eager"/, 'Folded matching sets must remain loading="lazy"');
 });
 
-test('Built wallpaper pages keep all 14 tools, setup pack disclosure, and About above .wp-folds', (t) => {
+test('Built wallpaper pages keep all 15 tools, setup pack disclosure, and About above .wp-folds', (t) => {
   const slug = 'dolomites-alpine-spire-twilight-mist-4k';
   const htmlPath = path.join(DIST, 'wallpaper', slug, 'index.html');
   if (!fs.existsSync(htmlPath)) {
@@ -94,7 +94,7 @@ test('Built wallpaper pages keep all 14 tools, setup pack disclosure, and About 
   const toolsMatch = html.match(/<details[^>]*id="wp-tools"[^>]*>([\s\S]*?)<\/details>/);
   assert.ok(toolsMatch, 'Expected #wp-tools disclosure on wallpaper page');
   const toolLinks = toolsMatch[1].match(/class="tqd-pill/g) ?? [];
-  assert.equal(toolLinks.length, 14, 'Expected all 14 tool links in HTML without JS');
+  assert.equal(toolLinks.length, 15, 'Expected all 15 tool links in HTML without JS');
 
   assert.match(html, /<details[^>]*id="wp-pack"/, 'Expected #wp-pack disclosure on non-motivation wallpaper');
   const storyPos = html.indexOf('class="wp-story"');

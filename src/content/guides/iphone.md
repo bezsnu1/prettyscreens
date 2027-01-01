@@ -48,6 +48,8 @@ Have a Pro Max? The 16, 17 and 18 Pro Max share the same 1320×2868 screen, so s
 
 Already looking at the picture in **Photos**? Tap **Share**, scroll down and choose **Use as Wallpaper**. It opens the same editor.
 
+If the clock covers a face, [move the photo below the clock](/tools/wallpaper-resizer/) before saving it to Photos.
+
 ## Step 3: Keep Home Screen app icons readable
 
 In **Customize Home Screen** you can pick a color, choose another photo or tap **Blur** to soften the picture behind your apps. If your Home Screen looks blurry and you do not want that, check that **Blur** is off.

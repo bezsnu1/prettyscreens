@@ -69,6 +69,8 @@ If the wallpaper slides as you swipe between home screens, that is your launcher
 
 If you love a wide picture, choose the slice yourself. Open it in the [Wallpaper Maker](/create/), pick your phone size and drag the photo until the subject is in view. The file you download already has the shape of your screen.
 
+If the edges still disappear, [fit the whole photo to your screen](/tools/wallpaper-resizer/) and fill the gaps with a gradient.
+
 If the subject is wider than that slice, the picture will not work on a phone without empty space above and below. Keep it for a [computer](/desktop/) and use a tall one here.
 
 ## Quick checklist

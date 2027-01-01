@@ -8,8 +8,9 @@ import { QUICK_DOCK_TOOLS } from '../src/lib/tool-dock.ts';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 
-const EXPECTED_CANONICAL_19 = {
+const EXPECTED_CANONICAL_20 = {
   '/create/': 'Wallpaper Maker',
+  '/tools/wallpaper-resizer/': 'No-Crop Wallpaper Resizer',
   '/motivation/create/': 'Quote Wallpaper Maker',
   '/calendar/': 'Calendar Maker',
   '/tools/vision-board-2027/': 'Vision Board Maker',
@@ -30,22 +31,22 @@ const EXPECTED_CANONICAL_19 = {
   '/tools/print-dpi-checker/': 'Print Size Checker',
 };
 
-test('TOOL_GROUPS and SPLITTER_SETUPS define the exact 19 canonical tool names with short === name', () => {
+test('TOOL_GROUPS and SPLITTER_SETUPS define the exact 20 canonical tool names with short === name', () => {
   const allGroupTools = TOOL_GROUPS.flatMap((g) => g.tools);
-  assert.equal(allGroupTools.length + SPLITTER_SETUPS.length, 19);
+  assert.equal(allGroupTools.length + SPLITTER_SETUPS.length, 20);
 
   for (const t of allGroupTools) {
     assert.equal(t.short, t.name, `Tool ${t.href} must have short === name`);
-    assert.equal(t.name, EXPECTED_CANONICAL_19[t.href], `Unexpected name for ${t.href}`);
+    assert.equal(t.name, EXPECTED_CANONICAL_20[t.href], `Unexpected name for ${t.href}`);
   }
   for (const s of SPLITTER_SETUPS) {
-    assert.equal(s.name, EXPECTED_CANONICAL_19[s.href], `Unexpected splitter name for ${s.href}`);
+    assert.equal(s.name, EXPECTED_CANONICAL_20[s.href], `Unexpected splitter name for ${s.href}`);
   }
-  assert.deepEqual(CANONICAL_TOOL_NAMES, EXPECTED_CANONICAL_19);
+  assert.deepEqual(CANONICAL_TOOL_NAMES, EXPECTED_CANONICAL_20);
 });
 
 test('QUICK_DOCK_TOOLS labels match canonical names from tool-list.ts 1:1', () => {
-  assert.equal(QUICK_DOCK_TOOLS.length, 14);
+  assert.equal(QUICK_DOCK_TOOLS.length, 15);
   for (const tool of QUICK_DOCK_TOOLS) {
     assert.equal(
       tool.label,
@@ -55,10 +56,10 @@ test('QUICK_DOCK_TOOLS labels match canonical names from tool-list.ts 1:1', () =
   }
 });
 
-test('ToolsSwitcher.astro resolves all 14 tool links from canonical tool names', () => {
+test('ToolsSwitcher.astro resolves all 15 tool links from canonical tool names', () => {
   const src = fs.readFileSync(path.join(ROOT, 'src/components/ToolsSwitcher.astro'), 'utf8');
   const entries = [...src.matchAll(/\{\s*href:\s*'([^']+)',\s*label:\s*getCanonicalToolName\('([^']+)'\)\s*\}/g)];
-  assert.equal(entries.length, 14, 'Expected 14 canonical TOOL_LINKS in ToolsSwitcher.astro');
+  assert.equal(entries.length, 15, 'Expected 15 canonical TOOL_LINKS in ToolsSwitcher.astro');
   for (const [, href, key] of entries) {
     assert.equal(href, key, `ToolsSwitcher href/key mismatch for ${href}`);
     assert.ok(CANONICAL_TOOL_NAMES[href], `Unknown canonical route in ToolsSwitcher: ${href}`);

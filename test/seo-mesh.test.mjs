@@ -180,6 +180,7 @@ test('seo-mesh never emits non-canonical /category/dark/ or /category/minimal/ U
     '/tools/depth-effect-crop-checker/',
     '/tools/wallpaper-color-palette/',
     '/tools/desktop-icon-organizer/',
+    '/tools/wallpaper-resizer/',
     '/tools/screen-resolution/',
   ];
   for (const t of tools) {

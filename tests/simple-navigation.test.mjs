@@ -20,12 +20,12 @@ test('Home keeps the first screen focused on search and screen format', t => {
   assert.ok(home.includes('data-filter-close'));
 });
 
-test('All 14 tools offer short, optional instructions and collapsed navigation', t => {
+test('All 15 tools offer short, optional instructions and collapsed navigation', t => {
   if (!existsSync('dist/index.html')) return t.skip('Build first');
   const routes = [...new Set([...page('/').matchAll(/<a\b[^>]*>/g)]
     .map(([tag]) => tag).filter(tag => tag.includes('tqd-pill'))
     .map(tag => tag.match(/href="([^"?]+)[^"]*"/)?.[1]))];
-  assert.equal(routes.length, 14);
+  assert.equal(routes.length, 15);
   for (const route of routes) {
     const html = page(route);
     const groups = [...html.matchAll(/<details name="tool-navigation"[^>]*>[\s\S]*?<\/details>/g)];

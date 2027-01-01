@@ -1,0 +1,522 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import '../../styles/tools.css';
+import '../../styles/wallpaper-resizer.css';
+import ToolsSwitcher from '../../components/ToolsSwitcher.astro';
+import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
+import ResponsiveThumb from '../../components/ResponsiveThumb.astro';
+import { SITE } from '../../site.config.mjs';
+import {
+  curateOrder,
+  getBrowseWallpapers,
+  img,
+  isCodeArt,
+  isExcludedFromHome,
+  isMangaInkWallpaper,
+} from '../../lib/utils';
+import { RESIZER_PRESET_GROUPS } from '../../lib/wallpaper-resizer-math';
+import { buildWebApplicationJsonLd, getToolCrossLinks } from '../../lib/seo-mesh';
+
+// Strict /motivation/ isolation via getBrowseWallpapers() + standard home/quality filters.
+const browsePool = curateOrder(
+  (await getBrowseWallpapers()).filter(
+    (w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w) && !isCodeArt(w.id),
+  ),
+);
+
+const largestDl = (w: (typeof browsePool)[number]) =>
+  [...w.data.downloads].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+
+// Pick 3 distinct samples: (1) landscape 16:9 default, (2) portrait, (3) square or closest-to-square.
+const landscapeSample =
+  browsePool.find((w) => w.data.orientation === 'landscape' && w.data.width / w.data.height < 2.0) ??
+  browsePool.find((w) => w.data.orientation === 'landscape');
+const portraitSample = browsePool.find(
+  (w) => w.data.orientation === 'portrait' && w.id !== landscapeSample?.id,
+);
+const remaining = browsePool.filter((w) => w.id !== landscapeSample?.id && w.id !== portraitSample?.id);
+const squareOrNearestSample =
+  remaining.find((w) => w.data.orientation === 'square') ??
+  [...remaining].sort(
+    (a, b) => Math.abs(Math.log(a.data.width / a.data.height)) - Math.abs(Math.log(b.data.width / b.data.height)),
+  )[0];
+
+const sampleEntries = [landscapeSample, portraitSample, squareOrNearestSample].filter(
+  (w): w is (typeof browsePool)[number] => Boolean(w),
+);
+
+const gallerySamples = sampleEntries.map((w) => {
+  const dl = largestDl(w);
+  return {
+    slug: w.id,
+    title: w.data.title,
+    thumb: img(w.data.thumb),
+    full: img(dl.file),
+    color: w.data.color,
+    width: dl.width,
+    height: dl.height,
+  };
+});
+
+const defaultSample = gallerySamples[0];
+const ogImage = sampleEntries[0]?.data.preview ? img(sampleEntries[0].data.preview) : '/og-create.png';
+const ogImageAlt = 'No-Crop Wallpaper Resizer — fit your whole photo to any phone or desktop screen locally';
+
+const seoEntry = (await getEntry('toolCopy', 'tools-wallpaper-resizer'))!;
+const faqs = seoEntry.data.faqs;
+const relatedMesh = getToolCrossLinks('/tools/wallpaper-resizer/');
+const pageUrl = new URL('/tools/wallpaper-resizer/', Astro.site).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Tools', item: new URL('/tools/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'No-Crop Wallpaper Resizer', item: pageUrl },
+    ],
+  },
+  buildWebApplicationJsonLd(Astro.site, {
+    path: '/tools/wallpaper-resizer/',
+    name: `${SITE.name} No-Crop Wallpaper Resizer`,
+    description: seoEntry.data.description,
+    applicationCategory: 'DesignApplication',
+    featureList: [
+      'Keep all four corners of your photo without cropping or stretching',
+      'Four local fill modes: Smart Edge Gradient, Blurred Photo Backdrop, Solid Color, and Clean Gallery Frame',
+      'Lock Screen, Home Screen, and Desktop placement guides with one-click Move below clock',
+      'Private browser-local PNG, JPG, and Lock + Blurred Home ZIP export',
+    ],
+    relatedLinks: relatedMesh,
+  }),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base
+  title="No-Crop Wallpaper Resizer"
+  description={seoEntry.data.description}
+  image={ogImage}
+  imageAlt={ogImageAlt}
+  jsonLd={jsonLd}
+>
+  <ToolsSwitcher current="/tools/wallpaper-resizer/" />
+
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">›</span>
+    <a href="/tools/">Tools</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">No-Crop Wallpaper Resizer</span>
+  </nav>
+
+  <div
+    data-wallpaper-resizer
+    data-samples={JSON.stringify(gallerySamples)}
+  >
+    <header class="wr-header">
+      <h1>{seoEntry.data.h1}</h1>
+      <p class="wr-lead">{seoEntry.data.lead}</p>
+    </header>
+
+    <noscript>
+      <p class="wr-noscript">Enable JavaScript to resize a photo.</p>
+    </noscript>
+
+    <div class="wr-grid">
+      <!-- 1. SourceBar (right column top on desktop, first in DOM/tab order) -->
+      <section class="wr-panel wr-source-bar wr-right-col-item" aria-label="Photo source">
+        <input
+          id="wr-file"
+          type="file"
+          accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+          hidden
+        />
+        <div class="wr-source-actions">
+          <button type="button" class="wr-btn" id="wr-choose-btn">Choose photo</button>
+          <button
+            type="button"
+            class="wr-btn"
+            id="wr-samples-toggle"
+            aria-expanded="false"
+            aria-pressed="false"
+            aria-controls="wr-samples-drawer"
+          >
+            Samples
+          </button>
+          <button type="button" class="wr-btn-ghost" id="wr-remove-btn" disabled>Remove photo</button>
+        </div>
+
+        <div class="wr-source-meta">
+          <p class="wr-meta-text" id="wr-source-meta">
+            {defaultSample ? `Sample photo · ${defaultSample.width} × ${defaultSample.height} px` : 'Choose a photo or try a sample.'}
+          </p>
+        </div>
+
+        <p class="wr-privacy-line" id="wr-privacy-line">Your photo stays in this browser. We never upload it.</p>
+        <p class="wr-drop-hint wr-drop-hint-desktop">Drop a photo here or paste it with Ctrl+V or ⌘V.</p>
+        <p class="wr-drop-hint wr-drop-hint-touch">Choose a photo or paste an image.</p>
+
+        <div class="wr-source-links">
+          <a id="wr-browse-link" href="/4k/">Browse wallpapers</a>
+        </div>
+
+        <div id="wr-samples-drawer" class="wr-samples-drawer" hidden>
+          {gallerySamples.map((s, idx) => (
+            <button
+              type="button"
+              class="wr-sample-btn"
+              data-wr-sample={s.slug}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+            >
+              <span class="wr-sample-thumb" style={`background:${s.color}`}>
+                <ResponsiveThumb src={s.thumb} alt="" width="44" height="36" loading="lazy" decoding="async" />
+              </span>
+              <span class="wr-sample-title">{s.title}</span>
+            </button>
+          ))}
+        </div>
+
+        <p class="wr-alert" id="wr-source-alert" role="alert"></p>
+      </section>
+
+      <!-- 2. PreviewStage (left sticky column on desktop, second in DOM/tab order) -->
+      <div class="wr-stage-wrap" id="wr-stage-wrap" aria-busy="false">
+        <figure class="wr-figure" id="wr-figure" tabindex="-1">
+          <div class="wr-stage" id="wr-stage">
+            <span class="wr-stage-badge" id="wr-stage-badge" hidden={!defaultSample}>Sample photo</span>
+            <div class="wr-stage-inner" id="wr-stage-inner">
+              {defaultSample && (
+                <img
+                  id="wr-ssr-img"
+                  class="wr-ssr-img"
+                  src={defaultSample.thumb}
+                  alt={defaultSample.title}
+                  width="600"
+                  height="338"
+                  decoding="async"
+                  fetchpriority="high"
+                />
+              )}
+              <canvas id="wr-canvas" class="wr-canvas" width="600" height="338" hidden></canvas>
+              <div id="wr-guide-overlay" class="wr-guide-overlay" aria-hidden="true" hidden></div>
+              <div id="wr-skeleton" class="wr-skeleton" hidden>Loading wallpaper…</div>
+              <p id="wr-empty-copy" class="wr-empty-copy" hidden>Choose a photo or try a sample.</p>
+            </div>
+          </div>
+
+          <div class="wr-caption-row">
+            <figcaption id="wr-figcaption" class="wr-figcaption">
+              {defaultSample
+                ? `${defaultSample.width} × ${defaultSample.height} photo on a 1920 × 1080 screen. Smart Edge Gradient. No guides.`
+                : 'No photo loaded.'}
+            </figcaption>
+            <button type="button" class="wr-btn-ghost" id="wr-larger-preview" aria-pressed="false" hidden>
+              Larger preview
+            </button>
+          </div>
+        </figure>
+
+        <div class="wr-guide-bar">
+          <fieldset class="wr-segmented">
+            <legend>Guides</legend>
+            <label class="wr-radio-pill"><input type="radio" name="wr-guide" value="off" checked /><span>Off</span></label>
+            <label class="wr-radio-pill"><input type="radio" name="wr-guide" value="lock" /><span>Lock Screen</span></label>
+            <label class="wr-radio-pill"><input type="radio" name="wr-guide" value="home" /><span>Home Screen</span></label>
+            <label class="wr-radio-pill"><input type="radio" name="wr-guide" value="desktop" /><span>Desktop</span></label>
+          </fieldset>
+          <button type="button" class="wr-btn wr-settings-jump" id="wr-settings-jump">Settings</button>
+        </div>
+        <p class="wr-guide-note">Guides are estimates. They won’t appear in your file.</p>
+      </div>
+
+      <!-- 3. ScreenPicker -->
+      <section class="wr-panel wr-right-col-item" aria-label="Screen size">
+        <fieldset class="wr-fieldset">
+          <legend>Screen size</legend>
+          <div class="wr-select-wrap">
+            <select id="wr-screen-select" class="wr-select" aria-label="Screen size">
+              <option id="wr-opt-detected" value="detected">This screen (estimated)</option>
+              {RESIZER_PRESET_GROUPS.map((group) => (
+                <optgroup label={group.label}>
+                  {group.presets.map((p) => (
+                    <option value={p.id}>{p.label}</option>
+                  ))}
+                </optgroup>
+              ))}
+              <option value="custom">Custom size</option>
+            </select>
+            <button type="button" class="wr-btn" id="wr-detect-again">Detect again</button>
+          </div>
+
+          <p class="wr-hint" id="wr-screen-note">
+            Estimated from your browser. Check your display settings if you use zoom or scaling.
+          </p>
+
+          <div id="wr-custom-fields" class="wr-custom-grid" hidden>
+            <label class="wr-field-label">
+              <span>Width (px)</span>
+              <input
+                id="wr-custom-w"
+                class="wr-input"
+                type="text"
+                inputmode="numeric"
+                value="1920"
+                aria-describedby="wr-custom-alert"
+              />
+            </label>
+            <label class="wr-field-label">
+              <span>Height (px)</span>
+              <input
+                id="wr-custom-h"
+                class="wr-input"
+                type="text"
+                inputmode="numeric"
+                value="1080"
+                aria-describedby="wr-custom-alert"
+              />
+            </label>
+            <button type="button" class="wr-btn" id="wr-swap-dims">Swap width and height</button>
+          </div>
+
+          <p class="wr-alert" id="wr-custom-alert" role="alert"></p>
+
+          <p class="wr-output-line">
+            <strong id="wr-output-summary">Output · 1920 × 1080 px</strong>
+            <span id="wr-output-ratio">16:9</span>
+          </p>
+        </fieldset>
+      </section>
+
+      <!-- 4. ExportBar -->
+      <section class="wr-panel wr-export-bar wr-right-col-item" aria-label="Download wallpaper">
+        <div class="wr-export-controls">
+          <fieldset class="wr-segmented" aria-label="File format">
+            <legend class="sr-only">Format</legend>
+            <label class="wr-radio-pill"><input type="radio" name="wr-format" value="png" checked /><span>PNG</span></label>
+            <label class="wr-radio-pill"><input type="radio" name="wr-format" value="jpg" /><span>JPG</span></label>
+          </fieldset>
+
+          <button type="button" class="wr-btn-primary" id="wr-download-btn" aria-disabled="true" disabled>
+            <span class="wr-cta-stack">
+              <span class="wr-cta-sizer" aria-hidden="true">Rendering 3840 × 2160 px…</span>
+              <span id="wr-download-label">Download PNG</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="wr-sharpness-slot">
+          <div class="wr-sharpness-sizer" aria-hidden="true">
+            This photo is small for your layout. Enlarging it from 8064 × 6048 to 3840 × 2160 px won’t add detail. Reduce Photo size or choose a larger image.
+            <br />Browse phone wallpapers
+          </div>
+          <div class="wr-sharpness-live">
+            <p id="wr-sharpness-msg">No enlargement needed.</p>
+            <a id="wr-sharpness-link" href="/phone/" hidden>Browse phone wallpapers</a>
+          </div>
+        </div>
+
+        <p class="wr-status-line" id="wr-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      </section>
+
+      <!-- 5. FillPanel -->
+      <section class="wr-panel wr-right-col-item" id="wr-fill-panel" aria-label="Background fill">
+        <fieldset class="wr-fieldset">
+          <legend>Fill the space around your photo</legend>
+          <p class="wr-hint" id="wr-no-gap-note" hidden>
+            Your photo already fits. Reduce Photo size to show the background.
+          </p>
+          <p class="wr-hint" id="wr-alpha-note" hidden>
+            Transparent areas appear black unless you use a gallery frame.
+          </p>
+
+          <div class="wr-fill-modes">
+            <label class="wr-mode-card">
+              <input type="radio" name="wr-fill" value="edge-gradient" checked />
+              <span class="wr-mode-title">Smart Edge Gradient</span>
+              <span class="wr-mode-desc">Extend the colors along the edges of your photo.</span>
+            </label>
+            <label class="wr-mode-card">
+              <input type="radio" name="wr-fill" value="blur-backdrop" />
+              <span class="wr-mode-title">Blurred Photo Backdrop</span>
+              <span class="wr-mode-desc">Fill the gaps with a soft copy of your photo.</span>
+            </label>
+            <label class="wr-mode-card">
+              <input type="radio" name="wr-fill" value="solid-color" />
+              <span class="wr-mode-title">Solid Color</span>
+              <span class="wr-mode-desc">Use pure black or pick a color from your photo.</span>
+            </label>
+            <label class="wr-mode-card">
+              <input type="radio" name="wr-fill" value="gallery-frame" />
+              <span class="wr-mode-title">Clean Gallery Frame</span>
+              <span class="wr-mode-desc">Leave a border around the whole photo.</span>
+            </label>
+          </div>
+
+          <div id="wr-blur-controls" class="wr-subpanel" hidden>
+            <div class="wr-slider">
+              <div class="wr-slider-head">
+                <label for="wr-blur-range">Blur</label>
+                <output id="wr-blur-out" for="wr-blur-range">3%</output>
+              </div>
+              <input id="wr-blur-range" type="range" min="0" max="8" step="0.5" value="3" aria-valuetext="3% blur" />
+            </div>
+            <div class="wr-slider">
+              <div class="wr-slider-head">
+                <label for="wr-dim-range">Dim background</label>
+                <output id="wr-dim-out" for="wr-dim-range">25%</output>
+              </div>
+              <input id="wr-dim-range" type="range" min="0" max="70" step="5" value="25" aria-valuetext="25% darken" />
+            </div>
+          </div>
+
+          <div id="wr-solid-controls" class="wr-subpanel" hidden>
+            <p class="wr-hint">Photo colors</p>
+            <div id="wr-swatches" class="wr-swatches" role="group" aria-label="Background color choices"></div>
+          </div>
+
+          <div id="wr-frame-controls" class="wr-subpanel" hidden>
+            <div class="wr-slider">
+              <div class="wr-slider-head">
+                <label for="wr-margin-range">Frame margin</label>
+                <output id="wr-margin-out" for="wr-margin-range">6%</output>
+              </div>
+              <input id="wr-margin-range" type="range" min="2" max="20" step="1" value="6" aria-valuetext="6% frame margin" />
+            </div>
+
+            <label class="wr-field-label">
+              <span>Frame opening</span>
+              <select id="wr-opening-select" class="wr-select">
+                <option value="auto" selected>Auto</option>
+                <option value="1:1">1:1</option>
+                <option value="4:5">4:5</option>
+                <option value="3:2">3:2</option>
+                <option value="16:9">16:9</option>
+              </select>
+            </label>
+
+            <fieldset class="wr-segmented">
+              <legend>Mat color</legend>
+              <label class="wr-radio-pill"><input type="radio" name="wr-mat" value="#F7F6F2" checked /><span>Paper (#F7F6F2)</span></label>
+              <label class="wr-radio-pill"><input type="radio" name="wr-mat" value="#171717" /><span>Charcoal (#171717)</span></label>
+            </fieldset>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- 6. Placement -->
+      <section class="wr-panel wr-right-col-item" aria-label="Photo size and placement">
+        <fieldset class="wr-fieldset">
+          <legend>Placement</legend>
+
+          <div class="wr-slider">
+            <div class="wr-slider-head">
+              <label for="wr-scale-range">Photo size</label>
+              <output id="wr-scale-out" for="wr-scale-range">100%</output>
+            </div>
+            <input id="wr-scale-range" type="range" min="50" max="100" step="1" value="100" aria-valuetext="100%" />
+          </div>
+
+          <div class="wr-slider">
+            <div class="wr-slider-head">
+              <label for="wr-posx-range">Horizontal position</label>
+              <output id="wr-posx-out" for="wr-posx-range">50%</output>
+            </div>
+            <input id="wr-posx-range" type="range" min="0" max="100" step="1" value="50" aria-valuetext="50% horizontal" />
+          </div>
+
+          <div class="wr-slider">
+            <div class="wr-slider-head">
+              <label for="wr-posy-range">Vertical position</label>
+              <output id="wr-posy-out" for="wr-posy-range">50%</output>
+            </div>
+            <input id="wr-posy-range" type="range" min="0" max="100" step="1" value="50" aria-valuetext="50% vertical" />
+          </div>
+
+          <p class="wr-hint" id="wr-pos-hint" hidden>Reduce Photo size to make room.</p>
+
+          <div class="wr-field-row">
+            <button type="button" class="wr-btn" id="wr-center-btn">Center photo</button>
+            <button type="button" class="wr-btn-ghost" id="wr-reset-layout-btn">Reset layout</button>
+          </div>
+
+          <div class="wr-field-row" id="wr-clock-actions" hidden>
+            <button type="button" class="wr-btn" id="wr-move-clock-btn">Move below clock</button>
+            <button type="button" class="wr-btn-ghost" id="wr-undo-clock-btn" hidden>Undo</button>
+          </div>
+
+          <p class="wr-alert" id="wr-placement-alert" role="alert"></p>
+        </fieldset>
+      </section>
+
+      <!-- 7. PairPanel (Lock + Blurred Home) -->
+      <section class="wr-panel wr-pair-panel wr-right-col-item" aria-label="Lock and blurred Home Screen pair">
+        <div class="wr-pair-head">
+          <h2>Lock + Blurred Home</h2>
+        </div>
+        <p class="wr-hint" id="wr-pair-desc">
+          Two PNG files at 1920 × 1080 px. The Home image is blurred across the whole screen.
+        </p>
+
+        <div id="wr-pair-preview-wrap" class="wr-pair-preview-wrap" hidden>
+          <canvas id="wr-pair-canvas" width="240" height="135" aria-label="Blurred Home Screen companion preview"></canvas>
+        </div>
+
+        <div class="wr-field-row">
+          <button type="button" class="wr-btn" id="wr-pair-toggle" aria-pressed="false" disabled>
+            Preview blurred Home
+          </button>
+          <button type="button" class="wr-btn" id="wr-pair-zip-btn" disabled>Download pair (ZIP)</button>
+        </div>
+
+        <div class="wr-back-row">
+          <button type="button" class="wr-btn-ghost" id="wr-back-preview">Back to preview</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Sync guard: if #bg= or ?bg= is present, show neutral skeleton immediately before first paint (no flash of sample #1) -->
+  <script is:inline>
+    (function () {
+      try {
+        var s = location.search || '';
+        var h = location.hash || '';
+        var hasBg = (s && new URLSearchParams(s).has('bg')) || (h && h.indexOf('=') > -1 && new URLSearchParams(h.slice(1)).has('bg'));
+        if (hasBg) {
+          var imgEl = document.getElementById('wr-ssr-img');
+          var badgeEl = document.getElementById('wr-stage-badge');
+          var skelEl = document.getElementById('wr-skeleton');
+          if (imgEl) imgEl.hidden = true;
+          if (badgeEl) badgeEl.hidden = true;
+          if (skelEl) skelEl.hidden = false;
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <ToolSeoArticle entry={seoEntry} faqId="faq-wallpaper-resizer" />
+
+  <section class="tools-section prose" aria-labelledby="wr-related-heading">
+    <h2 id="wr-related-heading">Related tools and guides</h2>
+    <ul class="chips" style="margin-top:0.85rem;">
+      {relatedMesh.map((link) => (
+        <li><a href={link.href}>{link.label}</a></li>
+      ))}
+      <li><a href="/tools/">All free local wallpaper tools</a></li>
+    </ul>
+  </section>
+
+  <script>
+    import '../../scripts/wallpaper-resizer';
+  </script>
+</Base>

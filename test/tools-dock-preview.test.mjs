@@ -82,7 +82,7 @@ test('QUICK_DOCK_TOOLS routes all resolve to real pages and never hit _redirects
   }
 });
 
-test('QUICK_DOCK_TOOLS includes Triple 48:9 first, all 8 flagship tools, and all 14 ToolsSwitcher tools', () => {
+test('QUICK_DOCK_TOOLS includes Triple 48:9 first, all 8 flagship tools, and all 15 ToolsSwitcher tools', () => {
   assert.equal(QUICK_DOCK_TOOLS[0].href, '/tools/triple-monitor-splitter/', 'Triple 48:9 Splitter must be prominently first');
 
   const hrefSet = new Set(QUICK_DOCK_TOOLS.map((t) => t.href));
@@ -103,7 +103,7 @@ test('QUICK_DOCK_TOOLS includes Triple 48:9 first, all 8 flagship tools, and all
   // Every canonical tool in ToolsSwitcher.astro must be 1-click reachable in QUICK_DOCK_TOOLS
   const switcherSrc = fs.readFileSync(path.join(ROOT, 'src/components/ToolsSwitcher.astro'), 'utf8');
   const switcherHrefs = [...switcherSrc.matchAll(/href:\s*'([^']+)'/g)].map((m) => m[1]);
-  assert.equal(switcherHrefs.length, 14, 'Expected 14 canonical tools in ToolsSwitcher.astro');
+  assert.equal(switcherHrefs.length, 15, 'Expected 15 canonical tools in ToolsSwitcher.astro');
   for (const href of switcherHrefs) {
     assert.ok(hrefSet.has(href), `ToolsSwitcher tool missing from QUICK_DOCK_TOOLS: ${href}`);
   }
@@ -129,6 +129,7 @@ test('buildToolHref injects #bg=, #slug=, and #w=&h= hash params only for tools 
   assert.equal(buildToolHref(byId.get('amoled-black-checker'), landscapeCtx), '/tools/amoled-black-checker/#bg=alpine-peak-4k');
   assert.equal(buildToolHref(byId.get('wallpaper-color-palette'), landscapeCtx), '/tools/wallpaper-color-palette/#bg=alpine-peak-4k');
   assert.equal(buildToolHref(byId.get('wallpaper-maker'), landscapeCtx), '/create/#bg=alpine-peak-4k');
+  assert.equal(buildToolHref(byId.get('wallpaper-resizer'), landscapeCtx), '/tools/wallpaper-resizer/#bg=alpine-peak-4k');
   assert.equal(buildToolHref(byId.get('calendar-maker'), landscapeCtx), '/calendar/#bg=alpine-peak-4k');
   assert.equal(buildToolHref(byId.get('triple-splitter'), landscapeCtx), '/tools/triple-monitor-splitter/#bg=alpine-peak-4k');
   assert.equal(buildToolHref(byId.get('dual-splitter'), landscapeCtx), '/tools/dual-monitor-splitter/#bg=alpine-peak-4k');
@@ -137,6 +138,7 @@ test('buildToolHref injects #bg=, #slug=, and #w=&h= hash params only for tools 
   const portraitCtx = { slug: 'oled-moon-phone', width: 1440, height: 3120, orientation: 'portrait' };
   assert.equal(buildToolHref(byId.get('triple-splitter'), portraitCtx), '/tools/triple-monitor-splitter/');
   assert.equal(buildToolHref(byId.get('dual-splitter'), portraitCtx), '/tools/dual-monitor-splitter/');
+  assert.equal(buildToolHref(byId.get('wallpaper-resizer'), portraitCtx), '/tools/wallpaper-resizer/#bg=oled-moon-phone');
 
   // #slug= tools
   assert.equal(buildToolHref(byId.get('desk-rgb-matcher'), landscapeCtx), '/tools/desk-rgb-theme-matcher/#slug=alpine-peak-4k');
@@ -176,7 +178,7 @@ test('ToolsQuickDock.astro honors strict CSS budget and renders folded wallpaper
   assert.ok(dockSrc.includes('amoledTrueBlackPct'), 'ToolsQuickDock must accept amoledTrueBlackPct prop');
   assert.ok(dockSrc.includes('% black'), 'AMOLED badge must render "{pct}% black" when measured');
   assert.ok(dockSrc.includes("tool.id === 'triple-splitter' || tool.id === 'dual-splitter'"), 'Only 48:9, 32:9, and AMOLED badges render on wallpaper pages');
-  assert.equal(QUICK_DOCK_TOOLS.length, 14, 'Wallpaper tool dock must include all 14 interactive tools');
+  assert.equal(QUICK_DOCK_TOOLS.length, 15, 'Wallpaper tool dock must include all 15 interactive tools');
   assert.ok(
     !fs.existsSync(path.join(ROOT, 'src/components/wallpaper/PreviewQuickBar.astro')),
     'Redundant PreviewQuickBar.astro must stay removed',

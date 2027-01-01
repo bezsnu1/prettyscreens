@@ -23,6 +23,7 @@ export const TOOL_HIT_SLUGS = Object.freeze([
   'tool-2027-goals',
   'tool-year-progress',
   'tool-taste-card',
+  'tool-wallpaper-resizer',
 ]);
 
 export function collectAllowedHitSlugs(root = ROOT) {

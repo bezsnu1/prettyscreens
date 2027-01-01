@@ -178,6 +178,7 @@ const TOOLS = {
   printDpi: { href: '/tools/print-dpi-checker/', label: 'Print Size Checker', kind: 'tool' as const },
   screenRes: { href: '/tools/screen-resolution/', label: 'Screen Size Finder', kind: 'tool' as const },
   maker: { href: '/create/', label: 'Wallpaper Maker', kind: 'tool' as const },
+  resizer: { href: '/tools/wallpaper-resizer/', label: 'No-Crop Wallpaper Resizer', kind: 'tool' as const },
 };
 
 const GUIDES = {
@@ -324,6 +325,16 @@ const GUIDES = {
   hdrBanding4k: {
     href: '/guides/4k-wallpaper-compression-avoiding-gradient-banding-hdr/',
     label: '4K Wallpaper Compression & HDR Banding Guide',
+    kind: 'guide' as const,
+  },
+  zoomedCropped: {
+    href: '/guides/wallpaper-zoomed-or-cropped/',
+    label: 'Fix Zoomed or Cropped Wallpapers',
+    kind: 'guide' as const,
+  },
+  iphoneGuide: {
+    href: '/guides/iphone/',
+    label: 'How to Change iPhone Wallpaper',
     kind: 'guide' as const,
   },
 };
@@ -556,6 +567,16 @@ const TOOL_MESH: Record<string, MeshLink[]> = {
     GALLERIES.minimalHub,
     GALLERIES.fourK,
     GALLERIES.catArch,
+  ],
+  '/tools/wallpaper-resizer/': [
+    TOOLS.screenRes,
+    TOOLS.lockScreen,
+    TOOLS.palette,
+    GUIDES.zoomedCropped,
+    GUIDES.iphoneGuide,
+    GALLERIES.iphoneHub,
+    GALLERIES.fourK,
+    GALLERIES.minimalHub,
   ],
   '/tools/screen-resolution/': [
     TOOLS.ppiFinder,

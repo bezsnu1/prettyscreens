@@ -29,7 +29,7 @@ test('Only compatible tools receive image links, both splitters require landscap
   const nav = page('/create/').match(/<nav[^>]*data-tool-menu[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.ok(nav);
   const links = [...nav.matchAll(/<a [^>]+>/g)].map(([tag]) => tag);
-  assert.equal(links.filter(tag => tag.includes('data-photo-param="bg"')).length, 7);
+  assert.equal(links.filter(tag => tag.includes('data-photo-param="bg"')).length, 8);
   assert.equal(links.filter(tag => tag.includes('data-photo-param="slug"')).length, 2);
   assert.equal(links.filter(tag => tag.includes('data-wide-only')).length, 2);
   assert.ok(links.every(tag => !tag.includes('?')));

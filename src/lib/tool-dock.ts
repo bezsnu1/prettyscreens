@@ -146,6 +146,16 @@ export const QUICK_DOCK_TOOLS: readonly QuickDockTool[] = [
     icon: '<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1Z"/><path d="M14.5 6.5l3 3"/>',
   },
   {
+    id: 'wallpaper-resizer',
+    href: '/tools/wallpaper-resizer/',
+    label: getCanonicalToolName('/tools/wallpaper-resizer/'),
+    shortDesc: 'Keep the whole photo on screen',
+    featured: false,
+    group: 'create',
+    paramMode: 'bg',
+    icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="7" y="7.5" width="10" height="9" rx="1"/>',
+  },
+  {
     id: 'calendar-maker',
     href: '/calendar/',
     label: getCanonicalToolName('/calendar/'),
