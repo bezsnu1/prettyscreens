@@ -20,6 +20,7 @@ interface Props {
   image?: string;
   imageWidth?: number;
   imageHeight?: number;
+  imageType?: string;
   imageAlt?: string;
   publishedTime?: string;
   modifiedTime?: string;
@@ -50,6 +51,7 @@ const {
   image = '/og-default.png',
   imageWidth,
   imageHeight,
+  imageType,
   imageAlt,
   publishedTime,
   modifiedTime,
@@ -173,6 +175,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || SITE.cfAnalyticsTok
     {ogImage && <meta property="og:image" content={ogImage} />}
     {ogImage && resolvedImageWidth && <meta property="og:image:width" content={String(resolvedImageWidth)} />}
     {ogImage && resolvedImageHeight && <meta property="og:image:height" content={String(resolvedImageHeight)} />}
+    {ogImage && imageType && <meta property="og:image:type" content={imageType} />}
     {ogImage && resolvedImageAlt && <meta property="og:image:alt" content={resolvedImageAlt} />}
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}
     {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}

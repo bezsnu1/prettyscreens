@@ -127,6 +127,7 @@ for (const file of htmlFiles) {
       errors.push(`Invalid JSON-LD in ${rel}`);
     }
   }
+  const jsonLdNodes = parsedJsonLd.flatMap((s) => (s && Array.isArray(s['@graph']) ? s['@graph'] : [s]));
 
   // Strip inline scripts before checking HTML markup
   const noScripts = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
@@ -176,7 +177,7 @@ for (const file of htmlFiles) {
     if (!hasOgImgAlt || !hasTwitterImgAlt) {
       missingImageAltMeta++;
     }
-    if (!isNoindex && route !== '/' && !parsedJsonLd.some((s) => s && s['@type'] === 'BreadcrumbList')) {
+    if (!isNoindex && route !== '/' && !jsonLdNodes.some((s) => s && s['@type'] === 'BreadcrumbList')) {
       missingBreadcrumbLd++;
       errors.push(`Indexed page missing BreadcrumbList JSON-LD: ${rel}`);
     }
@@ -184,7 +185,7 @@ for (const file of htmlFiles) {
 
   // Organization sameAs check on Home & About
   if (relPosix === 'dist/index.html' || relPosix === 'dist/about/index.html') {
-    const org = parsedJsonLd.find((s) => s && s['@type'] === 'Organization');
+    const org = jsonLdNodes.find((s) => s && s['@type'] === 'Organization');
     if (!org || !Array.isArray(org.sameAs) || org.sameAs.length === 0) {
       missingOrgSameAs++;
       errors.push(`Organization JSON-LD missing sameAs in ${rel}`);
@@ -193,7 +194,7 @@ for (const file of htmlFiles) {
 
   // Guide Article JSON-LD completeness check (all guide detail pages)
   if (/^dist\/guides\/[^/]+\/index\.html$/.test(relPosix)) {
-    const article = parsedJsonLd.find((s) => s && s['@type'] === 'Article');
+    const article = jsonLdNodes.find((s) => s && s['@type'] === 'Article');
     const validPub = typeof article?.datePublished === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(article.datePublished);
     const validMod = typeof article?.dateModified === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(article.dateModified);
     const pubMetaMatch = noScripts.match(/<meta\s+property="article:published_time"\s+content="([^"]+)"/i);
@@ -217,13 +218,18 @@ for (const file of htmlFiles) {
 
   // Wallpaper ImageObject JSON-LD completeness check (all wallpaper detail pages)
   if (/^dist\/wallpaper\/[^/]+\/index\.html$/.test(relPosix)) {
-    const imgObj = parsedJsonLd.find((s) => s && s['@type'] === 'ImageObject');
+    const webPage = jsonLdNodes.find((s) => s && s['@type'] === 'WebPage');
+    const imgObj = jsonLdNodes.find((s) => s && s['@type'] === 'ImageObject');
     const ok =
+      Boolean(webPage) &&
+      webPage.url === expectedCanonical &&
       Boolean(imgObj) &&
+      webPage.primaryImageOfPage?.['@id'] === imgObj['@id'] &&
       typeof imgObj.name === 'string' && imgObj.name.trim().length > 0 &&
       typeof imgObj.description === 'string' && imgObj.description.trim().length > 0 &&
-      imgObj.url === expectedCanonical &&
       typeof imgObj.contentUrl === 'string' && imgObj.contentUrl.startsWith('https://') &&
+      imgObj.url === imgObj.contentUrl &&
+      imgObj.mainEntityOfPage === expectedCanonical &&
       typeof imgObj.thumbnailUrl === 'string' && imgObj.thumbnailUrl.startsWith('https://') &&
       typeof imgObj.encodingFormat === 'string' && imgObj.encodingFormat.startsWith('image/') &&
       typeof imgObj.width === 'number' && imgObj.width > 0 &&

@@ -156,3 +156,53 @@ export function buildImageFigcaption(d: ImageSeoInput): string {
   const tierLabel = d.width >= 3840 && d.height >= 2160 ? '4K UHD ' : '';
   return `${d.title} — free ${tierLabel}${d.width}×${d.height} desktop wallpaper. Instant download, no watermark.`;
 }
+
+/** Safe social/OG image byte limit (< 5 MB platform cap on X/Facebook/Discord). */
+export const OG_IMAGE_MAX_BYTES = 4_500_000;
+
+export interface WallpaperSocialImageInput {
+  fullUrl: string;
+  fullWidth: number;
+  fullHeight: number;
+  fullType: string;
+  fullBytes?: number;
+  previewUrl: string;
+  previewWidth: number;
+  previewHeight: number;
+  previewType?: string;
+}
+
+export interface WallpaperSocialImage {
+  url: string;
+  width: number;
+  height: number;
+  type: string;
+  usedFallback: boolean;
+}
+
+/**
+ * Unifies og:image / twitter:image on the canonical full-resolution wallpaper URL,
+ * falling back to preview.webp only when the file exceeds the 4.5 MB social cap.
+ */
+export function resolveWallpaperSocialImage(
+  input: WallpaperSocialImageInput,
+  maxBytes = OG_IMAGE_MAX_BYTES,
+): WallpaperSocialImage {
+  const exceedsLimit = typeof input.fullBytes === 'number' && input.fullBytes > maxBytes;
+  if (exceedsLimit || !input.fullUrl) {
+    return {
+      url: input.previewUrl,
+      width: input.previewWidth,
+      height: input.previewHeight,
+      type: input.previewType ?? 'image/webp',
+      usedFallback: true,
+    };
+  }
+  return {
+    url: input.fullUrl,
+    width: input.fullWidth,
+    height: input.fullHeight,
+    type: input.fullType,
+    usedFallback: false,
+  };
+}

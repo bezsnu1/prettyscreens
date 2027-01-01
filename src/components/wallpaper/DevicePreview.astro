@@ -7,9 +7,10 @@ interface Props {
   color: string;
   previewUrl: string;
   previewAvifUrl: string;
-  /** Canonical full-resolution download URL (exposed in img srcset so Googlebot-Image matches ImageObject.contentUrl). */
+  /** Canonical full-resolution download URL (exposed on <img src> so Googlebot-Image matches ImageObject.contentUrl). */
   fullUrl?: string;
   fullW?: number;
+  fullH?: number;
   /** Optional AVIF srcset with a larger detail variant (needs `sizes`). */
   avifSrcset?: string;
   sizes?: string;
@@ -19,16 +20,10 @@ interface Props {
   origH?: number;
 }
 
-const { title, alt, figcaption, orientation, color, previewUrl, previewAvifUrl, fullUrl, fullW, avifSrcset, sizes, previewW, previewH, origW, origH } = Astro.props;
-const fallbackSrcset =
-  fullUrl && fullUrl !== previewUrl
-    ? fullW && fullW !== previewW
-      ? fullW > previewW
-        ? `${previewUrl} ${previewW}w, ${fullUrl} ${fullW}w`
-        : `${fullUrl} ${fullW}w, ${previewUrl} ${previewW}w`
-      : `${fullUrl} ${fullW ?? previewW}w`
-    : undefined;
-const fallbackSizes = fallbackSrcset ? (sizes ?? '(max-width: 900px) 100vw, 1200px') : undefined;
+const { title, alt, figcaption, orientation, color, previewUrl, previewAvifUrl, fullUrl, fullW, fullH, avifSrcset, sizes, previewW, previewH, origW, origH } = Astro.props;
+const imgSrc = fullUrl || previewUrl;
+const imgW = fullUrl && fullW ? fullW : previewW;
+const imgH = fullUrl && fullH ? fullH : previewH;
 ---
 <figure class="wp-figure">
 <div class={`wp-image ${orientation}`} id="wp-preview-frame" data-mode="original" data-phone-view="lock" data-desktop-os="mac" data-orig-w={origW ?? previewW} data-orig-h={origH ?? previewH} style={`background:${color};--wp-ar:${(previewW / previewH).toFixed(4)}`}>
@@ -65,14 +60,13 @@ const fallbackSizes = fallbackSrcset ? (sizes ?? '(max-width: 900px) 100vw, 1200
   <button type="button" class="wp-image-trigger" id="wp-image-trigger" aria-label={`Inspect ${title} in fullscreen`}>
     <picture>
       <source srcset={avifSrcset ?? previewAvifUrl} sizes={avifSrcset ? sizes : undefined} type="image/avif" />
+      <source srcset={previewUrl} type="image/webp" />
       <img
         id="wp-main-img"
-        src={previewUrl}
-        srcset={fallbackSrcset}
-        sizes={fallbackSizes}
+        src={imgSrc}
         alt={alt ?? title}
-        width={previewW}
-        height={previewH}
+        width={imgW}
+        height={imgH}
         crossorigin="anonymous"
         fetchpriority="high"
         decoding="async"
