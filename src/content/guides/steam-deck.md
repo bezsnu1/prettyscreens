@@ -1,6 +1,6 @@
 ---
-title: "How to Change Steam Deck Wallpaper (1280x800 Guide)"
-description: "Set a custom 1280x800 wallpaper on Steam Deck LCD or OLED in Desktop Mode in 1 minute, plus external 4K monitor dock sizing and slideshow setup."
+title: "How to Change Steam Deck Wallpaper (OLED & LCD + 1280x800)"
+description: "Change your Steam Deck OLED or LCD desktop wallpaper with sharp 1280x800 sizing, external 4K dock display settings, and optional KDE Plasma slideshow tips."
 h1: "How to change the desktop wallpaper on Steam Deck"
 lead: "The Steam Deck has two faces: Game Mode, the console-style Steam interface, and Desktop Mode, a full Linux desktop running KDE Plasma. The desktop wallpaper belongs to Desktop Mode; Game Mode uses the Steam interface and does not show it. This guide covers Desktop Mode, which works the same on the LCD and OLED models."
 breadcrumb: "Steam Deck"
@@ -31,6 +31,8 @@ faqs:
     a: "Pictures with large areas of pure black, such as space scenes or dark architecture. Black pixels are switched off on the 7.4-inch OLED screen, so they use less power, and icon labels stay easy to read. It only matters in Desktop Mode, because Game Mode does not show your wallpaper."
 faqId: "steam-deck-faq-heading"
 ---
+
+Looking for ready-to-use images first? Browse our [22 hand-picked Steam Deck wallpapers (1280×800)](/devices/steam-deck/). Every pick opens pre-sized for the Deck's 16:10 LCD and OLED displays, with 4K downloads included if you dock to an external monitor.
 
 ## Step 1: Switch to Desktop Mode
 

@@ -1,6 +1,6 @@
 ---
-title: "Fix Android Wallpaper Scrolling & Zoom (One UI/Pixel)"
-description: "Why Android home-screen wallpapers scroll or look zoomed in on Samsung One UI, Google Pixel, and Nova Launcher, and how to get a steady, sharp picture."
+title: "How to Stop Android Wallpaper Scrolling (Samsung & Pixel)"
+description: "Stop your Android home-screen wallpaper from sliding or zooming in on Samsung One UI, Google Pixel, and Nova Launcher, and get a sharp, steady frame."
 h1: "Android wallpaper scrolling and launcher quirks"
 lead: "On some Android phones the wallpaper is wider than the screen, so it can slide a little as you swipe between home pages. That is handy for panoramas and annoying for everything else. Here is how the main launchers behave and how to get a sharp, steady picture."
 breadcrumb: "Android wallpaper scrolling"
@@ -23,6 +23,12 @@ faqs:
     a: "Use a picture that is wider than your screen and at least as tall. A 4K desktop file (3840x2160) gives plenty of extra width. On a 1080x2400 phone it is enlarged by about 11 percent to fill the height. A square picture of 2400 pixels or more is not enlarged at all."
 faqId: "android-scrolling-faq-heading"
 ---
+
+## How the main launchers handle scrolling
+
+- **Samsung One UI Home:** Keeps the home-screen wallpaper still by default and offers no built-in scrolling switch; if an image looks zoomed in, re-apply it from **Gallery** and pinch to frame it in the preview.
+- **Google Pixel (Pixel Launcher):** Shifts the wallpaper slightly across multiple home pages and has no scrolling toggle; using one home page keeps it stationary, and pinching in **Wallpaper & style** reduces zoom.
+- **Nova Launcher:** Includes a built-in **Wallpaper scrolling** switch under **Nova Settings → Home screen → Wallpaper scrolling** so you can turn sliding off directly.
 
 ## Why the picture looks zoomed in
 

@@ -1,8 +1,8 @@
 ---
-title: "Wallpaper Won't Change? 6 Fixes for Windows, Mac & iOS"
-description: "Desktop or phone wallpaper stuck, greyed out, or resetting after reboot? Fix Windows 11 Spotlight, Focus modes, and permission locks in 2 minutes."
+title: "Why Won't My Wallpaper Change? Windows, Mac & Phone Fixes"
+description: "Wallpaper stuck, greyed out, or resetting after a restart on Windows, Mac, iPhone, or Android? Find out which setting is overriding your background."
 h1: "Wallpaper won't change or keeps switching back"
-lead: "You pick a new wallpaper, and either nothing happens, the option is greyed out, or the old picture returns after a restart. Almost every case comes from one of a few settings. Find your device below and work through the checks in order; each takes under a minute."
+lead: "You pick a new wallpaper, and either nothing happens, the option is greyed out, or the old picture returns after a restart. Almost every case comes from one of a few built-in settings. Start with the most common causes below, then follow the steps for your device."
 breadcrumb: "Wallpaper will not change"
 group: "Tips"
 badge: "Fix"
@@ -34,6 +34,13 @@ faqs:
   - q: "Why does my Windows or Mac wallpaper reset to the default after restarting?"
     a: "Most often the image was applied from a temporary folder, a cloud-only OneDrive/iCloud placeholder, or an external drive not yet mounted at login. Copy the JPG or PNG into a permanent local folder like Pictures/Wallpapers and set it again from there."
 ---
+
+## Most common causes at a glance
+
+- **Windows 10 & 11:** Unactivated Windows or work/school Group Policy (background option greyed out), or **Windows spotlight** / **Slideshow** replacing your image automatically.
+- **iPhone (iOS):** A **Focus** mode linked to another Lock Screen, or **Photo Shuffle** rotating photos on tap, lock, or schedule.
+- **Mac (macOS):** A **Dynamic** or **Shuffle** wallpaper selected, or the original source folder was moved or deleted.
+- **Android & Samsung:** **Dynamic Lock screen** (Samsung Wallpaper services), Pixel **Daily wallpaper**, or an active Galaxy Theme overriding your picture.
 
 ## Windows 10 and 11
 

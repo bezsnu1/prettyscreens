@@ -1,6 +1,6 @@
 ---
-title: "Save Full-HD & 4K Wallpapers on iPhone, Android & PC"
-description: "Where downloaded wallpapers go on iPhone (Files to Photos), Android Gallery, Windows 11, and Mac, plus how to save full 4K images without blur."
+title: "How to Save & Set a Wallpaper on iPhone, Android & PC"
+description: "Downloaded a wallpaper and cannot find the file? See where iPhone, Android, Windows, and Mac store saved images and how to set them at full quality."
 h1: "How to save a wallpaper to your phone or computer"
 lead: "Downloading a wallpaper should take a few seconds, yet the file often seems to vanish: it lands in a folder you never open, or the browser shows the picture instead of saving it. Here is where each device puts the file and how to get it into your wallpaper settings."
 breadcrumb: "Save a wallpaper"
@@ -23,6 +23,12 @@ faqs:
   - q: "What should I do if clicking Download only opens the image in a browser tab?"
     a: "On an iPhone, touch and hold the image and save it to Photos. On Android, touch and hold it and tap Download image. On Windows or Mac, right-click the image and choose Save image as."
 ---
+
+## Where the file lands
+
+- **iPhone & iPad:** Downloads save to **Files → Browse → Downloads** (or inside **iCloud Drive**); open the image, tap **Share**, then **Save Image** to add it to **Photos**.
+- **Android:** Downloads save to **Files / My Files → Downloads** and appear in the **Download** album inside **Gallery** or **Google Photos**.
+- **Windows & Mac:** Browsers save to your **Downloads** folder by default; move favorites into **Pictures** so cleanup tools do not delete them.
 
 ## Before you save: pick the right size
 
