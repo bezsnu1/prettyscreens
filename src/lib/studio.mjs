@@ -377,3 +377,15 @@ export function plan(c, s) {
   c.letterSpacing = '0px';
   return { rows, cut, cardY, u, p, X, Y, offset };
 }
+
+const tooLong = 'Shorten your text.';
+const unconfirmed = 'Confirm shortened text first.';
+
+export function validateStudioText(status, withinLimit, needsConfirmation) {
+  if (!withinLimit || needsConfirmation) {
+    status.textContent = withinLimit ? unconfirmed : tooLong;
+    return false;
+  }
+  if (status.textContent === tooLong || status.textContent === unconfirmed) status.textContent = '';
+  return true;
+}

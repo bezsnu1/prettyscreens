@@ -1,4 +1,4 @@
-import { chars, fonts } from '../lib/studio.mjs';
+import { chars, fonts, validateStudioText } from '../lib/studio.mjs';
 import { paint, home } from '../lib/studio-paint.mjs';
 import { selector, attach } from './studio-ui.mjs';
 import { buildZipParts } from '../lib/tools-math';
@@ -29,7 +29,10 @@ export function install(root) {
     '<small aria-live="polite"></small><label hidden><input type="checkbox"> Use shortened text in PNG</label><div><button type="button">Left</button><button type="button">Right</button><button type="button">Up</button><button type="button">Down</button></div><div hidden><button type="button">Save Lock</button><button type="button">Save Home</button><button type="button">Share both</button></div>';
   group.after(controls);
   const [count, ok, move, saves] = controls.children;
-  ok.oninput = (e) => e.stopPropagation();
+  ok.oninput = (e) => {
+    e.stopPropagation();
+    valid();
+  };
   const dim = document.createElement('small');
   actions.prepend(dim);
   const toggle = document.createElement('button');
@@ -78,11 +81,7 @@ export function install(root) {
       a = chars(author).length;
     let good = n <= 160 && a <= 40;
     count.textContent = n + ' / 160 · Author ' + a + ' / 40' + (good ? '' : ' · Shorten your text before saving.');
-    if (!good || (!ok.hidden && !ok.firstChild.checked)) {
-      status.textContent = good ? 'Confirm shortened text first.' : 'Shorten your text.';
-      return false;
-    }
-    return true;
+    return validateStudioText(status, good, !ok.hidden && !ok.firstChild.checked);
   }
   async function full(which) {
     const c = document.createElement('canvas'),
@@ -183,6 +182,7 @@ export function install(root) {
       toggle.textContent = (screen === 'home' ? 'Home / Lock' : 'Lock / Home') + ' · ZIP · 2 PNG';
       if (tp === 'free') detail(null);
       valid();
+      return chars(api.st.text).length <= 160 && chars(api.st.author).length <= 40;
     },
     hash(h) {
       let p = new URLSearchParams(h);
@@ -223,6 +223,7 @@ export function install(root) {
       });
       if (c.canvas === api.canvas) detail(r);
       ok.hidden = !r.cut.length;
+      if (ok.hidden && c.canvas === api.canvas) valid();
       if (r.cut.length) note.textContent = 'Shortened in preview. Edit the text or choose another layout.';
       else if (note.textContent.startsWith('Shortened'))
         note.textContent = 'Text style adjusts to your photo. Use Free layout to customise it.';

@@ -1,8 +1,8 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
-import { plan, chars } from '../src/lib/studio.mjs';
+import { plan, chars, validateStudioText } from '../src/lib/studio.mjs';
 import { paint, home } from '../src/lib/studio-paint.mjs';
 import { buildZipParts } from '../src/lib/tools-math.ts';
 const layouts = ['goals', 'word', 'three', 'quarters', 'steps', 'card', 'pair', 'loud', 'whisper'];
@@ -134,4 +134,20 @@ test('Goals card covers only the final third of the selected dual monitor', () =
       }
     }
   }
+});
+
+test('P2-B: shortening text or confirming a cut clears only the Studio warning', () => {
+  const status = { textContent: '' };
+  const validate = (text, confirm = false) => validateStudioText(status, chars(text).length <= 160, confirm);
+  assert.equal(validate('a'.repeat(161)), false);
+  assert.equal(status.textContent, 'Shorten your text.');
+  assert.equal(validate('Zażółć gęślą jaźń'), true);
+  assert.equal(status.textContent, '');
+  assert.equal(validate('abc', true), false);
+  assert.equal(status.textContent, 'Confirm shortened text first.');
+  assert.equal(validate('abc'), true);
+  assert.equal(status.textContent, '');
+  status.textContent = 'Preview could not load.';
+  validate('abc');
+  assert.equal(status.textContent, 'Preview could not load.');
 });

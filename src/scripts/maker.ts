@@ -398,7 +398,10 @@ function init(app: HTMLElement) {
 
   const render = async () => {
     const [w, h] = sizeOf(st.size);
-    extension?.size(w,h);
+    if (extension?.size(w, h) === false) {
+      token++; // Ignore in-flight previews while Studio asks for shorter text.
+      return;
+    }
     const k = extension?.active()?1:Math.min(1, 1600 / Math.max(w, h));
     canvas.style.aspectRatio = `${w} / ${h}`;
     overlay.dataset.orient = h >= w ? 'portrait' : 'landscape';
