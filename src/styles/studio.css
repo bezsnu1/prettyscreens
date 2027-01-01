@@ -1,0 +1,442 @@
+﻿.studio {
+  --accent: #83bbff;
+  --paper: #212226;
+  --edge: #858892;
+  --on: #141416;
+  --height: clamp(172px, 26svh, 230px);
+}
+[data-theme='light'] .studio {
+  --accent: #005bbb;
+  --paper: #f4f5f7;
+  --edge: #757881;
+  --on: white;
+}
+.studio.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  max-width: 1200px;
+  margin: auto;
+}
+.studio * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.studio [hidden],
+.studio #mk-mini,
+.studio #mk-inspect,
+.studio.paired :is(#mk-download-pair, #mk-share),
+.studio.composed :is(.mk-mood-bar, #mk-panel-text > .mk-group ~ *, [data-fmt]) {
+  display: none !important;
+}
+.studio :is(button, select, .btn, .mk-chip, .mk-icon-btn, .mk-pill-action) {
+  min-height: 44px !important;
+  min-width: 44px;
+  white-space: normal !important;
+  height: auto;
+}
+.studio :is(button, select, textarea, input:not([type])) {
+  background: var(--paper);
+  color: var(--text);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 8px;
+  font: inherit;
+  max-width: 100%;
+}
+.studio :is(textarea, select, input:not([type])) {
+  font-size: 16px;
+  line-height: 22px;
+  min-height: 48px;
+  width: 100%;
+}
+.studio :is(#mk-download, #gl-download) {
+  background: var(--accent);
+  color: var(--on);
+  min-height: 48px !important;
+}
+.studio .studio-select {
+  padding: 0;
+  border: none;
+  margin: 0;
+  width: 100%;
+  display: block;
+}
+.studio .studio-select legend {
+  font: 650 17px/22px var(--font-sans);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.studio-select > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.studio-select label {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  min-height: 96px;
+  font: 600 0.8125rem/1.23 var(--font-sans);
+  background: var(--paper);
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  cursor: pointer;
+  text-align: center;
+}
+.studio-select input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.studio-select label:has(:checked) {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.studio-select label:has(:checked)::after {
+  content: '✓';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  background: var(--accent);
+  color: var(--on);
+  border-radius: 50%;
+  width: 18px;
+  line-height: 18px;
+  pointer-events: none;
+}
+.studio :focus-visible,
+.studio-select label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.sketch {
+  width: 24px;
+  height: 46px;
+  background: linear-gradient(155deg, #849aab, #303e4d 60%, #1d252d);
+  display: grid;
+  gap: 3px;
+  place-content: center;
+  border-radius: 3px;
+}
+.sketch i {
+  width: 16px;
+  height: 2px;
+  background: white;
+}
+.sketch:is([data-pattern='word'], [data-pattern='whisper']) i + i,
+.sketch[data-pattern='free'] i {
+  display: none;
+}
+.sketch[data-pattern='word'] i,
+.sketch[data-pattern='loud'] i {
+  height: 5px;
+}
+.sketch[data-pattern='steps'] i:first-child,
+.sketch[data-pattern='goals'] i:first-child {
+  width: 10px;
+  height: 6px;
+}
+.sketch[data-pattern='quarters'] i {
+  border-left: 4px solid #eca;
+}
+.sketch[data-pattern='card'] {
+  background: linear-gradient(#738999 43%, #222 43%);
+  padding-top: 16px;
+}
+.sketch[data-pattern='pair'] {
+  box-shadow: 6px 3px #647580;
+}
+.studio-select label:has([value='free']) {
+  grid-column: 1/-1;
+  min-height: 44px;
+}
+.studio-select label:has([value='free']) span {
+  display: none;
+}
+.studio-select > div:has([hidden]) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.studio-select p:empty {
+  display: none;
+}
+.studio #goal-fields > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 82px;
+  align-items: end;
+  gap: 8px;
+}
+#goal-fields > div:has([hidden]) > label:first-child,
+#goal-fields span {
+  grid-column: 1/-1;
+}
+#goal-fields small {
+  float: right;
+}
+#goal-fields label + label {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+}
+#goal-fields textarea {
+  resize: vertical;
+  display: block;
+}
+.studio.studio :is(.gl-dock, .mk-stage) {
+  position: sticky;
+  top: var(--top, 57px);
+  z-index: 25;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 45%);
+  align-items: center;
+  gap: 8px 12px;
+  background: var(--bg);
+  padding: 8px 0;
+  width: 100%;
+  grid-area: auto;
+  order: -1;
+}
+.studio.studio :is(.gl-preview-wrap, .mk-canvas-wrap, .studio-detail) {
+  position: relative;
+  top: auto;
+  grid-area: 1/1;
+  height: var(--height);
+  width: 100%;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+.studio-detail {
+  z-index: 2;
+  background: var(--bg);
+}
+.studio-detail canvas {
+  max-width: 100%;
+  max-height: 80px;
+}
+.studio.studio :is(#gl-canvas, #mk-canvas) {
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  max-height: var(--height);
+  object-fit: contain;
+}
+.studio.studio :is(.gl-actions, .mk-main-actions) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  grid-area: auto;
+  width: 100%;
+}
+.studio.studio :is(.gl-out, .gl-controls, .gl-link, .mk-inspector, .mk-card) {
+  grid-area: auto;
+  position: static;
+  max-height: none;
+  overflow: visible;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+}
+.studio :is(.mk-seg, .mk-chip-row, .mk-row, .mk-tabs, .mk-presets, .mk-step-nav) {
+  flex-wrap: wrap !important;
+  overflow: visible !important;
+}
+.studio .mk-step-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.studio .mk-step-nav button {
+  min-width: 0;
+  padding: 4px;
+}
+.studio-dialog {
+  width: 95%;
+  background: var(--bg);
+  color: var(--text);
+  border: 0;
+  text-align: center;
+}
+.studio-dialog::backdrop {
+  background: #000c;
+}
+.studio-dialog div {
+  overflow: auto;
+  max-height: 75dvh;
+}
+.studio-dialog canvas {
+  max-width: 100%;
+  max-height: 72dvh;
+}
+.studio.composed .mk-safe-guides {
+  border-top: 1px dashed white;
+  border-bottom: 1px dashed white;
+}
+@media (max-width: 959px) {
+  .gl-lead,
+  .qc-lead,
+  .studio .mk-preview-row,
+  .studio .mk-guidance,
+  .studio .mk-toolbar {
+    display: none !important;
+  }
+  .gl-head h1,
+  .qc-head h1 {
+    font: 650 26px/29px var(--font-sans) !important;
+  }
+  .studio.studio :is(.gl-out, .mk-main-actions) {
+    grid-area: 1/2;
+  }
+  .studio.studio :is(.mk-status, .gl-note) {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .studio.studio .gl-out {
+    display: contents;
+  }
+  .studio.studio .gl-dock .gl-actions {
+    grid-area: 1/2;
+  }
+  .studio.studio :is(.gl-actions, .mk-main-actions) button {
+    width: 100%;
+    padding: 6px;
+    font-size: 14px;
+  }
+  .studio.compact {
+    --height: 102px;
+  }
+  .studio.static :is(.gl-dock, .mk-stage) {
+    position: static;
+  }
+}
+@media (max-width: 479px) {
+  .studio .mk-step-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 359px) {
+  .studio-select > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 960px) {
+  .studio.studio {
+    grid-template-columns: minmax(0, 1fr) clamp(360px, 35.33%, 424px);
+    gap: 24px 32px;
+    --height: min(68dvh, 680px);
+  }
+  .studio.studio :is(.mk-stage, .gl-dock) {
+    grid-template-columns: minmax(0, 1fr);
+    top: 80px;
+    grid-area: 1/1 / span 2;
+  }
+  .studio.studio .gl-link {
+    grid-column: 2;
+  }
+  .studio.studio .mk-toolbar {
+    grid-row: 1;
+  }
+  .studio.studio .mk-canvas-wrap {
+    grid-row: 2;
+  }
+}
+@media (max-height: 599px) and (min-width: 960px) {
+  .studio.studio :is(.mk-stage, .gl-dock) {
+    position: static;
+  }
+}
+.studio.studio .mk-stage .mk-canvas-wrap {
+  min-height: 0;
+  padding: 0;
+}
+.studio.studio :is(.mk-screen, .mk-canvas-wrap) {
+  max-width: 100%;
+  max-height: var(--height);
+}
+.studio.studio .mk-status:empty {
+  display: none;
+}
+.studio #mk-canvas {
+  font-feature-settings: normal;
+  letter-spacing: normal;
+  text-rendering: auto;
+}
+.studio :is(#mk-fsize, #mk-topacity, #mk-twidth, .mk-ink-custom, #mk-ink-custom) {
+  min-height: 44px;
+  min-width: 44px;
+}
+.studio .gl-dock .studio-preview {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.studio dialog.studio-dialog {
+  padding: 14px;
+}
+.studio button.gl-bg {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  padding: 0;
+}
+.studio button.gl-bg-solid {
+  background: black;
+}
+.studio button.gl-bg-paper {
+  background: #f8e4e3;
+}
+.studio.studio .studio-select {
+  display: block;
+}
+.studio.studio .studio-select legend {
+  font: 650 17px/22px var(--font-sans);
+  text-transform: none;
+  color: var(--text);
+}
+.studio .mk-step-nav [aria-selected='true'] {
+  background: var(--accent);
+  color: var(--on);
+}
+.studio.composed .mk-screen:has([data-orient='portrait'])::after {
+  content: '';
+  position: absolute;
+  inset: 32% 0 14%;
+  border-block: 1px dashed #ffffff70;
+  pointer-events: none;
+}
+@media (max-width: 959px) {
+  .studio .mk-stage .mk-main-actions {
+    display: grid;
+    grid-template-columns: 100%;
+    text-align: center;
+  }
+  .studio.studio .mk-stage .mk-main-actions button {
+    width: 100%;
+  }
+  .studio.compact .mk-stage .mk-main-actions {
+    display: flex;
+  }
+}
+@media (min-width: 960px) {
+  .studio.studio .mk-stage {
+    grid-row: 1;
+    align-self: start;
+  }
+  .studio.studio .mk-stage .mk-toolbar {
+    grid-column: 1;
+  }
+  .studio.studio .mk-stage .mk-canvas-wrap {
+    height: auto;
+  }
+}

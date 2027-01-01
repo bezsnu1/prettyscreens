@@ -50,7 +50,15 @@ const jsonLd = [
     <p class="qc-lead">Edit the words and drag them into place.</p>
   </header>
 
+  <div data-quote-editor>
   <Maker sources={sources} defaultText="Small steps, every day." defaultMode="motivation" />
+  </div>
+  <script>
+    import '../../styles/studio.css';
+    import { install } from '../../scripts/studio-maker.mjs';
+    const root=document.querySelector('[data-quote-editor] [data-mk-app]');
+    if(root && location.pathname.replace(/\/$/,'')==='/motivation/create') install(root);
+  </script>
 
   <section class="qc-about prose" aria-labelledby="qc-about-h">
     <h2 id="qc-about-h">Make words easy to read at a glance</h2>
