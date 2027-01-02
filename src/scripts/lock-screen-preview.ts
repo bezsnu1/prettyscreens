@@ -16,6 +16,7 @@ import {
   type LockScreenPreset,
   type LockScreenPreviewMode,
 } from '../lib/lock-screen-math';
+import { CLOCK_WIDGETS_TOP, drawLockScreenClock } from '../lib/lock-screen-clock';
 import { buildZipParts } from '../lib/tools-math';
 import { paintWithFilter } from '../lib/canvas-filter';
 import {
@@ -212,27 +213,22 @@ if (root) {
     ctx.save();
     drawCutoutAndStatus(ctx, w, h);
 
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
     ctx.shadowColor = 'rgba(0, 0, 0, 0.32)';
     ctx.shadowBlur = w * 0.035;
     ctx.shadowOffsetY = w * 0.006;
 
-    // Date line
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-    ctx.font = `500 ${Math.round(w * 0.044)}px -apple-system, BlinkMacSystemFont, "Inter Variable", sans-serif`;
+    // Date line and clock digits
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
     const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
-    ctx.fillText(today, w / 2, h * 0.145);
-
-    // Clock digits
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.98)';
-    ctx.font = `700 ${Math.round(w * 0.215)}px -apple-system, BlinkMacSystemFont, "Inter Variable", sans-serif`;
-    ctx.fillText('9:41', w / 2, h * 0.258);
+    drawLockScreenClock(ctx, w, h, {
+      date: today,
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Inter Variable", sans-serif',
+    });
 
     // Subtle widget pills
     ctx.shadowBlur = 0;
     ctx.shadowOffsetY = 0;
-    const widgetY = h * 0.286;
+    const widgetY = h * CLOCK_WIDGETS_TOP;
     const widgetH = h * 0.048;
     const widgetGap = w * 0.03;
     const widgetW = (w * 0.74 - widgetGap * 2) / 3;
