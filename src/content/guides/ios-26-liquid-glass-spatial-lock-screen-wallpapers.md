@@ -14,8 +14,8 @@ article:
   headline: "iOS 26 and iOS 27 Liquid Glass & Spatial Lock Screen Wallpapers: Framing and Readability Guide"
   description: "How to choose vertical iPhone wallpapers that make translucent Liquid Glass clocks legible and trigger Spatial 3D and Depth Effect cleanly."
 datePublished: "2026-12-25"
-dateModified: "2026-12-25"
-quickAnswer: "For crisp iOS 26/27 Liquid Glass clocks, pick a native 1290x2796, 1320x2868, or 1440x3120 vertical wallpaper with a calm, low-detail upper third (top 34%) so glass refraction highlights stay legible instead of blending into noise. For Spatial 3D and Depth Effect, choose a single crisp foreground silhouette cresting cleanly between 30% and 36% from the top against an uncluttered sky or dark backdrop."
+dateModified: "2027-01-02"
+quickAnswer: "For crisp iOS 26/27 Liquid Glass clocks, pick a native 1290x2796, 1320x2868, or 1440x3120 vertical wallpaper with a calm, low-detail upper third (top 34%) so glass refraction highlights stay legible instead of blending into noise. For Spatial 3D and Depth Effect, choose a single crisp foreground silhouette whose tip sits between 21% and 26% from the top, against an uncluttered sky or dark backdrop."
 faqs:
   - q: "Why is the translucent Liquid Glass clock hard to read on some iPhone wallpapers?"
     a: "Liquid Glass refracts and tints the pixels directly behind the digits. When the upper third of your wallpaper contains busy tree branches, bright white clouds, or high-contrast city lights, the glass edge loses separation. Smooth twilight skies, matte dark gradients, fluted glass, or pure #000000 OLED space make the glass numerals pop effortlessly."
@@ -26,7 +26,7 @@ faqs:
   - q: "Do fluted glass and satin-abstract wallpapers work well with Liquid Glass UI?"
     a: "Yes—fluted borosilicate glass, smooth brushed titanium, and gentle silk gradients are some of the cleanest matches because their soft directional lighting harmonizes with translucent iOS glass controls without creating competing micro-clutter."
   - q: "Can I test clock readability and Depth Effect framing before downloading?"
-    a: "Yes. Preview any wallpaper inside the free PrettyScreens Lock Screen Preview and check whether the subject peak hits the 30%–36% zone with our Depth Effect Crop Checker before saving it to your Photos library."
+    a: "Yes. Preview any wallpaper inside the free PrettyScreens Lock Screen Preview and check whether the subject peak hits the 21%–26% zone with our Depth Effect Crop Checker before saving it to your Photos library."
 faqId: "ios-26-liquid-glass-faq-heading"
 gear:
   - label: "Slim aramid iPhone case"
@@ -50,7 +50,7 @@ picks:
       limit: 3
   limit: 6
 llmsTitle: "iOS 26 Liquid Glass & Spatial Lock Screen Wallpapers"
-llmsSummary: "Framing rules for iOS 26/27 Liquid Glass clock legibility, Spatial 3D parallax, 30–36% Depth Effect crest placement, and native portrait resolutions"
+llmsSummary: "Framing rules for iOS 26/27 Liquid Glass clock legibility, Spatial 3D parallax, 21–26% Depth Effect crest placement, and native portrait resolutions"
 llmsOrder: 45
 ---
 
@@ -58,7 +58,7 @@ llmsOrder: 45
 
 Older opaque white Lock Screen clocks could survive on almost any dark photo. With translucent **Liquid Glass** typography and controls in iOS 26 and iOS 27, the clock itself acts like a subtle lens over the upper third of your image. That introduces two visual rules that separate clean, editorial Lock Screens from messy ones:
 
-1. **Keep the top 34% low-frequency:** Smooth tonal gradients, deep twilight sky, pale morning fog, matte stone, or true `#000000` OLED darkness let Liquid Glass specular borders catch crisp highlights without colliding with busy edges.
+1. **Keep the top 34% low-frequency:** Smooth tonal gradients, deep twilight sky, pale morning fog, matte stone, or true `#000000` OLED darkness let Liquid Glass specular borders catch crisp highlights without colliding with busy edges. For Depth Effect, let only the tip of the subject rise into this area.
 2. **Avoid mid-gray speckle behind the clock:** High-frequency textures—like dense sunlit pine needles, gravel, or chaotic neon signage—scatter the refracted edges of translucent numerals so you have to squint to read the time.
 
 ## The exact vertical zone map for iPhone Lock Screens
@@ -79,17 +79,17 @@ Older opaque white Lock Screen clocks could survive on almost any dark photo. Wi
 <td>Uniform calm tone; zero bright distracting edges or cropping bars</td>
 </tr>
 <tr>
-<td><strong>10% – 34%</strong></td>
+<td><strong>10% – 23%</strong></td>
 <td>Date row &amp; Liquid Glass clock</td>
 <td>Clean sky, mist, matte plaster, or <code>#000000</code> void (low edge complexity)</td>
 </tr>
 <tr>
-<td><strong>30% – 36%</strong></td>
+<td><strong>21% – 26%</strong></td>
 <td>Depth Effect overlap line</td>
-<td>Crisp foreground peak (spire, arch, mountain summit, planet rim) cleanly crossing behind lower digits</td>
+<td>Crisp foreground peak (spire, arch, mountain summit, planet rim) just overlapping the bottom of the digits</td>
 </tr>
 <tr>
-<td><strong>38% – 78%</strong></td>
+<td><strong>26% – 78%</strong></td>
 <td>Primary focal artwork &amp; Spatial 3D layer</td>
 <td>Main architectural, natural, or sculptural subject with clear depth separation</td>
 </tr>
@@ -101,6 +101,8 @@ Older opaque white Lock Screen clocks could survive on almost any dark photo. Wi
 </tbody>
 </table>
 </div>
+
+The numbers match the green band in our [Depth Effect Checker](/tools/depth-effect-crop-checker/). They are a guide, not an Apple rule: the clock can be resized on newer iPhones, so make the final adjustment on the phone.
 
 ## What makes Spatial 3D parallax look natural (not warped)
 
@@ -115,7 +117,7 @@ If you want a step-by-step walkthrough of toggling Depth Effect and fixing missi
 ## Pre-testing your Lock Screen in 30 seconds
 
 1. **Check the clock & widget overlay live:** Open our [Lock Screen Preview](/tools/lock-screen-preview/) to see how clock typography, date, and bottom controls sit over your candidate image before saving.
-2. **Verify the Depth Effect crest zone:** Drop vertical photos into our [Depth Effect Crop Checker](/tools/depth-effect-crop-checker/) to confirm the subject apex lands squarely in the `30%–36%` window without requiring awkward zooms.
+2. **Verify the Depth Effect crest zone:** Drop vertical photos into our [Depth Effect Crop Checker](/tools/depth-effect-crop-checker/) to confirm the subject apex lands squarely in the `21%–26%` window without requiring awkward zooms.
 3. **Download native 19.5:9 resolution:** Pick `1290×2796`, `1320×2868`, or `1440×3120` files from our [iPhone gallery](/iphone/), [iPhone Pro Max hub](/devices/iphone-pro-max/), [Minimal gallery](/minimal/), or [Abstract category](/category/abstract/) so iOS never invokes blurry top-bar extension.
 
 <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.25rem;">
