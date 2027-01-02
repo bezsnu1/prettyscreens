@@ -109,9 +109,10 @@ Brak.
   - Pliki: `src/scripts/maker.ts:217`.
   - Odtworzenie: `/create/`, wpisz AAA, BBB, wgraj zdjęcie, wpisz CCC, DDD, kliknij „Cofnij” i „Ponów”. Wynik: zdjęcie, CCC i DDD przepadają.
   - Naprawa: trzymać stan `mine` w historii.
-- [ ] **B-02. Zmyślony procent oszczędności baterii.** Czeka na właściciela.
+- [ ] **B-02. Zmyślony procent oszczędności baterii.** Właściciel zgodził się 2027-01-02.
   - Pliki: `src/lib/amoled-score.ts:40`, `src/scripts/amoled-checker.ts:123`, `src/pages/wallpaper/[slug].astro`, `src/scripts/wallpaper-page.ts`.
   - Dowód: 88 stron tapet pokazuje „~X% OLED saved”. Kod mnoży udział czerni przez 0,6 lub 0,58 bez nazwanego źródła.
+  - Naprawa: usunąć procent oszczędności i „battery saver” ze stron tapet oraz procent z AMOLED Checker. Udział czerni zostaje.
 
 ### P2: kod i narzędzia
 
@@ -292,7 +293,7 @@ Zadania w jednej fali mają różne pliki, więc można je robić równolegle, p
 | Fala | Zadania |
 |---|---|
 | 0, w toku | B-01; B-03 + B-04 |
-| 1 | P-01 najpierw, potem A1; A2; A3 |
+| 1 | P-01 najpierw, potem A1; A2; A3; B-02 |
 | 2 | A4; A12; A5 + A6; C-01 |
 | 3 | A10 + A11; A7; C-02; D-06 |
 | 4 | B-06; B-07 + B-20; B-08; A13 |
@@ -302,7 +303,7 @@ Zadania w jednej fali mają różne pliki, więc można je robić równolegle, p
 | 8 | D-03; A15b; A14b; D-05; P-02 |
 | 9 | P3, po jednym zadaniu z każdej grupy plików |
 
-B-02 i B-05 wchodzą do najbliższej fali po zgodzie właściciela. B-02 ma wspólny plik z B-12 + D-04, a B-05 z A12.
+B-05 wchodzi do najbliższej fali po zgodzie właściciela, ale nie razem z A12 (wspólny plik).
 
 Grupy, których nie wolno robić naraz:
 
@@ -330,11 +331,10 @@ Grupy, których nie wolno robić naraz:
 
 ## Czeka na właściciela
 
-### Decyzje, które wstrzymują publikację
+### Decyzja, która wstrzymuje publikację
 
-Zasada mówi, że `main` można publikować tylko bez otwartych błędów P0–P2, a B-02 i B-05 mają P1 i P2.
+Zasada mówi, że `main` można publikować tylko bez otwartych błędów P0–P2, a B-05 ma P2.
 
-- **B-02, procent oszczędności baterii.** Teraz: czerń × 0,6 na stronach tapet i × 0,58 w AMOLED Checker, bez źródła. Propozycja: usunąć procent oszczędności, zostawić udział czerni.
 - **B-05, lista rozmiarów ekranów.** Teraz: ekran jest zaokrąglany do najbliższego z listy. Propozycja: dodać 1080×2424, 1440×3088, 2064×2752, 1080×2316, 1280×2856, 1344×2992 i 1366×768.
 
 ### Ustawienia i dostęp
@@ -359,3 +359,4 @@ Zasada mówi, że `main` można publikować tylko bez otwartych błędów P0–P
 
 - 2027-01-02: etap 1 zakończony, powstał ten plik. Kod bez zmian (PR #10).
 - 2027-01-02: cztery audyty zakończone, zadania wpisane z kolejnością. Naprawy rozpoczęte od B-01 oraz B-03 i B-04.
+- 2027-01-02: właściciel zgodził się na B-02 (usunąć procent oszczędności baterii).
