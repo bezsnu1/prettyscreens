@@ -99,7 +99,10 @@ function init(app: HTMLElement) {
   const bySlug = new Map(allSources.map((s) => [s.slug, s]));
 
   const form = document.getElementById('mk-form') as HTMLFormElement;
-  const canvas = document.getElementById('mk-canvas') as HTMLCanvasElement & { autoSize: () => [number, number] };
+  const canvas = document.getElementById('mk-canvas') as HTMLCanvasElement & {
+    autoSize: () => [number, number];
+    firstPhoto: string;
+  };
   const overlay = document.getElementById('mk-overlay')!;
   const safeGuides = document.getElementById('mk-safe-guides')!;
   const safeToggle = document.getElementById('mk-safe-toggle') as HTMLButtonElement;
@@ -169,9 +172,7 @@ function init(app: HTMLElement) {
   const zoomOut = document.getElementById('mk-zoom-out')!;
   const angleOut = document.getElementById('mk-angle-out')!;
 
-  const defaultBg = (window.matchMedia('(max-width: 820px)').matches
-    ? allSources.find(s => s.h && s.w && s.h > s.w && s.h >= 2796)?.slug
-    : undefined) || allSources[0]?.slug || 'g-night';
+  const defaultBg = canvas.firstPhoto || allSources[0]?.slug || 'g-night';
   const defaults = { text: app.dataset.defaultText || '', author: app.dataset.defaultAuthor || '' };
   const st: MakerDesignState = createDefaultMakerState(defaultBg, defaults.text, defaults.author);
 

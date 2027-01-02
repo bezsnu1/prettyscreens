@@ -42,6 +42,15 @@ export type MakerSource = {
   n?: 1;
 };
 
+/** How many photos the editor pages carry in their HTML. */
+export const MAKER_INLINE_COUNT = 18;
+
+/** The photo the editor opens with: a tall one on phones, the first pick elsewhere. */
+export const firstPhotos = (sources: MakerSource[]): { phone: MakerSource; wide: MakerSource } => ({
+  phone: sources.slice(0, MAKER_INLINE_COUNT).find((s) => s.h > s.w && s.h >= 2796) ?? sources[0],
+  wide: sources[0],
+});
+
 const hexLuma = (hex: string): number => {
   const c = (hex || '').replace('#', '');
   if (c.length !== 6) return 128;

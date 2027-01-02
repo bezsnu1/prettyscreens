@@ -4,6 +4,7 @@
 import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Maker from '../components/Maker.astro';
+import MakerPreload from '../components/MakerPreload.astro';
 import ToolsSwitcher from '../components/ToolsSwitcher.astro';
 import ToolSeoArticle from '../components/ToolSeoArticle.astro';
 import { SITE } from '../site.config.mjs';
@@ -55,6 +56,7 @@ const jsonLd = [
   image="/og-create.png"
   jsonLd={jsonLd}
 >
+  <MakerPreload slot="head" sources={sources} />
   <ToolsSwitcher current="/create/" />
 
   <header class="mk-head">
