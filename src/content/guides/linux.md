@@ -69,7 +69,7 @@ KDE Plasma has a built-in slideshow. In the same window, change the wallpaper ty
 ## Step 3: Multiple monitors and ultrawides
 
 - GNOME Settings puts the same image on every monitor. For a different image on each screen, use the [HydraPaper](https://flathub.org/apps/org.gabmus.hydrapaper) app. For one panorama across two screens, use a wide image such as 5120×1440 from our [dual-monitor guide](/guides/dual-monitor/) and run `gsettings set org.gnome.desktop.background picture-options "spanned"`.
-- For 21:9 monitors, use the [3440×1440 wallpapers](/resolution/3440x1440/) or pick **Ultrawide monitor** under **More sizes** on any wallpaper page.
+- For 21:9 monitors, use the [3440×1440 wallpapers](/resolution/3440x1440/) or pick **Ultrawide monitor** under **More sizes** on any landscape wallpaper page.
 
 ## Troubleshooting
 
