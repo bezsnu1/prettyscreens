@@ -24,11 +24,14 @@ export function selector(parent, title, names, change) {
 }
 export function attach(root, canvas, dock, actions, preview) {
   root.classList.add('studio');
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.textContent = 'Preview';
-  button.className = 'btn secondary studio-preview';
-  actions.append(button);
+  let button = actions.querySelector('.studio-preview');
+  if (!button) {
+    button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Preview';
+    button.className = 'btn secondary studio-preview';
+    actions.append(button);
+  }
   const dialog = document.createElement('dialog');
   dialog.className = 'studio-dialog';
   dialog.innerHTML =
