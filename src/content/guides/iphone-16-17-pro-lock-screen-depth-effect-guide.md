@@ -14,11 +14,11 @@ article:
   headline: "iPhone 16 & 17 Pro Lock Screen Wallpaper & Depth Effect Guide: Exact 1206×2622 Pixel Framing"
   description: "Exact 1206×2622 viewport coordinates, Dynamic Island clearance, 1Hz Always-On Display behavior, and iOS Depth Effect setup for 6.3-inch iPhone 16 Pro and 17 Pro."
 datePublished: "2026-12-25"
-dateModified: "2026-12-25"
-quickAnswer: "For pixel-sharp 1:1 Lock Screen clarity on the 6.3-inch iPhone 16 Pro and iPhone 17 Pro, use a native 1206×2622 (or 1440×3120 QHD+) portrait wallpaper with a uniform sky or #000000 void across the top 780 px and a high-contrast subject crest peaking cleanly between y = 786 px and y = 944 px (30%–36% height) to trigger Depth Effect behind the clock."
+dateModified: "2027-01-02"
+quickAnswer: "For pixel-sharp 1:1 Lock Screen clarity on the 6.3-inch iPhone 16 Pro and iPhone 17 Pro, use a native 1206×2622 (or 1440×3120 QHD+) portrait wallpaper with a uniform sky or #000000 void across the top 550 px and a high-contrast subject crest peaking between y = 551 px and y = 682 px (21%–26% from the top), so the tip just touches the bottom of the clock. This is a guide, not an Apple rule."
 faqs:
   - q: "What is the exact native wallpaper resolution for iPhone 16 Pro and iPhone 17 Pro?"
-    a: "Both 6.3-inch Pro models use a 1206 × 2622 pixel Super Retina XDR OLED panel (402 × 874 logical points at @3x, 460 PPI, ~19.57:9 aspect ratio). A 1440×3120 portrait master downscales cleanly to 1206×2622 with zero cropping and maximum sharpness."
+    a: "Both 6.3-inch Pro models use a 1206 × 2622 pixel Super Retina XDR OLED panel (402 × 874 logical points at @3x, 460 PPI, ~19.57:9 aspect ratio). The standard iPhone 17 uses the same size. A 1440×3120 portrait master downscales cleanly to 1206×2622 with zero cropping and maximum sharpness."
   - q: "Why do older iPhone 14/15 Pro wallpapers look slightly softer on iPhone 16 Pro and 17 Pro?"
     a: "iPhone 14 Pro and 15 Pro had 6.1-inch 1179×2556 displays. Applying an 1179×2556 file to a 1206×2622 screen forces a slight ~2.5% interpolation upscale, which softens fine film grain, thin topographic lines, and crisp architectural edges."
   - q: "Does iPhone 16/17 Pro Depth Effect still work when Always-On Display dims to 1Hz?"
@@ -50,11 +50,11 @@ picks:
       limit: 2
   limit: 6
 llmsTitle: "iPhone 16 & 17 Pro Lock Screen Depth Effect Guide"
-llmsSummary: "Exact 1206×2622 pixel specs, Dynamic Island clearance, 1Hz Always-On Display behavior, and 30%–36% Depth Effect tuning for 6.3-inch iPhone 16 Pro and 17 Pro"
+llmsSummary: "Exact 1206×2622 pixel specs, Dynamic Island clearance, 1Hz Always-On Display behavior, and 21%–26% Depth Effect framing for 6.3-inch iPhone 16 Pro and 17 Pro"
 llmsOrder: 57
 ---
 
-## Exact pixel map: 6.3-inch Pro (`1206×2622`) vs Pro Max & standard models
+## Exact pixel map: 6.3-inch Pro (`1206×2622`) vs Pro Max & 6.1-inch models
 
 Apple's shift from 6.1-inch to **6.3-inch Pro displays** quietly changed the pixel geometry of your Lock Screen. Because the ultra-thin titanium/aluminum border frames the OLED matrix almost edge-to-edge, low-resolution crops and raised dark-gray blacks stand out immediately.
 
@@ -65,37 +65,39 @@ Apple's shift from 6.1-inch to **6.3-inch Pro displays** quietly changed the pix
 <th>iPhone model</th>
 <th>Native pixels</th>
 <th>Dynamic Island safe zone</th>
-<th>Depth Effect crest band (<code>30%–36%</code>)</th>
+<th>Depth Effect crest band (<code>21%–26%</code>)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>iPhone 16 Pro / 17 Pro (6.3")</strong></td>
+<td><strong>iPhone 16 Pro / 17 / 17 Pro (6.3")</strong></td>
 <td><code>1206 × 2622</code> (460 PPI)</td>
 <td>Top <code>0 – 215 px</code> (8.2%)</td>
-<td><strong><code>y = 786 px – 944 px</code></strong></td>
+<td><strong><code>y = 551 px – 682 px</code></strong></td>
 </tr>
 <tr>
 <td><strong>iPhone 16 / 17 Pro Max (6.9")</strong></td>
 <td><code>1320 × 2868</code> (460 PPI)</td>
 <td>Top <code>0 – 230 px</code> (8.0%)</td>
-<td><strong><code>y = 860 px – 1032 px</code></strong></td>
+<td><strong><code>y = 602 px – 746 px</code></strong></td>
 </tr>
 <tr>
-<td><strong>iPhone 16 / 17 (6.1")</strong></td>
+<td><strong>iPhone 16 (6.1")</strong></td>
 <td><code>1179 × 2556</code> (460 PPI)</td>
 <td>Top <code>0 – 210 px</code> (8.2%)</td>
-<td><strong><code>y = 767 px – 920 px</code></strong></td>
+<td><strong><code>y = 537 px – 665 px</code></strong></td>
 </tr>
 <tr>
 <td><strong>PrettyScreens QHD+ Master</strong></td>
 <td><code>1440 × 3120</code> (19.5:9)</td>
 <td>Downscales cleanly to every model</td>
-<td><strong><code>y = 936 px – 1123 px</code></strong> (zero upscale blur)</td>
+<td><strong><code>y = 655 px – 811 px</code></strong> (zero upscale blur)</td>
 </tr>
 </tbody>
 </table>
 </div>
+
+The numbers match the green band in our [Depth Effect Checker](/tools/depth-effect-crop-checker/). They are a guide, not an Apple rule: the clock can be resized on newer iPhones, so make the final adjustment on the phone.
 
 If you use the larger 6.9-inch model, check exact coordinates in our [iPhone 16 & 17 Pro Max Wallpaper Guide](/guides/iphone-pro-max-lock-screen-wallpaper/). For cross-platform Android and iPhone segmentation rules, see our [iPhone & Android Depth Effect Framing Guide](/guides/iphone-android-lock-screen-depth-effect-framing-guide/).
 
@@ -103,8 +105,8 @@ If you use the larger 6.9-inch model, check exact coordinates in our [iPhone 16 
 
 On iOS 18 through iOS 26+, the Neural Engine isolates foreground peaks automatically—provided your wallpaper obeys three optical habits:
 
-1. **Keep `y = 0` to `y = 780 px` calm and uncluttered:** The Dynamic Island sits centered at the top (`y = 33–144 px`), followed immediately by the date and primary clock digits. Uniform morning mist, smooth twilight gradients, or verified pure `#000000` black make Liquid Glass translucent clock strokes shimmer cleanly without visual noise.
-2. **Place one unmistakable silhouette edge at `30%–36%` height:** Granite spires, coastal lighthouses, Kyoto pagoda finials, sculpted travertine arches, and sunlit lunar ridges trigger crisp foreground masks in a single tap. Avoid busy branches or feathery cloud puffs overlapping the clock rim.
+1. **Keep `y = 0` to `y = 550 px` calm and uncluttered:** The Dynamic Island sits centered at the top (`y = 33–144 px`), followed immediately by the date and primary clock digits. Uniform morning mist, smooth twilight gradients, or verified pure `#000000` black make Liquid Glass translucent clock strokes shimmer cleanly without visual noise.
+2. **Place one unmistakable silhouette edge `21%–26%` from the top:** Granite spires, coastal lighthouses, Kyoto pagoda finials, sculpted travertine arches, and sunlit lunar ridges trigger crisp foreground masks in a single tap. Avoid busy branches or feathery cloud puffs overlapping the clock rim.
 3. **Never trigger accidental "Extend Wallpaper" blur:** When an image is too wide (like `4:3` or `16:9`), pinching out to show the whole scene forces iOS to synthesize a blurry gradient cap behind the clock—which disables Depth Effect immediately. Always start from a native `19.5:9` (`1440×3120` or `1206×2622`) portrait file.
 
 Read our [iOS 26 Liquid Glass & Spatial Lock Screen Guide](/guides/ios-26-liquid-glass-spatial-lock-screen-wallpapers/) for clock weight, glass opacity, and Spatial 3D parallax tips.
@@ -119,7 +121,7 @@ Both iPhone 16 Pro and iPhone 17 Pro drop their LTPO OLED panel down to **1 Hz**
 
 ## 15-second pre-check before saving to Photos
 
-1. Drop any candidate into the [Depth Effect Checker](/tools/depth-effect-crop-checker/) to confirm the subject tip grazes the lower quarter of the clock without crossing the 28% occlusion ceiling.
+1. Drop any candidate into the [Depth Effect Checker](/tools/depth-effect-crop-checker/) to confirm the subject tip sits inside the green band (`21%–26%` from the top) and does not rise above it.
 2. Inspect Dynamic Island spacing and notification card contrast inside our [Lock Screen Preview](/tools/lock-screen-preview/) tool.
 3. Save the full-resolution master directly to *Photos* (never screenshot the preview!) and toggle **Depth Effect** from the bottom-right `•••` menu.
 
