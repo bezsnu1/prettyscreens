@@ -381,6 +381,18 @@ const WIDE_PAGES: ReadonlyArray<[number, number, string]> = [
   [3840, 2160, '4K'],
 ];
 
+const GALAXY_ULTRA_PAGE = { maker: 'Galaxy Ultra', href: '/devices/samsung-galaxy-ultra/', label: 'Browse Galaxy Ultra Wallpapers' };
+const PIXEL_PAGE = { maker: 'Google Pixel', href: '/devices/google-pixel/', label: 'Browse Google Pixel Wallpapers' };
+
+/** Android screens with the shape of an iPhone Pro Max: their own device page is the right next step. */
+const ANDROID_PAGES: ReadonlyMap<string, typeof PIXEL_PAGE> = new Map([
+  ['1440x3088', GALAXY_ULTRA_PAGE],
+  ['1080x2316', GALAXY_ULTRA_PAGE],
+  ['1344x2992', PIXEL_PAGE],
+  ['1280x2856', PIXEL_PAGE],
+  ['1080x2424', PIXEL_PAGE],
+]);
+
 /** The next step for a screen without a page of its own: what to download, in plain words, and where. */
 function screenAdvice(w: number, h: number, dpr: number): { advice: string; ctaHref: string; ctaLabel: string } {
   const size = `${w}×${h}`;
@@ -392,6 +404,14 @@ function screenAdvice(w: number, h: number, dpr: number): { advice: string; ctaH
         advice: `Your screen is almost as wide as it is tall, like a tablet. Pick a picture of at least ${size}. Our iPad pictures (2048×2732) fit this shape.`,
         ctaHref: '/devices/ipad-pro/',
         ctaLabel: 'Browse iPad & Tablet Wallpapers',
+      };
+    }
+    const android = ANDROID_PAGES.get(`${w}x${h}`);
+    if (android) {
+      return {
+        advice: `Your phone screen is ${size}, a size used by ${android.maker} phones. Any tall picture with at least that many pixels stays sharp, and our 1440×3120 pictures are large enough.`,
+        ctaHref: android.href,
+        ctaLabel: android.label,
       };
     }
     if (Math.abs(h / w - 19.5 / 9) <= 0.08 && dpr >= 2.5) {
