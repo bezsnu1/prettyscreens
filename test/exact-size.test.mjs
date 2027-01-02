@@ -81,3 +81,50 @@ test('the screen finder never promises a 16:9 picture without cropping to a tall
     assert.doesNotMatch(info.advice, /zero cropping|1:1/, size);
   }
 });
+
+test('the screen finder names phones, tablets and laptops that sit close to a more common size', () => {
+  const size = (w, h, dpr) => {
+    const info = analyzeScreenMetrics({ screenWidth: w, screenHeight: h, viewportWidth: w, viewportHeight: h - 90, dpr });
+    return `${info.idealW}x${info.idealH}`;
+  };
+  // CSS size and pixel ratio as browsers report them, so the product is often a few pixels off.
+  const added = [
+    [412, 923, 2.625, '1080x2424'],
+    [412, 924, 2.625, '1080x2424'],
+    [384, 824, 3.75, '1440x3088'],
+    [412, 882, 3.5, '1440x3088'],
+    [384, 824, 2.8125, '1080x2316'],
+    [1032, 1376, 2, '2064x2752'],
+    [427, 952, 3, '1280x2856'],
+    [448, 997, 3, '1344x2992'],
+    [1366, 768, 1, '1366x768'],
+    [911, 512, 1.5, '1366x768'],
+  ];
+  for (const [w, h, dpr, wanted] of added) assert.equal(size(w, h, dpr), wanted, `${w}x${h} @${dpr}`);
+
+  // Neighbours keep the size they had before those screens were added.
+  const kept = [
+    [412, 915, 2.625, '1080x2400'],
+    [360, 800, 3, '1080x2400'],
+    [360, 804, 3, '1080x2400'],
+    [360, 780, 3, '1080x2340'],
+    [412, 892, 2.625, '1080x2340'],
+    [360, 812, 3, '1080x2436'],
+    [384, 832, 3.75, '1440x3120'],
+    [412, 915, 3.5, '1440x3200'],
+    [1024, 1366, 2, '2048x2732'],
+    [428, 926, 3, '1284x2778'],
+    [430, 932, 3, '1290x2796'],
+    [440, 956, 3, '1320x2868'],
+    [1360, 768, 1, '1360x768'],
+    [1280, 720, 1, '1280x720'],
+  ];
+  for (const [w, h, dpr, wanted] of kept) assert.equal(size(w, h, dpr), wanted, `${w}x${h} @${dpr}`);
+});
+
+test('a plain 1366x768 laptop gets no browser zoom warning', () => {
+  const at = (w, h, dpr = 1) => analyzeScreenMetrics({ screenWidth: w, screenHeight: h, viewportWidth: w, viewportHeight: h - 100, dpr });
+  assert.equal(at(1366, 768).zoomHint.suspected, false);
+  assert.equal(at(1360, 768).zoomHint.suspected, true);
+  assert.match(at(1093, 614, 1.25).zoomHint.note, /125% zoom\/scaling \(1366×768\)/);
+});

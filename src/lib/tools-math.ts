@@ -225,6 +225,21 @@ const STANDARD_GRIDS: ReadonlyArray<[number, number]> = [
   [1080, 2340],
 ];
 
+/**
+ * Screens that sit close to a size above or to another real screen (1360x768, 1080x2436).
+ * They match only within the few pixels browsers lose when they round CSS pixels.
+ */
+const CLOSE_GRIDS: ReadonlyArray<[number, number]> = [
+  [2064, 2752], // iPad Pro 13"
+  [1440, 3088], // Galaxy S22 / S23 Ultra, QHD+
+  [1344, 2992], // Pixel Pro XL
+  [1280, 2856], // Pixel Pro
+  [1080, 2424], // Pixel 9, 10, 11
+  [1080, 2316], // Galaxy S22 / S23 Ultra, FHD+
+  [1366, 768],
+];
+const CLOSE_GRID_TOLERANCE = 4;
+
 /** Screens whose own /resolution/ page is a better next step than a general gallery (tested against RESOLUTIONS). */
 export const EXACT_SIZE_PAGES: ReadonlySet<string> = new Set([
   '1170x2532',
@@ -245,7 +260,7 @@ export const EXACT_SIZE_PAGES: ReadonlySet<string> = new Set([
 ]);
 
 const POPULAR_DESKTOP_SIZES = ['1920×1080', '2560×1440', '3840×2160'] as const;
-const KNOWN_STANDARD_GRIDS = new Set(STANDARD_GRIDS.map(([w, h]) => `${w}x${h}`));
+const KNOWN_STANDARD_GRIDS = new Set([...STANDARD_GRIDS, ...CLOSE_GRIDS].map(([w, h]) => `${w}x${h}`));
 
 /**
  * Detects non-standard reported pixel dimensions (e.g. 2400×1350, 2880×1620) or fractional DPR
@@ -279,6 +294,9 @@ export function detectBrowserZoomHint(physicalW: number, physicalH: number, dpr:
 
 function snapStandardGrid(rawW: number, rawH: number): [number, number] {
   // Closest match wins: some panels differ by only about 20 px (3024x1964 and 3024x1986).
+  for (const [cw, ch] of CLOSE_GRIDS) {
+    if (Math.abs(rawW - cw) <= CLOSE_GRID_TOLERANCE && Math.abs(rawH - ch) <= CLOSE_GRID_TOLERANCE) return [cw, ch];
+  }
   let best: [number, number] = [rawW, rawH];
   let bestOff = Infinity;
   for (const [sw, sh] of STANDARD_GRIDS) {
