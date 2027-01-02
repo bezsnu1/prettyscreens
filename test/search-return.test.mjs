@@ -75,7 +75,9 @@ class Tab {
     const ids = new Map();
     this.byId = (id) => ids.get(id) ?? ids.set(id, new El()).get(id);
     const results = this.byId('search-results');
-    results.getBoundingClientRect = () => ({ top: RESULTS_TOP - window.scrollY });
+    // As in search.css: an empty list is not displayed, and the browser then reports 0 for its position.
+    results.getBoundingClientRect = () => ({ top: tab.cards() ? RESULTS_TOP - window.scrollY : 0 });
+    results.parentElement = { getBoundingClientRect: () => ({ top: RESULTS_TOP - window.scrollY }) };
     const field = this.byId('search-page-input');
     field.autofocus = true;
     // Focus without preventScroll brings the field into view.

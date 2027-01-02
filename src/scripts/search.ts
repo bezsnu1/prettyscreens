@@ -326,8 +326,11 @@ if (form && input && status && results) {
   // False while results are loading: the short page must not overwrite the place being restored.
   let placeReady = false;
 
-  /** Distance from the top of the results, so an open filter panel above them does not matter. */
-  const listOffset = () => Math.round(-results.getBoundingClientRect().top);
+  /**
+   * Distance from the top of the results, so an open filter panel above them does not matter.
+   * An empty list is not displayed and has no position, so then the box around it is measured.
+   */
+  const listOffset = () => Math.round(-(shown ? results : results.parentElement!).getBoundingClientRect().top);
 
   const readPlace = (): Place | null => {
     const place = window.history.state?.searchPlace;
