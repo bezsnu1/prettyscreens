@@ -1840,7 +1840,8 @@ if (root) {
       if (!card) return;
       if (card.w) card.w.value = String(um.width);
       if (card.h) card.h.value = String(um.height);
-      if (card.diag && um.diagonalIn) card.diag.value = String(um.diagonalIn);
+      // A link without a diagonal means the sender left it empty, so do not keep this page's own.
+      if (card.diag) card.diag.value = um.diagonalIn ? String(um.diagonalIn) : '';
       if (card.off && um.offsetY !== undefined) card.off.value = String(um.offsetY);
     });
     syncPresetButtons('custom');

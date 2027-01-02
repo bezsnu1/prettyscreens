@@ -1092,10 +1092,32 @@ export interface SplitterUrlState {
   positions?: Array<{ x: number; y: number }>;
 }
 
+/** A preset id only describes the setup while the monitors are still the preset's own. */
+const isPresetUntouched = (id: string, monitors: SplitterUrlState['monitors']): boolean => {
+  if (!monitors?.length) return true;
+  const own = resolveSplitterPreset(id).monitors;
+  return (
+    own.length === monitors.length &&
+    own.every((m, i) => {
+      const now = monitors[i];
+      return (
+        m.width === now.width &&
+        m.height === now.height &&
+        m.diagonalIn === clampDiagonalIn(now.diagonalIn) &&
+        (m.offsetY ?? 0) === clampMonitorOffset(now.offsetY)
+      );
+    })
+  );
+};
+
+/**
+ * Arrangement, bezel and PPI are written even when they are 0 or off: a missing value makes the
+ * receiving page fall back to its own preset, which may have a bezel gap or PPI matching.
+ */
 export function serializeSplitterState(state: SplitterUrlState): string {
   const p = new URLSearchParams();
   if (state.bg) p.set('bg', state.bg);
-  if (state.preset && state.preset !== 'custom') {
+  if (state.preset && state.preset !== 'custom' && isPresetUntouched(state.preset, state.monitors)) {
     p.set('preset', state.preset);
   } else if (state.monitors?.length) {
     const encoded = state.monitors
@@ -1124,13 +1146,13 @@ export function serializeSplitterState(state: SplitterUrlState): string {
       .join(';');
     p.set('pos', posStr);
   }
-  if (state.arrangement === 'stacked') p.set('arr', 'stacked');
-  if (state.bezelGap) p.set('bezel', String(clampBezelGap(state.bezelGap)));
+  if (state.arrangement) p.set('arr', state.arrangement);
+  if (state.bezelGap !== undefined) p.set('bezel', String(clampBezelGap(state.bezelGap)));
   if (state.zoom && state.zoom !== 100) p.set('zoom', String(clampZoomPct(state.zoom)));
   if (state.panX) p.set('px', String(clampPanPct(state.panX)));
   if (state.panY) p.set('py', String(clampPanPct(state.panY)));
   if (state.align && state.align !== 'center') p.set('align', state.align);
-  if (state.usePhysicalScale) p.set('ppi', '1');
+  if (state.usePhysicalScale !== undefined) p.set('ppi', state.usePhysicalScale ? '1' : '0');
   if (state.flipH) p.set('flip', '1');
   if (state.dimPct) p.set('dim', String(clampDimPct(state.dimPct)));
   return p.toString();
