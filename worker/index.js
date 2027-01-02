@@ -2,15 +2,12 @@
 // Serves static Astro build via ASSETS binding and records anonymous download/save hits in D1.
 // Zero cookies, zero IP addresses, zero User-Agent or personal data stored.
 import { ALLOWED_HIT_SLUGS } from './allowed-slugs.generated.js';
+import { UPSERT_HIT_SQL } from './hit-sql.js';
 
 const SLUG_RE = /^[a-z0-9-]{2,120}$/;
 const VARIANT_RE = /^[a-z0-9._x:-]{0,40}$/i;
 const ALLOWED_EVENTS = new Set(['download', 'save']);
 const MAX_BODY_BYTES = 512;
-
-export const UPSERT_HIT_SQL =
-  'INSERT INTO events_daily (day, slug, event, variant, count) VALUES (?, ?, ?, ?, 1) ' +
-  'ON CONFLICT(day, slug, event, variant) DO UPDATE SET count = count + 1';
 
 const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store',
