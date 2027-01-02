@@ -1,11 +1,10 @@
 import { chars, fonts, validateStudioText } from '../lib/studio.mjs';
 import { paint, home } from '../lib/studio-paint.mjs';
-import { selector, attach } from './studio-ui.mjs';
+import { attach } from './studio-ui.mjs';
 import { buildZipParts } from '../lib/tools-math';
 import { triggerSafeBlobDownload, releaseCanvas } from '../lib/tool-hardening';
 export function install(root) {
   const q = (s) => root.querySelector(s),
-    panel = q('#mk-panel-text'),
     status = q('#mk-status'),
     actions = q('.mk-main-actions');
   q('.mk-inspector').prepend(q('#mk-soft-warn'));
@@ -18,35 +17,28 @@ export function install(root) {
     detail,
     manual,
     output;
-  const names = { loud: 'Full width', whisper: 'Quiet reminder', pair: 'Lock and Home', free: 'Free layout' };
-  const group = selector(panel, 'Motivation', names, (v) => {
-    choose(v);
+  // The controls are in the page HTML (pages/motivation/create.astro), so wiring them up moves nothing.
+  const group = q('#studio-layout'),
+    layouts = [...group.querySelectorAll('input')].map((input) => input.value),
+    note = group.querySelector('p');
+  group.onchange = (e) => {
+    choose(e.target.value);
     api.schedule();
-  });
-  let note = group.querySelector('p');
-  const controls = document.createElement('div');
-  controls.innerHTML =
-    '<small aria-live="polite"></small><label hidden><input type="checkbox"> Use shortened text in PNG</label><div><button type="button">Left</button><button type="button">Right</button><button type="button">Up</button><button type="button">Down</button></div><div hidden><button type="button">Save Lock</button><button type="button">Save Home</button><button type="button">Share both</button></div>';
-  group.after(controls);
-  const [count, ok, move, saves] = controls.children;
+  };
+  const [count, ok, move, saves] = q('#studio-controls').children;
   ok.oninput = (e) => {
     e.stopPropagation();
     valid();
   };
-  const dim = document.createElement('small');
-  actions.prepend(dim);
-  const toggle = document.createElement('button');
-  toggle.type = 'button';
-  toggle.hidden = true;
-  toggle.textContent = 'Lock / Home';
-  actions.append(toggle);
+  const dim = q('#studio-size'),
+    toggle = q('#studio-screen');
   toggle.onclick = () => {
     screen = screen === 'lock' ? 'home' : 'lock';
     api.schedule();
   };
   for (const el of [q('#mk-text'), q('[name=author]')]) el.removeAttribute('maxlength');
   function choose(v) {
-    if (!Object.hasOwn(names, v)) v = 'free';
+    if (!layouts.includes(v)) v = 'free';
     const { st } = api;
     if (tp === 'free' && v !== 'free') manual = { tx: st.tx, ty: st.ty };
     if (v === 'pair' && tp !== 'pair') previous = tp;

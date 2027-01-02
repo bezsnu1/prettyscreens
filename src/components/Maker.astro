@@ -9,8 +9,11 @@ interface Props {
   defaultText?: string;
   defaultAuthor?: string;
   defaultMode?: 'default' | 'motivation';
+  /** Extra class for a page that restyles the editor. Set here, not in a script, so the first paint has the final layout. */
+  class?: string;
+  downloadLabel?: string;
 }
-const { sources, defaultText = '', defaultAuthor = '', defaultMode = 'default' } = Astro.props;
+const { sources, defaultText = '', defaultAuthor = '', defaultMode = 'default', class: extraClass, downloadLabel = 'Download wallpaper' } = Astro.props;
 const startsWithText = defaultMode === 'motivation';
 const FIRST = 18;
 const first = sources.slice(0, FIRST);
@@ -102,7 +105,7 @@ const MOBILE_SIZES = [
 ];
 ---
 <div
-  class="mk"
+  class:list={['mk', extraClass]}
   data-mk-app
   data-sources={JSON.stringify(first)}
   data-total-sources={sources.length}
@@ -224,11 +227,13 @@ const MOBILE_SIZES = [
       <button type="button" class="mk-link-btn" id="mk-fit-native" hidden>Use native crop size</button>
     </div>
     <div class="mk-main-actions">
+      <slot name="actions-start" />
       <button type="button" class="btn mk-primary-btn" id="mk-download">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16" /></svg>
-        <span>Download wallpaper</span>
+        <span>{downloadLabel}</span>
       </button>
       <button type="button" class="btn secondary mk-share-btn" id="mk-share" hidden>Share</button>
+      <slot name="actions-end" />
     </div>
     <div class="mk-preview-row">
       <button type="button" class="mk-link-btn" id="mk-inspect" aria-haspopup="dialog">Inspect at 100%</button>
@@ -452,6 +457,7 @@ const MOBILE_SIZES = [
 
       <!-- TAB 4: TEXT -->
       <section class="mk-pane" id="mk-panel-text" data-step-panel="text" role="tabpanel" aria-labelledby="mk-tab-text" hidden={!startsWithText}>
+        <slot name="text-start" />
         <div class="mk-group">
           <label class="sr-only" for="mk-text">Your words</label>
           <textarea id="mk-text" name="text" rows="2" maxlength="160" placeholder="Type a quote or reminder, or leave empty for a clean photo"></textarea>
