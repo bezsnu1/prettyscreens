@@ -319,12 +319,58 @@ export async function renderMakerCanvas(input: RenderMakerCanvasInput): Promise<
   const typedLines = text.split('\n').filter((l) => l.trim()).length;
   const fitsHeight = (lines: number, px: number) =>
     (lines + (author ? 0.95 : 0)) * px * F.lh + px * padYK * 2 <= H - marginY * 2;
-  for (let i = 0; i < 40; i++) {
+  const authorLabel = author ? `— ${author.toUpperCase()}` : '';
+  const authorFont = (px: number) => `500 ${px}px "Inter Variable", system-ui, sans-serif`;
+  const layoutAuthor = (px: number) => {
+    if (!author) return { authorSize: 0, authorSp: 0, authorW: 0 };
+    let authorSize = Math.max(unit * (portrait ? 2.4 : 1.6), px * 0.25);
+    let authorSp = 0;
+    let authorW = 0;
+    for (let i = 0; i < 20; i++) {
+      ctx.font = authorFont(authorSize);
+      authorSp = authorSize * 0.16;
+      authorW = ctx.measureText(authorLabel).width + authorSp * Math.max(0, authorLabel.length - 1);
+      if (authorW <= maxW) break;
+      authorSize *= 0.92;
+    }
+    return { authorSize, authorSp, authorW };
+  };
+  const padXK = hasGlassBox ? (s.font === 'card' ? 0.92 : 0.72) : 0;
+  // Width of the whole block, and how much height it needs when it stands in the middle of the picture.
+  // Accents above the first line and the author's name can reach past the block, so the letters are measured too.
+  const extent = (px: number) => {
+    const { lines, width } = fitted;
+    const h = (lines.length + (author ? 0.95 : 0)) * px * F.lh;
+    ctx.font = fontStr(px);
+    const textW = Math.max(...lines.map(width));
+    const above = ctx.measureText(lines[0]).actualBoundingBoxAscent - px * 0.82;
+    let lastBase = px * 0.82 + (lines.length - 1) * px * F.lh;
+    let below = ctx.measureText(lines[lines.length - 1]).actualBoundingBoxDescent;
+    const { authorSize, authorW } = layoutAuthor(px);
+    if (author) {
+      ctx.font = authorFont(authorSize);
+      lastBase += px * F.lh * 1.3;
+      below = ctx.measureText(authorLabel).actualBoundingBoxDescent;
+    }
+    return {
+      w: Math.max(textW, authorW) + px * padXK * 2,
+      h: h + 2 * Math.max(px * padYK, above, lastBase + below - h),
+    };
+  };
+  // A layout that stays inside the picture is kept as it is. One that would be cut off is shrunk further,
+  // until it also leaves a margin.
+  let cutOff = false;
+  for (let i = 0; i < 120; i++) {
     ctx.font = fontStr(size);
     const sp = F.track ? size * F.track : 0;
     fitted = wrap(ctx, text, maxW, sp);
     const fits = typedLines > 7 ? fitsHeight(fitted.lines.length, size) : fitted.lines.length <= 7;
-    if (fits && fitted.lines.every((l) => fitted.width(l) <= maxW)) break;
+    // A very long word may never fit the chosen block width; after 40 steps only the picture is the limit.
+    if (i >= 40 || (fits && fitted.lines.every((l) => fitted.width(l) <= maxW))) {
+      const { w, h } = extent(size);
+      if (cutOff ? w <= W * 0.97 && h <= H - marginY * 2 : w <= W * 0.995 && h <= H * 0.995) break;
+      cutOff = true;
+    }
     size *= 0.93;
   }
 
@@ -333,25 +379,11 @@ export async function renderMakerCanvas(input: RenderMakerCanvasInput): Promise<
   const authorH = author ? lineH * 0.95 : 0;
   const blockH = fitted.lines.length * lineH + authorH;
 
-  let authorSize = 0;
-  let authorSp = 0;
-  let authorLabel = '';
-  let authorW = 0;
-  if (author) {
-    authorLabel = `— ${author.toUpperCase()}`;
-    authorSize = Math.max(unit * (portrait ? 2.4 : 1.6), size * 0.25);
-    for (let i = 0; i < 20; i++) {
-      ctx.font = `500 ${authorSize}px "Inter Variable", system-ui, sans-serif`;
-      authorSp = authorSize * 0.16;
-      authorW = ctx.measureText(authorLabel).width + authorSp * Math.max(0, authorLabel.length - 1);
-      if (authorW <= maxW) break;
-      authorSize *= 0.92;
-    }
-    ctx.font = fontStr(size);
-  }
+  const { authorSize, authorSp, authorW } = layoutAuthor(size);
+  ctx.font = fontStr(size);
 
   const blockW = Math.max(...fitted.lines.map((l) => fitted.width(l)), authorW, unit * 8);
-  const padX = hasGlassBox ? size * (s.font === 'card' ? 0.92 : 0.72) : 0;
+  const padX = size * padXK;
   const padY = size * padYK;
   const totalW = blockW + padX * 2;
   const totalH = blockH + padY * 2;
@@ -437,7 +469,7 @@ export async function renderMakerCanvas(input: RenderMakerCanvasInput): Promise<
     y += lineH;
   }
   if (author) {
-    ctx.font = `500 ${authorSize}px "Inter Variable", system-ui, sans-serif`;
+    ctx.font = authorFont(authorSize);
     ctx.globalAlpha = textAlpha * 0.78;
     drawAlignedSpaced(ctx, authorLabel, anchorX, y + lineH * 0.3, authorSp, authorW, s.align);
   }
