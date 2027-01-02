@@ -305,6 +305,8 @@ div:is([data-mode=ipad],[data-mode=crop])[data-crop-orient=portrait]{max-width:m
 [data-theme=light] .site-header.is-backdrop-pinned{background:linear-gradient(180deg,#fbfbfdcc,#fbfbfdeb),var(--header-backdrop) center/cover}
 
 @media (max-width:900px){
+  /* 155px is narrower than label + slider + value; auto lets the two sliders wrap instead of spilling out */
+  .wp-slider-field{min-width:auto}
   .wp{grid-template-columns:minmax(0,1fr);gap:.9rem;margin-top:.65rem}
   .wp-stage,.wp-sidebar{display:contents}
   .wp-stage>*,.wp-stage-tools>*,.wp-sidebar>*{min-width:0}
