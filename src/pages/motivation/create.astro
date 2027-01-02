@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Maker from '../../components/Maker.astro';
+import MakerPreload from '../../components/MakerPreload.astro';
 import { img } from '../../lib/utils';
 import { makerSources } from '../../lib/maker-sources';
 
@@ -46,6 +47,8 @@ const jsonLd = [
   imageAlt="A quote set on a moonlit dune phone wallpaper"
   jsonLd={jsonLd}
 >
+  <MakerPreload slot="head" sources={sources} />
+
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
     <span aria-hidden="true">›</span>

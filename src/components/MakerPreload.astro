@@ -1,0 +1,25 @@
+---
+// Goes in the page <head>. Without it the editor's first photo starts to load only after all scripts have run.
+import { firstPhotos, type MakerSource } from '../lib/maker-sources';
+
+const { sources } = Astro.props as { sources: MakerSource[] };
+const { phone, wide } = firstPhotos(sources);
+const files = ({ thumb, preview }: MakerSource) => ({ thumb, preview });
+---
+<script is:inline define:vars={{ phone: files(phone), wide: files(wide) }}>
+  // A link with its own background (bg=) opens with another photo.
+  if (!/[?#&]bg=/.test(location.search + location.hash)) {
+    const { thumb, preview } = matchMedia('(max-width: 820px)').matches ? phone : wide;
+    const preload = (href, priority, cors) => {
+      const link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'image';
+      link.fetchPriority = priority;
+      if (cors) link.crossOrigin = 'anonymous'; // the canvas needs this to stay exportable
+      link.href = href;
+      document.head.append(link);
+    };
+    preload(thumb, 'high');
+    preload(preview, 'low', true);
+  }
+</script>
