@@ -1,14 +1,12 @@
 import amoledScoresData from '../data/amoled-scores.json' with { type: 'json' };
 
-export type AmoledTier = 'Ultra Saver' | 'True AMOLED' | 'OLED Friendly' | 'Dark';
+export type AmoledTier = 'Mostly Black' | 'True AMOLED' | 'OLED Friendly' | 'Dark';
 
 export interface AmoledScoreEntry {
   /** Percentage of pixels that are pure #000000 or relative luminance < 3% (0-100). */
   tb: number;
   /** Percentage of exact #000000 pixels (0-100). */
   pb: number;
-  /** Estimated OLED panel power reduction vs a bright light wallpaper (0-60%). */
-  save: number;
 }
 
 export interface AmoledPixelAnalysis {
@@ -17,7 +15,6 @@ export interface AmoledPixelAnalysis {
   trueBlackPixels: number;
   pureBlackPct: number;
   trueBlackPct: number;
-  batterySaverPct: number;
   tier: AmoledTier;
 }
 
@@ -28,21 +25,16 @@ export interface AmoledPixelAnalysis {
 export const TRUE_BLACK_LUMA_THRESHOLD = 0.03 * 255;
 
 export function classifyAmoledTier(trueBlackPct: number): AmoledTier {
-  if (trueBlackPct >= 70) return 'Ultra Saver';
+  if (trueBlackPct >= 70) return 'Mostly Black';
   if (trueBlackPct >= 45) return 'True AMOLED';
   if (trueBlackPct >= 20) return 'OLED Friendly';
   return 'Dark';
 }
 
-export function estimateOledBatterySaverPct(trueBlackPct: number): number {
-  if (!Number.isFinite(trueBlackPct) || trueBlackPct <= 0) return 0;
-  // Published OLED power studies show ~58-63% panel power reduction at 100% black vs full white.
-  return Math.max(0, Math.min(60, Math.round(trueBlackPct * 0.6)));
-}
-
 /**
- * Analyzes raw RGB or RGBA pixel buffers to compute exact pure-black (#000000),
- * True Black (< 3% luminance), and estimated OLED battery saver score.
+ * Analyzes raw RGB or RGBA pixel buffers to compute exact pure-black (#000000)
+ * and True Black (< 3% luminance) shares. It makes no battery claim: the saving depends on
+ * brightness and screen time, so it cannot be derived from a picture.
  */
 export function computeTrueBlackFromPixels(
   data: Uint8Array | Uint8ClampedArray,
@@ -57,7 +49,6 @@ export function computeTrueBlackFromPixels(
       trueBlackPixels: 0,
       pureBlackPct: 0,
       trueBlackPct: 0,
-      batterySaverPct: 0,
       tier: 'Dark',
     };
   }
@@ -84,7 +75,6 @@ export function computeTrueBlackFromPixels(
     trueBlackPixels,
     pureBlackPct,
     trueBlackPct,
-    batterySaverPct: estimateOledBatterySaverPct(trueBlackPct),
     tier: classifyAmoledTier(trueBlackPct),
   };
 }

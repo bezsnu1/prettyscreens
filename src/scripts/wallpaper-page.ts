@@ -1046,8 +1046,7 @@ if (amoledEl && amoledEl.hidden && mainImg) {
       }
       const tb = Math.round((trueBlack / total) * 100);
       if (tb < 20) return;
-      const save = Math.min(60, Math.round(tb * 0.6));
-      amoledEl.textContent = `${tb}% True Black · ~${save}% OLED battery saver`;
+      amoledEl.textContent = `${tb}% True Black`;
       amoledEl.hidden = false;
       if (amoledEl.previousElementSibling) (amoledEl.previousElementSibling as HTMLElement).hidden = false;
     } catch {

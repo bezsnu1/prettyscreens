@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Computes real pixel True Black % (#000000 or relative luminance < 3%) and estimated
-// OLED Battery Saver Score for AMOLED & dark wallpapers into src/data/amoled-scores.json.
+// Computes real pixel True Black % (#000000 or relative luminance < 3%) and pure
+// #000000 % for AMOLED & dark wallpapers into src/data/amoled-scores.json.
 // Never modifies src/content/wallpapers/*.json generated fields.
 //
 // Usage:
@@ -20,7 +20,7 @@ const LUMA_LIMIT = 0.03 * 255; // < 3% relative luminance
 
 function analyzeRgb(data) {
   const totalPixels = Math.floor(data.length / 3);
-  if (totalPixels <= 0) return { tb: 0, pb: 0, save: 0 };
+  if (totalPixels <= 0) return { tb: 0, pb: 0 };
   let pure = 0;
   let trueBlack = 0;
   for (let i = 0; i + 2 < data.length; i += 3) {
@@ -36,8 +36,7 @@ function analyzeRgb(data) {
   }
   const tb = Math.round((trueBlack / totalPixels) * 100);
   const pb = Math.round((pure / totalPixels) * 100);
-  const save = Math.max(0, Math.min(60, Math.round(tb * 0.6)));
-  return { tb, pb, save };
+  return { tb, pb };
 }
 
 async function loadImageBuffer(slug, json) {
@@ -149,7 +148,7 @@ async function main() {
   const ultra = Object.values(sorted).filter((x) => x.tb >= 70).length;
   const trueAmoled = Object.values(sorted).filter((x) => x.tb >= 45).length;
   console.log(
-    `✓ Measured ${measured}/${candidates.length} (${failed} unavailable) → ${qualified} saved (>=20% True Black): ${ultra} Ultra Saver (>=70%), ${trueAmoled} True AMOLED (>=45%)`,
+    `✓ Measured ${measured}/${candidates.length} (${failed} unavailable) → ${qualified} saved (>=20% True Black): ${ultra} Mostly Black (>=70%), ${trueAmoled} True AMOLED (>=45%)`,
   );
 }
 

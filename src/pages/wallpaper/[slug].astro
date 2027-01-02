@@ -394,10 +394,10 @@ const wallpaperGraphJsonLd = {
             </span>
           </summary>
           {amoledScore && (
-            <div class="wp-amoled-card" role="region" aria-label="AMOLED True Black Battery Saver Score">
+            <div class="wp-amoled-card" role="region" aria-label="AMOLED True Black Score">
               <div class="wp-amoled-head">
-                <span><i class="wp-amoled-dot" aria-hidden="true"></i>{amoledScore.tb}% True Black · {amoledScore.tier}</span>
-                <span>~{amoledScore.save}% OLED saved</span>
+                <span><i class="wp-amoled-dot" aria-hidden="true"></i>{amoledScore.tb}% True Black</span>
+                <span>{amoledScore.tier}</span>
               </div>
               <div class="wp-amoled-bar" aria-hidden="true"><i style={`width:${amoledScore.tb}%`}></i></div>
               <div class="wp-amoled-sub">
@@ -423,7 +423,7 @@ const wallpaperGraphJsonLd = {
             )}
             <dt hidden={!amoledScore || undefined}>True Black OLED</dt>
             <dd id="wp-amoled-pct" hidden={!amoledScore || undefined}>
-              {amoledScore ? `${amoledScore.tb}% True Black · ~${amoledScore.save}% battery saver` : ''}
+              {amoledScore ? `${amoledScore.tb}% True Black` : ''}
             </dd>
             <dt>Main color</dt>
             <dd class="color-dd">

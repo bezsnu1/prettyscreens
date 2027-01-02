@@ -151,3 +151,39 @@ export function buildOffPixelsMask(rgba: Uint8ClampedArray): Uint8ClampedArray {
   }
   return out;
 }
+
+export interface BlackVerdict {
+  tone: 'ready' | 'good' | 'neutral';
+  text: string;
+}
+
+/**
+ * Plain-words summary of the measured black share. It never states a battery or power
+ * percentage: that depends on brightness and screen time, not on the picture alone.
+ */
+export function buildBlackVerdict(trueBlackPct: number, convertiblePct: number, threshold = 0): BlackVerdict {
+  const convHint =
+    convertiblePct >= 4 && threshold === 0 ? ` · +${convertiblePct.toFixed(1)}% convertible near-black` : '';
+  if (trueBlackPct >= 70) {
+    return { tone: 'ready', text: 'Mostly pure black: on an OLED screen, most pixels stay off.' };
+  }
+  if (trueBlackPct >= 45) {
+    return { tone: 'ready', text: `True AMOLED ready: a large part of the picture is pure black${convHint}.` };
+  }
+  if (trueBlackPct >= 20) {
+    return { tone: 'good', text: `OLED friendly: part of the picture is pure black${convHint}.` };
+  }
+  if (trueBlackPct >= 5) {
+    return {
+      tone: 'neutral',
+      text: `Only a little pure black${convHint || ' — try threshold 6–12 for deeper black'}.`,
+    };
+  }
+  return {
+    tone: 'neutral',
+    text:
+      convertiblePct >= 8
+        ? `Mostly dark gray — slide threshold up to convert ${convertiblePct.toFixed(1)}% to #000000.`
+        : 'Mostly lit pixels — ideal for vibrant highlights, with almost no pure black.',
+  };
+}
