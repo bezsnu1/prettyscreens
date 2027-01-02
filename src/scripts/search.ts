@@ -17,6 +17,7 @@ const RECENT_SEARCH_KEY = 'wh_recent_searches_v1';
 const DEBOUNCE_MS = 90;
 const BATCH = 48;
 const CLOSE_LIMIT = 12;
+const PLACE_SAVE_MS = 200;
 
 const form = document.getElementById('search-page-form');
 const input = document.getElementById('search-page-input') as HTMLInputElement | null;
@@ -313,6 +314,37 @@ if (form && input && status && results) {
     });
   };
 
+  /**
+   * How much of the list was open and how far down it the visitor was. It lives in this history entry only
+   * (no storage), so Back and reload find it and a new search starts without it.
+   */
+  type Place = { shown: number; offset: number };
+  let shown = 0;
+  let placeTimer: ReturnType<typeof setTimeout> | undefined;
+  // False while results are loading: the short page must not overwrite the place being restored.
+  let placeReady = false;
+
+  /** Distance from the top of the results, so an open filter panel above them does not matter. */
+  const listOffset = () => Math.round(-results.getBoundingClientRect().top);
+
+  const readPlace = (): Place | null => {
+    const place = window.history.state?.searchPlace;
+    return Number.isInteger(place?.shown) && place.shown > 0 && Number.isFinite(place.offset) ? place : null;
+  };
+
+  const savePlace = () => {
+    if (placeTimer) clearTimeout(placeTimer);
+    if (!placeReady) return;
+    const offset = listOffset();
+    const old = readPlace();
+    if (old?.shown === shown && old.offset === offset) return;
+    try {
+      window.history.replaceState({ ...window.history.state, searchPlace: { shown, offset } }, '');
+    } catch {} // Safari limits how often the history may change.
+  };
+
+  const scrollToTop = (top: number) => window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+
   let typingEntry = false;
   /**
    * Put the search into the address bar. Every finished step (search, filter, chip) is one Back step;
@@ -338,6 +370,7 @@ if (form && input && status && results) {
     const sameEntry = typing && typingEntry;
     typingEntry = typing && (typingEntry || !same);
     if (same) return;
+    savePlace();
     if (sameEntry) window.history.replaceState({}, '', url);
     else window.history.pushState({}, '', url);
   };
@@ -515,13 +548,17 @@ if (form && input && status && results) {
   });
 
   let pending: SearchIndexItem[] = [];
-  const showBatch = () => {
+  const showBatch = (size = BATCH) => {
     results.setAttribute('data-grid-container', '');
-    results.insertAdjacentHTML('beforeend', renderCards(pending.slice(0, BATCH)));
-    pending = pending.slice(BATCH);
+    results.insertAdjacentHTML('beforeend', renderCards(pending.slice(0, size)));
+    shown += Math.min(size, pending.length);
+    pending = pending.slice(size);
     if (moreWrap) moreWrap.hidden = pending.length === 0;
   };
-  moreBtn?.addEventListener('click', showBatch);
+  moreBtn?.addEventListener('click', () => {
+    showBatch();
+    savePlace();
+  });
 
   /** The second group under a short list of full matches; the count above never includes it. */
   const renderCloseMatches = (close: ReturnType<typeof closeMatches>) => {
@@ -531,7 +568,8 @@ if (form && input && status && results) {
     closeGrid.innerHTML = close ? renderCards(close.items.slice(0, CLOSE_LIMIT)) : '';
   };
 
-  const render = (items: SearchIndexItem[], query: string, bundle: SearchBundle, state: SearchFilterState, fitFirst: boolean) => {
+  const render = (items: SearchIndexItem[], query: string, bundle: SearchBundle, state: SearchFilterState, fitFirst: boolean, size: number) => {
+    shown = 0;
     setupController.cancelPending();
     renderedSearchItems.clear();
     const notes: string[] = [];
@@ -635,13 +673,15 @@ if (form && input && status && results) {
       if (suggestedGrid) suggestedGrid.innerHTML = '';
       results.innerHTML = '';
       pending = items;
-      showBatch();
+      showBatch(size);
     }
   };
 
   let runCounter = 0;
-  const runSearch = async () => {
+  /** `restore` is set when an address is reopened (Back, reload, first visit); any other run is a new search. */
+  const runSearch = async (restore?: { place: Place | null }) => {
     const seq = ++runCounter;
+    placeReady = false;
     const query = readQuery();
     renderActiveFilters();
     const related = relatedLink(query);
@@ -685,8 +725,12 @@ if (form && input && status && results) {
       updateMoodCounts(ranked.moodCounts, ranked.totalBeforeMood);
       const done = document.getElementById('search-done');
       if (done) done.textContent = finalItems.length ? 'Show ' + countLabel(finalItems.length) : 'No matches';
-      render(finalItems, corrected || query, bundle, state, ranked.fitFirst);
+      render(finalItems, corrected || query, bundle, state, ranked.fitFirst, Math.max(BATCH, restore?.place?.shown ?? 0));
       if (corrected) status.textContent = `No match for "${displayTerm(query)}". Showing ${status.textContent}`;
+      if (restore?.place) scrollToTop(window.scrollY - listOffset() + restore.place.offset);
+      else if (!restore && listOffset() > 0) scrollToTop(0);
+      placeReady = true;
+      savePlace();
     } catch {
       if (seq !== runCounter) return;
       status.textContent = 'Search could not load. Check your connection and press Search to try again.';
@@ -898,12 +942,26 @@ if (form && input && status && results) {
 
   const restoreSearch = () => {
     if (inputDebounce) clearTimeout(inputDebounce);
+    if (placeTimer) clearTimeout(placeTimer);
     typingEntry = false;
     readStateFromUrl();
     renderRecent();
-    void runSearch();
+    void runSearch({ place: readPlace() });
   };
+  // The list is drawn after the page loads, so the browser cannot return to the right spot by itself.
+  if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+  window.addEventListener('scroll', () => {
+    if (placeTimer) clearTimeout(placeTimer);
+    placeTimer = setTimeout(savePlace, PLACE_SAVE_MS);
+  }, { passive: true });
+  // A link may open before the scroll timer fires.
+  document.addEventListener('click', (e) => {
+    if (e.target instanceof Element && e.target.closest('a')) savePlace();
+  }, true);
   window.addEventListener('popstate', restoreSearch);
   window.addEventListener('pageshow', event => { if (event.persisted) restoreSearch(); });
+  // The browser may focus the autofocus field only after the place is restored, and would scroll up to it.
+  // A field that already has focus is left alone.
+  if (readPlace() && input.autofocus && document.activeElement === document.body) input.focus({ preventScroll: true });
   restoreSearch();
 }
