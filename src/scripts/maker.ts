@@ -206,7 +206,7 @@ function init(app: HTMLElement) {
   };
 
   // ---------- history (Undo / Redo)
-  let hist = new MakerHistory<MakerDesignState>(st, 40);
+  let hist = new MakerHistory<MakerDesignState, HTMLImageElement>(st, 40);
   let historyTimer = 0;
   const syncHistoryBtns = () => {
     undoBtn.disabled = !hist.canUndo();
@@ -214,10 +214,11 @@ function init(app: HTMLElement) {
   };
   const commitHistoryNow = () => {
     clearTimeout(historyTimer);
-    if (st.bg !== 'mine') {
-      hist.push({ ...st });
-      syncHistoryBtns();
-    }
+    historyTimer = 0;
+    // Only the history keeps an upload that the current design no longer shows.
+    if (st.bg !== 'mine') myPhoto = null;
+    hist.push({ ...st }, myPhoto);
+    syncHistoryBtns();
   };
   const scheduleHistory = () => {
     clearTimeout(historyTimer);
@@ -1051,6 +1052,7 @@ function init(app: HTMLElement) {
         status.textContent = dimCheck.reason;
         return;
       }
+      commitHistoryNow(); // Edits typed just before the photo arrived stay a separate step.
       myPhoto = im;
       activePreset = '';
       st.bg = 'mine';
@@ -1058,6 +1060,7 @@ function init(app: HTMLElement) {
       st.zoom = 100;
       if (st.ink === '#151515') st.ink = '#ffffff';
       sync();
+      commitHistoryNow();
       schedule(false);
       showStepTab('size');
       status.textContent = 'Drag to frame your photo. Adjust zoom in Size & crop.';
@@ -1099,7 +1102,7 @@ function init(app: HTMLElement) {
     actionEpoch++;
     activePreset = '';
     Object.assign(st, snap);
-    if (st.bg === 'mine' && !myPhoto) st.bg = defaultBg;
+    myPhoto = hist.photo();
     if (bySlug.has(st.bg)) showBgSubTab('photos');
     else if (st.bg === 'mine') showBgSubTab('mine');
     else showBgSubTab('colors');
@@ -1108,8 +1111,12 @@ function init(app: HTMLElement) {
     render();
     writeHash();
   };
-  undoBtn.addEventListener('click', () => restoreSnapshot(hist.undo()));
-  redoBtn.addEventListener('click', () => restoreSnapshot(hist.redo()));
+  const stepHistory = (dir: 'undo' | 'redo') => {
+    if (historyTimer) commitHistoryNow(); // An edit still waiting to be recorded is the newest step.
+    restoreSnapshot(hist[dir]());
+  };
+  undoBtn.addEventListener('click', () => stepHistory('undo'));
+  redoBtn.addEventListener('click', () => stepHistory('redo'));
 
   document.addEventListener('keydown', (e) => {
     const tag = document.activeElement?.tagName;
@@ -1119,12 +1126,12 @@ function init(app: HTMLElement) {
     if (e.key.toLowerCase() === 'z' && !e.shiftKey) {
       if (hist.canUndo()) {
         e.preventDefault();
-        restoreSnapshot(hist.undo());
+        stepHistory('undo');
       }
     } else if (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey)) {
       if (hist.canRedo()) {
         e.preventDefault();
-        restoreSnapshot(hist.redo());
+        stepHistory('redo');
       }
     }
   });
@@ -1621,7 +1628,7 @@ function init(app: HTMLElement) {
       const h1 = document.getElementById('mk-page-h1');
       if (h1) h1.textContent = 'Remix wallpaper';
     }
-    hist = new MakerHistory<MakerDesignState>(st, 40);
+    hist = new MakerHistory<MakerDesignState, HTMLImageElement>(st, 40);
     syncHistoryBtns();
     refreshPhotoGrid();
     sync();

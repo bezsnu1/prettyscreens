@@ -483,25 +483,41 @@ export function filterMakerSources<T extends MakerFilterableSource>(
   });
 }
 
-export class MakerHistory<T> {
-  private stack: string[] = [];
+/**
+ * Undo / redo steps. `photo` keeps the visitor's own picture next to the step that uses it, by reference and only
+ * in memory. Dropping a step drops its reference, so a picture no step needs can be garbage-collected.
+ */
+export class MakerHistory<T, P extends object = object> {
+  private stack: { snap: string; photo: P | null }[] = [];
   private idx = -1;
   private readonly max: number;
+  private readonly maxPhotos: number;
 
-  constructor(initial: T, max = 40) {
+  constructor(initial: T, max = 40, maxPhotos = 8) {
     this.max = max;
+    this.maxPhotos = maxPhotos;
     this.push(initial);
   }
 
-  push(state: T): void {
+  push(state: T, photo: P | null = null): void {
     const snap = JSON.stringify(state);
-    if (this.idx >= 0 && this.stack[this.idx] === snap) return;
+    const current = this.stack[this.idx];
+    if (current && current.snap === snap && current.photo === photo) return;
     this.stack = this.stack.slice(0, this.idx + 1);
-    this.stack.push(snap);
-    if (this.stack.length > this.max) {
-      this.stack.shift();
-    }
+    this.stack.push({ snap, photo });
+    // Uploads can be tens of MB each, so the oldest steps also go when too many different pictures pile up.
+    while (this.stack.length > this.max || this.photos().size > this.maxPhotos) this.stack.shift();
     this.idx = this.stack.length - 1;
+  }
+
+  /** The different pictures the remaining steps still need. */
+  photos(): Set<P> {
+    return new Set(this.stack.flatMap((step) => (step.photo ? [step.photo] : [])));
+  }
+
+  /** The picture that belongs to the current step. */
+  photo(): P | null {
+    return this.stack[this.idx]?.photo ?? null;
   }
 
   canUndo(): boolean {
@@ -515,12 +531,12 @@ export class MakerHistory<T> {
   undo(): T | null {
     if (!this.canUndo()) return null;
     this.idx -= 1;
-    return JSON.parse(this.stack[this.idx]) as T;
+    return JSON.parse(this.stack[this.idx].snap) as T;
   }
 
   redo(): T | null {
     if (!this.canRedo()) return null;
     this.idx += 1;
-    return JSON.parse(this.stack[this.idx]) as T;
+    return JSON.parse(this.stack[this.idx].snap) as T;
   }
 }
