@@ -120,7 +120,7 @@ On macOS (which has no native single-file `Span` toggle) or on dual-monitor Wind
 
 1. Open our free browser-based [Dual-Monitor Splitter](/tools/dual-monitor-splitter/) (or the [Mac Dual-Monitor Splitter](/tools/mac-dual-monitor-wallpaper-splitter/) if you use macOS Spaces).
 2. Upload your native `5120×1440` wallpaper and choose the `2560×1440 + 2560×1440` preset.
-3. Add a subtle **bezel gap offset** (`20–40 px` for thin-bezel 27" monitors) so diagonal lines—like a road, horizon ridge, or roof beam—enter the right screen along their true physical trajectory instead of jumping awkwardly across the plastic frame.
+3. Add a subtle **bezel gap offset** (`40–80 px` is about 9–19 mm on 27" 1440p monitors, so measure your frames) so diagonal lines—like a road, horizon ridge, or roof beam—enter the right screen along their true physical trajectory instead of jumping awkwardly across the plastic frame.
 4. Export both lossless PNGs and assign Left to Display 1 and Right to Display 2.
 
 If you run twin monitors with different sizes or vertical orientation on one side, walk through our [Dual-Monitor Mixed Sizes Guide](/guides/dual-monitor/).

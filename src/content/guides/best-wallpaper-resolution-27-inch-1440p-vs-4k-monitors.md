@@ -113,4 +113,4 @@ On a native 27-inch `1440p` panel running at 100% scaling:
 
 ## Pairing a 27-inch 4K and 27-inch 1440p monitor side by side
 
-Running a 27-inch `4K` primary display beside a 27-inch `1440p` secondary monitor creates a **50% PPI jump** (`163.2` vs `108.8 PPI`). Read our [dual-monitor and mixed-resolution guide](/guides/dual-monitor/) or send exact pixel crops directly into the [Multi-Monitor Cropper](/tools/multi-monitor-cropper/) so horizons align smoothly across both bezels.
+Running a 27-inch `4K` primary display beside a 27-inch `1440p` secondary monitor creates a **50% PPI jump** (`163.2` vs `108.8 PPI`). Read our [dual-monitor and mixed-resolution guide](/guides/dual-monitor/) or split one picture in the [Dual-Monitor Splitter](/tools/dual-monitor-splitter/) with **Match physical screen size (inches / PPI)** turned on, so objects keep the same size and the horizon stays level.
