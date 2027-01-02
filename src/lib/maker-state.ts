@@ -381,12 +381,11 @@ export function serializeMakerHash(st: MakerDesignState): string {
   if (st.topacity !== 100) p.set('op', String(clampInt(st.topacity, 30, 100, 100)));
   if (st.tback !== 'shadow') p.set('tb', st.tback);
   if (st.twidth !== 76) p.set('tw', String(clampInt(st.twidth, 40, 92, 76)));
-  if (st.size !== 'auto') {
-    p.set('s', st.size);
-    if (st.size === 'custom') {
-      p.set('cw', String(clampCustomDim(st.cw, 1920)));
-      p.set('ch', String(clampCustomDim(st.ch, 1080)));
-    }
+  // Always written, 'auto' too: a link without a size gets one guessed from its photo (inferMakerSizeForSource).
+  p.set('s', st.size);
+  if (st.size === 'custom') {
+    p.set('cw', String(clampCustomDim(st.cw, 1920)));
+    p.set('ch', String(clampCustomDim(st.ch, 1080)));
   }
   if (st.fmt !== 'png') p.set('fmt', st.fmt);
   if (Math.abs(st.ox) > 0.001 || Math.abs(st.oy) > 0.001) {

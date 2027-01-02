@@ -448,7 +448,10 @@ function init(app: HTMLElement) {
 
   let hintShown = false;
   let timer = 0;
+  // False while a link waits for the full photo list. Writing the address then would erase that link.
+  let started = false;
   const writeHash = () => {
+    if (!started) return;
     const hashStr = extension?extension.hash(serializeMakerHash({...st,text:'',author:''})):serializeMakerHash(st);
     const q = new URLSearchParams(location.search);
     q.delete('tp');
@@ -462,7 +465,15 @@ function init(app: HTMLElement) {
     const qs = q.toString();
     history.replaceState(extension?{draft:{text:st.text,author:st.author,hash:hashStr}}:null, '', `${location.pathname}${qs ? `?${qs}` : ''}${hashStr ? `#${hashStr}` : ''}`);
   };
+  /** The address bar of the quote maker leaves the words out, so a copied link has to add them. */
+  const shareLink = () => {
+    if (!extension || !started) return location.href;
+    const p = new URLSearchParams(extension.hash(serializeMakerHash(st)));
+    if (!p.has('t')) p.set('t', ''); // without it the link would open with the example quote
+    return `${location.href.split('#')[0]}#${p}`;
+  };
   const schedule = (recordHistory = true) => {
+    if (!started) return;
     extension?.invalidate();
     actionEpoch++;
     clearTimeout(timer);
@@ -1532,11 +1543,13 @@ function init(app: HTMLElement) {
   document.getElementById('mk-copy')?.addEventListener('click', async () => {
     writeHash();
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(shareLink());
       status.textContent =
         st.bg === 'mine' ? 'Link copied (your own photo is not included in links).' : 'Link copied. It opens with your design.';
     } catch {
-      status.textContent = 'Copy the address bar to share your design.';
+      status.textContent = extension
+        ? 'Could not copy the link. The address bar opens this design without your words.'
+        : 'Copy the address bar to share your design.';
     }
   });
 
@@ -1590,8 +1603,20 @@ function init(app: HTMLElement) {
     const parsed = parseMakerState(foreign?'':location.search, foreign?'':location.hash, createDefaultMakerState(defaultBg, defaults.text, defaults.author), okBg);
     if (!isMotivationPage && !h.has('d') && !h.has('tone') && !q.has('tone') && !parsed.text) parsed.dim = 0;
     Object.assign(st, parsed);
+    if (extension) {
+      // Same counting as the quote editor: an emoji is one character, and text that is too long stays to be shortened.
+      if (h.has('t')) st.text = h.get('t')!.slice(0, 4096).normalize('NFC');
+      if (h.has('a')) st.author = h.get('a')!.slice(0, 4096).normalize('NFC');
+    }
     const draft=history.state?.draft;
     if(extension&&draft?.hash===location.hash.slice(1)&&typeof draft.text==='string'&&typeof draft.author==='string'){st.text=draft.text;st.author=draft.author;}
+    // On a slow connection a visitor may type before this runs. Those words win over the link and the example.
+    // The fields are empty in the HTML and have autocomplete="off", so the browser does not refill them on refresh.
+    const typed = (el: HTMLInputElement | HTMLTextAreaElement, example: string) => Boolean(el.value) && el.value !== example;
+    const typedText = typed(textEl, defaults.text);
+    const typedAuthor = typed(authorEl, defaults.author);
+    if (typedText) st.text = extension ? textEl.value.normalize('NFC') : textEl.value.slice(0, 160);
+    if (typedAuthor) st.author = extension ? authorEl.value.normalize('NFC') : authorEl.value.slice(0, 40);
     const hasBgParam = q.has('bg') || h.has('bg');
     const hasTextParam = q.has('text') || h.has('text') || h.has('t');
     const hasAuthorParam = q.has('author') || h.has('author') || h.has('a');
@@ -1606,6 +1631,7 @@ function init(app: HTMLElement) {
       hasAuthorParam,
       isMotivationPage,
     });
+    started = true;
     extension?.connect({
       st, canvas, schedule, sync, size: () => sizeOf(st.size),
       draw: async (target: HTMLCanvasElement) => {
@@ -1635,6 +1661,7 @@ function init(app: HTMLElement) {
     sync();
     renderSavedDesigns();
     render();
+    if (typedText || typedAuthor) schedule(false); // puts the early words where later ones would go
   };
 
   const wanted = foreign?null:new URLSearchParams(location.hash.slice(1)).get('bg') || new URLSearchParams(location.search).get('bg');
