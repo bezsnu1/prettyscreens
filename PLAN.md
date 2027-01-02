@@ -3,7 +3,7 @@
 Żywy plan pracy nad jakością strony. Po przerwie zacznij od tego pliku.
 Jednocześnie zmienia go tylko jeden wątek. Repozytorium jest publiczne, więc nie wpisuj tu haseł ani prywatnych danych.
 
-Ostatnia aktualizacja: 2027-01-02, gałąź `rozwoj` w wersji `54075708`. Numery linii w zadaniach pochodzą z `ca1bab2` i po naprawach mogą się przesunąć.
+Ostatnia aktualizacja: 2027-01-02, gałąź `rozwoj` w wersji `f3061d8a`. Numery linii w zadaniach pochodzą z `ca1bab2` i po naprawach mogą się przesunąć.
 
 ## Etapy
 
@@ -34,7 +34,7 @@ Właściciel podał je 2027-01-02 o 16:22, a tempo o 16:27. Zastępują wcześni
 5. SEO i treść: tytuły, opisy, linki, duplikaty, słabe strony.
 6. Nowe rzeczy: sprawdzić konkurencję i czego brakuje ludziom. Ocenić pożytek, ruch i łatwość, zrobić najlepszy pomysł, resztę zapisać tutaj.
 
-**Tempo.** Konto ma wspólny limit sesji dla 5 projektów, jego wysokość nie jest znana.
+**Tempo.** Liczbę wątków dostosowywać do limitu sesji.
 
 - Start od 4 wątków naraz: 2–3 robią zmiany, 1 recenzje. Gdy wątek skończy, rusza następny.
 - Jeśli przez 10 minut nie było limitu i czekają gotowe zadania, dodać 1 wątek. Najwyżej 6 naraz.
@@ -133,20 +133,17 @@ Każda naprawa kodu dostaje test. Zaznacz `[x]` i dopisz numer PR dopiero po sca
 
 ### W toku
 
-- [ ] **A12 (P2). Link do układu monitorów pokazuje odbiorcy inne ustawienia.** PR #29, w kontroli.
-  - Pliki: `src/lib/tools-math.ts:1089-1095`, `src/scripts/dual-splitter.ts`.
-  - Odtworzenie: preset `dual-1440p-1080p`, ramka 0, PPI wyłączone, skopiuj link. Wynik: odbiorca ma ramkę 44 i włączone PPI.
 - [ ] **N-01 (P2). Dwa narzędzia rysują zegar iPhone'a w innych miejscach.** PR #30, dwie niezależne kontrole (zmiana ważna).
   - Pliki: `src/lib/lock-screen-clock.ts` (nowy), `src/pages/tools/depth-effect-crop-checker.astro`, `src/scripts/lock-screen-preview.ts`, `src/content/tool-copy/tools-depth-effect-crop-checker.md`, `src/content/tool-copy/tools-lock-screen-preview.md` oraz poradniki `ios-26-liquid-glass-spatial-lock-screen-wallpapers.md` i `iphone-android-lock-screen-depth-effect-framing-guide.md`.
   - Naprawa: jedna pozycja w obu narzędziach, na stronie opisana jako przybliżenie. Właściciel zgodził się 2027-01-02 na wariant bez zrzutu z telefonu.
-- [ ] **A13 (P2). Przeciągany monitor w „Arrange Screens” ucieka od kursora.** Poprawka gotowa, PR po scaleniu #29 (wspólny plik).
+- [ ] **A13 (P2). Przeciągany monitor w „Arrange Screens” ucieka od kursora.** Poprawka gotowa, czas na PR.
   - Pliki: `src/scripts/dual-splitter.ts:913`.
   - Odtworzenie: przeciągnij prawy monitor o 240 px i porusz kursorem 40 razy o 0,5 px. Wynik: pozycja rośnie z 1141 do 2088.
-- [ ] **C-02 (P2). Kreator cytatów przeskakuje podczas ładowania.** W toku, razem z pomiarem szybkości najważniejszych stron.
+- [ ] **C-02 (P2). Kreator cytatów przeskakuje podczas ładowania.** PR #33, razem z pomiarem szybkości najważniejszych stron.
   - Pliki: `src/scripts/studio-ui.mjs:26-32`, `src/pages/motivation/create.astro:55-60`, `lighthouserc.mobile.json`, `lighthouserc.desktop.json`.
   - Odtworzenie: zmierz CLS na `/motivation/create/`. Wynik: 0,183 na komputerze, 0,200 na wolnym telefonie, próg 0,1.
   - Naprawa: klasa i miejsce na przyciski już w HTML, adres dodać do pomiarów Lighthouse.
-- [ ] **B-06 (P2). Rada mniejsza niż ekran użytkownika.** W toku.
+- [ ] **B-06 (P2). Rada mniejsza niż ekran użytkownika.** PR #34.
   - Pliki: `src/lib/monitor-ppi-math.ts`, `src/lib/seo-hubs.ts:310,1818`, `src/content/tool-copy/tools-monitor-resolution-finder.md:83`.
   - Odtworzenie: w wyszukiwarce monitora 7680×2160 daje radę 5120×1440, a 5120×2160 radę 3840×1600. Tekst o MacBooku Pro 16 obiecuje brak powiększania, a jest 3%.
   - Uwaga: sam wzór PPI jest dobry. Jeśli naprawa zmieniłaby wzór, a nie dobór pliku, potrzebna jest zgoda.
@@ -178,6 +175,7 @@ Każda naprawa kodu dostaje test. Zaznacz `[x]` i dopisz numer PR dopiero po sca
 - [x] **A10 + A11 (P2). No-Crop Resizer nie działał po „Wstecz” i odrzucał JPG z dużymi metadanymi.** PR #28. Zostało A29.
 - [x] **A7 (P2). Powrót z tapety do wyszukiwarki gubił doładowane wyniki.** PR #31.
 - [x] **N-03 (P2). Kreator ucinał duży tekst, który ma 7 lub mniej linii.** PR #27.
+- [x] **A12 (P2). Link do układu monitorów pokazywał odbiorcy inne ustawienia.** PR #29.
 
 ### P0
 
@@ -312,7 +310,7 @@ Wszystkie naprawione.
 
 ### P3: liczby, SEO i treść
 
-- [ ] **N-08.** Screen Size Finder: telefony z Androidem, których nie zna z rozmiaru, np. 1220×2712, nadal dostają link do tapet iPhone'a. P3 potwierdzone w kontroli PR #24. `src/lib/tools-math.ts` (`screenAdvice`). Po A12.
+- [ ] **N-08.** Screen Size Finder: telefony z Androidem, których nie zna z rozmiaru, np. 1220×2712, nadal dostają link do tapet iPhone'a. P3 potwierdzone w kontroli PR #24. `src/lib/tools-math.ts` (`screenAdvice`).
 - [ ] **N-09.** Screen Size Finder: iPad Pro 13 (2064×2752) dostaje radę z obrazami 2048×2732, czyli o 16–20 px za małymi, a poziomy 2752×2064 jest zaokrąglany do 2732×2048. `src/lib/tools-math.ts`. Razem z N-08.
 - [ ] **N-10.** Vision Board rysuje własny, mniejszy zegar iPhone'a, inaczej niż dwa narzędzia z N-01. Naprawa: użyć `src/lib/lock-screen-clock.ts`. `src/scripts/vision-board.ts:180-192`. Po N-01 i A14b.
 - [ ] **B-16.** Ten sam MacBook 14 ma trzy proporcje: 1.54:1, 16:10 i 3:2. Zrobić jedną funkcję. `src/lib/monitor-ppi-math.ts`, `src/lib/tools-math.ts`, `src/lib/print-dpi-math.ts`.
@@ -347,7 +345,7 @@ Zadania w jednej fali mają różne pliki, więc można je robić równolegle. I
 
 | Fala | Zadania |
 |---|---|
-| 0, w toku | A12, potem A13; N-01; C-02; B-06; B-07 + B-20; A14a; A14b |
+| 0, w toku | A13; N-01; C-02; B-06; B-07 + B-20; A14a; A14b |
 | 1 | E-01 + E-02 + D-03; E-04 + E-07; D-06; B-08 |
 | 2 | A15a; A8; A9; C-03; E-05 + E-11; B-09 po B-08 |
 | 3 | B-12 + D-04; E-03; B-14; B-15; B-11 |
@@ -367,10 +365,9 @@ Grupy, których nie wolno robić naraz:
 | `src/scripts/saved.ts` | A8, A22, A23, N-02, N-05 |
 | `src/scripts/site-chrome.ts` | A8, A26 |
 | `src/scripts/vision-board.ts` | A14b, N-10, A31 |
-| `src/scripts/dual-splitter.ts` | A12, A13 |
 | `src/components/CalendarMakerApp.astro` | A14a, A27, B-11 |
 | `src/lib/monitor-ppi-math.ts` | B-06, B-16 |
-| `src/lib/tools-math.ts` | A12, N-08 + N-09, B-16 |
+| `src/lib/tools-math.ts` | N-08 + N-09, B-16 |
 | `src/styles/wallpaper.css` | N-06, N-07 |
 | `src/lib/seo-hubs.ts` | B-06, E-03, B-10 + D-02 + D-01, D-08, D-10, E-09 |
 | `src/lib/theme-pages.ts` | E-09, a opis loch zostaje przy E-05 |
@@ -417,4 +414,4 @@ Grupy, których nie wolno robić naraz:
 - 2027-01-02: B-01 naprawione (PR #11).
 - 2027-01-02: naprawione B-03, B-04, B-02, P-01 i A1 (PR #14–#17). A2 i B-05 w kontroli. Doszły zadania N-01 do N-04.
 - 2027-01-02: naprawione A2, B-05, A3, A5, A6 i C-01 (PR #18, #19, #21–#23). Nie ma już otwartych P1. Doszły zadania N-05 do N-09.
-- 2027-01-02: naprawione N-04, A4, A10, A11, A7 i N-03 (PR #24, #25, #27, #28, #31). Właściciel zgodził się na N-01 bez zrzutu z telefonu i podał nowe zasady stałe oraz tempo. Doszły audyt E (E-01 do E-11) i N-10.
+- 2027-01-02: naprawione N-04, A4, A10, A11, A7, N-03 i A12 (PR #24, #25, #27–#29, #31). Właściciel zgodził się na N-01 bez zrzutu z telefonu i podał nowe zasady stałe oraz tempo. Doszły audyt E (E-01 do E-11) i N-10.
