@@ -8,6 +8,7 @@ import {
   clampLockZoomPct,
   clampTopDimmerPct,
   computeCoverCrop,
+  drawTopClockDimmer,
   panAfterDrag,
   zoomForDrag,
   getLockScreenPreset,
@@ -98,18 +99,6 @@ if (root) {
   let dragOrigPanX = 0;
   let dragOrigPanY = 0;
   const urlManager = createObjectUrlManager();
-
-  const drawTopClockDimmer = (ctx: CanvasRenderingContext2D, w: number, h: number, pct: number) => {
-    if (pct <= 0) return;
-    const alpha = clampTopDimmerPct(pct) / 100;
-    const grad = ctx.createLinearGradient(0, 0, 0, h * 0.48);
-    grad.addColorStop(0, `rgba(0, 0, 0, ${(alpha * 0.96).toFixed(3)})`);
-    grad.addColorStop(0.56, `rgba(0, 0, 0, ${(alpha * 0.62).toFixed(3)})`);
-    grad.addColorStop(0.84, `rgba(0, 0, 0, ${(alpha * 0.18).toFixed(3)})`);
-    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h * 0.5);
-  };
 
   const drawWallpaperBase = (
     ctx: CanvasRenderingContext2D,
@@ -386,14 +375,18 @@ if (root) {
     if (!ctx) return;
 
     // 1. Always evaluate clock-zone contrast on the Lock Screen frame (with Top Clock Dimmer applied).
+    // The dimmer that Auto sets is counted from the picture without a dimmer, because it replaces the current one.
     drawWallpaperBase(ctx, currentImage, prevW, prevH, {
-      applyDimmer: true,
+      applyDimmer: false,
       blurPx: 0,
       dimPct: 0,
     });
-    const lockPixels = ctx.getImageData(0, 0, prevW, prevH).data;
-    const contrast = analyzeClockZoneLuminance(lockPixels, prevW, prevH);
-    recommendedDimmerPct = contrast.recommendedDimmerPct;
+    const measureClockZone = () =>
+      analyzeClockZoneLuminance(ctx.getImageData(0, 0, prevW, prevH).data, prevW, prevH);
+    const plain = measureClockZone();
+    drawTopClockDimmer(ctx, prevW, prevH, topDimmerPct);
+    const contrast = topDimmerPct > 0 ? measureClockZone() : plain;
+    recommendedDimmerPct = contrast.level === 'bright' ? plain.recommendedDimmerPct : 0;
 
     if (contrastBadge) {
       contrastBadge.textContent = contrast.label;

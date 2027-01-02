@@ -11,6 +11,7 @@ import {
   DEPTH_BAND_TOP,
   drawLockScreenClock,
 } from '../src/lib/lock-screen-clock.ts';
+import { analyzeClockZoneLuminance, drawTopClockDimmer } from '../src/lib/lock-screen-math.ts';
 
 const read = (file) => fs.readFileSync(file, 'utf8');
 const TOOLS = ['src/pages/tools/depth-effect-crop-checker.astro', 'src/scripts/lock-screen-preview.ts'];
@@ -72,4 +73,40 @@ test('both tools tell visitors that the clock position is an approximation', () 
   assert.match(read(TOOLS[0]), /The clock position is an approximation/);
   assert.match(read('src/content/tool-copy/tools-depth-effect-crop-checker.md'), /clock position is an approximation/);
   assert.match(read('src/content/tool-copy/tools-lock-screen-preview.md'), /approximate positions[\s\S]*Apple does not publish exact values/);
+});
+
+/** A preview-sized picture with one color down to `edge` and another below it, with the dimmer on top. */
+function clockContrast(top, rest, edge, dimmerPct = 0) {
+  const [w, h] = [440, 956];
+  const ctx = createCanvas(w, h).getContext('2d');
+  ctx.fillStyle = rest;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = top;
+  ctx.fillRect(0, 0, w, h * edge);
+  drawTopClockDimmer(ctx, w, h, dimmerPct);
+  return analyzeClockZoneLuminance(ctx.getImageData(0, 0, w, h).data, w, h);
+}
+
+test('a bright area right behind the clock is reported, whatever is under it', () => {
+  const bright = clockContrast('#dcdcdc', '#101418', 0.235);
+  assert.equal(bright.level, 'bright');
+  assert.ok(bright.meanLuminance > 200, `measured ${bright.meanLuminance}`);
+
+  // The opposite picture: dark behind the clock, bright from just under the digits.
+  assert.equal(clockContrast('#101418', '#dcdcdc', 0.235).level, 'crisp');
+});
+
+test('the dimmer that Auto sets makes the clock readable, also on pure white', () => {
+  for (const top of ['#dcdcdc', '#ffffff', '#909090']) {
+    for (const edge of [0.235, 1]) {
+      const { recommendedDimmerPct } = clockContrast(top, '#101418', edge);
+      assert.ok(recommendedDimmerPct > 0, `${top}: Auto must suggest a dimmer`);
+      assert.equal(clockContrast(top, '#101418', edge, recommendedDimmerPct).level, 'crisp', `${top} at ${recommendedDimmerPct}%`);
+    }
+  }
+});
+
+test('Auto counts from the picture without the current dimmer', () => {
+  const src = read('src/scripts/lock-screen-preview.ts');
+  assert.match(src, /recommendedDimmerPct = contrast\.level === 'bright' \? plain\.recommendedDimmerPct : 0;/);
 });

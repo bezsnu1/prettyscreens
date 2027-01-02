@@ -70,12 +70,12 @@ Modern smartphones—from iPhone 16/17 Pro (`1206×2622` to `1320×2868`) to Gal
 <tbody>
 <tr>
 <td><strong><code>0% – 10%</code></strong></td>
-<td>Status bar, Dynamic Island / camera cutout, date line</td>
+<td>Status bar, Dynamic Island / camera cutout</td>
 <td>Uniform smooth sky, mist, or pure <code>#000000</code> void—zero bright highlights or busy foliage</td>
 </tr>
 <tr>
-<td><strong><code>13% – 23%</code></strong></td>
-<td>Primary Lock Screen clock numerals</td>
+<td><strong><code>10% – 23%</code></strong></td>
+<td>Date line &amp; primary Lock Screen clock numerals</td>
 <td>Calm, low-frequency backdrop with strong contrast against clock text (clean sky or matte shadow)</td>
 </tr>
 <tr>

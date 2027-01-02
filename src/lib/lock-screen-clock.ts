@@ -8,6 +8,7 @@
  *   iOS 27, clock stretched by the user    13.5% at the top (developer.apple.com/ios)
  *   before iOS 26, Dynamic Island or notch 16.0% to 24.5%  (ActivityKit documentation)
  */
+export const CLOCK_DATE_TOP = 0.097;
 export const CLOCK_DATE_MIDDLE = 0.107;
 export const CLOCK_DIGITS_TOP = 0.133;
 export const CLOCK_DIGITS_BOTTOM = 0.233;
