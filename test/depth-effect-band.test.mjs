@@ -42,7 +42,7 @@ test('every page that gives a Depth Effect height uses the band drawn by the too
         if (!/depth.effect|crest|silhouette|green band|sweet spot|subject (?:tip|peak|apex)/i.test(sentence)) continue;
         for (const [a, b] of percentRanges(sentence)) {
           // The position of the clock digits may be named in the same sentence.
-          if (a === 12 && b === 23) continue;
+          if (a === 13 && b === 21) continue;
           found += 1;
           if (a !== top || b !== bottom) wrong.push(`${file}:${i + 1}: ${a}–${b}%`);
         }

@@ -79,14 +79,14 @@ Older opaque white Lock Screen clocks could survive on almost any dark photo. Wi
 <td>Uniform calm tone; zero bright distracting edges or cropping bars</td>
 </tr>
 <tr>
-<td><strong>10% – 23%</strong></td>
+<td><strong>10% – 21%</strong></td>
 <td>Date row &amp; Liquid Glass clock</td>
 <td>Clean sky, mist, matte plaster, or <code>#000000</code> void (low edge complexity)</td>
 </tr>
 <tr>
 <td><strong>21% – 26%</strong></td>
 <td>Depth Effect overlap line</td>
-<td>Crisp foreground peak (spire, arch, mountain summit, planet rim) just overlapping the bottom of the digits</td>
+<td>Crisp foreground peak (spire, arch, mountain summit, planet rim) just touching the bottom of the digits</td>
 </tr>
 <tr>
 <td><strong>26% – 78%</strong></td>

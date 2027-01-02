@@ -15,7 +15,7 @@ article:
   description: "Exact 1206×2622 viewport coordinates, Dynamic Island clearance, 1Hz Always-On Display behavior, and iOS Depth Effect setup for 6.3-inch iPhone 16 Pro and 17 Pro."
 datePublished: "2026-12-25"
 dateModified: "2027-01-02"
-quickAnswer: "For pixel-sharp 1:1 Lock Screen clarity on the 6.3-inch iPhone 16 Pro and iPhone 17 Pro, use a native 1206×2622 (or 1440×3120 QHD+) portrait wallpaper with a uniform sky or #000000 void across the top 550 px and a high-contrast subject crest peaking between y = 551 px and y = 682 px (21%–26% from the top), so the tip only just overlaps the bottom of the clock. This is a guide, not an Apple rule."
+quickAnswer: "For pixel-sharp 1:1 Lock Screen clarity on the 6.3-inch iPhone 16 Pro and iPhone 17 Pro, use a native 1206×2622 (or 1440×3120 QHD+) portrait wallpaper with a uniform sky or #000000 void across the top 550 px and a high-contrast subject crest peaking between y = 551 px and y = 682 px (21%–26% from the top), so the tip just touches the bottom of the clock. This is a guide, not an Apple rule."
 faqs:
   - q: "What is the exact native wallpaper resolution for iPhone 16 Pro and iPhone 17 Pro?"
     a: "Both 6.3-inch Pro models use a 1206 × 2622 pixel Super Retina XDR OLED panel (402 × 874 logical points at @3x, 460 PPI, ~19.57:9 aspect ratio). The standard iPhone 17 uses the same size. A 1440×3120 portrait master downscales cleanly to 1206×2622 with zero cropping and maximum sharpness."

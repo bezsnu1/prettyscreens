@@ -1,6 +1,6 @@
 ---
 title: "iPhone & Android Lock Screen Depth Effect Framing Guide"
-description: "Place the subject tip 21%–26% from the top so it overlaps the clock cleanly with iPhone and Android depth effects, and see why busy skies fail."
+description: "Place the subject tip 21%–26% from the top so it meets the clock cleanly with iPhone and Android depth effects, and see why busy skies fail."
 h1: "iPhone & Android lock screen depth effect framing guide"
 lead: "Depth Effect on iPhone (including iOS 26 Spatial 3D and Liquid Glass clocks) and modern Android depth lock screens (Samsung One UI, Xiaomi HyperOS, and Pixel styles) rely on strict on-device subject segmentation. If a mountain crest sits 5% too high, a cloud crosses behind the edge, or a widget row blocks the mask, the 3D clock overlap shuts off silently. Here is the exact framing blueprint that triggers clean depth layering every time."
 breadcrumb: "Depth Effect Framing Guide"
@@ -15,14 +15,14 @@ article:
   description: "How to frame portrait wallpapers so iOS Depth Effect, Spatial 3D, and Android depth lock screens cleanly tuck clock digits behind mountains, architecture, and wildlife."
 datePublished: "2026-12-25"
 dateModified: "2027-01-02"
-quickAnswer: "For reliable lock screen Depth Effect on iPhone and Android, choose a portrait image (9:19.5 or 9:16) with a clean, uniform sky or true-black void behind the clock and a crisp, high-contrast subject peak cresting between 21% and 26% from the top edge, so it overlaps only the bottom of the clock digits. This is a guide, not an official rule. On iOS, also remove lock screen widgets positioned directly below the clock if Depth Effect grays out."
+quickAnswer: "For reliable lock screen Depth Effect on iPhone and Android, choose a portrait image (9:19.5 or 9:16) with a clean, uniform sky or true-black void behind the clock and a crisp, high-contrast subject peak cresting between 21% and 26% from the top edge, so it touches only the bottom of the clock digits. This is a guide, not an official rule. On iOS, also remove lock screen widgets positioned directly below the clock if Depth Effect grays out."
 faqs:
   - q: "Why is Depth Effect grayed out on my iPhone even with a clear mountain or portrait?"
     a: "Three common blockers disable Depth Effect automatically: lock screen widgets placed directly underneath the clock (on older iOS layouts), a subject that covers too much of the clock numerals, or pinching/zooming the image until the subject crown sits above the 21% line."
   - q: "Does Android support the same clock-behind-subject Depth Effect as iPhone?"
     a: "Yes—availability depends on your Android skin. Xiaomi HyperOS Magazine Lock Screen, Nothing OS, OnePlus OxygenOS 15+, and Samsung One UI (via LockStar / Frame & depth clock styles) support overlapping the clock behind a segmented subject, and they follow the same 21%–26% framing idea."
   - q: "What is the exact sweet-spot height for a subject peak on a 1440×3120 phone wallpaper?"
-    a: "On a 1440×3120 (9:19.5) lock screen canvas, the clock digits in our Depth Effect Checker run from about y = 374 px to y = 718 px (12% to 23% from the top). Placing your spire, peak, or subject crown between y = 655 px and y = 811 px (21% to 26% from the top) lets the tip tuck naturally in front of the lower edge of the digits without hiding the time."
+    a: "On a 1440×3120 (9:19.5) lock screen canvas, the clock digits in our Depth Effect Checker run from about y = 406 px to y = 655 px (13% to 21% from the top). Placing your spire, peak, or subject crown between y = 655 px and y = 811 px (21% to 26% from the top) lets the tip tuck naturally in front of the lower edge of the digits without hiding the time."
   - q: "Why do dramatic stormy skies break Depth Effect segmentation?"
     a: "On-device neural segmentation looks for a clean foreground/background boundary. High-contrast jagged clouds, lens flares, or tangled branches touching the subject crest confuse the mask—either disabling Depth Effect completely or leaving ragged halo cutouts around the clock."
   - q: "Can I preview whether a wallpaper will work for Depth Effect before downloading it to my phone?"
@@ -74,7 +74,7 @@ Modern smartphones—from iPhone 16/17 Pro (`1206×2622` to `1320×2868`) to Gal
 <td>Uniform smooth sky, mist, or pure <code>#000000</code> void—zero bright highlights or busy foliage</td>
 </tr>
 <tr>
-<td><strong><code>12% – 23%</code></strong></td>
+<td><strong><code>13% – 21%</code></strong></td>
 <td>Primary Lock Screen clock numerals</td>
 <td>Calm, low-frequency backdrop with strong contrast against clock text (clean sky or matte shadow)</td>
 </tr>

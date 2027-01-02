@@ -29,7 +29,7 @@ This checker shows where the clock sits and where your subject meets it. It cann
 
 ## Screen presets and the overlap band
 
-The green band is the same for every preset, because it is measured as a share of the screen height. In the preview the clock digits run from about 12% to 23%, and the band from 21% to 26%.
+The green band is the same for every preset, because it is measured as a share of the screen height. In the preview the clock digits run from about 13% to 21%, and the band from 21% to 26%.
 
 <div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
