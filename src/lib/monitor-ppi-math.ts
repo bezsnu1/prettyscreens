@@ -144,7 +144,7 @@ export const DISPLAY_PRESETS: DisplayPreset[] = [
     diagonalInches: 27,
     defaultScalePct: 200,
     typicalViewingInches: 24,
-    panelNote: '218 PPI true 2× Retina — crisp 4K masters down/up cleanly, 5K preserves 1:1 grain.',
+    panelNote: '218 PPI true 2× Retina — 5K files map 1:1, a 4K file is enlarged by a third.',
   },
   {
     id: '32-4k',
@@ -209,7 +209,7 @@ export const DISPLAY_PRESETS: DisplayPreset[] = [
     diagonalInches: 16.2,
     defaultScalePct: 200,
     typicalViewingInches: 22,
-    panelNote: '254 PPI 16:10 Retina — use 4K (3840×2160) or higher so vertical height never upscales.',
+    panelNote: '254 PPI 16:10 Retina — 3840×2160 is 74 px short in height, so Fill Screen enlarges it about 3%.',
   },
   {
     id: 'iphone-16-pm',
@@ -412,7 +412,9 @@ export function analyzeDisplayMetrics(input: {
           ? 'Crisp QHD / 4K'
           : 'Standard';
 
-  // Blur-free minimum is ALWAYS exact physical pixels; ideal target recommends clean downscale master
+  // Blur-free minimum is ALWAYS exact physical pixels; ideal target recommends clean downscale master.
+  // A branch below may only name a standard file size when the whole screen fits inside it. Larger
+  // screens (7680×2160, 5120×2160, 11520×2160…) keep the native advice set here.
   const minWallpaperWidth = width;
   const minWallpaperHeight = height;
   let idealWallpaperWidth = width;
@@ -426,17 +428,17 @@ export function analyzeDisplayMetrics(input: {
       idealWallpaperNote =
         '1440×3120 QHD+ scales down cleanly across modern 19.5:9 and 20:9 OLED phones with zero top blur.';
     }
-  } else if (width / height >= 4.4) {
-    idealWallpaperWidth = Math.max(width, 7680);
-    idealWallpaperHeight = Math.max(height, 1440);
+  } else if (width / height >= 4.4 && width <= 7680 && height <= 1440) {
+    idealWallpaperWidth = 7680;
+    idealWallpaperHeight = 1440;
     idealWallpaperNote = 'True 48:9 panoramas (7680×1440) keep triple-monitor detail sharp at 1:1 zoom.';
-  } else if (width / height >= 3.0) {
-    idealWallpaperWidth = Math.max(width, 5120);
-    idealWallpaperHeight = Math.max(height, 1440);
+  } else if (width / height >= 3.0 && width <= 5120 && height <= 1440) {
+    idealWallpaperWidth = 5120;
+    idealWallpaperHeight = 1440;
     idealWallpaperNote = 'Native 5120×1440 (32:9) prevents stretching and preserves center bezel framing.';
-  } else if (width / height >= 2.05) {
-    idealWallpaperWidth = Math.max(width, 3840);
-    idealWallpaperHeight = Math.max(height, 1600);
+  } else if (width / height >= 2.05 && width <= 3840 && height <= 1600) {
+    idealWallpaperWidth = 3840;
+    idealWallpaperHeight = 1600;
     idealWallpaperNote = '3840×1600 (21:9) downscales cleanly to 3440×1440 or 2560×1080 with smooth gradients.';
   } else if (width <= 2560 && height <= 1600) {
     idealWallpaperWidth = 3840;
