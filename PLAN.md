@@ -3,7 +3,7 @@
 Żywy plan pracy nad jakością strony. Po przerwie zacznij od tego pliku.
 Jednocześnie zmienia go tylko jeden wątek. Repozytorium jest publiczne, więc nie wpisuj tu haseł ani prywatnych danych.
 
-Ostatnia aktualizacja: 2027-01-02, gałąź `rozwoj` w wersji `029c66fa`. Numery linii w zadaniach pochodzą z `ca1bab2` i po naprawach mogą się przesunąć.
+Ostatnia aktualizacja: 2027-01-02, gałąź `rozwoj` w wersji `54075708`. Numery linii w zadaniach pochodzą z `ca1bab2` i po naprawach mogą się przesunąć.
 
 ## Etapy
 
@@ -133,11 +133,6 @@ Każda naprawa kodu dostaje test. Zaznacz `[x]` i dopisz numer PR dopiero po sca
 
 ### W toku
 
-- [ ] **N-03 (P2). Kreator ucina duży tekst, który ma 7 lub mniej linii.** PR #27, w kontroli.
-  - Pliki: `src/scripts/maker-renderer.ts`.
-  - Odtworzenie: `/create/`, 1920×1080, czarne tło, cytat 160 znaków, autor „Seneca”, kliknij XL, pobierz. Wynik: góra tekstu jest ucięta. Tak samo 7 linii przy rozmiarze 160%.
-  - Zakres, zmierzony na 1920×1080 i 2560×1440 (Serif i Italic): 7 linii z autorem od 136%, 7 linii bez autora przy 160%, 6 linii z autorem od 148%. Na 1290×2796 siedem linii przy 160% się mieści. Inne rozmiary nie są zmierzone do końca.
-  - Naprawa: limit wysokości z PR #18 stosować też przy 7 lub mniej liniach, ale tylko gdy tekst się nie mieści. Przy rozmiarze M wynik ma zostać bez zmian.
 - [ ] **A12 (P2). Link do układu monitorów pokazuje odbiorcy inne ustawienia.** PR #29, w kontroli.
   - Pliki: `src/lib/tools-math.ts:1089-1095`, `src/scripts/dual-splitter.ts`.
   - Odtworzenie: preset `dual-1440p-1080p`, ramka 0, PPI wyłączone, skopiuj link. Wynik: odbiorca ma ramkę 44 i włączone PPI.
@@ -182,6 +177,7 @@ Każda naprawa kodu dostaje test. Zaznacz `[x]` i dopisz numer PR dopiero po sca
 - [x] **A4 (P2). Worker nie startował lokalnie w aktualnym Wranglerze.** PR #25. Zostały ostrzeżenia w P-03 + A20.
 - [x] **A10 + A11 (P2). No-Crop Resizer nie działał po „Wstecz” i odrzucał JPG z dużymi metadanymi.** PR #28. Zostało A29.
 - [x] **A7 (P2). Powrót z tapety do wyszukiwarki gubił doładowane wyniki.** PR #31.
+- [x] **N-03 (P2). Kreator ucinał duży tekst, który ma 7 lub mniej linii.** PR #27.
 
 ### P0
 
@@ -202,10 +198,10 @@ Wszystkie naprawione.
 - [ ] **A9. Strona offline obiecuje kreator i zapisane, a one nie działają.**
   - Pliki: `public/sw.js`, `src/pages/offline.astro:14`, `scripts/stamp-sw-version.mjs`.
   - Odtworzenie: otwórz `/`, poczekaj na service worker, odłącz sieć, otwórz `/saved/`. Wynik: wieczne „Loading…”.
-- [ ] **A15a. Kreator rozłącza litery arabskie i złożone emoji.** Po N-03.
+- [ ] **A15a. Kreator rozłącza litery arabskie i złożone emoji.**
   - Pliki: `src/scripts/maker-renderer.ts:219`.
   - Odtworzenie: `/create/#bg=black&s=1920x1080&f=caps&t=صباح الخير`. Naprawa: rysować tekst w całości z `ctx.letterSpacing`.
-- [ ] **A15b. Tekst na trzech monitorach przechodzi przez łączenie ekranów.** Po N-03.
+- [ ] **A15b. Tekst na trzech monitorach przechodzi przez łączenie ekranów.** Po A15a, wspólny plik.
   - Pliki: `src/scripts/maker-renderer.ts:306`, `src/lib/studio.mjs:19,24`.
   - Odtworzenie: kreator, 5760×1080, domyślny tekst. Wynik: x=668–2214, a łączenie jest na 1920.
 
@@ -351,22 +347,22 @@ Zadania w jednej fali mają różne pliki, więc można je robić równolegle. I
 
 | Fala | Zadania |
 |---|---|
-| 0, w toku | N-03; A12, potem A13; N-01; C-02; B-06; B-07 + B-20; A14a; A14b |
+| 0, w toku | A12, potem A13; N-01; C-02; B-06; B-07 + B-20; A14a; A14b |
 | 1 | E-01 + E-02 + D-03; E-04 + E-07; D-06; B-08 |
-| 2 | A8; A9; C-03; E-05 + E-11; B-09 po B-08 |
-| 3 | B-12 + D-04; E-03; A15a; B-14; B-15; B-11 |
+| 2 | A15a; A8; A9; C-03; E-05 + E-11; B-09 po B-08 |
+| 3 | B-12 + D-04; E-03; B-14; B-15; B-11 |
 | 4 | A15b; B-10 + D-02 + D-01; B-13 + D-07 |
 | 5 | D-05; P-02 |
 | 6 | P3, po jednym zadaniu z każdej grupy plików |
 
-Fala 1 nie ma wspólnych plików z zadaniami w toku. W fali 2 tylko B-09 czeka na inne zadanie. W fali 3: B-12 + D-04 po kolekcjach z fali 1, E-03 po B-06, A15a po N-03, B-14 po B-09 i N-01, B-15 po C-03, B-11 po A14a i C-02.
+Fala 1 nie ma wspólnych plików z zadaniami w toku. W fali 2 tylko B-09 czeka na inne zadanie. W fali 3: B-12 + D-04 po kolekcjach z fali 1, E-03 po B-06, B-14 po B-09 i N-01, B-15 po C-03, B-11 po A14a i C-02.
 Żadne otwarte P2 nie czeka na zgodę właściciela.
 
 Grupy, których nie wolno robić naraz:
 
 | Wspólny plik | Zadania |
 |---|---|
-| `src/scripts/maker-renderer.ts` | N-03, A15a, A15b |
+| `src/scripts/maker-renderer.ts` | A15a, A15b |
 | `src/scripts/maker.ts` | A16, A28 |
 | `src/scripts/saved.ts` | A8, A22, A23, N-02, N-05 |
 | `src/scripts/site-chrome.ts` | A8, A26 |
@@ -421,4 +417,4 @@ Grupy, których nie wolno robić naraz:
 - 2027-01-02: B-01 naprawione (PR #11).
 - 2027-01-02: naprawione B-03, B-04, B-02, P-01 i A1 (PR #14–#17). A2 i B-05 w kontroli. Doszły zadania N-01 do N-04.
 - 2027-01-02: naprawione A2, B-05, A3, A5, A6 i C-01 (PR #18, #19, #21–#23). Nie ma już otwartych P1. Doszły zadania N-05 do N-09.
-- 2027-01-02: naprawione N-04, A4, A10, A11 i A7 (PR #24, #25, #28, #31). Właściciel zgodził się na N-01 bez zrzutu z telefonu i podał nowe zasady stałe oraz tempo. Doszły audyt E (E-01 do E-11) i N-10.
+- 2027-01-02: naprawione N-04, A4, A10, A11, A7 i N-03 (PR #24, #25, #27, #28, #31). Właściciel zgodził się na N-01 bez zrzutu z telefonu i podał nowe zasady stałe oraz tempo. Doszły audyt E (E-01 do E-11) i N-10.
