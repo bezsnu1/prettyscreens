@@ -25,7 +25,7 @@ llmsSummary: "Reuse a spare tablet or phone as a wallpaper slideshow frame, with
 llmsOrder: 20
 faqs:
   - q: "Is it safe to leave an old iPad or Android tablet plugged in 24/7 as a desk wallpaper frame?"
-    a: "Heat and a battery held at 100% are what wear it out. Keep the brightness low, take off thick cases and use a smart plug or timer so it does not charge all day. Newer iPads and some newer Android tablets can stop charging at about 80%, but most old ones cannot. If the back starts to bulge, unplug the tablet and stop using it."
+    a: "Heat and a battery held at 100% are what wear it out. Keep the brightness low, take off thick cases and use a smart plug or timer so it does not charge all day. Newer iPads and some newer Android tablets can stop charging at about 80%, but most old ones cannot. If the back starts to bulge, stop charging the tablet, turn it off and stop using it. Do not press on it or open it, and do not put it in household waste."
   - q: "What wallpaper aspect ratio fits an older iPad vs an Android tablet frame?"
     a: "iPads use a taller 4:3 screen (2048x1536 or 2732x2048 in landscape), while most Android tablets use 16:10. A 4K (3840x2160) wallpaper is sharp enough for both. When it fills a 4:3 iPad, it loses about an eighth of its width on each side, so pick a picture with the subject near the middle."
   - q: "How do I start a continuous full-screen slideshow on an old iPad without installing third-party apps?"
@@ -54,7 +54,18 @@ Menu names differ between versions, so look for the same words nearby if a label
 
 ## Brightness, power and heat
 
-A frame should glow gently, not shine. Set the brightness low and put the charger on a smart plug or timer so the frame is off at night. Remove thick cases that trap heat. An old battery may swell with age, so check it from time to time and stop using the device as a frame if the back bulges. On an OLED screen, avoid leaving one still, bright picture on for days; slideshows help, and the [burn-in guide](/guides/oled-burn-in/) explains why.
+A frame should glow gently, not shine. Set the brightness low and put the charger on a smart plug or timer so the frame is off at night. Remove thick cases that trap heat. On an OLED screen, avoid leaving one still, bright picture on for days; slideshows help, and the [burn-in guide](/guides/oled-burn-in/) explains why.
+
+### If the battery swells
+
+An old battery may swell with age, so look at the back and the edges of the screen from time to time. If the back bulges or the screen starts to lift:
+
+1. **Stop charging it at once and turn it off.** Do not use the device again, as a frame or for anything else.
+2. **Do not press on it, pierce it or open it.** Do not try to take the battery out yourself.
+3. **Keep it away from anything that can burn.** The US Environmental Protection Agency calls a swollen battery [a potential fire hazard](https://www.epa.gov/recycle/frequent-questions-lithium-ion-batteries).
+4. **Ask the maker, a qualified technician or your local hazardous waste service what to do next.** Do not put it in household waste or recycling.
+
+If it smokes or looks about to catch fire, move away and call the emergency services. The [London Fire Brigade battery advice](https://london-fire.gov.uk/safety/the-home/electrical-items/batteries-and-chargers) gives the same first steps.
 
 ## Choose pictures that look like art
 
