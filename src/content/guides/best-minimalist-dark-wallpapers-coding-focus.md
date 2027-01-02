@@ -127,10 +127,10 @@ For the visual ergonomics behind halation, astigmatism comfort, and daylight-to-
 - **Translucent terminals (`Ghostty`, `Kitty`, `Alacritty`, `WezTerm`):** Keep background opacity between `0.88` and `0.95` with a gentle `15–25 px` blur, and choose dark wallpapers with calm mid-left luminance (`#14161C`–`#282A36`) so comments and line numbers stay crisp across every tile.
 - **Coding on a vertical side monitor?** Most 16:9 dark wallpapers look squished or awkwardly cropped when rotated 90 degrees for docs and logs—use a native portrait dark file (`1440×3120`) or align both screens via our [Mixed Vertical + Horizontal Monitor Wallpaper Guide](/guides/match-dual-vertical-horizontal-monitor-wallpapers/).
 - **Eliminate bright browser flash between coding tabs:** Apply the exact same dark minimalist backdrop to Chrome, Firefox, Arc, or Brave using our [Browser New Tab Wallpaper Guide](/guides/browser-new-tab-wallpaper/)—and if you code on a lightweight secondary laptop, see our [Chromebook Wallpaper Setup Guide](/guides/chromebook/).
-- **Verify true icon & palette harmony in 10 seconds:** Test real shortcut label contrast with our [Desktop Icon Organizer](/tools/desktop-icon-organizer/), extract exact terminal theme swatches via our [Color Palette](/tools/wallpaper-color-palette/), and explore crisp architectural forms in our [Minimalist](/minimal/) and [Architecture](/category/architecture/) galleries.
+- **Verify true icon & palette harmony in 10 seconds:** Check shortcut label contrast in our [Wallpaper Maker](/create/) (**Preview & format → Desktop icons**), extract exact terminal theme swatches via our [Color Palette](/tools/wallpaper-color-palette/), and explore crisp architectural forms in our [Minimalist](/minimal/) and [Architecture](/category/architecture/) galleries.
 
 <p class="row" style="margin-top: 24px;">
   <a class="btn" href="/dark/">Browse Dark Wallpapers</a>
   <a class="btn ghost" href="/tools/wallpaper-color-palette/">Extract IDE HEX Swatches</a>
-  <a class="btn ghost" href="/tools/desktop-icon-organizer/">Test Icon Clarity</a>
+  <a class="btn ghost" href="/create/">Test Icon Clarity</a>
 </p>

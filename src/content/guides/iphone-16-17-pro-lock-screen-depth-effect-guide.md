@@ -122,7 +122,7 @@ Both iPhone 16 Pro and iPhone 17 Pro drop their LTPO OLED panel down to **1 Hz**
 ## 15-second pre-check before saving to Photos
 
 1. Drop any candidate into the [Depth Effect Checker](/tools/depth-effect-crop-checker/) to confirm the subject tip sits inside the green band (`21%–26%` from the top) and does not rise above it.
-2. Inspect Dynamic Island spacing and notification card contrast inside our [Lock Screen Preview](/tools/lock-screen-preview/) tool.
+2. Check Dynamic Island spacing, the clock and the widget row in our [Lock Screen Preview](/tools/lock-screen-preview/) tool. It does not draw notifications. They stack from the bottom of the screen, so keep that area calm too.
 3. Save the full-resolution master directly to *Photos* (never screenshot the preview!) and toggle **Depth Effect** from the bottom-right `•••` menu.
 
 <p class="row" style="margin-top: 24px;">

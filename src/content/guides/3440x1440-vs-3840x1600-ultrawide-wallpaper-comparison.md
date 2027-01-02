@@ -115,7 +115,7 @@ That is why PrettyScreens masters native 21:9 pieces directly at `3840×1600` (w
 
 On a `2.4:1` curved screen that fills your peripheral field of view, composition matters twice as much as on a standard `16:9` laptop:
 
-1. **Keep the far-left `22%–26%` calm and low-contrast:** Desktop icons, macOS widgets, and tiling-window sidebar docks live on the left fourth. Reserve that band for smooth overcast mist, matte concrete shadow, or pure `#000000` OLED void—and verify icon readability in our [Desktop Icon Organizer](/tools/desktop-icon-organizer/).
+1. **Keep the far-left `22%–26%` calm and low-contrast:** Desktop icons, macOS widgets, and tiling-window sidebar docks live on the left fourth. Reserve that band for smooth overcast mist, matte concrete shadow, or pure `#000000` OLED void—and check icon labels in our [Wallpaper Maker](/create/) (**Preview & format → Desktop icons**).
 2. **Anchor the visual hero off-center right (`55%–82%` width):** Dead-center subjects feel cramped once you open a centered browser or IDE window. Sweeping off-center horizons, architectural bays, or solitary silhouettes on the right keep the wallpaper balanced even with active windows open.
 3. **Match your panel technology (QD-OLED vs IPS):** On 34" QD-OLED ultrawides, verify true `#000000` black coverage with our [AMOLED Black Checker](/tools/amoled-black-checker/) and follow our [OLED Calibration & Zero Burn-In Guide](/guides/calibrate-oled-wallpapers-true-black-zero-burn-in/). On 38" matte IPS office monitors, quiet-luxury travertine, wood slats, and muted botanical palettes in our [Nature](/category/nature/) and [Architecture](/category/architecture/) galleries look effortlessly clean in daylight.
 

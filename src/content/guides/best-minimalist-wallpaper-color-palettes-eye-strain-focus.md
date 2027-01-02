@@ -133,7 +133,7 @@ To coordinate these palettes with physical desk surfaces—walnut wood, anodized
 Nearly a third of adults experience some degree of **astigmatism**, where bright white text on pure `#000000` black appears slightly fuzzy or double-edged (the **halation effect**). If dark wallpapers make your eyes feel tight after an hour of reading:
 
 - **Step off pure `#000000` to `#1E2228`–`#2E3440`:** Raising the background base by just 10–15% immediately cuts pupil dilation and reduces text halation while keeping your workspace unmistakably dark.
-- **Avoid busy midtone textures behind shortcut columns:** Even a muted palette becomes tiring if high-frequency leaves, brick joints, or sparkling water sit behind your desktop icons. Always keep the left 25%–30% calm and low-frequency, and test real icon readability inside our [Desktop Icon Organizer](/tools/desktop-icon-organizer/).
+- **Avoid busy midtone textures behind shortcut columns:** Even a muted palette becomes tiring if high-frequency leaves, brick joints, or sparkling water sit behind your desktop icons. Always keep the left 25%–30% calm and low-frequency, and check icon labels in our [Wallpaper Maker](/create/) (**Preview & format → Desktop icons**).
 - **Pair dark wallpapers with subtle warm bias lighting behind the monitor:** Placing a dim `2700K–4000K` bias strip (around 10% of screen brightness) behind your display eliminates the harsh dark-room contrast wall behind the bezels.
 
 ## Build a two-mode daylight + evening palette routine
@@ -148,6 +148,6 @@ For broader composition habits that minimize cognitive clutter across desktop an
 
 <p class="row" style="margin-top: 24px;">
   <a class="btn" href="/tools/wallpaper-color-palette/">Extract Wallpaper Palette</a>
-  <a class="btn ghost" href="/tools/desktop-icon-organizer/">Test Icon Clarity</a>
+  <a class="btn ghost" href="/create/">Test Icon Clarity</a>
   <a class="btn ghost" href="/minimal/">Browse Minimalist Gallery</a>
 </p>

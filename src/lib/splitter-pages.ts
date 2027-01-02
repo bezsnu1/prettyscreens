@@ -278,11 +278,11 @@ export const SPLITTER_PAGES: ReadonlyArray<SplitterPageDef> = [
       },
       {
         q: 'How do I align a smaller laptop screen centered underneath a 27-inch or 34-inch monitor?',
-        a: 'Select the Stacked Monitor + Laptop preset (or enter your upper monitor and lower laptop resolutions plus physical diagonal inches, such as 34" above 14"). Matching physical PPI ensures trees, architecture, or starfields stay the same real-world width as your eyes move down from the external display to the laptop.',
+        a: 'Select the Stacked Monitor + Laptop preset (or enter your upper monitor and lower laptop resolutions plus physical diagonal inches, such as 34" above 14", and turn on Match physical screen size). Matching physical PPI ensures trees, architecture, or starfields stay the same real-world width as your eyes move down from the external display to the laptop.',
       },
       {
         q: 'Why does there need to be a horizontal bezel gap on stacked displays?',
-        a: 'Stacked setups usually combine a thicker bottom chin bezel on the upper monitor with the top bezel or webcam housing on the lower screen—often 15 to 30 mm of physical plastic. Trimming 40 to 90 px horizontally hides that dead band so vertical architecture and waterfalls connect naturally.',
+        a: 'Stacked setups usually combine a thicker bottom chin bezel on the upper monitor with the top bezel or webcam housing on the lower screen—often 15 to 30 mm of physical plastic. On 27-inch 1440p screens that is about 64 to 128 px. Trimming it hides that dead band so vertical architecture and waterfalls connect naturally.',
       },
       {
         q: 'Does this stacked splitter upload my files or require an account?',

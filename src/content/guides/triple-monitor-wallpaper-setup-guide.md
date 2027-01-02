@@ -16,7 +16,7 @@ faqs:
   - q: "Should I use one 5760×1080 / 7680×1440 Span file or three separate wallpaper files?"
     a: "On Windows 11 with three identical horizontal monitors aligned on the exact same vertical baseline, a Single Span file is the fastest 1-step option. On macOS, or whenever your three monitors differ in resolution, PPI, vertical height, or portrait/landscape orientation, always export 3 separate pre-aligned crops and set each screen to Fill."
   - q: "How do I set up a wallpaper for a PLP ('Tie-Fighter') desk with two vertical side monitors?"
-    a: "In the Triple-Monitor Splitter, set Monitor 1 (Left) and Monitor 3 (Right) to portrait dimensions like 1080×1920 or 1440×2560 while keeping Monitor 2 (Center) at 2560×1440 or 3440×1440 ultrawide. Adjust PPI inches and vertical offsets, export the 3-file ZIP, and assign each display individually."
+    a: "In the Triple-Monitor Splitter, set Monitor 1 (Left) and Monitor 3 (Right) to portrait dimensions like 1080×1920 or 1440×2560 while keeping Monitor 2 (Center) at 2560×1440 or 3440×1440 ultrawide. Enter the diagonal inches, turn on Match physical screen size, adjust the vertical offsets, export the 3-file ZIP, and assign each display individually."
   - q: "Why do lines still shift across my triple monitors in Windows 11 Span mode?"
     a: "Windows maps a single Span file to the virtual monitor boxes in Settings -> System -> Display. Even a slight vertical stagger between boxes 1, 2, and 3 shifts the horizon up or down, and untreated plastic bezels add dead space unless you pre-trim Bezel Gaps in a splitter tool."
 faqId: "triple-monitor-setup-faq-heading"
@@ -102,7 +102,7 @@ Composition and source width matter even more on three monitors than on two:
 ## Step 1: Slice and trim both bezel gaps locally
 
 1. Launch the free [Triple-Monitor Wallpaper Splitter](/tools/triple-monitor-splitter/).
-2. Pick **Triple 1080p**, **Triple 1440p**, **Triple 4K**, or **PLP Triple (Vertical Wings)** (or enter custom dimensions and diagonal inches if your center monitor has a different PPI than your side wings; see our [mixed PPI & bezel-gap guide](/guides/dual-monitor/)).
+2. Pick **Triple 1080p**, **Triple 1440p**, **Triple 4K**, or **PLP Triple (Vertical Wings)** (or enter custom dimensions and diagonal inches, and turn on **Match physical screen size (inches / PPI)**, if your center monitor has a different PPI than your side wings; see our [mixed PPI & bezel-gap guide](/guides/dual-monitor/)).
 3. Drag **Bezel Gap Trim** (`40–90 px` is a good start) so straight horizons and diagonal architecture pass naturally behind **both** the left-center and center-right frame joints without stepping or repeating.
 4. Check the live sharpness indicator, pan the picture, use **Subtle Dim** if desktop icons are hard to read (it darkens all three screens), and click **Download All (.ZIP)** to receive `01-left`, `02-center`, and `03-right` in one click without browser multi-download popups.
 

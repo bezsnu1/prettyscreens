@@ -60,12 +60,12 @@ A frame should glow gently, not shine. Set the brightness low and put the charge
 
 An old battery may swell with age, so look at the back and the edges of the screen from time to time. If the back bulges or the screen starts to lift:
 
-1. **Stop charging it at once and turn it off.** Do not use the device again, as a frame or for anything else.
+1. **Stop charging it at once and turn it off.** The [London Fire Brigade battery advice](https://london-fire.gov.uk/safety/the-home/electrical-items/batteries-and-chargers) gives the same first steps. Do not use the device again, as a frame or for anything else.
 2. **Do not press on it, pierce it or open it.** Do not try to take the battery out yourself.
 3. **Keep it away from anything that can burn.** The US Environmental Protection Agency calls a swollen battery [a potential fire hazard](https://www.epa.gov/recycle/frequent-questions-lithium-ion-batteries).
 4. **Ask the maker, a qualified technician or your local hazardous waste service what to do next.** Do not put it in household waste or recycling.
 
-If it smokes or looks about to catch fire, move away and call the emergency services. The [London Fire Brigade battery advice](https://london-fire.gov.uk/safety/the-home/electrical-items/batteries-and-chargers) gives the same first steps.
+If it smokes or looks about to catch fire, move away and call the emergency services.
 
 ## Choose pictures that look like art
 
