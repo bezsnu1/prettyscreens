@@ -3,7 +3,7 @@
 Żywy plan pracy nad jakością strony. Po przerwie zacznij od tego pliku.
 Jednocześnie zmienia go tylko jeden wątek. Repozytorium jest publiczne, więc nie wpisuj tu haseł ani prywatnych danych.
 
-Ostatnia aktualizacja: 2027-01-02, kod strony sprawdzony w wersji `ca1bab2`.
+Ostatnia aktualizacja: 2027-01-02, gałąź `rozwoj` w wersji `cbb61155`. Numery linii w zadaniach pochodzą z `ca1bab2` i po naprawach mogą się przesunąć.
 
 ## Etapy
 
@@ -14,7 +14,7 @@ Ostatnia aktualizacja: 2027-01-02, kod strony sprawdzony w wersji `ca1bab2`.
 
 ## Gałęzie i publikacja
 
-- Domyślna gałąź to `rozwoj`. W dniu sprawdzenia `main` i `rozwoj` wskazywały ten sam commit.
+- Domyślna gałąź to `rozwoj`. W dniu sprawdzenia `main` i `rozwoj` wskazywały ten sam commit. Naprawy są na razie tylko w `rozwoj`, niczego nie opublikowano.
 - Każda zmiana w `main` trafia na żywą stronę przez Cloudflare Workers (opis w `.agent/rules/project.md`).
 - Jeden PR to jedno zadanie, zawsze do `rozwoj`. Do `main` tylko PR z `rozwoj`, najwyżej raz dziennie, po wszystkich testach i niezależnej kontroli.
 - Bez force push i bez bezpośredniego wysyłania do `main`. Starsze pliki (`.agent/rules/project.md`, `tasks/ANTIGRAVITY.md`) mówią inaczej. Obowiązuje ten plan.
@@ -70,7 +70,7 @@ Czego nie sprawdzono: żywej strony i prawdziwych obrazów, bo środowisko pracy
 
 P0: strona nie działa lub szkodzi. P1: poważny błąd albo zła rada. P2: zauważalny problem. P3: drobiazg.
 
-Litera w numerze to audyt: A kod, B obliczenia, C telefon i dostępność, D SEO. Numery P-01 do P-04 pochodzą z etapu 1. Dwa numery przy jednym zadaniu oznaczają połączone powtórki.
+Litera w numerze to audyt: A kod, B obliczenia, C telefon i dostępność, D SEO. Numery P-01 do P-04 pochodzą z etapu 1, a N to zadania znalezione podczas napraw. Dwa numery przy jednym zadaniu oznaczają połączone powtórki.
 Audyt C nie miał numerów, więc dostał je tutaj w kolejności z raportu. Pełne raporty leżą w plikach projektu, w folderach `audyt/` i `audyt-c/`.
 Zadania odtworzono na lokalnym buildzie, z obrazami testowymi.
 
@@ -78,19 +78,23 @@ Każda naprawa kodu dostaje test. Zaznacz `[x]` i dopisz numer PR dopiero po sca
 
 ### W toku
 
-- [ ] **B-03 (P1). Dwa różne pasy Depth Effect.** PR #14, czeka na kontrolę. Narzędzie pokazuje 21–26% od góry, a poradniki, `/iphone/`, `llms.txt` i dane strukturalne 30–36%.
-  - Pliki: `src/pages/tools/depth-effect-crop-checker.astro`, `src/pages/iphone.astro`, `src/pages/llms.txt.ts` oraz poradniki `iphone-android-lock-screen-depth-effect-framing-guide.md`, `iphone-16-17-pro-lock-screen-depth-effect-guide.md`, `ios-26-liquid-glass-spatial-lock-screen-wallpapers.md`.
-  - Naprawa: wszędzie 21–26% z dopiskiem, że to wskazówka. Przeliczyć też piksele w tabelach i „28% occlusion ceiling”. Apple nie podaje oficjalnej wartości.
-- [ ] **B-04 (P1). Zły rozmiar iPhone 17.** Poradnik podaje 6,1" i 1179×2556, a [Apple](https://www.apple.com/mt/iphone-17/specs/) 6,3" i 1206×2622. PR #14, razem z B-03.
-  - Pliki: `iphone-16-17-pro-lock-screen-depth-effect-guide.md:85-86`.
-- [ ] **B-02 (P1). Zmyślony procent oszczędności baterii.** W toku w osobnym wątku. Właściciel zgodził się 2027-01-02.
-  - Pliki: `src/lib/amoled-score.ts:40`, `src/scripts/amoled-checker.ts:123`, `src/pages/wallpaper/[slug].astro`, `src/scripts/wallpaper-page.ts`.
-  - Dowód: 88 stron tapet pokazuje „~X% OLED saved”. Kod mnoży udział czerni przez 0,6 lub 0,58 bez nazwanego źródła.
-  - Naprawa: usunąć procent oszczędności i „battery saver” ze stron tapet oraz procent z AMOLED Checker. Udział czerni zostaje.
+- [ ] **A2 (P1). Kreator zmniejsza tekst do kropki przy 8 lub więcej liniach.** PR #18, w kontroli.
+  - Pliki: `src/scripts/maker-renderer.ts:318`.
+  - Odtworzenie: `/create/`, 1920×1080, 8 krótkich linii, pobierz. Wynik: tekst ma 11×42 px, a przy 7 liniach 190×664 px.
+  - Naprawa: dopasować tekst do wysokości.
+- [ ] **B-05 (P2). Screen Size Finder podaje zły rozmiar niektórych ekranów.** PR #19, w kontroli. Właściciel zgodził się 2027-01-02.
+  - Pliki: `src/lib/tools-math.ts` (`STANDARD_GRIDS`).
+  - Dowód: Pixel 9–11 mają 1080×2424, narzędzie pokazuje 1080×2400 i „exactly this screen”. Podobnie Galaxy S22/S23 Ultra i iPad Pro 13. 1366×768 dostaje ostrzeżenie o powiększeniu strony.
+  - Naprawa: dodać do listy 1080×2424, 1440×3088, 2064×2752, 1080×2316, 1280×2856, 1344×2992 i 1366×768.
 
 ### Zrobione
 
 - [x] **B-01 (P1). Wyszukiwarka monitora prowadziła do nieistniejących stron.** PR #11, scalony do `rozwoj` 2027-01-02.
+- [x] **B-03 (P1). Dwa różne pasy Depth Effect.** PR #14. Zostało N-01.
+- [x] **B-04 (P1). Zły rozmiar iPhone 17.** PR #14.
+- [x] **B-02 (P1). Zmyślony procent oszczędności baterii.** PR #15, za zgodą właściciela.
+- [x] **P-01 (P1). Testy nie uruchamiały się dla PR do `rozwoj`.** PR #16.
+- [x] **A1 (P1). Przycisk „+” na `/saved/` usuwał tapetę.** PR #17. Zostało N-02.
 
 ### P0
 
@@ -98,18 +102,6 @@ Brak.
 
 ### P1
 
-- [ ] **P-01. Testy nie uruchamiają się dla PR do `rozwoj`.**
-  - Pliki: `.github/workflows/ci.yml`, `.github/workflows/lighthouse.yml`.
-  - Dowód: oba mają `branches: [main]`.
-  - Naprawa: dodać `rozwoj`. Nie dodawać go do `indexnow.yml`.
-- [ ] **A1. Przycisk „+” (folder) na `/saved/` usuwa tapetę.**
-  - Pliki: `src/pages/saved.astro:203`, `src/styles/partials/gallery.css:225`.
-  - Odtworzenie: okno 1280×800, 3 zapisane tapety, kliknij „+” na karcie. Wynik: zostają 2, folder się nie otwiera. Na telefonie działa.
-  - Naprawa: odsunąć przycisk folderu od przycisku zapisu.
-- [ ] **A2. Kreator zmniejsza tekst do kropki przy 8 lub więcej liniach.**
-  - Pliki: `src/scripts/maker-renderer.ts:318`.
-  - Odtworzenie: `/create/`, 1920×1080, 8 krótkich linii, pobierz. Wynik: tekst ma 11×42 px, a przy 7 liniach 190×664 px.
-  - Naprawa: dopasować tekst do wysokości.
 - [ ] **A3. „Cofnij” w kreatorze gubi zdjęcie użytkownika i późniejsze zmiany.**
   - Pliki: `src/scripts/maker.ts:217`.
   - Odtworzenie: `/create/`, wpisz AAA, BBB, wgraj zdjęcie, wpisz CCC, DDD, kliknij „Cofnij” i „Ponów”. Wynik: zdjęcie, CCC i DDD przepadają.
@@ -165,6 +157,15 @@ Brak.
   - Pliki: `src/scripts/maker-renderer.ts:306`, `src/lib/studio.mjs:19,24`.
   - Odtworzenie: kreator, 5760×1080, domyślny tekst. Wynik: x=668–2214, a łączenie jest na 1920.
 
+- [ ] **N-03. Kreator: 7 linii przy największym tekście wychodzi poza obraz.** Priorytet wstępny, ustala go kontrola PR #18. Po A2, wspólny plik.
+  - Pliki: `src/scripts/maker-renderer.ts`.
+  - Odtworzenie: `/create/`, 1920×1080, 7 linii, rozmiar tekstu 160%. Wynik: blok ma 1110 px wysokości z obliczeń, a obraz 1080.
+  - Dowód: opis PR #18. Błąd był też przed A2.
+- [ ] **N-04. Screen Size Finder kieruje do tapet innego urządzenia.** Priorytet wstępny, ustala go kontrola PR #19. Po B-05, wspólny plik.
+  - Pliki: `src/lib/tools-math.ts` (`screenAdvice`).
+  - Odtworzenie: ekran Pixela 9–11 lub Galaxy S22/S23 Ultra daje link „Browse iPhone Pro Max Wallpapers”. iPad Pro 13 dostaje radę „co najmniej 2064×2752”, a potem obrazy 2048×2732.
+  - Naprawa: ogólny link dla telefonów z Androidem i dobry rozmiar dla iPada. Przy okazji poziomy 2752×2064, który nadal jest zaokrąglany do 2732×2048.
+
 ### P2: telefon i szybkość
 
 - [ ] **C-01. Strona tapety przesuwa się w bok po otwarciu „Colors & Dim”.**
@@ -181,11 +182,11 @@ Brak.
 
 ### P2: liczby i treść
 
-- [ ] **B-05. Screen Size Finder podaje zły rozmiar niektórych ekranów.** Właściciel zgodził się 2027-01-02. Po A12, wspólny plik.
-  - Pliki: `src/lib/tools-math.ts` (`STANDARD_GRIDS`).
-  - Dowód: Pixel 9–11 mają 1080×2424, narzędzie pokazuje 1080×2400 i „exactly this screen”. Podobnie Galaxy S22/S23 Ultra i iPad Pro 13. 1366×768 dostaje ostrzeżenie o powiększeniu strony.
-  - Naprawa: dodać do listy 1080×2424, 1440×3088, 2064×2752, 1080×2316, 1280×2856, 1344×2992 i 1366×768.
-- [ ] **B-06. Rada mniejsza niż ekran użytkownika.** Po B-01.
+- [ ] **N-01. Dwa narzędzia rysują zegar iPhone'a w innych miejscach.** Czeka na właściciela (wzór).
+  - Pliki: `src/pages/tools/depth-effect-crop-checker.astro:303-305`, `src/scripts/lock-screen-preview.ts:227-230`, a po zmianie pasa także treści i test z PR #14.
+  - Odtworzenie: porównaj `/tools/depth-effect-crop-checker/` i `/tools/lock-screen-preview/`. Zielony pas zaczyna się na 21% wysokości, tuż pod cyframi, a w podglądzie ekranu blokady cyfry kończą się dopiero na 25,8%.
+  - Naprawa: jedna pozycja zegara w obu narzędziach, potwierdzona na prawdziwym iPhonie.
+- [ ] **B-06. Rada mniejsza niż ekran użytkownika.**
   - Pliki: `src/lib/monitor-ppi-math.ts`, `src/lib/seo-hubs.ts:310,1818`, `src/content/tool-copy/tools-monitor-resolution-finder.md:83`.
   - Odtworzenie: w wyszukiwarce monitora 7680×2160 daje radę 5120×1440, a 5120×2160 radę 3840×1600. Tekst o MacBooku Pro 16 obiecuje brak powiększania, a jest 3%.
   - Uwaga: sam wzór PPI jest dobry. Jeśli naprawa zmieniłaby wzór, a nie dobór pliku, potrzebna jest zgoda.
@@ -218,7 +219,7 @@ Brak.
   - Pliki: `src/pages/motivation/2027-goals.astro:147`, `src/lib/collections.ts` (`calm-nature-for-focus` oraz linia 1482), poradniki `best-minimalist-wallpaper-color-palettes-eye-strain-focus.md:3,15,23,25,133,135` i `calibrate-oled-wallpapers-true-black-zero-burn-in.md:23`.
   - Dowód: „scientifically calm”, „Studies on visual rest…” i „removes that risk” nie mają źródła. „Photography” przeczy `/about/`.
   - Naprawa: usunąć lub złagodzić. Nie dopisywać wymyślonych źródeł.
-- [ ] **B-14. Błędne lub stare porady techniczne.** Po B-03 i B-09, wspólne pliki.
+- [ ] **B-14. Błędne lub stare porady techniczne.** Po B-09, wspólne pliki.
   - Pliki (poradniki): `powerpoint-google-slides-background.md:64`, `webp-vs-avif-vs-png-4k-wallpapers.md:91,98,105`, `wallpaper-file-formats.md:16,32`, `iphone-android-lock-screen-depth-effect-framing-guide.md:110`, `match-dual-vertical-horizontal-monitor-wallpapers.md:18,98`.
   - Dowód: „lower its transparency” zasłoni zdjęcie, AVIF działa [od Androida 12](https://developer.android.com/media/platform/supported-formats), nie 14, a cropper nie dopasowuje PPI.
   - Dwa poradniki przeczą sobie w sprawie WebP w Windows (`webp-vs-avif…:91,98` i `wallpaper-file-formats.md:16,32`). W `framing-guide.md:110` szeroki obraz na telefonie traci boki, więc szczyt nie przesuwa się w górę.
@@ -248,6 +249,7 @@ Brak.
 - [ ] **A19.** Odpowiedź 404 dla `/_astro/*` ma pamięć podręczną na rok (`curl -I /_astro/missing.js` w lokalnym Wranglerze). `public/_headers`.
 - [ ] **A21.** Ręczny IndexNow pomija `/tools/wallpaper-resizer/`. `.github/workflows/indexnow.yml` (`coreToolUrls`).
 - [ ] **A22.** `/saved/` nie odświeża się po „Wstecz” ani po zmianie w drugiej karcie. `src/scripts/saved.ts`.
+- [ ] **N-02.** `/saved/`: po użyciu przycisku na karcie lista rysuje się od nowa i fokus klawiatury wraca na początek strony. Przywrócić go na tę samą lub następną kartę. `src/scripts/saved.ts`.
 - [ ] **A23.** Link do zapisanych z `%2C` zamiast przecinków nie działa. `src/scripts/saved.ts:109`.
 - [ ] **A24.** `/discover/?from=…` na stałe zmienia profil gustu. `src/scripts/discover.ts:1479-1480`.
 - [ ] **A25.** Galeria wraca do starego miejsca, choć użytkownik przewinął na górę. `src/scripts/grid.ts:912-916`.
@@ -298,42 +300,49 @@ Zadania w jednej fali mają różne pliki, więc można je robić równolegle, p
 
 | Fala | Zadania |
 |---|---|
-| 0, w toku | B-03 + B-04; B-02 |
-| 1 | P-01 najpierw, potem A1; A2; A3 |
-| 2 | A4; A12; A5 + A6; C-01 |
-| 3 | B-05; A10 + A11; A7; C-02; D-06 |
-| 4 | B-06; B-07 + B-20; B-08; A13 |
-| 5 | B-10 + D-02 + D-01; A14a; B-09; C-03 |
-| 6 | B-11; B-12 + D-04; B-14; A8 |
-| 7 | B-13 + D-07; A15a; B-15; A9 |
-| 8 | D-03; A15b; A14b; D-05; P-02 |
-| 9 | P3, po jednym zadaniu z każdej grupy plików |
+| 0, w kontroli | A2; B-05 |
+| 1 | A3 najpierw; A4; A5 + A6; C-01 |
+| 2 | A12; A10 + A11; A7; C-02; D-06 |
+| 3 | N-04; B-06; B-07 + B-20; B-08; A13 |
+| 4 | N-03; B-10 + D-02 + D-01; A14a; B-09; C-03 |
+| 5 | B-11; B-12 + D-04; B-14; A8; A15a |
+| 6 | B-13 + D-07; B-15; A9; A15b; A14b |
+| 7 | D-03; D-05; P-02 |
+| 8 | P3, po jednym zadaniu z każdej grupy plików |
+
+N-01 wchodzi do najbliższej fali po zgodzie właściciela i sprawdzeniu na iPhonie.
 
 Grupy, których nie wolno robić naraz:
 
 | Wspólny plik | Zadania |
 |---|---|
-| `src/scripts/maker-renderer.ts` | A2, A15a, A15b |
+| `src/scripts/maker-renderer.ts` | A2, N-03, A15a, A15b |
 | `src/scripts/maker.ts` | A3, A16, A28 |
 | `src/scripts/wallpaper-resizer.ts` | A10, A11, A29 |
-| `src/scripts/saved.ts` | A8, A22, A23 |
+| `src/scripts/saved.ts` | A8, A22, A23, N-02 |
 | `src/scripts/site-chrome.ts` | A8, A26 |
 | `src/scripts/vision-board.ts` | A14b, A31 |
 | `src/components/CalendarMakerApp.astro` | A14a, A27, B-11 |
-| `src/lib/monitor-ppi-math.ts` | B-01, B-06, B-16 |
-| `src/lib/tools-math.ts` | A12, B-05, B-16 |
+| `src/lib/monitor-ppi-math.ts` | B-06, B-16 |
+| `src/lib/tools-math.ts` | B-05, A12, N-04, B-16 |
 | `src/lib/seo-hubs.ts` | B-06, B-10 + D-02, D-01, D-08, D-10 |
 | `src/lib/collections.ts` | B-12 + D-04, B-13 + D-07, D-03, D-09 |
-| `src/pages/llms.txt.ts` | B-03, B-10 + D-02, B-11 |
-| `src/pages/wallpaper/[slug].astro` | B-02, B-12 + D-04 |
+| `src/pages/llms.txt.ts` | N-01, B-10 + D-02, B-11 |
 | `src/pages/tools/desk-rgb-theme-matcher.astro` | C-03, B-15, C-07, C-09 |
-| `src/pages/tools/depth-effect-crop-checker.astro` | B-03, C-08 |
+| `src/pages/tools/depth-effect-crop-checker.astro` | N-01, C-08 |
+| `src/scripts/lock-screen-preview.ts` | N-01, A17 |
 | `src/pages/motivation/year-progress.astro` | B-11, B-17, C-04 |
 | `src/pages/motivation/2027-goals.astro` | B-11, B-13 + D-07 |
 | `src/scripts/print-dpi-checker.ts` | A30, B-18 |
 | `worker/index.js`, `package.json` | A4, A18, P-03 + A20, P-04 |
 
 ## Czeka na właściciela
+
+### Decyzja, która wstrzymuje publikację
+
+Zasada mówi, że `main` można publikować tylko bez otwartych błędów P0–P2, a N-01 ma P2.
+
+- **N-01, pozycja zegara iPhone'a.** Teraz: dwa narzędzia rysują zegar w innych miejscach. Propozycja: jedna pozycja w obu. Potrzebny zrzut ekranu blokady z prawdziwego iPhone'a i zgoda na zmianę wzoru.
 
 ### Ustawienia i dostęp
 
@@ -359,3 +368,4 @@ Grupy, których nie wolno robić naraz:
 - 2027-01-02: cztery audyty zakończone, zadania wpisane z kolejnością. Naprawy rozpoczęte od B-01 oraz B-03 i B-04.
 - 2027-01-02: właściciel zgodził się na B-02 (usunąć procent oszczędności baterii) i B-05 (dodać siedem rozmiarów ekranów).
 - 2027-01-02: B-01 naprawione (PR #11).
+- 2027-01-02: naprawione B-03, B-04, B-02, P-01 i A1 (PR #14–#17). A2 i B-05 w kontroli. Doszły zadania N-01 do N-04.
