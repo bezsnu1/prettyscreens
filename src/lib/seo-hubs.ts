@@ -1926,7 +1926,7 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
       'Rotating an iPad between Magic Keyboard landscape mode and handheld portrait reading crops ordinary backgrounds aggressively. Every wallpaper here offers 2560px to 3840px+ native detail—prioritizing true 4K UHD landscapes and deep Tandem OLED blacks—so your 11-inch or 13-inch iPad Pro stays razor-sharp in both orientations without soft iPadOS zooming.',
     tipsHeading: 'iPad Pro orientation, OLED & widget setup',
     tipsLead:
-      'Check exact 4:3 iPad pixel dimensions, browse 2048×2732 tablet files, or prevent OLED burn-in on static dashboards.',
+      'Check exact 4:3 iPad pixel dimensions, browse 4K pictures, or prevent OLED burn-in on static dashboards.',
     relatedLinks: [
       { href: '/ipad/', label: 'iPad Overview Hub' },
       { href: '/resolution/', label: 'All Screen Resolutions' },

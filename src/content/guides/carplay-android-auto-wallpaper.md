@@ -11,12 +11,12 @@ summary: "Use custom home-screen wallpapers in Android Auto, understand Apple Ca
 order: 7
 article:
   headline: "Custom Wallpapers for Apple CarPlay and Android Auto"
-quickAnswer: "On Android Auto, open the Android Auto settings on your phone and turn on the option to use your phone's wallpaper. The picture shows behind the app launcher on the car screen. On Apple CarPlay you cannot add your own photo: open Settings on the car screen, tap Wallpaper and choose one of the built-in options. On both, a dark, plain picture keeps icons readable and cuts glare at night."
+quickAnswer: "On Android Auto, open the Android Auto settings on your phone and turn on the option to use your phone's wallpaper. The picture shows behind the app launcher on the car screen. On Apple CarPlay you cannot add your own photo: open Settings on the car screen, tap Wallpaper and choose one of the built-in options. On both, a dark, plain picture keeps icons readable and cuts glare at night. Change these settings only while the car is parked."
 faqs:
   - q: "Can I use a custom photo as my Apple CarPlay wallpaper?"
-    a: "No. CarPlay only offers its built-in wallpapers. On the car screen, open Settings → Wallpaper and choose one. For a calmer look at night, open Settings → Appearance and select Always Dark."
+    a: "No. CarPlay only offers its built-in wallpapers. While the car is parked, open Settings → Wallpaper on the car screen and choose one. For a calmer look at night, open Settings → Appearance and select Always Dark."
   - q: "How do I turn on custom wallpapers in Android Auto?"
-    a: "Set the picture as your phone's wallpaper first. Then open the Android Auto settings on your phone and turn on the option to use your phone's wallpaper in Android Auto. It is usually on already. Only still pictures are copied, not live wallpapers."
+    a: "Do this while the car is parked. Set the picture as your phone's wallpaper first. Then open the Android Auto settings on your phone and turn on the option to use your phone's wallpaper in Android Auto. It is usually on already. Only still pictures are copied, not live wallpapers."
   - q: "Why does my phone wallpaper look awkwardly cropped on my car display?"
     a: "Phone screens are tall and car screens are wide, so only a horizontal part of a tall picture fits. A subject that fills the height loses its top and bottom. Plain dark textures and calm landscapes crop much better."
 faqId: "carplay-android-auto-faq-heading"
@@ -74,6 +74,10 @@ llmsOrder: 33
 </table>
 </div>
 
+## Before you start: park the car
+
+Change the picture and the settings only while the car is parked, never while you drive. That covers both your phone and the car screen. Google's own [Android Auto setup steps](https://support.google.com/androidauto/answer/6348029?hl=en) also ask you to have the car in park and to allow time before you start your drive.
+
 ## Step 1: Set a custom wallpaper on Android Auto
 
 Android Auto copies the wallpaper from your phone. This replaced the small set of preset backgrounds it had before. The picture appears behind the app launcher, not behind the dashboard view with the map.
@@ -81,18 +85,18 @@ Android Auto copies the wallpaper from your phone. This replaced the small set o
 1. Download a calm, low-contrast image from our [dark wallpapers](/dark/) or [minimal collection](/minimal/) and apply it to your phone's **Home screen** (see our [Android wallpaper guide](/guides/android/) if your launcher zooms or scrolls the crop).
 2. On your phone, open **Settings**, search for **Android Auto**, and open its settings panel.
 3. Turn on the option to use your phone's wallpaper in Android Auto. It is usually on by default.
-4. Connect to your car and open the app launcher. If the labels are hard to read, choose a darker or plainer picture.
+4. With the car still parked, connect your phone and open the app launcher. If the labels are hard to read, choose a darker or plainer picture.
 
 Only still pictures are copied. With a live wallpaper, Android Auto keeps showing the last one it could use. Google started testing a redesigned Android Auto with beta users in December 2026, so your screens may look different.
 
-Want a bolder photo on your phone too? Put it on the **Lock screen**, keep the plain dark one on the **Home screen**, and check the result in the car.
+Want a bolder photo on your phone too? Put it on the **Lock screen**, keep the plain dark one on the **Home screen**, and check the result in the parked car.
 
 ## Step 2: Get the cleanest look on Apple CarPlay
 
 CarPlay only offers its built-in wallpapers, so no setting lets you use a picture from your Photos app. You can still keep it dark and calm:
 
-- **Pick the calmest built-in dark theme:** while connected to your vehicle, open **Settings → Wallpaper** on the CarPlay screen and select the darkest, calmest option.
-- **Keep it dark:** on the CarPlay screen, open **Settings → Appearance** and select **Always Dark**. Apple says CarPlay is dark by default in most vehicles.
+- **Pick the calmest built-in dark theme:** while parked and connected to your vehicle, open **Settings → Wallpaper** on the CarPlay screen and select the darkest, calmest option.
+- **Keep it dark:** while still parked, on the CarPlay screen, open **Settings → Appearance** and select **Always Dark**. Apple says CarPlay is dark by default in most vehicles.
 - **Match your mounted iPhone:** create a dedicated **Driving Focus** paired with a subtle true-black or matte background from our [AMOLED dark collection](/collections/amoled-dark/) using our [iPhone Focus Lock Screens guide](/guides/iphone-focus-lock-screens/). That way, both the car display and your phone stay dim and cohesive on evening drives.
 
 ## Step 3: Choose dashboard-safe backgrounds that survive wide crops

@@ -1,3 +1,5 @@
+import { CLOCK_DATE_TOP, CLOCK_DIGITS_BOTTOM } from './lock-screen-clock.ts';
+
 export type LockScreenCutout = 'dynamic-island' | 'punch-hole';
 export type LockScreenOs = 'ios' | 'android';
 export type LockScreenPreviewMode = 'lock' | 'home' | 'clean';
@@ -60,8 +62,9 @@ export const LOCK_SCREEN_PRESETS: readonly LockScreenPreset[] = [
   },
 ];
 
-export const CLOCK_ZONE_START_Y = 0.12;
-export const CLOCK_ZONE_END_Y = 0.34;
+/** The area behind the date and the digits, exactly where both lock screen tools draw them. */
+export const CLOCK_ZONE_START_Y = CLOCK_DATE_TOP;
+export const CLOCK_ZONE_END_Y = CLOCK_DIGITS_BOTTOM;
 export const CLOCK_CONTRAST_THRESHOLD = 125;
 
 export interface CoverCropRect {
@@ -188,8 +191,26 @@ export function panAfterDrag(startPan: number, moved: number, imgSize: number, c
   return slack <= 0 ? clampLockPanPct(startPan) : clampLockPanPct(startPan - (moved * cropSize * 200) / slack);
 }
 
+/** Darken the top of the picture, strongest at the edge and gone at 48% of the height. */
+export function drawTopClockDimmer(
+  ctx: Pick<CanvasRenderingContext2D, 'createLinearGradient' | 'fillStyle' | 'fillRect'>,
+  w: number,
+  h: number,
+  pct: number,
+): void {
+  if (pct <= 0) return;
+  const alpha = clampTopDimmerPct(pct) / 100;
+  const grad = ctx.createLinearGradient(0, 0, 0, h * 0.48);
+  grad.addColorStop(0, `rgba(0, 0, 0, ${(alpha * 0.96).toFixed(3)})`);
+  grad.addColorStop(0.56, `rgba(0, 0, 0, ${(alpha * 0.62).toFixed(3)})`);
+  grad.addColorStop(0.84, `rgba(0, 0, 0, ${(alpha * 0.18).toFixed(3)})`);
+  grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h * 0.5);
+}
+
 /**
- * Measure average perceptual luminance in the lock-screen clock zone (12%–34% height, 15%–85% width).
+ * Measure average perceptual luminance behind the lock-screen date and clock (15%–85% width).
  * Returns a crisp/bright verdict and a recommended Top Clock Dimmer percentage when the sky/top is bright.
  */
 export function analyzeClockZoneLuminance(
@@ -220,7 +241,7 @@ export function analyzeClockZoneLuminance(
   const meanLuminance = count > 0 ? Math.round((sum / count) * 10) / 10 : 0;
   const isBright = meanLuminance > CLOCK_CONTRAST_THRESHOLD;
 
-  // Approximate effective alpha in the 12%–34% zone (~0.72 of top dimmer strength).
+  // drawTopClockDimmer darkens this zone by about 0.75 of its strength on average; 0.72 leaves a margin.
   let recommendedDimmerPct = 0;
   if (isBright) {
     const targetLum = 108;

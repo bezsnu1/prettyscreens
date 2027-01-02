@@ -401,7 +401,7 @@ function screenAdvice(w: number, h: number, dpr: number): { advice: string; ctaH
   if (h > w * 1.05) {
     if (ratio >= 0.65) {
       return {
-        advice: `Your screen is almost as wide as it is tall, like a tablet. Pick a picture of at least ${size}. Our iPad pictures (2048×2732) fit this shape.`,
+        advice: `Your screen is almost as wide as it is tall, like a tablet. A 4K picture (3840×2160) works well. Held upright, the screen shows only the middle of it, so pick one with the subject near the center.`,
         ctaHref: '/devices/ipad-pro/',
         ctaLabel: 'Browse iPad & Tablet Wallpapers',
       };

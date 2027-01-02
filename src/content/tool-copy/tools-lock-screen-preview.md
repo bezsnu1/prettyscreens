@@ -25,7 +25,7 @@ You can switch between **Lock Screen**, **Home Screen**, and **Clean** (the pict
 
 ## Where the parts of the Lock Screen sit
 
-These are the approximate positions used in the preview, measured from the top edge:
+These are the approximate positions used in the preview, measured from the top edge. The clock is in the same place as in our [Depth Effect Checker](/tools/depth-effect-crop-checker/). Apple does not publish exact values, so we measured screenshots on Apple's developer site. On your phone the clock can sit higher or lower:
 
 <div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
@@ -43,12 +43,12 @@ These are the approximate positions used in the preview, measured from the top e
 <td>Plain sky, black, or soft blur</td>
 </tr>
 <tr>
-<td><code>13% – 26%</code></td>
+<td><code>10% – 23%</code></td>
 <td>Date and clock</td>
 <td>An even, darker area without small detail</td>
 </tr>
 <tr>
-<td><code>28% – 34%</code></td>
+<td><code>25% – 30%</code></td>
 <td>Widget row (optional on a real iPhone)</td>
 <td>No busy texture or strong diagonal lines</td>
 </tr>

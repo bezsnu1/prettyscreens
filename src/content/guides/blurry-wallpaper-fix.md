@@ -69,6 +69,6 @@ Blur is usually upscaling: a 1920×1080 file on a 2560×1440 or 4K monitor is st
 
 ## Still not sharp?
 
-Check the preview at 100% first: on any wallpaper page, hover the image and use the zoom button to see real pixels. If the image itself looks soft there, it is the source, so [tell us which wallpaper](/contact/) and we will replace or remove it. For monitors, our [4K monitor settings guide](/guides/best-4k-monitor-settings/) covers scaling and HDR quirks that can dull an otherwise sharp image. Using Windows scaling at 125% or 150%? Read [why scaling does not blur wallpapers](/guides/display-scaling/).
+Check the preview at 100% first: on any wallpaper page, select **100%** next to the preview to see real pixels. If the image itself looks soft there, it is the source, so [tell us which wallpaper](/contact/) and we will replace or remove it. For monitors, our [4K monitor settings guide](/guides/best-4k-monitor-settings/) covers scaling and HDR quirks that can dull an otherwise sharp image. Using Windows scaling at 125% or 150%? Read [why scaling does not blur wallpapers](/guides/display-scaling/).
 
 Once you know your size, start from a file that is big enough. For a monitor, browse [4K wallpapers](/4k/), or [32:9 panoramas](/collections/dual-monitor-panoramas/) if you use two screens or a super ultrawide. For a phone, browse [phone wallpapers](/phone/), which are already tall enough to fill the screen without stretching.
