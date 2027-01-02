@@ -32,7 +32,7 @@ llmsOrder: 11
 quickAnswer: "Color banding (visible rings or steps in dark skies and smooth gradients) usually comes from a compressed copy of the picture, the extra JPEG compression Windows adds to backgrounds, or an 8-bit or Limited RGB signal. Download the original file again, save it as PNG before you set it on Windows, and set your graphics driver to Full RGB, with 10-bit color if your screen supports it."
 faqs:
   - q: "Why does a smooth dark wallpaper look fine in my browser but banded on my Windows desktop?"
-    a: "Windows is reported to save its own copy of a JPG background at about 85% quality, in a file called TranscodedWallpaper. Saving the wallpaper as PNG before you set it is the usual way to avoid that extra pass. The other is to create the DWORD JPEGImportQuality with the value 100 in HKCU\\Control Panel\\Desktop."
+    a: "Windows is reported to save its own copy of a JPG background at about 85% quality, in a file called TranscodedWallpaper. Saving the wallpaper as PNG before you set it is the usual way to avoid that extra pass. The other is to create the DWORD JPEGImportQuality with the value 100 in HKCU\\Control Panel\\Desktop. Back up that registry key first with File → Export, and delete the value to undo the change."
   - q: "How do I fix gradient banding on an external monitor connected via HDMI or DisplayPort?"
     a: "Open NVIDIA Control Panel, AMD Software or Intel's graphics app and set the output range to Full (0-255) instead of Limited (16-235). Choose 10 bpc color depth if your display offers it. If the monitor has its own HDMI range or black level option, set it to match."
   - q: "Why do dark gradients show faint rings on OLED phones at very low bedtime brightness?"
@@ -54,7 +54,7 @@ Every extra round of JPEG compression throws away subtle brightness steps in sha
 Windows 10 and Windows 11 are reported to save their own copy of a JPEG wallpaper at about 85% quality (`TranscodedWallpaper`). On dark gradients that extra pass can add banding even when the original photo is clean.
 
 1. **Quick fix without editing settings:** convert the wallpaper to a **PNG** file (open it in Paint and choose **Save as → PNG picture**) and set the PNG as your background. This avoids the JPEG quality setting. Start from the original download, because a PNG cannot bring back detail that an earlier copy has lost.
-2. **Optional Windows registry tweak for JPEG files:** open `regedit`, go to `HKEY_CURRENT_USER\Control Panel\Desktop`, create a 32-bit DWORD named `JPEGImportQuality`, set its decimal value to `100`, sign out and back in, then set the wallpaper again.
+2. **Optional Windows registry tweak for JPEG files:** open `regedit`, go to `HKEY_CURRENT_USER\Control Panel\Desktop`, create a 32-bit DWORD named `JPEGImportQuality`, set its decimal value to `100`, sign out and back in, then set the wallpaper again. First back up that key with **File → Export**. To undo the change, delete `JPEGImportQuality` and sign in again.
 
 ## Step 3: Enable 10-bit color and full RGB range on your monitor
 

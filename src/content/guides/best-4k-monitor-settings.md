@@ -39,7 +39,7 @@ quickAnswer: "For razor-sharp 4K desktop wallpapers, run your display at its nat
 faqId: "monitor-settings-faq-heading"
 faqs:
   - q: "How do I stop Windows 11 from compressing my 4K desktop wallpaper?"
-    a: "Windows is reported to save its own copy of a JPEG background at about 85% quality, in a file called TranscodedWallpaper. Setting a PNG instead is the usual way around it. The other is a registry value: set JPEGImportQuality to 100 in HKCU\\Control Panel\\Desktop, sign out and back in, then set the wallpaper again."
+    a: "Windows is reported to save its own copy of a JPEG background at about 85% quality, in a file called TranscodedWallpaper. Setting a PNG instead is the usual way around it. The other is a registry value: set JPEGImportQuality to 100 in HKCU\\Control Panel\\Desktop, sign out and back in, then set the wallpaper again. Back up that registry key first with File → Export, and delete the value to undo the change."
   - q: "Why does my dark 4K wallpaper look grey or washed out on Windows 11?"
     a: "Check two common culprits: Windows HDR mode with a high SDR content brightness slider, or Limited RGB (16-235) output over HDMI. Set your GPU output range to Full RGB (0-255), then adjust SDR content brightness under Settings → System → Display → HDR, or turn HDR off for desktop work."
   - q: "What wallpaper resolution should I use for a 5K Studio Display or 27-inch Retina Mac?"

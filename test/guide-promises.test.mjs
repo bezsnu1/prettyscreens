@@ -86,3 +86,27 @@ test('Old tablet guide cites the fire brigade only for the steps its page gives'
   assert.match(lines[0], /^1\. \*\*Stop charging it at once and turn it off\.\*\*/);
   assert.doesNotMatch(lines[0], /smoke/);
 });
+
+test('Every registry tip says how to back up and how to undo it', () => {
+  const bad = [];
+  let tips = 0;
+  for (const { name, md } of guides) {
+    for (const line of md.split('\n').filter((l) => l.includes('JPEGImportQuality'))) {
+      tips++;
+      if (!/File → Export/.test(line) || !/delete (?:the value|`JPEGImportQuality`)/.test(line)) bad.push(`${name}: ${line.slice(0, 120)}`);
+    }
+  }
+  assert.ok(tips > 0);
+  assert.deepEqual(bad, []);
+});
+
+test('Screen Size Finder lists the real iPad Pro 11 and 13 sizes', () => {
+  const row = read('src/pages/tools/screen-resolution.astro').split('\n').find((l) => l.includes(`device: 'iPad Pro 11" / 13"'`));
+  assert.match(row, /physical: '1668 × 2388 or 1668 × 2420 \/ 2064 × 2752'/);
+  assert.match(read('src/lib/tools-math.ts'), /\[2064, 2752\], \/\/ iPad Pro 13"/);
+});
+
+test('Long paths in guide text wrap on phones', () => {
+  assert.match(read('src/styles/guide-tables.css'), /\.prose code \{\s*overflow-wrap: break-word;/);
+  assert.match(read('src/pages/guides/[slug].astro'), /styles\/guide-tables\.css/);
+});
