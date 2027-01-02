@@ -307,7 +307,7 @@ export const FOURK_HUBS: MatrixHubDef[] = [
       },
       {
         q: 'Do these 4K minimal backgrounds fit MacBook Retina screens?',
-        a: 'Yes. 3840×2160 files scale down cleanly to 14-inch and 16-inch MacBook Pro Liquid Retina XDR panels and external 4K Studio monitors.',
+        a: 'Yes, with Fill Screen. A 3840×2160 file scales down on the 14-inch MacBook Pro (3024×1964) and matches external 4K monitors exactly. On the 16-inch MacBook Pro (3456×2234) it is enlarged by about 3%, which is hard to see.',
       },
     ],
     match: matchMinimal,
@@ -1815,7 +1815,7 @@ export const DYNAMIC_DEVICE_HUBS: DeviceHubDef[] = [
     faqs: [
       {
         q: 'What wallpaper resolution is sharpest for MacBook Pro 14-inch and 16-inch?',
-        a: 'Choose 3840×2160 (4K) or wider files. Both the 14-inch (3024×1964) and 16-inch (3456×2234) Liquid Retina XDR displays scale crisp 4K masters down cleanly with Fill Screen enabled.',
+        a: 'A file at least as large as your screen: 3024×1964 on the 14-inch and 3456×2234 on the 16-inch. With Fill Screen, a 3840×2160 (4K) file scales down on the 14-inch. On the 16-inch it is 74 pixels short in height, so it is enlarged by about 3%, which is hard to see.',
       },
       {
         q: 'How do I make the MacBook Pro camera notch blend in smoothly?',
