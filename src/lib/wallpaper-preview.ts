@@ -228,6 +228,14 @@ export function screenPixels(cssW: number, cssH: number, dpr: number): { w: numb
 }
 
 /**
+ * Android swaps the sides of the screen when the phone is turned, but its wallpaper stays upright.
+ * Returns the upright sides for a phone, and leaves tablets and computers as they are.
+ */
+export function uprightPhoneScreen(cssW: number, cssH: number, touch: boolean): [number, number] {
+  return touch && cssW > cssH && cssH < 600 ? [cssH, cssW] : [cssW, cssH];
+}
+
+/**
  * Whether a wide picture is tall enough for an upright phone crop. Sharpness is judged at a ratio of
  * 3 at most: past that the pixels are too small to see, so the densest phones keep the upright crop.
  */
