@@ -12,7 +12,7 @@ import {
   computeResizerLayout,
   estimateExportMemoryBytes,
   findResizerPreset,
-  inspectImageHeader,
+  inspectImageBlobHeader,
   RESIZER_FALLBACK_NO_RESIZE_MAX_PIXELS,
   resolveDetectedScreen,
   stripBgParamsFromUrl,
@@ -1031,11 +1031,10 @@ function initWallpaperResizer(): void {
     syncUiState();
 
     try {
-      // Read header slice (first 256 KB is enough for EXIF/SOF/IHDR/VP8X) before full decode
-      const sliceBuf = new Uint8Array(await file.slice(0, Math.min(file.size, 262_144)).arrayBuffer());
+      // Check format and dimensions from the header before full decode
+      const header = await inspectImageBlobHeader(file);
       if (myRev !== revision) return;
 
-      const header = inspectImageHeader(sliceBuf, file.type);
       if (!header.ok) {
         reportSourceError(header.error);
         return;
@@ -1110,8 +1109,7 @@ function initWallpaperResizer(): void {
       try {
         blob = await fetchCatalogImageAsBlob(entry.url, signal);
         if (myRev !== revision) return;
-        const headSlice = new Uint8Array(await blob.slice(0, Math.min(blob.size, 262_144)).arrayBuffer());
-        const header = inspectImageHeader(headSlice, blob.type);
+        const header = await inspectImageBlobHeader(blob);
         if (header.ok) {
           orientedW = header.orientedWidth;
           orientedH = header.orientedHeight;
@@ -1874,7 +1872,9 @@ function initWallpaperResizer(): void {
   resizeObserver?.observe(stageEl);
   window.addEventListener('resize', () => syncStickySafety(), { passive: true });
 
-  window.addEventListener('pagehide', () => {
+  window.addEventListener('pagehide', (event) => {
+    // "Back" can bring this same page to life again, so keep the photo and preview it still needs.
+    if (event.persisted) return;
     rafRender.cancel();
     if (abortCtrl) abortCtrl.abort();
     resizeObserver?.disconnect();
