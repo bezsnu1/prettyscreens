@@ -958,6 +958,23 @@ export function inspectImageHeader(bytes: Uint8Array, declaredMime = ''): ImageH
   };
 }
 
+/** Enough for the header of almost every photo, so most files are never read twice. */
+export const RESIZER_HEADER_SLICE_BYTES = 262_144;
+
+/**
+ * Inspects the start of a file, without decoding it. A JPG can carry more than 256 KB of valid metadata
+ * (Photoshop blocks, color profiles) before its dimensions, so an unreadable start is checked once more
+ * against the whole file, never past the 25 MiB source limit. Every other rejection is final.
+ */
+export async function inspectImageBlobHeader(blob: Blob, declaredMime = blob.type): Promise<ImageHeaderResult> {
+  const readStart = async (limit: number) =>
+    inspectImageHeader(new Uint8Array(await blob.slice(0, Math.min(blob.size, limit)).arrayBuffer()), declaredMime);
+
+  const header = await readStart(RESIZER_HEADER_SLICE_BYTES);
+  if (header.ok || header.code !== 'corrupt' || blob.size <= RESIZER_HEADER_SLICE_BYTES) return header;
+  return readStart(RESIZER_MAX_SOURCE_BYTES);
+}
+
 export function smoothstep(t: number): number {
   const c = t <= 0 ? 0 : t >= 1 ? 1 : t;
   return c * c * (3 - 2 * c);
