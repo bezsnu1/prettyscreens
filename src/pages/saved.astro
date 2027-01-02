@@ -201,9 +201,10 @@ const searchIndexUrl = await getSearchIndexUrl();
     /* Keep the menu inside 360-640px viewports whether actions sit right or wrap below the title. */
     @media (max-width: 640px) { .saved-more-menu { right: 0; left: auto; min-width: 176px; } }
     :global(.card-folder-btn) {
+      /* Sits beside .card-save-btn (left 9px, 32px wide), never under it. */
       position: absolute;
       top: 8px;
-      left: 8px;
+      left: 49px;
       z-index: 3;
       display: inline-grid;
       place-items: center;
@@ -226,6 +227,10 @@ const searchIndexUrl = await getSearchIndexUrl();
     :global(.card:hover .card-folder-btn),
     :global(.card:focus-within .card-folder-btn) { opacity: 1; }
     :global(.card-folder-btn:hover) { background: rgba(12, 12, 14, 0.92); }
+    /* The save button grows to 40px here (utilities.css). */
+    @media (pointer: coarse), (max-width: 760px) {
+      :global(.card-folder-btn) { top: 12px; left: 57px; }
+    }
     @media (hover: none) {
       :global(.card-folder-btn) {
         opacity: 0.9;
