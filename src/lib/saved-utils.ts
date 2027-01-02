@@ -3,6 +3,7 @@
 
 export const MAX_SHARED_SLUGS = 100;
 export const MAX_FOLDER_ITEMS = 100;
+export const MAX_FOLDER_NAME = 28;
 // A /privacy/ backup also carries saved designs. Browsers keep about 5 MB per site, so 10 MB
 // fits any real backup and still stops a wrong or broken file before it is read into memory.
 export const MAX_IMPORT_BYTES = 10_000_000;
@@ -13,6 +14,15 @@ const MAKER_SAVED_KEY = 'wh_maker_designs_v1';
 const STUDIO_SAVED_KEY = 'wh_studio_designs_v1';
 const RESERVED_FOLDERS = new Set(['all', '__proto__', 'constructor', 'prototype']);
 const VALID_SLUG_RE = /^[a-z0-9-]+$/i;
+
+/**
+ * The one form of a folder name used for both writing and reading. Trims again after the cut:
+ * a cut that lands on a space would otherwise store a name that no longer matches itself when read.
+ */
+export function normalizeFolderName(raw: unknown): string {
+  // Cut by whole characters, so an emoji at the limit is not split in half.
+  return Array.from(String(raw ?? '').trim()).slice(0, MAX_FOLDER_NAME).join('').trim();
+}
 
 export function isValidFolderName(name: string): boolean {
   const clean = String(name || '').trim();
@@ -26,12 +36,30 @@ export function sanitizeStoredFolders(raw: unknown, maxPerFolder = MAX_FOLDER_IT
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
   const cleaned: Record<string, string[]> = {};
   for (const [rawKey, rawVal] of Object.entries(raw as Record<string, unknown>)) {
-    const cleanName = String(rawKey).trim().slice(0, 28);
+    const cleanName = normalizeFolderName(rawKey);
     if (!Array.isArray(rawVal) || !isValidFolderName(cleanName)) continue;
     const validSlugs = rawVal.filter((s): s is string => typeof s === 'string' && VALID_SLUG_RE.test(s));
-    cleaned[cleanName] = Array.from(new Set(validSlugs)).slice(0, maxPerFolder);
+    // Older saves can hold both "Name" and "Name " for one folder: join them, newest first.
+    const existing = Object.prototype.hasOwnProperty.call(cleaned, cleanName) ? cleaned[cleanName] : [];
+    cleaned[cleanName] = Array.from(new Set([...validSlugs, ...existing])).slice(0, maxPerFolder);
   }
   return cleaned;
+}
+
+/**
+ * Puts a wallpaper first in a folder, creating the folder when needed. A full folder is left as it
+ * is, because adding one more would silently push the oldest wallpaper out.
+ */
+export function addToFolder(
+  folders: Record<string, string[]>,
+  name: string,
+  slug: string,
+  maxPerFolder = MAX_FOLDER_ITEMS,
+): { folders: Record<string, string[]>; full: boolean } {
+  const list = Object.prototype.hasOwnProperty.call(folders, name) ? folders[name] : [];
+  if (list.includes(slug)) return { folders, full: false };
+  if (list.length >= maxPerFolder) return { folders, full: true };
+  return { folders: { ...folders, [name]: [slug, ...list] }, full: false };
 }
 
 export interface ParsedSavedImport {
@@ -148,7 +176,7 @@ function joinFolders(
     merged[name] = Array.isArray(list) ? list.filter((s): s is string => typeof s === 'string' && VALID_SLUG_RE.test(s)) : [];
   }
   for (const [rawKey, rawVal] of Object.entries(incomingRaw)) {
-    const cleanName = String(rawKey).trim().slice(0, 28);
+    const cleanName = normalizeFolderName(rawKey);
     if (!Array.isArray(rawVal) || !isValidFolderName(cleanName)) continue;
     const incoming = rawVal.filter((s): s is string => typeof s === 'string' && VALID_SLUG_RE.test(s));
     const existing = Array.isArray(merged[cleanName]) ? merged[cleanName] : [];
