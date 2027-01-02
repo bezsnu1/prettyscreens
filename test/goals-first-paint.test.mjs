@@ -35,3 +35,17 @@ test('the goals page opens with the small preview and exports with the full phot
   const source = fs.readFileSync(path.join(root, 'src/pages/motivation/2027-goals.astro'), 'utf8');
   assert.match(source, /await draw\(w, h, octx, snap, true, rev\)/, 'the download asks for the exact photo');
 });
+
+test('"My screen" makes a file with every pixel of the phone, also on a Galaxy Ultra', () => {
+  const script = app.match(/<script>([^]*?canvas\.autoSize[^]*?)<\/script>/)[1];
+  const size = (width, height, devicePixelRatio) => {
+    const elements = {};
+    const document = { getElementById: (id) => (elements[id] ??= {}) };
+    new Function('document', 'window', 'screen', 'location', script)(document, { devicePixelRatio }, { width, height }, { hash: '' });
+    return [elements['gl-canvas'].width, elements['gl-canvas'].height];
+  };
+  assert.deepEqual(size(384, 832, 3.75), [1440, 3120]); // Galaxy Ultra, QHD+
+  assert.deepEqual(size(384, 832, 2.8125), [1080, 2340]); // Galaxy Ultra, FHD+
+  assert.deepEqual(size(430, 932, 3), [1290, 2796]);
+  assert.deepEqual(size(1920, 1080, 4), [3840, 2160]); // browser zoom does not make a file over 4K
+});
