@@ -84,6 +84,75 @@ test('analyzeDisplayMetrics clamps extreme or invalid values safely and preserve
   assert.ok(safe.ppi > 0 && Number.isFinite(safe.ppi));
 });
 
+test('Ideal wallpaper size and its note never recommend a file smaller than the screen (B-06)', () => {
+  const sizesIn = (note) => [...note.matchAll(/(\d{3,5})×(\d{3,5})/g)].map((x) => [Number(x[1]), Number(x[2])]);
+  const check = (width, height) => {
+    const m = analyzeDisplayMetrics({ width, height, diagonalInches: 40 });
+    const screen = `${width}×${height}`;
+    assert.ok(
+      m.idealWallpaperWidth >= width && m.idealWallpaperHeight >= height,
+      `${screen}: ideal ${m.idealWallpaperWidth}×${m.idealWallpaperHeight} is smaller than the screen`,
+    );
+    assert.ok(
+      sizesIn(m.idealWallpaperNote).some(([w, h]) => w === m.idealWallpaperWidth && h === m.idealWallpaperHeight),
+      `${screen}: note does not name the recommended ${m.idealWallpaperWidth}×${m.idealWallpaperHeight}: ${m.idealWallpaperNote}`,
+    );
+    return m;
+  };
+
+  // Screens larger than every standard panorama used to get a note naming a smaller file.
+  for (const [w, h] of [[7680, 2160], [5120, 2160], [11520, 2160], [10320, 1440]]) {
+    const m = check(w, h);
+    assert.deepEqual([m.idealWallpaperWidth, m.idealWallpaperHeight], [w, h]);
+    assert.deepEqual(sizesIn(m.idealWallpaperNote), [[w, h]]);
+  }
+  // Screens that fit inside a standard panorama keep that recommendation.
+  for (const [w, h, idealW, idealH] of [
+    [5760, 1080, 7680, 1440],
+    [7680, 1440, 7680, 1440],
+    [3840, 1080, 5120, 1440],
+    [5120, 1440, 5120, 1440],
+    [2560, 1080, 3840, 1600],
+    [3840, 1600, 3840, 1600],
+  ]) {
+    const m = check(w, h);
+    assert.deepEqual([m.idealWallpaperWidth, m.idealWallpaperHeight], [idealW, idealH]);
+  }
+  for (const p of DISPLAY_PRESETS) check(p.width, p.height);
+  for (let w = 320; w <= 15360; w += 40) for (let h = 320; h <= 8640; h += 40) check(w, h);
+});
+
+test('MacBook Pro texts state how much Fill Screen enlarges a 4K file on the 16-inch model (B-06)', () => {
+  const enlarged = (id) => {
+    const p = resolveDisplayPreset(id);
+    return Math.max(0, Math.round((Math.max(p.width / 3840, p.height / 2160) - 1) * 100));
+  };
+  assert.equal(enlarged('mbp-14'), 0);
+  const pct = enlarged('mbp-16');
+  assert.equal(pct, 3);
+
+  const read = (rel) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
+  const hubs = read('src/lib/seo-hubs.ts');
+  const answerTo = (q) => {
+    const at = hubs.indexOf(`q: '${q}'`);
+    assert.ok(at >= 0, `FAQ missing: ${q}`);
+    return hubs.slice(at, at + 700).match(/\n\s*a: '([^']+)'/)[1];
+  };
+  const row = read('src/content/tool-copy/tools-monitor-resolution-finder.md').match(
+    /<td><strong>MacBook Pro 14&quot; \/ 16&quot;<\/strong><\/td>[\s\S]*?<\/tr>/,
+  )[0];
+  for (const text of [
+    answerTo('Do these 4K minimal backgrounds fit MacBook Retina screens?'),
+    answerTo('What wallpaper resolution is sharpest for MacBook Pro 14-inch and 16-inch?'),
+    row,
+    resolveDisplayPreset('mbp-16').panelNote,
+  ]) {
+    assert.match(text, new RegExp(`enlarge[ds].*about ${pct}%`), text);
+  }
+  const m = analyzeDisplayMetrics({ width: 3456, height: 2234, diagonalInches: 16.2, scalePct: 200 });
+  assert.ok(row.includes(`16&quot;: ${m.idealWallpaperWidth}×${m.idealWallpaperHeight}`), 'Table must match the finder');
+});
+
 test('formatAspectRatioLabel and resolveMatchingGalleryHub classify standard and custom ratios accurately', () => {
   assert.equal(formatAspectRatioLabel(1920, 1080), '16:9');
   assert.equal(formatAspectRatioLabel(2560, 1600), '16:10');

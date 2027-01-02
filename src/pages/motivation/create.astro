@@ -5,6 +5,15 @@ import { img } from '../../lib/utils';
 import { makerSources } from '../../lib/maker-sources';
 
 const sources = await makerSources();
+const defaultText = 'Small steps, every day.';
+
+// scripts/studio-maker.mjs wires these up. They are in the HTML so the editor does not jump when it loads.
+const LAYOUTS = [
+  { id: 'loud', name: 'Full width' },
+  { id: 'whisper', name: 'Quiet reminder' },
+  { id: 'pair', name: 'Lock and Home' },
+  { id: 'free', name: 'Free layout' },
+];
 
 const pageUrl = new URL('/motivation/create/', Astro.site).href;
 const jsonLd = [
@@ -51,7 +60,38 @@ const jsonLd = [
   </header>
 
   <div data-quote-editor>
-  <Maker sources={sources} defaultText="Small steps, every day." defaultMode="motivation" />
+  <Maker sources={sources} defaultText={defaultText} defaultMode="motivation" class="studio" downloadLabel="Download PNG">
+    <small slot="actions-start" id="studio-size">1290 × 2796</small>
+    <Fragment slot="actions-end">
+      <button type="button" id="studio-screen" hidden>Lock / Home</button>
+      <button type="button" class="btn secondary studio-preview">Preview</button>
+    </Fragment>
+    <Fragment slot="text-start">
+      <fieldset class="studio-select" id="studio-layout">
+        <legend>Motivation</legend>
+        <div>
+          {LAYOUTS.map(({ id, name }) => (
+            <label><input type="radio" name="tp" value={id} checked={id === 'free'} /><span class="sketch" data-pattern={id}><i></i><i></i><i></i></span>{name}</label>
+          ))}
+        </div>
+        <p aria-live="polite"></p>
+      </fieldset>
+      <div id="studio-controls">
+        <small aria-live="polite">{defaultText.length} / 160 · Author 0 / 40</small>
+        <label hidden><input type="checkbox" /> Use shortened text in PNG</label>
+        <div hidden><button type="button">Left</button><button type="button">Right</button><button type="button">Up</button><button type="button">Down</button></div>
+        <div hidden><button type="button">Save Lock</button><button type="button">Save Home</button><button type="button">Share both</button></div>
+      </div>
+      <script is:inline>
+        // Same screen check as the editor: Lock and Home needs a phone-shaped screen.
+        {
+          const [w, h] = document.getElementById('mk-canvas').autoSize();
+          document.getElementById('studio-size').textContent = w + ' × ' + h;
+          document.querySelector('#studio-layout [value=pair]').parentElement.hidden = h / w < 1.6;
+        }
+      </script>
+    </Fragment>
+  </Maker>
   </div>
   <script>
     import '../../styles/studio.css';
