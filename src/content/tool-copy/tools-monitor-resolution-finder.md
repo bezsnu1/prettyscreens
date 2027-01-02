@@ -80,7 +80,7 @@ Use this quick chart to compare pixel density, Retina viewing distance, and mini
 <td><code>3024×1964</code> / <code>3456×2234</code></td>
 <td>254 PPI</td>
 <td>13.5&quot; (34 cm)</td>
-<td>3840×2160+ (4K 16:10 crop, never 1080p)</td>
+<td>14&quot;: 3840×2160 (4K). 16&quot;: 3840×2482, or 4K enlarged about 3%</td>
 </tr>
 <tr>
 <td><strong>iPhone Pro Max / Galaxy Ultra</strong></td>
