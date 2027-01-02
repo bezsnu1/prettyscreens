@@ -311,11 +311,20 @@ export async function renderMakerCanvas(input: RenderMakerCanvasInput): Promise<
   let size = unit * (portrait ? 11 : 8.5) * F.k * scaleK;
   const fontStr = (px: number) => `${F.style ? `${F.style} ` : ''}${F.weight} ${px}px ${F.family}`;
   let fitted = wrap(ctx, text, maxW, 0);
+  const hasGlassBox = s.font === 'card' || s.tback === 'pill';
+  const padYK = hasGlassBox ? (s.font === 'card' ? 0.72 : 0.5) : 0;
+  const marginY = H * 0.075;
+  // Shrinking can never get below the number of lines the user typed, so from 8 typed lines up
+  // the text is fitted to the height of the picture instead of to the 7-line limit.
+  const typedLines = text.split('\n').filter((l) => l.trim()).length;
+  const fitsHeight = (lines: number, px: number) =>
+    (lines + (author ? 0.95 : 0)) * px * F.lh + px * padYK * 2 <= H - marginY * 2;
   for (let i = 0; i < 40; i++) {
     ctx.font = fontStr(size);
     const sp = F.track ? size * F.track : 0;
     fitted = wrap(ctx, text, maxW, sp);
-    if (fitted.lines.length <= 7 && fitted.lines.every((l) => fitted.width(l) <= maxW)) break;
+    const fits = typedLines > 7 ? fitsHeight(fitted.lines.length, size) : fitted.lines.length <= 7;
+    if (fits && fitted.lines.every((l) => fitted.width(l) <= maxW)) break;
     size *= 0.93;
   }
 
@@ -342,14 +351,12 @@ export async function renderMakerCanvas(input: RenderMakerCanvasInput): Promise<
   }
 
   const blockW = Math.max(...fitted.lines.map((l) => fitted.width(l)), authorW, unit * 8);
-  const hasGlassBox = s.font === 'card' || s.tback === 'pill';
   const padX = hasGlassBox ? size * (s.font === 'card' ? 0.92 : 0.72) : 0;
-  const padY = hasGlassBox ? size * (s.font === 'card' ? 0.72 : 0.5) : 0;
+  const padY = size * padYK;
   const totalW = blockW + padX * 2;
   const totalH = blockH + padY * 2;
 
   const marginX = W * 0.065;
-  const marginY = H * 0.075;
   const desiredCx = dual && Math.abs(s.tx - 0.5) < 0.005 ? W * 0.25 : s.tx * W;
   const desiredCy = s.ty * H;
   const minCx = Math.min(W / 2, marginX + totalW / 2);
