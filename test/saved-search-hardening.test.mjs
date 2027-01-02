@@ -39,7 +39,7 @@ test('parseSavedImportJson supports /saved/ export, /privacy/ exportAllLocalData
   assert.deepEqual(parsedPrivacy.folders, { Desk: ['canyon-48x9'] });
 
   // 3. Flat array of slugs capped at MAX_IMPORT_SLUGS
-  const many = Array.from({ length: 240 }, (_, i) => `slug-${i}`);
+  const many = Array.from({ length: MAX_IMPORT_SLUGS + 40 }, (_, i) => `slug-${i}`);
   const parsedFlat = parseSavedImportJson(JSON.stringify(many));
   assert.ok(parsedFlat);
   assert.equal(parsedFlat.saved.length, MAX_IMPORT_SLUGS);

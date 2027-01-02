@@ -3,6 +3,8 @@ import {
   MAX_IMPORT_BYTES,
   MAX_SHARED_SLUGS,
   buildSavedShareLink,
+  countFolderOverflow,
+  describeImportOmissions,
   filterImportedByCatalog,
   formatTasteCardFooter,
   isValidFolderName,
@@ -44,6 +46,7 @@ function balancedPicks(items: SearchIndexItem[], count: number): SearchIndexItem
 
 const grid = document.getElementById('saved-grid');
 const status = document.getElementById('saved-status');
+const importNote = document.getElementById('saved-import-note');
 const emptyEl = document.getElementById('saved-empty');
 const suggestedGrid = document.getElementById('saved-suggested');
 const controlsBar = document.getElementById('saved-controls');
@@ -449,12 +452,19 @@ if (grid && status && emptyEl) {
       moreMenu.querySelector('summary')?.focus();
     }
   });
+  // Stays on the page, because a toast is gone in two seconds and can be missed.
+  const showImportNote = (text: string) => {
+    if (!importNote) return;
+    importNote.textContent = text;
+    importNote.hidden = !text;
+  };
   importFileInput?.addEventListener('change', async () => {
     const file = importFileInput.files?.[0];
     if (!file) return;
+    showImportNote('');
     try {
       if (file.size > MAX_IMPORT_BYTES) {
-        window.whToast?.('Saved JSON file is too large');
+        window.whToast?.(`Saved JSON file is too large (over ${MAX_IMPORT_BYTES / 1_000_000} MB)`);
         return;
       }
       const text = await file.text();
@@ -476,7 +486,14 @@ if (grid && status && emptyEl) {
       } catch {
         // Offline fallback: keep syntactically valid slugs when catalog index is unreachable.
       }
+      const omitted = {
+        unavailable: skippedCount,
+        invalid: parsed.invalid,
+        overLimit: parsed.overLimit,
+        hasDesigns: parsed.hasDesigns,
+      };
       if (importedSaved.length === 0) {
+        showImportNote(describeImportOmissions(omitted));
         window.whToast?.(
           skippedCount > 0
             ? `No matching wallpapers found (${skippedCount} unavailable ${skippedCount === 1 ? 'entry' : 'entries'} skipped)`
@@ -489,10 +506,14 @@ if (grid && status && emptyEl) {
         window.whToast?.('Could not save imported list to browser storage');
         return;
       }
+      let folderOverflow = 0;
+      let foldersNotSaved = false;
       if (importedFolders) {
-        const mergedFolders = mergeImportedFolders(readFolders(), importedFolders);
-        saveFolders(mergedFolders);
+        const currentFolders = readFolders();
+        foldersNotSaved = !saveFolders(mergeImportedFolders(currentFolders, importedFolders));
+        if (!foldersNotSaved) folderOverflow = countFolderOverflow(currentFolders, importedFolders);
       }
+      showImportNote(describeImportOmissions({ ...omitted, folderOverflow, foldersNotSaved }));
       window.dispatchEvent(new Event('wh-saved-updated'));
       const count = importedSaved.length;
       const skipSuffix = skippedCount > 0 ? ` (${skippedCount} unavailable skipped)` : '';
@@ -555,6 +576,7 @@ if (grid && status && emptyEl) {
     } catch {}
     activeFolder = 'all';
     window.dispatchEvent(new Event('wh-saved-updated'));
+    showImportNote('');
     window.whToast?.('Cleared saved bookmarks');
     void render();
   });
