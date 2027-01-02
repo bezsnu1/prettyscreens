@@ -41,7 +41,19 @@ const wallpaper = (word, i) => ({
 const INDEX = ['blue', 'forest'].flatMap((word) => Array.from({ length: 200 }, (_, i) => wallpaper(word, i)));
 let indexReady = Promise.resolve();
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const startTimer = globalThis.setTimeout;
+const sleep = (ms) => new Promise((resolve) => startTimer(resolve, ms));
+// A closed page takes its timers with it; without this an old page would write into the next one.
+const pageTimers = new Set();
+globalThis.setTimeout = (...args) => {
+  const timer = startTimer(...args);
+  pageTimers.add(timer);
+  return timer;
+};
+const closePage = () => {
+  pageTimers.forEach((timer) => clearTimeout(timer));
+  pageTimers.clear();
+};
 let visit = 0;
 
 /** One browser tab: the history outlives the pages opened in it. */
@@ -57,11 +69,19 @@ class Tab {
 
   /** A new page on the current history entry (Back from a wallpaper, or reload). */
   async load(settle = true) {
+    closePage();
     const tab = this;
     const ids = new Map();
     this.byId = (id) => ids.get(id) ?? ids.set(id, new El()).get(id);
     const results = this.byId('search-results');
     results.getBoundingClientRect = () => ({ top: RESULTS_TOP - window.scrollY });
+    const field = this.byId('search-page-input');
+    field.autofocus = true;
+    // Focus without preventScroll brings the field into view.
+    field.focus = (options) => {
+      document.activeElement = field;
+      if (!options?.preventScroll) window.scrollTo({ top: 0 });
+    };
     this.cards = () => results.innerHTML.match(/<article /g)?.length ?? 0;
 
     const put = (state, url, push) => {
@@ -91,18 +111,21 @@ class Tab {
       location: { get: () => ({ href: tab.entries[tab.at].url.href, search: tab.entries[tab.at].url.search }) },
     });
     const stored = [];
+    const body = new El();
     const storage = { getItem: () => null, setItem: (key) => stored.push(key), removeItem() {} };
     this.stored = stored;
     Object.assign(globalThis, {
       window: win, matchMedia, Element: El, localStorage: storage, sessionStorage: storage,
       document: Object.assign(new EventTarget(), {
-        documentElement: new El(), body: new El(), activeElement: null,
+        documentElement: new El(), body, activeElement: body,
         getElementById: this.byId, querySelector: () => null, querySelectorAll: () => [],
       }),
       fetch: async () => { await indexReady; return { ok: true, json: async () => structuredClone(INDEX) }; },
     });
     await import(`../src/scripts/search.ts?visit=${++visit}`);
     if (settle) await sleep(60);
+    // Browsers handle autofocus late, and skip it when something already has focus.
+    if (settle && document.activeElement === document.body) field.focus();
   }
 
   async back() {

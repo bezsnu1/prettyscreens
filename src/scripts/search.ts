@@ -960,5 +960,8 @@ if (form && input && status && results) {
   }, true);
   window.addEventListener('popstate', restoreSearch);
   window.addEventListener('pageshow', event => { if (event.persisted) restoreSearch(); });
+  // The browser may focus the autofocus field only after the place is restored, and would scroll up to it.
+  // A field that already has focus is left alone.
+  if (readPlace() && input.autofocus && document.activeElement === document.body) input.focus({ preventScroll: true });
   restoreSearch();
 }
