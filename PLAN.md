@@ -3,13 +3,13 @@
 Żywy plan pracy nad jakością strony. Po przerwie zacznij od tego pliku.
 Jednocześnie zmienia go tylko jeden wątek. Repozytorium jest publiczne, więc nie wpisuj tu haseł ani prywatnych danych.
 
-Ostatnia aktualizacja: 2027-01-02, wersja kodu `ca1bab2`.
+Ostatnia aktualizacja: 2027-01-02, kod strony sprawdzony w wersji `ca1bab2`.
 
 ## Etapy
 
 - [x] 1. Poznanie strony
-- [ ] 2. Audyt: A kod i bezpieczeństwo, B obliczenia i źródła, C telefon i dostępność, D SEO i treść
-- [ ] 3. Naprawy od P0 w dół
+- [x] 2. Audyt: A kod i bezpieczeństwo, B obliczenia i źródła, C telefon i dostępność, D SEO i treść
+- [ ] 3. Naprawy od P0 w dół (w toku)
 - [ ] 4. Rozwój, gdy nie ma P0 i P1
 
 ## Gałęzie i publikacja
@@ -62,38 +62,300 @@ Czego nie sprawdzono: żywej strony i prawdziwych obrazów, bo środowisko pracy
 - Styl „spokojnej galerii” z `docs/DESIGN.md`.
 - Adresy tapet i przekierowania. Nie zmieniaj slugów i nie usuwaj tapet, także wycofanych.
 - Pola `width`, `height`, `downloads`, `color` tworzy skrypt. Nie edytuj ich ręcznie.
+- Wzory PPI, DPI druku, kontrastu i kalendarza. Audyt B przeliczył je drugim sposobem i są dobre.
+- Sitemapa, tytuły, opisy i dane strukturalne. Audyt D nie znalazł w nich błędów technicznych.
 - Kod reklam pomija testy i localhost (`src/layouts/Base.astro`). Zostaw tę ochronę.
 
 ## Zadania
 
-P0: strona nie działa lub szkodzi. P1: poważny błąd. P2: zauważalny problem. P3: drobiazg.
-Wyniki audytów A–D dopisujemy tutaj, każdy z dowodem i sposobem odtworzenia.
+P0: strona nie działa lub szkodzi. P1: poważny błąd albo zła rada. P2: zauważalny problem. P3: drobiazg.
+
+Litera w numerze to audyt: A kod, B obliczenia, C telefon i dostępność, D SEO. Numery P-01 do P-04 pochodzą z etapu 1. Dwa numery przy jednym zadaniu oznaczają połączone powtórki.
+Audyt C nie miał numerów, więc dostał je tutaj w kolejności z raportu. Pełne raporty leżą w plikach projektu, w folderach `audyt/` i `audyt-c/`.
+Zadania odtworzono na lokalnym buildzie, z obrazami testowymi.
+
+Każda naprawa kodu dostaje test. Zaznacz `[x]` i dopisz numer PR dopiero po scaleniu.
+
+### W toku
+
+- [ ] **B-01 (P1). Wyszukiwarka monitora prowadzi do nieistniejących stron.** Gałąź `claude/project-thread-14o0om`.
+  - Pliki: `src/lib/monitor-ppi-math.ts`, `test/monitor-ppi-math.test.mjs`, nowy test linków.
+  - Odtworzenie: `/tools/monitor-resolution-finder/`, wpisz 7680×1440, 5760×1080 albo 2048×2732, kliknij „Browse…”. Wynik: 404.
+- [ ] **B-03 (P1). Dwa różne pasy Depth Effect.** Narzędzie pokazuje 21–26% od góry, a poradniki, `/iphone/`, `llms.txt` i dane strukturalne 30–36%.
+  - Pliki: `src/pages/tools/depth-effect-crop-checker.astro`, `src/pages/iphone.astro`, `src/pages/llms.txt.ts` oraz poradniki `iphone-android-lock-screen-depth-effect-framing-guide.md`, `iphone-16-17-pro-lock-screen-depth-effect-guide.md`, `ios-26-liquid-glass-spatial-lock-screen-wallpapers.md`.
+  - Naprawa: wszędzie 21–26% z dopiskiem, że to wskazówka. Apple nie podaje oficjalnej wartości.
+- [ ] **B-04 (P1). Zły rozmiar iPhone 17.** Poradnik podaje 6,1" i 1179×2556, a [Apple](https://www.apple.com/mt/iphone-17/specs/) 6,3" i 1206×2622. Robione razem z B-03.
+  - Pliki: `iphone-16-17-pro-lock-screen-depth-effect-guide.md:85-86`.
 
 ### P0
 
-Brak znalezionych na etapie 1.
+Brak.
 
 ### P1
 
-- [ ] **Testy nie uruchamiają się dla PR do `rozwoj`.** Dowód: `.github/workflows/ci.yml` i `lighthouse.yml` mają `branches: [main]` dla `push` i `pull_request`. Skutek: błąd może wejść do `rozwoj` bez ostrzeżenia. Naprawa: dodać `rozwoj`. Nie dodawać go do `indexnow.yml`.
+- [ ] **P-01. Testy nie uruchamiają się dla PR do `rozwoj`.**
+  - Pliki: `.github/workflows/ci.yml`, `.github/workflows/lighthouse.yml`.
+  - Dowód: oba mają `branches: [main]`.
+  - Naprawa: dodać `rozwoj`. Nie dodawać go do `indexnow.yml`.
+- [ ] **A1. Przycisk „+” (folder) na `/saved/` usuwa tapetę.**
+  - Pliki: `src/pages/saved.astro:203`, `src/styles/partials/gallery.css:225`.
+  - Odtworzenie: okno 1280×800, 3 zapisane tapety, kliknij „+” na karcie. Wynik: zostają 2, folder się nie otwiera. Na telefonie działa.
+  - Naprawa: odsunąć przycisk folderu od przycisku zapisu.
+- [ ] **A2. Kreator zmniejsza tekst do kropki przy 8 lub więcej liniach.**
+  - Pliki: `src/scripts/maker-renderer.ts:318`.
+  - Odtworzenie: `/create/`, 1920×1080, 8 krótkich linii, pobierz. Wynik: tekst ma 11×42 px, a przy 7 liniach 190×664 px.
+  - Naprawa: dopasować tekst do wysokości.
+- [ ] **A3. „Cofnij” w kreatorze gubi zdjęcie użytkownika i późniejsze zmiany.**
+  - Pliki: `src/scripts/maker.ts:217`.
+  - Odtworzenie: `/create/`, wpisz AAA, BBB, wgraj zdjęcie, wpisz CCC, DDD, kliknij „Cofnij” i „Ponów”. Wynik: zdjęcie, CCC i DDD przepadają.
+  - Naprawa: trzymać stan `mine` w historii.
+- [ ] **B-02. Zmyślony procent oszczędności baterii.** Czeka na właściciela.
+  - Pliki: `src/lib/amoled-score.ts:40`, `src/scripts/amoled-checker.ts:123`, `src/pages/wallpaper/[slug].astro`, `src/scripts/wallpaper-page.ts`.
+  - Dowód: 88 stron tapet pokazuje „~X% OLED saved”. Kod mnoży udział czerni przez 0,6 lub 0,58 bez nazwanego źródła.
 
-### P2
+### P2: kod i narzędzia
 
-- [ ] **Stare instrukcje są sprzeczne z obecnymi zasadami.** Dowód: README opisuje `agent-worker.yml` i „Auto wallpapers”, których nie ma w `.github/workflows/`, a `.agent/rules/project.md` każe wysyłać zmiany do `main`. Naprawa: poprawić te pliki i dodać krótki `CLAUDE.md`, którego brakuje.
-- [ ] **`npm audit` zgłasza 5 podatności (2 wysokie, 3 umiarkowane).** Dowód: łańcuch `astro` → `svgo` → `css-select` → `domutils`. PR #8 ich nie usuwa, sprawdzono jego `package-lock.json`. Przypuszczenie: dotyczą głównie budowania, nie odwiedzających. Nie używać `npm audit fix --force`, bo cofa Astro do wersji 5. Ocenia audyt A.
+- [ ] **P-02. Stare instrukcje są sprzeczne z obecnymi zasadami.**
+  - Pliki: `README.md`, `.agent/rules/project.md`, nowy `CLAUDE.md`.
+  - Dowód: README opisuje `agent-worker.yml` i „Auto wallpapers”, których nie ma, a zasady każą wysyłać zmiany do `main`.
+- [ ] **A4. Worker nie startuje lokalnie w aktualnym Wranglerze.**
+  - Pliki: `worker/index.js:11`, `test/hit-worker.test.mjs:3`, `package.json`, `package-lock.json`.
+  - Odtworzenie: `wrangler dev` 4.177.0. Wynik: „Incorrect type for map entry 'UPSERT_HIT_SQL'”. Ostatnia publikacja się udała, więc to nie dowód awarii na żywo.
+  - Naprawa: przenieść SQL do osobnego pliku, przypiąć Wranglera, dodać test startu.
+- [ ] **A5. Przywrócenie kopii zapisanych tapet gubi wszystko ponad 200 pozycji.**
+  - Pliki: `src/lib/saved-utils.ts:7,62-64`, `test/saved-search-hardening.test.mjs:41-45`.
+  - Odtworzenie: 300 zapisanych, eksport, wyczyszczenie, import. Wynik: 200, bez ostrzeżenia.
+  - Naprawa: limit co najmniej równy katalogowi i komunikat. Obecny test pilnuje liczby 200, więc zmianę testu uzasadnić w PR.
+- [ ] **A6. Kopii większej niż 100 KB nie da się przywrócić.** Razem z A5.
+  - Pliki: `src/lib/saved-utils.ts:6,42`.
+  - Odtworzenie: 5 tapet i 120 KB projektów, eksport z `/privacy/`, import. Wynik: „Saved JSON file is too large”.
+- [ ] **A7. Powrót z tapety do wyszukiwarki gubi doładowane wyniki.**
+  - Pliki: `src/scripts/search.ts:897-908`.
+  - Odtworzenie: `/search/?q=blue`, dwa razy „Show more”, otwórz kartę, „Wstecz”. Wynik: 48 kart zamiast 144.
+- [ ] **A8. Zapisana, ale wycofana tapeta nie pokazuje się na `/saved/`.**
+  - Pliki: `src/scripts/saved.ts`, `src/scripts/site-chrome.ts`.
+  - Odtworzenie: zapisz `/wallpaper/amethyst-velvet-nebula-ribbons-4k/` i wejdź na `/saved/`. Wynik: licznik 1, pusta lista.
+- [ ] **A9. Strona offline obiecuje kreator i zapisane, a one nie działają.**
+  - Pliki: `public/sw.js`, `src/pages/offline.astro:14`, `scripts/stamp-sw-version.mjs`.
+  - Odtworzenie: otwórz `/`, poczekaj na service worker, odłącz sieć, otwórz `/saved/`. Wynik: wieczne „Loading…”.
+- [ ] **A10. No-Crop Resizer nie działa po „Wstecz”.**
+  - Pliki: `src/scripts/wallpaper-resizer.ts:1877-1890`.
+  - Odtworzenie: wgraj zdjęcie, przejdź dalej, „Wstecz”. Wynik: czarny podgląd. Naprawa: nie sprzątać przy `event.persisted`.
+- [ ] **A11. Resizer odrzuca poprawne JPG z ponad 256 KB metadanych.** Razem z A10.
+  - Pliki: `src/scripts/wallpaper-resizer.ts:1035,1113`, `src/lib/wallpaper-resizer-math.ts:746`.
+  - Odtworzenie: JPG 4000×3000 z pięcioma blokami APP13 po 65 KB. Wynik: „We couldn't read this photo”.
+- [ ] **A12. Link do układu monitorów pokazuje odbiorcy inne ustawienia.**
+  - Pliki: `src/lib/tools-math.ts:1089-1095`.
+  - Odtworzenie: preset `dual-1440p-1080p`, ramka 0, PPI wyłączone, skopiuj link. Wynik: odbiorca ma ramkę 44 i włączone PPI.
+- [ ] **A13. Przeciągany monitor w „Arrange Screens” ucieka od kursora.**
+  - Pliki: `src/scripts/dual-splitter.ts:913`.
+  - Odtworzenie: przeciągnij prawy monitor o 240 px i porusz kursorem 40 razy o 0,5 px. Wynik: pozycja rośnie z 1141 do 2088.
+- [ ] **A14a. Kalendarz ucina ostatni tydzień na iPadzie.**
+  - Pliki: `src/components/CalendarMakerApp.astro:306-307`.
+  - Odtworzenie: 768×1024, DPR 2, `/calendar/#m=2027-05&ws=1`, pobierz. Brakuje „31”.
+- [ ] **A14b. Vision Board zapisuje kolorowe pola zamiast zdjęć i zgłasza sukces.**
+  - Pliki: `src/scripts/vision-board.ts:277,620`.
+  - Odtworzenie: zablokuj duże obrazy po wczytaniu miniatur i pobierz. Naprawa: przerwać z komunikatem.
+- [ ] **A15a. Kreator rozłącza litery arabskie i złożone emoji.** Po A2.
+  - Pliki: `src/scripts/maker-renderer.ts:219`.
+  - Odtworzenie: `/create/#bg=black&s=1920x1080&f=caps&t=صباح الخير`. Naprawa: rysować tekst w całości z `ctx.letterSpacing`.
+- [ ] **A15b. Tekst na trzech monitorach przechodzi przez łączenie ekranów.** Po A2.
+  - Pliki: `src/scripts/maker-renderer.ts:306`, `src/lib/studio.mjs:19,24`.
+  - Odtworzenie: kreator, 5760×1080, domyślny tekst. Wynik: x=668–2214, a łączenie jest na 1920.
 
-### P3
+### P2: telefon i szybkość
 
-- [ ] **Zależności.** PR #8 (Astro) i #9 (`setup-node`) mają zielone testy, ale są skierowane do `main`. Przenieść zmiany do `rozwoj` i sprawdzić. PR #2 (TypeScript 7) ma nieudane testy, więc na razie go nie brać.
+- [ ] **C-01. Strona tapety przesuwa się w bok po otwarciu „Colors & Dim”.**
+  - Pliki: `src/styles/wallpaper.css:155-157`.
+  - Odtworzenie: 390 px, `/wallpaper/dolomites-alpine-spire-twilight-mist-4k/`, kliknij „Colors & Dim”. Wynik: strona ma 420 px. Błąd występuje przy 384–430 px.
+  - Naprawa: `min-width:0` dla suwaka albo jeden suwak w wierszu.
+- [ ] **C-02. Kreator cytatów przeskakuje podczas ładowania.**
+  - Pliki: `src/scripts/studio-ui.mjs:26-32`, `src/pages/motivation/create.astro:55-60`, `lighthouserc.mobile.json`, `lighthouserc.desktop.json`.
+  - Odtworzenie: zmierz CLS na `/motivation/create/`. Wynik: 0,183 na komputerze, 0,200 na wolnym telefonie, próg 0,1.
+  - Naprawa: klasa i miejsce na przyciski już w HTML, adres dodać do pomiarów Lighthouse.
+- [ ] **C-03. Desk RGB Matcher przeskakuje przy 412 px.**
+  - Pliki: `src/pages/tools/desk-rgb-theme-matcher.astro:201,621-629`.
+  - Odtworzenie: 412 px, wolne łącze i procesor. Wynik: CLS 0,163. Naprawa: miejsce na etykietę także na telefonie.
+
+### P2: liczby i treść
+
+- [ ] **B-05. Screen Size Finder podaje zły rozmiar niektórych ekranów.** Czeka na właściciela.
+  - Pliki: `src/lib/tools-math.ts` (`STANDARD_GRIDS`).
+  - Dowód: Pixel 9–11 mają 1080×2424, narzędzie pokazuje 1080×2400 i „exactly this screen”. Podobnie Galaxy S22/S23 Ultra i iPad Pro 13.
+- [ ] **B-06. Rada mniejsza niż ekran użytkownika.** Po B-01.
+  - Pliki: `src/lib/monitor-ppi-math.ts`, `src/lib/seo-hubs.ts:310,1818`, `src/content/tool-copy/tools-monitor-resolution-finder.md:83`.
+  - Odtworzenie: w wyszukiwarce monitora 7680×2160 daje radę 5120×1440, a 5120×2160 radę 3840×1600. Tekst o MacBooku Pro 16 obiecuje brak powiększania, a jest 3%.
+  - Uwaga: sam wzór PPI jest dobry. Jeśli naprawa zmieniłaby wzór, a nie dobór pliku, potrzebna jest zgoda.
+- [ ] **B-07. Druk 4K: tekst obiecuje więcej niż kalkulator.**
+  - Pliki: `src/pages/tools/print-dpi-checker.astro:286`, `src/content/tool-copy/tools-print-dpi-checker.md:9,51-79`.
+  - Dowód: tekst mówi 300 DPI do A4, kalkulator w domyślnym trybie pokazuje 261. A2 ma 131 zamiast 150. Zmienić tekst, nie wzór.
+- [ ] **B-08. Ramka monitora przy MacBooku.**
+  - Pliki (poradniki): `macos-dual-monitor-span-wallpaper-fix.md:124`, `dual-monitor.md:20,177`, `match-dual-vertical-horizontal-monitor-wallpapers.md:27,131`, `5120x1440-super-ultrawide-setup-scaling-guide.md:123`.
+  - Dowód: poradnik daje 90 px, a według narzędzia ma być 140 (MacBook Pro 14) lub 124 (Air 13,6"). „Bezel calculator” jest w Multi-Monitor Cropper, nie w splitterze.
+- [ ] **B-09. Błędne procenty i wymiary w poradnikach.** Po B-08, wspólne pliki.
+  - Pliki (poradniki): `dual-vs-triple-monitor-wallpaper-setup-guide.md:21,129`, `5120x1440-super-ultrawide-setup-scaling-guide.md:21,103`, `best-wallpaper-resolution-27-inch-1440p-vs-4k-monitors.md:103`, `match-dual-vertical-horizontal-monitor-wallpapers.md:63-64`, `triple-monitor-48x9-resolutions.md:95`.
+  - Dowód: „by 200%” ma być o 100%, „by 150%” o 50%, „133%” o 33%, „12.5%” 11,1%, „11.6 inches” około 5,1. 240 Hz przez HDMI 2.0 jest niemożliwe.
+- [ ] **B-10 + D-02. Obietnice plików i rozmiarów „native”, których nie ma.**
+  - Pliki: `src/pages/devices/iphone-pro-max.astro:48,64`, `src/pages/android.astro:40,52`, `src/pages/ultrawide.astro:16`, `src/pages/llms.txt.ts:72`, `src/lib/seo-hubs.ts:1009,1192,1363,1503,1883,1898,1926,2012,2029`, poradnik `vertical-portrait-monitor-wallpapers.md:3,14`.
+  - Dowód: gotowych plików 1320×2868, 1440×3200 i 2160×3840 jest 0, 1440×3120 mają 83 z 324 pionowych tapet, a panorama 48:9 jest jedna.
+  - Naprawa: „cropped to … in your browser” i liczby z danych.
+- [ ] **D-01. Opisy obiecują więcej tapet 4K, niż jest.** Razem z B-10 + D-02.
+  - Pliki: `src/pages/ipad.astro:40`, `src/pages/mac.astro:42,54`, `src/lib/seo-hubs.ts:1803,1842,1924`, `test/ps10-hubs.test.mjs:297`.
+  - Odtworzenie: opis `/ipad/` mówi o 756 tapetach 4K, a `/4k/` ma 322. Test zawiera stary tekst, więc zmienić go razem z opisem.
+- [ ] **B-11. Kalendarz i narzędzia roku: zła treść i limit rozmiaru.** Po A14a.
+  - Pliki: `src/data/calendar-2027-months.json:56,145,180,272`, `src/components/CalendarMakerApp.astro`, `src/pages/motivation/year-progress.astro:120`, `src/pages/motivation/2027-goals.astro:153`, `src/lib/tool-list.ts:52`, `src/lib/tool-dock.ts:162`, `src/pages/llms.txt.ts:90`.
+  - Odtworzenie: „This screen” na 5120×1440 zapisuje 3840×1080. Maj 2027 ma 6 wierszy, tekst mówi 5. Tekst obiecuje „2026 or 2027”, a jest tylko 2027.
+- [ ] **B-12 + D-04. Dwa znaczenia „True Black” i kolekcje „Pure Black” bez czystej czerni.**
+  - Pliki: `src/pages/amoled.astro:81`, `src/pages/wallpaper/[slug].astro`, `src/lib/collections.ts`, dane z `src/data/amoled-scores.json`.
+  - Dowód: `amoled-silver-rim-ocean-swell-phone` ma 59% na stronie, a 0% czystej czerni. W `pure-black-amoled-essentials` 18 z 89 tapet ma poniżej 10%, a 18 nie ma pomiaru.
+  - Naprawa: pokazać „dark” i „pure #000000” osobno, a kolekcję wybierać po pomiarze. Kolekcja zmaleje do około 50, adresy zostają.
+- [ ] **B-13 + D-07. Twierdzenia bez źródła.**
+  - Pliki: `src/pages/motivation/2027-goals.astro:147`, `src/lib/collections.ts` (`calm-nature-for-focus` oraz linia 1482), poradniki `best-minimalist-wallpaper-color-palettes-eye-strain-focus.md:3,15,23,25,133,135` i `calibrate-oled-wallpapers-true-black-zero-burn-in.md:23`.
+  - Dowód: „scientifically calm”, „Studies on visual rest…” i „removes that risk” nie mają źródła. „Photography” przeczy `/about/`.
+  - Naprawa: usunąć lub złagodzić. Nie dopisywać wymyślonych źródeł.
+- [ ] **B-14. Błędne lub stare porady techniczne.** Po B-03 i B-09, wspólne pliki.
+  - Pliki (poradniki): `powerpoint-google-slides-background.md:64`, `webp-vs-avif-vs-png-4k-wallpapers.md:91,98,105`, `iphone-android-lock-screen-depth-effect-framing-guide.md:110`, `match-dual-vertical-horizontal-monitor-wallpapers.md:18,98`.
+  - Dowód: „lower its transparency” zasłoni zdjęcie, AVIF działa [od Androida 12](https://developer.android.com/media/platform/supported-formats), nie 14, a cropper nie dopasowuje PPI.
+- [ ] **B-15. Opis narzędzia inny niż działanie.** Po C-03.
+  - Pliki: `src/pages/tools/desk-rgb-theme-matcher.astro:53`, `src/content/tool-copy/tools-multi-monitor-cropper.md:13`.
+  - Dowód: „every portrait wallpaper is scored”, a kod bierze 90. Cropper nie ma układu iPhone + 2560×1440.
+- [ ] **D-03. Kolekcja nordycka pokazuje Saharę i rafę koralową.**
+  - Pliki: `src/lib/collections.ts` (`nordic-nature`, `nordic-minimalist-calm`).
+  - Odtworzenie: otwórz `/collections/nordic-nature/`. Tylko 96 z 377 tapet ma północny temat.
+  - Naprawa: zawęzić reguły, adresy zostają.
+- [ ] **D-05. Dziewięć stron telefonu ma te same pierwsze 24 tapety.** Wpływ na Google to przypuszczenie. Po D-06 i B-10.
+  - Pliki: `src/pages/phone/`, `src/pages/iphone.astro`, `src/pages/android.astro`, `src/pages/resolution/`, `src/lib/ps10-desktop-peers.ts`.
+  - Odtworzenie: porównaj początek `/phone/`, `/iphone/` i `/android/`.
+  - Naprawa: inna, uzasadniona kolejność, bez zmiany adresów.
+- [ ] **D-06. Instrukcja opisuje przycisk, którego nie ma.**
+  - Pliki: `src/pages/phone/index.astro:24`, `src/pages/desktop.astro:44`.
+  - Dowód: tekst mówi „Crop to fit”, a na stronie tapety jest „More sizes” i „Fit my screen exactly”.
+
+### P3: kod i narzędzia
+
+- [ ] **P-04. Zależności.** `package.json`, `package-lock.json`, `.github/workflows/`. PR #8 i #9 są skierowane do `main`: przenieść do `rozwoj` i sprawdzić. PR #2 (TypeScript 7) ma nieudane testy, nie brać. Po A4.
+- [ ] **P-03 + A20. `npm audit`: 5 podatności (2 wysokie).** `package-lock.json`. Łańcuch `astro` → `svgo` → `css-select` → `domutils`, PR #8 ich nie usuwa. Audyt A ocenił ryzyko dla odwiedzających jako niskie, więc zeszło z P2. Czekać na Astro, nie używać `--force`.
+- [ ] **A16.** Kreator motywacyjny zostaje na „Preparing…”, gdy zmienisz tekst w trakcie eksportu (odtworzone z opóźnieniem 600 ms). `src/scripts/maker.ts:1263,1312,1508`.
+- [ ] **A17.** Podgląd ekranu blokady podmienia wgrane zdjęcie, gdy katalog wczyta się 2,5 s później. `src/scripts/lock-screen-preview.ts:781-799`.
+- [ ] **A18.** `/api/hit` przyjmuje dowolny `variant`, a każdy nowy tworzy wiersz w bazie. Naprawa: lista dozwolonych. `worker/index.js`. Po A4.
+- [ ] **A19.** Odpowiedź 404 dla `/_astro/*` ma pamięć podręczną na rok (`curl -I /_astro/missing.js` w lokalnym Wranglerze). `public/_headers`.
+- [ ] **A21.** Ręczny IndexNow pomija `/tools/wallpaper-resizer/`. `.github/workflows/indexnow.yml` (`coreToolUrls`).
+- [ ] **A22.** `/saved/` nie odświeża się po „Wstecz” ani po zmianie w drugiej karcie. `src/scripts/saved.ts`.
+- [ ] **A23.** Link do zapisanych z `%2C` zamiast przecinków nie działa. `src/scripts/saved.ts:109`.
+- [ ] **A24.** `/discover/?from=…` na stałe zmienia profil gustu. `src/scripts/discover.ts:1479-1480`.
+- [ ] **A25.** Galeria wraca do starego miejsca, choć użytkownik przewinął na górę. `src/scripts/grid.ts:912-916`.
+- [ ] **A26.** „Next” w szybkim podglądzie zapętla się, gdy tapeta jest na stronie dwa razy. `src/scripts/site-chrome.ts:705-714`.
+- [ ] **A27.** Kalendarz: po „Wstecz” ginie wgrane zdjęcie, a komunikat błędu nie znika. `src/components/CalendarMakerApp.astro:383-384,521-524`.
+- [ ] **A28.** Kreator: link gubi przyciemnienie 25% bez tekstu, link wklejony na otwartej stronie nic nie robi, a pusta szerokość daje 480. `src/scripts/maker.ts:1583`.
+- [ ] **A29.** Resizer: zły link `#bg=` zostawia „Loading wallpaper…”, a WebP z obrotem EXIF jest rozciągany. `src/scripts/wallpaper-resizer.ts:1003-1009`, `src/lib/wallpaper-resizer-math.ts:832`.
+- [ ] **A30.** Sprawdzanie druku po cichu ocenia miniaturę 640×360, gdy duży obraz się nie wczyta. `src/scripts/print-dpi-checker.ts:484`.
+- [ ] **A31.** Cztery drobiazgi: „Copied!” zostaje po dwóch kliknięciach (`src/scripts/screen-resolution.ts:66`), suwak na 0 pokazuje 50% (`src/scripts/monitor-resolution-finder.ts:540`), cropper dodaje ukrytą ramkę (`src/scripts/custom-cropper.ts:970,987`), Vision Board liczy 8 zdjęć na 6 polach (`src/scripts/vision-board.ts:417,434`).
+
+### P3: telefon i dostępność
+
+- [ ] **C-04.** Year Progress przeskakuje na komputerze 1440 px: CLS 0,092. Zarezerwować wysokość podglądu. `src/pages/motivation/year-progress.astro:107`.
+- [ ] **C-05.** Kreator cytatów, 390 px: napisy „Download PNG” i „Preview” nie są na środku przycisków. `src/pages/motivation/create.astro` i jego style.
+- [ ] **C-06.** Linki w zdaniu na dole `/tag/` mają kontrast z tekstem 1,87:1 i brak podkreślenia, potrzeba 3:1. `src/pages/tag/index.astro:82`.
+- [ ] **C-07.** Procent na próbce koloru `#9F5839` ma kontrast 4,43:1, potrzeba 4,5:1. `src/pages/tools/desk-rgb-theme-matcher.astro:751`.
+- [ ] **C-08.** Za małe cele dotyku, minimum 24 px: suwak `#dep-zoom` (16 px, `src/pages/tools/depth-effect-crop-checker.astro`) i pole `#vb-safe-zone` (13 px, `src/pages/tools/vision-board-2027.astro`).
+- [ ] **C-09.** Nazwa dla czytnika ekranu różni się od widocznego napisu (zgłasza axe): karty „More like this” (`src/components/wallpaper/SimilarStrip.astro`), `#dr-oled-led-pill` (`src/pages/tools/desk-rgb-theme-matcher.astro`), miniatury w splitterach, `/packs/`, Monitor PPI Finder, Color Palette.
+- [ ] **C-10.** `/create/` przy tekście 200% i 390 px wystaje o 166 px, a „Download wallpaper” jest ucięty. `src/components/Maker.astro:679-680`.
+
+### P3: liczby, SEO i treść
+
+- [ ] **B-16.** Ten sam MacBook 14 ma trzy proporcje: 1.54:1, 16:10 i 3:2. Zrobić jedną funkcję. `src/lib/monitor-ppi-math.ts`, `src/lib/tools-math.ts`, `src/lib/print-dpi-math.ts`.
+- [ ] **B-17.** Year Progress 31 grudnia pokazuje „100% gone · 1 days left”, ma być 99% i „1 day left”. `src/pages/motivation/year-progress.astro`.
+- [ ] **B-18.** Druk: 600×300 cm liczy się jako 508×300 bez informacji o limicie. `src/lib/print-dpi-math.ts`, `src/scripts/print-dpi-checker.ts`.
+- [ ] **B-19.** Progi AMOLED w poradnikach (≥55%, RGB ≤10) różnią się od narzędzia (≥45%, RGB ≤16). Poradniki AMOLED, wyszukać po progach. Po B-12 + D-04.
+- [ ] **B-20.** „~78 MP / 8K+” w opisie druku, a 8K to 33,2 MP. `src/content/tool-copy/tools-print-dpi-checker.md:11`. Razem z B-07.
+- [ ] **B-21.** Cztery różne zakresy ramki w jednym poradniku. `sim-racing-triple-monitor-wallpaper-setup.md`.
+- [ ] **B-22.** „500+ PPI”, a Galaxy S25/S26 Ultra ma 498. `samsung-galaxy-ultra-lock-screen-wallpaper.md:71`.
+- [ ] **B-23.** Zakres iPhone'ów pomija 16e i 17e (1170×2532). `screen-resolutions.md:12`.
+- [ ] **B-24.** 15–30 mm to przy 109 PPI 64–129 px, tekst podaje 40–90. `src/lib/splitter-pages.ts:285`.
+- [ ] **D-08.** Stare nazwy w tytułach: iPad M4 bez M5, macOS Sonoma i Sequoia, brak iPhone 18 Pro Max. `src/lib/seo-hubs.ts:1917-1943`, `src/lib/seo-mesh.ts:207`, `src/pages/devices/iphone-pro-max.astro`, poradniki `macos.md:2` i `macos-dual-monitor-span-wallpaper-fix.md:2,4,9`. Po B-08 i B-10.
+- [ ] **D-09.** Kolekcje `aerial-landscapes` i `macro-textures` mają po 2 zdania i niejasne nagłówki. `src/lib/collections.ts`. Po D-03.
+- [ ] **D-10.** 11 poradników ma tylko 3 strony linkujące, m.in. `ipad`, `google-pixel-wallpaper`, `xiaomi-hyperos-wallpaper`. Dodać po 1–2 naturalne linki. `src/lib/seo-hubs.ts` i pasujące strony urządzeń.
+- [ ] **D-11.** Opis `/about/` podaje 794 tapety, reszta strony 756. Różnica to 38 motywacyjnych, wyjaśnić ją. `src/pages/about.astro`.
+- [ ] **D-12.** Bez zmian w kodzie, tylko zasada: Google [wyłączył dodatki FAQ](https://searchengineland.com/google-to-no-longer-support-faq-rich-results-476957), więc nie dopisywać nowych FAQ tylko dla Google. Obecne zostają.
+
+### Do sprawdzenia, jeszcze nie błędy
+
+- **Kod:** Safari i częste `history.replaceState` w galerii (`src/scripts/grid.ts`), service worker pokazujący błąd 5xx mimo dobrej kopii, dwa wgrania naraz w Vision Board, ucięty JPG przyjmowany bez ostrzeżenia.
+- **Telefon:** przybliżanie strony na iPhonie przy polach poniżej 16 px, fokus zasłonięty przez paski, blokowanie procesora 180–330 ms. Potrzebny prawdziwy iPhone i osobne pomiary.
+- **Liczby:** jasność SDR w `oled-burn-in.md:30`, jakość JPEG 85% w Windows, zdanie o 1000 nitów w `4k-wallpaper-compression-avoiding-gradient-banding-hdr.md:18`, kolor Tokyo Night Storm, ramki w `sim-racing-triple-monitor-wallpaper-setup.md:17`, ekrany Galaxy Z Fold8 i iPad mini 8,5".
+- **SEO:** sześć grup podobnych poradników i stron (głębia iPhone, trzy monitory, paski na gradientach, skalowanie, 5120×1440, AMOLED) oraz mało tekstu na `/discover/`. Nie łączyć bez danych z Search Console.
+
+## Proponowana kolejność
+
+Zadania w jednej fali mają różne pliki, więc można je robić równolegle, po 2–3 naraz. Znak „+” oznacza jedną wspólną pracę. Następną falę zaczynaj po scaleniu poprzedniej.
+
+| Fala | Zadania |
+|---|---|
+| 0, w toku | B-01; B-03 + B-04 |
+| 1 | P-01 najpierw, potem A1; A2; A3 |
+| 2 | A4; A12; A5 + A6; C-01 |
+| 3 | A10 + A11; A7; C-02; D-06 |
+| 4 | B-06; B-07 + B-20; B-08; A13 |
+| 5 | B-10 + D-02 + D-01; A14a; B-09; C-03 |
+| 6 | B-11; B-12 + D-04; B-14; A8 |
+| 7 | B-13 + D-07; A15a; B-15; A9 |
+| 8 | D-03; A15b; A14b; D-05; P-02 |
+| 9 | P3, po jednym zadaniu z każdej grupy plików |
+
+B-02 i B-05 wchodzą do najbliższej fali po zgodzie właściciela. B-02 ma wspólny plik z B-12 + D-04, a B-05 z A12.
+
+Grupy, których nie wolno robić naraz:
+
+| Wspólny plik | Zadania |
+|---|---|
+| `src/scripts/maker-renderer.ts` | A2, A15a, A15b |
+| `src/scripts/maker.ts` | A3, A16, A28 |
+| `src/scripts/wallpaper-resizer.ts` | A10, A11, A29 |
+| `src/scripts/saved.ts` | A8, A22, A23 |
+| `src/scripts/site-chrome.ts` | A8, A26 |
+| `src/scripts/vision-board.ts` | A14b, A31 |
+| `src/components/CalendarMakerApp.astro` | A14a, A27, B-11 |
+| `src/lib/monitor-ppi-math.ts` | B-01, B-06, B-16 |
+| `src/lib/tools-math.ts` | A12, B-05, B-16 |
+| `src/lib/seo-hubs.ts` | B-06, B-10 + D-02, D-01, D-08, D-10 |
+| `src/lib/collections.ts` | B-12 + D-04, B-13 + D-07, D-03, D-09 |
+| `src/pages/llms.txt.ts` | B-03, B-10 + D-02, B-11 |
+| `src/pages/wallpaper/[slug].astro` | B-02, B-12 + D-04 |
+| `src/pages/tools/desk-rgb-theme-matcher.astro` | C-03, B-15, C-07, C-09 |
+| `src/pages/tools/depth-effect-crop-checker.astro` | B-03, C-08 |
+| `src/pages/motivation/year-progress.astro` | B-11, B-17, C-04 |
+| `src/pages/motivation/2027-goals.astro` | B-11, B-13 + D-07 |
+| `src/scripts/print-dpi-checker.ts` | A30, B-18 |
+| `worker/index.js`, `package.json` | A4, A18, P-03 + A20, P-04 |
 
 ## Czeka na właściciela
 
-- **PR #7 „AI agent: site improvements”**: od 19 grudnia, 44 pliki, konflikty z `main`. Propozycja: zamknąć bez scalania.
+### Decyzje, które wstrzymują publikację
+
+Zasada mówi, że `main` można publikować tylko bez otwartych błędów P0–P2, a B-02 i B-05 mają P1 i P2.
+
+- **B-02, procent oszczędności baterii.** Teraz: czerń × 0,6 na stronach tapet i × 0,58 w AMOLED Checker, bez źródła. Propozycja: usunąć procent oszczędności, zostawić udział czerni.
+- **B-05, lista rozmiarów ekranów.** Teraz: ekran jest zaokrąglany do najbliższego z listy. Propozycja: dodać 1080×2424, 1440×3088, 2064×2752, 1080×2316, 1280×2856, 1344×2992 i 1366×768.
+
+### Ustawienia i dostęp
+
+- **Ochrona gałęzi `main` w GitHubie.** Teraz jej nie ma, a Cloudflare buduje `main` osobno od testów. Propozycja: wymagać PR oraz zielonych `verify` i `lighthouse`.
+- **Limit zapytań dla `/api/hit` w Cloudflare.** Uzupełnia A18. W repozytorium nie ma śladu limitu.
+- **Dostęp do sieci.** Dodać `prettyscreens.com` i `img.prettyscreens.com` do dozwolonych adresów środowiska. Bez tego nie sprawdzimy strony po publikacji ani A4 i A19 na żywo.
+- **Google Search Console.** Eksport „Skuteczność” z 3 miesięcy, strony i zapytania. Nie wgrywać go do tego publicznego repozytorium, tylko do plików projektu.
+
+### Inne decyzje
+
+- **Podobne poradniki i kolekcje.** Propozycja: nie łączyć i nie usuwać przed danymi z Search Console.
+- **19 stron `/premium/`.** Są ukryte i mają `noindex`, ale podają cenę 4 USD i „Checkout opening soon”. Zostawić albo wyłączyć ich budowanie.
+- **Wygląd kreatora cytatów.** Ma inne ramki i przyciski niż zwykły kreator. Propozycja: ujednolicić.
+- **Pasek „Original / iPhone / Desktop…” na stronie tapety.** Na telefonie zawija się do dwóch wierszy. Propozycja: przewijać w bok.
+- **PR #7 „AI agent: site improvements”.** Od 19 grudnia, 44 pliki, konflikty z `main`. Propozycja: zamknąć bez scalania.
 - **Stare gałęzie** `ag-*`, `agent/work`, `claude/charming-bohr-umyi8x`, `polska-wersja`, `wip-sync`: usunąć czy zostawić. `polska-wersja` i `wip-sync` nie mają własnych commitów, pozostałe mają.
-- **Inne narzędzia wysyłające zmiany**: 1 stycznia commity „Studio WWW” trafiały do `main`. Jeśli nadal pracują, powinny wysyłać do `rozwoj`, inaczej gałęzie się rozjadą.
-- **Dostęp do sieci**: dopisać `prettyscreens.com` i `img.prettyscreens.com` do dozwolonych adresów środowiska. Bez tego nie sprawdzimy strony po publikacji.
-- **Stałe zgody wymagane przed zmianą**: domena, reklamy, prywatność, wydatki, `noindex`, usuwanie i zmiana adresów, wygląd strony głównej, nowe tapety.
+- **Inne narzędzia wysyłające zmiany.** 1 stycznia commity „Studio WWW” trafiały do `main`. Jeśli nadal pracują, powinny wysyłać do `rozwoj`, inaczej gałęzie się rozjadą.
+- **Stałe zgody wymagane przed zmianą:** domena, reklamy, prywatność, wydatki, `noindex`, usuwanie i zmiana adresów, wygląd strony głównej, nowe tapety, wzory.
 
 ## Dziennik
 
-- 2027-01-02: etap 1 zakończony, powstał ten plik. Kod bez zmian.
+- 2027-01-02: etap 1 zakończony, powstał ten plik. Kod bez zmian (PR #10).
+- 2027-01-02: cztery audyty zakończone, zadania wpisane z kolejnością. Naprawy rozpoczęte od B-01 oraz B-03 i B-04.
