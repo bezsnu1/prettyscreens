@@ -43,6 +43,7 @@ import {
   validateLocalImageFile,
   yieldToMain,
 } from '../lib/tool-hardening';
+import { fileSize, previewShowsWholeFile, previewUrl } from '../lib/tool-preview';
 
 interface GallerySample {
   slug: string;
@@ -52,6 +53,7 @@ interface GallerySample {
   color: string;
   width: number;
   height: number;
+  dlSize?: [number, number];
 }
 
 interface WindowWithToast extends Window {
@@ -138,6 +140,11 @@ if (root) {
   let webpQuality = 92;
 
   let currentImg: HTMLImageElement | null = null;
+  /** Pixel size of the file being cropped. The picture on screen may be its smaller preview. */
+  let currentW = 0;
+  let currentH = 0;
+  /** Set while only the preview is loaded: where the full file is, and its download once started. */
+  let fullFile: { url: string; loading?: Promise<HTMLImageElement>; failed?: boolean } | null = null;
   let currentSlug = initialSamples[0]?.slug || 'custom-wallpaper';
   let currentTitle = initialSamples[0]?.title || 'Wallpaper';
   let currentIsLocal = false;
@@ -328,17 +335,21 @@ if (root) {
   const drawCroppedImage = (
     ctx: CanvasRenderingContext2D,
     im: HTMLImageElement,
-    src: { sx: number; sy: number; sw: number; sh: number },
+    layout: CropperLayoutResult,
+    crop: { sx: number; sy: number; sw: number; sh: number },
     dx: number,
     dy: number,
     dw: number,
     dh: number,
-    isFlipped: boolean,
   ) => {
+    // Crops are in pixels of the full file, also when the smaller preview is being drawn.
+    const fx = im.naturalWidth / layout.imgW;
+    const fy = im.naturalHeight / layout.imgH;
+    const src = { sx: crop.sx * fx, sy: crop.sy * fy, sw: crop.sw * fx, sh: crop.sh * fy };
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    if (isFlipped) {
+    if (layout.flipH) {
       ctx.translate(dx + dw, dy);
       ctx.scale(-1, 1);
       ctx.drawImage(im, src.sx, src.sy, src.sw, src.sh, 0, 0, dw, dh);
@@ -354,8 +365,8 @@ if (root) {
     if (!ctx) return;
 
     const im = currentImg;
-    const imgW = im?.naturalWidth || 3840;
-    const imgH = im?.naturalHeight || 2160;
+    const imgW = currentW || 3840;
+    const imgH = currentH || 2160;
     const layout = computeMultiScreenCropLayout({
       imgW,
       imgH,
@@ -432,7 +443,10 @@ if (root) {
       ctx.clip();
 
       if (im && im.complete && im.naturalWidth > 0) {
-        drawCroppedImage(ctx, im, s.src, rx, ry, rw, rh, layout.flipH);
+        drawCroppedImage(ctx, im, layout, s.src, rx, ry, rw, rh);
+        // Zoomed in so far that the preview looks soft: swap in the full file.
+        const previewPx = (s.src.sw / layout.imgW) * im.naturalWidth;
+        if (fullFile && !fullFile.failed && rw * dpr > previewPx * 1.5) loadFullImage().catch(() => {});
       } else {
         ctx.fillStyle = '#1b202b';
         ctx.fillRect(rx, ry, rw, rh);
@@ -606,7 +620,7 @@ if (root) {
     try {
       const ctx = off.getContext('2d');
       if (!ctx) throw new Error('Canvas 2D unavailable');
-      drawCroppedImage(ctx, sourceImg, s.src, 0, 0, s.width, s.height, layout.flipH);
+      drawCroppedImage(ctx, sourceImg, layout, s.src, 0, 0, s.width, s.height);
       const blob = await canvasToBlob(off, fmt, qualityPct);
       const filename = buildScreenExportFilename(
         sanitizeDownloadFilename(slug, 'wallpaper'),
@@ -622,6 +636,39 @@ if (root) {
     }
   };
 
+  /** The picture at full size. Downloads it when only the preview has been loaded so far. */
+  const loadFullImage = (forExport = false): Promise<HTMLImageElement> => {
+    const file = fullFile;
+    if (!file) return Promise.resolve(currentImg!);
+    if (forExport) setStatus('Loading the full-size wallpaper…');
+    file.loading ??= new Promise<HTMLImageElement>((resolve, reject) => {
+      const im = new Image();
+      const fail = () => {
+        window.clearTimeout(timer);
+        im.onload = im.onerror = null;
+        im.src = '';
+        file.loading = undefined;
+        file.failed = true;
+        reject(new Error('the full-size wallpaper did not load. Check your connection and try again.'));
+      };
+      const timer = window.setTimeout(fail, 120_000);
+      im.crossOrigin = 'anonymous';
+      im.onerror = fail;
+      im.onload = () => {
+        if (!validateDecodedImageDimensions(im.naturalWidth, im.naturalHeight).ok) return fail();
+        window.clearTimeout(timer);
+        if (fullFile === file) {
+          fullFile = null;
+          currentImg = im;
+          renderCanvas();
+        }
+        resolve(im);
+      };
+      im.src = file.url;
+    });
+    return file.loading;
+  };
+
   const setExportBusy = (busy: boolean) => {
     exporting = busy;
     syncExportButtons();
@@ -629,9 +676,8 @@ if (root) {
 
   const exportSingleScreen = async (screenIndex: number) => {
     if (exporting) return;
-    const sourceImg = currentImg;
     const layout = lastLayout;
-    if (!sourceImg || !sourceImg.complete || !sourceImg.naturalWidth || !layout) {
+    if (!currentImg || !currentImg.complete || !currentImg.naturalWidth || !layout) {
       setStatus('Load a wallpaper or drop a local photo before exporting.');
       return;
     }
@@ -639,9 +685,10 @@ if (root) {
     const qualityPct = webpQuality;
     const slug = currentSlug;
     setExportBusy(true);
-    setStatus(`Rendering screen ${screenIndex + 1} (${fmt.toUpperCase()})…`);
-    await yieldToMain();
     try {
+      const sourceImg = await loadFullImage(true);
+      setStatus(`Rendering screen ${screenIndex + 1} (${fmt.toUpperCase()})…`);
+      await yieldToMain();
       const { blob, filename } = await renderScreenToBlob(sourceImg, layout, screenIndex, fmt, qualityPct, slug);
       triggerSafeBlobDownload(blob, filename);
       trackHit('tool-custom-cropper', 'download', `single-${fmt}`);
@@ -655,9 +702,8 @@ if (root) {
 
   const exportAllZip = async () => {
     if (exporting) return;
-    const sourceImg = currentImg;
     const layout = lastLayout;
-    if (!sourceImg || !sourceImg.complete || !sourceImg.naturalWidth || !layout) {
+    if (!currentImg || !currentImg.complete || !currentImg.naturalWidth || !layout) {
       setStatus('Load a wallpaper or drop a local photo before exporting.');
       return;
     }
@@ -665,9 +711,10 @@ if (root) {
     const qualityPct = webpQuality;
     const slug = currentSlug;
     setExportBusy(true);
-    setStatus(`Packing ${layout.screens.length} exact screen files into ZIP…`);
-    await yieldToMain();
     try {
+      const sourceImg = await loadFullImage(true);
+      setStatus(`Packing ${layout.screens.length} exact screen files into ZIP…`);
+      await yieldToMain();
       const entries: { name: string; data: Uint8Array }[] = [];
       const fileNames: string[] = [];
       for (const s of layout.screens) {
@@ -693,9 +740,8 @@ if (root) {
 
   const exportWideSpan = async () => {
     if (exporting) return;
-    const sourceImg = currentImg;
     const layout = lastLayout;
-    if (!sourceImg || !sourceImg.complete || !sourceImg.naturalWidth || !layout) {
+    if (!currentImg || !currentImg.complete || !currentImg.naturalWidth || !layout) {
       setStatus('Load a wallpaper or drop a local photo before exporting.');
       return;
     }
@@ -704,12 +750,13 @@ if (root) {
     const slug = currentSlug;
     const safeSpan = computeSafeSpanCanvasSize(layout.spanExport.width, layout.spanExport.height);
     setExportBusy(true);
-    setStatus(`Rendering single wide span ${safeSpan.width}×${safeSpan.height} (${fmt.toUpperCase()})…`);
-    await yieldToMain();
     const off = document.createElement('canvas');
     off.width = safeSpan.width;
     off.height = safeSpan.height;
     try {
+      const sourceImg = await loadFullImage(true);
+      setStatus(`Rendering single wide span ${safeSpan.width}×${safeSpan.height} (${fmt.toUpperCase()})…`);
+      await yieldToMain();
       const ctx = off.getContext('2d');
       if (!ctx) throw new Error('Canvas 2D unavailable');
       ctx.fillStyle = '#000000';
@@ -718,12 +765,12 @@ if (root) {
         drawCroppedImage(
           ctx,
           sourceImg,
+          layout,
           s.src,
           Math.round(s.spanDest.x * safeSpan.scale),
           Math.round(s.spanDest.y * safeSpan.scale),
           Math.max(1, Math.round(s.spanDest.w * safeSpan.scale)),
           Math.max(1, Math.round(s.spanDest.h * safeSpan.scale)),
-          layout.flipH,
         );
       }
       const blob = await canvasToBlob(off, fmt, qualityPct);
@@ -772,6 +819,7 @@ if (root) {
     fallbackUrl?: string,
     isLocal = false,
     isFallbackAttempt = false,
+    preview?: { fullUrl: string; width: number; height: number },
   ) => {
     const safeSrc = sanitizeSafeUrl(srcUrl, { allowBlob: isLocal });
     if (!safeSrc) {
@@ -805,6 +853,9 @@ if (root) {
         urlManager.revokeSlot('upload');
       }
       currentImg = im;
+      currentW = preview?.width ?? im.naturalWidth;
+      currentH = preview?.height ?? im.naturalHeight;
+      fullFile = preview ? { url: preview.fullUrl } : null;
       currentIsLocal = isLocal;
       setToolWallpaper(isLocal ? undefined : slug, im.naturalHeight > im.naturalWidth);
       currentSlug = slug;
@@ -823,7 +874,9 @@ if (root) {
       if (pendingImg === im) pendingImg = null;
       if (isLocal) urlManager.discard(safeSrc, 'upload');
       if (seq !== loadSeq) return;
-      if (fallbackUrl && fallbackUrl !== srcUrl) {
+      if (preview) {
+        loadImageSource(preview.fullUrl, slug, title, fallbackUrl, isLocal);
+      } else if (fallbackUrl && fallbackUrl !== srcUrl) {
         loadImageSource(fallbackUrl, slug, title, undefined, isLocal, true);
       } else {
         syncGalleryPressed(currentIsLocal ? '' : currentSlug);
@@ -832,6 +885,16 @@ if (root) {
       }
     };
     im.src = safeSrc;
+  };
+
+  // Arranging screens only needs the small preview. The full file is fetched for the export.
+  const loadGalleryItem = (item: Omit<GallerySample, 'color'>) => {
+    const fullUrl = sanitizeSafeUrl(item.full);
+    if (fullUrl && previewShowsWholeFile(item)) {
+      loadImageSource(previewUrl(item.thumb), item.slug, item.title, item.thumb, false, false, { fullUrl, ...fileSize(item) });
+    } else {
+      loadImageSource(item.full, item.slug, item.title, item.thumb);
+    }
   };
 
   const handleLocalFile = (file: File) => {
@@ -1084,6 +1147,16 @@ if (root) {
   const initialPickerLabel =
     pickerCountEl?.textContent?.trim() ||
     `Showing ${initialSamples.length} curated picks — type to search all gallery wallpapers`;
+  const toSample = (w: SearchIndexItem): GallerySample => ({
+    slug: w.slug,
+    title: w.title,
+    thumb: w.thumb,
+    full: w.dl ? `${imageBase}/wallpapers/${w.slug}/${w.dl}` : w.thumb,
+    color: w.color,
+    width: w.width,
+    height: w.height,
+    dlSize: w.dlSize,
+  });
   const renderPickerCards = (items: GallerySample[], totalLabel: string) => {
     if (!pickerGrid) return;
     pickerGrid.innerHTML = '';
@@ -1102,7 +1175,7 @@ if (root) {
       btn.addEventListener('click', () => {
         for (const el of pickerGrid.querySelectorAll('.vb-pick')) el.setAttribute('aria-pressed', 'false');
         btn.setAttribute('aria-pressed', 'true');
-        loadImageSource(item.full, item.slug, item.title, item.thumb);
+        loadGalleryItem(item);
       });
       pickerGrid.appendChild(btn);
     }
@@ -1143,15 +1216,7 @@ if (root) {
       return tokens.every((t) => hay.includes(t));
     });
 
-    const mapped: GallerySample[] = matched.slice(0, 24).map((w) => ({
-      slug: w.slug,
-      title: w.title,
-      thumb: w.thumb,
-      full: w.dl ? `${imageBase}/wallpapers/${w.slug}/${w.dl}` : w.thumb,
-      color: w.color,
-      width: w.width,
-      height: w.height,
-    }));
+    const mapped: GallerySample[] = matched.slice(0, 24).map(toSample);
     renderPickerCards(mapped, `Showing ${mapped.length} of ${matched.length} matching gallery wallpapers`);
   };
 
@@ -1224,27 +1289,21 @@ if (root) {
     if (slugParam) {
       const direct = initialSamples.find((s) => s.slug === slugParam);
       if (direct) {
-        loadImageSource(direct.full, direct.slug, direct.title, direct.thumb, false);
+        loadGalleryItem(direct);
         return;
       }
       await ensureCatalogLoaded();
       if (loadSeq !== 0) return;
       const catalogMatch = fullCatalog?.find((w) => w.slug === slugParam);
       if (catalogMatch) {
-        loadImageSource(
-          catalogMatch.dl ? `${imageBase}/wallpapers/${catalogMatch.slug}/${catalogMatch.dl}` : catalogMatch.thumb,
-          catalogMatch.slug,
-          catalogMatch.title,
-          catalogMatch.thumb,
-          false,
-        );
+        loadGalleryItem(toSample(catalogMatch));
         return;
       }
     }
 
     if (loadSeq !== 0) return;
     if (initialSamples[0]) {
-      loadImageSource(initialSamples[0].full, initialSamples[0].slug, initialSamples[0].title, initialSamples[0].thumb, false);
+      loadGalleryItem(initialSamples[0]);
     } else {
       renderCanvas();
     }

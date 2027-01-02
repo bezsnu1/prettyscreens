@@ -6,6 +6,7 @@ import ToolsSwitcher from '../../components/ToolsSwitcher.astro';
 import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
 import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
 import { SITE } from '../../site.config.mjs';
+import { sampleSizes } from '../../lib/tool-preview';
 import { buildWebApplicationJsonLd, getToolCrossLinks } from '../../lib/seo-mesh';
 import { CROPPER_PRESETS, computeMultiScreenCropLayout, computePresetSchematicBoxes } from '../../lib/custom-cropper-math';
 import { getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
@@ -52,8 +53,7 @@ const gallerySamples = curated.map((w) => ({
   thumb: img(w.data.thumb),
   full: largestFile(w),
   color: w.data.color,
-  width: w.data.width,
-  height: w.data.height,
+  ...sampleSizes(w.data),
 }));
 
 // Use the same first desk and photo as the interactive preview.

@@ -59,7 +59,7 @@ test('evaluatePrintSize computes exact DPI, crop loss, viewing distance, and pix
   assert.equal(a3Cover.passes300, false);
   assert.ok(a3Cover.cropLossPct > 15, '16:9 borderless on ISO A3 must report side crop loss');
   assert.equal(a3Cover.heavyCrop, true);
-  assert.equal(a3Fit.cropLossPct, 0, 'White Mat Fit preserves 100% of image with 0% crop');
+  assert.equal(a3Fit.cropLossPct, 0, 'White border preserves 100% of image with 0% crop');
   assert.ok(a3Fit.effectiveDpi > a3Cover.effectiveDpi, 'Fit mode preserves higher effective DPI on mismatched ratio');
 
   // 4K on giant 36x24" poster -> below 150 DPI (~90 DPI), while 8K (7680x4320) hits ~180 DPI (passes 150!)
@@ -97,7 +97,8 @@ test('computeMaxPrintSummary and evaluateAllPrintSizes handle 4K, 8K, 32:9 Panor
   assert.doesNotMatch(sum4k.tierSummary, /\bA4\b.*300 DPI|8×10.*300 DPI|\bA2\b.*150\+ DPI/);
   assert.match(sum4k.tierSummary, /Fill page/);
   const sum4kFit = computeMaxPrintSummary(3840, 2160, { fitMode: 'fit' });
-  assert.match(sum4kFit.tierSummary, /White Mat Fit/);
+  assert.match(sum4kFit.tierSummary, /White border/);
+  assert.match(sum4k.tierSummary, /Switch to White border/, 'the tip names the button as it is labelled');
 
   const sum8k = computeMaxPrintSummary(7680, 4320);
   assert.equal(sum8k.resolutionTier, '8k-plus');

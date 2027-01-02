@@ -20,6 +20,7 @@ import {
   validateDecodedImageDimensions,
   validateLocalImageFile,
 } from '../lib/tool-hardening';
+import { fileSize, previewShowsWholeFile, previewUrl } from '../lib/tool-preview';
 
 interface GallerySample {
   slug: string;
@@ -29,6 +30,7 @@ interface GallerySample {
   color: string;
   width: number;
   height: number;
+  dlSize?: [number, number];
 }
 
 const root = document.getElementById('print-dpi-app');
@@ -425,12 +427,32 @@ if (root) {
 
   const scheduler = createRafScheduler(renderAll);
 
+  const useSource = (
+    im: HTMLImageElement | null,
+    file: { width: number; height: number },
+    slug: string,
+    title: string,
+    localFile: boolean,
+  ) => {
+    currentImg = im;
+    imgW = file.width;
+    imgH = file.height;
+    currentSlug = localFile ? '' : slug;
+    currentTitle = title;
+    isLocalUpload = localFile;
+    isCustomDimensionsOnly = false;
+    if (widthInEl) widthInEl.value = String(imgW);
+    if (heightInEl) heightInEl.value = String(imgH);
+    setPixelValidity();
+  };
+
   const loadImageSource = (
     srcUrl: string,
     slug: string,
     title: string,
     fallbackUrl?: string,
     localFile = false,
+    file?: { width: number; height: number },
   ) => {
     const safeSrc = sanitizeSafeUrl(srcUrl, { allowBlob: localFile });
     if (!safeSrc) {
@@ -458,19 +480,10 @@ if (root) {
         setStatus(dimCheck.reason);
         return;
       }
-      currentImg = im;
-      imgW = im.naturalWidth;
-      imgH = im.naturalHeight;
-      currentSlug = localFile ? '' : slug;
-      currentTitle = title;
-      isLocalUpload = localFile;
-      isCustomDimensionsOnly = false;
+      useSource(im, file ?? { width: im.naturalWidth, height: im.naturalHeight }, slug, title, localFile);
       if (localFile) urlManager.commit(safeSrc, 'upload');
       else urlManager.revokeSlot('upload');
       syncPickerPressed();
-      if (widthInEl) widthInEl.value = String(imgW);
-      if (heightInEl) heightInEl.value = String(imgH);
-      setPixelValidity();
       setStatus('100% browser calculation · Click any poster card below to preview exact crop and DPI.');
       scheduler.schedule();
     };
@@ -481,14 +494,32 @@ if (root) {
         return;
       }
       if (fallbackUrl && fallbackUrl !== srcUrl) {
-        loadImageSource(fallbackUrl, slug, title, undefined, localFile);
+        loadImageSource(fallbackUrl, slug, title, undefined, localFile, file);
       } else {
         if (localFile) urlManager.discard(safeSrc, 'upload');
+        if (file) useSource(null, file, slug, title, false);
         syncPickerPressed();
-        setStatus('Could not load that image — pick another wallpaper or enter custom pixel dimensions.');
+        if (file) scheduler.schedule();
+        setStatus(
+          file
+            ? 'The picture did not load, but the sizes and DPI here are right for this wallpaper.'
+            : 'Could not load that image — pick another wallpaper or enter custom pixel dimensions.',
+        );
       }
     };
     im.src = safeSrc;
+  };
+
+  // Print sizes depend only on the pixel size of the download, which the gallery already knows.
+  // So the numbers show at once, and the small preview is enough for the 920 px wall picture.
+  const loadGalleryItem = (item: Omit<GallerySample, 'color'>) => {
+    const file = fileSize(item);
+    if (!currentImg) {
+      useSource(null, file, item.slug, item.title, false);
+      renderAll();
+    }
+    const src = previewShowsWholeFile(item) ? previewUrl(item.thumb) : item.full;
+    loadImageSource(src, item.slug, item.title, item.thumb, false, file);
   };
 
   const handleLocalFile = (file: File) => {
@@ -604,6 +635,16 @@ if (root) {
   });
 
   // Gallery picker with lazy /search-index.json
+  const toSample = (w: SearchIndexItem): GallerySample => ({
+    slug: w.slug,
+    title: w.title,
+    thumb: w.thumb,
+    full: w.dl ? `${imageBase}/wallpapers/${w.slug}/${w.dl}` : w.thumb,
+    color: w.color,
+    width: w.width,
+    height: w.height,
+    dlSize: w.dlSize,
+  });
   const renderPickerCards = (items: GallerySample[], totalLabel: string) => {
     if (!pickerGrid) return;
     pickerGrid.innerHTML = '';
@@ -622,7 +663,7 @@ if (root) {
       btn.addEventListener('click', () => {
         for (const el of pickerGrid.querySelectorAll('.vb-pick')) el.setAttribute('aria-pressed', 'false');
         btn.setAttribute('aria-pressed', 'true');
-        loadImageSource(item.full, item.slug, item.title, item.thumb, false);
+        loadGalleryItem(item);
       });
       pickerGrid.appendChild(btn);
     }
@@ -659,15 +700,7 @@ if (root) {
       const hay = `${w.slug} ${w.title} ${w.category} ${(w.tags || []).join(' ')}`.toLowerCase();
       return tokens.every((t) => hay.includes(t));
     });
-    const mapped: GallerySample[] = matched.slice(0, 24).map((w) => ({
-      slug: w.slug,
-      title: w.title,
-      thumb: w.thumb,
-      full: w.dl ? `${imageBase}/wallpapers/${w.slug}/${w.dl}` : w.thumb,
-      color: w.color,
-      width: w.width,
-      height: w.height,
-    }));
+    const mapped: GallerySample[] = matched.slice(0, 24).map(toSample);
     renderPickerCards(mapped, `Showing ${mapped.length} of ${matched.length} matching gallery wallpapers`);
   };
 
@@ -714,27 +747,21 @@ if (root) {
     if (slugParam) {
       const direct = initialSamples.find((s) => s.slug === slugParam);
       if (direct) {
-        loadImageSource(direct.full, direct.slug, direct.title, direct.thumb, false);
+        loadGalleryItem(direct);
         return;
       }
       await ensureCatalogLoaded();
       if (loadSeq !== 0 || isCustomDimensionsOnly) return;
       const catalogMatch = fullCatalog?.find((w) => w.slug === slugParam);
       if (catalogMatch) {
-        loadImageSource(
-          catalogMatch.dl ? `${imageBase}/wallpapers/${catalogMatch.slug}/${catalogMatch.dl}` : catalogMatch.thumb,
-          catalogMatch.slug,
-          catalogMatch.title,
-          catalogMatch.thumb,
-          false,
-        );
+        loadGalleryItem(toSample(catalogMatch));
         return;
       }
     }
 
     if (loadSeq !== 0 || isCustomDimensionsOnly) return;
     if (initialSamples[0]) {
-      loadImageSource(initialSamples[0].full, initialSamples[0].slug, initialSamples[0].title, initialSamples[0].thumb, false);
+      loadGalleryItem(initialSamples[0]);
     } else {
       renderAll();
     }

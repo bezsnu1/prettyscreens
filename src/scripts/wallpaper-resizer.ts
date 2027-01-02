@@ -42,6 +42,7 @@ import {
   triggerSafeBlobDownload,
   yieldToMain,
 } from '../lib/tool-hardening.ts';
+import { fileSize, previewShowsWholeFile, previewUrl } from '../lib/tool-preview.ts';
 import { buildZipParts, formatAspectRatio } from '../lib/tools-math.ts';
 import { fetchSearchIndex, trackHit } from './shared.ts';
 import { setToolWallpaper } from './tool-wallpaper.ts';
@@ -54,6 +55,8 @@ interface CatalogSample {
   color: string;
   width: number;
   height: number;
+  /** The preview image has the same shape as the file, so it can stand in for it on screen. */
+  previewOk: boolean;
 }
 
 interface ActiveSource {
@@ -1084,7 +1087,15 @@ function initWallpaperResizer(): void {
   }
 
   async function loadCatalogEntry(
-    entry: { slug: string; title: string; url: string; kind: 'sample' | 'catalog'; usedPreviewFallback?: boolean },
+    entry: {
+      slug: string;
+      title: string;
+      url: string;
+      kind: 'sample' | 'catalog';
+      usedPreviewFallback?: boolean;
+      /** Small picture to work with. The file at `url`, `width` × `height` px, is then fetched for the export. */
+      preview?: { url: string; width: number; height: number };
+    },
     isStartupBg = false,
     isInitialDefaultSample = false,
   ): Promise<void> {
@@ -1107,7 +1118,15 @@ function initWallpaperResizer(): void {
       let closeDrawable: () => void;
 
       try {
-        blob = await fetchCatalogImageAsBlob(entry.url, signal);
+        let preview = entry.preview;
+        if (preview) {
+          blob = await fetchCatalogImageAsBlob(preview.url, signal).catch((err) => {
+            if (err instanceof DOMException && err.name === 'AbortError') throw err;
+            return null;
+          });
+          if (!blob) preview = undefined;
+        }
+        blob ??= await fetchCatalogImageAsBlob(entry.url, signal);
         if (myRev !== revision) return;
         const header = await inspectImageBlobHeader(blob);
         if (header.ok) {
@@ -1127,6 +1146,11 @@ function initWallpaperResizer(): void {
           );
           drawable = dec.drawable;
           closeDrawable = dec.close;
+          if (preview) {
+            orientedW = preview.width;
+            orientedH = preview.height;
+            blob = null;
+          }
         } else {
           // Fallback for catalog images (e.g. AVIF preview fallback) via CORS Image element
           const im = await loadCorsImageElement(entry.url, signal);
@@ -1194,6 +1218,14 @@ function initWallpaperResizer(): void {
     }
   }
 
+  const sampleEntry = (s: CatalogSample, kind: 'sample' | 'catalog') => ({
+    slug: s.slug,
+    title: s.title,
+    url: s.full,
+    kind,
+    preview: s.previewOk ? { url: previewUrl(s.thumb), width: s.width, height: s.height } : undefined,
+  });
+
   async function resolveAndLoadBgSlug(rawSlug: string): Promise<void> {
     const slug = sanitizeSlugParam(rawSlug);
     if (!slug) {
@@ -1204,7 +1236,7 @@ function initWallpaperResizer(): void {
     const matchedSample = samples.find((s) => s.slug === slug);
     if (matchedSample) {
       await loadCatalogEntry(
-        { slug: matchedSample.slug, title: matchedSample.title, url: matchedSample.full, kind: 'catalog' },
+        sampleEntry(matchedSample, 'catalog'),
         true,
       );
       return;
@@ -1234,6 +1266,10 @@ function initWallpaperResizer(): void {
           url: resolved.full,
           kind: 'catalog',
           usedPreviewFallback,
+          preview:
+            matchedItem?.dl && previewShowsWholeFile(matchedItem)
+              ? { url: previewUrl(resolved.thumb), ...fileSize(matchedItem) }
+              : undefined,
         },
         true,
       );
@@ -1264,6 +1300,24 @@ function initWallpaperResizer(): void {
     });
     if (!budget.ok) {
       throw new Error('MEMORY_OUTPUT');
+    }
+
+    if (!src.blob && src.url && isTrustedCatalogImageUrl(src.url)) {
+      setStatus('Loading the full-size photo…');
+      const ctrl = new AbortController();
+      const timer = window.setTimeout(() => ctrl.abort(), 120_000);
+      try {
+        const blob = await fetchCatalogImageAsBlob(src.url, ctrl.signal);
+        const header = await inspectImageBlobHeader(blob);
+        if (header.ok) {
+          src.blob = blob;
+          src.orientation = header.orientation;
+        }
+      } catch {
+        throw new Error('CATALOG_NETWORK');
+      } finally {
+        window.clearTimeout(timer);
+      }
     }
 
     if (src.blob) {
@@ -1358,7 +1412,9 @@ function initWallpaperResizer(): void {
       setStatus('Download started.');
     } catch (err) {
       const code = err instanceof Error ? err.message : '';
-      if (code === 'MEMORY_SOURCE') {
+      if (code === 'CATALOG_NETWORK') {
+        setSourceAlert('We couldn’t load the full-size photo. Check your connection and try again.');
+      } else if (code === 'MEMORY_SOURCE') {
         setSourceAlert('This browser can’t open a photo this large. Choose a smaller copy.');
       } else if (code === 'MEMORY_OUTPUT') {
         setSourceAlert('This browser couldn’t render that size. Try a smaller screen size.');
@@ -1462,7 +1518,9 @@ function initWallpaperResizer(): void {
       setStatus('Download started.');
     } catch (err) {
       const code = err instanceof Error ? err.message : '';
-      if (code === 'ZIP_BUDGET') {
+      if (code === 'CATALOG_NETWORK') {
+        setSourceAlert('We couldn’t load the full-size photo. Check your connection and try again.');
+      } else if (code === 'ZIP_BUDGET') {
         setSourceAlert('We couldn’t create the pair. Try JPG or download a single image.');
       } else if (code === 'DOWNLOAD_FAIL') {
         setSourceAlert('The download couldn’t start. Try again or switch formats.');
@@ -1558,7 +1616,7 @@ function initWallpaperResizer(): void {
       const slug = btn.dataset.wrSample;
       const item = samples.find((s) => s.slug === slug);
       if (!item) return;
-      void loadCatalogEntry({ slug: item.slug, title: item.title, url: item.full, kind: 'sample' }, false);
+      void loadCatalogEntry(sampleEntry(item, 'sample'), false);
     });
   }
 
@@ -1904,12 +1962,7 @@ function initWallpaperResizer(): void {
     void resolveAndLoadBgSlug(initialBg);
   } else if (samples.length > 0) {
     void loadCatalogEntry(
-      {
-        slug: samples[0].slug,
-        title: samples[0].title,
-        url: samples[0].full,
-        kind: 'sample',
-      },
+      sampleEntry(samples[0], 'sample'),
       false,
       true,
     );
