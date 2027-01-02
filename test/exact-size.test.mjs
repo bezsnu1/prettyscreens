@@ -122,6 +122,38 @@ test('the screen finder names phones, tablets and laptops that sit close to a mo
   for (const [w, h, dpr, wanted] of kept) assert.equal(size(w, h, dpr), wanted, `${w}x${h} @${dpr}`);
 });
 
+test('the screen finder sends Pixel and Galaxy Ultra screens to their own page, not to iPhone pictures', () => {
+  const at = (w, h, dpr) => analyzeScreenMetrics({ screenWidth: w, screenHeight: h, viewportWidth: w, viewportHeight: h - 90, dpr });
+  const pixel = ['/devices/google-pixel/', 'Browse Google Pixel Wallpapers'];
+  const galaxy = ['/devices/samsung-galaxy-ultra/', 'Browse Galaxy Ultra Wallpapers'];
+  const iphone = ['/devices/iphone-pro-max/', 'Browse iPhone Pro Max Wallpapers'];
+  const wanted = [
+    [412, 923, 2.625, '1080x2424', pixel],
+    [427, 952, 3, '1280x2856', pixel],
+    [448, 997, 3, '1344x2992', pixel],
+    [384, 824, 3.75, '1440x3088', galaxy],
+    [412, 882, 3.5, '1440x3088', galaxy],
+    [384, 824, 2.8125, '1080x2316', galaxy],
+    // The same phone with a smaller text and display size setting.
+    [480, 1029, 2.25, '1080x2316', galaxy],
+    // iPhones without a size page of their own keep the iPhone gallery.
+    [440, 956, 3, '1320x2868', iphone],
+    [428, 926, 3, '1284x2778', iphone],
+    [420, 912, 3, '1260x2736', iphone],
+    [414, 896, 3, '1242x2688', iphone],
+    [375, 812, 3, '1125x2436', iphone],
+  ];
+  for (const [w, h, dpr, size, [href, label]] of wanted) {
+    const info = at(w, h, dpr);
+    assert.equal(`${info.idealW}x${info.idealH}`, size);
+    assert.equal(info.ctaHref, href, size);
+    assert.equal(info.ctaLabel, label, size);
+    assert.ok(info.advice.includes(size.replace('x', '×')), size);
+    if (href !== iphone[0]) assert.doesNotMatch(info.advice, /iPhone|1320×2868/, size);
+    assert.ok(fs.existsSync(`dist${href}index.html`), `${href} is built`);
+  }
+});
+
 test('a plain 1366x768 laptop gets no browser zoom warning', () => {
   const at = (w, h, dpr = 1) => analyzeScreenMetrics({ screenWidth: w, screenHeight: h, viewportWidth: w, viewportHeight: h - 100, dpr });
   assert.equal(at(1366, 768).zoomHint.suspected, false);
