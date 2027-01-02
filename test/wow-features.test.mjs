@@ -6,7 +6,6 @@ import sharp from 'sharp';
 import {
   classifyAmoledTier,
   computeTrueBlackFromPixels,
-  estimateOledBatterySaverPct,
   getAllAmoledScores,
   getAmoledScore,
 } from '../src/lib/amoled-score.ts';
@@ -40,8 +39,7 @@ test('AMOLED True Black % calculator measures pure #000000 and <3% luminance pix
   assert.equal(res.totalPixels, 4);
   assert.equal(res.pureBlackPct, 50);
   assert.equal(res.trueBlackPct, 75);
-  assert.equal(res.batterySaverPct, 45);
-  assert.equal(res.tier, 'Ultra Saver');
+  assert.equal(res.tier, 'Mostly Black');
 
   // Dark gray rgb(30,30,30) (~11.7% luma) must NOT count as <3% true black
   const darkGray = new Uint8ClampedArray([30, 30, 30, 255, 30, 30, 30, 255]);
@@ -49,17 +47,16 @@ test('AMOLED True Black % calculator measures pure #000000 and <3% luminance pix
   assert.equal(grayRes.trueBlackPct, 0);
   assert.equal(grayRes.tier, 'Dark');
 
-  assert.equal(classifyAmoledTier(85), 'Ultra Saver');
+  assert.equal(classifyAmoledTier(85), 'Mostly Black');
   assert.equal(classifyAmoledTier(52), 'True AMOLED');
   assert.equal(classifyAmoledTier(25), 'OLED Friendly');
-  assert.equal(estimateOledBatterySaverPct(100), 60);
 
   // Verify precomputed src/data/amoled-scores.json has valid measured scores
   const scores = getAllAmoledScores();
   const keys = Object.keys(scores);
   assert.ok(keys.length >= 50, `Expected >=50 measured AMOLED/dark scores, found ${keys.length}`);
   const sample = getAmoledScore('amoled-backlit-dandelion-seed-head-black-phone');
-  assert.ok(sample && sample.tb >= 70 && sample.tier === 'Ultra Saver');
+  assert.ok(sample && sample.tb >= 70 && sample.tier === 'Mostly Black');
 });
 
 test('CIELAB Desk LED color matcher normalizes HEX, computes perceptual Delta E, and ranks palettes', () => {

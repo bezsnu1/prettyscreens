@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Automated vertical 2:3 (1000x1500) Pinterest Pin generator with realistic phone / desk monitor
-// mockups, extracted HEX palette chips, AMOLED battery-saver badges, and clean editorial typography.
+// mockups, extracted HEX palette chips, AMOLED true-black badges, and clean editorial typography.
 //
 // Usage:
 //   node scripts/generate-pinterest-pins.mjs <slug...> [--style auto|phone|desk] [--out <dir>] [--force] [--remote]

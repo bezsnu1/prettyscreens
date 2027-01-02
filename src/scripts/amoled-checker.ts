@@ -3,6 +3,7 @@ import { resolveColorPaletteBgFromIndex } from '../lib/color-palette-math';
 import { setToolWallpaper } from './tool-wallpaper';
 import {
   applyTrueBlackThreshold,
+  buildBlackVerdict,
   buildOffPixelsMask,
   clampBlackThreshold,
   type AmoledBlackMetrics,
@@ -119,43 +120,6 @@ if (root) {
     return { purePct, convertiblePct, litPct };
   };
 
-  const buildPowerVerdict = (metrics: AmoledBlackMetrics, convertiblePct: number) => {
-    const estSave = Math.round(metrics.trueBlackPct * 0.58);
-    const convHint =
-      convertiblePct >= 4 && threshold === 0 ? ` · +${convertiblePct.toFixed(1)}% convertible near-black` : '';
-    if (metrics.trueBlackPct >= 70) {
-      return {
-        tone: 'ready',
-        text: `Ultra OLED efficiency: ~${estSave}% est. display power saved — most pixels stay off.`,
-      };
-    }
-    if (metrics.trueBlackPct >= 45) {
-      return {
-        tone: 'ready',
-        text: `True AMOLED ready: ~${estSave}% est. display power saved on OLED screens${convHint}.`,
-      };
-    }
-    if (metrics.trueBlackPct >= 20) {
-      return {
-        tone: 'good',
-        text: `OLED friendly: ~${estSave}% est. display power saved${convHint}.`,
-      };
-    }
-    if (metrics.trueBlackPct >= 5) {
-      return {
-        tone: 'neutral',
-        text: `Modest ~${estSave}% OLED savings${convHint || ' — try threshold 6–12 for deeper black'}.`,
-      };
-    }
-    return {
-      tone: 'neutral',
-      text:
-        convertiblePct >= 8
-          ? `Mostly dark gray (~${estSave}% saved now) — slide threshold up to convert ${convertiblePct.toFixed(1)}% to #000000.`
-          : `Mostly lit pixels (~${estSave}% OLED savings) — ideal for vibrant highlights over power savings.`,
-    };
-  };
-
   const setExportBusy = (busy: boolean) => {
     exporting = busy;
     if (downloadBtn) {
@@ -173,7 +137,7 @@ if (root) {
     const about = exact ? '' : '≈ ';
     const decimals = exact ? 2 : 1;
     const { purePct, convertiblePct, litPct } = computeSegments(metrics);
-    const verdict = buildPowerVerdict(metrics, convertiblePct);
+    const verdict = buildBlackVerdict(metrics.trueBlackPct, convertiblePct, threshold);
 
     if (kpiTrueEl) kpiTrueEl.textContent = `${about}${purePct.toFixed(exact ? 2 : 0)}%`;
     if (kpiNearEl) kpiNearEl.textContent = `${about}${metrics.nearBlackPct.toFixed(exact ? 2 : 0)}%`;
@@ -425,7 +389,7 @@ if (root) {
 
       const metrics = snapMetrics;
       const { purePct, convertiblePct, litPct } = computeSegments(metrics);
-      const verdict = buildPowerVerdict(metrics, convertiblePct);
+      const verdict = buildBlackVerdict(metrics.trueBlackPct, convertiblePct, threshold);
       const w = snapImage.naturalWidth;
       const h = snapImage.naturalHeight;
 
@@ -599,7 +563,7 @@ if (root) {
         ctx.fillText(c.val, cx + 14, cardY + 86);
       });
 
-      // Power-saving verdict box
+      // Black share verdict box
       const vY = 446;
       const vH = 104;
       drawRoundedRect(ctx, rx, vY, rw, vH, 12);
@@ -611,7 +575,7 @@ if (root) {
 
       ctx.fillStyle = metrics.amoledReady ? '#6ee7b7' : '#cbd5e1';
       ctx.font = '700 12px ui-sans-serif, system-ui, sans-serif';
-      ctx.fillText('ESTIMATED OLED POWER VERDICT', rx + 18, vY + 26);
+      ctx.fillText('TRUE BLACK VERDICT', rx + 18, vY + 26);
 
       ctx.fillStyle = '#f3f4f6';
       ctx.font = '500 16px ui-sans-serif, system-ui, sans-serif';

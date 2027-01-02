@@ -30,7 +30,7 @@ const faqs = [
 ];
 
 const pageUrl = new URL('/amoled/', Astro.site).href;
-const pageDesc = `Browse ${items.length} dark AMOLED wallpapers with measured True Black % battery-saver scores for phone lock screens and OLED monitors. Free, zero watermarks.`;
+const pageDesc = `Browse ${items.length} dark AMOLED wallpapers with measured True Black % scores for phone lock screens and OLED monitors. Free, zero watermarks.`;
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -78,7 +78,7 @@ const jsonLd = [
     <div>
       <h1>AMOLED &amp; OLED Dark Wallpapers</h1>
       <p class="muted prose">
-        {items.length} deep obsidian and true-black backgrounds measured pixel-by-pixel for OLED battery savings ({trueAmoledCount} verified ≥45% True Black, {ultraCount} Ultra Saver ≥70% at &lt;3% luminance). Pure dark pixels switch off completely for infinite contrast.
+        {items.length} deep obsidian and true-black backgrounds measured pixel-by-pixel for OLED screens ({trueAmoledCount} verified ≥45% True Black, {ultraCount} Mostly Black ≥70% at &lt;3% luminance). Pure dark pixels switch off completely for infinite contrast.
       </p>
     </div>
     <div style="display:flex;gap:0.5rem;flex-wrap:wrap;max-width:100%;min-width:0;">
