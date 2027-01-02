@@ -78,9 +78,6 @@ Każda naprawa kodu dostaje test. Zaznacz `[x]` i dopisz numer PR dopiero po sca
 
 ### W toku
 
-- [ ] **B-01 (P1). Wyszukiwarka monitora prowadzi do nieistniejących stron.** PR #11, czeka na kontrolę.
-  - Pliki: `src/lib/monitor-ppi-math.ts`, `test/monitor-ppi-math.test.mjs`, nowy test linków.
-  - Odtworzenie: `/tools/monitor-resolution-finder/`, wpisz 7680×1440, 5760×1080 albo 2048×2732, kliknij „Browse…”. Wynik: 404.
 - [ ] **B-03 (P1). Dwa różne pasy Depth Effect.** PR #14, czeka na kontrolę. Narzędzie pokazuje 21–26% od góry, a poradniki, `/iphone/`, `llms.txt` i dane strukturalne 30–36%.
   - Pliki: `src/pages/tools/depth-effect-crop-checker.astro`, `src/pages/iphone.astro`, `src/pages/llms.txt.ts` oraz poradniki `iphone-android-lock-screen-depth-effect-framing-guide.md`, `iphone-16-17-pro-lock-screen-depth-effect-guide.md`, `ios-26-liquid-glass-spatial-lock-screen-wallpapers.md`.
   - Naprawa: wszędzie 21–26% z dopiskiem, że to wskazówka. Przeliczyć też piksele w tabelach i „28% occlusion ceiling”. Apple nie podaje oficjalnej wartości.
@@ -90,6 +87,10 @@ Każda naprawa kodu dostaje test. Zaznacz `[x]` i dopisz numer PR dopiero po sca
   - Pliki: `src/lib/amoled-score.ts:40`, `src/scripts/amoled-checker.ts:123`, `src/pages/wallpaper/[slug].astro`, `src/scripts/wallpaper-page.ts`.
   - Dowód: 88 stron tapet pokazuje „~X% OLED saved”. Kod mnoży udział czerni przez 0,6 lub 0,58 bez nazwanego źródła.
   - Naprawa: usunąć procent oszczędności i „battery saver” ze stron tapet oraz procent z AMOLED Checker. Udział czerni zostaje.
+
+### Zrobione
+
+- [x] **B-01 (P1). Wyszukiwarka monitora prowadziła do nieistniejących stron.** PR #11, scalony do `rozwoj` 2027-01-02.
 
 ### P0
 
@@ -297,7 +298,7 @@ Zadania w jednej fali mają różne pliki, więc można je robić równolegle, p
 
 | Fala | Zadania |
 |---|---|
-| 0, w toku | B-01; B-03 + B-04; B-02 |
+| 0, w toku | B-03 + B-04; B-02 |
 | 1 | P-01 najpierw, potem A1; A2; A3 |
 | 2 | A4; A12; A5 + A6; C-01 |
 | 3 | B-05; A10 + A11; A7; C-02; D-06 |
@@ -357,3 +358,4 @@ Grupy, których nie wolno robić naraz:
 - 2027-01-02: etap 1 zakończony, powstał ten plik. Kod bez zmian (PR #10).
 - 2027-01-02: cztery audyty zakończone, zadania wpisane z kolejnością. Naprawy rozpoczęte od B-01 oraz B-03 i B-04.
 - 2027-01-02: właściciel zgodził się na B-02 (usunąć procent oszczędności baterii) i B-05 (dodać siedem rozmiarów ekranów).
+- 2027-01-02: B-01 naprawione (PR #11).
