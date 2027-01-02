@@ -1,7 +1,9 @@
 import { savedPicks } from '../lib/saved-picks.mjs';
 import {
+  MAX_FOLDER_ITEMS,
   MAX_IMPORT_BYTES,
   MAX_SHARED_SLUGS,
+  addToFolder,
   buildSavedShareLink,
   countFolderOverflow,
   describeImportOmissions,
@@ -9,6 +11,7 @@ import {
   formatTasteCardFooter,
   isValidFolderName,
   mergeImportedFolders,
+  normalizeFolderName,
   parseSavedImportJson,
   sanitizeStoredFolders,
 } from '../lib/saved-utils';
@@ -360,7 +363,7 @@ if (grid && status && emptyEl) {
   });
 
   newFolderBtn?.addEventListener('click', () => {
-    const name = (window.prompt('New folder name (e.g. Work Desktop, Phone Lock):') || '').trim().slice(0, 28);
+    const name = normalizeFolderName(window.prompt('New folder name (e.g. Work Desktop, Phone Lock):'));
     if (!isValidFolderName(name)) {
       if (name) window.whToast?.('That folder name is reserved');
       return;
@@ -400,15 +403,17 @@ if (grid && status && emptyEl) {
     const folders = readFolders();
     const names = Object.keys(folders);
     const promptHint = names.length ? `Existing: ${names.join(', ')}` : 'e.g. Work Desktop';
-    const targetName = (window.prompt(`Add wallpaper to folder (${promptHint}):`, names[0] || 'Favorites') || '').trim().slice(0, 28);
+    const targetName = normalizeFolderName(window.prompt(`Add wallpaper to folder (${promptHint}):`, names[0] || 'Favorites'));
     if (!isValidFolderName(targetName)) {
       if (targetName) window.whToast?.('That folder name is reserved');
       return;
     }
-    const list = Object.prototype.hasOwnProperty.call(folders, targetName) && Array.isArray(folders[targetName]) ? folders[targetName] : [];
-    if (!list.includes(slug)) list.unshift(slug);
-    folders[targetName] = list;
-    if (!saveFolders(folders)) {
+    const added = addToFolder(folders, targetName, slug);
+    if (added.full) {
+      window.whToast?.(`"${targetName}" is full: a folder holds up to ${MAX_FOLDER_ITEMS} wallpapers`);
+      return;
+    }
+    if (!saveFolders(added.folders)) {
       window.whToast?.('Could not save folder to browser storage');
       return;
     }
