@@ -1,6 +1,6 @@
 ---
 title: "Set Sharp iPad Wallpapers Without Rotation Cropping"
-description: "Pick and set crisp 2732x2048 and 4K wallpapers on iPad Pro OLED, iPad Air, and iPad mini that stay centered in both landscape and portrait rotation."
+description: "Pick and set crisp 4K wallpapers on iPad Pro OLED, iPad Air, and iPad mini that stay centered in both landscape and portrait rotation."
 h1: "How to change the wallpaper on iPad"
 lead: "An iPad wallpaper has to work in two shapes: portrait and landscape. iPadOS shows the centre of the image in both, so a picture with the subject in the middle and some empty space around it looks right however you hold the tablet. Here is how to download, set and frame one."
 breadcrumb: "iPad"
@@ -39,7 +39,7 @@ iPad screens are close to 4:3, much squarer than a phone or a 16:9 monitor. When
 ## Step 2: Download the largest size
 
 1. Open a landscape wallpaper in Safari on your iPad and expand **More sizes**.
-2. Choose **4K monitor** if it is listed, then tap **Download**. It is the best choice if you turn your iPad. The **iPad / tablet** size (2048×2732) is an upright cut of the same picture. Use it only if you always hold the iPad upright, because it leaves out the sides and adds no detail.
+2. Choose **4K monitor** if it is listed, then tap **Download**. It is the best choice if you turn your iPad. **Fit my screen exactly** is an upright cut of the same picture, made to your iPad's own size. Use it only if you always hold the iPad upright, because it leaves out the sides and adds no detail.
 3. Tap the download arrow in Safari's toolbar, open the image, tap **Share** and choose **Save Image** so it appears in the **Photos** app.
 
 ## Step 3: Set it as your wallpaper
@@ -55,8 +55,8 @@ On older iPadOS versions without lock-screen customization, the path is **Settin
 ## Step 4: Make the home screen readable
 
 - When customizing the home screen, try the **Blur** option: your lock screen stays sharp while the icons sit on a soft background.
-- For a matching but calmer copy, open **Customize** on any wallpaper page here, raise **Dim** or **Frost blur**, and tap **Download Styled JPG**.
-- Use **Customize → iPad** on a wallpaper page to preview how the image sits in a tablet frame before you download it.
+- For a matching but calmer copy, open **Colors & Dim** on any wallpaper page here, raise **Dim** or **Frost blur**, and tap **Download Styled JPG**.
+- To preview the upright cut in a tablet frame before you download it, open **More sizes** on your iPad and choose **Fit my screen exactly**.
 
 ## Why does my iPad wallpaper look zoomed in?
 

@@ -21,7 +21,7 @@ faqs:
 
 A detailed picture can fight with desktop icons, widgets, or the Lock Screen clock. A plain color, a soft gradient, or one short line of text is calmer. It also fits any screen, because the maker draws it in the size you need.
 
-You can start in three ways, all under **1. Photo**:
+You can start in three ways, all under **Background**:
 
 - **Photos:** pictures from our gallery, with filters for phone, desktop, dark, and nature.
 - **Colors:** ready gradients, OLED black, cream, or your own two colors as a linear or radial gradient.
@@ -29,7 +29,7 @@ You can start in three ways, all under **1. Photo**:
 
 ## Sizes in the maker
 
-**Fit my screen** sets the size of the device you are using. The other sizes are under **2. Size & Crop**:
+**Fit my screen** sets the size of the device you are using. The other sizes are under **Size & crop**:
 
 <div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">
@@ -99,17 +99,17 @@ Not sure what you need? The [Screen Size Finder](/tools/screen-resolution/) show
 
 ## Four tips for a wallpaper that works every day
 
-1. **Avoid stripes in dark gradients:** Slow changes between very dark colors can show visible bands. A little **Film grain** under **Look** hides them. More in our [color banding guide](/guides/color-banding-fix/).
+1. **Avoid stripes in dark gradients:** Slow changes between very dark colors can show visible bands. A little **Film grain** under **Effects** hides them. More in our [color banding guide](/guides/color-banding-fix/).
 2. **Leave room for the system:** Turn on **Safe zone**, or switch the preview to **Desktop** or **Lock screen**, to see what sits on top of your picture. For phones, the [Lock Screen Preview](/tools/lock-screen-preview/) also shows widgets.
 3. **Match your room or lights:** Get color codes from a picture with the [Color Palette](/tools/wallpaper-color-palette/) and set them as Color A and Color B.
 4. **Keep black really black:** Choose **OLED** under **Colors** and leave Film grain at zero, because grain adds light dots. You can check the saved file in the [AMOLED Black Checker](/tools/amoled-black-checker/).
 
 ## Step by step: one design for desktop and phone
 
-1. **Pick a background** under **1. Photo**: one of our pictures, a color, or your own photo.
-2. **Set the size** under **2. Size & Crop**. For a photo, drag the picture in the preview or use **Zoom** to frame it.
-3. **Adjust the look** under **3. Look**: photo tone, brightness, soft focus, vignette, or grain.
-4. **Add a short line of text** under **4. Text**, if you want one. Choose a letter style, size, and color, then pick a position in the grid or drag the text in the preview.
+1. **Pick a background** under **Background**: one of our pictures, a color, or your own photo.
+2. **Set the size** under **Size & crop**. For a photo, drag the picture in the preview or use **Zoom** to frame it.
+3. **Adjust the look** under **Effects**: photo tone, brightness, soft focus, vignette, or grain.
+4. **Add a short line of text** under **Text**, if you want one. Choose a letter style, size, and color, then pick a position in the grid or drag the text in the preview.
 5. **Save it:** **Download wallpaper** saves the current size. **Download matching pair** saves a desktop and a phone version together.
 
 Prefer a finished picture? See our [matching desktop and phone sets](/matching/). For labeled boxes behind your icons use the [Desktop Icon Organizer](/tools/desktop-icon-organizer/), and for a collage of goals the [Vision Board Maker](/tools/vision-board-2027/).

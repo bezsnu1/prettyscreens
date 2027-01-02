@@ -36,7 +36,7 @@ If your phone offers a crop preview when you set a wallpaper, use it, but croppi
 
 ## 3. Free ways to do it
 
-- **Our [Wallpaper Maker](/create/)** works in your browser: choose your picture, pick a size for phone, tablet, 4K or two monitors, optionally add a line of text and download it. The photo is processed on your device.
+- **Our [Wallpaper Maker](/create/)** works in your browser: choose your picture, pick a size for phone, 4K or two monitors or type your own, optionally add a line of text and download it. The photo is processed on your device.
 - **Your phone's Photos app.** On iPhone, the crop tool in Photos has a ready **Wallpaper** shape. In Google Photos, use **Edit → Crop → Aspect ratio**.
 - **Windows Photos or macOS Preview.** Both can crop a picture and save a copy without installing anything.
 
