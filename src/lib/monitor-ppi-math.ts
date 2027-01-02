@@ -519,7 +519,7 @@ export function compareDualMonitorPpi(
 
   const advice = matchedPhysically
     ? `Both displays share nearly identical pixel density (${mA.ppi} vs ${mB.ppi} PPI, ${percentDiff}% diff)—a single horizon aligns naturally across the bezel.`
-    : `Pixel density differs by ${percentDiff}% (${mA.ppi} vs ${mB.ppi} PPI, ${ppiRatio}× ratio). Do not use raw Windows Span—crop separate per-monitor files in Multi-Monitor Cropper to keep horizons level.`;
+    : `Pixel density differs by ${percentDiff}% (${mA.ppi} vs ${mB.ppi} PPI, ${ppiRatio}× ratio). Do not use raw Windows Span—split the picture in Dual-Monitor Splitter with “Match physical screen size” turned on to keep horizons level.`;
 
   return {
     ppiA: mA.ppi,

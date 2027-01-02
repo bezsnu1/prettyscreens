@@ -15,14 +15,14 @@ article:
   description: "Technical breakdown of why 8-bit 4K wallpapers show staircase banding on HDR displays, how fine dithering grain and lossless PNG/10-bit pipelines eliminate it, and GPU settings."
 datePublished: "2026-12-25"
 dateModified: "2026-12-25"
-quickAnswer: "To eliminate gradient banding in 4K wallpapers on HDR and OLED displays: set your GPU to 10-bit RGB 4:4:4 Full over DisplayPort 1.4 or HDMI 2.1, download Lossless PNG masters (or fine-grain dithered q95+ files) to bypass Windows 11's 85% JPEG transcoder, and switch to SDR (Win+Alt+B) for everyday desktop viewing so standard 8-bit sRGB wallpapers aren't stretched across a 1,000-nit HDR PQ curve."
+quickAnswer: "To eliminate gradient banding in 4K wallpapers on HDR and OLED displays: set your GPU to 10-bit RGB 4:4:4 Full over DisplayPort 1.4 or HDMI 2.1, start from the original 4K download and save it as PNG before you set it on Windows 11, so Windows does not compress a JPG a second time, and switch to SDR (Win+Alt+B) for everyday desktop viewing so standard 8-bit sRGB wallpapers aren't stretched across a 1,000-nit HDR PQ curve."
 faqs:
   - q: "Why does gradient banding look much worse when Windows HDR is enabled?"
     a: "Standard 8-bit sRGB wallpapers only store 256 luminance steps per channel—with very few steps inside dark shadows. When Windows maps that 8-bit desktop buffer into an HDR10 container using piecewise sRGB transfer instead of Gamma 2.2, dark shadow steps get stretched wide enough to form visible horizontal rings."
   - q: "Why does subtle film grain actually prevent banding better than ultra-smooth 'clean' renders?"
     a: "Mathematically smooth noise-free gradients force neighboring pixels to jump abruptly from RGB(14,18,26) to RGB(15,19,27) along a straight contour line. A delicate 0.5%–1.5% micro-dither (like authentic 35mm grain or cotton-paper tooth) scatters that transition randomly across adjacent pixels so the human eye perceives a continuous silky fade."
   - q: "Does converting a banded 4K JPEG into a PNG remove the banding?"
-    a: "No. Once lossy 8-bit 4:2:0 compression has baked staircase blocks into a JPEG, re-saving it as PNG simply freezes those artifacts losslessly. You must start from a clean, lossless or lightly dithered high-bitrate source file."
+    a: "No. Once lossy 8-bit 4:2:0 compression has baked staircase blocks into a JPEG, re-saving it as PNG simply freezes those artifacts losslessly. Start from the original download instead. All wallpaper downloads on this site are JPG, so saving one as PNG only helps you avoid a second round of compression in Windows."
   - q: "Why do dark 4K skies band even on an expensive 10-bit OLED TV or gaming monitor?"
     a: "A 10-bit display pipeline only eliminates banding if every link in the chain preserves smoothness—a 10-bit GPU signal cannot invent missing tonal steps that were already crushed by an 8-bit 85% Windows JPEG re-encode or heavy social-media WebP compression."
   - q: "What GPU cable and pixel format settings minimize banding at 3840×2160?"
@@ -47,13 +47,13 @@ picks:
       limit: 6
   limit: 6
 llmsTitle: "4K Wallpaper Compression: Avoiding Gradient Banding on HDR"
-llmsSummary: "Eliminate staircase gradient banding in 4K skies and dark HDR wallpapers via 10-bit RGB 4:4:4 GPU output, fine dithering micro-grain, and lossless PNG downloads"
+llmsSummary: "Eliminate staircase gradient banding in 4K skies and dark HDR wallpapers via 10-bit RGB 4:4:4 GPU output, fine dithering micro-grain, and saving the original file as PNG before setting it on Windows"
 llmsOrder: 62
 ---
 
 ## The 8-bit quantization math behind 4K sky banding
 
-On a 32-inch 4K monitor (`3840×2160`), a calm twilight horizon spanning deep indigo (`RGB 12, 16, 30`) to dusty slate (`RGB 36, 44, 68`) covers **only 24 discrete 8-bit RGB steps across 3,840 horizontal pixels**. Without dithering, each flat tone has to repeat for **~160 pixels in a row** before jumping abruptly to the next value—creating unmistakable concentric contour bands.
+On a 32-inch 4K monitor (`3840×2160`), a calm twilight horizon spanning deep indigo (`RGB 12, 16, 30`) to dusty slate (`RGB 36, 44, 68`) has very few 8-bit steps to work with: red rises by 24, green by 28 and blue by 38. Together they make **91 different colors across 3,840 horizontal pixels**. Without dithering, each flat band is **about 42 pixels wide on average, and the widest is about 100**. That is wide enough to see as contour bands.
 
 Now pass that exact same 8-bit wallpaper through **lossy `4:2:0` compression + Windows HDR tone-mapping**, and three compounding errors turn faint bands into glaring blocks:
 
@@ -76,7 +76,7 @@ Now pass that exact same 8-bit wallpaper through **lossy `4:2:0` compression + W
 <tr>
 <td><strong>Blocky 8×8 squares in dark skies</strong></td>
 <td>Double-compressed JPEG (e.g., Pinterest/Reddit WebP re-save + Windows 85% <code>TranscodedWallpaper</code>)</td>
-<td>Download a clean native 4K <strong>Lossless PNG</strong> (or high-bitrate <code>4:4:4</code> master) and avoid screenshots.</td>
+<td>Download the original 4K file again instead of using a screenshot or a re-shared copy. On Windows, save it as <strong>PNG</strong> before you set it.</td>
 </tr>
 <tr>
 <td><strong>Smooth wide stripes that vanish when HDR is toggled off</strong></td>
@@ -103,8 +103,8 @@ Compare exact codec benchmarks (file size, `4:4:4` chroma fidelity, and OS picke
 
 1. **Favor tactile micro-grain over synthetic "plastic-smooth" AI gradients:** Authentic 35mm analog grain, fine cotton-paper tooth, matte plaster texture, and subtle optical dithering break quantization seams naturally—another reason high-craft imagery destroys smooth waxy AI slop (see our [True 4K vs Upscaled AI Slop Quality Guide](/guides/how-to-spot-true-4k-avoid-ai-slop-wallpapers/)).
 2. **Lock your desktop output to 10-bit RGB `4:4:4` Full:** Even with 8-bit SDR wallpapers, running your GPU and 4K monitor in `10 bpc` RGB Full gives your OS color-management LUT extra precision so ICC calibration profiles never introduce fresh banding. Verify live viewport dimensions via our [Screen Size Finder](/tools/screen-resolution/).
-3. **Keep Windows 11 desktop in SDR unless viewing HDR media:** Native HDR10 wallpapers (JXR / AVIF HDR) remain rare across desktop OSes; running standard 8-bit PNGs in calibrated SDR delivers deeper blacks and smoother dark gradients (full steps in [HDR Wallpaper Settings for Windows 11 & macOS](/guides/hdr-wallpaper-windows-11-macos/)).
-4. **Apply the exact same lossless PNG rule to 4K TVs & living-room consoles:** Large 55-inch to 77-inch OLED TVs magnify JPEG sky blocks immediately from the couch—always feed native `3840×2160` PNGs using our [4K TV Ambient Wallpaper Setup Guide](/guides/4k-tv-ambient-wallpaper-setup-guide/) and [Xbox Custom Background Setup Guide](/guides/xbox-custom-background/).
+3. **Keep Windows 11 desktop in SDR unless viewing HDR media:** Native HDR10 wallpapers (JXR / AVIF HDR) remain rare across desktop OSes; running standard 8-bit wallpapers in calibrated SDR delivers deeper blacks and smoother dark gradients (full steps in [HDR Wallpaper Settings for Windows 11 & macOS](/guides/hdr-wallpaper-windows-11-macos/)).
+4. **Use the original file on 4K TVs & consoles too:** Large 55-inch to 77-inch OLED TVs make blocky skies easy to see from the couch. Copy the original `3840×2160` download, not a screenshot or a re-shared copy, and follow our [4K TV Ambient Wallpaper Setup Guide](/guides/4k-tv-ambient-wallpaper-setup-guide/). On Xbox the picture must be smaller than 3 MB. A 4K PNG is often larger than that, so keep the JPG there (see the [Xbox Custom Background Setup Guide](/guides/xbox-custom-background/)).
 
 Explore banding-free dark and abstract masters in our [Dark](/dark/), [Abstract](/category/abstract/), and [Space](/category/space/) galleries.
 

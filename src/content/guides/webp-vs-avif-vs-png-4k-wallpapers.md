@@ -24,7 +24,7 @@ faqs:
   - q: "Does WebP preserve pure #000000 black on OLED screens?"
     a: "Lossless WebP preserves every single #000000 pixel bit-for-bit just like PNG. Lossy WebP at low quality can introduce faint RGB(2–6) macroblock noise along dark edges, though high-quality WebP (q90+) keeps pure black regions clean—you can verify any file immediately in our AMOLED Black Checker."
   - q: "Why do smooth sunset and twilight wallpapers show staircase bands even in 4K PNG?"
-    a: "Standard 8-bit PNG stores only 256 luminance steps per color channel. Across a wide 3840-pixel gradient spanning only 15 RGB steps (such as dark indigo to twilight slate), each tone repeats for ~250 pixels unless subtle fine film dithering is applied during mastering—or unless the entire display chain runs 10-bit."
+    a: "Standard 8-bit PNG stores only 256 luminance steps per color channel. If a gradient crosses 3840 pixels and all three channels change together in only 15 steps, each tone repeats for about 250 pixels. Real skies change red, green and blue at different points, so their bands are narrower, but they can still show unless subtle fine film dithering is applied during mastering—or unless the entire display chain runs 10-bit."
   - q: "What is 4:4:4 vs 4:2:0 chroma subsampling, and when does it matter for wallpapers?"
     a: "4:2:0 halves color resolution horizontally and vertically to save bandwidth. On leafy landscapes you rarely notice it, but on minimalist Swiss Bauhaus prints, crisp 16-bit pixel art, topographic contour lines, or glowing crimson OLED accents against pure black, 4:2:0 leaves visibly fuzzy color fringes—making 4:4:4 PNG or lossless WebP dramatically sharper."
 faqId: "webp-vs-avif-vs-png-4k-faq-heading"
@@ -125,7 +125,7 @@ Even if you download a pristine `4 MB` 4K JPEG, Windows 11 silently converts it 
 
 Two clean fixes eliminate it completely:
 
-- **Fastest fix (no Registry edits):** Download or convert your favorite desktop background to **Lossless PNG** before setting it as your wallpaper. Even better, match your exact screen pixels (`3840×2160`, `3440×1440`, or `5120×1440`) so Windows applies zero resize filter.
+- **Fastest fix (no Registry edits):** Save the original download as a **Lossless PNG** before you set it as your wallpaper, for example in Paint or in our [Wallpaper Maker](/create/). Our downloads are JPG. A PNG copy avoids the second compression, but it cannot bring back detail that is already lost. Even better, match your exact screen pixels (`3840×2160`, `3440×1440`, or `5120×1440`) so Windows applies zero resize filter.
 - **Power-user fix (for large JPEG folders):** Open `regedit` → navigate to `HKEY_CURRENT_USER\Control Panel\Desktop` → create a 32-bit DWORD named `JPEGImportQuality` with decimal value `100` → sign out and back in.
 
 If you still spot banding or blur after fixing the file format, run through our [Color Banding Fix Guide](/guides/color-banding-fix/) and [Blurry Wallpaper Fix Guide](/guides/blurry-wallpaper-fix/), and verify your display's native output mode with our [Best 4K Monitor Settings Guide](/guides/best-4k-monitor-settings/).
