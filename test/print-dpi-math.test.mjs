@@ -121,6 +121,64 @@ test('computeMaxPrintSummary and evaluateAllPrintSizes handle 4K, 8K, 32:9 Panor
   assert.ok(customCm.effectiveDpi >= 170 && customCm.effectiveDpi <= 210);
 });
 
+test('Print copy quotes the DPI the checker shows for each paper size (B-07, B-20)', () => {
+  const read = (rel) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
+  const FILES = { '4K': [3840, 2160], '5K': [5120, 2880], '8K': [7680, 4320], '5120×1440': [5120, 1440] };
+  const at = (file, id, fitMode = 'cover') =>
+    evaluateAllPrintSizes(...FILES[file], { fitMode }).find((e) => e.id === id);
+  const dpi = (...args) => `${at(...args).effectiveDpi} DPI`;
+
+  const astro = read('src/pages/tools/print-dpi-checker.astro');
+  // "Fill page" has to stay the default mode, because every number below is quoted for it.
+  assert.match(astro, /data-pdc-fit="cover" aria-pressed="true">Fill page</);
+  assert.match(astro, /data-pdc-fit="fit" aria-pressed="false">White border</);
+
+  const quick = astro.match(/<GuideQuickAnswer text="([^"]+)"/)[1];
+  assert.ok(quick.includes(`${dpi('4K', 'a4')} on A4 and ${dpi('4K', '8x10')} on 8×10″`), quick);
+  assert.ok(quick.includes(`above 150 DPI on A3 (${dpi('4K', 'a3')}), but drops to ${dpi('4K', 'a2')} on A2`), quick);
+  assert.ok(quick.includes(`24×36″ poster, use an 8K file (${dpi('8K', '24x36')})`), quick);
+
+  const md = read('src/content/tool-copy/tools-print-dpi-checker.md');
+  const answer = (q) => {
+    const start = md.indexOf(`q: "${q}`);
+    assert.ok(start >= 0, `FAQ missing: ${q}`);
+    return md.slice(start).match(/\n\s*a: "([^"]+)"/)[1];
+  };
+  const big = answer('How big can you print a 4K wallpaper');
+  for (const part of [
+    `${dpi('4K', '8x10')} on 8×10 inches, ${dpi('4K', 'a4')} on A4, ${dpi('4K', 'a3')} on A3 and ${dpi('4K', 'a2')} on A2`,
+    `${dpi('4K', 'a4', 'fit')} on A4 and ${dpi('4K', 'a2', 'fit')} on A2`,
+  ]) assert.ok(big.includes(part), `Expected "${part}" in: ${big}`);
+  const largest = evaluateAllPrintSizes(3840, 2160).filter((e) => e.passes150).sort((a, b) => b.widthIn * b.heightIn - a.widthIn * a.heightIn);
+  assert.deepEqual(largest.slice(0, 2).map((e) => e.id), ['12x18', 'a3']);
+  assert.match(big, /A3 and 12×18 inches the largest standard sizes that stay above the 150 DPI/);
+
+  const poster = answer('What resolution do I need for a crisp 24×36 inch poster');
+  const need = at('4K', '24x36');
+  const mp = (w, h) => Math.round((w * h) / 1e6);
+  for (const part of [
+    `about ${mp(need.required300W, need.required300H)} megapixels`,
+    `An 8K file has ${mp(...FILES['8K'])} megapixels and prints at ${dpi('8K', '24x36')} with Fill page`,
+    `only ${dpi('4K', '24x36')} with Fill page or ${dpi('4K', '24x36', 'fit')} with White border`,
+  ]) assert.ok(poster.includes(part), `Expected "${part}" in: ${poster}`);
+
+  const crop = ['24x36', 'a3'].map((id) => Math.round(at('4K', id).cropLossPct));
+  assert.ok(answer('Why does borderless printing').includes(`about ${crop[0]}–${crop[1]}% of the width`));
+
+  // Every number in the last table column, row by row.
+  const ids = { '8×10″': '8x10', A4: 'a4', A3: 'a3', A2: 'a2', '18×24″': '18x24', '24×36″': '24x36', '12×36″': '12x36-pano' };
+  const rows = [...md.matchAll(/<tr>\s*<td><strong>(\S+)[\s\S]*?<td>([^<]*)<\/td>\s*<\/tr>/g)];
+  assert.equal(rows.length, 7);
+  for (const [, size, cell] of rows) {
+    const claims = cell.split(', ').map((c) => c.split(': '));
+    assert.ok(claims.length >= 2, `${size}: no DPI figures in "${cell}"`);
+    for (const [file, value] of claims) {
+      assert.ok(FILES[file], `${size}: unknown file "${file}"`);
+      assert.equal(Number(value), at(file, ids[size]).effectiveDpi, `${size} from ${file}`);
+    }
+  }
+});
+
 test('Print & Poster DPI Checker page is wired to navigation, Multi-Monitor Studio, and 4K/8K-wide hubs', () => {
   const root = process.cwd();
   const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
