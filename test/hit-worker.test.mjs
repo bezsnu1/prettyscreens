@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { UPSERT_HIT_SQL, handleHitRequest, parseHitPayload } from '../worker/index.js';
+import worker, { handleHitRequest, parseHitPayload } from '../worker/index.js';
+import { UPSERT_HIT_SQL } from '../worker/hit-sql.js';
 import { ALLOWED_HIT_SLUGS } from '../worker/allowed-slugs.generated.js';
 import { TOOL_HIT_SLUGS } from '../scripts/generate-allowed-slugs.mjs';
 import { NO_TRACK_KEY, resetTrackHitDedupe, shouldSkipTracking, trackHit } from '../src/scripts/shared.ts';
