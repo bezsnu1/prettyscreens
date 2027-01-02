@@ -78,14 +78,18 @@ Każda naprawa kodu dostaje test. Zaznacz `[x]` i dopisz numer PR dopiero po sca
 
 ### W toku
 
-- [ ] **B-01 (P1). Wyszukiwarka monitora prowadzi do nieistniejących stron.** Gałąź `claude/project-thread-14o0om`.
+- [ ] **B-01 (P1). Wyszukiwarka monitora prowadzi do nieistniejących stron.** PR #11, czeka na kontrolę.
   - Pliki: `src/lib/monitor-ppi-math.ts`, `test/monitor-ppi-math.test.mjs`, nowy test linków.
   - Odtworzenie: `/tools/monitor-resolution-finder/`, wpisz 7680×1440, 5760×1080 albo 2048×2732, kliknij „Browse…”. Wynik: 404.
-- [ ] **B-03 (P1). Dwa różne pasy Depth Effect.** Narzędzie pokazuje 21–26% od góry, a poradniki, `/iphone/`, `llms.txt` i dane strukturalne 30–36%.
+- [ ] **B-03 (P1). Dwa różne pasy Depth Effect.** PR #14, czeka na kontrolę. Narzędzie pokazuje 21–26% od góry, a poradniki, `/iphone/`, `llms.txt` i dane strukturalne 30–36%.
   - Pliki: `src/pages/tools/depth-effect-crop-checker.astro`, `src/pages/iphone.astro`, `src/pages/llms.txt.ts` oraz poradniki `iphone-android-lock-screen-depth-effect-framing-guide.md`, `iphone-16-17-pro-lock-screen-depth-effect-guide.md`, `ios-26-liquid-glass-spatial-lock-screen-wallpapers.md`.
-  - Naprawa: wszędzie 21–26% z dopiskiem, że to wskazówka. Apple nie podaje oficjalnej wartości.
-- [ ] **B-04 (P1). Zły rozmiar iPhone 17.** Poradnik podaje 6,1" i 1179×2556, a [Apple](https://www.apple.com/mt/iphone-17/specs/) 6,3" i 1206×2622. Robione razem z B-03.
+  - Naprawa: wszędzie 21–26% z dopiskiem, że to wskazówka. Przeliczyć też piksele w tabelach i „28% occlusion ceiling”. Apple nie podaje oficjalnej wartości.
+- [ ] **B-04 (P1). Zły rozmiar iPhone 17.** Poradnik podaje 6,1" i 1179×2556, a [Apple](https://www.apple.com/mt/iphone-17/specs/) 6,3" i 1206×2622. PR #14, razem z B-03.
   - Pliki: `iphone-16-17-pro-lock-screen-depth-effect-guide.md:85-86`.
+- [ ] **B-02 (P1). Zmyślony procent oszczędności baterii.** W toku w osobnym wątku. Właściciel zgodził się 2027-01-02.
+  - Pliki: `src/lib/amoled-score.ts:40`, `src/scripts/amoled-checker.ts:123`, `src/pages/wallpaper/[slug].astro`, `src/scripts/wallpaper-page.ts`.
+  - Dowód: 88 stron tapet pokazuje „~X% OLED saved”. Kod mnoży udział czerni przez 0,6 lub 0,58 bez nazwanego źródła.
+  - Naprawa: usunąć procent oszczędności i „battery saver” ze stron tapet oraz procent z AMOLED Checker. Udział czerni zostaje.
 
 ### P0
 
@@ -109,10 +113,6 @@ Brak.
   - Pliki: `src/scripts/maker.ts:217`.
   - Odtworzenie: `/create/`, wpisz AAA, BBB, wgraj zdjęcie, wpisz CCC, DDD, kliknij „Cofnij” i „Ponów”. Wynik: zdjęcie, CCC i DDD przepadają.
   - Naprawa: trzymać stan `mine` w historii.
-- [ ] **B-02. Zmyślony procent oszczędności baterii.** Właściciel zgodził się 2027-01-02.
-  - Pliki: `src/lib/amoled-score.ts:40`, `src/scripts/amoled-checker.ts:123`, `src/pages/wallpaper/[slug].astro`, `src/scripts/wallpaper-page.ts`.
-  - Dowód: 88 stron tapet pokazuje „~X% OLED saved”. Kod mnoży udział czerni przez 0,6 lub 0,58 bez nazwanego źródła.
-  - Naprawa: usunąć procent oszczędności i „battery saver” ze stron tapet oraz procent z AMOLED Checker. Udział czerni zostaje.
 
 ### P2: kod i narzędzia
 
@@ -180,9 +180,10 @@ Brak.
 
 ### P2: liczby i treść
 
-- [ ] **B-05. Screen Size Finder podaje zły rozmiar niektórych ekranów.** Czeka na właściciela.
+- [ ] **B-05. Screen Size Finder podaje zły rozmiar niektórych ekranów.** Właściciel zgodził się 2027-01-02. Po A12, wspólny plik.
   - Pliki: `src/lib/tools-math.ts` (`STANDARD_GRIDS`).
-  - Dowód: Pixel 9–11 mają 1080×2424, narzędzie pokazuje 1080×2400 i „exactly this screen”. Podobnie Galaxy S22/S23 Ultra i iPad Pro 13.
+  - Dowód: Pixel 9–11 mają 1080×2424, narzędzie pokazuje 1080×2400 i „exactly this screen”. Podobnie Galaxy S22/S23 Ultra i iPad Pro 13. 1366×768 dostaje ostrzeżenie o powiększeniu strony.
+  - Naprawa: dodać do listy 1080×2424, 1440×3088, 2064×2752, 1080×2316, 1280×2856, 1344×2992 i 1366×768.
 - [ ] **B-06. Rada mniejsza niż ekran użytkownika.** Po B-01.
   - Pliki: `src/lib/monitor-ppi-math.ts`, `src/lib/seo-hubs.ts:310,1818`, `src/content/tool-copy/tools-monitor-resolution-finder.md:83`.
   - Odtworzenie: w wyszukiwarce monitora 7680×2160 daje radę 5120×1440, a 5120×2160 radę 3840×1600. Tekst o MacBooku Pro 16 obiecuje brak powiększania, a jest 3%.
@@ -199,6 +200,7 @@ Brak.
 - [ ] **B-10 + D-02. Obietnice plików i rozmiarów „native”, których nie ma.**
   - Pliki: `src/pages/devices/iphone-pro-max.astro:48,64`, `src/pages/android.astro:40,52`, `src/pages/ultrawide.astro:16`, `src/pages/llms.txt.ts:72`, `src/lib/seo-hubs.ts:1009,1192,1363,1503,1883,1898,1926,2012,2029`, poradnik `vertical-portrait-monitor-wallpapers.md:3,14`.
   - Dowód: gotowych plików 1320×2868, 1440×3200 i 2160×3840 jest 0, 1440×3120 mają 83 z 324 pionowych tapet, a panorama 48:9 jest jedna.
+  - iPad (`seo-hubs.ts:1926`): tekst obiecuje ostrość w obu kierunkach, a pionowo plik 4K jest powiększany 1,27× na ekranie 13". Pixel (`:1883`): 1440×3120 to rozmiar pliku, a ekrany mają 1280×2856 i 1344×2992.
   - Naprawa: „cropped to … in your browser” i liczby z danych.
 - [ ] **D-01. Opisy obiecują więcej tapet 4K, niż jest.** Razem z B-10 + D-02.
   - Pliki: `src/pages/ipad.astro:40`, `src/pages/mac.astro:42,54`, `src/lib/seo-hubs.ts:1803,1842,1924`, `test/ps10-hubs.test.mjs:297`.
@@ -206,17 +208,19 @@ Brak.
 - [ ] **B-11. Kalendarz i narzędzia roku: zła treść i limit rozmiaru.** Po A14a.
   - Pliki: `src/data/calendar-2027-months.json:56,145,180,272`, `src/components/CalendarMakerApp.astro`, `src/pages/motivation/year-progress.astro:120`, `src/pages/motivation/2027-goals.astro:153`, `src/lib/tool-list.ts:52`, `src/lib/tool-dock.ts:162`, `src/pages/llms.txt.ts:90`.
   - Odtworzenie: „This screen” na 5120×1440 zapisuje 3840×1080. Maj 2027 ma 6 wierszy, tekst mówi 5. Tekst obiecuje „2026 or 2027”, a jest tylko 2027.
+  - JSON (linie 56, 180, 272) obiecuje miesiąc po lewej, a program na komputerze rysuje go po prawej. Strony `2027-goals` i `year-progress` piszą „On the left, away from the icons”, a Windows ma ikony właśnie po lewej.
 - [ ] **B-12 + D-04. Dwa znaczenia „True Black” i kolekcje „Pure Black” bez czystej czerni.**
   - Pliki: `src/pages/amoled.astro:81`, `src/pages/wallpaper/[slug].astro`, `src/lib/collections.ts`, dane z `src/data/amoled-scores.json`.
-  - Dowód: `amoled-silver-rim-ocean-swell-phone` ma 59% na stronie, a 0% czystej czerni. W `pure-black-amoled-essentials` 18 z 89 tapet ma poniżej 10%, a 18 nie ma pomiaru.
-  - Naprawa: pokazać „dark” i „pure #000000” osobno, a kolekcję wybierać po pomiarze. Kolekcja zmaleje do około 50, adresy zostają.
+  - Dowód: `amoled-silver-rim-ocean-swell-phone` ma 59% na stronie, a 0% czystej czerni. W `pure-black-amoled-essentials` 18 z 89 tapet ma poniżej 10%, a 18 nie ma pomiaru. W `dual-monitor-oled-dark` („pure #000000”) z 16 tapet 3 mają poniżej 10%, a 5 nie ma pomiaru.
+  - Naprawa: pokazać „dark” i „pure #000000” osobno, a obie kolekcje wybierać po pomiarze. `pure-black-amoled-essentials` zmaleje do około 50 tapet. Adresy zostają.
 - [ ] **B-13 + D-07. Twierdzenia bez źródła.**
   - Pliki: `src/pages/motivation/2027-goals.astro:147`, `src/lib/collections.ts` (`calm-nature-for-focus` oraz linia 1482), poradniki `best-minimalist-wallpaper-color-palettes-eye-strain-focus.md:3,15,23,25,133,135` i `calibrate-oled-wallpapers-true-black-zero-burn-in.md:23`.
   - Dowód: „scientifically calm”, „Studies on visual rest…” i „removes that risk” nie mają źródła. „Photography” przeczy `/about/`.
   - Naprawa: usunąć lub złagodzić. Nie dopisywać wymyślonych źródeł.
 - [ ] **B-14. Błędne lub stare porady techniczne.** Po B-03 i B-09, wspólne pliki.
-  - Pliki (poradniki): `powerpoint-google-slides-background.md:64`, `webp-vs-avif-vs-png-4k-wallpapers.md:91,98,105`, `iphone-android-lock-screen-depth-effect-framing-guide.md:110`, `match-dual-vertical-horizontal-monitor-wallpapers.md:18,98`.
+  - Pliki (poradniki): `powerpoint-google-slides-background.md:64`, `webp-vs-avif-vs-png-4k-wallpapers.md:91,98,105`, `wallpaper-file-formats.md:16,32`, `iphone-android-lock-screen-depth-effect-framing-guide.md:110`, `match-dual-vertical-horizontal-monitor-wallpapers.md:18,98`.
   - Dowód: „lower its transparency” zasłoni zdjęcie, AVIF działa [od Androida 12](https://developer.android.com/media/platform/supported-formats), nie 14, a cropper nie dopasowuje PPI.
+  - Dwa poradniki przeczą sobie w sprawie WebP w Windows (`webp-vs-avif…:91,98` i `wallpaper-file-formats.md:16,32`). W `framing-guide.md:110` szeroki obraz na telefonie traci boki, więc szczyt nie przesuwa się w górę.
 - [ ] **B-15. Opis narzędzia inny niż działanie.** Po C-03.
   - Pliki: `src/pages/tools/desk-rgb-theme-matcher.astro:53`, `src/content/tool-copy/tools-multi-monitor-cropper.md:13`.
   - Dowód: „every portrait wallpaper is scored”, a kod bierze 90. Cropper nie ma układu iPhone + 2560×1440.
@@ -225,16 +229,17 @@ Brak.
   - Odtworzenie: otwórz `/collections/nordic-nature/`. Tylko 96 z 377 tapet ma północny temat.
   - Naprawa: zawęzić reguły, adresy zostają.
 - [ ] **D-05. Dziewięć stron telefonu ma te same pierwsze 24 tapety.** Wpływ na Google to przypuszczenie. Po D-06 i B-10.
-  - Pliki: `src/pages/phone/`, `src/pages/iphone.astro`, `src/pages/android.astro`, `src/pages/resolution/`, `src/lib/ps10-desktop-peers.ts`.
-  - Odtworzenie: porównaj początek `/phone/`, `/iphone/` i `/android/`.
-  - Naprawa: inna, uzasadniona kolejność, bez zmiany adresów.
+  - Pliki: `src/pages/phone/`, `src/pages/iphone.astro`, `src/pages/android.astro`, `src/pages/resolution/`, `src/pages/4k/`, `src/pages/devices/`, `src/pages/ultrawide.astro`, `src/pages/category/`, `src/lib/ps10-desktop-peers.ts`.
+  - Odtworzenie: porównaj początek `/phone/`, `/iphone/`, `/android/` i `/resolution/` 1170x2532, 1179x2556, 1290x2796, 1320x2868, 1440x3120, 1440x3200.
+  - Mniejsze grupy z tym samym problemem: `/4k/` = 1920x1080 = 1366x768; `/devices/ultrawide-34-inch/` = 2560x1080 = 3440x1440; `/ultrawide/` = kolekcja `dual-monitor-panoramas`; `/category/sports/` = kolekcja `moody-sports-photography-4k`.
+  - Naprawa: inna, uzasadniona kolejność na stronach, bez zmiany adresów i bez ruszania `src/lib/collections.ts` (wspólny z D-03). Test: w parze stron najwyżej połowa wspólnych tapet w pierwszych 24.
 - [ ] **D-06. Instrukcja opisuje przycisk, którego nie ma.**
   - Pliki: `src/pages/phone/index.astro:24`, `src/pages/desktop.astro:44`.
   - Dowód: tekst mówi „Crop to fit”, a na stronie tapety jest „More sizes” i „Fit my screen exactly”.
 
 ### P3: kod i narzędzia
 
-- [ ] **P-04. Zależności.** `package.json`, `package-lock.json`, `.github/workflows/`. PR #8 i #9 są skierowane do `main`: przenieść do `rozwoj` i sprawdzić. PR #2 (TypeScript 7) ma nieudane testy, nie brać. Po A4.
+- [ ] **P-04. Zależności.** `package.json`, `package-lock.json`, `.github/workflows/`. PR #8 i #9 są już skierowane do `rozwoj`: sprawdzić i scalić. PR #2 (TypeScript 7), też do `rozwoj`, ma nieudane testy, nie brać. Po A4.
 - [ ] **P-03 + A20. `npm audit`: 5 podatności (2 wysokie).** `package-lock.json`. Łańcuch `astro` → `svgo` → `css-select` → `domutils`, PR #8 ich nie usuwa. Audyt A ocenił ryzyko dla odwiedzających jako niskie, więc zeszło z P2. Czekać na Astro, nie używać `--force`.
 - [ ] **A16.** Kreator motywacyjny zostaje na „Preparing…”, gdy zmienisz tekst w trakcie eksportu (odtworzone z opóźnieniem 600 ms). `src/scripts/maker.ts:1263,1312,1508`.
 - [ ] **A17.** Podgląd ekranu blokady podmienia wgrane zdjęcie, gdy katalog wczyta się 2,5 s później. `src/scripts/lock-screen-preview.ts:781-799`.
@@ -292,18 +297,16 @@ Zadania w jednej fali mają różne pliki, więc można je robić równolegle, p
 
 | Fala | Zadania |
 |---|---|
-| 0, w toku | B-01; B-03 + B-04 |
-| 1 | P-01 najpierw, potem A1; A2; A3; B-02 |
+| 0, w toku | B-01; B-03 + B-04; B-02 |
+| 1 | P-01 najpierw, potem A1; A2; A3 |
 | 2 | A4; A12; A5 + A6; C-01 |
-| 3 | A10 + A11; A7; C-02; D-06 |
+| 3 | B-05; A10 + A11; A7; C-02; D-06 |
 | 4 | B-06; B-07 + B-20; B-08; A13 |
 | 5 | B-10 + D-02 + D-01; A14a; B-09; C-03 |
 | 6 | B-11; B-12 + D-04; B-14; A8 |
 | 7 | B-13 + D-07; A15a; B-15; A9 |
 | 8 | D-03; A15b; A14b; D-05; P-02 |
 | 9 | P3, po jednym zadaniu z każdej grupy plików |
-
-B-05 wchodzi do najbliższej fali po zgodzie właściciela, ale nie razem z A12 (wspólny plik).
 
 Grupy, których nie wolno robić naraz:
 
@@ -331,12 +334,6 @@ Grupy, których nie wolno robić naraz:
 
 ## Czeka na właściciela
 
-### Decyzja, która wstrzymuje publikację
-
-Zasada mówi, że `main` można publikować tylko bez otwartych błędów P0–P2, a B-05 ma P2.
-
-- **B-05, lista rozmiarów ekranów.** Teraz: ekran jest zaokrąglany do najbliższego z listy. Propozycja: dodać 1080×2424, 1440×3088, 2064×2752, 1080×2316, 1280×2856, 1344×2992 i 1366×768.
-
 ### Ustawienia i dostęp
 
 - **Ochrona gałęzi `main` w GitHubie.** Teraz jej nie ma, a Cloudflare buduje `main` osobno od testów. Propozycja: wymagać PR oraz zielonych `verify` i `lighthouse`.
@@ -359,4 +356,4 @@ Zasada mówi, że `main` można publikować tylko bez otwartych błędów P0–P
 
 - 2027-01-02: etap 1 zakończony, powstał ten plik. Kod bez zmian (PR #10).
 - 2027-01-02: cztery audyty zakończone, zadania wpisane z kolejnością. Naprawy rozpoczęte od B-01 oraz B-03 i B-04.
-- 2027-01-02: właściciel zgodził się na B-02 (usunąć procent oszczędności baterii).
+- 2027-01-02: właściciel zgodził się na B-02 (usunąć procent oszczędności baterii) i B-05 (dodać siedem rozmiarów ekranów).
