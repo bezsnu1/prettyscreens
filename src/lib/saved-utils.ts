@@ -3,9 +3,14 @@
 
 export const MAX_SHARED_SLUGS = 100;
 export const MAX_FOLDER_ITEMS = 100;
-export const MAX_IMPORT_BYTES = 100_000;
-export const MAX_IMPORT_SLUGS = 200;
+// A /privacy/ backup also carries saved designs. Browsers keep about 5 MB per site, so 10 MB
+// fits any real backup and still stops a wrong or broken file before it is read into memory.
+export const MAX_IMPORT_BYTES = 10_000_000;
+// Well above the whole catalog (a test checks this), so only a broken file can reach it.
+export const MAX_IMPORT_SLUGS = 5_000;
 
+const MAKER_SAVED_KEY = 'wh_maker_designs_v1';
+const STUDIO_SAVED_KEY = 'wh_studio_designs_v1';
 const RESERVED_FOLDERS = new Set(['all', '__proto__', 'constructor', 'prototype']);
 const VALID_SLUG_RE = /^[a-z0-9-]+$/i;
 
@@ -32,6 +37,12 @@ export function sanitizeStoredFolders(raw: unknown, maxPerFolder = MAX_FOLDER_IT
 export interface ParsedSavedImport {
   saved: string[];
   folders: Record<string, unknown> | null;
+  /** Entries that are not wallpaper slugs at all. */
+  invalid: number;
+  /** Valid slugs dropped because the file lists more than MAX_IMPORT_SLUGS. */
+  overLimit: number;
+  /** The file also holds Maker or Studio designs, which /saved/ does not restore. */
+  hasDesigns: boolean;
 }
 
 /**
@@ -59,9 +70,9 @@ export function parseSavedImportJson(rawText: string): ParsedSavedImport | null 
     else if (Array.isArray(obj.wh_saved_wallpapers_v1)) incoming = obj.wh_saved_wallpapers_v1;
   }
 
-  const saved = Array.from(
-    new Set(incoming.filter((s): s is string => typeof s === 'string' && VALID_SLUG_RE.test(s))),
-  ).slice(0, MAX_IMPORT_SLUGS);
+  const valid = incoming.filter((s): s is string => typeof s === 'string' && VALID_SLUG_RE.test(s));
+  const unique = Array.from(new Set(valid));
+  const saved = unique.slice(0, MAX_IMPORT_SLUGS);
   if (saved.length === 0) return null;
 
   let folders: Record<string, unknown> | null = null;
@@ -70,7 +81,13 @@ export function parseSavedImportJson(rawText: string): ParsedSavedImport | null 
     folders = rawFolders as Record<string, unknown>;
   }
 
-  return { saved, folders };
+  return {
+    saved,
+    folders,
+    invalid: incoming.length - valid.length,
+    overLimit: unique.length - saved.length,
+    hasDesigns: [obj?.[MAKER_SAVED_KEY], obj?.[STUDIO_SAVED_KEY]].some((list) => Array.isArray(list) && list.length > 0),
+  };
 }
 
 /**
@@ -78,7 +95,7 @@ export function parseSavedImportJson(rawText: string): ParsedSavedImport | null 
  * slugs never pollute localStorage or inflate saved counts.
  */
 export function filterImportedByCatalog(
-  parsed: ParsedSavedImport,
+  parsed: Pick<ParsedSavedImport, 'saved' | 'folders'>,
   validSlugs: ReadonlySet<string>,
 ): { saved: string[]; skipped: number; folders: Record<string, unknown> | null } {
   const saved = parsed.saved.filter((slug) => validSlugs.has(slug));
@@ -92,19 +109,38 @@ export function filterImportedByCatalog(
   return { saved, skipped, folders };
 }
 
+export interface ImportOmissions {
+  unavailable?: number;
+  invalid?: number;
+  overLimit?: number;
+  folderOverflow?: number;
+  foldersNotSaved?: boolean;
+  hasDesigns?: boolean;
+}
+
+/**
+ * Says in plain words what a restore left out. Returns '' when everything was restored.
+ */
+export function describeImportOmissions(omitted: ImportOmissions): string {
+  const entries = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
+  const parts: string[] = [];
+  if (omitted.unavailable) parts.push(`${entries(omitted.unavailable)} skipped: no longer in the gallery.`);
+  if (omitted.invalid) parts.push(`${entries(omitted.invalid)} skipped: not a valid wallpaper name.`);
+  if (omitted.overLimit) parts.push(`${entries(omitted.overLimit)} skipped: a file can restore up to ${MAX_IMPORT_SLUGS} wallpapers.`);
+  if (omitted.folderOverflow) parts.push(`${entries(omitted.folderOverflow)} left out of folders: a folder holds up to ${MAX_FOLDER_ITEMS}.`);
+  if (omitted.foldersNotSaved) parts.push('Folders were not restored: browser storage is full or blocked.');
+  if (omitted.hasDesigns) parts.push('Designs in this file were not restored. Only saved wallpapers and folders are.');
+  return parts.join(' ');
+}
+
 export function formatTasteCardFooter(totalSaved: number): string {
   const n = Math.max(0, Math.floor(Number.isFinite(totalSaved) ? totalSaved : 0));
   return `${n} saved ${n === 1 ? 'wallpaper' : 'wallpapers'} · prettyscreens.com`;
 }
 
-/**
- * Merges imported JSON folders into existing local folders instead of overwriting them.
- * Incoming slugs come first, followed by existing slugs, deduplicated and capped at MAX_FOLDER_ITEMS.
- */
-export function mergeImportedFolders(
+function joinFolders(
   existingFolders: Record<string, string[]>,
   incomingRaw: Record<string, unknown>,
-  maxPerFolder = MAX_FOLDER_ITEMS,
 ): Record<string, string[]> {
   const merged: Record<string, string[]> = {};
   for (const [name, list] of Object.entries(existingFolders)) {
@@ -116,9 +152,35 @@ export function mergeImportedFolders(
     if (!Array.isArray(rawVal) || !isValidFolderName(cleanName)) continue;
     const incoming = rawVal.filter((s): s is string => typeof s === 'string' && VALID_SLUG_RE.test(s));
     const existing = Array.isArray(merged[cleanName]) ? merged[cleanName] : [];
-    merged[cleanName] = Array.from(new Set([...incoming, ...existing])).slice(0, maxPerFolder);
+    merged[cleanName] = Array.from(new Set([...incoming, ...existing]));
   }
   return merged;
+}
+
+/**
+ * Merges imported JSON folders into existing local folders instead of overwriting them.
+ * Incoming slugs come first, followed by existing slugs, deduplicated and capped at MAX_FOLDER_ITEMS.
+ */
+export function mergeImportedFolders(
+  existingFolders: Record<string, string[]>,
+  incomingRaw: Record<string, unknown>,
+  maxPerFolder = MAX_FOLDER_ITEMS,
+): Record<string, string[]> {
+  const merged = joinFolders(existingFolders, incomingRaw);
+  for (const name of Object.keys(merged)) merged[name] = merged[name].slice(0, maxPerFolder);
+  return merged;
+}
+
+/** Counts the folder entries that mergeImportedFolders() cuts off for the same input. */
+export function countFolderOverflow(
+  existingFolders: Record<string, string[]>,
+  incomingRaw: Record<string, unknown>,
+  maxPerFolder = MAX_FOLDER_ITEMS,
+): number {
+  return Object.values(joinFolders(existingFolders, incomingRaw)).reduce(
+    (sum, list) => sum + Math.max(0, list.length - maxPerFolder),
+    0,
+  );
 }
 
 /**
