@@ -16,6 +16,8 @@ import {
 const RECENT_SEARCH_KEY = 'wh_recent_searches_v1';
 const DEBOUNCE_MS = 90;
 const BATCH = 48;
+/** Cards on the first screen of a phone. They load before the rest of the list. */
+const LEAD_CARDS = 4;
 const CLOSE_LIMIT = 12;
 const PLACE_SAVE_MS = 200;
 
@@ -329,7 +331,7 @@ if (form && input && status && results) {
 
   const readPlace = (): Place | null => {
     const place = window.history.state?.searchPlace;
-    return Number.isInteger(place?.shown) && place.shown > 0 && Number.isFinite(place.offset) ? place : null;
+    return Number.isInteger(place?.shown) && place.shown >= 0 && Number.isFinite(place.offset) ? place : null;
   };
 
   const savePlace = () => {
@@ -444,11 +446,11 @@ if (form && input && status && results) {
     getFallbackFocus: () => input,
   });
 
-  const renderCards = (items: SearchIndexItem[]) => {
+  const renderCards = (items: SearchIndexItem[], lead = 0) => {
     const savedSet = new Set(readStringList(SAVED_KEY));
     return items
       .filter((item) => isSafeDiscoveryItem(item))
-      .map((item) => {
+      .map((item, i) => {
         renderedSearchItems.set(item.slug, item);
         const safeWidth = Math.max(1, item.width);
         const thumbH = Math.round((600 * item.height) / safeWidth);
@@ -464,7 +466,10 @@ if (form && input && status && results) {
         return `
           <article class="card search-card" data-slug="${escHtml(item.slug)}" style="--r:${Math.ceil((200 * item.height) / safeWidth)}">
             <a class="card-link" href="/wallpaper/${encodeURIComponent(item.slug)}/" aria-label="${escHtml(item.title)}" style="background:${safeHex(item.color)}">
-              <img class="card-img" src="${escHtml(safeThumb)}" alt="${escHtml(item.title)}" width="600" height="${thumbH}" loading="lazy" decoding="async" />
+              <picture style="display:contents">
+                <source srcset="${escHtml(safeThumb.replace(/\.webp$/, '.avif'))}" type="image/avif" />
+                <img class="card-img" src="${escHtml(safeThumb)}" alt="${escHtml(item.title)}" width="600" height="${thumbH}" ${i < lead ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" />
+              </picture>
               <span class="card-badges" aria-hidden="true">${badge}</span>
               <span class="card-overlay">
                 <span class="card-title">${escHtml(item.title)}</span>
@@ -548,9 +553,9 @@ if (form && input && status && results) {
   });
 
   let pending: SearchIndexItem[] = [];
-  const showBatch = (size = BATCH) => {
+  const showBatch = (size = BATCH, lead = 0) => {
     results.setAttribute('data-grid-container', '');
-    results.insertAdjacentHTML('beforeend', renderCards(pending.slice(0, size)));
+    results.insertAdjacentHTML('beforeend', renderCards(pending.slice(0, size), lead));
     shown += Math.min(size, pending.length);
     pending = pending.slice(size);
     if (moreWrap) moreWrap.hidden = pending.length === 0;
@@ -568,7 +573,7 @@ if (form && input && status && results) {
     closeGrid.innerHTML = close ? renderCards(close.items.slice(0, CLOSE_LIMIT)) : '';
   };
 
-  const render = (items: SearchIndexItem[], query: string, bundle: SearchBundle, state: SearchFilterState, fitFirst: boolean, size: number) => {
+  const render = (items: SearchIndexItem[], query: string, bundle: SearchBundle, state: SearchFilterState, fitFirst: boolean, size: number, lead: number) => {
     shown = 0;
     setupController.cancelPending();
     renderedSearchItems.clear();
@@ -673,7 +678,7 @@ if (form && input && status && results) {
       if (suggestedGrid) suggestedGrid.innerHTML = '';
       results.innerHTML = '';
       pending = items;
-      showBatch(size);
+      showBatch(size, lead);
     }
   };
 
@@ -725,7 +730,9 @@ if (form && input && status && results) {
       updateMoodCounts(ranked.moodCounts, ranked.totalBeforeMood);
       const done = document.getElementById('search-done');
       if (done) done.textContent = finalItems.length ? 'Show ' + countLabel(finalItems.length) : 'No matches';
-      render(finalItems, corrected || query, bundle, state, ranked.fitFirst, Math.max(BATCH, restore?.place?.shown ?? 0));
+      // Going back to a place further down: the first cards are off the screen and must not go first.
+      const lead = (restore?.place?.offset ?? 0) > 0 ? 0 : LEAD_CARDS;
+      render(finalItems, corrected || query, bundle, state, ranked.fitFirst, Math.max(BATCH, restore?.place?.shown ?? 0), lead);
       if (corrected) status.textContent = `No match for "${displayTerm(query)}". Showing ${status.textContent}`;
       if (restore?.place) scrollToTop(window.scrollY - listOffset() + restore.place.offset);
       else if (!restore && listOffset() > 0) scrollToTop(0);

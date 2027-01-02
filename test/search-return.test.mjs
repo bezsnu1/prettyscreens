@@ -13,6 +13,7 @@ registerHooks({
 const RESULTS_TOP = 500;
 const CARD_HEIGHT = 100;
 const VIEWPORT = 800;
+const BELOW_RESULTS = 600; // tips and footer, also there when nothing matched
 
 class El extends EventTarget {
   constructor() {
@@ -102,7 +103,7 @@ class Tab {
       setTimeout: (...a) => setTimeout(...a),
       clearTimeout: (id) => clearTimeout(id),
       scrollTo({ top }) {
-        scrollY = Math.min(Math.max(0, top), Math.max(0, RESULTS_TOP + tab.cards() * CARD_HEIGHT - VIEWPORT));
+        scrollY = Math.min(Math.max(0, top), Math.max(0, RESULTS_TOP + tab.cards() * CARD_HEIGHT + BELOW_RESULTS - VIEWPORT));
         win.dispatchEvent(new Event('scroll'));
       },
     });
@@ -235,4 +236,30 @@ test('the place stays in the history entry and is not written to browser storage
   assert.deepEqual(tab.stored, []);
   assert.deepEqual(tab.entries[tab.at].state, { searchPlace: { shown: 144, offset: 9000 - RESULTS_TOP } });
   assert.equal(tab.entries[tab.at].url.search, '?q=blue');
+});
+
+test('Back to a search without results keeps the place too', async () => {
+  const tab = new Tab();
+  await tab.open('/search/?q=zzqxv');
+  assert.equal(tab.cards(), 0);
+  window.scrollTo({ top: 250 });
+  tab.openWallpaper();
+  await tab.load();
+  assert.equal(tab.cards(), 0);
+  assert.equal(window.scrollY, 250);
+});
+
+test('the first cards load ahead of the rest, as AVIF, but not when going back further down', async () => {
+  const count = (tab, text) => tab.byId('search-results').innerHTML.split(text).length - 1;
+  const tab = new Tab();
+  await tab.open('/search/?q=blue');
+  assert.equal(count(tab, 'fetchpriority="high"'), 4);
+  assert.equal(count(tab, 'loading="lazy"'), 44);
+  assert.equal(count(tab, '/thumb.avif" type="image/avif"'), 48);
+  tab.showMore();
+  assert.equal(count(tab, 'fetchpriority="high"'), 4);
+  window.scrollTo({ top: 5000 });
+  tab.openWallpaper();
+  await tab.load();
+  assert.equal(count(tab, 'fetchpriority="high"'), 0);
 });
