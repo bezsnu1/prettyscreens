@@ -29,8 +29,10 @@ import {
 import {
   assessDownloadScale,
   computeCenterCoverCrop,
+  isTallEnoughForPhoneCrop,
   resolveDownloadHint,
   resolveSizePreview,
+  screenPixels,
   type PreviewMode,
   type PreviewTabMode,
 } from '../lib/wallpaper-preview';
@@ -331,9 +333,7 @@ if (shareBtn) {
 }
 
 // Single Download button + size dropdown (original files or client-side crop)
-const dpr = Math.min(window.devicePixelRatio || 1, 3);
-const screenW = Math.max(320, Math.round(window.screen.width * dpr));
-const screenH = Math.max(320, Math.round(window.screen.height * dpr));
+const { w: screenW, h: screenH } = screenPixels(window.screen.width, window.screen.height, window.devicePixelRatio);
 
 const dlContainer = document.getElementById('wp-downloads');
 const sizeSelect = document.getElementById('wp-dl-size') as HTMLSelectElement | null;
@@ -368,7 +368,7 @@ if (sizeSelect && dlPrimary) {
     window.matchMedia('(pointer: coarse)').matches &&
     screenH > screenW * 1.5 &&
     fileOpts.every((o) => dims(o)[0] > dims(o)[1]) &&
-    screenH <= tallest * 1.35;
+    isTallEnoughForPhoneCrop(tallest, window.screen.height, window.devicePixelRatio);
 
   // A sideways file never "fits": a phone picture seen on a computer (or the reverse) gets the largest file.
   const sideways = fileOpts.every((o) => dims(o)[0] > dims(o)[1] !== screenW > screenH);

@@ -214,3 +214,23 @@ export function computeCenterCoverCrop(srcW: number, srcH: number, dstW: number,
 
   return { sx, sy, sw, sh };
 }
+
+/**
+ * Real pixels of a screen. Galaxy Ultra and Pixel Pro phones report a ratio of 3.5 to 3.75, so a
+ * limit of 3 would make them look smaller than they are and pick a file that is too small.
+ */
+export function screenPixels(cssW: number, cssH: number, dpr: number): { w: number; h: number } {
+  const ratio = Math.min(dpr || 1, 4);
+  return {
+    w: Math.max(320, Math.round(cssW * ratio)),
+    h: Math.max(320, Math.round(cssH * ratio)),
+  };
+}
+
+/**
+ * Whether a wide picture is tall enough for an upright phone crop. Sharpness is judged at a ratio of
+ * 3 at most: past that the pixels are too small to see, so the densest phones keep the upright crop.
+ */
+export function isTallEnoughForPhoneCrop(tallestFile: number, screenCssH: number, dpr: number): boolean {
+  return screenCssH * Math.min(dpr || 1, 3) <= tallestFile * 1.35;
+}

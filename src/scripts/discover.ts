@@ -32,7 +32,7 @@ import {
   validateDecodedImageDimensions,
   yieldToMain,
 } from '../lib/tool-hardening';
-import { assessDownloadScale, computeCenterCoverCrop } from '../lib/wallpaper-preview';
+import { assessDownloadScale, computeCenterCoverCrop, screenPixels } from '../lib/wallpaper-preview';
 
 const shell = document.querySelector<HTMLElement>('[data-feed-shell]');
 const feed = shell?.querySelector<HTMLElement>('[data-feed]');
@@ -76,8 +76,8 @@ if (shell && feed) {
 
   // Best native download for this screen
   const bestDownload = (item: DiscoverFeedItem): DiscoverDownload => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    const need = Math.max(window.screen.width, window.screen.height) * dpr;
+    const screenPx = screenPixels(window.screen.width, window.screen.height, window.devicePixelRatio);
+    const need = Math.max(screenPx.w, screenPx.h);
     const sorted = [...item.downloads].sort((a, b) => Math.max(a.width, a.height) - Math.max(b.width, b.height));
     return sorted.find((d) => Math.max(d.width, d.height) >= need) || sorted[sorted.length - 1];
   };
