@@ -849,7 +849,7 @@ if (root) {
   if (canvas) {
     type CanvasDrag =
       | { mode: 'frame'; startX: number; startY: number; startPanX: number; startPanY: number }
-      | { mode: 'arrange'; idx: number; startX: number; startY: number; origRects: Rect[] };
+      | { mode: 'arrange'; idx: number; startX: number; startY: number; origRects: Rect[]; virtPerCssPx: number };
     let activeDrag: CanvasDrag | null = null;
 
     const toLogical = (e: PointerEvent) => {
@@ -879,7 +879,11 @@ if (root) {
         if (hit < 0) return; // Allow page scroll on touch when tapping outside monitor frames
         selectedMonitorIdx = hit;
         const origRects = lastDrawGeom.rects.map((r) => ({ ...r.virt }));
-        activeDrag = { mode: 'arrange', idx: hit, startX: e.clientX, startY: e.clientY, origRects };
+        // Each move redraws the stage at a new zoom. Keep the scale from the moment of the grab, or
+        // the same pointer position would mean a bigger distance every time and the monitor runs away.
+        const virtPerCssPx =
+          lastDrawGeom.cw / Math.max(1, canvas.getBoundingClientRect().width) / Math.max(0.01, lastDrawGeom.drawScale);
+        activeDrag = { mode: 'arrange', idx: hit, startX: e.clientX, startY: e.clientY, origRects, virtPerCssPx };
         canvas.classList.add('is-dragging');
         canvas.setPointerCapture?.(e.pointerId);
         renderPreview();
@@ -903,17 +907,11 @@ if (root) {
 
     canvas.addEventListener('pointermove', (e) => {
       if (!activeDrag || !currentImg) return;
-      const r = canvas.getBoundingClientRect();
-      const cssToLogical = lastDrawGeom.cw / Math.max(1, r.width);
-      const dx = (e.clientX - activeDrag.startX) * cssToLogical;
-      const dy = (e.clientY - activeDrag.startY) * cssToLogical;
-
       if (activeDrag.mode === 'arrange') {
         const dragIdx = activeDrag.idx;
-        const scale = Math.max(0.01, lastDrawGeom.drawScale);
         const orig = activeDrag.origRects[dragIdx];
-        const proposedX = orig.x + dx / scale;
-        const proposedY = orig.y + dy / scale;
+        const proposedX = orig.x + (e.clientX - activeDrag.startX) * activeDrag.virtPerCssPx;
+        const proposedY = orig.y + (e.clientY - activeDrag.startY) * activeDrag.virtPerCssPx;
         const bezel = clampBezelGap(Number(bezelInput?.value));
         const resolved = resolveMonitorDrag2D(activeDrag.origRects, dragIdx, proposedX, proposedY, bezel);
         activeGuides = resolved.guides;
@@ -926,6 +924,10 @@ if (root) {
         return;
       }
 
+      const r = canvas.getBoundingClientRect();
+      const cssToLogical = lastDrawGeom.cw / Math.max(1, r.width);
+      const dx = (e.clientX - activeDrag.startX) * cssToLogical;
+      const dy = (e.clientY - activeDrag.startY) * cssToLogical;
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 5) return;
       makeRoom(Math.abs(dx) > Math.abs(dy) ? 'x' : 'y');
       const sens = Math.max(120, lastDrawGeom.cw * 0.45);
