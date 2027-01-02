@@ -93,11 +93,13 @@ test('formatAspectRatioLabel and resolveMatchingGalleryHub classify standard and
   assert.equal(formatAspectRatioLabel(1440, 3120), '9:19.5');
   assert.equal(formatAspectRatioLabel(1080, 2400), '9:20');
 
-  assert.equal(resolveMatchingGalleryHub(7680, 1440).href, '/resolution/7680x1440/');
+  assert.equal(resolveMatchingGalleryHub(7680, 1440).href, '/devices/triple-monitor/');
+  assert.equal(resolveMatchingGalleryHub(5760, 1080).href, '/devices/triple-monitor/');
+  assert.equal(resolveMatchingGalleryHub(11520, 2160).href, '/devices/triple-monitor/');
   assert.equal(resolveMatchingGalleryHub(2880, 1800).href, '/resolution/2880x1800/');
   assert.equal(resolveMatchingGalleryHub(1440, 3120).href, '/resolution/1440x3120/');
   assert.equal(resolveMatchingGalleryHub(1080, 1920).href, '/resolution/1080x1920/');
-  assert.equal(resolveMatchingGalleryHub(2048, 2732).href, '/resolution/2048x2732/');
+  assert.equal(resolveMatchingGalleryHub(2048, 2732).href, '/ipad/');
 });
 
 test('compareDualMonitorPpi detects matched 34"+27" densities vs 50% mismatched 4K+1440p displays', () => {

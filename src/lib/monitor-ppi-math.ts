@@ -312,13 +312,13 @@ export function formatAspectRatioLabel(width: number, height: number): string {
 }
 
 /**
- * Maps any display pixel size to the closest active built PrettyScreens /resolution/<slug>/ hub.
+ * Maps any display pixel size to the closest built PrettyScreens gallery page.
  */
 export function resolveMatchingGalleryHub(width: number, height: number): GalleryHubTarget {
   const ratio = width / Math.max(1, height);
   if (height > width) {
     if (ratio >= 0.65) {
-      return { href: '/resolution/2048x2732/', label: '2048×2732 Tablet / 3:4 Wallpapers', filterKey: 'phone' };
+      return { href: '/ipad/', label: 'iPad & Tablet Wallpapers', filterKey: 'phone' };
     }
     if (width <= 1120 && height <= 2000) {
       return { href: '/resolution/1080x1920/', label: '1080×1920 Vertical 9:16 Wallpapers', filterKey: 'phone' };
@@ -336,9 +336,7 @@ export function resolveMatchingGalleryHub(width: number, height: number): Galler
   }
 
   if (ratio >= 4.4) {
-    return width >= 6400
-      ? { href: '/resolution/7680x1440/', label: '7680×1440 Triple 48:9 Wallpapers', filterKey: 'dual' }
-      : { href: '/resolution/5760x1080/', label: '5760×1080 Triple 48:9 Wallpapers', filterKey: 'dual' };
+    return { href: '/devices/triple-monitor/', label: 'Triple Monitor 48:9 Wallpapers', filterKey: 'dual' };
   }
   if (ratio >= 3.0) {
     return width >= 4400
