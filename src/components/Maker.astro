@@ -470,10 +470,10 @@ const MOBILE_SIZES = [
         <slot name="text-start" />
         <div class="mk-group">
           <label class="sr-only" for="mk-text">Your words</label>
-          <textarea id="mk-text" name="text" rows="2" maxlength="160" placeholder="Type a quote or reminder, or leave empty for a clean photo"></textarea>
+          <textarea id="mk-text" name="text" rows="2" maxlength="160" autocomplete="off" placeholder="Type a quote or reminder, or leave empty for a clean photo"></textarea>
           <label class="mk-field">
             <span>Signature or author (optional)</span>
-            <input name="author" maxlength="40" placeholder="e.g. Seneca, Marcus Aurelius, or your name" />
+            <input name="author" maxlength="40" autocomplete="off" placeholder="e.g. Seneca, Marcus Aurelius, or your name" />
           </label>
           <div class="mk-mood-bar">
             <div class="mk-chip-row" role="group" aria-label="Quote mood filter">
