@@ -8,6 +8,9 @@ import ResponsiveThumb from '../../components/ResponsiveThumb.astro';
 import { SITE } from '../../site.config.mjs';
 import { curateOrder, getBrowseWallpapers, img, isCodeArt, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
 import { buildWebApplicationJsonLd, getToolCrossLinks } from '../../lib/seo-mesh';
+import { DEPTH_BAND_BOTTOM, DEPTH_BAND_TOP } from '../../lib/lock-screen-clock';
+
+const bandLabel = `${Math.round(DEPTH_BAND_TOP * 100)}–${Math.round(DEPTH_BAND_BOTTOM * 100)}%`;
 
 const seoEntry = (await getEntry('toolCopy', 'tools-depth-effect-crop-checker'))!;
 const clearSubject = (id: string) => (/spire/.test(id) ? 3 : /lighthouse/.test(id) ? 2 : /peak|summit/.test(id) ? 1 : 0);
@@ -94,7 +97,7 @@ const jsonLd = [
   <header class="tool-head tool-head-compact">
     <div class="tool-head-copy">
       <h1>Depth Effect Checker</h1>
-      <p class="tool-lead">Pick your phone and drag the subject into the green band under the clock.</p>
+      <p class="tool-lead">Pick your phone and drag the subject into the green band at the bottom of the clock.</p>
     </div>
     <span class="tool-privacy-note">Your photos stay on this device</span>
   </header>
@@ -121,7 +124,7 @@ const jsonLd = [
         <div class="vb-stage" style="display:flex;flex-direction:column;align-items:center;">
           <canvas id="dep-canvas" class="vb-canvas" width="440" height="956" tabindex="0" style="width:auto;cursor:grab;touch-action:none;" role="img" aria-label="Lock Screen Depth Effect crop preview. Drag or use arrow keys to position, press plus and minus to zoom, 0 to reset."></canvas>
           <div class="vb-stage-foot" style="width:100%;">
-            <span id="dep-meta">1320×2868 · Green band: 21–26% from the top</span>
+            <span id="dep-meta" data-band={bandLabel}>{`1320×2868 · Green band: ${bandLabel} from the top`}</span>
             <span class="muted">Drag or use arrow keys until the tip touches the green band</span>
           </div>
         </div>
@@ -151,6 +154,9 @@ const jsonLd = [
 
           <p class="muted" style="font-size:0.84rem;margin:0;">
             Place the highest peak, spire, or subject top inside the <strong>green band</strong>. Keep plain sky or a dark, even background above it. The phone itself decides whether the picture gets Depth Effect.
+          </p>
+          <p class="muted" style="font-size:0.84rem;margin:0;">
+            The clock position is an approximation. On your phone it can sit higher or lower, depending on the model, the iOS version, and the clock size you choose.
           </p>
 
           <button type="button" class="btn vb-download-btn" id="dep-dl-btn">Download PNG (1320×2868)</button>
@@ -191,6 +197,7 @@ const jsonLd = [
 
   <script>
     import { computeCoverCrop, panAfterDrag, zoomForDrag } from '../../lib/lock-screen-math';
+    import { DEPTH_BAND_BOTTOM, DEPTH_BAND_TOP, drawLockScreenClock } from '../../lib/lock-screen-clock';
     import { trackHit } from '../../scripts/shared';
     import {
       createObjectUrlManager,
@@ -293,16 +300,15 @@ const jsonLd = [
 
         // Mock Lock Screen date & clock (never exported)
         c.fillStyle = 'rgba(255,255,255,0.92)';
-        c.textAlign = 'center';
-        c.textBaseline = 'top';
-        c.font = `600 ${Math.round(W * 0.044)}px "Inter Variable", system-ui, sans-serif`;
-        c.fillText('Friday, January 1', W / 2, H * 0.092);
-        c.font = `700 ${Math.round(W * 0.23)}px "Inter Variable", system-ui, sans-serif`;
-        c.fillText('9:41', W / 2, H * 0.125);
+        drawLockScreenClock(c, W, H, {
+          date: 'Friday, January 1',
+          fontFamily: '"Inter Variable", system-ui, sans-serif',
+          dateWeight: 600,
+        });
 
-        // Ideal Depth-Effect Overlap Band (21% - 26% from top)
-        const bandTop = H * 0.21;
-        const bandH = H * 0.05;
+        // Ideal Depth-Effect Overlap Band: the lower edge of the digits and a little below it
+        const bandTop = H * DEPTH_BAND_TOP;
+        const bandH = H * (DEPTH_BAND_BOTTOM - DEPTH_BAND_TOP);
         c.fillStyle = 'rgba(16, 185, 129, 0.22)';
         c.fillRect(0, bandTop, W, bandH);
         c.strokeStyle = 'rgba(52, 211, 153, 0.92)';
@@ -336,7 +342,7 @@ const jsonLd = [
         zoomOut.textContent = `${zoomIn.value}%`;
         xOut.textContent = `${xIn.value}%`;
         yOut.textContent = `${yIn.value}%`;
-        metaEl.textContent = `${outW}×${outH} · Green band: 21–26% from the top`;
+        metaEl.textContent = `${outW}×${outH} · Green band: ${metaEl.dataset.band} from the top`;
         dlBtn.textContent = `Download PNG (${outW}×${outH})`;
       };
       const renderScheduler = createRafScheduler(render);

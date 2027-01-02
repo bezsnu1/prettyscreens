@@ -79,7 +79,7 @@ Older opaque white Lock Screen clocks could survive on almost any dark photo. Wi
 <td>Uniform calm tone; zero bright distracting edges or cropping bars</td>
 </tr>
 <tr>
-<td><strong>10% – 21%</strong></td>
+<td><strong>10% – 23%</strong></td>
 <td>Date row &amp; Liquid Glass clock</td>
 <td>Clean sky, mist, matte plaster, or <code>#000000</code> void (low edge complexity)</td>
 </tr>

@@ -22,7 +22,7 @@ faqs:
   - q: "Does Android support the same clock-behind-subject Depth Effect as iPhone?"
     a: "Yes—availability depends on your Android skin. Xiaomi HyperOS Magazine Lock Screen, Nothing OS, OnePlus OxygenOS 15+, and Samsung One UI (via LockStar / Frame & depth clock styles) support overlapping the clock behind a segmented subject, and they follow the same 21%–26% framing idea."
   - q: "What is the exact sweet-spot height for a subject peak on a 1440×3120 phone wallpaper?"
-    a: "On a 1440×3120 (9:19.5) lock screen canvas, the clock digits in our Depth Effect Checker run from about y = 406 px to y = 655 px (13% to 21% from the top). Placing your spire, peak, or subject crown between y = 655 px and y = 811 px (21% to 26% from the top) lets the tip tuck naturally in front of the lower edge of the digits without hiding the time."
+    a: "On a 1440×3120 (9:19.5) lock screen canvas, the clock digits in our Depth Effect Checker run from about y = 415 px to y = 727 px (13% to 23% from the top). Placing your spire, peak, or subject crown between y = 655 px and y = 811 px (21% to 26% from the top) lets the tip tuck naturally in front of the lower edge of the digits without hiding the time."
   - q: "Why do dramatic stormy skies break Depth Effect segmentation?"
     a: "On-device neural segmentation looks for a clean foreground/background boundary. High-contrast jagged clouds, lens flares, or tangled branches touching the subject crest confuse the mask—either disabling Depth Effect completely or leaving ragged halo cutouts around the clock."
   - q: "Can I preview whether a wallpaper will work for Depth Effect before downloading it to my phone?"
@@ -70,12 +70,12 @@ Modern smartphones—from iPhone 16/17 Pro (`1206×2622` to `1320×2868`) to Gal
 <tbody>
 <tr>
 <td><strong><code>0% – 10%</code></strong></td>
-<td>Status bar, Dynamic Island / camera cutout, date line</td>
+<td>Status bar, Dynamic Island / camera cutout</td>
 <td>Uniform smooth sky, mist, or pure <code>#000000</code> void—zero bright highlights or busy foliage</td>
 </tr>
 <tr>
-<td><strong><code>13% – 21%</code></strong></td>
-<td>Primary Lock Screen clock numerals</td>
+<td><strong><code>10% – 23%</code></strong></td>
+<td>Date line &amp; primary Lock Screen clock numerals</td>
 <td>Calm, low-frequency backdrop with strong contrast against clock text (clean sky or matte shadow)</td>
 </tr>
 <tr>

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { DEPTH_BAND_BOTTOM, DEPTH_BAND_TOP, CLOCK_DIGITS_BOTTOM, CLOCK_DIGITS_TOP } from '../src/lib/lock-screen-clock.ts';
 
 const TOOL = 'src/pages/tools/depth-effect-crop-checker.astro';
 const GUIDES = [
@@ -14,11 +15,13 @@ const read = (file) => fs.readFileSync(file, 'utf8');
 /** The band the tool really draws, in whole percent of the screen height. */
 function toolBand() {
   const src = read(TOOL);
-  const top = src.match(/const bandTop = H \* (0\.\d+);/);
-  const height = src.match(/const bandH = H \* (0\.\d+);/);
-  assert.ok(top && height, 'could not read the green band from the Depth Effect Checker');
-  return [Math.round(Number(top[1]) * 100), Math.round((Number(top[1]) + Number(height[1])) * 100)];
+  assert.ok(src.includes('const bandTop = H * DEPTH_BAND_TOP;'), 'the tool must draw the shared band top');
+  assert.ok(src.includes('const bandH = H * (DEPTH_BAND_BOTTOM - DEPTH_BAND_TOP);'), 'the tool must draw the shared band height');
+  return [Math.round(DEPTH_BAND_TOP * 100), Math.round(DEPTH_BAND_BOTTOM * 100)];
 }
+
+/** The clock digits that the tools draw, in whole percent of the screen height. */
+const DIGITS = [Math.round(CLOCK_DIGITS_TOP * 100), Math.round(CLOCK_DIGITS_BOTTOM * 100)];
 
 const RANGE = /(\d+(?:\.\d+)?)\s*%?\s*(?:–|-|to|and)\s*(\d+(?:\.\d+)?)\s*%/g;
 const percentRanges = (text) => [...text.matchAll(RANGE)].map((m) => [Number(m[1]), Number(m[2])]);
@@ -42,7 +45,7 @@ test('every page that gives a Depth Effect height uses the band drawn by the too
         if (!/depth.effect|crest|silhouette|green band|sweet spot|subject (?:tip|peak|apex)/i.test(sentence)) continue;
         for (const [a, b] of percentRanges(sentence)) {
           // The position of the clock digits may be named in the same sentence.
-          if (a === 13 && b === 21) continue;
+          if (a === DIGITS[0] && b === DIGITS[1]) continue;
           found += 1;
           if (a !== top || b !== bottom) wrong.push(`${file}:${i + 1}: ${a}–${b}%`);
         }
@@ -85,6 +88,11 @@ test('Depth Effect pixel ranges are the tool band at each screen height', () => 
   const framing = read('src/content/guides/iphone-android-lock-screen-depth-effect-framing-guide.md');
   const [c, d] = px(3120);
   assert.ok(framing.includes(`between y = ${c} px and y = ${d} px`), 'FAQ must use the 1440×3120 band');
+  const digits = [CLOCK_DIGITS_TOP, CLOCK_DIGITS_BOTTOM].map((share) => Math.round(3120 * share));
+  assert.ok(
+    framing.includes(`from about y = ${digits[0]} px to y = ${digits[1]} px (${DIGITS[0]}% to ${DIGITS[1]}% from the top)`),
+    'FAQ must use the clock digits drawn by the tools',
+  );
 });
 
 test('no guide table lists the iPhone 17 as a 6.1-inch or 1179×2556 phone', () => {
