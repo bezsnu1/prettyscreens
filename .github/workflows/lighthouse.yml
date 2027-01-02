@@ -4,9 +4,9 @@ name: Lighthouse CI
 # CLS > 0.1 fails everywhere; LCP > 2.5 s fails on desktop and > 3 s on simulated mobile.
 on:
   push:
-    branches: [main]
+    branches: [main, rozwoj]
   pull_request:
-    branches: [main]
+    branches: [main, rozwoj]
 
 permissions:
   contents: read
