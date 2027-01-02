@@ -31,7 +31,7 @@ This checker shows where the clock sits and where your subject meets it. It cann
 
 The green band is the same for every preset, because it is measured as a share of the screen height. In the preview the clock digits run from about 13% to 23%, and the band from 21% to 26%, so it covers the lower edge of the digits and a little space below.
 
-This clock position is an approximation. Apple does not publish exact values, so we measured screenshots on Apple's developer site. In iOS 26 and later the digits start about 13% from the top and, at the standard size, end at about 23%. In the older iOS 16 screenshots they sit slightly lower, from about 16% to 24%. The [Lock Screen Preview](/tools/lock-screen-preview/) uses the same position.
+This clock position is an approximation. Apple does not publish exact values, so we measured screenshots on Apple's developer site. In iOS 26 and later the digits start about 13% from the top and, at the standard size, end at about 23%. In screenshots from before iOS 26 they sit slightly lower, from about 16% to 24%. The [Lock Screen Preview](/tools/lock-screen-preview/) uses the same position.
 
 <div class="res-table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
 <table class="res-table">

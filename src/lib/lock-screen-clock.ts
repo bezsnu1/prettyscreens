@@ -4,14 +4,14 @@
  *
  * Apple does not publish these values. They are an approximation, measured on screenshots from Apple's
  * developer site (2027-01-02), digits top to bottom:
- *   iOS 26, standard clock with widgets    13.3% to 23.2%  (Human Interface Guidelines, Widgets)
+ *   Liquid Glass clock with widgets        13.3% to 23.2%  (Human Interface Guidelines, Widgets)
  *   iOS 27, clock stretched by the user    13.5% at the top (developer.apple.com/ios)
- *   iOS 16, Dynamic Island and notch       16.0% to 24.5%  (ActivityKit documentation)
+ *   before iOS 26, Dynamic Island or notch 16.0% to 24.5%  (ActivityKit documentation)
  */
 export const CLOCK_DATE_MIDDLE = 0.107;
 export const CLOCK_DIGITS_TOP = 0.133;
 export const CLOCK_DIGITS_BOTTOM = 0.233;
-/** The widget row that iPhone can show under the clock starts here (25.2% on the iOS 26 screenshot). */
+/** The widget row that iPhone can show under the clock starts here (25.2% on the Widgets screenshot). */
 export const CLOCK_WIDGETS_TOP = 0.253;
 
 /** The tip of the subject belongs here: over the lower edge of the digits, or just under it. */
