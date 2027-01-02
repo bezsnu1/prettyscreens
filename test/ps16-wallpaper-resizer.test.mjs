@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import vm from 'node:vm';
 import {
   ALL_RESIZER_PRESETS,
   assessResizerSharpness,
@@ -13,6 +14,7 @@ import {
   computeResizerLayout,
   estimateExportMemoryBytes,
   extractDominantColors,
+  inspectImageBlobHeader,
   inspectImageHeader,
   RESIZER_MAX_EXPORT_BUFFER_BYTES,
   RESIZER_MAX_SOURCE_BYTES,
@@ -416,6 +418,91 @@ test('PS-16 file validation and header inspection enforce 25 MiB, 50 MP, still-o
     assert.equal(exif6.orientedWidth, 3000);
     assert.equal(exif6.orientedHeight, 4000);
   }
+});
+
+/** Inserts `count` valid 65 KB Photoshop (APP13) blocks right before the dimensions of a fake JPG. */
+function makeJpegWithLargeMetadata(width, height, orientation, count) {
+  const jpg = makeFakeJpegWithExif(width, height, orientation);
+  const sofStart = jpg.length - 13;
+  const app13 = new Uint8Array(65_002);
+  app13.set([0xff, 0xed, 65_000 >> 8, 65_000 & 0xff]);
+  return new Blob([jpg.slice(0, sofStart), ...Array(count).fill(app13), jpg.slice(sofStart)], { type: 'image/jpeg' });
+}
+
+/** Records how many bytes each read asks for. */
+function trackReads(blob) {
+  const reads = [];
+  const slice = blob.slice.bind(blob);
+  blob.slice = (start, end) => {
+    reads.push(end - start);
+    return slice(start, end);
+  };
+  return reads;
+}
+
+test('A11: JPG with more than 256 KB of metadata before its dimensions is accepted, with its rotation', async () => {
+  const blob = makeJpegWithLargeMetadata(4000, 3000, 6, 5);
+  assert.ok(blob.size > 262_144);
+  const header = await inspectImageBlobHeader(blob);
+  assert.equal(header.ok, true);
+  assert.equal(header.orientation, 6);
+  assert.equal(header.orientedWidth, 3000);
+  assert.equal(header.orientedHeight, 4000);
+});
+
+test('A11: damaged, oversized and wrong-format files are still rejected, and only an unreadable start is read twice', async () => {
+  const normal = makeJpegWithLargeMetadata(4000, 3000, 1, 1);
+  const normalReads = trackReads(normal);
+  assert.equal((await inspectImageBlobHeader(normal)).ok, true);
+  assert.equal(normalReads.length, 1);
+
+  // Same metadata, but the file ends before the dimensions
+  const whole = makeJpegWithLargeMetadata(4000, 3000, 1, 5);
+  const cut = await inspectImageBlobHeader(whole.slice(0, whole.size - 13, 'image/jpeg'));
+  assert.equal(cut.code, 'corrupt');
+
+  // 56 MP hidden behind large metadata
+  assert.equal((await inspectImageBlobHeader(makeJpegWithLargeMetadata(8000, 7000, 1, 5))).code, 'dimensions');
+
+  // A wrong format is final: no second read
+  const gif = new Blob(['GIF89a', new Uint8Array(400_000)], { type: 'image/jpeg' });
+  const gifReads = trackReads(gif);
+  assert.equal((await inspectImageBlobHeader(gif)).code, 'format');
+  assert.equal(gifReads.length, 1);
+
+  // The second read never goes past the 25 MiB source limit
+  const junk = new Blob([Uint8Array.from([0xff, 0xd8, 0xff]), new Uint8Array(RESIZER_MAX_SOURCE_BYTES + 10)], { type: 'image/jpeg' });
+  const junkReads = trackReads(junk);
+  assert.equal((await inspectImageBlobHeader(junk)).code, 'corrupt');
+  assert.deepEqual(junkReads, [262_144, RESIZER_MAX_SOURCE_BYTES]);
+});
+
+test('A10: leaving the page keeps the photo when "Back" can restore it, and frees it otherwise', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'src/scripts/wallpaper-resizer.ts'), 'utf8');
+  const code = src.match(/window\.addEventListener\('pagehide',[\s\S]*?\n  \}\);/)?.[0];
+  assert.ok(code, 'pagehide handler not found');
+
+  const leave = (persisted) => {
+    const calls = [];
+    const log = (name) => () => calls.push(name);
+    let handler;
+    vm.runInNewContext(code, {
+      window: { addEventListener: (_type, fn) => { handler = fn; } },
+      rafRender: { cancel: log('raf') },
+      abortCtrl: { abort: log('abort') },
+      resizeObserver: { disconnect: log('observer') },
+      source: { closePreview: log('photo') },
+      releaseCanvas: log('canvas'),
+      previewCanvas: {},
+      pairCanvas: {},
+      urlManager: { revokeAll: log('urls') },
+    });
+    handler({ persisted });
+    return calls;
+  };
+
+  assert.deepEqual(leave(true), []);
+  assert.deepEqual(leave(false), ['raf', 'abort', 'observer', 'photo', 'canvas', 'canvas', 'urls']);
 });
 
 test('PS-16 dominant color extraction & smoothstep produce deterministic values', () => {
