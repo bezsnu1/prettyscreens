@@ -3,7 +3,7 @@
 Żywy plan pracy nad jakością strony. Po przerwie zacznij od tego pliku.
 Jednocześnie zmienia go tylko jeden wątek. Repozytorium jest publiczne, więc nie wpisuj tu haseł ani prywatnych danych.
 
-Ostatnia aktualizacja: 2027-01-02, gałąź `rozwoj` w wersji `cbb61155`. Numery linii w zadaniach pochodzą z `ca1bab2` i po naprawach mogą się przesunąć.
+Ostatnia aktualizacja: 2027-01-02, gałąź `rozwoj` w wersji `d4442c47`. Numery linii w zadaniach pochodzą z `ca1bab2` i po naprawach mogą się przesunąć.
 
 ## Etapy
 
@@ -78,14 +78,14 @@ Każda naprawa kodu dostaje test. Zaznacz `[x]` i dopisz numer PR dopiero po sca
 
 ### W toku
 
-- [ ] **A2 (P1). Kreator zmniejsza tekst do kropki przy 8 lub więcej liniach.** PR #18, w kontroli.
-  - Pliki: `src/scripts/maker-renderer.ts:318`.
-  - Odtworzenie: `/create/`, 1920×1080, 8 krótkich linii, pobierz. Wynik: tekst ma 11×42 px, a przy 7 liniach 190×664 px.
-  - Naprawa: dopasować tekst do wysokości.
-- [ ] **B-05 (P2). Screen Size Finder podaje zły rozmiar niektórych ekranów.** PR #19, w kontroli. Właściciel zgodził się 2027-01-02.
-  - Pliki: `src/lib/tools-math.ts` (`STANDARD_GRIDS`).
-  - Dowód: Pixel 9–11 mają 1080×2424, narzędzie pokazuje 1080×2400 i „exactly this screen”. Podobnie Galaxy S22/S23 Ultra i iPad Pro 13. 1366×768 dostaje ostrzeżenie o powiększeniu strony.
-  - Naprawa: dodać do listy 1080×2424, 1440×3088, 2064×2752, 1080×2316, 1280×2856, 1344×2992 i 1366×768.
+- [ ] **N-04 (P2). Screen Size Finder kieruje do tapet innego urządzenia.** PR #24, w kontroli.
+  - Pliki: `src/lib/tools-math.ts` (`screenAdvice`).
+  - Odtworzenie: ekran Pixela 9–11 lub Galaxy S22/S23 Ultra daje link „Browse iPhone Pro Max Wallpapers”. Kontrola PR #19 potwierdziła P2.
+  - Naprawa: link do stron Pixela i Galaxy Ultra. Reszta to N-08 i N-09.
+- [ ] **A4 (P2). Worker nie startuje lokalnie w aktualnym Wranglerze.** W toku.
+  - Pliki: `worker/index.js:11`, `test/hit-worker.test.mjs:3`, `package.json`, `package-lock.json`.
+  - Odtworzenie: `wrangler dev` 4.177.0. Wynik: „Incorrect type for map entry 'UPSERT_HIT_SQL'”. Ostatnia publikacja się udała, więc to nie dowód awarii na żywo.
+  - Naprawa: przenieść SQL do osobnego pliku, przypiąć Wranglera, dodać test startu.
 
 ### Zrobione
 
@@ -95,6 +95,11 @@ Każda naprawa kodu dostaje test. Zaznacz `[x]` i dopisz numer PR dopiero po sca
 - [x] **B-02 (P1). Zmyślony procent oszczędności baterii.** PR #15, za zgodą właściciela.
 - [x] **P-01 (P1). Testy nie uruchamiały się dla PR do `rozwoj`.** PR #16.
 - [x] **A1 (P1). Przycisk „+” na `/saved/` usuwał tapetę.** PR #17. Zostało N-02.
+- [x] **A2 (P1). Kreator zmniejszał tekst do kropki przy 8 lub więcej liniach.** PR #18. Zostało N-03.
+- [x] **B-05 (P2). Screen Size Finder podawał zły rozmiar niektórych ekranów.** PR #19, za zgodą właściciela. Zostały N-04, N-08 i N-09.
+- [x] **A3 (P1). „Cofnij” w kreatorze gubiło zdjęcie użytkownika.** PR #21.
+- [x] **A5 + A6 (P2). Duże kopie zapisanych tapet nie wracały w całości.** PR #22. Zostało N-05.
+- [x] **C-01 (P2). Strona tapety przesuwała się w bok po otwarciu „Colors & Dim”.** PR #23. Zostały N-06 i N-07.
 
 ### P0
 
@@ -102,27 +107,13 @@ Brak.
 
 ### P1
 
-- [ ] **A3. „Cofnij” w kreatorze gubi zdjęcie użytkownika i późniejsze zmiany.**
-  - Pliki: `src/scripts/maker.ts:217`.
-  - Odtworzenie: `/create/`, wpisz AAA, BBB, wgraj zdjęcie, wpisz CCC, DDD, kliknij „Cofnij” i „Ponów”. Wynik: zdjęcie, CCC i DDD przepadają.
-  - Naprawa: trzymać stan `mine` w historii.
+Wszystkie naprawione.
 
 ### P2: kod i narzędzia
 
 - [ ] **P-02. Stare instrukcje są sprzeczne z obecnymi zasadami.**
   - Pliki: `README.md`, `.agent/rules/project.md`, nowy `CLAUDE.md`.
   - Dowód: README opisuje `agent-worker.yml` i „Auto wallpapers”, których nie ma, a zasady każą wysyłać zmiany do `main`.
-- [ ] **A4. Worker nie startuje lokalnie w aktualnym Wranglerze.**
-  - Pliki: `worker/index.js:11`, `test/hit-worker.test.mjs:3`, `package.json`, `package-lock.json`.
-  - Odtworzenie: `wrangler dev` 4.177.0. Wynik: „Incorrect type for map entry 'UPSERT_HIT_SQL'”. Ostatnia publikacja się udała, więc to nie dowód awarii na żywo.
-  - Naprawa: przenieść SQL do osobnego pliku, przypiąć Wranglera, dodać test startu.
-- [ ] **A5. Przywrócenie kopii zapisanych tapet gubi wszystko ponad 200 pozycji.**
-  - Pliki: `src/lib/saved-utils.ts:7,62-64`, `test/saved-search-hardening.test.mjs:41-45`.
-  - Odtworzenie: 300 zapisanych, eksport, wyczyszczenie, import. Wynik: 200, bez ostrzeżenia.
-  - Naprawa: limit co najmniej równy katalogowi i komunikat. Obecny test pilnuje liczby 200, więc zmianę testu uzasadnić w PR.
-- [ ] **A6. Kopii większej niż 100 KB nie da się przywrócić.** Razem z A5.
-  - Pliki: `src/lib/saved-utils.ts:6,42`.
-  - Odtworzenie: 5 tapet i 120 KB projektów, eksport z `/privacy/`, import. Wynik: „Saved JSON file is too large”.
 - [ ] **A7. Powrót z tapety do wyszukiwarki gubi doładowane wyniki.**
   - Pliki: `src/scripts/search.ts:897-908`.
   - Odtworzenie: `/search/?q=blue`, dwa razy „Show more”, otwórz kartę, „Wstecz”. Wynik: 48 kart zamiast 144.
@@ -150,28 +141,20 @@ Brak.
 - [ ] **A14b. Vision Board zapisuje kolorowe pola zamiast zdjęć i zgłasza sukces.**
   - Pliki: `src/scripts/vision-board.ts:277,620`.
   - Odtworzenie: zablokuj duże obrazy po wczytaniu miniatur i pobierz. Naprawa: przerwać z komunikatem.
-- [ ] **A15a. Kreator rozłącza litery arabskie i złożone emoji.** Po A2.
+- [ ] **A15a. Kreator rozłącza litery arabskie i złożone emoji.** Po N-03.
   - Pliki: `src/scripts/maker-renderer.ts:219`.
   - Odtworzenie: `/create/#bg=black&s=1920x1080&f=caps&t=صباح الخير`. Naprawa: rysować tekst w całości z `ctx.letterSpacing`.
-- [ ] **A15b. Tekst na trzech monitorach przechodzi przez łączenie ekranów.** Po A2.
+- [ ] **A15b. Tekst na trzech monitorach przechodzi przez łączenie ekranów.** Po N-03.
   - Pliki: `src/scripts/maker-renderer.ts:306`, `src/lib/studio.mjs:19,24`.
   - Odtworzenie: kreator, 5760×1080, domyślny tekst. Wynik: x=668–2214, a łączenie jest na 1920.
-
-- [ ] **N-03. Kreator: 7 linii przy największym tekście wychodzi poza obraz.** Priorytet wstępny, ustala go kontrola PR #18. Po A2, wspólny plik.
+- [ ] **N-03. Kreator ucina duży tekst, który ma 7 lub mniej linii.** Priorytet potwierdzony w kontroli PR #18.
   - Pliki: `src/scripts/maker-renderer.ts`.
-  - Odtworzenie: `/create/`, 1920×1080, 7 linii, rozmiar tekstu 160%. Wynik: blok ma 1110 px wysokości z obliczeń, a obraz 1080.
-  - Dowód: opis PR #18. Błąd był też przed A2.
-- [ ] **N-04. Screen Size Finder kieruje do tapet innego urządzenia.** Priorytet wstępny, ustala go kontrola PR #19. Po B-05, wspólny plik.
-  - Pliki: `src/lib/tools-math.ts` (`screenAdvice`).
-  - Odtworzenie: ekran Pixela 9–11 lub Galaxy S22/S23 Ultra daje link „Browse iPhone Pro Max Wallpapers”. iPad Pro 13 dostaje radę „co najmniej 2064×2752”, a potem obrazy 2048×2732.
-  - Naprawa: ogólny link dla telefonów z Androidem i dobry rozmiar dla iPada. Przy okazji poziomy 2752×2064, który nadal jest zaokrąglany do 2732×2048.
+  - Odtworzenie: `/create/`, 1920×1080, czarne tło, cytat 160 znaków, autor „Seneca”, kliknij XL, pobierz. Wynik: góra tekstu jest ucięta. Tak samo 7 linii przy rozmiarze 160%.
+  - Zakres, zmierzony na 1920×1080 i 2560×1440 (Serif i Italic): 7 linii z autorem od 136%, 7 linii bez autora przy 160%, 6 linii z autorem od 148%. Na 1290×2796 siedem linii przy 160% się mieści. Inne rozmiary nie są zmierzone do końca.
+  - Naprawa: limit wysokości z PR #18 stosować też przy 7 lub mniej liniach, ale tylko gdy tekst się nie mieści. Przy rozmiarze M wynik ma zostać bez zmian.
 
 ### P2: telefon i szybkość
 
-- [ ] **C-01. Strona tapety przesuwa się w bok po otwarciu „Colors & Dim”.**
-  - Pliki: `src/styles/wallpaper.css:155-157`.
-  - Odtworzenie: 390 px, `/wallpaper/dolomites-alpine-spire-twilight-mist-4k/`, kliknij „Colors & Dim”. Wynik: strona ma 420 px. Błąd występuje przy 384–430 px.
-  - Naprawa: `min-width:0` dla suwaka albo jeden suwak w wierszu.
 - [ ] **C-02. Kreator cytatów przeskakuje podczas ładowania.**
   - Pliki: `src/scripts/studio-ui.mjs:26-32`, `src/pages/motivation/create.astro:55-60`, `lighthouserc.mobile.json`, `lighthouserc.desktop.json`.
   - Odtworzenie: zmierz CLS na `/motivation/create/`. Wynik: 0,183 na komputerze, 0,200 na wolnym telefonie, próg 0,1.
@@ -250,6 +233,7 @@ Brak.
 - [ ] **A21.** Ręczny IndexNow pomija `/tools/wallpaper-resizer/`. `.github/workflows/indexnow.yml` (`coreToolUrls`).
 - [ ] **A22.** `/saved/` nie odświeża się po „Wstecz” ani po zmianie w drugiej karcie. `src/scripts/saved.ts`.
 - [ ] **N-02.** `/saved/`: po użyciu przycisku na karcie lista rysuje się od nowa i fokus klawiatury wraca na początek strony. Przywrócić go na tę samą lub następną kartę. `src/scripts/saved.ts`.
+- [ ] **N-05.** Dodanie 101. tapety do folderu po cichu usuwa z niego najstarszą, a strona pisze „Added”. Sama tapeta zostaje na liście zapisanych. Naprawa: komunikat o pełnym folderze zamiast usuwania. `src/scripts/saved.ts`, limit w `src/lib/saved-utils.ts` (`MAX_FOLDER_ITEMS`).
 - [ ] **A23.** Link do zapisanych z `%2C` zamiast przecinków nie działa. `src/scripts/saved.ts:109`.
 - [ ] **A24.** `/discover/?from=…` na stałe zmienia profil gustu. `src/scripts/discover.ts:1479-1480`.
 - [ ] **A25.** Galeria wraca do starego miejsca, choć użytkownik przewinął na górę. `src/scripts/grid.ts:912-916`.
@@ -262,6 +246,8 @@ Brak.
 
 ### P3: telefon i dostępność
 
+- [ ] **N-06.** „Colors & Dim” na komputerze: przy oknie 1024–1080 px wartość „Dim” nachodzi na napis „Frost blur” (do 29 px), a przy 901 px wartość rozmycia wystaje 6 px za panel. Naprawa: przenieść `min-width:auto` do głównej reguły `.wp-slider-field`. `src/styles/wallpaper.css`.
+- [ ] **N-07.** Suwak „Dim” przy oknie 1440 px skraca się z 277 do 137 px podczas pierwszego przeciągania, bo pojawiają się przyciski pobierania i resetu, więc wartość ucieka spod kursora. Naprawa: osobny wiersz dla przycisków. `src/styles/wallpaper.css`, `src/components/wallpaper/DownloadPanel.astro`. Razem z N-06.
 - [ ] **C-04.** Year Progress przeskakuje na komputerze 1440 px: CLS 0,092. Zarezerwować wysokość podglądu. `src/pages/motivation/year-progress.astro:107`.
 - [ ] **C-05.** Kreator cytatów, 390 px: napisy „Download PNG” i „Preview” nie są na środku przycisków. `src/pages/motivation/create.astro` i jego style.
 - [ ] **C-06.** Linki w zdaniu na dole `/tag/` mają kontrast z tekstem 1,87:1 i brak podkreślenia, potrzeba 3:1. `src/pages/tag/index.astro:82`.
@@ -272,6 +258,8 @@ Brak.
 
 ### P3: liczby, SEO i treść
 
+- [ ] **N-08.** Screen Size Finder: telefony z Androidem, których nie zna z rozmiaru, np. 1220×2712, nadal dostają link do tapet iPhone'a. Priorytet wstępny, ustala go kontrola PR #24. `src/lib/tools-math.ts` (`screenAdvice`). Po N-04.
+- [ ] **N-09.** Screen Size Finder: iPad Pro 13 (2064×2752) dostaje radę z obrazami 2048×2732, czyli o 16–20 px za małymi, a poziomy 2752×2064 jest zaokrąglany do 2732×2048. `src/lib/tools-math.ts`. Po N-04.
 - [ ] **B-16.** Ten sam MacBook 14 ma trzy proporcje: 1.54:1, 16:10 i 3:2. Zrobić jedną funkcję. `src/lib/monitor-ppi-math.ts`, `src/lib/tools-math.ts`, `src/lib/print-dpi-math.ts`.
 - [ ] **B-17.** Year Progress 31 grudnia pokazuje „100% gone · 1 days left”, ma być 99% i „1 day left”. `src/pages/motivation/year-progress.astro`.
 - [ ] **B-18.** Druk: 600×300 cm liczy się jako 508×300 bez informacji o limicie. `src/lib/print-dpi-math.ts`, `src/scripts/print-dpi-checker.ts`.
@@ -289,7 +277,7 @@ Brak.
 
 ### Do sprawdzenia, jeszcze nie błędy
 
-- **Kod:** Safari i częste `history.replaceState` w galerii (`src/scripts/grid.ts`), service worker pokazujący błąd 5xx mimo dobrej kopii, dwa wgrania naraz w Vision Board, ucięty JPG przyjmowany bez ostrzeżenia.
+- **Kod:** Safari i częste `history.replaceState` w galerii (`src/scripts/grid.ts`), service worker pokazujący błąd 5xx mimo dobrej kopii, dwa wgrania naraz w Vision Board, projekty z kreatora, których nie da się przywrócić z kopii (strona od PR #22 o tym mówi), ucięty JPG przyjmowany bez ostrzeżenia.
 - **Telefon:** przybliżanie strony na iPhonie przy polach poniżej 16 px, fokus zasłonięty przez paski, blokowanie procesora 180–330 ms. Potrzebny prawdziwy iPhone i osobne pomiary.
 - **Liczby:** jasność SDR w `oled-burn-in.md:30`, jakość JPEG 85% w Windows, zdanie o 1000 nitów w `4k-wallpaper-compression-avoiding-gradient-banding-hdr.md:18`, kolor Tokyo Night Storm, ramki w `sim-racing-triple-monitor-wallpaper-setup.md:17`, ekrany Galaxy Z Fold8 i iPad mini 8,5".
 - **SEO:** sześć grup podobnych poradników i stron (głębia iPhone, trzy monitory, paski na gradientach, skalowanie, 5120×1440, AMOLED) oraz mało tekstu na `/discover/`. Nie łączyć bez danych z Search Console.
@@ -300,15 +288,14 @@ Zadania w jednej fali mają różne pliki, więc można je robić równolegle, p
 
 | Fala | Zadania |
 |---|---|
-| 0, w kontroli | A2; B-05 |
-| 1 | A3 najpierw; A4; A5 + A6; C-01 |
-| 2 | A12; A10 + A11; A7; C-02; D-06 |
-| 3 | N-04; B-06; B-07 + B-20; B-08; A13 |
-| 4 | N-03; B-10 + D-02 + D-01; A14a; B-09; C-03 |
-| 5 | B-11; B-12 + D-04; B-14; A8; A15a |
-| 6 | B-13 + D-07; B-15; A9; A15b; A14b |
-| 7 | D-03; D-05; P-02 |
-| 8 | P3, po jednym zadaniu z każdej grupy plików |
+| 0, w toku | N-04 (kontrola); A4 |
+| 1 | N-03; A10 + A11; A7; C-02; D-06 |
+| 2 | A12 po N-04; B-06; B-07 + B-20; B-08; A13 |
+| 3 | B-10 + D-02 + D-01; A14a; B-09; C-03; A15a |
+| 4 | B-11; B-12 + D-04; B-14; A8; A15b |
+| 5 | B-13 + D-07; B-15; A9; A14b |
+| 6 | D-03; D-05; P-02 |
+| 7 | P3, po jednym zadaniu z każdej grupy plików |
 
 N-01 wchodzi do najbliższej fali po zgodzie właściciela i sprawdzeniu na iPhonie.
 
@@ -316,15 +303,16 @@ Grupy, których nie wolno robić naraz:
 
 | Wspólny plik | Zadania |
 |---|---|
-| `src/scripts/maker-renderer.ts` | A2, N-03, A15a, A15b |
-| `src/scripts/maker.ts` | A3, A16, A28 |
+| `src/scripts/maker-renderer.ts` | N-03, A15a, A15b |
+| `src/scripts/maker.ts` | A16, A28 |
 | `src/scripts/wallpaper-resizer.ts` | A10, A11, A29 |
-| `src/scripts/saved.ts` | A8, A22, A23, N-02 |
+| `src/scripts/saved.ts` | A8, A22, A23, N-02, N-05 |
 | `src/scripts/site-chrome.ts` | A8, A26 |
 | `src/scripts/vision-board.ts` | A14b, A31 |
 | `src/components/CalendarMakerApp.astro` | A14a, A27, B-11 |
 | `src/lib/monitor-ppi-math.ts` | B-06, B-16 |
-| `src/lib/tools-math.ts` | B-05, A12, N-04, B-16 |
+| `src/lib/tools-math.ts` | N-04, A12, N-08, N-09, B-16 |
+| `src/styles/wallpaper.css` | N-06, N-07 |
 | `src/lib/seo-hubs.ts` | B-06, B-10 + D-02, D-01, D-08, D-10 |
 | `src/lib/collections.ts` | B-12 + D-04, B-13 + D-07, D-03, D-09 |
 | `src/pages/llms.txt.ts` | N-01, B-10 + D-02, B-11 |
@@ -369,3 +357,4 @@ Zasada mówi, że `main` można publikować tylko bez otwartych błędów P0–P
 - 2027-01-02: właściciel zgodził się na B-02 (usunąć procent oszczędności baterii) i B-05 (dodać siedem rozmiarów ekranów).
 - 2027-01-02: B-01 naprawione (PR #11).
 - 2027-01-02: naprawione B-03, B-04, B-02, P-01 i A1 (PR #14–#17). A2 i B-05 w kontroli. Doszły zadania N-01 do N-04.
+- 2027-01-02: naprawione A2, B-05, A3, A5, A6 i C-01 (PR #18, #19, #21–#23). Nie ma już otwartych P1. Doszły zadania N-05 do N-09.
