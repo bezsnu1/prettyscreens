@@ -300,11 +300,15 @@ const QUICK_SIZES = [
       const days = new Date(year, month, 0).getDate();
       const rows = Math.ceil((first + days) / 7);
 
-      const boxW = portrait ? W * 0.8 : Math.min(W * 0.3, H * 0.58);
+      // On wide portrait screens (iPad, foldables) a full-width grid is taller than the space under the clock.
+      // Limit it so that six weeks and the card (8.15 rows from `y` down) end at 95% of the height, and keep
+      // the same size in every month.
+      const top = portrait ? H * 0.53 : H * 0.27;
+      const boxW = portrait ? Math.min(W * 0.8, ((H * 0.95 - top) / (8.15 * 0.86)) * 7) : Math.min(W * 0.3, H * 0.58);
       const x = portrait ? (W - boxW) / 2 : W - boxW - W * 0.06;
       const cell = boxW / 7;
       const row = cell * 0.86;
-      let y = portrait ? H * 0.53 : H * 0.27;
+      let y = top;
 
       // Optional frosted card behind Productivity / Botanical / Warm Beige over photos
       if (snap.styleId === 'productivity' || (image && (snap.styleId === 'warm-beige' || snap.styleId === 'botanical'))) {

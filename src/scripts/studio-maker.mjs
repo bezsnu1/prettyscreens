@@ -157,9 +157,12 @@ export function install(root) {
       detail = attach(root, a.canvas, q('.mk-stage'), actions, () => full(screen));
       const h = new URLSearchParams(location.hash.slice(1));
       const {tx,ty}=api.st;
-      choose(h.get('tp') || new URLSearchParams(location.search).get('tp') || 'free');
+      // On a slow connection a visitor may pick a layout before this runs. That choice wins over the link.
+      const picked = group.querySelector(':checked').value;
+      choose(picked !== 'free' ? picked : h.get('tp') || new URLSearchParams(location.search).get('tp') || 'free');
       if(h.has('tx'))api.st.tx=tx; if(h.has('ty'))api.st.ty=ty;
       valid();
+      if (picked !== 'free') api.schedule(false); // puts the early choice in the address, as a later one would
     },
     size(w, h) {
       dim.textContent = w + ' \u00d7 ' + h;
