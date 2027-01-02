@@ -20,7 +20,7 @@ faqs:
   - q: "Why does a 4K (3840×2160) wallpaper look zoomed-in and soft on a 5120×1440 monitor?"
     a: "A 4K 16:9 image is only 3840 pixels wide. To cover 5120 horizontal pixels without black bars, the OS scales it up by 133% horizontally and slices away 50% of its vertical height—leaving blurry upscaled details and amputated framing."
   - q: "Does Windows 125% display scaling make my 5120×1440 wallpaper blurry?"
-    a: "Display scaling enlarges UI chrome and text while keeping the physical frame buffer at 5120×1440, so native 5120×1440 wallpapers remain crisp if the file isn't compressed. However, Windows 11's default 85% JPEG wallpaper transcoder can still soften fine details—using a clean lossless PNG master avoids double-compression softness."
+    a: "Display scaling enlarges UI chrome and text while keeping the physical frame buffer at 5120×1440, so native 5120×1440 wallpapers remain crisp if the file isn't compressed. However, Windows 11's default 85% JPEG wallpaper transcoder can still soften fine details—saving the original download as PNG before you set it avoids that second compression."
   - q: "Should I use Fill or Span for a 5120×1440 wallpaper?"
     a: "Use Fill on a single physical 49-inch 32:9 super-ultrawide panel. Use Span only when two separate 2560×1440 monitors act as a combined 5120×1440 desktop in Windows—or better yet, split the master into two native 2560×1440 files so macOS and Windows apply independent per-screen wallpapers reliably."
   - q: "What kind of wallpaper looks best on an aggressive 1000R curved 49-inch monitor?"
@@ -101,7 +101,7 @@ For model-specific Samsung Odyssey G9 PBP modes and OLED pixel-care settings, ch
 A `5120×1440` panel displays **7.37 million pixels**—nearly matching 4K UHD (`8.29M`). Two overlooked Windows and GPU settings quietly degrade wallpaper clarity on super-ultrawide setups:
 
 1. **DisplayPort 1.4 DSC & Chroma Subsampling (`4:4:4` vs `4:2:2`):** Running `5120×1440` at `240 Hz` over an older HDMI 2.0 cable forces your GPU to drop to `4:2:2` or `4:2:0` chroma subsampling, smearing subtle color edges and fine topographic contour lines. Use a VESA-certified DisplayPort 1.4 (with DSC) or HDMI 2.1 cable so your monitor stays locked on **RGB 4:4:4 Full (8-bit or 10-bit)**.
-2. **Windows `100%` vs `125%` DPI scaling:** Setting Windows to `125%` scales fonts and app windows cleanly without downsampling the actual `5120×1440` desktop framebuffer. What *does* blur wallpapers on Windows 11 is saving a compressed JPG—Windows re-encodes JPG wallpapers to `85%` quality inside `TranscodedWallpaper`. Start from a native PNG or check our [WebP vs AVIF vs PNG for 4K Wallpapers](/guides/webp-vs-avif-vs-png-4k-wallpapers/) guide for clean export habits.
+2. **Windows `100%` vs `125%` DPI scaling:** Setting Windows to `125%` scales fonts and app windows cleanly without downsampling the actual `5120×1440` desktop framebuffer. What *does* blur wallpapers on Windows 11 is saving a compressed JPG—Windows re-encodes JPG wallpapers to `85%` quality inside `TranscodedWallpaper`. Save the original download as PNG before you set it, or check our [WebP vs AVIF vs PNG for 4K Wallpapers](/guides/webp-vs-avif-vs-png-4k-wallpapers/) guide for clean export habits.
 3. **macOS HiDPI over USB-C / DisplayPort:** Older Intel and base M-series Macs sometimes default a 49-inch `5120×1440` screen to low-resolution `3840×1080` over HDMI. Connect directly over USB-C-to-DisplayPort 1.4 so macOS detects the native `5120×1440` timing immediately, then confirm your active viewport with our [Screen Size Finder](/tools/screen-resolution/).
 
 For deeper multi-monitor DPI rules across mixed displays, see our [Display Scaling & Resolution Guide](/guides/display-scaling/).
@@ -120,7 +120,7 @@ On macOS (which has no native single-file `Span` toggle) or on dual-monitor Wind
 
 1. Open our free browser-based [Dual-Monitor Splitter](/tools/dual-monitor-splitter/) (or the [Mac Dual-Monitor Splitter](/tools/mac-dual-monitor-wallpaper-splitter/) if you use macOS Spaces).
 2. Upload your native `5120×1440` wallpaper and choose the `2560×1440 + 2560×1440` preset.
-3. Add a subtle **bezel gap offset** (`20–40 px` for thin-bezel 27" monitors) so diagonal lines—like a road, horizon ridge, or roof beam—enter the right screen along their true physical trajectory instead of jumping awkwardly across the plastic frame.
+3. Add a subtle **bezel gap offset** (`40–80 px` is about 9–19 mm on 27" 1440p monitors, so measure your frames) so diagonal lines—like a road, horizon ridge, or roof beam—enter the right screen along their true physical trajectory instead of jumping awkwardly across the plastic frame.
 4. Export both lossless PNGs and assign Left to Display 1 and Right to Display 2.
 
 If you run twin monitors with different sizes or vertical orientation on one side, walk through our [Dual-Monitor Mixed Sizes Guide](/guides/dual-monitor/).

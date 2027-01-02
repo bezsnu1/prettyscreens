@@ -12,12 +12,12 @@ order: 27
 articleClass: "prose guide-article"
 article:
   headline: "Dual-Monitor and Mixed-Screen Wallpaper Setup Guide (Windows 11, macOS, PPI & Bezel Gaps)"
-quickAnswer: "For two identical monitors on Windows 11, download a native 32:9 panorama (3840x1080, 5120x1440, or 7680x2160) and use Background fit -> Span. For mismatched resolutions, different PPIs, vertical side screens, or visible plastic frames, never use Span: split one master image with physical diagonal-inch PPI matching and a measured bezel gap using (bezel in mm ÷ 25.4) × PPI in our Dual-Monitor Splitter or Multi-Monitor Cropper, or assign two color-matched native files in Fill mode."
+quickAnswer: "For two identical monitors on Windows 11, download a native 32:9 panorama (3840x1080, 5120x1440, or 7680x2160) and use Background fit -> Span. For mismatched resolutions, different PPIs, vertical side screens, or visible plastic frames, never use Span: split one master image with physical diagonal-inch PPI matching and a measured bezel gap in our Dual-Monitor Splitter, with Match physical screen size turned on, or assign two color-matched native files in Fill mode."
 faqs:
   - q: "Why does a horizon jump between monitors with different resolutions or PPIs (such as 27-inch 4K + 1440p or 27-inch 1440p + 24-inch 1080p)?"
     a: "Your eyes compare physical inches while the OS compares raw pixels. A 27-inch 4K monitor (163.2 PPI) and a 27-inch 1440p monitor (108.8 PPI) share the exact same 13.24-inch glass height yet differ by 1.5× in pixel density, just as a 27-inch 1440p (~109 PPI) differs from a 24-inch 1080p (~92 PPI). Mapping one raw spanned file pixel-for-pixel makes objects visibly jump in size across the bezel; pre-splitting with physical PPI scaling fixes the jump."
   - q: "How do I calculate the exact Bezel Gap in pixels between two monitors?"
-    a: "Measure the combined dead border between the two active screen areas (in millimeters or inches) and multiply by your main monitor's PPI: bezel pixels = (bezel in mm ÷ 25.4) × PPI (or bezel in inches × PPI). For example, a 14 mm (0.55 in) combined gap equals about 60 px on a 27-inch 1440p monitor (~109 PPI), or about 90 px on a 27-inch 4K monitor (~163 PPI). Enter your measured gap in the splitter's bezel calculator and fine-tune by eye until straight lines cross the seam cleanly."
+    a: "Measure the combined dead border between the two active screen areas (in millimeters or inches) and multiply by the PPI of your sharpest screen, the one with the highest PPI: bezel pixels = (bezel in mm ÷ 25.4) × PPI. For example, a 14 mm (0.55 in) combined gap is about 60 px if that screen is a 27-inch 1440p monitor (~109 PPI), or about 90 px if it is a 27-inch 4K monitor (~163 PPI). Set Bezel Gap Trim in the splitter to that number before you arrange the screens, then fine-tune by eye until straight lines cross the seam cleanly."
   - q: "Can I span one wallpaper across a 34-inch 3440×1440 ultrawide and a 27-inch 2560×1440 monitor?"
     a: "Yes—that is one of the easiest mixed pairs because both screens share almost identical height (1440 physical pixels) and pixel density (109.7 vs 108.8 PPI, under 1% difference). Enter 3440×1440 and 2560×1440 plus your measured bezel gap using (bezel in mm ÷ 25.4) × PPI in the Multi-Monitor Cropper to export a seamless 6000-pixel-wide split."
   - q: "Should I use Windows Span mode on a 34-inch ultrawide beside a vertical side monitor?"
@@ -29,7 +29,7 @@ faqs:
   - q: "How do I set two different wallpapers on dual monitors in Windows 11?"
     a: "Open Settings -> Personalization -> Background, choose Picture, and click Browse photos twice so both files appear under Recent images. Right-click the first thumbnail and choose Set for monitor 1, right-click the second and choose Set for monitor 2, and keep Choose a fit set to Fill."
   - q: "How do I span one continuous wallpaper across two monitors on macOS?"
-    a: "macOS has no built-in Span mode. Use our Mac Dual-Monitor Splitter or Multi-Monitor Cropper to export native left and right files, then follow our dedicated macOS Dual-Monitor Span Fix guide for Retina pixel grids and Show on all Spaces settings."
+    a: "macOS has no built-in Span mode. Use our Mac Dual-Monitor Splitter to export native left and right files, then follow our dedicated macOS Dual-Monitor Span Fix guide for Retina pixel grids and Show on all Spaces settings."
 faqId: "dual-monitor-faq-heading"
 gear:
   - label: "Dual monitor arms"
@@ -96,7 +96,7 @@ When two monitors sit side by side, your eyes compare **physical inches**, while
 
 ### Reference table: PPI ratios and mixed desk pairings
 
-Use this reference in our [Dual-Monitor Splitter](/tools/dual-monitor-splitter/), [Multi-Monitor Cropper](/tools/multi-monitor-cropper/), or [Vertical + Horizontal Splitter](/tools/vertical-horizontal-wallpaper-splitter/), calculating your bezel trim with `(bezel in mm ÷ 25.4) × PPI`:
+Use this reference in our [Dual-Monitor Splitter](/tools/dual-monitor-splitter/) or [Vertical + Horizontal Splitter](/tools/vertical-horizontal-wallpaper-splitter/). The [Multi-Monitor Cropper](/tools/multi-monitor-cropper/) matches pixels, not inches, so it suits the pairs marked Identical or Matched:
 
 <div class="res-table-wrap" tabindex="0" role="group" aria-label="Common dual-monitor PPI ratios and strategies">
 <table class="res-table">
@@ -125,7 +125,7 @@ Use this reference in our [Dual-Monitor Splitter](/tools/dual-monitor-splitter/)
 <td>27&quot; 4K + 27&quot; 1440p</td>
 <td>163.2 vs 108.8 PPI</td>
 <td>1.50× (+50% diff)</td>
-<td>Per-monitor studio crops or color-matched <a href="/resolution/3840x2160/">4K</a> + <a href="/resolution/2560x1440/">1440p</a> pair</td>
+<td>PPI-matched split or color-matched <a href="/resolution/3840x2160/">4K</a> + <a href="/resolution/2560x1440/">1440p</a> pair</td>
 </tr>
 <tr>
 <td>32&quot; 4K + 24&quot; 1080p</td>
@@ -171,10 +171,11 @@ Unsure of your native pixels under 125% or 150% scaling? Check both displays fir
 
 ## Step-by-step: align mixed monitors locally with the Splitter
 
-1. Open our browser-only [Dual-Monitor Splitter](/tools/dual-monitor-splitter/) or [Multi-Monitor Cropper](/tools/multi-monitor-cropper/) (or the [Stacked-Monitor Splitter](/tools/stacked-monitor-wallpaper-splitter/) for top-and-bottom mounts) and load a bezel-safe scene or drop your own 4K/5K file onto the local canvas.
-2. Enter each monitor's **exact native physical width and height** (never logical scaled numbers) and **diagonal inches** (`27"` and `24"`), or pick a one-click desk preset. For mixed sizes, confirm **Match physical screen size (inches / PPI)** is on.
-3. Drag the screens in **Arrange Screens** mode (or adjust **Offset Y** / **Vertical offset**) until the preview boxes mirror your physical desk layout. Then calculate your bezel trim:
-   - Measure the combined dead border between the two active screen areas (in millimeters or inches) and multiply by your main monitor's PPI: **`bezel pixels = (bezel in mm ÷ 25.4) × PPI`** (or **`bezel in inches × PPI`**). For example, a 14 mm (0.55 in) combined gap equals about **60 px** on a 27-inch 1440p monitor (~109 PPI), or about **90 px** on a 27-inch 4K monitor (~163 PPI). Enter your measured gap in the splitter's bezel calculator and fine-tune by eye until straight lines cross the seam cleanly.
+1. Open our browser-only [Dual-Monitor Splitter](/tools/dual-monitor-splitter/) (or the [Stacked-Monitor Splitter](/tools/stacked-monitor-wallpaper-splitter/) for top-and-bottom mounts) and load a bezel-safe scene or drop your own 4K/5K file onto the local canvas.
+2. Enter each monitor's **exact native physical width and height** (never logical scaled numbers) and **diagonal inches** (`27"` and `24"`), or pick a one-click desk preset. For mixed sizes, turn on **Match physical screen size (inches / PPI)** under **Advanced**. Typing the inches alone changes nothing.
+3. Set your bezel trim first, because moving the **Bezel Gap Trim** slider after you drag the screens no longer moves them:
+   - Measure the combined dead border between the two active screen areas (in millimeters or inches) and multiply by the PPI of your sharpest screen, the one with the highest PPI: **`bezel pixels = (bezel in mm ÷ 25.4) × PPI`**. For example, a 14 mm (0.55 in) combined gap is about **60 px** if that screen is a 27-inch 1440p monitor (~109 PPI), or about **90 px** if it is a 27-inch 4K monitor (~163 PPI).
+   - Set **Bezel Gap Trim** to that number. Then drag the screens in **Arrange Screens** mode (or adjust **Vertical offset**) until the preview boxes mirror your desk, and fine-tune by eye until straight lines cross the seam cleanly.
 4. Click **Download All (.ZIP)**, extract the separate lossless files (`01-left` and `02-right`) to a permanent Pictures folder, and apply them per monitor in **Fill** mode (never Span).
 
 ### Applying separate files on Windows 11 and macOS

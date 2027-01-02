@@ -26,7 +26,7 @@ faqs:
   - q: "Why do dramatic stormy skies break Depth Effect segmentation?"
     a: "On-device neural segmentation looks for a clean foreground/background boundary. High-contrast jagged clouds, lens flares, or tangled branches touching the subject crest confuse the mask—either disabling Depth Effect completely or leaving ragged halo cutouts around the clock."
   - q: "Can I preview whether a wallpaper will work for Depth Effect before downloading it to my phone?"
-    a: "Yes. Load any portrait file into the PrettyScreens Depth Effect Checker or Lock Screen Preview tool to inspect exact clock overlap, status bar clearance, and notification space before saving it to your camera roll."
+    a: "Yes. Load any portrait file into the PrettyScreens Depth Effect Checker to see how the subject meets the clock, or into the Lock Screen Preview to see the clock, status bar and widget row over it. Neither tool draws notifications."
 faqId: "lock-screen-depth-effect-framing-faq-heading"
 gear:
   - label: "MagSafe phone stand for desk clock mode"
@@ -123,7 +123,7 @@ Even great photographs frequently fail automatic segmentation. Run through this 
 Skip the endless trial-and-error of saving ten screenshots to your Photos library. Test your framing directly in the browser first:
 
 1. Open our [Depth Effect Checker](/tools/depth-effect-crop-checker/) to check `21%–26%` crest placement and export a native `1290×2796` or `1440×3120` crop with zero accidental zoom distortion.
-2. Preview real clock contrast, status bar icons, and notification readability inside our [Lock Screen Preview](/tools/lock-screen-preview/) tool.
+2. Check clock contrast, the status bar and the widget row in our [Lock Screen Preview](/tools/lock-screen-preview/) tool. It does not draw notifications, so leave a calm area for them yourself.
 3. For a deeper dive into iOS mask edge cases, also see our original [iPhone Depth Effect Guide](/guides/iphone-depth-effect/).
 
 <p class="row" style="margin-top: 24px;">

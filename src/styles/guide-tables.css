@@ -82,3 +82,8 @@
   font-size: 0.82rem;
   white-space: nowrap;
 }
+
+/* Long Windows paths in running text must wrap, or the whole page scrolls sideways on phones. */
+.prose code {
+  overflow-wrap: break-word;
+}
