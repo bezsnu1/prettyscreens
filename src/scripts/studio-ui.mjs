@@ -1,27 +1,3 @@
-export function selector(parent, title, names, change) {
-  const f = document.createElement('fieldset');
-  f.className = 'studio-select';
-  f.innerHTML =
-    '<legend>' +
-    title +
-    '</legend><div>' +
-    Object.entries(names)
-      .map(
-        ([v, n]) =>
-          '<label><input type="radio" name="tp" value="' +
-          v +
-          '"><span class="sketch" data-pattern="' +
-          v +
-          '"><i></i><i></i><i></i></span>' +
-          n +
-          '</label>',
-      )
-      .join('') +
-    '</div><p aria-live="polite"></p>';
-  f.onchange = (e) => change(e.target.value);
-  parent.prepend(f);
-  return f;
-}
 export function attach(root, canvas, dock, actions, preview) {
   root.classList.add('studio');
   let button = actions.querySelector('.studio-preview');

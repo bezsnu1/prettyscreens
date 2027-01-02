@@ -20,6 +20,7 @@ const files = ({ thumb, preview }: MakerSource) => ({ thumb, preview });
       document.head.append(link);
     };
     preload(thumb, 'high');
-    preload(preview, 'low', true);
+    // A designed quote layout (tp=) needs the full photo, and the editor asks for it directly.
+    if (!/[?#&]tp=(?!free\b)/.test(location.search + location.hash)) preload(preview, 'low', true);
   }
 </script>

@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import ResponsiveThumb from '../../components/ResponsiveThumb.astro';
 import { getWallpapers, img } from '../../lib/utils';
+import { DEFAULT_GOALS, DEFAULT_HEADING, GOAL_LAYOUTS, GOAL_MAX, HEADING_MAX } from '../../lib/goals';
 
 // Backgrounds: a few of the best photographic wallpapers (largest file, so exports stay sharp).
 const PICKS = [
@@ -19,8 +20,23 @@ const backgrounds = PICKS.map((id) => all.find((w) => w.id === id))
   .filter((w): w is (typeof all)[number] => Boolean(w))
   .map((w) => {
     const best = [...w.data.downloads].sort((a, b) => b.width * b.height - a.width * a.height)[0];
-    return { slug: w.id, title: w.data.title, thumb: img(w.data.thumb), src: img(best.file), color: w.data.color };
+    return {
+      slug: w.id,
+      title: w.data.title,
+      thumb: img(w.data.thumb),
+      preview: img(w.data.preview),
+      src: img(best.file),
+      width: best.width,
+      height: best.height,
+      color: w.data.color,
+    };
   });
+
+// Same rows as populate() in the script below builds for the first layout.
+const firstFields = [
+  { label: 'Heading', name: 'heading', text: DEFAULT_HEADING, max: HEADING_MAX, done: false },
+  ...DEFAULT_GOALS.map((text, i) => ({ label: `Goal ${i + 1}`, name: `item${i}`, text, max: GOAL_MAX, done: Boolean(text) })),
+];
 
 const pageUrl = new URL('/motivation/2027-goals/', Astro.site).href;
 const jsonLd = [
@@ -69,7 +85,7 @@ const jsonLd = [
     </p>
   </header>
 
-  <div class="gl" data-goals-app data-backgrounds={JSON.stringify(backgrounds)}>
+  <div class="gl studio" data-goals-app data-backgrounds={JSON.stringify(backgrounds)}>
     {/* Phones: one bar under the header keeps the preview and the buttons in reach while typing. */}
     <div class="gl-dock">
       <div class="gl-preview-wrap">
@@ -79,7 +95,26 @@ const jsonLd = [
         <div class="gl-actions"><small id="goal-dim"></small>
           <button type="button" class="btn" id="gl-download">Download PNG</button>
           <button type="button" class="btn secondary" id="gl-share" hidden>Share or save</button>
+          <button type="button" class="btn secondary studio-preview">Preview</button>
           <script is:inline>
+            // The picture gets its real shape before the first paint. The script below uses the same sizes.
+            {
+              const canvas = document.getElementById('gl-canvas');
+              canvas.autoSize = () => {
+                const dpr = Math.min(window.devicePixelRatio || 1, 4); // Galaxy Ultra reports up to 3.75
+                let w = Math.round(screen.width * dpr);
+                let h = Math.round(screen.height * dpr);
+                const scale = Math.min(1, 3840 / Math.max(w, h));
+                w = Math.round(w * scale);
+                h = Math.round(h * scale);
+                return w >= 640 && h >= 640 ? [w, h] : [1290, 2796];
+              };
+              const link = /[#&]s=(\d{3,4})x(\d{3,4})(&|$)/.exec(location.hash);
+              const [w, h] = link ? link.slice(1) : canvas.autoSize();
+              canvas.width = w;
+              canvas.height = h;
+              document.getElementById('goal-dim').textContent = w + ' × ' + h;
+            }
             // Shown before the first paint, so the dock does not grow later (same test as in the script below).
             try {
               document.getElementById('gl-share').hidden = !matchMedia('(pointer: coarse)').matches || !navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] });
@@ -92,8 +127,21 @@ const jsonLd = [
     </div>
 
     <form class="gl-controls" id="gl-form" autocomplete="off">
-      <div id="goal-fields"></div>
-      <button type="button" class="btn secondary" id="goal-undo">Undo</button>
+      <fieldset class="studio-select" id="goal-layout">
+        <legend>Goals</legend>
+        <div>
+          {Object.entries(GOAL_LAYOUTS).map(([id, name]) => (
+            <label><input type="radio" name="tp" value={id} checked={id === 'goals'} /><span class="sketch" data-pattern={id}><i></i><i></i><i></i></span>{name}</label>
+          ))}
+        </div>
+        <p aria-live="polite"></p>
+      </fieldset>
+      <div id="goal-fields">
+        {firstFields.map(({ label, name, text, max, done }) => (
+          <div><label>{label} <small>{text.length} / {max}</small><textarea rows="1" name={name} style="height:48px">{text}</textarea></label><label hidden={!done}><input type="checkbox" aria-label={`Done, ${label}, ${text}`} /> Done</label><span></span></div>
+        ))}
+      </div>
+      <button type="button" class="btn secondary" id="goal-undo" disabled>Undo</button>
       <label hidden><input type="checkbox" id="goal-ok"/> Use shortened text in PNG</label>
       <label>Side<select name="side"><option value="left">Left</option><option value="right">Right</option></select></label>
       <fieldset>
@@ -182,13 +230,14 @@ const jsonLd = [
   import { parseExportDimensions, sanitizeGoalText } from '../../lib/motivation-export';
   import { chars, fonts } from '../../lib/studio.mjs';
   import { paint } from '../../lib/studio-paint.mjs';
-  import { selector, attach } from '../../scripts/studio-ui.mjs';
+  import { attach } from '../../scripts/studio-ui.mjs';
+  import { DEFAULT_GOALS, DEFAULT_HEADING, GOAL_LAYOUTS, GOAL_MAX, HEADING_MAX } from '../../lib/goals';
   import '../../styles/studio.css';
   import { trackHit } from '../../scripts/shared';
 
-  type Bg = { slug: string; title: string; thumb: string; src: string; color: string };
+  type Bg = { slug: string; title: string; thumb: string; preview: string; src: string; width: number; height: number; color: string };
   const app = document.querySelector<HTMLElement>('[data-goals-app]');
-  const canvasEl = document.getElementById('gl-canvas') as HTMLCanvasElement | null;
+  const canvasEl = document.getElementById('gl-canvas') as (HTMLCanvasElement & { autoSize: () => [number, number] }) | null;
   const ctx = canvasEl?.getContext('2d', { willReadFrequently: true }) ?? null;
   if (app && canvasEl && ctx) {
     const backgrounds: Bg[] = JSON.parse(app.dataset.backgrounds || '[]');
@@ -239,35 +288,19 @@ const jsonLd = [
       return imgCache.get(src)!;
     };
 
-    const autoSize = (): [number, number] => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 3);
-      let w = Math.round(screen.width * dpr);
-      let h = Math.round(screen.height * dpr);
-      const scale = Math.min(1, 3840 / Math.max(w, h));
-      w = Math.round(w * scale);
-      h = Math.round(h * scale);
-      return w >= 640 && h >= 640 ? [w, h] : [1290, 2796];
-    };
-    const sizeOf = (v: string): [number, number] => parseExportDimensions(v, autoSize());
+    const sizeOf = (v: string): [number, number] => parseExportDimensions(v, canvas.autoSize());
 
-    const layouts = {
-      goals: 'Goals list',
-      word: 'One word',
-      three: 'Three goals',
-      steps: 'Goal and steps',
-      quarters: 'Four quarters',
-      card: 'Goals card',
-    };
     const id = (): string => crypto.randomUUID();
     const record = (text = '') => ({ text, id: id(), done: false });
     const fields = document.getElementById('goal-fields')!;
     const pick = (name: string) => form.elements.namedItem(name) as HTMLSelectElement;
     let undo: (() => void) | null = null;
-    const choices = selector(form, 'Goals', layouts, (v: string) => {
-      model.tp = v;
+    const choices = document.getElementById('goal-layout')!;
+    choices.onchange = (e) => {
+      model.tp = (e.target as HTMLInputElement).value;
       populate();
       schedule();
-    });
+    };
     function decode(p: URLSearchParams) {
       const clean = (k: string, n: number, d = '') => {
         let raw = p.get(k) ?? d;
@@ -283,11 +316,11 @@ const jsonLd = [
       const tp = p.get('tp') || 'goals';
       const initial = !p.has('v') && ![1, 2, 3, 4, 5].some((i) => p.has('g' + i));
       return {
-        tp: Object.prototype.hasOwnProperty.call(layouts, tp) ? tp : 'goals',
-        heading: clean('h', 40, 'This year I will'),
+        tp: Object.prototype.hasOwnProperty.call(GOAL_LAYOUTS, tp) ? tp : 'goals',
+        heading: clean('h', HEADING_MAX, DEFAULT_HEADING),
         word: p.has('word') ? clean('word', 40) : null,
         goals: Array.from({ length: 5 }, (_, i) =>
-          row('g' + (i + 1), initial ? ['Run 1000 km', 'Read 24 books', 'Save 10% of every paycheck'][i] || '' : ''),
+          row('g' + (i + 1), initial ? DEFAULT_GOALS[i] : ''),
         ),
         main: p.has('main') ? row('main') : null,
         steps: [1, 2, 3].map((i) => row('step' + i)),
@@ -352,7 +385,7 @@ const jsonLd = [
       choices.querySelector<HTMLInputElement>('input[value="' + m.tp + '"]')!.checked = true;
       fields.replaceChildren();
       undoBtn.disabled = !undo;
-      function field(label: string, key: string, obj: { text: string; id?: string; done?: boolean }, n = 80) {
+      function field(label: string, key: string, obj: { text: string; id?: string; done?: boolean }, n = GOAL_MAX) {
         const wrap = document.createElement('div');
         wrap.innerHTML =
           '<label>' +
@@ -396,7 +429,7 @@ const jsonLd = [
         fields.append(wrap);
         update();
       }
-      if (['goals', 'card'].includes(m.tp)) field('Heading', 'heading', { text: m.heading }, 40);
+      if (['goals', 'card'].includes(m.tp)) field('Heading', 'heading', { text: m.heading }, HEADING_MAX);
       if (m.tp === 'word') field('One word', 'word', { text: m.word || '' }, 40);
       if (m.tp === 'steps') field('Main goal', 'main', m.main!);
       visible().forEach((v, i) =>
@@ -478,12 +511,50 @@ const jsonLd = [
     const consent = document.querySelector<HTMLInputElement>('#goal-ok')!;
     consent.oninput = consent.onchange = (event) => event.stopPropagation();
     let drawToken = 0,
-      t = 0;
+      t = 0,
+      busy = false,
+      exactRuns = 0,
+      used = false;
+    const READY = 'Made in your browser. Nothing is uploaded.';
+    const fullPhotos = new Set<string>();
+    /** The full photo is 0.3 to 1.4 MB. The small preview is enough until someone edits or exports. */
+    const photoFor = async (b: Bg, exact: boolean) => {
+      if (!exact && !fullPhotos.has(b.src)) {
+        try {
+          return await loadImg(b.preview);
+        } catch {
+          // Fall through to the full photo.
+        }
+      }
+      if (!fullPhotos.has(b.src)) status.textContent = 'Loading full-resolution photo…';
+      const im = await loadImg(b.src);
+      fullPhotos.add(b.src);
+      return im;
+    };
+    /** The exact photo decides the final look, so it replaces the preview once someone works on their wallpaper. */
+    const showFullPhoto = () => {
+      const b = backgrounds.find((a) => a.slug === bg);
+      if (!b || fullPhotos.has(b.src)) return;
+      loadImg(b.src).then(
+        () => {
+          fullPhotos.add(b.src);
+          // The download and the large preview draw this photo themselves, and a new draw would cancel them.
+          if (b.slug === bg && !busy && !exactRuns) void render();
+        },
+        () => {}, // The download tries again and reports it.
+      );
+    };
+    const startUsing = () => {
+      used = true;
+      showFullPhoto();
+    };
+    for (const type of ['pointerdown', 'keydown']) app.addEventListener(type, startUsing, { once: true, passive: true });
     const draw = async (
       w: number,
       h: number,
       c: CanvasRenderingContext2D,
       snapshot: ReturnType<typeof state>,
+      exact: boolean,
       token = drawToken,
     ) => {
       const sampleText = [snapshot.heading, snapshot.word, snapshot.main, ...(snapshot.items || []).map((v) => v.text)]
@@ -491,8 +562,7 @@ const jsonLd = [
         .join(' ');
       await fonts(sampleText);
       const b = backgrounds.find((a) => a.slug === snapshot.bg);
-      if (b && c.canvas === canvas) status.textContent = 'Loading full-resolution photo…';
-      const im = b ? await loadImg(b.src) : null;
+      const im = b ? await photoFor(b, exact) : null;
       if (token !== drawToken) throw Error('Project changed. Try again.');
       c.canvas.width = w;
       c.canvas.height = h;
@@ -507,9 +577,10 @@ const jsonLd = [
           : '';
       consent.parentElement!.hidden = !result.cut.length;
       status.textContent =
-        im && (im.width < w || im.height < h)
+        b && (b.width < w || b.height < h)
           ? 'Background may look soft. Choose a larger photo or smaller size.'
-          : '';
+          : READY;
+      if (used && c.canvas === canvas) showFullPhoto();
       document.getElementById('goal-dim')!.textContent = w + ' × ' + h;
       return result;
     };
@@ -520,22 +591,25 @@ const jsonLd = [
       app.querySelector('.gl-actions'),
       async () => {
         clearTimeout(t);
-        return (await render()) ? canvas : null;
+        return (await render(true)) ? canvas : null;
       },
     );
-    async function render() {
+    async function render(exact = false) {
       const token = ++drawToken;
       if (!form.checkValidity()) {
         status.textContent = 'Shorten the highlighted text.';
         return false;
       }
       const snap = state();
+      if (exact) exactRuns++;
       try {
-        detail(await draw(...sizeOf(snap.size), ctx!, snap, token));
+        detail(await draw(...sizeOf(snap.size), ctx!, snap, exact, token));
         return true;
       } catch (e) {
         if (token === drawToken) status.textContent = 'Cannot render. Choose a different size or background.';
         return false;
+      } finally {
+        if (exact) exactRuns--;
       }
     }
     function schedule() {
@@ -545,7 +619,7 @@ const jsonLd = [
       drawToken++;
       consent.checked = false;
       writeHash();
-      t = window.setTimeout(render, 120);
+      t = window.setTimeout(() => render(), 120);
     }
 
     const syncBgButtons = () =>
@@ -570,13 +644,13 @@ const jsonLd = [
       clearTimeout(t);
       drawToken++;
       imgCache.clear();
+      fullPhotos.clear();
       revokePendingDownloadUrls();
     });
 
     const typedField = () => document.activeElement as HTMLElement | null;
     const dlBtn = document.getElementById('gl-download') as HTMLButtonElement | null;
     const shareBtn = document.getElementById('gl-share') as HTMLButtonElement | null;
-    let busy = false;
     /** Renders the full-size PNG and hands it over. Problems are reported in the status line. */
     const exportPng = async (
       btn: HTMLButtonElement,
@@ -600,7 +674,7 @@ const jsonLd = [
           status.textContent = 'Sorry, your browser could not create the image.';
           return;
         }
-        const res = await draw(w, h, octx, snap, rev);
+        const res = await draw(w, h, octx, snap, true, rev);
         if (res.cut.length && !consent.checked) {
           status.textContent = 'Confirm shortened text first.';
           return;
@@ -687,9 +761,38 @@ const jsonLd = [
       restore(new URLSearchParams(location.hash.slice(1)));
       schedule();
     });
+    // The form can be used before this script runs. Keep what was typed or picked in the meantime.
+    const typed = [...fields.querySelectorAll('textarea')].filter((a) => a.value !== a.defaultValue).map((a) => [a.name, a.value]);
+    const ticked = [...fields.querySelectorAll<HTMLInputElement>('input:checked')].map((a) => a.closest('div')!.querySelector('textarea')!.name);
+    const layout = choices.querySelector<HTMLInputElement>('input:checked')!.value;
+    const picked = ['side', 'size', 'font'].map((n) => [n, pick(n).value, pick(n).selectedIndex] as const).filter(([, , i]) => i > 0);
+    const focused = document.activeElement instanceof HTMLTextAreaElement ? document.activeElement : null;
+    const caret = [focused?.name, focused?.selectionStart, focused?.selectionEnd] as const;
     restore(current());
-    syncBgButtons();
-    void render();
+    for (const [name, value] of typed) {
+      const text = value.normalize('NFC').replace(/[\u0000-\u001f\u007f]+/g, ' ');
+      if (name === 'heading') model.heading = text;
+      else model.goals[Number(name.slice(4))].text = text;
+    }
+    for (const name of ticked) {
+      const goal = model.goals[Number(name.slice(4))];
+      if (goal) goal.done = Boolean(goal.text.trim());
+    }
+    if (layout !== 'goals') model.tp = layout;
+    for (const [name, value] of picked) {
+      if (name === 'side') model.side = value;
+      else pick(name).value = value;
+    }
+    if (typed.length || ticked.length || picked.length || layout !== 'goals') {
+      populate();
+      used = true;
+      schedule();
+    } else void render();
+    if (caret[0]) {
+      const field = form.elements.namedItem(caret[0]) as HTMLTextAreaElement | null;
+      field?.focus({ preventScroll: true });
+      field?.setSelectionRange(caret[1]!, caret[2]!);
+    }
   }
 </script>
 

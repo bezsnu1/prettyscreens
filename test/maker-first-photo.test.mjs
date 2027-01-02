@@ -46,3 +46,10 @@ for (const page of PAGES) {
     assert.equal(preloads(page, { phone: true, hash: '#t=Hi' }).length, 2);
   });
 }
+
+test('a link with a designed quote layout does not preload a preview that the editor never uses', () => {
+  const files = (link) => preloads('motivation/create', { phone: true, ...link }).map((l) => l.href.split('/').at(-1));
+  const [thumb, preview] = files({});
+  for (const link of [{ hash: '#tp=loud' }, { hash: '#t=Hi&tp=pair' }, { search: '?tp=whisper' }]) assert.deepEqual(files(link), [thumb]);
+  assert.deepEqual(files({ hash: '#tp=free' }), [thumb, preview]);
+});

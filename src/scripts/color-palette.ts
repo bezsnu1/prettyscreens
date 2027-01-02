@@ -21,13 +21,16 @@ import {
   validateLocalImageFile,
   yieldToMain,
 } from '../lib/tool-hardening';
+import { fileSize, previewUrl, type FileSized } from '../lib/tool-preview';
 
 interface GallerySample {
   slug: string;
   title: string;
   thumb: string;
-  full: string;
   color: string;
+  width: number;
+  height: number;
+  dlSize?: [number, number];
 }
 
 interface WindowWithToast extends Window {
@@ -338,7 +341,13 @@ if (root) {
     }
   };
 
-  const loadSource = (src: string, label: string, slugName: string, isLocal = false) => {
+  const loadSource = (
+    src: string,
+    label: string,
+    slugName: string,
+    isLocal = false,
+    size?: { width: number; height: number },
+  ) => {
     const safeSrc = sanitizeSafeUrl(src, { allowBlob: isLocal });
     if (!safeSrc) {
       if (isLocal && src) urlManager.discard(src, 'upload');
@@ -378,7 +387,7 @@ if (root) {
       try {
         const applied = await analyzeImage(im, seq);
         if (!applied || seq !== loadSeq) return;
-        if (sourceMetaEl) sourceMetaEl.textContent = `${label} · ${im.naturalWidth}×${im.naturalHeight}`;
+        if (sourceMetaEl) sourceMetaEl.textContent = `${label} · ${size?.width || im.naturalWidth}×${size?.height || im.naturalHeight}`;
         if (statusEl) statusEl.textContent = 'Here are the 5 main colors. Click any code to copy it.';
       } catch {
         if (seq !== loadSeq) return;
@@ -394,6 +403,11 @@ if (root) {
     };
     im.src = safeSrc;
   };
+
+  // The colors come from a 160 px sample and the widest picture drawn here is 1136 px, so the
+  // 1600 px preview is enough. The full download is several times heavier and would show nothing more.
+  const loadGalleryItem = (item: { slug: string; title: string; thumb: string } & FileSized) =>
+    loadSource(previewUrl(item.thumb), item.title, item.slug, false, fileSize(item));
 
   const handleFile = (file: File) => {
     const check = validateLocalImageFile(file);
@@ -516,7 +530,7 @@ if (root) {
       const sample = samples.find((s) => s.slug === slug);
       if (!sample) return;
       pickBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      loadSource(sample.full, sample.title, sample.slug, false);
+      loadGalleryItem(sample);
     });
   });
 
@@ -549,16 +563,17 @@ if (root) {
       const localMatch = samples.find((s) => s.slug === bgParam);
       if (localMatch) {
         pickBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cpPick === localMatch.slug)));
-        loadSource(localMatch.full, localMatch.title, localMatch.slug, false);
+        loadGalleryItem(localMatch);
         return;
       }
       try {
-        const items: ColorPaletteBgIndexItem[] = await fetchSearchIndex();
+        const items: (ColorPaletteBgIndexItem & FileSized)[] = await fetchSearchIndex();
         if (loadSeq !== 0) return;
         const resolved = resolveColorPaletteBgFromIndex(bgParam, items);
         if (resolved) {
           pickBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
-          loadSource(resolved.full, resolved.title, resolved.slug, false);
+          const { width, height, dlSize } = items.find((w) => w.slug === resolved.slug)!;
+          loadGalleryItem({ ...resolved, width, height, dlSize });
           return;
         }
       } catch {
@@ -567,7 +582,7 @@ if (root) {
     }
     if (loadSeq !== 0) return;
     if (samples[0]) {
-      loadSource(samples[0].full, samples[0].title, samples[0].slug, false);
+      loadGalleryItem(samples[0]);
     }
   };
   void init();

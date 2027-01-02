@@ -16,6 +16,7 @@ import {
   isMangaInkWallpaper,
 } from '../../lib/utils';
 import { isTrue4kWallpaper } from '../../lib/wallpaper-predicates.mjs';
+import { sampleSizes } from '../../lib/tool-preview';
 import { buildWebApplicationJsonLd, getToolCrossLinks } from '../../lib/seo-mesh';
 
 // Strict /motivation/ isolation via getBrowseWallpapers(); 12 sharp, color-diverse 4K wallpapers.
@@ -30,15 +31,12 @@ const pool = curateOrder(
   ),
 );
 
-const largestFile = (w: (typeof pool)[number]) =>
-  img([...w.data.downloads].sort((a, b) => b.width * b.height - a.width * a.height)[0].file);
-
 const gallerySamples = pool.slice(0, 12).map((w) => ({
   slug: w.id,
   title: w.data.title,
   thumb: img(w.data.thumb),
-  full: largestFile(w),
   color: w.data.color,
+  ...sampleSizes(w.data),
 }));
 
 const ogImage = pool[0]?.data.preview ? img(pool[0].data.preview) : '/og-create.png';

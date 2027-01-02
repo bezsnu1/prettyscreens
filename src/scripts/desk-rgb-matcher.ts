@@ -28,15 +28,16 @@ import {
   validateLocalImageFile,
   yieldToMain,
 } from '../lib/tool-hardening';
+import { fileSize, previewUrl } from '../lib/tool-preview';
 
 interface GallerySample {
   slug: string;
   title: string;
   thumb: string;
-  full: string;
   color: string;
   width: number;
   height: number;
+  dlSize?: [number, number];
 }
 
 interface WindowWithToast extends Window {
@@ -47,7 +48,6 @@ const win = window as WindowWithToast;
 const root = document.getElementById('desk-rgb-app');
 
 if (root) {
-  const imageBase = (root.dataset.imageBase || '').replace(/\/+$/, '');
   const initialSamples: GallerySample[] = JSON.parse(root.dataset.samples || '[]');
   const phonePool: PhoneWallpaperCandidate[] = JSON.parse(root.dataset.phones || '[]');
 
@@ -107,6 +107,7 @@ if (root) {
   let currentSlug = initialSamples[0]?.slug || '';
   let currentTitle = initialSamples[0]?.title || 'Wallpaper';
   let isLocalUpload = false;
+  let currentFile: { width: number; height: number } | undefined;
   let currentMood: LedMoodMode = 'balanced';
   let currentRoomMode: RoomLightingMode = 'dark-bias';
   let biasLedOn = true;
@@ -1012,7 +1013,7 @@ if (root) {
     });
 
     if (sourceMetaEl) {
-      sourceMetaEl.textContent = `${currentTitle} · ${iw}×${ih} px`;
+      sourceMetaEl.textContent = `${currentTitle} · ${currentFile?.width || iw}×${currentFile?.height || ih} px`;
     }
     renderOledStrip(currentOled, bundle);
     renderSwatches(bundle);
@@ -1032,6 +1033,7 @@ if (root) {
     title: string,
     fallbackUrl?: string,
     localFile = false,
+    file?: { width: number; height: number },
   ) => {
     const safeSrc = sanitizeSafeUrl(srcUrl, { allowBlob: localFile });
     if (!safeSrc) {
@@ -1064,6 +1066,7 @@ if (root) {
       currentSlug = localFile ? '' : slug;
       currentTitle = title;
       isLocalUpload = localFile;
+      currentFile = file;
       if (localFile) urlManager.commit(safeSrc, 'upload');
       else urlManager.revokeSlot('upload');
       syncPickerPressed();
@@ -1083,7 +1086,7 @@ if (root) {
         return;
       }
       if (fallbackUrl && fallbackUrl !== srcUrl) {
-        loadImageSource(fallbackUrl, slug, title, undefined, localFile);
+        loadImageSource(fallbackUrl, slug, title, undefined, localFile, file);
       } else {
         if (localFile) urlManager.discard(safeSrc, 'upload');
         syncPickerPressed();
@@ -1092,6 +1095,11 @@ if (root) {
     };
     im.src = safeSrc;
   };
+
+  // The colors come from a 160 px sample and the scene is 920 px wide, so the 1600 px preview
+  // is enough. The full download is several times heavier and would show nothing more.
+  const loadGalleryItem = (item: Omit<GallerySample, 'color'>) =>
+    loadImageSource(previewUrl(item.thumb), item.slug, item.title, item.thumb, false, fileSize(item));
 
   const handleLocalFile = (file: File) => {
     const check = validateLocalImageFile(file);
@@ -1451,7 +1459,7 @@ if (root) {
       btn.addEventListener('click', () => {
         for (const el of pickerGrid.querySelectorAll('.vb-pick')) el.setAttribute('aria-pressed', 'false');
         btn.setAttribute('aria-pressed', 'true');
-        loadImageSource(item.full, item.slug, item.title, item.thumb, false);
+        loadGalleryItem(item);
       });
       pickerGrid.appendChild(btn);
     }
@@ -1495,10 +1503,10 @@ if (root) {
       slug: w.slug,
       title: w.title,
       thumb: w.thumb,
-      full: w.dl ? `${imageBase}/wallpapers/${w.slug}/${w.dl}` : w.thumb,
       color: w.color,
       width: w.width,
       height: w.height,
+      dlSize: w.dlSize,
     }));
     renderPickerCards(mapped, `Showing ${mapped.length} of ${matched.length} matching gallery wallpapers`);
   };
@@ -1531,26 +1539,20 @@ if (root) {
     if (slugParam) {
       const direct = initialSamples.find((s) => s.slug === slugParam);
       if (direct) {
-        loadImageSource(direct.full, direct.slug, direct.title, direct.thumb, false);
+        loadGalleryItem(direct);
         return;
       }
       await ensureCatalogLoaded();
       if (loadSeq !== 0) return;
       const catalogMatch = fullCatalog?.find((w) => w.slug === slugParam);
       if (catalogMatch) {
-        loadImageSource(
-          catalogMatch.dl ? `${imageBase}/wallpapers/${catalogMatch.slug}/${catalogMatch.dl}` : catalogMatch.thumb,
-          catalogMatch.slug,
-          catalogMatch.title,
-          catalogMatch.thumb,
-          false,
-        );
+        loadGalleryItem(catalogMatch);
         return;
       }
     }
     if (loadSeq !== 0) return;
     if (initialSamples[0]) {
-      loadImageSource(initialSamples[0].full, initialSamples[0].slug, initialSamples[0].title, initialSamples[0].thumb, false);
+      loadGalleryItem(initialSamples[0]);
     }
   };
 

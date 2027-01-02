@@ -351,14 +351,14 @@ export function computeMaxPrintSummary(
   const maxAt300 = makeBox(300);
   const maxAt200 = makeBox(200);
   const maxAt150 = makeBox(150);
-  const modeLabel = options.fitMode === 'fit' ? 'White Mat Fit' : 'Fill page';
+  const modeLabel = options.fitMode === 'fit' ? 'White border' : 'Fill page';
   const sharp300Clause = best300Preset
     ? `up to ${best300Preset.label} at 300 DPI`
     : `up to ${maxAt300.widthIn}×${maxAt300.heightIn}″ at 300 DPI`;
   const poster150Clause = best150Preset
     ? `and ${best150Preset.label} wall prints at 150+ DPI`
     : `and ${maxAt150.widthIn}×${maxAt150.heightIn}″ prints at 150 DPI`;
-  const fitTip = options.fitMode === 'fit' ? '' : ' Switch to White Mat Fit for higher DPI on mismatched paper ratios.';
+  const fitTip = options.fitMode === 'fit' ? '' : ' Switch to White border for higher DPI on mismatched paper ratios.';
 
   let resolutionTier: MaxPrintSummary['resolutionTier'];
   let tierSummary: string;

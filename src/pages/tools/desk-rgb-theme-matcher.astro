@@ -7,14 +7,12 @@ import GuideQuickAnswer from '../../components/GuideQuickAnswer.astro';
 import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
 import { SITE } from '../../site.config.mjs';
 import { curateOrder, getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
+import { sampleSizes } from '../../lib/tool-preview';
 import { buildWebApplicationJsonLd, getToolCrossLinks } from '../../lib/seo-mesh';
 
 const browse = curateOrder(
   (await getBrowseWallpapers()).filter((w) => !isExcludedFromHome(w) && !isMangaInkWallpaper(w)),
 );
-
-const largestFile = (w: (typeof browse)[number]) =>
-  img([...w.data.downloads].sort((a, b) => b.width * b.height - a.width * a.height)[0].file);
 
 // Curate 16 color-diverse desktop/ultrawide starter picks
 const landscapePool = browse.filter((w) => w.data.orientation === 'landscape');
@@ -40,10 +38,8 @@ const gallerySamples = curated.map((w) => ({
   slug: w.id,
   title: w.data.title,
   thumb: img(w.data.thumb),
-  full: largestFile(w),
   color: w.data.color,
-  width: w.data.width,
-  height: w.data.height,
+  ...sampleSizes(w.data),
 }));
 
 // Compact pool of up to 90 diverse active portrait phone wallpapers with their true 5-color palettes
@@ -621,11 +617,8 @@ const jsonLd = [
   .dr-mode-pill {
     text-align: center;
     justify-content: center;
-  }
-  @media (min-width: 640px) {
-    .dr-mode-pill {
-      min-width: 204px;
-    }
+    /* Room for the longest label, so the finished label never pushes the bar onto a new line. */
+    min-width: 204px;
   }
   .dr-mode-pill[data-mode='dark'] {
     border-color: rgba(129, 140, 248, 0.5);

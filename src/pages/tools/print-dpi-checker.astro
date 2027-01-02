@@ -8,6 +8,7 @@ import ToolSeoArticle from '../../components/ToolSeoArticle.astro';
 import { SITE } from '../../site.config.mjs';
 import { buildWebApplicationJsonLd, getToolCrossLinks } from '../../lib/seo-mesh';
 import { curateOrder, getBrowseWallpapers, img, isExcludedFromHome, isMangaInkWallpaper } from '../../lib/utils';
+import { sampleSizes } from '../../lib/tool-preview';
 import { IMAGE_RES_PRESETS } from '../../lib/print-dpi-math';
 
 const browse = curateOrder(
@@ -37,8 +38,7 @@ const gallerySamples = curated.map((w) => ({
   thumb: img(w.data.thumb),
   full: largestFile(w),
   color: w.data.color,
-  width: w.data.width,
-  height: w.data.height,
+  ...sampleSizes(w.data),
 }));
 
 const imageBase = (import.meta.env.PUBLIC_IMAGE_BASE || SITE.imageBase || '').replace(/\/+$/, '');
