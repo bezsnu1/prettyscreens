@@ -214,3 +214,44 @@ export function computeCenterCoverCrop(srcW: number, srcH: number, dstW: number,
 
   return { sx, sy, sw, sh };
 }
+
+/**
+ * Real pixels of a screen. Galaxy Ultra and Pixel Pro phones report a ratio of 3.5 to 3.75, so a
+ * limit of 3 would make them look smaller than they are and pick a file that is too small.
+ */
+export function screenPixels(cssW: number, cssH: number, dpr: number): { w: number; h: number } {
+  const ratio = Math.min(dpr || 1, 4);
+  return {
+    w: Math.max(320, Math.round(cssW * ratio)),
+    h: Math.max(320, Math.round(cssH * ratio)),
+  };
+}
+
+/**
+ * Whether a wide picture is tall enough for an upright phone crop. Sharpness is judged at a ratio of
+ * 3 at most: past that the pixels are too small to see, so the densest phones keep the upright crop.
+ */
+export function isTallEnoughForPhoneCrop(tallestFile: number, screenCssH: number, dpr: number): boolean {
+  return screenCssH * Math.min(dpr || 1, 3) <= tallestFile * 1.35;
+}
+
+/**
+ * The file to offer as best for a screen. A file covers the screen when neither side has to grow
+ * (2% is allowed, as in assessDownloadScale). Among those, one close to the shape of the screen
+ * wins, then the smallest. When nothing covers the screen, the least enlarged file wins.
+ */
+export function bestFileForScreen<T extends { width: number; height: number }>(
+  files: readonly T[],
+  screenW: number,
+  screenH: number,
+): T | undefined {
+  const rank = (f: T) => {
+    const scale = Math.max(screenW / f.width, screenH / f.height);
+    const area = f.width * f.height;
+    const shown = (screenW * screenH) / (scale * scale * area);
+    return [scale > 1.02 ? Math.round(scale * 100) : 0, shown >= 0.85 ? 0 : 1, area];
+  };
+  return files
+    .map((file) => ({ file, rank: rank(file) }))
+    .sort((a, b) => a.rank[0] - b.rank[0] || a.rank[1] - b.rank[1] || a.rank[2] - b.rank[2])[0]?.file;
+}
