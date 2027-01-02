@@ -8,6 +8,7 @@ import {
   clampLockZoomPct,
   clampTopDimmerPct,
   computeCoverCrop,
+  drawTopClockDimmer,
   panAfterDrag,
   zoomForDrag,
   getLockScreenPreset,
@@ -16,6 +17,7 @@ import {
   type LockScreenPreset,
   type LockScreenPreviewMode,
 } from '../lib/lock-screen-math';
+import { CLOCK_WIDGETS_TOP, drawLockScreenClock } from '../lib/lock-screen-clock';
 import { buildZipParts } from '../lib/tools-math';
 import { paintWithFilter } from '../lib/canvas-filter';
 import {
@@ -97,18 +99,6 @@ if (root) {
   let dragOrigPanX = 0;
   let dragOrigPanY = 0;
   const urlManager = createObjectUrlManager();
-
-  const drawTopClockDimmer = (ctx: CanvasRenderingContext2D, w: number, h: number, pct: number) => {
-    if (pct <= 0) return;
-    const alpha = clampTopDimmerPct(pct) / 100;
-    const grad = ctx.createLinearGradient(0, 0, 0, h * 0.48);
-    grad.addColorStop(0, `rgba(0, 0, 0, ${(alpha * 0.96).toFixed(3)})`);
-    grad.addColorStop(0.56, `rgba(0, 0, 0, ${(alpha * 0.62).toFixed(3)})`);
-    grad.addColorStop(0.84, `rgba(0, 0, 0, ${(alpha * 0.18).toFixed(3)})`);
-    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h * 0.5);
-  };
 
   const drawWallpaperBase = (
     ctx: CanvasRenderingContext2D,
@@ -212,27 +202,22 @@ if (root) {
     ctx.save();
     drawCutoutAndStatus(ctx, w, h);
 
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
     ctx.shadowColor = 'rgba(0, 0, 0, 0.32)';
     ctx.shadowBlur = w * 0.035;
     ctx.shadowOffsetY = w * 0.006;
 
-    // Date line
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-    ctx.font = `500 ${Math.round(w * 0.044)}px -apple-system, BlinkMacSystemFont, "Inter Variable", sans-serif`;
+    // Date line and clock digits
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
     const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
-    ctx.fillText(today, w / 2, h * 0.145);
-
-    // Clock digits
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.98)';
-    ctx.font = `700 ${Math.round(w * 0.215)}px -apple-system, BlinkMacSystemFont, "Inter Variable", sans-serif`;
-    ctx.fillText('9:41', w / 2, h * 0.258);
+    drawLockScreenClock(ctx, w, h, {
+      date: today,
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Inter Variable", sans-serif',
+    });
 
     // Subtle widget pills
     ctx.shadowBlur = 0;
     ctx.shadowOffsetY = 0;
-    const widgetY = h * 0.286;
+    const widgetY = h * CLOCK_WIDGETS_TOP;
     const widgetH = h * 0.048;
     const widgetGap = w * 0.03;
     const widgetW = (w * 0.74 - widgetGap * 2) / 3;
@@ -390,14 +375,18 @@ if (root) {
     if (!ctx) return;
 
     // 1. Always evaluate clock-zone contrast on the Lock Screen frame (with Top Clock Dimmer applied).
+    // The dimmer that Auto sets is counted from the picture without a dimmer, because it replaces the current one.
     drawWallpaperBase(ctx, currentImage, prevW, prevH, {
-      applyDimmer: true,
+      applyDimmer: false,
       blurPx: 0,
       dimPct: 0,
     });
-    const lockPixels = ctx.getImageData(0, 0, prevW, prevH).data;
-    const contrast = analyzeClockZoneLuminance(lockPixels, prevW, prevH);
-    recommendedDimmerPct = contrast.recommendedDimmerPct;
+    const measureClockZone = () =>
+      analyzeClockZoneLuminance(ctx.getImageData(0, 0, prevW, prevH).data, prevW, prevH);
+    const plain = measureClockZone();
+    drawTopClockDimmer(ctx, prevW, prevH, topDimmerPct);
+    const contrast = topDimmerPct > 0 ? measureClockZone() : plain;
+    recommendedDimmerPct = contrast.level === 'bright' ? plain.recommendedDimmerPct : 0;
 
     if (contrastBadge) {
       contrastBadge.textContent = contrast.label;
