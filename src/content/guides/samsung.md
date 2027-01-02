@@ -52,7 +52,7 @@ faqs:
 
 To change just the lock screen, touch and hold it, unlock the phone, tap **Wallpapers** and pick a picture from **Gallery**.
 
-A good pairing is a busy, photographic image on the lock screen and a calmer version, such as a darker or blurred crop of the same scene, behind your app icons. On any wallpaper page, open **Customize**, raise **Dim** or **Frost blur**, and use **Download Styled JPG** to make that calm home-screen copy in one step.
+A good pairing is a busy, photographic image on the lock screen and a calmer version, such as a darker or blurred crop of the same scene, behind your app icons. On any wallpaper page, open **Colors & Dim**, raise **Dim** or **Frost blur**, and use **Download Styled JPG** to make that calm home-screen copy in one step.
 
 ## Step 4: Edit the lock screen layout
 

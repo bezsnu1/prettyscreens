@@ -93,6 +93,7 @@ if (root) {
   let exporting = false;
   let renderSeq = 0;
   let boardEpoch = 0;
+  let previewWarning = '';
 
   const imageCache = new Map<string, Promise<HTMLImageElement>>();
   const urlManager = createObjectUrlManager();
@@ -239,13 +240,22 @@ if (root) {
     };
   };
 
+  /** `missing` lists the photos that did not load; an export with any of them draws nothing. */
+  interface RenderResult {
+    drawn: boolean;
+    missing: string[];
+  }
+
+  const photosDidNotLoad = (missing: string[]) =>
+    missing.length === 1 ? `“${missing[0]}” did not load.` : `${missing.length} photos did not load.`;
+
   const renderBoard = async (
     target: HTMLCanvasElement,
     targetW: number,
     targetH: number,
     isExport: boolean,
     snapshot?: BoardSnapshot,
-  ): Promise<boolean> => {
+  ): Promise<RenderResult> => {
     const seq = isExport ? renderSeq : ++renderSeq;
     const snap = snapshot ?? takeBoardSnapshot();
     const fmt = snap.fmt;
@@ -277,12 +287,14 @@ if (root) {
           .catch(() => null),
       ),
     );
-    if (!isExport && seq !== renderSeq) return false;
+    if (!isExport && seq !== renderSeq) return { drawn: false, missing: [] };
+    const missing = activeSlots.filter((_, i) => !loaded[i]).map((slot) => slot.title);
+    if (isExport && missing.length) return { drawn: false, missing };
 
     target.width = targetW;
     target.height = targetH;
     const ctx = target.getContext('2d');
-    if (!ctx) return false;
+    if (!ctx) return { drawn: false, missing };
 
     ctx.fillStyle = bgSpec.hex;
     ctx.fillRect(0, 0, targetW, targetH);
@@ -331,7 +343,7 @@ if (root) {
       drawSafeZoneOverlay(ctx, targetW, targetH, fmt.orientation, snap.bgId === 'paper');
     }
 
-    return true;
+    return { drawn: true, missing };
   };
 
   const syncUi = () => {
@@ -355,7 +367,16 @@ if (root) {
     const fmt = getFormat();
     const k = Math.min(1, 1100 / Math.max(fmt.width, fmt.height));
     canvas.style.aspectRatio = `${fmt.width} / ${fmt.height}`;
-    void renderBoard(canvas, Math.round(fmt.width * k), Math.round(fmt.height * k), false);
+    void renderBoard(canvas, Math.round(fmt.width * k), Math.round(fmt.height * k), false).then(({ drawn, missing }) => {
+      if (!drawn || !statusEl || exporting) return;
+      if (missing.length) {
+        previewWarning = `${photosDidNotLoad(missing)} Check your connection or pick another photo.`;
+        statusEl.textContent = previewWarning;
+      } else if (previewWarning && statusEl.textContent === previewWarning) {
+        previewWarning = '';
+        statusEl.textContent = 'All photos loaded. Ready to download.';
+      }
+    });
   };
 
   const revokeSlotIfUpload = (idx: number) => {
@@ -612,7 +633,14 @@ if (root) {
     const off = document.createElement('canvas');
     try {
       await yieldToMain();
-      await renderBoard(off, fmt.width, fmt.height, true, snap);
+      const { drawn, missing } = await renderBoard(off, fmt.width, fmt.height, true, snap);
+      if (missing.length) {
+        if (statusEl) {
+          statusEl.textContent = `Nothing was saved: ${photosDidNotLoad(missing)} Check your connection and try again, or pick another photo.`;
+        }
+        return;
+      }
+      if (!drawn) throw new Error('Export failed');
       const blob = await new Promise<Blob | null>((res) => off.toBlob(res, 'image/png'));
       if (!blob) throw new Error('Export failed');
       triggerSafeBlobDownload(blob, `prettyscreens-vision-board-2027-${fmt.width}x${fmt.height}.png`, 4000);

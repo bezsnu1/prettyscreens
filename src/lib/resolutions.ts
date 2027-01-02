@@ -370,7 +370,7 @@ export const RESOLUTIONS: Resolution[] = [
       'Download free 2048x2732 (4:3 Retina & Tandem OLED) wallpapers for 12.9-inch and 13-inch iPad Pro and iPad Air. Balanced for portrait and landscape.',
     devices: 'iPad Pro 12.9-inch',
     intro:
-      '2048×2732 is the iPad Pro 12.9-inch screen in portrait. iPads use a squarer 3:4 shape and rotate, so the best wallpapers keep the subject in the centre. Open any image, expand More sizes, and pick iPad / tablet to get an exact 2048×2732 file.',
+      '2048×2732 is the iPad Pro 12.9-inch screen in portrait. iPads use a squarer 3:4 shape and rotate, so the best wallpapers keep the subject in the centre. For an exact 2048×2732 file, open Wallpaper Maker, choose Custom under Size & crop and type the size.',
     guide: { href: '/ipad/', label: 'Browse iPad wallpapers' },
   },
 ];

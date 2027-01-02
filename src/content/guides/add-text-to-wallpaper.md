@@ -55,9 +55,9 @@ Text shows blur much more than a photo does. If the file is smaller than your sc
 
 The [Wallpaper Maker](/create/) is built around these rules. It runs in your browser, uploads nothing and needs no sign-up. It has four tabs:
 
-1. **Photo:** pick one of our pictures, a colour or gradient, or your own photo.
-2. **Size & Crop:** "Fit my screen" uses the size of the device you are on, or choose iPhone, Android, iPad, 4K, laptop, ultrawide, two monitors or your own numbers.
-3. **Look:** use the sliders for "Darker picture" and "Soft focus" to calm the background.
+1. **Background:** pick one of our pictures, a colour or gradient, or your own photo.
+2. **Size & crop:** "Fit my screen" uses the size of the device you are on, or choose iPhone, Android, 4K, laptop, ultrawide or two monitors. For any other screen, such as an iPad, choose **Custom** and type its width and height.
+3. **Effects:** use the sliders for "Darker picture" and "Soft focus" to calm the background.
 4. **Text:** type your own words, or tap "Give me an idea". Pick a letter style, size and colour, then choose a place in the grid or drag the text in the preview. "Frosted" puts a soft panel behind the words.
 
 Turn on "Safe zone" to see where the clock and buttons go. Then use **Download wallpaper** and set the picture as usual: see the [iPhone](/guides/iphone/), [Android](/guides/android/) or [Windows 11](/guides/windows-11/) guide. "Copy link", under "More export & saved designs", saves your design as a link, so you can come back and change one word later. Your own photo is not part of the link.
